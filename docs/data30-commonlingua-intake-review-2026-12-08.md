@@ -332,3 +332,30 @@ Fuente pública observada el 2026-12-08:
 - La corrección queda especificada para la persona que reciba la custodia de Área 2: probar la API con un único registro de metadatos, comparar su respuesta con el lector Parquet acotado y reutilizar el segundo si el primero no sirve.
 
 **Próximo paso paralelo que sí puede ejecutarse fuera de Área 2:** mantener CI del adaptador Japanese-PD y completar la revisión de revisión inmutable/identidad/metadata del shard sin descargarlo; mantener el checkpoint cifrado preparado y solicitar la configuración del endpoint privado, token y clave mediante el administrador del repositorio.
+
+## 17. Auditoría cruzada de la allowlist real y la ejecución neuronal — 2026-12-08
+
+Se comparó el registro público de Área 1 en `main` con la allowlist de la rama de PR #505 que alimentó la ejecución RUNTIME-30:
+
+- Registro en `main`: 141 entradas de fuente, 30 idiomas base.
+- Allowlist de PR #505: 144 entradas de fuente, 30 idiomas base.
+- Las tres entradas adicionales son obras originales de Project Gutenberg: portugués *A escrava Isaura* (74475), rumano *Povești* (62916) y noruego *Den engelske Lods* (12844).
+- El registro de PR #505 contiene 31 entradas Common Voice CC0, 102 archivos CC0 de repositorio y 11 entradas de libros/escaneos PD/Gutenberg; la suma total es 144. Los 30 idiomas están representados, pero los tamaños por idioma son muy desiguales (2 a 15 entradas por idioma).
+
+El log de entrenamiento previamente verificado para el run `47959191464` registró 144 fuentes nuevas adquiridas/procesadas, 1.247.148 ejemplos de entrenamiento, 30 perfiles de idioma base y entrenamiento neuronal real. La métrica de holdout fue NLL 3.59368; el indicador `independentGoldValidation` fue `false`. La ejecución no acredita por sí misma comprensión semántica independiente ni entrenamiento separado de 97 variantes.
+
+### Implicación para cerrar la cobertura
+
+La cifra "30 idiomas" significa que cada perfil base recibió datos; no significa balance de volumen, cobertura regional ni suficiencia estadística por idioma. La distribución de 2–15 fuentes por idioma exige una siguiente fase de expansión estratificada: priorizar idiomas con 2–3 fuentes, añadir textos independientes y de géneros distintos, y reservar conjuntos de evaluación por obra/fuente no vistos durante entrenamiento. No mezclar automáticamente alias base con variantes regionales ni asignar una variante a partir de un clasificador de idioma no validado.
+
+### Próxima iteración de entrenamiento (sin repetir el ciclo idéntico)
+
+1. Mantener el checkpoint privado anterior como punto de partida solo si se configura y verifica su restauración cifrada; en caso contrario declarar explícitamente entrenamiento desde cero.
+2. Incorporar nuevas obras individualmente aprobadas, dando prioridad a los idiomas con menor número de fuentes y evitando duplicados/ediciones de la misma obra.
+3. Separar train/calibration/test por obra canónica y fuente; no por fragmentos aleatorios del mismo libro.
+4. Ejecutar entrenamiento y evaluación por idioma y variante, con métricas desglosadas y gold independiente; publicar solo hashes, recibos y métricas agregadas.
+5. No contar una obra como adquirida hasta que el texto real se haya recuperado, validado, hasheado y consumido por el trainer.
+
+### Acción y límites de esta revisión
+
+Se hizo una comparación de manifiestos y logs ya existentes; no se descargó texto nuevo ni se lanzó otro entrenamiento. Se mantiene la cifra de 144 como resultado histórico de la ejecución verificada, no como adquisición de este turno. La rama de PR #505 sigue abierta y no fusionada; los nuevos tres títulos no se consideran parte del registro de `main` hasta que se integre la PR.

@@ -589,3 +589,15 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+
+## Actualización — 2026-12-08: presencia de corpus externos (separada de G-DATA-30)
+
+La unión de MASSIVE 1.1 (28 idiomas base) y Tatoeba CC0 (20 idiomas base) cubre por presencia de datos los 30 idiomas base del catálogo. Esta medida es independiente de los gates del corpus original DATA-30 y no los sustituye. La presencia externa tampoco demuestra cobertura de 97 variantes ni competencia lingüística uniforme.
+
+- MASSIVE: 479.109 ejemplos; 29 locales; 28 idiomas base; test accuracy 43,44%, macro-F1 39,30%.
+- Tatoeba: 86.954 oraciones CC0; 20 idiomas representados; 5 con volumen suficiente, 15 bajos, 10 ausentes.
+- El auditor de unión externa valida 30/30 idiomas base a partir de recibos y particiones.
+- Un recibo RNN adicional (run 48057049091) informa ocho tareas con métricas sobre weak labels; no equivale a evaluación gold ni a dominio lingüístico probado.
+- Descubrimiento Wikisource: 30 candidatos/28 idiomas con pageId y revisionId fijados. El manifiesto de entrenamiento vigente es separado (29 páginas/27 idiomas) y su adquisición/entrenamiento integrado aún está en curso.
+- La cobertura efectiva de variantes debe medirse individualmente y mantenerse pendiente hasta disponer de ejemplos suficientes y métricas independientes.

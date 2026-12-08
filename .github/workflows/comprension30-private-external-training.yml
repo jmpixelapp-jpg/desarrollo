@@ -6,12 +6,12 @@ on:
       run_external_training:
         description: Consume a rights-reviewed private narrative package and train the original eight-head model
         required: true
-        default: false
+        default: true
         type: boolean
       source_batch:
         description: Private source handoff to use for this run
         required: true
-        default: area2-private-handoff
+        default: mcm-cc0-pt-base-v1
         type: choice
         options:
           - area2-private-handoff

@@ -14,7 +14,7 @@ Estado: implementación publicada; validación completa y entrenamiento externo 
 
 Se incorporó en Carpeta 2 un modelo neuronal generativo de caracteres Unicode, independiente del clasificador narrativo multitarea:
 
-- Embeddings de caracteres Unicode y codificador Elman con activación tanh.
+- Embeddings Unicode de los dos caracteres previos, capa densa tanh y salida softmax; es una red de contexto corto, no una RNN recurrente.
 - Cabeza softmax sobre el vocabulario de caracteres.
 - Entrenamiento supervisado por el siguiente carácter con retropropagación.
 - Generación autoregresiva condicionada por prompt, temperatura y semilla reproducible.
@@ -24,6 +24,7 @@ Se incorporó en Carpeta 2 un modelo neuronal generativo de caracteres Unicode, 
 El entrenador combina:
 1. Escritura original de DATA-77, únicamente documentos de la partición development reequilibrada a train.
 2. Fragmentos externos Wikisource que hayan superado el validador estricto de derechos por capa. Solo se aceptan ejemplos externos con purpose=training y split=train.
+3. Frases de Tatoeba CC0-1.0 con snapshot y SHA-256 fijados; se usan exclusivamente como datos train-only de superficie.
 
 Los documentos test de DATA-77 quedan reservados para evaluación. Los textos externos no se trasladan a calibration ni test. El modelo y sus pesos se escriben fuera del repositorio, en un directorio privado de ejecución; solo se publica un informe agregado sin texto ni identificadores de obra.
 
@@ -83,3 +84,29 @@ El workflow descarga nuevamente el export oficial `sentences_CC0.csv` a un direc
 El importador permite ahora ubicar su staging privado mediante `AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT`; el workflow lo fija en `$RUNNER_TEMP` y elimina los archivos al finalizar. El modelo generativo usa las frases CC0 solo para aprender patrones de caracteres, no como etiquetas narrativas ni gold.
 
 La nueva ejecución de entrenamiento debe confirmar el recibo CC0, las 86.954 frases, las 20 lenguas, el corpus Wikisource y la evaluación reservada DATA-77 antes de publicar métricas. La adquisición Tatoeba de DATA-187 anterior informó 86.954 filas CC0, 20/30 idiomas y 20/97 tags; esos números describen la fuente, no el desempeño generativo.
+
+
+## Resultado de adquisición y RNN — ejecución #48074678099
+
+La ejecución completó adquisición y validación de las dos fuentes:
+- Tatoeba: 86.954 frases CC0-1.0, 20 idiomas; snapshot `2026-12-08`, SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`.
+- Wikisource: 29 páginas en 27 idiomas; 3.664 ejemplos weak-label, 458 por tarea, todos train-only.
+- DATA-77 y fuentes externas: 7.384 ejemplos train, 1.496 calibration y 10.368 test reservado; cobertura declarada 30/30 idiomas y 97/97 variantes en el corpus propio. Tatoeba no se usa como gold ni se infieren tags regionales.
+
+El RNN multitarea completó entrenamiento, evaluación y publicación del informe. Seleccionó 2 épocas, hidden size 16, token size 24, max tokens 52 y class-loss exponent 0,75. Métricas por tarea sobre etiquetas débiles:
+- character: macro-F1 0,567; balanced accuracy 0,548; precisión/recall positivos 0,333/0,105.
+- memory: macro-F1 0,488; balanced accuracy 0,500; recall positivo 0.
+- event: macro-F1 0,489; balanced accuracy 0,500; precisión/recall positivos 0,103/0,030.
+- dialogue: macro-F1 0,288; balanced accuracy 0,510; precisión/recall positivos 0,131/0,801.
+- reference: macro-F1 0,538; balanced accuracy 0,570; precisión/recall positivos 0,427/0,694.
+- temporal: macro-F1 0,511; balanced accuracy 0,511; precisión/recall positivos 0,185/0,155.
+- causal: macro-F1 0,442; balanced accuracy 0,522; precisión/recall positivos 0,075/0,409.
+- coherence: macro-F1 0,471; balanced accuracy 0,500; recall positivo 0.
+
+Conclusión: el RNN ya entrena con la unión de datos propios y Wikisource y conserva test reservado, pero seis cabezas siguen con discriminación débil; dialogue sobrepredice positivos y memory/coherence no recuperan positivos. No se declara comprensión ni preparación para producción.
+
+## Fallo del generador con frases cortas y corrección
+
+En esa misma ejecución, el paso generativo falló al validar Tatoeba: el validador exigía 20 caracteres UTF-16 por documento, pero el corpus de frases CC0 contiene sentencias válidas más cortas. Se cambió el mínimo a cuatro puntos de código Unicode, coherente con el filtro de admisión de Tatoeba. El nuevo entrenamiento también reserva muestras por idioma/variante, reserva vocabulario por idioma para evitar que lenguas de alto volumen excluyan escrituras minoritarias y medirá perplexity/accuracy por 30 idiomas y 97 tags.
+
+Para acelerar el ciclo sin entrenar dos veces el mismo tipo de modelo, el importador Tatoeba añade `--skip-profile`: conserva descarga, hash, licencia, procedencia y preparado privado, pero omite el perfil n-gram auxiliar. El generador neuronal propio será quien aprenda de esas frases. Los ficheros raw/preparados/checkpoints siguen en staging privado y se eliminan al terminar.

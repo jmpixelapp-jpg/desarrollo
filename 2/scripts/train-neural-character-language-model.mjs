@@ -127,6 +127,28 @@ const model = trainNeuralCharacterLanguageModel(trainingDocuments, {
   learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
 });
 const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
+function evaluateGroups(documents, keyFor, maxSamples) {
+  const groups = new Map();
+  for (const document of documents) {
+    const key = keyFor(document);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(document);
+  }
+  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) =>
+    [key, evaluateNeuralCharacterLanguageModel(model, group, { maxSamples, perDocumentLimit: 64 })]));
+}
+function macroEvaluation(groups) {
+  const values = Object.values(groups);
+  return {
+    groups: values.length,
+    meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
+    meanNextCharacterAccuracy: values.reduce((sum, item) => sum + item.nextCharacterAccuracy, 0) / Math.max(1, values.length),
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+  };
+}
+const evaluationByLanguage = evaluateGroups(heldOut, item => item.language, 128);
+const evaluationByVariant = evaluateGroups(heldOut, item => item.variant, 64);
+const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
 const generationChecks = ["es", "en", "ar", "ja"].map(language => {
   const source = trainingDocuments.find(item => item.language === language);
   return {
@@ -138,6 +160,10 @@ const generationChecks = ["es", "en", "ar", "ja"].map(language => {
   };
 });
 if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
+    Object.keys(evaluationByLanguage).length !== 30 ||
+    Object.keys(evaluationByVariant).length !== 97 || evaluationLocalePairs !== 97 ||
+    [...Object.values(evaluationByLanguage), ...Object.values(evaluationByVariant)].some(item =>
+      item.samples <= 0 || !Number.isFinite(item.perplexity) || !Number.isFinite(item.nextCharacterAccuracy)) ||
     generationChecks.some(check => check.trained && !check.generated)) {
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
@@ -154,10 +180,12 @@ const report = {
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set(externalDocuments.map(item => item.sourceId))].length,
+  externalSources: [...new Set(["tatoeba-cc0", ...externalDocuments.map(item => item.sourceId)])].sort(),
+  externalSourceCount: new Set(["tatoeba-cc0", ...externalDocuments.map(item => item.sourceId)]).size,
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
+  trainingSamplesByLocale: model.training.samplesByLocale,
   epochs: model.training.epochs,
   lossByEpoch: model.training.lossByEpoch,
   vocabularySize: model.vocabularySize,
@@ -172,6 +200,11 @@ const report = {
     nextCharacterAccuracy: evaluation.nextCharacterAccuracy,
     unknownTargets: evaluation.unknownTargets
   },
+  evaluationByLanguage,
+  evaluationByVariant,
+  evaluationLocalePairs,
+  macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
+  macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
   dataSplit: "DATA-77 development=train; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
   humanGold: false,

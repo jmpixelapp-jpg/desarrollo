@@ -688,11 +688,12 @@ async function writePrivate(path, content) {
   await writeFile(target, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
 }
 function parseArguments(argv) {
-  const args = { mode: "prepare", format: "common-corpus-jsonl", inputs: [], allowAttribution: false, runId: "pilot-01" };
+  const args = { mode: "prepare", format: "common-corpus-jsonl", inputs: [], allowAttribution: false, skipProfile: false, runId: "pilot-01" };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--help") { args.help = true; continue; }
     if (arg === "--allow-attribution") { args.allowAttribution = true; continue; }
+    if (arg === "--skip-profile") { args.skipProfile = true; continue; }
     const value = argv[i + 1];
     if (!value || value.startsWith("--")) throw new Error("Falta valor para " + arg + ".");
     if (arg === "--mode") args.mode = value;
@@ -712,6 +713,7 @@ function parseArguments(argv) {
     if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
     return args;
   }
+  if (args.skipProfile) throw new Error("--skip-profile solo se permite con download-tatoeba-cc0.");
   if (args.mode === "prepare-common-voice-directory") {
     if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion) || !args.licenseManifest) throw new Error("Common Voice multiidioma exige --input-dir, --license-manifest y --dataset-version; no acepta --input.");
     return args;
@@ -734,7 +736,7 @@ export async function main(argv = process.argv.slice(2)) {
       "External training-only corpus — Área 2",
       "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
       "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --license-manifest ./cv-v27-licenses.json --input ./validated_sentences.tsv",
-      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
+      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28 [--skip-profile]",
       "Common Voice multiidioma: npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root --license-manifest ./cv-v27-licenses.json",
       "CC-BY/ODC-By: añade --allow-attribution.",
       "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
@@ -833,14 +835,16 @@ export async function main(argv = process.argv.slice(2)) {
     const rawPath = resolve(target, "sentences_CC0.tsv");
     const preparedPath = resolve(target, "prepared-training.jsonl");
     const reportPath = resolve(target, "preparation-report.json");
-    const model = trainCharacterNgramProfiles(result.accepted);
-    model.datasets = ["tatoeba-cc0@" + args.datasetVersion];
-    model.licenses = ["cc0-1.0"];
-    model.trainingOnly = true;
-    const modelPath = resolve(target, "character-ngram-profiles.json");
+    const model = args.skipProfile ? null : trainCharacterNgramProfiles(result.accepted);
+    if (model) {
+      model.datasets = ["tatoeba-cc0@" + args.datasetVersion];
+      model.licenses = ["cc0-1.0"];
+      model.trainingOnly = true;
+    }
+    const modelPath = model ? resolve(target, "character-ngram-profiles.json") : null;
     await writePrivate(rawPath, text);
     await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
-    await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
+    if (model) await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
       downloadUrl: sourceUrl,
@@ -850,11 +854,12 @@ export async function main(argv = process.argv.slice(2)) {
       rawExportPath: rawPath,
       preparedPath,
       modelPath,
-      modelType: model.modelType,
-      trainedLanguages: Object.entries(model.languages).filter(([, value]) => value.status === "trained-provisional").map(([language]) => language),
-      lowVolumeLanguages: Object.entries(model.languages).filter(([, value]) => value.status !== "trained-provisional").map(([language]) => language),
-      holdoutEvaluation: model.holdoutEvaluation,
-      evaluationAccuracy: model.holdoutEvaluation.overall.top1Accuracy,
+      modelType: model?.modelType ?? "skipped-for-neural-language-model-training",
+      trainedLanguages: model ? Object.entries(model.languages).filter(([, value]) => value.status === "trained-provisional").map(([language]) => language) : [],
+      lowVolumeLanguages: model ? Object.entries(model.languages).filter(([, value]) => value.status !== "trained-provisional").map(([language]) => language) : [],
+      holdoutEvaluation: model?.holdoutEvaluation ?? null,
+      evaluationAccuracy: model?.holdoutEvaluation?.overall.top1Accuracy ?? null,
+      auxiliaryProfileTrainingSkipped: args.skipProfile,
       rejectedReasons: Object.fromEntries([...new Set(result.rejected.map(item => item.reason))].sort().map(reason =>
         [reason, result.rejected.filter(item => item.reason === reason).length])),
       gateEffect: "none",

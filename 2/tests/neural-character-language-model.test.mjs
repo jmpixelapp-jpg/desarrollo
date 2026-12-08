@@ -25,7 +25,7 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2, maxSamples: 1200, seed: 91
   });
   assert.equal(model.format, "comprension30-neural-character-language-model");
-  assert.equal(model.architecture, "unicode-character-embedding-elman-tanh-softmax-autoregressive-v1");
+  assert.equal(model.architecture, "unicode-two-character-context-embedding-tanh-softmax-autoregressive-v1");
   assert.ok(model.training.samples >= 100);
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
   assert.ok(model.training.languages.includes("ar"));
@@ -57,6 +57,42 @@ test("honors a smaller per-document sample budget for large sentence corpora", (
   const model = trainNeuralCharacterLanguageModel(sentences, {
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 500, perDocumentLimit: 96, seed: 92
+  });
+  assert.equal(model.training.samples, 200);
+});
+
+test("accepts short CC0 sentences and balances samples across minority language variants", () => {
+  const documents = [
+    ...Array.from({ length: 90 }, (_, index) => ({
+      text: "this " + index, language: "en", variant: "en", split: "train", sampleLimit: 10
+    })),
+    ...Array.from({ length: 30 }, (_, index) => ({
+      text: "مرحبا " + index, language: "ar", variant: "ar", split: "train", sampleLimit: 10
+    })),
+    ...Array.from({ length: 30 }, (_, index) => ({
+      text: "日本語です" + index, language: "ja", variant: "ja", split: "train", sampleLimit: 10
+    }))
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 300, perDocumentLimit: 96, seed: 93
+  });
+  assert.equal(model.training.samples, 300);
+  assert.deepEqual(Object.keys(model.training.samplesByLocale), ["ar/ar", "en/en", "ja/ja"]);
+  assert.deepEqual(Object.values(model.training.samplesByLocale), [100, 100, 100]);
+  assert.ok(model.vocabulary.includes("م"));
+  assert.ok(model.vocabulary.includes("日"));
+});
+
+test("accepts four-codepoint sentences used by the CC0 sentence corpus", () => {
+  const documents = Array.from({ length: 120 }, (_, index) => ({
+    text: index % 3 === 0 ? "hola" : index % 3 === 1 ? "你好世界" : "مرحبا",
+    language: index % 3 === 0 ? "es" : index % 3 === 1 ? "zh" : "ar",
+    variant: index % 3 === 0 ? "es" : index % 3 === 1 ? "zh" : "ar",
+    split: "train", sampleLimit: 2
+  }));
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 200, seed: 94
   });
   assert.equal(model.training.samples, 200);
 });

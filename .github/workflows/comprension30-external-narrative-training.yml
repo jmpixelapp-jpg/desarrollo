@@ -110,7 +110,7 @@ jobs:
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
-          npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-08
+          npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-08 --skip-profile
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json", "utf8"));
@@ -119,7 +119,7 @@ jobs:
               report.licenses?.["cc0-1.0"] !== 86954 ||
               report.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
               report.sourceTextIncludedInReport !== false || report.trainingOnly !== true ||
-              report.audioIncluded !== false || report.speakerIdentifiersIncluded !== false) {
+              report.audioIncluded !== false || report.speakerIdentifiersIncluded !== false || report.auxiliaryProfileTrainingSkipped !== true) {
             throw new Error("Tatoeba CC0 snapshot, license, privacy or row-count verification failed");
           }
           console.log(JSON.stringify({datasetId:report.datasetId,datasetVersion:report.datasetVersion,
@@ -246,8 +246,12 @@ jobs:
               report.tatoebaDatasetVersion !== "2026-12-08" || report.tatoebaLicense !== "CC0-1.0" ||
               report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
               report.evaluationDocuments <= 0 || report.trainingLanguages !== 30 ||
-              report.trainingVariants !== 97 || report.evaluation.samples <= 0 ||
-              !Number.isFinite(report.evaluation.perplexity) || report.evaluation.perplexity < 1 ||
+              report.trainingVariants !== 97 || Object.keys(report.trainingSamplesByLocale || {}).length !== 97 ||
+              Object.keys(report.evaluationByLanguage || {}).length !== 30 ||
+              Object.keys(report.evaluationByVariant || {}).length !== 97 || report.evaluationLocalePairs !== 97 ||
+              [...Object.values(report.evaluationByLanguage), ...Object.values(report.evaluationByVariant)].some(metric =>
+                metric.samples <= 0 || !Number.isFinite(metric.perplexity) || !Number.isFinite(metric.nextCharacterAccuracy)) ||
+              report.evaluation.samples <= 0 || !Number.isFinite(report.evaluation.perplexity) || report.evaluation.perplexity < 1 ||
               report.rawTextPublished !== false || report.humanGold !== false || report.productionEligible !== false) {
             throw new Error("Autoregressive neural model failed provenance, coverage or held-out evaluation checks");
           }
@@ -258,7 +262,9 @@ jobs:
             tatoebaTrainingDocuments:report.tatoebaTrainingDocuments,tatoebaLanguageCount:report.tatoebaLanguageCount,
             tatoebaDatasetVersion:report.tatoebaDatasetVersion,tatoebaSourceSha256:report.tatoebaSourceSha256,
             trainingSamples:report.trainingSamples,trainingLanguages:report.trainingLanguages,
-            trainingVariants:report.trainingVariants,evaluation:report.evaluation,generationChecks:report.generationChecks}));
+            trainingVariants:report.trainingVariants,trainingLocales:Object.keys(report.trainingSamplesByLocale).length,
+            evaluation:report.evaluation,macroEvaluationByLanguage:report.macroEvaluationByLanguage,
+            macroEvaluationByVariant:report.macroEvaluationByVariant,generationChecks:report.generationChecks}));
           NODE
 
       - name: Publish privacy-safe generative model report

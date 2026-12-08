@@ -27,8 +27,8 @@ function softmax(logits) {
 function validateDocuments(documents, split) {
   assert(Array.isArray(documents) && documents.length > 0, "Se requieren documentos para el modelo de caracteres.");
   for (const document of documents) {
-    assert(document && typeof document.text === "string" && document.text.trim().length >= 20,
-      "Documento de lenguaje vacío o demasiado corto.");
+    assert(document && typeof document.text === "string" && codepoints(document.text.trim()).length >= 4,
+      "Documento de lenguaje vacío o demasiado corto (mínimo 4 puntos de código Unicode).");
     assert(typeof document.language === "string" && typeof document.variant === "string",
       "Falta idioma o variante exacta.");
     if (split) assert(document.split === split, "Partición de documento incorrecta: " + split + ".");
@@ -37,18 +37,41 @@ function validateDocuments(documents, split) {
 function codepoints(text) { return Array.from(text.normalize("NFC")); }
 function buildVocabulary(documents, maximum) {
   const counts = new Map();
+  const countsByLanguage = new Map();
   for (const document of documents) {
-    for (const character of codepoints(document.text)) counts.set(character, (counts.get(character) ?? 0) + 1);
+    let languageCounts = countsByLanguage.get(document.language);
+    if (!languageCounts) { languageCounts = new Map(); countsByLanguage.set(document.language, languageCounts); }
+    for (const character of codepoints(document.text)) {
+      counts.set(character, (counts.get(character) ?? 0) + 1);
+      languageCounts.set(character, (languageCounts.get(character) ?? 0) + 1);
+    }
+  }
+  // Reserve vocabulary capacity per base language before filling by global frequency.
+  // This prevents high-volume Latin-script corpora from excluding minority scripts.
+  const selected = new Set();
+  const quota = Math.max(1, Math.floor((maximum - 3) / Math.max(1, countsByLanguage.size)));
+  for (const language of [...countsByLanguage.keys()].sort()) {
+    const rankedLanguage = [...countsByLanguage.get(language)]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    for (const [character] of rankedLanguage.slice(0, quota)) selected.add(character);
   }
   const ranked = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  return ["<BOS>", "<UNK>", "<EOS>", ...ranked.slice(0, maximum - 3).map(([character]) => character)];
+  for (const [character] of ranked) {
+    if (selected.size >= maximum - 3) break;
+    selected.add(character);
+  }
+  return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
+    (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
 function makeSamples(documents, vocabulary, limit, perDocumentLimit) {
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
-  const candidates = [];
+  const buckets = new Map();
   for (const document of documents) {
     const chars = codepoints(document.text);
     if (chars.length < 3) continue;
+    const locale = document.language + "/" + document.variant;
+    let bucket = buckets.get(locale);
+    if (!bucket) { bucket = []; buckets.set(locale, bucket); }
     const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
@@ -56,12 +79,26 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit) {
       const previous2 = position >= 2 ? (ids.get(chars[position - 2]) ?? UNK) : BOS;
       const previous1 = position >= 1 ? (ids.get(chars[position - 1]) ?? UNK) : BOS;
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      candidates.push([previous2, previous1, target]);
+      bucket.push([previous2, previous1, target, locale]);
     }
   }
-  if (candidates.length <= limit) return candidates;
+  const locales = [...buckets.keys()].sort();
+  const total = locales.reduce((sum, locale) => sum + buckets.get(locale).length, 0);
+  if (total <= limit) return locales.flatMap(locale => buckets.get(locale));
+  // Round-robin by exact language/variant pair so high-volume languages cannot
+  // monopolize the fixed training budget.
   const selected = [];
-  for (let i = 0; i < limit; i += 1) selected.push(candidates[Math.floor(i * candidates.length / limit)]);
+  for (let cursor = 0; selected.length < limit; cursor += 1) {
+    let added = false;
+    for (const locale of locales) {
+      const sample = buckets.get(locale)[cursor];
+      if (!sample) continue;
+      selected.push(sample);
+      added = true;
+      if (selected.length >= limit) break;
+    }
+    if (!added) break;
+  }
   return selected;
 }
 function initMatrix(rows, columns, random, scale) {
@@ -166,7 +203,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   const model = {
     format: "comprension30-neural-character-language-model",
     version: "0.1.0",
-    architecture: "unicode-character-embedding-elman-tanh-softmax-autoregressive-v1",
+    architecture: "unicode-two-character-context-embedding-tanh-softmax-autoregressive-v1",
     vocabulary,
     vocabularySize: vocabulary.length,
     embeddingSize: config.embeddingSize,
@@ -192,6 +229,10 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
+  model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample[3], (counts.get(sample[3]) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
   return model;
 }

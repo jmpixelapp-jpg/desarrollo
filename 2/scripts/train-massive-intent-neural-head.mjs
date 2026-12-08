@@ -263,7 +263,7 @@ export async function trainMassiveIntentHead({
   invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2,"learningRate fuera de rango.");
   const meta=await scanDataset(inputPath);
   const data=await loadTypedDataset(inputPath,meta);
-  const model=initializeModel(meta.intentLabels.length,seed);
+  const model=initializeModel(meta.intentLabels.length,seed);\n  model.locales=meta.locales;
   const trainIndices=[];
   for(let i=0;i<meta.total;i+=1) if(data.splits[i]===0) trainIndices.push(i);
   const rand=seededRandom(seed+1);

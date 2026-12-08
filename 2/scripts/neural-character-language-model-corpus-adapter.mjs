@@ -25,7 +25,8 @@ export function adaptCommonVoicePreparedRecords(rows, report, targetVariantsByLa
       new Set(report.selectedTags).size !== report.selectedTags.length ||
       !Array.isArray(report.importedTags) || !Array.isArray(report.sourceFiles) ||
       report.datasetCount !== report.sourceFiles.length || report.sourceFiles.length !== report.selectedTags.length ||
-      !targetVariantsByLanguage || typeof targetVariantsByLanguage !== "object" ||\n      !Array.isArray(verifiedLocales) || verifiedLocales.length < 1) {
+      !targetVariantsByLanguage || typeof targetVariantsByLanguage !== "object" ||
+      !Array.isArray(verifiedLocales) || verifiedLocales.length < 1) {
     fail("recibo v27.0 incompleto, no train-only o incompatible con los límites de privacidad.");
   }
   const selected = new Set(report.selectedTags);

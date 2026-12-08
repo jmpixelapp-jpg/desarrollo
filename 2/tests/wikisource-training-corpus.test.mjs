@@ -290,6 +290,7 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
     expectedPageId: 73,
     expectedRevisionId: 914,
     expectedTranscriptionLicenseId: "cc-by-sa-4.0",
+    declaredTranscriptionLicenseId: null,
     status: "exact-match"
   });
   assert.equal(record.wikisource.rightsReview.reviewerReference, "reviewer-001");
@@ -305,6 +306,8 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(record.wikisource.workLicense, "public-domain");
   assert.equal(record.wikisource.transcriptionLicense, "cc-by-sa-4.0");
   assert.equal(report.privacy.sourceTextIncluded, false);
+  assert.equal(report.privacy.directContactDetailsRetained, false);
+  assert.equal(report.privacy.contactRedactions.totalMatches, 0);
 });
 
 test("DATA-182 bloquea si el pageId o revisionId actuales difieren del expediente revisado", async t => {
@@ -339,7 +342,7 @@ test("DATA-182 bloquea si cambia la licencia de transcripción desde la revisió
       manifestPath, datasetVersion: "2026-12-04", outputRoot: join(root, "private"),
       catalog, fetchImpl, minCodePoints: 20, delayMs: 0
     }),
-    /licencia de transcripción observada no coincide/u
+    /licencia específica de transcripción no coincide con la evidencia revisada/u
   );
   assert.equal(calls.length, 1, "no debe descargar HTML con una licencia distinta");
 });

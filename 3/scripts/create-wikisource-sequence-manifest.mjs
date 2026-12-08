@@ -14,6 +14,7 @@ function resolvePrivateRoot(value) {
 }
 const PRIVACY_METHOD = "assistant-ai-privacy-evidence-review";
 const PRIVACY_ASSURANCE = "assistant-ai-reviewed-not-human-or-legal-certification";
+const ALLOWED_TRANSCRIPTION_LICENSES = new Set(["cc-by-sa-3.0", "cc-by-sa-4.0"]);
 
 function fail(message) { throw new TypeError("COMPRENSIÓN-30 Wikisource sequence manifest: " + message); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
@@ -202,19 +203,31 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     });
   }
   if (datasetVersions.size !== 1) fail("los registros pertenecen a más de una versión de DATA-148.");
-  const privacyReviews = [...workGroups.values()].map(group => ({
-    workId: group.workId,
-    status: "approved",
-    method: PRIVACY_METHOD,
-    assurance: PRIVACY_ASSURANCE,
-    reviewerReference: "assistant-ai",
-    confidence: "high",
-    reviewBasis: "Se aplicó el filtro automatizado email-and-direct-phone-pattern-screen-v1 a los " +
-      group.records.length + " fragmentos de la obra " + group.workTitle + " de " + group.creator +
-      ". No se detectaron coincidencias de correo ni teléfono en ninguno de los fragmentos. La revisión se limita a identificadores de contacto directo; no certifica ausencia de otros datos personales ni constituye revisión humana.",
-    reviewedAt: retrievedDate,
-    evidenceUrl: group.records[0].sourceUrl
-  }));
+  const privacyReviews = [...workGroups.values()].map(group => {
+    const redactions = group.records.reduce((summary, record) => {
+      const item = record.contactRedactions ?? {};
+      summary.emailMatches += Number.isSafeInteger(item.emailMatches) ? item.emailMatches : 0;
+      summary.phoneLikeMatches += Number.isSafeInteger(item.phoneLikeMatches) ? item.phoneLikeMatches : 0;
+      summary.totalMatches += Number.isSafeInteger(item.totalMatches) ? item.totalMatches : 0;
+      return summary;
+    }, { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
+    return {
+      workId: group.workId,
+      status: "approved",
+      method: PRIVACY_METHOD,
+      assurance: PRIVACY_ASSURANCE,
+      reviewerReference: "assistant-ai",
+      confidence: "high",
+      reviewBasis: "Se aplicó el filtro automatizado email-and-direct-phone-pattern-screen-v1 a los " +
+        group.records.length + " fragmentos de la obra " + group.workTitle + " de " + group.creator +
+        ". Se retiraron previamente " + redactions.totalMatches + " patrones numéricos/de contacto; el escaneo posterior no detectó identificadores directos residuales. La revisión se limita a correo y teléfono; no certifica ausencia de otros datos personales ni constituye revisión humana.",
+      redactedEmailMatches: redactions.emailMatches,
+      redactedPhoneLikeMatches: redactions.phoneLikeMatches,
+      redactedContactMatches: redactions.totalMatches,
+      reviewedAt: retrievedDate,
+      evidenceUrl: group.records[0].sourceUrl
+    };
+  });
   return Object.freeze({
     schemaVersion: "1.0.0",
     datasetId: "wikimedia-wikisource",
@@ -237,6 +250,14 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
   if (new Set([input, output, report]).size !== 3) fail("cada ruta debe ser distinta.");
   const records = parseJsonl(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input)));
   const manifest = createWikisourceSequenceManifest(records, retrievedAt);
+  const contactRedactions = records.reduce((summary, record) => {
+    const item = record.contactRedactions ?? {};
+    summary.emailMatches += Number.isSafeInteger(item.emailMatches) ? item.emailMatches : 0;
+    summary.phoneLikeMatches += Number.isSafeInteger(item.phoneLikeMatches) ? item.phoneLikeMatches : 0;
+    summary.totalMatches += Number.isSafeInteger(item.totalMatches) ? item.totalMatches : 0;
+    if ((Number.isSafeInteger(item.totalMatches) ? item.totalMatches : 0) > 0) summary.recordsWithRedactions += 1;
+    return summary;
+  }, { recordsWithRedactions: 0, emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
   const reportData = {
     status: "sequence-manifest-ready-for-rights-reviewed-adapter",
     datasetId: manifest.datasetId,
@@ -246,7 +267,7 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     languages: [...new Set(records.map(record => record.baseLanguage))].sort(),
     assignmentsBySplit: { train: manifest.records.length, calibration: 0, test: 0 },
     worksBySplit: { train: manifest.privacyReviews.length, calibration: 0, test: 0 },
-    privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0 },
+    privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0, redactions: contactRedactions },
     annotationStatus: manifest.annotationStatus,
     rawTextIncluded: false
   };

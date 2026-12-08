@@ -61,3 +61,16 @@ Se cambió la consulta de Lexemes para seleccionar hasta 300 entradas distintas 
 - Ejecución posterior con auditor de diversidad: [47982379504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982379504), en espera de la anterior.
 
 El artefacto 47981834914 sigue siendo la línea base anterior (1.208 entradas únicas). La mejora solo se declarará confirmada después de comparar el nuevo artefacto y sus métricas por idioma.
+
+
+## Actualización — corrección detectada por la suite global
+
+La ejecución de preentrenamiento [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) ejecutó 1.340 pruebas: 1.339 pasaron y una falló al importar el módulo de adquisición de etiquetas BCP-47. La simplificación de consulta había retirado la variable de descripción, pero quedó una referencia residual en el texto de procedencia. Se eliminó esa referencia y se alineó el nombre de fuente del manifiesto a etiquetas RDF solamente.
+
+- Corrección: commit `4e3a4c1429d5b4c95bbd1980917b8ab6b2cd21f6`.
+- Ajuste de metadatos: commit `2700b17af03a6ea9dc9ef027f916e8f23f4c70a5`.
+- Nueva ejecución conjunta: [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104), activa al documentar.
+- La adquisición exact-tag [47982561125](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982561125) había superado su suite de tests; el paso de consulta externa seguía en ejecución.
+- La adquisición Lexemes diversificada [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485) seguía ejecutando consultas WDQS.
+
+No se atribuye la mejora de diversidad ni la cobertura regional hasta que los nuevos artefactos pasen su auditoría.

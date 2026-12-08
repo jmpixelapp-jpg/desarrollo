@@ -6,6 +6,153 @@
   "codeOwnership": "project-owned-importers-trainers-and-scoring",
   "sources": [
     {
+      "datasetId": "mot-voa-news",
+      "datasetUrl": "https://github.com/bltlab/mot/releases/tag/v1.11",
+      "verifiedRelease": "v1.11",
+      "releaseId": 217453338,
+      "sourceRepository": "https://github.com/bltlab/mot",
+      "use": "private auxiliary long-form news-document acquisition, development and training; not owned DATA-30 writing, gold labels or product runtime",
+      "status": "approved-cc-by-4.0-article-only-training",
+      "license": "CC BY 4.0",
+      "attributionRequired": true,
+      "attribution": "Voice of America article bylines and URLs; Multilingual Open Text by Chester Palen-Michel, June Kim and Constantine Lignos; cite Palen-Michel et al., LREC 2022.",
+      "allowedBaseLanguages": [
+        "bn",
+        "zh",
+        "el",
+        "en",
+        "fa",
+        "fr",
+        "id",
+        "ko",
+        "pt",
+        "ru",
+        "es",
+        "th",
+        "tr",
+        "uk",
+        "ur",
+        "vi"
+      ],
+      "exactAssetAllowlistCount": 16,
+      "articleOnly": true,
+      "assetAllowlist": {
+        "bn": {
+          "name": "ben_voabangla.tgz",
+          "iso6393": "ben",
+          "sizeBytes": 106095407
+        },
+        "zh": {
+          "name": "cmn_voachinese.tgz",
+          "iso6393": "cmn",
+          "sizeBytes": 757528067
+        },
+        "el": {
+          "name": "ell_gr_voanews.tgz",
+          "iso6393": "ell",
+          "sizeBytes": 43205160
+        },
+        "en": {
+          "name": "eng_voanews.tgz",
+          "iso6393": "eng",
+          "sizeBytes": 916062539
+        },
+        "fa": {
+          "name": "fas_ir_voanews.tgz",
+          "iso6393": "fas",
+          "sizeBytes": 384135156
+        },
+        "fr": {
+          "name": "fra_voaafrique.tgz",
+          "iso6393": "fra",
+          "sizeBytes": 118514957
+        },
+        "id": {
+          "name": "ind_voaindonesia.tgz",
+          "iso6393": "ind",
+          "sizeBytes": 287744924
+        },
+        "ko": {
+          "name": "kor_voakorea.tgz",
+          "iso6393": "kor",
+          "sizeBytes": 343095260
+        },
+        "pt": {
+          "name": "por_voaportugues.tgz",
+          "iso6393": "por",
+          "sizeBytes": 90729276
+        },
+        "ru": {
+          "name": "rus_golosameriki.tgz",
+          "iso6393": "rus",
+          "sizeBytes": 444157097
+        },
+        "es": {
+          "name": "spa_voanoticias.tgz",
+          "iso6393": "spa",
+          "sizeBytes": 158451847
+        },
+        "th": {
+          "name": "tha_voathai.tgz",
+          "iso6393": "tha",
+          "sizeBytes": 60610755
+        },
+        "tr": {
+          "name": "tur_voaturkce.tgz",
+          "iso6393": "tur",
+          "sizeBytes": 264239626
+        },
+        "uk": {
+          "name": "ukr_ukrainian_voanews.tgz",
+          "iso6393": "ukr",
+          "sizeBytes": 126059076
+        },
+        "ur": {
+          "name": "urd_urduvoa.tgz",
+          "iso6393": "urd",
+          "sizeBytes": 267439194
+        },
+        "vi": {
+          "name": "vie_voatiengviet.tgz",
+          "iso6393": "vie",
+          "sizeBytes": 356287673
+        }
+      },
+      "requires": [
+        "pin GitHub release ID 217453338 and tag v1.11; verify exact asset names and sizes against the official release API before download",
+        "download only one or more of the 16 allowlisted DATA-30 base-language assets; never download the full release by default",
+        "verify HTTPS GitHub release redirect hosts, exact byte count and local SHA-256 for every compressed asset",
+        "stream-read tar.gz members without extracting paths; reject traversal, absolute paths, links, special files and oversized JSON members",
+        "consume only JSON records with content_type exactly article; exclude photo, audio, video and all non-article snippets",
+        "require site_language to match the asset's ISO-639-3 code and the local 30-language catalog; do not infer regional variants",
+        "require HTTPS VOA article URL, title, paragraphs and a minimum useful text length; preserve author/byline, title, URL, publication date and collection attribution",
+        "retain CC BY 4.0 attribution to VOA and MOT authors and cite Palen-Michel et al. LREC 2022; disclose extraction, paragraph joining, filtering and deduplication",
+        "screen likely direct contact information; do not collect speaker identities, audio or demographic metadata",
+        "store raw and prepared text only in the ignored private ephemeral workspace; publish aggregate metrics only",
+        "never merge into DATA-30 original-writing inventory, human-gold labels, product corpus or runtime; no regional coverage inferred from base-language assets"
+      ],
+      "privacyPolicy": "article text only in private ephemeral workspace; exclude audio, speaker identifiers and demographic metadata; aggregate-only CI artifacts",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "acquisitionMode": "pinned-GitHub-release-asset-streaming-tar-reader",
+      "initialBatchLanguages": [
+        "bn",
+        "el",
+        "fr",
+        "ko",
+        "th"
+      ],
+      "initialBatchExpectedCompressedBytes": 671670539,
+      "datasetEvidence": {
+        "readmeUrl": "https://github.com/bltlab/mot/blob/v1.11/README.md",
+        "license": "CC BY 4.0",
+        "sourceMaterial": "Voice of America public-domain news material as declared by the MOT LREC 2022 paper and repository README",
+        "citation": "Palen-Michel, Kim and Lignos (2022), Multilingual Open Text Release 1: Public Domain News in 44 Languages, LREC 2022.",
+        "articleCountDescription": "Over 2.8 million news articles plus approximately 1 million snippets in the first paper release; v1.11 release lists 43 languages.",
+        "reviewAssurance": "assistant-ai-source-review-not-human-or-legal-certification"
+      }
+    },
+    {
       "datasetId": "wikimedia-wikisource",
       "datasetUrl": "https://wikisource.org/wiki/Main_Page",
       "use": "auxiliary multilingual document training only; never DATA-30 owned corpus",
@@ -932,4 +1079,4 @@
       "holdReason": "El rótulo ODC-BY de una ficha alojada no prueba los derechos de cada página rastreada ni equivale a una licencia individual para las 86 capturas de Common Crawl. Faltan procedencia por documento, revisión de términos Common Crawl, atribución, auditoría de PII/contenido sensible y curación que demuestre que el material sirve para el corpus previsto."
     }
   ]
-}
+}\n

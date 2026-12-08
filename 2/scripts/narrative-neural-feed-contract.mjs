@@ -64,7 +64,7 @@ async function loadMotRightsReview() {
   catch { fail("El manifiesto de revisión de derechos MOT no es JSON válido."); }
   if (review?.schemaVersion !== "1.0.0" || review.datasetId !== "mot-voa-news" ||
       review.release !== "v1.11" || review.licenseId !== "cc-by-4.0" ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/u.test(review.reviewedAt ?? "") || !canonical(review.reviewerReference) || !canonical(review.method) ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt ?? "") || !canonical(review.reviewerReference) || !canonical(review.method) ||
       !canonical(review.provider) || !canonical(review.title) || !canonical(review.authorOrRightsholder) ||
       !canonical(review.jurisdiction) || !isHttps(review.evidenceUrl) || !isRecord(review.permissions) ||
       review.permissions.download !== true || review.permissions.storage !== true ||

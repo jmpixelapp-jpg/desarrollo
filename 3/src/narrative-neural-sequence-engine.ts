@@ -307,6 +307,32 @@ function softmax(logits: readonly number[]): number[] {
   const sum = exps.reduce((a,b)=>a+b,0) || 1;
   return exps.map(x=>x/sum);
 }
+/**
+ * Removes the class-prior distortion introduced by weighted cross-entropy.
+ * Training keeps weighted loss; inference and calibration recover the
+ * unweighted posterior by subtracting log(classWeight) from each logit.
+ */
+export function correctClassWeightedProbabilities(
+  labels: readonly string[],
+  logits: readonly number[],
+  task: NarrativeNeuralTask,
+  classLossWeights: Readonly<Record<string, number>>
+): readonly number[] {
+  invariant(Array.isArray(labels) && labels.length > 1 && labels.length === logits.length &&
+    labels.every(label => typeof label === "string" && label.length > 0 && label.trim() === label) &&
+    new Set(labels).size === labels.length && logits.every(Number.isFinite) &&
+    classLossWeights && typeof classLossWeights === "object",
+    "Logits, etiquetas o pesos de clase inválidos.");
+  const corrected = logits.map((logit, index) => {
+    const key = task + ":" + labels[index]!;
+    const weight = classLossWeights[key];
+    invariant(typeof weight === "number" && Number.isFinite(weight) && weight > 0,
+      "Peso de clase ausente o inválido para " + key + ".");
+    return logit - Math.log(weight);
+  });
+  return Object.freeze(softmax(corrected));
+}
+
 function freeze<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
     Object.freeze(value);
@@ -543,7 +569,8 @@ export class NarrativeNeuralSequenceEngine {
     for(let i=0;i<examples.length;i+=1){
       const ex=examples[i]!, head=heads[ex.task]!;
       const states=thisForward(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
-      const probs=softmax(head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)));
+      const probs=correctClassWeightedProbabilities(head.labels,
+        head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)),task,classLossWeights);
       const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
       if(matched) correct+=1;
       const stats=trainingAccuracyByTask[ex.task]??{examples:0,correct:0,accuracy:0};
@@ -685,7 +712,9 @@ export class NarrativeNeuralSequenceEngine {
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
-    const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)));
+    const probabilities=correctClassWeightedProbabilities(head.labels,
+      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)),
+      task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
@@ -755,7 +784,9 @@ export class NarrativeNeuralSequenceEngine {
     const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");
     const vectors=tokenize(text,this.#artifact.maxTokens).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
     const state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
-    const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)));
+    const probabilities=correctClassWeightedProbabilities(head.labels,
+      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)),
+      task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
     const decisionThreshold=this.#artifact.decisionThresholds?.[task] ?? 0.5;

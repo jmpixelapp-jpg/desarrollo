@@ -143,6 +143,7 @@ function trainOne(features, target, model, learningRate, sampleWeight = 1) {
   const { embed, w1, b1, w2, b2, classCount } = model;
   const delta2 = out.probabilities;
   delta2[target] -= 1;
+  if (sampleWeight !== 1) for (let c = 0; c < classCount; c += 1) delta2[c] *= sampleWeight;
   const deltaH = new Float32Array(HIDDEN_DIM);
   for (let j = 0; j < HIDDEN_DIM; j += 1) {
     let sum = 0;
@@ -308,8 +309,11 @@ export async function trainMassiveIntentHead({
   const data=await loadTypedDataset(inputPath,meta);
   let model=initializeModel(meta.intentLabels.length,seed);
   model.locales=meta.locales;
+  model.intentLabels=meta.intentLabels;
   const trainIndices=[];
-  for(let i=0;i<meta.total;i+=1) if(data.splits[i]===0) trainIndices.push(i);
+  const trainClassCounts=new Array(meta.intentLabels.length).fill(0);
+  for(let i=0;i<meta.total;i+=1) if(data.splits[i]===0){trainIndices.push(i);trainClassCounts[data.labels[i]]+=1;}
+  const classWeights=deriveClassWeights(trainClassCounts,0.5,4);
   let bestModel=null, bestValidation=null, bestEpoch=0, staleEpochs=0;
   const validationHistory=[];
   let epochsCompleted=0;
@@ -355,7 +359,7 @@ export async function trainMassiveIntentHead({
     sourceDataset:"amazon-massive", sourceVersion:"1.1", sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION, vocabSize:VOCAB_SIZE, featureLimit:FEATURE_LIMIT,
     embeddingDim:EMBEDDING_DIM, hiddenDim:HIDDEN_DIM, intentLabels:meta.intentLabels, locales:meta.locales,
-    parameters:{embed:Array.from(model.embed),w1:Array.from(model.w1),b1:Array.from(model.b1),w2:Array.from(model.w2),b2:Array.from(model.b2)}
+    parameters:{classCount:model.classCount,embed:Array.from(model.embed),w1:Array.from(model.w1),b1:Array.from(model.b1),w2:Array.from(model.w2),b2:Array.from(model.b2)}
   };
   const modelBytes=JSON.stringify(modelArtifact);
   await writeFile(modelPath,modelBytes+"\n",{flag:"wx",mode:0o600});

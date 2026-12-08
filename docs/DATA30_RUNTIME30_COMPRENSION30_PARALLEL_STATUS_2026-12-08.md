@@ -69,7 +69,7 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 - #47963465224: al último sondeo, seguía `in_progress`; el único job había completado compilaciones, auditorías y suites de Áreas 1 y 2, y había avanzado por la suite de Área 3 hasta la limpieza final. El estado de la ejecución no se declara exitoso hasta que GitHub publique `completed / success`.
 - #47960493717: permanece `in_progress` desde 01:12 UTC; el endpoint de logs devuelve `BlobNotFound`. Se mantiene sin cancelar ni reiniciar porque no existe evidencia concluyente de fallo.
 - COMPRENSIÓN-30 #47963465091: el artefacto `comprension30-neural-training-report` (7.940 bytes) está disponible hasta 2026-12-22; el informe sigue declarando `externalExamples=0`, por lo que sus métricas pertenecen a weak labels y no a corpus externo.
-- La rama de entrenamiento RUNTIME-30 tiene 44 commits exclusivos y está 52 commits detrás de `main`; no se fusiona automáticamente. Requiere una PR de integración revisada por su divergencia.
+- La rama de entrenamiento RUNTIME-30 tiene 44 commits exclusivos y está 54 commits detrás de `main`; no se fusiona automáticamente. Requiere una PR de integración revisada por su divergencia.
 - Esta actualización solo modifica esta bitácora en la PR documental #509; no modifica `2/` ni datos privados.
 
 
@@ -79,3 +79,13 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 - Suites: Área 1 = 2.445 + 9; Área 2 = 1.315; Área 3 = 2.985; integración transversal = 34. Total agregado = 6.788 aprobadas, 0 fallos, 0 canceladas y 0 omitidas.
 - La suite de integración confirma el paso de textos canónicos de RUNTIME-30 a los analizadores de contexto de COMPRENSIÓN-30 para los 30 idiomas base y preserva el estado de revisión/ambigüedad. No demuestra que se hayan entrenado las 97 variantes ni sustituye una validación gold humana.
 - El pipeline privado RUNTIME-30 #47960493717 sigue independiente y sin conclusión terminal; no se debe atribuir a este run de integración el entrenamiento externo.
+
+
+## Actualización operativa — 2026-12-08 01:39 UTC
+
+- Revalidado el inventario de `main`: 141 registros de fuentes, con 30 valores distintos de `languageBase`. Distribución: en 15, zh 9, es 8, pt 8, fr 7, de 7, ja 6, it 5, ko 5, ar 4, ru 4, nl 4, hi 4, bn 4, ur 4, pl 4, fa 4, vi 4, he 4, uk 4, th 4, ta 4, sv 3, cs 3, no 3, tr 2, id 2, el 2, ro 2, da 2. Esto acredita amplitud del inventario, no descarga ni entrenamiento de cada registro.
+- Se mantiene la distinción entre inventario `main` (141) y la ejecución de entrenamiento real previa en rama de trabajo (144). No se fuerza equivalencia ni se atribuye a `main` el resultado de esa rama.
+- Reconsultado #47960493717: continúa `in_progress`, sin cambio desde `2026-12-08T01:12:01Z`; el job 147121310263 sigue en el paso de adquisición/recuperación de checkpoints. La recuperación de logs vuelve a responder `BlobNotFound`; el run no publica artefactos. No se cancela mientras no haya un estado terminal.
+- La rama `work/runtime30-add-portuguese-public-domain-work-2026-12-07` ahora aparece divergida: 44 commits por delante y 54 por detrás de `main`. Se bloquea la fusión directa; antes se requiere revisión por commit y selección de cambios sin pisar trabajo concurrente.
+- El módulo `runtime30-private-checkpoint-store.mjs` cifra los bundles con AES-256-GCM y verifica que el destino GitHub sea privado, pero la ejecución sigue sin demostrar un ciclo durable pull → train → push → pull. La configuración de secretos no se puede inspeccionar mediante la integración disponible ni inferir a partir de logs vacíos. El propietario debe configurarlos en Settings → Secrets and variables → Actions; GitHub cifra los secretos antes de almacenarlos y exige permisos adecuados para su creación mediante API.
+- Esta actualización es documental en la PR #509; no modifica carpetas `1/`, `2/` o `3/`, ni datos privados.

@@ -103,8 +103,18 @@ export function extractNarrativeSpans(text) {
   for (const match of blocks) {
     const block = match[0];
     for (const span of splitLongBlock(block)) {
-      const offset = text.indexOf(span.text, sourceCursor);
-      if (offset < 0) fail("no se pudo resolver un fragmento contra su texto de origen.");
+      // splitLongBlock offsets are UTF-16 offsets relative to this exact block.
+      // Prefer that provenance-preserving coordinate; text.indexOf alone can
+      // fail for repeated text or normalization-sensitive Unicode sequences.
+      const candidate = match.index + span.offset;
+      let offset = candidate >= sourceCursor &&
+        text.slice(candidate, candidate + span.text.length) === span.text
+        ? candidate
+        : text.indexOf(span.text, sourceCursor);
+      if (offset < sourceCursor || offset < 0 ||
+          text.slice(offset, offset + span.text.length) !== span.text) {
+        fail("no se pudo resolver un fragmento contra su texto de origen.");
+      }
       spans.push({ text: span.text, offset });
       sourceCursor = offset + span.text.length;
     }

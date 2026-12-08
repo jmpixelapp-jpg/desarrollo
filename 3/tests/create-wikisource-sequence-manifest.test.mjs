@@ -64,6 +64,22 @@ test("creates a train-only sequence manifest with per-work privacy reviews and n
   assert.equal(serialized.includes(records[1].text), false);
 });
 
+test("accepts page-declared CC BY-SA 3.0 beside CC BY-SA 4.0 and records contact redactions", () => {
+  const first = record(1);
+  first.contactRedactions = { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 };
+  const second = record(2);
+  second.license = "cc-by-sa-3.0";
+  second.wikisource.transcriptionLicense = "cc-by-sa-3.0";
+  second.wikisource.reviewedSourcePin.expectedTranscriptionLicenseId = "cc-by-sa-3.0";
+  second.contactRedactions = { emailMatches: 1, phoneLikeMatches: 2, totalMatches: 3 };
+  const manifest = createWikisourceSequenceManifest([first, second], "2026-12-08T12:00:00.000Z");
+  assert.equal(manifest.records.length, 2);
+  assert.equal(manifest.privacyReviews[1].redactedEmailMatches, 1);
+  assert.equal(manifest.privacyReviews[1].redactedPhoneLikeMatches, 2);
+  assert.equal(manifest.privacyReviews[1].redactedContactMatches, 3);
+  assert.match(manifest.privacyReviews[1].reviewBasis, /3 patrones numéricos\/de contacto/u);
+});
+
 test("rejects a source record containing a direct email address or phone number", () => {
   assert.throws(() => createWikisourceSequenceManifest([
     record(1, "Historical text with contact person at reader@example.org and additional narrative context."),

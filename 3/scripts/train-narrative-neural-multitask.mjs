@@ -217,7 +217,7 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"harmonic-mean-macro-balanced-accuracy-and-macro-F1; balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro-positive-F2 over tasks with at least five calibration positives; macro-task-balanced-F1 and macro-positive-recall tie-breakers, then macro-task-balanced-accuracy, macro-task-F1, macro-task-accuracy and micro-accuracy",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   positiveThresholdCalibration:{objective:selected.thresholdCalibration.report.objective,minPositiveSupport:selected.thresholdCalibration.report.minPositiveSupport,byTask:selected.thresholdCalibration.report.byTask,thresholds:model.training.positiveDecisionThresholds},
   selectedCalibrationScore:selected.calibrationScore,

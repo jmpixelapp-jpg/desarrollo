@@ -11,7 +11,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/in
 
 test("rejects quotation speakers that are not verified person coreference clusters", () => {
   const text = "“Hello.”";
-  const valid = "QUOTE\\tQ1\\t0\\t0\\t0\\t0\\t“Hello.”\\nATTRIB\\tQ1\\tAlice-1";
+  const valid = "QUOTE\tQ1\t0\t0\t0\t0\t“Hello.”\nATTRIB\tQ1\tAlice-1";
   const parsed = parseLitBankQuotationAttributions(valid, text, new Set(["Alice-1"]));
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].speakerId, "Alice-1");

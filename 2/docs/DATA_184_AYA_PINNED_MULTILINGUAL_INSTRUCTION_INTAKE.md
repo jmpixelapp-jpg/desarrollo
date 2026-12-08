@@ -2,7 +2,7 @@
 
 **Fecha:** 7 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** adaptador, política source-specific, esquema de preparación y pruebas unitarias añadidos; adquisición real pendiente de ejecutar en runner conectado.
+**Estado:** adaptador, política source-specific, preparación y pruebas implementados; adquisición real completada en CI #47947731748: 79.918 pares en 26/30 idiomas base. No se ejecutó entrenamiento neuronal.
 
 ## Objetivo
 

@@ -58,6 +58,48 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("isolates recurrent continuity context across translations sharing one work id",()=>{
+  const parallelLocales=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {
+      ...example("shared-es-"+task,task,"class-a"),
+      text:"Texto español del capítulo inicial: "+task,
+      provenance:{...example("tmp-es-"+task,task,"class-a").provenance,workId:"shared-translated-work"},
+      continuity:{continuityId:"shared-translated-work",sequenceIndex:0}
+    },
+    {
+      ...example("shared-es-next-"+task,task,"class-b"),
+      text:"Texto español del capítulo siguiente: "+task,
+      provenance:{...example("tmp-es-next-"+task,task,"class-b").provenance,workId:"shared-translated-work"},
+      continuity:{continuityId:"shared-translated-work",sequenceIndex:1}
+    },
+    {
+      ...example("shared-pt-"+task,task,"class-a"),
+      text:"Texto português do capítulo inicial: "+task,
+      language:"pt",variant:"pt-BR",
+      provenance:{...example("tmp-pt-"+task,task,"class-a").provenance,workId:"shared-translated-work"},
+      continuity:{continuityId:"shared-translated-work",sequenceIndex:0}
+    },
+    {
+      ...example("shared-pt-next-"+task,task,"class-b"),
+      text:"Texto português do capítulo seguinte: "+task,
+      language:"pt",variant:"pt-BR",
+      provenance:{...example("tmp-pt-next-"+task,task,"class-b").provenance,workId:"shared-translated-work"},
+      continuity:{continuityId:"shared-translated-work",sequenceIndex:1}
+    }
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train(parallelLocales,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:8821
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,2);
+  assert.equal(report.continuityExamples,32);
+  // Eight task-labelled spans from the preceding chapter are available only
+  // within each locale; the other translation must not double the context.
+  assert.equal(report.maximumContinuityDepth,9);
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("pt","pt-BR"),true);
+});
+
 test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
   const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:7},(_,index)=>example(task+"-absent-"+index,task,"signal-absent")),

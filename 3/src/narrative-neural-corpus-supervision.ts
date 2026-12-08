@@ -80,7 +80,7 @@ function selectCalibrationDocuments<T extends Area2SplitDocument>(
     const candidates=ordered.filter(document=>!selected.has(document.documentId));
     const ranked=candidates.map(document=>{
       const signals=TASKS.filter(task=>typeof document.text==="string"&&hasSignal(task,document.text!));
-      const safe=signals.every(task=>(positiveCounts.get(task)??0)<2||(remainingCounts.get(task)??0)>1);
+      const safe=signals.every(task=>(positiveCounts.get(task)??0)>=2&&(remainingCounts.get(task)??0)>1);
       const gain=signals.reduce((sum,task)=>{
         const count=positiveCounts.get(task)??0;
         return count>=2&&!calibrationCovered.has(task)?sum+1/count:sum;
@@ -88,8 +88,12 @@ function selectCalibrationDocuments<T extends Area2SplitDocument>(
       return {document,signals,safe,gain,rank:rank(document)};
     }).filter(candidate=>candidate.safe)
       .sort((a,b)=>b.gain-a.gain||a.rank-b.rank);
-    const chosen=ranked[0]??candidates.map(document=>({document,rank:rank(document)}))
-      .sort((a,b)=>a.rank-b.rank)[0];
+    const fallback=candidates.map(document=>{
+      const signals=TASKS.filter(task=>typeof document.text==="string"&&hasSignal(task,document.text!));
+      const risk=signals.filter(task=>(positiveCounts.get(task)??0)<2||(remainingCounts.get(task)??0)<=1).length;
+      return {document,signals,risk,rank:rank(document)};
+    }).sort((a,b)=>a.risk-b.risk||a.rank-b.rank)[0];
+    const chosen=ranked[0]??fallback;
     if(!chosen)break;
     selected.add(chosen.document.documentId);
     const signals="signals" in chosen?chosen.signals:[];

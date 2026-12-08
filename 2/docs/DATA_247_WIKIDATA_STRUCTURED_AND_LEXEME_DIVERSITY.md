@@ -63,22 +63,16 @@ Se cambió la consulta de Lexemes para seleccionar hasta 300 entradas distintas 
 El artefacto 47981834914 sigue siendo la línea base anterior (1.208 entradas únicas). La mejora solo se declarará confirmada después de comparar el nuevo artefacto y sus métricas por idioma.
 
 
-## Actualización — corrección detectada por la suite global
+## Actualización — 2026-12-08: regresión BCP-47 detectada y corregida
 
-La ejecución de preentrenamiento [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) ejecutó 1.340 pruebas: 1.339 pasaron y una falló al importar el módulo de adquisición de etiquetas BCP-47. La simplificación de consulta había retirado la variable de descripción, pero quedó una referencia residual en el texto de procedencia. Se eliminó esa referencia y se alineó el nombre de fuente del manifiesto a etiquetas RDF solamente.
+La ejecución [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) ejecutó 1.340 pruebas: 1.339 pasaron y el módulo de test BCP-47 falló al importarse. La segunda ejecución [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104) expuso la causa: expresiones regulares SPARQL mal escapadas (`SyntaxError: Invalid regular expression`). Se sustituyeron por comprobaciones literales para validar los tags exactos, el límite de resultados y la ausencia de join de descripciones.
 
-- Corrección: commit `4e3a4c1429d5b4c95bbd1980917b8ab6b2cd21f6`.
-- Ajuste de metadatos: commit `2700b17af03a6ea9dc9ef027f916e8f23f4c70a5`.
-- Nueva ejecución conjunta: [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104), activa al documentar.
-- La adquisición exact-tag [47982561125](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982561125) había superado su suite de tests; el paso de consulta externa seguía en ejecución.
-- La adquisición Lexemes diversificada [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485) seguía ejecutando consultas WDQS.
+También se eliminó la referencia residual a descripciones en la procedencia de registros y se alineó el manifiesto a etiquetas RDF solamente.
 
-No se atribuye la mejora de diversidad ni la cobertura regional hasta que los nuevos artefactos pasen su auditoría.
+- Corrección de procedencia: `4e3a4c1429d5b4c95bbd1980917b8ab6b2cd21f6`.
+- Metadatos de fuente: `2700b17af03a6ea9dc9ef027f916e8f23f4c70a5`.
+- Aserciones de test: `33bb65b784b56b5b3d2c225a60b17552f756ef6a` y `0dd3a27ffa992415a9c66a185571a8aec29420ae`.
+- Preentrenamiento lanzado sobre la corrección: [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104). Falló antes de descargar fuentes por el test; el nuevo commit de test requiere una ejecución posterior.
+- La adquisición exact-tag [47982561125](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982561125) había pasado sus pruebas, pero la consulta externa seguía en ejecución. Lexemes diversificado [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485) seguía consultando WDQS.
 
-### Segunda regresión en el test y corrección
-
-La ejecución posterior [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104) volvió a fallar antes de adquisición: el test BCP-47 contenía expresiones regulares mal escapadas (SyntaxError: Invalid regular expression). Se sustituyeron esas aserciones por comprobaciones literales de las cadenas SPARQL, manteniendo la validación del límite y la ausencia del join de descripciones.
-
-- Correcciones de test: commits `33bb65b784b56b5b3d2c225a60b17552f756ef6a` y `0dd3a27ffa992415a9c66a185571a8aec29420ae`.
-- Nueva ejecución automática de tests y preentrenamiento: se espera el workflow disparado por el último commit.
-- No se considera validada la corrección hasta que la suite completa vuelva a pasar.
+No se declara validada la suite corregida, la mejora de diversidad ni la cobertura regional hasta que las ejecuciones y artefactos correspondientes pasen sus auditorías.

@@ -113,3 +113,34 @@ test("expands positive memory, causal and coherence cues across major language f
   assert.equal(hasNarrativeWeakSignal("coherence", "No obstante, continuaron; posteriormente volvieron."), true);
   assert.equal(hasNarrativeWeakSignal("coherence", "Тем не менее, они продолжили; впоследствии вернулись."), true);
 });
+
+
+test("stratifies rare memory and causal positives into calibration without consuming the test holdout",()=>{
+  const docs=Array.from({length:20},(_,i)=>({
+    documentId:"strat-"+i,sourceId:"strat-source-"+i,baseLanguage:"en",variantTag:"en-US",
+    partition:"development",
+    text:i<7?"She remembered the promise.":i<14?"Because the bridge collapsed, they turned back.":"The road was quiet."
+  }));
+  docs.push({documentId:"strat-test",sourceId:"strat-test-source",baseLanguage:"en",variantTag:"en-US",
+    partition:"test",text:"He remembered everything because he was there."});
+  const split=rebalanceArea2OriginalWritingSplits(docs);
+  const calibration=split.filter(x=>x.partition==="validation");
+  const training=split.filter(x=>x.partition==="development");
+  const testRows=split.filter(x=>x.partition==="test");
+  assert.equal(calibration.length,4);
+  assert.ok(calibration.some(x=>hasNarrativeWeakSignal("memory",x.text)));
+  assert.ok(calibration.some(x=>hasNarrativeWeakSignal("causal",x.text)));
+  assert.ok(training.some(x=>hasNarrativeWeakSignal("memory",x.text)));
+  assert.ok(training.some(x=>hasNarrativeWeakSignal("causal",x.text)));
+  assert.ok(training.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length>=5);
+  assert.ok(training.filter(x=>hasNarrativeWeakSignal("causal",x.text)).length>=5);
+  assert.equal(testRows.length,1);
+  assert.equal(testRows[0].documentId,"strat-test");
+});
+
+test("calibration stratification is deterministic when original text is unavailable",()=>{
+  const docs=Array.from({length:12},(_,i)=>({
+    documentId:"no-text-"+i,sourceId:"no-text-source-"+i,baseLanguage:"en",variantTag:"en-US",partition:"development"
+  }));
+  assert.deepEqual(rebalanceArea2OriginalWritingSplits(docs),rebalanceArea2OriginalWritingSplits(docs));
+});

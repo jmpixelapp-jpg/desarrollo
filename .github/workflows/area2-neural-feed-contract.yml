@@ -1,0 +1,49 @@
+name: "DATA-30 — narrative neural feed contract"
+
+on:
+  push:
+    branches: [main, feature/data30-massive-training-integration-test-20261208]
+    paths:
+      - ".github/workflows/area2-neural-feed-contract.yml"
+      - "2/package.json"
+      - "2/scripts/narrative-neural-feed-contract.mjs"
+      - "2/scripts/export-narrative-neural-feed.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "2/data/external-training-sources/mot-neural-rights-review.json"
+      - "2/tests/narrative-neural-feed.test.mjs"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/area2-neural-feed-contract.yml"
+      - "2/package.json"
+      - "2/scripts/narrative-neural-feed-contract.mjs"
+      - "2/scripts/export-narrative-neural-feed.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "2/data/external-training-sources/mot-neural-rights-review.json"
+      - "2/tests/narrative-neural-feed.test.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-neural-feed-contract-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate assistant-reviewed narrative feed contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Run focused feed contract tests
+        run: npm --prefix 2 run test:narrative-neural-feed

@@ -2,7 +2,7 @@ name: DATA-148 — assistant-reviewed multilingual public Wikisource seed
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/data30-massive-training-integration-test-20261208]
     paths:
       - ".github/workflows/area2-wikisource-public-seed.yml"
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
@@ -10,19 +10,24 @@ on:
       - "2/scripts/run-wikisource-pinned-public-seed.mjs"
       - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
       - "2/data/external-training-sources/registry.json"
+      - "2/scripts/acquire-mot-public-domain-news.py"
+      - "2/scripts/train-mot-voa-profiles.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/tests/acquire-mot-public-domain-news.test.mjs"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: area2-wikisource-public-seed
+  group: area2-wikisource-public-seed-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: 2
@@ -33,12 +38,42 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22.13"
+      - name: Set up Python for MOT acquisition
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Create private ephemeral staging
         run: |
           mkdir -p .private-training-corpus
           chmod 700 .private-training-corpus
       - name: Test multi-page pinning and privacy safeguards
         run: node --test tests/run-wikisource-pinned-public-seed.test.mjs
+      - name: Test MOT tar reader and CC BY source-policy fixtures
+        run: |
+          python3 scripts/acquire-mot-public-domain-news.py --self-test
+          node --test tests/acquire-mot-public-domain-news.test.mjs
+      - name: Acquire pinned MOT v1.11 VOA articles without credentials
+        env:
+          MOT_RAW: .private-training-corpus/mot-voa-news/v1.11/raw-training.jsonl
+          MOT_ACQUISITION_REPORT: ${{ runner.temp }}/mot-acquisition-report.json
+        run: python3 scripts/acquire-mot-public-domain-news.py --languages "bn,el,fr,ko,th" --output "$MOT_RAW" --report "$MOT_ACQUISITION_REPORT"
+      - name: Prepare CC BY records and train private MOT auxiliary profiles
+        env:
+          MOT_RAW: .private-training-corpus/mot-voa-news/v1.11/raw-training.jsonl
+          MOT_ACQUISITION_REPORT: ${{ runner.temp }}/mot-acquisition-report.json
+          MOT_TRAINING_REPORT: ${{ runner.temp }}/mot-training-report.json
+        run: node scripts/train-mot-voa-profiles.mjs --input "$MOT_RAW" --acquisition-report "$MOT_ACQUISITION_REPORT" --report-output "$MOT_TRAINING_REPORT"
+      - name: Publish aggregate-only MOT acquisition and training report
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-mot-v1.11-aggregate-training-report
+          path: ${{ runner.temp }}/mot-training-report.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
+      - name: Remove private MOT source text, prepared records and model
+        if: always()
+        run: rm -rf .private-training-corpus/mot-voa-news
       - name: Download and prepare only exact AI-reviewed revisions
         run: |
           node scripts/run-wikisource-pinned-public-seed.mjs \

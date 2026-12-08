@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/area2-public-massive-acquisition-20261208
+      - feature/data30-massive-training-integration-test-20261208
     paths:
       - ".github/workflows/area2-massive-1.1-public-acquisition.yml"
       - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
@@ -31,16 +32,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: area2-massive-public-acquisition
+  group: area2-massive-public-acquisition-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 91 # Re-run the full held-out experiment after class-balanced training changes
+    timeout-minutes: 91
     defaults:
       run:
-        working-directory: 2
+        working-directory: "2"
     steps:
       - name: Checkout public project code
         uses: actions/checkout@v4
@@ -50,7 +51,7 @@ jobs:
           node-version: "22.13"
       - name: Verify source-intake unit tests
         run: node --test tests/acquire-massive-1.1-auxiliary.test.mjs
-      - name: Test auxiliary neural head feature extraction
+      - name: Test auxiliary neural head feature extraction and end-to-end trainer
         run: node --test tests/train-massive-intent-neural-head.test.mjs
       - name: Download public MASSIVE 1.1, prepare exact 29 locales and verify annotations
         run: npm run acquire:massive-1.1

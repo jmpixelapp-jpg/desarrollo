@@ -73,3 +73,14 @@ La siguiente capa de integración de Área 2 debe exportar un paquete JSONL vers
 ## 7. Próximo paso verificable
 
 Implementar dentro de `2/src` y `2/scripts` el esquema/validador/exportador del paquete de supervisión, junto con pruebas automatizadas en `2/tests`. Antes de integrar, contrastar los campos exactos con la versión actual del tipo `NarrativeNeuralExample` y con el validador de derechos de Área 3. Mantener esta implementación aislada en Área 2.
+
+
+## Resultado de ejecución 2026-12-08 — entrenamiento real completado, no producción
+
+La ejecución PR 48002116836 entrenó las ocho cabezas de la RNN Elman/BPTT. Se usaron 3.954 ejemplos DATA-77 para train, 1.496 para calibration y 10.368 para test; además 298 anotaciones LitBank source-annotation, train-only, de una sola obra. El test DATA-77 permaneció aislado.
+
+Aunque el informe registra 30/30 idiomas y 97/97 tags, esa cobertura se basa en weak supervision léxica/estructural. No es gold humano ni demuestra comprensión narrativa. El test obtuvo 84,28 % accuracy, pero macro-F1 promedio por tarea 48,68 % y balanced accuracy macro 50,49 %. Memory, temporal, causal y coherence no predijeron positivos; la clase negativa domina. El modelo queda explícitamente no elegible para producción.
+
+La prioridad cambia de aumentar accuracy global a equilibrar señales positivas, ampliar anotaciones narrativas externas por obra y validar fuera de distribución. LitBank solo aporta cuatro tareas y una obra; no hay test externo LitBank. Los nuevos corpus MOT/Tatoeba son auxiliares y no deben etiquetarse como narrativa gold.
+
+El contrato/exportador DATA-30 de carpeta 2 prepara la integración futura: anotaciones con evidencia exacta, revisión declarada del asistente, rights manifest por capa, idioma/tag exacto, continuidad y partición determinista por obra. No se modificó carpeta 3.

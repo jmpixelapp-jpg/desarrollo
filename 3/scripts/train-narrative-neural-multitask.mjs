@@ -3,7 +3,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
-import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits, hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
+import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
@@ -51,7 +52,11 @@ for(const shard of shards){
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
-const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
+const projectExamplesBase=splitDocs.flatMap(annotateArea2OriginalWriting);
+const projectAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(projectExamplesBase,{
+  windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal
+});
+const projectExamples=projectAugmentation.examples;
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
@@ -105,39 +110,94 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on class-imbalance experiments rather than
-// confounding epoch count with loss weighting. Every candidate gets four epochs;
-// the calibration partition selects the exponent, never the held-out test.
 const candidateEpochs=[2,2,2];
-const candidateClassLossWeightExponents=[1.0,1.5,2.0];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
 if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
-const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,index)=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,classLossWeightExponent
+const configs=[0.85,1.0,1.25].map(classLossWeightExponent=>({
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:2,learningRate:0.025,seed:3012026,
+  classLossWeightExponent,classLossWeightMaxRatio:50
 }));
 const candidates=[];let selected;
 for(const config of configs){
-  const candidate=NarrativeNeuralSequenceEngine.train(training,config);
+  const trainedCandidate=NarrativeNeuralSequenceEngine.train(training,config);
+  const thresholdCalibration=trainedCandidate.calibratePositiveDecisionThresholds(calibrationSupported,{minPositiveSupport:5});
+  const candidate=thresholdCalibration.engine;
   const metrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,metrics,calibrationScore});
+  candidates.push({config,metrics,calibrationScore,thresholdCalibration});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
-    selected={engine:candidate,metrics,calibrationScore,config};
+    selected={engine:candidate,metrics,calibrationScore,config,thresholdCalibration};
   }
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
-const preThresholdCalibrationMetrics=selected.metrics;
-const engine=selected.engine.calibrateDecisionThresholds(calibrationSupported);
-const thresholdFitCalibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
+const engine=selected.engine;
+const calibrationMetrics=selected.metrics;
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const model=engine.exportArtifact();
+const externalSourceManifestsByWork=new Map();
+for(const example of externalExamples){
+  const rights=example.rightsManifest;
+  const key=JSON.stringify([example.provenance.sourceId,example.provenance.workId]);
+  let summary=externalSourceManifestsByWork.get(key);
+  if(!summary){
+    summary={
+      sourceId:example.provenance.sourceId,workId:example.provenance.workId,
+      provider:rights.provider,title:rights.title,titles:[],
+      authorOrRightsholder:rights.authorOrRightsholder,
+      sourceUrl:rights.sourceUrl,sourceUrls:[],sourceRecordKeys:new Set(),sourceRecordCount:0,sourcePins:[],
+      release:rights.release,textLicenseId:rights.textLicenseId,
+      annotationLicenseId:rights.annotationLicenseId,jurisdiction:rights.jurisdiction,
+      checksumsSha256:[],attributionRequired:rights.attributionRequired,
+      attributionTexts:[],attributionText:"",
+      privacyReviewMethod:rights.privacyReview.method,
+      privacyReviewAssurance:rights.privacyReview.assurance??null,
+      privacyReviewConfidence:rights.privacyReview.confidence??null,
+      privacyReviewBasis:rights.privacyReview.reviewBasis??null,
+      rightsLayers:rights.rightsLayers.map(layer=>({
+        layer:layer.layer,licenseId:layer.licenseId,
+        attributionRequired:layer.attributionRequired===true,
+        shareAlikeRequired:layer.shareAlikeRequired===true,
+        evidenceUrl:layer.evidenceUrl??null,
+        rightsReviewEvidenceUrl:layer.rightsReview?.evidenceUrl??null,
+        rightsReviewerType:layer.rightsReview?.reviewerType??null,
+        rightsReviewAssurance:layer.rightsReview?.assurance??null,
+        rightsReviewConfidence:layer.rightsReview?.confidence??null,
+        rightsReviewBasis:layer.rightsReview?.reviewBasis??null,
+        platformEvidenceUrl:layer.platformVerification?.evidenceUrl??null,
+        ownershipEvidenceUrl:layer.ownershipAttestation?.evidenceUrl??null,
+        evidenceVerified:layer.platformVerification?.status==="exact-match" ||
+          layer.rightsReview?.status==="approved" || layer.ownershipAttestation?.status==="project-owned"
+      })),
+      annotationMethod:example.annotationProvenance.method
+    };
+    externalSourceManifestsByWork.set(key,summary);
+  }
+  const sourceRecordId=example.provenance.sourceRecordId;
+  if(typeof sourceRecordId!=="string"||!sourceRecordId)throw new Error("External source record identity missing from report.");
+  if(!summary.sourceRecordKeys.has(sourceRecordId)){
+    summary.sourceRecordKeys.add(sourceRecordId);
+    if(!summary.sourceUrls.includes(rights.sourceUrl))summary.sourceUrls.push(rights.sourceUrl);
+    summary.titles.push(rights.title);
+    summary.checksumsSha256.push(rights.checksumSha256);
+    summary.sourceRecordCount+=1;
+    const transcription=rights.rightsLayers.find(layer=>layer.layer==="transcription");
+    const pin=transcription?.platformVerification;
+    summary.sourcePins.push({
+      sourceUrl:rights.sourceUrl,title:rights.title,evidenceUrl:pin?.evidenceUrl,
+      pageId:pin?.pageId,revisionId:pin?.revisionId,licenseId:pin?.licenseId,
+      status:pin?.status,method:pin?.method
+    });
+    if(rights.attributionText)summary.attributionTexts.push(rights.attributionText);
+    summary.attributionText=summary.attributionTexts.join(" | ");
+  }
+}
+const externalSourceManifests=[...externalSourceManifestsByWork.values()].map(({sourceRecordKeys,...summary})=>summary);
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
@@ -149,35 +209,27 @@ const report={
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalExamplesBySplit:externalExamples.reduce((counts,x)=>{counts[x.provenance.split]=(counts[x.provenance.split]??0)+1;return counts;},{}),
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
-  externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId]),{
-    sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
-    title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,
-    sourceUrl:x.rightsManifest.sourceUrl,release:x.rightsManifest.release,
-    textLicenseId:x.rightsManifest.textLicenseId,annotationLicenseId:x.rightsManifest.annotationLicenseId,
-    checksumSha256:x.rightsManifest.checksumSha256,attributionRequired:x.rightsManifest.attributionRequired,
-    attributionText:x.rightsManifest.attributionText,privacyReviewMethod:x.rightsManifest.privacyReview.method,
-    annotationMethod:x.annotationProvenance.method
-  }])).values()],
+  externalSourceManifests,
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; final test partition preserved unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; final test partition preserved unchanged; positive project-original evidence windows augment train only",
   trainingDocuments:new Set(training.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  trainingEvidenceWindowExamples:projectAugmentation.addedExamples,
+  trainingEvidenceWindowsByTask:projectAugmentation.byTask,
+  trainingEvidenceWindowPolicy:projectAugmentation.policy,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"harmonic-mean-macro-balanced-accuracy-and-macro-F1; balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro-positive-F2 over tasks with at least five calibration positives; macro-task-balanced-F1 and macro-positive-recall tie-breakers, then macro-task-balanced-accuracy, macro-task-F1, macro-task-accuracy and micro-accuracy",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
+  positiveThresholdCalibration:{objective:selected.thresholdCalibration.report.objective,minPositiveSupport:selected.thresholdCalibration.report.minPositiveSupport,byTask:selected.thresholdCalibration.report.byTask,thresholds:model.training.positiveDecisionThresholds},
   selectedCalibrationScore:selected.calibrationScore,
-  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),
-  calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
-  calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
-  calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task macro-F1 plus balanced-accuracy threshold search",split:"calibration-only",
-    thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
-    fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
+  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant,positiveThresholdCalibration:x.thresholdCalibration.report})),
+  calibrationAccuracyWeakLabels:calibrationMetrics.accuracy,calibrationByTaskWeakLabels:calibrationMetrics.byTask,
+  calibrationByTaskLanguageVariantWeakLabels:calibrationMetrics.byTaskLanguageVariant,
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
@@ -199,6 +251,7 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
+    "Las ventanas locales de evidencia son augmentación léxica débil solo en train; calibration/test permanecen a nivel de documento y no se presentan como gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",

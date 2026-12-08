@@ -269,7 +269,7 @@ jobs:
           NODE
 
       - name: Publish privacy-safe aggregate training report only
-        if: ${{ steps.train.outcome == 'success' }}
+        if: ${{ always() && steps.train.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-external-narrative-training-report

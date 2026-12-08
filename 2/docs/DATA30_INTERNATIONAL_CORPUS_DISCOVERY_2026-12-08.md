@@ -1,0 +1,38 @@
+# DATA-30 — descubrimiento internacional de corpus y límites de uso
+
+**Fecha:** 2026-12-08  
+**Área:** DATA-30, carpeta `2/`  
+**Alcance:** investigación de fuentes globales; no implica descarga ni admisión automática.
+
+## Resultado 1 — BYOB Public-Domain Book Corpus (candidato de preentrenamiento)
+
+Ficha pública: https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
+
+La ficha declara CC0-1.0, corpus de literatura/filosofía/ciencia de dominio público y uso para preentrenamiento de modelos de lenguaje. Declara fuentes Project Gutenberg, Standard Ebooks, Internet Archive y Wikisource; indica 252.391.613 filas, tamaño publicado de 36,3 GB y tiers desde 523 millones hasta 10.184 millones de caracteres. Entre los idiomas mencionados aparecen inglés, francés, alemán, italiano, español, portugués, neerlandés, sueco, danés, noruego, finés, polaco, húngaro, checo, latín, griego y ucraniano.
+
+**Decisión:** candidato global de alta prioridad para auditoría por obra, no aprobado todavía para ingestión. La ficha declara CC0 para el conjunto, pero también advierte que el aparato editorial de Wikisource puede ser CC BY-SA y que el texto fue normalizado NFKD. Antes de importar deben verificarse los manifiestos por autor/obra, la fuente concreta, la edición, la licencia de cada transcripción y las jurisdicciones relevantes. El propio curador declara una exclusión deliberada de todo contenido ruso, por lo que no resuelve la cobertura rusa ni cubre por sí solo los 30 idiomas. El corpus es descrito como English-dominant y no tiene etiquetas narrativas supervisadas.
+
+No descargar los 36,3 GB completos como primer paso. Primero obtener el inventario/índices de autores y obras, medir qué títulos y tags del proyecto coinciden y descargar únicamente unidades exactas que superen revisión de procedencia y derechos. No mezclar sus datos con el corpus original del proyecto.
+
+## Resultado 2 — FLORES+ (evaluación, no entrenamiento)
+
+Ficha oficial: https://huggingface.co/datasets/openlanguagedata/flores_plus
+
+FLORES+ versión 5.0 declara licencia CC BY-SA 4.0, 231 variedades lingüísticas y 997 frases dev + 1.012 devtest por variedad. La ficha oficial especifica expresamente que su finalidad es evaluar NLP multilingüe y que **no debe usarse como datos de entrenamiento**. El acceso a los ficheros exige aceptar condiciones y autenticarse en Hugging Face; la ficha también solicita no redistribuir públicamente los archivos.
+
+**Decisión:** no incorporar a entrenamiento ni descargar mediante credenciales. Conservar como candidato de evaluación externa futura, sujeto a sus condiciones de acceso y a una política de no contaminar el holdout. Sus tags ISO 639-3/script/glottocode pueden ayudar a mapear cobertura, pero no se deben equiparar automáticamente a las 97 variantes DATA-30.
+
+## Impacto y siguiente acción
+
+- La búsqueda internacional no se limita a Brasil ni a una sola plataforma.
+- BYOB se deriva a auditoría de manifiestos/obras antes de cualquier descarga o entrenamiento.
+- FLORES+ queda restringido a evaluación; no se utiliza para entrenar.
+- MASSIVE continúa como fuente auxiliar CC BY 4.0 para intención/escenario/slots en sus 29 locales exactos.
+- Wikisource continúa con pin de revisión y evaluación de derechos por obra y jurisdicción; la preparación en staging no equivale a certificación legal independiente.
+- Priorizar nuevas fuentes que cubran checo, ucraniano y los idiomas con volumen más bajo; no inferir cobertura de variante desde el idioma base.
+
+## Fuentes consultadas
+
+- BYOB Public-Domain Book Corpus, ficha y licencia: https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
+- FLORES+ Dataset Card, versión, cobertura, licencia y usos: https://huggingface.co/datasets/openlanguagedata/flores_plus
+- Wikisource API y licencia dual de las transcripciones: https://enterprise.wikimedia.com/project-data/wikisource-api/

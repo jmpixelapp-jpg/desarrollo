@@ -20,23 +20,25 @@ function makeRecord(sourceRecordId, pageId, revisionId, text) {
     textType: "document", collection: "wikisource-page-html-extract",
     title: "The Old Bridge", creator: "Example Author",
     sourceRecordId, sourceUrl: "https://en.wikisource.org/wiki/The_Old_Bridge",
-    license: "cc0-1.0", attributionRequired: false, attribution: null,
+    license: "cc-by-sa-4.0", attributionRequired: true, attribution: { creator: "Example Author", title: "The Old Bridge", sourceUrl: "https://en.wikisource.org/wiki/The_Old_Bridge", license: "cc-by-sa-4.0" },
     textSha256: createHash("sha256").update(text,"utf8").digest("hex"),
     speakerMetadataIncluded: false, audioIncluded: false, text,
     wikisource: {
       pageId, revisionId, revisionTimestamp: "2026-12-06T00:00:00Z",
       canonicalTitle: "The Old Bridge", contentModel: "wikitext",
-      platformLicenseTitle: "CC0 1.0", platformLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+      platformLicenseTitle: "CC BY-SA 4.0", platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
       workLicense: "public-domain",
-      workLicenseEvidenceUrl: rightsUrl, transcriptionLicense: "cc0-1.0",
+      workLicenseEvidenceUrl: rightsUrl, transcriptionLicense: "cc-by-sa-4.0",
       transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
       rightsReview: {
         status: "approved", jurisdiction: "Brazil", reviewerReference: "fixture-rights-reviewer",
-        reviewedAt: "2026-12-06", evidenceUrl: rightsUrl, evidenceReference: "fixture-work-review"
+        reviewedAt: "2026-12-06", evidenceUrl: rightsUrl, evidenceReference: "fixture-work-review",
+        reviewMethod: "assistant-ai-evidence-review", confidence: "high",
+        reviewBasis: "The exact historical work and edition were reviewed by source evidence; the underlying author death date and edition publication date were checked against the Brazilian 70-year copyright term."
       },
       reviewedSourcePin: {
         expectedPageId: pageId, expectedRevisionId: revisionId,
-        expectedTranscriptionLicenseId: "cc0-1.0", status: "exact-match"
+        expectedTranscriptionLicenseId: "cc-by-sa-4.0", status: "exact-match"
       },
       sourceEdition: "en", variantReview: null,
       variantReviewAssurance: "not-applicable-base-tag",
@@ -60,8 +62,10 @@ function manifestFor(records) {
     })),
     privacyReviews: [{
       workId: "the-old-bridge", status: "approved",
-      reviewerReference: "fixture-privacy-reviewer", reviewedAt: "2026-12-06",
-      evidenceUrl: rightsUrl, method: "fixture-human-privacy-review"
+      reviewerReference: "assistant-ai", reviewedAt: "2026-12-06",
+      assurance: "assistant-ai-reviewed-not-human-or-legal-certification", confidence: "high",
+      reviewBasis: "An automated direct-contact screen checked the complete source text for email addresses and phone numbers; no matches were found. This is not a human privacy certification.",
+      evidenceUrl: rightsUrl, method: "assistant-ai-privacy-evidence-review"
     }]
   };
 }
@@ -80,7 +84,7 @@ test("rejects corpus inputs from ordinary repository paths while keeping private
 test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifestFor(records));
-  assert.equal(prepared.examples.length,records.length*2*8);
+  assert.equal(prepared.examples.length,records.length*3*8);
   assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage(prepared.examples).length,prepared.examples.length);
   assert.equal(new Set(prepared.examples.map(item=>item.task)).size,8);
   assert.ok(prepared.examples.every(item=>item.provenance.origin==="external-corpus"));
@@ -102,7 +106,7 @@ test("rejects unreviewed work rights, a changed revision pin and a bad content h
   const valid=makeRecord("page-1",100,200,narrative);
   const noRights=makeRecord("page-2",101,201,narrative);
   noRights.wikisource.rightsReview.status="pending";
-  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([valid,noRights],manifestFor([valid,noRights])),/revisión humana de derechos/u);
+  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([valid,noRights],manifestFor([valid,noRights])),/revisión de derechos/u);
   const wrongPin=makeRecord("page-3",102,202,narrative);
   wrongPin.wikisource.reviewedSourcePin.expectedRevisionId=999;
   assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([wrongPin],manifestFor([wrongPin])),/pin de página/u);

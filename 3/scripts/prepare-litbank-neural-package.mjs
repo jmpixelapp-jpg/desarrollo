@@ -69,7 +69,11 @@ function parsePersonCoreferenceClusters(corefSource, entitySource, text) {
   if (!clusters.size) fail("no se pudieron verificar clusters de personajes para atribución de hablantes.");
   return clusters;
 }
-function parseQuotes(source, text, personClusters) {
+export function parseLitBankQuotationAttributions(source, text, personClusters) {
+  if (typeof source !== "string" || typeof text !== "string" ||
+      !(personClusters instanceof Set) || personClusters.size === 0) {
+    fail("se requieren anotaciones, transcripción y clusters de personajes verificados.");
+  }
   const mapped = normalizeWithOffsets(text);
   const quotes = new Map(), attributions = new Map(), usedStarts = new Set();
   for (const line of source.split(/\r?\n/u).filter(Boolean)) {
@@ -274,7 +278,7 @@ export async function prepareLitBankNeuralPackage(outputPath) {
     ["character", parseBrat(entities, text, new Set(["PER"]))],
     ["reference", parseBrat(coref, text, new Set(["PRON_PER"]))],
     ["event", parseBrat(events, text, new Set(["EVENT"]))],
-    ["dialogue", parseQuotes(quotations, text, personClusters)]
+    ["dialogue", parseLitBankQuotationAttributions(quotations, text, personClusters)]
   ];
   const checksum = sha256(files.map(([name], index) => [name, contents[index]]));
   const retrievedAt = new Date().toISOString();

@@ -104,6 +104,27 @@ const modelEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
 const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
+const externalLanguageVariantCounts=externalExamples.reduce((counts,example)=>{
+  const key=example.language+"/"+example.variant;
+  counts[key]=(counts[key]??0)+1;
+  return counts;
+},{});
+const externalTaskLanguageVariantCounts=externalExamples.reduce((counts,example)=>{
+  const key=example.task+"/"+example.language+"/"+example.variant;
+  counts[key]=(counts[key]??0)+1;
+  return counts;
+},{});
+const externalPairs=new Set(Object.keys(externalLanguageVariantCounts));
+const externalLanguages=[...new Set([...externalPairs].map(pair=>pair.split("/")[0]))].sort();
+const externalVariantTags=[...new Set([...externalPairs].map(pair=>pair.slice(pair.indexOf("/")+1)))].sort();
+const missingExternalLanguages=targetLanguages.filter(language=>!externalLanguages.includes(language));
+const missingExternalVariantTags=targetVariantTags.filter(tag=>!externalVariantTags.includes(tag));
+for(const example of externalExamples){
+  const allowed=TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[example.language];
+  if(!allowed||!allowed.includes(example.variant)){
+    throw new Error("El paquete externo contiene un par idioma-variante fuera del catálogo exacto: "+example.language+"/"+example.variant);
+  }
+}
 const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
 if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
 if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
@@ -205,6 +226,22 @@ const report={
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalExamplesBySplit:externalExamples.reduce((counts,x)=>{counts[x.provenance.split]=(counts[x.provenance.split]??0)+1;return counts;},{}),
+  externalExamplesByLanguageVariant:externalLanguageVariantCounts,
+  externalExamplesByTaskLanguageVariant:externalTaskLanguageVariantCounts,
+  externalCoverage:{
+    targetBaseLanguages:targetLanguages.length,
+    representedBaseLanguages:externalLanguages.length,
+    representedLanguages:externalLanguages,
+    missingBaseLanguages:missingExternalLanguages,
+    targetVariantTags:targetVariantTags.length,
+    representedExactVariantTags:externalVariantTags.length,
+    representedVariantTags:externalVariantTags,
+    missingVariantTags:missingExternalVariantTags,
+    representedExactLanguageVariantPairs:externalPairs.size,
+    coveragePercentByExactVariantTag:targetVariantTags.length
+      ? externalVariantTags.length/targetVariantTags.length*100 : 0,
+    interpretation:"Coverage is counted only from admitted external examples with exact catalog language/variant pairs; project-original DATA-77 coverage is reported separately."
+  },
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
   externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId]),{
     sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
@@ -292,5 +329,5 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
-  trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage
+  trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

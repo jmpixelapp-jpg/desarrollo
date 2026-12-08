@@ -63,12 +63,12 @@ function buildVocabulary(documents, maximum) {
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
-function makeSamples(documents, vocabulary, limit, perDocumentLimit) {
+function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength) {
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
   const buckets = new Map();
   for (const document of documents) {
     const chars = codepoints(document.text);
-    if (chars.length < 3) continue;
+    if (chars.length < 1) continue;
     const locale = document.language + "/" + document.variant;
     let bucket = buckets.get(locale);
     if (!bucket) { bucket = []; buckets.set(locale, bucket); }
@@ -76,10 +76,12 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit) {
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
       const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
-      const previous2 = position >= 2 ? (ids.get(chars[position - 2]) ?? UNK) : BOS;
-      const previous1 = position >= 1 ? (ids.get(chars[position - 1]) ?? UNK) : BOS;
+      const context = Array.from({ length: contextLength }, (_, offset) => {
+        const sourcePosition = position - contextLength + offset;
+        return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
+      });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([previous2, previous1, target, locale]);
+      bucket.push([context, target, locale]);
     }
   }
   const locales = [...buckets.keys()].sort();
@@ -106,13 +108,15 @@ function initMatrix(rows, columns, random, scale) {
   for (let i = 0; i < matrix.length; i += 1) matrix[i] = (random() * 2 - 1) * scale;
   return matrix;
 }
-function forward(model, previous2, previous1) {
+function forward(model, context) {
   const { vocabularySize, embeddingSize, hiddenSize, embeddings, inputWeights, inputBias, outputWeights, outputBias } = model;
   const hidden = new Float64Array(hiddenSize);
-  const features = new Float64Array(embeddingSize * 2);
-  for (let i = 0; i < embeddingSize; i += 1) {
-    features[i] = embeddings[previous2 * embeddingSize + i];
-    features[embeddingSize + i] = embeddings[previous1 * embeddingSize + i];
+  const features = new Float64Array(embeddingSize * context.length);
+  for (let position = 0; position < context.length; position += 1) {
+    const token = context[position];
+    const sourceOffset = token * embeddingSize;
+    const targetOffset = position * embeddingSize;
+    for (let i = 0; i < embeddingSize; i += 1) features[targetOffset + i] = embeddings[sourceOffset + i];
   }
   for (let h = 0; h < hiddenSize; h += 1) {
     let sum = inputBias[h];
@@ -130,8 +134,8 @@ function forward(model, previous2, previous1) {
   return { features, hidden, probabilities: softmax(logits) };
 }
 function update(model, sample, learningRate) {
-  const [previous2, previous1, target] = sample;
-  const { features, hidden, probabilities } = forward(model, previous2, previous1);
+  const [context, target] = sample;
+  const { features, hidden, probabilities } = forward(model, context);
   const error = new Float64Array(model.vocabularySize);
   for (let token = 0; token < model.vocabularySize; token += 1) error[token] = probabilities[token];
   error[target] -= 1;
@@ -156,16 +160,20 @@ function update(model, sample, learningRate) {
     }
     model.inputBias[h] -= learningRate * gradient;
   }
-  for (let i = 0; i < model.embeddingSize; i += 1) {
-    model.embeddings[previous2 * model.embeddingSize + i] -= learningRate * featureGradient[i];
-    model.embeddings[previous1 * model.embeddingSize + i] -= learningRate * featureGradient[model.embeddingSize + i];
+  for (let position = 0; position < context.length; position += 1) {
+    const token = context[position];
+    const sourceOffset = token * model.embeddingSize;
+    const gradientOffset = position * model.embeddingSize;
+    for (let i = 0; i < model.embeddingSize; i += 1) {
+      model.embeddings[sourceOffset + i] -= learningRate * featureGradient[gradientOffset + i];
+    }
   }
   return loss;
 }
 function scoreSamples(model, samples) {
   let loss = 0, correct = 0, unknownTargets = 0;
-  for (const [previous2, previous1, target] of samples) {
-    const probabilities = forward(model, previous2, previous1).probabilities;
+  for (const [context, target] of samples) {
+    const probabilities = forward(model, context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === target) correct += 1;
@@ -188,7 +196,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     learningRate: options.learningRate ?? 0.035,
     maxSamples: options.maxSamples ?? 12000,
     perDocumentLimit: options.perDocumentLimit ?? 96,
-    seed: options.seed ?? 30120826
+    seed: options.seed ?? 30120826,
+    contextLength: options.contextLength ?? 8
   };
   assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 2048, "maxVocabulary fuera de rango.");
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 64, "embeddingSize fuera de rango.");
@@ -196,20 +205,22 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 10, "epochs fuera de rango.");
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.2, "learningRate fuera de rango.");
   assert(Number.isSafeInteger(config.maxSamples) && config.maxSamples >= 100 && config.maxSamples <= 100000, "maxSamples fuera de rango.");
+  assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
   const vocabulary = buildVocabulary(trainingDocuments, config.maxVocabulary);
-  const samples = makeSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit);
+  const samples = makeSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit, config.contextLength);
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");
   const random = makeRandom(config.seed);
   const model = {
     format: "comprension30-neural-character-language-model",
-    version: "0.1.0",
-    architecture: "unicode-two-character-context-embedding-tanh-softmax-autoregressive-v1",
+    version: "0.2.0",
+    architecture: "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v2",
+    contextLength: config.contextLength,
     vocabulary,
     vocabularySize: vocabulary.length,
     embeddingSize: config.embeddingSize,
     hiddenSize: config.hiddenSize,
     embeddings: initMatrix(vocabulary.length, config.embeddingSize, random, 0.08),
-    inputWeights: initMatrix(config.hiddenSize, config.embeddingSize * 2, random, 0.08),
+    inputWeights: initMatrix(config.hiddenSize, config.embeddingSize * config.contextLength, random, 0.08),
     inputBias: new Float64Array(config.hiddenSize),
     outputWeights: initMatrix(vocabulary.length, config.hiddenSize, random, 0.04),
     outputBias: new Float64Array(vocabulary.length),
@@ -230,7 +241,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
-    counts.set(sample[3], (counts.get(sample[3]) ?? 0) + 1);
+    counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
@@ -240,7 +251,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
 export function evaluateNeuralCharacterLanguageModel(model, documents, options = {}) {
   assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
   validateDocuments(documents);
-  const samples = makeSamples(documents, model.vocabulary, options.maxSamples ?? 5000, options.perDocumentLimit ?? 96);
+  const samples = makeSamples(documents, model.vocabulary, options.maxSamples ?? 5000, options.perDocumentLimit ?? 96, model.contextLength ?? 2);
   return scoreSamples(model, samples);
 }
 
@@ -254,12 +265,14 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
   const ids = new Map(model.vocabulary.map((character, index) => [character, index]));
   const reverse = model.vocabulary;
   const chars = codepoints(prompt);
-  let previous2 = chars.length >= 2 ? (ids.get(chars.at(-2)) ?? UNK) : BOS;
-  let previous1 = chars.length >= 1 ? (ids.get(chars.at(-1)) ?? UNK) : BOS;
+  let context = Array.from({ length: model.contextLength ?? 2 }, (_, index) => {
+    const sourceIndex = chars.length - (model.contextLength ?? 2) + index;
+    return sourceIndex < 0 ? BOS : (ids.get(chars[sourceIndex]) ?? UNK);
+  });
   const random = makeRandom(options.seed ?? 30120826);
   let generated = "";
   for (let step = 0; step < maxCharacters; step += 1) {
-    const probabilities = forward(model, previous2, previous1).probabilities;
+    const probabilities = forward(model, context).probabilities;
     const scaled = new Float64Array(probabilities.length);
     let total = 0;
     for (let i = 0; i < probabilities.length; i += 1) {
@@ -275,8 +288,7 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
     if (selected === EOS) break;
     const character = reverse[selected] ?? "";
     if (selected >= 3) generated += character;
-    previous2 = previous1;
-    previous1 = selected;
+    context = [...context.slice(1), selected];
   }
   return prompt + generated;
 }

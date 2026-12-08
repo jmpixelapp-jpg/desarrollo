@@ -46,7 +46,7 @@ jobs:
           PRIVATE_DIR="$(realpath "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
           WORKSPACE_ROOT="$(realpath "$GITHUB_WORKSPACE")"
           case "$PRIVATE_DIR/" in "$WORKSPACE_ROOT/"*) echo "Private outputs must remain outside repository" >&2; exit 1 ;; esac
-          printf 'COMPRENSION30_PRIVATE_ARTIFACT_DIR=%s\\n' "$PRIVATE_DIR" >> "$GITHUB_ENV"
+          printf 'COMPRENSION30_PRIVATE_ARTIFACT_DIR=%s\n' "$PRIVATE_DIR" >> "$GITHUB_ENV"
           case "$COMPRENSION30_AREA2_PROVIDER" in
             reviewed-fragments)
               test -n "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
@@ -76,8 +76,8 @@ jobs:
           AREA2_DIR="$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa/$DATASET_VERSION"
           test -s "$AREA2_DIR/prepared-training.jsonl"
           test -s "$AREA2_DIR/sequence-manifest.json"
-          printf 'COMPRENSION30_TEXTGRID_AREA2_JSONL=%s\\n' "$AREA2_DIR/prepared-training.jsonl" >> "$GITHUB_ENV"
-          printf 'COMPRENSION30_TEXTGRID_SEQUENCE_MANIFEST=%s\\n' "$AREA2_DIR/sequence-manifest.json" >> "$GITHUB_ENV"
+          printf 'COMPRENSION30_TEXTGRID_AREA2_JSONL=%s\n' "$AREA2_DIR/prepared-training.jsonl" >> "$GITHUB_ENV"
+          printf 'COMPRENSION30_TEXTGRID_SEQUENCE_MANIFEST=%s\n' "$AREA2_DIR/sequence-manifest.json" >> "$GITHUB_ENV"
 
       - name: Install Area 3 dependencies
         working-directory: 3

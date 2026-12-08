@@ -64,7 +64,7 @@ jobs:
             rawTextPublished: false,
             nextAction: "Add MDC_API_KEY in repository Settings > Secrets and variables > Actions, then rerun this workflow."
           };
-          await writeFile(process.env.REPORT_PATH, JSON.stringify(report, null, 2) + "\\n", { mode: 0o600 });
+          await writeFile(process.env.REPORT_PATH, JSON.stringify(report, null, 2) + String.fromCharCode(10), { mode: 0o600 });
           console.log(JSON.stringify(report));
           NODE
       - name: Run private CC0 text-only acquisition and auxiliary training

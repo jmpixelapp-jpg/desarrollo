@@ -318,17 +318,24 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       sourceHost === "wikisource.org" || sourceHost.endsWith(".wikisource.org");
     const wikisourceContentLayers = layers.filter(layer =>
       layer.layer === "text" || layer.layer === "transcription");
-    const wikisourceAdmissibleLicense = (licenseId: string): boolean => {
-      const normalized = normalizeLicenseId(licenseId);
-      return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN" ||
+    const wikisourceAdmissibleLayer = (layer: NarrativeNeuralExternalRightsLayer): boolean => {
+      const normalized = normalizeLicenseId(layer.licenseId);
+      const publicDomainOrCc0 = normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN" ||
         normalized === "PUBLIC-DOMAIN-MARK-1.0" || normalized === "PDM-1.0";
+      const reviewedShareAlikeTranscription =
+        (normalized === "CC-BY-SA-3.0" || normalized === "CC-BY-SA-4.0") &&
+        layer.platformVerification?.status === "exact-match" &&
+        layer.platformVerification.licenseId === layer.licenseId &&
+        layer.attributionRequired === true && typeof layer.attributionText === "string" &&
+        layer.attributionText.trim().length > 0 && layer.shareAlikeRequired === true;
+      return publicDomainOrCc0 || reviewedShareAlikeTranscription;
     };
     const wikisourceComplete = !isWikisource ||
       layers.some(layer => layer.layer === "underlying-work") &&
       layers.some(layer => layer.layer === "transcription");
     const wikisourceCycleLicenseValid = !isWikisource ||
       wikisourceContentLayers.length === 2 &&
-      wikisourceContentLayers.every(layer => wikisourceAdmissibleLicense(layer.licenseId));
+      wikisourceContentLayers.every(wikisourceAdmissibleLayer);
     if (!validLayers || textLayers.length !== 1 || textLayers[0]!.licenseId !== manifest.textLicenseId ||
         annotationLayers.length !== 1 || annotationLayers[0]!.licenseId !== manifest.annotationLicenseId ||
         underlyingWorkLayers.length !== 1 || representationLayers.length === 0 ||

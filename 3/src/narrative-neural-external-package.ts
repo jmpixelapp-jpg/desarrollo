@@ -335,17 +335,29 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     const brazilPublicDomain = !publicDomainClaimed ||
       /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction) &&
       underlyingWorkLayers.length === 1 && isPublicDomainLicense(underlyingWorkLayers[0]!.licenseId);
-    const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
+    const isWikisource = /wikisource/iu.test(manifest.provider) ||
+      /wikisource/iu.test(item.provenance.sourceId);
+    const wikisourceContentLayers = layers.filter(layer =>
+      layer.layer === "text" || layer.layer === "transcription");
+    const wikisourceAdmissibleLicense = (licenseId: string): boolean => {
+      const normalized = normalizeLicenseId(licenseId);
+      return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN" ||
+        normalized === "PUBLIC-DOMAIN-MARK-1.0" || normalized === "PDM-1.0";
+    };
+    const wikisourceComplete = !isWikisource ||
       layers.some(layer => layer.layer === "underlying-work") &&
       layers.some(layer => layer.layer === "transcription");
+    const wikisourceCycleLicenseValid = !isWikisource ||
+      wikisourceContentLayers.length === 2 &&
+      wikisourceContentLayers.every(layer => wikisourceAdmissibleLicense(layer.licenseId));
     if (!validLayers || textLayers.length !== 1 || textLayers[0]!.licenseId !== manifest.textLicenseId ||
         annotationLayers.length !== 1 || annotationLayers[0]!.licenseId !== manifest.annotationLicenseId ||
         underlyingWorkLayers.length !== 1 || representationLayers.length === 0 ||
-        !brazilPublicDomain || !wikisourceComplete || attributionRequired !== manifest.attributionRequired) {
+        !brazilPublicDomain || !wikisourceComplete || !wikisourceCycleLicenseValid || attributionRequired !== manifest.attributionRequired) {
       throw new TypeError("Derechos por capa incompletos o incompatibles en línea " + (index + 1) +
         ": " + JSON.stringify({ layerDiagnostics, textLayerCount: textLayers.length,
           annotationLayerCount: annotationLayers.length, underlyingWorkLayerCount: underlyingWorkLayers.length,
-          representationLayerCount: representationLayers.length, brazilPublicDomain, wikisourceComplete,
+          representationLayerCount: representationLayers.length, brazilPublicDomain, wikisourceComplete, wikisourceCycleLicenseValid,
           attributionRequired, manifestAttributionRequired: manifest.attributionRequired }) + ".");
     }
   }

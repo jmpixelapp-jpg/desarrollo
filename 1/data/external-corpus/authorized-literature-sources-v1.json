@@ -2822,6 +2822,54 @@
         "authorLifeDates": "1825-1884"
       },
       "acquisitionNotes": "Original 1875 Portuguese edition, not a modern translation; source is used only after the runtime acquisition adapter verifies the official rights page, author, title, language and Gutenberg text markers."
+    },
+    {
+      "languageBase": "ro",
+      "languageName": "Romanian",
+      "iso6393": "ron",
+      "sourceId": "project-gutenberg-ro-povesti-62916",
+      "sourceType": "project-gutenberg",
+      "title": "Povești",
+      "author": "Ioan Slavici",
+      "authorDeathYear": 1925,
+      "ebookId": 62916,
+      "sourceUrl": "https://www.gutenberg.org/ebooks/62916.txt.utf-8",
+      "rightsProofUrl": "https://www.gutenberg.org/ebooks/62916",
+      "workLicense": "Public domain in the USA",
+      "rightsJurisdiction": "United States",
+      "expectedLanguage": "Romanian",
+      "originalPublication": "București, Editura Minerva, 1908",
+      "rightsEvidence": {
+        "officialBookPage": "https://www.gutenberg.org/ebooks/62916",
+        "plainText": "https://www.gutenberg.org/ebooks/62916.txt.utf-8",
+        "originalPublicationEvidence": "The text identifies the 1908 București Minerva edition.",
+        "authorLifeDates": "1848-1925"
+      },
+      "acquisitionNotes": "Original Romanian collection from the 1908 edition; no translator or modern editorial contributor is listed on the official book page. The work is used only after the official rights page and UTF-8 text markers pass source validation."
+    },
+    {
+      "languageBase": "no",
+      "languageName": "Norwegian",
+      "iso6393": "nor",
+      "sourceId": "project-gutenberg-no-den-engelske-lods-12844",
+      "sourceType": "project-gutenberg",
+      "title": "Den engelske Lods",
+      "author": "Henrik Arnold Wergeland",
+      "authorDeathYear": 1845,
+      "ebookId": 12844,
+      "sourceUrl": "https://www.gutenberg.org/ebooks/12844.txt.utf-8",
+      "rightsProofUrl": "https://www.gutenberg.org/ebooks/12844",
+      "workLicense": "Public domain in the USA",
+      "rightsJurisdiction": "United States",
+      "expectedLanguage": "Norwegian",
+      "originalPublication": "First published 1844; the text identifies an 1880 edition printed as in the original editions.",
+      "rightsEvidence": {
+        "officialBookPage": "https://www.gutenberg.org/ebooks/12844",
+        "plainText": "https://www.gutenberg.org/ebooks/12844.txt.utf-8",
+        "originalPublicationEvidence": "The official text identifies first publication in 1844 and states it is printed as in the original editions.",
+        "authorLifeDates": "1808-1845"
+      },
+      "acquisitionNotes": "Original Norwegian work by Henrik Wergeland; no translator or modern editorial contributor is listed. The official text identifies the original 1844 publication and the 1880 edition."
     }
   ],
   "trainingAllowed": true,

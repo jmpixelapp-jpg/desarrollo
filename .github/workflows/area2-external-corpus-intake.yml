@@ -79,7 +79,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: area2-aya-profile-training-report-${{ github.run_id }}
-          path: 2/.private-training-corpus/models/aya-profile-$GITHUB_RUN_ID/training-report.json
+          path: 2/.private-training-corpus/models/aya-profile-${{ github.run_id }}/training-report.json
           if-no-files-found: error
           retention-days: 30
       - name: Remove private Aya source, pairs and model weights

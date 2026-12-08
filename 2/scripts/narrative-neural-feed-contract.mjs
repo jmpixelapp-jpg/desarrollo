@@ -66,7 +66,14 @@ async function loadMotRightsReview() {
       review.release !== "v1.11" || review.licenseId !== "cc-by-4.0" ||
       !review.reviewedAt || !review.reviewerReference || !review.method ||
       !isHttps(review.evidenceUrl) || !isRecord(review.permissions) ||
-      review.permissions.training !== true || review.permissions.commercialUse !== true) {
+      review.permissions.download !== true || review.permissions.storage !== true ||
+      review.permissions.processing !== true || review.permissions.training !== true ||
+      review.permissions.evaluation !== true || review.permissions.commercialUse !== true ||
+      typeof review.permissions.redistribution !== "boolean" ||
+      !isRecord(review.privacyReview) || !review.privacyReview.reviewerReference ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(review.privacyReview.reviewedAt ?? "") ||
+      !isHttps(review.privacyReview.evidenceUrl) || !review.privacyReview.method ||
+      !canonical(review.retention) || !canonical(review.accessControl) || !canonical(review.attributionText)) {
     fail("El manifiesto de revisión de derechos MOT no cumple el contrato.");
   }
   return review;
@@ -132,8 +139,7 @@ function resolveRights(sourceRecord, registry, rightsReview, annotationReview) {
     fail("La licencia, aprobación o procedencia MOT no coincide con la política vigente.");
   }
   const rightsManifest = buildRightsManifest(sourceRecord,entry,rightsReview);
-  if (annotationReview.reviewedAt !== annotationReview.reviewedAt ||
-      !/^\d{4}-\d{2}-\d{2}$/u.test(annotationReview.reviewedAt) ||
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(annotationReview.reviewedAt ?? "") ||
       !isHttps(annotationReview.evidenceUrl)) fail("La revisión de anotación no conserva fecha/evidencia HTTPS.");
   return {
     provenance:{origin:"external-corpus",sourceId:sourceRecord.datasetId,release:sourceRecord.datasetVersion,
@@ -149,7 +155,7 @@ function validateReview(review) {
   if (!isRecord(review) || review.status !== "accepted" || review.method !== "assistant-reviewed" ||
       review.reviewer !== "assistant" || !Number.isFinite(review.confidence) ||
       review.confidence < 0.8 || review.confidence > 1 || !canonical(review.rationale) ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/u.test(review.reviewedAt ?? "") || !isHttps(review.evidenceUrl)) {
+      !/^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt ?? "") || !isHttps(review.evidenceUrl)) {
     fail("Se exige revisión aceptada del asistente, confianza >=0.8 y justificación.");
   }
 }

@@ -2364,3 +2364,8 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Brecha prioritaria en ese baseline: positivos de memoria (16) y causalidad (5). Ampliar supervisión positiva y no confundir accuracy mayoritaria con capacidad.
 - Wikisource: 30 candidatos metadata-only/28 idiomas con pins exactos; manifiesto de entrenamiento separado de 29 páginas/27 idiomas. Se corrigió el manejo de CC BY-SA 3.0/4.0 y se añadió redacción privada de datos de contacto.
 - Validación: auditor de unión externa integrado en CI; calidad del área 3 pasó en workflow 48059903799. El entrenamiento integrado Wikisource está en curso en workflow 48059903802; aún no se contabiliza como corpus entrenado.
+
+
+### Corrección de estado — 2026-12-08
+
+La ejecución Wikisource 48059903802 no terminó entrenamiento: sí adquirió 29 páginas y construyó 41.080 ejemplos, pero el presupuesto de cómputo no admitió el corpus combinado. Se incorporó muestreo estratificado determinista de 24 ejemplos por obra/tarea (máximo 5.184 externos), pruebas y validación CI. El nuevo workflow 48060966042 está repitiendo la adquisición; no se atribuyen aún mejoras de modelo a este paquete.

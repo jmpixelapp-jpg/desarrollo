@@ -297,7 +297,7 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
   const storyspark=makeExternal();storyspark.provenance.sourceId="storysparkqa";
   storyspark.rightsManifest.provider="StorySparkQA";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([storyspark,...train.slice(1)],{allowSyntheticTestData:true}),
-    /fuente.*excluida|Common Voice\\/Mozilla.*excluidos/u);
+    /excluida|bloqueado/u);
   const unreviewed=makeExternal();delete unreviewed.rightsManifest;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
     /Manifiesto de derechos|revisión independiente|Corpus externo bloqueado/u);

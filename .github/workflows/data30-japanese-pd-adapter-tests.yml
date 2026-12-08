@@ -1,0 +1,29 @@
+name: DATA-30 Japanese-PD adapter tests
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - "1/scripts/audit_japanese_pd_parquet.py"
+      - "1/tests/test_japanese_pd_parquet.py"
+      - "1/requirements-data30-parquet.txt"
+      - ".github/workflows/data30-japanese-pd-adapter-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  parquet-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: 1/requirements-data30-parquet.txt
+      - name: Install pinned Parquet dependency
+        run: python -m pip install -r 1/requirements-data30-parquet.txt
+      - name: Run synthetic adapter tests (no external corpus download)
+        run: python -m unittest discover -s 1/tests -p "test_japanese_pd_parquet.py" -v

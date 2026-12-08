@@ -193,7 +193,9 @@ function makeExamples(text, groups, checksum, retrievedAt) {
   for (const [task, spans] of groups) {
     for (const span of spans) {
       const context = contextFor(text, span);
-      const offsetKey = task + ":" + (context?.offset ?? "");
+      // The sequence package requires one unique source offset per work/chapter.
+      // Preserve that invariant while retaining source speaker IDs for dialogue.
+      const offsetKey = context?.offset;
       if (!context || usedOffsets.has(offsetKey)) continue;
       usedOffsets.add(offsetKey);
       examples.push({

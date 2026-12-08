@@ -77,7 +77,8 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile, stat } from 'node:fs/promises';
           const report = JSON.parse(await readFile('.private-training-corpus/wikisource-report.json','utf8'));
-          if (report.pagesPrepared !== 2 || report.languageCount !== 2 || report.byLanguage.es !== 1 || report.byLanguage.de !== 1) throw new Error('Expected one prepared Spanish Wikisource page');
+          if (report.pagesPrepared !== 2 || report.languageCount !== 2 || report.byLanguage.es !== 1 || report.byLanguage.de !== 1) throw new Error('Expected one prepared work in Spanish and one in German');
+          if (report.licenseCounts['cc-by-sa-4.0'] !== 2) throw new Error('Expected both platform transcriptions to be CC BY-SA 4.0');
           if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
           const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl');
           if (prepared.size <= 46945) throw new Error('Prepared text file is empty');

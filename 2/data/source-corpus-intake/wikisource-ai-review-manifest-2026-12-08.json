@@ -501,13 +501,19 @@
         "reviewerReference": "assistant-ai",
         "reviewedAt": "2026-12-08",
         "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "Revisión asistida por IA de la obra y edición exactas en https://it.wikisource.org/wiki/I_promessi_sposi_%281840%29; autoridad del autor/contribuyentes: https://it.wikipedia.org/wiki/Alessandro_Manzoni. Alessandro Manzoni murió en 1873; la edición revisada de I promessi sposi es de 1840. El plazo patrimonial expiró el 31-12-1943 y la obra es de dominio público en Brasil desde el 01-01-1944. La licencia real de la transcripción descubierta es CC BY-SA 4.0, no la expectativa antigua 3.0; se corrige el manifiesto y se conserva atribución/share-alike. La adquisición metadata-only fijó pageId 1420 y revisionId 3699527, y confirmó la capa de transcripción CC BY-SA 4.0. Se conservarán atribución y compartir-igual. Esta evaluación se limita al plazo patrimonial de la obra subyacente y a la edición identificada en Brasil; no es certificación jurídica ni revisión humana independiente.",
-        "reviewBasis": "Revisión asistida por IA de la obra y edición exactas en https://it.wikisource.org/wiki/I_promessi_sposi_%281840%29; autoridad del autor/contribuyentes: https://it.wikipedia.org/wiki/Alessandro_Manzoni. Alessandro Manzoni murió en 1873; la edición revisada de I promessi sposi es de 1840. El plazo patrimonial expiró el 31-12-1943 y la obra es de dominio público en Brasil desde el 01-01-1944. La licencia real de la transcripción descubierta es CC BY-SA 4.0, no la expectativa antigua 3.0; se corrige el manifiesto y se conserva atribución/share-alike. La adquisición metadata-only fijó pageId 1420 y revisionId 3699527, y confirmó la capa de transcripción CC BY-SA 4.0. Se conservarán atribución y compartir-igual. Esta evaluación se limita al plazo patrimonial de la obra subyacente y a la edición identificada en Brasil; no es certificación jurídica ni revisión humana independiente.",
-        "confidence": "high"
+        "evidenceReference": "Revisión asistida por IA de la obra y edición exactas en https://it.wikisource.org/wiki/I_promessi_sposi_%281840%29. Alessandro Manzoni murió en 1873; la edición de 1840 es de dominio público en Brasil desde el 01-01-1944 bajo el plazo de vida más 70 años. Los metadatos Dublin Core de esta página declaran expresamente CC BY-SA 3.0 y GFDL; el endpoint REST genérico devuelve CC BY-SA 4.0 como licencia por defecto del wiki, no como declaración específica de esta página. Se selecciona CC BY-SA 3.0 como licencia de transcripción para conservar atribución y compartir-igual; se registra GFDL como alternativa indicada por la página. La diferencia entre metadatos de página y valor por defecto del sitio queda documentada y exige conservar ambas evidencias. No es certificación jurídica ni revisión humana independiente.",
+        "reviewBasis": "Revisión asistida por IA de la obra y edición exactas en https://it.wikisource.org/wiki/I_promessi_sposi_%281840%29. Alessandro Manzoni murió en 1873; la edición de 1840 es de dominio público en Brasil desde el 01-01-1944 bajo el plazo de vida más 70 años. Los metadatos Dublin Core de esta página declaran expresamente CC BY-SA 3.0 y GFDL; el endpoint REST genérico devuelve CC BY-SA 4.0 como licencia por defecto del wiki, no como declaración específica de esta página. Se selecciona CC BY-SA 3.0 como licencia de transcripción para conservar atribución y compartir-igual; se registra GFDL como alternativa indicada por la página. La diferencia entre metadatos de página y valor por defecto del sitio queda documentada y exige conservar ambas evidencias. No es certificación jurídica ni revisión humana independiente.",
+        "confidence": "medium"
       },
       "expectedPageId": 1420,
       "expectedRevisionId": 3699527,
-      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+      "expectedTranscriptionLicenseId": "cc-by-sa-3.0",
+      "declaredTranscriptionLicenseId": "cc-by-sa-3.0",
+      "licenseEvidenceUrl": "https://it.wikisource.org/wiki/I_promessi_sposi_%281840%29",
+      "transcriptionLicenseOptions": [
+        "cc-by-sa-3.0",
+        "gfdl"
+      ]
     },
     {
       "baseLanguage": "ko",

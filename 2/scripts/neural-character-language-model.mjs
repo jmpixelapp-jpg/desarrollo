@@ -1,5 +1,3 @@
-import { randomBytes } from "node:crypto";
-
 const BOS = 0;
 const UNK = 1;
 const EOS = 2;
@@ -226,6 +224,7 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
       scaled[i] = Math.pow(probabilities[i], 1 / temperature);
       total += scaled[i];
     }
+    scaled[BOS] = 0;
     let sample = random() * total, selected = 0;
     for (let i = 0; i < scaled.length; i += 1) {
       sample -= scaled[i];

@@ -78,6 +78,24 @@ async function manifestFile(root, pages) {
   return path;
 }
 
+test("DATA-206 pins the reviewed Turkish historical chapter and its separate transcription license", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.baseLanguage === "tr" && page.languageTag === "tr");
+  assert.equal(pages.length, 1);
+  const page = pages[0];
+  assert.equal(page.sourceEdition, "tr");
+  assert.equal(page.pageTitle, "Aşk-ı Memnu/Bölüm 1");
+  assert.equal(page.expectedPageId, 18592);
+  assert.equal(page.expectedRevisionId, 152077);
+  assert.equal(page.workLicense, "public-domain");
+  assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(page.rightsReview.status, "approved");
+  assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(page.rightsReview.jurisdiction, "Brazil");
+  assert.match(page.rightsReview.reviewBasis, /turco histórico\/otomano/u);
+  assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
+});
+
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {
   let attempts = 0;
   const response = { status: 200, body: null };

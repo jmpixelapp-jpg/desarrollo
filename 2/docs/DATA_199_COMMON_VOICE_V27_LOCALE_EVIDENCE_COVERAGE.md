@@ -1,14 +1,14 @@
 # DATA-199 — auditoría exacta de disponibilidad Common Voice v27.0
 
 **Área:** 2 — DATA-30 / adquisición de corpus externos  
-**Estado:** script, pruebas y comando npm comprometidos en la rama apilada del PR #516; CI pendiente.
+**Estado:** auditor y pruebas en rama apilada del PR #516; validar CI tras el último commit.
 
 ## Resultado de la auditoría del registro existente
 
-La fuente Common Voice v27.0 tiene 16 entradas de descubrimiento, pero dos son duplicados exactos de los tags `nb-NO` y `nn-NO`. El manifiesto CC0 contiene 14 tags únicos. Los 14 coinciden exactamente con los 14 tags únicos publicados y tienen evidencia CC0 en el manifiesto.
+El registro contiene 16 filas de descubrimiento, pero dos son entradas preliminares de catálogo (nb-NO y nn-NO) que no contienen un identificador estable de paquete. El auditor ahora las trata solo como pistas de descubrimiento y da prioridad a las páginas de detalle verificadas. El manifiesto CC0 contiene 14 tags únicos, todos respaldados por una página de detalle y con coincidencia exacta de URL/tag/idioma base.
 
 - Tags objetivo del proyecto: 97.
-- Tags únicos publicados en el registro de la fuente: 14.
+- Tags únicos con página de detalle publicada: 14.
 - Tags con manifiesto CC0 exacto: 14.
 - Tags publicados y atestados: 14.
 - Tags objetivo sin evidencia de publicación Common Voice en este registro: 83.
@@ -16,20 +16,18 @@ La fuente Common Voice v27.0 tiene 16 entradas de descubrimiento, pero dos son d
 
 La cobertura de evidencia de publicación/atestación es 14/97 (14,43 %). No equivale a cobertura de adquisición, preparación, entrenamiento ni comprensión.
 
-## Implementación
+## Implementación y corrección
 
-Se añadió `scripts/report-common-voice-v27-locale-coverage.mjs` y el comando:
+Comando: `npm run report:common-voice-v27-locale-coverage`
 
-`npm run report:common-voice-v27-locale-coverage`
+El informe compara el catálogo exacto 30/97, las páginas de detalle v27.0 y el manifiesto CC0. Las filas preliminares de catálogo no se consideran paquetes publicados ni provocan falsos conflictos con sus páginas de detalle. Los duplicados de detalle idénticos se deduplican; los conflictos entre detalles se rechazan. Se valida además que los 97 tags objetivo sean únicos.
 
-El informe compara el catálogo exacto 30/97, la evidencia de publicación v27.0 y el manifiesto CC0. Deduplica duplicados idénticos, rechaza metadatos conflictivos y no infiere variantes. Declara explícitamente `importedCorpusTags: []` cuando no se suministra evidencia de importación.
-
-Se añadieron pruebas para deduplicación exacta, conflicto de metadatos y manifiestos que no coinciden con la publicación.
+Las pruebas cubren: prioridad de detalle frente a listado preliminar, deduplicación, conflicto de detalles y manifiesto sin evidencia exacta. El informe mantiene `importedCorpusTags: []` cuando no se suministran recibos de importación.
 
 ## Restricciones y siguientes pasos
 
 1. Los 83 tags restantes requieren descubrimiento verificable y revisión de licencia/tag exacto; no se agregan automáticamente al manifiesto.
-2. Cada paquete debe pasar la aceptación de términos y la descarga autenticada del proveedor, con credenciales privadas del operador.
+2. Cada paquete requiere credenciales propias del operador y aceptación de términos del proveedor.
 3. La cuota del proveedor sigue limitada a siete paquetes diarios; no se intentará eludirla.
 4. Cada descarga debe verificarse, prepararse en staging privado y generar recibo/checksum antes de contarla como adquirida.
 5. Ejecutar entrenamiento solo con registros privados preparados y luego medir cobertura por tag exacto.

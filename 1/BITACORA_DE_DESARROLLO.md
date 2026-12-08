@@ -2,7 +2,7 @@
 
 - Se añadieron dos obras a la allowlist RUNTIME-30: *Povești* (#62916, Ioan Slavici, 1908, rumano) y *Den engelske Lods* (#12844, Henrik Wergeland, primera publicación 1844, noruego). Se registraron autor, idioma, edición, URLs y derechos por obra.
 - Se actualizó el mapa de política y las pruebas de identidad/recuento de Gutenberg (8→10); el registro total de esta rama queda en 144 entradas.
-- La adquisición/validación en CI de estas dos obras está pendiente. No se afirma entrenamiento; la ejecución histórica #47754018866 sigue siendo de 141 entradas.
+- **Adquisición real completada:** CI #47950165848 SUCCESS verificó las tres obras pt/ro/no en memoria; hashes y puntos de código quedaron registrados en DATA-187. Ningún texto fue persistido. La ejecución histórica #47754018866 sigue siendo de 141 entradas; las tres nuevas obras aún no han sido entrenadas.
 - Documento: [DATA-187](docs/DATA_187_ROMANIAN_NORWEGIAN_GUTENBERG_INTAKE.md).
 
 ## 2026-12-07 — DATA-185: nueva obra portuguesa Project Gutenberg

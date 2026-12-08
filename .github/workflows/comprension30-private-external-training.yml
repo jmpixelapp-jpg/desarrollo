@@ -25,6 +25,9 @@ jobs:
       COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH }}
       COMPRENSION30_SEQUENCE_MANIFEST_PATH: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_PATH }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
+      COMPRENSION30_AREA2_PROVIDER: ${{ vars.COMPRENSION30_AREA2_PROVIDER || 'reviewed-fragments' }}
+      COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH: ${{ secrets.COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH }}
+      COMPRENSION30_TEXTGRID_DATASET_VERSION: ${{ secrets.COMPRENSION30_TEXTGRID_DATASET_VERSION }}
     steps:
       - name: Checkout project code
         uses: actions/checkout@v4
@@ -38,12 +41,43 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
-          test -n "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           test -n "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
-          test -f "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
-          test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
-          mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
+          mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+          PRIVATE_DIR="$(realpath "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
+          WORKSPACE_ROOT="$(realpath "$GITHUB_WORKSPACE")"
+          case "$PRIVATE_DIR/" in "$WORKSPACE_ROOT/"*) echo "Private outputs must remain outside repository" >&2; exit 1 ;; esac
+          printf 'COMPRENSION30_PRIVATE_ARTIFACT_DIR=%s\\n' "$PRIVATE_DIR" >> "$GITHUB_ENV"
+          case "$COMPRENSION30_AREA2_PROVIDER" in
+            reviewed-fragments)
+              test -n "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
+              test -n "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
+              test -f "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
+              test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH" ;;
+            textgrid-conssa)
+              test -n "$COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH"
+              test -n "$COMPRENSION30_TEXTGRID_DATASET_VERSION"
+              case "$COMPRENSION30_TEXTGRID_DATASET_VERSION" in *[!a-zA-Z0-9._-]*|"") echo "Unsafe TextGrid dataset version" >&2; exit 1 ;; esac
+              mkdir -p "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa"
+              chmod 700 "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa"
+              test -f "$COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH" ;;
+            *) echo "Unsupported Area 2 provider" >&2; exit 1 ;;
+          esac
+
+      - name: Acquire hash-pinned, independently reviewed CoNSSA/TextGrid records in private Area 2 custody
+        if: env.COMPRENSION30_AREA2_PROVIDER == 'textgrid-conssa'
+        env:
+          RIGHTS_MANIFEST: ${{ secrets.COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH }}
+          DATASET_VERSION: ${{ secrets.COMPRENSION30_TEXTGRID_DATASET_VERSION }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix 2 install --no-audit --no-fund
+          node 2/scripts/prepare-textgrid-conssa-training-corpus.mjs "$RIGHTS_MANIFEST" "$DATASET_VERSION"
+          AREA2_DIR="$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa/$DATASET_VERSION"
+          test -s "$AREA2_DIR/prepared-training.jsonl"
+          test -s "$AREA2_DIR/sequence-manifest.json"
+          printf 'COMPRENSION30_TEXTGRID_AREA2_JSONL=%s\\n' "$AREA2_DIR/prepared-training.jsonl" >> "$GITHUB_ENV"
+          printf 'COMPRENSION30_TEXTGRID_SEQUENCE_MANIFEST=%s\\n' "$AREA2_DIR/sequence-manifest.json" >> "$GITHUB_ENV"
 
       - name: Install Area 3 dependencies
         working-directory: 3
@@ -54,6 +88,7 @@ jobs:
         run: npm test
 
       - name: Convert DATA-30 reviewed fragments from any approved source into the strict eight-task narrative package
+        if: env.COMPRENSION30_AREA2_PROVIDER == 'reviewed-fragments'
         shell: bash
         run: |
           set -euo pipefail
@@ -64,6 +99,20 @@ jobs:
             "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH" \
             "$COMPRENSION30_SEQUENCE_MANIFEST_PATH" \
             "$package_dir/narrative-package.jsonl" \
+            "$package_dir/adapter-report.json"
+
+      - name: Convert reviewed CoNSSA/TextGrid records into the strict eight-task package
+        if: env.COMPRENSION30_AREA2_PROVIDER == 'textgrid-conssa'
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_dir="$RUNNER_TEMP/comprension30-external"
+          mkdir -p "$package_dir"
+          chmod 700 "$package_dir"
+          node 3/scripts/prepare-narrative-neural-textgrid-package.mjs \\
+            "$COMPRENSION30_TEXTGRID_AREA2_JSONL" \\
+            "$COMPRENSION30_TEXTGRID_SEQUENCE_MANIFEST" \\
+            "$package_dir/narrative-package.jsonl" \\
             "$package_dir/adapter-report.json"
 
       - name: Train, calibrate and evaluate all eight heads with external narrative data
@@ -113,6 +162,17 @@ jobs:
           console.log("Las métricas reflejan concordancia con etiquetas débiles, no gold humano.");
           console.log("El texto fuente y los checkpoints permanecen fuera de artefactos públicos.");
           NODE
+
+      - name: Remove private CoNSSA acquisition intermediates
+        if: always() && env.COMPRENSION30_AREA2_PROVIDER == 'textgrid-conssa'
+        env:
+          DATASET_VERSION: ${{ secrets.COMPRENSION30_TEXTGRID_DATASET_VERSION }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$DATASET_VERSION" in ""|*[!a-zA-Z0-9._-]*) echo "Unsafe cleanup version" >&2; exit 1 ;; esac
+          AREA2_DIR="$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa/$DATASET_VERSION"
+          if [ -d "$AREA2_DIR" ] && [ ! -L "$AREA2_DIR" ]; then rm -rf -- "$AREA2_DIR"; fi
 
       - name: Remove temporary Area 3 package and adapter report
         if: always()

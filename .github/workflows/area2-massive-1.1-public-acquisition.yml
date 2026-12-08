@@ -8,6 +8,8 @@ on:
     paths:
       - ".github/workflows/area2-massive-1.1-public-acquisition.yml"
       - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
+      - "2/scripts/train-massive-intent-neural-head.mjs"
+      - "2/tests/train-massive-intent-neural-head.test.mjs"
       - "2/data/external-training-sources/registry.json"
   workflow_dispatch:
     inputs:
@@ -54,13 +56,16 @@ jobs:
           const report = JSON.parse(await readFile('.private-training-corpus/massive-1.1/massive-1.1-acquisition-report.json', 'utf8'));
           const prepared = await stat('.private-training-corpus/massive-1.1/prepared-intent-slot-training.jsonl');
           const neural = JSON.parse(await readFile('.private-training-corpus/massive-1.1/massive-1.1-intent-neural-training-report.json', 'utf8'));
-          const model = await stat('.private-training-corpus/massive-1.1/massive-1.1-intent-neural-model.json');
+          const modelPath = '.private-training-corpus/massive-1.1/massive-1.1-intent-neural-model.json';
+          const model = await stat(modelPath);
+          const modelPayload = JSON.parse(await readFile(modelPath, 'utf8'));
           if (report.status !== 'real-public-source-acquired-private-training-staging') throw new Error('Acquisition status invalid');
           if (report.targetExactLocaleCount !== 29 || report.targetBaseLanguageCount !== 28) throw new Error('Exact locale coverage mismatch');
           if (report.counts.total <= 0 || prepared.size <= 0) throw new Error('No training rows acquired');
           if (report.rawTextPublished !== false || report.workerIdentifiersRetained !== false || report.judgmentsRetained !== false) throw new Error('Privacy boundary failed');
           if (neural.status !== 'trained-from-real-public-supervised-data' || neural.trainingExamples !== report.counts.bySplit.train || neural.test.examples !== report.counts.bySplit.test || model.size <= 0 || neural.testSetUsedForOptimization !== false) throw new Error('Neural training or held-out test verification failed');
           if (!Array.isArray(neural.test.perClass) || neural.test.perClass.length !== neural.intentClassCount || !neural.majorityBaseline || !neural.classWeights || Object.keys(neural.classWeights).length !== neural.intentClassCount) throw new Error('Per-class diagnostics or majority baseline missing');
+          if (modelPayload.parameters?.classCount !== neural.intentClassCount) throw new Error('Model parameter class count mismatch');
           console.log(JSON.stringify({status:report.status,records:report.counts.total,locales:report.targetExactLocaleCount,baseLanguages:report.targetBaseLanguageCount,bytes:prepared.size,sourceSha256:report.sourceArchiveSha256,license:report.license,neuralTrainingExamples:neural.trainingExamples,validationAccuracy:neural.validation.accuracy,testAccuracy:neural.test.accuracy,testMacroF1:neural.test.macroF1,modelBytes:model.size},null,2));
           NODE
       - name: Publish aggregate report and attributed neural model

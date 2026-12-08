@@ -2,7 +2,7 @@ name: DATA-148 — assistant-reviewed multilingual public Wikisource seed
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/data30-massive-training-integration-test-20261208]
     paths:
       - ".github/workflows/area2-wikisource-public-seed.yml"
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: area2-wikisource-public-seed
+  group: area2-wikisource-public-seed-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

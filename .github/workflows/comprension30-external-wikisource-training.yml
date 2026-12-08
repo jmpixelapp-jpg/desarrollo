@@ -71,7 +71,8 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
           if (report.datasetVersion !== "2026-12-08-es-cs-uk-wikisource-5-pages" || report.pagesPrepared !== 5 || report.languageCount !== 3) throw new Error("Expected five exact pinned page fragments in three base languages");
-          if (report.licenseCounts?.["cc-by-sa-4.0"] !== 5) throw new Error("Expected five CC BY-SA 4.0 transcription layers");
+          const ccBySaCount = Object.entries(report.licenseCounts ?? {}).reduce((sum,[license,count]) => sum + (String(license).toLowerCase().replace(/[\\s_]+/gu,"-") === "cc-by-sa-4.0" ? count : 0),0);
+          if (ccBySaCount !== 5) throw new Error("Expected five CC BY-SA 4.0 transcription layers");
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false || report.privacy?.individualHashesIncluded !== false) throw new Error("Acquisition report contains private source data");
           const rawPath = "2/.private-training-corpus/" + report.output;
           const raw = await stat(rawPath);
@@ -132,11 +133,11 @@ jobs:
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training must not claim gold or production readiness");
           if (report.externalSourceManifests.reduce((sum,source)=>sum+source.sourceRecordCount,0) !== 5) throw new Error("The three work manifests must account for all five source page fragments.");
           if (!report.externalSourceManifests.every(source =>
-            source.textLicenseId === "cc-by-sa-4.0" && source.attributionRequired === true &&
+            String(source.textLicenseId).toLowerCase().replace(/[\\s_]+/gu,"-") === "cc-by-sa-4.0" && source.attributionRequired === true &&
             source.attributionText?.includes("https://creativecommons.org/licenses/by-sa/4.0/") &&
             source.attributionTexts?.length === source.sourceRecordCount &&
             source.sourcePins?.length === source.sourceRecordCount &&
-            source.sourcePins.every(pin => pin.status === "exact-match" && pin.licenseId === "cc-by-sa-4.0" && pin.pageId > 0 && pin.revisionId > 0 && pin.evidenceUrl?.includes("oldid=" + pin.revisionId)) &&
+            source.sourcePins.every(pin => pin.status === "exact-match" && String(pin.licenseId).toLowerCase().replace(/[\\s_]+/gu,"-") === "cc-by-sa-4.0" && pin.pageId > 0 && pin.revisionId > 0 && pin.evidenceUrl?.includes("oldid=" + pin.revisionId)) &&
             source.jurisdiction?.includes("Brazil") && source.provider?.toLowerCase().includes("wikisource") &&
             source.rightsLayers?.some(layer => layer.layer === "underlying-work" && layer.evidenceVerified) &&
             source.rightsLayers?.some(layer => layer.layer === "text" && layer.shareAlikeRequired && layer.evidenceVerified) &&

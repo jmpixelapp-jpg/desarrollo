@@ -91,6 +91,24 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "Apache-2.0", operation });
   }
+  if (datasetId === "heq-dataset") {
+    if (source.status !== "approved-pinned-training-only" ||
+        source.license !== "CC-BY-4.0" ||
+        source.pinnedRevision !== "f46d2ff1b796a95e897530f167ae0d5bed123fe1" ||
+        source.pinnedTrainFileBytes !== 14245767 ||
+        source.pinnedTrainFileSha256 !== "b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4" ||
+        source.importSplit !== "train" ||
+        source.expectedTrainQuestions !== 27142 ||
+        source.expectedAnswerableQuestions !== 19654 ||
+        !Array.isArray(source.excludedFields) ||
+        !["context", "paragraphs.qas.id", "paragraphs.qas.wrong_answers", "validation", "test"].every(field => source.excludedFields.includes(field))) {
+      throw new Error("HeQ source-specific pin, CC-BY-4.0 license, train split or projection exclusions are incomplete.");
+    }
+    if (!["metadata-review", "text-import", "training", "evaluation"].includes(operation)) {
+      throw new Error("HeQ operation is outside its approved answerable Hebrew QA pair scope.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "CC-BY-4.0", operation });
+  }
   // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
   // old provisional import is historical and is not reusable under this policy.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
@@ -146,6 +164,38 @@ export function assertArea2AyaPreparedRecords(records) {
     }
     if (["user_id", "demographics", "age_range", "gender", "country", "languages", "dialects"].some(key => Object.hasOwn(record, key))) {
       throw new Error("Prepared Aya record contains a prohibited personal or demographic field.");
+    }
+  }
+  return true;
+}
+
+/** Validate HeQ answerable question/answer pairs at the private training boundary. */
+export function assertArea2HeqPreparedRecords(records) {
+  const approval = assertArea2ExternalDatasetAllowed("heq-dataset", "training");
+  const allowedQuality = new Set(["unchecked", "good", "checked", "verified", "gold", "deixis", "second"]);
+  const expectedUrl = "https://raw.githubusercontent.com/NNLP-IL/Hebrew-Question-Answering-Dataset/" +
+    approval.revision + "/data/data%20v1.1/train%20v1.1.json";
+  if (!Array.isArray(records) || records.length === 0) throw new Error("HeQ training requires non-empty answerable Hebrew QA pairs.");
+  for (const record of records) {
+    if (!record || record.datasetId !== "heq-dataset" ||
+        record.datasetVersion !== approval.revision || record.sourceRevision !== approval.revision ||
+        record.license !== "cc-by-4.0" || record.baseLanguage !== "he" ||
+        record.languageTag !== "he" || record.textType !== "instruction-pair" ||
+        typeof record.prompt !== "string" || !record.prompt.trim() ||
+        typeof record.completion !== "string" || !record.completion.trim() ||
+        record.text !== record.prompt + "\n\n" + record.completion ||
+        record.annotationType !== "heq-answerable-reading-comprehension" ||
+        !allowedQuality.has(record.reviewStatus) ||
+        !["Wikipedia", "Geektime"].includes(record.collection) ||
+        record.attributionRequired !== true || !record.attribution ||
+        record.attribution.license !== "cc-by-4.0" ||
+        typeof record.attribution.creator !== "string" || !record.attribution.creator.trim() ||
+        typeof record.attribution.title !== "string" || !record.attribution.title.trim() ||
+        record.attribution.sourceUrl !== expectedUrl) {
+      throw new Error("Prepared HeQ record is outside the pinned CC-BY-4.0 answerable Hebrew QA contract.");
+    }
+    if (["context", "id", "wrong_answers", "user_id", "email", "phone"].some(key => Object.hasOwn(record, key))) {
+      throw new Error("Prepared HeQ record contains an excluded source paragraph, identifier or direct contact field.");
     }
   }
   return true;

@@ -126,7 +126,9 @@ export async function fetchWithTransientRetries(url, options = {}, {
   sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)),
   attempts = MAX_TRANSIENT_ATTEMPTS
 } = {}) {
-  if (typeof fetchImpl !== "function" || typeof sleep !== "function" ||
+  const { timeoutMs = 60_000, ...requestOptions } = options;
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30 * 60_000 ||
+      typeof fetchImpl !== "function" || typeof sleep !== "function" ||
       !Number.isSafeInteger(attempts) || attempts < 1 || attempts > 5) {
     throw new TypeError("Configuración de reintentos transitorios inválida.");
   }
@@ -135,8 +137,8 @@ export async function fetchWithTransientRetries(url, options = {}, {
     let response;
     try {
       response = await fetchImpl(url, {
-        ...options,
-        signal: options.signal ?? AbortSignal.timeout(60_000)
+        ...requestOptions,
+        signal: requestOptions.signal ?? AbortSignal.timeout(timeoutMs)
       });
       if (response.ok || !RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === attempts) {
         return response;
@@ -159,7 +161,7 @@ export async function fetchWithTransientRetries(url, options = {}, {
 }
 
 async function requestJson(url, options, label) {
-  const response = await fetchWithTransientRetries(url, { ...options, signal: AbortSignal.timeout(60_000) }, { label });
+  const response = await fetchWithTransientRetries(url, { ...options, timeoutMs: 60_000 }, { label });
   if (!response.ok) {
     if (response.status === 401) throw new Error(label + ": API key MDC ausente o inválida.");
     if (response.status === 402) throw new Error(label + ": el dataset requiere pago; no se continuará.");
@@ -223,7 +225,7 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
   const partInfo = await lstat(partPath).catch(() => null);
   if (finalInfo || partInfo) throw new Error("Ya existe el destino de descarga para " + item.languageTag + "; usa otro --run-id.");
 
-  const response = await fetchWithTransientRetries(signedUrl, { signal: AbortSignal.timeout(30 * 60_000) }, { label: "Descarga firmada " + item.languageTag });
+  const response = await fetchWithTransientRetries(signedUrl, { timeoutMs: 30 * 60_000 }, { label: "Descarga firmada " + item.languageTag });
   if (!response.ok || !response.body) throw new Error("Descarga firmada falló para " + item.languageTag + " (HTTP " + response.status + ").");
   const hash = createHash("sha256");
   let receivedBytes = 0;

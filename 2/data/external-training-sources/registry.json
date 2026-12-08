@@ -463,8 +463,8 @@
       "pinnedTrainFileSha256": "b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4",
       "expectedTrainArticles": 3798,
       "expectedTrainQuestions": 27142,
-      "expectedAnswerableQuestions": 19654,
-      "expectedUnanswerableQuestions": 7488,
+      "expectedAnswerableQuestions": 9667,
+      "expectedUnanswerableQuestions": 3955,
       "importSplit": "train",
       "importFields": [
         "title",
@@ -481,7 +481,7 @@
         "validation",
         "test"
       ],
-      "privacyPolicy": "only question and answer text are projected into private pairs; context paragraphs, QA UUIDs and wrong-answer spans are never persisted; probable direct emails/phone numbers are filtered from prompt and completion",
+      "privacyPolicy": "only Geektime-source question and first answer span are projected into private pairs; Wikipedia collection is excluded due distinct share-alike licensing; context paragraphs, QA UUIDs and wrong-answer spans are never persisted; probable direct emails/phone numbers are filtered from prompt and completion",
       "languagePolicy": "exact Modern Hebrew base language he only; does not assert regional variants",
       "attributionPolicy": "retain HeQ dataset title, contributors, source repository, CC-BY-4.0 license and original source collection label (Wikipedia or Geektime)",
       "sourceEvidence": {
@@ -504,16 +504,25 @@
       ],
       "restrictions": [
         "only the pinned v1.1 train JSON file may be acquired",
-        "never import validation or test splits",
+        "only the Geektime source collection is imported; Wikipedia source collection is excluded",
         "only answerable questions with at least one non-empty answer span are accepted",
         "only the first provided answer span is projected for each question; wrong_answers are excluded",
         "context paragraphs and question UUIDs are not persisted",
-        "retain original source collection label and CC-BY-4.0 attribution",
+        "retain HeQ contributor attribution, Geektime source label and CC-BY-4.0 license",
+        "never import validation or test splits",
         "filter likely direct emails and phone numbers from prompt/completion",
         "keep prepared pairs in private training storage; no DATA-30 owned-inventory or product-runtime admission"
       ],
       "data30InventoryEffect": "none",
-      "productRuntimeIntake": false
+      "productRuntimeIntake": false,
+      "expectedGeektimeArticles": 2317,
+      "expectedGeektimeQuestions": 13622,
+      "importCollections": [
+        "Geektime"
+      ],
+      "excludedCollections": [
+        "Wikipedia"
+      ]
     }
   ],
   "storage": {

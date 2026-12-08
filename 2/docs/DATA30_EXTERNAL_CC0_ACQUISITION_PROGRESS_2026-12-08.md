@@ -34,7 +34,21 @@ La descarga continúa restringida a la URL oficial y al archivo CC0. La salida s
 **Commit que lo disparó:** `80c1377310644d4f5cdf878645c4dc256febf01f`  
 **Etiqueta del nuevo snapshot:** `2026-12-08`
 
-En la última consulta de esta bitácora, el trabajo había completado checkout, configuración de Node.js e instalación de dependencias; la descarga y preparación seguían en ejecución. No se registra aún un resultado final ni se afirma que el nuevo corpus haya sido adquirido o entrenado hasta que Actions termine y se inspeccionen el informe y el artefacto.
+**Resultado final: success.** El workflow [run 47986017106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47986017106) terminó correctamente el 8 de diciembre de 2026. Artefacto agregado: [tatoeba-cc0-auxiliary-model-and-report-2026-12-08](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47986017106).
+
+Métricas verificadas en `preparation-report.json`:
+- 41.873.598 bytes de exportación CC0; SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`.
+- 86.954 frases aceptadas; 475.361 registros rechazados; 0 duplicados.
+- 20 idiomas base representados; 10 idiomas ausentes; 0 cobertura de variantes regionales exactas.
+- Solo 5 perfiles alcanzaron el umbral provisional: `bn`, `en`, `fr`, `ru`, `uk`. Quince idiomas quedaron con volumen insuficiente.
+- Evaluación holdout de identificación superficial de idioma: 8.651 registros evaluados, 8.509 top-1 correctos, accuracy 0,983586 y macro promedio 0,987847. Los perfiles que sí se evaluaron fueron cinco; hubo confusiones entre ruso y ucraniano. Esto es un baseline estadístico de n-gramas, no entrenamiento neuronal ni comprensión narrativa.
+- Audio, identificadores de hablantes y metadatos demográficos excluidos. El texto bruto y JSONL preparado permanecieron en el workspace privado; el artefacto publicado contiene solo informe agregado y perfil auxiliar.
+
+### Descubrimiento paralelo de Common Voice v27.0
+
+Se implementó `scripts/discover-common-voice-v27-locales.mjs`, sus pruebas y el workflow `.github/workflows/area2-common-voice-v27-catalog.yml`. La ejecución [run 47986192787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47986192787) terminó success: 514 registros de catálogo en seis páginas, 33 datasets CC0 v27.0 candidatos, los 30 idiomas base representados y 33 tags exactos presentes. Faltan 64 de los 97 tags regionales. La evidencia se registró en `data/external-training-sources/registry.json` con IDs, URLs, licencias y tamaños. Es catálogo público, no descarga ni recibo de importación; todos los registros mantienen `downloaded:false` y `imported:false`.
+
+Los datasets de Common Voice v27.0 identificados tienen tamaños muy desiguales y algunos archivos son de decenas de GB. La descarga requiere una API key de MDC, aceptación de términos en la interfaz y respetar la cuota del proveedor. El catálogo público no necesita credenciales; la descarga no puede hacerse sin credencial legítima y acuerdo de términos. No se intentará eludir esos controles.
 
 ## 4. Qué aprende y qué no aprende esta ejecución
 
@@ -54,7 +68,7 @@ La exportación CC0 contiene frases, no anotaciones adjudicadas para character, 
 1. Esperar el resultado del workflow Tatoeba nuevo; si falla, corregir el fallo observado y volver a ejecutar solo tras revisar el motivo.
 2. Medir el nuevo snapshot por 30 idiomas, 97 tags, documentos, puntos de código, volumen de train/holdout y ausencias.
 3. Incorporar más fuentes PD/CC0 con licencias por obra, empezando por idiomas ausentes o con volumen bajo.
-4. Obtener acceso legítimo a MDC mediante el usuario del proyecto y configurar `MDC_API_KEY` como secreto de Actions; luego preparar un manifiesto exacto por locale y procesar solo los campos de texto aprobados.
+4. Configurar `MDC_API_KEY` como secreto de Actions después de aceptar los términos en la cuenta del proyecto. Priorizar primero los locales de menor volumen y los paquetes más pequeños; respetar la cuota de descarga y procesar únicamente `validated_sentences.tsv` / `sentence`, sin audio ni metadatos de hablantes.
 5. Diseñar el contrato DATA-30 → motor neuronal para anotaciones compatibles con las ocho tareas. Mantener el corpus CC0 de frases separado hasta que existan etiquetas válidas.
 6. Ejecutar pruebas de integración, entrenamiento neuronal y evaluación fuera de muestra únicamente cuando el paquete de ejemplos cumpla el contrato del motor.
 

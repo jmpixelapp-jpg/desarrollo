@@ -12,7 +12,7 @@ function fixture() {
     if (i < 7) targets.push({ baseLanguage: languages[i], languageTag: languages[i] + "-R3" });
   }
   const packages = new Map(languages.map(language => [language, {}]));
-  const massiveTags = ["l00-R1", "l01-R2", "l03-R1"];
+  const massiveTags = ["l00-R1", "l03-R1"];
   const cvRows = [
     { languageTag: "l00-R2", baseLanguage: "l00", license: "CC0-1.0", release: "v27.0", imported: false, downloaded: false },
     { languageTag: "l02-R2", baseLanguage: "l02", license: "CC0-1.0", release: "v27.0", imported: false, downloaded: false }

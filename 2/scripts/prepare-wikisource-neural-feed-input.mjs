@@ -302,13 +302,13 @@ export async function prepareWikisourceNeuralFeedInput(outputPath = resolve(PRIV
     }
   }
   if (!acquisition) fail("la adquisición pinneada no produjo resultado tras los reintentos permitidos.");
-  const preparedPath = resolve(acquisition.privateTextPath);
+  const manifest = JSON.parse(await readFile(DEFAULT_MANIFEST, "utf8"));
+  const preparedPath = resolve(PRIVATE_ROOT, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl");
   const preparedRaw = await readFile(preparedPath, "utf8");
   const records = preparedRaw.trimEnd().split(/\r?\n/u).map((line, index) => {
     try { return JSON.parse(line); }
     catch { fail("JSONL preparado inválido en línea " + (index + 1) + "."); }
   });
-  const manifest = JSON.parse(await readFile(DEFAULT_MANIFEST, "utf8"));
   const built = buildWikisourceNeuralFeedRowsFromPreparedRecords({ records, manifest });
   const catalogSource = await readFile(resolve(AREA_ROOT, "../3/src/multilingual-corpus-target-variants.ts"), "utf8");
   const validated = validateFeedRecords(built.rows, { variantCatalog: parseVariantCatalog(catalogSource) });

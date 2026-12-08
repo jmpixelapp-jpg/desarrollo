@@ -514,8 +514,8 @@ test("DATA-148 elimina correos y números telefónicos/ISBN antes del staging pr
     "Publicado en 1901. Contacto editor@example.org; teléfono +1 (415) 555-0199; ISBN 978-1-2345-6789-0."
   );
   assert.doesNotMatch(result.text, /editor@example\\.org/iu);
-  assert.doesNotMatch(result.text, /415/gu);
-  assert.doesNotMatch(result.text, /978-1-2345-6789-0/gu);
+  assert.equal(result.text.includes("415"), false);
+  assert.equal(result.text.includes("978-1-2345-6789-0"), false);
   assert.match(result.text, /1901/u);
   assert.equal(result.redactions.emailMatches, 1);
   assert.equal(result.redactions.phoneLikeMatches, 2);

@@ -29,6 +29,8 @@ El catálogo se suministra como JSON `{ "languageVariants": { "en": ["en", "en-U
 - Exige manifiesto de derechos por capa para corpus externos y no completa permisos desconocidos.
 - Impide etiquetar como `source-annotation` una anotación cuyo revisor sea `assistant-ai`.
 - El manifiesto agregado declara explícitamente que las etiquetas no son human gold y que el auditor no certifica legalidad, competencia lingüística ni comprensión.
+- Para corpus externos, el exportador conserva en cada ejemplo de salida `rightsManifest`, `annotationProvenance` y `variantReview` cuando corresponda; así no elimina los campos que exige el validador del motor secuencial.
+- Rechaza textos superiores a 16.384 unidades UTF-16, límite de entrada del motor secuencial.
 
 ## Ejecución
 
@@ -40,7 +42,8 @@ La salida debe permanecer en `.private-training-corpus/neural-feed/`, excluido d
 
 ## Estado y límites
 
-- Implementación y pruebas unitarias ejecutadas localmente: 7/7 PASS.
-- No se ha conectado todavía un lote real anotado a este exportador ni se ha ejecutado un nuevo entrenamiento RNN con su salida.
+- Implementación y pruebas unitarias ejecutadas localmente: **9/9 PASS** (incluye retención del manifiesto externo, revisión de variante y límite de longitud).
+- Ejecución CLI con fixture sintético de 1 ejemplo: PASS; generó train/calibration/test JSONL y manifiesto agregado en staging temporal, con permisos de archivo 0600. Esta prueba no cuenta como corpus real ni como entrenamiento.
+- No se ha conectado todavía un lote real anotado a este exportador ni se ha ejecutado un nuevo entrenamiento RNN con su salida. La validación de fixtures solo demuestra comportamiento del contrato.
 - La validación es estructural y de integridad de evidencia. No autentica revisores, no convierte weak labels en gold y no sustituye la validación de derechos del consumidor neuronal.
 - Próximo paso: conectar el catálogo 30/97 canónico y un lote de anotaciones verificables; ejecutar el paquete y comparar macro-F1/balanced accuracy por tarea, idioma y par exacto idioma-variante.

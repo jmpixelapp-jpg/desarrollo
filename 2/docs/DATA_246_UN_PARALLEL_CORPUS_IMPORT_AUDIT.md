@@ -60,3 +60,5 @@ No se afirma que el modelo conjunto haya entrenado con este artefacto todavía.
 Se ejecutó localmente el mismo auditor `audit-un-parallel-translation-import.mjs` contra el artefacto descargado. Resultado: `UN_TRANSLATION_IMPORT_AUDIT_PASSED`; 60.000 filas válidas, 30 direcciones exactas, 2.000 por dirección, checksum coincidente y sin importación de los conjuntos oficiales dev/test.
 
 El workflow con el auditor integrado se está ejecutando en [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465); todavía no hay artefacto publicado por esa nueva ejecución.
+
+La ejecución integrada [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465) finalizó correctamente: el paso de auditoría automatizada pasó y el artefacto actualizado se publicó.

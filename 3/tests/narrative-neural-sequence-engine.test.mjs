@@ -635,3 +635,22 @@ test("uses Unicode property escapes in the deterministic fallback when Intl.Segm
   const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
 });
+
+
+test("corrects class-weighted posteriors before returning narrative predictions",()=>{
+  const trained=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7409
+  });
+  const artifact=JSON.parse(JSON.stringify(trained.exportArtifact()));
+  const head=artifact.heads.character;
+  const [lowerLabel,higherWeightedLabel]=head.labels;
+  head.weights=head.labels.map(()=>new Array(artifact.hiddenSize).fill(0));
+  head.bias=head.labels.map(label=>label===higherWeightedLabel?1:0);
+  artifact.training.classLossWeights["character:"+lowerLabel]=1;
+  artifact.training.classLossWeights["character:"+higherWeightedLabel]=4;
+  const corrected=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+  const state=corrected.createInitialMemoryState("es","es-ES");
+  const prediction=corrected.predictFromMemoryState("character",state,0);
+  assert.equal(prediction.label,lowerLabel);
+  assert.ok(prediction.alternatives.find(item=>item.label===higherWeightedLabel).probability<0.5);
+});

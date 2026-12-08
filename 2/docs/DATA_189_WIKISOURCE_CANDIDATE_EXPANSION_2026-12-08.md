@@ -6,9 +6,9 @@
 
 ## Resultado de la modificación
 
-- El catálogo pasó de 10 a 23 candidatos.
-- La cobertura de descubrimiento pasó de 8 a 21 idiomas base.
-- Se incorporaron 13 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh`, `it`, `ko` y `ro`.
+- El catálogo pasó de 10 a 25 candidatos.
+- La cobertura de descubrimiento pasó de 8 a 23 idiomas base.
+- Se incorporaron 15 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh`, `it`, `ko`, `ro`, `fa` y `ur`.
 - El workflow de descubrimiento dejó de exigir los totales fijos 10/8 y ahora concilia candidatos y conteos por idioma directamente contra el catálogo.
 
 ## Obras candidatas incorporadas
@@ -28,6 +28,8 @@
 | it | I promessi sposi (edición 1840) | https://it.wikisource.org/wiki/I_promessi_sposi_(1840) |
 | ko | 홍길동전 (30장 경판본; impresión histórica 1920) | https://ko.wikisource.org/wiki/홍길동전_(30장_경판본) |
 | ro | Amintiri din copilărie | https://ro.wikisource.org/wiki/Amintiri_din_copil%C4%83rie |
+| fa | خلاصه شاهنامه (selección incompleta, 1934–1935) | https://fa.wikisource.org/wiki/خلاصه_شاهنامه |
+| ur | دیوان غالب — ghazals 1–15, radif alif | https://ur.wikisource.org/wiki/دیوان_غالب/غزلیات/ردیف_الف/ردیف_الف_غزل_1_تا_15 |
 
 ## Tratamiento de derechos y licencias
 

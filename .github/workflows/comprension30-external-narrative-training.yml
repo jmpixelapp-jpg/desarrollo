@@ -177,7 +177,7 @@ jobs:
           await import("node:fs/promises").then(({appendFile})=>appendFile(process.env.GITHUB_ENV,"COMPRENSION30_AREA2_RAW="+rawPath+"\n"));
           NODE
 
-      - name: Create train-only sequence manifest and per-work contact privacy screens
+      - name: Create work-disjoint train/calibration sequence manifest and per-work contact privacy screens
         id: sequence_manifest
         if: ${{ steps.verify_acquisition.outcome == 'success' }}
         env:
@@ -190,7 +190,23 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
-          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 32 || report.works !== 30 || report.assignmentsBySplit.train !== 32 || report.worksBySplit.train !== 30 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" ||
+              report.sourceRecords !== 32 || report.works !== 30 ||
+              report.assignmentsBySplit.train + report.assignmentsBySplit.calibration !== 32 ||
+              report.assignmentsBySplit.test !== 0 ||
+              report.worksBySplit.train + report.worksBySplit.calibration !== 30 ||
+              report.worksBySplit.train < 15 || report.worksBySplit.calibration < 1 ||
+              report.worksBySplit.test !== 0 || report.rawTextIncluded !== false ||
+              report.privacyScreen.directIdentifiersDetected !== 0 ||
+              !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) {
+            throw new Error("Sequence manifest must keep complete works disjoint across train/calibration and preserve the untouched DATA-77 test");
+          }
+          for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
+            if (report.calibrationPositiveExamplesByTask?.[task] < 10 ||
+                report.calibrationNegativeExamplesByTask?.[task] < 10) {
+              throw new Error("External work-disjoint calibration lacks ten positive and ten negative examples for " + task);
+            }
+          }
           console.log(JSON.stringify(report));
           NODE
 
@@ -206,7 +222,14 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
-          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 32 || report.works !== 30 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
+          if (report.status !== "area2-wikisource-narrative-package-prepared" ||
+              report.sourceRecords !== 32 || report.works !== 30 || report.examples <= 0 ||
+              report.examplesBySplit?.train <= 0 || report.examplesBySplit?.calibration <= 0 ||
+              report.examplesBySplit?.test !== 0 ||
+              report.worksBySplit?.train < 15 || report.worksBySplit?.calibration < 1 ||
+              report.worksBySplit?.test !== 0) {
+            throw new Error("Area 2→3 adapter must prepare work-disjoint train and calibration examples without external test leakage");
+          }
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           if (report.sampling?.method !== "deterministic-per-work-task-stratified-v1" || report.sampling?.capPerWorkTask !== 24 ||
               report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 24 ||
@@ -287,14 +310,14 @@ jobs:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
         run: node 3/scripts/train-narrative-neural-multitask.mjs
 
-      - name: Verify combined external source rights, train-only split and weak-label metrics
+      - name: Verify combined external source rights, work-disjoint calibration split and weak-label metrics
         if: ${{ always() && steps.train.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
           if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
-          if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
+          if ((report.externalExamplesBySplit?.train ?? 0) <= 0 || (report.externalExamplesBySplit?.calibration ?? 0) <= 0 || report.externalExamplesBySplit?.train + report.externalExamplesBySplit?.calibration !== report.externalExamples || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must be work-disjoint train/calibration only, with no external test leakage");
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
           const sources = report.externalSourceManifests ?? [];
           if (sources.length !== report.externalWorkCount || sources.some(source => source.sourceId !== "wikimedia-wikisource")) throw new Error("Only per-work Wikisource manifests admitted by the PD/CC0 and explicit assistant-AI evidence gate may enter this run");

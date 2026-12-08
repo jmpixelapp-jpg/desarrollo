@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -48,6 +48,19 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-a",task,"class-a","test","holdout-work-a"),
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
+
+test("undoes weighted-cross-entropy class-prior bias at inference", () => {
+  const probabilities=correctClassWeightedProbabilities(
+    ["signal-absent","signal-present"],[0,0],"memory",
+    {"memory:signal-absent":1,"memory:signal-present":4}
+  );
+  assert.ok(Math.abs(probabilities[0]-0.8)<1e-12);
+  assert.ok(Math.abs(probabilities[1]-0.2)<1e-12);
+  assert.throws(()=>correctClassWeightedProbabilities(
+    ["signal-absent","signal-present"],[0,0],"memory",
+    {"memory:signal-absent":1}
+  ),/Peso de clase ausente/u);
+});
 
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});

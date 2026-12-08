@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - fix/data30-source-artifact-readiness-wait-20261208
     paths:
       - ".github/workflows/data30-mixed-nine-objective-training.yml"
       - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
@@ -83,8 +84,16 @@ jobs:
                 fi
               fi
               if [[ -z "$latest_success" ]]; then
-                echo "::error::No successful or active source acquisition found for $workflow."
-                exit 1
+                latest_failed="$(jq -c '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_branch == env.GITHUB_REF_NAME and .status == "completed" and .conclusion != "success")] | sort_by(.created_at) | last // empty' <<< "$response")"
+                if [[ -n "$latest_failed" ]]; then
+                  failed_id="$(jq -r '.id' <<< "$latest_failed")"
+                  failed_conclusion="$(jq -r '.conclusion // "unknown"' <<< "$latest_failed")"
+                  echo "::error::Source acquisition $workflow has a completed $failed_conclusion run ($failed_id) and no successful artifact. Inspect and rerun that source workflow."
+                  exit 1
+                fi
+                echo "::notice::No source run exists yet for $workflow on $GITHUB_REF_NAME; waiting for its acquisition workflow to start."
+                all_ready=false
+                continue
               fi
               run_id="$(jq -r '.id' <<< "$latest_success")"
               RUN_IDS["$workflow"]="$run_id"

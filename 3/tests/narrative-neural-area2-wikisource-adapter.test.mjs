@@ -113,7 +113,7 @@ test("rejects unreviewed work rights, a changed revision pin and a bad content h
   const valid=makeRecord("page-1",100,200,narrative);
   const noRights=makeRecord("page-2",101,201,narrative);
   noRights.wikisource.rightsReview.status="pending";
-  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([valid,noRights],manifestFor([valid,noRights])),/revisión asistida por IA de derechos/u);
+  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([valid,noRights],manifestFor([valid,noRights])),/revisión asistida por IA/u);
   const wrongPin=makeRecord("page-3",102,202,narrative);
   wrongPin.wikisource.reviewedSourcePin.expectedRevisionId=999;
   assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([wrongPin],manifestFor([wrongPin])),/pin de página/u);

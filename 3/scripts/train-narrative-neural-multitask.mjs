@@ -146,7 +146,7 @@ for(const example of externalExamples){
       sourceId:example.provenance.sourceId,workId:example.provenance.workId,
       provider:rights.provider,title:rights.title,titles:[],
       authorOrRightsholder:rights.authorOrRightsholder,
-      sourceUrl:rights.sourceUrl,sourceUrls:[],sourceRecordIds:[],sourceRecordCount:0,sourcePins:[],
+      sourceUrl:rights.sourceUrl,sourceUrls:[],sourceRecordKeys:new Set(),sourceRecordCount:0,sourcePins:[],
       release:rights.release,textLicenseId:rights.textLicenseId,
       annotationLicenseId:rights.annotationLicenseId,jurisdiction:rights.jurisdiction,
       checksumsSha256:[],attributionRequired:rights.attributionRequired,
@@ -169,8 +169,8 @@ for(const example of externalExamples){
   }
   const sourceRecordId=example.provenance.sourceRecordId;
   if(typeof sourceRecordId!=="string"||!sourceRecordId)throw new Error("External source record identity missing from report.");
-  if(!summary.sourceRecordIds.includes(sourceRecordId)){
-    summary.sourceRecordIds.push(sourceRecordId);
+  if(!summary.sourceRecordKeys.has(sourceRecordId)){
+    summary.sourceRecordKeys.add(sourceRecordId);
     if(!summary.sourceUrls.includes(rights.sourceUrl))summary.sourceUrls.push(rights.sourceUrl);
     summary.titles.push(rights.title);
     summary.checksumsSha256.push(rights.checksumSha256);
@@ -178,7 +178,7 @@ for(const example of externalExamples){
     const transcription=rights.rightsLayers.find(layer=>layer.layer==="transcription");
     const pin=transcription?.platformVerification;
     summary.sourcePins.push({
-      sourceRecordId,sourceUrl:rights.sourceUrl,title:rights.title,evidenceUrl:pin?.evidenceUrl,
+      sourceUrl:rights.sourceUrl,title:rights.title,evidenceUrl:pin?.evidenceUrl,
       pageId:pin?.pageId,revisionId:pin?.revisionId,licenseId:pin?.licenseId,
       status:pin?.status,method:pin?.method
     });
@@ -186,7 +186,7 @@ for(const example of externalExamples){
     summary.attributionText=summary.attributionTexts.join(" | ");
   }
 }
-const externalSourceManifests=[...externalSourceManifestsByWork.values()];
+const externalSourceManifests=[...externalSourceManifestsByWork.values()].map(({sourceRecordKeys,...summary})=>summary);
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",

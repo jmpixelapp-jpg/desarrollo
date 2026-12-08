@@ -3,6 +3,7 @@ name: DATA-30 — public MASSIVE 1.1 auxiliary acquisition
 on:
   push:
     branches:
+      - main
       - feature/area2-public-massive-acquisition-20261208
     paths:
       - ".github/workflows/area2-massive-1.1-public-acquisition.yml"

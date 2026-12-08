@@ -1,3 +1,11 @@
+## 2026-12-08 — DATA-247: auditoría Wikidata y corrección de diversidad léxica
+
+- Wikidata estructurado: 870 relaciones CC0, 748/67/55 en train/dev/test, 29 idiomas con datos; noruego falló por timeout. Son relaciones estructuradas, no comprensión contextual.
+- Lexemes anterior: 11.579 filas, 27/30 idiomas, pero solo 1.208 IDs de entrada léxica únicos; la consulta `LIMIT 500` sesgaba el conjunto hacia múltiples formas de pocas entradas.
+- Corregida consulta: seleccionar hasta 300 entradas léxicas únicas por idioma y luego obtener formas/features (hasta 1.500 filas); manifiesto guarda entradas únicas por split/idioma y el workflow recalcula conteos para verificarlo.
+- Nueva adquisición con muestreo diversificado: [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485), en ejecución al registrar.
+- Informe: [DATA-247](docs/DATA_247_WIKIDATA_STRUCTURED_AND_LEXEME_DIVERSITY.md).
+
 ## 2026-12-08 — DATA-246: adquisición y auditoría UN Parallel Corpus
 
 - Adquisición oficial completada: 11.365.709 filas alineadas observadas; muestra reproducible de 2.000 filas; 60.000 ejemplos source-annotated en las 30 direcciones de traducción entre ar/en/es/fr/ru/zh (2.000 por dirección).

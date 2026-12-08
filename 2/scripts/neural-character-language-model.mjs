@@ -367,25 +367,36 @@ export function evaluateNeuralCharacterGenerationCoverage(model, documents, opti
   const seed = options.seed ?? 30120826;
   assert(Number.isSafeInteger(promptCharacters) && promptCharacters >= 4 && promptCharacters <= 200,
     "promptCharacters fuera de rango.");
-  const run = (key, source, index) => {
-    if (!source) return { key, trained: false, generated: false, promptCharacters: 0, generatedCharacters: 0 };
+  const run = (key, source, index, trainingSamples) => {
+    if (!source || trainingSamples <= 0) {
+      return { key, trained: false, trainingSamples: Math.max(0, trainingSamples), generated: false, promptCharacters: 0, generatedCharacters: 0 };
+    }
     const prompt = codepoints(source.text).slice(0, promptCharacters).join("");
     const output = generateNeuralCharacterText(model, prompt, {
       maxCharacters, temperature, seed: seed + index
     });
     const outputLength = codepoints(output).length;
     return {
-      key, trained: true, generated: outputLength > codepoints(prompt).length,
+      key, trained: true, trainingSamples, generated: outputLength > codepoints(prompt).length,
       promptCharacters: codepoints(prompt).length,
       generatedCharacters: Math.max(0, outputLength - codepoints(prompt).length)
     };
   };
-  const byLanguage = Object.fromEntries(languages.map((language, index) => [
-    language, run(language, documents.find(item => item.language === language), index)
-  ]));
-  const byVariant = Object.fromEntries(variants.map((variant, index) => [
-    variant, run(variant, documents.find(item => item.variant === variant), languages.length + index)
-  ]));
+  const byLanguage = Object.fromEntries(languages.map((language, index) => {
+    const source = documents.find(item => item.language === language);
+    const samples = source
+      ? [...new Set(documents.filter(item => item.language === language).map(item => item.variant))]
+        .reduce((sum, variant) => sum + (model.training?.samplesByLocale?.[language + "/" + variant] ?? 0), 0)
+      : 0;
+    return [language, run(language, source, index, samples)];
+  }));
+  const byVariant = Object.fromEntries(variants.map((variant, index) => {
+    const source = documents.find(item => item.variant === variant);
+    const samples = source
+      ? model.training?.samplesByLocale?.[source.language + "/" + variant] ?? 0
+      : 0;
+    return [variant, run(variant, source, languages.length + index, samples)];
+  }));
   return { byLanguage, byVariant };
 }
 

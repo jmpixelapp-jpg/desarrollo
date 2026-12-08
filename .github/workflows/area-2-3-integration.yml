@@ -21,7 +21,7 @@ permissions:
 # the current tree receives a complete, unambiguous integration result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   integration:

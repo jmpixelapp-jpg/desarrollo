@@ -152,8 +152,16 @@ const report={
     title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,
     sourceUrl:x.rightsManifest.sourceUrl,release:x.rightsManifest.release,
     textLicenseId:x.rightsManifest.textLicenseId,annotationLicenseId:x.rightsManifest.annotationLicenseId,
+    jurisdiction:x.rightsManifest.jurisdiction,
     checksumSha256:x.rightsManifest.checksumSha256,attributionRequired:x.rightsManifest.attributionRequired,
     attributionText:x.rightsManifest.attributionText,privacyReviewMethod:x.rightsManifest.privacyReview.method,
+    rightsLayers:x.rightsManifest.rightsLayers.map(layer=>({
+      layer:layer.layer,licenseId:layer.licenseId,
+      attributionRequired:layer.attributionRequired===true,
+      shareAlikeRequired:layer.shareAlikeRequired===true,
+      evidenceVerified:layer.platformVerification?.status==="exact-match" ||
+        layer.rightsReview?.status==="approved" || layer.ownershipAttestation?.status==="project-owned"
+    })),
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,

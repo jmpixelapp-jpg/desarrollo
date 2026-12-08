@@ -184,7 +184,7 @@ export function compareNarrativeNeuralCalibrationScores(
 ): number {
   // Maximize the weakest narrative capability first. A strong average must not
   // conceal a memory/causality head that has collapsed to zero positive recall.
-  for (const key of ["minimumTaskPositiveRecall", "minimumTaskPositiveF2", "macroTaskPositiveF2", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskPositiveRecall", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["minimumTaskPositiveF2", "minimumTaskPositiveRecall", "macroTaskPositiveF2", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskPositiveRecall", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

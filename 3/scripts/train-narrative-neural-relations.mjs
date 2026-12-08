@@ -133,7 +133,9 @@ export function auditTargetLocaleCoverage(rows, split, minimumWorks = 2) {
     failures: Object.freeze(failures)
   });
 }
-function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant) {
+function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant, minimumClassRecall = 0.5) {
+  invariant(Number.isFinite(minimumClassRecall) && minimumClassRecall > 0 && minimumClassRecall <= 1,
+    "El recall mínimo por clase debe estar entre 0 y 1.");
   const failures = [];
   const scopes = [["global", metrics, workSupportByLanguageVariant.global ?? {}],
     ...Object.entries(byLanguageVariant).map(([scope, value]) =>
@@ -147,8 +149,9 @@ function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant) {
       if (value.support < 2 || independentWorks < 2) {
         failures.push(scope + "/" + task + "/" + label + ": soporte insuficiente; se requieren dos ejemplos de dos obras independientes");
       }
-      if (value.support > 0 && value.truePositive === 0) {
-        failures.push(scope + "/" + task + "/" + label + ": recall positivo cero");
+      if (value.support > 0 && value.recall < minimumClassRecall) {
+        failures.push(scope + "/" + task + "/" + label + ": recall " +
+          value.recall.toFixed(4) + " inferior al mínimo " + minimumClassRecall);
       }
     }
   }
@@ -214,10 +217,11 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   const evaluationWorkSupportByLanguageVariant = classWorkSupport(
     evaluation, row => row.language + "/" + row.variant
   );
+  const minimumClassRecall = 0.5;
   const gate = qualityGate(evaluationMetrics, evaluationByLanguageVariant, {
     global: classWorkSupport(evaluation).global ?? {},
     ...evaluationWorkSupportByLanguageVariant
-  });
+  }, minimumClassRecall);
   const report = {
     schemaVersion: "1.0.0",
     modelVersion: engine.exportArtifact().version,
@@ -239,6 +243,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     evaluationByLanguageVariant,
     evaluationWorkSupportByLanguageVariant,
     qualityGate: gate,
+    qualityGateMinimumClassRecall: minimumClassRecall,
     rawTextPublished: false,
     checkpointPublic: false,
     limitations: [

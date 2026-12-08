@@ -32,7 +32,7 @@ function normalizeTitle(value) {
 
 export function normalizeWikisourceLicenseId(value) {
   const canonical = String(value ?? "").trim().toLowerCase();
-  if (/^(?:cc0|cc-by|cc-by-sa)-[0-9]+(?:\\.[0-9]+)?$/u.test(canonical)) return canonical;
+  if (/^(?:cc0|cc-by|cc-by-sa)-[0-9]+(?:\.[0-9]+)?$/u.test(canonical)) return canonical;
   if (!isHttps(value)) return "unknown";
   const url = new URL(value);
   if (url.hostname !== "creativecommons.org") return "unknown";

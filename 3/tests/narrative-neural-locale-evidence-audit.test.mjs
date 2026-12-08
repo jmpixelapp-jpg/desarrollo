@@ -32,5 +32,5 @@ test("does not count repeated fragments from one work as independent support",()
   const rows=completeRows().filter(row=>!(row.variant==="v0"&&row.task==="memory"&&row.label==="signal-present"&&row.provenance.workId.endsWith("-1")));
   const report=auditNarrativeLocaleEvidence({train:rows,calibration:rows,test:rows},targets,tasks);
   assert.equal(report.complete,false);
-  assert.ok(report.bySplit.test.failures.some(x=>x.startsWith("l0/v0/memory/signal-present: 1 examples from 1 works")));
+  assert.ok(report.bySplit.test.failures.some(x=>x.startsWith("l0/v0/memory/signal-present: 1 examples across 1 works")));
 });

@@ -98,3 +98,15 @@ Artifact: `data148-wikisource-es-cs-uk-aggregate` (artifact ID `16140571557`; di
 
 La ejecución se habilitó en la rama de trabajo mediante el cambio de `.github/workflows/area2-wikisource-public-seed.yml`: el workflow ahora admite la rama feature y aísla concurrencia por `github.ref`. No se cambió `main`.
 
+
+
+## MOT v1.11 — adquisición y perfil auxiliar real SUCCESS
+
+- Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48001178689
+- Artifact ID: `16141775620`; digest SHA-256 `7ecfa7b59b4f740644ff45a07b889414d7ef362cd8e9b8f9839c02d0dc0be8da`.
+- 25.000 artículos CC BY 4.0 preparados (5.000 cada uno) en bn, el, fr, ko y th; 39.050.327 puntos de código; 0 duplicados y 0 rechazos finales.
+- Train 22.502 / holdout 2.498; 2.497 correctos; top-1 99,96 %, macro 99,9594 %. Por idioma: bn 99,80 %, el/fr/ko/th 100 % cada uno. Un único error bn→fr.
+- Perfil estadístico de n-gramas de caracteres, no red neuronal ni comprensión narrativa. Solo cinco clases de idioma comparadas; resultado provisional y no extrapolable a 30 idiomas.
+- Texto, modelo y registros completos permanecieron en staging privado; solo se publicó informe agregado. Se conservaron licencias y atribución CC BY 4.0 en registros privados.
+- El workflow MOT se separó del workflow Tatoeba y se integró en el workflow Wikisource para ejecución independiente/paralela. Las pruebas de política y del lector TAR pasaron.
+

@@ -631,7 +631,7 @@ export class NarrativeNeuralSequenceEngine {
         balancedAccuracy: number;
         macroF1: number;
         selectionScore: number;
-        status: "calibrated" | "low-positive-support" | "no-positive-class";
+        status: "calibrated" | "low-positive-support" | "no-positive-class" | "no-separation";
       }>>;
     }>;
   }> {

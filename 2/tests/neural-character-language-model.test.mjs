@@ -48,3 +48,15 @@ test("rejects evaluation leakage into the training split and invalid generation 
   assert.throws(() => generateNeuralCharacterText(model, "", { maxCharacters: 0 }), /maxCharacters/u);
   assert.throws(() => evaluateNeuralCharacterLanguageModel(model, []), /documentos/u);
 });
+
+test("honors a smaller per-document sample budget for large sentence corpora", () => {
+  const sentences = Array.from({ length: 100 }, (_, index) => ({
+    text: "A short CC0 sentence for language model training number " + index + ".",
+    language: "en", variant: "en", split: "train", sampleLimit: 2
+  }));
+  const model = trainNeuralCharacterLanguageModel(sentences, {
+    maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 500, perDocumentLimit: 96, seed: 92
+  });
+  assert.equal(model.training.samples, 200);
+});

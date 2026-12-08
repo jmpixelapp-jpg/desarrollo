@@ -303,7 +303,7 @@ function apiUrl(languageTag, pageTitle) {
   url.search = new URLSearchParams({
     action: "query", format: "json", formatversion: "2", titles: pageTitle,
     prop: "info|revisions", inprop: "url", rvprop: "ids|timestamp", rvlimit: "1",
-    meta: "siteinfo", siprop: "general"
+    meta: "siteinfo", siprop: "general|rightsinfo"
   }).toString();
   return url.toString();
 }
@@ -335,14 +335,14 @@ function platformLicenseInfo(metadataLicense) {
 function validatePageMetadata(metadata, spec, index) {
   const actionPage = metadata?.query?.pages?.[0];
   const actionRevision = actionPage?.revisions?.[0];
-  const actionGeneral = metadata?.query?.general;
-  if (actionPage && actionRevision && actionGeneral) {
+  const actionRights = metadata?.query?.rightsinfo;
+  if (actionPage && actionRevision && actionRights) {
     metadata = {
       id: actionPage.pageid,
       title: actionPage.title,
       latest: { id: actionRevision.revid, timestamp: actionRevision.timestamp },
       content_model: actionPage.contentmodel,
-      license: { title: actionGeneral.rights, url: actionGeneral.rightsurl }
+      license: { title: actionRights.text, url: actionRights.url }
     };
   }
   const license = platformLicenseInfo(metadata?.license);

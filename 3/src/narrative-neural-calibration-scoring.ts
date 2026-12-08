@@ -33,9 +33,9 @@ export interface NarrativeNeuralCalibrationScore {
 
 /**
  * Select checkpoints by class-balanced performance, not raw accuracy.
- * Macro F2 for the positive class is primary because false negatives are the
- * current bottleneck. Positive recall breaks F2 ties; balanced F1 and accuracy
- * remain secondary safeguards against indiscriminate positive predictions.
+ * The harmonic mean of macro-F1 and balanced accuracy is primary. Positive F2
+ * and recall remain important secondary signals, but cannot justify predicting
+ * every example as positive when that destroys precision and negative recall.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics
@@ -110,7 +110,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["macroTaskBalancedF1", "macroTaskF1", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

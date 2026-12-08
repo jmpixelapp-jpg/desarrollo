@@ -700,10 +700,13 @@ export class NarrativeNeuralSequenceEngine {
     const inferenceMode=options.inferenceMode??this.#artifact.training.inferencePolicy?.mode??"full-document";
     invariant(inferenceMode==="full-document"||inferenceMode==="global-plus-window-max-v1","Modo de inferencia/calibración desconocido.");
     const policy=this.#artifact.training.inferencePolicy;
+    const windowChars=options.windowChars??policy?.windowChars;
+    const windowStride=options.windowStride??policy?.windowStride;
+    const maxWindows=options.maxWindows??policy?.maxWindows;
     const windowOptions:NarrativeNeuralWindowPoolingOptions={
-      ...(options.windowChars??policy?.windowChars?{windowChars:options.windowChars??policy?.windowChars}:{}),
-      ...(options.windowStride??policy?.windowStride?{windowStride:options.windowStride??policy?.windowStride}:{}),
-      ...(options.maxWindows??policy?.maxWindows?{maxWindows:options.maxWindows??policy?.maxWindows}:{})
+      ...(windowChars===undefined?{}:{windowChars}),
+      ...(windowStride===undefined?{}:{windowStride}),
+      ...(maxWindows===undefined?{}:{maxWindows})
     };
     const thresholds = [...new Set(options.thresholds ?? [0.005,0.01,0.02,0.03,0.04,...Array.from({ length: 19 }, (_, index) => (index + 1) * 0.05)])].sort((a,b)=>a-b);
     invariant(Number.isSafeInteger(minPositiveSupport) && minPositiveSupport >= 1, "minPositiveSupport debe ser un entero positivo.");
@@ -1057,10 +1060,13 @@ export class NarrativeNeuralSequenceEngine {
     const inferenceMode=options.inferenceMode??this.#artifact.training.inferencePolicy?.mode??"full-document";
     invariant(inferenceMode==="full-document"||inferenceMode==="global-plus-window-max-v1","Modo de evaluación desconocido.");
     const policy=this.#artifact.training.inferencePolicy;
+    const windowChars=options.windowChars??policy?.windowChars;
+    const windowStride=options.windowStride??policy?.windowStride;
+    const maxWindows=options.maxWindows??policy?.maxWindows;
     const windowOptions:NarrativeNeuralWindowPoolingOptions={
-      ...(options.windowChars??policy?.windowChars?{windowChars:options.windowChars??policy?.windowChars}:{}),
-      ...(options.windowStride??policy?.windowStride?{windowStride:options.windowStride??policy?.windowStride}:{}),
-      ...(options.maxWindows??policy?.maxWindows?{maxWindows:options.maxWindows??policy?.maxWindows}:{})
+      ...(windowChars===undefined?{}:{windowChars}),
+      ...(windowStride===undefined?{}:{windowStride}),
+      ...(maxWindows===undefined?{}:{maxWindows})
     };
     const predictionCache=new Map<string,Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>>();
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};

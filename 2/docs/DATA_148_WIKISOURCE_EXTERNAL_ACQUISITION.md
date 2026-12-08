@@ -106,7 +106,7 @@ El resultado queda en \`2/.private-training-corpus/wikimedia-wikisource/{dataset
 - `tests/wikisource-training-corpus.test.mjs` cubre extracción HTML, entidades Unicode, revisión obligatoria, tags regionales, redirecciones, deduplicación, revisión, licencia de transcripción, pin de revisión y hash.
 - `tests/wikisource-training-corpus.test.mjs` forma parte de la suite estándar tras DATA-182 y cubre el importador autorizado por fuente. `tests/audit-wikisource-records.test.mjs` conserva casos del auditor de solapamiento, pero permanece fuera de la suite estándar mientras el auditor genérico conserve el hard-stop heredado de Área 1; no declarar esa auditoría como validada.
 
-**Límite operativo al 5 de diciembre de 2026:** el adaptador y sus pruebas ya pueden ejecutar el flujo con un manifiesto; en este corte todavía no se ha descargado ninguna obra Wikisource real. El registro de fuente solo habilita el tipo de pipeline. Para preparar una página real hacen falta un manifiesto con edición/título exactos y revisiones de derechos reales por obra/jurisdicción; los tags regionales exigen además revisión lingüística humana específica. No se inventarán revisores ni atestaciones para superar el esquema.
+**Límite operativo al 5 de diciembre de 2026:** el adaptador y sus pruebas ya pueden ejecutar el flujo con un manifiesto; en este corte todavía no se ha descargado ninguna obra Wikisource real. El registro de fuente solo habilita el tipo de pipeline. Para preparar una página real hacen falta un manifiesto con edición/título exactos y revisiones de derechos reales por obra/jurisdicción; los tags regionales exigen revisión asistida por IA exacta para el tag y evidencia de edición; no se declara certificación de hablante nativo. No se inventarán revisores ni atestaciones para superar el esquema.
 
 
 ## Revisión realizada por el asistente
@@ -152,7 +152,7 @@ Cobertura inicial prevista por esta obra: un documento español base. No demuest
 
 Se detectó una incompatibilidad entre DATA-148 y el adaptador de entrenamiento de COMPRENSIÓN-30: el manifiesto y el importador de Área 2 admitían revisión asistida por IA, pero el adaptador de Área 3 todavía exigía una revisión humana para derechos y privacidad, y además etiquetaba la revisión resultante como humana. Esto impedía alimentar el motor con las revisiones que el propietario autorizó que realizara el asistente.
 
-Se prepara el PR #544 para corregir el contrato sin rebajar las comprobaciones:
+El PR #544 se fusionó en main (commit 204ec9268061f7a930fd4ac0f501ccdf6c438c5d) y corrigió el contrato sin rebajar las comprobaciones:
 
 - Derechos por obra: assistant-ai-evidence-review, revisor assistant-ai, evidencia HTTPS, jurisdicción, razonamiento extenso, confianza high y assurance explícita assistant-ai-reviewed-not-human-or-legal-certification.
 - Privacidad por obra: revisión IA independiente y explícita con evidencia, razonamiento y confianza alta; se conserva además el filtro automático de correo/teléfono.
@@ -161,6 +161,15 @@ Se prepara el PR #544 para corregir el contrato sin rebajar las comprobaciones:
 
 La revisión de la edición de Cervantes se fundamenta ahora para Brasil: el Portal de Archivos Españoles del Ministerio de Cultura identifica a Miguel de Cervantes (1547–1616) y su autoría de Don Quijote; el artículo 41 de la Ley brasileña 9.610/1998 fija el plazo patrimonial en 70 años contados desde el 1 de enero siguiente al fallecimiento. La obra subyacente queda marcada como dominio público en Brasil. La transcripción concreta de Wikisource continúa separada bajo CC BY-SA 4.0, con atribución y condiciones preservadas. La revisión asistida por IA no es una certificación jurídica.
 
-**Validación pendiente:** PR #544 debe superar CI y pruebas de Área 3 antes de integrarse. La ejecución de entrenamiento narrativo sigue pendiente de suficientes obras y capítulos distintos para mantener particiones por obra sin fuga; no se usará un solo texto como sustituto de diversidad narrativa.
+**Validación:** PR #544 superó las pruebas de Área 3 (2.998/2.998), la integración Área 2–3 (1.333/1.333 y 19/19) y la integración global entre áreas. La ejecución de entrenamiento narrativo sigue pendiente de suficientes obras y capítulos distintos para mantener particiones por obra sin fuga; no se usará un solo texto como sustituto de diversidad narrativa.
 
 Fuentes de derechos: Ley 9.610/1998, art. 41, https://www.planalto.gov.br/ccivil_03/leis/l9610.htm; Portal de Archivos Españoles, ficha de Cervantes, https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/117180.
+
+
+## Segunda ejecución de adquisición real en main — 2026-12-08
+
+- Run [47994192835](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47994192835): SUCCESS con el manifiesto de derechos actualizado para Brasil.
+- Página/revisión española exacta preparada; texto en staging privado: 47.031 bytes.
+- Artefacto agregado: 1.517 bytes. No incluye texto fuente ni IDs individuales; el texto permanece en staging efímero.
+- La ejecución demuestra que la revisión IA de derechos y el importador funcionan juntos. Sigue siendo una sola obra en español; no prueba cobertura suficiente ni entrenamiento narrativo multilingüe.
+- PR #544 corrigió el adaptador de Área 3 para aceptar revisión IA explícita de derechos, privacidad y tags regionales, sin etiquetarla como humana. La revisión de privacidad sigue siendo obligatoria para alimentar el paquete neuronal.

@@ -295,13 +295,20 @@ async function readResponseText(response, maxBytes, label) {
   if (Buffer.byteLength(text, "utf8") > maxBytes) fail(label + " supera el límite de bytes.");
   return text;
 }
-function apiUrl(languageTag, pageTitle, representation) {
-  const host = languageTag + ".wikisource.org";
-  return new URL("/w/rest.php/v1/page/" + encodeURIComponent(pageTitle) + "/" + representation, "https://" + host).toString();
+function encodeWikisourceTitlePath(pageTitle) {
+  return pageTitle.replace(/ /gu, "_").split("/").map(segment => encodeURIComponent(segment)).join("/");
+}
+function apiUrl(languageTag, pageTitle) {
+  const url = new URL("/w/api.php", "https://" + languageTag + ".wikisource.org");
+  url.search = new URLSearchParams({
+    action: "query", format: "json", formatversion: "2", titles: pageTitle,
+    prop: "info|revisions", inprop: "url", rvprop: "ids|timestamp", rvlimit: "1",
+    meta: "siteinfo", siprop: "general"
+  }).toString();
+  return url.toString();
 }
 function sourcePageUrl(languageTag, pageTitle) {
-  const encoded = encodeURIComponent(pageTitle.replace(/ /gu, "_"));
-  return "https://" + languageTag + ".wikisource.org/wiki/" + encoded;
+  return "https://" + languageTag + ".wikisource.org/wiki/" + encodeWikisourceTitlePath(pageTitle);
 }
 function revisionHtmlUrl(languageTag, revisionId) {
   const host = languageTag + ".wikisource.org";
@@ -326,6 +333,18 @@ function platformLicenseInfo(metadataLicense) {
 }
 
 function validatePageMetadata(metadata, spec, index) {
+  const actionPage = metadata?.query?.pages?.[0];
+  const actionRevision = actionPage?.revisions?.[0];
+  const actionGeneral = metadata?.query?.general;
+  if (actionPage && actionRevision && actionGeneral) {
+    metadata = {
+      id: actionPage.pageid,
+      title: actionPage.title,
+      latest: { id: actionRevision.revid, timestamp: actionRevision.timestamp },
+      content_model: actionPage.contentmodel,
+      license: { title: actionGeneral.rights, url: actionGeneral.rightsurl }
+    };
+  }
   const license = platformLicenseInfo(metadata?.license);
   if (!isPlainRecord(metadata) || !Number.isSafeInteger(metadata.id) || metadata.id <= 0 ||
       typeof metadata.title !== "string" || !metadata.title.trim() ||
@@ -399,10 +418,10 @@ export async function prepareWikisourceTrainingCorpus({
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
-    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
+    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(30_000)
     });
     assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");

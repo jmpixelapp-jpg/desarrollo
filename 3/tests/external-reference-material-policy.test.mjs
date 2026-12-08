@@ -70,7 +70,7 @@ test("COMPRENSIÓN-30 consumes the newly authorized LitBank sample without touch
   assert.equal(manifest.datasetLicense.id, "CC-BY-4.0");
   assert.equal(manifest.datasetLicense.attributionRequired, true);
   assert.equal(manifest.sourceWork.status, "public-domain-reviewed-for-Brazil-and-US");
-  assert.equal(manifest.permittedUses.evaluation, "permitted under CC BY 4.0; alignment evaluator implemented");
+  assert.equal(manifest.permittedUses.evaluation, "permitted; alignment evaluator implemented");
   assert.equal(manifest.evaluationStatus, "pending-CI-and-task-contract-mapping");
 });
 

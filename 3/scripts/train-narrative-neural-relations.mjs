@@ -26,14 +26,72 @@ function countBy(rows, selector) {
 function workCount(rows) {
   return new Set(rows.map(row => row.provenance.workId)).size;
 }
-function qualityGate(metrics, byLanguageVariant) {
+function classWorkSupport(rows, scopeOf = () => "global") {
+  const scopes = new Map();
+  for (const row of rows) {
+    const scope = scopeOf(row);
+    const tasks = scopes.get(scope) ?? new Map();
+    const labels = tasks.get(row.task) ?? new Map();
+    const works = labels.get(row.relationLabel) ?? new Set();
+    works.add(row.provenance.workId);
+    labels.set(row.relationLabel, works);
+    tasks.set(row.task, labels);
+    scopes.set(scope, tasks);
+  }
+  return Object.fromEntries([...scopes.entries()].map(([scope, tasks]) => [
+    scope, Object.fromEntries([...tasks.entries()].map(([task, labels]) => [
+      task, Object.fromEntries([...labels.entries()].map(([label, works]) => [label, works.size]))
+    ]))
+  ]));
+}
+function assertSplitIsolation(splits) {
+  const workSplit = new Map();
+  const ids = new Set();
+  for (const [split, rows] of Object.entries(splits)) for (const row of rows) {
+    invariant(typeof row.id === "string" && row.id.trim().length > 0 && !ids.has(row.id),
+      "ID de par vacío o duplicado entre particiones.");
+    ids.add(row.id);
+    invariant(typeof row.provenance?.workId === "string" && row.provenance.workId.trim().length > 0,
+      "Cada par requiere un ID privado de obra para particionar por historia completa.");
+    const prior = workSplit.get(row.provenance.workId);
+    invariant(prior === undefined || prior === split,
+      "Fuga de obra entre particiones " + prior + "/" + split + ": " + row.provenance.workId);
+    workSplit.set(row.provenance.workId, split);
+  }
+}
+function assertClassWorkSupport(rows, split, minimumWorks = 2) {
+  const support = classWorkSupport(rows).global ?? {};
+  for (const task of NARRATIVE_NEURAL_RELATION_TASKS) {
+    const labels = support[task] ?? {};
+    invariant(Object.keys(labels).length >= 2, "La partición " + split + " necesita al menos dos clases en " + task + ".");
+    for (const [label, works] of Object.entries(labels)) {
+      invariant(works >= minimumWorks,
+        "La clase " + task + "/" + label + " requiere al menos " + minimumWorks + " obras independientes en " + split + ".");
+    }
+  }
+}
+function assertMatchingClasses(training, rows, split) {
+  for (const task of NARRATIVE_NEURAL_RELATION_TASKS) {
+    const expected = [...new Set(training.filter(row => row.task === task).map(row => row.relationLabel))].sort();
+    const actual = [...new Set(rows.filter(row => row.task === task).map(row => row.relationLabel))].sort();
+    invariant(JSON.stringify(actual) === JSON.stringify(expected),
+      "La partición " + split + " no cubre exactamente las clases de " + task + ".");
+  }
+}
+function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant) {
   const failures = [];
-  const scopes = [["global", metrics], ...Object.entries(byLanguageVariant)];
-  for (const [scope, taskMetrics] of scopes) for (const [task, result] of Object.entries(taskMetrics)) {
+  const scopes = [["global", metrics, workSupportByLanguageVariant.global ?? {}],
+    ...Object.entries(byLanguageVariant).map(([scope, value]) =>
+      [scope, value, workSupportByLanguageVariant[scope] ?? {}])];
+  for (const [scope, taskMetrics, workSupport] of scopes) for (const [task, result] of Object.entries(taskMetrics)) {
     const majority = Math.max(...Object.values(result.byLabel).map(value => value.support)) /
       Math.max(1, result.examples);
     if (result.accuracy <= majority) failures.push(scope + "/" + task + ": no supera baseline de clase mayoritaria");
     for (const [label, value] of Object.entries(result.byLabel)) {
+      const independentWorks = workSupport[task]?.[label] ?? 0;
+      if (value.support < 2 || independentWorks < 2) {
+        failures.push(scope + "/" + task + "/" + label + ": soporte insuficiente; se requieren dos ejemplos de dos obras independientes");
+      }
       if (value.support > 0 && value.truePositive === 0) {
         failures.push(scope + "/" + task + "/" + label + ": recall positivo cero");
       }
@@ -73,13 +131,25 @@ export async function trainNarrativeRelationsFromPrivatePackage({
       calibration.some(row => row.task === task) && evaluation.some(row => row.task === task),
       "Falta cobertura de " + task + " en una de las tres particiones.");
   }
+  assertSplitIsolation({ train: training, calibration, test: evaluation });
+  assertClassWorkSupport(training, "train");
+  assertClassWorkSupport(calibration, "calibration");
+  assertClassWorkSupport(evaluation, "test");
+  assertMatchingClasses(training, calibration, "calibration");
+  assertMatchingClasses(training, evaluation, "test");
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
   const engine = NarrativeNeuralRelationPairEngine.train(training, config);
   const calibrationMetrics = engine.evaluate(calibration, "calibration");
   const evaluationMetrics = engine.evaluate(evaluation, "evaluation");
   const calibrationByLanguageVariant = engine.evaluateByLanguageVariant(calibration, "calibration");
   const evaluationByLanguageVariant = engine.evaluateByLanguageVariant(evaluation, "evaluation");
-  const gate = qualityGate(evaluationMetrics, evaluationByLanguageVariant);
+  const evaluationWorkSupportByLanguageVariant = classWorkSupport(
+    evaluation, row => row.language + "/" + row.variant
+  );
+  const gate = qualityGate(evaluationMetrics, evaluationByLanguageVariant, {
+    global: classWorkSupport(evaluation).global ?? {},
+    ...evaluationWorkSupportByLanguageVariant
+  });
   const report = {
     schemaVersion: "1.0.0",
     modelVersion: engine.exportArtifact().version,
@@ -98,13 +168,15 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     evaluationByTask: evaluationMetrics,
     calibrationByLanguageVariant,
     evaluationByLanguageVariant,
+    evaluationWorkSupportByLanguageVariant,
     qualityGate: gate,
     rawTextPublished: false,
     checkpointPublic: false,
     limitations: [
       "El informe contiene métricas agregadas; no contiene textos, IDs de obra ni anotaciones fuente.",
       "Un resultado de pares no demuestra comprensión de narraciones completas.",
-      "El gate requiere recall positivo no nulo para cada clase observada y superar el baseline mayoritario por tarea.",
+      "El gate exige dos ejemplos de al menos dos obras independientes por clase en evaluación global y por idioma/variante, recall positivo no nulo y superar el baseline mayoritario.",
+      "Train, calibration y test deben estar aislados por obra completa; cada clase debe aparecer en al menos dos obras por partición.",
       "La competencia 30/97 exige soporte y evaluación independiente en cada par idioma/variante."
     ]
   };

@@ -27,10 +27,12 @@ function packageRows() {
     for(let index=0;index<6;index+=1) {
       rows.push(pair(task+"-train-"+index,task,index%2?right:left,"train-"+task+"-"+index,"train"));
     }
-    rows.push(pair(task+"-cal-left",task,left,"cal-"+task+"-left","calibration"));
-    rows.push(pair(task+"-cal-right",task,right,"cal-"+task+"-right","calibration"));
-    rows.push(pair(task+"-test-left",task,left,"test-"+task+"-left","test"));
-    rows.push(pair(task+"-test-right",task,right,"test-"+task+"-right","test"));
+    for(let index=0;index<2;index+=1) {
+      rows.push(pair(task+"-cal-left-"+index,task,left,"cal-"+task+"-left-"+index,"calibration"));
+      rows.push(pair(task+"-cal-right-"+index,task,right,"cal-"+task+"-right-"+index,"calibration"));
+      rows.push(pair(task+"-test-left-"+index,task,left,"test-"+task+"-left-"+index,"test"));
+      rows.push(pair(task+"-test-right-"+index,task,right,"test-"+task+"-right-"+index,"test"));
+    }
   }
   return rows;
 }
@@ -47,12 +49,13 @@ test("trains and evaluates from a private Area 2 package without publishing raw 
       config:{featureSize:24,hiddenSize:16,epochs:2,seed:812}
     });
     assert.match(result.status,/trained-quality-gate-(passed|failed)/u);
-    assert.equal(result.report.examples,30);
+    assert.equal(result.report.examples,42);
     assert.equal(result.report.examplesBySplit.train,18);
-    assert.equal(result.report.examplesBySplit.calibration,6);
-    assert.equal(result.report.examplesBySplit.test,6);
+    assert.equal(result.report.examplesBySplit.calibration,12);
+    assert.equal(result.report.examplesBySplit.test,12);
     assert.deepEqual(Object.keys(result.report.evaluationByLanguageVariant),["es/es"]);
-    assert.equal(result.report.evaluationByLanguageVariant["es/es"].causal.examples,2);
+    assert.equal(result.report.evaluationByLanguageVariant["es/es"].causal.examples,4);
+    assert.equal(result.report.evaluationWorkSupportByLanguageVariant["es/es"].causal.cause,2);
     assert.equal(result.report.rawTextPublished,false);
     assert.equal(result.report.checkpointPublic,false);
     const checkpoint=JSON.parse(await readFile(result.checkpointPath,"utf8"));
@@ -77,6 +80,23 @@ test("rejects private relation packages placed inside the repository",async()=>{
     } finally {
       await rm(inside,{force:true});
     }
+  } finally {
+    await rm(root,{recursive:true,force:true});
+  }
+});
+
+test("rejects cross-partition story leakage before fitting the model",async()=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),"comprension30-relation-leakage-"));
+  const input=path.join(root,"pairs.jsonl");
+  try {
+    const rows=packageRows();
+    const trainCause=rows.find(row=>row.task==="causal"&&row.relationLabel==="cause"&&row.provenance.split==="train");
+    const testCause=rows.find(row=>row.task==="causal"&&row.relationLabel==="cause"&&row.provenance.split==="test");
+    testCause.provenance.workId=trainCause.provenance.workId;
+    await writeFile(input,rows.map(row=>JSON.stringify(row)).join("\n")+"\n",{mode:0o600});
+    await assert.rejects(()=>trainNarrativeRelationsFromPrivatePackage({
+      inputPath:input,outputDirectory:path.join(root,"artifacts"),root:path.resolve(process.cwd(),"..")
+    }),/Fuga de obra entre particiones/u);
   } finally {
     await rm(root,{recursive:true,force:true});
   }

@@ -3817,3 +3817,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Workflow: `.github/workflows/area2-wikisource-public-seed.yml`; manifiesto: `data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`. Run: [47992578516](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992578516), pendiente al documentar.
 - MASSIVE 1.1 se volvió a descargar/preparar y entrenar en CI con 479.109 registros y 333.906 ejemplos de entrenamiento; test accuracy 36,2672 %, macro-F1 29,8805 %. Modelo auxiliar de intención, no comprensión narrativa. Run: [47992215351](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992215351).
 - Próximos pasos paralelos: comprobar el workflow Wikisource; medir y ampliar las brechas de Tatoeba; seguir obteniendo fuentes PD/CC0 sin credenciales; mejorar el contrato de ejemplos narrativos por tarea y la evaluación fuera de muestra; mantener los 30 idiomas y 97 tags como objetivos, no como cobertura ya demostrada.
+
+
+## DATA-148 — primera adquisición Wikisource real verificada en main (2026-12-08)
+
+- Run [47992901091](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992901091) SUCCESS: una revisión española exacta de Wikisource, página 130629 / revisión 1264639, licencia de transcripción CC BY-SA 4.0.
+- Preparación privada: 46.973 bytes; artefacto público solo agregado, 1.517 bytes. Sin texto fuente en Git, logs o artefacto.
+- Corregido el fallo de `fetch` de Node en el runner: descarga por `curl`, verificación de revisión/licencia y snapshot local inyectado al preparador.
+- Corregida normalización de URL Creative Commons con sufijo localizado `/deed.es`; test de regresión en `tests/wikisource-training-corpus.test.mjs`.
+- Workflow: `.github/workflows/area2-wikisource-public-seed.yml`; manifiesto: `data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`.
+- Artefacto agregado: [16137492531](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992901091/artifacts/16137492531).
+- Límite: una sola obra `es`; no representa cobertura de 30 idiomas ni de 97 variantes. Próximo paso: adquirir más obras PD/CC0/licenciadas compatibles para idiomas de menor cobertura y mantener el split por obra.

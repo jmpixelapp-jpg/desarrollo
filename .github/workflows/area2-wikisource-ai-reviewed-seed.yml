@@ -79,7 +79,7 @@ jobs:
           const specs = [
             { file: '/tmp/wikisource-en-metadata.json', language: 'en', pageId: 8987, revisionId: 15399108, license: 'by-sa/4.0' },
             { file: '/tmp/wikisource-fr-metadata.json', language: 'fr', pageId: 2612296, revisionId: 7060042, license: 'by-sa/4.0' },
-            { file: '/tmp/wikisource-it-metadata.json', language: 'it', pageId: 1352, revisionId: 3857646, license: 'by-sa/3.0' },
+            { file: '/tmp/wikisource-it-metadata.json', language: 'it', pageId: 1352, revisionId: 3857646, license: 'by-sa/4.0' },
             { file: '/tmp/wikisource-pt-metadata.json', language: 'pt', pageId: 1333, revisionId: 509045, license: 'by-sa/4.0' }
           ];
           for (const spec of specs) {
@@ -113,7 +113,7 @@ jobs:
           import { readFile, stat } from 'node:fs/promises';
           const report = JSON.parse(await readFile('.private-training-corpus/wikisource-report.json','utf8'));
           if (report.pagesPrepared !== 6 || report.languageCount !== 6 || report.byLanguage.es !== 1 || report.byLanguage.de !== 1 || report.byLanguage.en !== 1 || report.byLanguage.fr !== 1 || report.byLanguage.it !== 1 || report.byLanguage.pt !== 1) throw new Error('Expected one prepared work in Spanish and one in German');
-          if (report.licenseCounts['cc-by-sa-4.0'] !== 5 || report.licenseCounts['cc-by-sa-3.0'] !== 1) throw new Error('Expected five CC BY-SA 4.0 and one CC BY-SA 3.0 transcription');
+          if (report.licenseCounts['cc-by-sa-4.0'] !== 6) throw new Error('Expected six CC BY-SA 4.0 transcriptions');
           if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
           const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-wikisource-es-de-seed/prepared-training.jsonl');
           if (prepared.size <= 46945) throw new Error('Prepared text file is empty');

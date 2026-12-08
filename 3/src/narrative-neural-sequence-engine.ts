@@ -699,9 +699,12 @@ export class NarrativeNeuralSequenceEngine {
     const minPositiveSupport = options.minPositiveSupport ?? 5;
     const inferenceMode=options.inferenceMode??this.#artifact.training.inferencePolicy?.mode??"full-document";
     invariant(inferenceMode==="full-document"||inferenceMode==="global-plus-window-max-v1","Modo de inferencia/calibración desconocido.");
-    const windowOptions={windowChars:options.windowChars??this.#artifact.training.inferencePolicy?.windowChars,
-      windowStride:options.windowStride??this.#artifact.training.inferencePolicy?.windowStride,
-      maxWindows:options.maxWindows??this.#artifact.training.inferencePolicy?.maxWindows};
+    const policy=this.#artifact.training.inferencePolicy;
+    const windowOptions:NarrativeNeuralWindowPoolingOptions={
+      ...(options.windowChars??policy?.windowChars?{windowChars:options.windowChars??policy?.windowChars}:{}),
+      ...(options.windowStride??policy?.windowStride?{windowStride:options.windowStride??policy?.windowStride}:{}),
+      ...(options.maxWindows??policy?.maxWindows?{maxWindows:options.maxWindows??policy?.maxWindows}:{})
+    };
     const thresholds = [...new Set(options.thresholds ?? [0.005,0.01,0.02,0.03,0.04,...Array.from({ length: 19 }, (_, index) => (index + 1) * 0.05)])].sort((a,b)=>a-b);
     invariant(Number.isSafeInteger(minPositiveSupport) && minPositiveSupport >= 1, "minPositiveSupport debe ser un entero positivo.");
     invariant(thresholds.length > 0 && thresholds.every(value=>Number.isFinite(value)&&value>0&&value<=1),
@@ -911,7 +914,8 @@ export class NarrativeNeuralSequenceEngine {
     const policy=this.#artifact.training.inferencePolicy;
     if(policy){
       const pooled=this.predictAllForDocumentWithEvidencePooling(text,language,variant,threshold,previousState,policy);
-      return Object.freeze({prediction:pooled.predictions[task],memoryState:pooled.memoryState!});
+      invariant(pooled.memoryState!==undefined,"No se pudo crear estado de memoria para el par idioma/variante.");
+      return Object.freeze({prediction:pooled.predictions[task],memoryState:pooled.memoryState});
     }
     const memoryState=this.advanceMemory(text,language,variant,previousState);
     return Object.freeze({prediction:this.predictFromMemoryState(task,memoryState,threshold),memoryState});
@@ -1052,9 +1056,12 @@ export class NarrativeNeuralSequenceEngine {
     const continuityContext=buildContinuityContexts(examples);
     const inferenceMode=options.inferenceMode??this.#artifact.training.inferencePolicy?.mode??"full-document";
     invariant(inferenceMode==="full-document"||inferenceMode==="global-plus-window-max-v1","Modo de evaluación desconocido.");
-    const windowOptions={windowChars:options.windowChars??this.#artifact.training.inferencePolicy?.windowChars,
-      windowStride:options.windowStride??this.#artifact.training.inferencePolicy?.windowStride,
-      maxWindows:options.maxWindows??this.#artifact.training.inferencePolicy?.maxWindows};
+    const policy=this.#artifact.training.inferencePolicy;
+    const windowOptions:NarrativeNeuralWindowPoolingOptions={
+      ...(options.windowChars??policy?.windowChars?{windowChars:options.windowChars??policy?.windowChars}:{}),
+      ...(options.windowStride??policy?.windowStride?{windowStride:options.windowStride??policy?.windowStride}:{}),
+      ...(options.maxWindows??policy?.maxWindows?{maxWindows:options.maxWindows??policy?.maxWindows}:{})
+    };
     const predictionCache=new Map<string,Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>>();
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();

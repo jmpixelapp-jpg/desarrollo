@@ -627,8 +627,8 @@ test("checkpoint identity and validation include the exact class-prior weights",
     allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 991
   });
   const artifact = JSON.parse(JSON.stringify(model.exportArtifact()));
-  assert.equal(artifact.version, "0.8.1");
-  assert.match(artifact.architecture, /positive-f2-calibrated-v6/u);
+  assert.equal(artifact.version, "0.8.0");
+  assert.match(artifact.architecture, /balanced-threshold-calibrated-v5/u);
   const missing = JSON.parse(JSON.stringify(artifact));
   delete missing.training.classLossWeights["event:class-a"];
   assert.throws(() => NarrativeNeuralSequenceEngine.fromArtifact(missing), /Peso de clase ausente o inválido/u);

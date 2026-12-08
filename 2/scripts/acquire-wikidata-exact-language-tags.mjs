@@ -109,7 +109,7 @@ async function main(){
      },
      supervision:{
       reviewStatus:"source-annotated",
-      annotationSource:"Wikidata RDF rdfs:label literal with exact xml:lang="+rawTag+(description?" and matching schema:description":""),
+      annotationSource:"Wikidata RDF rdfs:label literal with exact xml:lang="+rawTag,
       definition:"Language label classification using the exact language tag recorded in the source."
      }
     };

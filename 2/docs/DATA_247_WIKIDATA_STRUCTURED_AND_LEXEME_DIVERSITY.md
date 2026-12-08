@@ -51,3 +51,13 @@ Nueva adquisición: [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/a
 - [Nueva consulta Lexemes diversificada 47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485)
 
 No se afirma que el preentrenamiento mixto de nueve objetivos haya concluido.
+
+
+## Actualización — 2026-12-08: muestreo diversificado lanzado
+
+Se cambió la consulta de Lexemes para seleccionar hasta 300 entradas distintas antes de recuperar formas/features (hasta 1.500 filas por idioma). El manifiesto ahora registra entradas únicas por idioma y por split. La auditoría del workflow compara esos valores con los JSONL para detectar discrepancias y fuga entre splits.
+
+- Nueva adquisición con consulta diversificada: [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485), en ejecución.
+- Ejecución posterior con auditor de diversidad: [47982379504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982379504), en espera de la anterior.
+
+El artefacto 47981834914 sigue siendo la línea base anterior (1.208 entradas únicas). La mejora solo se declarará confirmada después de comparar el nuevo artefacto y sus métricas por idioma.

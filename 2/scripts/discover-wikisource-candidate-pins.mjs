@@ -124,7 +124,7 @@ function defaultCurl(url) {
   return execFileSync("curl", [
     "--fail", "--silent", "--show-error", "--location",
     "--retry", "3", "--retry-all-errors", "--retry-delay", "2",
-    "--connect-timeout", "15", "--max-time", "60", url
+    "--connect-timeout", "15", "--max-time", "60", "--user-agent", "DATA-30-Wikisource-Candidate-Discovery/1.0", url
   ], { encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
 }
 

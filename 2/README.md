@@ -25,6 +25,7 @@
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
+- [DATA-188 — contrato verificable de alimentación del motor neuronal](docs/DATA_188_NEURAL_TRAINING_FEED_CONTRACT.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -279,3 +280,8 @@ DATA-30 continúa con contenido original asistido por IA, claramente identificad
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+
+
+## Incremento DATA-188 — contrato de alimentación neuronal verificable (2026-12-08)
+
+Se añadió un exportador privado que valida ejemplos narrativos ya anotados antes de entregarlos al contrato `NarrativeNeuralExample` de COMPRENSIÓN-30. Comprueba las ocho tareas admitidas, evidencia textual con offsets UTF-16 exactos, procedencia, derechos externos por capa, atribución, revisión de variantes, separación por origen y aislamiento de train/calibration/test por obra. Lee el catálogo real de 30 idiomas y 97 tags desde Área 3 sin modificar esa área. Las anotaciones asistidas por IA permanecen como `weak`, los datos sintéticos solo se admiten en test y el exportador no fabrica etiquetas. La salida y el manifiesto quedan dentro de `2/.private-training-corpus/`. Ficha: [DATA-188](docs/DATA_188_NEURAL_TRAINING_FEED_CONTRACT.md). CI: [run 48042384099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48042384099).

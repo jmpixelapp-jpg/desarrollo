@@ -6,9 +6,9 @@
 
 ## Resultado de la modificación
 
-- El catálogo pasó de 10 a 21 candidatos.
-- La cobertura de descubrimiento pasó de 8 a 19 idiomas base.
-- Se incorporaron 11 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh` e `it`.
+- El catálogo pasó de 10 a 23 candidatos.
+- La cobertura de descubrimiento pasó de 8 a 21 idiomas base.
+- Se incorporaron 13 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh`, `it`, `ko` y `ro`.
 - El workflow de descubrimiento dejó de exigir los totales fijos 10/8 y ahora concilia candidatos y conteos por idioma directamente contra el catálogo.
 
 ## Obras candidatas incorporadas
@@ -26,6 +26,8 @@
 | de | Faust — Der Tragödie erster Teil (1808) | https://de.wikisource.org/wiki/Faust |
 | zh | 红楼梦（程甲本） (1791) | https://zh.wikisource.org/zh-hans/紅樓夢（程甲本） |
 | it | I promessi sposi (edición 1840) | https://it.wikisource.org/wiki/I_promessi_sposi_(1840) |
+| ko | 홍길동전 (30장 경판본; impresión histórica 1920) | https://ko.wikisource.org/wiki/홍길동전_(30장_경판본) |
+| ro | Amintiri din copilărie | https://ro.wikisource.org/wiki/Amintiri_din_copil%C4%83rie |
 
 ## Tratamiento de derechos y licencias
 

@@ -140,7 +140,14 @@ jobs:
             source.sourcePins?.length === source.sourceRecordCount &&
             source.sourcePins.every(pin => pin.status === "exact-match" && String(pin.licenseId).toLowerCase().replace(/[\s_]+/gu,"-") === "cc-by-sa-4.0" && pin.pageId > 0 && pin.revisionId > 0 && pin.evidenceUrl?.includes("oldid=" + pin.revisionId)) &&
             source.jurisdiction?.includes("Brazil") && source.provider?.toLowerCase().includes("wikisource") &&
-            source.rightsLayers?.some(layer => layer.layer === "underlying-work" && layer.evidenceVerified && layer.rightsReviewEvidenceUrl?.includes("planalto.gov.br/ccivil_03/leis/l9610.htm")) &&
+            source.privacyReviewAssurance === "assistant-ai-reviewed-not-human-or-legal-certification" &&
+            source.privacyReviewConfidence === "high" && source.privacyReviewBasis?.includes("No se detectaron") &&
+            source.rightsLayers?.some(layer => layer.layer === "underlying-work" && layer.evidenceVerified &&
+              layer.rightsReviewerType === "assistant-ai" &&
+              layer.rightsReviewAssurance === "assistant-ai-reviewed-not-human-or-legal-certification" &&
+              layer.rightsReviewConfidence === "high" &&
+              layer.rightsReviewBasis?.includes("Lei 9.610/1998") &&
+              layer.rightsReviewEvidenceUrl?.includes("planalto.gov.br/ccivil_03/leis/l9610.htm")) &&
             source.rightsLayers?.some(layer => layer.layer === "text" && layer.shareAlikeRequired && layer.evidenceVerified) &&
             source.rightsLayers?.some(layer => layer.layer === "transcription" && layer.shareAlikeRequired && layer.evidenceVerified) &&
             source.rightsLayers?.some(layer => layer.layer === "annotation" && layer.evidenceVerified && layer.ownershipEvidenceUrl?.includes("github.com/jmpixelapp-jpg/desarrollo"))

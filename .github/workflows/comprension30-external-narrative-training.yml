@@ -137,7 +137,7 @@ jobs:
             if node 2/scripts/prepare-wikisource-training-corpus.mjs \
               --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
               --dataset-version 2026-12-08-multilingual-wikisource-29-pages-27-languages \
-              --min-code-points 120 --delay-ms 3000 --max-pages 29 \
+              --min-code-points 120 --delay-ms 3000 --max-pages 30 \
               > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"; then
               exit 0
             fi
@@ -157,9 +157,9 @@ jobs:
           import { readFile, stat } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
-          if (report.datasetVersion !== "2026-12-08-multilingual-wikisource-29-pages-27-languages" || report.pagesPrepared !== 29 || report.languageCount !== 27) throw new Error("Expected 29 exact pinned page fragments in 27 base languages");
+          if (report.datasetVersion !== "2026-12-08-multilingual-wikisource-29-pages-27-languages" || report.pagesPrepared !== 30 || report.languageCount !== 28) throw new Error("Expected 29 exact pinned page fragments in 27 base languages");
           const licenseCounts = report.licenseCounts ?? {};
-          if (licenseCounts["cc-by-sa-4.0"] !== 28 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
+          if (licenseCounts["cc-by-sa-4.0"] !== 29 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
               Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
             throw new Error("Expected 28 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
           }
@@ -188,7 +188,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
-          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 29 || report.works !== 27 || report.assignmentsBySplit.train !== 29 || report.worksBySplit.train !== 27 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 30 || report.works !== 28 || report.assignmentsBySplit.train !== 30 || report.worksBySplit.train !== 28 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
           console.log(JSON.stringify(report));
           NODE
 
@@ -204,7 +204,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
-          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 29 || report.works !== 27 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
+          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 30 || report.works !== 28 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           if (report.sampling?.method !== "deterministic-per-work-task-stratified-v1" || report.sampling?.capPerWorkTask !== 24 ||
               report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 24 ||

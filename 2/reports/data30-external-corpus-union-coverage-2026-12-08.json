@@ -39,9 +39,9 @@
     "amazon-massive": {
       "datasetVersion": "1.1",
       "license": "CC-BY-4.0",
-      "workflowRunId": 48055228147,
-      "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48055228147",
-      "artifactId": 16163984309,
+      "workflowRunId": 48055246953,
+      "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48055246953",
+      "artifactId": 16165851596,
       "artifactName": "data30-massive-1.1-aggregate-report",
       "sourceArchiveSha256": "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577",
       "sourceArchiveBytes": 40251390,
@@ -141,7 +141,8 @@
       },
       "data30InventoryEffect": "none",
       "productRuntimeIntake": false,
-      "rawTextPublished": false
+      "rawTextPublished": false,
+      "acquiredAt": "2026-12-08T12:02:56.203Z"
     },
     "tatoeba-cc0": {
       "datasetVersion": "2026-12-08",

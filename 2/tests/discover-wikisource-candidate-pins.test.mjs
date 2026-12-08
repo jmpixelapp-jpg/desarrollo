@@ -1,0 +1,122 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildWikisourceBareMetadataUrl,
+  discoverWikisourceCandidatePins,
+  normalizeCreativeCommonsLicenseId,
+  parseWikisourceCandidateMetadata,
+  validateCandidateCatalog
+} from "../scripts/discover-wikisource-candidate-pins.mjs";
+
+const candidate = {
+  candidateId: "cs-babicka-chapter-one",
+  workId: "cs-babicka-1924",
+  baseLanguage: "cs",
+  languageTag: "cs",
+  sourceEdition: "cs",
+  pageTitle: "Babička/I",
+  workTitle: "Babička",
+  creator: "Božena Němcová",
+  publicationYear: 1924,
+  authorDeathYear: 1862,
+  sourceWorkEvidenceUrl: "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+  authorEvidenceUrl: "https://example.org/author",
+  rightsEvidenceUrl: "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+  chapterOrder: 1,
+  reviewStatus: "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+};
+
+const catalog = {
+  schemaVersion: "1.0.0",
+  registryId: "DATA-148-WIKISOURCE-MULTILINGUAL-CANDIDATE-DISCOVERY",
+  purpose: "Discover exact public MediaWiki page and revision pins only; this catalog does not authorize acquisition or training.",
+  jurisdictionForRightsReview: "Brazil",
+  candidates: [candidate]
+};
+
+function bare(overrides = {}) {
+  return {
+    id: 123,
+    title: "Babička/I",
+    latest: { id: 456, timestamp: "2024-04-14T12:37:00Z" },
+    content_model: "wikitext",
+    license: {
+      url: "https://creativecommons.org/licenses/by-sa/4.0/",
+      title: "Creative Commons Attribution-ShareAlike 4.0"
+    },
+    ...overrides
+  };
+}
+
+test("builds a constrained bare metadata URL without downloading source text", () => {
+  assert.equal(
+    buildWikisourceBareMetadataUrl(candidate),
+    "https://cs.wikisource.org/w/rest.php/v1/page/Babi%C4%8Dka%2FI/bare"
+  );
+});
+
+test("normalizes the Wikisource CC BY-SA 4.0 transcription license", () => {
+  assert.equal(normalizeCreativeCommonsLicenseId("https://creativecommons.org/licenses/by-sa/4.0/"), "CC-BY-SA-4.0");
+});
+
+test("extracts exact page/revision pins and keeps the candidate pending AI rights review", () => {
+  const result = parseWikisourceCandidateMetadata(candidate, bare());
+  assert.equal(result.pageId, 123);
+  assert.equal(result.revisionId, 456);
+  assert.equal(result.actualTranscriptionLicenseId, "CC-BY-SA-4.0");
+  assert.equal(result.status, "metadata-discovered-awaiting-ai-rights-review");
+  assert.equal(result.reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
+  assert.equal("text" in result, false);
+});
+
+test("flags an unexpected transcription license instead of approving it", () => {
+  const result = parseWikisourceCandidateMetadata(candidate, bare({
+    license: { url: "https://creativecommons.org/licenses/by/4.0/", title: "CC BY 4.0" }
+  }));
+  assert.equal(result.licenseMatches, false);
+  assert.equal(result.status, "license-mismatch-review-required");
+});
+
+test("rejects metadata without an exact revision pin", () => {
+  assert.throws(
+    () => parseWikisourceCandidateMetadata(candidate, bare({ latest: { timestamp: "2024-04-14T12:37:00Z" } })),
+    /revisionId ausente/u
+  );
+});
+
+test("rejects a candidate whose edition could escape the Wikisource host allowlist", () => {
+  assert.throws(
+    () => validateCandidateCatalog({ ...catalog, candidates: [{ ...candidate, sourceEdition: "evil.com" }] }),
+    /código corto de edición Wikisource/u
+  );
+});
+
+test("discovers multiple candidates with an injected metadata fetcher and never returns source text", () => {
+  const second = { ...candidate, candidateId: "uk-mykola-dzherya-chapter-one", workId: "uk-mykola-dzherya-1926", baseLanguage: "uk", languageTag: "uk", sourceEdition: "uk", pageTitle: "Микола Джеря (1926)/I" };
+  const report = discoverWikisourceCandidatePins({
+    catalog: { ...catalog, candidates: [candidate, second] },
+    curlImpl: url => url.includes("cs.wikisource.org")
+      ? JSON.stringify(bare())
+      : JSON.stringify(bare({ id: 789, title: "Микола Джеря (1926)/I", latest: { id: 987, timestamp: "2024-10-29T17:21:00Z" } }))
+  });
+  assert.equal(report.candidateCount, 2);
+  assert.equal(report.languageCount, 2);
+  assert.equal(report.sourceTextDownloaded, false);
+  assert.equal(report.trainingAuthorized, false);
+  assert.equal(report.candidates[1].pageId, 789);
+  assert.equal(JSON.stringify(report).includes('"text"'), false);
+});
+
+test("rejects duplicate candidate ids and duplicate resolved pages", () => {
+  assert.throws(
+    () => validateCandidateCatalog({ ...catalog, candidates: [candidate, candidate] }),
+    /candidateId inválido o duplicado/u
+  );
+  assert.throws(
+    () => discoverWikisourceCandidatePins({
+      catalog: { ...catalog, candidates: [candidate, { ...candidate, candidateId: "cs-babicka-chapter-two", pageTitle: "Babička/II" }] },
+      curlImpl: () => JSON.stringify(bare())
+    }),
+    /misma página/u
+  );
+});

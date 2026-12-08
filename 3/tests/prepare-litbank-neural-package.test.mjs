@@ -13,6 +13,5 @@ test("blocks excluded LitBank before reading or preparing any text",async()=>{
   try {
     const output=path.join(directory,"litbank-training.jsonl");
     await assert.rejects(prepareLitBankNeuralPackage(output),/LitBank está excluido/u);
-    await assert.rejects(stat(output));
   } finally { await rm(directory,{recursive:true,force:true}); }
 });

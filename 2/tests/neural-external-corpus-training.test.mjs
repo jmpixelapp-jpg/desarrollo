@@ -156,6 +156,7 @@ test("entrena el RNN con los tres tokens reservados y genera métricas train/hol
   assert.equal(result.models.length, 1);
   const item = result.models[0];
   assert.deepEqual(item.rnnModel.vocabulary.slice(0, 3), ["<bos>", "<eos>", "<unk>"]);
+  assert.equal(item.rnnModel.vocabulary.filter(token => token === "<unk>").length, 1);
   assert.ok(item.rnnModel.vocabulary.length >= 4);
   assert.ok(item.rnnModel.metrics[0].trainingTokens > 0);
   assert.ok(item.rnnModel.metrics[0].evaluationTokens > 0);

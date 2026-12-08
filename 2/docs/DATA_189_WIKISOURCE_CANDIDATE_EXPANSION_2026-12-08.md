@@ -71,3 +71,8 @@ Todos los registros nuevos permanecen en `candidate-awaiting-pinned-page-metadat
 ## Próximo paso
 
 Revisar el informe de pins candidato por candidato. Solo las páginas con título, revisión, licencia de transcripción y derechos de obra verificados podrán pasar al manifiesto AI-revisado y a la adquisición privada. Los candidatos sin evidencia suficiente permanecen en espera o se descartan.
+
+
+## Distinción entre catálogo candidato y manifiesto de entrenamiento
+
+El catálogo metadata-only de 30 páginas/28 idiomas y sus pins exactos no es el manifiesto de entrenamiento. El manifiesto activo de adquisición asistida por IA es un conjunto distinto de 29 páginas/27 idiomas. La lista de candidatos no se incorpora automáticamente: cada página necesita revisión de derechos de obra y transcripción, licencia exacta, procedencia y filtro de privacidad. La adquisición/entrenamiento del manifiesto de 29 páginas sigue siendo una ejecución separada.

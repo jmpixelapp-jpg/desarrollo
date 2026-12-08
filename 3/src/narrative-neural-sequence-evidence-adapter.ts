@@ -85,9 +85,10 @@ export interface NarrativeNeuralDocumentPredictionReport {
 }
 
 /**
- * Ejecuta las ocho cabezas neuronales sobre el documento completo en una sola
- * pasada recurrente. La variante se exige explícitamente: nunca se infiere
- * a partir del idioma base. El estado devuelto puede continuar al capítulo siguiente.
+ * Ejecuta las ocho cabezas sobre el documento completo. Si el checkpoint declara
+ * global-plus-window-max-v1, combina el estado recurrente global con ventanas
+ * locales solapadas acotadas. La variante se exige explícitamente y el estado
+ * global devuelto puede continuar al capítulo siguiente.
  */
 export function classifyNarrativeDocumentWithSequenceEngine(input: {
   readonly snapshot: DocumentSnapshot;
@@ -131,8 +132,8 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
     abstainedCount: Object.values(predictions).filter(prediction => prediction.abstained).length,
     productionEligible: false as const,
     limitations: Object.freeze([
-      "La inferencia clasifica el documento completo; no sustituye los extractores de entidades, eventos ni spans.",
-      "Las ocho cabezas comparten una única pasada recurrente y el estado puede continuar entre capítulos.",
+      "La inferencia combina estado recurrente global y ventanas locales acotadas según la política del checkpoint; no sustituye extractores de entidades, eventos ni spans.",
+      "El estado devuelto corresponde al documento global y puede continuar entre capítulos; las ventanas locales son evidencia auxiliar.",
       "La variante debe declararse explícitamente y la falta de entrenamiento exacto produce abstención.",
       "Las salidas son candidatas experimentales; no modifican canon, identidad, cronología ni texto original."
     ])

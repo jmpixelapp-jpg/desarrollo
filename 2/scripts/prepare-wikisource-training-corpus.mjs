@@ -288,6 +288,34 @@ function assertResponseOrigin(response, expectedOrigin, label) {
     if (actual.origin !== expectedOrigin) fail(label + " redirigió fuera de la edición Wikisource declarada.");
   }
 }
+async function fetchWikisourceWithRetry(fetchImpl, url, options, expectedOrigin, label) {
+  let lastResponse;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      const response = await fetchImpl(url, options);
+      lastResponse = response;
+      if (response?.ok === true) {
+        assertResponseOrigin(response, expectedOrigin, label);
+        return response;
+      }
+      const status = response?.status;
+      if ((status === 429 || (status >= 500 && status <= 599)) && attempt < 3) {
+        const retryAfter = Number(response.headers?.get?.("retry-after"));
+        const delay = Number.isFinite(retryAfter) && retryAfter > 0
+          ? Math.min(retryAfter * 1000, 30_000)
+          : Math.min(500 * (2 ** attempt), 8_000);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        continue;
+      }
+      assertResponseOrigin(response, expectedOrigin, label);
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await new Promise(resolve => setTimeout(resolve, Math.min(500 * (2 ** attempt), 8_000)));
+    }
+  }
+  assertResponseOrigin(lastResponse, expectedOrigin, label);
+  fail(label + " agotó los reintentos.");
+}
 async function readResponseText(response, maxBytes, label) {
   const declared = Number(response.headers?.get?.("content-length"));
   if (Number.isFinite(declared) && declared > maxBytes) fail(label + " supera el límite de bytes.");
@@ -420,13 +448,12 @@ export async function prepareWikisourceTrainingCorpus({
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
-    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle), {
+    const metadataResponse = await fetchWikisourceWithRetry(fetchImpl, apiUrl(spec.sourceEdition, spec.pageTitle), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "follow",
       signal: AbortSignal.timeout(30_000)
-    });
-    assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");
+    }, origin, "metadatos Wikisource");
     const metadataText = await readResponseText(metadataResponse, MAX_METADATA_BYTES, "metadatos Wikisource");
     let metadata;
     try { metadata = JSON.parse(metadataText); } catch { fail("la API devolvió metadatos JSON inválidos."); }
@@ -444,13 +471,12 @@ export async function prepareWikisourceTrainingCorpus({
     if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
     pageRevisionKeys.add(pageRevisionKey);
 
-    const htmlResponse = await fetchImpl(revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
+    const htmlResponse = await fetchWikisourceWithRetry(fetchImpl, revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
       method: "GET",
       headers: { accept: "text/html", "user-agent": WIKISOURCE_USER_AGENT },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(30_000)
-    });
-    assertResponseOrigin(htmlResponse, origin, "HTML Wikisource");
+    }, origin, "HTML Wikisource");
     const htmlContentType = htmlResponse.headers?.get?.("content-type") ?? "";
     if (!/^text\/html(?:\s*;|$)|^application\/xhtml\+xml(?:\s*;|$)/iu.test(htmlContentType)) {
       fail("la API no devolvió una representación HTML en la entrada " + (index + 1) + ".");

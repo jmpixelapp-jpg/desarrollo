@@ -1,3 +1,22 @@
+## 2026-12-07 — DATA-187: ampliación rumana y noruega
+
+- Se añadieron *Povești* (#62916, Ioan Slavici, rumano, edición de 1908) y *Den engelske Lods* (#12844, Henrik Wergeland, noruego, primera publicación 1844) con fichas oficiales de dominio público estadounidense y URLs UTF-8.
+- La allowlist pasa de 142 a 144 entradas: 10 Gutenberg, 31 Common Voice, 102 archivos CC0/PD y 1 escaneo indonesio. Se amplió el mapa source-specific y las pruebas.
+- **Adquisición real completada:** workflow #47950165848 SUCCESS; #74475 (pt) 348.122 bytes/321.938 puntos de código, #62916 (ro) 327.302 bytes/275.662 puntos, #12844 (no) 147.011 bytes/125.020 puntos. Derechos, idioma y marcadores verificados; textos no persistidos. **Entrenamiento RUNTIME-30 en curso:** workflow #47959029025, activado desde esta PR con la allowlist de 144 fuentes; sin resultado/checkpoint hasta que termine.
+- Documento: [DATA-187](docs/DATA_187_ROMANIAN_NORWEGIAN_GUTENBERG_INTAKE.md).
+
+## 2026-12-07 — DATA-185: ampliación de fuente portuguesa en allowlist
+
+- Se añadió Project Gutenberg #74475, *A escrava Isaura : romance*, de Bernardo Guimarães (1825–1884), publicación original de 1875, portugués, con ficha oficial que declara dominio público en EE. UU.
+- La allowlist versionada pasa de 141 a 142 entradas: 8 obras Gutenberg, 31 Common Voice CC0, 102 archivos CC0/PD del repositorio fijado y 1 escaneo indonesio.
+- El adaptador source-specific, las pruebas y un job de adquisición de una obra reconocen identidad exacta, autor, idioma y eBook ID.
+- **Adquisición real completada:** workflow #47948157443 SUCCESS; derechos y marcadores Gutenberg verificados; 348.122 bytes, 321.938 puntos de código; SHA-256 bruto `b6d2b54ed8fed44044d6c0a4c4f4306f38b7b0cb579e927aedfc3a12b1c444fc` y texto `f1b9067affd85a6270eff75ddb011067d4c405414cb92ab5ba4e422a5d9c8567`. No se persistió ni imprimió texto.
+- **Entrenamiento pendiente:** la ejecución #47754018866 corresponde a 141 fuentes; la nueva obra aún no ha sido consumida por RUNTIME-30. Documento: [DATA-185](docs/DATA_185_PORTUGUESE_GUTENBERG_74475_INTAKE.md).
+- La CI detectó y se corrigieron aserciones obsoletas de origen de evidencia (`runtime-observation`) y del recuento de Gutenberg (7→8); las nuevas ejecuciones deben confirmar PASS.
+- Documento: [DATA-185](docs/DATA_185_PORTUGUESE_GUTENBERG_74475_INTAKE.md).
+
+---
+
 ## 2026-12-07 — evaluación neuronal explícita de cobertura por idioma
 
 - En `1/src/runtime30-neural-engine.ts`, el informe de evaluación del motor neuronal ahora publica `missingLanguages` y `completeLanguageCoverage`. Esto impide interpretar un promedio calculado sobre dos o tres idiomas como si representara los 30.

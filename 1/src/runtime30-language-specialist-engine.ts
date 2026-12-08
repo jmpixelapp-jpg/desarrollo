@@ -104,8 +104,22 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         diagnostics: ["No linguistic-specialist layer was requested; specialist parsing was skipped."],
       };
     }
-    const language = resolveLanguageTag(request.languageTag);
-    if (language.status !== "catalogued" || language.canonicalTag !== request.languageTag) {
+    const requestSequence = ++this.#requestSequence;
+    // These two Norwegian written-standard tags are explicit project aliases
+    // for the shared Norwegian base profile; no general locale fallback is allowed.
+    const specialistAliases: Readonly<Record<string, string>> = {
+      "nb": "no",
+      "nb-no": "no",
+      "nn": "no",
+      "nn-no": "no",
+    };
+    const explicitAlias = specialistAliases[request.languageTag.toLowerCase()];
+    const normalizedLanguageTag = explicitAlias ?? request.languageTag;
+    const language = resolveLanguageTag(normalizedLanguageTag);
+    // resolveLanguageTag is case-insensitive by design; this engine contract is
+    // stricter and accepts only canonical catalogue spelling, except listed aliases.
+    if (language.status !== "catalogued" ||
+        (!explicitAlias && language.canonicalTag !== request.languageTag)) {
       return {
         engine: "linguistic-specialist",
         engineVersion: "language-document-runtime@not-invoked",
@@ -121,7 +135,9 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     const targetStartUtf16 = contextAccepted ? contextBefore.length : 0;
     const targetEndUtf16 = targetStartUtf16 + request.text.length;
     const bytes = new TextEncoder().encode(analysisText);
-    const requestSequence = ++this.#requestSequence;
+    const distributionalEvidence = this.#corpusPretraining
+      ? this.#buildDistributionalEvidence(request, requestSequence, "corpus-pretraining")
+      : [];
     const result = this.#runtime({
       ...this.#resources,
       projectId: this.#projectId,
@@ -129,16 +145,28 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       revision: 1,
       fileName: "runtime30-analysis.txt",
       bytes,
-      languageTag: request.languageTag,
+      languageTag: language.canonicalTag,
     });
     if (result.status === "rejected" || result.status === "unavailable") {
       const failure = result as LanguageDocumentRuntimeFailure;
+      // A parser abstention must not erase independently computed, hash-matched
+      // corpus co-occurrence observations. These remain provisional and are
+      // explicitly not promoted to reviewed linguistic analyses.
+      const distributional = distributionalEvidence.map(item => ({
+        ...item,
+        engineVersion: failure.engineVersion + "+corpus-pretraining@" + (this.#corpusPretraining?.schema ?? "unknown"),
+      }));
       return {
         engine: "linguistic-specialist",
         engineVersion: failure.engineVersion,
-        evidence: [],
+        evidence: distributional,
         // Runtime error messages may echo source fragments; expose only the stable error code.
-        diagnostics: [failure.error.code + ": analysis rejected; details withheld to protect source text."],
+        diagnostics: [
+          failure.error.code + ": analysis rejected; details withheld to protect source text.",
+          ...(distributional.length > 0
+            ? ["Reviewed linguistic parsing abstained; provisional corpus distributional observations are reported separately."]
+            : []),
+        ],
       };
     }
     const complete = result as LanguageDocumentRuntimeComplete;
@@ -265,10 +293,10 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     // Corpus pretraining is consumed only as hash-matched distributional evidence.
     // It cannot create reviewed parses, resolve contradictions, or become "supported".
     if (this.#corpusPretraining) {
-      const distributional = this.#buildDistributionalEvidence(
-        request, requestSequence, complete.engineVersion,
-      );
-      evidence.push(...distributional);
+      evidence.push(...distributionalEvidence.map(item => ({
+        ...item,
+        engineVersion: complete.engineVersion + "+corpus-pretraining@" + (this.#corpusPretraining?.schema ?? "unknown"),
+      })));
     }
     const diagnostics = [
       ...complete.warnings,
@@ -293,10 +321,19 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     const checkpoint = this.#corpusPretraining;
     if (!checkpoint) return [];
     const requested = new Set(request.requestedLayers);
-    const resolution = resolveLanguageTag(request.languageTag);
-    if (resolution.status !== "catalogued") return [];
+    const aliases: Readonly<Record<string, string>> = {
+      "nb": "no",
+      "nb-no": "no",
+      "nn": "no",
+      "nn-no": "no",
+    };
+    const explicitAlias = aliases[request.languageTag.toLowerCase()];
+    const normalizedTag = explicitAlias ?? request.languageTag;
+    const resolution = resolveLanguageTag(normalizedTag);
+    if (resolution.status !== "catalogued" ||
+        (!explicitAlias && resolution.canonicalTag !== request.languageTag)) return [];
     const baseLanguageTag = resolution.baseLanguage;
-    const canonicalRequestedTag = resolution.canonicalTag;
+    const canonicalRequestedTag = explicitAlias ? request.languageTag : request.languageTag;
     // Resolve aliases through the curated catalogue (e.g. nb/nn -> no).
     // Never borrow a sibling regional profile: only exact locale or canonical base.
     const profile = checkpoint.languages.find(item => item.languageTag === canonicalRequestedTag)

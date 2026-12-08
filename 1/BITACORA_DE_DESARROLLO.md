@@ -1,3 +1,20 @@
+## 2026-12-07 — DATA-187: fuentes rumana y noruega
+
+- Se añadieron dos obras a la allowlist RUNTIME-30: *Povești* (#62916, Ioan Slavici, 1908, rumano) y *Den engelske Lods* (#12844, Henrik Wergeland, primera publicación 1844, noruego). Se registraron autor, idioma, edición, URLs y derechos por obra.
+- Se actualizó el mapa de política y las pruebas de identidad/recuento de Gutenberg (8→10); el registro total de esta rama queda en 144 entradas.
+- **Adquisición real completada:** CI #47950165848 SUCCESS verificó las tres obras pt/ro/no en memoria; hashes y puntos de código quedaron registrados en DATA-187. Ningún texto fue persistido. La ejecución histórica #47754018866 sigue siendo de 141 entradas; las tres nuevas obras aún no han sido entrenadas.
+- Documento: [DATA-187](docs/DATA_187_ROMANIAN_NORWEGIAN_GUTENBERG_INTAKE.md).
+
+## 2026-12-07 — DATA-185: nueva obra portuguesa Project Gutenberg
+
+- Se verificó la ficha oficial de Project Gutenberg #74475: título *A escrava Isaura : romance*, autor Bernardo Guimarães (1825–1884), idioma portugués, publicación original de 1875 y estatus declarado de dominio público en EE. UU.; se confirmó el endpoint de texto UTF-8.
+- Se agregó el registro source-specific y la identidad exacta al mapa de política Gutenberg de RUNTIME-30. La suite de adquisición ahora espera ocho entradas Gutenberg y valida el nombre del autor.
+- La allowlist pasa de 141 a 142 entradas. El job [#47948157443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47948157443) adquirió y verificó en memoria la nueva obra: 348.122 bytes, 321.938 puntos de código, SHA-256 bruto `b6d2b54ed8fed44044d6c0a4c4f4306f38b7b0cb579e927aedfc3a12b1c444fc`; derechos y marcadores correctos; sin persistir texto. La ejecución #47754018866 sigue siendo evidencia histórica de 141 fuentes; la nueva obra aún no ha sido entrenada.
+- La CI inicial señaló dos expectativas obsoletas: el test de especialista buscaba `authorized-statistical-profile` aunque el código emite `runtime-observation`, y una suite de autorización esperaba 7 obras Gutenberg. Se actualizaron las pruebas al contrato actual y al recuento de 8; se abrió una nueva ejecución CI.
+- Documento y procedencia: [DATA-185](docs/DATA_185_PORTUGUESE_GUTENBERG_74475_INTAKE.md).
+
+---
+
 ## 2026-12-05 — evaluación holdout interna del entrenamiento estadístico autorizado
 
 - Cada texto de la allowlist se divide por puntos de código en un 75% inicial para entrenamiento y 25% final reservado. Los fragmentos de entrenamiento son de hasta 1.000 puntos de código para mantener límites de memoria.

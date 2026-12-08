@@ -242,7 +242,7 @@ test("consumes private corpus pretraining as provisional distributional evidence
   text,languageTag:"en",
   requestedLayers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","cultural-pragmatics","idioms","ambiguity"],
  });
- const distributional=result.evidence.filter(item=>item.sourceKind==="authorized-statistical-profile");
+ const distributional=result.evidence.filter(item=>item.sourceKind==="runtime-observation");
  assert.equal(distributional.length,9);
  assert.ok(distributional.every(item=>item.status==="candidate"||item.status==="abstained"));
  assert.ok(distributional.every(item=>item.payload.evidenceKind==="self-supervised-distributional-observation"));
@@ -260,7 +260,7 @@ test("regional variants use an exact base-language profile, never a sibling regi
  const result=await engine.analyze({
   text:"A menina chegou cedo.",languageTag:"pt-BR",requestedLayers:["morphology"],
  });
- const signal=result.evidence.find(item=>item.sourceKind==="authorized-statistical-profile");
+ const signal=result.evidence.find(item=>item.sourceKind==="runtime-observation");
  assert.equal(signal?.payload.profileResolution,"base-language-fallback");
  assert.equal(signal?.payload.profileLanguageTag,"pt");
  assert.equal(signal?.status,"candidate");
@@ -275,7 +275,7 @@ test("resolves Norwegian Bokmål and Nynorsk aliases to the catalogued Norwegian
   const result=await engine.analyze({
    text:"Jeg leser en bok hver dag.",languageTag,requestedLayers:["morphology","syntax"],
   });
-  const signals=result.evidence.filter(item=>item.sourceKind==="authorized-statistical-profile");
+  const signals=result.evidence.filter(item=>item.sourceKind==="runtime-observation");
   assert.equal(signals.length,2,languageTag);
   assert.ok(signals.every(item=>item.payload.profileLanguageTag==="no"),languageTag);
   assert.ok(signals.every(item=>item.payload.profileResolution==="base-language-fallback"),languageTag);
@@ -290,6 +290,6 @@ test("abstains when only a sibling regional profile exists for a requested varia
  const result=await engine.analyze({
   text:"A menina chegou cedo.",languageTag:"pt-BR",requestedLayers:["morphology"],
  });
- assert.equal(result.evidence.some(item=>item.sourceKind==="authorized-statistical-profile"),false);
+ assert.equal(result.evidence.some(item=>item.sourceKind==="runtime-observation"),false);
  assert.ok(result.evidence.some(item=>item.layer==="morphology"&&item.status==="unavailable"));
 });

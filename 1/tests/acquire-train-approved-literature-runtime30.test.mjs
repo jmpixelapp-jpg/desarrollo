@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,splitRuntimeChunks,authorIdentityMatches,getBytes,validateApprovedLiteratureRuntime30,summarizeRuntime30LayerEvidence,summarizeRuntimeLayerCoverage} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
+import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,splitRuntimeChunks,authorIdentityMatches,getBytes,validateApprovedLiteratureRuntime30,verifyAndAcquireGutenbergWork,summarizeRuntime30LayerEvidence,summarizeRuntimeLayerCoverage} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 import {assertApprovedTestValidationSource,assertExternalTrainingDisabled,EXTERNAL_CORPUS_POLICY_ID} from "../scripts/external-corpus-policy.mjs";
 
 test("approved corpus downloads retry transient server errors with bounded backoff",async()=>{
@@ -137,7 +137,7 @@ test("registry has the exact 30 base languages and only allowlisted source famil
  assert.equal(new Set(registry.sources.map(source=>source.sourceId)).size,registry.sources.length);
  assert.equal(registry.sources.filter(source=>source.languageBase==="en").length>1,true);
  const types=registry.sources.reduce((counts,source)=>(counts[source.sourceType]=(counts[source.sourceType]??0)+1,counts),{});
- assert.deepEqual(types,{"cc0-repository-file":102,"common-voice-sentence-collector":31,"project-gutenberg":7,"commons-public-domain-scan":1});
+ assert.deepEqual(types,{"cc0-repository-file":102,"common-voice-sentence-collector":31,"project-gutenberg":15,"commons-public-domain-scan":1});
  for(const source of registry.sources)assert.equal(assertApprovedTestValidationSource(source),true,source.languageBase);
 });
 test("unlisted, CC-BY, unpinned and generic external-training operations are rejected",()=>{
@@ -147,6 +147,31 @@ test("unlisted, CC-BY, unpinned and generic external-training operations are rej
  assert.throws(()=>assertApprovedTestValidationSource({...base,sourceCommit:"main"}),{code:"SOURCE_NOT_ALLOWLISTED"});
  assert.throws(()=>assertExternalTrainingDisabled("train character n-gram profiles"),{code:"EXTERNAL_TRAINING_DISABLED"});
 });
+test("new Portuguese Gutenberg work is rights-checked and acquired without returning or persisting source text",async()=>{
+ const rights="<html><title>A escrava Isaura : romance</title><p>Bernardo Guimarães</p><p>Portuguese</p><p>Public domain in the USA</p></html>";
+ const body="*** START OF THE PROJECT GUTENBERG EBOOK A ESCRAVA ISAURA ***\n"+("Texto público de teste. ".repeat(300))+"\n*** END OF THE PROJECT GUTENBERG EBOOK A ESCRAVA ISAURA ***";
+ const payloads=[rights,body];
+ let calls=0;
+ const fetchImpl=async()=>{
+  const value=payloads[calls++];
+  if(value===undefined)throw new Error("Unexpected extra fetch.");
+  return new Response(value,{status:200,headers:{"content-type":"text/plain; charset=utf-8"}});
+ };
+ const report=await verifyAndAcquireGutenbergWork("project-gutenberg-pt-a-escrava-isaura-74475",{fetchImpl,sleepImpl:async()=>{}});
+ assert.equal(calls,2);
+ assert.equal(report.languageBase,"pt");
+ assert.equal(report.ebookId,74475);
+ assert.equal(report.workLicense,"Public domain in the USA");
+ assert.equal(report.rightsPageVerified,true);
+ assert.equal(report.gutenbergStartEndMarkersVerified,true);
+ assert.ok(report.textCodePoints>=4000);
+ assert.match(report.rawSha256,/^[a-f0-9]{64}$/u);
+ assert.match(report.textSha256,/^[a-f0-9]{64}$/u);
+ assert.equal(report.rawTextReturned,false);
+ assert.equal(report.rawTextPersisted,false);
+ assert.equal(Object.hasOwn(report,"text"),false);
+});
+
 test("Project Gutenberg author evidence accepts bibliography order but rejects false initial matches",()=>{
  assert.equal(authorIdentityMatches("Caragiale, I. L. (Ion Luca), 1852-1912","Ion Luca Caragiale"),true);
  assert.equal(authorIdentityMatches("Hjortø, Knud, 1869-1931","Knud Hjortø"),true);
@@ -155,6 +180,9 @@ test("Project Gutenberg author evidence accepts bibliography order but rejects f
  assert.equal(authorIdentityMatches("Assis, Machado de, 1839-1908","Machado de Assis"),true);
  assert.equal(authorIdentityMatches("Dante Alighieri, 1265-1321","Dante Alighieri"),true);
  assert.equal(authorIdentityMatches("Multatuli, 1820-1887","Multatuli"),true);
+ assert.equal(authorIdentityMatches("Guimarães, Bernardo, 1825-1884","Bernardo Guimarães"),true);
+ assert.equal(authorIdentityMatches("Slavici, Ioan, 1848-1925","Ioan Slavici"),true);
+ assert.equal(authorIdentityMatches("Wergeland, Henrik Arnold, 1808-1845","Henrik Arnold Wergeland"),true);
  assert.equal(authorIdentityMatches("Montgomery, Lucy Maud, 1874-1942","L. M. Montgomery"),true);
  assert.equal(authorIdentityMatches("Knud Hansen, 1869-1931","Knud Hjortø"),false);
  assert.equal(authorIdentityMatches("Adam","A. A."),false);

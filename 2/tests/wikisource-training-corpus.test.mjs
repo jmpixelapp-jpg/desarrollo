@@ -452,7 +452,7 @@ test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por Me
   const { fetchImpl } = createFetch({
     metadataLicense: {
       title: "Creative Commons Attribution-Share Alike 3.0",
-      url: "//creativecommons.org/licenses/by-sa/3.0/"
+      url: "//creativecommons.org/licenses/by-sa/3.0/deed.es"
     }
   });
   const report = await prepareWikisourceTrainingCorpus({

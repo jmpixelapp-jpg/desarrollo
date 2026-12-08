@@ -84,3 +84,19 @@ test("rebalances development and validation per exact variant while preserving t
   assert.equal(new Set(first.map(x=>x.sourceId)).size,first.length);
   assert.throws(()=>rebalanceArea2OriginalWritingSplits([...docs,{...docs[0],documentId:"duplicate-doc",sourceId:docs[0].sourceId}]),/IDs de documento y source deben ser únicos/u);
 });
+
+
+test("expands positive memory, causal and coherence cues across major language families", () => {
+  assert.equal(hasNarrativeWeakSignal("memory", "She recollected the promise and thought back to that winter."), true);
+  assert.equal(hasNarrativeWeakSignal("memory", "Ela se lembrou da promessa e nunca esqueceu aquela noite."), true);
+  assert.equal(hasNarrativeWeakSignal("memory", "Él evocó el recuerdo de su infancia."), true);
+  assert.equal(hasNarrativeWeakSignal("memory", "Она вспомнила письмо и свои воспоминания."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "The storm caused the bridge to collapse, resulting in a delay."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "Como consequência, a viagem foi cancelada."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "Por esta razón, decidió regresar."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "В результате они изменили план."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "Nevertheless, they continued; afterwards, the road became quiet."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "Aun así, siguieron adelante; más tarde regresaron."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "No obstante, continuaron; posteriormente volvieron."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "Тем не менее, они продолжили; впоследствии вернулись."), true);
+});

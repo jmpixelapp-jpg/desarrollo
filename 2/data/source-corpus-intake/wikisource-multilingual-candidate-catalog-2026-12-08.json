@@ -473,6 +473,24 @@
       "rightsBasisSummary": "Candidate only. Spanish Wikisource identifies a complete 1608 edition in original orthography by Miguel de Cervantes Saavedra, who died in 1616. The underlying work is centuries beyond Brazil's 70-years-after-death term. The exact revision and separate transcription license must be pinned before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "da-den-lille-havfrue-1837",
+      "workId": "da-den-lille-havfrue",
+      "baseLanguage": "da",
+      "languageTag": "da",
+      "sourceEdition": "da",
+      "pageTitle": "Den lille Havfrue",
+      "workTitle": "Den lille Havfrue",
+      "creator": "Hans Christian Andersen",
+      "publicationYear": 1837,
+      "authorDeathYear": 1875,
+      "sourceWorkEvidenceUrl": "https://da.wikisource.org/wiki/Den_lille_Havfrue",
+      "authorEvidenceUrl": "https://da.wikipedia.org/wiki/Hans_Christian_Andersen",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. Danish Wikisource contains the full original-language text of Den lille Havfrue by Hans Christian Andersen. The story was first published in 1837 and Andersen died in 1875, so the underlying work is long within Brazil's 70-years-after-death term. The page's exact revision and separate transcription license must be pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

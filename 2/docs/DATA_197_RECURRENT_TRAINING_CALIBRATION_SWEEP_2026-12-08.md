@@ -55,3 +55,16 @@ La ejecución Wikisource #48064496231 fue cancelada mientras la ejecución LitBa
 ## Configuración posterior
 
 El archivo de entrenamiento recibió cambios posteriores en `main`; el estado actual debe leerse desde `3/scripts/train-narrative-neural-multitask.mjs`, no inferirse de la configuración histórica de la ejecución #48064496431. Esta documentación conserva los parámetros exactos de esa ejecución y no atribuye sus métricas a configuraciones posteriores.
+
+
+## Corrección del bloqueo de licencia y nueva ejecución
+
+La puerta inicial del workflow solo admitía licencias CC0/dominio público para la transcripción, aunque el manifiesto revisado declara 28 páginas CC BY-SA 4.0 y una CC BY-SA 3.0, y el importador y el paso posterior ya validan y contabilizan esas licencias. Esto provocaba un bloqueo antes de descargar datos, pese a que la política de fuentes autoriza explícitamente las licencias con atribución y share-alike.
+
+Se corrigió la puerta para admitir CC BY-SA 3.0/4.0 únicamente cuando:
+- la obra subyacente sigue siendo dominio público o CC0;
+- cada obra conserva la revisión asistida por IA con evidencia de alta confianza y jurisdicción;
+- las variantes regionales conservan evidencia exacta por tag;
+- el importador confirma la licencia de transcripción real y conserva la procedencia/atribución.
+
+No se relajó la revisión de derechos de la obra ni se admiten licencias NC/ND. El workflow ya inició una nueva ejecución con el cambio: [#48070228750](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48070228750). Su resultado de adquisición y entrenamiento queda pendiente de verificación.

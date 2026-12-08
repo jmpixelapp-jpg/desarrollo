@@ -106,6 +106,16 @@ function within(root, candidate) {
   const value = relative(root, candidate);
   return value === "" || (value !== ".." && !value.startsWith(".." + sep) && !isAbsolute(value));
 }
+
+export function resolveWikisourcePrivateOutputRoot(value, repoRoot = resolve(HERE, "../..")) {
+  if (value === undefined || value === null || value === "") return DEFAULT_PRIVATE_ROOT;
+  if (typeof value !== "string") fail("DATA148_PRIVATE_ROOT debe ser una ruta absoluta.");
+  const candidate = resolve(value);
+  if (within(resolve(repoRoot), candidate)) {
+    fail("DATA148_PRIVATE_ROOT debe quedar fuera del repositorio para evitar persistir textos fuente.");
+  }
+  return candidate;
+}
 function safeId(value) {
   return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value);
 }
@@ -611,7 +621,8 @@ export async function main(argv = process.argv.slice(2)) {
     return null;
   }
   const catalog = await loadArea2SourceCorpusTargetCatalog();
-  const result = await prepareWikisourceTrainingCorpus({ ...args, catalog });
+  const outputRoot = resolveWikisourcePrivateOutputRoot(process.env.DATA148_PRIVATE_ROOT);
+  const result = await prepareWikisourceTrainingCorpus({ ...args, outputRoot, catalog });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   return result;
 }

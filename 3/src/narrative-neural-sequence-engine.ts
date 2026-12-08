@@ -619,7 +619,7 @@ export class NarrativeNeuralSequenceEngine {
   ): Readonly<{
     engine: NarrativeNeuralSequenceEngine;
     report: Readonly<{
-      objective: "harmonic-mean-balanced-accuracy-and-macro-F1";
+      objective: "harmonic-mean-positive-F2-and-negative-F1";
       minPositiveSupport: number;
       byTask: Readonly<Record<string, {
         positiveSupport: number;
@@ -739,7 +739,7 @@ export class NarrativeNeuralSequenceEngine {
           negativeProbabilityMin:Math.min(...negativeRows.map(row=>row.probability)),
           negativeProbabilityMax:Math.max(...negativeRows.map(row=>row.probability)),
           negativeProbabilityMean:meanProbability(negativeRows),status:"no-separation"};
-        positiveDecisionThresholds[task]=0.5;
+        selectedThresholds[task]=0.5;
         continue;
       }
       byTask[task]={positiveSupport,negativeSupport,selectedThreshold:best.threshold,

@@ -687,7 +687,7 @@ export class NarrativeNeuralSequenceEngine {
         selectedThresholds[task] = 0.5;
         const positiveRows=rows.filter(row=>row.positive),negativeRows=rows.filter(row=>!row.positive);
         const meanProbability=(items:typeof rows)=>items.length?items.reduce((sum,row)=>sum+row.probability,0)/items.length:0;
-        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,precision:0,recall:0,positiveF2:0,
+        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,bestCandidateThreshold:0.5,bestCandidatePositiveF2:0,bestCandidateNegativeF1:0,precision:0,recall:0,positiveF2:0,
           negativeRecall:0,negativeF1:0,balancedAccuracy:0,macroF1:0,selectionScore:0,
           positiveProbabilityMin:positiveRows.length?Math.min(...positiveRows.map(row=>row.probability)):0,
           positiveProbabilityMax:positiveRows.length?Math.max(...positiveRows.map(row=>row.probability)):0,

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -508,7 +508,13 @@ test("balances minority labels within each recurrent task without changing each 
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:2,seed:7403
   });
   const weights=model.exportArtifact().training.classLossWeights;
+  const artifact=model.exportArtifact();
   assert.ok(weights["event:class-b"]>weights["event:class-a"]);
+  assert.equal(artifact.training.classLossWeightExponent,NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT);
+  assert.equal(artifact.training.classLossWeightMaxRatio,NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO);
+  const counts=artifact.training.labelCounts;
+  const ratio=weights["event:class-b"]/weights["event:class-a"];
+  assert.ok(Math.abs(ratio-Math.pow(counts["event:class-a"]/counts["event:class-b"],NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT))<1e-10);
   for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
     const entries=Object.entries(weights).filter(([key])=>key.startsWith(task+":"));
     const weightedMean=entries.reduce((sum,[key,weight])=>{
@@ -518,6 +524,27 @@ test("balances minority labels within each recurrent task without changing each 
     },0)/model.exportArtifact().training.taskCounts[task];
     assert.ok(Math.abs(weightedMean-1)<1e-12,task+" class weights must preserve mean task scale");
   }
+});
+
+
+test("caps extreme minority-class weights at 12:1 and preserves mean-one normalization",()=>{
+  const majority=train.find(item=>item.task==="causal"&&item.label==="class-a");
+  const imbalanced=[...train,...Array.from({length:80},(_,index)=>({
+    ...majority,id:"extra-causal-majority-"+index,
+    provenance:{...majority.provenance,workId:"extra-causal-work-"+index}
+  }))];
+  const model=NarrativeNeuralSequenceEngine.train(imbalanced,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:7404
+  });
+  const artifact=model.exportArtifact();
+  const weights=artifact.training.classLossWeights;
+  const ratio=weights["causal:class-a"]/weights["causal:class-b"];
+  assert.ok(ratio<=NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO+1e-10);
+  assert.equal(artifact.training.classLossWeightMaxRatio,12);
+  const counts=artifact.training.labelCounts;
+  const mean=(counts["causal:class-a"]*weights["causal:class-a"]+
+    counts["causal:class-b"]*weights["causal:class-b"])/artifact.training.taskCounts.causal;
+  assert.ok(Math.abs(mean-1)<1e-12);
 });
 
 

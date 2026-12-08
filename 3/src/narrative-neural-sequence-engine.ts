@@ -735,7 +735,6 @@ export class NarrativeNeuralSequenceEngine {
       let bestThreshold = 0.5;
       let bestScore = -1;
       let bestBalanced = -1;
-      let bestMacroF1 = -1;
       for (let step = 1; step <= 99; step += 1) {
         const threshold = step / 100;
         let tp = 0, fp = 0, tn = 0, fn = 0;
@@ -763,7 +762,6 @@ export class NarrativeNeuralSequenceEngine {
               Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
           bestScore = score;
           bestBalanced = balancedAccuracy;
-          bestMacroF1 = macroF1;
           bestThreshold = threshold;
         }
       }

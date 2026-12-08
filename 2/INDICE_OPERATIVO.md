@@ -1,3 +1,25 @@
+## DATA-189 — adquisición multilingüe y diagnóstico de supervisión neuronal (8 de diciembre de 2026)
+
+- LitBank: 298 ejemplos fuente-anotados, inglés, 4 tareas, train-only.
+- Wikisource: 626 ejemplos débiles positivos, español/checo/ucraniano, 8 tareas, 3 obras, train-only; CC BY-SA 4.0 conservada por capa.
+- CI de adquisición Wikisource: [48045855062](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48045855062), SUCCESS.
+- Integración de ambos feeds con el motor neuronal: [48046247198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48046247198), resultado pendiente al registrar esta entrada.
+- El baseline anterior muestra macro-F1 débil y recall positivo cero en memory, temporal, causal y coherence; no es apto para declararse comprensión demostrada.
+- Ficha: [DATA-189](docs/DATA_189_MULTILINGUAL_NEURAL_FEED_AND_DIAGNOSTIC_2026-12-08.md).
+
+---
+
+## DATA-188 — contrato de alimentación neuronal verificable (8 de diciembre de 2026)
+
+- Añadido `scripts/export-neural-training-feed.mjs` para validar y exportar anotaciones narrativas ya existentes al contrato `NarrativeNeuralExample`.
+- Añadidas pruebas de evidencia exacta, catálogo 30/97, fuga por obra, datos sintéticos, tareas e IDs.
+- Se mantiene la salida privada bajo `2/.private-training-corpus/`; no se crean etiquetas ni se declara entrenamiento ejecutado.
+- Rama: `feature/data30-neural-feed-contract-20261208`; commits: `f0f2848`, `3279f00`, `feab7c2`, `325e6e9`.
+- CI de contrato: [run 48042769651](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48042769651), SUCCESS (8/8 pruebas; catálogo 30/97). PR [#552](https://github.com/jmpixelapp-jpg/desarrollo/pull/552) abierto.
+- Ficha: [DATA-188](docs/DATA_188_NEURAL_TRAINING_FEED_CONTRACT.md).
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

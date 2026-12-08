@@ -1,0 +1,43 @@
+name: DATA-30 — Wikisource neural feed contract tests
+
+on:
+  push:
+    branches:
+      - feature/data30-neural-feed-contract-20261208
+    paths:
+      - "2/scripts/prepare-wikisource-neural-feed-input.mjs"
+      - "2/scripts/export-neural-training-feed.mjs"
+      - "2/tests/prepare-wikisource-neural-feed-input.test.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-wikisource-neural-feed.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/scripts/prepare-wikisource-neural-feed-input.mjs"
+      - "2/scripts/export-neural-training-feed.mjs"
+      - "2/tests/prepare-wikisource-neural-feed-input.test.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-wikisource-neural-feed.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Syntax-check the multilingual acquisition adapter
+        run: node --check scripts/prepare-wikisource-neural-feed-input.mjs
+      - name: Run multilingual evidence, provenance and rights regressions
+        run: node --test tests/prepare-wikisource-neural-feed-input.test.mjs tests/export-neural-training-feed.test.mjs

@@ -1,0 +1,62 @@
+name: DATA-30 — LitBank neural feed preparation
+
+on:
+  push:
+    branches:
+      - feature/data30-neural-feed-contract-20261208
+    paths:
+      - "2/scripts/prepare-litbank-neural-feed-input.mjs"
+      - "2/scripts/export-neural-training-feed.mjs"
+      - "2/tests/prepare-litbank-neural-feed-input.test.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
+      - "2/data/external-litbank/**"
+      - "2/package.json"
+      - ".github/workflows/area2-litbank-neural-feed.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/scripts/prepare-litbank-neural-feed-input.mjs"
+      - "2/scripts/export-neural-training-feed.mjs"
+      - "2/tests/prepare-litbank-neural-feed-input.test.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
+      - "2/data/external-litbank/**"
+      - "2/package.json"
+      - ".github/workflows/area2-litbank-neural-feed.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Run LitBank and neural feed regressions
+        run: node --test tests/prepare-litbank-neural-feed-input.test.mjs tests/export-neural-training-feed.test.mjs
+      - name: Prepare source-annotated LitBank examples in private staging
+        run: node scripts/prepare-litbank-neural-feed-input.mjs --output .private-training-corpus/litbank-neural-feed-input.jsonl
+      - name: Export the validated COMPRENSION-30 neural feed privately
+        run: node scripts/export-neural-training-feed.mjs --input .private-training-corpus/litbank-neural-feed-input.jsonl --output .private-training-corpus/litbank-neural-feed
+      - name: Verify aggregate-only feed report
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile, stat } from 'node:fs/promises';
+          const report = JSON.parse(await readFile('.private-training-corpus/litbank-neural-feed/narrative-neural-feed-manifest.json', 'utf8'));
+          const examples = await stat('.private-training-corpus/litbank-neural-feed/narrative-neural-examples.jsonl');
+          assert.ok(report.counts.total >= 40);
+          assert.equal(report.counts.byOrigin['external-corpus'], report.counts.total);
+          assert.equal(report.counts.bySplit.train, report.counts.total);
+          assert.equal(report.counts.externalRightsReviewed, report.counts.total);
+          assert.deepEqual(Object.keys(report.counts.byTask).sort(), ['character', 'dialogue', 'event', 'reference']);
+          assert.ok(examples.size > 0);
+          console.log(JSON.stringify({status:'private-litbank-feed-validated',examples:report.counts.total,byTask:report.counts.byTask,sourceWorks:report.counts.uniqueWorks,rawTextPublished:false}));
+          NODE

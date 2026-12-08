@@ -1,0 +1,51 @@
+name: DATA-30 — neural training feed contract
+
+on:
+  push:
+    branches:
+      - feature/data30-neural-feed-contract-20261208
+    paths:
+      - "2/scripts/export-neural-training-feed.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
+      - "2/docs/DATA_188_NEURAL_TRAINING_FEED_CONTRACT.md"
+      - "2/package.json"
+      - ".github/workflows/area2-neural-feed-contract.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/scripts/export-neural-training-feed.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
+      - "2/docs/DATA_188_NEURAL_TRAINING_FEED_CONTRACT.md"
+      - "2/package.json"
+      - ".github/workflows/area2-neural-feed-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 2
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Run neural feed contract regression tests
+        run: node --test tests/export-neural-training-feed.test.mjs
+      - name: Validate the live 30-language / 97-tag catalogue
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          import { parseVariantCatalog } from './scripts/export-neural-training-feed.mjs';
+          const source = await readFile('../3/src/multilingual-corpus-target-variants.ts', 'utf8');
+          const catalog = parseVariantCatalog(source);
+          assert.equal(Object.keys(catalog).length, 30);
+          assert.equal(Object.values(catalog).reduce((sum, tags) => sum + tags.length, 0), 97);
+          console.log(JSON.stringify({ languages: Object.keys(catalog).length, exactTags: 97 }));
+          NODE

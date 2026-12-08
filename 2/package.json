@@ -73,7 +73,12 @@
     "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata",
     "acquire:massive-1.1": "node scripts/acquire-massive-1.1-auxiliary.mjs",
     "test:massive-1.1": "node --test tests/acquire-massive-1.1-auxiliary.test.mjs",
-    "train:massive-intent-neural-head": "node scripts/train-massive-intent-neural-head.mjs"
+    "train:massive-intent-neural-head": "node scripts/train-massive-intent-neural-head.mjs",
+    "export:neural-training-feed": "node scripts/export-neural-training-feed.mjs",
+    "prepare:litbank-neural-feed-input": "node scripts/prepare-litbank-neural-feed-input.mjs",
+    "test:litbank-neural-feed-input": "node --test tests/prepare-litbank-neural-feed-input.test.mjs",
+    "prepare:wikisource-neural-feed-input": "node scripts/prepare-wikisource-neural-feed-input.mjs",
+    "test:wikisource-neural-feed-input": "node --test tests/prepare-wikisource-neural-feed-input.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

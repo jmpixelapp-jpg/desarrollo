@@ -1,7 +1,7 @@
 ## 2026-12-08 — DATA-189: fuente CC-BY-4.0 HeQ para hebreo
 
 - Se fijó NNLP-IL/Hebrew-Question-Answering-Dataset a revisión f46d2ff1b796a95e897530f167ae0d5bed123fe1; train v1.1 de 14.245.767 bytes, SHA-256 b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e.
-- El archivo contiene 27.142 preguntas train: 19.654 answerable y 7.488 unanswerable. Se implementó proyección de solo pregunta + primer span de respuesta, con colección Wikipedia/Geektime para trazabilidad; contexto, UUID, wrong_answers y validation/test quedan fuera.
+- El archivo contiene 27.142 preguntas train. Se restringió el importador al subconjunto Geektime (13.622 preguntas, 9.667 answerable, 3.955 unanswerable excluidas), respaldado por el README que declara permiso para compartirlo; el subconjunto Wikipedia se excluye por sus términos share-alike. Solo pregunta + primer span; contexto, UUID, wrong_answers y validation/test quedan fuera.
 - Se añadió registro, parser, validador CC-BY-4.0/atribución, importador, comando, pruebas y workflow privado de adquisición + perfil estadístico.
 - **CI real pendiente:** todavía no se cuenta HeQ como adquisición ni se modifica la cobertura auxiliar 27/30. El perfil de n-gramas no es neuronal ni semántico.
 - Documento: [DATA-189](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md).

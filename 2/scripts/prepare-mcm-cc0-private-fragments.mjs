@@ -97,7 +97,7 @@ function verifyRights(work) {
       !/^https:\/\//u.test(work.sourceUrl ?? "") ||
       !Number.isInteger(work.expectedWordCount) || work.expectedWordCount < 1000 ||
       !["train", "test"].includes(work.split) ||
-      !["pt", "pt"].every((value, index) => value === [work.baseLanguage, work.baseVariant][index])) {
+      !(work.baseLanguage === "pt" && work.baseVariant === work.sourceLocale && work.sourceLocale === "pt-BR")) {
     throw new Error(`Metadatos de admisión inválidos: ${work.workId}`);
   }
   if (work.optional !== true && work.frontMatterPolicy !== "strip-yaml-frontmatter-only" &&

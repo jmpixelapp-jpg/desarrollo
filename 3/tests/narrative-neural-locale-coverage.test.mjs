@@ -20,19 +20,18 @@ function rowsForAllLocales() {
 test("requires all 97 exact target locale variants with all eight tasks and two independent works per class", () => {
   const report = auditTargetLocaleCoverage(rowsForAllLocales(), "test");
   assert.equal(report.expectedLocaleVariants, 97);
-  assert.equal(report.catalogLocaleVariants, 96);
-  assert.equal(report.presentLocaleVariants, 96);
-  assert.equal(report.complete, false);
-  assert.ok(report.failures.some(failure => failure.includes("contiene 96 variantes")));
-  assert.ok(report.failures.some(failure => failure.includes("exige 97")));
+  assert.equal(report.catalogLocaleVariants, 97);
+  assert.equal(report.presentLocaleVariants, 97);
+  assert.equal(report.complete, true);
+  assert.deepEqual(report.failures, []);
 });
 
 test("fails closed when even one target locale variant is missing", () => {
   const rows = rowsForAllLocales().filter(row => !(row.language === "ta" && row.variant === "ta-SG"));
   const report = auditTargetLocaleCoverage(rows, "train");
   assert.equal(report.expectedLocaleVariants, 97);
-  assert.equal(report.catalogLocaleVariants, 96);
-  assert.equal(report.presentLocaleVariants, 95);
+  assert.equal(report.catalogLocaleVariants, 97);
+  assert.equal(report.presentLocaleVariants, 96);
   assert.equal(report.complete, false);
   assert.ok(report.failures.some(failure => failure.startsWith("ta/ta-SG: variante ausente")));
 });

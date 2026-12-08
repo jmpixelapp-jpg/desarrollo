@@ -430,6 +430,18 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     if ((Number.isSafeInteger(item.totalMatches) ? item.totalMatches : 0) > 0) summary.recordsWithRedactions += 1;
     return summary;
   }, { recordsWithRedactions: 0, emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
+  const examplesBySplit=Object.fromEntries(["train","calibration","test"].map(split=>[
+    split,cappedExamples.filter(example=>example.provenance.split===split).length
+  ]));
+  const worksBySplit=Object.fromEntries(["train","calibration","test"].map(split=>[
+    split,new Set(cappedExamples.filter(example=>example.provenance.split===split).map(example=>example.provenance.workId)).size
+  ]));
+  const labelsBySplit=Object.fromEntries(["train","calibration","test"].map(split=>[
+    split,Object.fromEntries(TASKS.map(task=>[task,{
+      present:cappedExamples.filter(example=>example.provenance.split===split&&example.task===task&&example.label==="signal-present").length,
+      absent:cappedExamples.filter(example=>example.provenance.split===split&&example.task===task&&example.label==="signal-absent").length
+    }]))
+  ]));
   const report = Object.freeze({
     status: "area2-wikisource-narrative-package-prepared",
     schemaVersion: "comprension30-area2-wikisource-adapter-report-1.0.0",
@@ -439,6 +451,9 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     works: workIds.size,
     examplesBeforeCap: examples.length,
     examples: cappedExamples.length,
+    examplesBySplit,
+    worksBySplit,
+    labelsBySplit,
     sampling: {
       method: "deterministic-per-work-task-stratified-v1",
       capPerWorkTask,

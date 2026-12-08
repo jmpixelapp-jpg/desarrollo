@@ -60,7 +60,7 @@ function validateRecord(record,assignment,manifest) {
   if(!record||!safeId(record.sourceRecordId)||typeof record.text!=="string"||record.text.trim()!==record.text||
     Array.from(record.text).length<40||!safeId(record.sourceId)||!safeId(record.title)||!safeId(record.creator)||
     !https(record.sourceUrl)||!safeId(record.release)||!safeId(record.licenseId)||!https(record.rightsEvidenceUrl)||
-    !safeId(record.jurisdiction)||!/^[a-f0-9]{64}$/u.test(record.textSha256??"")||hash(record.text)!==record.textSha256||
+    typeof record.jurisdiction!=="string"||!record.jurisdiction.trim()||!/^[a-f0-9]{64}$/u.test(record.textSha256??"")||hash(record.text)!==record.textSha256||
     !/^[a-z]{2,3}$/u.test(record.language??"")||!Array.isArray(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language])||
     !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language].includes(record.variant)||
     record.languageTagWasExplicit!==true||record.speakerMetadataIncluded!==false||record.audioIncluded!==false)fail("fragmento sin identidad, checksum, idioma o procedencia válida.");
@@ -80,7 +80,7 @@ function validateRecord(record,assignment,manifest) {
   for(const layer of layers) {
     const review=layer.rightsReview,p=layer.permissions;
     if(!safeId(layer.licenseId)||!https(layer.evidenceUrl)||review?.status!=="approved"||!safeId(review.reviewerReference)||
-      !date(review.reviewedAt)||!https(review.evidenceUrl)||!safeId(review.method)||review.jurisdiction!==record.jurisdiction||
+      !date(review.reviewedAt)||!https(review.evidenceUrl)||typeof review.method!=="string"||!review.method.trim()||review.jurisdiction!==record.jurisdiction||
       p?.download!==true||p?.storage!==true||p?.processing!==true||p?.training!==true||p?.evaluation!==true||
       p?.commercialUse!==true||typeof p?.redistribution!=="boolean")fail("cada capa requiere licencia, revisión y permisos explícitos.");
   }

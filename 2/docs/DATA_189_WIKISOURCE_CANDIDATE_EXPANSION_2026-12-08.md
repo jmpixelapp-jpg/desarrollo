@@ -6,9 +6,9 @@
 
 ## Resultado de la modificación
 
-- El catálogo pasó de 10 a 29 candidatos.
-- La cobertura de descubrimiento pasó de 8 a 27 idiomas base.
-- Se incorporaron 19 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh`, `it`, `ko`, `ro`, `fa`, `ur`, `es`, `da`, `he` y `th`.
+- El catálogo pasó de 10 a 30 candidatos.
+- La cobertura de descubrimiento pasó de 8 a 28 idiomas base.
+- Se incorporaron 20 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh`, `it`, `ko`, `ro`, `fa`, `ur`, `es`, `da`, `he`, `th` y `no`.
 - El workflow de descubrimiento dejó de exigir los totales fijos 10/8 y ahora concilia candidatos y conteos por idioma directamente contra el catálogo.
 
 ## Obras candidatas incorporadas
@@ -34,6 +34,7 @@
 | da | Den lille Havfrue (1837) | https://da.wikisource.org/wiki/Den_lille_Havfrue |
 | he | המתמיד (1898) | https://he.wikisource.org/wiki/המתמיד |
 | th | นิราศภูเขาทอง (c. 1830) | https://th.wikisource.org/wiki/นิราศภูเขาทอง |
+| no | Norske Folkeeventyr (1852), cuento 1 — ortografía Dano-Norwegian histórica | https://no.wikisource.org/wiki/Norske_Folkeeventyr_(1852)/1 |
 
 ## Tratamiento de derechos y licencias
 

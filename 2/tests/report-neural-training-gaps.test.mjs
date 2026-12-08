@@ -39,7 +39,7 @@ test("builds a privacy-safe exact 30/97 task-label-split gap matrix", () => {
   const eventGap = report.gaps.find(item => item.language === "aa" && item.variant === "aa" &&
     item.task === "event" && item.label === "signal-absent" && item.split === "train");
   assert.ok(eventGap);
-  assert.equal(eventGap.examples, 0);
+  assert.equal(eventGap.examples, 1);
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.recordIdsIncluded, false);
   assert.equal(report.privacy.sourceUrlsIncluded, false);

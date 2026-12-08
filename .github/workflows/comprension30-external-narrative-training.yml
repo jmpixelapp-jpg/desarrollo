@@ -50,16 +50,17 @@ jobs:
           npm run build --prefix 2
           npm test --prefix 3
 
-      - name: Create private ephemeral Area 2 staging
+      - name: Create isolated private Area 2 staging outside the repository
         run: |
-          mkdir -p 2/.private-training-corpus
-          chmod 700 2/.private-training-corpus
+          mkdir -p "$RUNNER_TEMP/area2-wikisource-private"
+          chmod 700 "$RUNNER_TEMP/area2-wikisource-private"
 
       - name: Acquire exact pinned Wikisource works after per-work rights review
         id: acquire
         if: ${{ hashFiles('2/scripts/prepare-wikisource-training-corpus.mjs', '2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
         env:
           NODE_OPTIONS: --dns-result-order=ipv4first
+          DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
         run: |
           for attempt in 1 2 3; do
             if node 2/scripts/prepare-wikisource-training-corpus.mjs \
@@ -89,7 +90,7 @@ jobs:
           const ccBySaCount = Object.entries(report.licenseCounts ?? {}).reduce((sum,[license,count]) => sum + (String(license).toLowerCase().replace(/[\s_]+/gu,"-") === "cc-by-sa-4.0" ? count : 0),0);
           if (ccBySaCount !== 5) throw new Error("Expected five CC BY-SA 4.0 transcription layers");
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false || report.privacy?.individualHashesIncluded !== false) throw new Error("Acquisition report contains private source data");
-          const rawPath = "2/.private-training-corpus/" + report.output;
+          const rawPath = process.env.RUNNER_TEMP + "/area2-wikisource-private/" + report.output;
           const raw = await stat(rawPath);
           if (raw.size <= 0) throw new Error("Private Area 2 training text is empty");
           console.log(JSON.stringify({status:report.status,datasetVersion:report.datasetVersion,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:raw.size,rawTextIncludedInReport:false}));
@@ -102,7 +103,7 @@ jobs:
         run: |
           node 3/scripts/create-wikisource-sequence-manifest.mjs \
             "$COMPRENSION30_AREA2_RAW" \
-            "2/.private-training-corpus/comprension30-wikisource-sequence-manifest.json" \
+            "$RUNNER_TEMP/area2-wikisource-private/comprension30-wikisource-sequence-manifest.json" \
             "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
@@ -117,7 +118,7 @@ jobs:
         run: |
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$COMPRENSION30_AREA2_RAW" \
-            "2/.private-training-corpus/comprension30-wikisource-sequence-manifest.json" \
+            "$RUNNER_TEMP/area2-wikisource-private/comprension30-wikisource-sequence-manifest.json" \
             "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl" \
             "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"
           node --input-type=module <<'NODE'
@@ -187,7 +188,7 @@ jobs:
       - name: Delete private source text, derived package, manifest, and checkpoint
         if: ${{ always() }}
         run: |
-          rm -rf 2/.private-training-corpus
+          rm -rf "$RUNNER_TEMP/area2-wikisource-private"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl"
           rm -f "$RUNNER_TEMP/comprension30-litbank-training.jsonl"
           rm -f "$RUNNER_TEMP/comprension30-combined-external-package.jsonl"

@@ -49,7 +49,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       }
       // Slicing can cut across a canonical combining sequence. Normalize
       // each derived training window to NFC before passing it to the engine.
-      const windowText = text.slice(safeStart, end).normalize("NFC");
+      const windowText = text.slice(safeStart, end).normalize("NFC").trim();
       if (seen.has(windowText) || !signalDetector(example.task, windowText)) continue;
       seen.add(windowText);
       candidates.push(windowText);

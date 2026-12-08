@@ -27,6 +27,19 @@ Se añadieron pruebas deterministas para confirmar que:
 - los resultados son reproducibles;
 - los conteos vacíos o con cero se rechazan.
 
+## Baseline real anterior a la ponderación por locale
+
+La ejecución completa `48046668461` terminó correctamente antes de incorporar este cambio de ponderación:
+- 479.109 registros adquiridos desde el archivo público oficial.
+- 333.906 ejemplos usados en train.
+- 29 locales / 28 idiomas base.
+- Validation accuracy: 0,42575.
+- Test accuracy: 0,43439.
+- Test macro-F1: 0,39302.
+- Baseline de clase mayoritaria: accuracy 0,07028 y macro-F1 0,00223.
+
+El clasificador supera claramente el baseline trivial, pero su accuracy de test sigue siendo moderada y no demuestra comprensión general. El nuevo run con balanceo por locale está en ejecución; sus métricas deben compararse contra este baseline antes de afirmar una mejora.
+
 ## Alcance y límites
 
 Esto mejora la distribución de gradientes del clasificador MASSIVE; no agrega idiomas al corpus, no crea variantes regionales nuevas y no demuestra comprensión ni generación general. MASSIVE sigue limitado a 29 locales de 28 idiomas base. El informe debe confirmar que todos los locales están presentes y el test debe compararse con el baseline antes de juzgar el resultado.

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { buildNeuralCorpusPlans } from "../scripts/train-neural-external-corpus.mjs";
+import { buildNeuralCorpusPlans, encodeNeuralTokenDocuments } from "../scripts/train-neural-external-corpus.mjs";
+import { trainBytePairTokenizer } from "../dist/byte-pair-tokenizer.js";
 
 const sha = value => createHash("sha256").update(value).digest("hex");
 const record = (id, languageTag, baseLanguage, text, overrides = {}) => ({
@@ -123,4 +124,43 @@ test("Tatoeba CC0 creates source-separated train/holdout plans on exact base tag
   assert.throws(() => buildNeuralCorpusPlans([regional], {
     catalog, datasetId: "tatoeba-cc0", datasetVersion: "2026-12-07"
   }), /exact base-language/u);
+});
+
+
+test("conserva todos los tokens de documentos largos en segmentos ordenados de hasta 512", () => {
+  const tokenizer = trainBytePairTokenizer([
+    { documentId: "tokenizer-train", text: "abababababababab" }
+  ], { maxVocabularySize: 16, minPairFrequency: 2 });
+  const vocabulary = ["<bos>", "<eos>", ...tokenizer.vocabulary];
+  const tokenToId = new Map(vocabulary.map((token, index) => [token, index]));
+  const longText = Array.from({ length: 600 }, (_, index) =>
+    String.fromCodePoint(0x1000 + index)
+  ).join("");
+  const chunks = encodeNeuralTokenDocuments([
+    { documentId: "long-source-document", text: longText }
+  ], tokenizer, tokenToId);
+
+  assert.equal(chunks.length, 2);
+  assert.deepEqual(chunks.map(chunk => chunk.tokenIds.length), [512, 88]);
+  assert.equal(chunks.reduce((sum, chunk) => sum + chunk.tokenIds.length, 0), 600);
+  assert.deepEqual(chunks.map(chunk => chunk.documentId), [
+    "long-source-document::chunk-0",
+    "long-source-document::chunk-1"
+  ]);
+  assert.ok(chunks.every(chunk => chunk.tokenIds.every(tokenId => tokenId === 2)));
+});
+
+test("no cambia los IDs de documentos cortos y rechaza límites de secuencia incompatibles", () => {
+  const tokenizer = trainBytePairTokenizer([
+    { documentId: "tokenizer-train", text: "abababababababab" }
+  ], { maxVocabularySize: 16, minPairFrequency: 2 });
+  const tokenToId = new Map([
+    ["<bos>", 0], ["<eos>", 1], ...tokenizer.vocabulary.map((token, index) => [token, index + 2])
+  ]);
+  const chunks = encodeNeuralTokenDocuments([
+    { documentId: "short-document", text: "abab" }
+  ], tokenizer, tokenToId);
+  assert.equal(chunks.length, 1);
+  assert.equal(chunks[0].documentId, "short-document");
+  assert.throws(() => encodeNeuralTokenDocuments([], tokenizer, tokenToId, 513), /entre 1 y 512/u);
 });

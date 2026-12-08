@@ -68,7 +68,7 @@ function validateRecord(record,assignment,manifest) {
     record.continuity?.sequenceIndex!==assignment.sequenceIndex||record.continuity?.sequenceOffset!==assignment.sequenceOffset)fail("continuidad no coincide con el manifiesto.");
   if(contactDetails(record.text))fail("posibles datos de contacto en texto.");
   const rights=record.rightsManifest,layers=rights?.rightsLayers;
-  if(!rights||rights.provider==="Wikisource"||rights.sourceUrl!==record.sourceUrl||rights.release!==record.release||
+  if(!rights||/wikisource/iu.test(String(rights.provider??""))||rights.sourceUrl!==record.sourceUrl||rights.release!==record.release||
     rights.textLicenseId!==record.licenseId||rights.jurisdiction!==record.jurisdiction||
     !date(rights.retrievedAt)||rights.checksumSha256!==record.textSha256||
     rights.permissions?.download!==true||rights.permissions?.storage!==true||rights.permissions?.processing!==true||
@@ -86,7 +86,7 @@ function validateRecord(record,assignment,manifest) {
   }
   if(layers.find(layer=>layer.layer==="text").licenseId!==record.licenseId||
     rights.attributionRequired!==layers.some(layer=>layer.attributionRequired===true)||
-    (rights.attributionRequired&&(!safeId(rights.attributionText)||!rights.attributionText.trim())))fail("licencia o atribución inconsistente.");
+    (rights.attributionRequired&&(typeof rights.attributionText!=="string"||!rights.attributionText.trim())))fail("licencia o atribución inconsistente.");
   if(layers.some(layer=>/PUBLIC-DOMAIN|PDM-1\.0/iu.test(layer.licenseId))&&
     (!/\bBrazil\b|\bBR\b/iu.test(record.jurisdiction)||! /PUBLIC-DOMAIN|PDM-1\.0/iu.test(layers.find(layer=>layer.layer==="underlying-work").licenseId)))fail("dominio público sin revisión de obra en Brasil.");
   if(record.variant!==record.language) {

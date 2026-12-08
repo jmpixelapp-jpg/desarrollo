@@ -730,6 +730,30 @@
       "expectedPageId": 18592,
       "expectedRevisionId": 152077,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "id",
+      "languageTag": "id",
+      "sourceEdition": "id",
+      "pageTitle": "Azab dan Sengsara/Bab 1",
+      "title": "Azab dan Sengsara, Bab 1 (first published 1920)",
+      "creator": "Merari Siregar",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://id.wikisource.org/wiki/Azab_dan_Sengsara",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "Revisión asistida por IA de la obra y el capítulo exactos: https://id.wikisource.org/wiki/Azab_dan_Sengsara y https://id.wikisource.org/wiki/Azab_dan_Sengsara/Bab_1. La página de autor identifica a Merari Siregar (1896–1941) y registra la primera edición de Azab dan Sengsara en 1920: https://id.wikisource.org/wiki/Pengarang:Merari_Siregar. Conforme al art. 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años terminó el 31-12-2011 y la obra subyacente está en dominio público en Brasil desde el 01-01-2012. La página del capítulo declara la transcripción bajo CC BY-SA 4.0; esta licencia se conserva separadamente de los derechos de la obra. La fuente declara el idioma como Bahasa Indonesia (id); la muestra se registra como id, sin extrapolarla a variantes regionales. La revisión es asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "reviewBasis": "Revisión asistida por IA de la obra y el capítulo exactos: https://id.wikisource.org/wiki/Azab_dan_Sengsara y https://id.wikisource.org/wiki/Azab_dan_Sengsara/Bab_1. La página de autor identifica a Merari Siregar (1896–1941) y registra la primera edición de Azab dan Sengsara en 1920: https://id.wikisource.org/wiki/Pengarang:Merari_Siregar. Conforme al art. 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años terminó el 31-12-2011 y la obra subyacente está en dominio público en Brasil desde el 01-01-2012. La página del capítulo declara la transcripción bajo CC BY-SA 4.0; esta licencia se conserva separadamente de los derechos de la obra. La fuente declara el idioma como Bahasa Indonesia (id); la muestra se registra como id, sin extrapolarla a variantes regionales. La revisión es asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "confidence": "high"
+      },
+      "expectedPageId": 6930,
+      "expectedRevisionId": 26589,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]
 }

@@ -159,6 +159,33 @@ test("stratifies rare memory and causal positives into calibration without consu
   assert.equal(testRows[0].documentId,"strat-test");
 });
 
+test("reserves up to ten rare memory positives for stable calibration while retaining five for training",()=>{
+  const docs=Array.from({length:60},(_,i)=>({
+    documentId:"memory-cal-"+i,sourceId:"memory-cal-source-"+i,baseLanguage:"en",variantTag:"en-US",
+    partition:"development",text:i<15?"She remembered the promise.":"The road was quiet."
+  }));
+  const split=rebalanceArea2OriginalWritingSplits(docs);
+  const calibration=split.filter(x=>x.partition==="validation");
+  const training=split.filter(x=>x.partition==="development");
+  const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
+  assert.equal(calibration.length,12);
+  assert.equal(countMemory(calibration),10);
+  assert.equal(countMemory(training),5);
+});
+
+test("calibrates all available rare memory positives beyond the five retained for training",()=>{
+  const docs=Array.from({length:60},(_,i)=>({
+    documentId:"sparse-memory-cal-"+i,sourceId:"sparse-memory-cal-source-"+i,baseLanguage:"en",variantTag:"en-US",
+    partition:"development",text:i<8?"She remembered the promise.":"The road was quiet."
+  }));
+  const split=rebalanceArea2OriginalWritingSplits(docs);
+  const calibration=split.filter(x=>x.partition==="validation");
+  const training=split.filter(x=>x.partition==="development");
+  const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
+  assert.equal(countMemory(calibration),3);
+  assert.equal(countMemory(training),5);
+});
+
 test("calibration stratification is deterministic when original text is unavailable",()=>{
   const docs=Array.from({length:12},(_,i)=>({
     documentId:"no-text-"+i,sourceId:"no-text-source-"+i,baseLanguage:"en",variantTag:"en-US",partition:"development"

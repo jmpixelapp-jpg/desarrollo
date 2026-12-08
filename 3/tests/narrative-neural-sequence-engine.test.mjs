@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, selectNarrativeNeuralRecallAwareThreshold, NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -663,4 +663,18 @@ test("threads the exact locale through recurrent memory chunking",()=>{
 test("uses Unicode property escapes in the deterministic fallback when Intl.Segmenter rejects a locale",()=>{
   const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
+});
+
+test("does not fit a fragile decision threshold when either calibration class has fewer than ten examples",()=>{
+  assert.equal(NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT,10);
+  const lowSupport=[
+    ...Array.from({length:24},()=>({probability:0.1,positive:false})),
+    ...Array.from({length:4},()=>({probability:0.95,positive:true}))
+  ];
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(lowSupport),0.5);
+  const negativeLowSupport=[
+    ...Array.from({length:4},()=>({probability:0.1,positive:false})),
+    ...Array.from({length:24},()=>({probability:0.95,positive:true}))
+  ];
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(negativeLowSupport),0.5);
 });

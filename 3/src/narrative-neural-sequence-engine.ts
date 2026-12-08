@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 12 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -199,8 +199,18 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
+  if (current.length >= maxTokens) {
+    // Long target spans previously consumed the entire window and silently
+    // erased all earlier chapters. Reserve up to 25% for the latest prior
+    // context, then sample the target across its full extent.
+    const contextBudget = Math.min(prior.length, Math.floor(maxTokens / 4));
+    const currentBudget = maxTokens - contextBudget;
+    return Object.freeze([
+      ...prior.slice(-contextBudget),
+      ...tokenize(currentText, currentBudget, locale)
+    ]);
+  }
   const availablePrior = maxTokens - current.length;
   return Object.freeze([...prior.slice(-availablePrior), ...current]);
 }
@@ -489,7 +499,7 @@ export class NarrativeNeuralSequenceEngine {
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
+        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe; si excede la ventana, reserva hasta el 25% para el contexto previo más reciente y muestrea el objetivo de forma uniforme. Los tokens omitidos aún pueden contener hechos relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",

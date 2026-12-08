@@ -162,6 +162,9 @@ def consume_tar(fileobj, *, base_language: str, iso3: str, asset_name: str,
             if not safe_name.lower().endswith(".json"):
                 counts["non-json-files"] += 1
                 continue
+            if counts["accepted-articles"] >= MAX_DOCS_PER_LANGUAGE:
+                counts["over-language-document-budget"] += 1
+                continue
             if member.size <= 0 or member.size > MAX_MEMBER_BYTES:
                 counts["json-member-over-limit"] += 1
                 continue
@@ -184,9 +187,6 @@ def consume_tar(fileobj, *, base_language: str, iso3: str, asset_name: str,
             )
             if reason:
                 counts[reason] += 1
-                continue
-            if counts["accepted-articles"] >= MAX_DOCS_PER_LANGUAGE:
-                counts["over-language-document-budget"] += 1
                 continue
             text_hash = hashlib.sha256(record["text"].encode("utf-8")).hexdigest()
             dedupe_key = base_language + ":" + text_hash

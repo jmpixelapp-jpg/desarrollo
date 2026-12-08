@@ -2,7 +2,7 @@
 
 **Fecha:** 8 de diciembre de 2026  
 **Área:** DATA-30 / carpeta `2/`  
-**Estado:** implementación en rama de trabajo; pendiente CI e integración.
+**Estado:** implementación en rama de trabajo; CI focalizada SUCCESS; PR #552 abierto para revisión.
 
 ## Objetivo
 
@@ -43,7 +43,7 @@ node --test 2/tests/export-neural-training-feed.test.mjs
 
 La ejecución requiere un JSONL de entrada que ya incluya etiquetas y evidencias válidas. No convierte frases de MASSIVE, Tatoeba o Common Voice en etiquetas narrativas; las etiquetas de intención/slots no equivalen a character, memory, event, dialogue, reference, temporal, causal o coherence.
 
-## Límites y siguientes pasos
+## Validación CI y entrega\n\n- Workflow [48042769651](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48042769651): SUCCESS.\n- Pruebas focalizadas: 8/8 correctas.\n- Catálogo cargado desde la fuente de Área 3: 30 idiomas y 97 tags exactos.\n- PR #552: https://github.com/jmpixelapp-jpg/desarrollo/pull/552 (abierto; no integrado en main).\n\n## Límites y siguientes pasos
 
 - El exportador no demuestra calidad semántica ni competencia lingüística.
 - No declara que el motor haya sido entrenado; solo entrega un paquete si hay supervisión válida.

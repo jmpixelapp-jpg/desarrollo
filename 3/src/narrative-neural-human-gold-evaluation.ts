@@ -55,8 +55,12 @@ function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgr
   const second = new Map<string, number>();
   let observed = 0;
   for (const record of records) {
-    const a = record.annotations[0]!.label;
-    const b = record.annotations[1]!.label;
+    // Keep the rater axes stable even when an input record lists reviewers in
+    // the opposite order; otherwise Cohen's kappa can be spuriously depressed.
+    const [left, right] = [...record.annotations].sort((a, b) =>
+      a.annotatorId.localeCompare(b.annotatorId));
+    const a = left!.label;
+    const b = right!.label;
     first.set(a, (first.get(a) ?? 0) + 1);
     second.set(b, (second.get(b) ?? 0) + 1);
     if (a === b) observed += 1;
@@ -89,9 +93,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     "Se requiere un conjunto gold no vacío y acotado.");
 
   const trainedLabels = engine.exportArtifact().heads;
-  const documentIds = new Set<string>();
   const exampleIds = new Set<string>();
-  const annotatorPairs = new Set<string>();
   const accepted: NarrativeNeuralExample[] = [];
   const agreementInputs = new Map<NarrativeNeuralTask, IndependentHumanGoldRecord[]>();
   let unresolvedDisagreements = 0;
@@ -106,9 +108,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "Los datos sintéticos no pueden formar parte del gold humano.");
     invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(record.example.task),
       "Tarea narrativa no admitida.");
-    invariant(!documentIds.has(record.documentId) && !exampleIds.has(record.example.id),
-      "Documento o ejemplo gold duplicado.");
-    documentIds.add(record.documentId);
+    // A complete narrative must be allowed to contribute multiple task/span
+    // records. Example identity, not document identity, is the duplicate key.
+    invariant(!exampleIds.has(record.example.id), "Ejemplo gold duplicado.");
     exampleIds.add(record.example.id);
 
     invariant(Array.isArray(record.annotations) && record.annotations.length === 2,

@@ -7,6 +7,8 @@ on:
       - "2/scripts/discover-common-voice-v27-locales.mjs"
       - "2/tests/discover-common-voice-v27-locales.test.mjs"
       - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/acquire-common-voice-v27-private-batch.mjs"
+      - "2/tests/acquire-common-voice-v27-private-batch.test.mjs"
       - "2/scripts/source-corpus-target-catalog.mjs"
       - "2/package.json"
       - ".github/workflows/area2-common-voice-v27-catalog.yml"
@@ -30,8 +32,8 @@ jobs:
           node-version: "22.13"
       - name: Install Area 2 dependencies
         run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
-      - name: Run focused catalog-discovery regression tests
-        run: node --test 2/tests/discover-common-voice-v27-locales.test.mjs
+      - name: Run focused catalog-discovery and private intake regression tests
+        run: node --test 2/tests/discover-common-voice-v27-locales.test.mjs 2/tests/acquire-common-voice-v27-private-batch.test.mjs
       - name: Discover public CC0 v27.0 locale metadata
         run: |
           mkdir -p 2/.private-training-corpus/catalog-discovery

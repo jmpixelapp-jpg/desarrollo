@@ -54,7 +54,8 @@ test("Wikidata batches exact base and regional tags in one bounded SPARQL reques
     await queryTags(["pt", "pt-BR", "pt-PT"]);
     const sparql = requestedUrl.searchParams.get("query");
     assert.match(sparql, /VALUES \\?tag \\{ "pt" "pt-BR" "pt-PT" \}/u);
-    assert.match(sparql, /LIMIT 90/u);
+    assert.match(sparql, /LIMIT 30/u);
+    assert.doesNotMatch(sparql, /schema:description/u);
   } finally {
     globalThis.fetch = originalFetch;
   }

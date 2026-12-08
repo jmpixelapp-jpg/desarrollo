@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import {
   resolvePrivateNarrativeCorpusFile,
   preparePrivateNarrativeArtifactDirectory
-} from "../dist/narrative-neural-private-storage.js";
+} from "../scripts/narrative-neural-private-storage.mjs";
 
 test("accepts a restricted external package only outside the repository", async t => {
   const root = await mkdtemp(join(tmpdir(), "comprension30-private-root-"));

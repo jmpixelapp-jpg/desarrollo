@@ -29,6 +29,10 @@ Los dos corpus externos actualmente admitidos, MASSIVE 1.1 y Tatoeba CC0, tienen
 4. Los resultados bajos del baseline MASSIVE obligan a mejorar el modelo y analizar errores por idioma/clase antes de integrar esa cabeza en el motor principal.
 5. Las prioridades inmediatas son aumentar el volumen checo, añadir supervisión narrativa/intent en ucraniano, ampliar variantes regionales exactas y entrenar la cabeza de slots.
 
+## Auditoría automatizada
+
+Se añadió `npm run audit:external-corpus-union --prefix 2` y su prueba unitaria. La auditoría compara los recibos MASSIVE/Tatoeba del registro con el informe agregado, verifica las sumas por split/locale/idioma base y falla si falta un locale real. También rechaza expresamente cualquier intento de convertir presencia por idioma base en cobertura demostrada de 97 variantes. El workflow Área 2–3 ejecuta esta auditoría después de compilar el área 2.
+
 ## Evidencia y procedencia
 
 - MASSIVE 1.1: CC BY 4.0; checksum del archivo y modelo, split original y artefacto se registran en el JSON adjunto.

@@ -77,6 +77,17 @@ test("queues Bengali and Tamil low-coverage works without granting acquisition o
     assert.match(matches[0].sourceWorkEvidenceUrl, /^https:\/\//u);
     assert.match(matches[0].rightsEvidenceUrl, /^https:\/\//u);
   }
+  const chapterNames = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
+  const chapterIds = ["one","two","three","four","five","six","seven","eight","nine","ten"];
+  for (let index = 0; index < chapterNames.length; index += 1) {
+    const candidateId = "bn-borodidi-1922-chapter-" + chapterIds[index];
+    const matches = committed.candidates.filter(candidate => candidate.candidateId === candidateId);
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].workId, "bn-borodidi-1922");
+    assert.equal(matches[0].chapterOrder, index + 1);
+    assert.equal(matches[0].pageTitle, "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/" + chapterNames[index] + " পরিচ্ছেদ");
+    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
+  }
 });
 
 test("builds a constrained bare metadata URL without downloading source text", () => {

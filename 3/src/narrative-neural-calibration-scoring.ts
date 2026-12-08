@@ -17,6 +17,9 @@ export interface NarrativeNeuralCalibrationMetrics {
   }>>;
 }
 export interface NarrativeNeuralCalibrationScore {
+  /** Weakest head controls selection so aggregate scores cannot hide a collapsed task. */
+  readonly minimumTaskPositiveF2: number;
+  readonly minimumTaskPositiveRecall: number;
   readonly macroTaskPositiveF2: number;
   readonly macroTaskPositiveRecall: number;
   readonly macroTaskBalancedAccuracy: number;
@@ -88,6 +91,8 @@ export function scoreNarrativeNeuralCalibration(
   }
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
+    minimumTaskPositiveF2: Math.min(...Object.values(taskPositiveF2)),
+    minimumTaskPositiveRecall: Math.min(...Object.values(taskPositiveRecall)),
     macroTaskPositiveF2: positiveF2Sum / taskCount,
     macroTaskPositiveRecall: positiveRecallSum / taskCount,
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,
@@ -177,7 +182,9 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskAccuracy", "microAccuracy"] as const) {
+  // Maximize the weakest narrative capability first. A strong average must not
+  // conceal a memory/causality head that has collapsed to zero positive recall.
+  for (const key of ["minimumTaskPositiveRecall", "minimumTaskPositiveF2", "macroTaskPositiveF2", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskPositiveRecall", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

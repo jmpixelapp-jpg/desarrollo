@@ -1,6 +1,14 @@
 name: DATA-30 — private Common Voice v27 CC0 text acquisition
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/scripts/acquire-common-voice-v27-private-batch.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "2/tests/**"
+      - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
   workflow_dispatch:
     inputs:
       target_tags:
@@ -27,8 +35,8 @@ jobs:
     timeout-minutes: 120
     env:
       MDC_API_KEY: ${{ secrets.MDC_API_KEY }}
-      TARGET_TAGS: ${{ inputs.target_tags }}
-      RUN_ID: ${{ inputs.run_id }}
+      TARGET_TAGS: ${{ inputs.target_tags || 'he,ko,da,vi,hi' }}
+      RUN_ID: ${{ inputs.run_id || format('pr-{0}', github.run_id) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

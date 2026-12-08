@@ -1,7 +1,7 @@
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, NARRATIVE_NEURAL_MIN_VARIANT_EXAMPLES_PER_TASK, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
@@ -77,7 +77,16 @@ if(training.length===0||calibration.length===0||evaluation.length===0)throw new 
 for(const work of calibrationWorks)if(trainingWorks.has(work))throw new Error("Fuga train/calibration por obra: "+work);
 for(const work of evaluationWorks)if(trainingWorks.has(work)||calibrationWorks.has(work))throw new Error("Fuga train/test o calibration/test por obra: "+work);
 
-const trainingPairs=new Set(training.map(x=>x.language+"/"+x.variant));
+const trainingPairTaskCounts=new Map();
+for(const example of trainingForModel){
+  const pair=example.language+"/"+example.variant;
+  const counts=trainingPairTaskCounts.get(pair)??new Map();
+  counts.set(example.task,(counts.get(example.task)??0)+1);
+  trainingPairTaskCounts.set(pair,counts);
+}
+const trainingPairs=new Set([...trainingPairTaskCounts.entries()]
+  .filter(([,counts])=>tasks.every(task=>(counts.get(task)??0)>=NARRATIVE_NEURAL_MIN_VARIANT_EXAMPLES_PER_TASK))
+  .map(([pair])=>pair));
 const calibrationSupported=calibration.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
 const evaluationSupported=evaluation.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
 const evaluationUnsupported=evaluation.filter(x=>!trainingPairs.has(x.language+"/"+x.variant));
@@ -105,6 +114,8 @@ const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
 const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
+const supportedVariantTags=new Set([...trainingPairs].map(pair=>pair.slice(pair.indexOf("/")+1)));
+const unsupportedTrainingVariants=targetVariantTags.filter(tag=>!supportedVariantTags.has(tag));
 if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
 if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
@@ -156,7 +167,7 @@ const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
-if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
+if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==new Set([...trainingPairs].map(pair=>pair.slice(pair.indexOf("/")+1))).size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante con soporte mínimo.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => {
@@ -263,12 +274,12 @@ const report={
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
-  trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
-  calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
-  evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
+  trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:supportedVariantTags.size,targetVariants:targetVariantTags.length,coveragePercent:supportedVariantTags.size/targetVariantTags.length*100,observedVariants:trainingVariants.size,observedCoveragePercent:trainingVariants.size/targetVariantTags.length*100,minimumExamplesPerTaskPerVariant:NARRATIVE_NEURAL_MIN_VARIANT_EXAMPLES_PER_TASK,missingVariantTags:unsupportedTrainingVariants,observedVariantTags:[...trainingVariants].sort(),supportedVariantTags:[...supportedVariantTags].sort()},
+  calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100,scope:"observed tags; not all meet training support"},
+  evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100,scope:"observed tags; not all meet training support"},
   modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
-  evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
+  evaluationScope:"metrics include only exact language/variant pairs with at least "+NARRATIVE_NEURAL_MIN_VARIANT_EXAMPLES_PER_TASK+" training examples in every task; sparse tags abstain",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
@@ -282,11 +293,12 @@ const report={
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
-    "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
+    "Se observaron "+trainingVariants.size+"/"+targetVariantTags.length+" tags, pero solo "+supportedVariantTags.size+" superan el mínimo de soporte por tarea; los tags escasos se abstienen aunque aparezcan en calibration/test.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",
+    "La elegibilidad de enrutamiento exige "+NARRATIVE_NEURAL_MIN_VARIANT_EXAMPLES_PER_TASK+" ejemplos por tarea y tag exacto; no equivale a competencia lingüística demostrada.",
     "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
   ]
 };

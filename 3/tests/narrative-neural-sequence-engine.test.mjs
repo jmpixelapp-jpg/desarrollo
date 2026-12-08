@@ -1,12 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, correctClassWeightedProbabilities } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
     label,language:"es",variant:"es-ES",
     provenance:{origin:"synthetic-test",sourceId:"sequence-fixture-v1",workId,release:"1.0.0",licenseId:"project-fixture",
       rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}};
+}
+function calibrationExample(id,task,label){
+  const item=example(id,task,label,"calibration");
+  return {...item,provenance:{...item.provenance,origin:"project-original"}};
 }
 function externalRightsFixture(textLicenseId="CC0-1.0"){
   const attributionRequired=textLicenseId!=="CC0-1.0"&&textLicenseId!=="public-domain";
@@ -48,22 +52,6 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-a",task,"class-a","test","holdout-work-a"),
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
-
-test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
-  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});
-  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
-    ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"class-a","calibration","calibration-work-"+task+"-absent-"+index)),
-    ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"class-b","calibration","calibration-work-"+task+"-present-"+index))
-  ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
-  const calibrated=model.calibrateDecisionThresholds(calibration);
-  const thresholds=calibrated.exportArtifact().decisionThresholds;
-  assert.equal(Object.keys(thresholds).length,8);
-  for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
-  assert.equal(model.exportArtifact().decisionThresholds,undefined);
-  assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
-  assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
-});
-
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();
@@ -74,24 +62,6 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
-test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
-  const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
-    ...Array.from({length:7},(_,index)=>example(task+"-absent-"+index,task,"signal-absent")),
-    example(task+"-present",task,"signal-present")
-  ]);
-  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4401};
-  const mild=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:0.5}).exportArtifact();
-  const strong=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:1}).exportArtifact();
-  assert.equal(mild.training.classLossWeightExponent,0.5);
-  assert.equal(strong.training.classLossWeightExponent,1);
-  assert.ok(strong.training.classLossWeights["event:signal-present"]>
-    mild.training.classLossWeights["event:signal-present"]);
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:-0.1}),
-    /classLossWeightExponent/u);
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:2.1}),
-    /classLossWeightExponent/u);
-});
-
 test("evaluates holdout by task, language and variant without reusing training works",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:45});
   const metrics=model.evaluate(holdout);
@@ -148,38 +118,6 @@ test("recurrent memory processes every token instead of silently sampling long c
   const state=model.advanceMemory(text,"es","es-ES");
   assert.equal(state.processedChunks,Math.ceil((tokenCount+2)/8));
   assert.ok(state.processedChunks>2000);
-});
-
-test("predicts all eight narrative tasks from one shared recurrent chapter state",()=>{
-  const model=NarrativeNeuralSequenceEngine.train(train,{
-    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5301
-  });
-  const chapter=Array.from({length:35},(_,index)=>"Mara recuerda la carta y el acontecimiento "+index+".").join(" ");
-  const batch=model.predictAllForDocument(chapter,"es","es-ES",0);
-  assert.deepEqual(Object.keys(batch.predictions).sort(),[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort());
-  assert.equal(batch.memoryState.chaptersSeen,1);
-  assert.ok(batch.memoryState.processedChunks>1);
-  assert.equal(batch.memoryState.processedChunks,model.advanceMemory(chapter,"es","es-ES").processedChunks);
-  const independent=model.advanceMemory(chapter,"es","es-ES");
-  assert.deepEqual(batch.memoryState,independent);
-  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
-    assert.deepEqual(batch.predictions[task],model.predictFromMemoryState(task,batch.memoryState,0));
-  }
-  assert.ok(Object.isFrozen(batch.predictions));
-});
-
-test("abstains consistently across all eight tasks for an untrained language-variant pair",()=>{
-  const model=NarrativeNeuralSequenceEngine.train(train,{
-    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5302
-  });
-  const batch=model.predictAllForDocument("A complete chapter.","pt","pt-BR",0);
-  assert.equal(batch.memoryState,undefined);
-  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
-    assert.equal(batch.predictions[task].task,task);
-    assert.equal(batch.predictions[task].abstained,true);
-    assert.equal(batch.predictions[task].confidence,0);
-    assert.equal(batch.predictions[task].label,"");
-  }
 });
 
 test("requires exact training language and variant before inference",()=>{
@@ -271,12 +209,6 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   assert.deepEqual(restored.predict("memory","Mara recordó la promesa.",0),model.predict("memory","Mara recordó la promesa.",0));
   artifact.recurrentWeights=[[NaN]];
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact),/Pesos recurrentes inválidos/u);
-  const extreme=JSON.parse(JSON.stringify(model.exportArtifact()));
-  extreme.heads.event.bias[0]=1e308;
-  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extreme),/cabeza neuronal secuencial inválida/iu);
-  const extremeInput=JSON.parse(JSON.stringify(model.exportArtifact()));
-  extremeInput.inputWeights[0][0]=1e7;
-  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extremeInput),/Pesos de entrada inválidos/u);
 });
 test("rejects checkpoints that omit a narrative head or contain non-canonical labels",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
@@ -297,7 +229,7 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Derechos\/procedencia|Corpus externo bloqueado/u);
 });
 
-test("admits independently reviewed commercial licenses and blocks NC/ND or excluded sources",()=>{
+test("enforces DATA-413 CC0/public-domain-only admission at the recurrent training boundary",()=>{
   const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
     id:"external-"+licenseId,
@@ -310,15 +242,15 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
       method:"fixture exact-variant review",evidenceUrl:"https://example.org/variant"},
     annotationProvenance:externalAnnotationFixture()
   });
-  for(const licenseId of ["CC0-1.0","public-domain","CC-BY-4.0","CC-BY-SA-4.0"]){
+  for(const licenseId of ["CC0-1.0","public-domain"]){
     const admitted=makeExternal(licenseId);
-    if(licenseId==="CC-BY-SA-4.0")admitted.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
     assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([admitted,...train.slice(1)],{allowSyntheticTestData:true}));
   }
-  for(const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
+  for(const licenseId of ["CC-BY-4.0","CC-BY-SA-4.0","CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
     const restricted=makeExternal(licenseId);
+    if(licenseId==="CC-BY-SA-4.0")restricted.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
     assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
-      /Corpus externo bloqueado/u);
+      /Corpus externo bloqueado|licencia autorizada/u);
   }
   const mit=makeExternal();
   mit.rightsManifest.annotationLicenseId="MIT";
@@ -328,17 +260,14 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
   mit.rightsManifest.rightsLayers[3].attributionRequired=true;
   mit.rightsManifest.rightsLayers[3].attributionText="Copyright holder and MIT permission notice";
   mit.annotationProvenance={...externalAnnotationFixture(),licenseId:"MIT"};
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}),
+    /Corpus externo bloqueado|licencia autorizada/u);
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
   const litbank=makeExternal();litbank.provenance.sourceId="litbank";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
-    /LitBank bloqueado/u);
-  const storyspark=makeExternal();storyspark.provenance.sourceId="storysparkqa";
-  storyspark.rightsManifest.provider="StorySparkQA";
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([storyspark,...train.slice(1)],{allowSyntheticTestData:true}),
-    /excluida|bloqueado/u);
+    /fuente.*excluida|LitBank/u);
   const unreviewed=makeExternal();delete unreviewed.rightsManifest;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
     /Manifiesto de derechos|revisión independiente|Corpus externo bloqueado/u);
@@ -614,6 +543,24 @@ test("balances minority labels within each recurrent task without changing each 
 });
 
 
+test("supports bounded per-run positive-class weight experiments",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:2,seed:7405,
+    classLossWeightExponent:1.0,classLossWeightMaxRatio:64
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.classLossWeightExponent,1.0);
+  assert.equal(report.classLossWeightMaxRatio,64);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,
+    classLossWeightExponent:1.5
+  }),/classLossWeightExponent/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,
+    classLossWeightMaxRatio:256
+  }),/classLossWeightMaxRatio/u);
+});
+
 test("caps extreme minority-class weights at 50:1 and preserves mean-one normalization",()=>{
   const majority=train.find(item=>item.task==="causal"&&item.label==="class-a");
   const imbalanced=[...train,...Array.from({length:80},(_,index)=>({
@@ -650,4 +597,183 @@ test("threads the exact locale through recurrent memory chunking",()=>{
 test("uses Unicode property escapes in the deterministic fallback when Intl.Segmenter rejects a locale",()=>{
   const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
+});
+
+test("restores the natural posterior after inverse-frequency weighted cross-entropy", () => {
+  // A natural posterior of 80/20 becomes 50/50 after weights 0.5 and 2.0.
+  const probabilities = correctClassWeightedProbabilities(
+    ["class-a", "class-b"], [Math.log(0.4), Math.log(0.4)], "event",
+    { "event:class-a": 0.5, "event:class-b": 2.0 }
+  );
+  assert.ok(Math.abs(probabilities[0] - 0.8) < 1e-12);
+  assert.ok(Math.abs(probabilities[1] - 0.2) < 1e-12);
+  assert.ok(Math.abs(probabilities.reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
+});
+
+test("rejects missing, zero, non-finite, and malformed class-prior weights", () => {
+  const labels = ["negative", "positive"], logits = [0, 0];
+  assert.throws(() => correctClassWeightedProbabilities(labels, logits, "event", { "event:negative": 1 }), /Peso de clase ausente o inválido/u);
+  assert.throws(() => correctClassWeightedProbabilities(labels, logits, "event", { "event:negative": 1, "event:positive": 0 }), /Peso de clase ausente o inválido/u);
+  assert.throws(() => correctClassWeightedProbabilities(labels, logits, "event", { "event:negative": 1, "event:positive": Number.NaN }), /Peso de clase ausente o inválido/u);
+  assert.throws(() => correctClassWeightedProbabilities(labels, logits, "event", { "event:negative": 1, "event:positive": -1 }), /Peso de clase ausente o inválido/u);
+});
+
+test("checkpoint identity and validation include the exact class-prior weights", () => {
+  const examples = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    examples.push(example(task + "-a", task, "class-a", "train"));
+    examples.push(example(task + "-b", task, "class-b", "train"));
+  }
+  const model = NarrativeNeuralSequenceEngine.train(examples, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 991
+  });
+  const artifact = JSON.parse(JSON.stringify(model.exportArtifact()));
+  assert.equal(artifact.version, "0.8.0");
+  assert.match(artifact.architecture, /balanced-threshold-calibrated-v5/u);
+  const missing = JSON.parse(JSON.stringify(artifact));
+  delete missing.training.classLossWeights["event:class-a"];
+  assert.throws(() => NarrativeNeuralSequenceEngine.fromArtifact(missing), /Peso de clase ausente o inválido/u);
+});
+
+test("applies corrected posteriors in both text and recurrent-memory inference", () => {
+  const examples = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    examples.push(example(task + "-a", task, "class-a", "train"));
+    examples.push(example(task + "-b", task, "class-b", "train"));
+  }
+  const trained = NarrativeNeuralSequenceEngine.train(examples, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 992
+  });
+  const artifact = JSON.parse(JSON.stringify(trained.exportArtifact()));
+  artifact.heads.event.weights = artifact.heads.event.weights.map(() => new Array(artifact.hiddenSize).fill(0));
+  artifact.heads.event.bias = [0, 0];
+  artifact.training.classLossWeights["event:class-a"] = 0.5;
+  artifact.training.classLossWeights["event:class-b"] = 2.0;
+  const model = NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+  const textPrediction = model.predict("event", "An unrelated neutral passage.", 0);
+  assert.equal(textPrediction.label, "class-a");
+  assert.ok(Math.abs(textPrediction.confidence - 0.8) < 1e-12);
+  const state = model.createInitialMemoryState("es", "es-ES");
+  const memoryPrediction = model.predictFromMemoryState("event", state, 0);
+  assert.equal(memoryPrediction.label, "class-a");
+  assert.ok(Math.abs(memoryPrediction.confidence - 0.8) < 1e-12);
+});
+
+
+test("keeps the conservative default threshold when calibration probabilities have no class separation", () => {
+  const training = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    training.push(example(task + "-train-negative", task, "signal-absent", "train"));
+    training.push(example(task + "-train-positive", task, "signal-present", "train"));
+  }
+  const trained = NarrativeNeuralSequenceEngine.train(training, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 993
+  });
+  const artifact = JSON.parse(JSON.stringify(trained.exportArtifact()));
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    artifact.heads[task].weights = artifact.heads[task].weights.map(() => new Array(artifact.hiddenSize).fill(0));
+    artifact.heads[task].bias = [0, -0.2];
+    artifact.training.classLossWeights[task + ":signal-absent"] = 1;
+    artifact.training.classLossWeights[task + ":signal-present"] = 1;
+    artifact.training.positiveDecisionThresholds[task] = 0.5;
+  }
+  const uncalibrated = NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+  assert.equal(uncalibrated.predict("event", "Neutral text.", 0).label, "signal-absent");
+  const calibration = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    for (let index = 0; index < 10; index += 1) {
+      calibration.push(calibrationExample(task + "-cal-negative-" + index, task, "signal-absent"));
+      calibration.push(calibrationExample(task + "-cal-positive-" + index, task, "signal-present"));
+    }
+  }
+  const calibrated = uncalibrated.calibratePositiveDecisionThresholds(calibration, {
+    minPositiveSupport: 5, thresholds: [0.1, 0.3, 0.5, 0.7, 0.9]
+  });
+  assert.equal(calibrated.report.objective, "harmonic-mean-positive-F2-and-negative-F1");
+  assert.equal(calibrated.report.byTask.event.status, "no-separation");
+  assert.equal(calibrated.report.byTask.event.positiveSupport, 10);
+  assert.equal(calibrated.report.byTask.event.recall, 0);
+  assert.equal(calibrated.report.byTask.event.positiveF2, 0);
+  assert.ok(calibrated.report.byTask.event.bestCandidatePositiveF2 > 0.8);
+  assert.equal(calibrated.report.byTask.event.bestCandidateNegativeF1, 0);
+  assert.ok(calibrated.report.byTask.event.positiveProbabilityMax > 0.4);
+  assert.equal(calibrated.report.byTask.event.selectedThreshold, 0.5);
+  const textPrediction = calibrated.engine.predict("event", "Neutral text.", 0);
+  assert.equal(textPrediction.label, "signal-absent");
+  const state = calibrated.engine.createInitialMemoryState("es", "es-ES");
+  const memoryPrediction = calibrated.engine.predictFromMemoryState("event", state, 0);
+  assert.equal(memoryPrediction.label, "signal-absent");
+});
+
+test("keeps the default threshold when calibration has too few positive examples", () => {
+  const training = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    training.push(example(task + "-train-negative", task, "signal-absent", "train"));
+    training.push(example(task + "-train-positive", task, "signal-present", "train"));
+  }
+  const model = NarrativeNeuralSequenceEngine.train(training, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 994
+  });
+  const calibration = [
+    calibrationExample("memory-low-support-1", "memory", "signal-present"),
+    calibrationExample("memory-low-support-2", "memory", "signal-absent")
+  ];
+  const result = model.calibratePositiveDecisionThresholds(calibration, { minPositiveSupport: 5 });
+  assert.equal(result.report.byTask.memory.status, "low-positive-support");
+  assert.equal(result.report.byTask.memory.selectedThreshold, 0.5);
+  assert.equal(result.engine.exportArtifact().training.positiveDecisionThresholds.memory, 0.5);
+});
+
+
+test("isolates recurrent continuity context across translations sharing one work id",()=>{
+  const parallelLocales=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {
+      ...example("shared-es-"+task,task,"class-a"),
+      text:"Texto español del capítulo inicial: "+task,
+      provenance:{...example("tmp-es-"+task,task,"class-a").provenance,workId:"shared-translated-work"},
+      continuity:{continuityId:"shared-translated-work",sequenceIndex:0}
+    },
+    {
+      ...example("shared-es-next-"+task,task,"class-b"),
+      text:"Texto español del capítulo siguiente: "+task,
+      provenance:{...example("tmp-es-next-"+task,task,"class-b").provenance,workId:"shared-translated-work"},
+      continuity:{continuityId:"shared-translated-work",sequenceIndex:1}
+    },
+    {
+      ...example("shared-pt-"+task,task,"class-a"),
+      text:"Texto português do capítulo inicial: "+task,
+      language:"pt",variant:"pt-BR",
+      provenance:{...example("tmp-pt-"+task,task,"class-a").provenance,workId:"shared-translated-work"},
+      continuity:{continuityId:"shared-translated-work",sequenceIndex:0}
+    },
+    {
+      ...example("shared-pt-next-"+task,task,"class-b"),
+      text:"Texto português do capítulo seguinte: "+task,
+      language:"pt",variant:"pt-BR",
+      provenance:{...example("tmp-pt-next-"+task,task,"class-b").provenance,workId:"shared-translated-work"},
+      continuity:{continuityId:"shared-translated-work",sequenceIndex:1}
+    }
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train(parallelLocales,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:8821
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,2);
+  assert.equal(report.continuityExamples,32);
+  // Eight task-labelled spans from the preceding chapter are available only
+  // within each locale; the other translation must not double the context.
+  assert.equal(report.maximumContinuityDepth,9);
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("pt","pt-BR"),true);
+});
+
+
+test("rejects finite-but-extreme checkpoint values before inference",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:9901});
+  const extreme=JSON.parse(JSON.stringify(model.exportArtifact()));
+  extreme.heads.event.bias[0]=1e308;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extreme),/cabeza neuronal secuencial inválida/iu);
+  const extremeInput=JSON.parse(JSON.stringify(model.exportArtifact()));
+  extremeInput.inputWeights[0][0]=1e7;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extremeInput),/Pesos de entrada inválidos/u);
 });

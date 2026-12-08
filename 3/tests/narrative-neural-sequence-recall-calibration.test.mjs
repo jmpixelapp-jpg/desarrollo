@@ -19,6 +19,32 @@ test("F2 calibration lowers the threshold to retain minority positive examples",
   assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
 });
 
+test("positive F2 outranks a more conservative threshold while preserving negative recall",()=>{
+  const rows=[
+    {probability:0.9646006231699875,positive:true},
+    {probability:0.12412481533904796,positive:false},
+    {probability:0.015843708021759495,positive:true},
+    {probability:0.015389873055530523,positive:false},
+    {probability:0.853680279312007,positive:true},
+    {probability:0.0966753551052365,positive:false},
+    {probability:0.8126648097223145,positive:true},
+    {probability:0.21602335449874155,positive:true},
+    {probability:0.40328819706413355,positive:false},
+    {probability:0.608269074635532,positive:false}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  const predicted=rows.map(row=>row.probability>=threshold);
+  const tp=rows.filter((row,index)=>row.positive&&predicted[index]).length;
+  const fp=rows.filter((row,index)=>!row.positive&&predicted[index]).length;
+  const tn=rows.filter((row,index)=>!row.positive&&!predicted[index]).length;
+  const fn=rows.filter((row,index)=>row.positive&&!predicted[index]).length;
+  const precision=tp/(tp+fp), recall=tp/(tp+fn), negativeRecall=tn/(tn+fp);
+  const f2=5*precision*recall/(4*precision+recall);
+  assert.ok(threshold<=0.21602335449874155);
+  assert.ok(f2>0.75);
+  assert.ok(negativeRecall>=0.2);
+});
+
 test("one-class calibration keeps the neutral threshold",()=>{
   assert.equal(selectNarrativeNeuralRecallAwareThreshold([
     {probability:0.9,positive:true},{probability:0.8,positive:true}

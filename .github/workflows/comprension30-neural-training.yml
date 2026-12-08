@@ -17,6 +17,11 @@ on:
       - "3/tests/prepare-litbank-neural-package.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/scripts/prepare-litbank-neural-package.mjs"
+      - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
+      - "3/tests/create-wikisource-sequence-manifest.test.mjs"
+      - "3/tests/narrative-neural-area2-wikisource-adapter.test.mjs"
+      - ".github/workflows/comprension30-external-wikisource-training.yml"
       - "3/scripts/narrative-neural-private-storage.mjs"
       - "3/scripts/evaluate-litbank-sample.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
@@ -51,6 +56,37 @@ jobs:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-litbank-training.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
         run: node 3/scripts/train-narrative-neural-multitask.mjs
+      - name: Audit positive-class recovery and calibration separation
+        env:
+          REPORT_PATH: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const report=JSON.parse(fs.readFileSync(process.env.REPORT_PATH,"utf8"));
+          if (!Number.isFinite(report.selectedCalibrationScore?.macroPositiveF2) ||
+              report.selectedCalibrationScore.positiveRecallTaskCount < 1) {
+            throw new Error("Missing positive-F2 checkpoint-selection evidence.");
+          }
+          console.log("Selected macro-positive-F2=" + report.selectedCalibrationScore.macroPositiveF2 +
+            " supported tasks=" + report.selectedCalibrationScore.positiveRecallTaskCount);
+          for (const [task,metrics] of Object.entries(report.evaluationByTaskWeakLabels ?? {})) {
+            const positive=metrics.byLabel?.["signal-present"] ?? {};
+            const calibration=report.positiveThresholdCalibration?.byTask?.[task] ?? {};
+            const trainingPositive=report.taskLabelCounts?.[task + ":signal-present"] ?? "unreported";
+            console.log(task + " weak-label train positives=" + trainingPositive +
+              " eval recall=" + (positive.recall ?? "unreported") +
+              " eval support=" + (positive.support ?? "unreported") +
+              " selected F2=" + (calibration.positiveF2 ?? "unreported") +
+              " best candidate F2=" + (calibration.bestCandidatePositiveF2 ?? "unreported") +
+              " best candidate threshold=" + (calibration.bestCandidateThreshold ?? "unreported") +
+              " max positive probability=" + (calibration.positiveProbabilityMax ?? "unreported") +
+              " selected threshold=" + (calibration.selectedThreshold ?? "unreported") +
+              " calibration status=" + (calibration.status ?? "unreported"));
+          }
+          if (report.goldEvaluation !== false || report.productionEligible !== false) {
+            throw new Error("Weak-label training must not claim human-gold validation or production readiness.");
+          }
+          NODE
       - name: Verify the licensed external annotation source independently
         run: npm --prefix 3 run eval:litbank
       - name: Publish privacy-safe aggregate training report only

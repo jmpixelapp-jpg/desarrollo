@@ -163,11 +163,11 @@ test("DATA-216 pins four new independent works with separate public-domain and t
     assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0", item.page);
     assert.equal(page.rightsReview.status, "approved", item.page);
     assert.equal(page.rightsReview.jurisdiction, "Brazil", item.page);
-    assert.match(page.rightsReview.evidenceReference, /https:\\/\\//u, item.page);
+    assert.ok(page.rightsReview.evidenceReference.includes("https://"), item.page);
     assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
   }
   assert.equal(manifest.pages.length, 36);
-  assert.equal(new Set(manifest.pages.map(page => page.creator + "|" + page.title)).size, 34);
+  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 34);
 });
 
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {

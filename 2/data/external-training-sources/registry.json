@@ -449,6 +449,71 @@
       "transientReviewFields": [
         "labels"
       ]
+    },
+    {
+      "datasetId": "heq-dataset",
+      "datasetUrl": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset",
+      "use": "auxiliary Hebrew reading-comprehension question/answer pair training only; never DATA-30 owned corpus or product runtime",
+      "status": "approved-pinned-training-only",
+      "license": "CC-BY-4.0",
+      "licenseEvidenceUrl": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset/blob/f46d2ff1b796a95e897530f167ae0d5bed123fe1/LICENSE",
+      "pinnedRevision": "f46d2ff1b796a95e897530f167ae0d5bed123fe1",
+      "pinnedTrainFile": "data/data v1.1/train v1.1.json",
+      "pinnedTrainFileBytes": 14245767,
+      "pinnedTrainFileSha256": "b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4",
+      "expectedTrainArticles": 3798,
+      "expectedTrainQuestions": 27142,
+      "expectedAnswerableQuestions": 19654,
+      "expectedUnanswerableQuestions": 7488,
+      "importSplit": "train",
+      "importFields": [
+        "title",
+        "source",
+        "paragraphs.qas.question",
+        "paragraphs.qas.answers",
+        "paragraphs.qas.is_impossible",
+        "paragraphs.qas.question quality"
+      ],
+      "excludedFields": [
+        "context",
+        "paragraphs.qas.id",
+        "paragraphs.qas.wrong_answers",
+        "validation",
+        "test"
+      ],
+      "privacyPolicy": "only question and answer text are projected into private pairs; context paragraphs, QA UUIDs and wrong-answer spans are never persisted; probable direct emails/phone numbers are filtered from prompt and completion",
+      "languagePolicy": "exact Modern Hebrew base language he only; does not assert regional variants",
+      "attributionPolicy": "retain HeQ dataset title, contributors, source repository, CC-BY-4.0 license and original source collection label (Wikipedia or Geektime)",
+      "sourceEvidence": {
+        "repository": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset",
+        "readme": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset/blob/f46d2ff1b796a95e897530f167ae0d5bed123fe1/README.md",
+        "license": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset/blob/f46d2ff1b796a95e897530f167ae0d5bed123fe1/LICENSE",
+        "pinnedTrainFile": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset/blob/f46d2ff1b796a95e897530f167ae0d5bed123fe1/data/data%20v1.1/train%20v1.1.json",
+        "pinnedCommit": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset/commit/f46d2ff1b796a95e897530f167ae0d5bed123fe1"
+      },
+      "contributors": [
+        "Hilla Merhav Fine",
+        "Roei Shlezinger",
+        "Amir David Nissan Cohen",
+        "Webiks",
+        "MAFAT"
+      ],
+      "sourceCollections": [
+        "Wikipedia",
+        "Geektime"
+      ],
+      "restrictions": [
+        "only the pinned v1.1 train JSON file may be acquired",
+        "never import validation or test splits",
+        "only answerable questions with at least one non-empty answer span are accepted",
+        "only the first provided answer span is projected for each question; wrong_answers are excluded",
+        "context paragraphs and question UUIDs are not persisted",
+        "retain original source collection label and CC-BY-4.0 attribution",
+        "filter likely direct emails and phone numbers from prompt/completion",
+        "keep prepared pairs in private training storage; no DATA-30 owned-inventory or product-runtime admission"
+      ],
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
     }
   ],
   "storage": {

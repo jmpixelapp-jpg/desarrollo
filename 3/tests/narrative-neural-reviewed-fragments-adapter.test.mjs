@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   buildNarrativeExternalExamplesFromReviewedFragments
 } from "../scripts/prepare-narrative-neural-reviewed-fragments.mjs";
@@ -86,4 +90,34 @@ test("requires Brazil review for public-domain claims and an exact regional vari
     reviewerReference:"DATA30-variant-reviewer",reviewedAt:"2026-12-08",evidenceUrl:rightsUrl};
   const prepared=buildNarrativeExternalExamplesFromReviewedFragments([regional],manifest([regional]));
   assert.ok(prepared.examples.every(item=>item.variantReview.languageTag==="pt-BR"));
+});
+
+test("keeps private fragments and reports outside the repository and never copies source text into reports",async()=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),"comprension30-data30-adapter-"));
+  try {
+    const records=[makeRecord("io-fragment-1",0),makeRecord("io-fragment-2",1)];
+    const manifestValue=manifest(records);
+    const input=path.join(root,"fragments.jsonl");
+    const sequence=path.join(root,"sequence-manifest.json");
+    const output=path.join(root,"narrative-package.jsonl");
+    const report=path.join(root,"adapter-report.json");
+    await writeFile(input,records.map(item=>JSON.stringify(item)).join("\\n")+"\\n",{mode:0o600});
+    await writeFile(sequence,JSON.stringify(manifestValue),{mode:0o600});
+    const result=await runReviewedFragmentsPreparation({inputPath:input,sequenceManifestPath:sequence,outputPath:output,reportPath:report});
+    const reportText=await readFile(report,"utf8");
+    assert.equal(result.status,"data30-reviewed-fragments-package-prepared");
+    assert.equal(result.rawTextWrittenToReport,false);
+    assert.doesNotMatch(reportText,/Bentinho remembered the promise/u);
+    assert.equal((await stat(output)).mode&0o777,0o600);
+    assert.equal((await stat(report)).mode&0o777,0o600);
+    assert.match(await readFile(output,"utf8"),/Bentinho remembered the promise/u);
+  } finally { await rm(root,{recursive:true,force:true}); }
+});
+test("rejects reviewed-fragment input from a public repository path",async()=>{
+  const repositoryFile=fileURLToPath(import.meta.url);
+  await assert.rejects(runReviewedFragmentsPreparation({
+    inputPath:repositoryFile,sequenceManifestPath:repositoryFile,
+    outputPath:path.join(os.tmpdir(),"c30-forbidden-output.jsonl"),
+    reportPath:path.join(os.tmpdir(),"c30-forbidden-report.json")
+  }),/solo puede estar en DATA-148 privado o fuera del repositorio/u);
 });

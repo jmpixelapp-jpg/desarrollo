@@ -12,7 +12,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Nuevo:** [DATA-188 — consumidor privado de pares Aya/OASST1 y entrenamiento de perfiles auxiliares](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md). El resultado es un perfil estadístico de n-gramas, no un motor neuronal; la CI de entrenamiento está pendiente.
+**Nuevo:** [DATA-188 — consumidor privado de pares Aya/OASST1 y entrenamiento de perfiles auxiliares](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md). Entrenamientos privados completados; se conservan solo reportes agregados. [Métricas](reports/data184-data186-profile-training-2026-12-08.json). El resultado es estadístico, no neuronal ni semántico.
 
 **Nuevo:** [DATA-189 — corpus HeQ de preguntas/respuestas en hebreo, CC-BY-4.0](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md). El intake privado y su entrenamiento auxiliar esperan CI; no se cuenta aún como adquisición.
 

@@ -291,6 +291,22 @@ test("balances shared recurrent gradients across unevenly represented narrative 
 });
 
 
+test("balances rare labels within each task so a majority class cannot dominate training",()=>{
+  const imbalanced=[...train,...Array.from({length:8},(_,index)=>
+    example("extra-event-majority-"+index,"event","class-a"))];
+  const model=NarrativeNeuralSequenceEngine.train(imbalanced,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:5513
+  });
+  const report=model.exportArtifact().training;
+  const majority=report.classLossWeights["event:class-a"];
+  const minority=report.classLossWeights["event:class-b"];
+  assert.ok(minority>majority);
+  const weightedMean=(report.labelCounts["event:class-a"]*majority+
+    report.labelCounts["event:class-b"]*minority)/report.taskCounts.event;
+  assert.ok(Math.abs(weightedMean-1)<1e-12);
+  assert.equal(Object.keys(report.classLossWeights).length,16);
+});
+
 test("binds persistent narrative memory to the exact trained checkpoint, not only its semantic version",()=>{
   const first=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6101});
   const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6102});

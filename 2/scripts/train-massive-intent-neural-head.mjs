@@ -508,7 +508,7 @@ export async function trainMassiveIntentHead({
     attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
     trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
     localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:new Set(meta.locales.map(locale => LOCALE_TO_TARGET[locale]?.[0]).filter(Boolean)).size,
-    sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
+    sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
     limitations:["auxiliary intent classification only","not a narrative comprehension model","experimental one-hidden-layer baseline","no slot head trained in this run"]

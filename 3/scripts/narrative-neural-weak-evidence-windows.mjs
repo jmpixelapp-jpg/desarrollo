@@ -47,7 +47,9 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
         const code = text.charCodeAt(end - 1);
         if (code >= 0xd800 && code <= 0xdbff) end += 1;
       }
-      const windowText = text.slice(safeStart, end);
+      // Slicing can cut across a canonical combining sequence. Normalize
+      // each derived training window to NFC before passing it to the engine.
+      const windowText = text.slice(safeStart, end).normalize("NFC");
       if (seen.has(windowText) || !signalDetector(example.task, windowText)) continue;
       seen.add(windowText);
       candidates.push(windowText);
@@ -75,6 +77,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     policy: Object.freeze({
       windowChars, stride, maxWindowsPerExample,
       scope: "project-original-positive-train-only",
+      normalization: "NFC",
       calibrationAndTestModified: false,
       labelsRemainWeak: true
     })

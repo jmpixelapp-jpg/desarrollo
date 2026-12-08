@@ -68,3 +68,12 @@ No se afirma que DATA-30 esté completo ni que el nuevo preentrenamiento se haya
 La primera validación de los nuevos campos de cobertura falló por un error de sintaxis en el bloque Node inline del workflow: se insertó literalmente la secuencia `\\n` en lugar de un salto de línea. El importador sí produjo el manifiesto con la cobertura; el fallo ocurrió al ejecutar la validación del workflow, no durante la descarga ni la preparación.
 
 Corrección aplicada en commit `0cdc6f97b57b7976c033bfe7c6e851e98e7229ef`: se sustituyó la secuencia literal por un salto de línea real. Se espera la nueva ejecución de CI para acreditar la corrección.
+
+
+## Revalidación de fuentes — ejecución 2026-12-08
+
+Se repitieron las adquisiciones y se descargaron los nuevos artefactos:
+- Tatoeba [47982514100](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514100): confirma los mismos 86.963 originales, 20/30 idiomas (66,67 %), 10 ausentes, 475.340 filas no mapeadas y 295.329 ejemplos train / 16.912 dev / 16.409 test. La supervisión de idioma es source-annotated; syntax, comprehension, generation y context son machine-derived. No hay traducciones ni etiquetas regionales inferidas.
+- PleIAs [47982514198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514198): revisión fijada, 18 documentos individuales de dominio público, solo alemán, 16/1/1 ejemplos de reconocimiento de idioma y ejemplos derivados para syntax/context/comprehension/generation. No cubre variantes regionales ni los demás idiomas.
+
+Ambas adquisiciones terminaron correctamente. Su contenido continúa siendo parcial y sus objetivos derivados no se describen como anotaciones expertas.

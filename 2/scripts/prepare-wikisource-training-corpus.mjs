@@ -580,7 +580,7 @@ export async function prepareWikisourceTrainingCorpus({
     byLanguage,
     byTargetTag,
     regionalVariantCoverage: {
-      status: "exact-tag-per-work-human-attestation",
+      status: "exact-tag-per-work-human-or-assistant-ai-evidence-review",
       targetTagCount: catalog.targets.length,
       representedTargetTagCount: representedTargetTags.length,
       representedTargetTags: representedTargetTags.sort(),
@@ -624,7 +624,7 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write(
       "DATA-148 Wikisource — solo entrenamiento externo auxiliar\n" +
       "--manifest ./wikisource-reviewed-pages.json --dataset-version SNAPSHOT [--min-code-points 120] [--delay-ms 1000]\n" +
-      "Cada obra exige licencia, revisión humana y pin exacto de pageId, revisionId y licencia de transcripción. No modifica DATA-30.\n"
+      "Cada obra requiere revisión de derechos humana o asistida por IA con evidencia y pin exacto de pageId, revisionId y licencia de transcripción. No modifica DATA-30.\n"
     );
     return null;
   }

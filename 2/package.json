@@ -74,7 +74,8 @@
     "acquire:massive-1.1": "node scripts/acquire-massive-1.1-auxiliary.mjs",
     "test:massive-1.1": "node --test tests/acquire-massive-1.1-auxiliary.test.mjs",
     "train:massive-intent-neural-head": "node scripts/train-massive-intent-neural-head.mjs",
-    "audit:external-corpus-union": "node scripts/audit-external-corpus-union-coverage.mjs"
+    "audit:external-corpus-union": "node scripts/audit-external-corpus-union-coverage.mjs",
+    "audit:neural-baseline": "node scripts/audit-neural-baseline-report.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

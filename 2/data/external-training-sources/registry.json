@@ -767,6 +767,81 @@
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
       }
+    },
+    {
+      "datasetId": "amazon-massive",
+      "datasetUrl": "https://github.com/alexa/massive",
+      "downloadUrl": "https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz",
+      "pinnedRelease": "1.1",
+      "license": "CC-BY-4.0",
+      "attribution": "FitzGerald et al. (2023), MASSIVE: A 1M-Example Multilingual Natural Language Understanding Dataset with 51 Typologically-Diverse Languages, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.",
+      "use": "auxiliary supervised intent classification, scenario classification and slot annotation only; never narrative gold or DATA-30 owned corpus",
+      "status": "approved-auxiliary-with-attribution",
+      "exactLocaleTags": [
+        "ar-SA",
+        "bn-BD",
+        "zh-CN",
+        "zh-TW",
+        "da-DK",
+        "de-DE",
+        "el-GR",
+        "en-US",
+        "es-ES",
+        "fa-IR",
+        "fr-FR",
+        "he-IL",
+        "hi-IN",
+        "id-ID",
+        "it-IT",
+        "ja-JP",
+        "ko-KR",
+        "nb-NO",
+        "nl-NL",
+        "pl-PL",
+        "pt-PT",
+        "ro-RO",
+        "ru-RU",
+        "sv-SE",
+        "ta-IN",
+        "th-TH",
+        "tr-TR",
+        "ur-PK",
+        "vi-VN"
+      ],
+      "targetBaseLanguages": 28,
+      "targetExactTagCount": 29,
+      "missingTargetBaseLanguages": [
+        "cs",
+        "uk"
+      ],
+      "importFields": [
+        "id",
+        "locale",
+        "partition",
+        "scenario",
+        "intent",
+        "utt",
+        "annot_utt",
+        "slot_method"
+      ],
+      "excludedFields": [
+        "worker_id",
+        "judgments"
+      ],
+      "restrictions": [
+        "retain CC BY 4.0 attribution and source citation with every derived training package",
+        "preserve original train/dev/test partitions and never merge them",
+        "exclude worker_id and judgments from imported records",
+        "use only the 29 exact locale tags mapped in the Area 2 importer",
+        "never infer regional variants not present in the source locale",
+        "auxiliary intent/slot/scenario supervision only; never map these labels to narrative character, memory, event, dialogue, reference, temporal, causal or coherence labels",
+        "private prepared utterances and annotations must not be published in repository artifacts"
+      ],
+      "privacy": "exclude worker identifiers and per-worker judgments; retain utterance text and task annotations only in ephemeral private training workspace",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "acquisitionMode": "public-official-S3-archive-no-credentials",
+      "archiveSha256": "computed-and-recorded-per-run"
     }
   ],
   "storage": {

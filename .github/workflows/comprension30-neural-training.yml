@@ -1,29 +1,31 @@
-name: COMPRENSIÓN-30 neural model validation
+name: COMPRENSIÓN-30 neural multitask training (project-owned supervision)
 
 on:
   push:
     branches: [main]
     paths:
-      - "3/src/narrative-neural-*.ts"
-      - "3/tests/narrative-neural-*.test.mjs"
-      - "3/tests/prepare-litbank-neural-package.test.mjs"
+      - "2/data/original-written-corpus-30/**"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-calibration-scoring.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-calibration-scoring.test.mjs"
+      - "3/tests/narrative-neural-private-storage.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/narrative-neural-private-storage.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "3/src/narrative-neural-*.ts"
-      - "3/tests/narrative-neural-*.test.mjs"
-      - "3/tests/prepare-litbank-neural-package.test.mjs"
-      - "3/scripts/train-narrative-neural-multitask.mjs"
-      - ".github/workflows/comprension30-neural-training.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Build and test the original COMPRENSIÓN-30 engine without excluded corpora
+  train-and-evaluate:
+    name: Train eight narrative heads with project-owned DATA-77 supervision
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,15 +33,21 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-      - name: Install Area 3 dependencies
+          node-version: 22
+      - name: Install TypeScript
         working-directory: 3
         run: npm install --no-audit --no-fund
-      - name: Build and run complete COMPRENSIÓN-30 regression suite
+      - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
         run: npm test
-      - name: Confirm no external corpus training was performed by this validation workflow
-        run: |
-          echo "This workflow validates source code and tests only."
-          echo "No external corpus is acquired, read, processed, trained, calibrated or evaluated here."
-          echo "Real external training is restricted to the gated private Area 2 handoff workflow and the source-specific rights validator."
+      - name: Train, calibrate and evaluate the original recurrent model
+        run: node 3/scripts/train-narrative-neural-multitask.mjs
+      - name: Publish privacy-safe training report and model artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-neural-training-report
+          path: |
+            3/artifacts/comprension30-neural-training-report.json
+            3/artifacts/comprension30-neural-model.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,3 +1,12 @@
+## 2026-12-08 — DATA-244: auditoría real de cobertura Tatoeba y PleIAs
+
+- Descargado e inspeccionado el artefacto Tatoeba CC0 de 17.241.180 bytes comprimidos: 86.963 oraciones originales aceptadas, 20/30 idiomas base, 10 ausentes; sin traducciones ni variantes regionales inferidas. Se detectó fuerte desbalance y 475.352 filas ISO 639-3 fuera del mapeo del proyecto, no reasignadas.
+- Descargado e inspeccionado el artefacto PleIAs: un shard fijado, 18 documentos de dominio público, solo alemán, 291 ejemplos derivados en train/dev/test. No se extrapola al dataset completo.
+- Se actualizó el importador Tatoeba para declarar cobertura COMPLETE/PARTIAL, porcentaje 30 idiomas, diez ausentes y contrato 97 variantes sin inferencia; el workflow verifica e imprime estos campos.
+- Corrección de importador y workflow en CI: [47981484340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981484340). Preentrenamiento disparado por el commit: [47981484305](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981484305). Pendientes al registrar.
+- Informe completo: [DATA-244](docs/DATA_244_TATOEBA_AND_PLEIAS_COVERAGE_AUDIT.md).
+- Próximo: inspeccionar artefactos UN/Wikidata/Lexemes, completar idiomas ausentes con fuentes compatibles, integrar solo tras auditoría y entrenar con evaluación held-out. No se afirma cobertura completa ni nuevo entrenamiento.
+
 ## 2026-12-08 — DATA-243: reducción de consultas Wikidata y control de falso éxito
 
 - La ejecución histórica `47760524724` confirmó timeouts, HTTP 502 y HTTP 429 en las consultas SPARQL exactas. El gate de workflow detectó que no había filas train, aunque el importador había escrito un estado de adquisición completada; se corrigió para no publicar éxito vacío.

@@ -150,7 +150,7 @@ const externalWorkSummaries=[...new Map(externalExamples.map(example=>[
   const sourcePins=[...new Map(group.map(example=>{
     const platform=example.rightsManifest.rightsLayers.find(layer=>layer.layer==="text")?.platformVerification;
     return [String(platform?.pageId??"")+":"+String(platform?.revisionId??""),{
-      pageId:platform?.pageId??null,revisionId:platform?.revisionId??null,
+      status:platform?.status??null,pageId:platform?.pageId??null,revisionId:platform?.revisionId??null,
       licenseId:platform?.licenseId??null,evidenceUrl:platform?.evidenceUrl??null
     }];
   })).values()];
@@ -159,6 +159,7 @@ const externalWorkSummaries=[...new Map(externalExamples.map(example=>[
     authorOrRightsholder:first.rightsManifest.authorOrRightsholder,sourceUrl:first.rightsManifest.sourceUrl,
     release:first.rightsManifest.release,textLicenseId:first.rightsManifest.textLicenseId,
     annotationLicenseId:first.rightsManifest.annotationLicenseId,checksumSha256:first.rightsManifest.checksumSha256,
+    jurisdiction:first.rightsManifest.jurisdiction,
     sourceRecordCount:new Set(group.map(example=>example.provenance.sourceRecordId).filter(Boolean)).size,
     sourcePins,attributionRequired:first.rightsManifest.attributionRequired,
     attributionText:first.rightsManifest.attributionText,

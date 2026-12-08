@@ -68,7 +68,9 @@ jobs:
             console.log(task + " weak-label eval recall=" + positive.recall +
               " eval support=" + positive.support +
               " calibration positive support=" + calibration.positiveSupport +
-              " calibration F2=" + calibration.positiveF2 +
+              " selected F2=" + calibration.positiveF2 +
+              " best candidate F2=" + calibration.bestCandidatePositiveF2 +
+              " best candidate threshold=" + calibration.bestCandidateThreshold +
               " max positive probability=" + calibration.positiveProbabilityMax +
               " threshold=" + calibration.selectedThreshold +
               " calibration status=" + calibration.status);

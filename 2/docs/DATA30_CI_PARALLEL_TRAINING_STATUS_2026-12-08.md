@@ -42,3 +42,43 @@ Tatoeba aporta datos de frases CC0 y perfiles de n-gramas auxiliares. No se cont
 ## Próximo paso inmediato
 
 Comprobar las dos ejecuciones, registrar sus informes agregados y corregir cualquier fallo en la misma rama. Después ampliar fuentes licenciadas independientes, empezando por las lagunas lingüísticas del catálogo de 30 idiomas y manteniendo separadas las 97 variantes.
+
+## Resultados finales verificados — 2026-12-08 05:58 UTC
+
+### MASSIVE 1.1 — entrenamiento neuronal real SUCCESS
+
+Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47998197308  
+Artifact: `data30-massive-1.1-aggregate-report` (artifact ID `16140133095`; digest SHA-256 `247fa1fadfc642bc9499d4c173a526d11bec6d762f1ff0a40d58621922338181`).
+
+- Archivo fuente oficial: 40.251.390 bytes; SHA-256 `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.
+- Registros: 479.109; locales: 29; idiomas base: 28; clases de intención: 60.
+- Particiones: train 333.906; validation 58.957; test 86.246.
+- Entrenamiento: 10 épocas; mejor checkpoint en época 10.
+- Test: accuracy 0,434385 (43,44 %); macro-F1 0,393017 (39,30 %); cross-entropy 2,18724.
+- Baseline mayoritario en test: accuracy 0,070276 (7,03 %); macro-F1 0,002226.
+- Validación: accuracy 0,425751; macro-F1 0,390490.
+- Cobertura por locale: 29/29 con 2.974 ejemplos de test cada uno; accuracy mínima 37,49 % (ar-SA) y máxima 52,08 % (da-DK).
+- Integridad: test no usado para optimización; utterances no serializados en el modelo; modelo derivado de 4.068.505 bytes; hash del modelo `cf3e3764d55126cc357219aa7de04853b30269d9b458f3218d520951d163f22c`.
+- Alcance: clasificador auxiliar experimental de intención. No es un motor de comprensión narrativa y no entrenó head de slots en esta ejecución.
+
+### Tatoeba CC0 — adquisición y perfil auxiliar SUCCESS
+
+Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47998110495  
+Artifact: `data30-tatoeba-cc0-aggregate-report` (artifact ID `16138749565`; digest SHA-256 `150ab19c1808e8597647c38ac572b090cd55a69b8f65dab9f971bb6d91ef16f4`).
+
+- Export oficial: 41.873.598 bytes; SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`.
+- Frases aceptadas: 86.954; rechazadas: 475.361; duplicados: 0; licencia aceptada: exclusivamente CC0-1.0.
+- Idiomas base representados: 20/30; tags regionales explícitos: 0. El export proporciona códigos de idioma base y no demuestra por sí mismo las 97 variantes.
+- Volumen suficiente para perfil provisional: bn 7.151, en 41.515, fr 14.202, ru 23.127, uk 393.
+- Los otros 15 idiomas tienen volumen insuficiente: ar, cs, da, de, es, he, hi, it, ja, nl, no, pl, pt, sv, zh.
+- Holdout determinista: 8.651 frases evaluadas, 8.509 correctas; top-1 accuracy 98,3586 %, macro-promedio 98,7847 %, sobre cinco idiomas comparables (bn, en, fr, ru, uk). Resultado provisional y limitado a perfiles de n-gramas, no comprensión.
+- Privacidad: no se incluyeron frases, IDs de documento, hashes de documentos, audio, identificadores de hablantes ni metadatos demográficos en el artefacto.
+
+## Corrección de prioridades basada en resultados
+
+1. Mantener MASSIVE como cabeza auxiliar ya entrenada y reproducible; no presentarla como capacidad narrativa.
+2. Priorizar adquisición adicional para los 15 idiomas con bajo volumen Tatoeba, especialmente cs, ar, de, es, hi, it, ja, ko, fa, ro, ta, th, tr, ur, vi y zh, verificando la lista exacta de targets antes de importar.
+3. Buscar fuentes de texto largo con derechos y procedencia por documento para complementar frases cortas. Common Corpus queda como candidato prioritario, sujeto a filtro documental y al control de política existente; no descargarlo masivamente ni saltar el bloqueo de la carpeta 1.
+4. Construir una validación separada para 97 variantes. No asignar variantes por inferencia desde idioma base ni contar los 29 locales MASSIVE como cobertura completa de DATA-30.
+5. Entrenar los siguientes componentes narrativos solo con corpus admisibles y etiquetas válidas; no convertir intención, idioma o n-gramas en etiquetas de personaje, evento, memoria, referencia, temporalidad, causalidad o coherencia.
+

@@ -43,7 +43,7 @@ jobs:
       - name: Publish aggregate-only OASST1 training report
         uses: actions/upload-artifact@v4
         with:
-          name: area2-oasst1-profile-training-report-$GITHUB_RUN_ID
+          name: area2-oasst1-profile-training-report-${{ github.run_id }}
           path: 2/.private-training-corpus/models/oasst1-profile-$GITHUB_RUN_ID/training-report.json
           if-no-files-found: error
           retention-days: 30

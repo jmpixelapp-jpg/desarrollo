@@ -25,7 +25,7 @@ export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
 export const MDC_API_BASE = "https://mozilladatacollective.com/api";
 export const MAX_ARCHIVE_BYTES = 2 * 1024 * 1024 * 1024;
 export const MAX_SENTENCE_TSV_BYTES = 512 * 1024 * 1024;
-export const DEFAULT_TAGS = Object.freeze(["he","ko","da","vi","hi"]);
+export const DEFAULT_TAGS = Object.freeze(["nn-NO","nb-NO","he","ko","da","vi","hi"]);
 
 function invariant(value, message) {
   if (!value) throw new Error("DATA-30 Common Voice: " + message);
@@ -286,7 +286,7 @@ function parseArgs(argv) {
 async function main() {
   const args=parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("MDC_API_KEY=<secret> node acquire-common-voice-v27-private-batch.mjs --tags he,ko,da,vi,hi --run-id pilot-01\n");
+    process.stdout.write("MDC_API_KEY=<secret> node acquire-common-voice-v27-private-batch.mjs --tags nn-NO,nb-NO,he,ko,da,vi,hi --run-id pilot-01\n");
     return;
   }
   const report=await acquireCommonVoiceV27Batch(args);

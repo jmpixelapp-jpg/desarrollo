@@ -103,6 +103,61 @@ function extractNarrativeSpans(text) {
   }
   return spans;
 }
+
+function deterministicSample(items, limit) {
+  if (items.length <= limit) return [...items];
+  if (limit <= 0) return [];
+  if (limit === 1) return [items[Math.floor((items.length - 1) / 2)]];
+  return Array.from({ length: limit }, (_, index) =>
+    items[Math.floor(index * (items.length - 1) / (limit - 1))]
+  );
+}
+
+export function capExternalExamplesByWorkTask(examples, capPerWorkTask = 24) {
+  if (!Array.isArray(examples) || !Number.isSafeInteger(capPerWorkTask) ||
+      capPerWorkTask < 1 || capPerWorkTask > 256) {
+    throw new RangeError("Se requiere una lista de ejemplos y un límite entero entre 1 y 256 por obra/tarea.");
+  }
+  const groups = new Map();
+  for (const example of examples) {
+    const workId = example?.provenance?.workId;
+    const task = example?.task;
+    if (typeof workId !== "string" || !workId || !TASKS.includes(task) ||
+        !["signal-present", "signal-absent"].includes(example?.label)) {
+      throw new TypeError("Cada ejemplo debe conservar obra, tarea y etiqueta weak-label válidas.");
+    }
+    const key = workId + "/" + task;
+    if (!groups.has(key)) groups.set(key, { workId, task, present: [], absent: [] });
+    groups.get(key)[example.label === "signal-present" ? "present" : "absent"].push(example);
+  }
+  const selected = [];
+  for (const group of groups.values()) {
+    let presentQuota = Math.min(group.present.length, Math.ceil(capPerWorkTask / 2));
+    let absentQuota = Math.min(group.absent.length, capPerWorkTask - presentQuota);
+    let remaining = capPerWorkTask - presentQuota - absentQuota;
+    if (remaining > 0) {
+      const addPresent = Math.min(group.present.length - presentQuota, remaining);
+      presentQuota += addPresent;
+      remaining -= addPresent;
+    }
+    if (remaining > 0) {
+      const addAbsent = Math.min(group.absent.length - absentQuota, remaining);
+      absentQuota += addAbsent;
+    }
+    selected.push(
+      ...deterministicSample(group.present, presentQuota),
+      ...deterministicSample(group.absent, absentQuota)
+    );
+  }
+  selected.sort((a, b) =>
+    a.provenance.workId.localeCompare(b.provenance.workId) ||
+    a.task.localeCompare(b.task) ||
+    (a.continuity?.sequenceIndex ?? 0) - (b.continuity?.sequenceIndex ?? 0) ||
+    (a.continuity?.sequenceOffset ?? 0) - (b.continuity?.sequenceOffset ?? 0) ||
+    a.id.localeCompare(b.id)
+  );
+  return selected;
+}
 function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   if (!record || record.datasetId !== "wikimedia-wikisource" ||
       record.datasetVersion !== sequenceManifest.datasetVersion ||
@@ -359,6 +414,22 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       }
     }
   }
+  const capPerWorkTask = 24;
+  const cappedExamples = capExternalExamplesByWorkTask(examples, capPerWorkTask);
+  const cappedTaskCounts = Object.fromEntries(TASKS.map(task => [task, 0]));
+  const cappedLabelCounts = Object.fromEntries(TASKS.map(task => [task, { present: 0, absent: 0 }]));
+  for (const example of cappedExamples) {
+    cappedTaskCounts[example.task] += 1;
+    cappedLabelCounts[example.task][example.label === "signal-present" ? "present" : "absent"] += 1;
+  }
+  const contactRedactions = records.reduce((summary, record) => {
+    const item = record.contactRedactions ?? {};
+    summary.emailMatches += Number.isSafeInteger(item.emailMatches) ? item.emailMatches : 0;
+    summary.phoneLikeMatches += Number.isSafeInteger(item.phoneLikeMatches) ? item.phoneLikeMatches : 0;
+    summary.totalMatches += Number.isSafeInteger(item.totalMatches) ? item.totalMatches : 0;
+    if ((Number.isSafeInteger(item.totalMatches) ? item.totalMatches : 0) > 0) summary.recordsWithRedactions += 1;
+    return summary;
+  }, { recordsWithRedactions: 0, emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
   const report = Object.freeze({
     status: "area2-wikisource-narrative-package-prepared",
     schemaVersion: "comprension30-area2-wikisource-adapter-report-1.0.0",
@@ -366,21 +437,36 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     datasetVersion: sequenceManifest.datasetVersion,
     sourceRecords: records.length,
     works: workIds.size,
-    examples: examples.length,
-    tasks: taskCounts,
-    labels: labelCounts,
+    examplesBeforeCap: examples.length,
+    examples: cappedExamples.length,
+    sampling: {
+      method: "deterministic-per-work-task-stratified-v1",
+      capPerWorkTask,
+      taskCountsBeforeCap: taskCounts,
+      labelCountsBeforeCap: labelCounts
+    },
+    tasks: cappedTaskCounts,
+    labels: cappedLabelCounts,
     languages: languageCounts,
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-labels-not-human-gold",
-    privacy: { rawTextInReport: false, humanReview: "not-required", assistantAiReview: "per-work-evidence-reviewed-not-human-or-legal-certification", automatedScreen: "email-and-direct-phone-pattern-screen-v1", directIdentifiersDetected: 0 },
+    privacy: {
+      rawTextInReport: false,
+      humanReview: "not-required",
+      assistantAiReview: "per-work-evidence-reviewed-not-human-or-legal-certification",
+      automatedScreen: "email-and-direct-phone-pattern-screen-v1",
+      directIdentifiersDetected: 0,
+      contactRedactions
+    },
     limitations: [
       "La señal de entrenamiento es débil y determinista; no equivale a anotación semántica gold.",
+      "El paquete aplica muestreo estratificado determinista por obra/tarea para respetar el presupuesto de cómputo; no sustituye el corpus fuente privado.",
       "El manifiesto de secuencia debe mantener cada obra en una sola partición y declarar capítulos/offsets reales.",
       "La revisión asistida por IA de derechos por obra procede del manifiesto DATA-148; no es revisión humana independiente ni certificación jurídica.",
       "La revisión de privacidad por obra es asistida por IA y se complementa con una pantalla automática de datos de contacto; no se presenta como revisión humana."
     ]
   });
-  return Object.freeze({ examples: Object.freeze(examples), report });
+  return Object.freeze({ examples: Object.freeze(cappedExamples), report });
 }
 
 function within(root, candidate) {

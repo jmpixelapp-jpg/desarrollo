@@ -139,7 +139,7 @@ test("fails closed before fetching book text when any rights layer is not approv
   await assert.rejects(prepareMcmCc0PrivateFragments({
     manifest:fixture.config,outputFragmentsPath:"/tmp/mcm-blocked.jsonl",
     outputSequenceManifestPath:"/tmp/mcm-blocked-manifest.json",fetchImpl:mockFetch(fixture,calls)
-  }),/Gate de derechos por obra fallido/u);
+  }),/Capa sin revisión\/licencia\/permisos completos/u);
   assert.equal(calls.length,2);
   assert.ok(calls.every(url=>url.endsWith("manifest.json")||url.endsWith("LICENSE-CONTENT.md")));
 });

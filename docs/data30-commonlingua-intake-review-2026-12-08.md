@@ -113,3 +113,43 @@ Se inspeccionaron los jobs y logs de las ejecuciones reales existentes, sin lanz
 - El workflow ejecutó entrenamiento desde cero (`neuralTrainingMode: initial-training`). El log muestra `CONFIGURED=0` para el almacenamiento privado: no se restauró ni guardó checkpoint remoto.
 
 **Lectura técnica:** el entrenamiento de 144 fuentes es real y reproducible a nivel de ejecución, pero aún no existe ciclo de continuidad de pesos. Antes de incrementar el tamaño del corpus o repetir el entrenamiento completo, deben configurarse los tres secretos de almacenamiento privado, ejecutar pull/train/push y comprobar restauración del bundle en una ejecución posterior.
+
+
+## 9. Nuevas fuentes públicas candidatas examinadas — 2026-12-08
+
+La búsqueda amplió el inventario más allá de CommonLingua. Estos recursos NO se incorporan todavía a la allowlist RUNTIME-30: se documentan como candidatos para admisión técnica, hash y prueba de calidad antes de cualquier entrenamiento.
+
+### Japanese-PD — candidato de alta prioridad para japonés
+
+- Dataset: https://huggingface.co/datasets/PleIAs/Japanese-PD
+- La ficha declara 1.376.358 filas y 57,2 GB; su descripción declara 1.410 títulos y 21.072.188 palabras.
+- La política publicada indica obras cuyo autor falleció hace más de 70 años y, para limitar la verificación de derechos, títulos publicados antes de 1884; la colección declara dominio público en todas las regiones.
+- La muestra de Data Studio muestra campos de identificador, colección, licencia, fecha, título, creador, idioma, conteos y texto; la muestra indica `Public Domain` y `Japanese`.
+- Un archivo de ejemplo localizado: `japan_pd_029.parquet`, 571 MB, SHA-256 publicado `948b94fd631983b544ab8251f9f925d583a2b561747580d9e6a0baddb49c671c`, Xet hash `3511f43d94af30498f2914c721847aff6b030902e02394e041c3774e6b655afe`. La muestra es evidencia de integridad para ese archivo, no admisión de todo el dataset.
+- Calidad pendiente: la propia ficha advierte que el texto fue transcrito automáticamente por OCR y puede contener errores, encabezados, paginación y estructuras mal formateadas. Se requiere medir ruido OCR, duplicados, segmentación, idioma y distribución por obra antes de usarlo.
+- Decisión: candidato para piloto de japonés en un adaptador Parquet con lectura por lotes; no descargar los 57,2 GB completos. Fijar commit, archivo exacto, licencia, SHA-256 y partición antes de procesar.
+
+### Arabic-PD — candidato para árabe, requiere auditoría reforzada
+
+- Dataset: https://huggingface.co/datasets/PleIAs/Arabic-PD
+- Vista de dataset: 221.442 filas, 11,2 GB; los registros visibles contienen `license=Public Domain`, `language=Arabic`, identificadores a Internet Archive, títulos, autores, fechas y texto.
+- La vista muestra dos colecciones, pero no encontramos una ficha de dataset con explicación completa de los criterios de derechos. La etiqueta `Public Domain` por fila es evidencia inicial, no prueba suficiente por sí sola.
+- Decisión: no admitir aún. Exigir ficha/licencia y metodología de selección, revisión de la situación de derechos por obra/territorio, identificadores de origen, hashes de archivos y muestra manual de OCR/calidad. Filtrar cualquier fila con licencia ausente o distinta de la allowlist.
+
+### Common Corpus — reserva para expansión por metadatos
+
+- Dataset: https://huggingface.co/datasets/PleIAs/common_corpus
+- La ficha pública declara 2,27 billones de tokens y metadatos documentales que incluyen identificador, colección, tipo de apertura, licencia, fecha, título, creador, idioma y texto. El README indica que puede filtrarse por dominio público o subconjuntos de licencias libres.
+- No se debe tratar el conjunto completo como una única licencia ni descargarlo íntegro (la ficha actual muestra tamaño total de varios TB). El uso requiere lectura por particiones, filtrado de metadatos antes del texto y admisión individual por documento.
+- Priorizar OpenCulture y solo documentos con evidencia inequívoca de dominio público/CC0; no mezclar automáticamente OpenScience/OpenWeb/OpenGovernment ni licencias con condiciones diferentes.
+
+### Acciones de ingeniería necesarias antes de entrenar estos candidatos
+
+1. Crear un adaptador Parquet en streaming/lotes con límite de bytes, filas y memoria; no cargar tablas completas.
+2. Validar campos requeridos, licencias, idioma, identificador y procedencia por registro; bloquear valores nulos/desconocidos.
+3. Fijar revisión de dataset, ruta de archivo, SHA-256 y metadatos de origen en un manifiesto versionado.
+4. Deduplicar por identificador y hash de texto en memoria; separar train/validation/holdout por obra, nunca por fragmento aleatorio.
+5. Medir OCR/ruido, cobertura de caracteres, distribución por obra y contaminación entre splits.
+6. Integrar únicamente después de pasar pruebas de licencia e integridad. No convertir una etiqueta de idioma en una etiqueta semántica ni entrenar comprensión con LID.
+
+**Fuentes de referencia consultadas:** fichas oficiales de Hugging Face para [Japanese-PD](https://huggingface.co/datasets/PleIAs/Japanese-PD), [archivo japonés de muestra](https://huggingface.co/datasets/PleIAs/Japanese-PD/blob/main/japan_pd_029.parquet), [Arabic-PD](https://huggingface.co/datasets/PleIAs/Arabic-PD) y [Common Corpus](https://huggingface.co/datasets/PleIAs/common_corpus). Los recuentos son los mostrados por las fichas al momento de la consulta y pueden cambiar.

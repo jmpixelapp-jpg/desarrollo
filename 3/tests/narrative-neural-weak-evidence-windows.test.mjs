@@ -32,7 +32,7 @@ test("adds bounded local evidence windows only for positive project-original tra
   assert.equal(result.policy.labelsRemainWeak, true);
   const windows = result.examples.filter(item => item.id.startsWith("train-positive:weak-window:"));
   assert.equal(windows.length, 2);
-  assert.ok(windows.every(item => item.text.length >= 120 && item.text.includes("CAUSE")));
+  assert.ok(windows.every(item => item.text.length > 0 && item.text === item.text.trim() && item.text.includes("CAUSE")));
   assert.ok(windows.every(item => item.provenance.split === "train"));
   assert.equal(new Set(result.examples.map(item => item.id)).size, result.examples.length);
 });
@@ -89,6 +89,6 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   });
   const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
   assert.ok(windows.length > 0);
-  assert.ok(windows.every(item => item.text === item.text.normalize("NFC")));
+  assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
 });

@@ -26,7 +26,8 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2, maxSamples: 1200, seed: 91
   });
   assert.equal(model.format, "comprension30-neural-character-language-model");
-  assert.equal(model.architecture, "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v2");
+  assert.equal(model.version, "0.3.0");
+  assert.equal(model.architecture, "unicode-configurable-context-character-embedding-tanh-softmax-autoregressive-v3");
   assert.equal(model.contextLength, 8);
   assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * model.contextLength);
   assert.ok(model.training.samples >= 100);
@@ -43,6 +44,28 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   const serialized = JSON.parse(serializeNeuralCharacterLanguageModel(model));
   assert.equal(serialized.format, model.format);
   assert.ok(Array.isArray(serialized.outputWeights));
+});
+
+test("accepts an expanded 4096-token vocabulary budget for multilingual scripts", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
+  });
+  assert.ok(model.vocabularySize <= 4096);
+  assert.throws(() => trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 4097, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
+  }), /maxVocabulary/u);
+});
+
+test("fills the expanded vocabulary with 4093 distinct code points plus reserved tokens", () => {
+  const text = Array.from({ length: 4093 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+  const model = trainNeuralCharacterLanguageModel([
+    { text, language: "zh", variant: "zh", split: "train" }
+  ], {
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 128, perDocumentLimit: 128, seed: 103
+  });
+  assert.equal(model.vocabularySize, 4096);
+  assert.equal(model.vocabulary.filter(token => token.startsWith("<")).length, 3);
 });
 
 test("allocates shared vocabulary proportionally to CJK character diversity", () => {

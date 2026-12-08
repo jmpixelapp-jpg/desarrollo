@@ -53,3 +53,10 @@ El workflow `.github/workflows/data30-acquire-un-corpus.yml` ejecutará esta aud
 6. Entrenar y publicar métricas únicamente cuando el dataset mixto y los demás cuatro artefactos obligatorios hayan pasado sus validaciones.
 
 No se afirma que el modelo conjunto haya entrenado con este artefacto todavía.
+
+
+## Ejecución de la auditoría automatizada
+
+Se ejecutó localmente el mismo auditor `audit-un-parallel-translation-import.mjs` contra el artefacto descargado. Resultado: `UN_TRANSLATION_IMPORT_AUDIT_PASSED`; 60.000 filas válidas, 30 direcciones exactas, 2.000 por dirección, checksum coincidente y sin importación de los conjuntos oficiales dev/test.
+
+El workflow con el auditor integrado se está ejecutando en [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465); todavía no hay artefacto publicado por esa nueva ejecución.

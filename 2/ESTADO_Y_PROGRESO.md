@@ -2353,3 +2353,14 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Workflow transversal `47617243826`: build independiente de Áreas 1, 2 y 3; suites **2.344 + 9 guardas + 1.314 + 2.874 + 34 integraciones**, todas aprobadas, sin fallos.
 - El intake externo ahora distingue las autorizaciones: Common Voice v27.0 solo texto CC0 por locale; Wikisource con revisión por obra/jurisdicción y pin exacto. PleIAs full-text sigue bloqueado por límite técnico y Tatoeba histórico no se reutiliza.
 - La suite no acredita que se haya descargado Common Voice en esta tanda. El código de adquisición está habilitado bajo sus guards source-specific, pero aún requiere el release local y el manifiesto CC0 exacto por locale. Los corpus externos no cuentan como originales propios ni cobertura de los 194 slots.
+
+
+## Actualización de estado — 2026-12-08
+
+- Unión de corpus externos: presencia de datos validada en 30/30 idiomas base al combinar MASSIVE 1.1 y Tatoeba CC0. No se declara cobertura demostrada de 97 variantes.
+- MASSIVE: 479.109 ejemplos, 29 locales, 28 idiomas base; clasificador auxiliar de intención con 43,44% accuracy y 39,30% macro-F1 en test.
+- Tatoeba: 86.954 oraciones CC0, 20 idiomas; 5 con volumen de entrenamiento suficiente, 15 bajos y 10 ausentes.
+- RNN v0.5.0: el recibo adicional del workflow 48057049091 registra ocho cabezas, 3.954 ejemplos de entrenamiento, 1.496 de calibración y 10.368 de evaluación. Sus métricas (80,72% accuracy weak-label, 46,82% macro-F1 y 50,04% balanced accuracy) describen ese baseline concreto, no sustituyen otros entrenamientos narrativos documentados en la bitácora. No hay evaluación gold ni aptitud de producción.
+- Brecha prioritaria en ese baseline: positivos de memoria (16) y causalidad (5). Ampliar supervisión positiva y no confundir accuracy mayoritaria con capacidad.
+- Wikisource: 30 candidatos metadata-only/28 idiomas con pins exactos; manifiesto de entrenamiento separado de 29 páginas/27 idiomas. Se corrigió el manejo de CC BY-SA 3.0/4.0 y se añadió redacción privada de datos de contacto.
+- Validación: auditor de unión externa integrado en CI; calidad del área 3 pasó en workflow 48059903799. El entrenamiento integrado Wikisource está en curso en workflow 48059903802; aún no se contabiliza como corpus entrenado.

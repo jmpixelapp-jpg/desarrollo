@@ -25,7 +25,9 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2, maxSamples: 1200, seed: 91
   });
   assert.equal(model.format, "comprension30-neural-character-language-model");
-  assert.equal(model.architecture, "unicode-two-character-context-embedding-tanh-softmax-autoregressive-v1");
+  assert.equal(model.architecture, "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v2");
+  assert.equal(model.contextLength, 8);
+  assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * model.contextLength);
   assert.ok(model.training.samples >= 100);
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
   assert.ok(model.training.languages.includes("ar"));
@@ -40,6 +42,18 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   const serialized = JSON.parse(serializeNeuralCharacterLanguageModel(model));
   assert.equal(serialized.format, model.format);
   assert.ok(Array.isArray(serialized.outputWeights));
+});
+
+test("supports configurable context windows and rejects unsafe sizes", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 96, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 500, contextLength: 12, seed: 95
+  });
+  assert.equal(model.contextLength, 12);
+  assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * 12);
+  const generated = generateNeuralCharacterText(model, "La niña recordó", { maxCharacters: 12, seed: 96 });
+  assert.ok(generated.startsWith("La niña recordó"));
+  assert.throws(() => trainNeuralCharacterLanguageModel(training, { contextLength: 17 }), /contextLength/u);
 });
 
 test("rejects evaluation leakage into the training split and invalid generation limits", () => {

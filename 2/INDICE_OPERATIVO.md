@@ -1,3 +1,9 @@
+## DATA-189 — HeQ, pares de comprensión lectora en hebreo
+- Fuente CC-BY-4.0 fijada a revisión f46d2ff1b796a95e897530f167ae0d5bed123fe1; train JSON 14.245.767 bytes, SHA-256 b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4.
+- Conteo medido: 27.142 preguntas train, 19.654 answerable, 7.488 unanswerable excluidas; solo se proyectan pregunta y primer span de respuesta, nunca contexto/UUID/wrong_answers.
+- Importador, validador CC-BY/atribución, pruebas y workflow privado añadidos. CI de adquisición/entrenamiento pendiente; no se cuenta todavía en cobertura 27/30.
+- Documento: [DATA-189](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md).
+
 ## DATA-188 — consumidor de pares y entrenamiento auxiliar privado
 - Se añadieron validadores de frontera para los pares Aya/OASST1 y se amplió el trainer de perfiles para aceptar cada fuente por separado, con revisión/versión, Apache-2.0, atribución y privacidad revalidadas.
 - Los workflows ahora adquieren los pares, entrenan perfiles de n-gramas de caracteres y publican únicamente el reporte agregado; JSONL y perfil se eliminan al finalizar. CI de este nuevo consumidor pendiente.

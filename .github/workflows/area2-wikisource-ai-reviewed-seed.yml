@@ -50,8 +50,8 @@ jobs:
           if (report.pagesPrepared !== 6 || report.languageCount !== 6 || report.byLanguage.es !== 1 || report.byLanguage.de !== 1 || report.byLanguage.en !== 1 || report.byLanguage.fr !== 1 || report.byLanguage.it !== 1 || report.byLanguage.pt !== 1) throw new Error('Expected six prepared works across en, es, de, fr, it and pt');
           if (report.licenseCounts['cc-by-sa-4.0'] !== 6) throw new Error('Expected six CC BY-SA 4.0 transcriptions');
           if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
-          const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-wikisource-es-de-seed/prepared-training.jsonl');
-          if (prepared.size <= 46945) throw new Error('Prepared text file is empty');
+          const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-wikisource-six-language-seed/prepared-training.jsonl');
+          if (prepared.size <= 281850) throw new Error('Prepared text file is empty');
           if (report.privacy.sourceTextIncluded !== false || report.privacy.individualDocumentIdsIncluded !== false || report.privacy.individualHashesIncluded !== false) throw new Error('Private text leaked into aggregate report');
           console.log(JSON.stringify({status:report.status,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:prepared.size,output:report.output},null,2));
           NODE

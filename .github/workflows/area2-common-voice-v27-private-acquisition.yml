@@ -63,7 +63,10 @@ jobs:
           COMPRENSION30_COMMON_VOICE_PREPARED: ${{ runner.temp }}/area2-common-voice-private/prepared-training.jsonl
           COMPRENSION30_COMMON_VOICE_REPORT: ${{ runner.temp }}/area2-common-voice-private/preparation-report.json
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-common-voice-neural-artifacts
-        run: node 2/scripts/train-neural-character-language-model.mjs
+        run: |
+          mkdir -p "$RUNNER_TEMP/comprension30-common-voice-neural-artifacts"
+          chmod 700 "$RUNNER_TEMP/comprension30-common-voice-neural-artifacts"
+          node 2/scripts/train-neural-character-language-model.mjs
       - name: Verify Common Voice neural training and privacy-safe report
         id: verify_neural
         if: ${{ always() && steps.train_neural.outcome == 'success' }}

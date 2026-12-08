@@ -137,7 +137,8 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     // calibration target is bounded by the support that actually exists.
     // The untouched test set stays sealed.
     const calibrationTarget = Math.min(10, total - 5);
-    return [task, Math.max(0, Math.min(calibrationTarget, Math.max(4, proportional)))];
+    const minimumCalibrationSupport = Math.min(calibrationTarget, total >= 15 ? 10 : 4);
+    return [task, Math.min(calibrationTarget, Math.max(minimumCalibrationSupport, proportional))];
   })) as Record<NarrativeNeuralTask, number>;
   const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
   const assigned = new Map<string, "development" | "validation">();

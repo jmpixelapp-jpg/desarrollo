@@ -136,10 +136,7 @@ const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
-  const calibratedCandidate=candidate.calibrateDecisionThresholds(
-     calibrationSupported,
-     training.filter(example=>example.provenance.origin==="project-original")
-   );
+  const calibratedCandidate=candidate.calibrateDecisionThresholds(calibrationSupported);
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,preThresholdMetrics,calibrationScore});

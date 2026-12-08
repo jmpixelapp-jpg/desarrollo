@@ -25,10 +25,17 @@ on:
     branches: [main]
     paths:
       - "2/scripts/prepare-litbank-neural-feed-input.mjs"
+      - "2/scripts/prepare-wikisource-neural-feed-input.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
       - "2/scripts/export-neural-training-feed.mjs"
       - "2/tests/prepare-litbank-neural-feed-input.test.mjs"
+      - "2/tests/prepare-wikisource-neural-feed-input.test.mjs"
       - "2/data/external-litbank/**"
       - "2/data/original-written-corpus-30/**"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/external-training-sources/registry.json"
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/src/narrative-neural-external-package.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
@@ -86,11 +93,12 @@ jobs:
           import { readFile } from 'node:fs/promises';
           const path = process.env.RUNNER_TEMP + '/data30-neural-artifacts/comprension30-neural-training-report.json';
           const report = JSON.parse(await readFile(path, 'utf8'));
-          assert.equal(report.externalExamples, 298);
-          assert.equal(report.externalSourceCount, 1);
-          assert.equal(report.externalWorkCount, 1);
-          assert.equal(report.externalExamplesBySplit.train, 298);
+          assert.ok(report.externalExamples > 298);
+          assert.equal(report.externalSourceCount, 2);
+          assert.ok(report.externalWorkCount >= 4);
+          assert.equal(report.externalExamplesBySplit.train, report.externalExamples);
           assert.equal(report.externalEvaluationExamples, 0);
+          assert.ok(report.externalSourceManifests.some(source => source.provider === 'Wikisource'));
           assert.equal(report.trainingCoverage.languages, 30);
           assert.equal(report.trainingCoverage.variants, 97);
           assert.equal(report.evaluationCoverage.languages, 30);

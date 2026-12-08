@@ -77,9 +77,9 @@ test("COMPRENSIÓN-30 consumes the newly authorized LitBank sample without touch
 test("Area 3 enables only the specifically admitted LitBank evaluation route", async () => {
   const pkg = JSON.parse(await read("package.json"));
   assert.ok(pkg.scripts["eval:litbank"].includes("evaluate-litbank-sample.mjs"));
-  assert.match(pkg.scripts["eval:storysparkqa"], /external-corpus-policy-block\\.mjs/u);
-  assert.match(pkg.scripts["corpus:public-domain-audit"], /external-corpus-policy-block\\.mjs/u);
-  assert.match(pkg.scripts["corpus:public-domain-analyze"], /external-corpus-policy-block\\.mjs/u);
+  assert.ok(pkg.scripts["eval:storysparkqa"].includes("external-corpus-policy-block.mjs"));
+  assert.ok(pkg.scripts["corpus:public-domain-audit"].includes("external-corpus-policy-block.mjs"));
+  assert.ok(pkg.scripts["corpus:public-domain-analyze"].includes("external-corpus-policy-block.mjs"));
 });
 
 test("standalone Area 3 test runner excludes quarantined source readers and cross-area integration", async () => {

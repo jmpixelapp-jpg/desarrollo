@@ -14,7 +14,7 @@ function fixture() {
   const packages = new Map(languages.map(language => [language, {}]));
   const massiveTags = ["l00-R1", "l00-R2", "l03-R1", ...Array.from({ length: 26 }, (_, index) => "l" + String(index + 4).padStart(2, "0") + "-R1")];
   const cvRows = [
-    { languageTag: "l00-R2", baseLanguage: "l00", license: "CC0-1.0", release: "v27.0", imported: false, downloaded: false },
+    { languageTag: "l00-R2", baseLanguage: "l00", license: "CC0-1.0", release: "v27.0", imported: false, downloaded: false, packageSizeBytes: 100 },
     { languageTag: "l02-R2", baseLanguage: "l02", license: "CC0-1.0", release: "v27.0", imported: false, downloaded: false }
   ];
   const perLanguage = languages.map((baseLanguage, index) => ({
@@ -65,11 +65,22 @@ test("a base-language-only record never satisfies a regional tag", () => {
   const regional = matrix.variants.find(row => row.languageTag === "l00-R2");
   assert.equal(regional.massiveExactLocalePresent, false);
   assert.equal(regional.tatoebaExactVariantEvidence, false);
-  assert.equal(regional.evidenceStatus, "catalog-candidate-not-downloaded");
+  assert.equal(regional.evidenceStatus, "catalog-candidate-within-importer-limit-not-downloaded");
 });
 
 test("rejects Common Voice locale records with wrong license", () => {
   const data = fixture();
   data.registry.sources[2].releaseDiscovery.verifiedPublishedLocales[0].license = "CC-BY-4.0";
   assert.throws(() => buildData30SourcePriorityMatrix(data), /Common Voice/);
+});
+
+
+test("flags Common Voice candidates whose full archive exceeds the private importer limit", () => {
+  const data = fixture();
+  data.registry.sources[2].releaseDiscovery.verifiedPublishedLocales[0].packageSizeBytes = 2 * 1024 * 1024 * 1024 + 1;
+  const matrix = buildData30SourcePriorityMatrix(data);
+  const regional = matrix.variants.find(row => row.languageTag === "l00-R2");
+  assert.equal(regional.commonVoiceExactCatalogCandidate, true);
+  assert.equal(regional.commonVoiceFitsImporterArchiveLimit, false);
+  assert.equal(regional.evidenceStatus, "catalog-candidate-over-importer-limit");
 });

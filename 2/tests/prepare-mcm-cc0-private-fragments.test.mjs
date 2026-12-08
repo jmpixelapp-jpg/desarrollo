@@ -26,7 +26,7 @@ function makeWork(id,split,text,options={}) {
   return {
     workId:id,sourceRecordId:id,title:"Test Narrative "+id,author:"Machado de Assis",
     authorDeathYear:1908,originalPublicationYear:1881,sourceEditionYear:1881,
-    sourceLocale:"pt-BR",baseLanguage:"pt",baseVariant:"pt",sourcePath,
+    sourceLocale:"pt-BR",baseLanguage:"pt",baseVariant:"pt-BR",sourcePath,
     sourceBlobSha:gitBlobSha(bytes),expectedWordCount:1000,
     sourceUrl:`https://github.com/${repository}/blob/${commit}/${sourcePath}`,
     split,optional:options.optional??false,
@@ -121,7 +121,7 @@ test("verifies pinned metadata and rights before acquiring private CC0/public-do
     assert.ok(records.every(record=>record.text.startsWith("The character remembered")));
     assert.ok(records.every(record=>record.rightsManifest.rightsLayers.every(layer=>layer.rightsReview.status==="approved")));
     assert.equal(records[0].language,"pt");
-    assert.equal(records[0].variant,"pt");
+    assert.equal(records[0].variant,"pt-BR");
     assert.equal(records[0].rightsManifest.sourceLocale,"pt-BR");
     assert.equal(manifest.records.length,2);
     assert.equal((await stat(output)).mode&0o777,0o600);

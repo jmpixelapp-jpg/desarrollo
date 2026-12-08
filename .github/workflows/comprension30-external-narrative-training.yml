@@ -69,7 +69,7 @@ jobs:
               typeof rights.evidenceUrl === "string" && rights.evidenceUrl.startsWith("https://") &&
               typeof rights.evidenceReference === "string" && rights.evidenceReference.trim().length >= 80 &&
               typeof rights.reviewBasis === "string" && rights.reviewBasis.trim().length >= 80 &&
-              typeof rights.reviewedAt === "string" && /^\\d{4}-\\d{2}-\\d{2}$/u.test(rights.reviewedAt);
+              typeof rights.reviewedAt === "string" && /^\d{4}-\\d{2}-\\d{2}$/u.test(rights.reviewedAt);
             const regional = page.languageTag !== page.baseLanguage;
             const assistantVariantEvidenceReview = !regional || (
               page.variantReview?.status === "approved" &&

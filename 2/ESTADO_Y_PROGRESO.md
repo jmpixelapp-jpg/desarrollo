@@ -9,7 +9,7 @@
 ## 2026-12-08 — DATA-189: intake de QA hebreo HeQ
 
 - Añadida fuente CC-BY-4.0 fijada; se importa solo Geektime: 13.622 preguntas train, 9.667 answerable, 3.955 unanswerable excluidas. Wikipedia se excluye por share-alike. Parser solo proyecta pregunta/primer span y etiqueta de calidad; no persiste contexto, UUID ni wrong_answers.
-- **CI #47957945197 SUCCESS:** 9.667 pares aceptados, 8.701 entrenamiento + 965 holdout, idioma he entrenado; reporte agregado publicado y staging/modelo borrados. Cobertura auxiliar conjunta 28/30; faltan no/ro. Accuracy null por falta de perfiles de comparación, no por fallo de adquisición.
+- **CI #47958519373 SUCCESS:** cuatro tests enfocados, 9.667 pares aceptados, 8.701 entrenamiento + 965 holdout, idioma he entrenado; reporte agregado publicado y staging/modelo borrados. Cobertura auxiliar conjunta 28/30; faltan no/ro. Accuracy null por falta de perfiles de comparación, no por fallo de adquisición.
 - Faltan pares auxiliares no/ro; la fuente no acredita variantes regionales.
 - Documento: [DATA-189](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md).
 

@@ -3926,3 +3926,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La selección de hiperparámetros ya utiliza macro balanced-F1 como criterio primario, pero el límite de pesos minoritarios 12:1 seguía siendo insuficiente para la fuerte desproporción observada. Se amplió el tope a 50:1 y la búsqueda a exponentes `1.0`, `1.5`, `2.0`, manteniendo dos épocas por candidato y el presupuesto duro de operaciones. La calibración independiente elige; el test no participa en selección.
 - La nueva búsqueda no se declara mejor hasta comparar macro-F1, balanced accuracy y recall minoritario en el holdout. La accuracy bruta se reporta como métrica secundaria para evitar conclusiones engañosas.
 - Validación automática disparada por commits `83f10a74`, `fffeb6a3` y `89686507`; workflows de neural training y COMPRENSIÓN-30 deben producir nuevos informes antes de considerar mejorada la capacidad.
+
+
+- Cobertura medida en el informe RNN v0.5.0: **30/30 idiomas base y 97/97 tags objetivo** tanto en entrenamiento como en evaluación (100% de presencia de pares exactos). Esta cifra acredita que hay ejemplos por idioma/tag en DATA-77; no acredita comprensión semántica, calidad nativa ni dominio de todas las variantes.

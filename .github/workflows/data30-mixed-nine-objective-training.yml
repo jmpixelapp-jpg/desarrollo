@@ -19,6 +19,7 @@ on:
       - "2/scripts/acquire-ud-2.19.mjs"
       - "2/scripts/acquire-wikidata-cc0.mjs"
       - "2/scripts/import-un-parallel-translation.mjs"
+      - "2/scripts/audit-un-parallel-translation-import.mjs"
       - "2/scripts/acquire-pleias-cc0-parquet-shard.mjs"
       - "2/scripts/acquire-pleias-common-corpus.mjs"
       - "2/scripts/inspect-pleias-pinned-parquet-shard.mjs"

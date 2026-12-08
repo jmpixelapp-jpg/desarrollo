@@ -154,3 +154,25 @@ test("dialogue weak labels require speech structure, attribution, or an exchange
   assert.equal(hasNarrativeWeakSignal("dialogue","“Where are you going?”\n“I am going home.”"),true);
   assert.equal(hasNarrativeWeakSignal("dialogue","「あなたは戻りますか？」花子が尋ねた。"),true);
 });
+
+
+test("allocates at least ten calibration positives for memory and causal tasks when the pool supports it",()=>{
+  const documents=Array.from({length:50},(_,index)=>({
+    documentId:"calibration-support-"+index,
+    sourceId:"calibration-support-source-"+index,
+    baseLanguage:"en",
+    variantTag:"en",
+    partition:index<32?"development":index<40?"validation":"test",
+    text:index<25
+      ?"Mara remembered the promise because the letter arrived before dawn."
+      :"The quiet room contained a wooden table beside the window."
+  }));
+  const balanced=rebalanceArea2OriginalWritingSplits(documents);
+  const calibration=balanced.filter(document=>document.partition==="validation");
+  const training=balanced.filter(document=>document.partition==="development");
+  assert.ok(calibration.filter(document=>hasNarrativeWeakSignal("memory",document.text)).length>=10);
+  assert.ok(calibration.filter(document=>hasNarrativeWeakSignal("causal",document.text)).length>=10);
+  assert.ok(training.filter(document=>hasNarrativeWeakSignal("memory",document.text)).length>=5);
+  assert.ok(training.filter(document=>hasNarrativeWeakSignal("causal",document.text)).length>=5);
+  assert.equal(balanced.filter(document=>document.partition==="test").length,10);
+});

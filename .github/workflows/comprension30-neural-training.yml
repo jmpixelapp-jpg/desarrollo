@@ -88,6 +88,8 @@ jobs:
               (100*metric.positivePrecision).toFixed(1) + "% | " +
               (100*metric.precisionLift).toFixed(1) + " pp |");
           }
+          console.log("| F1 balanceado macro (calibración) | " + report.selectedCalibrationScore.macroTaskBalancedF1.toFixed(4) + " |");
+          console.log("| Exactitud balanceada macro (calibración) | " + report.selectedCalibrationScore.macroTaskBalancedAccuracy.toFixed(4) + " |");
           console.log("| F2 positivo macro (calibración) | " + report.selectedCalibrationScore.macroTaskPositiveF2.toFixed(4) + " |");
           console.log("| Recall positivo macro (calibración) | " + report.selectedCalibrationScore.macroTaskPositiveRecall.toFixed(4) + " |");
           console.log("");

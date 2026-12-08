@@ -32,8 +32,21 @@ export function buildCommonVoiceLocaleCoverage({ catalog, registry, manifest }) 
   for (const item of discovery.verifiedPublishedLocales) {
     if (!item || item.release !== "v27.0" || item.license !== "CC0-1.0" ||
         typeof item.languageTag !== "string" || typeof item.baseLanguage !== "string" ||
-        typeof item.datasetId !== "string" || typeof item.datasetUrl !== "string") {
+        typeof item.evidenceKind !== "string") {
       throw new Error("A published locale entry has incomplete release/license evidence.");
+    }
+    // Catalog-listing rows are discovery hints only. They lack a stable dataset
+    // identifier and must never shadow or conflict with a verified detail page.
+    if (item.evidenceKind === "catalog-listing") {
+      if (item.datasetId !== null || typeof item.catalogUrl !== "string") {
+        throw new Error("A catalog-listing locale entry has invalid preliminary evidence.");
+      }
+      continue;
+    }
+    if (item.evidenceKind !== "dataset-detail" || typeof item.datasetId !== "string" ||
+        !/^[A-Za-z0-9_-]+$/u.test(item.datasetId) ||
+        item.datasetUrl !== "https://mozilladatacollective.com/datasets/" + item.datasetId) {
+      throw new Error("A dataset-detail locale entry has incomplete exact dataset evidence.");
     }
     const prior = published.get(item.languageTag);
     if (prior && (prior.datasetId !== item.datasetId || prior.datasetUrl !== item.datasetUrl ||
@@ -43,6 +56,9 @@ export function buildCommonVoiceLocaleCoverage({ catalog, registry, manifest }) 
     published.set(item.languageTag, item);
   }
   const targetByTag = new Map(catalog.targets.map(item => [item.languageTag, item]));
+  if (targetByTag.size !== catalog.targets.length || targetByTag.size !== 97) {
+    throw new Error("The 97 target language tags must be unique.");
+  }
   const attested = new Map();
   for (const item of manifest.datasets) {
     if (!item || item.license !== "CC0-1.0" || typeof item.languageTag !== "string" ||

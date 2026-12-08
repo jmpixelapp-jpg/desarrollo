@@ -53,7 +53,7 @@ export function validateWikisourceSourceAuthorization(registry) {
     "source URL and SHA-256 of extracted text",
     "transcription license reported by the MediaWiki page API",
     "one exact 30/97 target languageTag for every prepared page",
-    "for regional tags, a separate per-work human native-language variant review with reviewer reference, method, date and HTTPS evidence"
+    "for regional tags, a separate per-work variant review for the exact target tag with reviewer reference, method, date and HTTPS evidence; assistant-AI review is permitted with explicit non-human assurance"
   ];
   if (registry?.schemaVersion !== "1.0.0" ||
       registry?.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES" ||

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { deriveClassWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -18,4 +18,19 @@ test("character feature extraction is deterministic, bounded and Unicode-aware",
 test("character feature extraction rejects empty input and invalid limits", () => {
   assert.throws(() => extractCharacterFeatures(""), /texto vacío/u);
   assert.throws(() => extractCharacterFeatures("hello", { vocabSize: 1 }), /parámetros/u);
+});
+
+test("class balancing is deterministic, bounded and increases minority contribution", () => {
+  const weights = deriveClassWeights([1000, 100, 10]);
+  assert.equal(weights.length, 3);
+  assert.ok(weights.every(value => Number.isFinite(value) && value > 0 && value <= 4));
+  assert.ok(weights[2] > weights[1] && weights[1] > weights[0]);
+  assert.ok(Math.abs(weights.reduce((sum, value) => sum + value, 0) / weights.length - 1) < 1e-12);
+  assert.deepEqual(weights, deriveClassWeights([1000, 100, 10]));
+});
+
+test("class balancing rejects missing or invalid class support", () => {
+  assert.throws(() => deriveClassWeights([10, 0]), /conteos positivos/u);
+  assert.throws(() => deriveClassWeights([10, -1]), /conteos positivos/u);
+  assert.throws(() => deriveClassWeights([10, 2], 2), /balance inválidos/u);
 });

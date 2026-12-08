@@ -96,7 +96,9 @@ export async function discoverCommonVoiceV27({ fetchImpl = fetch, catalog } = {}
   const targetCatalog = catalog ?? await loadArea2SourceCorpusTargetCatalog();
   const allRows = [];
   let total = null;
+  let pagesRead = 0;
   for (let page = 1; page <= MAX_CATALOG_PAGES; page += 1) {
+    pagesRead = page;
     const url = new URL(MDC_CATALOG_URL);
     url.searchParams.set("limit", String(PAGE_SIZE));
     url.searchParams.set("page", String(page));
@@ -110,11 +112,11 @@ export async function discoverCommonVoiceV27({ fetchImpl = fetch, catalog } = {}
     }
     allRows.push(...payload.items);
     if (Number.isSafeInteger(payload.total) && payload.total >= 0) total = payload.total;
-    if (allRows.length >= (total ?? 0) || payload.items.length < PAGE_SIZE) break;
+    if ((total !== null && allRows.length >= total) || payload.items.length < PAGE_SIZE) break;
     if (page === MAX_CATALOG_PAGES) throw new RangeError("MDC catalog exceeded the configured page safety limit.");
   }
   const report = normalizeCommonVoiceV27CatalogRows(allRows, targetCatalog);
-  return { ...report, catalogTotal: total, pagesRead: Math.ceil(allRows.length / PAGE_SIZE) };
+  return { ...report, catalogTotal: total, pagesRead };
 }
 
 async function main() {

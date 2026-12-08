@@ -1,0 +1,86 @@
+# Evaluación de admisión de CommonLingua-Train para DATA-30
+
+**Fecha de revisión:** 2026-12-08  
+**Estado:** fuente candidata evaluada; todavía no descargada, incorporada ni utilizada en entrenamiento de este repositorio.  
+**Rama:** `research/commonlingua-intake-review-2026-12-08`  
+**Alcance:** evaluación independiente de fuente; no modifica `2/`, código de entrenamiento ni ramas de colaboradores.
+
+## 1. Resultado ejecutivo
+
+CommonLingua-Train es una fuente de alta utilidad para reforzar **identificación de idioma (LID), clasificación de texto y detección de confusiones lingüísticas**. No debe tratarse como corpus suficiente para comprensión narrativa, relaciones semánticas, pragmática ni razonamiento.
+
+La ficha consultada declara 2.755.443 registros, aproximadamente 1,2 GB, splits train/validation, texto UTF-8, etiqueta `lang` ISO 639-3 y metadatos por registro (`source`, `identifier`, `title`, `collection`, `license`, `open_type`, `creator`, `date`). El conjunto está publicado bajo licencia **per-source**: los derechos se determinan por fila y no por una licencia uniforme del dataset.
+
+Fuentes:
+- Dataset y ficha: https://huggingface.co/datasets/PleIAs/CommonLingua-Train
+- Revisión de archivos fijada: https://huggingface.co/datasets/PleIAs/CommonLingua-Train/tree/25f26976e40462559dcdddc1ed4c2fe8919dbc74
+- Modelo LID asociado (referencia técnica, no sustituto del corpus): https://huggingface.co/PleIAs/CommonLingua
+
+## 2. Encaje funcional
+
+| Componente | Uso admisible propuesto | No demuestra |
+|---|---|---|
+| DATA-30 adquisición | Fuente externa multilingüe para selección por idioma y licencia | Cobertura completa de los 30 idiomas o 97 variantes |
+| Detector LID | Entrenamiento/evaluación de clasificación ISO 639-3 | Comprensión de significado |
+| Enrutamiento lingüístico | Señal auxiliar para seleccionar perfil de idioma | Identificación infalible de dialectos o variantes regionales |
+| COMPRENSIÓN-30 | Como metadato auxiliar o prueba de identificación | Comprensión narrativa, inferencia, pragmática o coherencia |
+| Motor neuronal RUNTIME-30 | Solo experimento separado de clasificación LID si se diseña y evalúa esa tarea | Mejora del predictor de caracteres o comprensión general sin experimento controlado |
+
+## 3. Hallazgos que requieren control
+
+1. **Discrepancia de inventario:** la ficha describe el modelo CommonLingua como compatible con 334 idiomas, mientras la vista de datos muestra 351 valores distintos en la columna `lang`. No asumir equivalencia. Antes de integrar, extraer el inventario real de etiquetas de la revisión fijada y reconciliarlo con ISO 639-3.
+2. **Licencia por registro:** no admitir filas por el mero hecho de estar dentro del dataset. Filtrar explícitamente `open_type` y `license` contra la política aprobada del proyecto. Mantener siempre `license`, `creator`, `identifier`, `source`, `collection` y `date` junto a cada ejemplo.
+3. **Atribución:** CC-BY y CC-BY-SA requieren tratamiento de atribución y, cuando corresponda, obligaciones de compartir bajo la misma licencia. Los registros de OpenAlex heredan licencias de publicaciones individuales. No mezclar silenciosamente licencias incompatibles.
+4. **Granularidad:** el dataset contiene párrafos; el entrenador del modelo asociado trunca el texto a 512 bytes. Este límite no debe heredarse automáticamente a otras tareas ni ocultar pérdida de contexto.
+5. **Sesgo de dominio:** Wikipedia es la fuente principal; el conjunto incluye también fuentes científicas y colecciones adicionales. Medir por fuente y dominio para evitar que el resultado sea solo reconocimiento de estilo enciclopédico.
+6. **Variantes:** ISO 639-3 identifica lenguas, no garantiza cobertura de las 97 variantes regionales objetivo. La variante debe quedar como `unknown/not-evaluated` salvo evidencia etiquetada independiente.
+
+## 4. Plan técnico de admisión
+
+### Etapa A — Inventario sin incorporar texto al repositorio
+- Fijar la revisión exacta del dataset y registrar commit, nombres de archivos, tamaños y SHA-256.
+- Leer esquema y valores únicos de `lang`, `license`, `open_type`, `source` y `collection`.
+- Producir un manifiesto de conteos por idioma/licencia/fuente, sin volcar texto ni datos personales.
+- Comparar las etiquetas ISO 639-3 con la lista oficial de 30 idiomas base y mantener tabla explícita de alias/códigos.
+
+### Etapa B — Filtro de derechos
+- Crear allowlist por combinación de fuente, tipo abierto y licencia; rechazar filas sin licencia identificable.
+- Mantener metadatos de atribución por ejemplo y un registro de exclusiones con motivo.
+- No redistribuir derivados que no puedan cumplir las obligaciones de la licencia original.
+- Separar material de entrenamiento, validación y prueba por documento/origen para evitar fuga entre splits.
+
+### Etapa C — Piloto controlado
+- Empezar con una muestra estratificada pequeña de las etiquetas que coincidan con los 30 idiomas objetivo.
+- Validar UTF-8, idioma, duplicados, texto vacío, contaminación entre idiomas y distribución por fuente.
+- Comparar baseline actual frente a modelo LID separado; medir macro-F1, precisión/recall por idioma, matriz de confusión y calibración.
+- Incluir casos difíciles de lenguas cercanas y escrituras compartidas; publicar resultados por idioma, no solo promedio.
+- No entrenar el motor de comprensión narrativa con este conjunto como si fueran ejemplos semánticos.
+
+### Etapa D — Ampliación
+- Solo ampliar a los registros y licencias aprobados tras superar el piloto.
+- Mantener train/validation/test por obra o documento de origen.
+- Generar manifiesto reproducible con revisión, hashes, filtros, conteos, semillas, versión de código y métricas.
+- Eliminar textos temporales del workspace al completar la ejecución; no guardar texto crudo en logs ni artefactos públicos.
+
+## 5. Criterios de aceptación
+
+- [ ] Revisión exacta del dataset fijada y verificada.
+- [ ] Inventario de etiquetas reconciliado (334 frente a 351 valores observados).
+- [ ] Correspondencia demostrada para cada idioma base objetivo; no inferir variantes.
+- [ ] Cada fila admitida tiene licencia y atribución trazables.
+- [ ] Split por documento/origen sin fuga.
+- [ ] Piloto reproducible y métricas por idioma publicadas.
+- [ ] Datos reales separados de fixtures sintéticos.
+- [ ] No se declara comprensión narrativa ni cobertura de 97 variantes a partir de LID.
+
+## 6. Próximos pasos
+
+1. Ejecutar inventario remoto/streaming de metadatos de la revisión fijada, sin descargar ni persistir el corpus completo.
+2. Construir la matriz de intersección de etiquetas con los 30 idiomas DATA-30.
+3. Preparar un pequeño paquete piloto de filas con licencia permitida y manifiesto de atribución.
+4. Ejecutar evaluación LID aislada y comparar con baseline.
+5. Tras la admisión, integrar el adaptador en la rama autorizada de Área 2 y documentar el entrenamiento real.
+
+## 7. Límite de custodia
+
+Este documento se ha añadido fuera de `2/` para no interferir con el bloqueo de custodia registrado para esa carpeta. No modifica archivos protegidos, no fusiona PRs de otros colaboradores y no inicia un entrenamiento con datos que aún no han pasado la admisión por fila.

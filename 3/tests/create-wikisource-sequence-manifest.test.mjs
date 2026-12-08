@@ -6,7 +6,7 @@ import { createWikisourceSequenceManifest } from "../scripts/create-wikisource-s
 function record(index, text = "A historical narrative passage with characters, dialogue, and a sequence of events.") {
   return {
     datasetId: "wikimedia-wikisource",
-    datasetVersion: "2026-12-08-wikisource-six-language-seed",
+    datasetVersion: "2026-12-08-es-cs-uk-wikisource-5-pages",
     sourceRecordId: "ws-en-page-" + index + "-revision-" + index,
     documentId: "wikimedia-wikisource-seed-page-" + index,
     title: "Work title " + index,

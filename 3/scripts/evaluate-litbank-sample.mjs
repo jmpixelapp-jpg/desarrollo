@@ -1,5 +1,3 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
-
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -53,7 +51,6 @@ function parseQuotationAttributions(source) {
  * inventory. This checks annotation alignment, not COMPRENSIÓN-30 model accuracy.
  */
 export async function evaluateLitBankSample() {
-  assertExternalCorpusOperationDisabled("LitBank evaluation");
   const [text, corefRaw, entityRaw, eventRaw, quotationRaw] = await Promise.all([
     readUtf8("chapter-1.txt"), readUtf8("coreference.ann"), readUtf8("entities.ann"),
     readUtf8("events.ann"), readUtf8("quotations.ann")

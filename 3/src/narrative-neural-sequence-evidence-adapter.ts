@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS } from "./narrative-neural-sequence-engine.js";
+import type { NarrativeNeuralSequenceMemoryState, NarrativeNeuralSequencePrediction } from "./narrative-neural-sequence-engine.js";
 import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
 export interface NarrativeNeuralSequenceEvidenceUnit {
@@ -64,6 +65,76 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
       "La memoria recurrente se limita a la ventana maxTokens del checkpoint.",
       "Las salidas son candidatas y no modifican texto, canon, identidad o cronología.",
       "El modelo solo está validado en las distribuciones e idiomas presentes en su entrenamiento."
+    ])
+  });
+}
+
+export interface NarrativeNeuralDocumentPredictionReport {
+  readonly version: "0.2.0";
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly language: string;
+  readonly variant: string;
+  readonly modelVersion: string;
+  readonly predictions: Readonly<Record<NarrativeNeuralTask, NarrativeNeuralSequencePrediction>>;
+  readonly memoryState?: NarrativeNeuralSequenceMemoryState;
+  readonly abstainedCount: number;
+  readonly productionEligible: false;
+  readonly limitations: readonly string[];
+}
+
+/**
+ * Ejecuta las ocho cabezas neuronales sobre el documento completo en una sola
+ * pasada recurrente. La variante se exige explícitamente: nunca se infiere
+ * a partir del idioma base. El estado devuelto puede continuar al capítulo siguiente.
+ */
+export function classifyNarrativeDocumentWithSequenceEngine(input: {
+  readonly snapshot: DocumentSnapshot;
+  readonly variant: string;
+  readonly engine: NarrativeNeuralSequenceEngine;
+  readonly previousState?: NarrativeNeuralSequenceMemoryState;
+  readonly threshold?: number;
+}): NarrativeNeuralDocumentPredictionReport {
+  if (!input || !input.snapshot || !(input.engine instanceof NarrativeNeuralSequenceEngine)) {
+    throw new TypeError("Se requieren snapshot y motor secuencial propio.");
+  }
+  const snapshot = input.snapshot;
+  if (typeof snapshot.text !== "string" || !snapshot.text.trim() ||
+      snapshot.text.length > NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS ||
+      !snapshot.projectId.trim() || !snapshot.documentId.trim() ||
+      !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
+      snapshot.language === "und") {
+    throw new RangeError("Snapshot narrativo vacío, inválido o superior al límite neuronal.");
+  }
+  if (typeof input.variant !== "string" || !input.variant.trim() || input.variant !== input.variant.trim()) {
+    throw new TypeError("La variante BCP-47 exacta es obligatoria; no se infiere.");
+  }
+  const threshold = input.threshold ?? 0.55;
+  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    throw new RangeError("Umbral fuera de rango.");
+  }
+  const batch = input.engine.predictAllForDocument(
+    snapshot.text, snapshot.language, input.variant, threshold, input.previousState
+  );
+  const predictions = batch.predictions;
+  return Object.freeze({
+    version: "0.2.0",
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    language: snapshot.language,
+    variant: input.variant,
+    modelVersion: "sequence-" + input.engine.exportArtifact().version,
+    predictions,
+    ...(batch.memoryState ? { memoryState: batch.memoryState } : {}),
+    abstainedCount: Object.values(predictions).filter(prediction => prediction.abstained).length,
+    productionEligible: false as const,
+    limitations: Object.freeze([
+      "La inferencia clasifica el documento completo; no sustituye los extractores de entidades, eventos ni spans.",
+      "Las ocho cabezas comparten una única pasada recurrente y el estado puede continuar entre capítulos.",
+      "La variante debe declararse explícitamente y la falta de entrenamiento exacto produce abstención.",
+      "Las salidas son candidatas experimentales; no modifican canon, identidad, cronología ni texto original."
     ])
   });
 }

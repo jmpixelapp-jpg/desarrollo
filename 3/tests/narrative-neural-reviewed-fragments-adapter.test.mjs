@@ -122,3 +122,22 @@ test("rejects reviewed-fragment input from a public repository path",async()=>{
     reportPath:path.join(os.tmpdir(),"c30-forbidden-report.json")
   }),/solo puede estar en DATA-148 privado o fuera del repositorio/u);
 });
+
+
+test("builds deterministic bounded context windows across a long work",()=>{
+  const sentences=Array.from({length:15},(_,index)=>
+    `The character remembered the earlier promise and changed the journey because event number ${index} altered the plan.`
+  );
+  const record=makeRecord("context-windows",0,sentences.join(" "));
+  record.fragmentationMode="context-windows-v1";
+  record.maxSpansPerRecord=2;
+  const result=buildNarrativeExternalExamplesFromReviewedFragments([record],manifest([record]));
+  assert.equal(result.report.fragmentation["context-windows"].mode,"context-windows-v1");
+  assert.equal(result.report.fragmentation["context-windows"].availableSpans,3);
+  assert.equal(result.report.fragmentation["context-windows"].selectedSpans,2);
+  assert.equal(result.examples.length,2*8);
+  const eventExamples=result.examples.filter(item=>item.task==="event");
+  assert.equal(eventExamples.length,2);
+  assert.ok(eventExamples.every(item=>item.text.length>150&&item.text===item.text.trim()));
+  assert.ok(eventExamples[0].continuity.sequenceOffset<eventExamples[1].continuity.sequenceOffset);
+});

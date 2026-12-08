@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { buildNeuralCorpusPlans, encodeNeuralTokenDocuments } from "../scripts/train-neural-external-corpus.mjs";
+import { buildNeuralCorpusPlans, encodeNeuralTokenDocuments, trainNeuralModelsFromPreparedRecords } from "../scripts/train-neural-external-corpus.mjs";
 import { trainBytePairTokenizer } from "../dist/byte-pair-tokenizer.js";
 
 const sha = value => createHash("sha256").update(value).digest("hex");
@@ -137,6 +137,30 @@ test("Tatoeba CC0 creates source-separated train/holdout plans on exact base tag
   }), /exact base-language/u);
 });
 
+
+test("entrena el RNN con los tres tokens reservados y genera métricas train/holdout", async () => {
+  const records = [];
+  for (let i = 0; i < 40; i += 1) {
+    records.push(record("rnn-" + i, "th", "th", "ภาษาไทยทดสอบประโยคสำหรับแบบจำลอง " + i));
+  }
+  const result = await trainNeuralModelsFromPreparedRecords(records, {
+    catalog,
+    datasetId: "mozilla-common-voice",
+    datasetVersion: "v27.0",
+    maxDocumentsPerLanguage: 40,
+    maxCodePointsPerLanguage: 3000,
+    embeddingSize: 8,
+    maxVocabularySize: 64,
+    epochs: 1
+  });
+  assert.equal(result.models.length, 1);
+  const item = result.models[0];
+  assert.deepEqual(item.rnnModel.vocabulary.slice(0, 3), ["<bos>", "<eos>", "<unk>"]);
+  assert.ok(item.rnnModel.vocabulary.length >= 4);
+  assert.ok(item.rnnModel.metrics[0].trainingTokens > 0);
+  assert.ok(item.rnnModel.metrics[0].evaluationTokens > 0);
+  assert.equal(item.rnnModel.trainingCompleted, true);
+});
 
 test("conserva todos los tokens de documentos largos en segmentos ordenados de hasta 512", () => {
   const tokenizer = trainBytePairTokenizer([

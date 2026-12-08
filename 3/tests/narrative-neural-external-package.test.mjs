@@ -198,16 +198,13 @@ test("rejects a rights layer without its own independent review", () => {
     /Derechos por capa incompletos o incompatibles/u);
 });
 
-test("admits reviewed LitBank source and keeps StorySparkQA provider aliases excluded",()=>{
-  const litbank=item("litbank-source");
-  litbank.provenance.sourceId="litbank";
-  litbank.rightsManifest.provider="LitBank";
-  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([litbank]),/LitBank bloqueado/u);
-  for(const provider of ["StorySparkQA","Story Spark QA"]){
-    const candidate=item("excluded-"+provider);
-    candidate.provenance.sourceId="storysparkqa";
+test("blocks LitBank and StorySparkQA regardless of apparently complete rights manifests",()=>{
+  for(const [sourceId,provider] of [["litbank","LitBank"],["dbamman/litbank","LitBank annotations"],["storysparkqa","StorySparkQA"],["storysparkqa","Story Spark QA"]]){
+    const candidate=item("excluded-"+sourceId+"-"+provider);
+    candidate.provenance.sourceId=sourceId;
     candidate.rightsManifest.provider=provider;
-    assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/no está admitido|bloqueado|cuarentena/u);
+    assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/fuente expresamente excluida/u);
+    assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([candidate]),/fuente expresamente excluida/u);
   }
 });
 

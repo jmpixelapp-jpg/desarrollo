@@ -664,12 +664,12 @@ export class NarrativeNeuralSequenceEngine {
     }
     const selectedThresholds: Record<string, number> = { ...this.#artifact.training.positiveDecisionThresholds };
     const byTask: Record<string, {
-      positiveSupport:number;negativeSupport:number;selectedThreshold:number;
+      positiveSupport:number;negativeSupport:number;selectedThreshold:number;bestCandidateThreshold:number;bestCandidatePositiveF2:number;bestCandidateNegativeF1:number;
       precision:number;recall:number;positiveF2:number;negativeRecall:number;negativeF1:number;
       balancedAccuracy:number;macroF1:number;selectionScore:number;
       positiveProbabilityMin:number;positiveProbabilityMax:number;positiveProbabilityMean:number;
       negativeProbabilityMin:number;negativeProbabilityMax:number;negativeProbabilityMean:number;
-      status:"calibrated"|"low-positive-support"|"no-positive-class";
+      status:"calibrated"|"low-positive-support"|"no-positive-class"|"no-separation";
     }> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
       const rows = scores.get(task)!;
@@ -677,7 +677,7 @@ export class NarrativeNeuralSequenceEngine {
       const negativeSupport = rows.length - positiveSupport;
       if (rows.length === 0) {
         selectedThresholds[task] = 0.5;
-        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,precision:0,recall:0,positiveF2:0,
+        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,bestCandidateThreshold:0.5,bestCandidatePositiveF2:0,bestCandidateNegativeF1:0,precision:0,recall:0,
           negativeRecall:0,negativeF1:0,balancedAccuracy:0,macroF1:0,selectionScore:0,
           positiveProbabilityMin:0,positiveProbabilityMax:0,positiveProbabilityMean:0,
           negativeProbabilityMin:0,negativeProbabilityMax:0,negativeProbabilityMean:0,status:"no-positive-class" };
@@ -727,7 +727,21 @@ export class NarrativeNeuralSequenceEngine {
         }
       }
       selectedThresholds[task]=best.threshold;
+      if(best.selectionScore<=1e-12) {
+        byTask[task]={positiveSupport,negativeSupport,selectedThreshold:0.5,
+          bestCandidateThreshold:best.threshold,bestCandidatePositiveF2:best.positiveF2,bestCandidateNegativeF1:best.negativeF1,
+          precision:0,recall:0,positiveF2:0,negativeRecall:0,negativeF1:0,balancedAccuracy:0,macroF1:0,selectionScore:0,
+          positiveProbabilityMin:Math.min(...positiveRows.map(row=>row.probability)),
+          positiveProbabilityMax:Math.max(...positiveRows.map(row=>row.probability)),
+          positiveProbabilityMean:meanProbability(positiveRows),
+          negativeProbabilityMin:Math.min(...negativeRows.map(row=>row.probability)),
+          negativeProbabilityMax:Math.max(...negativeRows.map(row=>row.probability)),
+          negativeProbabilityMean:meanProbability(negativeRows),status:"no-separation"};
+        positiveDecisionThresholds[task]=0.5;
+        continue;
+      }
       byTask[task]={positiveSupport,negativeSupport,selectedThreshold:best.threshold,
+        bestCandidateThreshold:best.threshold,bestCandidatePositiveF2:best.positiveF2,bestCandidateNegativeF1:best.negativeF1,
         precision:best.precision,recall:best.recall,positiveF2:best.positiveF2,negativeRecall:best.negativeRecall,negativeF1:best.negativeF1,
         balancedAccuracy:best.balancedAccuracy,macroF1:best.macroF1,selectionScore:best.selectionScore,
         positiveProbabilityMin:Math.min(...positiveRows.map(row=>row.probability)),

@@ -215,9 +215,10 @@
         "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
       },
       "expectedSourceNoteContains": [
-        "chapter headings corrected",
-        "page numbers removed",
-        "text otherwise unchanged"
+        "158 chapter lines",
+        "promoted to headings",
+        "text otherwise unchanged",
+        "page-number lines"
       ]
     },
     {
@@ -398,9 +399,10 @@
       },
       "expectedSourceNoteContains": [
         "Gutenberg transcription",
-        "upstream transcriber notes omitted",
-        "chapter lines promoted to headings",
-        "index/front matter removed"
+        "upstream transcriber notes are omitted",
+        "chapter lines",
+        "promoted to headings",
+        "front-matter índice removed"
       ]
     },
     {
@@ -580,7 +582,7 @@
         "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
       },
       "expectedYearNoteContains": [
-        "1890 Lisbon printing",
+        "1890 Lisbon Companhia Nacional Editora printing",
         "biographical notice retained"
       ]
     }

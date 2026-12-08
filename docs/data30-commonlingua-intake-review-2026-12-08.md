@@ -257,3 +257,18 @@ Fuentes oficiales:
 5. Checkpoint: almacenamiento remoto cifrado requiere configurar los tres secretos del workflow; sin ellos no se puede afirmar continuidad/restauración.
 
 **Separación de estado:** fuente identificada ≠ licencia admitida ≠ descargada ≠ preparada ≠ entrenada ≠ validada. Solo los eventos de ejecución de cada etapa permiten incrementar esos contadores.
+
+## 14. Integración existente de Common Corpus en Área 2: bloqueo operativo hallado — 2026-12-08
+
+Se inspeccionaron los archivos actuales de Área 2 sin modificarlos:
+
+- `2/scripts/acquire-pleias-common-corpus.mjs` ya implementa un intake específico para Common Corpus, fija el dataset en revisión `307910e4c5d040d6f318e6edf2a2b97849155771`, pagina metadatos, filtra licencias por fila, idioma y Open Culture, y escribe únicamente bajo `2/.private-training-corpus/`. Por defecto permite Public Domain/CC0; la opción de atribución habilita CC-BY-4.0/ODC-By-1.0 con controles explícitos.
+- `2/scripts/inspect-pleias-common-corpus-layout.mjs` y `2/scripts/inspect-pleias-pinned-parquet-shard.mjs` ya inspeccionan el layout y metadatos Parquet con límites de rangos, sin pedir la columna de texto. El shard fijado para el sondeo tiene tamaño 388.062.153 bytes y LFS OID `ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055`.
+- El workflow `.github/workflows/area2-pleias-common-corpus-intake.yml` tiene el job principal deshabilitado explícitamente con `if: false` y una justificación de política de referencia-only del 3 de diciembre.
+- El script de adquisición importa `assertExternalCorpusOperationDisabled` desde Área 1, por lo que la ejecución directa también se detiene antes de adquirir.
+
+**Diagnóstico:** el adaptador técnico existe, pero la ruta de ejecución está bloqueada por dos guardas heredadas. La autorización transversal del propietario en `PROJECT_PERMISSIONS.md` vigente al 6 de diciembre ya permite desarrollo y uso de corpus externos sujeto a derechos individuales; sin embargo, eso no sustituye la revisión de cada fila, la política de licencia ni la custodia de Área 2. Antes de retirar guardas se debe alinear formalmente la política específica de DATA-30 y el workflow con la autorización vigente y el responsable de la carpeta.
+
+**Acción tomada en esta continuación:** solo lectura y documentación en esta rama de investigación; no se modificó `2/`, no se ejecutó el intake, no se descargó texto y no se contó ningún documento nuevo. La corrección operativa de esas guardas queda pendiente de la custodia/handoff de Área 2; no se debe sortear el hard-stop mediante otro script o llamada directa.
+
+**Ruta más rápida una vez resuelta la custodia:** revalidar el manifiesto/licencia por fila, ejecutar el workflow de metadatos ya existente, seleccionar únicamente filas elegibles, ejecutar adquisición privada acotada, verificar hashes y calidad, y conectar el lote validado al pipeline de entrenamiento autorizado.

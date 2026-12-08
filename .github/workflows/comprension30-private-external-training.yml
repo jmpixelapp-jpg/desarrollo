@@ -4,10 +4,18 @@ on:
   workflow_dispatch:
     inputs:
       run_external_training:
-        description: Consume the Area 2 rights-reviewed private package and train the original eight-head model
+        description: Consume a rights-reviewed private narrative package and train the original eight-head model
         required: true
         default: false
         type: boolean
+      source_batch:
+        description: Private source handoff to use for this run
+        required: true
+        default: area2-private-handoff
+        type: choice
+        options:
+          - area2-private-handoff
+          - mcm-cc0-pt-base-v1
 
 permissions:
   contents: read
@@ -33,6 +41,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Acquire pinned MCM CC0 Portuguese narratives into private runner storage
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.source_batch == 'mcm-cc0-pt-base-v1' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          fragments="$RUNNER_TEMP/mcm-cc0-pt-base-v1-fragments.jsonl"
+          sequence="$RUNNER_TEMP/mcm-cc0-pt-base-v1-sequence-manifest.json"
+          node 2/scripts/prepare-mcm-cc0-private-fragments.mjs "$fragments" "$sequence"
+          echo "COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH=$fragments" >> "$GITHUB_ENV"
+          echo "COMPRENSION30_SEQUENCE_MANIFEST_PATH=$sequence" >> "$GITHUB_ENV"
 
       - name: Validate the Area 2 private handoff and checkpoint destination
         shell: bash
@@ -162,6 +181,12 @@ jobs:
           console.log("Las métricas reflejan concordancia con etiquetas débiles, no gold humano.");
           console.log("El texto fuente y los checkpoints permanecen fuera de artefactos públicos.");
           NODE
+
+      - name: Remove temporary MCM source text and sequence manifest
+        if: always() && inputs.source_batch == 'mcm-cc0-pt-base-v1'
+        shell: bash
+        run: |
+          rm -f -- "$RUNNER_TEMP/mcm-cc0-pt-base-v1-fragments.jsonl" "$RUNNER_TEMP/mcm-cc0-pt-base-v1-sequence-manifest.json"
 
       - name: Remove temporary Area 3 package and adapter report
         if: always()

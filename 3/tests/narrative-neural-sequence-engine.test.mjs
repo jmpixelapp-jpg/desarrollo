@@ -464,6 +464,7 @@ test("includes predicted-only classes in macro-F1 while balancing recall over go
   });
   const unseen=holdout.map(item=>item.task==="event"&&item.label==="class-a"
     ? {...item,label:"unseen-class"}:item);
+  const metrics=model.evaluate(holdout);
   const event=model.evaluate(unseen).byTask.event;
   assert.equal(event.byLabel["unseen-class"].support,1);
   assert.equal(event.byLabel["unseen-class"].predicted,0);

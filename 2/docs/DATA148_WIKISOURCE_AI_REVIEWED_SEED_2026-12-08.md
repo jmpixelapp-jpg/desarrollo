@@ -78,7 +78,7 @@ Esta adquisición demuestra que el procedimiento funciona con dos obras reales e
 - Dante Alighieri (1265–1321), obra del XIV secolo.
 - Inferno, Canto I; pageId `1352`, revisionId `3857646`.
 - Página: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_I
-- Fragmento, no obra completa; dominio público; transcripción esperada CC BY-SA 3.0.
+- Fragmento, no obra completa; dominio público; transcripción CC BY-SA 4.0, confirmada por rightsinfo API.
 
 ### Portugués — Os Lusíadas
 - Luís Vaz de Camões (ca. 1524–1580), primera edición de 1572; versión de grafia actualizada.

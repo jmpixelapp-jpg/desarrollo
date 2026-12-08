@@ -1,6 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, correctClassWeightedProbabilities } from "../dist/index.js";
+
+test("restores natural class posteriors after inverse-frequency weighted cross-entropy", () => {
+  // Natural posterior is 80% class-a / 20% class-b. Training weights
+  // (0.5, 2.0) make the weighted optimum appear exactly 50/50.
+  const probabilities = correctClassWeightedProbabilities(
+    ["class-a", "class-b"],
+    [Math.log(0.4), Math.log(0.4)],
+    "event",
+    {"event:class-a": 0.5, "event:class-b": 2.0}
+  );
+  assert.ok(Math.abs(probabilities[0] - 0.8) < 1e-12);
+  assert.ok(Math.abs(probabilities[1] - 0.2) < 1e-12);
+  assert.ok(Math.abs(probabilities.reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
+});
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,

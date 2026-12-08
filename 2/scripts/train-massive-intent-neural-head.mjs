@@ -67,6 +67,18 @@ function seededRandom(seed) {
   };
 }
 
+export function deriveClassWeights(classCounts, exponent = 0.5, maxWeight = 4) {
+  invariant(Array.isArray(classCounts) && classCounts.length >= 2 &&
+    classCounts.every(value => Number.isSafeInteger(value) && value > 0),
+    "se requieren conteos positivos por clase.");
+  invariant(Number.isFinite(exponent) && exponent >= 0 && exponent <= 1 &&
+    Number.isFinite(maxWeight) && maxWeight >= 1, "parámetros de balance inválidos.");
+  const total = classCounts.reduce((sum, value) => sum + value, 0);
+  const raw = classCounts.map(count => Math.min(maxWeight, Math.pow(total / (classCounts.length * count), exponent)));
+  const mean = raw.reduce((sum, value) => sum + value, 0) / raw.length;
+  return raw.map(value => value / mean);
+}
+
 function initializeModel(classCount, seed = 30082026) {
   const rand = seededRandom(seed);
   const embed = new Float32Array(VOCAB_SIZE * EMBEDDING_DIM);
@@ -126,7 +138,7 @@ export function predictIntent(text, model) {
   return { intent: model.intentLabels[best], confidence: output.probabilities[best] };
 }
 
-function trainOne(features, target, model, learningRate) {
+function trainOne(features, target, model, learningRate, sampleWeight = 1) {
   const out = forward(features, model);
   const { embed, w1, b1, w2, b2, classCount } = model;
   const delta2 = out.probabilities;
@@ -222,7 +234,29 @@ function rowFeatures(data, index) {
   return features;
 }
 
-function evaluate(data, model, splitCode, localeCount) {
+
+function evaluateConstantClass(data, splitCode, classCount, locales, intentLabels, predictedClass) {
+  const confusion=Array.from({length:classCount},()=>new Uint32Array(classCount));
+  let examples=0,correct=0;
+  for(let i=0;i<data.labels.length;i+=1){
+    if(data.splits[i]!==splitCode) continue;
+    const actual=data.labels[i];
+    confusion[actual][predictedClass]+=1;
+    examples+=1;
+    if(actual===predictedClass) correct+=1;
+  }
+  let macroF1=0,active=0;
+  const perClass=intentLabels.map((label,c)=>{
+    const tp=confusion[c][c];let fp=0,fn=0,predicted=0;
+    for(let k=0;k<classCount;k+=1){predicted+=confusion[k][c];if(k!==c){fp+=confusion[k][c];fn+=confusion[c][k];}}
+    const support=tp+fn,precision=tp/(tp+fp||1),recall=tp/(support||1);
+    const f1=precision+recall===0?0:2*precision*recall/(precision+recall);
+    if(support>0){macroF1+=f1;active+=1;}
+    return {label,support,predicted,truePositive:tp,precision,recall,f1};
+  });
+  return {examples,accuracy:examples?correct/examples:0,macroF1:active?macroF1/active:0,predictedLabel:intentLabels[predictedClass],perClass};
+}
+\nfunction evaluate(data, model, splitCode, localeCount) {
   const classes = model.classCount;
   const confusion = Array.from({length:classes},()=>new Uint32Array(classes));
   const localeStats = Array.from({length:localeCount},()=>({total:0,correct:0}));
@@ -240,20 +274,23 @@ function evaluate(data, model, splitCode, localeCount) {
     loss-=Math.log(Math.max(out.probabilities[actual],1e-12));
   }
   let macroF1=0, activeClasses=0;
-  for(let c=0;c<classes;c+=1){
+  const perClass = model.intentLabels.map((label,c) => {
     const tp=confusion[c][c];
-    let fp=0,fn=0;
-    for(let k=0;k<classes;k+=1){if(k!==c){fp+=confusion[k][c];fn+=confusion[c][k];}}
-    if(tp+fp+fn>0){
-      const precision=tp/(tp+fp||1);
-      const recall=tp/(tp+fn||1);
-      macroF1+=(precision+recall===0?0:2*precision*recall/(precision+recall));
-      activeClasses+=1;
+    let fp=0,fn=0,predicted=0;
+    for(let k=0;k<classes;k+=1){
+      predicted+=confusion[k][c];
+      if(k!==c){fp+=confusion[k][c];fn+=confusion[c][k];}
     }
-  }
+    const support=tp+fn;
+    const precision=tp/(tp+fp||1);
+    const recall=tp/(support||1);
+    const f1=precision+recall===0?0:2*precision*recall/(precision+recall);
+    if(support>0){macroF1+=f1;activeClasses+=1;}
+    return {label,support,predicted,truePositive:tp,precision,recall,f1};
+  });
   return {
     examples:total, accuracy:total?correct/total:0, macroF1:activeClasses?macroF1/activeClasses:0,
-    crossEntropy:total?loss/total:0,
+    crossEntropy:total?loss/total:0, perClass,
     byLocale:Object.fromEntries(model.locales.map((locale,index)=>[locale,{
       examples:localeStats[index].total,
       accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0
@@ -283,7 +320,7 @@ export async function trainMassiveIntentHead({
     }
     const epochRate=learningRate/Math.sqrt(epoch+1);
     for(const index of trainIndices){
-      trainOne(rowFeatures(data,index),data.labels[index],model,epochRate);
+      trainOne(rowFeatures(data,index),data.labels[index],model,epochRate,classWeights[data.labels[index]]);
     }
     epochsCompleted=epoch+1;
     const validationAtEpoch=evaluate(data,model,1,meta.locales.length);
@@ -293,7 +330,7 @@ export async function trainMassiveIntentHead({
     if(improved){
       bestValidation=validationAtEpoch;
       bestEpoch=epoch+1;
-      bestModel={embed:model.embed.slice(),w1:model.w1.slice(),b1:model.b1.slice(),w2:model.w2.slice(),b2:model.b2.slice(),classCount:model.classCount,locales:meta.locales};
+      bestModel={embed:model.embed.slice(),w1:model.w1.slice(),b1:model.b1.slice(),w2:model.w2.slice(),b2:model.b2.slice(),classCount:model.classCount,locales:meta.locales,intentLabels:meta.intentLabels};
       staleEpochs=0;
     }else{
       staleEpochs+=1;
@@ -304,6 +341,8 @@ export async function trainMassiveIntentHead({
   model=bestModel;
   const validation=bestValidation;
   const test=evaluate(data,model,2,meta.locales.length);
+  const majorityClass=trainClassCounts.indexOf(Math.max(...trainClassCounts));
+  const majorityBaseline=evaluateConstantClass(data,2,model.classCount,model.locales,model.intentLabels,majorityClass);
   const root=resolve(outputRoot);
   await mkdir(root,{recursive:true,mode:0o700});
   const realRoot=await realpath(root);
@@ -326,7 +365,7 @@ export async function trainMassiveIntentHead({
     attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
     trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
     localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:28,
-    sourceSplits:meta.counts,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
+    sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
     limitations:["auxiliary intent classification only","not a narrative comprehension model","experimental one-hidden-layer baseline","no slot head trained in this run"]

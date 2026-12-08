@@ -118,7 +118,7 @@ const configs=[
 const candidates=[];let selected;
 for(const config of configs){
   const trainedCandidate=NarrativeNeuralSequenceEngine.train(training,config);
-  const thresholdCalibration=trainedCandidate.calibratePositiveDecisionThresholds(calibrationSupported,{beta:2,minPositiveSupport:5});
+  const thresholdCalibration=trainedCandidate.calibratePositiveDecisionThresholds(calibrationSupported,{minPositiveSupport:5});
   const candidate=thresholdCalibration.engine;
   const metrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
@@ -168,7 +168,7 @@ const report={
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"harmonic-mean-macro-balanced-accuracy-and-macro-F1; balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
-  positiveThresholdCalibration:{beta:selected.thresholdCalibration.report.beta,minPositiveSupport:selected.thresholdCalibration.report.minPositiveSupport,byTask:selected.thresholdCalibration.report.byTask,thresholds:model.training.positiveDecisionThresholds},
+  positiveThresholdCalibration:{objective:selected.thresholdCalibration.report.objective,minPositiveSupport:selected.thresholdCalibration.report.minPositiveSupport,byTask:selected.thresholdCalibration.report.byTask,thresholds:model.training.positiveDecisionThresholds},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant,positiveThresholdCalibration:x.thresholdCalibration.report})),
   calibrationAccuracyWeakLabels:calibrationMetrics.accuracy,calibrationByTaskWeakLabels:calibrationMetrics.byTask,

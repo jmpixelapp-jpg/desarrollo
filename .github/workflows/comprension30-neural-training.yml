@@ -22,6 +22,23 @@ on:
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "2/data/original-written-corpus-30/**"
+      - "2/data/external-litbank/**"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-calibration-scoring.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-calibration-scoring.test.mjs"
+      - "3/tests/narrative-neural-private-storage.test.mjs"
+      - "3/tests/prepare-litbank-neural-package.test.mjs"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/prepare-litbank-neural-package.mjs"
+      - "3/scripts/narrative-neural-private-storage.mjs"
+      - "3/scripts/evaluate-litbank-sample.mjs"
+      - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
 
 permissions:

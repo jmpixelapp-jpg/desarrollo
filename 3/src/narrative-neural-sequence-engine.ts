@@ -679,7 +679,7 @@ export class NarrativeNeuralSequenceEngine {
       const negativeSupport = rows.length - positiveSupport;
       if (rows.length === 0) {
         selectedThresholds[task] = 0.5;
-        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,bestCandidateThreshold:0.5,bestCandidatePositiveF2:0,bestCandidateNegativeF1:0,precision:0,recall:0,
+        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,bestCandidateThreshold:0.5,bestCandidatePositiveF2:0,bestCandidateNegativeF1:0,precision:0,recall:0,positiveF2:0,
           negativeRecall:0,negativeF1:0,balancedAccuracy:0,macroF1:0,selectionScore:0,
           positiveProbabilityMin:0,positiveProbabilityMax:0,positiveProbabilityMean:0,
           negativeProbabilityMin:0,negativeProbabilityMax:0,negativeProbabilityMean:0,status:"no-positive-class" };
@@ -835,6 +835,37 @@ export class NarrativeNeuralSequenceEngine {
     const memoryState=this.advanceMemory(text,language,variant,previousState);
     return Object.freeze({prediction:this.predictFromMemoryState(task,memoryState,threshold),memoryState});
   }
+
+  /**
+   * Ejecuta las ocho cabezas sobre un único estado recurrente compartido.
+   * Evita recorrer ocho veces el mismo capítulo y devuelve memoria reutilizable
+   * para el siguiente capítulo de la misma obra.
+   */
+  predictAllForDocument(text:string,language:string,variant:string|undefined,threshold=0.55,
+    previousState?:NarrativeNeuralSequenceMemoryState):Readonly<{
+      predictions:Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>;
+      memoryState?:NarrativeNeuralSequenceMemoryState;
+    }>{
+    invariant(typeof text==="string"&&text.trim().length>0&&
+      text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de inferencia vacío o demasiado largo.");
+    invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
+    const heads=this.#artifact.heads;
+    const predictions={} as Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>;
+    if(!variant||!this.supportsLanguageVariant(language,variant)){
+      for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+        invariant(heads[task],"No existe cabeza entrenada para "+task+".");
+        predictions[task]=Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),
+          modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
+      }
+      return Object.freeze({predictions:Object.freeze(predictions)});
+    }
+    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      predictions[task]=this.predictFromMemoryState(task,memoryState,threshold);
+    }
+    return Object.freeze({predictions:Object.freeze(predictions),memoryState});
+  }
+
 
   predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
     threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequencePrediction{

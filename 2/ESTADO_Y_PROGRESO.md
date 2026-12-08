@@ -1,3 +1,10 @@
+## 2026-12-08 — DATA-188: consumidor de pares y entrenamiento auxiliar
+
+- Validación de frontera añadida para Aya/OASST1: fuente/revisión/licencia/atribución exactas, prompt y completion coherentes, review-status OASST1 y ausencia de IDs/PII persistentes.
+- Se habilitó entrenamiento privado separado de perfiles de n-gramas de caracteres 2–4. Los workflows conservan únicamente el reporte agregado y eliminan los pares y perfiles temporales.
+- CI de los jobs nuevos pendiente; no se declara aún entrenamiento completado. Este prototipo no es neuronal ni semántico y no entra en RUNTIME-30.
+- Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
+
 ## 2026-12-07 — DATA-186: OASST1 agregado para medir los cuatro idiomas faltantes
 
 - Fuente fijada Apache-2.0, train Parquet únicamente (84.437 filas declaradas), parser de conversaciones, filtro de review/deleted/synthetic, PII labels transitorios, email/teléfono y exclusión de user_id/IDs persistentes.

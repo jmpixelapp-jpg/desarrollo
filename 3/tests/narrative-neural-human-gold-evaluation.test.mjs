@@ -1,0 +1,134 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  evaluateNarrativeNeuralAgainstIndependentHumanGold,
+  NarrativeNeuralSequenceEngine,
+  NARRATIVE_NEURAL_SEQUENCE_TASKS
+} from "../dist/index.js";
+
+function example(id, task, label, split, workId) {
+  return {
+    id, task, text: "A character remembers the event and explains why it happened: " + id,
+    label, language: "en", variant: "en-US",
+    provenance: {
+      origin: "project-original", sourceId: "gold-fixture-source", workId,
+      release: "fixture-1", licenseId: "project-created-internal", rightsVerified: true,
+      purpose: split === "train" ? "training" : "evaluation",
+      split
+    }
+  };
+}
+
+function trainedEngine() {
+  const training = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
+    example("train-" + task + "-a", task, "class-a", "train", "train-work-" + task + "-a"),
+    example("train-" + task + "-b", task, "class-b", "train", "train-work-" + task + "-b")
+  ]);
+  return NarrativeNeuralSequenceEngine.train(training, {
+    tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 731
+  });
+}
+
+function annotationPair(a, b) {
+  return [
+    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: a },
+    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: b }
+  ];
+}
+
+test("runs the actual engine against two independent human annotations and reports agreement", () => {
+  const engine = trainedEngine();
+  const records = [{
+    documentId: "gold-doc-1",
+    example: example("gold-1", "event", "class-a", "test", "gold-work-1"),
+    annotations: annotationPair("class-a", "class-a")
+  }];
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
+  assert.equal(report.goldEvaluation, true);
+  assert.equal(report.productionEligible, false);
+  assert.equal(report.submittedRecords, 1);
+  assert.equal(report.acceptedRecords, 1);
+  assert.equal(report.engineMetrics.examples, 1);
+  assert.equal(report.agreementByTask.event.observedAgreement, 1);
+  assert.equal(report.agreementByTask.event.cohenKappa, null);
+});
+
+test("excludes unresolved disagreements and accepts a separately adjudicated disagreement", () => {
+  const engine = trainedEngine();
+  const records = [
+    {
+      documentId: "gold-doc-consensus",
+      example: example("gold-consensus", "event", "class-a", "test", "gold-work-consensus"),
+      annotations: annotationPair("class-a", "class-a")
+    },
+    {
+      documentId: "gold-doc-adjudicated",
+      example: example("gold-adjudicated", "event", "class-a", "test", "gold-work-adjudicated"),
+      annotations: annotationPair("class-a", "class-b"),
+      adjudication: {
+        adjudicatorId: "reviewer-c", adjudicatorType: "human",
+        decision: "class-a", rationale: "The source span explicitly states the event."
+      }
+    },
+    {
+      documentId: "gold-doc-unresolved",
+      example: example("gold-unresolved", "event", "class-a", "test", "gold-work-unresolved"),
+      annotations: annotationPair("class-a", "class-b")
+    }
+  ];
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
+  assert.equal(report.acceptedRecords, 2);
+  assert.equal(report.adjudicatedDisagreements, 1);
+  assert.equal(report.unresolvedDisagreements, 1);
+  assert.equal(report.excludedRecords, 1);
+  assert.equal(report.engineMetrics.examples, 2);
+  assert.equal(report.agreementByTask.event.examples, 3);
+  assert.ok(report.agreementByTask.event.cohenKappa !== null);
+});
+
+test("rejects synthetic data, non-independent annotators, duplicate documents and train leakage", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-doc",
+    example: example("gold-example", "event", "class-a", "test", "gold-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, example: {
+      ...base.example,
+      provenance: { ...base.example.provenance, origin: "synthetic-test" }
+    }
+  }]), /sintéticos/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: [
+      base.annotations[0],
+      { ...base.annotations[1], annotatorId: "reviewer-a" }
+    ]
+  }]), /personas distintas/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [base, base]), /duplicado/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    example: example("gold-leak", "event", "class-a", "train", "train-work-event-a")
+  }]), /test\/evaluation/u);
+});
+
+test("requires a third human adjudicator and forbids inventing an unannotated label", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-doc-adjudication",
+    example: example("gold-adjudication", "event", "class-a", "test", "gold-work-adjudication"),
+    annotations: annotationPair("class-a", "class-b")
+  };
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, adjudication: {
+      adjudicatorId: "reviewer-a", adjudicatorType: "human",
+      decision: "class-a", rationale: "Duplicate reviewer."
+    }
+  }]), /tercera persona/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-c", rationale: "Unsupported third label."
+    }
+  }]), /no puede inventar/u);
+});

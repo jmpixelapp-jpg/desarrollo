@@ -132,7 +132,7 @@ export function buildNeuralCorpusPlans(records, {
   const plans = [];
   for (const [languageTag, bucket] of [...candidatesByTag.entries()].sort(([a], [b]) => compareText(a, b))) {
     const baseLanguage = targetByTag.get(languageTag).baseLanguage;
-    const ordered = [...bucket.values()].sort((a, b) => a.normalizedHash.localeCompare(b.normalizedHash));
+    const ordered = [...bucket.values()].sort((a, b) => compareText(a.normalizedHash, b.normalizedHash));
     const trainingDocuments = [];
     const evaluationDocuments = [];
     let selectedCodePoints = 0;
@@ -175,6 +175,8 @@ export function buildNeuralCorpusPlans(records, {
     duplicateTexts,
     acceptedInputRecords: records.length - rejectedRecords,
     representedLanguageTags: Object.freeze(plans.map(plan => plan.languageTag)),
+    targetLanguageTags: Object.freeze([...targetByTag.keys()].sort(compareText)),
+    missingLanguageTags: Object.freeze([...targetByTag.keys()].filter(tag => !plans.some(plan => plan.languageTag === tag)).sort(compareText)),
     representedBaseLanguages: Object.freeze([...new Set(plans.map(plan => plan.baseLanguage))].sort())
   });
 }
@@ -441,8 +443,12 @@ export async function main(argv = process.argv.slice(2)) {
     inputRecordCount: records.length,
     rejectedRecords: result.prepared.rejectedRecords,
     duplicateTextsExcluded: result.prepared.duplicateTexts,
+    targetLanguageTagCount: result.prepared.targetLanguageTags.length,
     trainedLanguageTagCount: result.models.length,
+    languageTagCoveragePercent: result.prepared.targetLanguageTags.length
+      ? Number((result.models.length / result.prepared.targetLanguageTags.length * 100).toFixed(2)) : 0,
     trainedLanguageTags: result.prepared.representedLanguageTags,
+    missingLanguageTags: result.prepared.missingLanguageTags,
     representedBaseLanguages: result.prepared.representedBaseLanguages,
     languageReports,
     nextLimitations: [

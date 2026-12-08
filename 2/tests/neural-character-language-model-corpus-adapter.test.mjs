@@ -32,10 +32,11 @@ const receipt = () => ({
   data30InventoryEffect: "none", productRuntimeEffect: "none", gateEffect: "none"
 });
 const targets = { no: ["nb-NO", "nn-NO"] };
+const verifiedLocales = [{ languageTag: "nb-NO", baseLanguage: "no", datasetId, datasetUrl, license: "CC0-1.0", release: "v27.0" }];
 
 test("maps only verified CC0 Common Voice sentences into train-only neural documents", () => {
   const rows = [row(1, "Dette er en setning."), row(2, "Her er en annen setning.")];
-  const result = adaptCommonVoicePreparedRecords(rows, receipt(), targets);
+  const result = adaptCommonVoicePreparedRecords(rows, receipt(), targets, verifiedLocales);
   assert.equal(result.documents.length, 2);
   assert.ok(result.documents.every(item => item.sourceId === "mozilla-common-voice" &&
     item.split === "train" && item.language === "no" && item.variant === "nb-NO" &&
@@ -51,21 +52,21 @@ test("rejects implicit regional tags, text checksum changes and audio metadata",
   assert.throws(() => adaptCommonVoicePreparedRecords([implicit], {
     ...receipt(), acceptedDocuments: 1, languageTagCounts: { "nb-NO": 1 },
     sourceFiles: [{ ...sourceFile(), eligibleSentences: 1 }]
-  }, targets), /locale explícito/u);
+  }, targets, verifiedLocales), /locale explícito/u);
 
   const changed = row(1, "Dette er en setning.");
   changed.text = "Dette er endret.";
   assert.throws(() => adaptCommonVoicePreparedRecords([changed], {
     ...receipt(), acceptedDocuments: 1, languageTagCounts: { "nb-NO": 1 },
     sourceFiles: [{ ...sourceFile(), eligibleSentences: 1 }]
-  }, targets), /SHA-256/u);
+  }, targets, verifiedLocales), /SHA-256/u);
 
   const withAudio = row(1, "Dette er en setning.");
   withAudio.audioIncluded = true;
   assert.throws(() => adaptCommonVoicePreparedRecords([withAudio], {
     ...receipt(), acceptedDocuments: 1, languageTagCounts: { "nb-NO": 1 },
     sourceFiles: [{ ...sourceFile(), eligibleSentences: 1 }]
-  }, targets), /privacidad/u);
+  }, targets, verifiedLocales), /privacidad/u);
 });
 
 test("rejects a regional tag outside the exact 97-tag target catalog", () => {

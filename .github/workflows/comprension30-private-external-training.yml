@@ -250,6 +250,6 @@ jobs:
         shell: bash
         run: |
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Area 2 source text and sequence manifest remain under Area 2 custody." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source records, rights manifests and sequence manifests are processed only in Area 2 private custody; temporary acquired text is removed from the runner workspace after execution." >> "$GITHUB_STEP_SUMMARY"
           echo "- Area 3 checkpoints and detailed report are retained only in the configured private directory outside the repository." >> "$GITHUB_STEP_SUMMARY"
           echo "- No corpus text, excerpts, source manifests or model weights are uploaded as workflow artifacts." >> "$GITHUB_STEP_SUMMARY"

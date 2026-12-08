@@ -22,7 +22,7 @@ jobs:
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:
-      COMPRENSION30_AREA2_SOURCE_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_SOURCE_JSONL_PATH }}
+      COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH }}
       COMPRENSION30_SEQUENCE_MANIFEST_PATH: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_PATH }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
     steps:
@@ -38,10 +38,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$COMPRENSION30_AREA2_SOURCE_JSONL_PATH"
+          test -n "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
           test -n "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           test -n "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
-          test -f "$COMPRENSION30_AREA2_SOURCE_JSONL_PATH"
+          test -f "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
           test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
 
@@ -53,15 +53,15 @@ jobs:
         working-directory: 3
         run: npm test
 
-      - name: Convert the Area 2 rights-reviewed handoff into the strict narrative package
+      - name: Convert DATA-30 reviewed fragments from any approved source into the strict eight-task narrative package
         shell: bash
         run: |
           set -euo pipefail
           package_dir="$RUNNER_TEMP/comprension30-external"
           mkdir -p "$package_dir"
           chmod 700 "$package_dir"
-          node 3/scripts/prepare-narrative-neural-external-package.mjs \
-            "$COMPRENSION30_AREA2_SOURCE_JSONL_PATH" \
+          node 3/scripts/prepare-narrative-neural-reviewed-fragments.mjs \
+            "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH" \
             "$COMPRENSION30_SEQUENCE_MANIFEST_PATH" \
             "$package_dir/narrative-package.jsonl" \
             "$package_dir/adapter-report.json"

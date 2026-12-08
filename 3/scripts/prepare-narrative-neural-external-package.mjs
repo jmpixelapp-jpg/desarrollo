@@ -235,6 +235,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     const workReview = {
       status: "approved",
       reviewerReference: source.rightsReview.reviewerReference,
+      reviewerType: "assistant-ai",
       reviewedAt: dateOnly(source.rightsReview.reviewedAt),
       method: "DATA-148-assistant-ai-evidence-review",
       assurance: "assistant-ai-reviewed-not-human-or-legal-certification",

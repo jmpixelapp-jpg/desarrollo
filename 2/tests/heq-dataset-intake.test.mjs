@@ -56,7 +56,7 @@ test("HeQ preparation preserves CC-BY attribution and passes the private trainin
 });
 
 test("HeQ parser rejects a changed revision, schema or source URL", () => {
-  assert.throws(() => parseHeqDatasetRows(payload, { datasetVersion: "v1.1", sourceRevision: "abc" }), /revision completa/u);
+  assert.throws(() => parseHeqDatasetRows(payload, { datasetVersion: "v1.1", sourceRevision: "abc" }), /revisión completa/u);
   assert.throws(() => parseHeqDatasetRows({ version: "v1.0", data: [] }, { datasetVersion: REVISION, sourceRevision: REVISION }), /JSON train v1.1/u);
   assert.throws(() => parseHeqDatasetRows(payload, { datasetVersion: REVISION, sourceRevision: REVISION, sourceUrl: "https://example.org/heq.json" }), /URL raw HTTPS exacta/u);
 });

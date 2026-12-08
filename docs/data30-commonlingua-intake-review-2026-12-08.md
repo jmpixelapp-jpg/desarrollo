@@ -463,3 +463,13 @@ Se aplicó la corrección en la rama de entrenamiento RUNTIME-30 (commit 4c794f8
 La corrección está propuesta de forma aislada en PR #513 (stack sobre PR #505): https://github.com/jmpixelapp-jpg/desarrollo/pull/513. También se aplicó directamente a la rama de PR #505 para que sus workflows completos puedan validarla. En el momento de esta nota aún no se había observado un resultado terminal de CI para el nuevo commit; no se declara que las tres pruebas estén corregidas hasta que el workflow lo confirme.
 
 El entrenamiento RUNTIME-30 run 47969112719 seguía ejecutando el paso de adquisición/entrenamiento; no había artefactos públicos y el paso final de limpieza aún estaba pendiente. No se declara checkpoint persistente ni entrenamiento terminado. Carpeta 2 continúa protegida y sin cambios.
+
+
+## 26. Verificación paralela de COMPRENSIÓN-30 y adaptador Japanese-PD — 2026-12-08
+
+Se revisaron también los checks de PR #506 y PR #512 para mantener el trabajo paralelo:
+
+- PR #506 (CoNSSA/TextGrid, integración COMPRENSIÓN-30): build TypeScript y pruebas de Área 3 SUCCESS; contrato compartido Áreas 1–2–3 SUCCESS; integración productores Folder 2 → consumidores Folder 3 SUCCESS. Los dos audits de derechos/bytes exactos permanecen SKIPPED, por lo que no se afirma que el corpus CoNSSA o StorySparkQA haya sido adquirido ni entrenado. Esta PR sigue siendo infraestructura y fixtures; no demuestra comprensión narrativa real.
+- PR #512 (adaptador streaming Japanese-PD): tests del adaptador Parquet SUCCESS; QA RUNTIME-30 Ubuntu/macOS/Windows SUCCESS; corpus preflight SUCCESS; contrato compartido SUCCESS. El adaptador sigue sin descargar el shard grande, sin admitir filas a la allowlist y sin alimentar al trainer. El SHA completo de revisión y la revisión OCR/derechos siguen siendo bloqueantes.
+
+Estas verificaciones paralelas no modifican ni autorizan cambios en la carpeta 2. El foco inmediato continúa siendo terminar la ejecución de entrenamiento de PR #505 y comprobar el nuevo QA de Área 1 con la corrección de abstención del parser.

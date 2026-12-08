@@ -92,7 +92,7 @@ function splitLongBlock(block, maxCodePoints = 1800) {
   if (current) flush();
   return result;
 }
-function extractNarrativeSpans(text) {
+export function extractNarrativeSpans(text) {
   const spans = [];
   const blocks = [...text.matchAll(/\S[\s\S]*?(?=(?:\r?\n){2,}|$)/gu)];
   for (const match of blocks) {

@@ -79,6 +79,8 @@ export interface NarrativeNeuralDocumentPredictionReport {
   readonly modelVersion: string;
   readonly predictions: Readonly<Record<NarrativeNeuralTask, NarrativeNeuralSequencePrediction>>;
   readonly memoryState?: NarrativeNeuralSequenceMemoryState;
+  readonly evidenceWindows?: number;
+  readonly aggregation?: "global-plus-window-max-v1";
   readonly abstainedCount: number;
   readonly productionEligible: false;
   readonly limitations: readonly string[];
@@ -129,6 +131,7 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
     modelVersion: "sequence-" + input.engine.exportArtifact().version,
     predictions,
     ...(batch.memoryState ? { memoryState: batch.memoryState } : {}),
+    ...(batch.evidenceWindows===undefined?{}:{evidenceWindows:batch.evidenceWindows,aggregation:batch.aggregation}),
     abstainedCount: Object.values(predictions).filter(prediction => prediction.abstained).length,
     productionEligible: false as const,
     limitations: Object.freeze([

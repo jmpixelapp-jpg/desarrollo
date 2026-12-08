@@ -144,3 +144,13 @@ test("calibration stratification is deterministic when original text is unavaila
   }));
   assert.deepEqual(rebalanceArea2OriginalWritingSplits(docs),rebalanceArea2OriginalWritingSplits(docs));
 });
+
+
+test("dialogue weak labels require speech structure, attribution, or an exchange rather than any incidental quote",()=>{
+  assert.equal(hasNarrativeWeakSignal("dialogue","Mara saw the word “danger” painted on the wall."),false);
+  assert.equal(hasNarrativeWeakSignal("dialogue","The sign read: “Keep the gate closed.”"),false);
+  assert.equal(hasNarrativeWeakSignal("dialogue","“Leave now,” she said."),true);
+  assert.equal(hasNarrativeWeakSignal("dialogue","He replied, “I will return before dawn.”"),true);
+  assert.equal(hasNarrativeWeakSignal("dialogue","“Where are you going?”\\n“I am going home.”"),true);
+  assert.equal(hasNarrativeWeakSignal("dialogue","「あなたは戻りますか？」花子が尋ねた。"),true);
+});

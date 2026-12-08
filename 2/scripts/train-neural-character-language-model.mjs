@@ -61,6 +61,45 @@ for (const [label, documents] of [["train", ownedTraining], ["test", heldOut]]) 
   }
 }
 
+let tatoebaDocuments = [];
+let tatoebaMetadata = null;
+const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
+const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+if (tatoebaPreparedPath || tatoebaReportPath) {
+  if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  if (receipt.datasetVersion !== "2026-12-08" || receipt.license !== "CC0-1.0" ||
+      receipt.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+      receipt.acceptedDocuments !== 86954 || receipt.sourceTextIncludedInReport !== false) {
+    throw new Error("El recibo Tatoeba no coincide con la exportación CC0 aprobada y fijada del 2026-12-08.");
+  }
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
+  if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
+  const seenTatoeba = new Set();
+  for (const item of rows) {
+    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== "2026-12-08" ||
+        item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
+        item.languageTagWasExplicit !== false || !/^https:\/\//u.test(item.sourceUrl) ||
+        typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
+        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
+      throw new Error("Registro Tatoeba no cumple CC0, integridad, procedencia o mapeo base exacto.");
+    }
+    if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
+    seenTatoeba.add(item.documentId);
+    tatoebaDocuments.push({
+      text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
+      documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 2
+    });
+  }
+  tatoebaMetadata = {
+    datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
+    sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
+    languageCount: new Set(rows.map(item => item.baseLanguage)).size
+  };
+}
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -81,7 +120,7 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...externalDocuments];
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 const model = trainNeuralCharacterLanguageModel(trainingDocuments, {
   maxVocabulary: 512, embeddingSize: 8, hiddenSize: 16, epochs: 2,
@@ -108,7 +147,7 @@ const report = {
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,
   projectOriginalTrainingDocuments: ownedTraining.length,
-  externalTrainingExamples: externalExamples.length,
+  externalTrainingExamples: externalExamples.length,\n  tatoebaTrainingDocuments: tatoebaDocuments.length,\n  tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,\n  tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,\n  tatoebaLicense: tatoebaMetadata?.license ?? null,\n  tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set(externalDocuments.map(item => item.sourceId))].length,
   evaluationDocuments: heldOut.length,

@@ -52,6 +52,12 @@ for(const shard of shards){
 }
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
+// Keep the original development class prior before rare-positive rebalancing.
+// Calibration and test partitions are deliberately excluded from this prior.
+const projectOriginalTrainingPrior=docs
+  .filter(doc=>doc.partition==="development")
+  .flatMap(annotateArea2OriginalWriting);
+if(projectOriginalTrainingPrior.length===0)throw new Error("DATA-77 no contiene referencia original de prevalencia para calibración.");
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
@@ -68,7 +74,11 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{
+  windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal,
+  // externalExamples have passed validateNarrativeNeuralRightsReviewedExternalPackage above.
+  includeRightsReviewedExternal:externalExamples.length>0
+});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const trainingWorks=new Set(training.map(x=>x.provenance.workId));
 const calibrationWorks=new Set(calibration.map(x=>x.provenance.workId));
@@ -149,7 +159,10 @@ const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
-  const calibratedCandidate=candidate.calibrateDecisionThresholds(calibrationSupported);
+  const calibratedCandidate=candidate.calibrateDecisionThresholds(
+    calibrationSupported,
+    projectOriginalTrainingPrior
+  );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
@@ -278,6 +291,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
+  calibrationPriorSource:"unrebalanced DATA-77 source-development partition only; source-manifest validation and test excluded",
   decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},

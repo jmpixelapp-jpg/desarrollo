@@ -93,7 +93,7 @@ const generationChecks = ["es", "en", "ar", "ja"].map(language => {
   return {
     language,
     trained: Boolean(source),
-    generated: source ? Array.from(generateNeuralCharacterText(model, source.text.slice(0, 24), {
+    generated: source ? Array.from(generateNeuralCharacterText(model, Array.from(source.text).slice(0, 24).join(""), {
       maxCharacters: 48, temperature: 0.85, seed: 30120826
     })).length > 24 : false
   };

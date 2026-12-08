@@ -69,8 +69,10 @@ export async function downloadPinnedHeqJson({ fetchImpl = globalThis.fetch } = {
   }
   const declaredHeader = response.headers?.get?.("content-length");
   const declared = declaredHeader === null || declaredHeader === undefined ? null : Number(declaredHeader);
-  if (declared !== null && (!Number.isSafeInteger(declared) || declared !== HEQ_TRAIN_FILE_BYTES)) {
-    fail("Content-Length no coincide con el tamaño fijado.");
+  // Content-Length may describe the compressed transfer representation; the
+  // decoded body is pinned by exact byte count and SHA-256 below.
+  if (declared !== null && (!Number.isSafeInteger(declared) || declared <= 0 || declared > MAX_DOWNLOAD_BYTES)) {
+    fail("Content-Length está fuera del límite seguro de descarga.");
   }
   const bytes = Buffer.from(await response.arrayBuffer());
   if (!bytes.length || bytes.length > MAX_DOWNLOAD_BYTES || bytes.length !== HEQ_TRAIN_FILE_BYTES) {

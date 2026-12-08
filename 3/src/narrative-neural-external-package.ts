@@ -22,7 +22,12 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
       readonly commercialUse: boolean;
       readonly redistribution: boolean;
     };
-    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string; readonly method: string };
+    readonly privacyReview: {
+      readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string;
+      readonly evidenceUrl: string; readonly method: string;
+      readonly assurance?: string; readonly confidence?: string; readonly reviewBasis?: string;
+      readonly screening?: Readonly<Record<string, unknown>>;
+    };
     readonly retention: string;
     readonly accessControl: string;
     readonly attributionRequired: boolean;
@@ -43,14 +48,18 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly layer: "text" | "underlying-work" | "edition" | "translation" | "transcription" | "dataset" | "compilation" | "metadata" | "annotation";
   readonly licenseId: string;
   readonly evidenceUrl: string;
-  /** Independent human/legal review when this rights layer requires an attestation. */
+  /** Rights-review attestation; assistant review is not independent human/legal certification. */
   readonly rightsReview?: {
     readonly status: "approved";
     readonly reviewerReference: string;
+    readonly reviewerType?: string;
     readonly reviewedAt: string;
     readonly method: string;
     readonly jurisdiction: string;
     readonly evidenceUrl: string;
+    readonly assurance?: string;
+    readonly confidence?: string;
+    readonly reviewBasis?: string;
   };
   /** Exact platform metadata pin for a source-issued transcription license. */
   readonly platformVerification?: {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   classifyExternalLicense, parseAyaDatasetRows, prepareExternalTrainingRecords
 } from "../scripts/prepare-external-training-corpus.mjs";
-import { assertArea2ExternalDatasetAllowed } from "../scripts/external-training-source-policy.mjs";
+import { assertArea2ExternalDatasetAllowed, assertArea2AyaPreparedRecords } from "../scripts/external-training-source-policy.mjs";
 
 const REVISION = "476abc28e9c61b77c600bd5239a3d007c583887d";
 const catalog = {
@@ -72,6 +72,8 @@ test("Aya parser preserves prompt/completion pairs and exact base language codes
   assert.equal(prepared.accepted[1].languageTagWasExplicit, false);
   assert.equal(prepared.report.explicitRegionalVariantDocuments, 0);
   assert.equal(prepared.report.baseLanguageFallbackDocuments, 2);
+  assert.equal(assertArea2AyaPreparedRecords(prepared.accepted), true);
+  assert.throws(() => assertArea2AyaPreparedRecords([{ ...prepared.accepted[0], text: "prompt only" }]), /pinned Apache-2.0 instruction-pair contract/u);
 });
 
 test("Aya rejects unsupported language codes, missing pair fields, and unrecognized annotation types", () => {

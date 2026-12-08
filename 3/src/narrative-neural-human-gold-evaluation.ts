@@ -140,11 +140,6 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const modelLabels = trainedLabels[record.example.task]?.labels ?? [];
     invariant(modelLabels.includes(left.label) && modelLabels.includes(right.label),
       "El gold contiene una clase que no existe en la cabeza entrenada de la tarea.");
-    const pair = [left.annotatorId, right.annotatorId].sort().join("\u0000");
-    invariant(!annotatorPairs.has(record.documentId + "\u0000" + pair),
-      "Par de anotadores duplicado para el mismo documento.");
-    annotatorPairs.add(record.documentId + "\u0000" + pair);
-
     const submittedTasks = submittedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
     submittedTasks.add(record.example.task);
     submittedTasksByDocument.set(record.documentId, submittedTasks);

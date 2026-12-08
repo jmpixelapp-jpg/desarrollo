@@ -5,6 +5,7 @@
  * domain work and CC transcription layers, and emits positive cue examples
  * only. It does not infer negative labels or claim human/gold annotations.
  */
+import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +16,6 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const AREA_ROOT = resolve(HERE, "..");
 const PRIVATE_ROOT = resolve(AREA_ROOT, ".private-training-corpus");
 const RIGHTS_EVIDENCE_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/2/docs/DATA_188_NEURAL_TRAINING_FEED_CONTRACT.md";
-const ATTRIBUTION_LICENSES = new Set(["CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const PERMISSIONS = Object.freeze({
   download: true, storage: true, processing: true, training: true,
   evaluation: true, commercialUse: true, redistribution: false
@@ -24,38 +24,39 @@ const MAX_PER_TASK_PER_PAGE = 40;
 const TASKS = Object.freeze(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"]);
 const RULES = Object.freeze({
   es: Object.freeze({
-    character: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:don|doña|señor|señora|dijo|respondió|preguntó|susurró|contestó|exclamó|murmuró)(?![\\p{L}\\p{M}\\p{N}])`,
-    memory: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:recordó|recordaba|recuerda|recordar|memoria|evocó|evocaba|rememoró|se acordó|se acordaba|olvidó|olvidaba|recuerdo)(?![\\p{L}\\p{M}\\p{N}])`,
-    event: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:llegó|llegaron|salió|salieron|abrió|abrieron|cerró|cerraron|encontró|encontraron|perdió|entró|regresó|volvió|comenzó|cambió|descubrió|decidió|esperó|cayó|levantó|partió)(?![\\p{L}\\p{M}\\p{N}])`,
-    dialogue: String.raw`«[^»\\n]{3,240}»|„[^“\\n]{3,240}“|“[^”\\n]{3,240}”|"[^"\\n]{3,240}"|^[ \\t]*—[^\\n]{3,240}`,
-    reference: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:él|ella|ellos|ellas|lo|la|le|les|su|sus|este|esta|ese|esa|aquel|aquella)(?![\\p{L}\\p{M}\\p{N}])`,
-    temporal: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:ayer|hoy|mañana|anoche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|al día siguiente|entonces)(?![\\p{L}\\p{M}\\p{N}])`,
-    causal: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:porque|por eso|por lo tanto|por consiguiente|a causa de|como consecuencia|ya que|debido a|pues|por esta razón|lo que llevó a)(?![\\p{L}\\p{M}\\p{N}])`,
-    coherence: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:sin embargo|aunque|mientras|mientras tanto|al mismo tiempo|aun así|no obstante|por el contrario|más tarde|posteriormente|por otro lado|primero|después|luego|finalmente|además)(?![\\p{L}\\p{M}\\p{N}])`
+    character: String.raw`(?<![\p{L}\p{M}\p{N}])(?:don|doña|señor|señora|dijo|respondió|preguntó|susurró|contestó|exclamó|murmuró)(?![\p{L}\p{M}\p{N}])`,
+    memory: String.raw`(?<![\p{L}\p{M}\p{N}])(?:recordó|recordaba|recuerda|recordar|memoria|evocó|evocaba|rememoró|se acordó|se acordaba|olvidó|olvidaba|recuerdo)(?![\p{L}\p{M}\p{N}])`,
+    event: String.raw`(?<![\p{L}\p{M}\p{N}])(?:llegó|llegaron|salió|salieron|abrió|abrieron|cerró|cerraron|encontró|encontraron|perdió|entró|regresó|volvió|comenzó|cambió|descubrió|decidió|esperó|cayó|levantó|partió)(?![\p{L}\p{M}\p{N}])`,
+    dialogue: String.raw`«[^»\n]{3,240}»|„[^“\n]{3,240}“|“[^”\n]{3,240}”|"[^"\n]{3,240}"|^[ \t]*—[^\n]{3,240}`,
+    reference: String.raw`(?<![\p{L}\p{M}\p{N}])(?:él|ella|ellos|ellas|lo|la|le|les|su|sus|este|esta|ese|esa|aquel|aquella)(?![\p{L}\p{M}\p{N}])`,
+    temporal: String.raw`(?<![\p{L}\p{M}\p{N}])(?:ayer|hoy|mañana|anoche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|al día siguiente|entonces)(?![\p{L}\p{M}\p{N}])`,
+    causal: String.raw`(?<![\p{L}\p{M}\p{N}])(?:porque|por eso|por lo tanto|por consiguiente|a causa de|como consecuencia|ya que|debido a|pues|por esta razón|lo que llevó a)(?![\p{L}\p{M}\p{N}])`,
+    coherence: String.raw`(?<![\p{L}\p{M}\p{N}])(?:sin embargo|aunque|mientras|mientras tanto|al mismo tiempo|aun así|no obstante|por el contrario|más tarde|posteriormente|por otro lado|primero|después|luego|finalmente|además)(?![\p{L}\p{M}\p{N}])`
   }),
   cs: Object.freeze({
-    character: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:pan|paní|slečna|řekl|řekla|pravil|pravila|odpověděl|odpověděla|zeptal|zeptala|zvolal|zvolala)(?![\\p{L}\\p{M}\\p{N}])`,
-    memory: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:vzpomněl|vzpomněla|vzpomínal|vzpomínala|pamatoval|pamatovala|zapomněl|zapomněla|vzpomínka|paměť)(?![\\p{L}\\p{M}\\p{N}])`,
-    event: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:přišel|přišla|odešel|odešla|otevřel|otevřela|zavřel|zavřela|našel|našla|ztratil|ztratila|vstoupil|vstoupila|vrátil|vrátila|začal|začala|skončil|skončila|spadl|spadla)(?![\\p{L}\\p{M}\\p{N}])`,
-    dialogue: String.raw`„[^“\\n]{3,240}“|«[^»\\n]{3,240}»|"[^"\\n]{3,240}"|^[ \\t]*—[^\\n]{3,240}`,
-    reference: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:on|ona|oni|ony|jeho|jí|jim|jejich|to|ten|ta|toto|který|která)(?![\\p{L}\\p{M}\\p{N}])`,
-    temporal: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:včera|dnes|zítra|ráno|večer|v noci|pondělí|úterý|středa|čtvrtek|pátek|sobota|neděle|ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince)(?![\\p{L}\\p{M}\\p{N}])`,
-    causal: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:protože|proto|tedy|z toho důvodu|v důsledku|kvůli|jelikož|poněvadž)(?![\\p{L}\\p{M}\\p{N}])`,
-    coherence: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:avšak|však|nicméně|mezitím|zatímco|poté|potom|nakonec|nejprve|dále|kromě toho)(?![\\p{L}\\p{M}\\p{N}])`
+    character: String.raw`(?<![\p{L}\p{M}\p{N}])(?:pan|paní|slečna|řekl|řekla|pravil|pravila|odpověděl|odpověděla|zeptal|zeptala|zvolal|zvolala)(?![\p{L}\p{M}\p{N}])`,
+    memory: String.raw`(?<![\p{L}\p{M}\p{N}])(?:vzpomněl|vzpomněla|vzpomínal|vzpomínala|pamatoval|pamatovala|zapomněl|zapomněla|vzpomínka|paměť)(?![\p{L}\p{M}\p{N}])`,
+    event: String.raw`(?<![\p{L}\p{M}\p{N}])(?:přišel|přišla|odešel|odešla|otevřel|otevřela|zavřel|zavřela|našel|našla|ztratil|ztratila|vstoupil|vstoupila|vrátil|vrátila|začal|začala|skončil|skončila|spadl|spadla)(?![\p{L}\p{M}\p{N}])`,
+    dialogue: String.raw`„[^“\n]{3,240}“|«[^»\n]{3,240}»|"[^"\n]{3,240}"|^[ \t]*—[^\n]{3,240}`,
+    reference: String.raw`(?<![\p{L}\p{M}\p{N}])(?:on|ona|oni|ony|jeho|jí|jim|jejich|to|ten|ta|toto|který|která)(?![\p{L}\p{M}\p{N}])`,
+    temporal: String.raw`(?<![\p{L}\p{M}\p{N}])(?:včera|dnes|zítra|ráno|večer|v noci|pondělí|úterý|středa|čtvrtek|pátek|sobota|neděle|ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince)(?![\p{L}\p{M}\p{N}])`,
+    causal: String.raw`(?<![\p{L}\p{M}\p{N}])(?:protože|proto|tedy|z toho důvodu|v důsledku|kvůli|jelikož|poněvadž)(?![\p{L}\p{M}\p{N}])`,
+    coherence: String.raw`(?<![\p{L}\p{M}\p{N}])(?:avšak|však|nicméně|mezitím|zatímco|poté|potom|nakonec|nejprve|dále|kromě toho)(?![\p{L}\p{M}\p{N}])`
   }),
   uk: Object.freeze({
-    character: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:пан|пані|сказав|сказала|відповів|відповіла|запитав|запитала|мовив|мовила)(?![\\p{L}\\p{M}\\p{N}])`,
-    memory: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:пам'ятав|пам’ятав|пам'ятала|пам’ятала|згадав|згадала|згадував|згадувала|забув|забула|спогад|пам'ять|пам’ять)(?![\\p{L}\\p{M}\\p{N}])`,
-    event: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:прийшов|прийшла|пішов|пішла|відкрив|відкрила|закрив|закрила|знайшов|знайшла|загубив|загубила|увійшов|увійшла|повернувся|повернулася|почав|почала|закінчив|закінчила|впав|впала)(?![\\p{L}\\p{M}\\p{N}])`,
-    dialogue: String.raw`«[^»\\n]{3,240}»|„[^“\\n]{3,240}“|"[^"\\n]{3,240}"|^[ \\t]*—[^\\n]{3,240}`,
-    reference: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:він|вона|вони|його|її|їх|це|цей|ця|ті|який|яка)(?![\\p{L}\\p{M}\\p{N}])`,
-    temporal: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:вчора|сьогодні|завтра|вранці|увечері|вночі|понеділок|вівторок|середа|четвер|п'ятниця|п’ятниця|субота|неділя|січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)(?![\\p{L}\\p{M}\\p{N}])`,
-    causal: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:тому що|тому|отже|через те що|внаслідок|завдяки|бо|оскільки)(?![\\p{L}\\p{M}\\p{N}])`,
-    coherence: String.raw`(?<![\\p{L}\\p{M}\\p{N}])(?:однак|проте|тим часом|поки|згодом|потім|нарешті|спочатку|далі|крім того)(?![\\p{L}\\p{M}\\p{N}])`
+    character: String.raw`(?<![\p{L}\p{M}\p{N}])(?:пан|пані|сказав|сказала|відповів|відповіла|запитав|запитала|мовив|мовила)(?![\p{L}\p{M}\p{N}])`,
+    memory: String.raw`(?<![\p{L}\p{M}\p{N}])(?:пам'ятав|пам’ятав|пам'ятала|пам’ятала|згадав|згадала|згадував|згадувала|забув|забула|спогад|пам'ять|пам’ять)(?![\p{L}\p{M}\p{N}])`,
+    event: String.raw`(?<![\p{L}\p{M}\p{N}])(?:прийшов|прийшла|пішов|пішла|відкрив|відкрила|закрив|закрила|знайшов|знайшла|загубив|загубила|увійшов|увійшла|повернувся|повернулася|почав|почала|закінчив|закінчила|впав|впала)(?![\p{L}\p{M}\p{N}])`,
+    dialogue: String.raw`«[^»\n]{3,240}»|„[^“\n]{3,240}“|"[^"\n]{3,240}"|^[ \t]*—[^\n]{3,240}`,
+    reference: String.raw`(?<![\p{L}\p{M}\p{N}])(?:він|вона|вони|його|її|їх|це|цей|ця|ті|який|яка)(?![\p{L}\p{M}\p{N}])`,
+    temporal: String.raw`(?<![\p{L}\p{M}\p{N}])(?:вчора|сьогодні|завтра|вранці|увечері|вночі|понеділок|вівторок|середа|четвер|п'ятниця|п’ятниця|субота|неділя|січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)(?![\p{L}\p{M}\p{N}])`,
+    causal: String.raw`(?<![\p{L}\p{M}\p{N}])(?:тому що|тому|отже|через те що|внаслідок|завдяки|бо|оскільки)(?![\p{L}\p{M}\p{N}])`,
+    coherence: String.raw`(?<![\p{L}\p{M}\p{N}])(?:однак|проте|тим часом|поки|згодом|потім|нарешті|спочатку|далі|крім того)(?![\p{L}\p{M}\p{N}])`
   })
 });
 
 const fail = message => { throw new TypeError("DATA-30 Wikisource neural feed: " + message); };
+const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
 const isHttps = value => typeof value === "string" && /^https:\/\//u.test(value);
 const isPlainDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value);
 const normalizeLicense = value => String(value ?? "").trim().toUpperCase().replace(/[\s_]+/gu, "-");

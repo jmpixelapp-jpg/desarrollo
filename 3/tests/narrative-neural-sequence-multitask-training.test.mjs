@@ -68,7 +68,7 @@ test("refuses synthetic examples unless the explicit test-only switch is enabled
 });
 
 
-test("calibration prior uses unrebalanced DATA-77 development documents, never enriched validation or test", async () => {
+test("calibration prior uses unrebalanced DATA-77 development documents, never source-manifest validation or test", async () => {
   const script = await readFile(new URL("../scripts/train-narrative-neural-multitask.mjs", import.meta.url), "utf8");
   const priorIndex = script.indexOf("const projectOriginalTrainingPrior=");
   const rebalanceIndex = script.indexOf("const splitDocs=rebalanceArea2OriginalWritingSplits(docs)");
@@ -77,6 +77,6 @@ test("calibration prior uses unrebalanced DATA-77 development documents, never e
   assert.ok(calibrationIndex > rebalanceIndex);
   assert.match(script, /\.filter\(doc=>doc\.partition==="development"\)\s*\.flatMap\(annotateArea2OriginalWriting\)/u);
   assert.match(script, /candidate\.calibrateDecisionThresholds\(\s*calibrationSupported,\s*projectOriginalTrainingPrior\s*\)/u);
-  assert.match(script, /calibrationPriorSource:"unrebalanced DATA-77 original development documents only; validation and test excluded"/u);
+  assert.match(script, /calibrationPriorSource:"unrebalanced DATA-77 source-development partition only; source-manifest validation and test excluded"/u);
   assert.doesNotMatch(script, /training\.filter\(example=>example\.provenance\.origin==="project-original"\)/u);
 });

@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   resolveTranscriptionLicenseEvidence,
-  capExternalExamplesByWorkTask
+  capExternalExamplesByWorkTask,
+  extractNarrativeSpans
 } from "../scripts/prepare-narrative-neural-external-package.mjs";
 
 test("preserves page-specific CC BY-SA 3.0 evidence separately from wiki-wide CC BY-SA 4.0 default", () => {
@@ -94,4 +95,19 @@ test("preserves all rare positive labels before filling the per-work/task cap wi
   assert.equal(selected.length, 24);
   assert.equal(selected.filter(example => example.label === "signal-present").length, 3);
   assert.equal(selected.filter(example => example.label === "signal-absent").length, 21);
+});
+
+
+test("resolves unique source offsets for repeated Unicode paragraphs", () => {
+  const paragraph = "A sufficiently long repeated paragraph describes a character remembering an important promise.";
+  const source = "😀 Opening sentence before the first paragraph.\n\n" +
+    paragraph + "\n\n" + paragraph + "\n\n" +
+    "A different sufficiently long paragraph closes the short narrative.";
+  const spans = extractNarrativeSpans(source);
+  assert.ok(spans.length >= 3);
+  assert.equal(new Set(spans.map(span => span.offset)).size, spans.length);
+  for (const span of spans) {
+    assert.equal(source.slice(span.offset, span.offset + span.text.length), span.text);
+  }
+  assert.ok(spans[1].offset < spans[2].offset);
 });

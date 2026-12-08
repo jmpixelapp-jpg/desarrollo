@@ -92,13 +92,21 @@ function splitLongBlock(block, maxCodePoints = 1800) {
   if (current) flush();
   return result;
 }
-function extractNarrativeSpans(text) {
+export function extractNarrativeSpans(text) {
+  if (typeof text !== "string") throw new TypeError("El texto narrativo debe ser una cadena.");
   const spans = [];
   const blocks = [...text.matchAll(/\S[\s\S]*?(?=(?:\r?\n){2,}|$)/gu)];
+  // Resolve every span against the original source with a monotonic cursor.
+  // This avoids offset collisions when Unicode/code-point slicing, repeated
+  // paragraphs, or block boundaries make derived local offsets ambiguous.
+  let sourceCursor = 0;
   for (const match of blocks) {
     const block = match[0];
     for (const span of splitLongBlock(block)) {
-      spans.push({ text: span.text, offset: match.index + span.offset });
+      const offset = text.indexOf(span.text, sourceCursor);
+      if (offset < 0) fail("no se pudo resolver un fragmento contra su texto de origen.");
+      spans.push({ text: span.text, offset });
+      sourceCursor = offset + span.text.length;
     }
   }
   return spans;

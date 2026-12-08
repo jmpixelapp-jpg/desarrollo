@@ -90,6 +90,14 @@ export function deriveClassWeights(classCounts, exponent = 0.5, maxWeight = 4) {
   return raw.map(value => value / mean);
 }
 
+
+export function deriveLocaleSampleWeights(localeCounts, exponent = 0.5, maxWeight = 4) {
+  invariant(Array.isArray(localeCounts) && localeCounts.length > 0 &&
+    localeCounts.every(count => Number.isSafeInteger(count) && count > 0),
+    "los conteos por locale deben ser enteros positivos.");
+  return deriveClassWeights(localeCounts, exponent, maxWeight);
+}
+
 function initializeModel(classCount, seed = 30082026) {
   const rand = seededRandom(seed);
   const embed = new Float32Array(VOCAB_SIZE * EMBEDDING_DIM);
@@ -425,11 +433,15 @@ export async function trainMassiveIntentHead({
   model.intentLabels=meta.intentLabels;
   const trainIndices=[];
   const trainClassCounts=Array(meta.intentLabels.length).fill(0);
+  const trainLocaleCounts=Array(meta.locales.length).fill(0);
   for(let i=0;i<meta.total;i+=1) if(data.splits[i]===0) {
     trainIndices.push(i);
     trainClassCounts[data.labels[i]]+=1;
+    trainLocaleCounts[data.locales[i]]+=1;
   }
   const classWeights=deriveClassWeights(trainClassCounts,0.5,4);
+  const localeSampleWeights=deriveLocaleSampleWeights(trainLocaleCounts,0.5,4);
+  const localeSampleWeightsByTag=Object.fromEntries(meta.locales.map((locale,index)=>[locale,localeSampleWeights[index]]));
   const classWeightsByLabel=Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]]));
   let bestModel=null, bestValidation=null, bestEpoch=0, staleEpochs=0;
   const validationHistory=[];
@@ -442,7 +454,7 @@ export async function trainMassiveIntentHead({
     }
     const epochRate=learningRate/Math.sqrt(epoch+1);
     for(const index of trainIndices){
-      trainOne(rowFeatures(data,index),data.labels[index],model,epochRate,classWeights[data.labels[index]]);
+      trainOne(rowFeatures(data,index),data.labels[index],model,epochRate,classWeights[data.labels[index]]*localeSampleWeights[data.locales[index]]);
     }
     epochsCompleted=epoch+1;
     const validationAtEpoch=evaluate(data,model,1,meta.locales.length);

@@ -70,3 +70,8 @@ Esto explica por qué memory y causal no aprenden una separación fiable aunque 
 ## Próximo paso
 
 Ampliar la supervisión positiva de memory y causal, especialmente en idiomas/variantes con pocos ejemplos; incorporar las obras Wikisource solo después de revisión de derechos por página; luego repetir entrenamiento y exigir macro-F1/balanced accuracy por tarea y variante, no solo accuracy global.
+
+
+## Alcance de este recibo
+
+Este documento describe específicamente el run 48057049091 con LitBank como única fuente externa (298 ejemplos train-only). Es un baseline complementario, no una declaración del último estado del motor ni un reemplazo de otros recibos RNN que aparecen en la bitácora. No comparar sus métricas directamente con entrenamientos que incorporan paquetes narrativos externos distintos sin conciliar primero datos, particiones y configuración.

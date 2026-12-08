@@ -141,7 +141,7 @@ export function assertArea2AyaPreparedRecords(records) {
         record.attribution.license !== "apache-2.0" ||
         typeof record.attribution.creator !== "string" || !record.attribution.creator.trim() ||
         typeof record.attribution.title !== "string" || !record.attribution.title.trim() ||
-        typeof record.attribution.sourceUrl !== "string" || !record.attribution.sourceUrl.startsWith("https://huggingface.co/datasets/CohereLabs/aya_dataset/tree/" + approval.revision + "/data")) {
+        record.attribution.sourceUrl !== "https://huggingface.co/datasets/CohereLabs/aya_dataset/tree/" + approval.revision + "/data") {
       throw new Error("Prepared Aya record is outside the pinned Apache-2.0 instruction-pair contract.");
     }
     if (["user_id", "demographics", "age_range", "gender", "country", "languages", "dialects"].some(key => Object.hasOwn(record, key))) {
@@ -170,7 +170,7 @@ export function assertArea2Oasst1PreparedRecords(records) {
         record.attribution.license !== "apache-2.0" ||
         typeof record.attribution.creator !== "string" || !record.attribution.creator.trim() ||
         typeof record.attribution.title !== "string" || !record.attribution.title.trim() ||
-        typeof record.attribution.sourceUrl !== "string" || !record.attribution.sourceUrl.startsWith("https://huggingface.co/datasets/OpenAssistant/oasst1/blob/" + approval.revision + "/data/")) {
+        record.attribution.sourceUrl !== "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/" + approval.revision + "/data/train-00000-of-00001-b42a775f407cee45.parquet") {
       throw new Error("Prepared OASST1 record is outside the pinned Apache-2.0 reviewed-pair contract.");
     }
     if (["user_id", "message_id", "parent_id", "message_tree_id", "labels", "created_date", "demographics"].some(key => Object.hasOwn(record, key))) {

@@ -10,6 +10,7 @@ on:
       - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
       - "2/scripts/train-massive-intent-neural-head.mjs"
       - "2/tests/train-massive-intent-neural-head.test.mjs"
+      - "2/tests/massive-base-language-metrics.test.mjs"
       - "2/data/external-training-sources/registry.json"
   pull_request:
     branches: [main]
@@ -18,6 +19,7 @@ on:
       - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
       - "2/scripts/train-massive-intent-neural-head.mjs"
       - "2/tests/train-massive-intent-neural-head.test.mjs"
+      - "2/tests/massive-base-language-metrics.test.mjs"
       - "2/data/external-training-sources/registry.json"
   workflow_dispatch:
     inputs:
@@ -51,7 +53,7 @@ jobs:
       - name: Verify source-intake unit tests
         run: node --test tests/acquire-massive-1.1-auxiliary.test.mjs
       - name: Test auxiliary neural head feature extraction
-        run: node --test tests/train-massive-intent-neural-head.test.mjs
+        run: node --test tests/train-massive-intent-neural-head.test.mjs tests/massive-base-language-metrics.test.mjs
       - name: Download public MASSIVE 1.1, prepare exact 29 locales and verify annotations
         run: npm run acquire:massive-1.1
       - name: Train auxiliary neural intent head on the real train split
@@ -73,9 +75,10 @@ jobs:
           if (report.rawTextPublished !== false || report.workerIdentifiersRetained !== false || report.judgmentsRetained !== false) throw new Error('Privacy boundary failed');
           if (neural.status !== 'trained-from-real-public-supervised-data' || neural.trainingExamples !== report.counts.bySplit.train || neural.test.examples !== report.counts.bySplit.test || model.size <= 0 || neural.testSetUsedForOptimization !== false) throw new Error('Neural training or held-out test verification failed');
           if (!Array.isArray(neural.test.perClass) || neural.test.perClass.length !== neural.intentClassCount || !neural.majorityBaseline || !neural.classWeights || Object.keys(neural.classWeights).length !== neural.intentClassCount) throw new Error('Per-class diagnostics or majority baseline missing');
+          if (!neural.test.byBaseLanguage || Object.keys(neural.test.byBaseLanguage).length !== 28 || Object.values(neural.test.byBaseLanguage).some(metric => !Number.isSafeInteger(metric.examples) || metric.examples <= 0 || !Array.isArray(metric.localeTags) || metric.localeTags.length === 0)) throw new Error('Per-base-language test metrics missing or incomplete');
           if (modelPayload.parameters?.classCount !== neural.intentClassCount) throw new Error('Model parameter class count mismatch');
           if (!Array.isArray(neural.posteriorCorrectionCalibration) || neural.posteriorCorrectionCalibration.length !== 5 || !Number.isFinite(neural.posteriorCorrectionExponent) || neural.posteriorCorrectionExponent < 0 || neural.posteriorCorrectionExponent > 1 || modelPayload.posteriorCorrectionExponent !== neural.posteriorCorrectionExponent || !modelPayload.classWeights) throw new Error('Validation posterior calibration missing or model mismatch');
-          console.log(JSON.stringify({status:report.status,records:report.counts.total,locales:report.targetExactLocaleCount,baseLanguages:report.targetBaseLanguageCount,bytes:prepared.size,sourceSha256:report.sourceArchiveSha256,license:report.license,neuralTrainingExamples:neural.trainingExamples,validationAccuracy:neural.validation.accuracy,testAccuracy:neural.test.accuracy,testMacroF1:neural.test.macroF1,modelBytes:model.size},null,2));
+          console.log(JSON.stringify({status:report.status,records:report.counts.total,locales:report.targetExactLocaleCount,baseLanguages:report.targetBaseLanguageCount,bytes:prepared.size,sourceSha256:report.sourceArchiveSha256,license:report.license,neuralTrainingExamples:neural.trainingExamples,validationAccuracy:neural.validation.accuracy,testAccuracy:neural.test.accuracy,testMacroF1:neural.test.macroF1,testBaseLanguages:Object.keys(neural.test.byBaseLanguage).length,modelBytes:model.size},null,2));
           NODE
       - name: Publish aggregate report and attributed neural model
         uses: actions/upload-artifact@v4

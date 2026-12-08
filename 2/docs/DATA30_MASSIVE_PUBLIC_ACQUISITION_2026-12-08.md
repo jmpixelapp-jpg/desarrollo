@@ -69,3 +69,17 @@ La revisión de obras de Wikisource será realizada por el asistente con evidenc
 - Artefacto agregado: `data30-massive-1.1-aggregate-report` (1.931 bytes).
 
 El resultado demuestra adquisición/preparación real y cobertura exacta de 29 tags del conjunto. **No demuestra entrenamiento neuronal ni comprensión narrativa**: MASSIVE solo aporta supervisión de intención, escenario y slots. El split test queda separado para evaluación futura y no debe utilizarse para ajustar el entrenamiento.
+
+
+## Otra adquisición pública sin credenciales: Tatoeba CC0
+
+El workflow [47988351690](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47988351690) finalizó **SUCCESS** durante la validación de la rama. Se usa exclusivamente la exportación oficial `sentences_CC0.csv`; no se sustituye por el archivo general CC BY. La ejecución produce un perfil estadístico auxiliar y un informe agregado; el texto bruto permanece fuera de Git.
+
+Métricas verificadas del snapshot 2026-12-08:
+- 86.954 frases aceptadas, 475.361 registros rechazados, 0 duplicados.
+- 20 idiomas base representados, 10 ausentes.
+- 0 variantes regionales exactas demostradas.
+- 5 perfiles alcanzaron el umbral provisional; 15 perfiles quedaron con volumen insuficiente.
+- Holdout de identificación de idioma: 8.651 casos; 8.509 correctos; accuracy 0,983586. Es un baseline de identificación superficial de idioma, no comprensión ni entrenamiento neuronal.
+
+Tatoeba CC0 y MASSIVE se mantienen como fuentes auxiliares distintas: Tatoeba aporta frases sin etiquetas narrativas; MASSIVE aporta etiquetas de intención/slots/escenario.

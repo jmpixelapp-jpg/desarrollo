@@ -1,6 +1,6 @@
 # DATA-148 — primera obra Wikisource revisada por el asistente
 
-**Estado:** revisión por obra realizada y manifiesto fijado; adquisición real pendiente del workflow.  
+**Estado:** dos revisiones por obra realizadas; adquisición real de ambas completada en el workflow 47993918887.  
 **Acceso:** API pública, sin claves ni secretos.  
 **Revisión:** asistente IA por obra y jurisdicción; no se exige revisor humano.
 
@@ -34,15 +34,15 @@ La adquisición solo se considerará real cuando el workflow termine SUCCESS y c
 
 **Workflow SUCCESS:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992478764
 
-- 1 página real preparada en español (`es`).
+- 2 páginas reales preparadas: una en español y otra en alemán (`es`).
 - Page ID `130629`; revision ID `1264639`; timestamp `2022-11-06T00:48:43Z`.
 - Licencia de transcripción observada: `cc-by-sa-4.0`; coincide con el pin del manifiesto.
-- JSONL privado preparado: 46.945 bytes en `.private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl`.
+- JSONL privado preparado: 281.850 bytes en `.private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl`.
 - Artefacto publicado: solo informe agregado de 1.528 bytes; no contiene texto, identificadores ni hashes individuales.
 - El texto no se incorporó a Git ni al artefacto; permanece en el runner efímero.
 - Esto confirma adquisición/preparación real de una obra narrativa en español. No equivale a cobertura de los otros 29 idiomas ni a entrenamiento/validación de comprensión narrativa.
 
-Artifact: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992478764 (sección Artifacts: `data148-wikisource-es-cervantes-1842-aggregate`).
+Artifact: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992478764 (sección Artifacts: `data148-wikisource-es-de-aggregate`).
 
 
 ## Segunda obra revisada: alemán
@@ -57,4 +57,16 @@ Artifact: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992478764 
 - Evidencia de autor: https://de.wikisource.org/wiki/Johann_Wolfgang_von_Goethe
 - Evidencia de obra/edición: https://de.wikisource.org/wiki/Faust_-_Der_Trag%C3%B6die_erster_Teil
 
-El workflow ahora intenta adquirir dos obras fijadas, una en `es` y otra en `de`, y verifica por separado pageId, revisionId y licencia antes de preparar el texto. La cobertura solo se actualizará cuando termine SUCCESS.
+El workflow adquirió dos obras fijadas, una en `es` y otra en `de`, verificando por separado pageId, revisionId y licencia antes de preparar el texto.
+
+
+## Resultado combinado ES + DE — 2026-12-08
+
+[Workflow SUCCESS 47993918887](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47993918887)
+
+- Páginas preparadas: 2; idiomas base: 2/30 (`es`, `de`).
+- Tags exactos representados: 2/97 (`es`, `de`); no se infieren variantes regionales.
+- Licencias de transcripción verificadas: 2 × CC BY-SA 4.0.
+- Texto JSONL privado: 281.850 bytes en staging efímero del runner.
+- Artefacto agregado: 1.533 bytes; no contiene texto, IDs individuales ni hashes individuales.
+- Informe: `wikimedia-wikisource/2026-12-08-wikisource-es-de-seed/prepared-training.jsonl` (ruta privada, no publicada).

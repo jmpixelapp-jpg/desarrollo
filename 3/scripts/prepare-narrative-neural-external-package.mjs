@@ -96,26 +96,23 @@ export function extractNarrativeSpans(text) {
   if (typeof text !== "string") throw new TypeError("El texto narrativo debe ser una cadena.");
   const spans = [];
   const blocks = [...text.matchAll(/\S[\s\S]*?(?=(?:\r?\n){2,}|$)/gu)];
-  // Resolve every span against the original source with a monotonic cursor.
-  // This avoids offset collisions when Unicode/code-point slicing, repeated
-  // paragraphs, or block boundaries make derived local offsets ambiguous.
+  // Reconcile each derived span inside the exact source block. The block
+  // itself is a verbatim slice of the original text, while splitLongBlock may
+  // trim sentence boundaries; locating within the block avoids trusting
+  // derived offsets after Unicode/code-point chunking and whitespace trimming.
   let sourceCursor = 0;
   for (const match of blocks) {
     const block = match[0];
+    let blockCursor = 0;
     for (const span of splitLongBlock(block)) {
-      // splitLongBlock offsets are UTF-16 offsets relative to this exact block.
-      // Prefer that provenance-preserving coordinate; text.indexOf alone can
-      // fail for repeated text or normalization-sensitive Unicode sequences.
-      const candidate = match.index + span.offset;
-      let offset = candidate >= sourceCursor &&
-        text.slice(candidate, candidate + span.text.length) === span.text
-        ? candidate
-        : text.indexOf(span.text, sourceCursor);
-      if (offset < sourceCursor || offset < 0 ||
+      const localOffset = block.indexOf(span.text, blockCursor);
+      const offset = match.index + localOffset;
+      if (localOffset < 0 || offset < sourceCursor ||
           text.slice(offset, offset + span.text.length) !== span.text) {
         fail("no se pudo resolver un fragmento contra su texto de origen.");
       }
       spans.push({ text: span.text, offset });
+      blockCursor = localOffset + span.text.length;
       sourceCursor = offset + span.text.length;
     }
   }

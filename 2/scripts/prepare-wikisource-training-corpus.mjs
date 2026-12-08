@@ -20,7 +20,7 @@ export const DEFAULT_PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus")
 export const WIKISOURCE_DATASET_ID = "wikimedia-wikisource";
 export const WIKISOURCE_DATASET_URL = "https://wikisource.org/wiki/Main_Page";
 export const WIKISOURCE_EXTRACTOR_VERSION = "0.3.0";
-const WIKISOURCE_USER_AGENT = "MotorLiterario-DATA-148/0.3.0 (Wikisource source acquisition)";
+const WIKISOURCE_USER_AGENT = "MotorLiterario-DATA-148/0.3.1 (https://github.com/jmpixelapp-jpg/desarrollo; Wikisource corpus acquisition; see repository for contact)";
 const MAX_MANIFEST_BYTES = 4 * 1024 * 1024;
 const MAX_METADATA_BYTES = 1024 * 1024;
 const MAX_HTML_BYTES = 32 * 1024 * 1024;
@@ -349,7 +349,7 @@ export function extractWikisourceText(html) {
 }
 
 function assertResponseOrigin(response, expectedOrigin, label) {
-  if (!response || response.ok !== true) fail(label + " no respondió satisfactoriamente.");
+  if (!response || response.ok !== true) fail(label + " no respondió satisfactoriamente (HTTP " + String(response?.status ?? "unknown") + " " + String(response?.statusText ?? "") + "; content-type " + String(response?.headers?.get?.("content-type") ?? "unknown") + ").");
   if (typeof response.url !== "string" || !response.url) {
     fail(label + " no declaró la URL final de la respuesta.");
   }
@@ -470,7 +470,7 @@ export async function prepareWikisourceTrainingCorpus({
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
     const metadataResponse = await fetchWikisourceResponse(fetchImpl, apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
       method: "GET",
-      headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
+      headers: { accept: "application/json", "api-user-agent": WIKISOURCE_USER_AGENT, "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "error",
       signal: AbortSignal.timeout(30_000)
     }, "metadata");
@@ -494,7 +494,7 @@ export async function prepareWikisourceTrainingCorpus({
 
     const htmlResponse = await fetchWikisourceResponse(fetchImpl, revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
       method: "GET",
-      headers: { accept: "text/html", "user-agent": WIKISOURCE_USER_AGENT },
+      headers: { accept: "text/html", "api-user-agent": WIKISOURCE_USER_AGENT, "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "error",
       signal: AbortSignal.timeout(30_000)
     }, "HTML");

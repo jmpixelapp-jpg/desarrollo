@@ -190,6 +190,22 @@ export interface NarrativeDocumentProjectionManifest {
   readonly updatedAt: number;
 }
 
+/** Estado recurrente privado del motor neuronal narrativo, separado del grafo editorial. */
+export interface NarrativeNeuralSequenceMemoryKey {
+  readonly projectId: string;
+  readonly narrativeId: string;
+  readonly modelVersion: string;
+  readonly language: string;
+  readonly variant: string;
+}
+export interface StoredNarrativeNeuralSequenceMemory extends NarrativeNeuralSequenceMemoryKey {
+  readonly generation: number;
+  readonly hiddenState: readonly number[];
+  readonly processedChunks: number;
+  readonly chaptersSeen: number;
+  readonly updatedAt: number;
+}
+
 /** Registro append-only de una reparación de referencias del grafo narrativo. */
 export interface NarrativeReferenceRepairAuditEntry {
   readonly operationId: string;
@@ -369,6 +385,18 @@ export interface ProjectStore {
   /** Guarda y recupera diagnósticos asociados a una revisión exacta. */
   saveDiagnostics?(diagnostics: StoredDiagnostics): Promise<void>;
   loadDiagnostics?(projectId: string, documentId: string): Promise<StoredDiagnostics | undefined>;
+  /** Memoria recurrente del motor COMPRENSIÓN-30, aislada por proyecto/obra/modelo/variante. */
+  loadNarrativeNeuralSequenceMemory?(
+    key: NarrativeNeuralSequenceMemoryKey
+  ): Promise<StoredNarrativeNeuralSequenceMemory | undefined>;
+  saveNarrativeNeuralSequenceMemoryIfUnchanged?(
+    record: StoredNarrativeNeuralSequenceMemory,
+    expectedGeneration?: number
+  ): Promise<void>;
+  deleteNarrativeNeuralSequenceMemoryIfUnchanged?(
+    key: NarrativeNeuralSequenceMemoryKey,
+    expectedGeneration?: number
+  ): Promise<void>;
   /** Manifiestos y tombstones de proyecciones por documento, con CAS monotónico. */
   loadNarrativeDocumentProjectionManifest?(
     projectId: string, documentId: string

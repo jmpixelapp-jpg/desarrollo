@@ -2217,7 +2217,7 @@ test("IndexedDB crea el esquema completo al inicializar una base nueva", async (
   Object.defineProperty(globalThis, "indexedDB", {
     configurable: true,
     value: { open(_name, version) {
-      assert.equal(version, 27);
+      assert.equal(version, 28);
       const request = { result: database, transaction: upgradeTransaction };
       queueMicrotask(() => {
         request.onupgradeneeded?.();
@@ -2232,6 +2232,7 @@ test("IndexedDB crea el esquema completo al inicializar una base nueva", async (
     assert.deepEqual(createdStores, [
       { name: "narrative-reference-repair-audits", keyPath: ["projectId", "operationId"] },
       { name: "narrative-reference-repair-pending", keyPath: ["projectId", "operationId"] },
+      { name: "narrative-neural-sequence-memory", keyPath: ["projectId", "narrativeId", "modelVersion", "language", "variant"] },
       { name: "project-settings", keyPath: ["projectId", "key"] },
       { name: "language-profiles", keyPath: ["projectId", "id"] },
       { name: "language-resource-refs", keyPath: ["projectId", "id"] },
@@ -2350,7 +2351,9 @@ test("IndexedDB crea el esquema completo al inicializar una base nueva", async (
       ["dictionary-entry-entities", "by-entry"],
       ["dictionary-entry-entities", "by-record"],
       ["narrative-reference-repair-audits", "by-project"],
-      ["narrative-reference-repair-pending", "by-project"]
+      ["narrative-reference-repair-pending", "by-project"],
+      ["narrative-neural-sequence-memory", "by-project"],
+      ["narrative-neural-sequence-memory", "by-project-narrative"]
     ]);
     assert.equal(createdIndexes.find(index => index.name === "by-document-sequence")?.unique, true);
   } finally {
@@ -2411,7 +2414,7 @@ test("IndexedDB repara índices ausentes en object stores de una base anterior",
   const createdIndexes = [];
   const names = [
     "narrative-reference-repair-audits", "narrative-reference-repair-pending",
-    "language-profiles", "language-resource-refs", "style-profiles", "timeline-tracks",
+    "narrative-neural-sequence-memory", "language-profiles", "language-resource-refs", "style-profiles", "timeline-tracks",
     "record-lifecycles", "relation-lifecycles", "event-lifecycles", "project-settings", "documents", "changes",
     "narrative-entities", "narrative-relations",
     "narrative-events", "narrative-ideas", "personal-idea-library",
@@ -2469,10 +2472,12 @@ test("IndexedDB repara índices ausentes en object stores de una base anterior",
   try {
     const store = new IndexedDbProjectStore();
     assert.deepEqual(await store.loadEntities("migration-test"), []);
-    assert.equal(openedVersion, 27);
+    assert.equal(openedVersion, 28);
     const expected = [
       ["narrative-reference-repair-audits", "by-project"],
       ["narrative-reference-repair-pending", "by-project"],
+      ["narrative-neural-sequence-memory", "by-project"],
+      ["narrative-neural-sequence-memory", "by-project-narrative"],
       ["project-settings", "by-project"],
       ["language-profiles", "by-project"],
       ["language-profiles", "by-project-language"],
@@ -2570,7 +2575,7 @@ test("IndexedDB reemplaza índices existentes con definición incompatible", asy
   const originalIndexedDB = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
   const names = [
     "narrative-reference-repair-audits", "narrative-reference-repair-pending",
-    "language-profiles", "language-resource-refs", "style-profiles", "timeline-tracks",
+    "narrative-neural-sequence-memory", "language-profiles", "language-resource-refs", "style-profiles", "timeline-tracks",
     "record-lifecycles", "relation-lifecycles", "event-lifecycles", "project-settings", "documents", "changes",
     "narrative-entities", "narrative-relations",
     "narrative-events", "narrative-ideas", "personal-idea-library",

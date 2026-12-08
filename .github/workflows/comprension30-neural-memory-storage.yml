@@ -1,0 +1,48 @@
+name: COMPRENSIÓN-30 durable neural memory storage
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/comprension30-neural-memory-storage.yml"
+      - "base de datos/Motor-Literario/typescript/src/contracts.ts"
+      - "base de datos/Motor-Literario/typescript/src/persistence/indexeddb-store.ts"
+      - "base de datos/Motor-Literario/typescript/tests/core.test.mjs"
+      - "base de datos/Motor-Literario/typescript/tests/indexeddb-neural-sequence-memory.test.mjs"
+      - "base de datos/Motor-Literario/typescript/tests/indexeddb-narrative-repair-pending.test.mjs"
+      - "base de datos/Motor-Literario/MLDB/storage_mapping_v0.4.2.json"
+  push:
+    branches: ["**"]
+    paths:
+      - ".github/workflows/comprension30-neural-memory-storage.yml"
+      - "base de datos/Motor-Literario/typescript/src/contracts.ts"
+      - "base de datos/Motor-Literario/typescript/src/persistence/indexeddb-store.ts"
+      - "base de datos/Motor-Literario/typescript/tests/core.test.mjs"
+      - "base de datos/Motor-Literario/typescript/tests/indexeddb-neural-sequence-memory.test.mjs"
+      - "base de datos/Motor-Literario/typescript/tests/indexeddb-narrative-repair-pending.test.mjs"
+      - "base de datos/Motor-Literario/MLDB/storage_mapping_v0.4.2.json"
+
+permissions:
+  contents: read
+
+jobs:
+  durable-neural-memory:
+    name: Build, audit and test IndexedDB neural memory
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: base de datos/Motor-Literario/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Type-check and build
+        run: npm run build
+      - name: Validate logical and physical MLDB schema
+        run: npm run validate:schema
+      - name: Test neural memory migration, persistence and CAS
+        run: node --test tests/indexeddb-neural-sequence-memory.test.mjs tests/indexeddb-narrative-repair-pending.test.mjs
+      - name: Test the full IndexedDB object-store schema contract
+        run: node --test --test-name-pattern="IndexedDB crea el esquema completo al inicializar una base nueva" tests/core.test.mjs

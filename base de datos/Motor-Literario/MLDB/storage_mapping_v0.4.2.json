@@ -6,7 +6,7 @@
   "runtime": {
     "technology": "IndexedDB nativo",
     "database_name": "motor-literario-local",
-    "database_version": 27,
+    "database_version": 28,
     "object_stores": [
       {
         "name": "project-settings",
@@ -896,6 +896,31 @@
           [
             "by-project",
             "projectId",
+            false
+          ]
+        ]
+      },
+      {
+        "name": "narrative-neural-sequence-memory",
+        "keyPath": [
+          "projectId",
+          "narrativeId",
+          "modelVersion",
+          "language",
+          "variant"
+        ],
+        "indexes": [
+          [
+            "by-project",
+            "projectId",
+            false
+          ],
+          [
+            "by-project-narrative",
+            [
+              "projectId",
+              "narrativeId"
+            ],
             false
           ]
         ]

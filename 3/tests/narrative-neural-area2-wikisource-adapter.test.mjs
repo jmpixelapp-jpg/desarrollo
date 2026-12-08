@@ -101,6 +101,8 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.ok(layers.some(layer=>layer.layer==="annotation"&&layer.ownershipAttestation?.project==="COMPRENSION-30"));
   assert.ok(layers.some(layer=>layer.layer==="underlying-work"&&layer.rightsReview?.status==="approved"));
   assert.ok(prepared.examples.every(item=>item.continuity.continuityId==="the-old-bridge"));
+  assert.equal(prepared.report.status,"area2-wikisource-narrative-package-prepared");
+  assert.equal(prepared.report.works,1);
   assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
   assert.equal(prepared.report.privacy.humanReview,"not-required");
   assert.equal(prepared.examples[0].rightsManifest.rightsLayers.find(layer=>layer.layer==="underlying-work").rightsReview.method,

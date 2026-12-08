@@ -72,6 +72,10 @@ jobs:
           if (report.status !== 'real-public-source-acquired-private-training-staging') throw new Error('Acquisition status invalid');
           if (report.targetExactLocaleCount !== 29 || report.targetBaseLanguageCount !== 28) throw new Error('Exact locale coverage mismatch');
           if (report.counts.total <= 0 || prepared.size <= 0) throw new Error('No training rows acquired');
+          if (Object.keys(report.counts.byLocale || {}).length !== 29 ||
+              Object.values(report.counts.byLocale).some(count => !Number.isSafeInteger(count) || count <= 0) ||
+              report.coverage?.exactLocaleCount !== 29 || report.coverage?.baseLanguageCount !== 28 ||
+              report.targetLocalesMissing?.length !== 0) throw new Error('Not every exact locale has real training examples');
           if (report.rawTextPublished !== false || report.workerIdentifiersRetained !== false || report.judgmentsRetained !== false) throw new Error('Privacy boundary failed');
           if (neural.status !== 'trained-from-real-public-supervised-data' || neural.trainingExamples !== report.counts.bySplit.train || neural.test.examples !== report.counts.bySplit.test || model.size <= 0 || neural.testSetUsedForOptimization !== false) throw new Error('Neural training or held-out test verification failed');
           if (!Array.isArray(neural.test.perClass) || neural.test.perClass.length !== neural.intentClassCount || !neural.majorityBaseline || !neural.classWeights || Object.keys(neural.classWeights).length !== neural.intentClassCount) throw new Error('Per-class diagnostics or majority baseline missing');

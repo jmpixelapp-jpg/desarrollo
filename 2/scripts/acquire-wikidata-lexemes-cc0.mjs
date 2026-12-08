@@ -39,7 +39,7 @@ async function main(){
  for(const lang of LANGS){
   const file=join(shardDir,lang+".jsonl");
   if(completed.has(lang)){try{await readFile(file);continue;}catch{completed.delete(lang);}}
-  const sparql='SELECT ?lexeme ?lemma ?category ?form ?representation ?feature WHERE { ?lexeme a ontolex:LexicalEntry; wikibase:lemma ?lemma; dct:language/wdt:P218 "'+lang+'" . ?lexeme wikibase:lexicalCategory ?category; ontolex:lexicalForm ?form . ?form ontolex:representation ?representation; wikibase:grammaticalFeature ?feature . } LIMIT 500';
+  const sparql='SELECT ?lexeme ?lemma ?category ?form ?representation ?feature WHERE { { SELECT DISTINCT ?lexeme WHERE { ?lexeme a ontolex:LexicalEntry; wikibase:lemma ?candidateLemma; dct:language/wdt:P218 "'+lang+'" . } ORDER BY ?lexeme LIMIT 300 } ?lexeme wikibase:lemma ?lemma; wikibase:lexicalCategory ?category; ontolex:lexicalForm ?form . ?form ontolex:representation ?representation; wikibase:grammaticalFeature ?feature . } ORDER BY ?lexeme ?form ?feature LIMIT 1500';
   try{
    const result=await query(sparql),rows=result.results.bindings.map(x=>{
     const lexemeUri=value(x.lexeme),lexemeId=lexemeUri.split("/").at(-1);
@@ -47,7 +47,7 @@ async function main(){
     return record;
    });
    await atomic(file,rows.map(x=>JSON.stringify(x)).join("\n")+(rows.length?"\n":""));
-   completed.add(lang);manifest.completedLanguages=[...completed].sort();manifest.coverage[lang]={rows:rows.length,train:rows.filter(x=>x.provenance.split==="train").length,dev:rows.filter(x=>x.provenance.split==="dev").length,test:rows.filter(x=>x.provenance.split==="test").length};
+   completed.add(lang);manifest.completedLanguages=[...completed].sort();const uniqueBySplit={train:new Set(),dev:new Set(),test:new Set()};for(const row of rows)uniqueBySplit[row.provenance.split].add(row.provenance.documentId.split(":")[0]);manifest.coverage[lang]={rows:rows.length,uniqueLexemes:new Set(rows.map(x=>x.provenance.documentId.split(":")[0])).size,train:rows.filter(x=>x.provenance.split==="train").length,dev:rows.filter(x=>x.provenance.split==="dev").length,test:rows.filter(x=>x.provenance.split==="test").length,uniqueLexemesBySplit:Object.fromEntries(Object.entries(uniqueBySplit).map(([split,ids])=>[split,ids.size]))};
   }catch(error){manifest.errors[lang]=String(error?.message??error);}
   manifest.status="ACQUISITION_IN_PROGRESS";await atomic(manifestPath,JSON.stringify(manifest,null,2)+"\n");await sleep(4000);
  }

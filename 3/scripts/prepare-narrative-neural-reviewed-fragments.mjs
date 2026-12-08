@@ -30,8 +30,27 @@ function spans(text, limit=1800) {
   }
   if(current)flush();return output;
 }
+function sentenceSpans(text, limit=1800) {
+  const units=[...text.matchAll(/[^.!?。！？]+[.!?。！？]?/gu)],output=[];
+  for(const unit of units){
+    const sentence=String(unit[0]??""),at=Number(unit.index??0);
+    if(!sentence.trim())continue;
+    if(Array.from(sentence).length>limit){
+      const chars=Array.from(sentence);
+      for(let index=0;index<chars.length;index+=limit){
+        const piece=chars.slice(index,index+limit).join("");
+        const leading=piece.match(/^\\s*/u)?.[0].length??0,value=piece.trim();
+        if(Array.from(value).length>=40)output.push({text:value,offset:at+chars.slice(0,index).join("").length+leading});
+      }
+      continue;
+    }
+    const leading=sentence.match(/^\\s*/u)?.[0].length??0,value=sentence.trim();
+    if(Array.from(value).length>=40)output.push({text:value,offset:at+leading});
+  }
+  return output;
+}
 function contextWindows(text, maxChars=900, maxSentences=5) {
-  const sentences=spans(text),groups=[];
+  const sentences=sentenceSpans(text,maxChars),groups=[];
   let current=[],start=0,end=0;
   const flush=()=>{
     if(!current.length)return;

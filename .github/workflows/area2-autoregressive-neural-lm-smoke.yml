@@ -6,6 +6,9 @@ on:
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
+      - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
+      - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
       - "2/tests/neural-character-language-model.test.mjs"
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-corpus-supervision.ts"
@@ -14,6 +17,9 @@ on:
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
+      - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
+      - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
       - "2/tests/neural-character-language-model.test.mjs"
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-corpus-supervision.ts"

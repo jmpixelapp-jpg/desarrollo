@@ -56,7 +56,7 @@ export function auditNarrativeLocaleEvidence(
           if (selected.length < minimumExamples || works.size < minimumWorks) {
             pairSupported = false;
             failures.push(locale + "/" + task + "/" + label +
-              ": " + selected.length + " examples from " + works.size +
+              ": " + selected.length + " examples across " + works.size +
               " works; requires " + minimumExamples + " examples and " + minimumWorks + " works in " + split);
           }
         }

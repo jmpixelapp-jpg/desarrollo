@@ -1,0 +1,92 @@
+name: DATA-30 autoregressive neural LM smoke training
+
+on:
+  pull_request:
+    branches: [main, data30/autoregressive-calibration-and-capacity-20261208]
+    paths:
+      - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/neural-character-language-model.mjs"
+      - "2/tests/neural-character-language-model.test.mjs"
+      - "2/data/original-written-corpus-30/**"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - ".github/workflows/area2-autoregressive-neural-lm-smoke.yml"
+  push:
+    branches: [main]
+    paths:
+      - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/neural-character-language-model.mjs"
+      - "2/tests/neural-character-language-model.test.mjs"
+      - "2/data/original-written-corpus-30/**"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - ".github/workflows/area2-autoregressive-neural-lm-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-autoregressive-neural-lm-smoke-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  train-and-evaluate-data77-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Area 2 and Area 3 dependencies
+        run: |
+          npm install --prefix 2 --no-audit --no-fund
+          npm install --prefix 3 --no-audit --no-fund
+      - name: Build Folder 3 contracts
+        run: npm run build --prefix 3
+      - name: Train both autoregressive candidates on DATA-77 only
+        env:
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: \${{ runner.temp }}/comprension30-neural-char-lm-smoke
+        run: |
+          mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+          chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+          node 2/scripts/train-neural-character-language-model.mjs
+      - name: Verify calibration, held-out evaluation and 30-language generation
+        env:
+          REPORT_PATH: \${{ runner.temp }}/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          if (report.calibrationLocalePairs !== 97 || report.evaluationLocalePairs !== 97 ||
+              report.calibrationByLanguage && Object.keys(report.calibrationByLanguage).length !== 30 ||
+              report.calibrationByVariant && Object.keys(report.calibrationByVariant).length !== 97) {
+            throw new Error("DATA-77 calibration and test must each cover all 30 languages and 97 variants.");
+          }
+          if (!Array.isArray(report.candidateModels) || report.candidateModels.length !== 2 ||
+              !report.selectedHyperparameters || !Number.isFinite(report.calibrationScore?.macroCrossEntropy)) {
+            throw new Error("Both autoregressive candidates must be trained and selected using validation only.");
+          }
+          if (!Array.isArray(report.generationChecks) || report.generationChecks.length !== 30 ||
+              report.generationChecks.some(item => !item.trained || !item.generated)) {
+            throw new Error("The model must generate at least one new character for every base language.");
+          }
+          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
+            throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
+          }
+          console.log(JSON.stringify({
+            status: report.status,
+            modelVersion: report.modelVersion,
+            trainingDocuments: report.trainingDocuments,
+            calibrationDocuments: report.calibrationDocuments,
+            candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
+            selectedHyperparameters: report.selectedHyperparameters,
+            calibrationScore: report.calibrationScore,
+            heldOut: report.evaluation,
+            generationChecks: report.generationChecks.length,
+            productionEligible: report.productionEligible
+          }, null, 2));
+          NODE
+      - name: Remove private smoke artifacts
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"

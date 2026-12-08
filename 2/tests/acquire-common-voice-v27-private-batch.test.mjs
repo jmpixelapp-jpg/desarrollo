@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCommonVoiceTagSelection, buildCommonVoiceV27LicenseManifest } from "../scripts/acquire-common-voice-v27-private-batch.mjs";
+import { DEFAULT_TAGS, parseCommonVoiceTagSelection, buildCommonVoiceV27LicenseManifest } from "../scripts/acquire-common-voice-v27-private-batch.mjs";
 
 const approved = [
   {languageTag:"he",baseLanguage:"he",datasetId:"cmu5pryjm010xmi07rcfd1gs1",datasetUrl:"https://mozilladatacollective.com/datasets/cmu5pryjm010xmi07rcfd1gs1",license:"CC0-1.0",release:"v27.0",verifiedAt:"2026-12-08"},
@@ -22,4 +22,10 @@ test("license manifest preserves exact regional tags and official dataset pages"
   assert.deepEqual(manifest.datasets.map(item=>item.languageTag),["he","nb-NO"]);
   assert.ok(manifest.datasets.every(item=>item.license==="CC0-1.0" && item.datasetUrl.startsWith("https://mozilladatacollective.com/datasets/")));
   assert.throws(()=>buildCommonVoiceV27LicenseManifest([{...approved[0],license:"CC-BY-4.0"}],["he"]),/falta la evidencia CC0/u);
+});
+
+test("default batch prioritizes seven low-coverage locales with exact CC0 manifests",()=>{
+  assert.deepEqual(DEFAULT_TAGS,["el","id","ko","ro","hi","vi","he"]);
+  assert.equal(DEFAULT_TAGS.length,7);
+  assert.equal(new Set(DEFAULT_TAGS).size,7);
 });

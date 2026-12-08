@@ -51,7 +51,7 @@ test("reports exact Unicode vocabulary coverage by base language and target vari
   });
   const held = [
     { text: "La niña", language: "es", variant: "es-ES" },
-    { text: "雪と風", language: "ja", variant: "ja" }
+    { text: "日本語の物語", language: "ja", variant: "ja" }
   ];
   const coverage = summarizeNeuralCharacterVocabularyCoverage(model, held);
   assert.equal(coverage.es.documents, 1);

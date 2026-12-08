@@ -130,5 +130,5 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
       adjudicatorId: "reviewer-c", adjudicatorType: "human",
       decision: "class-c", rationale: "Unsupported third label."
     }
-  }]), /no puede inventar/u);
+  }]), /no presente/u);
 });

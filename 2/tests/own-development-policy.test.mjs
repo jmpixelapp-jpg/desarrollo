@@ -124,7 +124,8 @@ test("DATA-30 permits only the source-specific Common Voice and Wikisource intak
   assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "text-import"));
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
   assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
-  await assert.rejects(prepareExternalTrainingMain(["--mode", "download-tatoeba-cc0", "--dataset-version", "v1"]), /not currently admitted/u);
+  assert.equal(assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", { datasetVersion: "2026-12-08" }).release, "2026-12-08");
+  await assert.rejects(prepareExternalTrainingMain(["--mode", "download-tatoeba-cc0", "--dataset-version", "v1"]), /newly retrieved CC0 snapshot labeled with a date from 2026-12-08 onward/u);
   await assert.rejects(prepareExternalTrainingMain(["--mode", "prepare", "--format", "common-corpus-jsonl", "--dataset-version", "v1", "--input", "/tmp/blocked.jsonl"]), /not currently admitted/u);
   await assert.rejects(auditCommonVoiceLocaleIntake({}), /inputDirectory es obligatorio/u);
   const output = { stdout: { write() {} } };

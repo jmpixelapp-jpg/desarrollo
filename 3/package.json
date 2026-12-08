@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "test": "npm run build && node scripts/run-project-tests.mjs",
+    "neural:train-relations-private": "npm run build && node scripts/train-narrative-neural-relations.mjs",
     "corpus:readiness": "npm run build && node scripts/multilingual-corpus-readiness-report.mjs",
     "corpus:admission-ledger": "node scripts/multilingual-corpus-admission-ledger.mjs",
     "corpus:admission-import": "npm run build && node scripts/multilingual-corpus-admission-import.mjs",

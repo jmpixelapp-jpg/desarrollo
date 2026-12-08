@@ -3900,3 +3900,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Actualicé las aserciones para 0.3.1 y añadí comprobación explícita de `Api-User-Agent` tanto para metadatos como HTML.
 - Añadí el test de adquisición de Wikisource a los paths que disparan COMPRENSIÓN-30, para que un cambio en las pruebas del importador no quede sin revalidar.
 - Nueva validación de integración disparada: `48051709257`; integración contractual: `48051709443`. La ejecución de entrenamiento con staging privado corregido es `48051563632`; validar la nueva etapa de secuenciación y la posterior generación de paquete antes de afirmar aprendizaje.
+
+
+## 2026-12-08 — DATA-148: paquete externo generado; contrato del informe corregido
+
+- La ejecución `48051563632` superó compilación, revisión de derechos, descarga, comprobación privada y secuenciación: 10 páginas/8 obras/8 idiomas, 10/10 sin coincidencias de contacto directo.
+- El adaptador Área 2→3 generó **6.088 ejemplos weak-label**, repartidos uniformemente entre ocho tareas (761 por tarea). No son etiquetas gold humanas; la señal es débil y determinista.
+- El job falló después de generar el paquete porque el JSON de informe persistido no incluía el campo `status`, aunque el contrato del workflow sí lo exigía. El objeto de retorno CLI incluía el estado, pero el informe agregado escrito a disco no.
+- Se corrigió el contrato añadiendo `status: area2-wikisource-narrative-package-prepared` al informe persistido y una prueba para `status` y `works`. No se relaja ningún gate ni se publican textos.
+- Nueva ejecución COMPRENSIÓN-30 disparada por los cambios de adapter/pruebas; comprobar que llega a entrenamiento RNN y que produce métricas antes de declarar aprendizaje.

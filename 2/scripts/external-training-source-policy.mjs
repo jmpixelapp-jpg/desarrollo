@@ -23,7 +23,7 @@ function loadRegistry() {
 }
 
 /** Admit only a source family whose current registry status permits this exact operation. */
-export function assertArea2ExternalDatasetAllowed(datasetId, operation = "training") {
+export function assertArea2ExternalDatasetAllowed(datasetId, operation = "training", options = {}) {
   const registry = loadRegistry();
   const source = registry.sources.find(item => item?.datasetId === datasetId);
   if (!source) throw new Error("DATA-30 external dataset is not registered: " + datasetId);
@@ -55,8 +55,26 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, operation });
   }
-  // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
-  // old provisional import is historical and is not reusable under this policy.
+  if (datasetId === "tatoeba-cc0") {
+    if (source.status !== "approved-fresh-cc0-only-export" ||
+        source.license !== "CC0-1.0" ||
+        source.datasetUrl !== "https://downloads.tatoeba.org/exports/sentences_CC0.csv" ||
+        source.provenance !== "official Tatoeba weekly CC0-only sentence export" ||
+        !Array.isArray(source.restrictions) ||
+        !source.restrictions.includes("CC0-only file; do not substitute the general CC-BY export") ||
+        !source.restrictions.includes("no audio, usernames, or demographic metadata")) {
+      throw new Error("Tatoeba fresh CC0 source-specific approval is incomplete or has changed.");
+    }
+    if (operation !== "text-import") {
+      throw new Error("Tatoeba is admitted only for a fresh official CC0 text import; historical prepared artifacts are not reusable.");
+    }
+    const version = options && options.datasetVersion;
+    if (typeof version !== "string" || !/^2026-12-(0[8-9]|[12][0-9]|3[01])$/u.test(version)) {
+      throw new Error("Tatoeba requires a newly retrieved CC0 snapshot labeled with a date from 2026-12-08 onward.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: version, license: "CC0-1.0", operation, historicalArtifactsReusable: false });
+  }
+  // PleIAs full-text access remains blocked by the verified row-group limit.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
 }
 

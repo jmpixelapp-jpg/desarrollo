@@ -132,10 +132,10 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     const total = totalPositive[task];
     if (total < 7) return [task, 0]; // Keep very sparse signals in training.
     const proportional = Math.round(total * totalCalibration / pool.length);
-    // Rare tasks with 7–11 positives get four calibration cases, retaining
-    // at least five for learning; better-supported tasks get at least five.
+    // Rare tasks with 7–11 positives get four calibration cases; all supported
+    // tasks retain at least five positive training works where the pool allows.
     const minimumCalibrationSupport = total >= 12 ? 5 : 4;
-    return [task, Math.min(total - 2, Math.max(minimumCalibrationSupport, proportional))];
+    return [task, Math.min(total - 5, Math.max(minimumCalibrationSupport, proportional))];
   })) as Record<NarrativeNeuralTask, number>;
   const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
   const assigned = new Map<string, "development" | "validation">();

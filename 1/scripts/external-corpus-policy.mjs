@@ -58,11 +58,13 @@ const GUTENBERG = new Map([
   }],
   ["project-gutenberg-ro-povesti-62916", {
     ebookId:62916,title:"Povești",author:"Ioan Slavici",
-    expectedLanguage:"Romanian",authorDeathYear:1925
+    expectedLanguage:"Romanian",authorDeathYear:1925,
+    sourceUrl:"https://www.gutenberg.org/ebooks/62916.txt.utf-8"
   }],
   ["project-gutenberg-no-den-engelske-lods-12844", {
     ebookId:12844,title:"Den engelske Lods",author:"Henrik Arnold Wergeland",
-    expectedLanguage:"Norwegian",authorDeathYear:1845
+    expectedLanguage:"Norwegian",authorDeathYear:1845,
+    sourceUrl:"https://www.gutenberg.org/ebooks/12844.txt.utf-8"
   }]
 ]);
 const INDONESIAN_SOURCE_ID = "commons-id-si-djamin-dan-si-djohan-1918";

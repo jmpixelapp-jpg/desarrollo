@@ -47,8 +47,8 @@ jobs:
           if (report.sourceTextDownloaded !== false || report.sourceRevisionHtmlDownloaded !== false || report.trainingAuthorized !== false) {
             throw new Error('Candidate discovery must not download text or authorize training.');
           }
-          if (report.candidateCount !== 9 || report.candidates.length !== 9 || report.languageCount !== 7) {
-            throw new Error('Expected nine Czech/Ukrainian/Bengali/Hindi/Tamil/Arabic/Greek candidates.');
+          if (report.candidateCount !== 10 || report.candidates.length !== 10 || report.languageCount !== 8) {
+            throw new Error('Expected ten Czech/Ukrainian/Bengali/Hindi/Tamil/Arabic/Greek/Vietnamese candidates.');
           }
           if (report.candidates.some(item => !Number.isSafeInteger(item.pageId) || !Number.isSafeInteger(item.revisionId))) {
             throw new Error('Every candidate must have exact page and revision pins.');

@@ -335,7 +335,7 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
 }
 
 export async function trainMassiveIntentHead({
-  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=6, seed=30082026
+  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=10, seed=30082026
 }={}) {
   invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2,"learningRate fuera de rango.");
   invariant(Number.isInteger(epochs)&&epochs>=1&&epochs<=10,"epochs debe estar entre 1 y 10.");
@@ -400,7 +400,7 @@ export async function trainMassiveIntentHead({
   const reportPath=resolve(realRoot,"massive-1.1-intent-neural-training-report.json");
   invariant(within(realRoot,modelPath)&&within(realRoot,reportPath),"salida fuera del workspace privado.");
   const modelArtifact={
-    schemaVersion:"1.0.0", modelId:"data30-massive-intent-mlp-3", modelType:"one-hidden-layer-character-ngram-embedding-mlp-v3",
+    schemaVersion:"1.0.0", modelId:"data30-massive-intent-mlp-4", modelType:"one-hidden-layer-character-ngram-embedding-mlp-v4",
     sourceDataset:"amazon-massive", sourceVersion:"1.1", sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION, vocabSize:VOCAB_SIZE, featureLimit:FEATURE_LIMIT,
     embeddingDim:EMBEDDING_DIM, hiddenDim:HIDDEN_DIM, intentLabels:meta.intentLabels, locales:meta.locales,

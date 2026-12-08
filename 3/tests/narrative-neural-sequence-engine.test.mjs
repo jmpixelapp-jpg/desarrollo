@@ -659,7 +659,7 @@ test("applies corrected posteriors in both text and recurrent-memory inference",
 });
 
 
-test("calibrates recall-oriented positive thresholds on calibration data and applies them to both inference paths", () => {
+test("keeps the conservative default threshold when calibration probabilities have no class separation", () => {
   const training = [];
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
     training.push(example(task + "-train-negative", task, "signal-absent", "train"));
@@ -698,10 +698,10 @@ test("calibrates recall-oriented positive thresholds on calibration data and app
   assert.ok(calibrated.report.byTask.event.positiveProbabilityMax > 0.4);
   assert.equal(calibrated.report.byTask.event.selectedThreshold, 0.5);
   const textPrediction = calibrated.engine.predict("event", "Neutral text.", 0);
-  assert.equal(textPrediction.label, "signal-present");
+  assert.equal(textPrediction.label, "signal-absent");
   const state = calibrated.engine.createInitialMemoryState("es", "es-ES");
   const memoryPrediction = calibrated.engine.predictFromMemoryState("event", state, 0);
-  assert.equal(memoryPrediction.label, "signal-present");
+  assert.equal(memoryPrediction.label, "signal-absent");
 });
 
 test("keeps the default threshold when calibration has too few positive examples", () => {

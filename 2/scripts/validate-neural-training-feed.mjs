@@ -76,7 +76,7 @@ export function validateNeuralFeedRows(rows,catalogOrPairs) {
     if (!pairs.has(e.language+"|"+e.variant)) fail("línea "+line+": par idioma-variante no registrado.");
     if (!obj(p) || !ORIGINS.has(p.origin) || !SPLITS.includes(p.split) || p.purpose!==PURPOSE[p.split]) fail("línea "+line+": origen/split/purpose inválido.");
     for (const key of ["sourceId","workId","release","licenseId"]) if (!str(p[key])) fail("línea "+line+": provenance."+key+" ausente.");
-    if (p.origin==="external-corpus") { validateExternalRights(row,line); if (e.variant!==e.language) { const r=row.variantReview; if (!obj(r) || r.status!=="approved" || !str(r.reviewerReference) || !/^\\d{4}-\\d{2}-\\d{2}$/u.test(r.reviewedAt??"") || !str(r.method) || !https(r.evidenceUrl)) fail("línea "+line+": revisión exacta de variante ausente o incompleta."); } }
+    if (p.origin==="external-corpus") { validateExternalRights(row,line); if (e.variant!==e.language) { const r=row.variantReview; if (!obj(r) || r.status!=="approved" || !str(r.reviewerReference) || !/^\d{4}-\d{2}-\d{2}$/u.test(r.reviewedAt??"") || !str(r.method) || !https(r.evidenceUrl)) fail("línea "+line+": revisión exacta de variante ausente o incompleta."); } }
     if (p.origin==="project-original" && p.rightsVerified!==true) fail("línea "+line+": original propio sin derechos declarados.");
     if (p.origin==="synthetic-test" && p.split==="calibration") fail("línea "+line+": datos sintéticos no permitidos en calibración.");
     if (!Number.isSafeInteger(v.start) || !Number.isSafeInteger(v.end) || v.start<0 || v.end<=v.start || v.end>e.text.length || typeof v.text!=="string" || e.text.slice(v.start,v.end)!==v.text) fail("línea "+line+": span de evidencia no coincide con text (offsets UTF-16).");

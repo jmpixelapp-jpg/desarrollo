@@ -224,7 +224,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
   };
   if (!manifest || manifest.schemaVersion !== "1.0.0" || manifest.datasetId !== WIKISOURCE_DATASET_ID ||
       typeof manifest.datasetVersion !== "string" || !manifest.datasetVersion.trim() ||
-      !/^\d{4}-\d{2}-\d{2}$/u.test(manifest.retrievedAt ?? "") ||
+      typeof manifest.retrievedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(manifest.retrievedAt) ||
       !Array.isArray(manifest.records) || !Array.isArray(manifest.privacyReviews)) {
     externalFail("manifiesto de secuencia o privacidad inválido.");
   }
@@ -241,7 +241,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
   }
   const privacyByWork = new Map<string, NonNullable<typeof manifest.privacyReviews>[number]>();
   for (const review of manifest.privacyReviews) {
-    if (!review || review.status !== "approved" || review.method !== "assistant-ai-privacy-evidence-review" ||
+    if (!review || typeof review.workId !== "string" || !review.workId.trim() || review.status !== "approved" || review.method !== "assistant-ai-privacy-evidence-review" ||
         review.assurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
         review.reviewerReference !== "assistant-ai" || review.confidence !== "high" ||
         !review.reviewBasis?.trim() || !/^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt) ||
@@ -302,6 +302,14 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
     workSequences.set(assignment.workId, sequenceIndexes);
     const privacy = privacyByWork.get(assignment.workId);
     if (!privacy) externalFail("falta privacyReview para " + assignment.workId + ".");
+    if (record.languageTag !== record.baseLanguage) {
+      const variant = record.wikisource?.variantReview;
+      if (variant?.status !== "approved" || !variant.reviewerReference?.trim() ||
+          !/^\d{4}-\d{2}-\d{2}$/u.test(variant.reviewedAt ?? "") ||
+          !variant.method?.trim() || !validHttps(variant.evidenceUrl)) {
+        externalFail("variante lingüística sin revisión de procedencia exacta.");
+      }
+    }
     ids.add(record.sourceRecordId);
     works.add(assignment.workId);
     sourceLanguages.add(record.baseLanguage);
@@ -393,10 +401,10 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
     };
     const variantReview = record.languageTag !== record.baseLanguage ? {
       status: "approved" as const,
-      reviewerReference: record.wikisource.variantReview?.reviewerReference ?? "assistant-ai",
-      reviewedAt: record.wikisource.variantReview?.reviewedAt ?? manifest.retrievedAt,
-      method: record.wikisource.variantReview?.method ?? "assistant-ai-base-language-evidence-review",
-      evidenceUrl: record.wikisource.variantReview?.evidenceUrl ?? record.sourceUrl
+      reviewerReference: record.wikisource.variantReview.reviewerReference,
+      reviewedAt: record.wikisource.variantReview.reviewedAt,
+      method: record.wikisource.variantReview.method,
+      evidenceUrl: record.wikisource.variantReview.evidenceUrl
     } : undefined;
     const spans = splitWikisourceNarrativeSpans(record.text, record.languageTag);
     for (let spanIndex = 0; spanIndex < spans.length; spanIndex += 1) {

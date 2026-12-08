@@ -15,7 +15,7 @@ function fixture() {
   const massiveTags = ["l00-R1", "l00-R2", "l03-R1", ...Array.from({ length: 26 }, (_, index) => "l" + String(index + 4).padStart(2, "0") + "-R1")];
   const cvRows = [
     { languageTag: "l00-R2", baseLanguage: "l00", license: "CC0-1.0", release: "v27.0", imported: false, downloaded: false, packageSizeBytes: 100 },
-    { languageTag: "l02-R2", baseLanguage: "l02", license: "CC0-1.0", release: "v27.0", imported: false, downloaded: false }
+    { languageTag: "l02-R2", baseLanguage: "l02", license: "CC0-1.0", release: "v27.0", imported: false, downloaded: false, packageSizeBytes: 100 }
   ];
   const perLanguage = languages.map((baseLanguage, index) => ({
     baseLanguage,

@@ -115,7 +115,7 @@ const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(tra
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
 if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
 const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,index)=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index]!,learningRate:0.025,
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent
 }));
 const candidates=[];let selected;

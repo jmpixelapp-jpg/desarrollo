@@ -21,7 +21,7 @@ concurrency:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 21 # Revalidate public CC BY-SA deed URL normalization
     defaults:
       run:
         working-directory: 2

@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   group: comprension30-wikisource-neural-training
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   acquire-admit-train:

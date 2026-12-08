@@ -303,3 +303,32 @@ Fuentes verificadas:
 - Checkpoint: el mecanismo de cifrado AES-256-GCM está implementado; la persistencia remota efectiva continúa sin demostrar mientras no estén configurados y verificados endpoint privado, token y clave.
 
 **Próximo paso de menor coste:** mantener los adaptadores en CI y resolver el hard-stop/custodia de Área 2 para que el workflow Common Corpus existente pueda ejecutar primero el escaneo de metadatos. En paralelo, resolver la revisión completa inmutable de Japanese-PD antes de transferir el shard de 571 MB al preflight privado.
+
+## 16. Hallazgo de integración: el adaptador de adquisición depende del visor que está fallando — 2026-12-08
+
+La inspección de solo lectura del código de `main` confirma una diferencia operativa importante:
+
+1. `2/scripts/acquire-pleias-common-corpus.mjs` consulta la API `https://datasets-server.huggingface.co/rows` (`PLEIAS_ROWS_API_URL`) para paginar registros y después aplica el filtro por idioma/licencia.
+2. La ficha pública actual del mismo dataset informa que el split train tiene 69,9k filas, pero que el viewer no puede abrirlo porque un row group de 808.219.040 bytes supera el límite de 300.000.000 bytes.
+3. Ya existen inspectores separados que trabajan sobre un shard Parquet fijado mediante peticiones HTTP Range acotadas y leen metadatos sin solicitar la columna `text`; el workflow correspondiente también contempla un máximo de 32 MiB por rango.
+4. El workflow de escaneo y verificación en Área 2 continúa con `if: false`; el script de adquisición importa además `assertExternalCorpusOperationDisabled`. No se intentó ejecutar ni eludir esas guardas.
+
+**Conclusión:** no basta con reactivar el job ni repetir la llamada a `/rows`. La primera etapa debe ser comprobar si el endpoint `/rows` falla con el mismo límite. Si falla, la ruta técnica correcta es unificar el intake con el lector Parquet de rangos acotados ya existente: footer/schema → row-group metadata → columnas de identidad/licencia/idioma → selección exacta de filas elegibles → extracción de texto limitada por documento → SHA-256 y recibo de procedencia. El preflight no debe descargar texto ni tratar el tamaño agregado del dataset como tamaño de un lote. Esta integración requiere cambio dentro de Área 2 y por eso queda pendiente del handoff/custodia; no se ha duplicado ni parcheado desde esta rama de investigación.
+
+### Contraste de escala del repositorio público
+
+La página de archivos muestra directorios de colección individuales de cientos de GB (por ejemplo, `common_corpus_1` y `common_corpus_2`), mientras que el viewer presenta solo la vista tabular de 69,9k filas y falla al cargar el row group. Son representaciones distintas: ni el número de filas del viewer ni el tamaño de un directorio equivalen a documentos admitidos por DATA-30. La allowlist y el conteo operativo solo deben crecer después de la extracción exacta, revisión de derechos por fila, validación de idioma/calidad, checksum y registro del recibo.
+
+Fuente pública observada el 2026-12-08:
+- Dataset card y error del viewer: https://huggingface.co/datasets/PleIAs/common_corpus
+- Árbol de archivos de la colección 1: https://huggingface.co/datasets/PleIAs/common_corpus/tree/main/common_corpus_1
+- Árbol de archivos de la colección 2: https://huggingface.co/datasets/PleIAs/common_corpus/tree/main/common_corpus_2
+
+### Acción de esta revisión
+
+- Inspeccionados en solo lectura el adaptador `acquire-pleias-common-corpus.mjs` y el workflow `.github/workflows/area2-pleias-common-corpus-intake.yml` en `main`.
+- Confirmado que el adaptador usa la API `/rows` y el workflow tiene hard-stop explícito.
+- No se ejecutó endpoint de filas, no se descargó contenido, no se cambió la carpeta `2/`, no se modificó la política de otro equipo y no se contaron documentos nuevos.
+- La corrección queda especificada para la persona que reciba la custodia de Área 2: probar la API con un único registro de metadatos, comparar su respuesta con el lector Parquet acotado y reutilizar el segundo si el primero no sirve.
+
+**Próximo paso paralelo que sí puede ejecutarse fuera de Área 2:** mantener CI del adaptador Japanese-PD y completar la revisión de revisión inmutable/identidad/metadata del shard sin descargarlo; mantener el checkpoint cifrado preparado y solicitar la configuración del endpoint privado, token y clave mediante el administrador del repositorio.

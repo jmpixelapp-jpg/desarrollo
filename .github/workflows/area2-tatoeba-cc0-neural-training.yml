@@ -1,0 +1,108 @@
+name: DATA-30 Tatoeba CC0 neural training
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_version:
+        description: "Pinned official Tatoeba CC0 export"
+        required: true
+        type: string
+        default: "2026-12-08"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-tatoeba-neural-training
+  cancel-in-progress: false
+
+jobs:
+  acquire-train-evaluate:
+    name: Acquire approved Tatoeba CC0 and train DATA-30 autoregressive model
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-08' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+
+      - name: Install Area 2 and Area 3 dependencies
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm install --prefix 3 --no-package-lock --no-audit --no-fund
+
+      - name: Build Area 3 corpus and private-storage contracts
+        run: npm run build --prefix 3
+
+      - name: Download and prepare official Tatoeba CC0 text (no API key)
+        run: |
+          npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION" --skip-profile
+
+      - name: Train two neural candidates with DATA-77 plus Tatoeba CC0
+        env:
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/data30-tatoeba-neural
+          COMPRENSION30_TATOEBA_PREPARED: ${{ github.workspace }}/2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/prepared-training.jsonl
+          COMPRENSION30_TATOEBA_REPORT: ${{ github.workspace }}/2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
+        run: |
+          mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+          chmod 700 "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+          node 2/scripts/train-neural-character-language-model.mjs
+
+      - name: Verify external corpus participation, holdout and generation
+        env:
+          REPORT_PATH: ${{ runner.temp }}/data30-tatoeba-neural/comprension30-neural-char-lm-report.json
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          if (report.tatoebaTrainingDocuments !== 86954 ||
+              report.tatoebaDatasetVersion !== "2026-12-08" ||
+              report.tatoebaLicense !== "CC0-1.0" ||
+              report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+              !report.externalSources?.includes("tatoeba-cc0")) {
+            throw new Error("El entrenamiento no incorporó el corpus Tatoeba CC0 fijado y verificado.");
+          }
+          if (report.trainingDocuments !== report.projectOriginalTrainingDocuments + report.tatoebaTrainingDocuments ||
+              report.evaluationDocuments <= 0 || report.evaluation?.samples <= 0 ||
+              report.evaluationLocalePairs !== 97 || report.generationChecks?.length !== 30 ||
+              report.generationChecks.some(item => !item.trained || !item.generated)) {
+            throw new Error("El informe no acredita entrenamiento combinado, holdout o generación en los 30 idiomas.");
+          }
+          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
+            throw new Error("No se permite declarar gold humano, producción ni publicación de texto.");
+          }
+          console.log(JSON.stringify({
+            status: report.status,
+            trainingDocuments: report.trainingDocuments,
+            projectOriginalTrainingDocuments: report.projectOriginalTrainingDocuments,
+            tatoebaTrainingDocuments: report.tatoebaTrainingDocuments,
+            tatoebaLanguageCount: report.tatoebaLanguageCount,
+            externalSources: report.externalSources,
+            trainingSamples: report.trainingSamples,
+            selectedHyperparameters: report.selectedHyperparameters,
+            heldOutEvaluation: report.evaluation,
+            generationLanguages: report.generationChecks.length,
+            productionEligible: report.productionEligible
+          }, null, 2));
+          NODE
+
+      - name: Upload private model checkpoint and aggregate report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-tatoeba-cc0-neural-model-${{ env.DATASET_VERSION }}
+          path: |
+            ${{ runner.temp }}/data30-tatoeba-neural/comprension30-neural-char-lm.json
+            ${{ runner.temp }}/data30-tatoeba-neural/comprension30-neural-char-lm-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove private raw and prepared corpus
+        if: always()
+        run: |
+          rm -rf 2/.private-training-corpus/tatoeba-cc0 "$RUNNER_TEMP/data30-tatoeba-neural"

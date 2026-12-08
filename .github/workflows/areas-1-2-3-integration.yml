@@ -22,7 +22,7 @@ permissions:
 # Coalesce stale integration runs on the same ref; preserve parallel work across branches.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   integration:

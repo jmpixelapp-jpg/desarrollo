@@ -99,3 +99,17 @@ Se inspeccionaron los jobs y logs de las ejecuciones reales existentes, sin lanz
 - El entrenamiento observado es un predictor de siguiente punto Unicode/carácter; estas métricas no prueban comprensión narrativa o razonamiento semántico.
 
 **Acción para evitar trabajo repetido:** no volver a ejecutar el mismo entrenamiento de 144 fuentes solo para recrear métricas. La siguiente ejecución debe priorizar persistencia cifrada y reanudación verificable, con hashes y prueba de restauración, antes de ampliar el corpus.
+
+
+### Métricas adicionales extraídas del log del job 147116865478
+
+- Evento de inicio: 30 idiomas, 1.728 documentos de entrenamiento, 12 secuencias contiguas por idioma y ventana contextual de 8 puntos de código.
+- Muestreo neuronal: 144 fuentes, 1.248.866 puntos de código utilizados, política equilibrada por fuente y límites de bloques preservados.
+- Entrenamiento: 1.247.148 ejemplos, 2 épocas, pérdida final 3,4786407450150145.
+- Holdout: 415.766 ejemplos, NLL 3,5936809515946475.
+- Cobertura del vocabulario en holdout: 415.694 de 416.342 puntos de código (99,844%); cobertura de puntos distintos: 6.572 de 7.058 (93,114%).
+- Tamaño de vocabulario: 6.125 de un límite de 8.192.
+- El log indica explícitamente `independentGoldValidation: false`. La cobertura de caracteres y el NLL son métricas predictivas, no validación independiente de comprensión.
+- El workflow ejecutó entrenamiento desde cero (`neuralTrainingMode: initial-training`). El log muestra `CONFIGURED=0` para el almacenamiento privado: no se restauró ni guardó checkpoint remoto.
+
+**Lectura técnica:** el entrenamiento de 144 fuentes es real y reproducible a nivel de ejecución, pero aún no existe ciclo de continuidad de pesos. Antes de incrementar el tamaño del corpus o repetir el entrenamiento completo, deben configurarse los tres secretos de almacenamiento privado, ejecutar pull/train/push y comprobar restauración del bundle en una ejecución posterior.

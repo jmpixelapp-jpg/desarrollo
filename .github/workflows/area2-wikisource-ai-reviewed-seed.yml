@@ -66,12 +66,12 @@ jobs:
           NODE
           curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-de-revision.html -w "german_revision_http=%{http_code} bytes=%{size_download}\\n" "https://de.wikisource.org/w/rest.php/v1/revision/3790310/html"
           test -s /tmp/wikisource-de-revision.html
-      - name: Acquire exact pinned Spanish Wikisource revision after assistant rights review
+      - name: Acquire exact pinned Spanish and German Wikisource revisions after assistant rights review
         run: |
-          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 2 > .private-training-corpus/wikisource-report.json
+          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-wikisource-es-de-seed --min-code-points 120 --delay-ms 1000 --max-pages 2 > .private-training-corpus/wikisource-report.json
       - name: Show aggregate acquisition report (no text)
         run: cat .private-training-corpus/wikisource-report.json
-      - name: Verify one real Spanish document and private text boundary
+      - name: Verify two real narrative documents and private text boundary
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -80,7 +80,7 @@ jobs:
           if (report.pagesPrepared !== 2 || report.languageCount !== 2 || report.byLanguage.es !== 1 || report.byLanguage.de !== 1) throw new Error('Expected one prepared work in Spanish and one in German');
           if (report.licenseCounts['cc-by-sa-4.0'] !== 2) throw new Error('Expected both platform transcriptions to be CC BY-SA 4.0');
           if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
-          const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl');
+          const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-wikisource-es-de-seed/prepared-training.jsonl');
           if (prepared.size <= 46945) throw new Error('Prepared text file is empty');
           if (report.privacy.sourceTextIncluded !== false || report.privacy.individualDocumentIdsIncluded !== false || report.privacy.individualHashesIncluded !== false) throw new Error('Private text leaked into aggregate report');
           console.log(JSON.stringify({status:report.status,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:prepared.size,output:report.output},null,2));
@@ -88,7 +88,7 @@ jobs:
       - name: Publish aggregate-only acquisition report
         uses: actions/upload-artifact@v4
         with:
-          name: data148-wikisource-es-cervantes-1842-aggregate
+          name: data148-wikisource-es-de-aggregate
           path: 2/.private-training-corpus/wikisource-report.json
           if-no-files-found: error
           retention-days: 30

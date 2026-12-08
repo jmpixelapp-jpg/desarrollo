@@ -153,3 +153,25 @@ La búsqueda amplió el inventario más allá de CommonLingua. Estos recursos NO
 6. Integrar únicamente después de pasar pruebas de licencia e integridad. No convertir una etiqueta de idioma en una etiqueta semántica ni entrenar comprensión con LID.
 
 **Fuentes de referencia consultadas:** fichas oficiales de Hugging Face para [Japanese-PD](https://huggingface.co/datasets/PleIAs/Japanese-PD), [archivo japonés de muestra](https://huggingface.co/datasets/PleIAs/Japanese-PD/blob/main/japan_pd_029.parquet), [Arabic-PD](https://huggingface.co/datasets/PleIAs/Arabic-PD) y [Common Corpus](https://huggingface.co/datasets/PleIAs/common_corpus). Los recuentos son los mostrados por las fichas al momento de la consulta y pueden cambiar.
+
+
+## 10. Verificación directa adicional de Japanese-PD — 2026-12-08
+
+Se abrió la ficha oficial del dataset y se verificó directamente su sección descriptiva y la vista de datos:
+
+- La vista declara 1.376.358 filas; el esquema expone `identifier`, `collection`, `open_type`, `curator`, `license`, `date`, `title`, `creator`, `language`, `language_type`, `word_count`, `token_count`, `text` y `bucket`.
+- Los registros de muestra visibles indican `collection=Open Culture`, `license=Public Domain`, `language=Japanese`, y procedencia identificable de la National Diet Library of Japan.
+- La ficha afirma 1.410 títulos y 21.072.188 palabras; su método de curación indica obras de autores fallecidos hace más de 70 años y, para limitar la revisión de derechos, títulos publicados antes de 1884.
+- La ficha afirma que la colección completa es de dominio público en todas las regiones y que puede utilizarse para entrenamiento y republicación.
+- La ficha reconoce expresamente OCR automático, errores de transcripción, encabezados, paginación y estructuras tabulares/multicolumna mal formadas.
+
+**Decisión actualizada:** la documentación de derechos del conjunto es suficientemente explícita para avanzar a una admisión técnica controlada de Japanese-PD, condicionada a fijar el commit completo del dataset y el SHA-256 del archivo elegido, validar los metadatos de cada fila y ejecutar controles de calidad. No se autoriza inferir que un archivo parcial representa todos los títulos ni se incorpora todavía a la allowlist de entrenamiento.
+
+**Archivo de piloto visible:** `japan_pd_029.parquet`, 571 MB, SHA-256 `948b94fd631983b544ab8251f9f925d583a2b561747580d9e6a0baddb49c671c`. La ficha de archivo muestra el puntero Xet `3511f43d94af30498f2914c721847aff6b030902e02394e041c3774e6b655afe`. La revisión visible del repositorio se muestra abreviada como `5e660ae`; antes de descargar/entrenar se debe resolver y registrar el commit SHA completo.
+
+**Criterios de admisión del piloto:** exigir en cada fila idioma Japanese, licencia Public Domain, identificador no vacío, texto no vacío, fecha compatible con el corte de 1884, y procedencia/obra rastreable. Rechazar filas fuera de esos criterios. Segregar por obra original (no por fragmento), preservar hashes y métricas de OCR, eliminar duplicados, y limitar el texto transitorio a memoria/workspace privado borrado al terminar. Un control automático de metadatos no reemplaza la verificación de derechos ni la evaluación de calidad del texto.
+
+Fuentes oficiales consultadas:
+- Ficha y README: https://huggingface.co/datasets/PleIAs/Japanese-PD
+- Vista de archivo: https://huggingface.co/datasets/PleIAs/Japanese-PD/blob/main/japan_pd_029.parquet
+- Búsqueda del dataset y archivos: https://huggingface.co/datasets/PleIAs/Japanese-PD/tree/main

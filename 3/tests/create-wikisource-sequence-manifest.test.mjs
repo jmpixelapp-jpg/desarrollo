@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { createWikisourceSequenceManifest } from "../scripts/create-wikisource-sequence-manifest.mjs";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createWikisourceSequenceManifest, runCreateWikisourceSequenceManifest } from "../scripts/create-wikisource-sequence-manifest.mjs";
 
 function record(index, text = "A historical narrative passage with characters, dialogue, and a sequence of events.") {
   return {
@@ -108,4 +111,28 @@ test("groups chapter fragments into one work with ordered continuity and one pri
   assert.equal(manifest.records[1].sequenceIndex, 2);
   assert.equal(manifest.records[0].sequenceBaseOffset, 1_000_000_000);
   assert.equal(manifest.records[1].sequenceBaseOffset, 2_000_000_000);
+});
+
+
+test("writes sequence manifests inside an explicitly configured private runner workspace", async () => {
+  const privateRoot = await mkdtemp(join(tmpdir(), "comprension30-wikisource-private-"));
+  try {
+    const first = record(31);
+    const second = record(32);
+    const inputPath = join(privateRoot, "prepared-training.jsonl");
+    const outputPath = join(privateRoot, "sequence-manifest.json");
+    const reportPath = join(privateRoot, "sequence-report.json");
+    await writeFile(inputPath, [JSON.stringify(first), JSON.stringify(second)].join("\\n") + "\\n", "utf8");
+    const report = await runCreateWikisourceSequenceManifest({
+      inputPath, outputPath, reportPath, privateRoot, retrievedAt: "2026-12-08"
+    });
+    assert.equal(report.status, "sequence-manifest-ready-for-rights-reviewed-adapter");
+    assert.equal(report.sourceRecords, 2);
+    assert.equal(report.works, 2);
+    const manifest = JSON.parse(await readFile(outputPath, "utf8"));
+    assert.equal(manifest.records.length, 2);
+    assert.equal(JSON.stringify(manifest).includes(first.text), false);
+  } finally {
+    await rm(privateRoot, { recursive: true, force: true });
+  }
 });

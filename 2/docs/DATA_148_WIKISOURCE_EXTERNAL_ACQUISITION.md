@@ -187,4 +187,4 @@ Se incorpora scripts/run-wikisource-pinned-public-seed.mjs y se generaliza el wo
 - prepara las cinco páginas en staging efímero y publica solo un informe agregado;
 - comprueba conteos exactos por idioma y los límites de privacidad.
 
-**Estado:** PR #546 pendiente de CI. El descubrimiento de pins está verificado; la adquisición del texto de las cinco páginas todavía no se considera completada hasta que el nuevo runner termine SUCCESS. Tampoco se inicia aún entrenamiento narrativo: falta revisión de privacidad por obra y suficientes obras independientes para particionar train/validation/test sin fuga.
+**Estado:** PR #547 pendiente de CI. El descubrimiento de pins está verificado; la adquisición del texto de las cinco páginas todavía no se considera completada hasta que el nuevo runner termine SUCCESS. Tampoco se inicia aún entrenamiento narrativo: falta revisión de privacidad por obra y suficientes obras independientes para particionar train/validation/test sin fuga.

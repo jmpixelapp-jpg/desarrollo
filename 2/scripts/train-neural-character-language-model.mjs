@@ -197,22 +197,21 @@ const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(
 const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabularyCoverageByLanguage).filter(([key]) => key.includes("/")));
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
 const calibrationLocalePairs = new Set(calibrationDocuments.map(item => item.language + "/" + item.variant)).size;
-const generationChecks = ["es", "en", "ar", "ja"].map(language => {
+const generationChecks = expectedLanguages.map(language => {
   const source = trainingDocuments.find(item => item.language === language);
-  return {
-    language,
-    trained: Boolean(source),
-    generated: source ? Array.from(generateNeuralCharacterText(model, Array.from(source.text).slice(0, 24).join(""), {
-      maxCharacters: 48, temperature: 0.85, seed: 30120826
-    })).length > 24 : false
-  };
+  const prefix = source ? Array.from(source.text).slice(0, 24).join("") : "";
+  const generatedText = source ? generateNeuralCharacterText(model, prefix, {
+    maxCharacters: 48, temperature: 0.85, seed: 30120826
+  }) : "";
+  const generatedCharacters = Math.max(0, Array.from(generatedText).length - Array.from(prefix).length);
+  return { language, trained: Boolean(source), generated: generatedCharacters > 0, generatedCharacters };
 });
 if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
     Object.keys(evaluationByLanguage).length !== 30 ||
     Object.keys(evaluationByVariant).length !== 97 || evaluationLocalePairs !== 97 || calibrationLocalePairs !== 97 ||
     [...Object.values(evaluationByLanguage), ...Object.values(evaluationByVariant)].some(item =>
       item.samples <= 0 || !Number.isFinite(item.perplexity) || !Number.isFinite(item.nextCharacterAccuracy)) ||
-    generationChecks.some(check => check.trained && !check.generated)) {
+    generationChecks.length !== 30 || generationChecks.some(check => !check.trained || !check.generated)) {
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
 const report = {
@@ -235,6 +234,8 @@ const report = {
   selectedHyperparameters: selectedCandidate.config,
   calibrationSelectionObjective: "lowest mean next-character cross-entropy averaged equally across 30 base languages and 97 exact variants; unknown-target rate and next-character accuracy are tie-breakers; held-out test is never used for selection",
   calibrationScore: selectedCandidate.score,
+  calibrationByLanguage: selectedCandidate.calibrationByLanguage,
+  calibrationByVariant: selectedCandidate.calibrationByVariant,
   calibrationMacroByLanguage: selectedCandidate.languageMacro,
   calibrationMacroByVariant: selectedCandidate.variantMacro,
   candidateModels: candidateResults.map(item => ({candidateId:item.candidateId,config:item.config,calibrationScore:item.score,calibrationMacroByLanguage:item.languageMacro,calibrationMacroByVariant:item.variantMacro})),

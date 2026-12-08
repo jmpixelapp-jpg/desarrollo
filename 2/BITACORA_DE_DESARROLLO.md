@@ -3851,5 +3851,15 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Workflow de descubrimiento [47996038714](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47996038714) SUCCESS. Consulta solo metadatos REST /bare: cuatro páginas, dos idiomas, cero discrepancias de licencia y ningún texto descargado.
 - Pins descubiertos: cs Babička/I pageId 3046 revisionId 284292; cs Babička/II 3132/284289; uk Микола Джеря (1926)/I 424962/792696; uk Микола Джеря (1926)/II 425512/793304. Las cuatro transcripciones declaran CC BY-SA 4.0.
 - Se amplía el manifiesto de Wikisource a cinco páginas y tres idiomas base: es=1, cs=2, uk=2. Los derechos subyacentes se revisan por obra para Brasil conforme al art. 41 de la Ley 9.610/1998; la licencia de transcripción CC BY-SA 4.0 permanece separada y con atribución.
-- Nuevo runner multi-página valida pins y licencia antes de descargar HTML, usa snapshots privados en memoria y solo publica informe agregado. PR #547 pendiente de CI.
-- No se declara adquisición real de las cinco páginas hasta que el runner termine SUCCESS. Tampoco se entrena el motor narrativo con estos textos hasta completar privacidad por obra y suficiente diversidad de obras/particiones.
+- Nuevo runner multi-página valida pins y licencia antes de descargar HTML, usa snapshots privados en memoria y solo publica informe agregado. PR #547 fusionado en main y CI de Área 2–3 aprobado.
+- La adquisición real de las cinco páginas terminó SUCCESS en el run 47997278765. El motor narrativo aún no se entrena con estos textos: falta revisión de privacidad por obra y suficiente diversidad de obras/particiones.
+
+
+## 2026-12-08 — adquisición real de cinco páginas Wikisource
+
+- Workflow [47997278765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47997278765) terminó SUCCESS tras fusionar PR #547.
+- Se prepararon cinco páginas exactas en tres idiomas base: español 1, checo 2 y ucraniano 2.
+- Texto fuente preparado: 264.498 bytes, mantenidos en staging privado efímero del runner.
+- Las cinco licencias de transcripción se verificaron como CC BY-SA 4.0; la licencia de transcripción se conserva separada del dominio público de las obras subyacentes.
+- Artefacto agregado [16139394101](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47997278765/artifacts/16139394101): 1.519 bytes, SHA-256 `6917ee9e29556ed178ca76b9e62ada43b416d186ce817c85da24e142d8b3b2bb`. No contiene texto fuente, IDs ni hashes individuales.
+- La ejecución demuestra adquisición/preparación real para estas cinco páginas. No demuestra cobertura 30/97 ni entrenamiento narrativo. Próximos pasos: revisión de privacidad por obra, ampliación a más obras e idiomas, y después paquete neuronal con particiones por obra sin fuga.

@@ -46,9 +46,9 @@ Solo después se copiarán los pins exactos al manifiesto de adquisición. Cualq
 - Biblioteca Nacional de Ucrania — Іван Нечуй-Левицький (1838–1918): https://www.nbuv.gov.ua/node/6214
 - Ley brasileña 9.610/1998, artículo 41: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
 
-## Próximo paso
+## Estado tras el descubrimiento
 
-Ejecutar el workflow al integrarse en main, comprobar los cuatro pins exactos y las licencias, y solo entonces generar manifiestos de adquisición con revisión IA por obra. Estos dos idiomas amplían la adquisición, pero todavía no completan los 30 idiomas ni las 97 variantes.
+Los cuatro pins y licencias quedaron verificados por el workflow 47996038714 y se incorporaron al manifiesto de adquisición. El runner multi-página ejecutó después la descarga de las cinco páginas exactas en español, checo y ucraniano; el resultado se documenta en la sección siguiente.
 
 
 ## Descubrimiento de pins ejecutado — 2026-12-08
@@ -65,3 +65,17 @@ Workflow [47996038714](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs
 El informe confirma 4 candidatos, 2 idiomas y 0 discrepancias. Los cuatro permanecieron en estado metadata-discovered-awaiting-ai-rights-review hasta incorporarse al manifiesto con evidencia por obra. El nuevo manifiesto fija ahora cinco páginas en tres idiomas base: español 1, checo 2 y ucraniano 2.
 
 Se añade un runner multi-página que valida de nuevo pageId, revisionId, timestamp, título y licencia antes de descargar cada HTML exacto. El texto se mantiene en staging privado efímero; el workflow solo publica el informe agregado. La adquisición real de las cinco páginas queda pendiente de CI y ejecución del nuevo workflow.
+
+
+## Adquisición y preparación real completadas — 2026-12-08
+
+Workflow [47997278765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47997278765): SUCCESS.
+
+- Páginas preparadas: 5.
+- Idiomas base: 3 (`es`: 1, `cs`: 2, `uk`: 2).
+- Texto preparado en staging privado efímero: 264.498 bytes.
+- Licencias de transcripción: 5 páginas CC BY-SA 4.0, validadas antes de descargar el HTML fijado.
+- Artefacto agregado: 1.519 bytes; SHA-256 `6917ee9e29556ed178ca76b9e62ada43b416d186ce817c85da24e142d8b3b2bb`.
+- No se publicó texto fuente ni IDs/hashes individuales; el artefacto contiene solo métricas agregadas.
+
+**Límite:** adquisición y preparación completadas para estas cinco páginas; no equivale a cobertura de los 30 idiomas/97 variantes ni a entrenamiento del motor narrativo. Próximo paso: revisar privacidad por obra, adquirir más obras independientes e integrar paquetes con particiones sin fuga antes del entrenamiento de las ocho tareas.

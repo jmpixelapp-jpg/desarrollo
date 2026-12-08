@@ -34,7 +34,7 @@
         "assistant AI locale evidence review may replace unavailable human regional review only when the exact source edition itself matches the requested tag and per-work evidence supports the regional designation"
       ],
       "restrictions": [
-        "no variant inference from a base-language edition; regional tag records require independent human per-work review",
+        "no variant inference from a base-language edition; regional tag records require independent per-work exact-edition review by a human or assistant AI, with explicit non-human assurance when AI is used",
         "no work is admitted without per-work rights review",
         "site-wide contribution terms do not substitute for underlying work rights",
         "the importer preserves only local private training candidates",

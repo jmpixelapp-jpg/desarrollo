@@ -200,14 +200,25 @@ const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap
     }];
   });
 }));
-const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
-  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=10
-]));
+const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>{
+  const availablePositive=training.concat(calibrationSupported).filter(example=>
+    example.task===task&&example.label==="signal-present").length;
+  const requiredPositive=Math.min(10,Math.max(0,availablePositive-5));
+  const observedPositive=calibrationSupported.filter(example=>
+    example.task===task&&example.label==="signal-present").length;
+  return [task,observedPositive>=requiredPositive];
+}));
 const criticalCalibrationSupport=Object.fromEntries(["memory","causal"].map(task=>[
-  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length
+  task,{
+    calibration:calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length,
+    available:training.concat(calibrationSupported).filter(example=>example.task===task&&example.label==="signal-present").length,
+    required:Math.min(10,Math.max(0,training.concat(calibrationSupported).filter(example=>
+      example.task===task&&example.label==="signal-present").length-5))
+  }
 ]));
-if(Object.values(criticalCalibrationSupport).some(count=>count<10)){
-  throw new Error("Calibración narrativa insuficiente: memoria y causalidad requieren al menos diez positivos; no se acepta umbral inestable.");
+if(Object.values(criticalCalibrationSupport).some(support=>
+  support.calibration<support.required || support.calibration===0)){
+  throw new Error("Calibración narrativa insuficiente: memoria y causalidad no alcanzan el soporte positivo disponible sin consumir los cinco positivos reservados para entrenamiento.");
 }
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,

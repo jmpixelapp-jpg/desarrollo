@@ -350,7 +350,7 @@ export async function trainMassiveIntentHead({
   const reportPath=resolve(realRoot,"massive-1.1-intent-neural-training-report.json");
   invariant(within(realRoot,modelPath)&&within(realRoot,reportPath),"salida fuera del workspace privado.");
   const modelArtifact={
-    schemaVersion:"1.0.0", modelId:"data30-massive-intent-mlp-1", modelType:"one-hidden-layer-character-ngram-embedding-mlp",
+    schemaVersion:"1.0.0", modelId:"data30-massive-intent-mlp-2", modelType:"one-hidden-layer-character-ngram-embedding-mlp-v2",
     sourceDataset:"amazon-massive", sourceVersion:"1.1", sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION, vocabSize:VOCAB_SIZE, featureLimit:FEATURE_LIMIT,
     embeddingDim:EMBEDDING_DIM, hiddenDim:HIDDEN_DIM, intentLabels:meta.intentLabels, locales:meta.locales,

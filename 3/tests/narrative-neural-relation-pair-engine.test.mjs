@@ -79,6 +79,34 @@ test("evaluates only held-out works and reports minority-class recall",()=>{
   assert.equal(metrics.causal.byLabel["cause-before"].support,1);
   assert.ok(Number.isFinite(metrics.causal.byLabel.prevent.recall));
 });
+test("does not cancel minority-class loss weighting during inference",()=>{
+  const rows=[];
+  for(let index=0;index<40;index+=1) {
+    rows.push(pair("major-"+index,"causal",
+      "La lluvia empezó y el río creció "+index+".",
+      "El valle quedó inundado después de la lluvia "+index+".","cause-before","major-"+index));
+  }
+  for(let index=0;index<4;index+=1) {
+    rows.push(pair("minor-"+index,"causal",
+      "La compuerta bloqueó el caudal "+index+".",
+      "El pueblo permaneció seco por la barrera "+index+".","prevent","minor-"+index));
+  }
+  for(let index=0;index<8;index+=1) {
+    rows.push(pair("time-a-"+index,"temporal","Mara salió "+index+".","Luego llegó "+index+".","before","time-a-"+index));
+    rows.push(pair("time-b-"+index,"temporal","El barco zarpó "+index+".","Más tarde anocheció "+index+".","after","time-b-"+index));
+    rows.push(pair("coh-a-"+index,"coherence","La carta apoya la promesa "+index+".","Mara cumple la promesa "+index+".","supports","coh-a-"+index));
+    rows.push(pair("coh-b-"+index,"coherence","La carta niega el viaje "+index+".","Mara recuerda el viaje "+index+".","contradicts","coh-b-"+index));
+  }
+  const engine=NarrativeNeuralRelationPairEngine.train(rows,{
+    featureSize:48,hiddenSize:32,epochs:80,learningRate:0.025,seed:20261208
+  });
+  const artifact=engine.exportArtifact();
+  assert.ok(artifact.heads.causal.classWeights.prevent > artifact.heads.causal.classWeights["cause-before"]);
+  const prediction=engine.predict("causal",
+    "La compuerta bloqueó el caudal.",
+    "El pueblo permaneció seco por la barrera.","es","es");
+  assert.equal(prediction.label,"prevent");
+});
 test("rejects duplicate relation identifiers before optimization",()=>{
   const rows=trainingRows();
   rows.push(pair("cause-0","causal","La lluvia empezó.","El camino se mojó.","cause-before",

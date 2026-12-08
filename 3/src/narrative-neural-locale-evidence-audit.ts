@@ -43,6 +43,17 @@ export function auditNarrativeLocaleEvidence(
   for (const split of ["train", "calibration", "test"] as const) {
     const rows = splits[split];
     const observed = new Set(rows.map(row => row.language + "/" + row.variant));
+    const evidence = new Map<string, { count: number; works: Set<string> }>();
+    for (const row of rows) {
+      if (typeof row.provenance?.workId !== "string" || row.provenance.workId.trim().length === 0) {
+        throw new TypeError("Locale evidence rows require a non-empty independent work ID.");
+      }
+      const key = [row.language, row.variant, row.task, row.label].join("\\u0000");
+      const entry = evidence.get(key) ?? { count: 0, works: new Set<string>() };
+      entry.count += 1;
+      entry.works.add(row.provenance.workId);
+      evidence.set(key, entry);
+    }
     const failures: string[] = [];
     let supportedTaskLocalePairs = 0;
     for (const target of targets) {
@@ -50,13 +61,13 @@ export function auditNarrativeLocaleEvidence(
       for (const task of tasks) {
         let pairSupported = true;
         for (const label of ["signal-present", "signal-absent"] as const) {
-          const selected = rows.filter(row => row.language === target.language &&
-            row.variant === target.variant && row.task === task && row.label === label);
-          const works = new Set(selected.map(row => row.provenance.workId));
-          if (selected.length < minimumExamples || works.size < minimumWorks) {
+          const entry = evidence.get([target.language, target.variant, task, label].join("\\u0000"));
+          const count = entry?.count ?? 0;
+          const workCount = entry?.works.size ?? 0;
+          if (count < minimumExamples || workCount < minimumWorks) {
             pairSupported = false;
             failures.push(locale + "/" + task + "/" + label +
-              ": " + selected.length + " examples across " + works.size +
+              ": " + count + " examples across " + workCount +
               " works; requires " + minimumExamples + " examples and " + minimumWorks + " works in " + split);
           }
         }

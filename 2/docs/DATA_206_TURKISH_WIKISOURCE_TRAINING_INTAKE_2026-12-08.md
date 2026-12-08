@@ -4,6 +4,7 @@
 **Área:** 2 — DATA-30 / pipeline COMPRENSIÓN-30  
 **Rama:** `data30/wikisource-turkish-intake-20261208`  
 **Estado:** manifiestos, workflow y prueba añadidos; ejecución de adquisición/entrenamiento y CI pendientes.
+**Snapshot:** `2026-12-08-multilingual-wikisource-32-pages-30-languages`.
 
 ## Objetivo y brecha
 

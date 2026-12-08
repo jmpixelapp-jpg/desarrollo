@@ -58,3 +58,32 @@ Esta adquisición demuestra que el procedimiento funciona con dos obras reales e
 1. Incorporar obras revisadas por IA para los otros 28 idiomas base, sin inferir tags regionales.
 2. Mantener las particiones por obra canónica para impedir fuga entre train, validation y test.
 3. Preparar un primer paquete narrativo DATA-148 con varias obras por idioma y ejecutar el entrenador de las ocho tareas solo cuando exista evidencia suficiente.
+
+
+## Cuatro obras/fragments adicionales revisados por IA (adquisición en curso)
+
+### Inglés — Pride and Prejudice
+- Jane Austen (1775–1817), edición de 1817.
+- Capítulo 1; pageId `8987`, revisionId `15399108`.
+- Página: https://en.wikisource.org/wiki/Pride_and_Prejudice_(1817)/Chapter_1
+- Fragmento, no novela completa; dominio público evaluado para Estados Unidos; transcripción esperada CC BY-SA 4.0.
+
+### Francés — Les Misérables
+- Victor Hugo (1802–1885), edición Émile Testard de 1890.
+- Tome I, Livre I, chapitre 1; pageId `2612296`, revisionId `7060042`.
+- Página: https://fr.wikisource.org/wiki/Les_Mis%C3%A9rables/Tome_1/Livre_1/01
+- Fragmento, no novela completa; dominio público evaluado para Estados Unidos; transcripción esperada CC BY-SA 4.0.
+
+### Italiano — Divina Commedia
+- Dante Alighieri (1265–1321), obra del XIV secolo.
+- Inferno, Canto I; pageId `1352`, revisionId `3857646`.
+- Página: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_I
+- Fragmento, no obra completa; dominio público; transcripción esperada CC BY-SA 3.0.
+
+### Portugués — Os Lusíadas
+- Luís Vaz de Camões (ca. 1524–1580), primera edición de 1572; versión de grafia actualizada.
+- Canto Primeiro; pageId `1333`, revisionId `509045`.
+- Página: https://pt.wikisource.org/wiki/Os_Lus%C3%ADadas_(grafia_atualizada)/Canto_Primeiro
+- Fragmento, no poema completo; dominio público; transcripción esperada CC BY-SA 4.0.
+
+Cada fragmento tiene revisión asistida por IA, evidencia por obra y jurisdicción, licencia de transcripción separada y pins exactos. La workflow ahora comprueba IDs y licencias antes de adquirir las seis páginas. No se asignan tags regionales; solo tags base `en`, `fr`, `it`, `pt`.

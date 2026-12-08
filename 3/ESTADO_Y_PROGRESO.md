@@ -1,3 +1,9 @@
+## 2026-12-08 — cierre efectivo de rutas LitBank excluidas
+
+- Se añadieron bloqueos de ejecución al preparador y al evaluador LitBank: ambos fallan antes de leer texto, anotaciones o crear paquetes. Las pruebas ahora verifican el bloqueo temprano.
+- Se actualizaron las regresiones de admisión para esperar el rechazo genérico de fuentes excluidas. El validador de paquetes también bloquea LitBank, además de Common Voice/Mozilla y StorySparkQA.
+- Esto evita que una invocación manual o un test legado reactive la fuente CC BY 4.0 excluida por issue #405.
+
 ## 2026-12-08 — gold humano: acuerdo independiente por variante exacta
 
 - El evaluador ya no exige que las mismas dos personas anoten una tarea en los 30 idiomas/97 variantes. Exige un par estable dentro de cada combinación tarea/idioma/variante, que es la unidad correcta para revisión nativa.

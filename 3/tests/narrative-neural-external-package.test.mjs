@@ -217,7 +217,7 @@ test("admits reviewed LitBank source and keeps StorySparkQA provider aliases exc
   const litbank=item("litbank-source");
   litbank.provenance.sourceId="litbank";
   litbank.rightsManifest.provider="LitBank";
-  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([litbank]),/LitBank bloqueado/u);
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([litbank]),/Corpus externo bloqueado/u);
   for(const provider of ["StorySparkQA","Story Spark QA"]){
     const candidate=item("excluded-"+provider);
     candidate.provenance.sourceId="storysparkqa";

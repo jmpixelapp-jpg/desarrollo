@@ -334,7 +334,7 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
   const litbank=makeExternal();litbank.provenance.sourceId="litbank";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
-    /LitBank bloqueado/u);
+    /Corpus externo bloqueado/u);
   const storyspark=makeExternal();storyspark.provenance.sourceId="storysparkqa";
   storyspark.rightsManifest.provider="StorySparkQA";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([storyspark,...train.slice(1)],{allowSyntheticTestData:true}),

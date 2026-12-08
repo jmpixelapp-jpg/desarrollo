@@ -201,6 +201,7 @@ function makeExamples(text, groups, checksum, retrievedAt) {
 }
 
 export async function prepareLitBankNeuralPackage(outputPath) {
+  fail("LitBank está excluido por la decisión vigente del proyecto (issue #405); no se leerá ni procesará.");
   if (typeof outputPath !== "string" || !outputPath.trim()) fail("se requiere una ruta de salida privada.");
   const absolute = path.resolve(outputPath);
   await mkdir(path.dirname(absolute), { recursive: true, mode: 0o700 });

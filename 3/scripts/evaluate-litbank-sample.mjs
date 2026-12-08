@@ -51,6 +51,7 @@ function parseQuotationAttributions(source) {
  * inventory. This checks annotation alignment, not COMPRENSIÓN-30 model accuracy.
  */
 export async function evaluateLitBankSample() {
+  throw new Error("LitBank está excluido por la decisión vigente del proyecto (issue #405); no se evaluará ni procesará.");
   const [text, corefRaw, entityRaw, eventRaw, quotationRaw] = await Promise.all([
     readUtf8("chapter-1.txt"), readUtf8("coreference.ann"), readUtf8("entities.ann"),
     readUtf8("events.ann"), readUtf8("quotations.ann")

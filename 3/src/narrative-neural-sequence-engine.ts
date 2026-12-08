@@ -204,7 +204,7 @@ export function sampleNarrativeContextTokens(
     // Long target spans previously consumed the entire window and silently
     // erased all earlier chapters. Reserve up to 25% for the latest prior
     // context, then sample the target across its full extent.
-    const contextBudget = Math.min(prior.length, Math.floor(maxTokens / 4));
+    const contextBudget = Math.min(prior.length, Math.max(0, Math.min(Math.floor(maxTokens / 4), maxTokens - 2)));
     const currentBudget = maxTokens - contextBudget;
     return Object.freeze([
       ...prior.slice(-contextBudget),

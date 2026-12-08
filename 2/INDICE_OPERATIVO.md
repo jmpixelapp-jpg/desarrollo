@@ -4,7 +4,7 @@
 - Añadidas pruebas de evidencia exacta, catálogo 30/97, fuga por obra, datos sintéticos, tareas e IDs.
 - Se mantiene la salida privada bajo `2/.private-training-corpus/`; no se crean etiquetas ni se declara entrenamiento ejecutado.
 - Rama: `feature/data30-neural-feed-contract-20261208`; commits: `f0f2848`, `3279f00`, `feab7c2`, `325e6e9`.
-- CI de contrato: [run 48042384099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48042384099), pendiente de resultado.
+- CI de contrato: [run 48042769651](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48042769651), SUCCESS (8/8 pruebas; catálogo 30/97). PR [#552](https://github.com/jmpixelapp-jpg/desarrollo/pull/552) abierto.
 - Ficha: [DATA-188](docs/DATA_188_NEURAL_TRAINING_FEED_CONTRACT.md).
 
 ---

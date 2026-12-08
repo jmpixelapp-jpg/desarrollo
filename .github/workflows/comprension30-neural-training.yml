@@ -1,16 +1,24 @@
-name: COMPRENSIÓN-30 neural multitask training — DATA-77 baseline
+name: COMPRENSIÓN-30 neural multitask training — DATA-77 + authorized external corpus
 
 on:
   push:
     branches: [main]
     paths:
       - "2/data/original-written-corpus-30/**"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/external-training-sources/registry.json"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
       - "3/src/narrative-neural-engine.ts"
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-locale-evidence-audit.ts"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
       - "3/src/narrative-neural-calibration-scoring.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-locale-evidence-audit.test.mjs"
+      - "3/tests/prepare-narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-calibration-scoring.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/narrative-neural-private-storage.test.mjs"
@@ -19,6 +27,7 @@ on:
       - "3/tests/litbank-external-evaluation.test.mjs"
       - "3/src/narrative-neural-human-gold-evaluation.ts"
       - "3/tests/narrative-neural-external-package.test.mjs"
+      - "3/tests/narrative-neural-locale-coverage.test.mjs"
       - "3/scripts/narrative-neural-weak-evidence-windows.mjs"
       - "3/tests/narrative-neural-weak-evidence-windows.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
@@ -37,7 +46,7 @@ concurrency:
 
 jobs:
   train-and-evaluate:
-    name: Train eight narrative heads with DATA-77 project-original supervision
+    name: Train eight narrative heads with DATA-77 and rights-reviewed external narrative text
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

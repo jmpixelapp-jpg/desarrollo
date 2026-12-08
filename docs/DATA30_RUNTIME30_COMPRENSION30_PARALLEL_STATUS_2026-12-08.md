@@ -10,7 +10,9 @@ Continuar en paralelo la adquisición/preparación de corpus autorizados (DATA-3
 |---|---|---|
 | Área 3 — calidad literaria | Éxito | Run 47962780729, commit `5cffdb02e4f637b6d7a098a20b833441ecf03078` |
 | Integración Área 2 → Área 3 | Éxito | Run 47962780711 terminó correctamente |
-| Integración transversal 1–2–3 | En curso | Run 47962780809; Área 1: 2.445 + 9 pruebas aprobadas, 0 fallos; Área 2: 1.315 aprobadas, 0 fallos; Área 3 pendiente de cierre del job |
+| Integración transversal 1–2–3 | Run anterior cancelado tras completar suites y 34 pruebas de integración; sustituido por nueva ejecución | Run 47962780809 cancelado; 34/34 pruebas de integración aprobadas en sus logs. Nueva ejecución #47963465224 activa en commit `5e5dcb8` |
+| Integración Área 2 → Área 3 | En curso | Run #47963465169, commit `5e5dcb8` |
+| Entrenamiento multitarea COMPRENSIÓN-30 | Éxito técnico con weak labels; sin corpus externo | Run #47963465091: 2.985 pruebas aprobadas; 3.656 ejemplos train, 1.496 calibración, 10.368 evaluación, `externalExamples=0`; informe publicado |
 | Adquisición y entrenamiento privado RUNTIME-30 | Éxito en rama de trabajo; main aún requiere verificación | Run 47959191464, rama `work/runtime30-add-portuguese-public-domain-work-2026-12-07`, commit `6d5890d` |
 
 La ejecución de calidad del Área 3 ya ha pasado después de que main incorporara los metadatos `title` y `authorOrRightsholder` requeridos en el manifiesto de derechos (commit `f7245394...`). Una propuesta duplicada de esa misma corrección se cerró para evitar mantener dos cambios equivalentes.
@@ -38,12 +40,14 @@ La ejecución #47960712393 acabó en `failure` con la matriz macOS cancelada; lo
 
 ## Evidencia que todavía falta
 
-- La ejecución de adquisición/entrenamiento privado #47960493717 sigue marcada `in_progress` desde 01:12 UTC, sin actualización posterior ni logs recuperables (`BlobNotFound`). No se puede confirmar que esté avanzando o que haya terminado; no cancelar mientras no exista evidencia de fallo.
-- La ejecución #47962780809 permanece activa. Sus logs verifican 2.445 pruebas + 9 comprobaciones del Área 1 y 1.315 pruebas del Área 2, todas aprobadas hasta el punto registrado. El job todavía no ha terminado; falta confirmar Área 3 y el resultado global.
-- El run #47959191464 es evidencia real de adquisición/entrenamiento, pero pertenece a una rama de trabajo y no prueba que el modelo o sus parámetros estén integrados en `main`.
+- La ejecución privada RUNTIME-30 #47960493717 continúa reportada `in_progress` desde 01:12 UTC, sin actualización posterior y con `BlobNotFound` al recuperar logs. No se puede confirmar progreso ni resultado final.
+- El workflow transversal #47962780809 fue cancelado por GitHub después de que los logs registraran suites de Área 1 y Área 2 aprobadas y 34/34 pruebas reales de integración aprobadas. No se marca como éxito global. Una nueva ejecución #47963465224 está activa en el commit `5e5dcb8`.
+- La integración Área 2 → Área 3 #47963465169 está activa.
+- COMPRENSIÓN-30 #47963465091 terminó su entrenamiento multitarea con 3.656 ejemplos de train, 1.496 de calibración y 10.368 de evaluación; el informe declara `externalExamples=0`. Es un entrenamiento técnico con weak labels, no entrenamiento con corpus externo autorizado ni gold humano. El workflow aprobó 2.985 pruebas y publicó un informe agregado.
+- El run #47959191464 sigue siendo la evidencia de entrenamiento externo real: 144 fuentes en 30 idiomas base, pero ocurrió en una rama de trabajo. No prueba que los pesos/modelo estén integrados en `main`.
 - No existe persistencia durable del checkpoint ni recuperación incremental verificada; faltan los tres secretos del almacén privado cifrado.
 - La cobertura de 30 idiomas base en ese entrenamiento no demuestra entrenamiento independiente de las 97 variantes ni validación gold humana independiente.
-- Las pruebas sintéticas y las auditorías de contratos no se contabilizan como corpus real ni como comprensión demostrada.
+- Las pruebas sintéticas, weak labels y auditorías de contratos no se contabilizan como corpus externo real ni como gold humano.
 
 ## Restricción de custodia
 
@@ -53,7 +57,7 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 
 1. Configurar los tres secretos del almacén privado cifrado y ejecutar pull → entrenamiento → push → pull de verificación, sin exponer claves ni checkpoints.
 2. Integrar el entrenamiento real exitoso desde la rama de trabajo mediante PR revisada, sin sobrescribir cambios ajenos.
-3. Diagnosticar el run #47960493717 estancado y comprobar la finalización del run #47962780809.
-4. Completar evaluación independiente gold y métricas por idioma; crear particiones y pruebas separadas para las 97 variantes.
+3. Diagnosticar el run #47960493717 estancado y comprobar la nueva integración transversal #47963465224 y Área 2→3 #47963465169.
+4. Incorporar corpus externo autorizado y validación independiente gold a COMPRENSIÓN-30; completar métricas por idioma y particiones separadas para las 97 variantes.
 5. Resolver la persistencia con los secretos de almacenamiento configurados por el propietario y verificar pull → entrenamiento → push → pull.
 6. Mantener corpus reales, sintéticos, weak-label y gold humano separados; documentar cada resultado medido.

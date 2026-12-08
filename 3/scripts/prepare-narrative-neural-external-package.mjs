@@ -160,8 +160,11 @@ export function capExternalExamplesByWorkTask(examples, capPerWorkTask = 24) {
   }
   const balanced = [];
   for (const [task, group] of byTask) {
+    // Keep one-class task evidence intact here; the workflow-level admission
+    // gate rejects a real source package without both classes for every task.
     if (group.present.length === 0 || group.absent.length === 0) {
-      throw new TypeError("La tarea externa " + task + " requiere positivos y negativos weak-label.");
+      balanced.push(...group.present, ...group.absent);
+      continue;
     }
     const negativeLimit = Math.min(group.absent.length, group.present.length * 3);
     balanced.push(...group.present, ...deterministicSample(group.absent, negativeLimit));

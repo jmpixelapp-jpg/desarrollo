@@ -1,0 +1,34 @@
+# DATA-186 — cobertura exacta Common Voice y cola de adquisición multilingüe
+
+**Fecha:** 2026-12-08  
+**Área:** DATA-30 / adquisición externa  
+**Estado:** corrección de cobertura implementada; verificación CI pendiente.
+
+## Corrección de cobertura
+
+La exploración de Common Voice v27.0 podía mapear un alias ISO de idioma (por ejemplo, `eng`) al idioma base `en` y, al mismo tiempo, agregarlo a `presentTargetTags` como si la fuente hubiera publicado exactamente el tag BCP-47 `en`.
+
+Se corrigió `discover-common-voice-v27-locales.mjs`:
+- Solo `localeMatchesTargetTag === true` aporta evidencia a `presentTargetTags` y `byTargetTag`.
+- Los alias pueden permanecer como candidatos para el idioma base, pero se informan en `aliasOnlyLanguages`.
+- Un alias no satisface la cobertura de una variante regional ni de un tag exacto.
+- Se añadió una prueba de regresión que exige que `eng` no cuente como tag exacto `en`.
+
+El workflow público de catálogo Common Voice no requiere la clave de descarga: consulta únicamente metadatos del catálogo de Mozilla Data Collective. La adquisición del texto CC0 es un workflow distinto y sí requiere credenciales; no se ha activado ni se debe simular que ocurrió.
+
+## Candidatos externos para idiomas de baja cobertura
+
+La exploración pública identificó posibles obras para ampliar la cola de revisión, todavía no adquiridas ni incorporadas a DATA-30:
+
+- Tamil: `ஆத்திசூடி` de Avvaiyar en Tamil Wikisource; obra clásica, con transcripción Wikisource separada que debe verificarse y atribuirse. También hay indicios de materiales CC0 nacionalizados por el Gobierno de Tamil Nadu.
+- Bengali: `দুর্গেশনন্দিনী` / Durgeshnandini, de Bankim Chandra Chattopadhyay, con páginas y datos de derechos en Wikisource. Debe comprobarse la edición original y la licencia exacta de la transcripción.
+- Hindi: `गोदान` / Godaan, de Premchand; el registro de Wikisource informa publicación de 1936 y fallecimiento del autor en 1936. Se requiere revisión por jurisdicción y edición antes de importar.
+- Arabic: se detectó un catálogo público de obras árabes con decisiones de dominio público, pero no se adopta automáticamente: cada obra y cada traductor/editor deben pasar la revisión del manifiesto.
+
+Estos elementos son candidatos de adquisición, no corpus descargado, no conteos de cobertura y no validación lingüística. El importador de Wikisource exige IDs de página y revisión fijados, licencia de transcripción confirmada por API y revisión individual de derechos; se mantiene ese control.
+
+## Próxima ejecución
+
+1. El workflow Common Voice v27.0 vuelve a ejecutar las pruebas y el descubrimiento de metadatos sin descargar corpus ni requerir API key.
+2. El entrenamiento MASSIVE actualizado incorpora ponderación inversa por soporte de locale, además de ponderación por clase.
+3. El siguiente manifiesto Wikisource debe ampliar primero Tamil, Bengali, Hindi y Arabic con páginas y revisiones exactas, evitando inferir tags regionales desde una edición base.

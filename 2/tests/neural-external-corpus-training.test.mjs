@@ -54,6 +54,17 @@ test("separa train y holdout por tag exacto y conserva la clase externa autoriza
   }
 });
 
+test("expone cobertura exacta del catálogo y tags sin datos entrenables", () => {
+  const result = buildNeuralCorpusPlans([
+    record("only-th", "th", "th", "ข้อความตัวอย่าง")
+  ], { catalog });
+  assert.deepEqual(result.targetLanguageTags, ["nb-NO", "nn-NO", "th"]);
+  assert.deepEqual(result.representedLanguageTags, ["th"]);
+  assert.deepEqual(result.missingLanguageTags, ["nb-NO", "nn-NO"]);
+  assert.equal(result.targetLanguageTags.length, 3);
+  assert.equal(result.representedLanguageTags.length, 1);
+});
+
 test("rechaza licencia/URL/hash/audio/hablante y no infiere tags", () => {
   const invalid = [
     record("bad-license", "th", "th", "ข้อความตัวอย่าง", { license: "cc-by-4.0" }),

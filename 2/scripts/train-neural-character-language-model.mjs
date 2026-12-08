@@ -118,7 +118,10 @@ if (commonVoicePreparedPath || commonVoiceReportPath) {
   const reportPath = await resolvePrivateNarrativeCorpusFile(commonVoiceReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Common Voice CC0 preparado");
-  const adapted = adaptCommonVoicePreparedRecords(rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+  const sourceRegistry = JSON.parse(await readFile(join(root, "data/external-training-sources/registry.json"), "utf8"));
+  const commonVoiceSource = sourceRegistry.sources.find(item => item.datasetId === "mozilla-common-voice");
+  const verifiedCommonVoiceLocales = commonVoiceSource?.releaseDiscovery?.verifiedPublishedLocales;
+  const adapted = adaptCommonVoicePreparedRecords(rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE, verifiedCommonVoiceLocales);
   commonVoiceDocuments = adapted.documents;
   commonVoiceMetadata = adapted.metadata;
 }

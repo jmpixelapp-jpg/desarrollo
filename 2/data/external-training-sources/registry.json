@@ -713,6 +713,88 @@
         "allowedOperation": "fresh-text-import-and-derived-auxiliary-profile"
       },
       "lastImport": {
+        "datasetVersion": "2026-12-08",
+        "acceptedDocuments": 86954,
+        "acceptedLanguageCount": 20,
+        "representedTargetTagCount": 20,
+        "targetLanguageTagCount": 97,
+        "trainedBaseLanguages": [
+          "bn",
+          "en",
+          "fr",
+          "ru",
+          "uk"
+        ],
+        "lowVolumeBaseLanguages": [
+          "ar",
+          "cs",
+          "da",
+          "de",
+          "es",
+          "he",
+          "hi",
+          "it",
+          "ja",
+          "nl",
+          "no",
+          "pl",
+          "pt",
+          "sv",
+          "zh"
+        ],
+        "absentBaseLanguages": [
+          "el",
+          "fa",
+          "id",
+          "ko",
+          "ro",
+          "ta",
+          "th",
+          "tr",
+          "ur",
+          "vi"
+        ],
+        "exportSha256": "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f",
+        "workflowRunId": 48047857789,
+        "data30InventoryEffect": "none",
+        "workflowConclusion": "success",
+        "previousWorkflowRunIds": [
+          47084507789
+        ],
+        "artifactId": 16162121730,
+        "artifactName": "tatoeba-cc0-auxiliary-model-and-report-2026-12-08",
+        "artifactSha256": "68979b959989393b152b3eae5490788614a57bf2c607793ea9091f089b3545ff",
+        "sourceBytes": 41873598,
+        "rejectedDocuments": 475361,
+        "duplicateTexts": 0,
+        "evaluation": {
+          "comparisonLanguageCount": 5,
+          "eligibleHoldoutDocuments": 8715,
+          "evaluatedDocuments": 8651,
+          "correctTop1": 8509,
+          "top1Accuracy": 0.983586,
+          "macroAverageTop1Accuracy": 0.987847,
+          "bnTop1Accuracy": 1,
+          "enTop1Accuracy": 0.99927,
+          "frTop1Accuracy": 0.999321,
+          "ruTop1Accuracy": 0.940645,
+          "ukTop1Accuracy": 1,
+          "ruToUkConfusions": 138
+        },
+        "rejectedReasons": {
+          "languageOutsideThirtyLanguageCatalog": 475350,
+          "possibleEmailOrPhone": 7,
+          "textEmptyOrTooShort": 4
+        },
+        "audioIncluded": false,
+        "speakerIdentifiersIncluded": false,
+        "demographicMetadataIncluded": false,
+        "sourceTextIncludedInReport": false,
+        "trainingOnly": true,
+        "license": "CC0-1.0",
+        "productCorpusEffect": "none"
+      },
+      "previousImport": {
         "datasetVersion": "2026-12-03",
         "acceptedDocuments": 86952,
         "acceptedLanguageCount": 20,

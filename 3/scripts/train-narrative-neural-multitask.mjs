@@ -7,6 +7,7 @@ import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } fro
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
+import { auditNarrativeLocaleEvidence } from "../dist/narrative-neural-locale-evidence-audit.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
@@ -104,6 +105,13 @@ const modelEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
 const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
+const targetLocales=Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+  .flatMap(([language,variants])=>variants.map(variant=>({language,variant})));
+const targetLocaleEvidenceAudit=auditNarrativeLocaleEvidence({
+  train:training,
+  calibration:calibrationSupported,
+  test:evaluationSupported
+},targetLocales,tasks,2,2);
 const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
 if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
 if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
@@ -249,6 +257,8 @@ const report={
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
   trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
+  targetLocaleEvidenceAudit,
+  targetLocaleEvidenceInterpretation:"coverage and independent-work support only; not language competence, narrative understanding or human gold",
   calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
   evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
   modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},

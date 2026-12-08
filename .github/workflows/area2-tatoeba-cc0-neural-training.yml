@@ -16,6 +16,7 @@ on:
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/data/original-written-corpus-30/**"
+      - "2/docs/DATA_223_TATOEBA_CC0_NEURAL_TRAINING_INTEGRATION_2026-12-08.md"
 
 permissions:
   contents: read

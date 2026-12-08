@@ -34,6 +34,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.13"
+      - name: Validate private run identifier before constructing paths
+        run: |
+          if [[ ! "$RUN_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$ ]]; then
+            echo "Invalid run_id; only 1-80 safe identifier characters are allowed." >&2
+            exit 1
+          fi
       - name: Install Area 2 and Area 3 dependencies
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
@@ -114,6 +120,8 @@ jobs:
       - name: Remove private Common Voice text and model artifacts
         if: always()
         run: |
-          rm -rf "2/.private-training-corpus/mozilla-common-voice/v27.0-$RUN_ID"
+          if [[ "$RUN_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$ ]]; then
+            rm -rf "2/.private-training-corpus/mozilla-common-voice/v27.0-$RUN_ID"
+          fi
           rm -rf "$RUNNER_TEMP/comprension30-common-voice-neural-artifacts"
           rm -rf "$RUNNER_TEMP/area2-common-voice-private"

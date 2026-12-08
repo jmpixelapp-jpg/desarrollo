@@ -419,6 +419,42 @@
       "rightsBasisSummary": "Candidate only. The Romanian Wikisource author page identifies Ion Creangă as having died on 31 December 1889 and explicitly marks his works public domain; it links to the full autobiographical novel Amintiri din copilărie. The underlying work is long within Brazil's 70-years-after-death term. Exact page/revision and transcription license must be pinned before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "fa-kholaseh-shahnameh-1313",
+      "workId": "fa-kholaseh-shahnameh",
+      "baseLanguage": "fa",
+      "languageTag": "fa",
+      "sourceEdition": "fa",
+      "pageTitle": "خلاصه شاهنامه",
+      "workTitle": "خلاصه شاهنامه",
+      "creator": "فردوسی; محمدعلی فروغی (selection and editing)",
+      "publicationYear": 1934,
+      "authorDeathYear": 1942,
+      "sourceWorkEvidenceUrl": "https://fa.wikisource.org/wiki/خلاصه_شاهنامه",
+      "authorEvidenceUrl": "https://fa.wikisource.org/wiki/پدیدآورنده:محمدعلی_فروغی",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The Persian Wikisource page identifies an incomplete 1313 SH (1934–1935) selection/summary of Ferdowsi's Shahnameh prepared by Mohammad Ali Foroughi. The Foroughi authority page gives 1877–1942; his editorial contribution is therefore beyond Brazil's 70-years-after-death term. The underlying epic is ancient. Because this is an abridged edited edition, the exact revision, editorial layers and transcription license must be pinned and reviewed before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "ur-diwan-ghalib-radif-alif-ghazals-1-15",
+      "workId": "ur-diwan-ghalib-radif-alif",
+      "baseLanguage": "ur",
+      "languageTag": "ur",
+      "sourceEdition": "ur",
+      "pageTitle": "دیوان غالب/غزلیات/ردیف الف/ردیف الف غزل 1 تا 15",
+      "workTitle": "دیوان غالب — غزلیات، ردیف الف، غزل 1 تا 15",
+      "creator": "مرزا اسداللہ خان غالب",
+      "publicationYear": 1862,
+      "authorDeathYear": 1869,
+      "sourceWorkEvidenceUrl": "https://ur.wikisource.org/wiki/دیوان_غالب/غزلیات/ردیف_الف/ردیف_الف_غزل_1_تا_15",
+      "authorEvidenceUrl": "https://en.wikipedia.org/wiki/Ghalib",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The Urdu Wikisource preface states that the transcription is based on the Nizami Press 1862 edition corrected by Ghalib himself, and documents modern orthographic editing and volunteer compilation. Ghalib died in 1869, so the underlying poems are long within Brazil's 70-years-after-death term. The transcription's CC BY-SA attribution/share-alike obligations must be preserved and its exact version pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

@@ -31,6 +31,7 @@ const catalog = {
   registryId: "DATA-148-WIKISOURCE-MULTILINGUAL-CANDIDATE-DISCOVERY",
   purpose: "Discover exact public MediaWiki page and revision pins only; this catalog does not authorize acquisition or training.",
   jurisdictionForRightsReview: "Brazil",
+  expectedTranscriptionLicenseId: "CC-BY-SA-4.0",
   candidates: [candidate]
 };
 

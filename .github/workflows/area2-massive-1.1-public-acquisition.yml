@@ -1,6 +1,13 @@
 name: DATA-30 — public MASSIVE 1.1 auxiliary acquisition
 
 on:
+  push:
+    branches:
+      - feature/area2-public-massive-acquisition-20261208
+    paths:
+      - ".github/workflows/area2-massive-1.1-public-acquisition.yml"
+      - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
+      - "2/data/external-training-sources/registry.json"
   workflow_dispatch:
     inputs:
       confirm_public_download:

@@ -79,7 +79,7 @@ test("requires Brazil review for public-domain claims and an exact regional vari
   outside.jurisdiction="United States";
   outside.rightsManifest.jurisdiction="United States";
   for(const layer of outside.rightsManifest.rightsLayers)layer.rightsReview.jurisdiction="United States";
-  assert.throws(()=>buildNarrativeExternalExamplesFromReviewedFragments([outside],manifest([outside])),/dominio público requiere/u);
+  assert.throws(()=>buildNarrativeExternalExamplesFromReviewedFragments([outside],manifest([outside])),/dominio público sin revisión de obra en Brasil/u);
   const regional=makeRecord("regional",0);
   regional.variant="pt-BR";
   regional.variantReview={status:"approved",languageTag:"pt-BR",method:"human-native-language-review",

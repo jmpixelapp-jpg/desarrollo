@@ -50,6 +50,7 @@ export interface Area2SplitDocument {
   readonly baseLanguage: string;
   readonly variantTag: string;
   readonly partition: string;
+  readonly text?: string;
 }
 function stableSplitRank(value: string): number {
   let hash = 2166136261;
@@ -59,10 +60,51 @@ function stableSplitRank(value: string): number {
   }
   return hash >>> 0;
 }
+function selectCalibrationDocuments<T extends Area2SplitDocument>(
+  groupKey: string,
+  development: readonly T[],
+  calibrationCount: number
+): ReadonlySet<string> {
+  const rank = (document: T) => stableSplitRank(groupKey + ":" + document.sourceId);
+  const ordered = [...development].sort((a,b)=>rank(a)-rank(b));
+  const positiveCounts = new Map<NarrativeNeuralTask,number>();
+  for (const task of TASKS) {
+    positiveCounts.set(task,ordered.filter(document =>
+      typeof document.text === "string" && hasSignal(task,document.text)
+    ).length);
+  }
+  const remainingCounts = new Map(positiveCounts);
+  const calibrationCovered = new Set<NarrativeNeuralTask>();
+  const selected = new Set<string>();
+  for (let slot=0;slot<calibrationCount;slot+=1) {
+    const candidates=ordered.filter(document=>!selected.has(document.documentId));
+    const ranked=candidates.map(document=>{
+      const signals=TASKS.filter(task=>typeof document.text==="string"&&hasSignal(task,document.text!));
+      const safe=signals.every(task=>(positiveCounts.get(task)??0)<2||(remainingCounts.get(task)??0)>1);
+      const gain=signals.reduce((sum,task)=>{
+        const count=positiveCounts.get(task)??0;
+        return count>=2&&!calibrationCovered.has(task)?sum+1/count:sum;
+      },0);
+      return {document,signals,safe,gain,rank:rank(document)};
+    }).filter(candidate=>candidate.safe)
+      .sort((a,b)=>b.gain-a.gain||a.rank-b.rank);
+    const chosen=ranked[0]??candidates.map(document=>({document,rank:rank(document)}))
+      .sort((a,b)=>a.rank-b.rank)[0];
+    if(!chosen)break;
+    selected.add(chosen.document.documentId);
+    const signals="signals" in chosen?chosen.signals:[];
+    for(const task of signals){
+      const count=remainingCounts.get(task)??0;
+      remainingCounts.set(task,Math.max(0,count-1));
+      if((positiveCounts.get(task)??0)>=2)calibrationCovered.add(task);
+    }
+  }
+  return selected;
+}
 /**
- * Rebalances only the original development/validation material by exact
- * language+variant. The existing test partition is immutable and never enters
- * training or calibration. Every source work remains in exactly one split.
+ * Rebalances only original development/validation material by exact
+ * language+variant and, when original text is available, weak-positive task
+ * evidence. The existing test partition is immutable; every work stays in one split.
  */
 export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument>(
   documents: readonly T[]
@@ -99,8 +141,9 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
       .sort((a, b) => stableSplitRank(key + ":validation:" + a.sourceId) - stableSplitRank(key + ":validation:" + b.sourceId));
     const evaluation = group.filter(document => document.partition === "test");
     const calibrationCount = development.length >= 5 ? Math.max(1, Math.floor(development.length * 0.2)) : 0;
-    development.forEach((document, index) => {
-      assigned.set(document.documentId, index < development.length - calibrationCount ? "development" : "validation");
+    const calibrationIds=selectCalibrationDocuments(key,development,calibrationCount);
+    development.forEach(document => {
+      assigned.set(document.documentId,calibrationIds.has(document.documentId)?"validation":"development");
     });
     validation.forEach((document, index) => {
       assigned.set(document.documentId, index % 2 === 0 ? "development" : "validation");

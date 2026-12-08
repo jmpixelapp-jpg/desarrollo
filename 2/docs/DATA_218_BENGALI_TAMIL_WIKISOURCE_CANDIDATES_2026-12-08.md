@@ -6,11 +6,11 @@
 
 ## Objetivo
 
-Aumentar material potencial para dos idiomas de cobertura reducida sin contar candidatos como corpus adquirido. Se añadieron dos obras a la cola metadata-only de Wikisource:
+Aumentar material potencial para dos idiomas de cobertura reducida sin contar candidatos como corpus adquirido. Se añadieron diez capítulos de una obra bengalí y una obra tamil a la cola metadata-only de Wikisource:
 
 | Idioma | Obra / edición | Evidencia de autor y fecha |
 |---|---|---|
-| Bengali (bn) | বড়দিদি, capítulo primero; edición 1922 | Sarat Chandra Chattopadhyay (1876–1938) |
+| Bengali (bn) | বড়দিদি, capítulos 1–10; edición 1922 | Sarat Chandra Chattopadhyay (1876–1938) |
 | Tamil (ta) | புதிய ஆத்திசூடி; edición 1946 | Subramania Bharati (1882–1921) |
 
 ## Evidencia de descubrimiento
@@ -31,7 +31,7 @@ La estimación preliminar del plazo patrimonial se usa únicamente para prioriza
 
 ## Salvaguardas
 
-- Los dos registros permanecen en `candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review`.
+- Los diez capítulos bengalíes y la página tamil permanecen en `candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review`.
 - No se han descargado textos ni se han creado ejemplos de entrenamiento.
 - No se cuentan como cobertura externa ni como cobertura lingüística demostrada.
 - No se infieren variantes regionales; ambos candidatos corresponden únicamente a `bn` y `ta`.
@@ -39,4 +39,4 @@ La estimación preliminar del plazo patrimonial se usa únicamente para prioriza
 
 ## Validación
 
-Se añadió una regresión que comprueba que ambos candidatos permanecen pendientes, usan tags base exactos y no adquieren autorización de descarga/entrenamiento por estar en el catálogo.
+Se añadió una regresión que comprueba los diez títulos de capítulo bengalíes exactos, el orden, el workId compartido y el estado pendiente; también verifica el título tamil exacto. Ningún candidato adquiere autorización de descarga/entrenamiento por estar en el catálogo.

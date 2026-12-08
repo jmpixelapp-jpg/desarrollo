@@ -112,6 +112,17 @@ test("admits Wikisource CC BY-SA transcription only with exact page metadata, at
  requireAttribution(wiki,2,"Author, title, source URL, CC BY-SA 4.0");
  wiki.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
  wiki.rightsManifest.rightsLayers[2].shareAlikeRequired=true;
+ for (const index of [0,2]) {
+  const layer=wiki.rightsManifest.rightsLayers[index];
+  layer.platformVerification={
+   status:"exact-match",
+   method:"mediawiki-rest-page-license-metadata",
+   pageId:12345,
+   revisionId:67890,
+   licenseId:"CC-BY-SA-4.0",
+   evidenceUrl:"https://en.wikisource.org/w/api.php?action=query&prop=pageprops"
+  };
+ }
  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([wiki]).length,1);
 });
 

@@ -1,3 +1,13 @@
+## 2026-12-08 — corrección de ponderación de clases en inferencia relacional
+
+- Se corrigió `NarrativeNeuralRelationPairEngine.predict`: el entrenamiento ya multiplicaba la pérdida por el peso de clase, pero la inferencia restaba `log(classWeight)` a cada logit y cancelaba parte de la corrección, penalizando precisamente a las clases minoritarias.
+- La inferencia ahora utiliza los logits aprendidos sin deshacer la ponderación de la pérdida.
+- Añadida regresión de entrenamiento desbalanceado (40 ejemplos de clase mayoritaria frente a 4 de clase minoritaria) para verificar que la clase minoritaria no vuelva a perderse en la predicción.
+- Commits en `main`: `2dd61e5` (motor) y `f8eb5cf` (regresión).
+- **Validación CI pendiente**: no hay ejecución de workflow asociada visible todavía; no se declara la prueba aprobada hasta obtener resultado de Actions.
+- Alcance: corrige una ruta específica de relaciones causales/temporales/coherencia por pares. No convierte el codificador actual en comprensión de historias completas, no acredita mejora multilingüe y no sustituye el motor secuencial de ocho tareas ni la evaluación gold independiente.
+- Corpus: no se descargó ni procesó texto externo en este incremento. El manifiesto LitBank disponible en Área 2 autoriza solo el trabajo anotado exacto de *Alice's Adventures in Wonderland*, capítulo 1, bajo CC BY 4.0 y revisión de obra para Brasil/EE. UU.; el entrenamiento figura expresamente como no ejecutado y Área 3 debe consumir el paquete mediante su contrato privado. No se modificó la cuarentena histórica.
+
 ## 2026-12-07 — integridad de contexto en referencias pronominales
 
 - El escáner `scanMultilingualPronounReferenceCandidates` ahora valida la segmentación ortográfica reutilizada contra el snapshot exacto: versión, proyecto/documento/revisión/idioma, ordinales, IDs de unidad, offsets UTF-16, extractos literales, límites de segmento y contadores.

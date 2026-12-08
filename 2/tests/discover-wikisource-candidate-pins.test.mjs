@@ -116,7 +116,7 @@ test("rejects duplicate candidate ids and duplicate resolved pages", () => {
   assert.throws(
     () => discoverWikisourceCandidatePins({
       catalog: { ...catalog, candidates: [candidate, { ...candidate, candidateId: "cs-babicka-chapter-two", pageTitle: "Babička/II" }] },
-      curlImpl: () => JSON.stringify(bare())
+      curlImpl: url => JSON.stringify(bare({ title: url.endsWith("/Babi%C4%8Dka%2FII/bare") ? "Babička/II" : "Babička/I" }))
     }),
     /misma página/u
   );

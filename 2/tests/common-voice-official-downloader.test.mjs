@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { buildDownloadPlan, validateDatasetMetadata, fetchWithTransientRetries } from "../scripts/download-common-voice-v27.mjs";
+import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { buildDownloadPlan, validateDatasetMetadata, fetchWithTransientRetries, downloadResponseToFileWithRetries } from "../scripts/download-common-voice-v27.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 
 const manifest = JSON.parse(await readFile(new URL("../data/external-training-sources/common-voice-v27-cc0-manifest.json", import.meta.url), "utf8"));
@@ -102,4 +105,63 @@ test("respeta Retry-After sin superar ocho segundos", async () => {
   });
   assert.equal(response.status, 200);
   assert.deepEqual(delays, [8000]);
+});
+
+
+test("recupera una interrupción del stream y reinicia archivo parcial y SHA-256", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "cv27-stream-retry-"));
+  const partPath = join(directory, "archive.tar.gz.part");
+  const payload = Buffer.from("authorized-archive-fixture");
+  const expectedHash = createHash("sha256").update(payload).digest("hex");
+  let calls = 0;
+  const delays = [];
+  try {
+    const result = await downloadResponseToFileWithRetries("https://example.invalid/archive", {
+      partPath,
+      expectedBytes: payload.length,
+      maxFileBytes: payload.length,
+      expectedHash,
+      timeoutMs: 1000
+    }, {
+      attempts: 3,
+      sleep: async milliseconds => { delays.push(milliseconds); },
+      fetchImpl: async () => {
+        calls += 1;
+        if (calls === 1) {
+          const stream = new ReadableStream({
+            start(controller) {
+              controller.enqueue(payload.subarray(0, 5));
+              controller.error(new TypeError("connection reset"));
+            }
+          });
+          return new Response(stream, { status: 200 });
+        }
+        return new Response(payload, { status: 200 });
+      }
+    });
+    assert.equal(calls, 2);
+    assert.deepEqual(delays, [500]);
+    assert.equal(result.receivedBytes, payload.length);
+    assert.equal(result.actualHash, expectedHash);
+    assert.deepEqual(await readFile(partPath), payload);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza checksum incorrecto sin repetir una descarga completa", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "cv27-stream-hash-"));
+  const partPath = join(directory, "archive.tar.gz.part");
+  let calls = 0;
+  try {
+    await assert.rejects(downloadResponseToFileWithRetries("https://example.invalid/archive", {
+      partPath, expectedBytes: 4, maxFileBytes: 4, expectedHash: "0".repeat(64), timeoutMs: 1000
+    }, {
+      fetchImpl: async () => { calls += 1; return new Response("data", { status: 200 }); },
+      sleep: async () => {}
+    }), /SHA-256 de descarga no coincide/u);
+    assert.equal(calls, 1);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

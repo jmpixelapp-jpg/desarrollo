@@ -612,6 +612,36 @@ export class NarrativeNeuralSequenceEngine {
     return Object.freeze({prediction:this.predictFromMemoryState(task,memoryState,threshold),memoryState});
   }
 
+  /**
+   * Ejecuta las ocho cabezas sobre un único estado recurrente compartido.
+   * Evita recorrer ocho veces el mismo capítulo y devuelve memoria reutilizable
+   * para el siguiente capítulo de la misma obra.
+   */
+  predictAllForDocument(text:string,language:string,variant:string|undefined,threshold=0.55,
+    previousState?:NarrativeNeuralSequenceMemoryState):Readonly<{
+      predictions:Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>;
+      memoryState?:NarrativeNeuralSequenceMemoryState;
+    }>{
+    invariant(typeof text==="string"&&text.trim().length>0&&
+      text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de inferencia vacío o demasiado largo.");
+    invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
+    const heads=this.#artifact.heads;
+    const predictions={} as Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>;
+    if(!variant||!this.supportsLanguageVariant(language,variant)){
+      for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+        invariant(heads[task],"No existe cabeza entrenada para "+task+".");
+        predictions[task]=Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),
+          modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
+      }
+      return Object.freeze({predictions:Object.freeze(predictions)});
+    }
+    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      predictions[task]=this.predictFromMemoryState(task,memoryState,threshold);
+    }
+    return Object.freeze({predictions:Object.freeze(predictions),memoryState});
+  }
+
   predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
     threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequencePrediction{
     if(!variant||!this.supportsLanguageVariant(language,variant)){

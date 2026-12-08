@@ -139,6 +139,20 @@ const engine=selected.engine.withPosteriorCorrectionStrength(selected.config.pos
 const calibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
+// Diagnostic only: the test partition is never used to select or recalibrate the model.
+const calibrationEvaluationPositivePrevalenceDrift=Object.fromEntries(tasks.map(task=>{
+  const calibrationTask=calibrationMetrics.byTask[task];
+  const evaluationTask=metrics.byTask[task];
+  const calibrationPositiveRate=calibrationTask.byLabel["signal-present"].support/calibrationTask.examples;
+  const evaluationPositiveRate=evaluationTask.byLabel["signal-present"].support/evaluationTask.examples;
+  return [task,{
+    calibrationPositiveRate,
+    evaluationPositiveRate,
+    absoluteDifference:Math.abs(calibrationPositiveRate-evaluationPositiveRate)
+  }];
+}));
+const calibrationEvaluationPositivePrevalenceDriftDetected=
+  Object.values(calibrationEvaluationPositivePrevalenceDrift).some(value=>value.absoluteDifference>=0.15);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
@@ -173,6 +187,9 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
+  calibrationEvaluationPositivePrevalenceDrift,
+  calibrationEvaluationPositivePrevalenceDriftThreshold:0.15,
+  calibrationEvaluationPositivePrevalenceDriftDetected,
   hyperparameterSelectionObjective:"macro-positive-F1-first, then macro-positive-F2-and-recall; macro-balanced-F1, macro-balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers; posterior correction strength selected on calibration",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,

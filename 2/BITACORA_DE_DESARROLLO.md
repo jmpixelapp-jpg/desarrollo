@@ -1,3 +1,54 @@
+## 2026-12-08 — DATA-188: entrenamiento estadístico real Aya/OASST1 completado
+
+- Aya CI #47956504266 SUCCESS: 79.918 pares aceptados, 71.813 documentos de entrenamiento, 8.088 holdout, 26 idiomas entrenados y 0 de bajo volumen; top-1 holdout 97,3294 %, macro 98,0838 %.
+- OASST1 CI #47956504264 SUCCESS: 49.176 pares aceptados, 44.189 documentos de entrenamiento, 4.974 holdout, 15 idiomas entrenados y 4 de bajo volumen (cs/id/ko/tr); top-1 92,2705 %, macro 91,9334 %.
+- Se publicaron solo reportes agregados y se eliminaron JSONL y perfiles temporales. Los scores son identificación de idioma por n-gramas, no QA semántico ni aprendizaje neuronal.
+- Se corrigió la ruta del artefacto y se optimizó la evaluación para reutilizar mapas de n-gramas.
+- Informe: [DATA-184/DATA-186 profile training](reports/data184-data186-profile-training-2026-12-08.json). Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
+
+## 2026-12-08 — DATA-189: fuente CC-BY-4.0 HeQ para hebreo
+
+- Se fijó NNLP-IL/Hebrew-Question-Answering-Dataset a revisión f46d2ff1b796a95e897530f167ae0d5bed123fe1; train v1.1 de 14.245.767 bytes, SHA-256 b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e.
+- El archivo contiene 27.142 preguntas train. Se restringió el importador al subconjunto Geektime (13.622 preguntas, 9.667 answerable, 3.955 unanswerable excluidas), respaldado por el README que declara permiso para compartirlo; el subconjunto Wikipedia se excluye por sus términos share-alike. Solo pregunta + primer span; contexto, UUID, wrong_answers y validation/test quedan fuera.
+- Se añadió registro, parser, validador CC-BY-4.0/atribución, importador, comando, pruebas y workflow privado de adquisición + perfil estadístico.
+- **CI real completada y testada:** workflow #47958519373 SUCCESS; los cuatro tests enfocados HeQ pasaron, descargó/verificó el archivo fijado, aceptó 9.667 pares Geektime, entrenó 8.701 documentos con 965 holdout y perfil he. No hubo accuracy de identificación por ser un único idioma; el reporte y la limpieza privada pasaron. Cobertura auxiliar 28/30, faltan no/ro. El perfil n-grama no es neuronal ni semántico. Un primer test falló solo por una expresión regular sin tilde; se corrigió la expectativa y la nueva ejecución pasó.
+- Documento: [DATA-189](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md).
+
+## 2026-12-08 — DATA-188: primer consumidor de entrenamiento de pares Aya/OASST1
+
+- Se implementaron validadores estrictos en la frontera de entrenamiento: pin/revisión exacta, licencia Apache-2.0, atribución, prompt/completion separados y coherentes, y campos prohibidos ausentes. OASST1 exige además pareja revisada positiva y sin IDs/labels persistidos.
+- El trainer privado de Área 2 ahora admite cada dataset de forma independiente y produce perfiles propios de n-gramas 2–4 con deduplicación por idioma y holdout determinista.
+- Los workflows Aya/OASST1 se actualizaron para adquirir, entrenar, guardar solo el reporte agregado como artefacto y borrar JSONL, atribuciones y perfil al terminar.
+- **No se afirma todavía entrenamiento completado:** los jobs nuevos esperan CI. El modelo es estadístico superficial, no neuronal ni semántico; no se transfiere a RUNTIME-30 ni al producto.
+- Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
+
+## 2026-12-07 — DATA-186: OASST1 para cubrir brechas de idiomas
+
+- La adquisición DATA-184 de Aya midió 79.918 pares en 26/30 idiomas base; faltan cs/he/no/ro y 0 variantes regionales explícitas. Se investigó OpenAssistant OASST1: la ficha Apache-2.0 declara 35 idiomas y el split train Parquet tiene 84.437 mensajes; el card incluye recuentos para los cuatro huecos, pero el split real aún debe medirse.
+- Se fijó la revisión `fdf72ae0827c1cda404aff25b6603abec9e3399b`, archivo train de 39.516.251 bytes y SHA-256 `bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e`.
+- Se añadió política source-specific, importador Parquet, reconstrucción de pares prompter→assistant, conservación de rank/review_count y filtros: ambos mensajes no eliminados/no sintéticos, review_result positivo, mismo código de idioma, etiquetas PII consultadas transitoriamente y emails/teléfonos filtrados. user_id nunca se proyecta; message_id/parent_id y labels no se persisten.
+- El split validation, spam exports y prompt-only exports quedan excluidos. Apache-2.0 se usa solo en DATA-30 auxiliar, nunca en RUNTIME-30 ni producto.
+- **Adquisición real completada:** workflow #47949116584 SUCCESS; 84.437 filas Parquet verificadas, 49.176 pares preparados, 1.419 rechazos, 80 duplicados, 19/30 idiomas base. Aporta cs (7 pares), pero no he/no/ro; unión Aya+OASST1: 27/30 y siguen faltando he/no/ro. Tags regionales explícitos: pt-BR 708 y uk-UA 314 (1.022 total), no 97/97. user_id no leído; IDs de mensaje y labels descartados tras join/filtro PII; staging eliminado. No se entrenó ningún motor. Especificación: [DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
+
+## 2026-12-07 — DATA-184: nuevo intake multilingüe Aya
+
+- Se revisó la tarjeta oficial CohereLabs/Aya Dataset y el archivo de entrenamiento Parquet; se fijaron revisión `476abc28e9c61b77c600bd5239a3d007c583887d`, tamaño 137.195.800 bytes y SHA-256 `51baa85043b569ba117f41516b32d1b0e4e2647fb203a08933f98a556fb1fb06`. La tarjeta declara Apache-2.0 y 65 idiomas/71 etiquetas con dialectos/escrituras.
+- Se agregó registro source-specific, admisión Apache-2.0 con atribución explícita, parser de pares prompt/completion, importador Parquet con verificación de tamaño/hash/esquema/filas y exclusión de user_id/demográficos, comando `acquire:aya-dataset-training` y pruebas dedicadas.
+- Se agregó un job de CI para ejecutar la adquisición fijada real en runner privado en PR que cambien importador/política/registro/pruebas; elimina el staging privado al finalizar y no publica artefactos.
+- Se conserva el split train solamente y los pares se almacenan en staging privado; no se modifica el inventario de originales ni el runtime del producto.
+- **Adquisición real completada:** workflow #47947731748 terminó SUCCESS. Se descargó el Parquet de 137.195.800 bytes y se verificó SHA-256/revisión; se leyeron 202.362 filas y se prepararon 79.918 pares, 26/30 idiomas base. Se rechazaron 118.720 filas y detectaron 3.724 duplicados; idiomas ausentes: cs, he, no y ro; variantes regionales explícitas: 0. `user_id` y demográficos no se leyeron; staging privado eliminado. Esto es preparación real de datos, no entrenamiento neuronal. Aya Apache-2.0 no está admitido en RUNTIME-30.
+- Documentación: [DATA-184](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md). CI y ejecución real pendientes.
+
+## 2026-12-07 — armonización de política externa y propiedad del motor neuronal
+
+- Auditoría documental de `2/README.md`: se detectó que el apartado fechado 2026-12-05 presentaba la cuarentena histórica de LitBank/Tatoeba/Common Voice como prohibición global vigente, en contradicción con la autorización de desarrollo/entrenamiento reafirmada el 2026-12-06 en `PROJECT_PERMISSIONS.md` y DATA-159.
+- Se sustituyó ese texto por una nota explícitamente histórica/supersedida. Se conservaron los bloqueos source-specific: Common Voice v27.0 solo texto CC0 con manifiesto exacto por locale; Wikisource con revisión por obra/jurisdicción y pin exacto; PleIAs full-text bloqueado por el límite de row-group; artefactos históricos Tatoeba no reutilizables.
+- Se aclaró la separación de responsabilidades: el motor neuronal propio se implementa/entrena en RUNTIME-30 (`1/`); DATA-30 (`2/`) adquiere, prepara y entrega datos licenciados trazables. Esto evita duplicar motores en Área 2 y mantiene el desarrollo paralelo de las tres áreas.
+- Se contrastó el estado del consumidor con el workflow RUNTIME-30 [#47808268438](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47808268438), `success`: 134/141 fuentes allowlisted validadas, 1.157.268 ejemplos neuronales, 30/30 idiomas base; 7 fuentes HTTP 504. Los 18 tags regionales observados no fueron entrenados por separado y la persistencia remota del checkpoint sigue pendiente. Se documentó que la allowlist RUNTIME-30 es distinta del registro DATA-159 de Área 2 y que no hay alimentación automática entre ambos.
+- Archivo modificado: `2/README.md`. Commit: `fcd4ac2a481b58c5870bbebfb10c0a4e2327dbaa`.
+- **Validación:** cambio documental únicamente. No se ejecutó build ni suite; no se declara CI PASS. La rama de trabajo está separada de `main` para no interferir con colaboradores.
+- **Próximos pasos:** (1) revisar la coherencia de la nota con DATA-159, PROJECT_PERMISSIONS y el registro source-specific; (2) continuar la adquisición externa mediante manifiestos/recibos válidos, sin reactivar entrypoints bloqueados; (3) medir cobertura real por idioma/tag y preparar contratos de entrega al motor propietario de RUNTIME-30; (4) continuar los extractores DATA-30 independientes y documentar pruebas reales.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

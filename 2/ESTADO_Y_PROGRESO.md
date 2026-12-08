@@ -1,3 +1,49 @@
+## 2026-12-08 — DATA-188: perfiles Aya/OASST1 entrenados y evaluados
+
+- Aya: 71.813 entrenamiento + 8.088 holdout; 26 idiomas entrenados; top-1 97,3294 %, macro 98,0838 %.
+- OASST1: 44.189 entrenamiento + 4.974 holdout; 15 idiomas entrenados, cs/id/ko/tr con volumen bajo; top-1 92,2705 %, macro 91,9334 %.
+- Los workflows terminaron SUCCESS y retuvieron solo reportes agregados. La métrica es identificación de idioma por n-gramas, no comprensión ni exactitud de respuestas; no hubo entrenamiento neuronal ni transferencia a RUNTIME-30.
+- Cobertura de pares auxiliar conjunta actual: 28/30 tras HeQ; faltan no/ro y no se certifican 97 variantes.
+- Informe: [reporte de entrenamiento](reports/data184-data186-profile-training-2026-12-08.json).
+
+## 2026-12-08 — DATA-189: intake de QA hebreo HeQ
+
+- Añadida fuente CC-BY-4.0 fijada; se importa solo Geektime: 13.622 preguntas train, 9.667 answerable, 3.955 unanswerable excluidas. Wikipedia se excluye por share-alike. Parser solo proyecta pregunta/primer span y etiqueta de calidad; no persiste contexto, UUID ni wrong_answers.
+- **CI #47958519373 SUCCESS:** cuatro tests enfocados, 9.667 pares aceptados, 8.701 entrenamiento + 965 holdout, idioma he entrenado; reporte agregado publicado y staging/modelo borrados. Cobertura auxiliar conjunta 28/30; faltan no/ro. Accuracy null por falta de perfiles de comparación, no por fallo de adquisición.
+- Faltan pares auxiliares no/ro; la fuente no acredita variantes regionales.
+- Documento: [DATA-189](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md).
+
+## 2026-12-08 — DATA-188: consumidor de pares y entrenamiento auxiliar
+
+- Validación de frontera añadida para Aya/OASST1: fuente/revisión/licencia/atribución exactas, prompt y completion coherentes, review-status OASST1 y ausencia de IDs/PII persistentes.
+- Se habilitó entrenamiento privado separado de perfiles de n-gramas de caracteres 2–4. Los workflows conservan únicamente el reporte agregado y eliminan los pares y perfiles temporales.
+- CI de los jobs nuevos pendiente; no se declara aún entrenamiento completado. Este prototipo no es neuronal ni semántico y no entra en RUNTIME-30.
+- Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
+
+## 2026-12-07 — DATA-186: OASST1 agregado para medir los cuatro idiomas faltantes
+
+- Fuente fijada Apache-2.0, train Parquet únicamente (84.437 filas declaradas), parser de conversaciones, filtro de review/deleted/synthetic, PII labels transitorios, email/teléfono y exclusión de user_id/IDs persistentes.
+- **Adquisición real completada:** CI #47949116584 SUCCESS; 49.176 pares en 19/30 idiomas base. Aporta cs (7 pares), no he/no/ro. Unión de pares auxiliares Aya+OASST1: 27/30; faltan he/no/ro. pt-BR 708 y uk-UA 314 explícitos; no acredita 97 variantes. Privacidad y limpieza completadas. No hubo entrenamiento neuronal.
+- OASST1 no se integra en RUNTIME-30 por la política Apache-2.0 ni modifica cobertura 30/97.
+- Especificación: [DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
+
+## 2026-12-07 — DATA-184: Aya preparado como nueva fuente de entrenamiento
+
+- Importador y parser Aya añadidos con revisión inmutable, hash SHA-256, licencia Apache-2.0, campos permitidos/excluidos y pruebas específicas.
+- **Adquisición real completada:** CI #47947731748 SUCCESS; 202.362 filas verificadas, 79.918 pares preparados, 26/30 idiomas base, 3.724 duplicados, 118.720 rechazos, 0 variantes regionales explícitas. Faltan cs/he/no/ro. Se excluyeron user_id/demográficos y se eliminó el staging privado. No hubo entrenamiento neuronal ni se modifica la cobertura 30/97. Aya Apache-2.0 sigue fuera de RUNTIME-30.
+- La política del motor RUNTIME-30 debe admitir la fuente de forma independiente antes de cualquier entrenamiento neuronal.
+- Especificación: [DATA-184](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md).
+
+## 2026-12-07 — coherencia de permisos y responsabilidad neuronal
+
+- Se corrigió `2/README.md` para marcar como histórico/supersedido el snapshot 2026-12-05 que generalizaba una cuarentena de corpus externos.
+- La autorización actual permite adquisición/preparación/entrenamiento/evaluación cuando la licencia y los términos del recurso cubren el uso; siguen vigentes los bloqueos por fuente y los controles de procedencia. No se liberan retroactivamente los artefactos históricos.
+- Se aclaró que el motor neuronal propio es responsabilidad de RUNTIME-30 (`1/`); DATA-30 suministra corpus y evidencia trazable. No se duplica la implementación del motor en Área 2.
+- No se modifican los conteos de documentos, cobertura, G-DATA-30 ni G-EXTRACT-30. No se ha ejecutado CI para este cambio documental.
+- Se verificó además el workflow RUNTIME-30 [#47808268438](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47808268438): `success`, 134/141 fuentes allowlisted, 1.157.268 ejemplos neuronales y 30/30 idiomas base; 7 errores HTTP 504, 18 tags regionales observados pero no entrenados por separado y checkpoint no persistido. Este dato se registra como estado del consumidor, no como resultado de DATA-30 ni como comprensión validada.
+- La allowlist de RUNTIME-30 no se amplía automáticamente por el registro DATA-159 de Área 2; cada fuente debe superar ambos controles antes de integrarse al entrenamiento neuronal.
+- Rama aislada: `work/data30-policy-coherence-2026-12-07`. Bitácora: [BITACORA_DE_DESARROLLO.md](BITACORA_DE_DESARROLLO.md).
+
 > **PRECEDENCIA OPERATIVA — 2026-12-06:** este archivo es una bitácora acumulativa. Las frases fechadas «interpretación bloqueada» describen el estado y los gates de los cortes históricos que documentan; no son instrucciones vigentes para detener COMPRENSIÓN-30. Las tres áreas trabajan en paralelo. G-DATA-30/G-EXTRACT-30 condicionan aceptación e integración dependiente, no el desarrollo independiente. Los datos externos pueden utilizarse conforme a PROJECT_PERMISSIONS y DATA-159, con derechos y trazabilidad por fuente/release. Las antiguas decisiones «no incorporar contenido de terceros bajo ninguna finalidad» quedan supersedidas como prohibición general; siguen aplicando solo a la clasificación y aceptación de originales humanos propios en DATA-10/DATA-11.
 
 ## 2026-12-05 — búsqueda acotada de antecedentes pronominales

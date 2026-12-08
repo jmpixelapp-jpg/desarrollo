@@ -1,3 +1,38 @@
+## DATA-189 — HeQ, pares de comprensión lectora en hebreo
+- Fuente CC-BY-4.0 fijada a revisión f46d2ff1b796a95e897530f167ae0d5bed123fe1; train JSON 14.245.767 bytes, SHA-256 b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4.
+- Conteo medido: 27.142 preguntas train totales; se importa solo Geektime (13.622 preguntas, 9.667 answerable, 3.955 unanswerable excluidas). Wikipedia se excluye por sus términos share-alike. Solo se proyectan pregunta y primer span; nunca contexto/UUID/wrong_answers.
+- CI #47958519373 SUCCESS (incluye cuatro tests enfocados): 9.667 pares Geektime aceptados, 8.701 entrenamiento + 965 holdout; perfil he entrenado, sin accuracy de idioma por existir un único perfil. Limpieza privada completada. La unión auxiliar asciende a 28/30; faltan no/ro. [Reporte conjunto](reports/data184-data186-data189-profile-training-2026-12-08.json).
+- Documento: [DATA-189](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md).
+
+## DATA-188 — consumidor de pares y entrenamiento auxiliar privado
+- Se añadieron validadores de frontera para los pares Aya/OASST1 y se amplió el trainer de perfiles para aceptar cada fuente por separado, con revisión/versión, Apache-2.0, atribución y privacidad revalidadas.
+- CI #47956504266 (Aya) y #47956504264 (OASST1) SUCCESS: 71.813/44.189 documentos de entrenamiento, 8.088/4.974 holdout; top-1 97,3294 %/92,2705 %. Solo se conservan reportes agregados; JSONL y perfiles se eliminan. [Informe](reports/data184-data186-profile-training-2026-12-08.json).
+- **Límite:** perfil estadístico superficial, no modelo neuronal ni aprendizaje semántico pregunta-respuesta; no entra en RUNTIME-30 ni en el producto.
+- Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
+
+## DATA-186 — OASST1, corpus de pares humanos en preparación
+- Workflow #47949116584 SUCCESS: 49.176 pares OASST1 preparados en 19/30 idiomas; aporta cs (7) pero no he/no/ro. Unión auxiliar Aya+OASST1 27/30; faltan he/no/ro. pt-BR 708 y uk-UA 314 explícitos. No se entrenó RUNTIME-30.
+- [Ficha DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
+
+## DATA-184 — Aya Dataset, adquisición fijada en desarrollo
+
+- Fuente Apache-2.0, revisión y SHA-256 exactos registrados; parser, importador Parquet y pruebas añadidos.
+- Solo campos de prompt/completion/idioma/tipo de anotación; user_id y datos demográficos excluidos.
+- Adquisición real DATA-184: workflow #47947731748 SUCCESS; 79.918 pares preparados en 26/30 idiomas base. Faltan cs/he/no/ro y no se verificaron variantes regionales. No se entrenó RUNTIME-30; Aya Apache-2.0 sigue excluido de su política.
+- Especificación: [DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md).
+
+---
+
+## Actualización operativa — 2026-12-07
+
+- Política externa armonizada: el corte 2026-12-05 que decía cuarentena global queda marcado como histórico/supersedido; rigen PROJECT_PERMISSIONS.md y DATA-159, con revisión y bloqueos por fuente.
+- Responsabilidad neuronal: motor propio en RUNTIME-30 (carpeta 1); DATA-30 (carpeta 2) provee corpus y paquetes de entrenamiento con licencia/procedencia verificadas, sin duplicar el motor.
+- Cambio documental en rama aislada `work/data30-policy-coherence-2026-12-07`; no modificar main ni ramas de otros colaboradores.
+- Registro: [bitácora 2026-12-07](BITACORA_DE_DESARROLLO.md). README: [nota de política externa y propiedad del motor](README.md#nota-histórica-sobre-datos-externos--2026-12-05-política-supersedida-el-2026-12-06).
+- Validación pendiente de CI; la modificación no añade corpus ni cambia métricas/gates.
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

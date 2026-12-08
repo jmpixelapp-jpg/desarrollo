@@ -1,0 +1,54 @@
+name: DATA-30 OASST1 private train-split acquisition
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - "2/data/external-training-sources/registry.json"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/acquire-oasst1-dataset-training.mjs"
+      - "2/tests/oasst1-dataset-intake.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-oasst1-private-intake.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-oasst1-private-intake-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-oasst1-train:
+    name: Acquire pinned OASST1 train rows and prepare private reviewed pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Area 2 dependencies
+        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+      - name: Download, verify, pair and prepare OASST1 train split
+        run: npm --prefix 2 run acquire:oasst1-dataset-training
+      - name: Train private provisional character n-gram profile from reviewed pairs
+        run: |
+          npm run train:external-language-profiles --prefix 2 -- \
+            --input .private-training-corpus/oasst1-dataset/fdf72ae0827c1cda404aff25b6603abec9e3399b/prepared-instruction-pairs.jsonl \
+            --run-id oasst1-profile-$GITHUB_RUN_ID
+      - name: Publish aggregate-only OASST1 training report
+        uses: actions/upload-artifact@v4
+        with:
+          name: area2-oasst1-profile-training-report-${{ github.run_id }}
+          path: 2/.private-training-corpus/models/oasst1-profile-${{ github.run_id }}/training-report.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private OASST1 source, pairs and model weights
+        if: always()
+        run: |
+          rm -rf 2/.private-training-corpus/oasst1-dataset
+          rm -rf 2/.private-training-corpus/models/oasst1-profile-$GITHUB_RUN_ID

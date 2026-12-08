@@ -12,6 +12,10 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
+**Nuevo:** [DATA-188 — consumidor privado de pares Aya/OASST1 y entrenamiento de perfiles auxiliares](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md). Entrenamientos privados completados; se conservan solo reportes agregados. [Métricas](reports/data184-data186-profile-training-2026-12-08.json) · [Cobertura conjunta con HeQ](reports/data184-data186-data189-profile-training-2026-12-08.json). El resultado es estadístico, no neuronal ni semántico.
+
+**Nuevo:** [DATA-189 — corpus HeQ de preguntas/respuestas en hebreo, CC-BY-4.0](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md). CI #47958519373 SUCCESS (incluye cuatro tests enfocados): 9.667 pares aceptados y perfil he entrenado; la cobertura auxiliar asciende a 28/30. [Reporte conjunto](reports/data184-data186-data189-profile-training-2026-12-08.json).
+
 **Prioridad DATA-30:** desarrollar en paralelo con RUNTIME-30 y COMPRENSIÓN-30. El propietario autorizó mediante `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` adquirir, procesar y utilizar corpus externos para desarrollo, entrenamiento y evaluación cuando los derechos de cada obra, edición, transcripción, release y anotación cubran la operación concreta. Aplicar [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y el registro [external-training-sources/registry.json](data/external-training-sources/registry.json). Hoy: Common Voice v27 solo texto CC0 con manifiesto exacto por locale; Wikisource con revisión por obra/jurisdicción y pin de revisión/transcripción; PleIAs full-text sigue bloqueado por límite técnico de row-group; los antiguos artefactos/imports Tatoeba no se reutilizan. Los corpus externos se mantienen separados: no cuentan como escritos propios ni cobertura de los 194 slots DATA-30, no son gold y no entran automáticamente al producto. Los 29 registros históricos de Área 3 siguen en cuarentena. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ## Punto de entrada
@@ -25,6 +29,11 @@
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
+- [DATA-184 — adquisición fijada de pares de instrucción Aya](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md)
+- [DATA-186 — adquisición OASST1 train-only para pares humanos](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md)
+- [Informe agregado de cobertura auxiliar DATA-184/DATA-186](reports/data184-data186-auxiliary-training-coverage-2026-12-07.json)
+
+**Adquisiciones reales DATA-184 + DATA-186 + DATA-189:** Aya 79.918 pares (26/30); OASST1 49.176 pares (19/30); HeQ 9.667 pares hebreos (he). Unión auxiliar 28/30, faltan no/ro. OASST1 incluye 1.022 tags regionales explícitos (pt-BR/uk-UA). Se entrenaron perfiles estadísticos privados; no se ejecutó entrenamiento neuronal.
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -271,6 +280,16 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 
 
-## Datos externos licenciados y trabajo paralelo — 2026-12-05
+## Nota histórica sobre datos externos — 2026-12-05 (política supersedida el 2026-12-06)
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+Este párrafo conserva el estado histórico de esa fecha y **no es una instrucción operativa vigente**. La autorización general de uso de materiales lingüísticos externos para desarrollo, entrenamiento y evaluación fue reafirmada el 2026-12-06 y está documentada en `PROJECT_PERMISSIONS.md` y [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Por tanto, no existe una cuarentena global de LitBank, Tatoeba, Common Voice ni de todos los corpus externos: cada recurso histórico mantiene únicamente su decisión source-specific de cuarentena o bloqueo, mientras que las nuevas adquisiciones pueden continuar si superan la revisión de derechos, licencia, versión, procedencia, privacidad y términos para la operación prevista.
+
+La autorización no libera retroactivamente artefactos históricos ni habilita automáticamente importadores antiguos. Common Voice v27.0 permanece limitado a texto CC0 con manifiesto exacto por locale; Wikisource requiere revisión por obra/jurisdicción y pin de página, revisión y licencia de transcripción; PleIAs full-text sigue bloqueado por el límite técnico documentado; los antiguos artefactos Tatoeba no se reutilizan. Los corpus externos permanecen separados de los escritos originales propios, los textos asistidos por IA y los datos sintéticos, y no se cuentan como cobertura humana/gold de DATA-30.
+
+**Responsabilidad del motor neuronal:** la implementación y el entrenamiento del motor neuronal multilingüe propio pertenecen a RUNTIME-30 (carpeta `1/`) conforme a `AGENTS.md` y `1/docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`. DATA-30 (carpeta `2/`) aporta adquisición, preparación, manifiestos, trazabilidad y paquetes de datos licenciados para los consumidores autorizados; no debe duplicar el motor ni afirmar que lo entrenó sin recibos verificables del pipeline propietario. Las tres áreas continúan desarrollándose en paralelo.
+
+### Estado del motor consumidor — corte verificado 2026-12-07
+
+El workflow RUNTIME-30 [#47808268438](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47808268438) terminó `success`: adquirió y validó 134 de 141 recursos allowlisted, entrenó los motores propios con 1.157.268 ejemplos neuronales y cubrió los 30 idiomas base. Siete recursos fallaron por HTTP 504 (Project Gutenberg). El informe registra 47 tags de origen, incluidos 18 tags regionales, pero declara expresamente que esos tags **no fueron entrenados por separado**: se asignaron a los 30 perfiles base. El checkpoint se generó en el runner y su persistencia remota sigue pendiente porque los tres secretos de almacenamiento estaban vacíos.
+
+El motor neuronal actual es un baseline ortográfico local (predicción del siguiente punto de código con ventana contextual corta); el éxito del entrenamiento no demuestra comprensión semántica, sintáctica ni cobertura independiente de 97 variantes. Además, la allowlist de entrenamiento RUNTIME-30 es distinta del registro DATA-159 de Área 2: una fuente adquirida por DATA-30 no alimenta automáticamente el motor; debe cumplir también la política y la allowlist de RUNTIME-30 antes de cruzar esa frontera. Próximo aporte de Área 2: ampliar fuentes válidas con recibos exactos por idioma/tag y entregar metadatos compatibles, sin trasladar corpus bruto ni saltarse la revisión source-specific.

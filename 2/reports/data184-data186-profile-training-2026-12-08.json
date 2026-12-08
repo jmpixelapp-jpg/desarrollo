@@ -1,0 +1,100 @@
+{
+  "reportId": "DATA30-AREA2-AUXILIARY-PROFILE-TRAINING-2026-12-08",
+  "generatedAt": "2026-12-08",
+  "purpose": "aggregate-only record of two successful private character n-gram profile training runs from licensed auxiliary instruction-pair corpora",
+  "sources": [
+    {
+      "datasetId": "aya-dataset",
+      "revision": "476abc28e9c61b77c600bd5239a3d007c583887d",
+      "license": "Apache-2.0",
+      "acquisitionWorkflowRun": 47947731748,
+      "acceptedPairs": 79918,
+      "acquisitionDuplicateTexts": 3724,
+      "profileTrainingWorkflowRun": 47956504266,
+      "profileTrainingArtifactId": 16119439607,
+      "profileTrainingArtifactName": "area2-aya-profile-training-report-47956504266",
+      "profileTrainingDocuments": 71813,
+      "profileHoldoutDocuments": 8088,
+      "profileAdditionalDeduplicatedPairs": 17,
+      "trainedBaseLanguages": 26,
+      "lowVolumeLanguages": [],
+      "holdoutEvaluation": {
+        "partition": "deterministic-10-percent-holdout",
+        "comparisonLanguageCount": 26,
+        "eligibleDocuments": 8088,
+        "evaluatedDocuments": 8088,
+        "correctTop1": 7872,
+        "top1Accuracy": 0.973294,
+        "macroAverageTop1Accuracy": 0.980838
+      },
+      "workflowConclusion": "success",
+      "modelWeightsDeletedAfterReport": true,
+      "sourceTextIncludedInArtifact": false
+    },
+    {
+      "datasetId": "oasst1-dataset",
+      "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+      "license": "Apache-2.0",
+      "acquisitionWorkflowRun": 47949116584,
+      "acceptedPairs": 49176,
+      "acquisitionDuplicatePairs": 80,
+      "profileTrainingWorkflowRun": 47956504264,
+      "profileTrainingArtifactId": 16121333791,
+      "profileTrainingArtifactName": "area2-oasst1-profile-training-report-47956504264",
+      "profileTrainingDocuments": 44189,
+      "profileHoldoutDocuments": 4974,
+      "profileAdditionalDeduplicatedPairs": 13,
+      "trainedBaseLanguages": 15,
+      "lowVolumeLanguages": [
+        "cs",
+        "id",
+        "ko",
+        "tr"
+      ],
+      "holdoutEvaluation": {
+        "partition": "deterministic-10-percent-holdout",
+        "comparisonLanguageCount": 15,
+        "eligibleDocuments": 4974,
+        "evaluatedDocuments": 4968,
+        "correctTop1": 4584,
+        "top1Accuracy": 0.922705,
+        "macroAverageTop1Accuracy": 0.919334
+      },
+      "workflowConclusion": "success",
+      "modelWeightsDeletedAfterReport": true,
+      "sourceTextIncludedInArtifact": false
+    }
+  ],
+  "model": {
+    "type": "character-ngram-frequency-profile",
+    "ngramSizes": [
+      2,
+      3,
+      4
+    ],
+    "trainingObjective": "provisional character-surface profile and language identification",
+    "notNeural": true,
+    "notInstructionFollowingModel": true,
+    "notSemanticQaEvaluation": true,
+    "notProductRuntime": true,
+    "notRuntime30": true
+  },
+  "combinedAuxiliaryCoverage": {
+    "baseLanguagesWithAcceptedPairs": 27,
+    "missingBaseLanguages": [
+      "he",
+      "no",
+      "ro"
+    ],
+    "variantCoverage": "not certified for 97 variants"
+  },
+  "boundaries": {
+    "data30OwnedInventoryEffect": "none",
+    "productRuntimeIntake": false,
+    "runtime30Intake": false,
+    "sourceTextOrPreparedPairsPublished": false,
+    "modelWeightsPersisted": false,
+    "aggregateReportsOnly": true
+  },
+  "interpretation": "Top-1 and macro-average scores measure character n-gram language identification on a deterministic holdout, not answer correctness, semantic understanding, reasoning or instruction following."
+}

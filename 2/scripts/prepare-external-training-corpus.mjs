@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
+import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords, assertArea2AyaPreparedRecords, assertArea2Oasst1PreparedRecords, assertArea2HeqPreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -17,7 +17,10 @@ export const MAX_RECORDS = 1000000;
 const DATASET_URLS = Object.freeze({
   "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",
   "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/",
-  "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv"
+  "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+  "aya-dataset": "https://huggingface.co/datasets/CohereLabs/aya_dataset",
+  "oasst1-dataset": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+  "heq-dataset": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset"
 });
 const ALIASES = Object.freeze({
   en:"en",eng:"en",english:"en",zh:"zh",zho:"zh",chi:"zh",chinese:"zh",
@@ -35,7 +38,8 @@ const ALIASES = Object.freeze({
   ro:"ro",ron:"ro",rum:"ro",romanian:"ro",cs:"cs",ces:"cs",cze:"cs",czech:"cs",
   th:"th",tha:"th",thai:"th",da:"da",dan:"da",danish:"da",
   no:"no",nor:"no",nb:"no",nob:"no",nn:"no",nno:"no",cmn:"zh",
-  ta:"ta",tam:"ta",tamil:"ta"
+  ta:"ta",tam:"ta",tamil:"ta",
+  arb:"ar",ary:"ar",ars:"ar",acq:"ar",arz:"ar",apc:"ar",pes:"fa"
 });
 const sha256 = text => createHash("sha256").update(text).digest("hex");
 const safeId = value => /^[a-z0-9][a-z0-9._-]{0,100}$/i.test(value);
@@ -72,6 +76,10 @@ export function classifyExternalLicense(value, { allowAttribution = false } = {}
   if (/odc[\s-]*by[\s-]*1\.0|open data commons attribution license 1\.0|opendatacommons\.org\/licenses\/by\/1-0/.test(text)) {
     return { status: allowAttribution ? "approved" : "blocked", licenseId: "odc-by-1.0", attributionRequired: true,
       reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
+  }
+  if (/apache[\s-]*2(?:\.0)?|apache\.org\/licenses\/license-2\.0/.test(text)) {
+    return { status: allowAttribution ? "approved" : "blocked", licenseId: "apache-2.0", attributionRequired: true,
+      reason: allowAttribution ? "apache-notice-preservation-required" : "explicit-attribution-approval-required" };
   }
   return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-initial-allowlist" };
 }
@@ -284,6 +292,151 @@ async function loadCommonVoiceLicenseManifest(manifestPath, { catalog, datasetVe
   return validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion, requiredTags });
 }
 
+/** Aya human-annotation pairs; only the default annotations split is accepted. */
+export function parseAyaDatasetRows(rows, { datasetVersion, sourceRevision, sourceUrl = null } = {}) {
+  if (!Array.isArray(rows)) throw new TypeError("Aya requiere una lista de anotaciones.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("Aya datasetVersion no válida.");
+  if (typeof sourceRevision !== "string" || !/^[a-f0-9]{40}$/u.test(sourceRevision) ||
+      datasetVersion !== sourceRevision) {
+    throw new Error("Aya requiere que datasetVersion coincida con el SHA completo e inmutable de la revisión.");
+  }
+  const expectedSourceUrl = "https://huggingface.co/datasets/CohereLabs/aya_dataset/tree/" + sourceRevision + "/data";
+  const pinnedSourceUrl = sourceUrl ?? expectedSourceUrl;
+  if (!isHttps(pinnedSourceUrl) || pinnedSourceUrl !== expectedSourceUrl) {
+    throw new Error("Aya requiere la URL HTTPS exacta de la revisión fijada de CohereLabs/aya_dataset.");
+  }
+  return rows.map((row, index) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return row;
+    const prompt = typeof row.inputs === "string" ? row.inputs.trim() : "";
+    const completion = typeof row.targets === "string" ? row.targets.trim() : "";
+    const languageCode = typeof row.language_code === "string" ? row.language_code.trim() : "";
+    const language = typeof row.language === "string" ? row.language.trim() : "";
+    const annotationType = typeof row.annotation_type === "string" ? row.annotation_type.trim() : "";
+    return {
+      sourceRecordId: "aya-train-" + String(index).padStart(8, "0"),
+      sourceUrl: pinnedSourceUrl, sourceRevision, language: languageCode,
+      sourceLanguageName: language, license: "Apache-2.0",
+      creator: "Cohere Labs and Aya Dataset contributors",
+      title: "Aya human-annotated instruction pair " + String(index + 1),
+      text: prompt && completion ? prompt + "\n\n" + completion : "",
+      prompt, completion, annotationType,
+      collection: "human-annotated-instruction-pairs", datasetVersion
+    };
+  });
+}
+
+function hasOasst1PositivePiiLabel(row) {
+  const names = Array.isArray(row?.labels?.name) ? row.labels.name : [];
+  const values = Array.isArray(row?.labels?.value) ? row.labels.value : [];
+  const index = names.indexOf("pii");
+  return index >= 0 && Number(values[index]) > 0;
+}
+
+export function parseOasst1DatasetRows(rows, { datasetVersion, sourceRevision, sourceUrl = null } = {}) {
+  if (!Array.isArray(rows)) throw new TypeError("OASST1 requiere filas de entrenamiento.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion) ||
+      typeof sourceRevision !== "string" || !/^[a-f0-9]{40}$/u.test(sourceRevision) ||
+      datasetVersion !== sourceRevision) {
+    throw new Error("OASST1 requiere datasetVersion igual al SHA completo e inmutable de la revisión.");
+  }
+  const expectedSourceUrl = "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/" +
+    sourceRevision + "/data/train-00000-of-00001-b42a775f407cee45.parquet";
+  const pinnedSourceUrl = sourceUrl ?? expectedSourceUrl;
+  if (!isHttps(pinnedSourceUrl) || pinnedSourceUrl !== expectedSourceUrl) {
+    throw new Error("OASST1 requiere la URL HTTPS exacta del Parquet train fijado.");
+  }
+  const byMessageId = new Map();
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row) ||
+        typeof row.message_id !== "string" || !row.message_id ||
+        byMessageId.has(row.message_id)) continue;
+    byMessageId.set(row.message_id, row);
+  }
+  const pairs = [];
+  for (const [index, assistant] of rows.entries()) {
+    if (!assistant || typeof assistant !== "object" || Array.isArray(assistant) ||
+        assistant.role !== "assistant" || typeof assistant.parent_id !== "string" ||
+        assistant.deleted !== false || assistant.synthetic !== false ||
+        assistant.review_result !== true || hasOasst1PositivePiiLabel(assistant) ||
+        typeof assistant.lang !== "string" || !assistant.lang.trim() ||
+        typeof assistant.text !== "string" || !assistant.text.trim()) continue;
+    const prompt = byMessageId.get(assistant.parent_id);
+    if (!prompt || prompt.role !== "prompter" || prompt.deleted !== false ||
+        prompt.synthetic !== false || prompt.review_result !== true || hasOasst1PositivePiiLabel(prompt) ||
+        prompt.lang !== assistant.lang ||
+        typeof prompt.text !== "string" || !prompt.text.trim()) continue;
+    const promptText = prompt.text.trim();
+    const completion = assistant.text.trim();
+    pairs.push({
+      sourceRecordId: "oasst1-train-pair-" + String(index).padStart(8, "0"),
+      sourceUrl: pinnedSourceUrl, sourceRevision, language: assistant.lang,
+      license: "Apache-2.0", creator: "OpenAssistant contributors",
+      title: "OpenAssistant reviewed conversation pair " + String(pairs.length + 1),
+      text: promptText + "\n\n" + completion,
+      prompt: promptText, completion,
+      annotationType: "human-reviewed-conversation-pair",
+      reviewStatus: "positive", rolePair: "prompter-to-assistant",
+      reviewCount: Number.isInteger(assistant.review_count) ? assistant.review_count : 0,
+      preferenceRank: Number.isInteger(assistant.rank) ? assistant.rank : null,
+      collection: "human-feedback-conversation-pairs", datasetVersion
+    });
+  }
+  return pairs;
+}
+
+export function parseHeqDatasetRows(payload, { datasetVersion, sourceRevision, sourceUrl = null } = {}) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+      payload.version !== "v1.1" || !Array.isArray(payload.data)) {
+    throw new TypeError("HeQ requiere el JSON train v1.1 con arreglo data.");
+  }
+  if (typeof sourceRevision !== "string" ||
+      sourceRevision !== "f46d2ff1b796a95e897530f167ae0d5bed123fe1" ||
+      datasetVersion !== sourceRevision) {
+    throw new Error("HeQ requiere su revisión completa e inmutable fijada.");
+  }
+  const expectedUrl = "https://raw.githubusercontent.com/NNLP-IL/Hebrew-Question-Answering-Dataset/" +
+    sourceRevision + "/data/data%20v1.1/train%20v1.1.json";
+  const pinnedSourceUrl = sourceUrl ?? expectedUrl;
+  if (!isHttps(pinnedSourceUrl) || pinnedSourceUrl !== expectedUrl) {
+    throw new Error("HeQ requiere la URL raw HTTPS exacta del train v1.1 fijado.");
+  }
+  const rows = [];
+  for (const [articleIndex, article] of payload.data.entries()) {
+    if (!article || typeof article !== "object" || article.source !== "Geektime" ||
+        typeof article.title !== "string" || !article.title.trim() || !Array.isArray(article.paragraphs)) continue;
+    for (const [paragraphIndex, paragraph] of article.paragraphs.entries()) {
+      if (!paragraph || typeof paragraph !== "object" || !Array.isArray(paragraph.qas)) continue;
+      for (const [questionIndex, qa] of paragraph.qas.entries()) {
+        if (!qa || typeof qa !== "object" || qa.is_impossible !== false ||
+            typeof qa.question !== "string" || !qa.question.trim() ||
+            !Array.isArray(qa.answers) || !qa.answers.length) continue;
+        const answer = qa.answers.find(item => item && typeof item.text === "string" && item.text.trim());
+        if (!answer) continue;
+        const prompt = qa.question.trim();
+        const completion = answer.text.trim();
+        const quality = typeof qa["question quality"] === "string" ? qa["question quality"].trim() : "unchecked";
+        rows.push({
+          sourceRecordId: "heq-" + articleIndex + "-" + paragraphIndex + "-" + questionIndex,
+          sourceUrl: pinnedSourceUrl,
+          sourceRevision,
+          language: "he",
+          license: "CC-BY-4.0",
+          creator: "Hilla Merhav Fine; Roei Shlezinger; Amir David Nissan Cohen; Webiks; MAFAT; Geektime (source articles shared with permission)",
+          title: article.title.trim(),
+          text: prompt + "\n\n" + completion,
+          prompt,
+          completion,
+          annotationType: "heq-answerable-reading-comprehension",
+          reviewStatus: quality || "unchecked",
+          collection: article.source,
+          datasetVersion
+        });
+      }
+    }
+  }
+  return rows;
+}
+
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
@@ -324,6 +477,27 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     const row = rows[index];
     if (!row || typeof row !== "object" || Array.isArray(row)) { rejected.push({ index, reason: "invalid-record" }); continue; }
     const text = typeof row.text === "string" ? row.text.trim() : "";
+    if (datasetId === "aya-dataset" &&
+        (typeof row.prompt !== "string" || !row.prompt.trim() ||
+         typeof row.completion !== "string" || !row.completion.trim() ||
+         !["original-annotations", "re-annotations"].includes(row.annotationType))) {
+      rejected.push({ index, reason: "invalid-aya-instruction-pair" }); continue;
+    }
+    if (datasetId === "oasst1-dataset" &&
+        (typeof row.prompt !== "string" || !row.prompt.trim() ||
+         typeof row.completion !== "string" || !row.completion.trim() ||
+         row.annotationType !== "human-reviewed-conversation-pair" ||
+         row.reviewStatus !== "positive" || row.rolePair !== "prompter-to-assistant")) {
+      rejected.push({ index, reason: "invalid-oasst1-reviewed-pair" }); continue;
+    }
+    if (datasetId === "heq-dataset" &&
+        (typeof row.prompt !== "string" || !row.prompt.trim() ||
+         typeof row.completion !== "string" || !row.completion.trim() ||
+         row.annotationType !== "heq-answerable-reading-comprehension" ||
+         !["unchecked", "good", "checked", "verified", "gold", "deixis", "second"].includes(row.reviewStatus) ||
+         !["Wikipedia", "Geektime"].includes(row.collection))) {
+      rejected.push({ index, reason: "invalid-heq-answerable-qa-pair" }); continue;
+    }
     if (Array.from(text).length < 4) { rejected.push({ index, reason: "text-empty-or-too-short" }); continue; }
     if (Buffer.byteLength(text, "utf8") > 1000000) { rejected.push({ index, reason: "document-over-1mb" }); continue; }
     if (hasLikelyDirectPersonalData(text)) { rejected.push({ index, reason: "possible-email-or-phone-in-text" }); continue; }
@@ -353,9 +527,18 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
       baseLanguage: lang.baseLanguage, languageTag: lang.languageTag, languageTagWasExplicit: lang.exactTag,
       sourceLanguageCode: row.language,
       sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
-      textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" : "document",
+      textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" :
+        (["aya-dataset", "oasst1-dataset", "heq-dataset"].includes(datasetId) ? "instruction-pair" : "document"),
       collection: typeof row.collection === "string" ? row.collection : "",
       title, creator, sourceRecordId, sourceUrl, license: license.licenseId,
+      prompt: typeof row.prompt === "string" ? row.prompt : null,
+      completion: typeof row.completion === "string" ? row.completion : null,
+      annotationType: typeof row.annotationType === "string" ? row.annotationType : null,
+      reviewStatus: typeof row.reviewStatus === "string" ? row.reviewStatus : null,
+      rolePair: typeof row.rolePair === "string" ? row.rolePair : null,
+      reviewCount: Number.isInteger(row.reviewCount) ? row.reviewCount : null,
+      preferenceRank: Number.isInteger(row.preferenceRank) ? row.preferenceRank : null,
+      sourceRevision: typeof row.sourceRevision === "string" ? row.sourceRevision : null,
       attributionRequired: license.attributionRequired,
       attribution: license.attributionRequired ? { creator, title, sourceUrl, license: license.licenseId } : null,
       textSha256, speakerMetadataIncluded: false, audioIncluded: false, text
@@ -401,7 +584,8 @@ const TRAINING_LICENSE_PRIORITY = Object.freeze({
   "public-domain": 0,
   "cc0-1.0": 1,
   "cc-by-4.0": 2,
-  "odc-by-1.0": 3
+  "odc-by-1.0": 3,
+  "apache-2.0": 4
 });
 
 function compareTrainingSourcePreference(left, right) {
@@ -508,11 +692,10 @@ export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage =
   return model;
 }
 
-export function scoreTextAgainstNgramProfile(text, profile) {
-  if (typeof text !== "string" || !profile || !Array.isArray(profile.ngrams) || !profile.totalNgramOccurrences) {
+function scoreTextAgainstNgramProfileWithCounts(text, profile, counts) {
+  if (typeof text !== "string" || !profile || !counts || !(counts instanceof Map) || !profile.totalNgramOccurrences) {
     return { status: "unavailable", score: null, matchedNgramRatio: null };
   }
-  const counts = new Map(profile.ngrams);
   const sequence = ["^", ...Array.from(text.normalize("NFC").toLowerCase()), "$"];
   let logProbability = 0, total = 0, matched = 0;
   for (let n = 2; n <= 4; n += 1) for (let i = 0; i <= sequence.length - n; i += 1) {
@@ -522,6 +705,13 @@ export function scoreTextAgainstNgramProfile(text, profile) {
   }
   return { status: total ? "scored-provisional" : "unavailable",
     score: total ? logProbability / total : null, matchedNgramRatio: total ? matched / total : null };
+}
+
+export function scoreTextAgainstNgramProfile(text, profile) {
+  if (typeof text !== "string" || !profile || !Array.isArray(profile.ngrams) || !profile.totalNgramOccurrences) {
+    return { status: "unavailable", score: null, matchedNgramRatio: null };
+  }
+  return scoreTextAgainstNgramProfileWithCounts(text, profile, new Map(profile.ngrams));
 }
 
 /**
@@ -540,6 +730,10 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
       Array.isArray(profile.ngrams) && Number.isFinite(profile.totalNgramOccurrences) &&
       profile.totalNgramOccurrences > 0)
     .sort(([left], [right]) => left.localeCompare(right));
+  // Build each language count map once. Rebuilding a 25k-entry Map for every
+  // holdout-document/profile comparison caused quadratic allocation pressure.
+  const comparisonCounts = new Map(comparisonProfiles.map(([language, profile]) =>
+    [language, new Map(profile.ngrams)]));
   const seen = new Set();
   const languageStats = new Map();
   const confusionMatrix = {};
@@ -555,7 +749,7 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
 
   for (const record of holdoutRecords) {
     if (!record || record.schemaVersion !== "1.0.0" ||
-        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"].includes(record.license) ||
+        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0", "apache-2.0"].includes(record.license) ||
         typeof record.documentId !== "string" || !record.documentId.trim() ||
         typeof record.baseLanguage !== "string" || !Object.hasOwn(ALIASES, record.baseLanguage) ||
         typeof record.text !== "string" || !record.text.trim() ||
@@ -589,7 +783,7 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
 
     const ranked = comparisonProfiles.map(([language, profile]) => ({
       language,
-      ...scoreTextAgainstNgramProfile(record.text, profile)
+      ...scoreTextAgainstNgramProfileWithCounts(record.text, profile, comparisonCounts.get(language))
     })).filter(item => item.status === "scored-provisional" && Number.isFinite(item.score))
       .sort((left, right) => right.score - left.score || left.language.localeCompare(right.language));
     const expected = ranked.find(item => item.language === actualLanguage);
@@ -913,11 +1107,20 @@ export async function main(argv = process.argv.slice(2)) {
     }
   }
   const datasets = [...new Set(prepared.map(item => item.datasetId))];
-  if (datasets.length !== 1 || datasets[0] !== "mozilla-common-voice" ||
-      prepared.some(item => item.license !== "cc0-1.0")) {
-    throw new Error("Only source-approved Common Voice v27.0 CC0 text can enter this Area 2 trainer.");
+  if (datasets.length !== 1) throw new Error("Each private profile-training run must contain exactly one approved dataset.");
+  const datasetId = datasets[0];
+  if (datasetId === "mozilla-common-voice") {
+    if (prepared.some(item => item.license !== "cc0-1.0")) throw new Error("Common Voice training requires CC0-1.0 only.");
+    assertArea2CommonVoicePreparedRecords(prepared);
+  } else if (datasetId === "aya-dataset") {
+    assertArea2AyaPreparedRecords(prepared);
+  } else if (datasetId === "oasst1-dataset") {
+    assertArea2Oasst1PreparedRecords(prepared);
+  } else if (datasetId === "heq-dataset") {
+    assertArea2HeqPreparedRecords(prepared);
+  } else {
+    throw new Error("This Area 2 trainer only accepts separately pinned Common Voice, Aya or OASST1 datasets.");
   }
-  assertArea2CommonVoicePreparedRecords(prepared);
   const model = trainCharacterNgramProfiles(prepared);
   model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
   model.licenses = [...new Set(prepared.map(item => item.license))].sort();

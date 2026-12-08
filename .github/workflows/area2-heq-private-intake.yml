@@ -1,0 +1,56 @@
+name: DATA-30 HeQ private Hebrew QA acquisition and profile training
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - "2/data/external-training-sources/registry.json"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/acquire-heq-dataset-training.mjs"
+      - "2/tests/heq-dataset-intake.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-heq-private-intake.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-heq-private-intake-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-heq-train:
+    name: Acquire pinned HeQ train split and train private Hebrew profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Area 2 dependencies
+        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+      - name: Run focused HeQ policy, parser and privacy tests
+        run: node --test 2/tests/heq-dataset-intake.test.mjs
+      - name: Download, verify and prepare pinned HeQ answerable QA pairs
+        run: npm --prefix 2 run acquire:heq-dataset-training
+      - name: Train private provisional character n-gram profile from Hebrew QA pairs
+        run: |
+          npm run train:external-language-profiles --prefix 2 -- \
+            --input .private-training-corpus/heq-dataset/f46d2ff1b796a95e897530f167ae0d5bed123fe1/prepared-instruction-pairs.jsonl \
+            --run-id heq-profile-$GITHUB_RUN_ID
+      - name: Publish aggregate-only HeQ training report
+        uses: actions/upload-artifact@v4
+        with:
+          name: area2-heq-profile-training-report-${{ github.run_id }}
+          path: 2/.private-training-corpus/models/heq-profile-${{ github.run_id }}/training-report.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private HeQ source, pairs and model weights
+        if: always()
+        run: |
+          rm -rf 2/.private-training-corpus/heq-dataset
+          rm -rf 2/.private-training-corpus/models/heq-profile-$GITHUB_RUN_ID

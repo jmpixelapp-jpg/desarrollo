@@ -68,3 +68,24 @@ Se corrigió la puerta para admitir CC BY-SA 3.0/4.0 únicamente cuando:
 - el importador confirma la licencia de transcripción real y conserva la procedencia/atribución.
 
 No se relajó la revisión de derechos de la obra ni se admiten licencias NC/ND. El workflow ya inició una nueva ejecución con el cambio: [#48070228750](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48070228750). Su resultado de adquisición y entrenamiento queda pendiente de verificación.
+
+
+## Segundo bloqueo de Wikisource resuelto — admisión por capa (2026-12-08)
+
+La ejecución #48070228750 descargó correctamente las 29 páginas de 27 idiomas, generó el manifiesto de secuencias y construyó el paquete externo. El entrenamiento se detuvo en el validador estricto de derechos porque la comprobación final seguía exigiendo CC0/dominio público también para las capas de transcripción. Esto contradijo la verificación previa que ya había admitido explícitamente las transcripciones CC BY-SA 3.0/4.0.
+
+Corrección aplicada en `3/src/narrative-neural-external-package.ts`:
+- Las capas de obra subyacente siguen requiriendo revisión de dominio público en la jurisdicción.
+- Las capas Wikisource de texto/transcripción pueden usar CC0/PD o CC BY-SA 3.0/4.0.
+- Para CC BY-SA se exige coincidencia exacta de licencia en metadatos de página/revisión, atribución no vacía y obligación share-alike explícita.
+- Se mantienen los controles globales de permisos, privacidad, evidencia HTTPS y rechazo de NC/ND.
+
+Se actualizó la prueba correspondiente: ahora verifica que una transcripción CC BY-SA exacta y atribuida se admite, en vez de bloquearla. Commits: `02e1a68cb647070cfac1ec552c952812cb300e34` y `1e5db569ac9902b3b5aaaa368f399abcc058d653`.
+
+Verificación automática de esta corrección:
+- Area 3 quality: ejecución #48070763456, en curso al documentar.
+- Integración narrativa 2–3: #48070763430, en cola.
+- Adquisición/entrenamiento Wikisource: #48070763444, en cola.
+- Entrenamiento baseline DATA-77: #48070763381, en cola.
+
+La ejecución anterior #48070228750 queda registrada como fallida durante validación de derechos, después de preparar datos; no se contabiliza como entrenamiento completado. Los resultados de la nueva ejecución se añadirán solo tras revisar sus logs.

@@ -289,10 +289,32 @@ function evaluateConstantClass(data, splitCode, classCount, locales, intentLabel
   return {examples,accuracy:examples?correct/examples:0,macroF1:active?macroF1/active:0,predictedLabel:intentLabels[predictedClass],perClass};
 }
 
+export function summarizeConfusionMatrix(confusion) {
+  invariant(Array.isArray(confusion) && confusion.length >= 2 &&
+    confusion.every(row => (Array.isArray(row) || row instanceof Uint32Array) && row.length === confusion.length &&
+      [...row].every(value => Number.isSafeInteger(value) && value >= 0)),
+    "matriz de confusión inválida.");
+  let macroF1 = 0, activeClasses = 0;
+  const perClass = confusion.map((row, c) => {
+    const tp = row[c];
+    let fp = 0, fn = 0, support = 0;
+    for (let k = 0; k < confusion.length; k += 1) {
+      support += row[k];
+      if (k !== c) { fp += confusion[k][c]; fn += row[k]; }
+    }
+    const precision = tp / (tp + fp || 1), recall = tp / (support || 1);
+    const f1 = precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
+    if (support > 0) { macroF1 += f1; activeClasses += 1; }
+    return { support, precision, recall, f1 };
+  });
+  return { macroF1: activeClasses ? macroF1 / activeClasses : 0, activeClasses, perClass };
+}
+
 function evaluate(data, model, splitCode, localeCount, classWeights = null, correctionExponent = 0) {
   const classes = model.classCount;
   const confusion = Array.from({length:classes},()=>new Uint32Array(classes));
   const localeStats = Array.from({length:localeCount},()=>({total:0,correct:0}));
+  const localeConfusions = Array.from({length:localeCount},()=>Array.from({length:classes},()=>new Uint32Array(classes)));
   let total=0, correct=0, loss=0;
   for (let i=0;i<data.labels.length;i+=1) {
     if (data.splits[i] !== splitCode) continue;
@@ -304,6 +326,7 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
     for(let c=1;c<classes;c+=1) if(probabilities[c]>probabilities[predicted]) predicted=c;
     const actual=data.labels[i];
     confusion[actual][predicted]+=1;
+    localeConfusions[data.locales[i]][actual][predicted]+=1;
     total+=1;
     if(predicted===actual){correct+=1;localeStats[data.locales[i]].correct+=1;}
     localeStats[data.locales[i]].total+=1;
@@ -327,10 +350,15 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
   return {
     examples:total, accuracy:total?correct/total:0, macroF1:activeClasses?macroF1/activeClasses:0,
     crossEntropy:total?loss/total:0, perClass,
-    byLocale:Object.fromEntries(model.locales.map((locale,index)=>[locale,{
-      examples:localeStats[index].total,
-      accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0
-    }]))
+    byLocale:Object.fromEntries(model.locales.map((locale,index)=>{
+      const metrics = summarizeConfusionMatrix(localeConfusions[index]);
+      return [locale,{
+        examples:localeStats[index].total,
+        accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0,
+        macroF1:metrics.macroF1,
+        evaluatedClasses:metrics.activeClasses
+      }];
+    }))
   };
 }
 

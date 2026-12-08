@@ -19,12 +19,15 @@ export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 export interface NarrativeNeuralThresholdCalibrationRow {
   readonly probability: number;
   readonly positive: boolean;
+  /** Optional importance weight to correct class-prior enrichment in calibration. */
+  readonly weight?: number;
 }
 
 /**
  * Select a binary threshold using calibration data only. F2 prioritizes
  * positive recall while macro-F1 and balanced accuracy retain negative-class
- * performance in the objective. Ties prefer recall, then balance, then 0.5.
+ * performance in the objective. Ties prefer macro-F1, balance, positive F2,
+ * precision, then a threshold nearer 0.5.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
   rows: readonly NarrativeNeuralThresholdCalibrationRow[]
@@ -33,7 +36,8 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   for (const row of rows) {
     invariant(row !== null && typeof row === "object" &&
       Number.isFinite(row.probability) && row.probability >= 0 &&
-      row.probability <= 1 && typeof row.positive === "boolean",
+      row.probability <= 1 && typeof row.positive === "boolean" &&
+      (row.weight === undefined || Number.isFinite(row.weight) && row.weight > 0),
       "Puntuación de calibración inválida.");
   }
   const positives = rows.filter(row => row.positive).length;
@@ -42,15 +46,26 @@ export function selectNarrativeNeuralRecallAwareThreshold(
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
   let bestThreshold = 0.5, bestScore = -1, bestMacroF1 = -1, bestBalanced = -1, bestF2 = -1, bestPrecision = -1;
-  for (let step = 1; step <= 99; step += 1) {
-    const threshold = step / 100;
+  // Search the empirical score boundaries, not a fixed 0.01 grid. Weighted
+  // training plus prior correction can yield calibrated probabilities below
+  // 0.01; a coarse grid then predicts every sample negative and reports a
+  // misleading 50% balanced accuracy despite useful ranking information.
+  const uniqueScores = [...new Set(rows.map(row => row.probability))].sort((a, b) => a - b);
+  const thresholdCandidates = new Set([0, 1, ...uniqueScores]);
+  for (let index = 1; index < uniqueScores.length; index += 1) {
+    const lower = uniqueScores[index - 1]!;
+    const upper = uniqueScores[index]!;
+    thresholdCandidates.add(lower + (upper - lower) / 2);
+  }
+  for (const threshold of [...thresholdCandidates].sort((a, b) => a - b)) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
       const predicted = row.probability >= threshold;
-      if (row.positive && predicted) tp += 1;
-      else if (row.positive) fn += 1;
-      else if (predicted) fp += 1;
-      else tn += 1;
+      const weight = row.weight ?? 1;
+      if (row.positive && predicted) tp += weight;
+      else if (row.positive) fn += weight;
+      else if (predicted) fp += weight;
+      else tn += weight;
     }
     const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
     const recallPositive = tp + fn ? tp / (tp + fn) : 0;
@@ -65,10 +80,13 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Prevent the calibration objective from collapsing to "predict positive"
-    // on every example. Balance both classes first, while retaining a modest
-    // positive-recall preference for the sparse narrative signals.
-    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
+    // Positive F2 remains the ranking objective, but weak keyword labels are
+    // sparse and noisy. A 0.85 negative-recall floor caps false positives at
+    // 15% of negatives, preventing the prior-adjusted threshold from labeling
+    // most documents positive. Calibration is still performed on calibration
+    // works only; when no candidate satisfies the floor, retain neutral 0.5.
+    if (recallNegative < 0.85) continue;
+    const score = 0.55 * f2Positive + 0.25 * macroF1 + 0.20 * balancedAccuracy;
     if (score > bestScore + 1e-12 ||
         (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
         (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
@@ -808,10 +826,30 @@ export class NarrativeNeuralSequenceEngine {
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:selected.probability<threshold});
   }
 
-  calibrateDecisionThresholds(examples: readonly NarrativeNeuralExample[]): NarrativeNeuralSequenceEngine {
+  calibrateDecisionThresholds(
+    examples: readonly NarrativeNeuralExample[],
+    referenceExamples?: readonly NarrativeNeuralExample[]
+  ): NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
     validateExternalExamples(examples);
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
+    const referenceByTask = new Map<NarrativeNeuralTask, { positive: number; total: number }>();
+    if (referenceExamples !== undefined) {
+      invariant(Array.isArray(referenceExamples) && referenceExamples.length > 0,
+        "La referencia de prevalencia de entrenamiento está vacía.");
+      const referenceIds = new Set<string>();
+      for (const example of referenceExamples) {
+        validate(example, "train");
+        invariant(example.provenance.origin === "project-original",
+          "La prevalencia de referencia debe proceder sólo de DATA-77; no se admiten corpus externos.");
+        invariant(!referenceIds.has(example.id), "ID de referencia de entrenamiento duplicado: " + example.id);
+        referenceIds.add(example.id);
+        const stats = referenceByTask.get(example.task) ?? { positive: 0, total: 0 };
+        stats.total += 1;
+        if (example.label === "signal-present") stats.positive += 1;
+        referenceByTask.set(example.task, stats);
+      }
+    }
     const ids = new Set<string>();
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean }>>();
@@ -836,6 +874,22 @@ export class NarrativeNeuralSequenceEngine {
       const taskScores = scores.get(example.task) ?? [];
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);
+    }
+    if (referenceExamples !== undefined) {
+      for (const [task, taskScores] of scores) {
+        const reference = referenceByTask.get(task);
+        const positiveCount = taskScores.filter(row => row.positive).length;
+        const negativeCount = taskScores.length - positiveCount;
+        if (!reference || reference.total === 0 || reference.positive === 0 ||
+            reference.positive === reference.total || positiveCount === 0 || negativeCount === 0) continue;
+        const targetPositivePrior = reference.positive / reference.total;
+        const calibrationPositivePrior = positiveCount / taskScores.length;
+        const positiveWeight = targetPositivePrior / calibrationPositivePrior;
+        const negativeWeight = (1 - targetPositivePrior) / (1 - calibrationPositivePrior);
+        scores.set(task, taskScores.map(row => ({
+          ...row, weight: row.positive ? positiveWeight : negativeWeight
+        })));
+      }
     }
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {

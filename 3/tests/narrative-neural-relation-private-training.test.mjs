@@ -46,7 +46,8 @@ test("trains and evaluates from a private Area 2 package without publishing raw 
     await chmod(input,0o600);
     const result=await trainNarrativeRelationsFromPrivatePackage({
       inputPath:input,outputDirectory:output,root:repoRoot,
-      config:{featureSize:24,hiddenSize:16,epochs:2,seed:812}
+      config:{featureSize:24,hiddenSize:16,epochs:2,seed:812},
+      requireCompleteTargetLocaleCoverage:false
     });
     assert.match(result.status,/trained-quality-gate-(passed|failed)/u);
     assert.equal(result.report.examples,42);

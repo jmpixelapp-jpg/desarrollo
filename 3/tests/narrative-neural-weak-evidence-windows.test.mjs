@@ -92,3 +92,27 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
 });
+
+
+test("adds bounded windows for external examples only after the strict rights-admission opt-in", () => {
+  const input = example("rights-reviewed-external", {
+    origin: "external-corpus",
+    text: "neutral ".repeat(25) + "CAUSE external relation. " + "neutral ".repeat(35)
+  });
+  input.provenance.rightsVerified = true;
+  const denied = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 120, stride: 60, signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  assert.equal(denied.addedExamples, 0);
+  const admitted = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 120, stride: 60, maxWindowsPerExample: 2,
+    includeRightsReviewedExternal: true,
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  assert.ok(admitted.addedExamples > 0);
+  assert.ok(admitted.examples.filter(item => item.id.includes(":weak-window:"))
+    .every(item => item.provenance.origin === "external-corpus" && item.provenance.split === "train"));
+  assert.equal(admitted.policy.calibrationAndTestModified, false);
+  assert.equal(admitted.policy.labelsRemainWeak, true);
+  assert.equal(admitted.policy.scope, "project-original-and-rights-reviewed-external-positive-train-only");
+});

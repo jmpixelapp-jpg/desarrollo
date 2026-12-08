@@ -125,3 +125,24 @@ La automatización anterior en una rama separada falló por dos defectos operati
 **Nueva ejecución en main:** [#47992578516](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992578516). En el momento de esta actualización está en curso; no se declara adquisición exitosa hasta comprobar su resultado final.
 
 Cobertura inicial prevista por esta obra: un documento español base. No demuestra suficiencia del español, cobertura de otras lenguas ni cobertura regional. El siguiente paso es ampliar a obras verificadas en los idiomas ausentes o con menor cobertura y mantener un registro por obra.
+
+
+### Resultado de adquisición verificado en main
+
+**Run:** [47992901091](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992901091) — **SUCCESS**.  
+**Artefacto agregado:** [data148-wikisource-es-cervantes-1842-aggregate](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992901091/artifacts/16137492531).
+
+- Una página/revisión exacta adquirida y preparada para español base (`es`).
+- Página MediaWiki: `130629`; revisión fijada: `1264639`; timestamp: `2022-11-06T00:48:43Z`.
+- Licencia de transcripción reportada por la API: CC BY-SA 4.0; atribución preservada.
+- Texto privado preparado: **46.973 bytes**. No se subió el texto, solo el informe agregado de **1.517 bytes**.
+- El informe no incluye texto fuente, IDs individuales ni hashes individuales. El workspace temporal se destruye al terminar el runner.
+- La cobertura añadida es una obra española base. No aumenta la cobertura regional ni demuestra suficiencia del español.
+
+**Correcciones realizadas durante la ejecución:**
+1. La descarga Node `fetch` fallaba en el runner aunque el endpoint respondía por `curl`; el workflow ahora obtiene la revisión con `curl`, verifica el pin y pasa los bytes locales al importador mediante un `fetchImpl` controlado.
+2. La API devuelve la licencia con sufijo localizado `/deed.es`; el normalizador ahora elimina ese sufijo antes de comparar el identificador de licencia.
+3. Se añadió regresión para URLs localizadas de Creative Commons.
+4. Se mantiene la salida privada y la publicación agregada únicamente.
+
+**Siguiente paso:** ampliar el manifiesto con otras obras de los idiomas de menor cobertura, cada una con evidencia de derechos, edición, idioma, licencia y revisión exacta; no inferir tags regionales.

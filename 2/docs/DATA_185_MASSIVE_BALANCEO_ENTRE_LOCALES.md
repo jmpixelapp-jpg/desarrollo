@@ -1,0 +1,36 @@
+# DATA-185 — balanceo de entrenamiento MASSIVE por locale
+
+**Fecha:** 2026-12-08  
+**Área:** DATA-30 / motor neuronal auxiliar  
+**Estado:** implementado en `main`; pendiente de validación completa del nuevo run CI.
+
+## Problema abordado
+
+El entrenamiento auxiliar MASSIVE ya ponderaba clases de intención poco frecuentes, pero todas las muestras de los locales tenían el mismo peso relativo dentro de cada clase. En un corpus multilingüe desbalanceado, los locales con más filas podían dominar las actualizaciones del modelo.
+
+## Cambio
+
+- Se cuentan ejemplos de entrenamiento por locale exacto, exclusivamente en la partición train.
+- Se derivan pesos inversamente proporcionales a la raíz cuadrada del soporte del locale.
+- Los pesos están normalizados a media 1 y limitados a un máximo de 4.
+- Cada actualización usa el producto del peso de clase y el peso del locale.
+- El informe de entrenamiento registra `localeSampleWeights` por etiqueta exacta.
+- CI comprueba que estén presentes los 29 pesos y que sean finitos, positivos y no superiores a 4.
+
+Los pesos se calculan sin consultar validation ni test. La calibración posterior y el test holdout mantienen sus límites previos.
+
+## Pruebas
+
+Se añadieron pruebas deterministas para confirmar que:
+- los locales de menor soporte reciben mayor peso;
+- la media de los pesos es 1;
+- los resultados son reproducibles;
+- los conteos vacíos o con cero se rechazan.
+
+## Alcance y límites
+
+Esto mejora la distribución de gradientes del clasificador MASSIVE; no agrega idiomas al corpus, no crea variantes regionales nuevas y no demuestra comprensión ni generación general. MASSIVE sigue limitado a 29 locales de 28 idiomas base. El informe debe confirmar que todos los locales están presentes y el test debe compararse con el baseline antes de juzgar el resultado.
+
+## Ejecución
+
+El workflow `.github/workflows/area2-massive-1.1-public-acquisition.yml` ejecuta las pruebas, descarga el corpus público oficial, entrena con train real y verifica métricas de test por locale e idioma base, además de los pesos nuevos. Los datos textuales y el modelo permanecen en staging privado del runner; el repositorio público recibe únicamente código y documentación.

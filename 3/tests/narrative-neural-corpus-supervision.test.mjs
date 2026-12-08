@@ -144,3 +144,18 @@ test("calibration stratification is deterministic when original text is unavaila
   }));
   assert.deepEqual(rebalanceArea2OriginalWritingSplits(docs),rebalanceArea2OriginalWritingSplits(docs));
 });
+
+test("reserves ten rare memory positives for stable calibration while retaining five for training",()=>{
+  const docs=Array.from({length:60},(_,i)=>({
+    documentId:"memory-cal-"+i,sourceId:"memory-cal-source-"+i,baseLanguage:"en",variantTag:"en-US",
+    partition:"development",text:i<15?"She remembered the promise.":"The road was quiet."
+  }));
+  const split=rebalanceArea2OriginalWritingSplits(docs);
+  const calibration=split.filter(x=>x.partition==="validation");
+  const training=split.filter(x=>x.partition==="development");
+  const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
+  assert.equal(calibration.length,12);
+  assert.equal(countMemory(calibration),10);
+  assert.equal(countMemory(training),5);
+});
+

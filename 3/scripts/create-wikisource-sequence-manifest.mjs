@@ -160,7 +160,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
         typeof record.sourceUrl !== "string" || !record.sourceUrl.startsWith("https://") ||
         typeof record.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(record.textSha256) ||
         sha256(record.text) !== record.textSha256 ||
-        normalizeLicenseId(record.license) !== "cc-by-sa-4.0" ||
+        !ALLOWED_TRANSCRIPTION_LICENSES.has(normalizeLicenseId(record.license)) ||
         record.wikisource?.workLicense !== "public-domain" ||
         normalizeLicenseId(record.wikisource?.transcriptionLicense) !== normalizeLicenseId(record.license) ||
         rights?.status !== "approved" || rights?.reviewMethod !== "assistant-ai-evidence-review" ||

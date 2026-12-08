@@ -109,6 +109,20 @@ test("uses manually reviewed page-specific DC rights instead of mistaking the wi
   assert.equal(result.status, "metadata-discovered-awaiting-ai-rights-review");
 });
 
+test("pending discovery queue does not repeat pages already admitted to the approved manifest", async () => {
+  const catalog = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  for (const candidate of catalog.candidates) {
+    assert.equal(
+      manifest.pages.some(page => page.sourceEdition === candidate.sourceEdition && page.pageTitle === candidate.pageTitle),
+      false,
+      candidate.candidateId
+    );
+  }
+  assert.ok(catalog.candidates.length >= 4);
+  assert.ok(catalog.candidates.some(candidate => candidate.baseLanguage === "zh" && candidate.pageTitle === "西遊記"));
+});
+
 test("rejects metadata without an exact revision pin", () => {
   assert.throws(
     () => parseWikisourceCandidateMetadata(candidate, bare({ latest: { timestamp: "2024-04-14T12:37:00Z" } })),

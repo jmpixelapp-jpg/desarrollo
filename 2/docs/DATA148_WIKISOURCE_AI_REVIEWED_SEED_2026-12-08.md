@@ -34,7 +34,7 @@
 
 <badge color="success">Workflow SUCCESS</badge>
 
-[Run 47993918887](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47993918887) — manifiesto fijado, Action API, pageId, revisionId, licencia y descarga HTML verificados.
+[Run 47994059689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47994059689) — manifiesto fijado, Action API, pageId, revisionId, licencia y descarga HTML verificados.
 
 - Páginas preparadas: **2**.
 - Idiomas base: **2/30** (`es`, `de`).
@@ -45,7 +45,7 @@
 - Artefacto agregado: **1.533 bytes**, sin texto, IDs individuales ni hashes individuales.
 - El texto no se incorporó a Git ni al artefacto; permaneció en el staging efímero del runner.
 
-Artifact: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47993918887/artifacts/16138093519
+Artifact: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47994059689/artifacts/16138499643
 
 ## Privacidad, licencias y límites
 

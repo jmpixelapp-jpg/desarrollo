@@ -8,6 +8,14 @@ on:
         required: true
         default: false
         type: boolean
+      source_provider:
+        description: Select the rights-reviewed Area 2 package source
+        required: true
+        default: reviewed-fragments
+        type: choice
+        options:
+          - reviewed-fragments
+          - textgrid-conssa
 
 permissions:
   contents: read
@@ -25,7 +33,7 @@ jobs:
       COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH }}
       COMPRENSION30_SEQUENCE_MANIFEST_PATH: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_PATH }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
-      COMPRENSION30_AREA2_PROVIDER: ${{ vars.COMPRENSION30_AREA2_PROVIDER || 'reviewed-fragments' }}
+      COMPRENSION30_AREA2_PROVIDER: ${{ inputs.source_provider || 'reviewed-fragments' }}
       COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH: ${{ secrets.COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH }}
       COMPRENSION30_TEXTGRID_DATASET_VERSION: ${{ secrets.COMPRENSION30_TEXTGRID_DATASET_VERSION }}
     steps:

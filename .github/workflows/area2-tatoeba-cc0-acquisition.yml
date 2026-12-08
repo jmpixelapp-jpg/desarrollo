@@ -1,0 +1,76 @@
+name: DATA-30 — public Tatoeba CC0 multilingual acquisition
+
+on:
+  push:
+    branches:
+      - main
+      - feature/data30-massive-training-integration-test-20261208
+    paths:
+      - ".github/workflows/area2-tatoeba-cc0-acquisition.yml"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/tests/external-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/area2-tatoeba-cc0-acquisition.yml"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/tests/external-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-tatoeba-cc0-public-acquisition
+  cancel-in-progress: false
+
+jobs:
+  acquire-and-prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: 2
+    steps:
+      - name: Checkout public project code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install project dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Verify external corpus policy and parser tests
+        run: node --test tests/external-training-corpus.test.mjs
+      - name: Download and prepare official public Tatoeba CC0 export
+        run: npm run download:tatoeba-cc0-training -- --dataset-version 2026-12-08
+      - name: Verify real CC0 intake and language coverage report
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, stat } from 'node:fs/promises';
+          const root = '.private-training-corpus/tatoeba-cc0/2026-12-08';
+          const report = JSON.parse(await readFile(root + '/preparation-report.json', 'utf8'));
+          const model = JSON.parse(await readFile(root + '/character-ngram-profiles.json', 'utf8'));
+          const prepared = await stat(root + '/prepared-training.jsonl');
+          if (report.datasetId !== 'tatoeba-cc0' || report.datasetVersion !== '2026-12-08') throw new Error('Dataset identity mismatch');
+          if (!Number.isSafeInteger(report.acceptedDocuments) || report.acceptedDocuments <= 0 || prepared.size <= 0) throw new Error('No real CC0 rows were prepared');
+          if (report.licenses?.['cc0-1.0'] !== report.acceptedDocuments) throw new Error('Accepted rows are not exclusively CC0');
+          if (report.sourceTextIncludedInReport !== false || model.trainingOnly !== true || model.licenses?.[0] !== 'cc0-1.0') throw new Error('Privacy or training-only boundary failed');
+          if (!Number.isSafeInteger(report.languageCount) || report.languageCount < 1 || report.languageCount > 30) throw new Error('Language coverage report invalid');
+          console.log(JSON.stringify({status:'real-public-cc0-data-prepared-for-training',acceptedDocuments:report.acceptedDocuments,rejectedDocuments:report.rejectedDocuments,languageCount:report.languageCount,languageTags:report.languageTags,missingTargetLanguageTags:report.missingTargetLanguageTags,sourceBytes:report.sourceBytes,sourceSha256:report.sourceSha256,modelType:report.modelType,evaluationAccuracy:report.evaluationAccuracy,preparedBytes:prepared.size,rawTextPublished:false},null,2));
+          NODE
+      - name: Publish aggregate-only Tatoeba report and derived profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-tatoeba-cc0-aggregate-report
+          path: |
+            2/.private-training-corpus/tatoeba-cc0/2026-12-08/preparation-report.json
+            2/.private-training-corpus/tatoeba-cc0/2026-12-08/character-ngram-profiles.json
+          if-no-files-found: error
+          retention-days: 30

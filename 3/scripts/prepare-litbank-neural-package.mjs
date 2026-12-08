@@ -42,25 +42,38 @@ function parseBrat(source, text, expectedTypes) {
   }
   return rows.sort((a, b) => a.start - b.start || a.end - b.end);
 }
+function normalizeWithOffsets(value) {
+  let normalized = "", inWhitespace = false;
+  const offsets = [];
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index];
+    if (/\\s/u.test(character)) {
+      if (!inWhitespace) { normalized += " "; offsets.push(index); }
+      inWhitespace = true;
+    } else {
+      normalized += character; offsets.push(index); inWhitespace = false;
+    }
+  }
+  return { normalized, offsets };
+}
 function parseQuotes(source, text) {
-  const lineStarts = [0];
-  for (const match of text.matchAll(/\r?\n/gu)) lineStarts.push(match.index + match[0].length);
-  const quotes = new Map(), attributions = new Map();
-  for (const line of source.split(/\r?\n/u).filter(Boolean)) {
-    const fields = line.split("\t");
+  const mapped = normalizeWithOffsets(text);
+  const quotes = new Map(), attributions = new Map(), usedStarts = new Set();
+  for (const line of source.split(/\\r?\\n/u).filter(Boolean)) {
+    const fields = line.split("\\t");
     if (fields[0] === "QUOTE") {
       if (fields.length < 7 || quotes.has(fields[1])) fail("fila de cita duplicada o incompleta.");
-      const startLine = Number(fields[2]), startColumn = Number(fields[3]);
-      const endLine = Number(fields[4]), endColumn = Number(fields[5]);
-      if (![startLine, startColumn, endLine, endColumn].every(Number.isSafeInteger) ||
-          startLine < 0 || endLine < startLine || startLine >= lineStarts.length || endLine >= lineStarts.length) {
-        fail("coordenadas de cita inválidas.");
+      const normalizedSurface = fields.slice(6).join("\\t").replace(/\\s+/gu, " ").trim();
+      let normalizedStart = mapped.normalized.indexOf(normalizedSurface);
+      while (normalizedStart >= 0 && usedStarts.has(normalizedStart)) {
+        normalizedStart = mapped.normalized.indexOf(normalizedSurface, normalizedStart + 1);
       }
-      const start = lineStarts[startLine] + startColumn;
-      const end = lineStarts[endLine] + endColumn;
-      const surface = fields.slice(6).join("\t");
-      if (text.slice(start, end) !== surface) fail("span de cita no coincide con el texto fijado.");
-      quotes.set(fields[1], { start, end, surface, type: "QUOTE" });
+      if (normalizedStart < 0 || !normalizedSurface.length) fail("texto de cita no localizado en la transcripción fijada.");
+      const start = mapped.offsets[normalizedStart];
+      const last = mapped.offsets[normalizedStart + normalizedSurface.length - 1];
+      const end = last + 1;
+      usedStarts.add(normalizedStart);
+      quotes.set(fields[1], { start, end, surface: text.slice(start, end), type: "QUOTE" });
     } else if (fields[0] === "ATTRIB") {
       if (fields.length !== 3 || !quotes.has(fields[1]) || attributions.has(fields[1])) {
         fail("atribución de hablante ausente, duplicada o sin cita.");

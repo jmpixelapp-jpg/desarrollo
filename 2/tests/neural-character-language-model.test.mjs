@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  trainNeuralCharacterLanguageModel,
+  evaluateNeuralCharacterLanguageModel,
+  generateNeuralCharacterText,
+  serializeNeuralCharacterLanguageModel
+} from "../scripts/neural-character-language-model.mjs";
+
+const training = [
+  { text: "La niña encontró una llave junto al río. La llave abrió la puerta azul.", language: "es", variant: "es-ES", split: "train" },
+  { text: "La niña recordó el mapa y regresó a la casa. La puerta quedó abierta.", language: "es", variant: "es-MX", split: "train" },
+  { text: "The traveller found a silver key beside the river. The key opened a blue door.", language: "en", variant: "en-US", split: "train" },
+  { text: "The traveller remembered the map and returned home. The door remained open.", language: "en", variant: "en-GB", split: "train" },
+  { text: "العالم وجد مفتاحا قرب النهر ثم فتح الباب.", language: "ar", variant: "ar", split: "train" },
+  { text: "日本語の物語では、旅人が古い鍵を見つけて扉を開けた。", language: "ja", variant: "ja", split: "train" }
+];
+const holdout = [
+  { text: "La viajera encontró una llave y abrió la puerta.", language: "es", variant: "es-ES" },
+  { text: "A traveller found a key and opened the door.", language: "en", variant: "en-US" }
+];
+
+test("trains a Unicode autoregressive neural model and evaluates held-out text", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2, maxSamples: 1200, seed: 91
+  });
+  assert.equal(model.format, "comprension30-neural-character-language-model");
+  assert.equal(model.architecture, "unicode-character-embedding-elman-tanh-softmax-autoregressive-v1");
+  assert.ok(model.training.samples >= 100);
+  assert.ok(model.training.lossByEpoch.every(Number.isFinite));
+  assert.ok(model.training.languages.includes("ar"));
+  assert.ok(model.training.languages.includes("ja"));
+  const metrics = evaluateNeuralCharacterLanguageModel(model, holdout, { maxSamples: 200 });
+  assert.ok(metrics.samples > 0);
+  assert.ok(Number.isFinite(metrics.perplexity) && metrics.perplexity >= 1);
+  assert.ok(metrics.nextCharacterAccuracy >= 0 && metrics.nextCharacterAccuracy <= 1);
+  const generated = generateNeuralCharacterText(model, "La niña", { maxCharacters: 32, seed: 7 });
+  assert.ok(generated.startsWith("La niña"));
+  assert.ok(Array.from(generated).length >= Array.from("La niña").length);
+  const serialized = JSON.parse(serializeNeuralCharacterLanguageModel(model));
+  assert.equal(serialized.format, model.format);
+  assert.ok(Array.isArray(serialized.outputWeights));
+});
+
+test("rejects evaluation leakage into the training split and invalid generation limits", () => {
+  assert.throws(() => trainNeuralCharacterLanguageModel([{ ...training[0], split: "test" }]), /Partición/u);
+  const model = trainNeuralCharacterLanguageModel(training, { maxVocabulary: 64, maxSamples: 200, epochs: 1 });
+  assert.throws(() => generateNeuralCharacterText(model, "", { maxCharacters: 0 }), /maxCharacters/u);
+  assert.throws(() => evaluateNeuralCharacterLanguageModel(model, []), /documentos/u);
+});

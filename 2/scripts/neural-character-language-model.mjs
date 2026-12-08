@@ -226,8 +226,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   const random = makeRandom(config.seed);
   const model = {
     format: "comprension30-neural-character-language-model",
-    version: "0.2.0",
-    architecture: "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v2",
+    version: "0.3.0",
+    architecture: "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v3",
     contextLength: config.contextLength,
     vocabulary,
     vocabularySize: vocabulary.length,
@@ -350,6 +350,54 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
     context = [...context.slice(1), selected];
   }
   return prompt + generated;
+}
+
+/**
+ * Runs text-generation smoke checks for every requested base language and locale.
+ * Reports only counts/booleans; prompts and generated text never enter the report.
+ */
+export function evaluateNeuralCharacterGenerationCoverage(model, documents, options = {}) {
+  assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
+  validateDocuments(documents);
+  const languages = options.languages ?? [...new Set(documents.map(item => item.language))].sort();
+  const variants = options.variants ?? [...new Set(documents.map(item => item.variant))].sort();
+  const promptCharacters = options.promptCharacters ?? 24;
+  const maxCharacters = options.maxCharacters ?? 48;
+  const temperature = options.temperature ?? 0.85;
+  const seed = options.seed ?? 30120826;
+  assert(Number.isSafeInteger(promptCharacters) && promptCharacters >= 4 && promptCharacters <= 200,
+    "promptCharacters fuera de rango.");
+  const run = (key, source, index, trainingSamples) => {
+    if (!source || trainingSamples <= 0) {
+      return { key, trained: false, trainingSamples: Math.max(0, trainingSamples), generated: false, promptCharacters: 0, generatedCharacters: 0 };
+    }
+    const prompt = codepoints(source.text).slice(0, promptCharacters).join("");
+    const output = generateNeuralCharacterText(model, prompt, {
+      maxCharacters, temperature, seed: seed + index
+    });
+    const outputLength = codepoints(output).length;
+    return {
+      key, trained: true, trainingSamples, generated: outputLength > codepoints(prompt).length,
+      promptCharacters: codepoints(prompt).length,
+      generatedCharacters: Math.max(0, outputLength - codepoints(prompt).length)
+    };
+  };
+  const byLanguage = Object.fromEntries(languages.map((language, index) => {
+    const source = documents.find(item => item.language === language);
+    const samples = source
+      ? [...new Set(documents.filter(item => item.language === language).map(item => item.variant))]
+        .reduce((sum, variant) => sum + (model.training?.samplesByLocale?.[language + "/" + variant] ?? 0), 0)
+      : 0;
+    return [language, run(language, source, index, samples)];
+  }));
+  const byVariant = Object.fromEntries(variants.map((variant, index) => {
+    const source = documents.find(item => item.variant === variant);
+    const samples = source
+      ? model.training?.samplesByLocale?.[source.language + "/" + variant] ?? 0
+      : 0;
+    return [variant, run(variant, source, languages.length + index, samples)];
+  }));
+  return { byLanguage, byVariant };
 }
 
 export function serializeNeuralCharacterLanguageModel(model) {

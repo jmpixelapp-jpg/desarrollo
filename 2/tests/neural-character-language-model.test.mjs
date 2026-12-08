@@ -5,7 +5,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  evaluateNeuralCharacterGenerationCoverage
 } from "../scripts/neural-character-language-model.mjs";
 
 const training = [
@@ -26,7 +27,7 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2, maxSamples: 1200, seed: 91
   });
   assert.equal(model.format, "comprension30-neural-character-language-model");
-  assert.equal(model.architecture, "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v2");
+  assert.equal(model.architecture, "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v3");
   assert.equal(model.contextLength, 8);
   assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * model.contextLength);
   assert.ok(model.training.samples >= 100);
@@ -43,6 +44,24 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   const serialized = JSON.parse(serializeNeuralCharacterLanguageModel(model));
   assert.equal(serialized.format, model.format);
   assert.ok(Array.isArray(serialized.outputWeights));
+});
+
+test("checks generation for every requested language and exact locale without returning text", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 99
+  });
+  const coverage = evaluateNeuralCharacterGenerationCoverage(model, training, {
+    languages: ["ar", "en", "es", "ja"],
+    variants: ["ar", "en-GB", "en-US", "es-ES", "es-MX", "ja"],
+    promptCharacters: 12,
+    maxCharacters: 24,
+    seed: 100
+  });
+  assert.equal(Object.keys(coverage.byLanguage).length, 4);
+  assert.equal(Object.keys(coverage.byVariant).length, 6);
+  assert.ok(Object.values(coverage.byLanguage).every(item => item.trained && item.trainingSamples > 0 && item.generated));
+  assert.ok(Object.values(coverage.byVariant).every(item => item.trained && item.trainingSamples > 0 && item.generated));
+  assert.equal(JSON.stringify(coverage).includes("La niña"), false);
 });
 
 test("allocates shared vocabulary proportionally to CJK character diversity", () => {

@@ -173,3 +173,18 @@ Fuentes de derechos: Ley 9.610/1998, art. 41, https://www.planalto.gov.br/ccivil
 - Artefacto agregado: 1.517 bytes. No incluye texto fuente ni IDs individuales; el texto permanece en staging efímero.
 - La ejecución demuestra que la revisión IA de derechos y el importador funcionan juntos. Sigue siendo una sola obra en español; no prueba cobertura suficiente ni entrenamiento narrativo multilingüe.
 - PR #544 corrigió el adaptador de Área 3 para aceptar revisión IA explícita de derechos, privacidad y tags regionales, sin etiquetarla como humana. La revisión de privacidad sigue siendo obligatoria para alimentar el paquete neuronal.
+
+
+## Ampliación multiidioma y runner de cinco páginas — 2026-12-08
+
+El descubrimiento metadata-only [47996038714](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47996038714) obtuvo cuatro páginas adicionales, dos en checo y dos en ucraniano. Los cuatro pins exactos reportaron CC BY-SA 4.0 y cero discrepancias de licencia. El manifiesto queda versionado como 2026-12-08-es-cs-uk-wikisource-5-pages y contiene cinco páginas en tres idiomas base: es=1, cs=2, uk=2.
+
+Se incorpora scripts/run-wikisource-pinned-public-seed.mjs y se generaliza el workflow area2-wikisource-public-seed.yml. El runner:
+- valida la revisión IA de derechos por obra, jurisdicción Brasil y evidencia;
+- descarga primero /bare y comprueba título, pageId, revisionId, modelo wikitext y licencia exacta;
+- solo entonces descarga el HTML de la revisión fijada;
+- entrega al preparador únicamente snapshots privados en memoria y no permite URLs fuera de ese conjunto;
+- prepara las cinco páginas en staging efímero y publica solo un informe agregado;
+- comprueba conteos exactos por idioma y los límites de privacidad.
+
+**Estado:** PR #547 pendiente de CI. El descubrimiento de pins está verificado; la adquisición del texto de las cinco páginas todavía no se considera completada hasta que el nuevo runner termine SUCCESS. Tampoco se inicia aún entrenamiento narrativo: falta revisión de privacidad por obra y suficientes obras independientes para particionar train/validation/test sin fuga.

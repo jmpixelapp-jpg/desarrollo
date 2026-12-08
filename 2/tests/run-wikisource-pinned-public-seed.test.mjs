@@ -1,0 +1,174 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  buildWikisourceBareUrl,
+  buildWikisourceRevisionHtmlUrl,
+  createPinnedSnapshotFetch,
+  normalizeWikisourceLicenseId,
+  runWikisourcePinnedPublicSeed,
+  validateWikisourcePinnedMetadata,
+  validateWikisourceSeedManifest
+} from "../scripts/run-wikisource-pinned-public-seed.mjs";
+
+const rightsReview = {
+  status: "approved",
+  reviewMethod: "assistant-ai-evidence-review",
+  jurisdiction: "Brazil",
+  reviewerReference: "assistant-ai",
+  reviewedAt: "2026-12-08",
+  evidenceUrl: "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+  evidenceReference: "A verified source edition and author record establish the work and the author's death date; Brazil Law 9.610/1998 Article 41 supplies the 70-year term.",
+  reviewBasis: "Assistant AI reviewed the exact original-language work, its edition, author lifespan evidence and Brazilian copyright term. The digital transcription license is separately preserved. This is not human review or legal certification.",
+  confidence: "high"
+};
+
+const pages = [
+  {
+    baseLanguage: "cs", languageTag: "cs", sourceEdition: "cs",
+    pageTitle: "Babička/I", title: "Babička, chapter I", creator: "Božena Němcová",
+    workLicense: "public-domain", workLicenseEvidenceUrl: "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+    rightsReview, expectedPageId: 3046, expectedRevisionId: 284292,
+    expectedTranscriptionLicenseId: "cc-by-sa-4.0"
+  },
+  {
+    baseLanguage: "uk", languageTag: "uk", sourceEdition: "uk",
+    pageTitle: "Микола Джеря (1926)/I", title: "Микола Джеря, chapter I", creator: "Іван Нечуй-Левицький",
+    workLicense: "public-domain", workLicenseEvidenceUrl: "https://uk.wikisource.org/wiki/%D0%9C%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0_%D0%94%D0%B6%D0%B5%D1%80%D1%8F_(1926)",
+    rightsReview, expectedPageId: 424962, expectedRevisionId: 792696,
+    expectedTranscriptionLicenseId: "cc-by-sa-4.0"
+  }
+];
+
+const manifest = {
+  schemaVersion: "1.0.0",
+  datasetId: "wikimedia-wikisource",
+  datasetVersion: "2026-12-08-test-wikisource",
+  reviewPolicy: "assistant-ai-evidence-review",
+  reviewAssurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+  pages
+};
+
+function metadata(page, overrides = {}) {
+  return {
+    id: page.expectedPageId,
+    title: page.pageTitle,
+    latest: { id: page.expectedRevisionId, timestamp: "2024-04-14T12:37:00Z" },
+    content_model: "wikitext",
+    license: { url: "https://creativecommons.org/licenses/by-sa/4.0/", title: "CC BY-SA 4.0" },
+    ...overrides
+  };
+}
+
+test("builds exact language-specific bare and revision HTML URLs", () => {
+  assert.equal(
+    buildWikisourceBareUrl(pages[0]),
+    "https://cs.wikisource.org/w/rest.php/v1/page/Babi%C4%8Dka%2FI/bare"
+  );
+  assert.equal(
+    buildWikisourceRevisionHtmlUrl(pages[1]),
+    "https://uk.wikisource.org/w/rest.php/v1/revision/792696/html"
+  );
+});
+
+test("normalizes the exact CC BY-SA 4.0 transcription license", () => {
+  assert.equal(normalizeWikisourceLicenseId("https://creativecommons.org/licenses/by-sa/4.0/deed.es"), "cc-by-sa-4.0");
+});
+
+test("validates exact pinned page, revision, title, content model and license", () => {
+  const result = validateWikisourcePinnedMetadata(pages[0], metadata(pages[0]));
+  assert.equal(result.pageId, 3046);
+  assert.equal(result.revisionId, 284292);
+  assert.equal(result.licenseId, "cc-by-sa-4.0");
+});
+
+test("rejects changed page/revision/license before HTML is downloaded", () => {
+  assert.throws(
+    () => validateWikisourcePinnedMetadata(pages[0], metadata(pages[0], { latest: { id: 999, timestamp: "2024-04-14T12:37:00Z" } })),
+    /revisionId distinto/u
+  );
+  assert.throws(
+    () => validateWikisourcePinnedMetadata(pages[0], metadata(pages[0], { license: { url: "https://creativecommons.org/licenses/by/4.0/", title: "CC BY 4.0" } })),
+    /licencia de transcripción distinta/u
+  );
+});
+
+test("requires AI rights evidence and exact page pins for every page", () => {
+  assert.equal(validateWikisourceSeedManifest(manifest).pages.length, 2);
+  assert.throws(
+    () => validateWikisourceSeedManifest({ ...manifest, pages: [{ ...pages[0], rightsReview: { ...rightsReview, status: "pending" } }] }),
+    /revisión IA de derechos incompleta/u
+  );
+  assert.throws(
+    () => validateWikisourceSeedManifest({ ...manifest, pages: [{ ...pages[0], expectedRevisionId: null }] }),
+    /faltan pins pageId\/revisionId/u
+  );
+});
+
+test("only serves URLs included in the pinned private snapshot", async () => {
+  const fetchImpl = createPinnedSnapshotFetch([
+    { url: "https://cs.wikisource.org/w/rest.php/v1/page/Babi%C4%8Dka%2FI/bare", body: "{}", contentType: "application/json" }
+  ]);
+  const response = await fetchImpl("https://cs.wikisource.org/w/rest.php/v1/page/Babi%C4%8Dka%2FI/bare");
+  assert.equal(response.headers.get("content-type"), "application/json");
+  assert.equal(await response.text(), "{}");
+  await assert.rejects(() => fetchImpl("https://cs.wikisource.org/w/rest.php/v1/page/other/bare"), /fuera del snapshot/u);
+});
+
+test("downloads every pinned page, prepares all languages and writes aggregate report only", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-"));
+  try {
+    const manifestPath = join(directory, "manifest.json");
+    const reportPath = join(directory, "report.json");
+    await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+    const curlCalls = [];
+    let prepareCalls = 0;
+    const result = await runWikisourcePinnedPublicSeed({
+      manifestPath,
+      reportPath,
+      curlImpl: url => {
+        curlCalls.push(url);
+        const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
+        assert.ok(page, "unexpected URL");
+        return url.endsWith("/bare")
+          ? JSON.stringify(metadata(page))
+          : "<html><body><p>private source text for test only</p></body></html>";
+      },
+      catalogLoader: async () => ({ fixture: true }),
+      prepareImpl: async options => {
+        prepareCalls += 1;
+        for (const page of pages) {
+          const bare = await options.fetchImpl(buildWikisourceBareUrl(page));
+          const html = await options.fetchImpl(buildWikisourceRevisionHtmlUrl(page));
+          assert.equal(bare.headers.get("content-type"), "application/json");
+          assert.equal(html.headers.get("content-type"), "text/html; charset=utf-8");
+          assert.ok((await html.text()).includes("private source text"));
+        }
+        return {
+          status: "prepared-external-candidates-not-independent-rights-certification",
+          pagesPrepared: 2,
+          languageCount: 2,
+          byLanguage: { cs: 1, uk: 1 },
+          licenseCounts: { "cc-by-sa-4.0": 2 },
+          privacy: {
+            sourceTextIncluded: false,
+            individualDocumentIdsIncluded: false,
+            individualHashesIncluded: false
+          }
+        };
+      }
+    });
+    assert.equal(curlCalls.length, 4);
+    assert.equal(prepareCalls, 1);
+    assert.deepEqual(result.expectedByLanguage, { cs: 1, uk: 1 });
+    assert.equal(result.report.pagesPrepared, 2);
+    assert.equal(result.metadataSummary.length, 2);
+    const reportText = await readFile(reportPath, "utf8");
+    assert.equal(reportText.includes("private source text"), false);
+    assert.equal(JSON.parse(reportText).privacy.sourceTextIncluded, false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

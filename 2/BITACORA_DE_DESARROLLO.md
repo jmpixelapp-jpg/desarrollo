@@ -3844,3 +3844,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 3. Ampliar fuentes a los demás idiomas base y tags regionales solo con evidencia exacta.
 4. Añadir métricas MASSIVE por locale/clase y ampliar las cabezas auxiliares sin usar MASSIVE como supervisión narrativa.
 5. Alimentar las ocho tareas del motor recurrente solo con paquetes narrativos externos con evidencia y particiones por obra suficientes; no entrenar ni evaluar con fuga entre capítulos de la misma obra.
+
+
+## 2026-12-08 — adquisición Wikisource extendida a cs/uk
+
+- Workflow de descubrimiento [47996038714](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47996038714) SUCCESS. Consulta solo metadatos REST /bare: cuatro páginas, dos idiomas, cero discrepancias de licencia y ningún texto descargado.
+- Pins descubiertos: cs Babička/I pageId 3046 revisionId 284292; cs Babička/II 3132/284289; uk Микола Джеря (1926)/I 424962/792696; uk Микола Джеря (1926)/II 425512/793304. Las cuatro transcripciones declaran CC BY-SA 4.0.
+- Se amplía el manifiesto de Wikisource a cinco páginas y tres idiomas base: es=1, cs=2, uk=2. Los derechos subyacentes se revisan por obra para Brasil conforme al art. 41 de la Ley 9.610/1998; la licencia de transcripción CC BY-SA 4.0 permanece separada y con atribución.
+- Nuevo runner multi-página valida pins y licencia antes de descargar HTML, usa snapshots privados en memoria y solo publica informe agregado. PR #547 pendiente de CI.
+- No se declara adquisición real de las cinco páginas hasta que el runner termine SUCCESS. Tampoco se entrena el motor narrativo con estos textos hasta completar privacidad por obra y suficiente diversidad de obras/particiones.

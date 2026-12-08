@@ -49,3 +49,19 @@ Solo después se copiarán los pins exactos al manifiesto de adquisición. Cualq
 ## Próximo paso
 
 Ejecutar el workflow al integrarse en main, comprobar los cuatro pins exactos y las licencias, y solo entonces generar manifiestos de adquisición con revisión IA por obra. Estos dos idiomas amplían la adquisición, pero todavía no completan los 30 idiomas ni las 97 variantes.
+
+
+## Descubrimiento de pins ejecutado — 2026-12-08
+
+Workflow [47996038714](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47996038714): SUCCESS. Se consultó únicamente el endpoint REST /bare; no se descargó HTML de revisión ni texto fuente. Se obtuvieron cuatro pins exactos en dos idiomas, con cero discrepancias de licencia:
+
+| Idioma | Página | pageId | revisionId | Licencia de transcripción |
+|---|---|---:|---:|---|
+| cs | Babička/I | 3046 | 284292 | CC BY-SA 4.0 |
+| cs | Babička/II | 3132 | 284289 | CC BY-SA 4.0 |
+| uk | Микола Джеря (1926)/I | 424962 | 792696 | CC BY-SA 4.0 |
+| uk | Микола Джеря (1926)/II | 425512 | 793304 | CC BY-SA 4.0 |
+
+El informe confirma 4 candidatos, 2 idiomas y 0 discrepancias. Los cuatro permanecieron en estado metadata-discovered-awaiting-ai-rights-review hasta incorporarse al manifiesto con evidencia por obra. El nuevo manifiesto fija ahora cinco páginas en tres idiomas base: español 1, checo 2 y ucraniano 2.
+
+Se añade un runner multi-página que valida de nuevo pageId, revisionId, timestamp, título y licencia antes de descargar cada HTML exacto. El texto se mantiene en staging privado efímero; el workflow solo publica el informe agregado. La adquisición real de las cinco páginas queda pendiente de CI y ejecución del nuevo workflow.

@@ -1,4 +1,4 @@
-name: DATA-148 — assistant-reviewed public Wikisource seed
+name: DATA-148 — assistant-reviewed multilingual public Wikisource seed
 
 on:
   push:
@@ -7,6 +7,8 @@ on:
       - ".github/workflows/area2-wikisource-public-seed.yml"
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
       - "2/data/external-training-sources/registry.json"
   workflow_dispatch:
 
@@ -20,7 +22,7 @@ concurrency:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: 2
@@ -35,68 +37,48 @@ jobs:
         run: |
           mkdir -p .private-training-corpus
           chmod 700 .private-training-corpus
-      - name: Download exact public MediaWiki revision with curl
-        shell: bash
+      - name: Test multi-page pinning and privacy safeguards
+        run: node --test tests/run-wikisource-pinned-public-seed.test.mjs
+      - name: Download and prepare only exact AI-reviewed revisions
         run: |
-          set -euo pipefail
-          PAGE_PATH="El%20ingenioso%20hidalgo%20Don%20Quijote%20de%20la%20Mancha%20%281842%29%2FTomo%20I"
-          curl --retry 3 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 60 -L -sS -o /tmp/wikisource-bare.json -w "metadata_http=%{http_code} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/page/${PAGE_PATH}/bare"
-          curl --retry 3 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 90 -L -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"
-          node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
-          const data = JSON.parse(await readFile("/tmp/wikisource-bare.json", "utf8"));
-          const result = {pageId:data.id,title:data.title,revisionId:data.latest?.id,timestamp:data.latest?.timestamp,contentModel:data.content_model,license:data.license};
-          console.log(JSON.stringify(result, null, 2));
-          if (data.id !== 130629 || data.latest?.id !== 1264639) throw new Error("Pinned Wikisource page/revision changed; stop for re-review");
-          if (!data.license?.url?.includes("creativecommons.org/licenses/by-sa/4.0")) throw new Error("Unexpected transcription license; stop for re-review");
-          NODE
-          test -s /tmp/wikisource-revision.html
-      - name: Prepare pinned revision from verified local snapshot
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFile, writeFile } from "node:fs/promises";
-          import { prepareWikisourceTrainingCorpus } from "./scripts/prepare-wikisource-training-corpus.mjs";
-          import { loadArea2SourceCorpusTargetCatalog } from "./scripts/source-corpus-target-catalog.mjs";
-          const metadata = await readFile("/tmp/wikisource-bare.json", "utf8");
-          const html = await readFile("/tmp/wikisource-revision.html", "utf8");
-          const fetchImpl = async (url) => {
-            const isMetadata = url.endsWith("/bare");
-            const isHtml = url.endsWith("/html");
-            if (!isMetadata && !isHtml) throw new Error("Unexpected Wikisource request URL");
-            const body = isMetadata ? metadata : html;
-            return {
-              ok: true, status: 200, url,
-              headers: { get(name) { return name.toLowerCase() === "content-type" ? (isMetadata ? "application/json" : "text/html; charset=utf-8") : null; } },
-              async text() { return body; }
-            };
-          };
-          const result = await prepareWikisourceTrainingCorpus({
-            manifestPath: "data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json",
-            datasetVersion: "2026-12-08-es-cervantes-1842-tomo1",
-            minCodePoints: 120, delayMs: 0, maxPages: 1,
-            catalog: await loadArea2SourceCorpusTargetCatalog(),
-            fetchImpl
-          });
-          await writeFile(".private-training-corpus/wikisource-report.json", JSON.stringify(result, null, 2) + "\n", { mode: 0o600 });
-          console.log(JSON.stringify({status:result.status,pagesPrepared:result.pagesPrepared,languageCount:result.languageCount,byLanguage:result.byLanguage,licenseCounts:result.licenseCounts}, null, 2));
-          NODE
-      - name: Verify prepared corpus and privacy boundary
-        shell: bash
+          node scripts/run-wikisource-pinned-public-seed.mjs \
+            --report .private-training-corpus/wikisource-report.json
+      - name: Verify every pinned page, language and privacy boundary
         run: |
           node --input-type=module <<'NODE'
           import { readFile, stat } from "node:fs/promises";
+          const manifest = JSON.parse(await readFile("data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", "utf8"));
           const report = JSON.parse(await readFile(".private-training-corpus/wikisource-report.json", "utf8"));
-          if (report.pagesPrepared !== 1 || report.languageCount !== 1 || report.byLanguage.es !== 1) throw new Error("Expected one prepared Spanish Wikisource page");
-          if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected acquisition status");
-          const prepared = await stat(".private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl");
+          const expected = {};
+          for (const page of manifest.pages) expected[page.baseLanguage] = (expected[page.baseLanguage] || 0) + 1;
+          if (report.pagesPrepared !== manifest.pages.length) throw new Error("Prepared page count differs from exact pinned manifest");
+          if (report.languageCount !== Object.keys(expected).length) throw new Error("Prepared language count differs from manifest");
+          for (const [language, count] of Object.entries(expected)) {
+            if (report.byLanguage?.[language] !== count) throw new Error("Prepared count differs for " + language);
+          }
+          if (report.status !== "prepared-external-candidates-not-independent-rights-certification") {
+            throw new Error("Unexpected acquisition status");
+          }
+          if (report.privacy.sourceTextIncluded !== false ||
+              report.privacy.individualDocumentIdsIncluded !== false ||
+              report.privacy.individualHashesIncluded !== false) {
+            throw new Error("Private source material leaked into aggregate report");
+          }
+          const prepared = await stat(".private-training-corpus/wikimedia-wikisource/" + manifest.datasetVersion + "/prepared-training.jsonl");
           if (prepared.size <= 0) throw new Error("Prepared text file is empty");
-          if (report.privacy.sourceTextIncluded !== false || report.privacy.individualDocumentIdsIncluded !== false || report.privacy.individualHashesIncluded !== false) throw new Error("Private text leaked into aggregate report");
-          console.log(JSON.stringify({status:report.status,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:prepared.size}, null, 2));
+          console.log(JSON.stringify({
+            status: report.status,
+            pagesPrepared: report.pagesPrepared,
+            languageCount: report.languageCount,
+            byLanguage: report.byLanguage,
+            licenseCounts: report.licenseCounts,
+            privateTextBytes: prepared.size
+          }, null, 2));
           NODE
       - name: Publish aggregate-only report
         uses: actions/upload-artifact@v4
         with:
-          name: data148-wikisource-es-cervantes-1842-aggregate
+          name: data148-wikisource-es-cs-uk-aggregate
           path: 2/.private-training-corpus/wikisource-report.json
           if-no-files-found: error
           retention-days: 30

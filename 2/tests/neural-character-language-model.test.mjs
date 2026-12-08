@@ -56,6 +56,18 @@ test("accepts an expanded 4096-token vocabulary budget for multilingual scripts"
   }), /maxVocabulary/u);
 });
 
+test("fills the expanded vocabulary with 4093 distinct code points plus reserved tokens", () => {
+  const text = Array.from({ length: 4093 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+  const model = trainNeuralCharacterLanguageModel([
+    { text, language: "zh", variant: "zh", split: "train" }
+  ], {
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 128, perDocumentLimit: 128, seed: 103
+  });
+  assert.equal(model.vocabularySize, 4096);
+  assert.equal(model.vocabulary.filter(token => token.startsWith("<")).length, 3);
+});
+
 test("allocates shared vocabulary proportionally to CJK character diversity", () => {
   const cjkText = Array.from({ length: 400 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
   const latinText = "the traveller remembers the river and opens the door repeatedly ";

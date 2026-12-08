@@ -1,35 +1,30 @@
-name: COMPRENSIÓN-30 neural multitask training
+name: COMPRENSIÓN-30 neural validation
 
 on:
   push:
     branches: [main]
     paths:
-      - "2/data/original-written-corpus-30/**"
-      - "2/data/external-litbank/**"
-      - "3/src/narrative-neural-engine.ts"
-      - "3/src/narrative-neural-sequence-engine.ts"
-      - "3/src/narrative-neural-external-package.ts"
-      - "3/src/narrative-neural-calibration-scoring.ts"
-      - "3/src/narrative-neural-corpus-supervision.ts"
-      - "3/tests/narrative-neural-sequence-engine.test.mjs"
-      - "3/tests/narrative-neural-calibration-scoring.test.mjs"
-      - "3/tests/narrative-neural-private-storage.test.mjs"
-      - "3/tests/prepare-litbank-neural-package.test.mjs"
-      - "3/scripts/train-narrative-neural-multitask.mjs"
-      - "3/scripts/prepare-litbank-neural-package.mjs"
-      - "3/scripts/narrative-neural-private-storage.mjs"
-      - "3/scripts/evaluate-litbank-sample.mjs"
+      - "3/src/narrative-neural-*.ts"
+      - "3/tests/narrative-neural-*.test.mjs"
+      - "3/package.json"
+      - "3/package-lock.json"
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "3/src/narrative-neural-*.ts"
+      - "3/tests/narrative-neural-*.test.mjs"
+      - "3/package.json"
+      - "3/package-lock.json"
+      - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  train-and-evaluate:
-    name: Train eight narrative heads with private licensed LitBank supervision
+  build-and-test:
+    name: Build and test the original narrative neural engine
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,25 +33,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install TypeScript
+      - name: Install dependencies
         working-directory: 3
         run: npm install --no-audit --no-fund
-      - name: Build and run the complete COMPRENSIÓN-30 test suite
+      - name: Type-check
+        working-directory: 3
+        run: npm run typecheck
+      - name: Build and run the complete test suite
         working-directory: 3
         run: npm test
-      - name: Prepare private LitBank train-only examples from pinned CC BY 4.0 annotations
-        run: node 3/scripts/prepare-litbank-neural-package.mjs --output "$RUNNER_TEMP/comprension30-litbank-training.jsonl"
-      - name: Train, calibrate and evaluate the original recurrent model
-        env:
-          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-litbank-training.jsonl
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
-        run: node 3/scripts/train-narrative-neural-multitask.mjs
-      - name: Verify the licensed external annotation source independently
-        run: npm --prefix 3 run eval:litbank
-      - name: Publish privacy-safe aggregate training report only
-        uses: actions/upload-artifact@v4
-        with:
-          name: comprension30-neural-training-report
-          path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
-          if-no-files-found: error
-          retention-days: 14

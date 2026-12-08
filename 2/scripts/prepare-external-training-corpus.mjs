@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
+import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords, assertArea2AyaPreparedRecords, assertArea2Oasst1PreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -1035,11 +1035,18 @@ export async function main(argv = process.argv.slice(2)) {
     }
   }
   const datasets = [...new Set(prepared.map(item => item.datasetId))];
-  if (datasets.length !== 1 || datasets[0] !== "mozilla-common-voice" ||
-      prepared.some(item => item.license !== "cc0-1.0")) {
-    throw new Error("Only source-approved Common Voice v27.0 CC0 text can enter this Area 2 trainer.");
+  if (datasets.length !== 1) throw new Error("Each private profile-training run must contain exactly one approved dataset.");
+  const datasetId = datasets[0];
+  if (datasetId === "mozilla-common-voice") {
+    if (prepared.some(item => item.license !== "cc0-1.0")) throw new Error("Common Voice training requires CC0-1.0 only.");
+    assertArea2CommonVoicePreparedRecords(prepared);
+  } else if (datasetId === "aya-dataset") {
+    assertArea2AyaPreparedRecords(prepared);
+  } else if (datasetId === "oasst1-dataset") {
+    assertArea2Oasst1PreparedRecords(prepared);
+  } else {
+    throw new Error("This Area 2 trainer only accepts separately pinned Common Voice, Aya or OASST1 datasets.");
   }
-  assertArea2CommonVoicePreparedRecords(prepared);
   const model = trainCharacterNgramProfiles(prepared);
   model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
   model.licenses = [...new Set(prepared.map(item => item.license))].sort();

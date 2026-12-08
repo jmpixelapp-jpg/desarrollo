@@ -15,6 +15,7 @@ on:
     inputs:
       languages:
         description: "Comma-separated DATA-30 base languages from the pinned 16-language MOT allowlist"
+        type: string
         required: false
         default: "bn,el,fr,ko,th"
 

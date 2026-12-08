@@ -19,7 +19,7 @@ function makeWork(id,split,text,options={}) {
   const sourcePath=`books/pt-BR/Test/${id}.md`;
   const bytes=Buffer.from(text,"utf8");
   const evidenceUrl=options.authorEvidence??"https://www.academia.org.br/academicos/machado-de-assis/biografia";
-  const review=(method,url=licenseUrl)=>({status:"approved",reviewerReference:"MCM-rights-review-"+id,
+  const review=(method,url=licenseUrl)=>({status:"approved",reviewerReference:"mcm-rights-review-"+id,
     reviewedAt:"2026-12-08",method,jurisdiction:"Brazil",evidenceUrl:url});
   const layer=(name,licenseId,url,method)=>({layer:name,licenseId,evidenceUrl:url,
     rightsReview:review(method,url),permissions,attributionRequired:false});
@@ -41,7 +41,7 @@ function makeWork(id,split,text,options={}) {
       layer("dataset","CC0-1.0",licenseUrl,"MCM content collection CC0 1.0."),
       layer("metadata","CC0-1.0",manifestUrl,"MCM metadata layer CC0 1.0.")
     ],
-    privacyReview:{status:"approved",reviewerReference:"MCM-privacy-review-"+id,
+    privacyReview:{status:"approved",reviewerReference:"mcm-privacy-review-"+id,
       reviewedAt:"2026-12-08",method:"Historical literary text; downstream contact-details screen remains mandatory.",
       evidenceUrl:manifestUrl}
   };

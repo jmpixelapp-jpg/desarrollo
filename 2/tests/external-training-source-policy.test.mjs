@@ -21,9 +21,13 @@ test("DATA-30 admits Wikisource only through per-work and jurisdiction review", 
   assert.throws(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "bulk-site-scrape"), /outside its approved per-work scope/u);
 });
 
-test("DATA-30 does not reactivate PleIAs full-text acquisition or historical Tatoeba imports", () => {
+test("DATA-30 admits only the official Tatoeba CC0 sentence export for auxiliary training", () => {
+  const approval = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training");
+  assert.equal(approval.policyId, AREA2_EXTERNAL_DATA_POLICY_ID);
+  assert.equal(approval.license, "CC0-1.0");
+  assert.equal(approval.scope, "sentence-text-only-no-audio-no-speaker-metadata-no-regional-tag-inference");
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "bulk-scrape"), /outside its approved sentence-text-only scope/u);
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
-  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
 });
 
 test("Common Voice requires an exact official per-locale CC0 v27.0 attestation", () => {

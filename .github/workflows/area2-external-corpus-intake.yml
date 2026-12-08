@@ -13,14 +13,15 @@ on:
       - ".github/workflows/area2-external-corpus-intake.yml"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/data/external-training-sources/registry.json"
+      - "2/package.json"
+      - "2/tests/external-training-source-policy.test.mjs"
 
 permissions:
   contents: read
 
 jobs:
   acquire-tatoeba-cc0:
-    name: Download and prepare official Tatoeba CC0 text for auxiliary training
-    if: false # Disabled by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03; third-party material is reference-only.
+    name: Acquire and train on official Tatoeba CC0 sentence text
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

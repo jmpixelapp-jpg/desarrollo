@@ -19,8 +19,8 @@ function dateOnly(value) {
   return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : "";
 }
 function hasDirectContactDetails(text) {
-  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/iu.test(text)) return true;
-  const candidates = text.match(/\\+?[0-9][0-9 ().-]{8,}[0-9]/gu) ?? [];
+  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/iu.test(text)) return true;
+  const candidates = text.match(/\+?[0-9][0-9 ().-]{8,}[0-9]/gu) ?? [];
   return candidates.some(value => (value.match(/[0-9]/gu) ?? []).length >= 10);
 }
 function parseJsonl(source) {

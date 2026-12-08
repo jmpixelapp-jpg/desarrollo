@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, correctClassWeightedProbabilities } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -574,4 +574,40 @@ test("threads the exact locale through recurrent memory chunking",()=>{
 test("uses Unicode property escapes in the deterministic fallback when Intl.Segmenter rejects a locale",()=>{
   const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
+});
+
+test("restores the natural posterior after inverse-frequency weighted cross-entropy", () => {
+  // A natural posterior of 80/20 becomes 50/50 after weights 0.5 and 2.0.
+  const probabilities = correctClassWeightedProbabilities(
+    ["class-a", "class-b"], [Math.log(0.4), Math.log(0.4)], "event",
+    { "event:class-a": 0.5, "event:class-b": 2.0 }
+  );
+  assert.ok(Math.abs(probabilities[0] - 0.8) < 1e-12);
+  assert.ok(Math.abs(probabilities[1] - 0.2) < 1e-12);
+  assert.ok(Math.abs(probabilities.reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
+});
+
+test("rejects missing, zero, non-finite, and malformed class-prior weights", () => {
+  const labels = ["negative", "positive"], logits = [0, 0];
+  assert.throws(() => correctClassWeightedProbabilities(labels, logits, "event", { "event:negative": 1 }), /Peso de clase ausente o inválido/u);
+  assert.throws(() => correctClassWeightedProbabilities(labels, logits, "event", { "event:negative": 1, "event:positive": 0 }), /Peso de clase ausente o inválido/u);
+  assert.throws(() => correctClassWeightedProbabilities(labels, logits, "event", { "event:negative": 1, "event:positive": Number.NaN }), /Peso de clase ausente o inválido/u);
+  assert.throws(() => correctClassWeightedProbabilities(labels, logits, "event", { "event:negative": 1, "event:positive": -1 }), /Peso de clase ausente o inválido/u);
+});
+
+test("checkpoint identity and validation include the exact class-prior weights", () => {
+  const examples = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    examples.push(example(task + "-a", task, "class-a", "train"));
+    examples.push(example(task + "-b", task, "class-b", "train"));
+  }
+  const model = NarrativeNeuralSequenceEngine.train(examples, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 991
+  });
+  const artifact = JSON.parse(JSON.stringify(model.exportArtifact()));
+  assert.equal(artifact.version, "0.6.0");
+  assert.match(artifact.architecture, /posterior-corrected-v3/u);
+  const missing = JSON.parse(JSON.stringify(artifact));
+  delete missing.training.classLossWeights["event:class-a"];
+  assert.throws(() => NarrativeNeuralSequenceEngine.fromArtifact(missing), /Peso de clase ausente o inválido/u);
 });

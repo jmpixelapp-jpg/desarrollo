@@ -126,3 +126,25 @@ test("stratifies the fixed calibration holdout across rare positive narrative ta
   assert.equal(hasNarrativeWeakSignal("causal", calibrationText), true);
   assert.equal(first.filter(document => document.partition === "development").length, 8);
 });
+
+
+test("preserves per-variant positive prevalence instead of over-sampling positive-rich calibration works", () => {
+  const docs = Array.from({length:20}, (_, index) => ({
+    documentId: "prevalence-" + index,
+    sourceId: "prevalence-source-" + index,
+    baseLanguage: "en",
+    variantTag: "en",
+    partition: "development",
+    text: index === 7
+      ? "Yesterday Mara remembered the promise because the storm changed everything; however, she returned."
+      : "The quiet garden stood beside the old road."
+  }));
+  const split = rebalanceArea2OriginalWritingSplits(docs);
+  const calibration = split.filter(document => document.partition === "validation");
+  assert.equal(calibration.length, 4);
+  assert.equal(calibration.filter(document => hasNarrativeWeakSignal("memory", document.text)).length, 1);
+  assert.equal(calibration.filter(document => hasNarrativeWeakSignal("temporal", document.text)).length, 1);
+  assert.equal(calibration.filter(document => hasNarrativeWeakSignal("causal", document.text)).length, 1);
+  assert.equal(calibration.filter(document => hasNarrativeWeakSignal("coherence", document.text)).length, 1);
+  assert.equal(split.filter(document => document.partition === "development").length, 16);
+});

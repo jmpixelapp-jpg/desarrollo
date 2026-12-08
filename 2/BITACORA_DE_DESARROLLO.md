@@ -3873,3 +3873,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se incorporó la obra vietnamita al manifiesto con revisión asistida por IA y jurisdicción Brasil: Nguyễn Du 1766–1820; art. 41 de la Ley 9.610/1998 establece 70 años desde el 1 de enero siguiente al fallecimiento, por lo que la obra subyacente es PD en Brasil desde 1891. La transcripción digital sigue CC BY-SA 4.0 y conserva atribución/compartir igual. La revisión no se presenta como certificación legal ni humana independiente.
 - Dataset de adquisición actualizado a `2026-12-08-multilingual-wikisource-10-pages`: 10 páginas, 8 idiomas base, 8 obras. Se actualizaron todos los gates del workflow de COMPRENSIÓN-30 para exigir 10 páginas/registros y 8 obras/idiomas.
 - Workflow de entrenamiento de la nueva revisión: [48050714392](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48050714392). Integración Área 2–3: [48050718746](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48050718746). Validar adquisición, paquete y métricas antes de declarar entrenamiento exitoso.
+
+
+## 2026-12-08 — DATA-148: diagnóstico y corrección de identificación de cliente Wikimedia
+
+- La ejecución `48050714392` confirmó que la validación del manifiesto admitió 10 obras, pero la adquisición real falló en las respuestas HTTP de Wikisource: el endpoint HTML devolvió respuesta no satisfactoria en el primer intento y el endpoint de metadatos también falló en los reintentos. El workflow limpió los textos y artefactos privados y no llegó a construir el paquete ni entrenar el RNN.
+- Se contrastó el cliente con la documentación oficial de MediaWiki REST API: los ejemplos actuales utilizan la cabecera específica `Api-User-Agent`. La implementación enviaba únicamente `User-Agent`. Se añadió `Api-User-Agent` a metadatos y HTML, conservando `User-Agent`, con identificador de cliente y URL pública del repositorio.
+- El diagnóstico de respuestas ahora incluye código HTTP, estado y tipo de contenido, evitando mensajes genéricos que oculten si el siguiente fallo es 403, 404, 429, 5xx o tipo de contenido inesperado.
+- Se añadió prueba automatizada para exigir `Api-User-Agent`. No se relajan los controles de origen, HTTPS, IDs/revisiones/licencias fijados, derechos por obra, límites de descarga ni borrado de datos privados.
+- Referencia técnica: documentación oficial MediaWiki REST API, ejemplos de cliente con `Api-User-Agent`: https://www.mediawiki.org/wiki/API:REST_API/Reference.
+- Validación pendiente: ejecución automática posterior a estos commits; solo se considerará entrenamiento completado cuando el workflow adquiera las obras, genere el paquete, entrene y publique métricas agregadas.

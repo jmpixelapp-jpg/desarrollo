@@ -33,7 +33,7 @@
 - [DATA-186 — adquisición OASST1 train-only para pares humanos](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md)
 - [Informe agregado de cobertura auxiliar DATA-184/DATA-186](reports/data184-data186-auxiliary-training-coverage-2026-12-07.json)
 
-**Adquisiciones reales DATA-184 + DATA-186:** Aya 79.918 pares (26/30); OASST1 49.176 pares (19/30). Unión auxiliar 27/30, faltan he/no/ro. OASST1 incluye 1.022 tags regionales explícitos (pt-BR/uk-UA). Ningún entrenamiento neuronal ejecutado.
+**Adquisiciones reales DATA-184 + DATA-186 + DATA-189:** Aya 79.918 pares (26/30); OASST1 49.176 pares (19/30); HeQ 9.667 pares hebreos (he). Unión auxiliar 28/30, faltan no/ro. OASST1 incluye 1.022 tags regionales explícitos (pt-BR/uk-UA). Se entrenaron perfiles estadísticos privados; no se ejecutó entrenamiento neuronal.
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)

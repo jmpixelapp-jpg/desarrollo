@@ -8,18 +8,34 @@ function record(index, text = "A historical narrative passage with characters, d
     datasetId: "wikimedia-wikisource",
     datasetVersion: "2026-12-08-wikisource-six-language-seed",
     sourceRecordId: "ws-en-page-" + index + "-revision-" + index,
-    documentId: "wikimedia-wikisource-six-language-seed-ws-en-page-" + index,
+    documentId: "wikimedia-wikisource-seed-page-" + index,
+    title: "Work title " + index,
+    creator: "Author " + index,
     baseLanguage: "en",
     sourceUrl: "https://en.wikisource.org/wiki/Example_" + index,
+    license: "cc-by-sa-4.0",
     text,
     textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
     wikisource: {
+      pageId: 100 + index,
+      revisionId: 200 + index,
+      workLicense: "public-domain",
+      workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/Help:Public_domain",
+      transcriptionLicense: "cc-by-sa-4.0",
+      platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+      reviewedSourcePin: {
+        status: "exact-match",
+        expectedPageId: 100 + index,
+        expectedRevisionId: 200 + index,
+        expectedTranscriptionLicenseId: "cc-by-sa-4.0"
+      },
       rightsReview: {
         status: "approved",
         reviewMethod: "assistant-ai-evidence-review",
         jurisdiction: "United States; Brazil",
+        evidenceUrl: "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
         confidence: "high",
-        reviewBasis: "The exact historical work, edition, author, jurisdiction, and source evidence were reviewed separately.",
+        reviewBasis: "The exact historical work, edition, author, jurisdiction, and source evidence were reviewed separately under the Brazilian 70-year term.",
         reviewedAt: "2026-12-08"
       }
     }
@@ -74,4 +90,22 @@ test("requires multiple works and a high-confidence per-work rights review", () 
   const unreviewed = record(2);
   unreviewed.wikisource.rightsReview.confidence = "medium";
   assert.throws(() => createWikisourceSequenceManifest([record(1), unreviewed]), /revisión de derechos/u);
+});
+
+test("groups chapter fragments into one work with ordered continuity and one privacy review", () => {
+  const first = record(1);
+  const second = record(2);
+  first.baseLanguage = "cs";
+  second.baseLanguage = "cs";
+  first.creator = "Božena Němcová";
+  second.creator = "Božena Němcová";
+  first.title = "Babička, capítulo I (edición de Praga de 1924)";
+  second.title = "Babička, capítulo II (edición de Praga de 1924)";
+  const manifest = createWikisourceSequenceManifest([first, second], "2026-12-08");
+  assert.equal(manifest.records[0].workId, manifest.records[1].workId);
+  assert.equal(manifest.privacyReviews.length, 1);
+  assert.equal(manifest.records[0].sequenceIndex, 1);
+  assert.equal(manifest.records[1].sequenceIndex, 2);
+  assert.equal(manifest.records[0].sequenceBaseOffset, 1_000_000_000);
+  assert.equal(manifest.records[1].sequenceBaseOffset, 2_000_000_000);
 });

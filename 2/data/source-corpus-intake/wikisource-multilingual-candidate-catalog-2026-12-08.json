@@ -76,6 +76,42 @@
       "rightsBasisSummary": "The exact Wikisource edition identifies the 1926 Kyiv edition and the original Ukrainian author Іван Нечуй-Левицький. The National Library of Ukraine records his lifespan as 1838–1918. Brazil Law 9.610/1998 Article 41 sets the economic-rights term at 70 years from 1 January after death; the underlying work therefore entered the Brazilian public domain in 1989. The selected chapter pages contain the novel text, not the separate editor's preface. The digital transcription remains separately licensed and attributed under CC BY-SA 4.0.",
       "chapterOrder": 2,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "bn-durgeshnandini-1924-chapter-1",
+      "workId": "bn-durgeshnandini-1924",
+      "baseLanguage": "bn",
+      "languageTag": "bn",
+      "sourceEdition": "bn",
+      "pageTitle": "দুর্গেশনন্দিনী/প্রথম খণ্ড/প্রথম পরিচ্ছেদ",
+      "workTitle": "দুর্গেশনন্দিনী",
+      "creator": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+      "publicationYear": 1865,
+      "authorDeathYear": 1894,
+      "sourceWorkEvidenceUrl": "https://bn.wikisource.org/wiki/রচনা:দুর্গেশনন্দিনী",
+      "authorEvidenceUrl": "https://entities.oclc.org/worldcat/entity/E39PBJgxqMmGgHffR3DbddbmVC.html",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. Wikisource work record identifies the Bengali novel and its 1865 publication; OCLC WorldCat authority record identifies Bankim Chandra Chattopadhyay as 1838–1894. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for later AI rights review. The exact 1924 edition and the separate Wikisource transcription license must be checked before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "hi-godan-1936-chapter-1",
+      "workId": "hi-godan-1936",
+      "baseLanguage": "hi",
+      "languageTag": "hi",
+      "sourceEdition": "hi",
+      "pageTitle": "गो-दान",
+      "workTitle": "गोदान",
+      "creator": "प्रेमचंद",
+      "publicationYear": 1936,
+      "authorDeathYear": 1936,
+      "sourceWorkEvidenceUrl": "https://hi.wikisource.org/wiki/गो-दान",
+      "authorEvidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb119205804",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The Hindi Wikisource page identifies the first edition as 1936 and states the work is public domain in India; the BnF authority record identifies Premchand as 1880–1936. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for later AI rights review. The exact edition and separate transcription license must be checked before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

@@ -108,14 +108,14 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Spend the existing compute budget on class-imbalance experiments rather than
 // confounding epoch count with loss weighting. Every candidate gets four epochs;
 // the calibration partition selects the exponent, never the held-out test.
-const candidateEpochs=[4,4,4];
-const candidateClassLossWeightExponents=[0.5,0.85,1.0];
+const candidateEpochs=[2,2];
+const candidateClassLossWeightExponents=[0.5,1.0];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
 if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
-const configs=candidateClassLossWeightExponents.map(classLossWeightExponent=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:4,learningRate:0.025,
+const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,index)=>({
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent
 }));
 const candidates=[];let selected;

@@ -101,34 +101,52 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
       .sort((a, b) => stableSplitRank(key + ":validation:" + a.sourceId) - stableSplitRank(key + ":validation:" + b.sourceId));
     const evaluation = group.filter(document => document.partition === "test");
     const calibrationCount = development.length >= 5 ? Math.max(1, Math.floor(development.length * 0.2)) : 0;
-    // Stratify the fixed-size calibration holdout by positive weak-signal task
-    // coverage. This improves threshold support for rare tasks without ever
-    // moving a source work across train/calibration/test.
+    // Prevalence-aware multilabel stratification: preserve the positive rate
+    // observed in development while requiring one calibration positive for a
+    // task when at least one such work exists. A pure set-cover split over-
+    // sampled positive-rich documents and shifted calibration prevalence.
     const calibrationWorks = new Set<T>();
     if (calibrationCount > 0 && development.some(document => typeof document.text === "string")) {
-      const remaining = new Set(development.filter(document => typeof document.text === "string"));
-      const uncovered = new Set<NarrativeNeuralTask>(TASKS);
+      const positiveTargets = new Map<NarrativeNeuralTask, number>();
+      const selectedPositiveCounts = new Map<NarrativeNeuralTask, number>();
+      for (const task of TASKS) {
+        const positives = development.filter(document =>
+          typeof document.text === "string" && hasSignal(task, document.text)).length;
+        positiveTargets.set(task, positives === 0 ? 0 :
+          Math.min(calibrationCount, Math.max(1, positives * calibrationCount / development.length)));
+        selectedPositiveCounts.set(task, 0);
+      }
+      const remaining = new Set(development);
       while (calibrationWorks.size < calibrationCount && remaining.size > 0) {
         let best: T | undefined;
-        let bestGain = 0;
+        let bestDelta = Number.POSITIVE_INFINITY;
         for (const candidate of remaining) {
-          const gain = TASKS.reduce((count, task) =>
-            count + (uncovered.has(task) && hasSignal(task, candidate.text!) ? 1 : 0), 0);
-          if (gain > bestGain || (gain === bestGain && gain > 0 &&
-              (!best || stableSplitRank(key + ":calibration:" + candidate.sourceId) <
-                stableSplitRank(key + ":calibration:" + best.sourceId)))) {
+          let delta = 0;
+          for (const task of TASKS) {
+            const target = positiveTargets.get(task)!;
+            const current = selectedPositiveCounts.get(task)!;
+            const next = current + (typeof candidate.text === "string" && hasSignal(task, candidate.text) ? 1 : 0);
+            delta += (next - target) ** 2 - (current - target) ** 2;
+          }
+          const rank = stableSplitRank(key + ":calibration:" + candidate.sourceId);
+          const bestRank = best ? stableSplitRank(key + ":calibration:" + best.sourceId) : Number.POSITIVE_INFINITY;
+          if (delta < bestDelta || (delta === bestDelta && rank < bestRank)) {
             best = candidate;
-            bestGain = gain;
+            bestDelta = delta;
           }
         }
-        if (!best || bestGain === 0) break;
+        if (!best) break;
         calibrationWorks.add(best);
-        for (const task of TASKS) if (hasSignal(task, best.text!)) uncovered.delete(task);
+        for (const task of TASKS) {
+          if (typeof best.text === "string" && hasSignal(task, best.text)) {
+            selectedPositiveCounts.set(task, selectedPositiveCounts.get(task)! + 1);
+          }
+        }
         remaining.delete(best);
       }
     }
-    // Fill any remaining calibration slots deterministically, retaining the
-    // original holdout size even when a task has no detectable weak signal.
+    // Preserve the fixed holdout size even if some tasks have no detectable
+    // positive signal in this exact language/variant.
     for (const candidate of development) {
       if (calibrationWorks.size >= calibrationCount) break;
       calibrationWorks.add(candidate);

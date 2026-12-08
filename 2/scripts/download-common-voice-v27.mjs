@@ -172,6 +172,77 @@ async function requestJson(url, options, label) {
   return response.json();
 }
 
+/**
+ * Retries interrupted archive bodies, not just the initial HTTP response.
+ * Every attempt starts a fresh private .part file and a fresh SHA-256 state.
+ */
+export async function downloadResponseToFileWithRetries(url, {
+  partPath, expectedBytes, maxFileBytes, expectedHash, timeoutMs = 30 * 60_000
+}, {
+  fetchImpl = fetch,
+  sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)),
+  attempts = MAX_TRANSIENT_ATTEMPTS
+} = {}) {
+  if (typeof url !== "string" || !url.startsWith("https://") ||
+      typeof partPath !== "string" || !partPath ||
+      !Number.isSafeInteger(expectedBytes) || expectedBytes < 1 ||
+      !Number.isSafeInteger(maxFileBytes) || maxFileBytes < expectedBytes ||
+      !/^[a-f0-9]{64}$/u.test(expectedHash) ||
+      !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 ||
+      !Number.isSafeInteger(attempts) || attempts < 1 || attempts > 5 ||
+      typeof fetchImpl !== "function" || typeof sleep !== "function") {
+    throw new TypeError("Configuración de descarga por stream inválida.");
+  }
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    await rm(partPath, { force: true }).catch(() => {});
+    let response;
+    try {
+      response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
+      if (RETRYABLE_HTTP_STATUSES.has(response.status)) {
+        await response.body?.cancel?.().catch(() => {});
+        if (attempt === attempts) throw new Error("HTTP transitorio agotó los intentos: " + response.status);
+        await sleep(retryDelayMs(response, attempt));
+        continue;
+      }
+      if (!response.ok || !response.body) {
+        throw new Error("Respuesta de archivo no válida (HTTP " + response.status + ").");
+      }
+      const hash = createHash("sha256");
+      let receivedBytes = 0;
+      const meter = new Transform({
+        transform(chunk, encoding, callback) {
+          receivedBytes += chunk.length;
+          if (receivedBytes > expectedBytes || receivedBytes > maxFileBytes) {
+            callback(new RangeError("La descarga superó el tamaño autorizado."));
+            return;
+          }
+          hash.update(chunk);
+          callback(null, chunk);
+        }
+      });
+      await pipeline(Readable.fromWeb(response.body), meter,
+        createWriteStream(partPath, { flags: "wx", mode: 0o600 }));
+      if (receivedBytes < expectedBytes) {
+        throw Object.assign(new Error("El stream terminó antes del tamaño esperado."), { code: "ETIMEDOUT" });
+      }
+      if (receivedBytes !== expectedBytes) throw new RangeError("La descarga superó el tamaño autorizado.");
+      const actualHash = hash.digest("hex");
+      if (actualHash !== expectedHash) throw new Error("SHA-256 de descarga no coincide.");
+      return Object.freeze({ receivedBytes, actualHash });
+    } catch (error) {
+      await response?.body?.cancel?.().catch(() => {});
+      await rm(partPath, { force: true }).catch(() => {});
+      const retryable = error instanceof TypeError ||
+        error?.name === "AbortError" || error?.name === "TimeoutError" ||
+        error?.code === "ECONNRESET" || error?.code === "ETIMEDOUT" ||
+        RETRYABLE_HTTP_STATUSES.has(response?.status);
+      if (!retryable || attempt === attempts) throw error;
+      await sleep(Math.min(4_000, 500 * (2 ** (attempt - 1))));
+    }
+  }
+  throw new Error("Se agotaron los reintentos de stream.");
+}
+
 async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes) {
   const metadata = await requestJson(
     API_BASE + "/datasets/" + encodeURIComponent(item.datasetId),
@@ -225,33 +296,20 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
   const partInfo = await lstat(partPath).catch(() => null);
   if (finalInfo || partInfo) throw new Error("Ya existe el destino de descarga para " + item.languageTag + "; usa otro --run-id.");
 
-  const response = await fetchWithTransientRetries(signedUrl, { timeoutMs: 30 * 60_000 }, { label: "Descarga firmada " + item.languageTag });
-  if (!response.ok || !response.body) throw new Error("Descarga firmada falló para " + item.languageTag + " (HTTP " + response.status + ").");
-  const hash = createHash("sha256");
-  let receivedBytes = 0;
-  const meter = new Transform({
-    transform(chunk, encoding, callback) {
-      receivedBytes += chunk.length;
-      if (receivedBytes > expectedBytes || receivedBytes > maxFileBytes) {
-        callback(new RangeError("La descarga superó el tamaño autorizado para " + item.languageTag + "."));
-        return;
-      }
-      hash.update(chunk);
-      callback(null, chunk);
-    }
-  });
   try {
-    await pipeline(Readable.fromWeb(response.body), meter, createWriteStream(partPath, { flags: "wx", mode: 0o600 }));
-    const actualHash = hash.digest("hex");
-    if (receivedBytes !== expectedBytes) throw new Error("Tamaño descargado no coincide para " + item.languageTag + ".");
-    if (actualHash !== expectedHash) throw new Error("SHA-256 de descarga no coincide para " + item.languageTag + ".");
+    const downloaded = await downloadResponseToFileWithRetries(signedUrl.href, {
+      partPath, expectedBytes, maxFileBytes, expectedHash, timeoutMs: 30 * 60_000
+    }, { fetchImpl: (url, options) => fetchWithTransientRetries(url, options, {
+      label: "Descarga firmada " + item.languageTag,
+      attempts: 1
+    }) });
     await rename(partPath, finalPath);
     const receipt = Object.freeze({
       languageTag: item.languageTag,
       datasetId: item.datasetId,
       filename,
-      sizeBytes: receivedBytes,
-      sha256: actualHash,
+      sizeBytes: downloaded.receivedBytes,
+      sha256: downloaded.actualHash,
       license: item.license,
       release: item.release,
       datasetUrl: item.datasetUrl,

@@ -1,32 +1,18 @@
-import { readFile, readdir, mkdir, writeFile, realpath, stat } from "node:fs/promises";
-import { dirname, join, resolve, relative, sep, isAbsolute } from "node:path";
+import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
+import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "../dist/narrative-neural-private-storage.js";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
-async function resolvePrivateExternalPackage(filename){
-  if(typeof filename!=="string"||!filename.trim())throw new TypeError("La ruta del paquete externo privado no es válida.");
-  const absolute=resolve(filename);
-  const repositoryRealPath=await realpath(root);
-  const canonical=await realpath(absolute);
-  const rel=relative(repositoryRealPath,canonical);
-  if(rel===""||(rel!==".."&&!rel.startsWith(".."+sep)&&!isAbsolute(rel))){
-    throw new TypeError("El paquete narrativo externo debe permanecer fuera del repositorio.");
-  }
-  const metadata=await stat(canonical);
-  if(!metadata.isFile()||metadata.size<2||metadata.size>512*1024*1024){
-    throw new RangeError("El paquete narrativo externo debe ser un archivo privado de hasta 512 MiB.");
-  }
-  return canonical;
-}
 async function loadRightsReviewedExternalPackage(filename){
-  const privatePath=await resolvePrivateExternalPackage(filename);
+  const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);
   const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
   const lines=source.split(/\r?\n/u);
@@ -70,6 +56,9 @@ const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
+const outputDir=externalExamples.length
+  ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
+  : artifactDir;
 const examples=[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
@@ -156,7 +145,7 @@ const report={
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalExamplesBySplit:externalExamples.reduce((counts,x)=>{counts[x.provenance.split]=(counts[x.provenance.split]??0)+1;return counts;},{}),
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
-  externalSourceManifests:[...new Map(externalExamples.map(x=>[x.provenance.sourceId,{
+  externalSourceManifests:[...new Map(externalExamples.map(x=>[x.provenance.sourceId+"\\u0000"+x.provenance.workId,{
     sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
     title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,
     sourceUrl:x.rightsManifest.sourceUrl,release:x.rightsManifest.release,
@@ -210,9 +199,12 @@ const report={
     "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
   ]
 };
-await mkdir(artifactDir,{recursive:true});
-await writeFile(join(artifactDir,"comprension30-neural-model.json"),JSON.stringify(model,null,2)+"\n");
-await writeFile(join(artifactDir,"comprension30-neural-training-report.json"),JSON.stringify(report,null,2)+"\n");
+await mkdir(outputDir,{recursive:true,mode:externalExamples.length?0o700:0o755});
+const modelPath=join(outputDir,"comprension30-neural-model.json");
+const reportPath=join(outputDir,"comprension30-neural-training-report.json");
+await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
+await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
+if(externalExamples.length){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
   status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
   documents:docs.length,trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,

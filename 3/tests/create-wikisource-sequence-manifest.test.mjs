@@ -16,6 +16,8 @@ function record(index, text = "A historical narrative passage with characters, d
     wikisource: {
       rightsReview: {
         status: "approved",
+        reviewMethod: "assistant-ai-evidence-review",
+        jurisdiction: "United States; Brazil",
         confidence: "high",
         reviewBasis: "The exact historical work, edition, author, jurisdiction, and source evidence were reviewed separately.",
         reviewedAt: "2026-12-08"

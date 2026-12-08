@@ -222,3 +222,38 @@ Se volvió a inspeccionar el log del job 147116865478, run 47959191464, que sí 
 4. Mantener el adaptador Japanese-PD en preflight hasta obtener la revisión completa inmutable; sus pruebas sintéticas no sustituyen la adquisición real.
 
 Separación de evidencia: el run 47959191464 es la prueba de entrenamiento real. El run 47967237220 es la prueba de QA y auditoría de cobertura; sus pasos de adquisición en vivo fueron omitidos. Ambos se documentan por separado para evitar inflar el progreso.
+
+## 13. Nuevas fuentes multilingües de gran cobertura — decisión de admisión — 2026-12-08
+
+### Common Corpus (PleIAs): candidato prioritario para un intake metadata-first
+
+La ficha oficial consultada el 8 de diciembre describe Common Corpus como una colección de 2.267.302.720.836 tokens, con 33 idiomas que superan 1.000 millones de tokens, y documentos de libros, prensa, ciencia, administración/gobierno y patrimonio cultural. Declara que cada documento dispone de metadatos contextuales y de licencia, incluyendo identifier, collection, license, date, title, creator, language, word_count, token_count y text. La ficha describe categorías de derechos que incluyen dominio público, dominio público federal estadounidense, CC0 y otras licencias abiertas.
+
+**Decisión:** priorizar un intake metadata-first y por documento, no descargar el corpus completo (escala de varios TB) ni heredar una licencia global. Para RUNTIME-30 solo admitir filas cuya licencia y procedencia exactas satisfagan la allowlist vigente CC0/dominio público verificable; separar o rechazar CC BY, CC BY-SA, NC, ND, licencia desconocida y metadatos incompletos. El identifier debe resolver al recurso fuente cuando esté disponible. Registrar revisión del dataset, shard, hash, identificador, idioma, fecha, título, creador, licencia, fuente original, filtros de privacidad y decisión. Dividir train/holdout por documento/obra y fuente, no por fragmentos aleatorios. Los idiomas declarados por un clasificador automático necesitan comprobación de idioma/script y calidad.
+
+**Estado:** candidato identificado y estrategia documentada; no se ha descargado ni admitido Common Corpus, no hay registros nuevos ni entrenamiento atribuible a esta fuente. No contar los tokens anunciados por el proveedor como datos adquiridos por DATA-30/RUNTIME-30.
+
+Fuentes oficiales:
+- https://huggingface.co/datasets/PleIAs/common_corpus
+- https://huggingface.co/datasets/PleIAs/common_corpus/blob/main/README.md
+
+### Universal Dependencies v2.19: cobertura útil para evaluación morfosintáctica, pero licencias heterogéneas
+
+La página oficial de descarga informa que UD v2.19 contiene 402 treebanks en 226 idiomas (release del 15 de noviembre de 2026). Es una colección de anotaciones morfosintácticas, no un corpus narrativo general. La propia política oficial indica que cada treebank tiene sus términos particulares; algunas licencias son no comerciales. La licencia de anotaciones no demuestra por sí sola los derechos del texto subyacente.
+
+**Decisión:** no incorporar UD en bloque ni reutilizar sus 226 idiomas como si fueran 226 corpus aprobados. Para cada treebank, revisar LICENSE.txt, README, procedencia del texto, permiso para entrenamiento, condiciones ShareAlike/atribución, particiones y versión exacta. Excluir NC/ND y derechos subyacentes no resueltos del entrenamiento general. Mantener los splits train, dev y test separados y no mezclar anotaciones de evaluación con entrenamiento. Los cinco treebanks de segmentación ya catalogados en el proyecto siguen catalogued-not-acquired y su adaptador conserva el hard-stop operativo; no se ha descargado ni entrenado con ellos en este trabajo.
+
+Fuentes oficiales:
+- https://universaldependencies.org/download.html
+- https://universaldependencies.org/contributing/licensing.html
+- https://huggingface.co/datasets/universal-dependencies/universal_dependencies
+
+### Prioridad de ejecución actualizada
+
+1. Common Corpus: inspección de metadatos/shards y selección de filas CC0/PD verificables para los idiomas con déficit; no descargar el conjunto completo.
+2. RUNTIME-30: incorporar únicamente fuentes que pasen la allowlist individual y verificar eventos de adquisición, hash, split y consumo por trainer.
+3. UD: conservarlo como recurso especializado de anotación/segmentación; desbloquear solo treebanks cuya licencia y derechos subyacentes estén revisados, sin alterar el hard-stop actual.
+4. Japanese-PD: mantener preflight hasta resolver SHA completo de revisión y probar shard real.
+5. Checkpoint: almacenamiento remoto cifrado requiere configurar los tres secretos del workflow; sin ellos no se puede afirmar continuidad/restauración.
+
+**Separación de estado:** fuente identificada ≠ licencia admitida ≠ descargada ≠ preparada ≠ entrenada ≠ validada. Solo los eventos de ejecución de cada etapa permiten incrementar esos contadores.

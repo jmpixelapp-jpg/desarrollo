@@ -1,0 +1,324 @@
+#!/usr/bin/env node
+/**
+ * DATA-30 auxiliary neural head — supervised MASSIVE intent classifier.
+ * One-hidden-layer character-ngram embedding MLP; train only on MASSIVE train,
+ * select no hyperparameters from test, report validation and held-out test.
+ * The JSON model contains weights/labels/attribution only, never utterances.
+ */
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createInterface } from "node:readline";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const DEFAULT_INPUT = resolve(HERE, "../.private-training-corpus/massive-1.1/prepared-intent-slot-training.jsonl");
+export const DEFAULT_OUTPUT = resolve(HERE, "../.private-training-corpus/massive-1.1");
+export const VOCAB_SIZE = 8192;
+export const FEATURE_LIMIT = 16;
+export const EMBEDDING_DIM = 16;
+export const HIDDEN_DIM = 32;
+export const MAX_CLASSES = 128;
+export const SOURCE_LICENSE = "CC-BY-4.0";
+export const SOURCE_ATTRIBUTION = "FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
+
+function invariant(value, message) { if (!value) throw new Error("MASSIVE neural intent head: " + message); }
+const within = (root, path) => {
+  const rel = relative(root, path);
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
+};
+const sha256 = value => createHash("sha256").update(value).digest("hex");
+
+function fnv1a(value) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+export function extractCharacterFeatures(text, { vocabSize = VOCAB_SIZE, maxFeatures = FEATURE_LIMIT } = {}) {
+  invariant(typeof text === "string" && text.length > 0, "texto vacío.");
+  invariant(Number.isInteger(vocabSize) && vocabSize > 1 && Number.isInteger(maxFeatures) && maxFeatures > 0,
+    "parámetros de vectorización inválidos.");
+  const chars = Array.from(("^" + text.normalize("NFKC").toLocaleLowerCase() + "$"));
+  const unique = new Set();
+  for (let n = 2; n <= 5; n += 1) {
+    for (let i = 0; i + n <= chars.length; i += 1) {
+      const gram = chars.slice(i, i + n).join("");
+      unique.add(fnv1a(gram) % vocabSize);
+    }
+  }
+  const result = [...unique].slice(0, maxFeatures);
+  return result.length ? result : [fnv1a(chars.join("")) % vocabSize];
+}
+
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x1_0000_0000;
+  };
+}
+
+function initializeModel(classCount, seed = 30082026) {
+  const rand = seededRandom(seed);
+  const embed = new Float32Array(VOCAB_SIZE * EMBEDDING_DIM);
+  const w1 = new Float32Array(EMBEDDING_DIM * HIDDEN_DIM);
+  const b1 = new Float32Array(HIDDEN_DIM);
+  const w2 = new Float32Array(HIDDEN_DIM * classCount);
+  const b2 = new Float32Array(classCount);
+  const eScale = Math.sqrt(3 / EMBEDDING_DIM);
+  const hScale = Math.sqrt(6 / (EMBEDDING_DIM + HIDDEN_DIM));
+  const oScale = Math.sqrt(6 / (HIDDEN_DIM + classCount));
+  for (let i = 0; i < embed.length; i += 1) embed[i] = (rand() * 2 - 1) * eScale;
+  for (let i = 0; i < w1.length; i += 1) w1[i] = (rand() * 2 - 1) * hScale;
+  for (let i = 0; i < w2.length; i += 1) w2[i] = (rand() * 2 - 1) * oScale;
+  return { embed, w1, b1, w2, b2, classCount };
+}
+
+function forward(features, model) {
+  const { embed, w1, b1, w2, b2, classCount } = model;
+  const x = new Float32Array(EMBEDDING_DIM);
+  const count = features.length;
+  for (const id of features) {
+    const offset = id * EMBEDDING_DIM;
+    for (let d = 0; d < EMBEDDING_DIM; d += 1) x[d] += embed[offset + d] / count;
+  }
+  const h = new Float32Array(HIDDEN_DIM);
+  const pre = new Float32Array(HIDDEN_DIM);
+  for (let j = 0; j < HIDDEN_DIM; j += 1) {
+    let sum = b1[j];
+    for (let d = 0; d < EMBEDDING_DIM; d += 1) sum += x[d] * w1[d * HIDDEN_DIM + j];
+    pre[j] = sum;
+    h[j] = sum > 0 ? sum : 0;
+  }
+  const logits = new Float32Array(classCount);
+  let max = -Infinity;
+  for (let c = 0; c < classCount; c += 1) {
+    let sum = b2[c];
+    for (let j = 0; j < HIDDEN_DIM; j += 1) sum += h[j] * w2[j * classCount + c];
+    logits[c] = sum;
+    if (sum > max) max = sum;
+  }
+  let denom = 0;
+  for (let c = 0; c < classCount; c += 1) {
+    logits[c] = Math.exp(logits[c] - max);
+    denom += logits[c];
+  }
+  for (let c = 0; c < classCount; c += 1) logits[c] /= denom;
+  return { x, h, pre, probabilities: logits };
+}
+
+export function predictIntent(text, model) {
+  const features = extractCharacterFeatures(text, { vocabSize: model.vocabSize, maxFeatures: model.featureLimit });
+  const output = forward(features, model.parameters);
+  let best = 0;
+  for (let i = 1; i < output.probabilities.length; i += 1) {
+    if (output.probabilities[i] > output.probabilities[best]) best = i;
+  }
+  return { intent: model.intentLabels[best], confidence: output.probabilities[best] };
+}
+
+function trainOne(features, target, model, learningRate) {
+  const out = forward(features, model);
+  const { embed, w1, b1, w2, b2, classCount } = model;
+  const delta2 = out.probabilities;
+  delta2[target] -= 1;
+  const deltaH = new Float32Array(HIDDEN_DIM);
+  for (let j = 0; j < HIDDEN_DIM; j += 1) {
+    let sum = 0;
+    for (let c = 0; c < classCount; c += 1) sum += w2[j * classCount + c] * delta2[c];
+    deltaH[j] = out.pre[j] > 0 ? sum : 0;
+  }
+  const deltaX = new Float32Array(EMBEDDING_DIM);
+  for (let d = 0; d < EMBEDDING_DIM; d += 1) {
+    let sum = 0;
+    for (let j = 0; j < HIDDEN_DIM; j += 1) sum += w1[d * HIDDEN_DIM + j] * deltaH[j];
+    deltaX[d] = sum;
+  }
+  for (let j = 0; j < HIDDEN_DIM; j += 1) {
+    const base = j * classCount;
+    for (let c = 0; c < classCount; c += 1) w2[base + c] -= learningRate * out.h[j] * delta2[c];
+  }
+  for (let c = 0; c < classCount; c += 1) b2[c] -= learningRate * delta2[c];
+  for (let d = 0; d < EMBEDDING_DIM; d += 1) {
+    const base = d * HIDDEN_DIM;
+    for (let j = 0; j < HIDDEN_DIM; j += 1) w1[base + j] -= learningRate * out.x[d] * deltaH[j];
+  }
+  for (let j = 0; j < HIDDEN_DIM; j += 1) b1[j] -= learningRate * deltaH[j];
+  const scale = learningRate / features.length;
+  for (const id of features) {
+    const base = id * EMBEDDING_DIM;
+    for (let d = 0; d < EMBEDDING_DIM; d += 1) embed[base + d] -= scale * deltaX[d];
+  }
+}
+
+async function scanDataset(inputPath) {
+  const intents = new Set();
+  const locales = new Set();
+  const counts = { train:0, validation:0, test:0 };
+  let total = 0;
+  const rl = createInterface({ input:createReadStream(inputPath,{encoding:"utf8"}), crlfDelay:Infinity });
+  for await (const line of rl) {
+    if (!line.trim()) continue;
+    const row = JSON.parse(line);
+    invariant(row.datasetId === "amazon-massive" && row.license === SOURCE_LICENSE &&
+      typeof row.utterance === "string" && typeof row.intent === "string" &&
+      ["train","validation","test"].includes(row.split) &&
+      typeof row.locale === "string" && typeof row.languageTag === "string",
+      "registro fuera del esquema MASSIVE.");
+    intents.add(row.intent);
+    locales.add(row.locale);
+    counts[row.split] += 1;
+    total += 1;
+  }
+  invariant(total > 0 && counts.train > 0 && counts.validation > 0 && counts.test > 0,
+    "faltan particiones de entrenamiento/validación/test.");
+  invariant(intents.size >= 2 && intents.size <= MAX_CLASSES, "cantidad de clases de intención no válida.");
+  invariant(locales.size === 29, "el corpus no contiene los 29 locales exactos esperados.");
+  return { total, counts, intentLabels:[...intents].sort(), locales:[...locales].sort() };
+}
+
+async function loadTypedDataset(inputPath, meta) {
+  const max = meta.total;
+  const ids = new Uint16Array(max * FEATURE_LIMIT);
+  const featureCounts = new Uint8Array(max);
+  const labels = new Uint8Array(max);
+  const splits = new Uint8Array(max);
+  const locales = new Uint8Array(max);
+  const labelMap = new Map(meta.intentLabels.map((value,index)=>[value,index]));
+  const localeMap = new Map(meta.locales.map((value,index)=>[value,index]));
+  const splitMap = new Map([["train",0],["validation",1],["test",2]]);
+  let index = 0;
+  const rl = createInterface({ input:createReadStream(inputPath,{encoding:"utf8"}), crlfDelay:Infinity });
+  for await (const line of rl) {
+    if (!line.trim()) continue;
+    const row = JSON.parse(line);
+    const features = extractCharacterFeatures(row.utterance);
+    featureCounts[index] = features.length;
+    const offset = index * FEATURE_LIMIT;
+    for (let j = 0; j < features.length; j += 1) ids[offset+j] = features[j];
+    labels[index] = labelMap.get(row.intent);
+    splits[index] = splitMap.get(row.split);
+    locales[index] = localeMap.get(row.locale);
+    index += 1;
+  }
+  invariant(index === max, "el JSONL cambió entre el escaneo y la carga.");
+  return { ids, featureCounts, labels, splits, locales, labelMap, localeMap };
+}
+
+function rowFeatures(data, index) {
+  const count = data.featureCounts[index];
+  const offset = index * FEATURE_LIMIT;
+  const features = new Array(count);
+  for (let j = 0; j < count; j += 1) features[j] = data.ids[offset+j];
+  return features;
+}
+
+function evaluate(data, model, splitCode, localeCount) {
+  const classes = model.classCount;
+  const confusion = Array.from({length:classes},()=>new Uint32Array(classes));
+  const localeStats = Array.from({length:localeCount},()=>({total:0,correct:0}));
+  let total=0, correct=0, loss=0;
+  for (let i=0;i<data.labels.length;i+=1) {
+    if (data.splits[i] !== splitCode) continue;
+    const out = forward(rowFeatures(data,i),model);
+    let predicted=0;
+    for(let c=1;c<classes;c+=1) if(out.probabilities[c]>out.probabilities[predicted]) predicted=c;
+    const actual=data.labels[i];
+    confusion[actual][predicted]+=1;
+    total+=1;
+    if(predicted===actual){correct+=1;localeStats[data.locales[i]].correct+=1;}
+    localeStats[data.locales[i]].total+=1;
+    loss-=Math.log(Math.max(out.probabilities[actual],1e-12));
+  }
+  let macroF1=0, activeClasses=0;
+  for(let c=0;c<classes;c+=1){
+    const tp=confusion[c][c];
+    let fp=0,fn=0;
+    for(let k=0;k<classes;k+=1){if(k!==c){fp+=confusion[k][c];fn+=confusion[c][k];}}
+    if(tp+fp+fn>0){
+      const precision=tp/(tp+fp||1);
+      const recall=tp/(tp+fn||1);
+      macroF1+=(precision+recall===0?0:2*precision*recall/(precision+recall));
+      activeClasses+=1;
+    }
+  }
+  return {
+    examples:total, accuracy:total?correct/total:0, macroF1:activeClasses?macroF1/activeClasses:0,
+    crossEntropy:total?loss/total:0,
+    byLocale:Object.fromEntries(model.locales.map((locale,index)=>[locale,{
+      examples:localeStats[index].total,
+      accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0
+    }]))
+  };
+}
+
+export async function trainMassiveIntentHead({
+  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.025, seed=30082026
+}={}) {
+  invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2,"learningRate fuera de rango.");
+  const meta=await scanDataset(inputPath);
+  const data=await loadTypedDataset(inputPath,meta);
+  const model=initializeModel(meta.intentLabels.length,seed);
+  const trainIndices=[];
+  for(let i=0;i<meta.total;i+=1) if(data.splits[i]===0) trainIndices.push(i);
+  const rand=seededRandom(seed+1);
+  for(let i=trainIndices.length-1;i>0;i-=1){
+    const j=Math.floor(rand()*(i+1));
+    [trainIndices[i],trainIndices[j]]=[trainIndices[j],trainIndices[i]];
+  }
+  let seen=0;
+  for(const index of trainIndices){
+    trainOne(rowFeatures(data,index),data.labels[index],model,learningRate);
+    seen+=1;
+  }
+  const validation=evaluate(data,model,1,meta.locales.length);
+  const test=evaluate(data,model,2,meta.locales.length);
+  const root=resolve(outputRoot);
+  await mkdir(root,{recursive:true,mode:0o700});
+  const realRoot=await realpath(root);
+  const modelPath=resolve(realRoot,"massive-1.1-intent-neural-model.json");
+  const reportPath=resolve(realRoot,"massive-1.1-intent-neural-training-report.json");
+  invariant(within(realRoot,modelPath)&&within(realRoot,reportPath),"salida fuera del workspace privado.");
+  const modelArtifact={
+    schemaVersion:"1.0.0", modelId:"data30-massive-intent-mlp-1", modelType:"one-hidden-layer-character-ngram-embedding-mlp",
+    sourceDataset:"amazon-massive", sourceVersion:"1.1", sourceLicense:SOURCE_LICENSE,
+    attribution:SOURCE_ATTRIBUTION, vocabSize:VOCAB_SIZE, featureLimit:FEATURE_LIMIT,
+    embeddingDim:EMBEDDING_DIM, hiddenDim:HIDDEN_DIM, intentLabels:meta.intentLabels, locales:meta.locales,
+    parameters:{embed:Array.from(model.embed),w1:Array.from(model.w1),b1:Array.from(model.b1),w2:Array.from(model.w2),b2:Array.from(model.b2)}
+  };
+  const modelBytes=JSON.stringify(modelArtifact);
+  await writeFile(modelPath,modelBytes+"\n",{flag:"wx",mode:0o600});
+  const report={
+    schemaVersion:"1.0.0",modelId:modelArtifact.modelId,modelType:modelArtifact.modelType,
+    status:"trained-from-real-public-supervised-data",
+    sourceDataset:"amazon-massive",sourceVersion:"1.1",sourceLicense:SOURCE_LICENSE,
+    attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
+    trainingExamples:seen,trainingEpochs:1,validation,test,intentClassCount:meta.intentLabels.length,
+    localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:28,
+    sourceSplits:meta.counts,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
+    testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
+    modelBytes:Buffer.byteLength(modelBytes,"utf8"),
+    limitations:["auxiliary intent classification only","not a narrative comprehension model","one epoch experimental baseline","no slot head trained in this run"]
+  };
+  await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{flag:"wx",mode:0o600});
+  return {modelPath,reportPath,report};
+}
+
+async function hashFileFromReport(root) {
+  const path=resolve(root,"massive-1.1-acquisition-report.json");
+  const parsed=JSON.parse(await readFile(path,"utf8"));
+  invariant(typeof parsed.sourceArchiveSha256==="string"&&/^[a-f0-9]{64}$/u.test(parsed.sourceArchiveSha256),
+    "falta el hash de adquisición MASSIVE.");
+  return parsed.sourceArchiveSha256;
+}
+
+async function main(){
+  const result=await trainMassiveIntentHead();
+  process.stdout.write(JSON.stringify({reportPath:result.reportPath,modelPath:result.modelPath,report:result.report},null,2)+"\n");
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) await main();

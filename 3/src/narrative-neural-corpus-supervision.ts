@@ -50,6 +50,8 @@ export interface Area2SplitDocument {
   readonly baseLanguage: string;
   readonly variantTag: string;
   readonly partition: string;
+  /** Texto original: permite estratificar calibración por señales positivas sin tocar el test. */
+  readonly text?: string;
 }
 function stableSplitRank(value: string): number {
   let hash = 2166136261;
@@ -99,8 +101,41 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
       .sort((a, b) => stableSplitRank(key + ":validation:" + a.sourceId) - stableSplitRank(key + ":validation:" + b.sourceId));
     const evaluation = group.filter(document => document.partition === "test");
     const calibrationCount = development.length >= 5 ? Math.max(1, Math.floor(development.length * 0.2)) : 0;
-    development.forEach((document, index) => {
-      assigned.set(document.documentId, index < development.length - calibrationCount ? "development" : "validation");
+    // The old stable-random split could leave rare positive tasks (especially
+    // memory/causal) almost absent from calibration. Select calibration works
+    // by greedy coverage of distinct positive weak-label tasks, then fill the
+    // fixed-size holdout deterministically. Works never cross partitions.
+    const calibrationWorks = new Set<T>();
+    if (calibrationCount > 0 && development.some(document => typeof document.text === "string")) {
+      const remaining = new Set(development.filter(document => typeof document.text === "string"));
+      const uncovered = new Set<NarrativeNeuralTask>(TASKS);
+      while (calibrationWorks.size < calibrationCount && remaining.size > 0) {
+        let best: T | undefined;
+        let bestGain = 0;
+        for (const candidate of remaining) {
+          const text = candidate.text!;
+          const gain = TASKS.reduce((count, task) =>
+            count + (uncovered.has(task) && hasSignal(task, text) ? 1 : 0), 0);
+          if (gain > bestGain || gain === bestGain && gain > 0 &&
+              (!best || stableSplitRank(key + ":calibration:" + candidate.sourceId) <
+                stableSplitRank(key + ":calibration:" + best.sourceId))) {
+            best = candidate;
+            bestGain = gain;
+          }
+        }
+        if (!best || bestGain === 0) break;
+        calibrationWorks.add(best);
+        for (const task of TASKS) if (hasSignal(task, best.text!) ) uncovered.delete(task);
+        remaining.delete(best);
+      }
+    }
+    // Fill unused slots with a stable rank, preserving the exact calibration size.
+    for (const candidate of development) {
+      if (calibrationWorks.size >= calibrationCount) break;
+      calibrationWorks.add(candidate);
+    }
+    development.forEach(document => {
+      assigned.set(document.documentId, calibrationWorks.has(document) ? "validation" : "development");
     });
     validation.forEach((document, index) => {
       assigned.set(document.documentId, index % 2 === 0 ? "development" : "validation");

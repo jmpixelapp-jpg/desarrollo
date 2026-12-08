@@ -61,6 +61,16 @@ export function validateCandidateCatalog(catalog) {
       "el tag debe ser el idioma base exacto en esta fase.");
     invariant(isHttps(candidate.sourceWorkEvidenceUrl) && isHttps(candidate.authorEvidenceUrl) &&
       isHttps(candidate.rightsEvidenceUrl), "faltan fuentes HTTPS de evidencia.");
+    if (candidate.expectedTranscriptionLicenseId !== undefined) {
+      invariant(/^CC-(?:BY-SA|BY)-[0-9.]+$/u.test(candidate.expectedTranscriptionLicenseId),
+        "expectedTranscriptionLicenseId inválido.");
+    }
+    if (candidate.declaredTranscriptionLicenseId !== undefined || candidate.licenseEvidenceUrl !== undefined) {
+      invariant(typeof candidate.declaredTranscriptionLicenseId === "string" &&
+        /^CC-(?:BY-SA|BY)-[0-9.]+$/u.test(candidate.declaredTranscriptionLicenseId) &&
+        isHttps(candidate.licenseEvidenceUrl),
+      "la licencia declarada por página necesita ID Creative Commons y evidencia HTTPS.");
+    }
     invariant(candidate.reviewStatus === "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "los candidatos no pueden declararse aprobados durante el descubrimiento.");
     invariant(Number.isInteger(candidate.publicationYear) && candidate.publicationYear >= 1400 &&
@@ -91,10 +101,14 @@ export function parseWikisourceCandidateMetadata(candidate, rawMetadata) {
   invariant(typeof timestamp === "string" && !Number.isNaN(Date.parse(timestamp)), "timestamp de revisión inválido.");
   invariant(typeof metadata.content_model === "string" && metadata.content_model === "wikitext",
     "modelo de contenido no textual esperado para " + candidate.candidateId);
-  invariant(isHttps(licenseUrl), "licencia de transcripción ausente o no HTTPS para " + candidate.candidateId);
-  const actualLicenseId = normalizeCreativeCommonsLicenseId(licenseUrl);
+  invariant(isHttps(licenseUrl), "licencia por defecto del wiki ausente o no HTTPS para " + candidate.candidateId);
+  const siteDefaultLicenseId = normalizeCreativeCommonsLicenseId(licenseUrl);
+  const pageDeclaredLicenseId = candidate.declaredTranscriptionLicenseId ?? siteDefaultLicenseId;
   const expectedLicenseId = candidate.expectedTranscriptionLicenseId ?? "CC-BY-SA-4.0";
-  const licenseMatches = actualLicenseId === expectedLicenseId;
+  const licenseMatches = pageDeclaredLicenseId === expectedLicenseId;
+  const licenseEvidenceKind = candidate.declaredTranscriptionLicenseId
+    ? "page-specific-dc-rights-manually-reviewed"
+    : "wiki-site-default-only";
   return {
     candidateId: candidate.candidateId,
     workId: candidate.workId,
@@ -107,7 +121,11 @@ export function parseWikisourceCandidateMetadata(candidate, rawMetadata) {
     revisionTimestamp: timestamp,
     contentModel: metadata.content_model,
     expectedTranscriptionLicenseId: expectedLicenseId,
-    actualTranscriptionLicenseId: actualLicenseId,
+    actualTranscriptionLicenseId: pageDeclaredLicenseId,
+    pageDeclaredTranscriptionLicenseId: candidate.declaredTranscriptionLicenseId ?? null,
+    siteDefaultTranscriptionLicenseId: siteDefaultLicenseId,
+    licenseEvidenceKind,
+    licenseEvidenceUrl: candidate.licenseEvidenceUrl ?? null,
     transcriptionLicenseUrl: licenseUrl,
     licenseMatches,
     status: licenseMatches ? "metadata-discovered-awaiting-ai-rights-review" : "license-mismatch-review-required",

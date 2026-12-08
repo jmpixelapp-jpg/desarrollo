@@ -44,6 +44,46 @@
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "exclude-duplicate-underlying-work",
       "trainingDecisionReason": "Don Quijote ya está representado en el manifiesto mediante la edición mexicana de 1842; no duplicar el mismo trabajo literario con otra edición en este lote."
+    },
+    {
+      "candidateId": "bn-borodidi-1922-chapter-one",
+      "workId": "bn-borodidi-1922",
+      "baseLanguage": "bn",
+      "languageTag": "bn",
+      "sourceEdition": "bn",
+      "pageTitle": "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/প্রথম পরিচ্ছেদ",
+      "workTitle": "বড়দিদি",
+      "creator": "শরৎচন্দ্র চট্টোপাধ্যায়",
+      "publicationYear": 1922,
+      "authorDeathYear": 1938,
+      "sourceWorkEvidenceUrl": "https://bn.wikisource.org/wiki/বড়দিদি_(শরৎচন্দ্র_চট্টোপাধ্যায়)/প্রথম_পরিচ্ছেদ",
+      "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The exact Bengali Wikisource chapter identifies the 1922 edition of বড়দিদি by Sarat Chandra Chattopadhyay. Banglapedia records the author as 1876–1938. Applying Brazil Law 9.610/1998 Article 41, the economic-rights term expired 31 December 2008 and the underlying work entered the Brazilian public domain on 1 January 2009. Exact MediaWiki page/revision pins and the separate transcription license must be confirmed before any acquisition or training.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
+      "trainingDecision": "hold-until-exact-page-metadata-and-transcription-license-confirmed",
+      "trainingDecisionReason": "Candidate discovery only; do not acquire until the page ID, revision ID, exact transcription license and per-work rights evidence are verified."
+    },
+    {
+      "candidateId": "ta-puthiya-aathichudi-1946",
+      "workId": "ta-puthiya-aathichudi-1946",
+      "baseLanguage": "ta",
+      "languageTag": "ta",
+      "sourceEdition": "ta",
+      "pageTitle": "புதிய ஆத்திசூடி",
+      "workTitle": "புதிய ஆத்திசூடி",
+      "creator": "சுப்பிரமணிய பாரதி",
+      "publicationYear": 1946,
+      "authorDeathYear": 1921,
+      "sourceWorkEvidenceUrl": "https://ta.wikisource.org/wiki/புதிய_ஆத்திச்சூடி",
+      "authorEvidenceUrl": "https://www.publicationsdivision.nic.in/journals/Journalarchives/Yojana/Yojana-English/1981/January/Yojana_1981_January_pdf.pdf",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The exact Tamil Wikisource work page identifies புதிய ஆத்திசூடி as a work by Subramania Bharati and a 1946 edition. The Government of India's Publications Division biographical account records Bharati's death in 1921. Applying Brazil Law 9.610/1998 Article 41, the economic-rights term expired 31 December 1991 and the underlying work entered the Brazilian public domain on 1 January 1992. Exact MediaWiki page/revision pins and the separate transcription license must be confirmed before any acquisition or training.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
+      "trainingDecision": "hold-until-exact-page-metadata-and-transcription-license-confirmed",
+      "trainingDecisionReason": "Candidate discovery only; do not acquire until the page ID, revision ID, exact transcription license and per-work rights evidence are verified."
     }
   ]
 }

@@ -1,0 +1,75 @@
+name: COMPRENSIÓN-30 private external-corpus training
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_external_training:
+        description: Run the rights-reviewed private external narrative package through the original eight-head model
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprension30-private-external-training
+  cancel-in-progress: false
+
+jobs:
+  train-private-external:
+    if: ${{ inputs.run_external_training == true && vars.COMPRENSION30_PRIVATE_TRAINING_ENABLED == 'true' }}
+    runs-on: [self-hosted, linux, comprension30-private]
+    timeout-minutes: 240
+    env:
+      COMPRENSION30_EXTERNAL_PACKAGE: ${{ secrets.COMPRENSION30_EXTERNAL_PACKAGE_PATH }}
+      COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
+    steps:
+      - name: Checkout project code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Area 3 dependencies
+        working-directory: 3
+        run: npm install --no-audit --no-fund
+
+      - name: Build and run complete COMPRENSIÓN-30 regression suite
+        working-directory: 3
+        run: npm test
+
+      - name: Verify private runner package and checkpoint destinations
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$COMPRENSION30_EXTERNAL_PACKAGE"
+          test -n "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+          test -f "$COMPRENSION30_EXTERNAL_PACKAGE"
+          test -d "$(dirname "$COMPRENSION30_EXTERNAL_PACKAGE")"
+          test -d "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")" || mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
+          test "$GITHUB_WORKSPACE" != "$(realpath "$COMPRENSION30_EXTERNAL_PACKAGE")"
+          test "$GITHUB_WORKSPACE" != "$(realpath -m "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
+
+      - name: Train, calibrate and evaluate all eight heads with the external package
+        run: node 3/scripts/train-narrative-neural-multitask.mjs
+
+      - name: Remove temporary external training package
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "${COMPRENSION30_EXTERNAL_PACKAGE:-}" ] && [ -f "$COMPRENSION30_EXTERNAL_PACKAGE" ]; then
+            rm -f -- "$COMPRENSION30_EXTERNAL_PACKAGE"
+          fi
+
+      - name: Record privacy-safe completion metadata
+        if: always()
+        shell: bash
+        run: |
+          echo "## COMPRENSIÓN-30 private external training" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Private runner: configured label `comprension30-private`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- External text: never uploaded as a workflow artifact" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Checkpoints and detailed report: private directory outside the repository" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Temporary external package: cleanup attempted" >> "$GITHUB_STEP_SUMMARY"

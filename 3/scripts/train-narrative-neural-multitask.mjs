@@ -156,6 +156,10 @@ for(const example of externalExamples){
         layer:layer.layer,licenseId:layer.licenseId,
         attributionRequired:layer.attributionRequired===true,
         shareAlikeRequired:layer.shareAlikeRequired===true,
+        evidenceUrl:layer.evidenceUrl??null,
+        rightsReviewEvidenceUrl:layer.rightsReview?.evidenceUrl??null,
+        platformEvidenceUrl:layer.platformVerification?.evidenceUrl??null,
+        ownershipEvidenceUrl:layer.ownershipAttestation?.evidenceUrl??null,
         evidenceVerified:layer.platformVerification?.status==="exact-match" ||
           layer.rightsReview?.status==="approved" || layer.ownershipAttestation?.status==="project-owned"
       })),

@@ -112,28 +112,30 @@ test("rejects synthetic data, non-independent annotators, duplicate documents an
   }]), /test\/evaluation/u);
 });
 
-test("supports multiple tasks from one complete narrative and stable rater axes", () => {
+test("measures all eight tasks within one complete narrative and stabilizes reviewer axes", () => {
   const engine = trainedEngine();
-  const records = [
-    {
-      documentId: "same-complete-narrative",
-      example: example("gold-story-event", "event", "class-a", "test", "gold-story-work"),
-      annotations: annotationPair("class-a", "class-a")
-    },
-    {
-      documentId: "same-complete-narrative",
-      example: example("gold-story-character", "character", "class-a", "test", "gold-story-work"),
-      annotations: [
-        { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a" },
-        { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a" }
-      ]
-    }
-  ];
+  const records = NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task => ({
+    documentId: "same-complete-narrative",
+    example: example("gold-story-" + task, task, "class-a", "test", "gold-story-work"),
+    annotations: annotationPair("class-a", "class-a")
+  }));
+  records.push({
+    documentId: "same-complete-narrative",
+    example: example("gold-story-event-second-span", "event", "class-a", "test", "gold-story-work"),
+    annotations: [
+      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a" },
+      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a" }
+    ]
+  });
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
-  assert.equal(report.acceptedRecords, 2);
-  assert.equal(report.engineMetrics.examples, 2);
+  assert.equal(report.acceptedRecords, 9);
+  assert.equal(report.engineMetrics.examples, 9);
   assert.equal(report.agreementByTask.event.observedAgreement, 1);
-  assert.equal(report.agreementByTask.character.observedAgreement, 1);
+  assert.equal(report.narrativeCoverage.documents, 1);
+  assert.equal(report.narrativeCoverage.completeDocuments, 1);
+  assert.equal(report.narrativeCoverage.incompleteDocuments, 0);
+  assert.equal(report.narrativeCoverage.byDocument["same-complete-narrative"].complete, true);
+  assert.deepEqual(report.narrativeCoverage.byDocument["same-complete-narrative"].missingTasks, []);
 });
 
 test("requires a third human adjudicator and forbids inventing an unannotated label", () => {

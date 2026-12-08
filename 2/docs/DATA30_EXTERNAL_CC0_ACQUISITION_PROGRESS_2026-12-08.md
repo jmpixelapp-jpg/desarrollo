@@ -93,3 +93,33 @@ Este resultado no se atribuye a `main` ni se modificó esa rama. Se registra com
 ## 7. Integridad y separación
 
 Los corpus externos permanecen separados del inventario de originales DATA-30, de escritos humanos propios, de escritos asistidos por IA y de datos sintéticos. Ninguna ejecución de adquisición cambia automáticamente gates ni cobertura de comprensión. No versionar textos externos brutos, extractos ni paquetes privados.
+
+
+## 7. Revalidación de integración y entrenamiento paralelo — 2026-12-08 04:38 UTC
+
+### Corrección de contrato de Área 2
+Se corrigió el texto de rechazo para snapshots Tatoeba históricos/sin fecha válida, conservando el requisito de snapshot CC0 fresco desde 2026-12-08 y sin admitir artefactos históricos. PR [#527](https://github.com/jmpixelapp-jpg/desarrollo/pull/527), squash commit `7d436b994e1bc0ee450ae113a8cabcbc22f9041b).
+
+Antes de integrar la corrección se ejecutaron sobre su HEAD las dos validaciones:
+- [Cross-area contract integration — SUCCESS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47987549279): builds, suites unitarias de Áreas 1/2/3, auditoría QA y pruebas integradas.
+- [Area 2→3 narrative integration — SUCCESS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47987549300): builds, auditorías de intake, suites de Área 2/3 y pruebas integradas.
+
+### RUNTIME-30: entrenamiento multilingüe propio en curso
+La allowlist `1/data/external-corpus/authorized-literature-sources-v1.json` contiene 141 fuentes individualizadas distribuidas en los 30 idiomas base. El workflow [RUNTIME-30 run 47986783816](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47986783816) pasó instalación, compilación, validación de allowlist y creación del directorio privado; la adquisición y entrenamiento continúa en ejecución.
+
+Este flujo entrena motores estadístico, neuronal propio de predicción de siguiente grafema y perfiles especialistas con obras de la allowlist, con salida privada y limpieza de textos/OCR. **No declarar finalizado hasta que el job termine con SUCCESS y su informe agregado confirme las fuentes/idiomas/modelos realmente entrenados.** RUNTIME-30 (Área 1) no equivale a COMPRENSIÓN-30 narrativo (Área 3).
+
+### COMPRENSIÓN-30 narrativo: estado separado
+El contrato de handoff DATA-148 continúa exigiendo paquete real privado, revisión humana independiente de derechos/privacidad por obra y capa, identidad canónica, continuidad, particiones sin fuga por obra y al menos dos obras canónicas con ejemplos train y test. El workflow privado además requiere runner `comprension30-private` y rutas privadas configuradas. Los tests de TextGrid/CoNSSA y de integración usan fixtures sintéticos y solo prueban el adaptador; no son entrenamiento narrativo externo.
+
+Las PR [#506](https://github.com/jmpixelapp-jpg/desarrollo/pull/506) y [#511](https://github.com/jmpixelapp-jpg/desarrollo/pull/511) siguen en borrador y no deben considerarse incorporadas a main. La primera está apilada sobre la rama de paquete externo; la segunda prepara integración a main. No modificar ramas de otros colaboradores.
+
+### MASSIVE 1.1
+El issue [#526](https://github.com/jmpixelapp-jpg/desarrollo/issues/526) registra 29 coincidencias exactas de locale entre 97 tags del proyecto y los 52 locales de MASSIVE. Es candidato solo para intención/slots. Revisión por capas y admisión jurídica pendientes; no descargado ni entrenado.
+
+### Próximos pasos priorizados
+1. Esperar y auditar el resultado final de RUNTIME-30 run 47986783816; corregir cualquier error real sin relajar validaciones.
+2. Ejecutar el lote Common Voice CC0 más pequeño tras configurar `MDC_API_KEY` en Actions y aceptar los términos MDC; no pegar credenciales en chat.
+3. Cerrar el handoff DATA-148 con dos o más obras narrativas independientes revisadas por capa y activar el runner privado de COMPRENSIÓN-30.
+4. Mantener MASSIVE como candidato hasta resolver licencias del corpus fuente, localización, anotaciones y atribución.
+5. Medir por idioma/tag exacto; no convertir disponibilidad de catálogo ni cobertura base en cobertura regional demostrada.

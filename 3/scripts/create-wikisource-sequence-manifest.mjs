@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
+import { extractNarrativeSpans } from "./prepare-narrative-neural-external-package.mjs";
 import { readFile, writeFile, mkdir, realpath, lstat, chmod } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -15,6 +17,11 @@ function resolvePrivateRoot(value) {
 const PRIVACY_METHOD = "assistant-ai-privacy-evidence-review";
 const PRIVACY_ASSURANCE = "assistant-ai-reviewed-not-human-or-legal-certification";
 const ALLOWED_TRANSCRIPTION_LICENSES = new Set(["cc-by-sa-3.0", "cc-by-sa-4.0"]);
+const TASKS = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+const EXTERNAL_CALIBRATION_MIN_CLASS_SUPPORT = 10;
+const EXTERNAL_CALIBRATION_MAX_WORKS = 15;
+const EXTERNAL_TRAIN_MIN_WORKS = 15;
+const EXTERNAL_CAP_PER_WORK_TASK = 24;
 
 function fail(message) { throw new TypeError("COMPRENSIÓN-30 Wikisource sequence manifest: " + message); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
@@ -203,6 +210,86 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     });
   }
   if (datasetVersions.size !== 1) fail("los registros pertenecen a más de una versión de DATA-148.");
+
+  // Reserve whole works for calibration, never chapters/spans from a training work.
+  // Counts mirror the adapter's 24-example per-work/task cap.
+  const workSignalSummaries = [...workGroups.values()].map(group => {
+    const spans = group.records.flatMap(record => extractNarrativeSpans(record.text));
+    const byTask = Object.fromEntries(TASKS.map(task => {
+      const present = spans.filter(span => hasNarrativeWeakSignal(task, span.text)).length;
+      const absent = spans.length - present;
+      let presentQuota = Math.min(present, Math.ceil(EXTERNAL_CAP_PER_WORK_TASK / 2));
+      let absentQuota = Math.min(absent, EXTERNAL_CAP_PER_WORK_TASK - presentQuota);
+      let remaining = EXTERNAL_CAP_PER_WORK_TASK - presentQuota - absentQuota;
+      if (remaining > 0) {
+        const addPresent = Math.min(present - presentQuota, remaining);
+        presentQuota += addPresent;
+        remaining -= addPresent;
+      }
+      if (remaining > 0) absentQuota += Math.min(absent - absentQuota, remaining);
+      return [task, { present: presentQuota, absent: absentQuota }];
+    }));
+    return { workId: group.workId, baseLanguage: group.baseLanguage, byTask };
+  });
+  const totalAvailableByTask = Object.fromEntries(TASKS.map(task => [task, {
+    present: workSignalSummaries.reduce((sum, work) => sum + work.byTask[task].present, 0),
+    absent: workSignalSummaries.reduce((sum, work) => sum + work.byTask[task].absent, 0)
+  }]));
+  const canCalibrateExternally = TASKS.every(task =>
+    totalAvailableByTask[task].present >= EXTERNAL_CALIBRATION_MIN_CLASS_SUPPORT &&
+    totalAvailableByTask[task].absent >= EXTERNAL_CALIBRATION_MIN_CLASS_SUPPORT
+  );
+  const calibrationTargets = Object.fromEntries(TASKS.map(task => [task, {
+    present: canCalibrateExternally ? EXTERNAL_CALIBRATION_MIN_CLASS_SUPPORT : 0,
+    absent: canCalibrateExternally ? EXTERNAL_CALIBRATION_MIN_CLASS_SUPPORT : 0
+  }]));
+  const selectedCalibrationWorks = new Set();
+  const selectedCalibrationSupport = Object.fromEntries(TASKS.map(task => [task, { present: 0, absent: 0 }]));
+  const maximumCalibrationWorks = Math.min(EXTERNAL_CALIBRATION_MAX_WORKS, workSignalSummaries.length - EXTERNAL_TRAIN_MIN_WORKS);
+  while (canCalibrateExternally && TASKS.some(task =>
+    selectedCalibrationSupport[task].present < calibrationTargets[task].present ||
+    selectedCalibrationSupport[task].absent < calibrationTargets[task].absent
+  )) {
+    if (selectedCalibrationWorks.size >= maximumCalibrationWorks) {
+      fail("no se pueden reservar obras completas con soporte positivo/negativo suficiente para calibración externa sin reducir demasiado el entrenamiento.");
+    }
+    let best;
+    let bestScore = -1;
+    for (const work of workSignalSummaries) {
+      if (selectedCalibrationWorks.has(work.workId)) continue;
+      let score = 0;
+      for (const task of TASKS) {
+        for (const label of ["present", "absent"]) {
+          const deficit = calibrationTargets[task][label] - selectedCalibrationSupport[task][label];
+          if (deficit > 0) {
+            score += Math.min(deficit, work.byTask[task][label]) /
+              calibrationTargets[task][label] / Math.sqrt(Math.max(1, totalAvailableByTask[task][label]));
+          }
+        }
+      }
+      const tie = Number.parseInt(sha256(work.workId).slice(0, 12), 16);
+      if (!best || score > bestScore + 1e-12 || (Math.abs(score - bestScore) <= 1e-12 && tie < best.tie)) {
+        best = { workId: work.workId, byTask: work.byTask, tie };
+        bestScore = score;
+      }
+    }
+    if (!best || bestScore <= 0) fail("no hay obras adicionales con señales débiles para completar la calibración externa.");
+    selectedCalibrationWorks.add(best.workId);
+    for (const task of TASKS) for (const label of ["present", "absent"]) {
+      selectedCalibrationSupport[task][label] += best.byTask[task][label];
+    }
+  }
+  for (const assignment of assignments) {
+    if (selectedCalibrationWorks.has(assignment.workId)) assignment.split = "calibration";
+  }
+  const calibrationSupport = Object.freeze({
+    status: canCalibrateExternally ? "work-disjoint-calibration-support-ready" : "insufficient-external-label-support; keep-all-works-train",
+    minimumPerTaskAndClass: EXTERNAL_CALIBRATION_MIN_CLASS_SUPPORT,
+    calibrationWorkCount: selectedCalibrationWorks.size,
+    trainWorkCount: workGroups.size - selectedCalibrationWorks.size,
+    examplesByTaskAndClass: selectedCalibrationSupport,
+    availableExamplesByTaskAndClass: totalAvailableByTask
+  });
   const privacyReviews = [...workGroups.values()].map(group => {
     const redactions = group.records.reduce((summary, record) => {
       const item = record.contactRedactions ?? {};
@@ -235,7 +322,8 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     retrievedAt: retrievedDate,
     records: Object.freeze(assignments),
     privacyReviews: Object.freeze(privacyReviews),
-    policy: "train-only auxiliary examples; chapters from the same work share continuity; DATA-77 remains a separate weak-label project evaluation split",
+    policy: "whole works are assigned to disjoint train or calibration partitions; no external test is used; DATA-77 remains the separate project evaluation split",
+    calibrationSupport,
     annotationStatus: "project-generated-weak-labels-not-human-gold"
   });
 }
@@ -265,8 +353,11 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     sourceRecords: records.length,
     works: manifest.privacyReviews.length,
     languages: [...new Set(records.map(record => record.baseLanguage))].sort(),
-    assignmentsBySplit: { train: manifest.records.length, calibration: 0, test: 0 },
-    worksBySplit: { train: manifest.privacyReviews.length, calibration: 0, test: 0 },
+    assignmentsBySplit: manifest.records.reduce((counts, assignment) => { counts[assignment.split] += 1; return counts; }, { train: 0, calibration: 0, test: 0 }),
+    worksBySplit: [...new Set(manifest.records.map(assignment => assignment.workId + "/" + assignment.split))].reduce((counts, value) => { counts[value.slice(value.lastIndexOf("/") + 1)] += 1; return counts; }, { train: 0, calibration: 0, test: 0 }),
+    calibrationSupport: manifest.calibrationSupport,
+    calibrationPositiveExamplesByTask: Object.fromEntries(TASKS.map(task => [task, manifest.calibrationSupport.examplesByTaskAndClass[task].present])),
+    calibrationNegativeExamplesByTask: Object.fromEntries(TASKS.map(task => [task, manifest.calibrationSupport.examplesByTaskAndClass[task].absent])),
     privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0, redactions: contactRedactions },
     annotationStatus: manifest.annotationStatus,
     rawTextIncluded: false

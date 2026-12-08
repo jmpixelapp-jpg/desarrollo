@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-08-multilingual-wikisource-9-pages",
+  "datasetVersion": "2026-12-08-multilingual-wikisource-10-pages",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -219,6 +219,30 @@
       },
       "expectedPageId": 1569,
       "expectedRevisionId": 164923,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "vi",
+      "languageTag": "vi",
+      "sourceEdition": "vi",
+      "pageTitle": "Truyện Kiều (bản Duy Minh Thị 1872)",
+      "title": "Truyện Kiều (bản Duy Minh Thị 1872)",
+      "creator": "Nguyễn Du",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u_(b%E1%BA%A3n_Duy_Minh_Th%E1%BB%8B_1872)",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The exact Vietnamese Wikisource page identifies Truyện Kiều (bản Duy Minh Thị 1872), an 1872 edition, and its author Nguyễn Du. The Wikisource author authority page identifies Nguyễn Du as 1766–1820. Under Brazil Law 9.610/1998 Article 41, economic rights last 70 years counted from 1 January following the author's death; for death in 1820, the term expired 31 December 1890 and the underlying work entered the Brazilian public domain on 1 January 1891. The MediaWiki metadata discovery pins page 21488, revision 95521, and confirms the transcription layer as CC BY-SA 4.0. Attribution and share-alike obligations are preserved. This is assistant-AI evidence review, not independent human review or legal certification.",
+        "reviewBasis": "Assistant-AI evidence review for the exact Vietnamese 1872 Duy Minh Thi edition. The exact Wikisource work page identifies the edition and title; the Wikisource author page gives Nguyễn Du's lifespan as 1766–1820. Brazil Law 9.610/1998 Article 41 counts 70 years from 1 January following death, so the economic-rights term expired 31 December 1890 and the underlying work is public domain in Brazil from 1 January 1891. The metadata-only MediaWiki discovery pins pageId 21488 and revisionId 95521 and confirms CC BY-SA 4.0 for the transcription. The training pipeline must retain the attribution and share-alike layer. No translation or co-author is identified in the selected page. This is assistant-AI evidence review, not independent human review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 21488,
+      "expectedRevisionId": 95521,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]

@@ -13,6 +13,8 @@ export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
+/** Recall-aware threshold selection: F2 weights positive-class recall above precision. */
+export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
@@ -111,6 +113,74 @@ export interface NarrativeNeuralSequenceTaskMetrics extends Metrics {
   readonly balancedAccuracy: number;
   readonly byLabel: Readonly<Record<string, NarrativeNeuralSequenceClassMetrics>>;
 }
+export interface NarrativeNeuralCalibrationScore {
+  readonly probability: number;
+  readonly positive: boolean;
+}
+
+/**
+ * Selects a binary decision threshold from calibration-only scores.
+ * F2 gives positive-class recall more influence than precision; macro-F1 and
+ * balanced accuracy keep the negative class visible in the same objective.
+ */
+export function selectNarrativeNeuralRecallAwareThreshold(
+  rows: readonly NarrativeNeuralCalibrationScore[]
+): number {
+  invariant(Array.isArray(rows) && rows.length > 0, "Calibración de umbral vacía.");
+  for (const row of rows) {
+    invariant(row && Number.isFinite(row.probability) && row.probability >= 0 &&
+      row.probability <= 1 && typeof row.positive === "boolean",
+      "Puntuación de calibración inválida.");
+  }
+  const positives = rows.filter(row => row.positive).length;
+  const negatives = rows.length - positives;
+  if (positives === 0 || negatives === 0) return 0.5;
+
+  let bestThreshold = 0.5;
+  let bestScore = -1;
+  let bestRecall = -1;
+  let bestBalanced = -1;
+  const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
+  for (let step = 1; step <= 99; step += 1) {
+    const threshold = step / 100;
+    let tp = 0, fp = 0, tn = 0, fn = 0;
+    for (const row of rows) {
+      const predictedPositive = row.probability >= threshold;
+      if (row.positive && predictedPositive) tp += 1;
+      else if (row.positive) fn += 1;
+      else if (predictedPositive) fp += 1;
+      else tn += 1;
+    }
+    const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
+    const recallPositive = tp + fn ? tp / (tp + fn) : 0;
+    const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
+    const recallNegative = tn + fp ? tn / (tn + fp) : 0;
+    const f1Positive = precisionPositive + recallPositive
+      ? 2 * precisionPositive * recallPositive / (precisionPositive + recallPositive) : 0;
+    const f1Negative = precisionNegative + recallNegative
+      ? 2 * precisionNegative * recallNegative / (precisionNegative + recallNegative) : 0;
+    const f2Positive = precisionPositive + recallPositive
+      ? (1 + betaSquared) * precisionPositive * recallPositive /
+        (betaSquared * precisionPositive + recallPositive) : 0;
+    const macroF1 = (f1Positive + f1Negative) / 2;
+    const balancedAccuracy = (recallPositive + recallNegative) / 2;
+    const score = f2Positive + macroF1 + balancedAccuracy;
+    if (score > bestScore + 1e-12 ||
+        (Math.abs(score - bestScore) <= 1e-12 && recallPositive > bestRecall + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          balancedAccuracy > bestBalanced + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
+          Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
+      bestScore = score;
+      bestRecall = recallPositive;
+      bestBalanced = balancedAccuracy;
+      bestThreshold = threshold;
+    }
+  }
+  return bestThreshold;
+}
+
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
 }
@@ -732,40 +802,8 @@ export class NarrativeNeuralSequenceEngine {
         thresholds[task] = 0.5;
         continue;
       }
-      let bestThreshold = 0.5;
-      let bestScore = -1;
-      let bestBalanced = -1;
-      for (let step = 1; step <= 99; step += 1) {
-        const threshold = step / 100;
-        let tp = 0, fp = 0, tn = 0, fn = 0;
-        for (const row of rows) {
-          const predictedPositive = row.probability >= threshold;
-          if (row.positive && predictedPositive) tp += 1;
-          else if (row.positive) fn += 1;
-          else if (predictedPositive) fp += 1;
-          else tn += 1;
-        }
-        const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
-        const recallPositive = tp + fn ? tp / (tp + fn) : 0;
-        const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
-        const recallNegative = tn + fp ? tn / (tn + fp) : 0;
-        const f1Positive = precisionPositive + recallPositive
-          ? 2 * precisionPositive * recallPositive / (precisionPositive + recallPositive) : 0;
-        const f1Negative = precisionNegative + recallNegative
-          ? 2 * precisionNegative * recallNegative / (precisionNegative + recallNegative) : 0;
-        const macroF1 = (f1Positive + f1Negative) / 2;
-        const balancedAccuracy = (recallPositive + recallNegative) / 2;
-        const score = macroF1 + balancedAccuracy;
-        if (score > bestScore + 1e-12 ||
-            (Math.abs(score - bestScore) <= 1e-12 && balancedAccuracy > bestBalanced + 1e-12) ||
-            (Math.abs(score - bestScore) <= 1e-12 && Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-              Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
-          bestScore = score;
-          bestBalanced = balancedAccuracy;
-          bestThreshold = threshold;
-        }
-      }
-      thresholds[task] = bestThreshold;
+      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
+
     }
     return new NarrativeNeuralSequenceEngine({
       ...this.#artifact,

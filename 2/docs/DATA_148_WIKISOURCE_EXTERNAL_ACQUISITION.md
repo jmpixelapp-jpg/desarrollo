@@ -146,3 +146,21 @@ Cobertura inicial prevista por esta obra: un documento español base. No demuest
 4. Se mantiene la salida privada y la publicación agregada únicamente.
 
 **Siguiente paso:** ampliar el manifiesto con otras obras de los idiomas de menor cobertura, cada una con evidencia de derechos, edición, idioma, licencia y revisión exacta; no inferir tags regionales.
+
+
+## Corrección de integración de revisión IA — 2026-12-08
+
+Se detectó una incompatibilidad entre DATA-148 y el adaptador de entrenamiento de COMPRENSIÓN-30: el manifiesto y el importador de Área 2 admitían revisión asistida por IA, pero el adaptador de Área 3 todavía exigía una revisión humana para derechos y privacidad, y además etiquetaba la revisión resultante como humana. Esto impedía alimentar el motor con las revisiones que el propietario autorizó que realizara el asistente.
+
+Se prepara el PR #544 para corregir el contrato sin rebajar las comprobaciones:
+
+- Derechos por obra: assistant-ai-evidence-review, revisor assistant-ai, evidencia HTTPS, jurisdicción, razonamiento extenso, confianza high y assurance explícita assistant-ai-reviewed-not-human-or-legal-certification.
+- Privacidad por obra: revisión IA independiente y explícita con evidencia, razonamiento y confianza alta; se conserva además el filtro automático de correo/teléfono.
+- Tags regionales: solo se admiten con assistant-ai-locale-evidence-review exacta para el tag solicitado, evidencia de edición y assurance assistant-ai-locale-reviewed-not-human-native-speaker-certification; nunca se declara certificación de hablante nativo.
+- Los paquetes generados identifican correctamente la revisión como asistida por IA y no como humana.
+
+La revisión de la edición de Cervantes se fundamenta ahora para Brasil: el Portal de Archivos Españoles del Ministerio de Cultura identifica a Miguel de Cervantes (1547–1616) y su autoría de Don Quijote; el artículo 41 de la Ley brasileña 9.610/1998 fija el plazo patrimonial en 70 años contados desde el 1 de enero siguiente al fallecimiento. La obra subyacente queda marcada como dominio público en Brasil. La transcripción concreta de Wikisource continúa separada bajo CC BY-SA 4.0, con atribución y condiciones preservadas. La revisión asistida por IA no es una certificación jurídica.
+
+**Validación pendiente:** PR #544 debe superar CI y pruebas de Área 3 antes de integrarse. La ejecución de entrenamiento narrativo sigue pendiente de suficientes obras y capítulos distintos para mantener particiones por obra sin fuga; no se usará un solo texto como sustituto de diversidad narrativa.
+
+Fuentes de derechos: Ley 9.610/1998, art. 41, https://www.planalto.gov.br/ccivil_03/leis/l9610.htm; Portal de Archivos Españoles, ficha de Cervantes, https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/117180.

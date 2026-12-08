@@ -1,0 +1,45 @@
+name: DATA-30 — Common Voice v27 public locale catalog discovery
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2/scripts/discover-common-voice-v27-locales.mjs"
+      - "2/tests/discover-common-voice-v27-locales.test.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-common-voice-v27-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-common-voice-v27-catalog
+  cancel-in-progress: false
+
+jobs:
+  discover-public-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install Area 2 dependencies
+        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+      - name: Run focused catalog-discovery regression tests
+        run: node --test 2/tests/discover-common-voice-v27-locales.test.mjs
+      - name: Discover public CC0 v27.0 locale metadata
+        run: |
+          mkdir -p 2/.private-training-corpus/catalog-discovery
+          node 2/scripts/discover-common-voice-v27-locales.mjs > 2/.private-training-corpus/catalog-discovery/common-voice-v27-catalog.json
+      - name: Publish metadata-only catalog report
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-common-voice-v27-public-catalog
+          path: 2/.private-training-corpus/catalog-discovery/common-voice-v27-catalog.json
+          if-no-files-found: error
+          retention-days: 30

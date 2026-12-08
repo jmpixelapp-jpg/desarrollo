@@ -348,7 +348,8 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads,
+      classLossWeights: artifact.training.classLossWeights
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -579,6 +580,15 @@ export class NarrativeNeuralSequenceEngine {
         new Set(head.labels).size===head.labels.length&&Array.isArray(head.weights)&&head.weights.length===head.labels.length&&
         head.weights.every(r=>r.length===h&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
         "Cabeza neuronal secuencial inválida.");
+    }
+    invariant(artifact.training.classLossWeights && typeof artifact.training.classLossWeights === "object",
+      "Pesos de clase ausentes en el checkpoint.");
+    for(const [task,head] of Object.entries(artifact.heads)){
+      for(const label of head.labels){
+        const weight=artifact.training.classLossWeights[task+":"+label];
+        invariant(Number.isFinite(weight)&&weight>0,
+          "Peso de clase ausente o inválido en checkpoint: "+task+":"+label);
+      }
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }

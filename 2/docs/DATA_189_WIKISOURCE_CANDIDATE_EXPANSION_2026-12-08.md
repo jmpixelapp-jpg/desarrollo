@@ -39,6 +39,9 @@
 ## Corrección durante el descubrimiento
 
 La primera ejecución de DATA-148 validó las salvaguardas y resolvió los candidatos anteriores a chino, pero se detuvo al consultar la página china porque el catálogo usaba caracteres simplificados donde el título canónico de Wikisource utiliza caracteres tradicionales. Se corrigió `pageTitle` a `紅樓夢（程甲本）` y se conservó la URL de evidencia. No se descargó texto ni se autorizó entrenamiento durante el intento fallido; la consulta de metadatos se vuelve a ejecutar con el título exacto.
+## Revisión de licencia italiana
+
+El informe inicial detectó una diferencia en `I promessi sposi (1840)`: el endpoint REST genérico devuelve la licencia por defecto del wiki (`CC-BY-SA-4.0`), mientras que los metadatos Dublin Core de la página declaran explícitamente `CC BY-SA 3.0` y GFDL. Se comprobó la declaración de página y se incorporaron `declaredTranscriptionLicenseId` y `licenseEvidenceUrl` al candidato. El descubridor ahora conserva por separado `pageDeclaredTranscriptionLicenseId` y `siteDefaultTranscriptionLicenseId`; no interpreta la licencia por defecto del sitio como licencia específica de la obra. La atribución/share-alike CC BY-SA 3.0 sigue siendo obligatoria y la revisión final de derechos permanece pendiente.
 ## Tratamiento de derechos y licencias
 
 Todos los registros nuevos permanecen en `candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review`. La inclusión en el catálogo no equivale a autorización de descarga ni de entrenamiento.

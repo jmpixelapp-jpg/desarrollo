@@ -598,7 +598,7 @@ test("balances minority labels within each recurrent task without changing each 
 });
 
 
-test("caps extreme minority-class weights at 12:1 and preserves mean-one normalization",()=>{
+test("caps extreme minority-class weights at 50:1 and preserves mean-one normalization",()=>{
   const majority=train.find(item=>item.task==="causal"&&item.label==="class-a");
   const imbalanced=[...train,...Array.from({length:80},(_,index)=>({
     ...majority,id:"extra-causal-majority-"+index,
@@ -611,7 +611,7 @@ test("caps extreme minority-class weights at 12:1 and preserves mean-one normali
   const weights=artifact.training.classLossWeights;
   const ratio=weights["causal:class-a"]/weights["causal:class-b"];
   assert.ok(ratio<=NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO+1e-10);
-  assert.equal(artifact.training.classLossWeightMaxRatio,12);
+  assert.equal(artifact.training.classLossWeightMaxRatio,50);
   const counts=artifact.training.labelCounts;
   const mean=(counts["causal:class-a"]*weights["causal:class-a"]+
     counts["causal:class-b"]*weights["causal:class-b"])/artifact.training.taskCounts.causal;

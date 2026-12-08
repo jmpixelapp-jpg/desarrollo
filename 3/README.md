@@ -67,6 +67,13 @@ La muestra LitBank centralizada en 2/data/external-litbank/ y los informes de ev
 
 Los resultados de workflows, decisiones de permisos y planes con fecha describen la ejecución o interpretación vigente en ese momento. Cuando una regla haya sido reemplazada, debe quedar rotulada como histórica/supersedida y no presentarse como instrucción operativa actual. Se conserva el registro factual de lo que ocurrió; no se reescriben retrospectivamente resultados de CI ni se atribuyen operaciones de corpus que no estén acreditadas.
 
-## External corpus policy — strict owner allowlist
+## External corpus policy — per-source authorization and rights review
 
-The LitBank (CC-BY-4.0) and StorySparkQA (MIT) adapters are retained only as historical, quarantined code. They are **not authorized for acquisition, evaluation, validation, training, import, or product use** under the current owner grant. Their tests verify that the policy guard rejects access before reading any dataset files. Only the exact 30-source CC0/public-domain allowlist may enter the dedicated RUNTIME-30 training path. A future change in this policy requires an explicit owner authorization and a separately reviewed source/license record; it must not be inferred from the presence of old files or tests.
+The Area 3 policy in [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md) implements the owner's explicit authorization for COMPRENSIÓN-30 to acquire, privately store, process, train and evaluate with external text when each source, work, edition, annotation layer and intended operation passes its own rights, license, privacy and provenance checks. This permission is not the RUNTIME-30 allowlist and does not make every source name automatically admissible.
+
+Current narrowly scoped admissions:
+- **LitBank:** only the pinned release and exact work *Alice's Adventures in Wonderland*, chapter 1, through the per-work manifest in `2/data/external-litbank/manifest.json`. Text and annotations are CC BY 4.0; the underlying work has a separate public-domain review for Brazil and the United States. The 298 mapped examples are train-only. No other LitBank work is automatically admitted.
+- **Wikisource DATA-148:** candidate pages are admitted only after exact page/revision pins, per-work underlying-work review, transcription-license verification, privacy screening, attribution and CC BY-SA obligations pass. AI-assisted evidence review is not human or legal certification. The five-page package is auxiliary train-only supervision, never gold.
+- **StorySparkQA:** remains blocked until its exact release, text rights, annotation rights, privacy and intended operations have separately passed review.
+
+The former blanket LitBank quarantine note is superseded only for the exact LitBank work/release above; historical quarantine of unrelated files and any unreviewed source/work remains in force. RUNTIME-30 retains its own CC0/public-domain-only pipeline restrictions. Never infer approval from a dataset name, a repository license alone, or the existence of adapter code.

@@ -94,8 +94,7 @@ async function main(){
     if(!target||typeof item!=="string"||!/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/u.test(item)||
        typeof label!=="string"||!label.trim()||typeof rawTag!=="string")continue;
     const seen=perTagCounts.get(target.languageTag)??0;if(seen>=MAX_LABELS_PER_EXACT_TAG)continue;perTagCounts.set(target.languageTag,seen+1);
-    const description=binding.description?.value;
-    const inputText=(label+(typeof description==="string"&&description.trim()?" — "+description:"")).slice(0,1200);
+    const inputText=label.slice(0,1200);
     const split=splitForEntity(item),documentId=item.split("/").at(-1);
     const digest=hash(target.languageTag+"\u0000"+inputText);
     const labels=classificationTargets(target);

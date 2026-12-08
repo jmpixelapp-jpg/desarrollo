@@ -213,7 +213,12 @@
         "reviewedAt": "2026-12-08",
         "method": "Historical published literary text; no living-person data expected; downstream contact-details screen remains mandatory.",
         "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
-      }
+      },
+      "expectedSourceNoteContains": [
+        "chapter headings corrected",
+        "page numbers removed",
+        "text otherwise unchanged"
+      ]
     },
     {
       "workId": "mcm-pt-bernardo-isaura-1875",
@@ -390,7 +395,13 @@
         "reviewedAt": "2026-12-08",
         "method": "Historical published literary text; no living-person data expected; downstream contact-details screen remains mandatory.",
         "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
-      }
+      },
+      "expectedSourceNoteContains": [
+        "Gutenberg transcription",
+        "upstream transcriber notes omitted",
+        "chapter lines promoted to headings",
+        "index/front matter removed"
+      ]
     },
     {
       "workId": "mcm-pt-jose-iracema-1865",
@@ -567,7 +578,11 @@
         "reviewedAt": "2026-12-08",
         "method": "Historical published literary text; no living-person data expected; downstream contact-details screen remains mandatory.",
         "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
-      }
+      },
+      "expectedYearNoteContains": [
+        "1890 Lisbon printing",
+        "biographical notice retained"
+      ]
     }
   ]
 }

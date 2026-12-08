@@ -148,7 +148,7 @@ def main():
         parser.error("--batch-size must be between 1 and 8192")
     manifest = audit_parquet(args.parquet, args.expected_sha256, args.dataset_revision, args.batch_size)
     args.manifest_out.parent.mkdir(parents=True, exist_ok=True)
-    args.manifest_out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.manifest_out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in manifest.items() if k != "documents"}, ensure_ascii=False))
 
 

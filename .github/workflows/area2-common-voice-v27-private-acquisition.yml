@@ -34,11 +34,57 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.13"
-      - name: Install Area 2 dependencies
-        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+      - name: Install Area 2 and Area 3 dependencies
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm install --prefix 3 --no-package-lock --no-audit --no-fund
+      - name: Build Folder 3 contracts
+        run: npm run build --prefix 3
       - name: Run private CC0 text-only acquisition and auxiliary training
+        id: acquire
         run: node 2/scripts/acquire-common-voice-v27-private-batch.mjs --tags "$TARGET_TAGS" --run-id "$RUN_ID"
-      - name: Publish derived report and model only
+      - name: Train autoregressive neural character model on DATA-77 plus Common Voice CC0
+        id: train_neural
+        if: ${{ always() && steps.acquire.outcome == 'success' }}
+        env:
+          COMPRENSION30_COMMON_VOICE_PREPARED: 2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/prepared-training.jsonl
+          COMPRENSION30_COMMON_VOICE_REPORT: 2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/preparation-report.json
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-common-voice-neural-artifacts
+        run: node 2/scripts/train-neural-character-language-model.mjs
+      - name: Verify Common Voice neural training and privacy-safe report
+        if: ${{ always() && steps.train_neural.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-common-voice-neural-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
+          const metadata = report.commonVoiceMetadata;
+          if (report.modelVersion !== "0.3.0" || report.commonVoiceTrainingDocuments <= 0 ||
+              report.commonVoiceTrainingDocuments !== metadata?.acceptedDocuments ||
+              report.commonVoiceDatasetCount !== 7 || metadata?.datasetCount !== 7 ||
+              metadata?.license !== "CC0-1.0" || metadata?.sourceFiles?.length !== 7 ||
+              metadata.sourceFiles.some(source => source.license !== "CC0-1.0" || !/^[a-f0-9]{64}$/u.test(source.archiveSha256)) ||
+              !report.externalSources.includes("mozilla-common-voice") ||
+              report.trainingLanguages !== 30 || report.trainingVariants !== 97 ||
+              report.calibrationLocalePairs !== 97 || report.evaluationLocalePairs !== 97 ||
+              report.generationChecks?.length !== 30 || report.generationChecks.some(item => !item.trained || !item.generated) ||
+              report.rawTextPublished !== false || report.humanGold !== false || report.productionEligible !== false) {
+            throw new Error("Common Voice neural training failed CC0 provenance, exact locale, calibration or privacy checks.");
+          }
+          console.log(JSON.stringify({
+            modelVersion: report.modelVersion,
+            commonVoiceTrainingDocuments: report.commonVoiceTrainingDocuments,
+            importedTags: report.commonVoiceImportedTags,
+            datasetCount: report.commonVoiceDatasetCount,
+            trainingSamples: report.trainingSamples,
+            selectedHyperparameters: report.selectedHyperparameters,
+            calibrationScore: report.calibrationScore,
+            heldOut: report.evaluation,
+            generationChecks: report.generationChecks.length,
+            productionEligible: report.productionEligible
+          }, null, 2));
+          NODE
+      - name: Publish derived Common Voice report and auxiliary model only
+        if: ${{ always() && steps.acquire.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: data30-common-voice-v27-private-derived-${{ env.RUN_ID }}
@@ -47,3 +93,18 @@ jobs:
             2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/character-ngram-profiles.json
           if-no-files-found: error
           retention-days: 30
+      - name: Publish autoregressive neural model report and weights only
+        if: ${{ always() && steps.train_neural.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-common-voice-v27-autoregressive-neural-model-${{ env.RUN_ID }}
+          path: |
+            ${{ runner.temp }}/comprension30-common-voice-neural-artifacts/comprension30-neural-char-lm-report.json
+            ${{ runner.temp }}/comprension30-common-voice-neural-artifacts/comprension30-neural-char-lm.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove private Common Voice text and model artifacts
+        if: always()
+        run: |
+          rm -rf "2/.private-training-corpus/mozilla-common-voice/v27.0-$RUN_ID"
+          rm -rf "$RUNNER_TEMP/comprension30-common-voice-neural-artifacts"

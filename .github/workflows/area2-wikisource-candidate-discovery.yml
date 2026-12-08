@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: area2-wikisource-candidate-discovery-\${{ github.ref }}
+  group: area2-wikisource-candidate-discovery-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

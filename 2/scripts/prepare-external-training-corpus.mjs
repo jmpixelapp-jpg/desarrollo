@@ -751,7 +751,7 @@ export async function main(argv = process.argv.slice(2)) {
     const datasetId = args.format === "common-voice-tsv" ? "mozilla-common-voice" : "pleias-common-corpus";
     assertArea2ExternalDatasetAllowed(datasetId, "text-import");
   } else if (args.mode === "download-tatoeba-cc0") {
-    assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import");
+    assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", { datasetVersion: args.datasetVersion });
   }
   await ensurePrivateRoot();
   const catalog = await loadArea2SourceCorpusTargetCatalog();

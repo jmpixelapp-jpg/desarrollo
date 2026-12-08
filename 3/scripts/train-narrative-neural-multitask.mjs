@@ -53,6 +53,15 @@ for(const shard of shards){
 }
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
+// Preserve the pre-rebalance project-original training prior. Calibration works
+// are deliberately enriched with rare positives, so using the post-rebalance
+// training slice as a prevalence reference biases thresholds toward positives.
+// Only original DATA-77 development works are used; validation and sealed test
+// documents never influence this reference.
+const projectOriginalTrainingPrior=docs
+  .filter(doc=>doc.partition==="development")
+  .flatMap(annotateArea2OriginalWriting);
+if(projectOriginalTrainingPrior.length===0)throw new Error("DATA-77 no contiene referencia original de prevalencia para calibración.");
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
@@ -138,7 +147,7 @@ for(const config of configs){
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
     calibrationSupported,
-    training.filter(example=>example.provenance.origin==="project-original")
+    projectOriginalTrainingPrior
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
@@ -254,6 +263,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
+  calibrationPriorSource:"unrebalanced DATA-77 original development documents only; validation and test excluded",
   decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},

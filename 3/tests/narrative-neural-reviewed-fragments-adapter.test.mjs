@@ -6,7 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  buildNarrativeExternalExamplesFromReviewedFragments
+  buildNarrativeExternalExamplesFromReviewedFragments,
+  runReviewedFragmentsPreparation
 } from "../scripts/prepare-narrative-neural-reviewed-fragments.mjs";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
 

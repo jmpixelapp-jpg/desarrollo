@@ -163,7 +163,7 @@ export function validateRightsReview(review, index) {
 }
 const SOURCE_EDITION_BASE_ALIASES = Object.freeze({ nb: "no", nn: "no" });
 
-function validateVariantReview(review, languageTag, index) {
+export function validateVariantReview(review, languageTag, index) {
   const commonValid = isPlainRecord(review) && review.status === "approved" &&
     review.languageTag === languageTag &&
     safeId(review.reviewerReference) && validIsoDate(review.reviewedAt) &&

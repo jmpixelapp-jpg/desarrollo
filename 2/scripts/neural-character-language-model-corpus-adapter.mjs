@@ -32,7 +32,8 @@ export function adaptCommonVoicePreparedRecords(rows, report, targetVariantsByLa
   const selected = new Set(report.selectedTags);
   const imported = new Set(report.importedTags);
   if ([...imported].some(tag => !selected.has(tag))) fail("el recibo incluye tags no seleccionados.");
-  const verifiedByTag = new Map(verifiedLocales.filter(item => item?.release === "v27.0").map(item => [item.languageTag, item]));\n  const sources = new Map();
+  const verifiedByTag = new Map(verifiedLocales.filter(item => item?.release === "v27.0").map(item => [item.languageTag, item]));
+  const sources = new Map();
   for (const source of report.sourceFiles) {
     const verified = source ? verifiedByTag.get(source.languageTag) : null;
     if (!source || !verified || !selected.has(source.languageTag) ||

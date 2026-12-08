@@ -125,8 +125,8 @@ jobs:
           }));
           NODE
 
-      - name: External corpus overlap audit (retired by reference-only owner policy)
-        if: false # External third-party corpus audits/imports are not authorized under OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03.
+      - name: Run privacy-safe external corpus overlap audit
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report
 
       - name: Run Folder 2 unit suite

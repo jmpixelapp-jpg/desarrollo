@@ -96,3 +96,28 @@ La primera ejecución de la cabeza neuronal MLP con 333.906 ejemplos reales term
 **Corrección implementada:** ahora la extracción cuenta n-gramas a lo largo de toda la utterance, selecciona las características más frecuentes, usa 24 características, embedding de 24 dimensiones y capa oculta de 48 neuronas. Se amplía a tres épocas con selección/early stopping únicamente sobre validation; test permanece reservado y se evalúa una sola vez después de seleccionar el checkpoint. La nueva versión se identifica como `data30-massive-intent-mlp-2`.
 
 La siguiente ejecución debe demostrar una mejora real en validation y test. Si no mejora, se mantiene como experimento fallido y se continúa ajustando sin promocionarlo. El modelo sigue limitado a clasificación auxiliar de intención; no es COMPRENSIÓN-30.
+
+
+## Reentrenamiento verificado en el HEAD 2b2f093 — 2026-12-08
+
+**Ejecución:** [GitHub Actions #47991541328](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47991541328)  
+**Commit:** `2b2f093228da58a98f4111bfbc7e9501c0af4141`  
+**Resultado del job:** SUCCESS. Se ejecutaron, en el mismo runner efímero, descarga pública, preparación, entrenamiento neuronal y verificación del artefacto privado.
+
+Resultados comprobados en los logs del job:
+
+- Registros MASSIVE adquiridos: **479.109**, 29 locales exactos y 28 idiomas base.
+- JSONL preparado en staging privado: **355.117.899 bytes**.
+- SHA-256 del archivo oficial: `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.
+- Ejemplos de entrenamiento: **333.906**; validation: **58.957**; test reservado: **86.246**.
+- Modelo generado: `data30-massive-intent-mlp-2`, artefacto de **4.074.458 bytes**.
+- Validation accuracy: **0,356429**.
+- Test accuracy: **0,362672**; test macro-F1: **0,298805**.
+- Baseline de clase mayoritaria en test: accuracy **0,070276**, macro-F1 **0,002226**.
+- La verificación confirmó que test no se usó para optimización, que el modelo y el informe coinciden con las particiones, y que el modelo no almacena utterances ni identificadores de trabajadores.
+
+**Comparación con la primera ejecución:** test accuracy pasó de 0,3335 a 0,3627 y macro-F1 de 0,2087 a 0,2988. La mejora es medible frente al experimento anterior y frente al baseline mayoritario; aun así, el modelo se mantiene como clasificador auxiliar experimental de intención, no como modelo narrativo ni prueba de comprensión. No se entrenó la cabeza de slots ni las ocho tareas narrativas.
+
+**Cobertura y límites:** 29/97 tags exactos es cobertura de la fuente MASSIVE, no cobertura completa de las 97 variantes. Dos idiomas base (checo y ucraniano) no están representados por MASSIVE. No se infieren sus datos desde otros locales. Tatoeba CC0 sigue siendo una fuente auxiliar separada y sus 20 idiomas base / cero variantes regionales exactas no se suman como cobertura supervisada de intención.
+
+**Siguiente trabajo:** mejorar el clasificador auxiliar sin consultar test durante el ajuste; medir matriz de confusión y rendimiento por locale/clase; adquirir fuentes PD/CC0 con etiquetas y cobertura complementarias para los idiomas ausentes o débiles; mantener la supervisión de intención separada de la supervisión narrativa. En paralelo, continuar el contrato de alimentación narrativa solo con etiquetas respaldadas por evidencia verificable. Los textos externos y el modelo permanecen en staging/artefactos privados del runner; no versionar el corpus ni los datos de entrenamiento.

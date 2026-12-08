@@ -184,8 +184,8 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
   await mkdir(path.dirname(report), { recursive: true, mode: 0o700 });
   await chmod(path.dirname(output), 0o700);
   await chmod(path.dirname(report), 0o700);
-  await writeFile(output, JSON.stringify(manifest, null, 2) + "\\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
-  await writeFile(report, JSON.stringify(reportData, null, 2) + "\\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
+  await writeFile(output, JSON.stringify(manifest, null, 2) + "\n", null, 2) + "\\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
+  await writeFile(report, JSON.stringify(reportData, null, 2) + "\n", null, 2) + "\\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
   return Object.freeze(reportData);
 }
 
@@ -193,9 +193,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const [inputPath, outputPath, reportPath] = process.argv.slice(2);
   try {
     const result = await runCreateWikisourceSequenceManifest({ inputPath, outputPath, reportPath });
-    process.stdout.write(JSON.stringify(result) + "\\n");
-  } catch (error) {
-    process.stderr.write(String(error?.message ?? error) + "\\n");
-    process.exitCode = 1;
-  }
-}
+    process.stdout.write(JSON.stringify(result) + "\n"

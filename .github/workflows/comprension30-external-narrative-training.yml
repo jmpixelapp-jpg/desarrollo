@@ -83,15 +83,15 @@ jobs:
               page.variantReview.evidenceUrl.startsWith("https://")
             );
             return ["public-domain","cc0-1.0"].includes(workLicense) &&
-              ["cc0-1.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(transcriptionLicense) &&
+              ["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0"].includes(transcriptionLicense) &&
               assistantEvidenceReview && assistantVariantEvidenceReview;
           });
           await appendFile(process.env.GITHUB_OUTPUT, "admitted=" + (eligible ? "true" : "false") + "\n");
           console.log(JSON.stringify({
             status: eligible ? "eligible-for-source-specific-validation" : "blocked-before-download",
             pages: pages.length,
-            reason: eligible ? "all underlying works are PD/CC0 and each work/variant has explicit high-confidence assistant-AI evidence review; attribution licenses remain identified" :
-              "requires PD/CC0 underlying works, an allowed CC0/CC-BY transcription license, and complete assistant-AI per-work plus exact-variant evidence review"
+            reason: eligible ? "all underlying works are PD/CC0 and each work/variant has explicit high-confidence assistant-AI evidence review; only CC0/public-domain transcription layers are admitted for this cycle" :
+              "requires PD/CC0 underlying works, an CC0/public-domain transcription license, and complete assistant-AI per-work plus exact-variant evidence review"
           }));
           NODE
 
@@ -197,7 +197,7 @@ jobs:
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examplesBeforeCap:report.examplesBeforeCap,examples:report.examples,sampling:report.sampling,tasks:report.tasks,labels:report.labels,contactRedactions:report.privacy.contactRedactions,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
           NODE
 
-      - name: Train the integrated own RNN with DATA-77 plus the rights-reviewed PD/CC0 and attribution-compatible train-only package
+      - name: Train the integrated own RNN with DATA-77 plus the rights-reviewed CC0/PD-only train-only package
         id: train
         if: ${{ steps.external_package.outcome == 'success' }}
         env:

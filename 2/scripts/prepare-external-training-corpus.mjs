@@ -402,7 +402,7 @@ export function parseHeqDatasetRows(payload, { datasetVersion, sourceRevision, s
   }
   const rows = [];
   for (const [articleIndex, article] of payload.data.entries()) {
-    if (!article || typeof article !== "object" || !["Wikipedia", "Geektime"].includes(article.source) ||
+    if (!article || typeof article !== "object" || article.source !== "Geektime" ||
         typeof article.title !== "string" || !article.title.trim() || !Array.isArray(article.paragraphs)) continue;
     for (const [paragraphIndex, paragraph] of article.paragraphs.entries()) {
       if (!paragraph || typeof paragraph !== "object" || !Array.isArray(paragraph.qas)) continue;
@@ -421,7 +421,7 @@ export function parseHeqDatasetRows(payload, { datasetVersion, sourceRevision, s
           sourceRevision,
           language: "he",
           license: "CC-BY-4.0",
-          creator: "Hilla Merhav Fine; Roei Shlezinger; Amir David Nissan Cohen; Webiks; MAFAT",
+          creator: "Hilla Merhav Fine; Roei Shlezinger; Amir David Nissan Cohen; Webiks; MAFAT; Geektime (source articles shared with permission)",
           title: article.title.trim(),
           text: prompt + "\n\n" + completion,
           prompt,

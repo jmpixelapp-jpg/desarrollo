@@ -168,9 +168,9 @@ jobs:
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
           if (report.datasetVersion !== "2026-12-08-multilingual-wikisource-32-pages-30-languages" || report.pagesPrepared !== 32 || report.languageCount !== 30) throw new Error("Expected 32 exact pinned page fragments in 30 base languages");
           const licenseCounts = report.licenseCounts ?? {};
-          if (licenseCounts["cc-by-sa-4.0"] !== 28 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
+          if (licenseCounts["cc-by-sa-4.0"] !== 31 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
               Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
-            throw new Error("Expected 28 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
+            throw new Error("Expected 31 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
           }
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false ||
               report.privacy?.individualHashesIncluded !== false || report.privacy?.directContactDetailsRetained !== false ||

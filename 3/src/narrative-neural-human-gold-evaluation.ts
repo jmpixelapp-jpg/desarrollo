@@ -179,10 +179,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const taskRecords = agreementInputs.get(record.example.task) ?? [];
     taskRecords.push(record);
     agreementInputs.set(record.example.task, taskRecords);
-    const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
-    const localeRecords = agreementInputsByTaskLocale.get(localeKey) ?? [];
+    const localeAgreementKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
+    const localeRecords = agreementInputsByTaskLocale.get(localeAgreementKey) ?? [];
     localeRecords.push(record);
-    agreementInputsByTaskLocale.set(localeKey, localeRecords);
+    agreementInputsByTaskLocale.set(localeAgreementKey, localeRecords);
 
     if (left.label === right.label) {
       accepted.push(Object.freeze({ ...record.example, label: left.label }));

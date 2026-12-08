@@ -266,8 +266,10 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.deepEqual(report.missingBaseLanguages, ["es"]);
   assert.equal(report.gates.data30InventoryEffect, "none");
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].options.headers["user-agent"].includes("DATA-148/0.3.0"), true);
-  assert.equal(calls[1].options.headers["user-agent"].includes("DATA-148/0.3.0"), true);
+  assert.equal(calls[0].options.headers["user-agent"].includes("DATA-148/0.3.1"), true);
+  assert.equal(calls[1].options.headers["user-agent"].includes("DATA-148/0.3.1"), true);
+  assert.equal(calls[0].options.headers["api-user-agent"].includes("DATA-148/0.3.1"), true);
+  assert.equal(calls[1].options.headers["api-user-agent"].includes("DATA-148/0.3.1"), true);
   assert.equal(calls[0].options.redirect, "manual");
   assert.equal(calls[1].url, "https://en.wikisource.org/w/rest.php/v1/revision/914/html");
   assert.equal(calls[1].options.redirect, "manual");

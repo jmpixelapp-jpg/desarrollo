@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: area2-wikisource-public-seed
+  group: comprension30-wikisource-neural-training
   cancel-in-progress: false
 
 jobs:

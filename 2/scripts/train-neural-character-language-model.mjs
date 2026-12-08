@@ -3,10 +3,10 @@ import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  rebalanceArea2OriginalWritingSplits,
   validateNarrativeNeuralRightsReviewedExternalPackage,
   TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
 } from "../../3/dist/index.js";
+import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import {
   trainNeuralCharacterLanguageModel,

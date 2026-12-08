@@ -18,7 +18,7 @@ const PRIVATE_ROOT = resolve(AREA_ROOT, ".private-training-corpus");
 const DEFAULT_CATALOG = resolve(AREA_ROOT, "../3/src/multilingual-corpus-target-variants.ts");
 export const FEED_SCHEMA = "data30-neural-feed-example/v1";
 export const MAX_FEED_EXAMPLES = 25000;
-export const MAX_TOTAL_TEXT_UNITS = 64_000_000;
+export const MAX_TOTAL_TEXT_UNITS = 8_000_000;
 export const NARRATIVE_TASKS = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -261,8 +261,8 @@ function validateOne(row, index, catalog) {
 }
 
 export function validateFeedRecords(rows, { variantCatalog } = {}) {
-  if (!Array.isArray(rows) || rows.length === 0 || rows.length > 100000) {
-    fail("el paquete debe contener entre 1 y 100.000 registros.");
+  if (!Array.isArray(rows) || rows.length === 0 || rows.length > MAX_FEED_EXAMPLES) {
+    fail("el paquete debe contener entre 1 y " + MAX_FEED_EXAMPLES + " registros.");
   }
   if (!variantCatalog || Object.keys(variantCatalog).length !== 30 ||
       Object.values(variantCatalog).reduce((sum, tags) => sum + tags.length, 0) !== 97) {
@@ -313,16 +313,31 @@ export function validateFeedRecords(rows, { variantCatalog } = {}) {
   return Object.freeze({ examples: Object.freeze(output), counts: Object.freeze(counts) });
 }
 
-async function hashFile(path) {\n  const hash = createHash("sha256");\n  for await (const chunk of createReadStream(path)) hash.update(chunk);\n  return hash.digest("hex");\n}\n\nexport async function readJsonl(path) {
+async function hashFile(path) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest("hex");
+}
+
+export async function readJsonl(path) {
   const rows = [];
+  let totalTextUnits = 0;
   const rl = createInterface({ input: createReadStream(path, { encoding: "utf8" }), crlfDelay: Infinity });
   let lineNumber = 0;
   for await (const line of rl) {
     lineNumber += 1;
     if (!line.trim()) continue;
-    try { rows.push(JSON.parse(line)); }
+    let row;
+    try { row = JSON.parse(line); }
     catch { fail("JSON inválido en línea " + lineNumber + "."); }
-    if (rows.length > 100000) fail("el límite de 100.000 registros fue superado.");
+    totalTextUnits += typeof row?.example?.text === "string" ? row.example.text.length : 0;
+    if (totalTextUnits > MAX_TOTAL_TEXT_UNITS) {
+      fail("el paquete supera el límite de " + MAX_TOTAL_TEXT_UNITS + " unidades UTF-16.");
+    }
+    rows.push(row);
+    if (rows.length > MAX_FEED_EXAMPLES) {
+      fail("el límite de " + MAX_FEED_EXAMPLES + " registros fue superado.");
+    }
   }
   return rows;
 }
@@ -332,6 +347,18 @@ export async function exportNeuralTrainingFeed({ inputPath, outputDirectory, cat
   const output = resolve(outputDirectory);
   if (!within(PRIVATE_ROOT, output)) {
     fail("el destino debe permanecer dentro de 2/.private-training-corpus/ para no publicar texto privado.");
+  }
+  await mkdir(PRIVATE_ROOT, { recursive: true });
+  const privateRootInfo = await lstat(PRIVATE_ROOT);
+  if (privateRootInfo.isSymbolicLink() || !privateRootInfo.isDirectory()) {
+    fail("el workspace privado debe ser un directorio real, no un symlink.");
+  }
+  const privateRootReal = await realpath(PRIVATE_ROOT);
+  await mkdir(output, { recursive: true });
+  const outputInfo = await lstat(output);
+  const outputReal = await realpath(output);
+  if (outputInfo.isSymbolicLink() || !outputInfo.isDirectory() || !within(privateRootReal, outputReal)) {
+    fail("el destino debe ser un directorio real dentro del workspace privado.");
   }
   const catalogSource = await readFile(catalogPath, "utf8");
   const variantCatalog = parseVariantCatalog(catalogSource);

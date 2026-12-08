@@ -169,7 +169,7 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"harmonic-mean-macro-balanced-accuracy-and-macro-F1; balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro-positive-F2-and-positive-recall-first; macro-balanced-F1, macro-balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),

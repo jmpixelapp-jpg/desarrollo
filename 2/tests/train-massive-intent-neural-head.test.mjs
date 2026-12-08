@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+
+test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
+  const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
+  const b = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
+  assert.deepEqual(a, b);
+  assert.ok(a.length > 0 && a.length <= 12);
+  assert.ok(a.every(id => Number.isInteger(id) && id >= 0 && id < 1024));
+  const zh = extractCharacterFeatures("你好世界", { vocabSize: 1024, maxFeatures: 12 });
+  assert.ok(zh.length > 0);
+  const suffixA = extractCharacterFeatures("same opening text with a final apple", { vocabSize: 1024, maxFeatures: 24 });
+  const suffixB = extractCharacterFeatures("same opening text with a final banana", { vocabSize: 1024, maxFeatures: 24 });
+  assert.notDeepEqual(suffixA, suffixB, "features must represent the entire utterance, not only its prefix");
+});
+
+test("character feature extraction rejects empty input and invalid limits", () => {
+  assert.throws(() => extractCharacterFeatures(""), /texto vacío/u);
+  assert.throws(() => extractCharacterFeatures("hello", { vocabSize: 1 }), /parámetros/u);
+});
+
+test("class balancing is deterministic, bounded and increases minority contribution", () => {
+  const weights = deriveClassWeights([1000, 100, 10]);
+  assert.equal(weights.length, 3);
+  assert.ok(weights.every(value => Number.isFinite(value) && value > 0 && value <= 4));
+  assert.ok(weights[2] > weights[1] && weights[1] > weights[0]);
+  assert.ok(Math.abs(weights.reduce((sum, value) => sum + value, 0) / weights.length - 1) < 1e-12);
+  assert.deepEqual(weights, deriveClassWeights([1000, 100, 10]));
+});
+
+test("class balancing rejects missing or invalid class support", () => {
+  assert.throws(() => deriveClassWeights([10, 0]), /conteos positivos/u);
+  assert.throws(() => deriveClassWeights([10, -1]), /conteos positivos/u);
+  assert.throws(() => deriveClassWeights([10, 2], 2), /balance inválidos/u);
+});
+
+test("class weights scale every softmax gradient component, including the target", () => {
+  const probabilities = new Float32Array([0.2, 0.3, 0.5]);
+  const gradient = applySampleWeightToSoftmaxGradient(probabilities, 2, 2);
+  assert.equal(gradient, probabilities);
+  assert.ok(Math.abs(gradient[0] - 0.4) < 1e-6);
+  assert.ok(Math.abs(gradient[1] - 0.6) < 1e-6);
+  assert.ok(Math.abs(gradient[2] + 1) < 1e-6);
+});
+
+test("weighted softmax gradient rejects invalid targets and weights", () => {
+  assert.throws(() => applySampleWeightToSoftmaxGradient(new Float32Array([0.4, 0.6]), 2, 1), /gradiente softmax/u);
+  assert.throws(() => applySampleWeightToSoftmaxGradient(new Float32Array([0.4, 0.6]), 0, 0), /gradiente softmax/u);
+});
+
+test("corrects weighted posteriors using class weights without touching the held-out test", () => {
+  const labels = ["class-a", "class-b"];
+  const weighted = new Float32Array([0.5, 0.5]);
+  const corrected = correctClassWeightedProbabilities(
+    labels, weighted, { "class-a": 0.5, "class-b": 2 }, 1
+  );
+  assert.ok(Math.abs(corrected[0] - 0.8) < 1e-12);
+  assert.ok(Math.abs(corrected[1] - 0.2) < 1e-12);
+  const unchanged = correctClassWeightedProbabilities(
+    labels, weighted, { "class-a": 0.5, "class-b": 2 }, 0
+  );
+  assert.ok(Math.abs(unchanged[0] - 0.5) < 1e-12);
+  assert.ok(Math.abs(unchanged[1] - 0.5) < 1e-12);
+});
+
+test("posterior correction rejects invalid class weights and exponents", () => {
+  assert.throws(() => correctClassWeightedProbabilities(
+    ["class-a", "class-b"], new Float32Array([0.5, 0.5]), { "class-a": 0, "class-b": 1 }, 1
+  ), /peso o probabilidad/u);
+  assert.throws(() => correctClassWeightedProbabilities(
+    ["class-a", "class-b"], new Float32Array([0.5, 0.5]), { "class-a": 1, "class-b": 1 }, 2
+  ), /parámetros de corrección/u);
+});

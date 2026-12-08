@@ -15,6 +15,12 @@ Continuar en paralelo la adquisición/preparación de corpus autorizados (DATA-3
 
 La ejecución de calidad del Área 3 ya ha pasado después de que main incorporara los metadatos `title` y `authorOrRightsholder` requeridos en el manifiesto de derechos (commit `f7245394...`). Una propuesta duplicada de esa misma corrección se cerró para evitar mantener dos cambios equivalentes.
 
+## Registro de fuentes autorizadas revisado
+
+La allowlist versionada `1/data/external-corpus/authorized-literature-sources-v1.json` contiene 141 entradas candidatas: 31 archivos de sentence-collector CC0 de Common Voice, 102 obras de la colección CC0 con comprobación individual de dominio público, 7 obras de Project Gutenberg y 1 escaneo público indonesio. Las 30 lenguas base tienen al menos dos entradas registradas. Este recuento describe fuentes autorizadas en el manifiesto, NO obras ya descargadas, texto validado, ejemplos admitidos ni entrenamiento completado.
+
+El commit `95e5e9a8` endurece el workflow privado de COMPRENSIÓN-30: no permite informar éxito de entrenamiento externo si faltan ejemplos reales de train y test, evaluación externa y al menos dos obras distintas revisadas en derechos.
+
 ## Evidencia que todavía falta
 
 - La ejecución de adquisición/entrenamiento privado #47960493717 sigue activa desde 01:12 UTC; no se han podido obtener sus logs temporales (GitHub devuelve BlobNotFound) ni artefactos publicados. Esto no demuestra por sí solo que el job haya fallado.
@@ -32,6 +38,6 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 1. Dejar terminar el run privado 47960493717; verificar resultados, errores, limpieza de fuentes y persistencia del checkpoint.
 2. Obtener el resultado final de 47962113197.
 3. Si falla una prueba, localizar el primer error causal y corregirlo en una rama aislada del área correspondiente.
-4. Validar que cada recurso externo tenga licencia/permiso compatibles, atribución cuando aplique, revisión por obra/jurisdicción y registro de checksum/procedencia.
+4. Ejecutar y verificar la adquisición de las 141 entradas permitidas, registrar rechazos y errores de red por fuente, y confirmar que cada recurso realmente descargado pase licencia/permiso, atribución cuando aplique, revisión por obra/jurisdicción y checksum/procedencia.
 5. Reportar métricas reales por idioma/variante y separar explícitamente datos reales, sintéticos, weak-label y gold humano.
 6. Actualizar este documento con resultados medidos, sin estimar cobertura o aprendizaje a partir de builds solamente.

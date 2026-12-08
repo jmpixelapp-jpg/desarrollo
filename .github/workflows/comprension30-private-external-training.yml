@@ -4,15 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       run_external_training:
-        description: Run the rights-reviewed Wikisource package through the original eight-head model
+        description: Consume the Area 2 rights-reviewed private package and train the original eight-head model
         required: true
         default: false
         type: boolean
-      dataset_version:
-        description: Immutable private acquisition batch identifier, matching the sequence manifest
-        required: true
-        default: "2026-12-08"
-        type: string
 
 permissions:
   contents: read
@@ -27,10 +22,9 @@ jobs:
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:
-      COMPRENSION30_WIKISOURCE_MANIFEST_JSON: ${{ secrets.COMPRENSION30_WIKISOURCE_MANIFEST_JSON }}
-      COMPRENSION30_SEQUENCE_MANIFEST_JSON: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_JSON }}
+      COMPRENSION30_AREA2_SOURCE_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_SOURCE_JSONL_PATH }}
+      COMPRENSION30_SEQUENCE_MANIFEST_PATH: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_PATH }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
-      COMPRENSION30_DATASET_VERSION: ${{ inputs.dataset_version }}
     steps:
       - name: Checkout project code
         uses: actions/checkout@v4
@@ -40,46 +34,35 @@ jobs:
         with:
           node-version: 22
 
-      - name: Validate private manifests and create runner-only copies
+      - name: Validate the Area 2 private handoff and checkpoint destination
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$COMPRENSION30_DATASET_VERSION" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]
-          test -n "$COMPRENSION30_WIKISOURCE_MANIFEST_JSON"
-          test -n "$COMPRENSION30_SEQUENCE_MANIFEST_JSON"
+          test -n "$COMPRENSION30_AREA2_SOURCE_JSONL_PATH"
+          test -n "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           test -n "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
-          umask 077
-          printf '%s' "$COMPRENSION30_WIKISOURCE_MANIFEST_JSON" > "$RUNNER_TEMP/wikisource-reviewed-pages.json"
-          printf '%s' "$COMPRENSION30_SEQUENCE_MANIFEST_JSON" > "$RUNNER_TEMP/wikisource-sequence-manifest.json"
-          chmod 600 "$RUNNER_TEMP/wikisource-reviewed-pages.json" "$RUNNER_TEMP/wikisource-sequence-manifest.json"
+          test -f "$COMPRENSION30_AREA2_SOURCE_JSONL_PATH"
+          test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
 
-      - name: Install Area 2 acquisition dependencies
-        run: npm install --prefix 2 --no-audit --no-fund
-
       - name: Install Area 3 dependencies
-        run: npm install --prefix 3 --no-audit --no-fund
+        working-directory: 3
+        run: npm install --no-audit --no-fund
 
       - name: Build and run complete COMPRENSIÓN-30 regression suite
-        run: npm test --prefix 3
+        working-directory: 3
+        run: npm test
 
-      - name: Acquire only the exact rights-reviewed Wikisource pages
-        run: |
-          npm run prepare:wikisource-training-corpus --prefix 2 -- \
-            --manifest "$RUNNER_TEMP/wikisource-reviewed-pages.json" \
-            --dataset-version "$COMPRENSION30_DATASET_VERSION"
-
-      - name: Convert Area 2 pages into the strict eight-task external package
+      - name: Convert the Area 2 rights-reviewed handoff into the strict narrative package
         shell: bash
         run: |
           set -euo pipefail
-          source_file="2/.private-training-corpus/wikimedia-wikisource/$COMPRENSION30_DATASET_VERSION/prepared-training.jsonl"
           package_dir="$RUNNER_TEMP/comprension30-external"
           mkdir -p "$package_dir"
           chmod 700 "$package_dir"
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
-            "$source_file" \
-            "$RUNNER_TEMP/wikisource-sequence-manifest.json" \
+            "$COMPRENSION30_AREA2_SOURCE_JSONL_PATH" \
+            "$COMPRENSION30_SEQUENCE_MANIFEST_PATH" \
             "$package_dir/narrative-package.jsonl" \
             "$package_dir/adapter-report.json"
 
@@ -112,20 +95,16 @@ jobs:
           console.log("El texto fuente y los checkpoints permanecen fuera de artefactos públicos.");
           NODE
 
-      - name: Remove source texts, manifests and temporary package
+      - name: Remove temporary Area 3 package and adapter report
         if: always()
         shell: bash
-        run: |
-          rm -f -- "$RUNNER_TEMP/wikisource-reviewed-pages.json" "$RUNNER_TEMP/wikisource-sequence-manifest.json"
-          if [[ "$COMPRENSION30_DATASET_VERSION" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; then
-            rm -rf -- "2/.private-training-corpus/wikimedia-wikisource/$COMPRENSION30_DATASET_VERSION"
-          fi
-          rm -rf -- "$RUNNER_TEMP/comprension30-external"
+        run: rm -rf -- "$RUNNER_TEMP/comprension30-external"
 
       - name: Record private checkpoint location
         if: always()
         shell: bash
         run: |
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Checkpoint and detailed report are retained only in the configured private directory outside the repository." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Area 2 source text and sequence manifest remain under Area 2 custody." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Area 3 checkpoints and detailed report are retained only in the configured private directory outside the repository." >> "$GITHUB_STEP_SUMMARY"
           echo "- No corpus text, excerpts, source manifests or model weights are uploaded as workflow artifacts." >> "$GITHUB_STEP_SUMMARY"

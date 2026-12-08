@@ -3892,3 +3892,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Corrección aplicada en `.github/workflows/comprension30-external-narrative-training.yml`: el paso de secuenciación ahora recibe `DATA148_PRIVATE_ROOT=${{ runner.temp }}/area2-wikisource-private`, manteniendo el manifiesto y el texto fuera del repositorio. El adaptador posterior ya acepta rutas privadas externas y mantiene la comprobación de rutas.
 - También se cambió la concurrencia del entrenamiento COMPRENSIÓN-30 a `cancel-in-progress: false`; un nuevo commit ya no cancela un entrenamiento activo antes de que termine.
 - La ejecución `48051414580` corresponde a la revisión anterior sin la ruta privada propagada; la ejecución con la corrección de entorno es `48051563632`. Validar sus resultados antes de afirmar que el RNN fue entrenado.
+
+
+## 2026-12-08 — Regresión de prueba y cobertura de CI corregidas
+
+- La integración `48051289252` encontró una única regresión en `2/tests/wikisource-training-corpus.test.mjs`: el test todavía esperaba el identificador del cliente DATA-148 0.3.0 después de actualizarlo a 0.3.1. Los demás 1.359 tests de Folder 2 pasaron en esa ejecución.
+- Actualicé las aserciones para 0.3.1 y añadí comprobación explícita de `Api-User-Agent` tanto para metadatos como HTML.
+- Añadí el test de adquisición de Wikisource a los paths que disparan COMPRENSIÓN-30, para que un cambio en las pruebas del importador no quede sin revalidar.
+- Nueva validación de integración disparada: `48051709257`; integración contractual: `48051709443`. La ejecución de entrenamiento con staging privado corregido es `48051563632`; validar la nueva etapa de secuenciación y la posterior generación de paquete antes de afirmar aprendizaje.

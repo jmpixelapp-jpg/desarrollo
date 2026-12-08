@@ -330,6 +330,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     }
   }
   const report = Object.freeze({
+    status: "area2-wikisource-narrative-package-prepared",
     schemaVersion: "comprension30-area2-wikisource-adapter-report-1.0.0",
     datasetId: "wikimedia-wikisource",
     datasetVersion: sequenceManifest.datasetVersion,

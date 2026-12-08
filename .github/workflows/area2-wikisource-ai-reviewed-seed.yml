@@ -1,0 +1,62 @@
+name: DATA-148 — Wikisource AI-reviewed public seed acquisition
+
+on:
+  push:
+    branches:
+      - main
+      - feature/area2-wikisource-ai-reviewed-seed-20261208
+    paths:
+      - ".github/workflows/area2-wikisource-ai-reviewed-seed.yml"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-wikisource-ai-reviewed-seed
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 2
+    steps:
+      - name: Checkout public project
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Create private ephemeral staging
+        run: |
+          mkdir -p .private-training-corpus
+          chmod 700 .private-training-corpus
+      - name: Acquire exact pinned Spanish Wikisource revision after assistant rights review
+        run: |
+          npm run prepare:wikisource-training-corpus -- --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 1 > .private-training-corpus/wikisource-report.json
+      - name: Verify one real Spanish document and private text boundary
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, readdir, stat } from 'node:fs/promises';
+          const report = JSON.parse(await readFile('.private-training-corpus/wikisource-report.json', 'utf8'));
+          if (report.pagesPrepared !== 1 || report.languageCount !== 1 || report.byLanguage.es !== 1) throw new Error('Expected one prepared Spanish Wikisource page');
+          if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
+          const textFile = '.private-training-corpus/wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-wikisource-training.jsonl';
+          const prepared = await stat(textFile);
+          if (prepared.size <= 0) throw new Error('Prepared text file is empty');
+          if (report.privacy.sourceTextIncluded !== false || report.privacy.individualDocumentIdsIncluded !== false || report.privacy.individualHashesIncluded !== false) throw new Error('Private text leaked into aggregate report');
+          console.log(JSON.stringify({status:report.status,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:prepared.size,output:report.output},null,2));
+          NODE
+      - name: Publish aggregate-only acquisition report
+        uses: actions/upload-artifact@v4
+        with:
+          name: data148-wikisource-es-cervantes-1842-aggregate
+          path: 2/.private-training-corpus/wikisource-report.json
+          if-no-files-found: error
+          retention-days: 30

@@ -43,7 +43,7 @@ jobs:
           if(m.translationsIncluded||m.audioIncluded||m.regionalTagsInferred) throw new Error('Forbidden Tatoeba content or inferred tags detected');
           for(const task of ['language-recognition','syntax','comprehension','generation','context']) if((m.taskCounts[task]?.train??0)<1) throw new Error('No train rows for '+task);
           for(const split of ['train','dev','test']) if((await stat(root+'/'+split+'.jsonl')).size<1) throw new Error('Empty '+split+' split');
-          console.log(JSON.stringify({status:m.status,accepted:m.acceptedOriginalSentences,baseLanguages:m.baseLanguageCount,missingBaseLanguages:m.missingBaseLanguages,taskCounts:m.taskCounts},null,2));
+          if(m.coverage?.requiredBaseLanguages!==30||m.coverage?.requiredRegionalVariants!==97||m.coverage?.regionalVariantsInferred!==false) throw new Error('Tatoeba coverage metadata must preserve the 30/97 target and prohibit inferred regional variants');\n          console.log(JSON.stringify({status:m.status,coverageStatus:m.coverageStatus,coverage:m.coverage,accepted:m.acceptedOriginalSentences,unmappedRows:m.unmappedRows,baseLanguages:m.baseLanguageCount,missingBaseLanguages:m.missingBaseLanguages,taskCounts:m.taskCounts},null,2));
           NODE
       - uses: actions/upload-artifact@v4
         with:

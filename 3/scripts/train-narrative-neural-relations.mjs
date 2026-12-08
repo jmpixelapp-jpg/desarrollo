@@ -92,6 +92,12 @@ export function auditTargetLocaleCoverage(rows, split, minimumWorks = 2) {
     .flatMap(([language, variants]) => variants.map(variant => language + "/" + variant));
   const present = new Set(rows.map(row => row.language + "/" + row.variant));
   const failures = [];
+  // The approved project target is 97. The current checked-in snapshot is
+  // independently counted; never silently redefine the target to match it.
+  if (expected.length !== 97) {
+    failures.push("El catálogo de Área 3 contiene " + expected.length +
+      " variantes, pero el objetivo aprobado exige 97; reconciliar manifiesto antes de entrenar.");
+  }
   for (const locale of expected) {
     const [language, variant] = locale.split("/");
     const localeRows = rows.filter(row => row.language === language && row.variant === variant);
@@ -120,7 +126,8 @@ export function auditTargetLocaleCoverage(rows, split, minimumWorks = 2) {
     }
   }
   return Object.freeze({
-    expectedLocaleVariants: expected.length,
+    expectedLocaleVariants: 97,
+    catalogLocaleVariants: expected.length,
     presentLocaleVariants: expected.filter(locale => present.has(locale)).length,
     complete: failures.length === 0,
     failures: Object.freeze(failures)

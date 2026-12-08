@@ -2,6 +2,11 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+
+# The adapter lives under 1/scripts; add the Area 1 package root explicitly
+# so unittest discovery works from the repository root on every runner.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pyarrow as pa
 import pyarrow.parquet as pq

@@ -68,6 +68,9 @@ jobs:
             console.log(task + " weak-label eval recall=" + positive.recall +
               " eval support=" + positive.support +
               " calibration positive support=" + calibration.positiveSupport +
+              " calibration F2=" + calibration.positiveF2 +
+              " max positive probability=" + calibration.positiveProbabilityMax +
+              " threshold=" + calibration.selectedThreshold +
               " calibration status=" + calibration.status);
           }
           if (report.goldEvaluation !== false || report.productionEligible !== false) {

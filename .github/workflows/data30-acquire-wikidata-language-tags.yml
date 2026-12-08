@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: data30-wikidata-exact-language-tags-v4
+  group: data30-wikidata-exact-language-tags-v5
   cancel-in-progress: false
 jobs:
   acquire:

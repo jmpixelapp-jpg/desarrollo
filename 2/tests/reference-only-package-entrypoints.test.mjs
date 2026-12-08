@@ -52,8 +52,19 @@ test("the shared hard stop executes for every quarantined package entrypoint wit
   }
 });
 
+const coverageAuditSource = await readFile(new URL("../scripts/audit-external-training-coverage.mjs", import.meta.url), "utf8");
+const overlapAuditSource = await readFile(new URL("../scripts/audit-cross-source-owned-overlap.mjs", import.meta.url), "utf8");
+
+test("DATA-159 read-only coverage and overlap audits use Area 2 source-specific validation", () => {
+  assert.match(packageJson.scripts["audit:external-training-coverage"], /scripts\/audit-external-training-coverage\.mjs/u);
+  assert.match(packageJson.scripts["audit:cross-source-owned-overlap"], /scripts\/audit-cross-source-owned-overlap\.mjs/u);
+  assert.doesNotMatch(coverageAuditSource, /assertExternalCorpusOperationDisabled/u);
+  assert.doesNotMatch(overlapAuditSource, /assertExternalCorpusOperationDisabled/u);
+  assert.match(coverageAuditSource, /verifyWikisource|verifyCommonVoice|verifyTatoeba/u);
+  assert.match(overlapAuditSource, /validateExternalRecord/u);
+});
+
 const guardedDirectScripts = [
-  "audit-external-training-coverage.mjs",
   "audit-human-test-corpus.mjs",
   "prepare-human-test-corpus-workspace.mjs",
   "acquire-human-pd-cc0-test-corpus.mjs",

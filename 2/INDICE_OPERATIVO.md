@@ -1,7 +1,7 @@
 ## DATA-189 — HeQ, pares de comprensión lectora en hebreo
 - Fuente CC-BY-4.0 fijada a revisión f46d2ff1b796a95e897530f167ae0d5bed123fe1; train JSON 14.245.767 bytes, SHA-256 b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4.
 - Conteo medido: 27.142 preguntas train totales; se importa solo Geektime (13.622 preguntas, 9.667 answerable, 3.955 unanswerable excluidas). Wikipedia se excluye por sus términos share-alike. Solo se proyectan pregunta y primer span; nunca contexto/UUID/wrong_answers.
-- CI #47957945197 SUCCESS: 9.667 pares Geektime aceptados, 8.701 entrenamiento + 965 holdout; perfil he entrenado, sin accuracy de idioma por existir un único perfil. Limpieza privada completada. La unión auxiliar asciende a 28/30; faltan no/ro. [Reporte conjunto](reports/data184-data186-data189-profile-training-2026-12-08.json).
+- CI #47958519373 SUCCESS (incluye cuatro tests enfocados): 9.667 pares Geektime aceptados, 8.701 entrenamiento + 965 holdout; perfil he entrenado, sin accuracy de idioma por existir un único perfil. Limpieza privada completada. La unión auxiliar asciende a 28/30; faltan no/ro. [Reporte conjunto](reports/data184-data186-data189-profile-training-2026-12-08.json).
 - Documento: [DATA-189](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md).
 
 ## DATA-188 — consumidor de pares y entrenamiento auxiliar privado

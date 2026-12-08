@@ -63,7 +63,19 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly provenanceCounts: Readonly<Record<string, number>>;
   readonly sampledExamples: number;
   readonly averageTokenCoverage: number;
+  readonly inferencePolicy?: {
+    readonly mode: "global-plus-window-max-v1";
+    readonly windowChars: number;
+    readonly windowStride: number;
+    readonly maxWindows: number;
+  };
   readonly limitations: readonly string[];
+}
+export type NarrativeNeuralInferenceMode = "full-document" | "global-plus-window-max-v1";
+export interface NarrativeNeuralWindowPoolingOptions {
+  readonly windowChars?: number;
+  readonly windowStride?: number;
+  readonly maxWindows?: number;
 }
 export interface NarrativeNeuralSequenceArtifact {
   readonly format: "comprension30-sequence-neural-model";
@@ -275,6 +287,41 @@ function freeze<T>(value: T): T {
   return value;
 }
 function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+
+function sampleNarrativeTextWindows(text: string, options: NarrativeNeuralWindowPoolingOptions = {}): string[] {
+  const windowChars=options.windowChars??480;
+  const windowStride=options.windowStride??240;
+  const maxWindows=options.maxWindows??16;
+  invariant(Number.isSafeInteger(windowChars)&&windowChars>=64&&windowChars<=8192,
+    "windowChars debe estar entre 64 y 8192.");
+  invariant(Number.isSafeInteger(windowStride)&&windowStride>=1&&windowStride<=windowChars,
+    "windowStride debe estar entre 1 y windowChars.");
+  invariant(Number.isSafeInteger(maxWindows)&&maxWindows>=1&&maxWindows<=64,
+    "maxWindows debe estar entre 1 y 64.");
+  const chars=Array.from(text.normalize("NFC"));
+  if(chars.length<=windowChars)return [chars.join("").trim()];
+  const starts:number[]=[];
+  for(let start=0;start+windowChars<=chars.length;start+=windowStride)starts.push(start);
+  const lastStart=Math.max(0,chars.length-windowChars);
+  if(starts.at(-1)!==lastStart)starts.push(lastStart);
+  let selected=starts;
+  if(starts.length>maxWindows){
+    selected=maxWindows===1?[starts[Math.floor((starts.length-1)/2)]!]:
+      Array.from({length:maxWindows},(_,index)=>starts[Math.round(index*(starts.length-1)/(maxWindows-1))]!);
+  }
+  const unique=[...new Set(selected)];
+  return unique.map(start=>{
+    let value=chars.slice(start,start+windowChars).join("");
+    if(start>0){const firstSpace=value.search(/\\s/u);if(firstSpace>0&&firstSpace<40)value=value.slice(firstSpace+1);}
+    if(start+windowChars<chars.length){const lastSpace=value.lastIndexOf(" ");if(lastSpace>value.length*0.65)value=value.slice(0,lastSpace);}
+    return value.trim();
+  }).filter(value=>value.length>0);
+}
+function narrativeContextCacheKey(example:NarrativeNeuralExample):string{
+  return JSON.stringify([example.provenance.workId,example.language,example.variant,
+    example.continuity?.continuityId??example.id,example.continuity?.sequenceIndex??0,
+    example.continuity?.sequenceOffset??0]);
+}
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
@@ -614,12 +661,21 @@ export class NarrativeNeuralSequenceEngine {
       invariant(typeof decisionThreshold==="number"&&Number.isFinite(decisionThreshold)&&decisionThreshold>=0&&decisionThreshold<=1,
         "Umbral positivo ausente o inválido: "+task);
     }
+    if(artifact.training.inferencePolicy){
+      const policy=artifact.training.inferencePolicy;
+      invariant(policy.mode==="global-plus-window-max-v1"&&Number.isSafeInteger(policy.windowChars)&&policy.windowChars>=64&&
+        Number.isSafeInteger(policy.windowStride)&&policy.windowStride>=1&&policy.windowStride<=policy.windowChars&&
+        Number.isSafeInteger(policy.maxWindows)&&policy.maxWindows>=1&&policy.maxWindows<=64,
+        "Política de inferencia por ventanas inválida.");
+    }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }
 
   calibratePositiveDecisionThresholds(
     examples: readonly NarrativeNeuralExample[],
-    options: { readonly minPositiveSupport?: number; readonly thresholds?: readonly number[] } = {}
+    options: { readonly minPositiveSupport?: number; readonly thresholds?: readonly number[];
+      readonly inferenceMode?: NarrativeNeuralInferenceMode; readonly windowChars?: number;
+      readonly windowStride?: number; readonly maxWindows?: number } = {}
   ): Readonly<{
     engine: NarrativeNeuralSequenceEngine;
     report: Readonly<{
@@ -641,6 +697,11 @@ export class NarrativeNeuralSequenceEngine {
   }> {
     invariant(Array.isArray(examples) && examples.length > 0, "La calibración de umbrales requiere ejemplos.");
     const minPositiveSupport = options.minPositiveSupport ?? 5;
+    const inferenceMode=options.inferenceMode??this.#artifact.training.inferencePolicy?.mode??"full-document";
+    invariant(inferenceMode==="full-document"||inferenceMode==="global-plus-window-max-v1","Modo de inferencia/calibración desconocido.");
+    const windowOptions={windowChars:options.windowChars??this.#artifact.training.inferencePolicy?.windowChars,
+      windowStride:options.windowStride??this.#artifact.training.inferencePolicy?.windowStride,
+      maxWindows:options.maxWindows??this.#artifact.training.inferencePolicy?.maxWindows};
     const thresholds = [...new Set(options.thresholds ?? [0.005,0.01,0.02,0.03,0.04,...Array.from({ length: 19 }, (_, index) => (index + 1) * 0.05)])].sort((a,b)=>a-b);
     invariant(Number.isSafeInteger(minPositiveSupport) && minPositiveSupport >= 1, "minPositiveSupport debe ser un entero positivo.");
     invariant(thresholds.length > 0 && thresholds.every(value=>Number.isFinite(value)&&value>0&&value<=1),
@@ -648,6 +709,7 @@ export class NarrativeNeuralSequenceEngine {
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
     const ids = new Set<string>();
     const contexts = buildContinuityContexts(examples);
+    const predictionCache=new Map<string,Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>>();
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean }>>();
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) scores.set(task, []);
     for (const example of examples) {
@@ -663,10 +725,20 @@ export class NarrativeNeuralSequenceEngine {
       if (head.labels.length !== 2 || positiveIndex < 0) continue;
       invariant(head.labels.includes(example.label), "Etiqueta de calibración ausente del checkpoint: " + example.task + "/" + example.label);
       const text = contexts.textsById.get(example.id) ?? example.text;
-      const state = this.advanceMemory(text, example.language, example.variant);
-      const logits = head.weights.map((row,index)=>row.reduce((sum,weight,h)=>sum+weight*state.hiddenState[h]!,head.bias[index]!));
-      const probabilities = correctClassWeightedProbabilities(head.labels,logits,example.task,this.#artifact.training.classLossWeights);
-      scores.get(example.task)!.push({ probability: probabilities[positiveIndex]!, positive: example.label === "signal-present" });
+      const cacheKey=narrativeContextCacheKey(example);
+      let predictions=predictionCache.get(cacheKey);
+      if(!predictions){
+        if(inferenceMode==="global-plus-window-max-v1"){
+          predictions=this.predictAllForDocumentWithEvidencePooling(text,example.language,example.variant,0,undefined,windowOptions).predictions;
+        }else{
+          const state=this.advanceMemory(text,example.language,example.variant);
+          predictions=Object.freeze(Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>
+            [task,this.predictFromMemoryState(task,state,0)])) as Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>);
+        }
+        predictionCache.set(cacheKey,predictions);
+      }
+      const positiveProbability=predictions[example.task]!.alternatives.find(item=>item.label==="signal-present")?.probability??0;
+      scores.get(example.task)!.push({ probability: positiveProbability, positive: example.label === "signal-present" });
     }
     const selectedThresholds: Record<string, number> = { ...this.#artifact.training.positiveDecisionThresholds };
     const byTask: Record<string, {
@@ -836,6 +908,11 @@ export class NarrativeNeuralSequenceEngine {
 
   predictWithMemory(task:NarrativeNeuralTask,text:string,language:string,variant:string,
     previousState?:NarrativeNeuralSequenceMemoryState,threshold=0.55):Readonly<{prediction:NarrativeNeuralSequencePrediction;memoryState:NarrativeNeuralSequenceMemoryState}>{
+    const policy=this.#artifact.training.inferencePolicy;
+    if(policy){
+      const pooled=this.predictAllForDocumentWithEvidencePooling(text,language,variant,threshold,previousState,policy);
+      return Object.freeze({prediction:pooled.predictions[task],memoryState:pooled.memoryState!});
+    }
     const memoryState=this.advanceMemory(text,language,variant,previousState);
     return Object.freeze({prediction:this.predictFromMemoryState(task,memoryState,threshold),memoryState});
   }
@@ -845,11 +922,70 @@ export class NarrativeNeuralSequenceEngine {
    * Evita recorrer ocho veces el mismo capítulo y devuelve memoria reutilizable
    * para el siguiente capítulo de la misma obra.
    */
+  predictAllForDocumentWithEvidencePooling(text:string,language:string,variant:string|undefined,threshold=0.55,
+    previousState?:NarrativeNeuralSequenceMemoryState,options:NarrativeNeuralWindowPoolingOptions={}):Readonly<{
+      predictions:Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>;
+      memoryState?:NarrativeNeuralSequenceMemoryState;
+      evidenceWindows:number;
+      aggregation:"global-plus-window-max-v1";
+    }>{
+    invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
+      "Texto de inferencia vacío o demasiado largo.");
+    invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
+    const heads=this.#artifact.heads;
+    const predictions={} as Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>;
+    if(!variant||!this.supportsLanguageVariant(language,variant)){
+      for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+        invariant(heads[task],"No existe cabeza entrenada para "+task+".");
+        predictions[task]=Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),
+          modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
+      }
+      return Object.freeze({predictions:Object.freeze(predictions),evidenceWindows:0,aggregation:"global-plus-window-max-v1"});
+    }
+    const globalState=this.advanceMemory(text,language,variant,previousState);
+    const windows=sampleNarrativeTextWindows(text,options);
+    const windowPredictions=windows.map(window=>{
+      const state=this.advanceMemory(window,language,variant,previousState);
+      return Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>
+        [task,this.predictFromMemoryState(task,state,0)])) as Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>;
+    });
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      const head=heads[task]!;
+      const globalPrediction=this.predictFromMemoryState(task,globalState,0);
+      const positiveIndex=head.labels.indexOf("signal-present");
+      if(head.labels.length!==2||positiveIndex<0){predictions[task]=this.predictFromMemoryState(task,globalState,threshold);continue;}
+      const positiveProbabilities=[
+        globalPrediction.alternatives.find(item=>item.label==="signal-present")?.probability??0,
+        ...windowPredictions.map(item=>item[task]!.alternatives.find(alternative=>alternative.label==="signal-present")?.probability??0)
+      ];
+      const positiveProbability=Math.max(...positiveProbabilities);
+      const probabilities=head.labels.map(label=>label==="signal-present"?positiveProbability:1-positiveProbability);
+      const alternatives=head.labels.map((label,index)=>({label,probability:probabilities[index]!}))
+        .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
+      const predictedIndex=selectPredictionIndex(head.labels,probabilities,this.#artifact.training.positiveDecisionThresholds[task]??0.5);
+      const best=alternatives.find(item=>item.label===head.labels[predictedIndex])!;
+      predictions[task]=Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
+        modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
+    }
+    return Object.freeze({predictions:Object.freeze(predictions),memoryState:globalState,
+      evidenceWindows:windows.length,aggregation:"global-plus-window-max-v1"});
+  }
+
+  predictForDocumentWithEvidencePooling(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
+    threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState,options:NarrativeNeuralWindowPoolingOptions={}):NarrativeNeuralSequencePrediction{
+    return this.predictAllForDocumentWithEvidencePooling(text,language,variant,threshold,previousState,options).predictions[task];
+  }
+
   predictAllForDocument(text:string,language:string,variant:string|undefined,threshold=0.55,
     previousState?:NarrativeNeuralSequenceMemoryState):Readonly<{
       predictions:Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>;
       memoryState?:NarrativeNeuralSequenceMemoryState;
     }>{
+    const policy=this.#artifact.training.inferencePolicy;
+    if(policy){
+      const pooled=this.predictAllForDocumentWithEvidencePooling(text,language,variant,threshold,previousState,policy);
+      return Object.freeze({predictions:pooled.predictions,...(pooled.memoryState?{memoryState:pooled.memoryState}:{})});
+    }
     invariant(typeof text==="string"&&text.trim().length>0&&
       text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de inferencia vacío o demasiado largo.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
@@ -873,6 +1009,8 @@ export class NarrativeNeuralSequenceEngine {
 
   predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
     threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequencePrediction{
+    const policy=this.#artifact.training.inferencePolicy;
+    if(policy)return this.predictForDocumentWithEvidencePooling(task,text,language,variant,threshold,previousState,policy);
     if(!variant||!this.supportsLanguageVariant(language,variant)){
       invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de inferencia vacío o demasiado largo.");
       invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
@@ -899,7 +1037,8 @@ export class NarrativeNeuralSequenceEngine {
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
   }
 
-  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{
+  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test",
+    options:{readonly inferenceMode?:NarrativeNeuralInferenceMode;readonly windowChars?:number;readonly windowStride?:number;readonly maxWindows?:number}={}):Readonly<{
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
@@ -911,6 +1050,12 @@ export class NarrativeNeuralSequenceEngine {
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
+    const inferenceMode=options.inferenceMode??this.#artifact.training.inferencePolicy?.mode??"full-document";
+    invariant(inferenceMode==="full-document"||inferenceMode==="global-plus-window-max-v1","Modo de evaluación desconocido.");
+    const windowOptions={windowChars:options.windowChars??this.#artifact.training.inferencePolicy?.windowChars,
+      windowStride:options.windowStride??this.#artifact.training.inferencePolicy?.windowStride,
+      maxWindows:options.maxWindows??this.#artifact.training.inferencePolicy?.maxWindows};
+    const predictionCache=new Map<string,Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>>();
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
     const taskLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
@@ -925,8 +1070,19 @@ export class NarrativeNeuralSequenceEngine {
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
-      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
-      const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
+      const cacheKey=narrativeContextCacheKey(ex);
+      let predictions=predictionCache.get(cacheKey);
+      if(!predictions){
+        if(inferenceMode==="global-plus-window-max-v1"){
+          predictions=this.predictAllForDocumentWithEvidencePooling(memoryText,ex.language,ex.variant,0,undefined,windowOptions).predictions;
+        }else{
+          const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
+          predictions=Object.freeze(Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>
+            [task,this.predictFromMemoryState(task,memoryState,0)])) as Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>);
+        }
+        predictionCache.set(cacheKey,predictions);
+      }
+      const predicted=predictions[ex.task]!.label;
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);

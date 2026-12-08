@@ -77,3 +77,18 @@ test("rejects duplicate input IDs and invalid window configuration", () => {
     windowChars: 20, signalDetector: () => true
   }), /Configuración/u);
 });
+
+
+test("normalizes sliced evidence windows to NFC without mutating the source narrative", () => {
+  const text = "neutral ".repeat(10) + "CAUSE e\\u0301 relation. " + "neutral ".repeat(60);
+  const input = example("decomposed-source", { text });
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 120,
+    stride: 60,
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  assert.ok(windows.length > 0);
+  assert.ok(windows.every(item => item.text === item.text.normalize("NFC")));
+  assert.equal(input.text, text);
+});

@@ -77,9 +77,9 @@ test("rejects Common Voice locale records with wrong license", () => {
 
 test("flags Common Voice candidates whose full archive exceeds the private importer limit", () => {
   const data = fixture();
-  data.registry.sources[2].releaseDiscovery.verifiedPublishedLocales[0].packageSizeBytes = 2 * 1024 * 1024 * 1024 + 1;
+  data.registry.sources[2].releaseDiscovery.verifiedPublishedLocales[1].packageSizeBytes = 2 * 1024 * 1024 * 1024 + 1;
   const matrix = buildData30SourcePriorityMatrix(data);
-  const regional = matrix.variants.find(row => row.languageTag === "l00-R2");
+  const regional = matrix.variants.find(row => row.languageTag === "l02-R2");
   assert.equal(regional.commonVoiceExactCatalogCandidate, true);
   assert.equal(regional.commonVoiceFitsImporterArchiveLimit, false);
   assert.equal(regional.evidenceStatus, "catalog-candidate-over-importer-limit");

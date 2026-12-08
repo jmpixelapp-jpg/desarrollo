@@ -223,11 +223,11 @@ jobs:
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examplesBeforeCap:report.examplesBeforeCap,examples:report.examples,sampling:report.sampling,tasks:report.tasks,labels:report.labels,contactRedactions:report.privacy.contactRedactions,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
           NODE
 
-      - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
+      - name: Train the autoregressive neural character language model on DATA-77 and acquired CC0 Tatoeba (Wikisource optional)
         id: train_language_model
-        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
         env:
-          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
           COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
@@ -240,8 +240,8 @@ jobs:
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
           if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
-              report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
-              report.externalTrainingExamples <= 0 || report.externalUniqueTextDocuments <= 0 ||
+              report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments !== 1358 ||
+              report.externalTrainingExamples < 0 || report.externalUniqueTextDocuments < 0 ||
               report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
               report.tatoebaDatasetVersion !== "2026-12-08" || report.tatoebaLicense !== "CC0-1.0" ||
               report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
@@ -259,6 +259,7 @@ jobs:
             projectOriginalTrainingDocuments:report.projectOriginalTrainingDocuments,
             externalTrainingExamples:report.externalTrainingExamples,
             externalUniqueTextDocuments:report.externalUniqueTextDocuments,
+            trainingDocuments:report.trainingDocuments,
             tatoebaTrainingDocuments:report.tatoebaTrainingDocuments,tatoebaLanguageCount:report.tatoebaLanguageCount,
             tatoebaDatasetVersion:report.tatoebaDatasetVersion,tatoebaSourceSha256:report.tatoebaSourceSha256,
             trainingSamples:report.trainingSamples,trainingLanguages:report.trainingLanguages,

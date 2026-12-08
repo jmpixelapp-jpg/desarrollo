@@ -32,6 +32,13 @@ test("prepares private train-only examples from pinned, rights-reviewed LitBank 
       row.rightsManifest.annotationLicenseId==="CC-BY-4.0"&&
       row.continuity.sequenceOffset>=0));
     assert.ok(accepted.every(row=>row.annotationProvenance.status==="source-annotation"));
+    const dialogue = accepted.filter(row => row.task === "dialogue");
+    const speakerLabels = new Set(dialogue.map(row => row.label));
+    assert.ok(dialogue.length >= 2);
+    assert.ok(speakerLabels.has("speaker:Alice-1"));
+    assert.ok(speakerLabels.has("speaker:The_White_Rabbit-4"));
+    assert.ok(dialogue.every(row => row.label.startsWith("speaker:")));
+    assert.ok(!dialogue.some(row => row.label === "signal-present"));
   } finally {
     await rm(directory,{recursive:true,force:true});
   }

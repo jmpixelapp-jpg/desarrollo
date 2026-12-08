@@ -84,3 +84,18 @@ Fuentes:
 ## 7. Límite de custodia
 
 Este documento se ha añadido fuera de `2/` para no interferir con el bloqueo de custodia registrado para esa carpeta. No modifica archivos protegidos, no fusiona PRs de otros colaboradores y no inicia un entrenamiento con datos que aún no han pasado la admisión por fila.
+
+
+## 8. Verificación paralela de RUNTIME-30 — 2026-12-08
+
+Se inspeccionaron los jobs y logs de las ejecuciones reales existentes, sin lanzar un entrenamiento duplicado:
+
+- Run `47959029025`: job de entrenamiento cancelado durante la etapa de adquisición/reanudación; la limpieza del directorio temporal terminó correctamente.
+- Run `47959191464`: job completado con `success`; adquisición, entrenamiento y limpieza finalizaron correctamente.
+- El log confirma `neuralModelTrained: true`, `neuralLanguagesTrained: 30`, `neuralTrainingExamples: 1247148`, `neuralNewSourceCount: 144`, `neuralHoldoutMeanNegativeLogLikelihood: 3.5936809515946475` y 30 idiomas evaluados.
+- `variantTrainingStatus` permanece explícitamente en `not-trained-separately`; los documentos se asignan a los 30 perfiles base.
+- El checkpoint temporal neuronal informa 2.152.936 bytes. El bundle temporal informa 45.853.489 bytes y SHA-256 `ab13b89281340d7b3f61669ad97dd219058f45b8d1ab41096a88d88db0f901cd`.
+- La consulta de artefactos del run devolvió una lista vacía. Por ello, el entrenamiento se completó, pero no se conserva un artefacto recuperable desde ese run. La persistencia cifrada sigue siendo un requisito operativo separado.
+- El entrenamiento observado es un predictor de siguiente punto Unicode/carácter; estas métricas no prueban comprensión narrativa o razonamiento semántico.
+
+**Acción para evitar trabajo repetido:** no volver a ejecutar el mismo entrenamiento de 144 fuentes solo para recrear métricas. La siguiente ejecución debe priorizar persistencia cifrada y reanudación verificable, con hashes y prueba de restauración, antes de ampliar el corpus.

@@ -377,3 +377,9 @@ Las fichas oficiales identifican idioma y autores; todas muestran “Public doma
 **Límite de derechos:** la ficha de Project Gutenberg declara dominio público estadounidense y advierte que fuera de EE. UU. debe revisarse la ley local. Los autores citados fallecieron entre 1877 y 1918, pero la admisión final sigue sujeta a los controles de derechos del proyecto y a la validación de edición/obra subyacente. No se ha descargado ni entrenado ninguno de estos cinco textos en esta revisión.
 
 **Impacto esperado, no resultado todavía:** si los cinco pasan la validación runtime, griego pasa de 2 a 4 registros, danés de 2 a 3 y sueco de 3 a 5. Esto mejora diversidad de fuentes en esos perfiles, pero no valida variantes regionales ni comprensión semántica. La allowlist de 149 existe en la rama de PR #505; no se cuenta como parte de `main` ni como corpus adquirido hasta que la PR se integre y la ejecución real deje recibos de adquisición/consumo.
+
+## 19. Corrección de regresión del contrato de allowlist y revalidación — 2026-12-08
+
+La ampliación de la familia Project Gutenberg de 10 a 15 entradas activó una aserción de conteo fijo obsoleta en `1/tests/project-external-corpus-authorization.test.mjs`. El primer CI del nuevo HEAD falló únicamente en esa aserción: esperaba 10 y encontró 15; las otras ocho pruebas de ese job pasaron. Se corrigió el valor esperado a 15 en la rama de PR #505, commit `2ff21e2b3f21860d18b38b3dca7ce1462a6d1864`.
+
+Esta es una corrección de test de inventario, no una relajación de controles de derechos: siguen exigiéndose coincidencia exacta con la allowlist, política de licencia y validación de fuente. El CI nuevo se disparó automáticamente por el commit correctivo; queda pendiente verificar su conclusión. El workflow de entrenamiento del HEAD anterior seguía en ejecución al momento de esta nota, por lo que no se atribuyen resultados de adquisición/entrenamiento a las cinco nuevas obras todavía.

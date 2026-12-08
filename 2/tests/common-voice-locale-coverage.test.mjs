@@ -62,7 +62,8 @@ test("rejects conflicting duplicate published locale metadata", () => {
   const invalid = structuredClone(registry);
   invalid.sources[0].releaseDiscovery.verifiedPublishedLocales.push({
     ...locale,
-    datasetId: "different-dataset"
+    datasetId: "different-dataset",
+    datasetUrl: "https://mozilladatacollective.com/datasets/different-dataset"
   });
   assert.throws(() => buildCommonVoiceLocaleCoverage({ catalog, registry: invalid, manifest }), /Conflicting duplicate/u);
 });

@@ -105,3 +105,21 @@ La salida registra expresamente `assistant-ai-reviewed-not-human-or-legal-certif
 
 
 La revisión regional también admite `method: assistant-ai-locale-evidence-review` cuando el propio origen es la edición exacta solicitada (por ejemplo, `en-US`, no una edición genérica `en`). Se requiere evidencia por obra, razonamiento de al menos 80 caracteres y confianza alta. La marca resultante es `assistant-ai-locale-reviewed-not-human-native-speaker-certification`; no se atribuye validación a hablantes nativos. Si no existe edición regional exacta o el texto no permite distinguir la variante, no se cuenta ese tag.
+
+
+## Snapshot ejecutado Tatoeba CC0 — 2026-12-08
+
+**Ejecución:** [GitHub Actions #47992215208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992215208), SUCCESS.  
+**Exportación oficial:** `https://downloads.tatoeba.org/exports/sentences_CC0.csv`.
+
+- 86.954 registros aceptados; 475.361 rechazados por las reglas de preparación.
+- 20 idiomas base presentes; solo cinco alcanzan el umbral provisional del perfil: bengalí (7.151), inglés (41.515), francés (14.202), ruso (23.127) y ucraniano (393).
+- Los otros 15 idiomas quedan marcados como volumen insuficiente; no se cuentan como perfiles entrenados.
+- 20/97 tags presentes solo por fallback de idioma base; **0 etiquetas regionales explícitas**. No se atribuye cobertura regional a estos registros.
+- 41.873.598 bytes descargados; SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`.
+- Licencia: 86.954 registros CC0-1.0. Audio, IDs de hablantes y datos demográficos excluidos.
+- Holdout determinista: 8.651 documentos evaluados, top-1 accuracy 98,3586 %, macro promedio 98,7847 %, sobre cinco idiomas con perfil suficiente.
+
+El artefacto producido es un **perfil estadístico auxiliar de n-gramas**, no una red neuronal ni comprensión narrativa. Su alta accuracy se limita a identificar idioma entre cinco perfiles con volumen suficiente. No se usa para afirmar cobertura de los 30 idiomas o 97 variantes.
+
+**Acción inmediata:** adquirir más fuentes públicas compatibles y material de mayor volumen para los 15 idiomas de bajo volumen; mantener separados los 20 idiomas presentes y los 5 perfiles entrenados. Tatoeba sigue sin proporcionar etiquetas de personaje, memoria, evento, diálogo, referencia, temporalidad, causalidad o coherencia.

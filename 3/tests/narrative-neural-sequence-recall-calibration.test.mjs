@@ -37,3 +37,14 @@ test("invalid calibration scores and empty inputs are rejected",()=>{
     {probability:0.2,positive:"yes"}
   ]),/inválida/u);
 });
+test("searches observed low-probability boundaries when rare positives are genuinely separable",()=>{
+  const rows=[
+    {probability:0.001,positive:true},
+    {probability:0.002,positive:true},
+    ...Array.from({length:8},(_,index)=>({probability:0.0001+index*0.0001,positive:false}))
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.ok(threshold>0.0008&&threshold<=0.001);
+  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
+  assert.equal(rows.filter(row=>!row.positive&&row.probability>=threshold).length,0);
+});

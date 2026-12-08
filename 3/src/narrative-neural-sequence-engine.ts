@@ -41,9 +41,14 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   if (positives === 0 || negatives === 0) return 0.5;
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
-  let bestThreshold = 0.5, bestScore = -1, bestMacroF1 = -1, bestBalanced = -1, bestF2 = -1, bestPrecision = -1;
-  for (let step = 1; step <= 99; step += 1) {
-    const threshold = step / 100;
+  // Search every decision boundary present in calibration scores. A fixed
+  // 0.01..0.99 grid can miss all positive examples when corrected posteriors
+  // are small (common with rare weak labels), silently selecting an
+  // all-negative classifier despite available positive calibration evidence.
+  const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
+    .sort((a, b) => a - b);
+  let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
       const predicted = row.probability >= threshold;
@@ -65,9 +70,9 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Prevent the calibration objective from collapsing to "predict positive"
-    // on every example. Balance both classes first, while retaining a modest
-    // positive-recall preference for the sparse narrative signals.
+    // Keep class balance and macro-F1 ahead of the recall-oriented F2
+    // component. F2 breaks ties and nudges recall, but cannot justify flooding
+    // the model with positives when precision collapses to base prevalence.
     const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
     if (score > bestScore + 1e-12 ||
         (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
@@ -85,15 +90,14 @@ export function selectNarrativeNeuralRecallAwareThreshold(
           Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
       bestThreshold = threshold;
       bestScore = score;
-      bestMacroF1 = macroF1;
-      bestBalanced = balancedAccuracy;
       bestF2 = f2Positive;
+      bestBalanced = balancedAccuracy;
+      bestMacroF1 = macroF1;
       bestPrecision = precisionPositive;
     }
   }
   return bestThreshold;
 }
-
 
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([

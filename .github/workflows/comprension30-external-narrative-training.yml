@@ -129,6 +129,7 @@ jobs:
 
       - name: Acquire exact pinned Wikisource works after per-work assistant-AI evidence review
         id: acquire
+        if: ${{ always() && steps.policy_gate.outputs.admitted == 'true' }}
         if: ${{ steps.policy_gate.outputs.admitted == 'true' && hashFiles('2/scripts/prepare-wikisource-training-corpus.mjs', '2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
         env:
           DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private

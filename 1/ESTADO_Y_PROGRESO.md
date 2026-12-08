@@ -3966,3 +3966,21 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La integración transversal #47759418803 seguía ejecutándose: las áreas 1 y 2, auditoría de paquetes de 30 idiomas, muestras originales e ingestión de recursos ya habían pasado; el build y las pruebas restantes de Área 3 e integración seguían pendientes.
 - El ciclo de adquisición y entrenamiento #47759372765 permanecía en estado pending sin job asignado al último chequeo. Por ello **no** se afirma que el entrenamiento de dos épocas haya ocurrido. El último entrenamiento real demostrado continúa siendo el ciclo de una época #47754018866.
 - El evaluador neuronal ya genera métricas de holdout por idioma en el reporte; la próxima lectura del ciclo nuevo debe revisar esas métricas, no solo el promedio global.
+
+ 
+### Hito confirmado — entrenamiento externo RUNTIME-30 en main (2026-12-08)
+
+- Ejecución: [#47960493717](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47960493717), rama `main`, SHA `35617cd0b31a9e976d8aba3062a581cd6e1156ec`, conclusión `completed / success`.
+- El job registró exactamente **141/141** eventos `source-acquired-and-validated` y **141/141** eventos `source-runtime-validation-completed`; cero eventos de fallo de adquisición y cero de validación de runtime. La allowlist cubrió los 30 idiomas base.
+- Entrenamiento estadístico: 1.692 registros/documentos de entrenamiento; perfil de 30 idiomas reconstruido.
+- Entrenamiento neuronal: 1.220.184 ejemplos, 2 épocas, pérdida final 3,4875174424; holdout disjunto interno de 406.778 ejemplos, NLL 3,6203947406. Se usó muestreo equilibrado por fuente; las fronteras de fuente/bloque se conservaron.
+- Entrenamiento especialista autosupervisado/distribucional: 1.692 documentos, nueve capas (morfología, sintaxis, relaciones gramaticales, semántica, relaciones semánticas, pragmática, pragmática cultural, modismos y ambigüedad), 30 idiomas.
+- El bundle temporal de checkpoints fue de 45.695.069 bytes. Los tres secretos `RUNTIME30_CHECKPOINT_STORE_URL`, `RUNTIME30_CHECKPOINT_STORE_TOKEN` y `RUNTIME30_CHECKPOINT_ENCRYPTION_KEY` estaban vacíos. El workflow eliminó el directorio temporal; **no hay persistencia remota ni recuperación incremental demostrada**. El hash de checkpoint es evidencia de la ejecución, no un artefacto recuperable.
+- `rawTextPersisted=false`, `rawTextUploaded=false`, `neuralModelTrained=true`, `independentGoldValidation=false`. El resultado acredita entrenamiento autosupervisado/next-codepoint con corpus autorizado; no acredita comprensión lingüística, gold humano ni entrenamiento separado de las 97 variantes.
+- No fusionar la rama antigua de trabajo: está divergida de `main` (44 commits ahead, 56 behind). Este hito nuevo ya ocurrió en `main`, no necesita esa fusión.
+
+### Siguiente tanda
+1. Configurar el almacenamiento privado y repetir pull → entrenamiento incremental → push → pull con hash verificado.
+2. Medir sesgo y rendimiento por idioma con holdout por fuente; ampliar el muestreo de textos largos donde la política y el presupuesto lo permitan.
+3. Entrenar recursos específicos por variante únicamente con fuentes/revisión regional que la identifiquen explícitamente; no propagar cobertura del idioma base.
+4. Mantener separadas evaluación interna, etiquetas débiles y validación independiente.

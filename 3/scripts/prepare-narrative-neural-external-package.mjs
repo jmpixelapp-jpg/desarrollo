@@ -348,7 +348,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         ownershipAttestation: {
           status: "project-owned", project: "COMPRENSION-30",
           method: "deterministic-project-weak-label-generation",
-          version: "narrative-cue-supervision-v1", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
+          version: "narrative-cue-supervision-v2", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
         },
         permissions: PERMISSIONS, attributionRequired: false
       }

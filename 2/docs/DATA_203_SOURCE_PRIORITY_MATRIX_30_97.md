@@ -60,3 +60,11 @@ La generación del informe terminó correctamente. La adquisición Common Voice 
 ## DATA-203.1 — filtro de tamaño de adquisición Common Voice
 
 El importador privado exporta `MAX_ARCHIVE_BYTES` = 2 GiB. La matriz ahora contrasta el tamaño exacto de cada paquete publicado con ese límite y distingue candidatos descargables de los que lo exceden. En el catálogo v27 auditado hay 33 tags exactos: 11 paquetes dentro del límite y 22 por encima. En particular, los paquetes de `cs` y `uk` exceden el límite actual, por lo que la prioridad P0/P1 de esos idiomas requiere otra fuente licenciada o un mecanismo de adquisición rediseñado; no se afirma que Common Voice pueda descargarlos con el importador vigente.
+
+
+### Verificación del filtro de tamaño — workflow #48081832752
+
+- Resultado: **success**; pruebas específicas **4/4 pass**.
+- El informe generado confirmó 33 candidatos Common Voice exactos: **11 dentro** del límite de 2 GiB y **22 por encima**.
+- cs y uk aparecen como candidatos de catálogo, pero sus archivos completos exceden el límite del importador vigente; se requieren fuentes alternativas o una vía de adquisición distinta.
+- Artifact agregado #16176663037 (3.649 bytes), con retención hasta 2027-01-07.

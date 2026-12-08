@@ -123,17 +123,20 @@ function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense =
     calls.push({ url, options });
     const parsed = new URL(url);
     const canonicalOrigin = redirectOrigin ?? parsed.origin;
-    if (parsed.pathname.endsWith("/bare")) {
+    if (parsed.pathname.endsWith("/w/api.php")) {
       pageCounter += 1;
       const metadata = {
-        id: pageCounter,
-        title: "A sample work",
-        latest: { id: 841 + pageCounter, timestamp: "2026-12-02T18:22:00Z" },
-        content_model: "wikitext",
-        html_url: "https://en.wikisource.org/w/rest.php/v1/page/A_sample_work/html",
-        license: {
-          title: metadataLicense?.title ?? "CC BY-SA 4.0",
-          url: metadataLicense?.url ?? "https://creativecommons.org/licenses/by-sa/4.0/"
+        query: {
+          general: {
+            rights: metadataLicense?.title ?? "Creative Commons Attribution-ShareAlike 4.0 International",
+            rightsurl: metadataLicense?.url ?? "https://creativecommons.org/licenses/by-sa/4.0/"
+          },
+          pages: [{
+            pageid: pageCounter,
+            title: "A sample work",
+            contentmodel: "wikitext",
+            revisions: [{ revid: 841 + pageCounter, timestamp: "2026-12-02T18:22:00Z" }]
+          }]
         }
       };
       return response(canonicalOrigin + parsed.pathname, JSON.stringify(metadata));
@@ -179,12 +182,14 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(calls.length, 2);
   assert.equal(calls[0].options.headers["user-agent"].includes("DATA-148/0.3.0"), true);
   assert.equal(calls[1].options.headers["user-agent"].includes("DATA-148/0.3.0"), true);
-  assert.equal(calls[0].options.redirect, "error");
+  assert.equal(calls[0].options.redirect, "follow");
+  assert.equal(new URL(calls[0].url).pathname, "/w/api.php");
   assert.equal(calls[1].url, "https://en.wikisource.org/w/rest.php/v1/revision/914/html");
-  assert.equal(calls[1].options.redirect, "error");
+  assert.equal(calls[1].options.redirect, "follow");
 
   const outputPath = join(root, "private", "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl");
-  const rows = (await readFile(outputPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  const rows = (await readFile(outputPath, "utf8")).trim().split("
+").map(line => JSON.parse(line));
   assert.equal(rows.length, 1);
   const record = rows[0];
   assert.equal(record.datasetId, "wikimedia-wikisource");
@@ -420,7 +425,9 @@ test("DATA-148 decodifica entidades numéricas y comunes sin corromper Unicode",
   assert.equal(decodeHtmlEntities("&amp; &nbsp; &#x1F600; &#233;"), "&   😀 é");
   assert.equal(
     extractWikisourceText("<p>Uno &amp; dos.</p><p>Tres &#x1F600;.</p>"),
-    "Uno & dos.\n\nTres 😀."
+    "Uno & dos.
+
+Tres 😀."
   );
 });
 

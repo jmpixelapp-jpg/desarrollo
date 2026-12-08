@@ -1,0 +1,177 @@
+# Evaluación de admisión de CommonLingua-Train para DATA-30
+
+**Fecha de revisión:** 2026-12-08  
+**Estado:** fuente candidata evaluada; todavía no descargada, incorporada ni utilizada en entrenamiento de este repositorio.  
+**Rama:** `research/commonlingua-intake-review-2026-12-08`  
+**Alcance:** evaluación independiente de fuente; no modifica `2/`, código de entrenamiento ni ramas de colaboradores.
+
+## 1. Resultado ejecutivo
+
+CommonLingua-Train es una fuente de alta utilidad para reforzar **identificación de idioma (LID), clasificación de texto y detección de confusiones lingüísticas**. No debe tratarse como corpus suficiente para comprensión narrativa, relaciones semánticas, pragmática ni razonamiento.
+
+La ficha consultada declara 2.755.443 registros, aproximadamente 1,2 GB, splits train/validation, texto UTF-8, etiqueta `lang` ISO 639-3 y metadatos por registro (`source`, `identifier`, `title`, `collection`, `license`, `open_type`, `creator`, `date`). El conjunto está publicado bajo licencia **per-source**: los derechos se determinan por fila y no por una licencia uniforme del dataset.
+
+Fuentes:
+- Dataset y ficha: https://huggingface.co/datasets/PleIAs/CommonLingua-Train
+- Revisión de archivos fijada: https://huggingface.co/datasets/PleIAs/CommonLingua-Train/tree/25f26976e40462559dcdddc1ed4c2fe8919dbc74
+- Modelo LID asociado (referencia técnica, no sustituto del corpus): https://huggingface.co/PleIAs/CommonLingua
+
+## 2. Encaje funcional
+
+| Componente | Uso admisible propuesto | No demuestra |
+|---|---|---|
+| DATA-30 adquisición | Fuente externa multilingüe para selección por idioma y licencia | Cobertura completa de los 30 idiomas o 97 variantes |
+| Detector LID | Entrenamiento/evaluación de clasificación ISO 639-3 | Comprensión de significado |
+| Enrutamiento lingüístico | Señal auxiliar para seleccionar perfil de idioma | Identificación infalible de dialectos o variantes regionales |
+| COMPRENSIÓN-30 | Como metadato auxiliar o prueba de identificación | Comprensión narrativa, inferencia, pragmática o coherencia |
+| Motor neuronal RUNTIME-30 | Solo experimento separado de clasificación LID si se diseña y evalúa esa tarea | Mejora del predictor de caracteres o comprensión general sin experimento controlado |
+
+## 3. Hallazgos que requieren control
+
+1. **Discrepancia de inventario:** la ficha describe el modelo CommonLingua como compatible con 334 idiomas, mientras la vista de datos muestra 351 valores distintos en la columna `lang`. No asumir equivalencia. Antes de integrar, extraer el inventario real de etiquetas de la revisión fijada y reconciliarlo con ISO 639-3.
+2. **Licencia por registro:** no admitir filas por el mero hecho de estar dentro del dataset. Filtrar explícitamente `open_type` y `license` contra la política aprobada del proyecto. Mantener siempre `license`, `creator`, `identifier`, `source`, `collection` y `date` junto a cada ejemplo.
+3. **Atribución:** CC-BY y CC-BY-SA requieren tratamiento de atribución y, cuando corresponda, obligaciones de compartir bajo la misma licencia. Los registros de OpenAlex heredan licencias de publicaciones individuales. No mezclar silenciosamente licencias incompatibles.
+4. **Granularidad:** el dataset contiene párrafos; el entrenador del modelo asociado trunca el texto a 512 bytes. Este límite no debe heredarse automáticamente a otras tareas ni ocultar pérdida de contexto.
+5. **Sesgo de dominio:** Wikipedia es la fuente principal; el conjunto incluye también fuentes científicas y colecciones adicionales. Medir por fuente y dominio para evitar que el resultado sea solo reconocimiento de estilo enciclopédico.
+6. **Variantes:** ISO 639-3 identifica lenguas, no garantiza cobertura de las 97 variantes regionales objetivo. La variante debe quedar como `unknown/not-evaluated` salvo evidencia etiquetada independiente.
+
+## 4. Plan técnico de admisión
+
+### Etapa A — Inventario sin incorporar texto al repositorio
+- Fijar la revisión exacta del dataset y registrar commit, nombres de archivos, tamaños y SHA-256.
+- Leer esquema y valores únicos de `lang`, `license`, `open_type`, `source` y `collection`.
+- Producir un manifiesto de conteos por idioma/licencia/fuente, sin volcar texto ni datos personales.
+- Comparar las etiquetas ISO 639-3 con la lista oficial de 30 idiomas base y mantener tabla explícita de alias/códigos.
+
+### Etapa B — Filtro de derechos
+- Crear allowlist por combinación de fuente, tipo abierto y licencia; rechazar filas sin licencia identificable.
+- Mantener metadatos de atribución por ejemplo y un registro de exclusiones con motivo.
+- No redistribuir derivados que no puedan cumplir las obligaciones de la licencia original.
+- Separar material de entrenamiento, validación y prueba por documento/origen para evitar fuga entre splits.
+
+### Etapa C — Piloto controlado
+- Empezar con una muestra estratificada pequeña de las etiquetas que coincidan con los 30 idiomas objetivo.
+- Validar UTF-8, idioma, duplicados, texto vacío, contaminación entre idiomas y distribución por fuente.
+- Comparar baseline actual frente a modelo LID separado; medir macro-F1, precisión/recall por idioma, matriz de confusión y calibración.
+- Incluir casos difíciles de lenguas cercanas y escrituras compartidas; publicar resultados por idioma, no solo promedio.
+- No entrenar el motor de comprensión narrativa con este conjunto como si fueran ejemplos semánticos.
+
+### Etapa D — Ampliación
+- Solo ampliar a los registros y licencias aprobados tras superar el piloto.
+- Mantener train/validation/test por obra o documento de origen.
+- Generar manifiesto reproducible con revisión, hashes, filtros, conteos, semillas, versión de código y métricas.
+- Eliminar textos temporales del workspace al completar la ejecución; no guardar texto crudo en logs ni artefactos públicos.
+
+## 5. Criterios de aceptación
+
+- [ ] Revisión exacta del dataset fijada y verificada.
+- [ ] Inventario de etiquetas reconciliado (334 frente a 351 valores observados).
+- [ ] Correspondencia demostrada para cada idioma base objetivo; no inferir variantes.
+- [ ] Cada fila admitida tiene licencia y atribución trazables.
+- [ ] Split por documento/origen sin fuga.
+- [ ] Piloto reproducible y métricas por idioma publicadas.
+- [ ] Datos reales separados de fixtures sintéticos.
+- [ ] No se declara comprensión narrativa ni cobertura de 97 variantes a partir de LID.
+
+## 6. Próximos pasos
+
+1. Ejecutar inventario remoto/streaming de metadatos de la revisión fijada, sin descargar ni persistir el corpus completo.
+2. Construir la matriz de intersección de etiquetas con los 30 idiomas DATA-30.
+3. Preparar un pequeño paquete piloto de filas con licencia permitida y manifiesto de atribución.
+4. Ejecutar evaluación LID aislada y comparar con baseline.
+5. Tras la admisión, integrar el adaptador en la rama autorizada de Área 2 y documentar el entrenamiento real.
+
+## 7. Límite de custodia
+
+Este documento se ha añadido fuera de `2/` para no interferir con el bloqueo de custodia registrado para esa carpeta. No modifica archivos protegidos, no fusiona PRs de otros colaboradores y no inicia un entrenamiento con datos que aún no han pasado la admisión por fila.
+
+
+## 8. Verificación paralela de RUNTIME-30 — 2026-12-08
+
+Se inspeccionaron los jobs y logs de las ejecuciones reales existentes, sin lanzar un entrenamiento duplicado:
+
+- Run `47959029025`: job de entrenamiento cancelado durante la etapa de adquisición/reanudación; la limpieza del directorio temporal terminó correctamente.
+- Run `47959191464`: job completado con `success`; adquisición, entrenamiento y limpieza finalizaron correctamente.
+- El log confirma `neuralModelTrained: true`, `neuralLanguagesTrained: 30`, `neuralTrainingExamples: 1247148`, `neuralNewSourceCount: 144`, `neuralHoldoutMeanNegativeLogLikelihood: 3.5936809515946475` y 30 idiomas evaluados.
+- `variantTrainingStatus` permanece explícitamente en `not-trained-separately`; los documentos se asignan a los 30 perfiles base.
+- El checkpoint temporal neuronal informa 2.152.936 bytes. El bundle temporal informa 45.853.489 bytes y SHA-256 `ab13b89281340d7b3f61669ad97dd219058f45b8d1ab41096a88d88db0f901cd`.
+- La consulta de artefactos del run devolvió una lista vacía. Por ello, el entrenamiento se completó, pero no se conserva un artefacto recuperable desde ese run. La persistencia cifrada sigue siendo un requisito operativo separado.
+- El entrenamiento observado es un predictor de siguiente punto Unicode/carácter; estas métricas no prueban comprensión narrativa o razonamiento semántico.
+
+**Acción para evitar trabajo repetido:** no volver a ejecutar el mismo entrenamiento de 144 fuentes solo para recrear métricas. La siguiente ejecución debe priorizar persistencia cifrada y reanudación verificable, con hashes y prueba de restauración, antes de ampliar el corpus.
+
+
+### Métricas adicionales extraídas del log del job 147116865478
+
+- Evento de inicio: 30 idiomas, 1.728 documentos de entrenamiento, 12 secuencias contiguas por idioma y ventana contextual de 8 puntos de código.
+- Muestreo neuronal: 144 fuentes, 1.248.866 puntos de código utilizados, política equilibrada por fuente y límites de bloques preservados.
+- Entrenamiento: 1.247.148 ejemplos, 2 épocas, pérdida final 3,4786407450150145.
+- Holdout: 415.766 ejemplos, NLL 3,5936809515946475.
+- Cobertura del vocabulario en holdout: 415.694 de 416.342 puntos de código (99,844%); cobertura de puntos distintos: 6.572 de 7.058 (93,114%).
+- Tamaño de vocabulario: 6.125 de un límite de 8.192.
+- El log indica explícitamente `independentGoldValidation: false`. La cobertura de caracteres y el NLL son métricas predictivas, no validación independiente de comprensión.
+- El workflow ejecutó entrenamiento desde cero (`neuralTrainingMode: initial-training`). El log muestra `CONFIGURED=0` para el almacenamiento privado: no se restauró ni guardó checkpoint remoto.
+
+**Lectura técnica:** el entrenamiento de 144 fuentes es real y reproducible a nivel de ejecución, pero aún no existe ciclo de continuidad de pesos. Antes de incrementar el tamaño del corpus o repetir el entrenamiento completo, deben configurarse los tres secretos de almacenamiento privado, ejecutar pull/train/push y comprobar restauración del bundle en una ejecución posterior.
+
+
+## 9. Nuevas fuentes públicas candidatas examinadas — 2026-12-08
+
+La búsqueda amplió el inventario más allá de CommonLingua. Estos recursos NO se incorporan todavía a la allowlist RUNTIME-30: se documentan como candidatos para admisión técnica, hash y prueba de calidad antes de cualquier entrenamiento.
+
+### Japanese-PD — candidato de alta prioridad para japonés
+
+- Dataset: https://huggingface.co/datasets/PleIAs/Japanese-PD
+- La ficha declara 1.376.358 filas y 57,2 GB; su descripción declara 1.410 títulos y 21.072.188 palabras.
+- La política publicada indica obras cuyo autor falleció hace más de 70 años y, para limitar la verificación de derechos, títulos publicados antes de 1884; la colección declara dominio público en todas las regiones.
+- La muestra de Data Studio muestra campos de identificador, colección, licencia, fecha, título, creador, idioma, conteos y texto; la muestra indica `Public Domain` y `Japanese`.
+- Un archivo de ejemplo localizado: `japan_pd_029.parquet`, 571 MB, SHA-256 publicado `948b94fd631983b544ab8251f9f925d583a2b561747580d9e6a0baddb49c671c`, Xet hash `3511f43d94af30498f2914c721847aff6b030902e02394e041c3774e6b655afe`. La muestra es evidencia de integridad para ese archivo, no admisión de todo el dataset.
+- Calidad pendiente: la propia ficha advierte que el texto fue transcrito automáticamente por OCR y puede contener errores, encabezados, paginación y estructuras mal formateadas. Se requiere medir ruido OCR, duplicados, segmentación, idioma y distribución por obra antes de usarlo.
+- Decisión: candidato para piloto de japonés en un adaptador Parquet con lectura por lotes; no descargar los 57,2 GB completos. Fijar commit, archivo exacto, licencia, SHA-256 y partición antes de procesar.
+
+### Arabic-PD — candidato para árabe, requiere auditoría reforzada
+
+- Dataset: https://huggingface.co/datasets/PleIAs/Arabic-PD
+- Vista de dataset: 221.442 filas, 11,2 GB; los registros visibles contienen `license=Public Domain`, `language=Arabic`, identificadores a Internet Archive, títulos, autores, fechas y texto.
+- La vista muestra dos colecciones, pero no encontramos una ficha de dataset con explicación completa de los criterios de derechos. La etiqueta `Public Domain` por fila es evidencia inicial, no prueba suficiente por sí sola.
+- Decisión: no admitir aún. Exigir ficha/licencia y metodología de selección, revisión de la situación de derechos por obra/territorio, identificadores de origen, hashes de archivos y muestra manual de OCR/calidad. Filtrar cualquier fila con licencia ausente o distinta de la allowlist.
+
+### Common Corpus — reserva para expansión por metadatos
+
+- Dataset: https://huggingface.co/datasets/PleIAs/common_corpus
+- La ficha pública declara 2,27 billones de tokens y metadatos documentales que incluyen identificador, colección, tipo de apertura, licencia, fecha, título, creador, idioma y texto. El README indica que puede filtrarse por dominio público o subconjuntos de licencias libres.
+- No se debe tratar el conjunto completo como una única licencia ni descargarlo íntegro (la ficha actual muestra tamaño total de varios TB). El uso requiere lectura por particiones, filtrado de metadatos antes del texto y admisión individual por documento.
+- Priorizar OpenCulture y solo documentos con evidencia inequívoca de dominio público/CC0; no mezclar automáticamente OpenScience/OpenWeb/OpenGovernment ni licencias con condiciones diferentes.
+
+### Acciones de ingeniería necesarias antes de entrenar estos candidatos
+
+1. Crear un adaptador Parquet en streaming/lotes con límite de bytes, filas y memoria; no cargar tablas completas.
+2. Validar campos requeridos, licencias, idioma, identificador y procedencia por registro; bloquear valores nulos/desconocidos.
+3. Fijar revisión de dataset, ruta de archivo, SHA-256 y metadatos de origen en un manifiesto versionado.
+4. Deduplicar por identificador y hash de texto en memoria; separar train/validation/holdout por obra, nunca por fragmento aleatorio.
+5. Medir OCR/ruido, cobertura de caracteres, distribución por obra y contaminación entre splits.
+6. Integrar únicamente después de pasar pruebas de licencia e integridad. No convertir una etiqueta de idioma en una etiqueta semántica ni entrenar comprensión con LID.
+
+**Fuentes de referencia consultadas:** fichas oficiales de Hugging Face para [Japanese-PD](https://huggingface.co/datasets/PleIAs/Japanese-PD), [archivo japonés de muestra](https://huggingface.co/datasets/PleIAs/Japanese-PD/blob/main/japan_pd_029.parquet), [Arabic-PD](https://huggingface.co/datasets/PleIAs/Arabic-PD) y [Common Corpus](https://huggingface.co/datasets/PleIAs/common_corpus). Los recuentos son los mostrados por las fichas al momento de la consulta y pueden cambiar.
+
+
+## 10. Verificación directa adicional de Japanese-PD — 2026-12-08
+
+Se abrió la ficha oficial del dataset y se verificó directamente su sección descriptiva y la vista de datos:
+
+- La vista declara 1.376.358 filas; el esquema expone `identifier`, `collection`, `open_type`, `curator`, `license`, `date`, `title`, `creator`, `language`, `language_type`, `word_count`, `token_count`, `text` y `bucket`.
+- Los registros de muestra visibles indican `collection=Open Culture`, `license=Public Domain`, `language=Japanese`, y procedencia identificable de la National Diet Library of Japan.
+- La ficha afirma 1.410 títulos y 21.072.188 palabras; su método de curación indica obras de autores fallecidos hace más de 70 años y, para limitar la revisión de derechos, títulos publicados antes de 1884.
+- La ficha afirma que la colección completa es de dominio público en todas las regiones y que puede utilizarse para entrenamiento y republicación.
+- La ficha reconoce expresamente OCR automático, errores de transcripción, encabezados, paginación y estructuras tabulares/multicolumna mal formadas.
+
+**Decisión actualizada:** la documentación de derechos del conjunto es suficientemente explícita para avanzar a una admisión técnica controlada de Japanese-PD, condicionada a fijar el commit completo del dataset y el SHA-256 del archivo elegido, validar los metadatos de cada fila y ejecutar controles de calidad. No se autoriza inferir que un archivo parcial representa todos los títulos ni se incorpora todavía a la allowlist de entrenamiento.
+
+**Archivo de piloto visible:** `japan_pd_029.parquet`, 571 MB, SHA-256 `948b94fd631983b544ab8251f9f925d583a2b561747580d9e6a0baddb49c671c`. La ficha de archivo muestra el puntero Xet `3511f43d94af30498f2914c721847aff6b030902e02394e041c3774e6b655afe`. La revisión visible del repositorio se muestra abreviada como `5e660ae`; antes de descargar/entrenar se debe resolver y registrar el commit SHA completo.
+
+**Criterios de admisión del piloto:** exigir en cada fila idioma Japanese, licencia Public Domain, identificador no vacío, texto no vacío, fecha compatible con el corte de 1884, y procedencia/obra rastreable. Rechazar filas fuera de esos criterios. Segregar por obra original (no por fragmento), preservar hashes y métricas de OCR, eliminar duplicados, y limitar el texto transitorio a memoria/workspace privado borrado al terminar. Un control automático de metadatos no reemplaza la verificación de derechos ni la evaluación de calidad del texto.
+
+Fuentes oficiales consultadas:
+- Ficha y README: https://huggingface.co/datasets/PleIAs/Japanese-PD
+- Vista de archivo: https://huggingface.co/datasets/PleIAs/Japanese-PD/blob/main/japan_pd_029.parquet
+- Búsqueda del dataset y archivos: https://huggingface.co/datasets/PleIAs/Japanese-PD/tree/main

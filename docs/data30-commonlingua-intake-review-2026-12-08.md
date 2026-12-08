@@ -403,3 +403,13 @@ Se revisaron las cinco fichas oficiales de Project Gutenberg y se siguieron los 
 Se amplió `.github/workflows/runtime30-single-source-verification.yml` en PR #505 (commit `72a5860bd35a5d059c09808f83ad70f35cc7009c`) para ejecutar el verificador en memoria también sobre estas cinco obras, además de las tres verificaciones anteriores. Así se corrige una laguna detectada: el workflow inicial comprobaba PT/RO/NO, pero no ejecutaba el smoke test de los cinco nuevos IDs aunque ya estuvieran admitidos por el guard.
 
 La revisión web confirma la existencia de los endpoints y los metadatos, pero **no equivale** a la ejecución del verificador del proyecto. El workflow nuevo debe completar con éxito antes de contar estas cinco obras como adquiridas. El verificador imprime únicamente metadatos y hashes; no conserva texto crudo y no entrena modelo. Además, las declaraciones de dominio público de Gutenberg son para EE. UU.; la jurisdicción aplicable debe seguir evaluándose para el uso previsto.
+
+## 22. Verificación automática ampliada y entrenamiento disparado por el HEAD de PR #505 — 2026-12-08
+
+Tras ampliar el workflow de verificación individual, GitHub Actions generó los checks para HEAD `72a5860bd35a5d059c09808f83ad70f35cc7009c`:
+
+- Verificación de obras Gutenberg individuales: run `47968945597`; incluye las tres obras PT/RO/NO previamente verificadas y las cinco nuevas EL/DA/SV. En el momento de esta nota seguía en ejecución; no se atribuyen aún resultados a las cinco nuevas obras.
+- Entrenamiento RUNTIME-30 de la allowlist completa: run `47968945743`; el job inició instalación de OCR para el escaneo indonesio. El workflow está configurado para compilar y verificar la allowlist, adquirir fuentes aprobadas en almacenamiento temporal privado, entrenar motores estadístico, neuronal y especialistas, verificar perfiles de 30 idiomas y eliminar los datos temporales. Si los tres secretos de checkpoint no están configurados, informa que entrena desde cero y no declara persistencia incremental; si la configuración está incompleta, falla de forma segura.
+- Checks multiplataforma Node 26, políticas de hard-stop y fixtures también se han iniciado para el nuevo HEAD.
+
+**Estado al documentar:** workflows activos, sin resultado terminal. No declarar todavía que las cinco obras fueron adquiridas, que el nuevo entrenamiento terminó ni que se guardó checkpoint. La última ejecución real anterior de 144 fuentes sigue siendo el último resultado de entrenamiento completado y verificado.

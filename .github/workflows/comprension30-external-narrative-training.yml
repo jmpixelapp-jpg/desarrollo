@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: area2-wikisource-public-seed
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   acquire-admit-train:

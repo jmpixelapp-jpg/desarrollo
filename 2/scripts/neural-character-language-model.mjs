@@ -336,10 +336,14 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
     let total = 0;
     for (let i = 0; i < probabilities.length; i += 1) {
       scaled[i] = Math.pow(probabilities[i], 1 / temperature);
-      total += scaled[i];
     }
+    // BOS is a context-only token, never a legal generated token. Exclude it
+    // before computing the sampling mass; otherwise its probability remains
+    // in the random range and can select the default BOS index by fallthrough.
     scaled[BOS] = 0;
-    let sample = random() * total, selected = 0;
+    for (let i = 0; i < scaled.length; i += 1) total += scaled[i];
+    assert(Number.isFinite(total) && total > 0, "Distribución de generación sin masa probabilística válida.");
+    let sample = random() * total, selected = EOS;
     for (let i = 0; i < scaled.length; i += 1) {
       sample -= scaled[i];
       if (sample <= 0) { selected = i; break; }

@@ -136,7 +136,7 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
     const variant = source.variantReview;
     if (!variant || variant.status !== "approved" || variant.languageTag !== record.languageTag ||
         variant.method !== "assistant-ai-locale-evidence-review" ||
-        variant.assurance !== "assistant-ai-reviewed-not-human-native-speaker-certification" ||
+        variant.assurance !== "assistant-ai-locale-reviewed-not-human-native-speaker-certification" ||
         variant.reviewerReference !== "assistant-ai" || variant.confidence !== "high" ||
         typeof variant.reviewBasis !== "string" || variant.reviewBasis.trim().length < 80 ||
         !dateOnly(variant.reviewedAt) || !isHttps(variant.evidenceUrl)) {

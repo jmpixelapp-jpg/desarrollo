@@ -191,6 +191,7 @@ function makeExamples(text, groups, checksum, retrievedAt) {
       });
     }
   }
+  examples.sort((left, right) => left.continuity.sequenceOffset - right.continuity.sequenceOffset);
   return examples;
 }
 

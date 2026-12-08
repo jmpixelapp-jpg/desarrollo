@@ -47,7 +47,7 @@ export function validateWikisourceSourceAuthorization(registry) {
   const requiredPhrases = [
     "exact Wikisource edition declared per page and mapped to the target base language",
     "per-work license evidence URL",
-    "human rights review by jurisdiction",
+    "per-work rights review by jurisdiction with human or assistant-AI evidence review",
     "reviewer reference and review date",
     "MediaWiki page ID, revision ID and transcription-license ID pinned in the reviewed manifest and matched against API metadata before HTML retrieval",
     "source URL and SHA-256 of extracted text",

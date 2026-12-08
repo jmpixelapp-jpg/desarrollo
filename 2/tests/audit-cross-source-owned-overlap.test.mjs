@@ -43,7 +43,7 @@ function externalRecord(documentId, baseLanguage, languageTag, text) {
     documentId,
     sourceRecordId: "source-" + documentId,
     datasetId: "tatoeba-cc0",
-    datasetVersion: "2026-12-03",
+    datasetVersion: "2026-12-08",
     baseLanguage,
     languageTag,
     sourceLanguageCode: baseLanguage,
@@ -77,7 +77,7 @@ test("detecta coincidencia exacta y frase incrustada por idioma base y tag propi
     const dataRoot = join(folder, "data");
     const ownedDir = join(dataRoot, "original-written-fixture");
     const privateRoot = join(folder, "private");
-    const externalDir = join(privateRoot, "tatoeba-cc0", "2026-12-03");
+    const externalDir = join(privateRoot, "tatoeba-cc0", "2026-12-08");
     await mkdir(ownedDir, { recursive: true });
     await mkdir(externalDir, { recursive: true });
 
@@ -172,8 +172,8 @@ test("sin corpus privado el resultado es not-run y no equivale a una auditoría 
   }
 });
 
-test("acepta CC-BY en Common Corpus solo con atribución completa y coherente", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "data134-overlap-attribution-"));
+test("rechaza Common Corpus mientras la adquisición de texto completo siga bloqueada, incluso con CC-BY y atribución", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "data134-overlap-pleias-blocked-"));
   try {
     const dataRoot = join(folder, "data");
     const ownedDir = join(dataRoot, "original-written-fixture");
@@ -184,11 +184,9 @@ test("acepta CC-BY en Common Corpus solo con atribución completa y coherente", 
     await writeJsonl(join(ownedDir, "fixture.jsonl"), [
       ownedRecord("owned-en", "en", "en", "An owned document with enough words to audit safely.")
     ]);
-
     const registry = JSON.parse(await readFile(DEFAULT_EXTERNAL_REGISTRY, "utf8"));
     const registryPath = join(folder, "registry.json");
     await writeFile(registryPath, JSON.stringify(registry), "utf8");
-
     const attributed = externalRecord(
       "pleias-1", "en", "en", "A separately licensed long-form training record with attribution."
     );
@@ -199,30 +197,11 @@ test("acepta CC-BY en Common Corpus solo con atribución completa y coherente", 
     attributed.creator = "Archive Author";
     attributed.title = "Open Archive Record";
     attributed.attributionRequired = true;
-    attributed.attribution = {
-      creator: attributed.creator,
-      title: attributed.title,
-      sourceUrl: attributed.sourceUrl,
-      license: attributed.license
-    };
-    await writeJsonl(join(externalDir, "prepared-training.jsonl"), [attributed]);
-
-    const report = await auditCrossSourceOwnedOverlap({
-      dataRoot, privateTrainingRoot: privateRoot, registryPath,
-      catalog, requireCompleteCatalog: false, writeReport: false
-    });
-    assert.equal(report.status, "no-overlap-candidates-found");
-    assert.equal(report.inventory.externalRecordCount, 1);
-    assert.deepEqual(report.licenses, { "cc-by-4.0": 1 });
-
-    attributed.attribution.title = "Different title";
+    attributed.attribution = { creator: attributed.creator, title: attributed.title, sourceUrl: attributed.sourceUrl, license: attributed.license };
     await writeJsonl(join(externalDir, "prepared-training.jsonl"), [attributed]);
     await assert.rejects(
-      auditCrossSourceOwnedOverlap({
-        dataRoot, privateTrainingRoot: privateRoot, registryPath,
-        catalog, requireCompleteCatalog: false, writeReport: false
-      }),
-      /licencia, atribución, hash o privacidad/
+      auditCrossSourceOwnedOverlap({ dataRoot, privateTrainingRoot: privateRoot, registryPath, catalog, requireCompleteCatalog: false, writeReport: false }),
+      /un registro externo no supera la validación/u
     );
   } finally {
     await rm(folder, { recursive: true, force: true });
@@ -235,7 +214,7 @@ test("rechaza licencias no autorizadas por fuente aunque pertenezcan a la lista 
     const dataRoot = join(folder, "data");
     const ownedDir = join(dataRoot, "original-written-fixture");
     const privateRoot = join(folder, "private");
-    const externalDir = join(privateRoot, "tatoeba-cc0", "2026-12-03");
+    const externalDir = join(privateRoot, "tatoeba-cc0", "2026-12-08");
     await mkdir(ownedDir, { recursive: true });
     await mkdir(externalDir, { recursive: true });
     await writeJsonl(join(ownedDir, "fixture.jsonl"), [
@@ -262,7 +241,7 @@ test("rechaza un hash de texto externo que no coincide con los bytes del prepara
     const dataRoot = join(folder, "data");
     const ownedDir = join(dataRoot, "original-written-fixture");
     const privateRoot = join(folder, "private");
-    const externalDir = join(privateRoot, "tatoeba-cc0", "2026-12-03");
+    const externalDir = join(privateRoot, "tatoeba-cc0", "2026-12-08");
     await mkdir(ownedDir, { recursive: true });
     await mkdir(externalDir, { recursive: true });
     await writeJsonl(join(ownedDir, "fixture.jsonl"), [

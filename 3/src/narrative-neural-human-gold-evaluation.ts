@@ -41,6 +41,31 @@ export interface NarrativeNeuralHumanGoldNarrativeCoverage {
   }>>;
 }
 
+export interface NarrativeNeuralHumanGoldRecallAudit {
+  readonly minimumClassSupport: number;
+  readonly tasksExpected: readonly NarrativeNeuralTask[];
+  readonly tasksObserved: readonly NarrativeNeuralTask[];
+  readonly missingTasks: readonly NarrativeNeuralTask[];
+  readonly byTask: Readonly<Record<string, {
+    readonly examples: number;
+    readonly byLabel: Readonly<Record<string, {
+      readonly support: number;
+      readonly predicted: number;
+      readonly truePositive: number;
+      readonly recall: number;
+      readonly computable: boolean;
+    }>>;
+    readonly missingClasses: readonly string[];
+    readonly lowSupportClasses: readonly string[];
+    readonly complete: boolean;
+  }>>;
+  readonly completeNarratives: number;
+  readonly incompleteNarratives: number;
+  readonly unresolvedDisagreements: number;
+  readonly ready: boolean;
+  readonly limitations: readonly string[];
+}
+
 export interface NarrativeNeuralHumanGoldReport {
   readonly goldEvaluation: true;
   readonly productionEligible: false;
@@ -51,6 +76,7 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly excludedRecords: number;
   readonly agreementByTask: Readonly<Record<string, HumanGoldAgreement>>;
   readonly narrativeCoverage: NarrativeNeuralHumanGoldNarrativeCoverage;
+  readonly recallAudit: NarrativeNeuralHumanGoldRecallAudit;
   readonly engineMetrics: ReturnType<NarrativeNeuralSequenceEngine["evaluate"]>;
   readonly limitations: readonly string[];
 }
@@ -216,6 +242,70 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     byDocument: Object.freeze(byDocument)
   });
 
+  // A recall figure is not decision-useful when a task is absent or one of
+  // its trained classes has no independently accepted human examples.
+  // Two examples/class is only a minimum computability floor, not a claim
+  // of statistical power or linguistic competence.
+  const minimumClassSupport = 2;
+  const recallByTask: Record<string, {
+    readonly examples: number;
+    readonly byLabel: Readonly<Record<string, { readonly support: number; readonly predicted: number; readonly truePositive: number; readonly recall: number; readonly computable: boolean }>>;
+    readonly missingClasses: readonly string[];
+    readonly lowSupportClasses: readonly string[];
+    readonly complete: boolean;
+  }> = {};
+  const missingTasks = NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task =>
+    !accepted.some(example => example.task === task)
+  );
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    const acceptedForTask = accepted.filter(example => example.task === task);
+    const labels = trainedLabels[task]?.labels ?? [];
+    const modelByLabel = engineMetrics.byTask[task]?.byLabel ?? {};
+    const byLabel: Record<string, { support: number; predicted: number; truePositive: number; recall: number; computable: boolean }> = {};
+    for (const label of labels) {
+      const support = acceptedForTask.filter(example => example.label === label).length;
+      const metric = modelByLabel[label];
+      byLabel[label] = Object.freeze({
+        support,
+        predicted: metric?.predicted ?? 0,
+        truePositive: metric?.truePositive ?? 0,
+        recall: metric?.recall ?? 0,
+        computable: support > 0 && metric !== undefined
+      });
+    }
+    const missingClasses = labels.filter(label => (byLabel[label]?.support ?? 0) === 0);
+    const lowSupportClasses = labels.filter(label => (byLabel[label]?.support ?? 0) < minimumClassSupport);
+    recallByTask[task] = Object.freeze({
+      examples: acceptedForTask.length,
+      byLabel: Object.freeze(byLabel),
+      missingClasses: Object.freeze(missingClasses),
+      lowSupportClasses: Object.freeze(lowSupportClasses),
+      complete: acceptedForTask.length > 0 && missingClasses.length === 0 && lowSupportClasses.length === 0
+    });
+  }
+  const allNarrativesComplete = submittedTasksByDocument.size > 0 &&
+    completeDocuments === submittedTasksByDocument.size;
+  const recallAudit = Object.freeze({
+    minimumClassSupport,
+    tasksExpected: Object.freeze([...NARRATIVE_NEURAL_SEQUENCE_TASKS]),
+    tasksObserved: Object.freeze(NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task =>
+      accepted.some(example => example.task === task)
+    )),
+    missingTasks: Object.freeze(missingTasks),
+    byTask: Object.freeze(recallByTask),
+    completeNarratives: completeDocuments,
+    incompleteNarratives: submittedTasksByDocument.size - completeDocuments,
+    unresolvedDisagreements,
+    ready: missingTasks.length === 0 &&
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task => recallByTask[task]!.complete) &&
+      allNarrativesComplete && unresolvedDisagreements === 0,
+    limitations: Object.freeze([
+      "El mínimo de dos ejemplos por clase permite calcular recall, pero no garantiza potencia estadística.",
+      "La preparación del lote no acredita identidad, competencia lingüística ni independencia real de los anotadores.",
+      "La cobertura completa de tareas en un documento no demuestra comprensión global ni generalización a 30 idiomas/97 variantes."
+    ])
+  });
+
   return Object.freeze({
     goldEvaluation: true as const,
     productionEligible: false as const,
@@ -226,6 +316,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     excludedRecords: unresolvedDisagreements,
     agreementByTask: Object.freeze(agreementByTask),
     narrativeCoverage,
+    recallAudit,
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",

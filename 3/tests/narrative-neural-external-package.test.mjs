@@ -52,53 +52,21 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
-test("admits separately reviewed commercial licenses and blocks incompatible permissions and excluded sources",()=>{
- const ccBy=item("cc-by");
- ccBy.provenance.licenseId="CC-BY-4.0";
- ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
- ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- requireAttribution(ccBy,0,"Author, title, source URL, CC BY 4.0");
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]).length,1);
- const masc=item("masc-because");
- masc.provenance.licenseId="CC-BY-3.0-US";
- masc.rightsManifest.textLicenseId="CC-BY-3.0-US";
- masc.rightsManifest.rightsLayers[0].licenseId="CC-BY-3.0-US";
- requireAttribution(masc,0,"Author, title, source URL, CC BY 3.0 US");
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([masc]).length,1);
- const mit=item("mit-annotations");
- mit.rightsManifest.annotationLicenseId="MIT";
- mit.annotationProvenance.licenseId="MIT";
- mit.rightsManifest.rightsLayers[3].licenseId="MIT";
- requireAttribution(mit,3,"Copyright holder and MIT permission notice");
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([mit]).length,1);
- const nonCommercial=item("cc-by-nc");
- nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
- nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
- nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
- nonCommercial.rightsManifest.rightsLayers[0].permissions.commercialUse=false;
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([nonCommercial]),/Corpus externo bloqueado|Derechos por capa/u);
- const noDerivatives=item("cc-by-nd");
- noDerivatives.provenance.licenseId="CC-BY-ND-4.0";
- noDerivatives.rightsManifest.textLicenseId="CC-BY-ND-4.0";
- noDerivatives.rightsManifest.rightsLayers[0].licenseId="CC-BY-ND-4.0";
- noDerivatives.rightsManifest.rightsLayers[0].permissions.training=false;
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noDerivatives]),/Corpus externo bloqueado|Derechos por capa/u);
- for (const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]) {
-  const restricted=item("explicitly-restricted-"+licenseId);
-  restricted.provenance.licenseId=licenseId;
-  restricted.rightsManifest.textLicenseId=licenseId;
-  restricted.rightsManifest.rightsLayers[0].licenseId=licenseId;
-  restricted.rightsManifest.rightsLayers[0].permissions.commercialUse=true;
-  restricted.rightsManifest.rightsLayers[0].permissions.training=true;
-  requireAttribution(restricted,0,"Attribution metadata for "+licenseId);
-  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([restricted]),/Corpus externo bloqueado/u);
+test("DATA-413 admits only CC0 or verified public-domain layers and blocks CC BY/MIT/excluded sources",()=>{
+ for (const [id,license] of [["cc-by","CC-BY-4.0"],["masc-because","CC-BY-3.0-US"],["mit-annotations","MIT"],["cc-by-sa","CC-BY-SA-4.0"]]) {
+  const candidate=item(id);
+  candidate.provenance.licenseId=license;
+  candidate.rightsManifest.textLicenseId=license;
+  candidate.rightsManifest.rightsLayers[0].licenseId=license;
+  requireAttribution(candidate,0,"Attribution metadata for "+license);
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([candidate]),/Corpus externo bloqueado|licencia autorizada|Derechos por capa/u);
  }
- const litbank=item("litbank");litbank.provenance.sourceId="litbank";litbank.rightsManifest.provider="LitBank";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([litbank]),/LitBank bloqueado/u);
- for (const [id,provider] of [["mozilla","Mozilla Common Voice"],["storyspark","StorySparkQA"]]) {
+ for (const [id,provider] of [["litbank","LitBank"],["mozilla","Mozilla Common Voice"],["storyspark","StorySparkQA"]]) {
   const excluded=item(id);excluded.provenance.sourceId=id;excluded.rightsManifest.provider=provider;
-  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/fuente expresamente excluida|Common Voice\/Mozilla/u);
  }
+ const valid=item("cc0-valid");
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([valid]).length,1);
 });
 test("rejects text without verified rights and evidence",()=>{
  const bad=item("bad");bad.provenance.rightsVerified=false;
@@ -143,7 +111,7 @@ test("strict training admission enforces independently reviewed rights for every
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
  requireAttribution(ccBy,0,"Author, title, source URL, CC BY 4.0");
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]).length,1);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/licencia autorizada|Corpus externo bloqueado/u);
  const noContinuity=item("strict-no-continuity");delete noContinuity.continuity;
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noContinuity]),/continuidad narrativa/u);
  const outsideBrazil=item("strict-outside-brazil");
@@ -198,57 +166,23 @@ test("rejects a rights layer without its own independent review", () => {
     /Derechos por capa incompletos o incompatibles/u);
 });
 
-test("admits reviewed LitBank source and keeps StorySparkQA provider aliases excluded",()=>{
-  const litbank=item("litbank-source");
-  litbank.provenance.sourceId="litbank";
-  litbank.rightsManifest.provider="LitBank";
-  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([litbank]),/LitBank bloqueado/u);
-  for(const provider of ["StorySparkQA","Story Spark QA"]){
-    const candidate=item("excluded-"+provider);
-    candidate.provenance.sourceId="storysparkqa";
+test("blocks LitBank and StorySparkQA regardless of apparently complete rights manifests",()=>{
+  for(const [sourceId,provider] of [["litbank","LitBank"],["dbamman/litbank","LitBank annotations"],["storysparkqa","StorySparkQA"],["storysparkqa","Story Spark QA"]]){
+    const candidate=item("excluded-"+sourceId+"-"+provider);
+    candidate.provenance.sourceId=sourceId;
     candidate.rightsManifest.provider=provider;
-    assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/no está admitido|bloqueado|cuarentena/u);
+    assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/fuente expresamente excluida/u);
+    assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([candidate]),/fuente expresamente excluida/u);
   }
 });
 
 
-test("accepts page-specific CC BY-SA 3.0 verification alongside a different wiki default", () => {
- const value = item("wikisource-page-license-3");
- value.provenance.licenseId = "CC-BY-SA-3.0";
- value.rightsManifest.textLicenseId = "CC-BY-SA-3.0";
- const evidence = {
-  status: "exact-match",
-  method: "page-specific-dc-rights-manually-reviewed",
-  pageId: 1420,
-  revisionId: 3699527,
-  licenseId: "CC-BY-SA-3.0",
-  evidenceUrl: "https://it.wikisource.org/wiki/I_promessi_sposi_(1840)",
-  siteDefaultTranscriptionLicenseId: "cc-by-sa-4.0",
-  siteDefaultLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
- };
- for (const index of [0, 2]) {
-  const layer = value.rightsManifest.rightsLayers[index];
-  layer.licenseId = "CC-BY-SA-3.0";
-  layer.evidenceUrl = evidence.evidenceUrl;
-  layer.rightsReview = undefined;
-  layer.platformVerification = structuredClone(evidence);
-  layer.shareAlikeRequired = true;
- }
- requireAttribution(value, 0, "Alessandro Manzoni, I promessi sposi, source URL, CC BY-SA 3.0");
- requireAttribution(value, 2, "Alessandro Manzoni, I promessi sposi, source URL, CC BY-SA 3.0");
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([value]).length, 1);
-});
-
-test("requires explicit share-alike tracking for CC BY-SA text layers",()=>{
+test("DATA-413 rejects CC BY-SA text layers even when attribution and share-alike are complete",()=>{
  const admitted=item("strict-cc-by-sa");
  admitted.provenance.licenseId="CC-BY-SA-4.0";
  admitted.rightsManifest.textLicenseId="CC-BY-SA-4.0";
  admitted.rightsManifest.rightsLayers[0].licenseId="CC-BY-SA-4.0";
  admitted.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
  requireAttribution(admitted,0,"Author, title, source URL, CC BY-SA 4.0");
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([admitted]).length,1);
- const missing={...admitted,id:"strict-cc-by-sa-missing"};
- missing.rightsManifest={...admitted.rightsManifest,rightsLayers:admitted.rightsManifest.rightsLayers.map(layer=>({...layer}))};
- delete missing.rightsManifest.rightsLayers[0].shareAlikeRequired;
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missing]),/Derechos por capa incompletos/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([admitted]),/licencia autorizada|Corpus externo bloqueado/u);
 });

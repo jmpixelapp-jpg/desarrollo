@@ -1,0 +1,121 @@
+{
+  "reportId": "DATA30-AUXILIARY-CORPUS-PROFILE-TRAINING-2026-12-08",
+  "generatedAt": "2026-12-08",
+  "purpose": "aggregate-only evidence of separate private character n-gram profile training runs on Aya, OASST1 and the permission-backed Geektime subset of HeQ",
+  "sources": [
+    {
+      "datasetId": "aya-dataset",
+      "revision": "476abc28e9c61b77c600bd5239a3d007c583887d",
+      "license": "Apache-2.0",
+      "acceptedPairs": 79918,
+      "profileTrainingWorkflowRun": 47956504266,
+      "artifactId": 16119439607,
+      "trainingDocuments": 71813,
+      "holdoutDocuments": 8088,
+      "trainedBaseLanguages": 26,
+      "lowVolumeLanguages": [],
+      "holdoutEvaluation": {
+        "status": "evaluated-provisional",
+        "comparisonLanguageCount": 26,
+        "evaluatedDocuments": 8088,
+        "correctTop1": 7872,
+        "top1Accuracy": 0.973294,
+        "macroAverageTop1Accuracy": 0.980838
+      },
+      "workflowConclusion": "success",
+      "temporaryPairsAndModelDeleted": true
+    },
+    {
+      "datasetId": "oasst1-dataset",
+      "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+      "license": "Apache-2.0",
+      "acceptedPairs": 49176,
+      "profileTrainingWorkflowRun": 47956504264,
+      "artifactId": 16121333791,
+      "trainingDocuments": 44189,
+      "holdoutDocuments": 4974,
+      "trainedBaseLanguages": 15,
+      "lowVolumeLanguages": [
+        "cs",
+        "id",
+        "ko",
+        "tr"
+      ],
+      "holdoutEvaluation": {
+        "status": "evaluated-provisional",
+        "comparisonLanguageCount": 15,
+        "evaluatedDocuments": 4968,
+        "correctTop1": 4584,
+        "top1Accuracy": 0.922705,
+        "macroAverageTop1Accuracy": 0.919334
+      },
+      "workflowConclusion": "success",
+      "temporaryPairsAndModelDeleted": true
+    },
+    {
+      "datasetId": "heq-dataset",
+      "revision": "f46d2ff1b796a95e897530f167ae0d5bed123fe1",
+      "license": "CC-BY-4.0",
+      "importedCollection": "Geektime",
+      "excludedCollection": "Wikipedia",
+      "sourceFileBytes": 14245767,
+      "sourceFileSha256": "b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4",
+      "importedQuestions": 13622,
+      "answerablePairs": 9667,
+      "unanswerableExcluded": 3955,
+      "acceptedPairs": 9667,
+      "rejectedRows": 0,
+      "duplicatePairs": 0,
+      "profileTrainingWorkflowRun": 47957945197,
+      "artifactId": 16122091197,
+      "trainingDocuments": 8701,
+      "holdoutDocuments": 965,
+      "trainedBaseLanguages": 1,
+      "trainedLanguages": [
+        "he"
+      ],
+      "lowVolumeLanguages": [],
+      "holdoutEvaluation": {
+        "status": "insufficient-trained-language-profiles",
+        "comparisonLanguageCount": 1,
+        "eligibleHoldoutDocuments": 965,
+        "evaluatedDocuments": 0,
+        "top1Accuracy": null,
+        "macroAverageTop1Accuracy": null
+      },
+      "workflowConclusion": "success",
+      "temporaryPairsAndModelDeleted": true,
+      "rightsNote": "Only the Geektime subset explicitly stated as shared with permission was imported; Wikipedia source records were excluded."
+    }
+  ],
+  "interpretation": {
+    "modelType": "character-ngram-frequency-profile",
+    "ngramSizes": [
+      2,
+      3,
+      4
+    ],
+    "trainingRunsAreSeparate": true,
+    "combinedCoverageIsDatasetUnionOnly": true,
+    "languageIdentificationScoresApplyOnlyToAyaAndOasst1": true,
+    "heqEvaluationStatus": "not scorable as language identification with one language profile",
+    "scoresDoNotMeasureAnswerCorrectnessOrSemanticUnderstanding": true,
+    "neuralTrainingExecuted": false
+  },
+  "combinedAuxiliaryDatasetCoverage": {
+    "baseLanguagesWithAcceptedPairs": 28,
+    "missingBaseLanguages": [
+      "no",
+      "ro"
+    ],
+    "regionalVariantCoverage": "not certified for 97 variants"
+  },
+  "privacyAndLicensing": {
+    "onlyAggregateReportsRetained": true,
+    "sourceTextOrPreparedPairsPublished": false,
+    "temporaryModelsDeleted": true,
+    "data30OwnedInventoryEffect": "none",
+    "productRuntimeIntake": false,
+    "runtime30Intake": false
+  }
+}

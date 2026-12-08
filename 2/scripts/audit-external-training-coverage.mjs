@@ -18,9 +18,7 @@ export const DEFAULT_PRIVATE_TRAINING_ROOT=resolve(HERE,"../.private-training-co
 const MAX_WIKISOURCE_PRIVATE_FILE_BYTES=512*1024*1024;
 const MAX_WIKISOURCE_RECORDS=100_000;
 const ALLOWED_WIKISOURCE_WORK_LICENSES=new Set(["public-domain","cc0-1.0"]);
-const ALLOWED_WIKISOURCE_TRANSCRIPTION_LICENSES=new Set([
- "cc0-1.0","cc-by-3.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"
-]);
+const ALLOWED_WIKISOURCE_TRANSCRIPTION_LICENSES=new Set(["cc0-1.0"]);
 const WIKISOURCE_EDITION_BASE_ALIASES=Object.freeze({nb:"no",nn:"no"});
 
 function fail(message){throw new Error("Auditor de cobertura externa: "+message);}
@@ -366,7 +364,8 @@ export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
  if (!source || source.verifiedRelease !== "v27.0" || !targetCatalog ||
      !Array.isArray(targetCatalog.targets) || !source.releaseDiscovery ||
      source.releaseDiscovery.release !== "v27.0" ||
-     source.releaseDiscovery.verifiedAt !== "2026-12-03" ||
+     typeof source.releaseDiscovery.verifiedAt !== "string" ||
+     !/^\\d{4}-\\d{2}-\\d{2}$/u.test(source.releaseDiscovery.verifiedAt) ||
      !Array.isArray(source.releaseDiscovery.verifiedPublishedLocales)) {
   fail("la evidencia de publicación Common Voice v27 debe incluir un snapshot de catálogo verificable.");
  }
@@ -377,7 +376,8 @@ export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
       !targetByTag.has(item.languageTag) || seen.has(item.languageTag) ||
       item.baseLanguage !== targetByTag.get(item.languageTag) ||
       item.release !== "v27.0" || item.license !== "CC0-1.0" ||
-      item.imported !== false || item.verifiedAt !== "2026-12-03" ||
+      item.imported !== false || typeof item.verifiedAt !== "string" ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/u.test(item.verifiedAt) ||
       typeof item.title !== "string" || !item.title.trim() ||
       typeof item.evidenceKind !== "string") {
    fail("la evidencia Common Voice v27 contiene una locale duplicada, ajena al catálogo o mal declarada (entrada " + index + ").");
@@ -462,7 +462,7 @@ export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
   };
  });
  return {
-  status: "partial-official-catalog-evidence", release: "v27.0", verifiedAt: "2026-12-03",
+  status: "partial-official-catalog-evidence", release: "v27.0", verifiedAt: source.releaseDiscovery.verifiedAt,
   verifiedPublishedTargetTags: tags, verifiedPublishedTargetTagCount: tags.length,
   verifiedBaseLanguages: baseLanguages, verifiedBaseLanguageCount: baseLanguages.length,
   verifiedRegionalTags: entries.filter(item => item.languageTag !== item.baseLanguage).map(item => item.languageTag).sort(),
@@ -554,9 +554,7 @@ function validateWikisourcePrivateRecord(record,datasetVersion,targetByTag,lineN
     record.datasetId!=="wikimedia-wikisource"||record.datasetVersion!==datasetVersion||
     record.textType!=="document"||record.collection!=="wikisource-page-html-extract"||
     record.languageTagWasExplicit!==true||record.speakerMetadataIncluded!==false||
-    record.audioIncluded!==false||record.attributionRequired!==(
-      ["cc-by-3.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(record.license)
-    )){
+    record.audioIncluded!==false||record.attributionRequired!==false){
   fail("Wikisource contiene un registro fuera del esquema de preparación privada (línea "+lineNumber+").");
  }
  const target=targetByTag.get(record.languageTag);

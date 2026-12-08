@@ -119,8 +119,10 @@ function validateExternalRights(example, annotation) {
     if (!layer || !RIGHTS_LAYERS.has(layer.layer) || !licenseAllowsTraining(layer.licenseId) ||
         !isHttps(layer.evidenceUrl)) fail("capa de derechos inválida para " + example.id + ".");
     validatePermissions(layer.permissions, "capa " + layer.layer + " de " + example.id);
+    const attributionRequiredByLicense = ATTRIBUTION_LICENSES.has(normalizedLicense(layer.licenseId));
     if (typeof layer.attributionRequired !== "boolean" ||
-        (layer.attributionRequired && !canonical(layer.attributionText))) {
+        (layer.attributionRequired && !canonical(layer.attributionText)) ||
+        (attributionRequiredByLicense && (!layer.attributionRequired || !canonical(layer.attributionText)))) {
       fail("atribución de capa incompleta para " + example.id + ".");
     }
     if (/^CC-BY-SA(?:-|$)/u.test(normalizedLicense(layer.licenseId)) && layer.shareAlikeRequired !== true) {

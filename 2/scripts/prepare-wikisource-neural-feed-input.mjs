@@ -6,6 +6,7 @@
  * only. It does not infer negative labels or claim human/gold annotations.
  */
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { lstat, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,6 +62,15 @@ const within = (root, path) => {
   return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
 };
 const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
+function resilientCurl(url, maxBytes) {
+  return execFileSync("curl", [
+    "--fail", "--silent", "--show-error", "--location",
+    "--retry", "7", "--retry-all-errors", "--retry-delay", "5", "--retry-max-time", "240",
+    "--connect-timeout", "15", "--max-time", "90",
+    "--user-agent", "DATA-30-Wikisource-Pinned-Seed/1.0",
+    url
+  ], { encoding: "utf8", maxBuffer: maxBytes });
+}
 const isHttps = value => typeof value === "string" && /^https:\/\//u.test(value);
 const isPlainDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value);
 const normalizeLicense = value => String(value ?? "").trim().toUpperCase().replace(/[\s_]+/gu, "-");
@@ -281,7 +291,7 @@ export async function prepareWikisourceNeuralFeedInput(outputPath = resolve(PRIV
       });
       break;
     } catch (error) {
-      const message = String(error?.message ?? error);
+      const stderr = Buffer.isBuffer(error?.stderr) ? error.stderr.toString("utf8") : String(error?.stderr ?? "");\n      const message = [String(error?.message ?? error), stderr].join(" ");
       const rateLimited = /429|too many requests|rate.?limit/iu.test(message);
       if (!rateLimited || attempt === 2) throw error;
       await rm(resolve(PRIVATE_ROOT, "wikimedia-wikisource"), { recursive: true, force: true });

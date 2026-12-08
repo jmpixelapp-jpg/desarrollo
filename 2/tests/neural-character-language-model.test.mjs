@@ -27,7 +27,7 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2, maxSamples: 1200, seed: 91
   });
   assert.equal(model.format, "comprension30-neural-character-language-model");
-  assert.equal(model.architecture, "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v2");
+  assert.equal(model.architecture, "unicode-eight-character-context-embedding-tanh-softmax-autoregressive-v3");
   assert.equal(model.contextLength, 8);
   assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * model.contextLength);
   assert.ok(model.training.samples >= 100);

@@ -69,7 +69,7 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:240,stride:120,maxWindowsPerExample:4,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const trainingWorks=new Set(training.map(x=>x.provenance.workId));
 const calibrationWorks=new Set(calibration.map(x=>x.provenance.workId));
@@ -118,12 +118,12 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on a small, calibration-selected sweep.
-// Each candidate gets two complete passes; the lower exponents test whether the
-// previous positive-class overprediction came from overly aggressive weighting.
+// Spend the same compute budget on fewer, better-trained candidates.
+// Three full passes per candidate improve learning without shrinking the
+// document window; compare moderate and stronger class weighting.
 // Only calibration selects the candidate; the held-out test is never consulted.
-const candidateEpochs=[2,2,2];
-const candidateClassLossWeightExponents=[0.25,0.5,0.75];
+const candidateEpochs=[3,3];
+const candidateClassLossWeightExponents=[0.5,0.85];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(trainingForModel.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
@@ -136,7 +136,10 @@ const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
-  const calibratedCandidate=candidate.calibrateDecisionThresholds(calibrationSupported);
+  const calibratedCandidate=candidate.calibrateDecisionThresholds(
+     calibrationSupported,
+     training.filter(example=>example.provenance.origin==="project-original")
+   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
@@ -205,7 +208,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.2.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.3.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,

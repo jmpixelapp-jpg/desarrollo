@@ -266,7 +266,10 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
           if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
               report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
-              report.externalTrainingExamples < 0 || report.externalUniqueTextDocuments < 0 ||
+              report.externalTrainingExamples <= 0 || report.externalUniqueTextDocuments <= 0 ||
+              report.externalPackageExamples <= 0 || report.externalCalibrationExamplesReserved <= 0 ||
+              report.externalTestExamplesRejected !== 0 ||
+              report.externalTrainingExamples + report.externalCalibrationExamplesReserved !== report.externalPackageExamples ||
               report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
               report.tatoebaDatasetVersion !== "2026-12-08" || report.tatoebaLicense !== "CC0-1.0" ||
               report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
@@ -283,6 +286,9 @@ jobs:
           console.log(JSON.stringify({modelVersion:report.modelVersion,architecture:report.architecture,
             projectOriginalTrainingDocuments:report.projectOriginalTrainingDocuments,
             externalTrainingExamples:report.externalTrainingExamples,
+            externalPackageExamples:report.externalPackageExamples,
+            externalCalibrationExamplesReserved:report.externalCalibrationExamplesReserved,
+            externalTestExamplesRejected:report.externalTestExamplesRejected,
             externalUniqueTextDocuments:report.externalUniqueTextDocuments,
             trainingDocuments:report.trainingDocuments,
             tatoebaTrainingDocuments:report.tatoebaTrainingDocuments,tatoebaLanguageCount:report.tatoebaLanguageCount,

@@ -92,6 +92,12 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.equal(new Set(prepared.examples.map(item=>item.task)).size,8);
   assert.ok(prepared.examples.every(item=>item.provenance.origin==="external-corpus"));
   assert.ok(prepared.examples.every(item=>item.provenance.sourceId==="wikimedia-wikisource"));
+  assert.ok(prepared.examples.every(item=>item.provenance.sourceRecordId));
+  assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.assurance==="assistant-ai-reviewed-not-human-or-legal-certification"));
+  assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.confidence==="high"));
+  assert.ok(prepared.examples.every(item=>item.rightsManifest.rightsLayers.find(layer=>layer.layer==="underlying-work").rightsReview.reviewerType==="assistant-ai"));
+  assert.ok(prepared.examples.every(item=>item.rightsManifest.rightsLayers.find(layer=>layer.layer==="underlying-work").rightsReview.reviewBasis));
+  assert.ok(prepared.examples.every(item=>item.rightsManifest.rightsLayers.find(layer=>layer.layer==="text").platformVerification.evidenceUrl.includes("oldid=" + item.rightsManifest.rightsLayers.find(layer=>layer.layer==="text").platformVerification.revisionId)));
   assert.ok(prepared.examples.every(item=>item.annotationProvenance.status==="weak"));
   assert.ok(prepared.examples.every(item=>item.annotationProvenance.licenseId==="project-owned-internal"));
   assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.status==="approved"));

@@ -113,11 +113,14 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
     fail("pin de página/revisión, licencia de transcripción o licencia de obra no coincide con DATA-148.");
   }
   const review = source.rightsReview;
-  if (!review || review.status !== "approved" || !isSafeId(review.reviewerReference) ||
+  if (!review || review.status !== "approved" || review.reviewMethod !== "assistant-ai-evidence-review" ||
+      review.assurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
+      review.reviewerReference !== "assistant-ai" || review.confidence !== "high" ||
+      typeof review.reviewBasis !== "string" || review.reviewBasis.trim().length < 80 ||
       !dateOnly(review.reviewedAt) || !isHttps(review.evidenceUrl) ||
       typeof review.evidenceReference !== "string" || !review.evidenceReference.trim() ||
       typeof review.jurisdiction !== "string" || !review.jurisdiction.trim()) {
-    fail("falta la revisión humana de derechos por obra y jurisdicción.");
+    fail("falta la revisión asistida por IA, con evidencia y confianza alta, de derechos por obra y jurisdicción.");
   }
   if (normalizeLicenseId(source.workLicense) === "PUBLIC-DOMAIN" && !/\bBrazil\b|\bBR\b/iu.test(review.jurisdiction)) {
     fail("la declaración de dominio público no tiene jurisdicción brasileña comprobada para este pipeline.");
@@ -132,24 +135,30 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   if (record.languageTag !== record.baseLanguage) {
     const variant = source.variantReview;
     if (!variant || variant.status !== "approved" || variant.languageTag !== record.languageTag ||
-        variant.method !== "human-native-language-review" || !isSafeId(variant.reviewerReference) ||
+        variant.method !== "assistant-ai-locale-evidence-review" ||
+        variant.assurance !== "assistant-ai-reviewed-not-human-native-speaker-certification" ||
+        variant.reviewerReference !== "assistant-ai" || variant.confidence !== "high" ||
+        typeof variant.reviewBasis !== "string" || variant.reviewBasis.trim().length < 80 ||
         !dateOnly(variant.reviewedAt) || !isHttps(variant.evidenceUrl)) {
-      fail("la variante regional no tiene una revisión humana exacta por obra.");
+      fail("la variante regional no tiene una revisión asistida por IA exacta por obra.");
     }
   }
   if (hasDirectContactDetails(record.text)) fail("texto bloqueado por posible correo o teléfono identificable.");
   if (!dateOnly(retrievedAt)) fail("retrievedAt del manifiesto no es una fecha ISO válida.");
 }
 function mapPrivacyReviews(manifest, assignments) {
-  if (!Array.isArray(manifest.privacyReviews)) fail("el manifiesto de secuencia debe incluir revisión humana de privacidad por obra.");
+  if (!Array.isArray(manifest.privacyReviews)) fail("el manifiesto de secuencia debe incluir revisión asistida por IA de privacidad por obra.");
   const requiredWorks = new Set([...assignments.values()].map(entry => entry.workId));
   const reviews = new Map();
   for (const review of manifest.privacyReviews) {
     if (!review || !isSafeId(review.workId) || review.status !== "approved" ||
-        !isSafeId(review.reviewerReference) || !dateOnly(review.reviewedAt) ||
-        !isHttps(review.evidenceUrl) || typeof review.method !== "string" || !review.method.trim() ||
+        review.method !== "assistant-ai-privacy-evidence-review" ||
+        review.assurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
+        review.reviewerReference !== "assistant-ai" || review.confidence !== "high" ||
+        typeof review.reviewBasis !== "string" || review.reviewBasis.trim().length < 80 ||
+        !dateOnly(review.reviewedAt) || !isHttps(review.evidenceUrl) ||
         !requiredWorks.has(review.workId) || reviews.has(review.workId)) {
-      fail("revisión humana de privacidad por obra ausente, duplicada o incompleta.");
+      fail("revisión asistida por IA de privacidad por obra ausente, duplicada o incompleta.");
     }
     reviews.set(review.workId, review);
   }
@@ -225,7 +234,9 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       status: "approved",
       reviewerReference: source.rightsReview.reviewerReference,
       reviewedAt: dateOnly(source.rightsReview.reviewedAt),
-      method: "DATA-148-human-per-work-rights-review",
+      method: "DATA-148-assistant-ai-evidence-review",
+      assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+      confidence: source.rightsReview.confidence,
       jurisdiction: source.rightsReview.jurisdiction,
       evidenceUrl: source.rightsReview.evidenceUrl
     };
@@ -291,6 +302,9 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
               reviewedAt: dateOnly(privacyReview.reviewedAt),
               evidenceUrl: privacyReview.evidenceUrl,
               method: privacyReview.method,
+              assurance: privacyReview.assurance,
+              confidence: privacyReview.confidence,
+              reviewBasis: privacyReview.reviewBasis,
               screening: {
                 status: "passed", directIdentifiersDetected: 0,
                 method: "email-and-direct-phone-pattern-screen-v1", version: "1.0.0"
@@ -327,12 +341,12 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     languages: languageCounts,
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-labels-not-human-gold",
-    privacy: { rawTextInReport: false, humanReview: "per-work-attested", automatedScreen: "email-and-direct-phone-pattern-screen-v1", directIdentifiersDetected: 0 },
+    privacy: { rawTextInReport: false, humanReview: "not-required", assistantAiReview: "per-work-evidence-reviewed-not-human-or-legal-certification", automatedScreen: "email-and-direct-phone-pattern-screen-v1", directIdentifiersDetected: 0 },
     limitations: [
       "La señal de entrenamiento es débil y determinista; no equivale a anotación semántica gold.",
       "El manifiesto de secuencia debe mantener cada obra en una sola partición y declarar capítulos/offsets reales.",
-      "La revisión humana de derechos por obra procede del manifiesto DATA-148; este adaptador no la autentica.",
-      "La pantalla automática de contacto complementa, pero no sustituye, la revisión humana de privacidad por obra; el adaptador conserva la atestación y no autentica al revisor."
+      "La revisión asistida por IA de derechos por obra procede del manifiesto DATA-148; no es revisión humana independiente ni certificación jurídica.",
+      "La revisión de privacidad por obra es asistida por IA y se complementa con una pantalla automática de datos de contacto; no se presenta como revisión humana."
     ]
   });
   return Object.freeze({ examples: Object.freeze(examples), report });

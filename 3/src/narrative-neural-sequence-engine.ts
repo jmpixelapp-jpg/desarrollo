@@ -588,7 +588,7 @@ export class NarrativeNeuralSequenceEngine {
     for(const [task,head] of Object.entries(artifact.heads)){
       for(const label of head.labels){
         const weight=artifact.training.classLossWeights[task+":"+label];
-        invariant(Number.isFinite(weight)&&weight>0,
+        invariant(typeof weight === "number" && Number.isFinite(weight) && weight > 0,
           "Peso de clase ausente o inválido en checkpoint: "+task+":"+label);
       }
     }

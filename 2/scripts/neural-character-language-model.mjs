@@ -46,18 +46,32 @@ function buildVocabulary(documents, maximum) {
       languageCounts.set(character, (languageCounts.get(character) ?? 0) + 1);
     }
   }
-  // Reserve vocabulary capacity per base language before filling by global frequency.
-  // This prevents high-volume Latin-script corpora from excluding minority scripts.
+  // Allocate per-language vocabulary capacity in proportion to the observed
+  // number of distinct code points. Equal quotas severely underrepresented
+  // CJK and other large-script inventories in the shared 30-language model.
+  const budget = maximum - 3;
+  const entries = [...countsByLanguage.entries()].map(([language, languageCounts]) => ({
+    language, languageCounts, weight: languageCounts.size
+  })).sort((a, b) => a.language.localeCompare(b.language));
+  const totalWeight = entries.reduce((sum, entry) => sum + entry.weight, 0);
+  const quotas = entries.map(entry => {
+    const exact = budget * entry.weight / Math.max(1, totalWeight);
+    return { ...entry, quota: Math.floor(exact), remainder: exact - Math.floor(exact) };
+  });
+  let remaining = budget - quotas.reduce((sum, entry) => sum + entry.quota, 0);
+  for (const entry of [...quotas].sort((a, b) =>
+    b.remainder - a.remainder || a.language.localeCompare(b.language)).slice(0, remaining)) {
+    entry.quota += 1;
+  }
   const selected = new Set();
-  const quota = Math.max(1, Math.floor((maximum - 3) / Math.max(1, countsByLanguage.size)));
-  for (const language of [...countsByLanguage.keys()].sort()) {
-    const rankedLanguage = [...countsByLanguage.get(language)]
+  for (const entry of quotas) {
+    const rankedLanguage = [...entry.languageCounts]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    for (const [character] of rankedLanguage.slice(0, quota)) selected.add(character);
+    for (const [character] of rankedLanguage.slice(0, entry.quota)) selected.add(character);
   }
   const ranked = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   for (const [character] of ranked) {
-    if (selected.size >= maximum - 3) break;
+    if (selected.size >= budget) break;
     selected.add(character);
   }
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>

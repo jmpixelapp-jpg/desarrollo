@@ -243,7 +243,15 @@
         "no audio, usernames, or demographic metadata",
         "language coverage measured from imported rows; no tag/region inference"
       ],
-      "status": "imported-and-trained-provisional-2026-12-03",
+      "status": "approved-fresh-cc0-only-export",
+      "freshImportPolicy": {
+        "minimumRetrievalLabel": "2026-12-08",
+        "reuseHistoricalPreparedRecords": false,
+        "reuseHistoricalModelArtifacts": false,
+        "sourceFile": "sentences_CC0.csv",
+        "license": "CC0-1.0",
+        "allowedOperation": "fresh-text-import-and-derived-auxiliary-profile"
+      },
       "lastImport": {
         "datasetVersion": "2026-12-03",
         "acceptedDocuments": 86952,

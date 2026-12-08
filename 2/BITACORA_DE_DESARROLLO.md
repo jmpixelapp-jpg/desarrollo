@@ -1,10 +1,10 @@
-## 2026-12-08 — DATA-250: corrección de regresión BCP-47 detectada en preentrenamiento
+## 2026-12-08 — DATA-250: corrección de regresión en test BCP-47
 
-- La primera ejecución conjunta [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) alcanzó la suite de 1.340 pruebas: 1.339 pasaron y falló la importación del test del recolector exact-tag. La consulta se había simplificado a etiquetas, pero la procedencia conservaba una referencia a la descripción ya retirada.
-- Corregida la referencia residual y el nombre del campo de fuente del manifiesto. Commits: `4e3a4c1429d5b4c95bbd1980917b8ab6b2cd21f6`, `2700b17af03a6ea9dc9ef027f916e8f23f4c70a5`.
-- Nuevo preentrenamiento conjunto [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104) activo. Aún no hay resultado de la nueva suite ni entrenamiento completado.
-- La integración de áreas 2-3 anterior falló en la misma suite de Área 2; build/type-check de las tres áreas e integración de consumidores pasaron antes del test. Nueva ejecución tras la corrección pendiente.
-- Informe ampliado: [DATA-247](docs/DATA_247_WIKIDATA_STRUCTURED_AND_LEXEME_DIVERSITY.md).
+- La suite de la primera ejecución conjunta [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) ejecutó 1.340 pruebas: 1.339 pasaron y el módulo de test BCP-47 falló al importarse. La segunda ejecución [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104) identificó la causa concreta: expresiones regulares SPARQL mal escapadas (`SyntaxError: Invalid regular expression`).
+- Sustituidas por aserciones de cadenas literales en [el test BCP-47](tests/acquire-wikidata-exact-language-tags.test.mjs), manteniendo comprobación de tags exactos, límite y ausencia de join de descripciones. Commits de corrección: `33bb65b784b56b5b3d2c225a60b17552f756ef6a` y `0dd3a27ffa992415a9c66a185571a8aec29420ae`.
+- También se eliminó la referencia residual a descripciones en la procedencia de los registros y se alineó el manifiesto a etiquetas RDF únicamente (`4e3a4c1429d5b4c95bbd1980917b8ab6b2cd21f6`, `2700b17af03a6ea9dc9ef027f916e8f23f4c70a5`).
+- La suite corregida aún debe demostrar éxito en la ejecución posterior al último commit. No se afirma que el entrenamiento conjunto haya comenzado.
+- Informe: [DATA-247](docs/DATA_247_WIKIDATA_STRUCTURED_AND_LEXEME_DIVERSITY.md).
 
 ## 2026-12-08 — Lanzamiento de preentrenamiento conjunto actualizado
 

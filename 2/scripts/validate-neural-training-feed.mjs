@@ -64,6 +64,7 @@ export function validateNeuralFeedRows(rows,catalogOrPairs) {
   if (!Array.isArray(rows) || rows.length===0 || rows.length>100000) fail("el feed debe contener entre 1 y 100.000 ejemplos.");
   const ids=new Set(), workSplits=new Map(), output={train:[],calibration:[],test:[]};
   const counts={total:rows.length,byTask:{},byLanguage:{},byVariant:{},bySplit:{},byOrigin:{},byTaskLanguageVariant:{},byTaskSplit:{},byTaskLabel:{},byTaskLanguageVariantSplit:{}};
+  const localeLabelSplitWorkSets=new Map();
   const inc=(map,key)=>{map[key]=(map[key]??0)+1;};
   for (let i=0;i<rows.length;i++) {
     const row=rows[i], line=i+1;
@@ -97,7 +98,15 @@ export function validateNeuralFeedRows(rows,catalogOrPairs) {
     inc(counts.byTaskSplit,JSON.stringify([e.task,p.split]));
     inc(counts.byTaskLabel,JSON.stringify([e.task,e.label]));
     inc(counts.byTaskLanguageVariantSplit,JSON.stringify([e.task,e.language,e.variant,p.split]));
+    const supportKey=JSON.stringify([e.task,e.language,e.variant,e.label,p.split]);
+    let support=localeLabelSplitWorkSets.get(supportKey);
+    if(!support){support={examples:0,workIds:new Set()};localeLabelSplitWorkSets.set(supportKey,support);}
+    support.examples+=1;
+    support.workIds.add(p.workId);
   }
+  counts.byTaskLanguageVariantLabelSplit=Object.fromEntries([...localeLabelSplitWorkSets]
+    .sort((a,b)=>a[0].localeCompare(b[0]))
+    .map(([key,value])=>[key,{examples:value.examples,independentWorks:value.workIds.size}]));
   return {output,counts,workCount:workSplits.size};
 }
 

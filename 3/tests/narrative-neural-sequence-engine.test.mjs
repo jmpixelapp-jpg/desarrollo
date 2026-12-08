@@ -470,6 +470,11 @@ test("includes predicted-only classes in macro-F1 while balancing recall over go
   assert.equal(event.byLabel["unseen-class"].recall,0);
   assert.ok(Number.isFinite(event.macroF1)&&event.macroF1>=0&&event.macroF1<=1);
   assert.ok(Number.isFinite(event.balancedAccuracy)&&event.balancedAccuracy>=0&&event.balancedAccuracy<=1);
+  const exactVariant=metrics.byTaskLanguageVariant["event/es/es-ES"];
+  assert.equal(exactVariant.examples,2);
+  assert.ok(Number.isFinite(exactVariant.macroF1)&&exactVariant.macroF1>=0&&exactVariant.macroF1<=1);
+  assert.ok(Number.isFinite(exactVariant.balancedAccuracy)&&exactVariant.balancedAccuracy>=0&&exactVariant.balancedAccuracy<=1);
+  assert.equal(exactVariant.byLabel["class-a"].support+exactVariant.byLabel["class-b"].support,2);
 });
 
 test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word boundaries",()=>{

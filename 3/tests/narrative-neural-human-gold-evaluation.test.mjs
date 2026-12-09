@@ -189,9 +189,42 @@ test("calculates independent Cohen kappa per exact language variant without pool
   }
   const report=evaluateNarrativeNeuralAgainstIndependentHumanGold(engine,records);
   assert.equal(report.agreementByTask.memory.reviewerPairCount,2);
+  assert.equal(report.agreementByTask.memory.observedAgreement,null);
   assert.equal(report.agreementByTask.memory.cohenKappa,null);
   assert.equal(report.agreementByTaskLanguageVariant["memory/en/en-US"].cohenKappa,1);
   assert.equal(report.agreementByTaskLanguageVariant["memory/es/es-ES"].cohenKappa,1);
+});
+
+
+test("rejects stitching task labels from different document identities into one complete narrative", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "forged-complete-story",
+    example: example("gold-story-event", "event", "class-a", "test", "gold-story-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const mutations = [
+    ["language", { language: "es" }],
+    ["variant", { variant: "es-ES" }],
+    ["source", { provenance: { ...base.example.provenance, sourceId: "other-source" } }],
+    ["work", { provenance: { ...base.example.provenance, workId: "other-work" } }],
+    ["release", { provenance: { ...base.example.provenance, release: "other-release" } }]
+  ];
+  for (const [name, mutation] of mutations) {
+    const secondExample = {
+      ...example("gold-story-memory-" + name, "memory", "class-a", "test", "gold-story-work"),
+      ...(mutation.language ? { language: mutation.language } : {}),
+      ...(mutation.variant ? { variant: mutation.variant } : {}),
+      ...(mutation.provenance ? { provenance: mutation.provenance } : {})
+    };
+    assert.throws(
+      () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [
+        base,
+        { ...base, example: secondExample }
+      ]),
+      /no puede combinar obras, fuentes, releases ni variantes/u
+    );
+  }
 });
 
 test("requires a third human adjudicator and forbids inventing an unannotated label", () => {

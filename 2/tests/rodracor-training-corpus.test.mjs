@@ -98,7 +98,7 @@ test("does not infer ro-RO from a TEI file labeled only ro", async () => {
       .concat([{ baseLanguage: "ro", languageTag: "ro-ZZ" }])
   };
   assert.equal(fakeRegionalTarget.targets.length, 97);
-  assert.throws(() => prepareRoDraCorTrainingRecords([file()], fakeRegionalTarget, ARCHIVE_SHA), /par exact ro\/ro/u);
+  assert.throws(() => prepareRoDraCorTrainingRecords([file()], fakeRegionalTarget, ARCHIVE_SHA), /par exacto ro\/ro/u);
   assert.throws(() => prepareRoDraCorTrainingRecords([file("tei/ro-ro.xml", tei({ language: "ro-RO" }))], targetCatalog, ARCHIVE_SHA), /xml:lang="ro"/u);
 });
 

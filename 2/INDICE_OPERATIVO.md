@@ -410,3 +410,14 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+## DATA-30 — cabeza auxiliar neuronal de presencia de tipos de slot MASSIVE (2026-12-09)
+
+- Añadidos `scripts/train-massive-slot-presence-head.mjs` y `tests/massive-slot-presence-head.test.mjs`.
+- Entrena clasificación multietiqueta de presencia de tipos de slot sobre las particiones train/validation/test de MASSIVE 1.1; usa train para ajustar y test solo para evaluación.
+- Métricas micro/macro-F1 por slot, locale exacto e idioma base; informa labels de slot no vistos en train.
+- No extrae spans ni valores de slot y no acredita comprensión narrativa.
+- Comando: `npm run train:massive-slot-presence-neural-head`.
+- La nueva cabeza está implementada pero **pendiente de ejecución real** sobre el JSONL privado; no hay métricas ni pesos entrenados que declarar.
+- Evidencia previa independiente: workflow MASSIVE 1.1 #48055246953, 479.109 registros, MLP de intención entrenado; 29 locales/28 idiomas base. Ver [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+- CI de esta nueva modificación pendiente; no declarar suite verde hasta comprobar el workflow del PR.

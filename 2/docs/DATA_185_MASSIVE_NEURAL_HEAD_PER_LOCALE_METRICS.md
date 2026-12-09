@@ -34,6 +34,19 @@ Se entrenó el modelo propio `data30-massive-intent-mlp-4`, una red MLP supervis
 
 El workflow verificó también las pruebas de intake y extracción de características, el manifiesto agregado y el almacenamiento privado. El artefacto agregado publicado fue [data30-massive-1.1-aggregate-report](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48055246953); digest SHA-256 `e48fce9794bf9093c8fb546068ec9e51791ab35d2e9fb954a06378d7ea21a56c`.
 
+## Cobertura externa combinada y brechas reales (snapshot 2026-12-08)
+
+El informe agregado `reports/data30-external-corpus-union-coverage-2026-12-08.json` confirma presencia de alguna fuente externa para **30/30 idiomas base**, pero no cobertura equivalente de entrenamiento:
+
+- MASSIVE aporta intención supervisada para 28 idiomas base y 29 locales; no incluye `cs` ni `uk`.
+- Tatoeba CC0 aporta 86.954 registros en 20 idiomas base. Solo cinco idiomas tienen perfiles provisionales entrenados para identificación lingüística (`bn`, `en`, `fr`, `ru`, `uk`); 15 quedan con volumen bajo y 10 no aparecen en ese export.
+- La unión de fuentes representa los 30 idiomas base. Esto es **presencia documental**, no suficiencia de datos, entrenamiento de una misma tarea, cobertura de 97 tags ni competencia lingüística.
+- Brecha inmediata: ampliar material checo (`cs`), actualmente solo de bajo volumen en Tatoeba; y obtener para ucraniano (`uk`) supervisión de intención/narrativa compatible, porque Tatoeba solo aporta un perfil provisional de identificación y MASSIVE no lo incluye.
+
+### Common Voice v27.0 — disponible en catálogo, ingesta aún bloqueada por credencial
+
+El registro vigente contiene 33 locales publicados CC0-1.0, incluidos `cs` y `uk`, pero el importador existente `scripts/acquire-common-voice-v27-private-batch.mjs` exige `MDC_API_KEY` para solicitar las descargas. La presencia en el catálogo no es un recibo de adquisición. No introducir claves en el repositorio ni afirmar que Common Voice está importado. La siguiente mejora independiente es implementar una ruta de adquisición sin credenciales solo si Mozilla ofrece un enlace público oficial que permita descargar el paquete y verificar release, licencia, integridad y términos; si no existe, mantener el bloqueo y continuar con Wikisource y otras fuentes compatibles.
+
 ## Alcance y límites del modelo
 
 Este resultado acredita adquisición real y entrenamiento real de **una cabeza auxiliar de clasificación de intención** con datos supervisados públicos. No acredita comprensión narrativa, personajes, memoria, eventos, diálogos, referencias, cronología, causalidad, coherencia, traducción ni generación. No es el motor multilingüe completo.

@@ -149,7 +149,7 @@ test("DATA-216 pins four new independent works with separate public-domain and t
   const expected = [
     { language: "zh", page: "西遊記", pageId: 305, revisionId: 7905272 },
     { language: "ja", page: "羅生門", pageId: 10055, revisionId: 146965 },
-    { language: "he", page: "אל הציפור", pageId: 1700460, revisionId: 2708765 },
+    { language: "he", page: "אל הציפור (ביאליק)", pageId: 3736, revisionId: 2708764 },
     { language: "th", page: "นิราศเมืองแกลง", pageId: 15280, revisionId: 227074 }
   ];
   for (const item of expected) {

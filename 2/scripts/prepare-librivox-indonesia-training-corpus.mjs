@@ -112,7 +112,7 @@ export function prepareLibriVoxIndonesiaRecords(csvText, catalog, archiveSha256)
     });
     totalCodePoints += length;
   }
-  invariant(accepted.length > 0, "ningún registro indonesio superó los filtros.");
+  invariant(accepted.length > 0, "ningún registro indonesio superó los filtros. Diagnóstico no sensible: " + JSON.stringify({ sourceLanguageCounts: Object.fromEntries([...new Set(rows.map(row => row.language))].sort().map(code => [code, rows.filter(row => row.language === code).length])), sourcePathSamples: rows.slice(0, 5).map(row => ({ language: row.language, path: row.path })), excluded }));
   const report = {
     schemaVersion: "data30-librivox-indonesia-preparation-report/1.0.0",
     status: "prepared-train-only-external-text",

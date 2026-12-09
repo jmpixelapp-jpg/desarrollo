@@ -116,6 +116,7 @@ function trainOne(features, target, weights, bias, learningRate) {
 
 async function scanDataset(inputPath) {
   const slots = new Set();
+  const allSlots = new Set();
   const locales = new Set();
   const counts = { train: 0, validation: 0, test: 0 };
   let total = 0;
@@ -130,6 +131,7 @@ async function scanDataset(inputPath) {
       typeof row.annotatedUtterance === "string",
     "registro fuera del esquema MASSIVE 1.1.");
     const labels = normalizeSlotLabels(row.slots);
+    for (const label of labels) allSlots.add(label);
     if (row.split === "train") for (const label of labels) slots.add(label);
     locales.add(row.locale);
     counts[row.split] += 1;
@@ -139,7 +141,7 @@ async function scanDataset(inputPath) {
     "faltan particiones train/validation/test.");
   invariant(locales.size === 29, "el corpus no contiene los 29 locales exactos.");
   invariant(slots.size >= 2 && slots.size <= 128, "cantidad de tipos de slot no válida.");
-  return { total, counts, slotLabels: [...slots].sort(), locales: [...locales].sort() };
+  return { total, counts, slotLabels: [...slots].sort(), unmodeledSlotLabels: [...allSlots].filter(label => !slots.has(label)).sort(), locales: [...locales].sort() };
 }
 
 async function loadDataset(inputPath, meta) {
@@ -278,11 +280,11 @@ export async function trainMassiveSlotPresenceHead({
     datasetId:"amazon-massive", datasetVersion:"1.1", license:MASSIVE_LICENSE,
     attribution:"FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.",
     vocabSize:VOCAB_SIZE, featureLimit:SLOT_FEATURE_LIMIT, threshold:0.5,
-    slotLabels:meta.slotLabels, locales:meta.locales,
+    slotLabels:meta.slotLabels, unmodeledSlotLabels:meta.unmodeledSlotLabels, locales:meta.locales,
     weights:weights.map(values => Array.from(values)), biases,
     trainingExamples:meta.counts.train, validationExamples:meta.counts.validation,
     testExamples:meta.counts.test, epochs, learningRate,
-    limitations:["slot type presence only","does not extract slot value spans","not narrative entity/event extraction"]
+    limitations:["slot type presence only","does not extract slot value spans","not narrative entity/event extraction","slot labels absent from train are excluded and reported separately"]
   };
   const validation = evaluate(data, model, 1);
   const test = evaluate(data, model, 2);

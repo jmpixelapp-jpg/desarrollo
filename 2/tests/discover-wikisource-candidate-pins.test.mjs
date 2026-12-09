@@ -119,8 +119,8 @@ test("pending discovery queue does not repeat pages already admitted to the appr
       candidate.candidateId
     );
   }
-  assert.ok(catalog.candidates.length >= 4);
-  assert.ok(catalog.candidates.some(candidate => candidate.baseLanguage === "zh" && candidate.pageTitle === "西遊記"));
+  assert.ok(catalog.candidates.length >= 2);
+  assert.ok(manifest.pages.some(page => page.baseLanguage === "zh" && page.pageTitle === "西遊記"));
 });
 
 test("rejects metadata without an exact revision pin", () => {

@@ -79,7 +79,7 @@ with tarfile.open(archive_path, mode="r:gz") as archive:
     for member in archive:
         name = member.name
         path = PurePosixPath(name)
-        if path.is_absolute() or "\\\\" in name or "\x00" in name or any(part in ("..", "") for part in name.split("/")):
+        if path.is_absolute() or "\\\\" in name or "\x00" in name or any(part == ".." for part in path.parts):
             raise RuntimeError("Unsafe MOT tar member path: " + repr(name))
         if member.isdir():
             continue

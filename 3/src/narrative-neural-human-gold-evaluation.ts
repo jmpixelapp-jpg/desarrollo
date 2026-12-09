@@ -1,5 +1,6 @@
 import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-neural-engine.js";
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS, NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export interface IndependentHumanNarrativeAnnotation {
   readonly annotatorId: string;
@@ -42,6 +43,22 @@ export interface NarrativeNeuralHumanGoldNarrativeCoverage {
   }>>;
 }
 
+export interface NarrativeNeuralHumanGoldLocaleCoverage {
+  readonly targetLanguageVariantCount: number;
+  readonly representedLanguageVariantCount: number;
+  readonly missingLanguageVariantPairs: readonly string[];
+  readonly byLanguageVariant: Readonly<Record<string, {
+    readonly documents: number;
+    readonly completeDocuments: number;
+    readonly incompleteDocuments: number;
+    readonly submittedRecords: number;
+    readonly acceptedRecords: number;
+    readonly submittedTasks: readonly NarrativeNeuralTask[];
+    readonly acceptedTasks: readonly NarrativeNeuralTask[];
+    readonly missingTasks: readonly NarrativeNeuralTask[];
+  }>>;
+}
+
 export interface NarrativeNeuralHumanGoldReport {
   readonly goldEvaluation: true;
   readonly productionEligible: false;
@@ -53,6 +70,7 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly agreementByTask: Readonly<Record<string, HumanGoldAgreement>>;
   readonly agreementByTaskLanguageVariant: Readonly<Record<string, HumanGoldAgreement>>;
   readonly narrativeCoverage: NarrativeNeuralHumanGoldNarrativeCoverage;
+  readonly localeCoverage: NarrativeNeuralHumanGoldLocaleCoverage;
   readonly engineMetrics: ReturnType<NarrativeNeuralSequenceEngine["evaluate"]>;
   readonly limitations: readonly string[];
 }
@@ -130,6 +148,16 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
+  const documentLocaleById = new Map<string, string>();
+  const localeCoverage = new Map<string, {
+    documents: Set<string>;
+    completeDocuments: number;
+    incompleteDocuments: number;
+    submittedRecords: number;
+    acceptedRecords: number;
+    submittedTasks: Set<NarrativeNeuralTask>;
+    acceptedTasks: Set<NarrativeNeuralTask>;
+  }>();
   const raterPairByTaskLocale = new Map<string, string>();
   const raterPairsByTask = new Map<NarrativeNeuralTask, Set<string>>();
   const agreementInputs = new Map<NarrativeNeuralTask, IndependentHumanGoldRecord[]>();
@@ -160,8 +188,29 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       establishedDocumentIdentity === documentIdentity,
       "Un documentId gold no puede combinar obras, fuentes, releases ni variantes distintas.");
     documentIdentityById.set(record.documentId, documentIdentity);
+    const allowedVariants = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[
+      record.example.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+    ];
+    invariant(canonical(record.example.language) && canonical(record.example.variant) &&
+      Array.isArray(allowedVariants) && allowedVariants.includes(record.example.variant),
+      "El gold debe usar una pareja exacta idioma/variante del catálogo objetivo 30/97.");
     invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(record.example.task),
       "Tarea narrativa no admitida.");
+    const goldLocaleKey = record.example.language + "/" + record.example.variant;
+    documentLocaleById.set(record.documentId, goldLocaleKey);
+    const locale = localeCoverage.get(goldLocaleKey) ?? {
+      documents: new Set<string>(),
+      completeDocuments: 0,
+      incompleteDocuments: 0,
+      submittedRecords: 0,
+      acceptedRecords: 0,
+      submittedTasks: new Set<NarrativeNeuralTask>(),
+      acceptedTasks: new Set<NarrativeNeuralTask>()
+    };
+    locale.documents.add(record.documentId);
+    locale.submittedRecords += 1;
+    locale.submittedTasks.add(record.example.task);
+    localeCoverage.set(goldLocaleKey, locale);
     // A complete narrative must be allowed to contribute multiple task/span
     // records. Example identity, not document identity, is the duplicate key.
     invariant(!exampleIds.has(record.example.id), "Ejemplo gold duplicado.");
@@ -204,6 +253,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
 
     if (left.label === right.label) {
       accepted.push(Object.freeze({ ...record.example, label: left.label }));
+      locale.acceptedRecords += 1;
+      locale.acceptedTasks.add(record.example.task);
       const acceptedTasks = acceptedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
       acceptedTasks.add(record.example.task);
       acceptedTasksByDocument.set(record.documentId, acceptedTasks);
@@ -224,6 +275,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     invariant(decision.decision === left.label || decision.decision === right.label,
       "La adjudicación debe seleccionar una de las etiquetas anotadas; no puede inventar una clase.");
     accepted.push(Object.freeze({ ...record.example, label: decision.decision }));
+    locale.acceptedRecords += 1;
+    locale.acceptedTasks.add(record.example.task);
     const acceptedTasks = acceptedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
     acceptedTasks.add(record.example.task);
     acceptedTasksByDocument.set(record.documentId, acceptedTasks);
@@ -262,6 +315,50 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       complete
     });
   }
+  for (const [documentId, document] of Object.entries(byDocument)) {
+    const localeKey = documentLocaleById.get(documentId)!;
+    const locale = localeCoverage.get(localeKey)!;
+    if (document.complete) locale.completeDocuments += 1;
+    else locale.incompleteDocuments += 1;
+  }
+  const targetLanguageVariantPairs = Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+    .flatMap(([language, variants]) => variants.map(variant => language + "/" + variant))
+    .sort();
+  const byLanguageVariant: Record<string, {
+    documents: number;
+    completeDocuments: number;
+    incompleteDocuments: number;
+    submittedRecords: number;
+    acceptedRecords: number;
+    submittedTasks: readonly NarrativeNeuralTask[];
+    acceptedTasks: readonly NarrativeNeuralTask[];
+    missingTasks: readonly NarrativeNeuralTask[];
+  }> = {};
+  for (const pair of targetLanguageVariantPairs) {
+    const locale = localeCoverage.get(pair);
+    const submittedTasks = new Set(locale?.submittedTasks ?? []);
+    const acceptedTasks = new Set(locale?.acceptedTasks ?? []);
+    byLanguageVariant[pair] = Object.freeze({
+      documents: locale?.documents.size ?? 0,
+      completeDocuments: locale?.completeDocuments ?? 0,
+      incompleteDocuments: locale?.incompleteDocuments ?? 0,
+      submittedRecords: locale?.submittedRecords ?? 0,
+      acceptedRecords: locale?.acceptedRecords ?? 0,
+      submittedTasks: Object.freeze(NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task => submittedTasks.has(task))),
+      acceptedTasks: Object.freeze(NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task => acceptedTasks.has(task))),
+      missingTasks: Object.freeze(NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task => !acceptedTasks.has(task)))
+    });
+  }
+  const representedLanguageVariantPairs = targetLanguageVariantPairs.filter(pair =>
+    (localeCoverage.get(pair)?.documents.size ?? 0) > 0);
+  const localeCoverageReport: NarrativeNeuralHumanGoldLocaleCoverage = Object.freeze({
+    targetLanguageVariantCount: targetLanguageVariantPairs.length,
+    representedLanguageVariantCount: representedLanguageVariantPairs.length,
+    missingLanguageVariantPairs: Object.freeze(
+      targetLanguageVariantPairs.filter(pair => !representedLanguageVariantPairs.includes(pair))
+    ),
+    byLanguageVariant: Object.freeze(byLanguageVariant)
+  });
   const narrativeCoverage = Object.freeze({
     documents: submittedTasksByDocument.size,
     completeDocuments,
@@ -280,11 +377,13 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     agreementByTask: Object.freeze(agreementByTask),
     agreementByTaskLanguageVariant: Object.freeze(agreementByTaskLanguageVariant),
     narrativeCoverage,
+    localeCoverage: localeCoverageReport,
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
-      "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes."
+      "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
+      "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."
     ])
   });
 }

@@ -71,7 +71,7 @@ export function prepareLibriVoxIndonesiaRecords(csvText, catalog, archiveSha256)
   let totalCodePoints = 0;
   for (const row of rows) {
     if (row.language !== "ind") { excluded.non_indonesian_language += 1; continue; }
-    if (!/^librivox-indonesia\/indonesian\/[A-Za-z0-9._/-]+\.mp3$/u.test(row.path ?? "")) {
+    if (!/^(?:librivox-indonesia\/)?indonesian\/[A-Za-z0-9._/-]+\.mp3$/u.test(row.path ?? "")) {
       excluded.invalid_source_path += 1; continue;
     }
     const text = String(row.sentence ?? "").normalize("NFC").replace(/\s+/gu, " ").trim();

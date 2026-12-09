@@ -32,10 +32,11 @@ La suite de carpeta 2 descubre automáticamente los archivos `.test.mjs` nuevos.
 ## Validación y límites
 
 - Escritura del cambio y del archivo de pruebas confirmada en la rama indicada.
-- **No se declara aún que las pruebas hayan pasado:** se requiere el resultado del workflow de CI asociado a la rama/PR.
-- Esta corrección valida coherencia de los contadores de cobertura. No adquiere corpus, no entrena pesos neuronales, no acredita competencia lingüística ni modifica G-DATA-30/G-EXTRACT-30.
+- CI de carpeta 2 y de carpeta 3: **success**; compilaciones independientes, auditoría de unión de corpus (30 idiomas), auditoría de duplicados, suite de carpeta 2, auditoría QA 30/97, suite de carpeta 3 e integración real 2→3: **success** (workflow 48263180066).
+- La comprobación transversal de contratos entre áreas sigue ejecutándose (workflow 48263180065); no se declara completada.
+- Esta corrección valida coherencia de contadores. No adquiere corpus ni entrena pesos por sí misma, y no acredita competencia lingüística ni modifica G-DATA-30/G-EXTRACT-30.
 - No se modificó `main` ni ninguna rama de colaboradores.
 
 ## Siguiente paso
 
-Esperar el CI de esta rama; corregir cualquier regresión antes de solicitar integración. Después, ejecutar el informe con un manifiesto real generado por `validate-neural-training-feed.mjs` y conservar su estado de brechas por los 97 tags y ocho tareas.
+Completar la comprobación transversal pendiente y ejecutar el informe con un manifiesto real generado por `validate-neural-training-feed.mjs`, conservando sus brechas por los 97 tags y ocho tareas.

@@ -4,13 +4,15 @@
  * Downloads only exact approved revisions into the ephemeral runner, validates
  * page/revision/license pins, and publishes an aggregate-only report.
  */
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_PRIVATE_ROOT, prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
+const execFileAsync = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_MANIFEST = resolve(HERE, "../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json");
 export const DEFAULT_REPORT = resolve(HERE, "../.private-training-corpus/wikisource-report.json");
@@ -144,15 +146,16 @@ export function validateWikisourcePinnedMetadata(page, rawMetadata) {
   };
 }
 
-function defaultCurl(url, maxBytes) {
-  return execFileSync("curl", [
+async function defaultCurl(url, maxBytes) {
+  const { stdout } = await execFileAsync("curl", [
     "--fail", "--silent", "--show-error", "--location",
     "--retry", "3", "--retry-all-errors", "--retry-delay", "8",
     "--retry-max-time", "180",
     "--connect-timeout", "15", "--max-time", "90",
     "--user-agent", "DATA-30-Wikisource-Pinned-Seed/1.0",
     url
-  ], { encoding: "utf8", maxBuffer: maxBytes });
+  ], { encoding: "utf8", maxBuffer: maxBytes, timeout: 200_000 });
+  return stdout;
 }
 
 export function createPinnedSnapshotFetch(snapshotEntries) {
@@ -193,30 +196,52 @@ export async function runWikisourcePinnedPublicSeed({
     "dependencias de ejecución o delay inválidos.");
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = validateWikisourceSeedManifest(JSON.parse(manifestText));
-  const snapshots = [];
-  const metadataSummary = [];
-
+  // Parallelize across distinct Wikisource editions while serializing requests
+  // within each origin. This keeps the one-second courtesy interval per host.
+  const pagesByEdition = new Map();
   for (const page of manifest.pages) {
-    const bareUrl = buildWikisourceBareUrl(page);
-    const metadataText = curlImpl(bareUrl, MAX_METADATA_BYTES);
-    const metadata = validateWikisourcePinnedMetadata(page, metadataText);
-    snapshots.push({ url: bareUrl, body: metadataText, contentType: "application/json" });
-    if (delayMs > 0) await sleepImpl(delayMs);
-    const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
-    const html = curlImpl(htmlUrl, MAX_HTML_BYTES);
-    invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
-    snapshots.push({ url: htmlUrl, body: html, contentType: "text/html; charset=utf-8" });
-    if (delayMs > 0 && page !== manifest.pages.at(-1)) await sleepImpl(delayMs);
-    metadataSummary.push({
-      baseLanguage: page.baseLanguage,
-      pageId: metadata.pageId,
-      revisionId: metadata.revisionId,
-      revisionTimestamp: metadata.timestamp,
-      transcriptionLicenseId: metadata.licenseId,
-      metadataBytes: Buffer.byteLength(metadataText),
-      htmlBytes: Buffer.byteLength(html)
-    });
+    const group = pagesByEdition.get(page.sourceEdition) ?? [];
+    group.push(page);
+    pagesByEdition.set(page.sourceEdition, group);
   }
+  const editionGroups = [...pagesByEdition.values()];
+  const groupResults = new Array(editionGroups.length);
+  let nextGroupIndex = 0;
+  const workerCount = Math.min(6, editionGroups.length);
+  async function acquireEditionGroups() {
+    while (nextGroupIndex < editionGroups.length) {
+      const groupIndex = nextGroupIndex++;
+      const pages = editionGroups[groupIndex];
+      const groupSnapshots = [];
+      const groupSummary = [];
+      for (let pageIndex = 0; pageIndex < pages.length; pageIndex += 1) {
+        const page = pages[pageIndex];
+        const bareUrl = buildWikisourceBareUrl(page);
+        const metadataText = await curlImpl(bareUrl, MAX_METADATA_BYTES);
+        const metadata = validateWikisourcePinnedMetadata(page, metadataText);
+        groupSnapshots.push({ url: bareUrl, body: metadataText, contentType: "application/json" });
+        if (delayMs > 0) await sleepImpl(delayMs);
+        const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
+        const html = await curlImpl(htmlUrl, MAX_HTML_BYTES);
+        invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
+        groupSnapshots.push({ url: htmlUrl, body: html, contentType: "text/html; charset=utf-8" });
+        if (delayMs > 0 && pageIndex < pages.length - 1) await sleepImpl(delayMs);
+        groupSummary.push({
+          baseLanguage: page.baseLanguage,
+          pageId: metadata.pageId,
+          revisionId: metadata.revisionId,
+          revisionTimestamp: metadata.timestamp,
+          transcriptionLicenseId: metadata.licenseId,
+          metadataBytes: Buffer.byteLength(metadataText),
+          htmlBytes: Buffer.byteLength(html)
+        });
+      }
+      groupResults[groupIndex] = { snapshots: groupSnapshots, metadataSummary: groupSummary };
+    }
+  }
+  await Promise.all(Array.from({ length: workerCount }, () => acquireEditionGroups()));
+  const snapshots = groupResults.flatMap(result => result.snapshots);
+  const metadataSummary = groupResults.flatMap(result => result.metadataSummary);
 
   const report = await prepareImpl({
     manifestPath,

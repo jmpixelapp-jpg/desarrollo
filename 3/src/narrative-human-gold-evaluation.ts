@@ -159,7 +159,7 @@ export function validateHumanGoldStory(
         }
         validateEvidence(segment.text, decision.evidence, taskPath + ".finalEvidence", issues, decision.polarity !== "uncertain");
         if (independent.length >= 2) {
-          const disagreement = independent.some(j => j.polarity !== independent[0].polarity);
+          const disagreement = independent.some(j => j.polarity !== independent[0]?.polarity);
           if (disagreement && !decision.resolvedDisagreement) {
             issues.push({ code: "DISAGREEMENT_UNRESOLVED", path: taskPath, message: "La adjudicación debe declarar y resolver el desacuerdo." });
           }

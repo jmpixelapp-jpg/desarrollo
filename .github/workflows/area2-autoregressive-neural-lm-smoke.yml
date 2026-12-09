@@ -8,6 +8,12 @@ on:
       - "2/scripts/wikisource-neural-corpus-adapter.mjs"
       - "2/tests/wikisource-neural-corpus-adapter.test.mjs"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/mot-neural-corpus-adapter.mjs"
+      - "2/scripts/acquire-mot-v1.11-training-corpus.mjs"
+      - "2/tests/mot-neural-corpus-adapter.test.mjs"
+      - "2/scripts/mot-neural-corpus-adapter.mjs"
+      - "2/scripts/acquire-mot-v1.11-training-corpus.mjs"
+      - "2/tests/mot-neural-corpus-adapter.test.mjs"
       - "2/scripts/run-wikisource-pinned-public-seed.mjs"
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/neural-character-language-model.mjs"
@@ -46,7 +52,7 @@ concurrency:
 jobs:
   train-and-evaluate-data77-tatoeba-wikisource:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -81,6 +87,32 @@ jobs:
             datasetId: report.datasetId, datasetVersion: report.datasetVersion,
             acceptedDocuments: report.acceptedDocuments, languageCount: report.languageCount,
             licenses: report.licenses, sourceSha256: report.sourceSha256, trainingOnly: report.trainingOnly
+          }, null, 2));
+          NODE
+      - name: Acquire and prepare balanced MOT v1.11 articles (8 underrepresented languages)
+        env:
+          AREA2_MOT_PRIVATE_ROOT: ${{ runner.temp }}/mot-v1.11-private
+        run: |
+          node 2/scripts/acquire-mot-v1.11-training-corpus.mjs
+          REPORT_PATH="$RUNNER_TEMP/mot-v1.11-private/preparation-report.json" node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          const expected = ["el","fa","id","ko","th","tr","ur","vi"];
+          if (report.datasetId !== "multilingual-open-text" || report.datasetVersion !== "v1.11" ||
+              report.releaseId !== 217453338 || report.collectionLicense !== "CC-BY-4.0" ||
+              report.acceptedDocuments !== 768 || report.languageCount !== 8 ||
+              report.trainingOnly !== true || report.rawTextIncludedInReport !== false ||
+              expected.some(language => report.byLanguage?.[language] !== 96) ||
+              report.archiveReceipts?.length !== 8 ||
+              report.archiveReceipts.some(item => !/^[a-f0-9]{64}$/u.test(item.archiveSha256))) {
+            throw new Error("MOT v1.11 acquisition failed release, archive hash, rights, privacy or balanced 8×96 checks.");
+          }
+          console.log(JSON.stringify({
+            datasetId: report.datasetId, datasetVersion: report.datasetVersion,
+            acceptedDocuments: report.acceptedDocuments, languageCount: report.languageCount,
+            byLanguage: report.byLanguage, collectionLicense: report.collectionLicense,
+            archiveSha256: Object.fromEntries(report.archiveReceipts.map(item => [item.archiveLanguage, item.archiveSha256])),
+            trainingOnly: true, rawTextPublished: false
           }, null, 2));
           NODE
       - name: Acquire pinned public-domain Wikisource works with CC BY-SA attribution (30 languages)
@@ -122,6 +154,8 @@ jobs:
           COMPRENSION30_WIKISOURCE_PREPARED: ${{ runner.temp }}/wikisource-private/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl
           COMPRENSION30_WIKISOURCE_REPORT: ${{ runner.temp }}/wikisource-private/wikisource-report.json
           COMPRENSION30_WIKISOURCE_MANIFEST: ${{ github.workspace }}/2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json
+          COMPRENSION30_MOT_PREPARED: ${{ runner.temp }}/mot-v1.11-private/prepared-training.jsonl
+          COMPRENSION30_MOT_REPORT: ${{ runner.temp }}/mot-v1.11-private/preparation-report.json
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
         run: |
           mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
@@ -151,7 +185,13 @@ jobs:
               report.tatoebaLicense !== "CC0-1.0" || report.externalSources?.includes("tatoeba-cc0") !== true ||
               report.wikisourceTrainingDocuments !== 35 || report.wikisourceLanguageCount !== 30 ||
               report.wikisourceTrainingOnly !== true || report.externalSources?.includes("wikimedia-wikisource") !== true ||
-              report.trainingDocuments !== report.projectOriginalTrainingDocuments + 86954 + 35) {
+              report.motTrainingDocuments !== 768 || report.motLanguageCount !== 8 ||
+              report.motDatasetVersion !== "v1.11" || report.motReleaseId !== 217453338 ||
+              report.motCollectionLicense !== "CC-BY-4.0" ||
+              Object.keys(report.motByLanguage ?? {}).length !== 8 ||
+              Object.values(report.motByLanguage ?? {}).some(count => count !== 96) ||
+              report.externalSources?.includes("multilingual-open-text") !== true ||
+              report.trainingDocuments !== report.projectOriginalTrainingDocuments + 86954 + 35 + 768) {
             throw new Error("Tatoeba and Wikisource must be included in train only with verified provenance.");
           }
           if (!report.controlledComparison?.sameSeed || !report.controlledComparison?.sameHeldOut ||
@@ -174,6 +214,9 @@ jobs:
             tatoebaLanguageCount: report.tatoebaLanguageCount,
             wikisourceTrainingDocuments: report.wikisourceTrainingDocuments,
             wikisourceLanguageCount: report.wikisourceLanguageCount,
+            motTrainingDocuments: report.motTrainingDocuments,
+            motLanguageCount: report.motLanguageCount,
+            motByLanguage: report.motByLanguage,
             wikisourceLicenseCounts: report.wikisourceLicenseCounts,
             externalSources: report.externalSources,
             calibrationDocuments: report.calibrationDocuments,
@@ -188,4 +231,4 @@ jobs:
           NODE
       - name: Remove private Tatoeba staging, checkpoints and smoke artifacts
         if: always()
-        run: rm -rf -- "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-tatoeba-private" "$RUNNER_TEMP/wikisource-private"
+        run: rm -rf -- "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-tatoeba-private" "$RUNNER_TEMP/wikisource-private" "$RUNNER_TEMP/mot-v1.11-private"

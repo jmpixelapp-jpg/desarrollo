@@ -93,7 +93,6 @@ export function validateHumanGoldStory(
   const issues: HumanGoldValidationIssue[] = [];
   const ids = new Set<string>();
   const storySplits = new Map<string, HumanGoldSplit>();
-  const storyWork = new Map<string, string>();
   const storySequences = new Map<string, Set<number>>();
   const taskCoverage = Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
   let adjudicatedDisagreements = 0;
@@ -122,10 +121,6 @@ export function validateHumanGoldStory(
     if (previousSplit && previousSplit !== segment.split) {
       issues.push({ code: "STORY_SPLIT_LEAKAGE", path, message: "Todos los segmentos de una historia deben permanecer en una sola partición." });
     } else storySplits.set(storyKey, segment.split);
-    const previousWork = storyWork.get(segment.storyId);
-    if (previousWork && previousWork !== segment.workId) {
-      issues.push({ code: "STORY_ID_COLLISION", path, message: "storyId debe ser único dentro de workId." });
-    } else storyWork.set(segment.storyId, segment.workId);
     const sequence = storySequences.get(storyKey) ?? new Set<number>();
     if (sequence.has(segment.sequenceIndex)) issues.push({ code: "DUPLICATE_SEQUENCE", path, message: "sequenceIndex repetido dentro de la historia." });
     sequence.add(segment.sequenceIndex);
@@ -138,6 +133,9 @@ export function validateHumanGoldStory(
       const final = adjudications.filter(j => j?.task === task);
       const uniqueAnnotators = new Set(independent.map(j => j.annotatorId));
       const taskPath = path + "." + task;
+      if (uniqueAnnotators.size !== independent.length) {
+        issues.push({ code: "DUPLICATE_ANNOTATOR_JUDGMENT", path: taskPath, message: "Cada anotador solo puede emitir un juicio por tarea y segmento." });
+      }
       if (independent.length < 2 || uniqueAnnotators.size < 2) {
         issues.push({ code: "DOUBLE_ANNOTATION_REQUIRED", path: taskPath, message: "Se requieren dos anotadores humanos independientes." });
       }

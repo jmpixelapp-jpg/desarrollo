@@ -174,6 +174,13 @@ jobs:
               Object.values(report.massiveTrainingDocumentsByLocale).reduce((sum, count) => sum + count, 0) !== report.massiveTrainingDocuments) {
             throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 and MASSIVE training partitions.");
           }
+          const samplesBySource = report.trainingSamplesBySource ?? {};
+          const sourcedSampleTotal = Object.values(samplesBySource).reduce((sum, count) => sum + count, 0);
+          if (samplesBySource["tatoeba-cc0"] <= 0 || samplesBySource["amazon-massive"] <= 0 ||
+              samplesBySource["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"] <= 0 ||
+              sourcedSampleTotal !== report.trainingSamples) {
+            throw new Error("The selected neural training samples must contain project, Tatoeba and MASSIVE sources.");
+          }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
             throw new Error("An experimental DATA-30 run cannot claim human gold, production readiness or raw-text publication.");
           }
@@ -193,6 +200,8 @@ jobs:
             massiveTrainingDocumentsByLanguage: report.massiveTrainingDocumentsByLanguage,
             massiveTrainingDocumentsByLocale: report.massiveTrainingDocumentsByLocale,
             trainingDocuments: report.trainingDocuments,
+            trainingSamples: report.trainingSamples,
+            trainingSamplesBySource: report.trainingSamplesBySource,
             calibrationDocuments: report.calibrationDocuments,
             candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
             selectedHyperparameters: report.selectedHyperparameters,

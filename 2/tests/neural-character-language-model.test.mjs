@@ -74,7 +74,7 @@ test("allocates shared vocabulary proportionally to CJK character diversity", ()
   const latinText = "the traveller remembers the river and opens the door repeatedly ";
   const documents = [
     { text: cjkText, language: "zh", variant: "zh", split: "train" },
-    ...Array.from({ length: 20 }, (_, index) => ({
+    ...Array.from({ length: 50 }, (_, index) => ({
       text: latinText + index, language: "en", variant: "en", split: "train"
     }))
   ];
@@ -231,11 +231,11 @@ test("balances the neural sample budget across external corpus sources within ea
   ];
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 96, embeddingSize: 8, hiddenSize: 8, epochs: 1,
-    maxSamples: 10, perDocumentLimit: 1, seed: 106
+    maxSamples: 100, perDocumentLimit: 1, seed: 106
   });
-  assert.equal(model.training.samples, 10);
+  assert.equal(model.training.samples, 100);
   assert.deepEqual(model.training.samplesBySource, {
-    "amazon-massive": 5,
-    "tatoeba-cc0": 5
+    "amazon-massive": 50,
+    "tatoeba-cc0": 50
   });
 });

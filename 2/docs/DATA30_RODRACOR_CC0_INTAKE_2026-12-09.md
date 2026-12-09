@@ -73,14 +73,28 @@ npm run prepare:rodracor-training-corpus --prefix 2
 
 El workflow smoke del PR ejecuta esta suite, descarga la fuente y obliga a que los registros admitidos aparezcan en `trainingSourceCoverage.bySource.rodracor`. El workflow general también intenta adquirir la fuente, pero continúa con los conjuntos anteriores si el proveedor está temporalmente inaccesible.
 
-## Estado
+## Ejecución CI verificada (2026-12-09)
 
-El importador, su suite, el registro y la integración al entrenador/CI han sido añadidos en la rama del PR #661. La primera adquisición alcanzó el archivo y sus manifiestos, pero se detuvo por una comparación demasiado estricta entre el URI CC0 del encabezado del corpus y el URI CC0 usado por los TEI individuales. Se corrigió para verificar cada URI por separado; la nueva ejecución debe confirmar que la descarga termina, qué obras superan la comprobación de dominio público original y cuántas llegan al modelo. **Todavía no se atribuyen documentos rumanos a las métricas de entrenamiento.**
+GitHub Actions run [48433427819](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48433427819) completó correctamente la suite, la adquisición, el entrenamiento combinado, la evaluación y la limpieza.
+
+- 93 archivos TEI procesados desde el commit fijado.
+- **90 obras admitidas**; **3 excluidas**: 2 por menos de 64 puntos de código Unicode y 1 porque la edición TEI no declaraba CC0 1.0.
+- 4.995.838 puntos de código Unicode incorporados.
+- SHA-256 del archivo descargado: `c43e10715728bd5f52f39a316bc0edc4392f738556e2cf7e07f89e8f456cf5bb`.
+- El conjunto fue asignado exclusivamente a `train`, como idioma base/tag exacto `ro`. No se dedujeron `ro-RO` ni `ro-MD`.
+- La fuente refuerza el idioma rumano base, pero no aumenta el recuento de tags únicos del corpus combinado: el modelo ya dispone de etiquetas `ro`, `ro-RO` y `ro-MD` en DATA-77/original.
+- El entrenamiento combinado utilizó 642 documentos: 457 del corpus original, 95 de multilingual-classics-markdown y 90 de RoDraCor; 20.456.513 puntos de código en total.
+- DATA-77 mantuvo 187 documentos de calibración y 1.296 documentos de test, con los 97 pares en ambos conjuntos. Ninguna obra RoDraCor ni de las otras fuentes externas se usó para calibración ni test.
+- Dos candidatos se compararon y se seleccionó `baseline-v0.2` por calibración. En test retenido: 5.000 muestras, cross-entropy 3,9647, perplexity 52,71 y exactitud del siguiente carácter 19,58 %.
+- Para la agrupación rumana `ro`: 128 muestras, cross-entropy 3,3943, perplexity 29,79 y exactitud 17,97 %. Para `ro-RO` y `ro-MD` se informan sus métricas por separado; el corpus RoDraCor no está etiquetado con esas variantes.
+- Media macro de exactitud del siguiente carácter: 18,31 % por idioma base y 20,15 % por tag.
+- Se ejecutaron las comprobaciones de generación técnica en los 30 idiomas base. El informe mantuvo `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`; los archivos de texto fuente permanecieron en staging privado y se eliminaron.
+
+El resultado confirma adquisición y aprendizaje autoregresivo en este motor experimental. **No demuestra comprensión semántica, razonamiento, fluidez ni exactitud lingüística validada por hablantes nativos.** El CC0 de la edición TEI y la declaración de dominio público de la obra original se validan como capas diferentes; no se presenta como dictamen jurídico mundial.
 
 ## Próximos pasos
 
-1. Verificar adquisición CI de los 93 archivos, número real admitido y motivos de exclusión.
-2. Confirmar en el reporte del modelo que `rodracorTrainingDocuments` coincide con la cobertura por fuente.
-3. Medir por separado el cambio en la evaluación retenida de rumano sin modificar DATA-77 test.
-4. Mantener la búsqueda de texto para `id`, `da` y las variantes exactas aún poco cubiertas. No usar la excepción local de obras gubernamentales de Indonesia como licencia mundial automática.
-5. No presentar pérdida de siguiente carácter ni generación de texto como evidencia de comprensión o razonamiento.
+1. Incorporar más texto rumano con variedad de autores/obras y trazabilidad compatible; 90 obras mejoran volumen, pero todavía solo cubren el tag base `ro`.
+2. Priorizar `id` y `da`, además de las variantes exactas con menos texto.
+3. Mantener evaluación separada para generación de caracteres, calidad lingüística, comprensión, razonamiento y conocimiento.
+4. Comparar resultados con datasets idénticos y splits inalterados; no declarar mejoras semánticas por menor perplexity.

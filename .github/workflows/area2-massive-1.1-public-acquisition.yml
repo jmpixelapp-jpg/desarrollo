@@ -24,6 +24,8 @@ on:
       - "2/scripts/train-massive-intent-neural-head.mjs"
       - "2/tests/train-massive-intent-neural-head.test.mjs"
       - "2/tests/massive-base-language-metrics.test.mjs"
+      - "2/scripts/train-massive-slot-presence-head.mjs"
+      - "2/tests/massive-slot-presence-head.test.mjs"
       - "2/data/external-training-sources/registry.json"
   workflow_dispatch:
     inputs:

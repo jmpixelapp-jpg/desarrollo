@@ -34,6 +34,8 @@ test("neural gap report reconciles granular examples with aggregate counters", (
   const report = buildNeuralTrainingGapReport(validManifest(), catalog);
   assert.equal(report.manifestIntegrity.aggregateCountsReconciled, true);
   assert.equal(report.manifestIntegrity.examplesReconciled, 1);
+  assert.equal(report.manifestIntegrity.aggregateCountersPresent.length, 8);
+  assert.equal(report.manifestIntegrity.aggregateCountersOmitted.length, 0);
   assert.equal(report.target.baseLanguages, 30);
   assert.equal(report.target.exactLanguageVariantPairs, 97);
   assert.equal(report.status, "coverage-gaps-found");
@@ -86,4 +88,6 @@ test("neural gap report remains compatible with valid legacy manifests containin
   const report = buildNeuralTrainingGapReport(manifest, catalog);
   assert.equal(report.manifestIntegrity.aggregateCountsReconciled, true);
   assert.equal(report.manifestIntegrity.examplesReconciled, 1);
+  assert.equal(report.manifestIntegrity.aggregateCountersPresent.length, 0);
+  assert.equal(report.manifestIntegrity.aggregateCountersOmitted.length, 8);
 });

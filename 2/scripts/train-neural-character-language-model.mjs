@@ -9,6 +9,9 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { validateMultilingualClassicsTrainingRecords } from "./prepare-multilingual-classics-training-corpus.mjs";
+import { validateRoDraCorTrainingRecords } from "./prepare-rodracor-training-corpus.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -58,6 +61,14 @@ const heldOut = splitDocuments.filter(item => item.partition === "test").map(ite
 }));
 const expectedLanguages = Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const expectedVariants = [...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())];
+const exactTargetCatalog = await loadArea2SourceCorpusTargetCatalog();
+const modelTargetPairs = new Set(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flatMap(([baseLanguage, tags]) =>
+  tags.map(languageTag => baseLanguage + "/" + languageTag)));
+const registryTargetPairs = new Set(exactTargetCatalog.targets.map(item => item.baseLanguage + "/" + item.languageTag));
+if (modelTargetPairs.size !== 97 || registryTargetPairs.size !== 97 ||
+    [...modelTargetPairs].some(pair => !registryTargetPairs.has(pair))) {
+  throw new Error("El mapa de variantes del motor neuronal no coincide exactamente con el catálogo DATA-30 30/97.");
+}
 for (const [label, documents] of [["train", ownedTraining], ["calibration", calibrationDocuments], ["test", heldOut]]) {
   const languages = new Set(documents.map(item => item.language));
   const variants = new Set(documents.map(item => item.variant));
@@ -71,6 +82,10 @@ let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+const multilingualClassicsPreparedPath = process.env.COMPRENSION30_MULTILINGUAL_CLASSICS_PREPARED;
+const multilingualClassicsReportPath = process.env.COMPRENSION30_MULTILINGUAL_CLASSICS_REPORT;
+const rodracorPreparedPath = process.env.COMPRENSION30_RODRACOR_PREPARED;
+const rodracorReportPath = process.env.COMPRENSION30_RODRACOR_REPORT;
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -106,6 +121,8 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   };
 }
 
+
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -126,7 +143,93 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+
+let multilingualClassicsRows = [];
+let multilingualClassicsReceipt = null;
+let multilingualClassicsDocuments = [];
+let multilingualClassicsDuplicateDocumentsSkipped = 0;
+if (multilingualClassicsPreparedPath || multilingualClassicsReportPath) {
+  if (!multilingualClassicsPreparedPath || !multilingualClassicsReportPath) {
+    throw new Error("El corpus clásico multilingüe requiere el preparado y su recibo agregado.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(multilingualClassicsPreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(multilingualClassicsReportPath, root);
+  multilingualClassicsReceipt = JSON.parse(await readFile(reportPath, "utf8"));
+  multilingualClassicsRows = parseJsonl(
+    await readFile(preparedPath, "utf8"),
+    "Multilingual Classics CC0 preparado"
+  );
+  validateMultilingualClassicsTrainingRecords(
+    multilingualClassicsRows,
+    multilingualClassicsReceipt,
+    exactTargetCatalog
+  );
+
+  const existingTrainingTextKeys = new Set(
+    [...ownedTraining, ...tatoebaDocuments, ...externalDocuments].map(document =>
+      document.language + "|" + sha256(document.text.normalize("NFC")))
+  );
+  for (const item of multilingualClassicsRows) {
+    const key = item.baseLanguage + "|" + sha256(item.text.normalize("NFC"));
+    if (existingTrainingTextKeys.has(key)) {
+      multilingualClassicsDuplicateDocumentsSkipped += 1;
+      continue;
+    }
+    existingTrainingTextKeys.add(key);
+    multilingualClassicsDocuments.push({
+      text: item.text,
+      language: item.baseLanguage,
+      variant: item.languageTag,
+      split: "train",
+      documentId: item.documentId,
+      sourceId: item.datasetId
+    });
+  }
+}
+let rodracorRows = [];
+let rodracorReceipt = null;
+let rodracorDocuments = [];
+let rodracorDuplicateDocumentsSkipped = 0;
+if (rodracorPreparedPath || rodracorReportPath) {
+  if (!rodracorPreparedPath || !rodracorReportPath) {
+    throw new Error("RoDraCor requiere el corpus preparado y su recibo agregado.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(rodracorPreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(rodracorReportPath, root);
+  rodracorReceipt = JSON.parse(await readFile(reportPath, "utf8"));
+  rodracorRows = parseJsonl(
+    await readFile(preparedPath, "utf8"),
+    "RoDraCor Romanian CC0 preparado"
+  );
+  validateRoDraCorTrainingRecords(rodracorRows, rodracorReceipt, exactTargetCatalog);
+  const existingTrainingTextKeys = new Set(
+    [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...multilingualClassicsDocuments].map(document =>
+      document.language + "|" + sha256(document.text.normalize("NFC")))
+  );
+  for (const item of rodracorRows) {
+    const key = item.baseLanguage + "|" + sha256(item.text.normalize("NFC"));
+    if (existingTrainingTextKeys.has(key)) {
+      rodracorDuplicateDocumentsSkipped += 1;
+      continue;
+    }
+    existingTrainingTextKeys.add(key);
+    rodracorDocuments.push({
+      text: item.text,
+      language: item.baseLanguage,
+      variant: item.languageTag,
+      split: "train",
+      documentId: item.documentId,
+      sourceId: item.datasetId
+    });
+  }
+}
+const trainingDocuments = [
+  ...ownedTraining,
+  ...tatoebaDocuments,
+  ...externalDocuments,
+  ...multilingualClassicsDocuments,
+  ...rodracorDocuments
+];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -232,9 +335,40 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
-  externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  multilingualClassicsTrainingDocuments: multilingualClassicsDocuments.length,
+  multilingualClassicsPreparedDocuments: multilingualClassicsRows.length,
+  multilingualClassicsDuplicateDocumentsSkipped,
+  multilingualClassicsDatasetVersion: multilingualClassicsReceipt?.datasetVersion ?? null,
+  multilingualClassicsSourceCommit: multilingualClassicsReceipt?.sourceCommit ?? null,
+  multilingualClassicsSourceArchiveSha256: multilingualClassicsReceipt?.sourceArchiveSha256 ?? null,
+  multilingualClassicsContentLicense: multilingualClassicsReceipt?.licensing?.repositoryContentLicense ?? null,
+  multilingualClassicsRepresentedBaseLanguageCount: multilingualClassicsReceipt?.representedBaseLanguageCount ?? 0,
+  multilingualClassicsRepresentedExactTagCount: multilingualClassicsReceipt?.representedExactTagCount ?? 0,
+  multilingualClassicsExcludedByReason: multilingualClassicsReceipt?.excludedByReason ?? null,
+  rodracorTrainingDocuments: rodracorDocuments.length,
+  rodracorPreparedDocuments: rodracorRows.length,
+  rodracorDuplicateDocumentsSkipped,
+  rodracorDatasetVersion: rodracorReceipt?.datasetVersion ?? null,
+  rodracorSourceCommit: rodracorReceipt?.sourceCommit ?? null,
+  rodracorSourceArchiveSha256: rodracorReceipt?.sourceArchiveSha256 ?? null,
+  rodracorContentLicense: rodracorReceipt?.licensing?.corpusAndTeiEditionLicense ?? null,
+  rodracorRepresentedBaseLanguageCount: rodracorReceipt?.representedBaseLanguageCount ?? 0,
+  rodracorRepresentedExactTagCount: rodracorReceipt?.representedExactTagCount ?? 0,
+  rodracorExcludedByReason: rodracorReceipt?.excludedByReason ?? null,
+  externalUniqueTextDocuments: externalDocuments.length + multilingualClassicsDocuments.length + rodracorDocuments.length,
+  wikisourceExternalUniqueTextDocuments: externalDocuments.length,
+  externalSources: [...new Set([
+    ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...externalDocuments.map(item => item.sourceId),
+    ...(multilingualClassicsDocuments.length > 0 ? ["multilingual-classics-markdown"] : []),
+    ...(rodracorDocuments.length > 0 ? ["rodracor"] : [])
+  ])].sort(),
+  externalSourceCount: new Set([
+    ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...externalDocuments.map(item => item.sourceId),
+    ...(multilingualClassicsDocuments.length > 0 ? ["multilingual-classics-markdown"] : []),
+    ...(rodracorDocuments.length > 0 ? ["rodracor"] : [])
+  ]).size,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

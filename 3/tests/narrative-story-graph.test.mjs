@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { validateNarrativeStoryGraph } from "../dist/narrative-story-graph.js";
+
+const s1 = "Ana llegó al puerto.";
+const s2 = "Luis dijo: Pasa, ella te esperaba.";
+const span = (segmentId, text, quote) => {
+  const start = text.indexOf(quote);
+  if (start < 0) throw new Error("Fixture quote not found");
+  return { segmentId, start, end: start + quote.length, quote };
+};
+function graph() {
+  return {
+    workId: "work-1", storyId: "story-1",
+    segments: [
+      { id: "s1", text: s1, sequenceIndex: 0 },
+      { id: "s2", text: s2, sequenceIndex: 1 }
+    ],
+    characters: [
+      { id: "ana", canonicalName: "Ana", aliases: ["ella"] },
+      { id: "luis", canonicalName: "Luis", aliases: [] }
+    ],
+    events: [
+      { id: "e1", segmentId: "s1", description: "Ana llega al puerto", participantIds: ["ana"], evidence: [span("s1", s1, s1)], storyTimeOrder: 1 },
+      { id: "e2", segmentId: "s2", description: "Luis recibe a Ana", participantIds: ["ana", "luis"], evidence: [span("s2", s2, s2)], storyTimeOrder: 2 }
+    ],
+    references: [
+      { id: "r1", segmentId: "s2", surface: "ella", targetKind: "character", targetId: "ana", evidence: span("s2", s2, "ella") }
+    ],
+    dialogueTurns: [
+      { id: "d1", segmentId: "s2", speakerId: "luis", quote: "Pasa", evidence: span("s2", s2, "Pasa") }
+    ],
+    memories: [
+      { id: "m1", characterId: "ana", rememberedEventId: "e1", recallEventId: "e2", evidence: span("s2", s2, "ella") }
+    ],
+    temporalBefore: [
+      { id: "t1", fromEventId: "e1", toEventId: "e2", evidence: span("s2", s2, "ella") }
+    ],
+    causal: [
+      { id: "c1", fromEventId: "e1", toEventId: "e2", evidence: span("s2", s2, "ella") }
+    ],
+    coherenceClaims: [
+      { id: "h1", segmentId: "s2", relatedEventIds: ["e1", "e2"], statement: "El recibimiento enlaza con la llegada.", evidence: span("s2", s2, "ella") }
+    ]
+  };
+}
+
+test("accepts a cross-task story graph with grounded links and evidence", () => {
+  const report = validateNarrativeStoryGraph(graph());
+  assert.equal(report.valid, true, JSON.stringify(report.issues));
+  assert.equal(report.counts.characters, 2);
+  assert.equal(report.counts.events, 2);
+});
+
+test("rejects unresolved references and fabricated evidence", () => {
+  const value = graph();
+  value.references[0].targetId = "unknown-character";
+  value.dialogueTurns[0].evidence = { segmentId: "s2", start: 0, end: 5, quote: "Pasa" };
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "REFERENCE_UNRESOLVED"));
+  assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_INVALID"));
+});
+
+test("rejects temporal and causal cycles", () => {
+  const value = graph();
+  value.temporalBefore.push({ id: "t2", fromEventId: "e2", toEventId: "e1", evidence: span("s2", s2, "ella") });
+  value.causal.push({ id: "c2", fromEventId: "e2", toEventId: "e1", evidence: span("s2", s2, "ella") });
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "TEMPORAL_CYCLE"));
+  assert.ok(report.issues.some(issue => issue.code === "CAUSAL_CYCLE"));
+});
+
+test("rejects memory claims that reverse in-world chronology", () => {
+  const value = graph();
+  value.events[0].storyTimeOrder = 3;
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "MEMORY_TIME_CONTRADICTION"));
+});

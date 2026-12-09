@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works",
+  "datasetVersion": "2026-12-08-multilingual-wikisource-36-pages-30-languages-34-works",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -267,6 +267,30 @@
       },
       "expectedPageId": 5529,
       "expectedRevisionId": 15495767,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "he",
+      "languageTag": "he",
+      "sourceEdition": "he",
+      "pageTitle": "אל הציפור (ביאליק)",
+      "title": "אל הציפור (ביאליק)",
+      "creator": "Hayim Nahman Bialik",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://he.wikisource.org/wiki/%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8_(%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7)",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "Rights review evidence: The National Library of Israel identifies Hayim Nahman Bialik as 1873–1934; the exact Hebrew Wikisource page is his poem אל הציפור, published in 1892. Under Brazil Law 9.610/1998 Article 41, the 70-year post-mortem term expired in 2005. The transcription is separately CC BY-SA 4.0. Exact source page: https://he.wikisource.org/wiki/%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8_(%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7) Author/edition evidence: https://www.nli.org.il/en/discover/literature-and-poetry/poets/hayim-nahman-bialik Brazilian copyright term: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm. AI-assisted review only; not independent human review or legal certification.",
+        "reviewBasis": "Revisión asistida por IA de la obra y transcripción exactas. La Biblioteca Nacional de Israel identifica a Hayim Nahman Bialik (1873–1934); la página hebrea exacta es su poema אל הציפור (ביאליק), publicado en 1892. Conforme al artículo 41 de la Ley brasileña 9.610/1998, el plazo de 70 años post mortem terminó en 2005. Se conserva separadamente la licencia CC BY-SA 4.0 de la transcripción. No se importan traducciones ni ediciones modernas. Esta revisión no es certificación jurídica ni revisión humana independiente. Fuente exacta: https://he.wikisource.org/wiki/%D7%90%D7%9C%20%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8 Evidencia bibliográfica: https://www.nli.org.il/en/discover/literature-and-poetry/poets/hayim-nahman-bialik El pin de adquisición se corrigió al título vigente posterior al traslado de 2023: pageId 3736, revisionId 2708764; el título anterior era una página de redirección demasiado corta y no contiene el poema completo.",
+        "confidence": "high"
+      },
+      "expectedPageId": 3736,
+      "expectedRevisionId": 2708764,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     },
     {
@@ -674,9 +698,9 @@
         "jurisdiction": "Brazil",
         "reviewerReference": "assistant-ai",
         "reviewedAt": "2026-12-08",
-        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "Rights evidence strengthened 2026-12-09: National Library of Thailand catalog identifies the exact work นิราศเมืองแกลง and Sunthorn Phu; the Thailand Cultural Encyclopedia records composition in 1807; NII/CiNii bibliographic authority records Sunthorn Phu as 1786–1855 and a 1924 edition of this exact work. Brazil Law 9.610/1998 Article 41 sets the 70-year post-mortem term; it expired 31 December 1925. The source transcription is separately CC BY-SA 4.0. Sources: https://digital.nlt.go.th/dlib/items/show/6479 ; https://db.sac.or.th/thailand-cultural-encyclopedia/detail.php?id=3210 ; https://ci.nii.ac.jp/ncid/BB07526017 ; https://www.planalto.gov.br/ccivil_03/leis/l9610.htm. AI-assisted review; not legal certification or independent human review.",
-        "reviewBasis": "Revisión reforzada con fuentes bibliográficas e institucionales. La Biblioteca Nacional de Tailandia identifica นิราศเมืองแกลง como una obra de Sunthorn Phu; la Enciclopedia Cultural de Tailandia registra su composición en 1807; el catálogo bibliográfico NII/CiNii registra una edición de 1924 del título exacto y la autoridad del autor como Sunthorn Phu (1786–1855). Aplicando el artículo 41 de la Ley brasileña 9.610/1998, el plazo de 70 años post mortem terminó el 31-12-1925. La transcripción Wikisource se conserva separadamente bajo CC BY-SA 4.0. La admisión se limita al texto tailandés de la obra original; no incluye traducciones ni añadidos editoriales modernos. Confianza alta en la expiración de derechos de la obra subyacente a partir de estas fuentes; revisión asistida por IA, no es certificación jurídica ni revisión humana independiente. Evidencias: https://digital.nlt.go.th/dlib/items/show/6479 ; https://db.sac.or.th/thailand-cultural-encyclopedia/detail.php?id=3210 ; https://ci.nii.ac.jp/ncid/BB07526017 ; https://www.planalto.gov.br/ccivil_03/leis/l9610.htm.",
+        "evidenceUrl": "https://commons.wikimedia.org/wiki/File:%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%8A%E0%B8%B8%E0%B8%A1%E0%B8%99%E0%B8%B4%E0%B8%A3%E0%B8%B2%E0%B8%A8_(%E0%B9%91)_-_%E0%B9%92%E0%B9%94%E0%B9%98%E0%B9%91.pdf",
+        "evidenceReference": "Rights review evidence: the Thailand Foundation biography identifies นิราศเมืองแกลง (Nirat Mueang Klaeng) as a work composed by Sunthorn Phu; https://thailandfoundation.or.th/th/sunthorn-phu-thailands-beloved-poet/. Wikimedia Commons' scan metadata for the 1939 Fine Arts Department anthology explicitly lists Nirat Mueang Klaeng among its four Sunthorn Phu poems, gives the publication date as 12 February 1939, and reproduces Thailand Copyright Act B.E. 2537 section 19: life plus 50 years; https://commons.wikimedia.org/wiki/File:%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%8A%E0%B8%B8%E0%B8%A1%E0%B8%99%E0%B8%B4%E0%B8%A3%E0%B8%B2%E0%B8%A8_(%E0%B9%91)_-_%E0%B9%92%E0%B9%94%E0%B9%98%E0%B9%91.pdf. Wikimedia Commons authority metadata records Sunthorn Phu's death in 1855; https://commons.wikimedia.org/wiki/File:%E0%B9%84%E0%B8%8A%E0%B8%A2%E0%B8%AA%E0%B8%B8%E0%B8%A3%E0%B8%B4%E0%B8%A2%E0%B8%B2_-_%E0%B9%92%E0%B9%94%E0%B9%99%E0%B9%95.pdf. The exact Thai Wikisource source page is https://th.wikisource.org/wiki/%E0%B8%99%E0%B8%B4%E0%B8%A3%E0%B8%B2%E0%B8%A8%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%81%E0%B8%81%E0%B8%A5%E0%B8%87. Under the Thai 50-year post-mortem term, the underlying poem entered the public domain decades ago. The Wikisource transcription remains separately attributed under CC BY-SA 4.0. AI-assisted review only; not independent human review or legal certification.",
+        "reviewBasis": "Revisión asistida por IA con evidencia convergente y específica. La Thailand Foundation identifica นิราศเมืองแกลง como obra de Sunthorn Phu; el facsímil catalogado por Wikimedia Commons de la antología oficial del Fine Arts Department de 1939 enumera expresamente el poema entre cuatro obras del autor y documenta su publicación. El registro de autoridad del facsímil de otra obra del mismo autor indica que Sunthorn Phu murió en 1855; la ley tailandesa reproducida en la ficha aplica un plazo de vida más 50 años. La obra subyacente está en dominio público en Tailandia; la transcripción Wikisource se trata por separado como CC BY-SA 4.0. No se incorporan traducciones ni notas editoriales modernas. No es certificación jurídica ni revisión humana independiente.",
         "confidence": "high"
       },
       "expectedPageId": 15280,
@@ -833,7 +857,7 @@
       "sourceEdition": "zh",
       "pageTitle": "西遊記",
       "title": "西遊記",
-      "creator": "Wu Cheng'en",
+      "creator": "Anonymous Ming-era novel; traditional attribution to Wu Cheng'en is disputed",
       "workLicense": "public-domain",
       "workLicenseEvidenceUrl": "https://zh.wikisource.org/wiki/%E8%A5%BF%E9%81%8A%E8%A8%98",
       "rightsReview": {
@@ -842,9 +866,9 @@
         "jurisdiction": "Brazil",
         "reviewerReference": "assistant-ai",
         "reviewedAt": "2026-12-08",
-        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "Rights evidence strengthened 2026-12-09: Columbia University East Asian Institute describes Journey to the West as a late-Ming work circa 1580 associated with Wu Cheng'en and notes the post-1592 textual tradition; The Cambridge History of Chinese Literature records the earliest extant edition in Nanjing in 1592 and explains that attribution to Wu Cheng'en (ca. 1500–1582) is traditional but disputed. Even under the conservative attribution range, the underlying Ming text is centuries beyond Brazil's 70-year post-mortem term. The exact Wikisource transcription is separately CC BY-SA 4.0. Sources: https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf ; https://www.academia.edu/44170562/The_Cambridge_History_of_Chinese_Literature_Vol_2 ; https://www.planalto.gov.br/ccivil_03/leis/l9610.htm. AI-assisted review; not legal certification or independent human review.",
-        "reviewBasis": "Revisión reforzada con fuentes académicas. Columbia University East Asian Institute describe 西遊記 como obra Ming tardía, alrededor de 1580, asociada a Wu Cheng'en, y la tradición textual posterior a 1592. The Cambridge History of Chinese Literature identifica la edición conservada más antigua en Nankín en 1592 y aclara que la atribución a Wu Cheng'en (aprox. 1500–1582) es tradicional pero discutida. La conclusión de dominio público no depende de resolver la autoría: el texto Ming y la edición histórica de 1592 exceden ampliamente el plazo brasileño de 70 años; no se incorporan traducciones modernas. La transcripción Wikisource se conserva separadamente bajo CC BY-SA 4.0. Confianza alta en la expiración de derechos del texto histórico; la atribución se mantiene como tradicional y no concluyente. Esta revisión no es certificación jurídica ni revisión humana independiente. Evidencias: https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf ; https://www.academia.edu/44170562/The_Cambridge_History_of_Chinese_Literature_Vol_2 ; https://www.planalto.gov.br/ccivil_03/leis/l9610.htm.",
+        "evidenceUrl": "https://www.nlc.cn/web/zdxm/bbjd/mobile/dtxx/xctg/20241018_2641596.shtml",
+        "evidenceReference": "Rights review evidence: the National Library of China states that the earliest extant complete 100-chapter edition of 西遊記 was printed by Shidetang in the 20th year of the Wanli reign (1592): https://www.nlc.cn/web/zdxm/bbjd/mobile/dtxx/xctg/20241018_2641596.shtml. Sichuan University research reports that the attribution to Wu Cheng'en is disputed and that the novel's received form postdates his traditionally reported death in 1582; https://daoism.scu.edu.cn/info/1014/2557.htm. The rights assessment therefore does not rely on an unproven named author: the source work is an anonymous Ming-era novel documented in print by 1592, many centuries beyond applicable copyright terms. The exact Chinese Wikisource page identifies the work and its source transcription: https://zh.wikisource.org/wiki/%E8%A5%BF%E9%81%8A%E8%A8%98. The transcription layer is separately CC BY-SA 4.0. AI-assisted review only; not independent human review or legal certification.",
+        "reviewBasis": "Revisión asistida por IA centrada en la antigüedad demostrable de la obra, no en una atribución personal discutida. La Biblioteca Nacional de China documenta una edición completa conservada de 1592; la investigación de Sichuan University advierte que la atribución a Wu Cheng'en no está probada y que la forma recibida puede ser posterior a su muerte tradicionalmente fechada en 1582. Por ello, el manifiesto identifica la obra como novela anónima de época Ming y no basa el dominio público en una autoría no demostrada. La transcripción Wikisource se trata por separado bajo CC BY-SA 4.0. No se incorporan ediciones ni traducciones modernas. No es certificación jurídica ni revisión humana independiente.",
         "confidence": "high"
       },
       "expectedPageId": 305,

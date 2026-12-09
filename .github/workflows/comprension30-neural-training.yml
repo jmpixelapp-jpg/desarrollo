@@ -52,6 +52,7 @@ jobs:
       - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
         run: npm test
+      # The trainer divides the bounded BPTT budget across the actual candidate profile count.
       - name: Train, calibrate and evaluate the original eight-head RNN on DATA-77
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
@@ -62,17 +63,34 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const sumCounts = counts => Object.values(counts ?? {}).reduce((sum,count) => sum + count, 0);
           if (report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
-              report.productionEligible !== false) {
-            throw new Error("DATA-77-only training report failed provenance, split, or gold-status checks.");
+              report.productionEligible !== false ||
+              report.trainingSourceExamplesByTaskAndLabel &&
+                sumCounts(report.trainingSourceExamplesByTaskAndLabel) !== report.trainingExamplesOriginal ||
+              report.selectedTrainingExamplesByTaskAndLabel &&
+                sumCounts(report.selectedTrainingExamplesByTaskAndLabel) !== report.trainingExamplesAfterNegativeCap ||
+              report.trainingExamplesOriginal !== report.trainingExamplesAfterNegativeCap + report.weakLabelNegativesDropped ||
+              report.trainingExamples !== report.trainingExamplesAfterNegativeCap + report.weakEvidenceWindowsAdded ||
+              report.weakLabelTrainingSampling?.scope !== "train-only" ||
+              report.weakLabelTrainingSampling?.maxAbsentPerPresent !== 3 ||
+              Object.values(report.weakLabelTrainingSampling?.byTask ?? {}).some(counts =>
+                counts.after.present !== counts.before.present ||
+                (counts.after.present === 0
+                  ? counts.after.absent !== counts.before.absent || counts.negativeToPositiveRatioAfter !== null
+                  : counts.after.absent > counts.after.present * 3))) {
+            throw new Error("DATA-77-only train weak-label cap, splits or gold-status checks failed.");
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
           console.log("");
           console.log("| Indicador | Resultado |");
           console.log("|---|---:|");
           console.log("| Escritos de proyecto | " + report.documentsRead + " |");
+          console.log("| Ejemplos train originales / tras cap / consumidos | " +
+            report.trainingExamplesOriginal + " / " + report.trainingExamplesAfterNegativeCap + " / " + report.trainingExamples + " |");
+          console.log("| Negativos débiles de train eliminados | " + report.weakLabelNegativesDropped + " |");
           console.log("| Ejemplos train / calibration / test | " + report.trainingExamples + " / " + report.calibrationExamples + " / " + report.evaluationExamples + " |");
           console.log("| Tareas neuronales | " + Object.keys(report.evaluationByTaskWeakLabels ?? {}).length + " |");
           console.log("| Recall positivo medio (etiquetas débiles) | " +

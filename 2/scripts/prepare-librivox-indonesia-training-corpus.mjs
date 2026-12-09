@@ -48,7 +48,7 @@ function parseCsv(input) {
   invariant(!quoted, "CSV contiene un campo entrecomillado sin cerrar.");
   if (field.length || row.length) { row.push(field.replace(/\r$/u, "")); rows.push(row); }
   invariant(rows.length >= 2, "CSV sin filas de entrenamiento.");
-  const headers = rows.shift().map(value => value.trim());
+  const headers = rows.shift().map(value => value.replace(/^\\uFEFF/u, "").trim());
   invariant(new Set(headers).size === headers.length && headers.includes("path") &&
     headers.includes("language") && headers.includes("sentence"),
   "CSV sin columnas path/language/sentence inequívocas.");

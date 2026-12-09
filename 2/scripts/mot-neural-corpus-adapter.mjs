@@ -98,6 +98,10 @@ export function prepareMotArticleRecords(records, {
     const title = typeof row.title === "string" ? row.title.trim() : "";
     const authors = Array.isArray(row.authors) ? row.authors.filter(x => typeof x === "string" && x.trim()).map(x => x.trim()) : [];
     if (!title || authors.length === 0) { reject("missing-title-or-author-attribution"); continue; }
+    const excludedBylines = ["AP", "Associated Press", "AFP", "Agence France-Presse", "Reuters"];
+    if (authors.some(author => excludedBylines.some(byline => author.includes(byline))) || /^AP\s|^AFP\s/u.test(title)) {
+      reject("excluded-syndicated-byline"); continue;
+    }
     const key = pin.language + ":" + sha256(text);
     if (seenTexts.has(key)) { reject("duplicate-text-in-language"); continue; }
     const documentId = "mot-v1.11-" + archiveLanguage + "-" + sha256(row.filename + "|" + sourceUrl).slice(0, 24);

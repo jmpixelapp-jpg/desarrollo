@@ -42,3 +42,23 @@ Se reutiliza el workflow ya existente `.github/workflows/area2-massive-1.1-publi
 La adquisición y entrenamiento se mantienen como componente auxiliar de intención/slots, separado del modelo autoregresivo y de las ocho tareas narrativas. Se movió el staging a `$RUNNER_TEMP/data30-massive-private`, el entrenador comparte la misma raíz privada mediante `AREA2_MASSIVE_PRIVATE_ROOT`, el artefacto publica solo pesos y recibos agregados, y un paso `always()` elimina el texto de origen y el staging incluso si falla un paso anterior.
 
 La ejecución debe comprobar los 29 locales, 28 idiomas base, atribución CC-BY-4.0, particiones train/dev/test y test no usado para optimización. El workflow nuevo duplicado se eliminó para evitar descargas y entrenamientos redundantes. No se declara una nueva ejecución MASSIVE completada hasta que el workflow existente termine.
+
+
+## Resultado de entrenamiento MASSIVE 1.1 verificado
+
+La ejecución [DATA-30 public MASSIVE 1.1, run 48300998436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48300998436) terminó con **success** en todos los pasos, incluyendo las pruebas de adquisición, descarga oficial, preparación, entrenamiento neuronal, verificación y publicación del artefacto.
+
+Resultados observados en el recibo:
+- 479.109 registros públicos adquiridos.
+- 29 locales exactos representados en 28 idiomas base.
+- 333.906 ejemplos usados en entrenamiento.
+- Licencia CC-BY-4.0 y atribución conservada.
+- Exactitud en validación: 42,58 %.
+- Exactitud en test reservado: 43,44 %.
+- Macro-F1 en test: 39,30 %.
+- Test cubrió los 28 idiomas base; el test no se usó para optimización.
+- Artefacto del modelo: aproximadamente 4,07 MB; no almacena las utterances originales.
+
+Interpretación: es un entrenamiento real supervisado de un cabezal auxiliar de clasificación de intención, no una prueba de comprensión narrativa. El resultado es experimental y su rendimiento (macro-F1 0,393) requiere mejora antes de cualquier uso de producción. MASSIVE no incluye checo ni ucraniano, por lo que no se contabiliza como cobertura completa de los 30 idiomas.
+
+El workflow existente se está ajustando para que el próximo ciclo utilice staging bajo `RUNNER_TEMP` y borre el texto fuente aun cuando falle la ejecución. La nueva ejecución de validación posterior a ese cambio está pendiente y no se confunde con el run exitoso anterior.

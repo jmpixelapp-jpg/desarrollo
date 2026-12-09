@@ -26,3 +26,8 @@ El muestreo sigue balanceado por locale exacto y fuente. El entrenamiento sigue 
 Este presupuesto acelera la validación automatizada y la selección experimental; **no** se presenta como entrenamiento final ni como prueba de calidad superior. Los resultados deben compararse con el mismo presupuesto y particiones. La evaluación retenida debe seguir cubriendo 30 idiomas y 97 tags con muestras positivas. Los modelos continúan marcados como experimentales y no aptos para producción.
 
 El entrenamiento a escala mayor debe ejecutarse como trabajo separado y dimensionado para recursos de cómputo disponibles, una vez que el smoke multifuente sea estable.
+
+
+## DATA-196 — preservación de objetivos EOS bajo presupuesto limitado (2026-12-09)
+
+El primer entrenamiento multifuente completo adquirió las fuentes y entrenó cuatro candidatos, pero la validación detectó que el límite global de 4.000 muestras cortaba el muestreo antes de llegar a los finales de documento: el informe registró 0 objetivos EOS. El muestreador ahora reserva un objetivo EOS por bucket de idioma/variante exacta y fuente antes de distribuir los objetivos de caracteres restantes en round-robin. La reserva queda limitada al 5 % del presupuesto, mantiene los registros Tatoeba/MASSIVE de dos muestras sin EOS y conserva el equilibrio por fuente/locale. Se añadió una regresión que reproduce el truncamiento global y exige objetivos EOS positivos sin superar el 5 %. El entrenamiento anterior no se considera aprobado; la nueva ejecución debe confirmar el arreglo con el corpus real.

@@ -110,6 +110,7 @@ export function validateHumanGoldStory(
   const issues: HumanGoldValidationIssue[] = [];
   const ids = new Set<string>();
   const storySplits = new Map<string, HumanGoldSplit>();
+  const workSplits = new Map<string, HumanGoldSplit>();
   const storySequences = new Map<string, Set<number>>();
   const taskCoverage = Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
   let adjudicatedDisagreements = 0;
@@ -133,6 +134,11 @@ export function validateHumanGoldStory(
     if (ids.has(segment.segmentId)) issues.push({ code: "DUPLICATE_SEGMENT", path, message: "segmentId duplicado." });
     ids.add(segment.segmentId);
     if (!splitSet.has(segment.split)) issues.push({ code: "SPLIT_INVALID", path: path + ".split", message: "Partición no admitida." });
+
+    const previousWorkSplit = workSplits.get(segment.workId);
+    if (previousWorkSplit && previousWorkSplit !== segment.split) {
+      issues.push({ code: "WORK_SPLIT_LEAKAGE", path, message: "Una obra completa debe permanecer en una sola partición, incluso si contiene varias historias." });
+    } else workSplits.set(segment.workId, segment.split);
 
     const storyKey = segment.workId + "::" + segment.storyId;
     storyKeys.add(storyKey);
@@ -162,8 +168,8 @@ export function validateHumanGoldStory(
       if (uniqueAnnotators.size !== independent.length) {
         issues.push({ code: "DUPLICATE_ANNOTATOR_JUDGMENT", path: taskPath, message: "Cada anotador solo puede emitir un juicio por tarea y segmento." });
       }
-      if (independent.length < 2 || uniqueAnnotators.size < 2) {
-        issues.push({ code: "DOUBLE_ANNOTATION_REQUIRED", path: taskPath, message: "Se requieren dos anotadores humanos independientes." });
+      if (independent.length !== 2 || uniqueAnnotators.size !== 2) {
+        issues.push({ code: "DOUBLE_ANNOTATION_REQUIRED", path: taskPath, message: "Se requieren exactamente dos juicios de dos anotadores humanos independientes por tarea y segmento." });
       }
       if (final.length !== 1) {
         issues.push({ code: "ADJUDICATION_REQUIRED", path: taskPath, message: "Se requiere exactamente una decisión adjudicada por tarea." });

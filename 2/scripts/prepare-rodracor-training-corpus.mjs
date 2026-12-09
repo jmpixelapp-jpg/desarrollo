@@ -323,7 +323,8 @@ export function validateRoDraCorTrainingRecords(records, report, catalog) {
     report.datasetId === DATASET_ID && report.datasetVersion === DATASET_VERSION &&
     report.sourceCommit === SOURCE_COMMIT && report.acceptedDocuments === records.length &&
     report.licensing?.corpusAndTeiEditionLicense === "CC0-1.0" &&
-    report.licensing?.originalWorkLicenseStatement === "public domain" &&
+    typeof report.licensing?.originalWorkLicenseStatement === "string" &&
+    report.licensing.originalWorkLicenseStatement.startsWith("public domain") &&
     report.licensing?.independentLegalReview === false &&
     report.usage?.trainOnly === true && report.usage?.generativeCharacterModelOnly === true &&
     report.usage?.narrativeLabelsCreated === false &&

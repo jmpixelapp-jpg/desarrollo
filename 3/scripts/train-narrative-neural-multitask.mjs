@@ -204,7 +204,8 @@ for(const config of configs){
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
     calibrationSupported,
-    trainingSource.filter(example=>example.provenance.origin==="project-original")
+    trainingSource.filter(example=>example.provenance.origin==="project-original"&&
+      (humanGoldAdmissionReport===null||example.provenance.sourceId!==humanGoldAdmissionReport.datasetId))
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
@@ -265,13 +266,21 @@ const countTrainingLabels=rows=>rows.reduce((counts,example)=>{
   return counts;
 },{});
 const projectOriginalTrainingLabelCounts=countTrainingLabels(
-  trainingSource.filter(example=>example.provenance.origin==="project-original")
+  trainingSource.filter(example=>example.provenance.origin==="project-original"&&
+    (humanGoldAdmissionReport===null||example.provenance.sourceId!==humanGoldAdmissionReport.datasetId))
+);
+const humanGoldTrainingLabelCounts=countTrainingLabels(
+  trainingSource.filter(example=>humanGoldAdmissionReport!==null&&
+    example.provenance.sourceId===humanGoldAdmissionReport.datasetId)
 );
 const externalTrainingLabelCounts=countTrainingLabels(
   externalExamples.filter(example=>example.provenance.origin==="external-corpus"&&
     example.provenance.split==="train")
 );
 const expectedSourceTrainingLabelCounts={...projectOriginalTrainingLabelCounts};
+for(const [key,count] of Object.entries(humanGoldTrainingLabelCounts)){
+  expectedSourceTrainingLabelCounts[key]=(expectedSourceTrainingLabelCounts[key]??0)+count;
+}
 for(const [key,count] of Object.entries(externalTrainingLabelCounts)){
   expectedSourceTrainingLabelCounts[key]=(expectedSourceTrainingLabelCounts[key]??0)+count;
 }
@@ -379,6 +388,7 @@ const report={
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalTrainingExamplesByTaskAndLabel:externalTrainingLabelCounts,
   projectOriginalTrainingExamplesByTaskAndLabel:projectOriginalTrainingLabelCounts,
+  humanGoldTrainingExamplesByTaskAndLabel:humanGoldTrainingLabelCounts,
   trainingSourceExamplesByTaskAndLabel:observedTrainingLabelCounts,
   selectedTrainingExamplesByTaskAndLabel:selectedTrainingLabelCounts,
   trainingExamplesByTaskAndLabel:selectedTrainingLabelCounts,
@@ -423,7 +433,7 @@ const report={
     counts[example.provenance.split]=(counts[example.provenance.split]??0)+1;return counts;
   },{}),
   humanGoldEvaluationTaskSupport,
-  humanGoldEvaluationByTaskWeakLabels:humanGoldEvaluationMetrics?.byTask??null,
+  humanGoldEvaluationByTask:humanGoldEvaluationMetrics?.byTask??null,
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only combined weak-negative 3:1 locale/work-round-robin cap; train-only original-text weak-evidence windows; calibration/test unchanged",
   weakLabelNegativeCap:trainingNegativeCap.report,
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,

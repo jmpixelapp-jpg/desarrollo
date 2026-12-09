@@ -6,6 +6,7 @@
  * adjudicación explícita; mantiene la identidad de obra para evitar fugas entre splits.
  */
 import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export const HUMAN_GOLD_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
@@ -64,12 +65,21 @@ export interface HumanGoldValidationIssue {
   readonly path: string;
   readonly message: string;
 }
+export interface HumanGoldLocaleCoverage {
+  readonly language: string;
+  readonly variant: string;
+  readonly storyCount: number;
+  readonly segmentCount: number;
+  readonly taskCoverage: Readonly<Record<NarrativeNeuralTask, number>>;
+}
 export interface HumanGoldValidationReport {
   readonly valid: boolean;
   readonly issues: readonly HumanGoldValidationIssue[];
   readonly storyCount: number;
   readonly segmentCount: number;
   readonly taskCoverage: Readonly<Record<NarrativeNeuralTask, number>>;
+  /** All 97 target variants, including explicit zero-coverage entries. */
+  readonly localeCoverageByVariant: Readonly<Record<string, HumanGoldLocaleCoverage>>;
   readonly adjudicatedDisagreements: number;
   readonly annotatorAgreementByTask: Readonly<Record<NarrativeNeuralTask, {
     readonly pairCount: number;
@@ -112,6 +122,13 @@ export function validateHumanGoldStory(
   const storySplits = new Map<string, HumanGoldSplit>();
   const workSplits = new Map<string, HumanGoldSplit>();
   const storySequences = new Map<string, Set<number>>();
+  const storyLocales = new Map<string, string>();
+  const storyKeysByLocale = new Map<string, Set<string>>();
+  const localeCoverage = new Map<string, { language: string; variant: string; storyCount: number; segmentCount: number; taskCoverage: Record<NarrativeNeuralTask, number> }>();
+  for (const [language, variants] of Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)) {
+    for (const variant of variants) localeCoverage.set(variant, { language, variant, storyCount: 0, segmentCount: 0,
+      taskCoverage: Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number> });
+  }
   const taskCoverage = Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
   let adjudicatedDisagreements = 0;
   const agreementCounts = Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, { pairCount: 0, agreements: 0 }])) as
@@ -141,6 +158,22 @@ export function validateHumanGoldStory(
     } else workSplits.set(segment.workId, segment.split);
 
     const storyKey = segment.workId + "::" + segment.storyId;
+    const localeKey = segment.language + "/" + segment.variant;
+    const expectedVariants = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[segment.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
+    if (!expectedVariants?.includes(segment.variant)) {
+      issues.push({ code: "LOCALE_NOT_IN_TARGET", path: path + ".variant", message: "La pareja idioma/variante no pertenece al catálogo objetivo 30/97." });
+    }
+    const previousLocale = storyLocales.get(storyKey);
+    if (previousLocale && previousLocale !== localeKey) {
+      issues.push({ code: "STORY_LOCALE_MISMATCH", path, message: "Todos los segmentos de una historia deben conservar el mismo idioma y variante exactos." });
+    } else storyLocales.set(storyKey, localeKey);
+    const localeEntry = localeCoverage.get(segment.variant);
+    if (localeEntry && localeEntry.language === segment.language) {
+      if (!storyKeysByLocale.has(localeKey)) storyKeysByLocale.set(localeKey, new Set<string>());
+      const localeStories = storyKeysByLocale.get(localeKey)!;
+      if (!localeStories.has(storyKey)) { localeStories.add(storyKey); localeEntry.storyCount += 1; }
+      localeEntry.segmentCount += 1;
+    }
     storyKeys.add(storyKey);
     const previousSplit = storySplits.get(storyKey);
     if (previousSplit && previousSplit !== segment.split) {
@@ -213,6 +246,7 @@ export function validateHumanGoldStory(
           if (disagreement && decision.resolvedDisagreement) adjudicatedDisagreements += 1;
         }
         taskCoverage[task] += 1;
+        if (localeEntry && localeEntry.language === segment.language) localeEntry.taskCoverage[task] += 1;
       }
     }
     for (const judgment of judgments) {
@@ -222,12 +256,22 @@ export function validateHumanGoldStory(
       if (!taskSet.has(decision.task)) issues.push({ code: "TASK_UNKNOWN", path: path + ".adjudicated", message: "Tarea desconocida." });
     }
   }
+  for (const [storyKey, sequence] of storySequences) {
+    const ordered = [...sequence].sort((a, b) => a - b);
+    if (ordered.length && (ordered[0] !== 0 || ordered.some((value, index) => value !== index))) {
+      issues.push({ code: "STORY_SEQUENCE_INCOMPLETE", path: storyKey, message: "La historia completa debe incluir índices consecutivos desde cero, sin capítulos omitidos." });
+    }
+  }
+  const localeCoverageByVariant = Object.freeze(Object.fromEntries([...localeCoverage.entries()].map(([variant, value]) =>
+    [variant, Object.freeze({ ...value, taskCoverage: Object.freeze({ ...value.taskCoverage }) })]
+  )) as Record<string, HumanGoldLocaleCoverage>);
   return Object.freeze({
     valid: issues.length === 0,
     issues: Object.freeze(issues),
     storyCount: storyKeys.size,
     segmentCount: segments?.length ?? 0,
     taskCoverage: Object.freeze(taskCoverage),
+    localeCoverageByVariant,
     adjudicatedDisagreements,
     annotatorAgreementByTask: Object.freeze(Object.fromEntries(HUMAN_GOLD_TASKS.map(task => {
       const counts = agreementCounts[task];

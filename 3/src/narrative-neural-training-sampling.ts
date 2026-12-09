@@ -183,7 +183,7 @@ export function capNarrativeNeuralTrainingWeakNegatives(
         .map(([locale, localeRows]) => ({
           queue: createLocaleQueue(task, locale, localeRows),
           quota: Math.min(localeRows.length,
-            (positiveByLocale.get(locale) ?? 0) * maximumAbsentPerPositive),
+            (positiveByLocale.get(locale) ?? 0) * maximumAbsentPerPresent),
           selected: 0
         }))
         .filter(item => item.quota > 0)

@@ -6,6 +6,8 @@ on:
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
       - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
@@ -17,6 +19,8 @@ on:
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
       - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
@@ -49,8 +53,43 @@ jobs:
           npm install --prefix 3 --no-audit --no-fund
       - name: Build Folder 3 contracts
         run: npm run build --prefix 3
-      - name: Train both autoregressive candidates on DATA-77 only
+      - name: Download and verify the official Tatoeba CC0 snapshot for training only
+        env:
+          AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
+          mkdir -p "$RUNNER_TEMP/area2-tatoeba-private"
+          chmod 700 "$RUNNER_TEMP/area2-tatoeba-private"
+          npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version 2026-12-08 --skip-profile
+          REPORT_PATH="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json" node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          if (report.datasetId !== "tatoeba-cc0" || report.datasetVersion !== "2026-12-08" ||
+              report.acceptedDocuments !== 86954 || report.languageCount !== 20 ||
+              report.licenses?.["cc0-1.0"] !== 86954 ||
+              report.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+              report.sourceTextIncludedInReport !== false || report.trainingOnly !== true ||
+              report.audioIncluded !== false || report.speakerIdentifiersIncluded !== false ||
+              report.demographicMetadataIncluded !== false) {
+            throw new Error("Tatoeba CC0 receipt, privacy, release or count verification failed.");
+          }
+          console.log(JSON.stringify({
+            dataset: report.datasetId + "@" + report.datasetVersion,
+            acceptedDocuments: report.acceptedDocuments,
+            languages: report.languageCount,
+            explicitRegionalTags: report.explicitRegionalVariantDocuments,
+            license: "CC0-1.0",
+            sourceSha256: report.sourceSha256
+          }));
+          NODE
+      - name: Train both autoregressive candidates on DATA-77 plus Tatoeba CC0
+        env:
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
+          COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
+          COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
+        run: |
+          mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+          chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+          node 2/scripts/train-neural-character-language-model.mjs
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/comprension30-neural-char-lm-smoke" node 2/scripts/train-neural-character-language-model.mjs
@@ -74,12 +113,22 @@ jobs:
               report.generationChecks.some(item => !item.trained || !item.generated)) {
             throw new Error("The model must generate at least one new character for every base language.");
           }
-          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
-            throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
+          if (report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
+              report.tatoebaLicense !== "CC0-1.0" ||
+              report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+              !report.externalSources?.includes("tatoeba-cc0") ||
+              report.externalSourceCount < 1) {
+            throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 training documents.");
+          }
+          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {            throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
           }
           console.log(JSON.stringify({
             status: report.status,
             modelVersion: report.modelVersion,
+            externalSources: report.externalSources,
+            tatoebaTrainingDocuments: report.tatoebaTrainingDocuments,
+            tatoebaLanguageCount: report.tatoebaLanguageCount,
+            tatoebaLicense: report.tatoebaLicense,
             trainingDocuments: report.trainingDocuments,
             calibrationDocuments: report.calibrationDocuments,
             candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
@@ -90,6 +139,8 @@ jobs:
             productionEligible: report.productionEligible
           }, null, 2));
           NODE
-      - name: Remove private smoke artifacts
+      - name: Remove private smoke artifacts and downloaded CC0 text
         if: always()
-        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+        run: |
+          rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+          rm -rf "$RUNNER_TEMP/area2-tatoeba-private"

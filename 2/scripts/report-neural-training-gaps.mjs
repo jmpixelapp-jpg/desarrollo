@@ -42,7 +42,11 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     byTask: Object.create(null),
     byLanguage: Object.create(null),
     byVariant: Object.create(null),
-    bySplit: Object.create(null)
+    bySplit: Object.create(null),
+    byTaskLanguageVariant: Object.create(null),
+    byTaskSplit: Object.create(null),
+    byTaskLabel: Object.create(null),
+    byTaskLanguageVariantSplit: Object.create(null)
   };
   let supportExamples = 0;
   const add = (map, key, amount) => { map[key] = (map[key] ?? 0) + amount; };
@@ -70,6 +74,10 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     add(reconciled.byLanguage, parsed[1], value.examples);
     add(reconciled.byVariant, parsed[2], value.examples);
     add(reconciled.bySplit, parsed[4], value.examples);
+    add(reconciled.byTaskLanguageVariant, JSON.stringify([parsed[0], parsed[1], parsed[2]]), value.examples);
+    add(reconciled.byTaskSplit, JSON.stringify([parsed[0], parsed[4]]), value.examples);
+    add(reconciled.byTaskLabel, JSON.stringify([parsed[0], parsed[3]]), value.examples);
+    add(reconciled.byTaskLanguageVariantSplit, JSON.stringify([parsed[0], parsed[1], parsed[2], parsed[4]]), value.examples);
   }
   invariant(nonnegativeInteger(manifest.counts.total) && manifest.counts.total === supportExamples,
     "counts.total no coincide con la suma del soporte granular.");

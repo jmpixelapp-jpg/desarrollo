@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditNeuralRunEvidence, TASKS } from "../scripts/audit-neural-run-evidence.mjs";
+import { auditNeuralRunEvidence, parseArgs, TASKS } from "../scripts/audit-neural-run-evidence.mjs";
 
 function narrative() {
   const tags = ["ar","bn","cs","da","de","el","en","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","pt","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"];
@@ -72,4 +72,18 @@ test("la salida agregada no expone URLs, IDs de obra ni hashes", () => {
   const r=audit(), json=JSON.stringify(r);
   assert.equal(json.includes("https://"),false); assert.equal(json.includes("workId"),false); assert.equal(json.includes("checksumSha256"),false);
   assert.equal(r.privacy.rawTextIncluded,false); assert.equal(r.privacy.documentHashesIncluded,false);
+});
+
+test("CLI accepts the required reports and optional output", () => {
+  assert.deepEqual(parseArgs(["--narrative","n.json","--autoregressive","a.json","--output","out.json"]),
+    {narrative:"n.json",autoregressive:"a.json",output:"out.json"});
+});
+test("CLI rejects duplicate, unknown, and missing flags", () => {
+  assert.throws(()=>parseArgs(["--narrative","n.json","--narrative","other.json","--autoregressive","a.json"]),/duplicate/u);
+  assert.throws(()=>parseArgs(["--narrative","n.json","--autoregressive","a.json","--force","yes"]),/invalid/u);
+  assert.throws(()=>parseArgs(["--narrative","n.json"]),/required/u);
+  assert.throws(()=>parseArgs(["--narrative","--autoregressive","a.json"]),/invalid/u);
+});
+test("CLI rejects a flag without a value", () => {
+  assert.throws(()=>parseArgs(["--narrative","n.json","--autoregressive"]),/invalid/u);
 });

@@ -27,7 +27,7 @@ function auditNarrative(r){
  const locales=Object.entries(r.externalExamplesByLanguageVariant).map(([key,count])=>{if(!/^[a-z]{2,3}\/[A-Za-z0-9-]+$/u.test(key))fail("invalid locale key");num(count,"locale examples",1);return {locale:key,examples:count};}).sort((a,b)=>a.examples-b.examples);
  if(locales.length!==c.representedExactVariantTags||locales.length!==c.representedExactLanguageVariantPairs)fail("exact locale totals do not reconcile");
  const taskMetrics={};
- for(const t of TASKS){const row=r.evaluationByTaskWeakLabels?.[t],p=row?.byLabel?.["signal-present"];if(!obj(row)||!obj(p))fail("missing weak-label task "+t);taskMetrics[t]={examples:num(row.examples,t+" examples",1),macroF1:pct(row.macroF1??row.macroF1,t+" macroF1"),balancedAccuracy:pct(row.balancedAccuracy,t+" balanced accuracy"),positiveSupport:num(p.support,t+" positive support"),positiveRecall:pct(p.recall,t+" positive recall")};}
+ for(const t of TASKS){const row=r.evaluationByTaskWeakLabels?.[t],p=row?.byLabel?.["signal-present"];if(!obj(row)||!obj(p))fail("missing weak-label task "+t);taskMetrics[t]={examples:num(row.examples,t+" examples",1),macroF1:pct(row.macroF1,t+" macroF1"),balancedAccuracy:pct(row.balancedAccuracy,t+" balanced accuracy"),positiveSupport:num(p.support,t+" positive support"),positiveRecall:pct(p.recall,t+" positive recall")};}
  const cc=r.trainingCoverage;if(!obj(cc)||cc.languages!==LANGS||cc.targetLanguages!==LANGS||cc.variants!==TAGS||cc.targetVariants!==TAGS)fail("combined DATA-77 training coverage is not 30/97");
  return {modelVersion:r.modelVersion,combinedProjectTraining:{languages:LANGS,tags:TAGS},training:{train:num(r.trainingExamples,"train",1),calibration:num(r.calibrationExamples,"calibration",1),evaluation:num(r.evaluationExamples,"evaluation",1)},external:{examples:ex,providers:[...new Set(manifests.map(x=>x.provider))],sourceCount:src,works,annotationKind:"weak",splits:{train:ex,calibration:0,test:0},externalEvaluationExamples:0,coverage:{languages:LANGS,exactTags:locales.length,targetTags:TAGS,percent:Number((100*locales.length/TAGS).toFixed(2)),missingTags:TAGS-locales.length},lowestVolumeLocales:locales.slice(0,8),examplesByTask:bt},evaluation:{weakLabelAccuracy:pct(r.evaluationAccuracyWeakLabels,"weak-label accuracy"),meanTaskMacroF1:Number(avg(Object.values(taskMetrics).map(x=>x.macroF1)).toFixed(6)),meanTaskBalancedAccuracy:Number(avg(Object.values(taskMetrics).map(x=>x.balancedAccuracy)).toFixed(6)),meanPositiveRecall:Number(avg(Object.values(taskMetrics).map(x=>x.positiveRecall)).toFixed(6)),byTask:taskMetrics},humanGold:false,productionEligible:false};
 }
@@ -51,6 +51,18 @@ export function auditNeuralRunEvidence({narrativeReport,autoregressiveReport}){
  add("human-gold-evaluation-unavailable","The audited runs do not include an independent human-gold evaluation.");add("production-gate-closed","Both models remain experimental and not production-eligible.");
  return {schemaVersion:"data30-neural-run-evidence/1.0.0",status:"experimental-with-evidence-gaps",auditedComponents:{narrativeRnn:n,autoregressiveCharacterModel:a},warnings,nextPriorities:["Hold out external works for independent evaluation.","Acquire exact regional tags; do not infer them from base languages.","Increase data for the least represented locales.","Improve memory, causality and coherence positive recall.","Keep human-original, synthetic, weak-label, derived and external provenance separate."],privacy:{rawTextIncluded:false,sourceUrlsIncluded:false,sourceRecordIdsIncluded:false,documentHashesIncluded:false}};
 }
-function parseArgs(argv){const a={};for(let i=0;i<argv.length;i+=2){const k=argv[i],v=argv[i+1];if(!k?.startsWith("--")||!v||v.startsWith("--"))fail("usage: --narrative REPORT.json --autoregressive REPORT.json [--output AUDIT.json]");a[k.slice(2)]=v;}if(!a.narrative||!a.autoregressive||Object.keys(a).some(k=>!["narrative","autoregressive","output"].includes(k)))fail("invalid CLI arguments");return a;}
+export function parseArgs(argv){
+ const allowed=new Set(["narrative","autoregressive","output"]),a={};
+ if(!Array.isArray(argv))fail("arguments must be an array");
+ for(let i=0;i<argv.length;){
+  const flag=argv[i];
+  if(typeof flag!=="string"||!flag.startsWith("--"))fail("usage: --narrative REPORT.json --autoregressive REPORT.json [--output AUDIT.json]");
+  const key=flag.slice(2),value=argv[i+1];
+  if(!allowed.has(key)||Object.hasOwn(a,key)||typeof value!=="string"||!value||value.startsWith("--"))fail("invalid or duplicate CLI argument: "+flag);
+  a[key]=value;i+=2;
+ }
+ if(!a.narrative||!a.autoregressive)fail("both --narrative and --autoregressive are required");
+ return a;
+}
 export async function main(argv=process.argv.slice(2)){const a=parseArgs(argv),[n,l]=await Promise.all([a.narrative,a.autoregressive].map(p=>readFile(resolve(p),"utf8").then(JSON.parse))),json=JSON.stringify(auditNeuralRunEvidence({narrativeReport:n,autoregressiveReport:l}),null,2)+"\n";if(a.output)await writeFile(resolve(a.output),json,{mode:0o600});process.stdout.write(json);}
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await main();

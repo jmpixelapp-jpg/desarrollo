@@ -80,3 +80,10 @@ La ejecución GitHub Actions [48201365527](https://github.com/jmpixelapp-jpg/des
 - Privacidad: el workflow publicó únicamente informes agregados y eliminó el staging privado. No versionar JSONL, utterances, identificadores, juicios ni checkpoints.
 
 Próximas mejoras técnicas: comparar baseline por frecuencia y baseline por idioma; medir precisión/recall por slot y locale; introducir calibración por locale solo con validation; revisar extracción de rasgos para escrituras no latinas y negativos difíciles; y evaluar extracción de spans únicamente con un corpus/licencia/etiquetado compatible. Mantener test sellado hasta congelar cada cambio. No declarar comprensión narrativa ni cobertura completa 30/97 a partir de MASSIVE.
+
+
+## DATA-190 — muestreo negativo menos sesgado para la cabeza de slots (2026-12-09)
+
+La evaluación de DATA-189 mostró una tasa de falsos positivos incompatible con uso fiable. La causa de diseño más directa era el balanceo 1:1 por slot: el entrenamiento descartaba la mayoría de los negativos y cambiaba artificialmente la prevalencia de etiquetas. Se sustituyó por una política determinista de conservar todos los positivos y muestrear hasta cuatro negativos por positivo, por época y slot. La proporción queda registrada en el modelo y el informe agregado. El ajuste usa únicamente la partición train; los umbrales siguen calibrándose en validation y test permanece reservado. Se añadió una prueba que fija la política 4:1.
+
+**Estado:** cambio implementado y documentado; requiere la nueva ejecución MASSIVE del workflow para medir si mejora micro-F1, precisión, recall y falsos positivos por locale. No se afirma mejora hasta obtener esos resultados. Si el nuevo coste de entrenamiento excede el límite de CI, reducir el muestreo de negativos con una política determinista, no reutilizar test ni eliminar locales.

@@ -177,6 +177,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       canonical(provenance.sourceId) && canonical(provenance.workId) &&
       canonical(provenance.release),
       "Cada documento gold requiere idioma, variante, fuente, obra y release verificables.");
+    invariant(canonical(provenance.licenseId) && provenance.rightsVerified === true,
+      "El gold humano requiere licencia identificada y derechos verificados para cada obra.");
     // A caller-supplied documentId must not stitch task labels from different
     // works, sources, releases or exact language variants into a fake story.
     const documentIdentity = JSON.stringify([

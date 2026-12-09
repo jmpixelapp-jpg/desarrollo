@@ -163,7 +163,7 @@ test("DATA-216 pins four new independent works with separate public-domain and t
     assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0", item.page);
     assert.equal(page.rightsReview.status, "approved", item.page);
     assert.equal(page.rightsReview.jurisdiction, "Brazil", item.page);
-    assert.match(page.rightsReview.evidenceReference, /https:\\/\\//u, item.page);
+    assert.match(page.rightsReview.evidenceReference, /https:\/\//u, item.page);
     assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
   }
   assert.equal(manifest.pages.length, 36);

@@ -42,7 +42,7 @@ export const LOCALE_TO_TARGET = Object.freeze({
   "tr-TR": ["tr","tr-TR"], "ur-PK": ["ur","ur-PK"],
   "vi-VN": ["vi","vi-VN"]
 });
-const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus/massive-1.1");
+const PRIVATE_ROOT = resolve(process.env.AREA2_MASSIVE_PRIVATE_ROOT || resolve(HERE, "../.private-training-corpus/massive-1.1"));
 const SOURCE_REGISTRY_PATH = resolve(HERE, "../data/external-training-sources/registry.json");
 async function validateRegisteredSource() {
   const info = await lstat(SOURCE_REGISTRY_PATH);

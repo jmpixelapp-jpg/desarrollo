@@ -1,0 +1,112 @@
+name: DATA-30 MASSIVE 1.1 public auxiliary acquisition and neural training
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
+      - "2/scripts/train-massive-intent-neural-head.mjs"
+      - "2/tests/acquire-massive-1.1-auxiliary.test.mjs"
+      - "2/tests/train-massive-intent-neural-head.test.mjs"
+      - "2/tests/massive-intent-neural-head.test.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - ".github/workflows/data30-massive-auxiliary-training.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-massive-auxiliary-training
+  cancel-in-progress: false
+
+jobs:
+  acquire-and-train:
+    name: Acquire public MASSIVE CC-BY-4.0 data and train intent head
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Area 2 dependencies
+        run: npm install --prefix 2 --no-audit --no-fund
+
+      - name: Build Area 2 and run MASSIVE acquisition/training regression tests
+        run: |
+          npm run build --prefix 2
+          node --test \
+            2/tests/acquire-massive-1.1-auxiliary.test.mjs \
+            2/tests/train-massive-intent-neural-head.test.mjs \
+            2/tests/massive-intent-neural-head.test.mjs \
+            2/tests/massive-base-language-metrics.test.mjs
+
+      - name: Acquire official MASSIVE 1.1 release into isolated private staging
+        run: npm run acquire:massive-1.1 --prefix 2
+
+      - name: Train the auxiliary neural intent classifier on real MASSIVE train split
+        run: npm run train:massive-intent-neural-head --prefix 2
+
+      - name: Verify license, exact locale coverage, train/validation/test separation and model integrity
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          import { createHash } from "node:crypto";
+          const root = process.env.AREA2_MASSIVE_PRIVATE_ROOT;
+          const acquisition = JSON.parse(await readFile(root + "/massive-1.1-acquisition-report.json", "utf8"));
+          const report = JSON.parse(await readFile(root + "/massive-1.1-intent-neural-training-report.json", "utf8"));
+          const model = await readFile(root + "/massive-1.1-intent-neural-model.json", "utf8");
+          const digest = createHash("sha256").update(model.endsWith("\n") ? model.slice(0, -1) : model).digest("hex");
+          if (acquisition.status !== "real-public-source-acquired-private-training-staging" ||
+              acquisition.datasetId !== "amazon-massive" || acquisition.datasetVersion !== "1.1" ||
+              acquisition.license !== "CC-BY-4.0" || acquisition.targetExactLocaleCount !== 29 ||
+              acquisition.targetBaseLanguageCount !== 28 || acquisition.targetLocalesMissing?.length !== 0 ||
+              acquisition.rawTextPublished !== false || acquisition.workerIdentifiersRetained !== false ||
+              acquisition.judgmentsRetained !== false) {
+            throw new Error("MASSIVE acquisition did not pass source/license/privacy/locale checks");
+          }
+          if (report.status !== "trained-from-real-public-supervised-data" ||
+              report.sourceDataset !== "amazon-massive" || report.sourceVersion !== "1.1" ||
+              report.sourceLicense !== "CC-BY-4.0" || !report.attribution ||
+              report.localeCount !== 29 || report.baseLanguageCount !== 28 ||
+              report.trainingExamples <= 0 || report.test?.examples <= 0 ||
+              report.testSetUsedForOptimization !== false ||
+              report.sourceArchiveSha256 !== acquisition.sourceArchiveSha256 ||
+              report.modelSha256 !== digest || report.rawUtterancesStoredInModel !== false ||
+              report.workerIdentifiersUsed !== false) {
+            throw new Error("MASSIVE neural training failed split, attribution, model-integrity or evaluation checks");
+          }
+          console.log(JSON.stringify({
+            status: report.status, dataset: report.sourceDataset + "@" + report.sourceVersion,
+            license: report.sourceLicense, localeCount: report.localeCount,
+            baseLanguageCount: report.baseLanguageCount, trainingExamples: report.trainingExamples,
+            epochs: report.trainingEpochs, bestEpoch: report.bestEpoch,
+            validation: {examples: report.validation.examples, accuracy: report.validation.accuracy, macroF1: report.validation.macroF1},
+            test: {examples: report.test.examples, accuracy: report.test.accuracy, macroF1: report.test.macroF1},
+            majorityBaseline: report.majorityBaseline, modelSha256: report.modelSha256,
+            rawUtterancesStoredInModel: report.rawUtterancesStoredInModel,
+            testSetUsedForOptimization: report.testSetUsedForOptimization
+          }));
+          NODE
+
+      - name: Publish model weights and aggregate report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-massive-1.1-neural-intent-model
+          path: |
+            ${{ runner.temp }}/data30-massive-private/massive-1.1-intent-neural-model.json
+            ${{ runner.temp }}/data30-massive-private/massive-1.1-intent-neural-training-report.json
+            ${{ runner.temp }}/data30-massive-private/massive-1.1-acquisition-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Delete raw acquired text and private training staging
+        if: ${{ always() }}
+        run: rm -rf "$AREA2_MASSIVE_PRIVATE_ROOT" "2/.private-training-corpus/massive-1.1"

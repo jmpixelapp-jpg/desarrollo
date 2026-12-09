@@ -136,8 +136,8 @@ jobs:
           for attempt in 1 2 3; do
             if node 2/scripts/prepare-wikisource-training-corpus.mjs \
               --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
-              --dataset-version 2026-12-08-multilingual-wikisource-36-pages-30-languages-34-works \
-              --min-code-points 120 --delay-ms 3000 --max-pages 36 \
+              --dataset-version 2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works \
+              --min-code-points 120 --delay-ms 3000 --max-pages 35 \
               > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"; then
               exit 0
             fi
@@ -157,11 +157,11 @@ jobs:
           import { readFile, stat } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
-          if (report.datasetVersion !== "2026-12-08-multilingual-wikisource-36-pages-30-languages-34-works" || report.pagesPrepared !== 36 || report.languageCount !== 30) throw new Error("Expected 36 exact pinned page fragments in 30 base languages");
+          if (report.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" || report.pagesPrepared !== 35 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned page fragments in 30 base languages");
           const licenseCounts = report.licenseCounts ?? {};
-          if (licenseCounts["cc-by-sa-4.0"] !== 35 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
+          if (licenseCounts["cc-by-sa-4.0"] !== 34 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
               Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
-            throw new Error("Expected 35 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
+            throw new Error("Expected 34 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
           }
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false ||
               report.privacy?.individualHashesIncluded !== false || report.privacy?.directContactDetailsRetained !== false ||

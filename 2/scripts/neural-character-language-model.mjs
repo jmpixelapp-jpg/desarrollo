@@ -363,8 +363,10 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
   assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
   assert(typeof prompt === "string", "El prompt debe ser texto.");
   const maxCharacters = options.maxCharacters ?? 240;
+  const minCharacters = options.minCharacters ?? 0;
   const temperature = options.temperature ?? 0.85;
   assert(Number.isSafeInteger(maxCharacters) && maxCharacters >= 1 && maxCharacters <= 2000, "maxCharacters fuera de rango.");
+  assert(Number.isSafeInteger(minCharacters) && minCharacters >= 0 && minCharacters <= maxCharacters, "minCharacters fuera de rango.");
   assert(Number.isFinite(temperature) && temperature >= 0.1 && temperature <= 2, "temperature fuera de rango.");
   const ids = new Map(model.vocabulary.map((character, index) => [character, index]));
   const reverse = model.vocabulary;
@@ -375,6 +377,7 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
   });
   const random = makeRandom(options.seed ?? 30120826);
   let generated = "";
+  let generatedCharacters = 0;
   for (let step = 0; step < maxCharacters; step += 1) {
     const probabilities = forward(model, context).probabilities;
     const scaled = new Float64Array(probabilities.length);
@@ -382,10 +385,14 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
     for (let i = 0; i < probabilities.length; i += 1) {
       scaled[i] = Math.pow(probabilities[i], 1 / temperature);
     }
-    // BOS is a context-only token, never a legal generated token. Exclude it
-    // before computing the sampling mass; otherwise its probability remains
-    // in the random range and can select the default BOS index by fallthrough.
+    // BOS is context-only. EOS and UNK are also suppressed until the caller's
+    // minimum visible-character budget is met, so a learned stop token cannot
+    // turn a generation smoke check into an empty completion.
     scaled[BOS] = 0;
+    if (generatedCharacters < minCharacters) {
+      scaled[UNK] = 0;
+      scaled[EOS] = 0;
+    }
     for (let i = 0; i < scaled.length; i += 1) total += scaled[i];
     assert(Number.isFinite(total) && total > 0, "Distribución de generación sin masa probabilística válida.");
     let sample = random() * total, selected = EOS;
@@ -395,7 +402,10 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
     }
     if (selected === EOS) break;
     const character = reverse[selected] ?? "";
-    if (selected >= 3) generated += character;
+    if (selected >= 3) {
+      generated += character;
+      generatedCharacters += 1;
+    }
     context = [...context.slice(1), selected];
   }
   return prompt + generated;

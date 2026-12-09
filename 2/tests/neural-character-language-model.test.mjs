@@ -48,6 +48,20 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(Array.isArray(serialized.outputWeights));
 });
 
+test("minimum visible generation length delays EOS until the requested characters exist", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 1, maxSamples: 500, seed: 104
+  });
+  model.outputBias[2] = 1000;
+  const generated = generateNeuralCharacterText(model, "La", {
+    maxCharacters: 12, minCharacters: 5, temperature: 0.85, seed: 105
+  });
+  assert.equal(Array.from(generated).length - Array.from("La").length, 5);
+  assert.throws(() => generateNeuralCharacterText(model, "La", {
+    maxCharacters: 4, minCharacters: 5
+  }), /minCharacters/u);
+});
+
 test("accepts an expanded 8192-token vocabulary budget for multilingual scripts", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
     maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102

@@ -296,7 +296,7 @@ const generationChecks = expectedLanguages.map(language => {
   const source = trainingDocuments.find(item => item.language === language);
   const prefix = source ? Array.from(source.text).slice(0, 24).join("") : "";
   const generatedText = source ? generateNeuralCharacterText(model, prefix, {
-    maxCharacters: 48, temperature: 0.85, seed: 30120826
+    maxCharacters: 48, minCharacters: 8, temperature: 0.85, seed: 30120826
   }) : "";
   const generatedCharacters = Math.max(0, Array.from(generatedText).length - Array.from(prefix).length);
   return { language, trained: Boolean(source), generated: generatedCharacters > 0, generatedCharacters };
@@ -381,6 +381,7 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
+  minimumGeneratedCharactersRequired: 8,
   dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
   humanGold: false,
   productionEligible: false,

@@ -8,6 +8,7 @@ import {
 } from "../../3/dist/index.js";
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
+import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -217,8 +218,10 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
     generationChecks.length !== 30 || generationChecks.some(check => !check.trained || !check.generated)) {
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
+const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
+  trainingSourceCoverage,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,

@@ -9,6 +9,8 @@ on:
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/training-source-coverage.mjs"
+      - "2/tests/training-source-coverage.test.mjs"
       - "2/tests/neural-character-language-model.test.mjs"
       - "2/tests/wikisource-training-corpus.test.mjs"
       - "2/data/external-training-sources/registry.json"

@@ -196,9 +196,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "El gold debe usar una pareja exacta idioma/variante del catálogo objetivo 30/97.");
     invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(record.example.task),
       "Tarea narrativa no admitida.");
-    const localeKey = record.example.language + "/" + record.example.variant;
-    documentLocaleById.set(record.documentId, localeKey);
-    const locale = localeCoverage.get(localeKey) ?? {
+    const goldLocaleKey = record.example.language + "/" + record.example.variant;
+    documentLocaleById.set(record.documentId, goldLocaleKey);
+    const locale = localeCoverage.get(goldLocaleKey) ?? {
       documents: new Set<string>(),
       completeDocuments: 0,
       incompleteDocuments: 0,
@@ -210,7 +210,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     locale.documents.add(record.documentId);
     locale.submittedRecords += 1;
     locale.submittedTasks.add(record.example.task);
-    localeCoverage.set(localeKey, locale);
+    localeCoverage.set(goldLocaleKey, locale);
     // A complete narrative must be allowed to contribute multiple task/span
     // records. Example identity, not document identity, is the duplicate key.
     invariant(!exampleIds.has(record.example.id), "Ejemplo gold duplicado.");

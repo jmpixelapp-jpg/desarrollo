@@ -807,11 +807,11 @@
       "baseLanguage": "uk",
       "languageTag": "uk",
       "sourceEdition": "uk",
-      "pageTitle": "Кобзарь (1840)",
-      "title": "Кобзарь (primera edición, 1840)",
+      "pageTitle": "Кобзарь (1840)/Думы мои, думы мои…",
+      "title": "Думы мои, думы мои… (primera edición de Кобзарь, 1840)",
       "creator": "Тарас Шевченко",
       "workLicense": "public-domain",
-      "workLicenseEvidenceUrl": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_(1840)",
+      "workLicenseEvidenceUrl": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_%281840%29/%D0%94%D1%83%D0%BC%D1%8B_%D0%BC%D0%BE%D0%B8%2C_%D0%B4%D1%83%D0%BC%D1%8B_%D0%BC%D0%BE%D0%B8%E2%80%A6",
       "rightsReview": {
         "status": "approved",
         "reviewMethod": "assistant-ai-evidence-review",
@@ -819,12 +819,12 @@
         "reviewerReference": "assistant-ai",
         "reviewedAt": "2026-12-09",
         "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "La página exacta https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_(1840) identifica la primera edición de Кобзарь de Taras Shevchenko, publicada en San Petersburgo en 1840, y declara la obra de dominio público mundial. La Biblioteca Nacional Vernadsky registra que Shevchenko vivió de 1814 a 1861 (https://www.nbuv.gov.ua/node/1879). El artículo 41 de la Ley brasileña 9.610/1998 fija 70 años desde el 1 de enero siguiente al fallecimiento; el plazo terminó en 1931. La transcripción digital de Wikisource es una capa separada CC BY-SA 4.0, que se atribuye y conserva con sus condiciones. Revisión asistida por IA, no revisión humana independiente ni certificación jurídica.",
-        "reviewBasis": "Revisión asistida por IA de la primera edición exacta de Кобзарь, publicada en 1840. La página de Wikisource identifica a Taras Shevchenko, fecha y edición, y declara la obra de dominio público mundial; la Biblioteca Nacional Vernadsky registra su vida como 1814–1861. Conforme al artículo 41 de la Ley brasileña 9.610/1998, la protección patrimonial expira 70 años después del 1 de enero siguiente al fallecimiento: el plazo terminó el 31 de diciembre de 1931. Se admite solo el texto de la obra original de 1840, no imágenes ni elementos de terceros. La transcripción Wikisource se conserva separadamente bajo CC BY-SA 4.0, con atribución y condiciones. No es revisión humana independiente ni certificación legal.",
+        "evidenceReference": "La página exacta https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_%281840%29/%D0%94%D1%83%D0%BC%D1%8B_%D0%BC%D0%BE%D0%B8%2C_%D0%B4%D1%83%D0%BC%D1%8B_%D0%BC%D0%BE%D0%B8%E2%80%A6 contiene el texto del poema Думы мои, думы мои… de la primera edición de Кобзарь (1840) y declara la obra de dominio público mundial. La Biblioteca Nacional Vernadsky registra que Taras Shevchenko vivió de 1814 a 1861 (https://www.nbuv.gov.ua/node/1879). El artículo 41 de la Ley brasileña 9.610/1998 fija 70 años desde el 1 de enero siguiente al fallecimiento; el plazo terminó en 1931. La transcripción digital de Wikisource es una capa separada CC BY-SA 4.0, que se atribuye y conserva con sus condiciones. Revisión asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "reviewBasis": "Revisión asistida por IA del poema Думы мои, думы мои… en la primera edición de Кобзарь de 1840, no de la página índice del libro. La página exacta de Wikisource contiene el texto del poema y declara la obra de dominio público mundial; la Biblioteca Nacional Vernadsky registra la vida de Taras Shevchenko como 1814–1861. Conforme al artículo 41 de la Ley brasileña 9.610/1998, la protección patrimonial expira 70 años después del 1 de enero siguiente al fallecimiento: el plazo terminó el 31 de diciembre de 1931. Se admite el texto del poema original de 1840, no imágenes ni materiales de terceros. La transcripción Wikisource se conserva separadamente bajo CC BY-SA 4.0, con atribución y condiciones. No es revisión humana independiente ni certificación legal.",
         "confidence": "high"
       },
-      "expectedPageId": 36873,
-      "expectedRevisionId": 1151225,
+      "expectedPageId": 36876,
+      "expectedRevisionId": 452931,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]

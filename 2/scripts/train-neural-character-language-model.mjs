@@ -393,7 +393,7 @@ const report = {
   libriVoxIndonesiaContentLicense: libriVoxIndonesiaRows.length > 0 ? "CC0-1.0" : null,
   libriVoxIndonesiaRepresentedBaseLanguageCount: libriVoxIndonesiaReceipt?.representedBaseLanguageCount ?? 0,
   libriVoxIndonesiaRepresentedExactTagCount: libriVoxIndonesiaReceipt?.representedExactTagCount ?? 0,
-  externalUniqueTextDocuments: externalDocuments.length + multilingualClassicsDocuments.length + rodracorDocuments.length,
+  externalUniqueTextDocuments: externalDocuments.length + multilingualClassicsDocuments.length + rodracorDocuments.length + libriVoxIndonesiaDocuments.length,
   wikisourceExternalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),

@@ -120,13 +120,12 @@ jobs:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
           COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
+          COMPRENSION30_MASSIVE_PREPARED: ${{ runner.temp }}/area2-massive-private/prepared-intent-slot-training.jsonl
+          COMPRENSION30_MASSIVE_REPORT: ${{ runner.temp }}/area2-massive-private/massive-1.1-acquisition-report.json
         run: |
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           node 2/scripts/train-neural-character-language-model.mjs
-          mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
-          chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/comprension30-neural-char-lm-smoke" node 2/scripts/train-neural-character-language-model.mjs
       - name: Verify calibration, held-out evaluation and 30-language generation
         run: |
           REPORT_PATH="$RUNNER_TEMP/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
@@ -170,9 +169,10 @@ jobs:
               !report.massiveTrainingDocumentsByLocale ||
               Object.keys(report.massiveTrainingDocumentsByLocale).length !== 29 ||
               Object.values(report.massiveTrainingDocumentsByLocale).reduce((sum, count) => sum + count, 0) !== 333906) {
-            throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 training documents.");
+            throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 and MASSIVE training partitions.");
           }
-          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {            throw new Error("An experimental DATA-30 run cannot claim human gold, production readiness or raw-text publication.");
+          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
+            throw new Error("An experimental DATA-30 run cannot claim human gold, production readiness or raw-text publication.");
           }
           console.log(JSON.stringify({
             status: report.status,

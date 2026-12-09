@@ -410,3 +410,24 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+
+## DATA-30 — cabeza auxiliar neuronal MASSIVE para presencia de slots (2026-12-09)
+
+- Añadida `scripts/train-massive-slot-presence-head.mjs` y su suite `tests/massive-slot-presence-head.test.mjs`.
+- Entrena clasificación multietiqueta de presencia de tipos de slot con anotaciones MASSIVE 1.1; train ajusta parámetros, validation calibra/informa y test queda reservado para evaluación.
+- Reporta micro/macro-F1 por slot, locale e idioma base; labels no vistas en train se informan sin presentarlas como clases aprendidas.
+- La inferencia valida dimensiones del modelo, vocabulario y sesgos finitos.
+- No extrae spans/valores y no acredita comprensión narrativa.
+- Comando: `npm run train:massive-slot-presence-neural-head`.
+- La cabeza está implementada; su entrenamiento real y métricas siguen pendientes de ejecución privada.
+- MASSIVE 1.1: CC BY 4.0, 29 locales/28 idiomas base; atribución conservada. No completa checo ni ucraniano.
+
+
+## DATA-148 — ampliación del manifiesto Wikisource (2026-12-09)
+
+- Se amplía el manifiesto privado de adquisición auxiliar de 32 a 34 páginas fijadas en 30 idiomas base.
+- Se incorporan una edición checa de *Máj* (Karel Hynek Mácha) y la primera edición ucraniana de *Кобзарь* (1840), cada una con pageId/revisionId exactos, evidencia de dominio público de la obra y licencia de transcripción separada CC BY-SA 4.0.
+- Las dos entradas usan revisión asistida por IA con evidencia por obra y jurisdicción; no se presentan como revisión humana independiente ni certificación legal.
+- El workflow de Wikisource puede ejecutarse en la rama de trabajo y elimina el staging privado tras publicar solo el informe agregado.
+- Estado: manifiesto y workflow actualizados; la adquisición queda pendiente de la ejecución satisfactoria del workflow y de la validación API de los pins y licencias.

@@ -1,19 +1,26 @@
 name: DATA-30 — public MASSIVE 1.1 auxiliary acquisition
+# Branch validation runs the exact public-source acquisition and both private neural heads.
 
 on:
   push:
     branches:
       - main
       - feature/area2-public-massive-acquisition-20261208
+      - codex/data30-massive-slot-head-main-current-20261209
     paths:
       - ".github/workflows/area2-massive-1.1-public-acquisition.yml"
       - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
       - "2/scripts/train-massive-intent-neural-head.mjs"
       - "2/tests/train-massive-intent-neural-head.test.mjs"
       - "2/tests/massive-base-language-metrics.test.mjs"
+      - "2/scripts/train-massive-slot-presence-head.mjs"
+      - "2/tests/massive-slot-presence-head.test.mjs"
+      - "2/docs/DATA_191_MASSIVE_LOCALE_THRESHOLD_CALIBRATION_2026-12-09.md"
+      - "2/docs/DATA_192_MASSIVE_PRECISION_WEIGHTED_SLOT_CALIBRATION_2026-12-09.md"
       - "2/data/external-training-sources/registry.json"
       - "2/docs/DATA_194_MASSIVE_REAL_NEURAL_TRAINING_2026-12-08.md"
-      - "2/docs/DATA_194_MASSIVE_REAL_NEURAL_TRAINING_2026-12-08.md"
+      - "2/docs/DATA_191_MASSIVE_LOCALE_THRESHOLD_CALIBRATION_2026-12-09.md"
+      - "2/docs/DATA_192_MASSIVE_PRECISION_WEIGHTED_SLOT_CALIBRATION_2026-12-09.md"
   pull_request:
     branches: [main]
     paths:
@@ -22,6 +29,8 @@ on:
       - "2/scripts/train-massive-intent-neural-head.mjs"
       - "2/tests/train-massive-intent-neural-head.test.mjs"
       - "2/tests/massive-base-language-metrics.test.mjs"
+      - "2/scripts/train-massive-slot-presence-head.mjs"
+      - "2/tests/massive-slot-presence-head.test.mjs"
       - "2/data/external-training-sources/registry.json"
   workflow_dispatch:
     inputs:
@@ -54,13 +63,15 @@ jobs:
           node-version: "22.13"
       - name: Verify source-intake unit tests
         run: node --test tests/acquire-massive-1.1-auxiliary.test.mjs
-      - name: Test auxiliary neural head feature extraction
-        run: node --test tests/train-massive-intent-neural-head.test.mjs tests/massive-base-language-metrics.test.mjs
+      - name: Test auxiliary neural heads
+        run: node --test tests/train-massive-intent-neural-head.test.mjs tests/massive-base-language-metrics.test.mjs tests/massive-slot-presence-head.test.mjs
       - name: Download public MASSIVE 1.1, prepare exact 29 locales and verify annotations
         run: npm run acquire:massive-1.1
       - name: Train auxiliary neural intent head on the real train split
         run: npm run train:massive-intent-neural-head
-      - name: Verify aggregate report, neural model and private staging
+      - name: Train auxiliary neural slot-presence head on the real train split
+        run: npm run train:massive-slot-presence-neural-head
+      - name: Verify aggregate reports, private neural models and staging
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -71,6 +82,19 @@ jobs:
           const modelPath = '.private-training-corpus/massive-1.1/massive-1.1-intent-neural-model.json';
           const model = await stat(modelPath);
           const modelPayload = JSON.parse(await readFile(modelPath, 'utf8'));
+          const slotReport = JSON.parse(await readFile('.private-training-corpus/massive-1.1/massive-slot-presence-training-report.json', 'utf8'));
+          const slotModel = JSON.parse(await readFile('.private-training-corpus/massive-1.1/massive-slot-presence-model.json', 'utf8'));
+          if (slotReport.status !== 'trained-private-slot-presence-head' ||
+              slotReport.trainingExamples !== report.counts.bySplit.train ||
+              slotReport.validationExamples !== report.counts.bySplit.validation ||
+              slotReport.testExamples !== report.counts.bySplit.test ||
+              slotReport.test.byBaseLanguage && Object.keys(slotReport.test.byBaseLanguage).length !== 28 ||
+              Object.keys(slotReport.test.byLocale || {}).length !== 29 ||
+              slotModel.task !== 'slot-type-presence-classification-not-span-extraction' ||
+              slotModel.trainingExamples !== report.counts.bySplit.train ||
+              slotModel.testExamples !== report.counts.bySplit.test ||
+              slotModel.validationExamples !== report.counts.bySplit.validation ||
+              slotReport.modelSha256 === undefined) throw new Error('Slot-presence head training or per-locale evaluation verification failed');
           if (report.status !== 'real-public-source-acquired-private-training-staging') throw new Error('Acquisition status invalid');
           if (report.targetExactLocaleCount !== 29 || report.targetBaseLanguageCount !== 28) throw new Error('Exact locale coverage mismatch');
           if (report.counts.total <= 0 || prepared.size <= 0) throw new Error('No training rows acquired');
@@ -85,15 +109,19 @@ jobs:
           if (!neural.test.byBaseLanguage || Object.keys(neural.test.byBaseLanguage).length !== 28 || Object.values(neural.test.byBaseLanguage).some(metric => !Number.isSafeInteger(metric.examples) || metric.examples <= 0 || !Array.isArray(metric.localeTags) || metric.localeTags.length === 0)) throw new Error('Per-base-language test metrics missing or incomplete');
           if (modelPayload.parameters?.classCount !== neural.intentClassCount) throw new Error('Model parameter class count mismatch');
           if (!Array.isArray(neural.posteriorCorrectionCalibration) || neural.posteriorCorrectionCalibration.length !== 5 || !Number.isFinite(neural.posteriorCorrectionExponent) || neural.posteriorCorrectionExponent < 0 || neural.posteriorCorrectionExponent > 1 || modelPayload.posteriorCorrectionExponent !== neural.posteriorCorrectionExponent || !modelPayload.classWeights) throw new Error('Validation posterior calibration missing or model mismatch');
-          console.log(JSON.stringify({status:report.status,records:report.counts.total,locales:report.targetExactLocaleCount,baseLanguages:report.targetBaseLanguageCount,bytes:prepared.size,sourceSha256:report.sourceArchiveSha256,license:report.license,neuralTrainingExamples:neural.trainingExamples,validationAccuracy:neural.validation.accuracy,testAccuracy:neural.test.accuracy,testMacroF1:neural.test.macroF1,testBaseLanguages:Object.keys(neural.test.byBaseLanguage).length,localeBalancedTraining:true,modelBytes:model.size},null,2));
+          console.log(JSON.stringify({status:report.status,records:report.counts.total,locales:report.targetExactLocaleCount,baseLanguages:report.targetBaseLanguageCount,bytes:prepared.size,sourceSha256:report.sourceArchiveSha256,license:report.license,intentTrainingExamples:neural.trainingExamples,intentTestAccuracy:neural.test.accuracy,intentTestMacroF1:neural.test.macroF1,slotTrainingExamples:slotReport.trainingExamples,slotTestMicroF1:slotReport.test.microF1,slotTestMacroF1:slotReport.test.macroF1,slotLocales:Object.keys(slotReport.test.byLocale).length,slotBaseLanguages:Object.keys(slotReport.test.byBaseLanguage).length,localeBalancedTraining:true,privateModelsVerified:true},null,2));
           NODE
-      - name: Publish aggregate report and attributed neural model
+      - name: Publish aggregate reports only (never corpus or model weights)
         uses: actions/upload-artifact@v4
         with:
-          name: data30-massive-1.1-aggregate-report
+          name: data30-massive-1.1-aggregate-reports
           path: |
             2/.private-training-corpus/massive-1.1/massive-1.1-acquisition-report.json
             2/.private-training-corpus/massive-1.1/massive-1.1-intent-neural-training-report.json
-            2/.private-training-corpus/massive-1.1/massive-1.1-intent-neural-model.json
+            2/.private-training-corpus/massive-1.1/massive-slot-presence-training-report.json
           if-no-files-found: error
           retention-days: 30
+      - name: Remove private source text and neural checkpoints
+        if: always()
+        shell: bash
+        run: rm -rf 2/.private-training-corpus/massive-1.1

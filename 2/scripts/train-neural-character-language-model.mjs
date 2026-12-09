@@ -8,6 +8,7 @@ import {
 } from "../../3/dist/index.js";
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
+import { prepareWikisourceNeuralTrainingDocuments } from "./wikisource-neural-corpus-adapter.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -125,6 +126,23 @@ if (externalPackagePath) {
     });
   }
 }
+let wikisourceMetadata = null;
+const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
+const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
+const wikisourceManifestPath = process.env.COMPRENSION30_WIKISOURCE_MANIFEST;
+if (wikisourcePreparedPath || wikisourceReportPath || wikisourceManifestPath) {
+  if (!wikisourcePreparedPath || !wikisourceReportPath || !wikisourceManifestPath) {
+    throw new Error("Wikisource requiere el texto preparado privado, recibo agregado y manifiesto de pins.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikisourceReportPath, root);
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikisource PD/CC-BY-SA preparado");
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const manifest = JSON.parse(await readFile(resolve(wikisourceManifestPath), "utf8"));
+  const prepared = prepareWikisourceNeuralTrainingDocuments({ rows, receipt, manifest, expectedLanguages });
+  externalDocuments.push(...prepared.documents);
+  wikisourceMetadata = prepared.summary;
+}
 const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
@@ -190,6 +208,10 @@ candidateResults.sort((left, right) =>
   left.candidateId.localeCompare(right.candidateId)
 );
 const selectedCandidate = candidateResults[0];
+const baselineModel = trainNeuralCharacterLanguageModel(ownedTraining, selectedCandidate.config);
+const baselineEvaluation = evaluateNeuralCharacterLanguageModel(baselineModel, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
+const baselineEvaluationByLanguage = evaluateGroups(baselineModel, heldOut, item => item.language, 128);
+const baselineEvaluationByVariant = evaluateGroups(baselineModel, heldOut, item => item.variant, 64);
 const model = selectedCandidate.model;
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
@@ -229,6 +251,11 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  wikisourceTrainingDocuments: wikisourceMetadata?.documents ?? 0,
+  wikisourceLanguageCount: wikisourceMetadata?.languageCount ?? 0,
+  wikisourceDatasetVersion: wikisourceMetadata?.datasetVersion ?? null,
+  wikisourceLicenseCounts: wikisourceMetadata?.licenseCounts ?? {},
+  wikisourceTrainingOnly: wikisourceMetadata?.trainingOnly ?? false,
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
@@ -260,6 +287,55 @@ const report = {
     perplexity: evaluation.perplexity,
     nextCharacterAccuracy: evaluation.nextCharacterAccuracy,
     unknownTargets: evaluation.unknownTargets
+  },
+  controlledComparison: {
+    design: "same-seed-same-selected-hyperparameters-same-heldout-train-data-ablation",
+    sameSeed: true,
+    sameHyperparameters: selectedCandidate.config,
+    sameHeldOut: true,
+    baseline: {
+      trainingDocuments: ownedTraining.length,
+      evaluation: {
+        samples: baselineEvaluation.samples,
+        crossEntropy: baselineEvaluation.crossEntropy,
+        perplexity: baselineEvaluation.perplexity,
+        nextCharacterAccuracy: baselineEvaluation.nextCharacterAccuracy,
+        unknownTargets: baselineEvaluation.unknownTargets
+      },
+      macroByLanguage: macroEvaluation(baselineEvaluationByLanguage),
+      macroByVariant: macroEvaluation(baselineEvaluationByVariant),
+      evaluationByLanguage: baselineEvaluationByLanguage,
+      evaluationByVariant: baselineEvaluationByVariant
+    },
+    augmented: {
+      trainingDocuments: trainingDocuments.length,
+      evaluation: {
+        samples: evaluation.samples,
+        crossEntropy: evaluation.crossEntropy,
+        perplexity: evaluation.perplexity,
+        nextCharacterAccuracy: evaluation.nextCharacterAccuracy,
+        unknownTargets: evaluation.unknownTargets
+      },
+      macroByLanguage: macroEvaluation(evaluationByLanguage),
+      macroByVariant: macroEvaluation(evaluationByVariant),
+      evaluationByLanguage,
+      evaluationByVariant
+    },
+    deltaByLanguage: Object.fromEntries(expectedLanguages.map(language => [language, {
+      crossEntropy: evaluationByLanguage[language].crossEntropy - baselineEvaluationByLanguage[language].crossEntropy,
+      perplexity: evaluationByLanguage[language].perplexity - baselineEvaluationByLanguage[language].perplexity,
+      nextCharacterAccuracy: evaluationByLanguage[language].nextCharacterAccuracy - baselineEvaluationByLanguage[language].nextCharacterAccuracy
+    }])),
+    deltaByVariant: Object.fromEntries(expectedVariants.map(variant => [variant, {
+      crossEntropy: evaluationByVariant[variant].crossEntropy - baselineEvaluationByVariant[variant].crossEntropy,
+      perplexity: evaluationByVariant[variant].perplexity - baselineEvaluationByVariant[variant].perplexity,
+      nextCharacterAccuracy: evaluationByVariant[variant].nextCharacterAccuracy - baselineEvaluationByVariant[variant].nextCharacterAccuracy
+    }])),
+    deltaAugmentedMinusBaseline: {
+      crossEntropy: evaluation.crossEntropy - baselineEvaluation.crossEntropy,
+      perplexity: evaluation.perplexity - baselineEvaluation.perplexity,
+      nextCharacterAccuracy: evaluation.nextCharacterAccuracy - baselineEvaluation.nextCharacterAccuracy
+    }
   },
   evaluationByLanguage,
   evaluationByVariant,

@@ -1,10 +1,15 @@
-name: DATA-30 autoregressive neural LM — DATA-77 + Tatoeba CC0 training
+name: DATA-30 autoregressive neural LM — DATA-77 + Tatoeba CC0 + Wikisource training
 
 on:
   pull_request:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/wikisource-neural-corpus-adapter.mjs"
+      - "2/tests/wikisource-neural-corpus-adapter.test.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
@@ -17,6 +22,11 @@ on:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/wikisource-neural-corpus-adapter.mjs"
+      - "2/tests/wikisource-neural-corpus-adapter.test.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
@@ -34,7 +44,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  train-and-evaluate-data77-plus-tatoeba:
+  train-and-evaluate-data77-tatoeba-wikisource:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -73,11 +83,45 @@ jobs:
             licenses: report.licenses, sourceSha256: report.sourceSha256, trainingOnly: report.trainingOnly
           }, null, 2));
           NODE
-      - name: Train autoregressive candidates on DATA-77 plus external Tatoeba CC0
+      - name: Acquire pinned public-domain Wikisource works with CC BY-SA attribution (30 languages)
+        env:
+          DATA148_PRIVATE_ROOT: ${{ runner.temp }}/wikisource-private
+        run: |
+          mkdir -p "$DATA148_PRIVATE_ROOT"
+          node 2/scripts/run-wikisource-pinned-public-seed.mjs --report "$DATA148_PRIVATE_ROOT/wikisource-report.json"
+          REPORT_PATH="$DATA148_PRIVATE_ROOT/wikisource-report.json" MANIFEST_PATH="2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json" PREPARED_PATH="$DATA148_PRIVATE_ROOT/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl" node --input-type=module <<'NODE'
+          import { readFile, stat } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          const manifest = JSON.parse(await readFile(process.env.MANIFEST_PATH, "utf8"));
+          const prepared = await stat(process.env.PREPARED_PATH);
+          const expected = {};
+          for (const page of manifest.pages) expected[page.baseLanguage] = (expected[page.baseLanguage] || 0) + 1;
+          if (report.datasetId !== "wikimedia-wikisource" || report.datasetVersion !== manifest.datasetVersion ||
+              report.pagesPrepared !== 35 || report.languageCount !== 30 ||
+              Object.keys(expected).length !== 30 || prepared.size <= 0 ||
+              report.privacy?.sourceTextIncluded !== false ||
+              report.privacy?.individualDocumentIdsIncluded !== false ||
+              report.privacy?.individualHashesIncluded !== false) {
+            throw new Error("Wikisource PD/CC-BY-SA acquisition did not pass its 35-page/30-language/privacy checks.");
+          }
+          for (const [language, count] of Object.entries(expected)) {
+            if (report.byLanguage?.[language] !== count) throw new Error("Wikisource page count mismatch for " + language);
+          }
+          console.log(JSON.stringify({
+            datasetId: report.datasetId, datasetVersion: report.datasetVersion,
+            pagesPrepared: report.pagesPrepared, languageCount: report.languageCount,
+            byLanguage: report.byLanguage, licenseCounts: report.licenseCounts,
+            privatePreparedBytes: prepared.size, trainingOnly: true
+          }, null, 2));
+          NODE
+      - name: Train autoregressive candidates on DATA-77 + Tatoeba CC0 + Wikisource
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
           COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
+          COMPRENSION30_WIKISOURCE_PREPARED: ${{ runner.temp }}/wikisource-private/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl
+          COMPRENSION30_WIKISOURCE_REPORT: ${{ runner.temp }}/wikisource-private/wikisource-report.json
+          COMPRENSION30_WIKISOURCE_MANIFEST: ${{ github.workspace }}/2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
         run: |
           mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
@@ -105,8 +149,18 @@ jobs:
           }
           if (report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
               report.tatoebaLicense !== "CC0-1.0" || report.externalSources?.includes("tatoeba-cc0") !== true ||
-              report.trainingDocuments !== report.projectOriginalTrainingDocuments + 86954) {
-            throw new Error("Real external Tatoeba CC0 examples must be included in train only with verified provenance.");
+              report.wikisourceTrainingDocuments !== 35 || report.wikisourceLanguageCount !== 30 ||
+              report.wikisourceTrainingOnly !== true || report.externalSources?.includes("wikimedia-wikisource") !== true ||
+              report.trainingDocuments !== report.projectOriginalTrainingDocuments + 86954 + 35) {
+            throw new Error("Tatoeba and Wikisource must be included in train only with verified provenance.");
+          }
+          if (!report.controlledComparison?.sameSeed || !report.controlledComparison?.sameHeldOut ||
+              report.controlledComparison?.baseline?.trainingDocuments !== report.projectOriginalTrainingDocuments ||
+              report.controlledComparison?.augmented?.trainingDocuments !== report.trainingDocuments ||
+              !Number.isFinite(report.controlledComparison?.deltaAugmentedMinusBaseline?.crossEntropy) ||
+              Object.keys(report.controlledComparison?.deltaByLanguage ?? {}).length !== 30 ||
+              Object.keys(report.controlledComparison?.deltaByVariant ?? {}).length !== 97) {
+            throw new Error("The same-seed, same-hyperparameter, same-heldout corpus ablation is required.");
           }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
             throw new Error("An experimental run cannot claim human gold, production readiness or raw-text publication.");
@@ -118,16 +172,20 @@ jobs:
             projectOriginalTrainingDocuments: report.projectOriginalTrainingDocuments,
             tatoebaTrainingDocuments: report.tatoebaTrainingDocuments,
             tatoebaLanguageCount: report.tatoebaLanguageCount,
+            wikisourceTrainingDocuments: report.wikisourceTrainingDocuments,
+            wikisourceLanguageCount: report.wikisourceLanguageCount,
+            wikisourceLicenseCounts: report.wikisourceLicenseCounts,
             externalSources: report.externalSources,
             calibrationDocuments: report.calibrationDocuments,
             candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
             selectedHyperparameters: report.selectedHyperparameters,
             calibrationScore: report.calibrationScore,
             heldOut: report.evaluation,
+            controlledComparison: report.controlledComparison,
             generationChecks: report.generationChecks.length,
             productionEligible: report.productionEligible
           }, null, 2));
           NODE
       - name: Remove private Tatoeba staging, checkpoints and smoke artifacts
         if: always()
-        run: rm -rf -- "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-tatoeba-private"
+        run: rm -rf -- "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-tatoeba-private" "$RUNNER_TEMP/wikisource-private"

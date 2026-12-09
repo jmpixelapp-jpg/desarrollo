@@ -4020,3 +4020,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - No se observa mejora contra smoke DATA-77-only (CE 4,16280; PPL 64,2510; exactitud 16,70 %); comparación no causal porque el selector eligió candidatos distintos.
 - Auditoría del log detectó que el cleanup omitía el staging Tatoeba. Se corrigió para borrar tanto staging como checkpoint incluso en fallos. La repetición CI queda pendiente.
 - Ficha: docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md.
+
+
+## 2026-12-09 — DATA-222: Wikisource train-only y comparación controlada del motor
+
+- Se conectó el lote Wikisource ya revisado por obra: 35 páginas / 33 obras / 30 idiomas base. La obra subyacente PD y la licencia de transcripción CC BY-SA 3.0/4.0 se mantienen como capas separadas.
+- Nuevo adaptador verifica manifiesto, pageId/revisionId, idioma exacto, SHA-256, duplicados, atribución y conteos de licencia antes de permitir train-only.
+- El workflow autoregresivo adquiere Wikisource en staging privado fuera del repo, entrena junto a DATA-77 y Tatoeba CC0, y elimina el staging aun si falla.
+- Se añade una ablación DATA-77-only vs. corpus aumentado con la misma semilla, los mismos hiperparámetros seleccionados y el mismo holdout DATA-77. No se anticipa una mejora; se publicarán deltas reales por idioma/variante.
+- Common Voice MDC queda como vía opcional no utilizada por el pipeline principal.
+- Pruebas del adaptador y CI de integración pendientes al crear este commit.
+- Ficha: docs/DATA_222_WIKISOURCE_30_LANGUAGE_NEURAL_TRAINING_2026-12-09.md.

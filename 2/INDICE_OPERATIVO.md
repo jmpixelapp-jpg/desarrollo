@@ -434,3 +434,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Holdout: cross-entropy 4,17535; perplexity 65,0624; exactitud 16,70 %. No mejora frente al smoke anterior DATA-77-only; falta comparación controlada.
 - Detectada y corregida la limpieza incompleta del staging externo; nueva CI pendiente.
 - Ficha: docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md.
+
+
+## DATA-222 — Wikisource al entrenamiento autoregresivo (2026-12-09)
+
+- Integrado el manifiesto fijado de 35 páginas / 33 obras / 30 idiomas de Wikisource al entrenamiento autoregresivo, con obra PD y licencia de transcripción por separado (CC BY-SA 3.0/4.0).
+- Nuevo adaptador privado valida pins exactos, idioma, hash, duplicados, atribución/share-alike y recibos; produce solo ejemplos train-only.
+- El workflow principal adquiere Tatoeba + Wikisource sin claves y compara DATA-77-only contra DATA-77 + fuentes externas con misma semilla, hiperparámetros y holdout.
+- Common Voice permanece opcional y no forma parte del pipeline principal.
+- No se afirma mejora hasta que finalice la ejecución comparativa. Ficha: [DATA-222](docs/DATA_222_WIKISOURCE_30_LANGUAGE_NEURAL_TRAINING_2026-12-09.md).

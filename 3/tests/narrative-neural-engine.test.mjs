@@ -202,3 +202,22 @@ test("rejects work-level leakage between training and holdout evaluation", () =>
   assert.throws(() => engine.evaluate([leaked]), /Fuga entre entrenamiento y evaluación/u);
   assert.ok(engine.exportArtifact().trainingWorkHashes.length > 0);
 });
+
+
+test("balances shared-encoder gradients equally across tasks and classes by default", () => {
+  const balanced = NarrativeNeuralEngine.train(training, {
+    inputSize: 128, hiddenSize: 24, epochs: 8, seed: 20261209
+  });
+  const unweighted = NarrativeNeuralEngine.train(training, {
+    inputSize: 128, hiddenSize: 24, epochs: 8, seed: 20261209,
+    balanceTaskAndClassLoss: false
+  });
+  assert.equal(balanced.exportArtifact().training.lossWeighting, "equal-task-equal-class-v1");
+  assert.equal(unweighted.exportArtifact().training.lossWeighting, "unweighted-v1");
+  assert.ok(Number.isFinite(balanced.exportArtifact().training.finalTrainingLoss));
+  assert.ok(Number.isFinite(unweighted.exportArtifact().training.finalTrainingLoss));
+  assert.deepEqual(
+    balanced.exportArtifact().training.taskCounts,
+    unweighted.exportArtifact().training.taskCounts
+  );
+});

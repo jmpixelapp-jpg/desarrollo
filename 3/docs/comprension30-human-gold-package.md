@@ -8,9 +8,10 @@ Guarda el JSON fuera del repositorio, en el almacenamiento privado temporal perm
 
 ```sh
 COMPRENSION30_HUMAN_GOLD_PACKAGE=/ruta/privada/comprension30-human-gold.json
+COMPRENSION30_PRIVATE_ARTIFACT_DIR=/ruta/privada/comprension30-artifacts
 ```
 
-No guardes el paquete ni los textos de historias en Git, artefactos públicos o informes. El checkpoint y los artefactos derivados se mantienen en staging privado cuando se proporciona este paquete.
+El archivo de entrada debe tener permisos 0600 o más restrictivos; el directorio de artefactos debe quedar fuera del repositorio y con permisos 0700. No guardes el paquete ni los textos de historias en Git, artefactos públicos o informes. El checkpoint y los artefactos derivados se mantienen en staging privado cuando se proporciona este paquete.
 
 ## Estructura obligatoria
 

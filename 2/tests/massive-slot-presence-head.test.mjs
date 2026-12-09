@@ -58,3 +58,15 @@ test("slot-presence inference rejects malformed per-slot validation thresholds",
 test("slot head trains with a conservative negative sampling prior", () => {
   assert.equal(SLOT_NEGATIVE_TO_POSITIVE_RATIO, 4);
 });
+
+test("slot-presence inference selects locale-specific thresholds when a locale is supplied", () => {
+  const model = {
+    slotLabels:["device"], vocabSize:8192, featureLimit:20, locales:["en-US","fr-FR"],
+    weights:[Array(8192).fill(0)], biases:[0], slotThresholds:[0.51],
+    slotThresholdsByLocale:{"en-US":[0.49],"fr-FR":[0.51]}
+  };
+  assert.deepEqual(predictSlotPresence("turn on the light", model, null, "en-US"), ["device"]);
+  assert.deepEqual(predictSlotPresence("turn on the light", model, null, "fr-FR"), []);
+  assert.deepEqual(predictSlotPresence("turn on the light", model), []);
+  assert.throws(() => predictSlotPresence("turn on the light", model, null, "de-DE"), /modelo o umbral inválido/u);
+});

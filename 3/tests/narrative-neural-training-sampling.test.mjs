@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { capNarrativeNeuralTrainingWeakNegatives } from "../dist/narrative-neural-training-sampling.js";
+import { capNarrativeNeuralTrainingWeakNegatives, capExternalNarrativeWeakExamplesToProjectSupport } from "../dist/narrative-neural-training-sampling.js";
 
 function example({id,task="memory",label,language="en",variant="en-US",workId=id}={}) {
   return {
@@ -118,4 +118,42 @@ test("does not alter the caller's examples or their original order",()=>{
   assert.equal(JSON.stringify(rows),before);
   assert.deepEqual(result.examples.map(row=>row.id),["p1","n1","p2","n2"].filter(id=>
     result.examples.some(row=>row.id===id)));
+});
+
+
+test("caps external weak labels at project-original support per task and class",()=>{
+  const project=[
+    example({id:"project-causal-positive",task:"causal",label:"signal-present"}),
+    example({id:"project-causal-negative",task:"causal",label:"signal-absent"}),
+    example({id:"project-memory-positive",task:"memory",label:"signal-present"})
+  ];
+  const external=[];
+  for(let i=0;i<8;i++)external.push({
+    ...example({id:"external-causal-p-"+i,task:"causal",label:"signal-present",workId:"external-work-"+i}),
+    provenance:{...example({id:"tmp",label:"signal-present"}).provenance,origin:"external-corpus",sourceId:"wikisource",workId:"external-work-"+i}
+  });
+  for(let i=0;i<7;i++)external.push({
+    ...example({id:"external-causal-n-"+i,task:"causal",label:"signal-absent",workId:"external-work-"+i}),
+    provenance:{...example({id:"tmp",label:"signal-absent"}).provenance,origin:"external-corpus",sourceId:"wikisource",workId:"external-work-"+i}
+  });
+  external.push({
+    ...example({id:"external-memory-p",task:"memory",label:"signal-present"}),
+    provenance:{...example({id:"tmp-memory",task:"memory",label:"signal-present"}).provenance,origin:"external-corpus",sourceId:"wikisource"}
+  });
+  const heldOut={
+    ...example({id:"external-heldout",task:"causal",label:"signal-present"}),
+    provenance:{...example({id:"tmp-heldout",label:"signal-present"}).provenance,origin:"external-corpus",sourceId:"wikisource",split:"test",purpose:"evaluation"}
+  };
+  external.push(heldOut);
+  const result=capExternalNarrativeWeakExamplesToProjectSupport(external,project);
+  assert.equal(result.report.externalTrainBefore,16);
+  assert.equal(result.report.externalTrainAfter,3);
+  assert.equal(result.report.externalTrainDropped,13);
+  assert.equal(result.report.externalNonTrainPreserved,1);
+  assert.equal(result.report.byTaskAndLabel["causal:signal-present"].after,1);
+  assert.equal(result.report.byTaskAndLabel["causal:signal-absent"].after,1);
+  assert.equal(result.report.byTaskAndLabel["memory:signal-present"].after,1);
+  assert.ok(result.examples.some(row=>row.id==="external-heldout"));
+  assert.equal(capExternalNarrativeWeakExamplesToProjectSupport(external,project).examples.map(x=>x.id).join("|"),
+    result.examples.map(x=>x.id).join("|"));
 });

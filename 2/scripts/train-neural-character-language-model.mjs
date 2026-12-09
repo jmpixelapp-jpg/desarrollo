@@ -226,7 +226,8 @@ if (rodracorPreparedPath || rodracorReportPath) {
     });
   }
 }
-// LibriVox Indonesia is a pinned CC0 transcript supplement; it remains strictly train-only.\nlet libriVoxIndonesiaRows = [];
+// LibriVox Indonesia is a pinned CC0 transcript supplement; it remains strictly train-only.
+let libriVoxIndonesiaRows = [];
 let libriVoxIndonesiaReceipt = null;
 let libriVoxIndonesiaDocuments = [];
 let libriVoxIndonesiaDuplicateDocumentsSkipped = 0;

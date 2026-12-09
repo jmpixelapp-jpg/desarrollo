@@ -33,6 +33,10 @@ const within = (root, path) => {
 };
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 
+export function serializeSlotTrainingReport(report) {
+  return JSON.stringify(report, null, 2) + "\n";
+}
+
 export function normalizeSlotLabels(slots) {
   invariant(Array.isArray(slots), "slots debe ser una lista.");
   const labels = [];
@@ -313,7 +317,7 @@ export async function trainMassiveSlotPresenceHead({
   };
   const reportPath = resolve(rootReal, "massive-slot-presence-training-report.json");
   invariant(within(rootReal, reportPath), "ruta del informe fuera del staging.");
-  await writeFile(reportPath, JSON.stringify(report, null, 2) + "\\n", { encoding:"utf8", flag:"w", mode:0o600 });
+  await writeFile(reportPath, serializeSlotTrainingReport(report), { encoding:"utf8", flag:"w", mode:0o600 });
   return report;
 }
 

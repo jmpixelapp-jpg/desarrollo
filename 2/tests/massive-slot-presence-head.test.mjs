@@ -18,9 +18,9 @@ test("MASSIVE slot presence reports binary precision, recall and F1", () => {
   const metrics = summarizeBinaryMetrics({ tp:8, fp:2, fn:2, tn:10 });
   assert.equal(metrics.support, 10);
   assert.equal(metrics.predicted, 10);
-  assert.equal(metrics.precision, 0.8);
-  assert.equal(metrics.recall, 0.8);
-  assert.equal(metrics.f1, 0.8);
+  assert.ok(Math.abs(metrics.precision - 0.8) < 1e-12);
+  assert.ok(Math.abs(metrics.recall - 0.8) < 1e-12);
+  assert.ok(Math.abs(metrics.f1 - 0.8) < 1e-12);
   assert.throws(() => summarizeBinaryMetrics({ tp:-1, fp:0, fn:0, tn:0 }), /contadores binarios inválidos/u);
 });
 

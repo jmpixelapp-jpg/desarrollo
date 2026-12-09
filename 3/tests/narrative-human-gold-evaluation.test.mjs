@@ -128,3 +128,12 @@ test("rejects false disagreement flags when both annotators agree", () => {
   const report = validateHumanGoldStory([value]);
   assert.ok(report.issues.some(issue => issue.code === "FALSE_DISAGREEMENT"));
 });
+
+test("reports malformed null evidence spans instead of throwing", () => {
+  const value = segment();
+  value.adjudicated[0].evidence = [null];
+  assert.doesNotThrow(() => validateHumanGoldStory([value]));
+  const report = validateHumanGoldStory([value]);
+  assert.equal(report.valid, false);
+  assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_SPAN_INVALID"));
+});

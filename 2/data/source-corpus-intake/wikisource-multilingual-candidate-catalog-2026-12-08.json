@@ -264,6 +264,26 @@
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-transcription-license-confirmed",
       "trainingDecisionReason": "Candidate discovery only; do not acquire until the page ID, revision ID, exact transcription license and per-work rights evidence are verified."
+    },
+    {
+      "candidateId": "he-bialik-al-hatzipor-1892",
+      "workId": "he-bialik-al-hatzipor-1892",
+      "baseLanguage": "he",
+      "languageTag": "he",
+      "sourceEdition": "he",
+      "pageTitle": "אל הציפור (ביאליק)",
+      "workTitle": "אל הציפור",
+      "creator": "Hayim Nahman Bialik",
+      "publicationYear": 1892,
+      "authorDeathYear": 1934,
+      "sourceWorkEvidenceUrl": "https://he.wikisource.org/wiki/%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8_%28%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7%29",
+      "authorEvidenceUrl": "https://www.nli.org.il/en/discover/literature-and-poetry/poets/hayim-nahman-bialik",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The exact Hebrew Wikisource title אל הציפור (ביאליק) is identified as a poem by Hayim Nahman Bialik, published in 1892; the National Library of Israel records Bialik as 1873–1934. Brazil Law 9.610/1998 Article 41 supports the 70-year post-mortem term. The previously pinned page title אל הציפור did not produce the minimum useful extracted text in the 36-page acquisition attempt, so this exact-title candidate must first receive new page/revision pins and a separate transcription-license check. Do not infer that the old page pin applies.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
+      "trainingDecision": "hold-until-exact-page-metadata-and-transcription-license-confirmed",
+      "trainingDecisionReason": "The former pinned page did not pass the minimum extracted-text threshold. This title is a candidate only; verify exact pageId, revisionId, content and transcription license before replacing the approved intake record."
     }
   ]
 }

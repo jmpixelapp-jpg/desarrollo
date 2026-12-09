@@ -10,6 +10,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { buildHumanGoldNarrativeExamples } from "../dist/narrative-human-gold-training-adapter.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
+import { assessNarrativeHumanGoldLocaleCoverage } from "../dist/narrative-neural-human-gold-coverage.js";
 import { capNarrativeNeuralTrainingWeakNegatives, capExternalNarrativeWeakExamplesToProjectSupport } from "../dist/narrative-neural-training-sampling.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
@@ -236,8 +237,12 @@ const humanGoldEvaluationTaskSupport=Object.fromEntries(tasks.map(task=>{
     negative:rows.filter(example=>example.label==="signal-absent").length
   }];
 }));
-const goldEvaluationComplete=humanGoldEvaluationExamples.length>0&&tasks.every(task=>
-  humanGoldEvaluationTaskSupport[task].positive>0&&humanGoldEvaluationTaskSupport[task].negative>0);
+const targetLocalePairs=Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+  .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)).sort();
+const humanGoldLocaleCoverage=assessNarrativeHumanGoldLocaleCoverage(
+  humanGoldEvaluationExamples,targetLocalePairs,tasks
+);
+const goldEvaluationComplete=humanGoldEvaluationExamples.length>0&&humanGoldLocaleCoverage.complete;
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -440,6 +445,7 @@ const report={
     counts[example.provenance.split]=(counts[example.provenance.split]??0)+1;return counts;
   },{}),
   humanGoldEvaluationTaskSupport,
+  humanGoldLocaleCoverage,
   humanGoldEvaluationByTask:humanGoldEvaluationMetrics?.byTask??null,
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only combined weak-negative 3:1 locale/work-round-robin cap; train-only original-text weak-evidence windows; calibration/test unchanged",
   weakLabelNegativeCap:trainingNegativeCap.report,
@@ -499,7 +505,7 @@ const report={
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(humanGoldExamples.length?["Las etiquetas human-gold provienen de doble anotación y adjudicación; solo se admiten con autorización de entrenamiento y evidencia declarada por el titular."]:["No se proporcionó paquete human-gold; la evaluación continúa siendo weak-label."]),
-    ...(humanGoldEvaluationExamples.length&&!goldEvaluationComplete?["El conjunto human-gold de test no contiene ambas clases para las ocho tareas; goldEvaluation permanece false."]:[]),
+    ...(humanGoldEvaluationExamples.length&&!goldEvaluationComplete?["El conjunto human-gold de test no acredita ambas clases para las ocho tareas en cada una de las 97 parejas idioma/variante exactas; goldEvaluation permanece false."]:[]),
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",

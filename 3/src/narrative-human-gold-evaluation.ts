@@ -94,7 +94,7 @@ function validateEvidence(
   }
   for (let i = 0; i < spans.length; i += 1) {
     const span = spans[i];
-    if (!Number.isInteger(span.start) || !Number.isInteger(span.end) ||
+    if (!span || typeof span !== "object" || !Number.isInteger(span.start) || !Number.isInteger(span.end) ||
         span.start < 0 || span.end <= span.start || span.end > text.length ||
         !isText(span.quote) || text.slice(span.start, span.end) !== span.quote) {
       issues.push({ code: "EVIDENCE_SPAN_INVALID", path: path + "[" + i + "]",

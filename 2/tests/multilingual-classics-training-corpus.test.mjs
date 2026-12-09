@@ -158,16 +158,16 @@ test("validates exact language/variant, source hashes, rights and train-only par
   assert.throws(() => validateMultilingualClassicsTrainingRecords(prepared.records, falseReceipt, catalog), /recibo no acredita/u);
 });
 
-test("rejects stale manifests and non-unique target books", async () => {
+test("rejects stale manifests and duplicate source paths", async () => {
   const { catalog, manifest } = await fixture();
   assert.throws(() => selectMultilingualClassicsBooks({ ...manifest, bookCount: 144 }, catalog), /snapshot v1.0.1/u);
 
   const duplicate = {
     ...manifest,
-    books: [...manifest.books, manifest.books[0]],
+    books: [...manifest.books.slice(0, -1), manifest.books[0]],
     bookCount: 145
   };
-  assert.throws(() => selectMultilingualClassicsBooks(duplicate, catalog), /snapshot v1.0.1/u);
+  assert.throws(() => selectMultilingualClassicsBooks(duplicate, catalog), /rutas de obra duplicadas/u);
 });
 
 test("excludes wrong work-rights statements rather than silently admitting them", async () => {

@@ -37,4 +37,4 @@ La cobertura de fuente no equivale a comprensión lingüística. La comparación
 
 ## Credenciales
 
-La adquisición pública de Tatoeba y Wikisource no necesita claves. Common Voice MDC sigue siendo una vía opcional que requiere credencial; no forma parte del pipeline principal.
+La adquisición pública de Tatoeba y Wikisource no necesita claves. El workflow manual de Common Voice MDC también termina correctamente sin clave: muestra un aviso y omite el paso privado; la credencial solo se utiliza si el operador decide configurar ese flujo opcional.

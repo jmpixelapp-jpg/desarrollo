@@ -443,3 +443,6 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El workflow principal adquiere Tatoeba + Wikisource sin claves y compara DATA-77-only contra DATA-77 + fuentes externas con misma semilla, hiperparámetros y holdout.
 - Common Voice permanece opcional y no forma parte del pipeline principal.
 - No se afirma mejora hasta que finalice la ejecución comparativa. Ficha: [DATA-222](docs/DATA_222_WIKISOURCE_30_LANGUAGE_NEURAL_TRAINING_2026-12-09.md).
+
+
+- DATA-222: la vía manual Common Voice MDC se ajusta para omitir la adquisición privada con aviso si falta MDC_API_KEY; no es una dependencia de CI ni del entrenamiento principal.

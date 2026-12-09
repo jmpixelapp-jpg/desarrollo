@@ -4031,3 +4031,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Common Voice MDC queda como vía opcional no utilizada por el pipeline principal.
 - Pruebas del adaptador y CI de integración pendientes al crear este commit.
 - Ficha: docs/DATA_222_WIKISOURCE_30_LANGUAGE_NEURAL_TRAINING_2026-12-09.md.
+
+
+- DATA-222: el workflow manual de Common Voice MDC ahora trata MDC_API_KEY como opcional: si falta, informa y omite adquisición/subida; Tatoeba y Wikisource continúan siendo los corpus externos públicos del pipeline principal sin secretos.

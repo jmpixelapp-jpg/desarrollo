@@ -63,7 +63,7 @@ jobs:
           const acquisition = JSON.parse(await readFile(root + "/massive-1.1-acquisition-report.json", "utf8"));
           const report = JSON.parse(await readFile(root + "/massive-1.1-intent-neural-training-report.json", "utf8"));
           const model = await readFile(root + "/massive-1.1-intent-neural-model.json", "utf8");
-          const digest = createHash("sha256").update(model.endsWith("\\n") ? model.slice(0, -1) : model).digest("hex");
+          const digest = createHash("sha256").update(model.endsWith("\n") ? model.slice(0, -1) : model).digest("hex");
           if (acquisition.status !== "real-public-source-acquired-private-training-staging" ||
               acquisition.datasetId !== "amazon-massive" || acquisition.datasetVersion !== "1.1" ||
               acquisition.license !== "CC-BY-4.0" || acquisition.targetExactLocaleCount !== 29 ||

@@ -121,7 +121,13 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
-      const position = count === 1 ? 0 : sample === count - 1 ? chars.length : Math.floor(sample * chars.length / (count - 1));
+      // Two-sample external records (Tatoeba/MASSIVE) must contribute two
+      // visible character targets, not spend half their budget on EOS.
+      // Reserve EOS for documents with at least three sampled positions.
+      const includesEndOfDocument = count >= 3;
+      const position = includesEndOfDocument && sample === count - 1
+        ? chars.length
+        : count === 1 ? 0 : Math.floor(sample * (chars.length - 1) / (count - 1));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const sourcePosition = position - contextLength + offset;
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);

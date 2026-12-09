@@ -41,3 +41,8 @@ La auditoría del muestreador detectó que el cálculo de posiciones podía deja
 ## DATA-190 — generación con presupuesto mínimo antes de EOS
 
 La ejecución DATA-189 confirmó que el modelo puede aprender a terminar documentos, pero el token EOS también podía detener una prueba de generación antes de producir texto visible. Se añadió la opción `minCharacters`: mientras no se alcance ese mínimo, el decodificador excluye EOS y UNK; una vez alcanzado, EOS vuelve a competir normalmente y puede terminar la generación. El smoke de los 30 idiomas exige al menos 8 caracteres visibles y el informe registra ese umbral. Se añadió una regresión que fuerza una probabilidad EOS dominante y comprueba que se producen exactamente los cinco caracteres mínimos antes de detenerse.
+
+
+## DATA-191 — control de sobrerrepresentación de EOS
+
+La evaluación posterior a DATA-190 mostró que Tatoeba y MASSIVE, cuyos registros tienen `sampleLimit=2`, estaban dedicando la mitad de sus muestras al cierre EOS. Esto elevó los objetivos EOS a 5.077/24.000 (21,15 %) y degradó la exactitud retenida. El muestreador ahora reserva EOS para documentos con al menos tres posiciones; los registros de dos muestras aportan dos caracteres visibles. Se añadió una prueba para verificar 0 EOS en 200 muestras de registros de dos posiciones y 100 EOS en 300 muestras de documentos con tres posiciones. El informe registra la tasa EOS y CI limita esa tasa al 5 %.

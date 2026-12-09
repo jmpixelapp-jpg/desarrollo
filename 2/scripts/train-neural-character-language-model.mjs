@@ -356,6 +356,7 @@ const report = {
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
   trainingEndOfDocumentSamples: model.training.endOfDocumentSamples,
+  trainingEndOfDocumentRate: model.training.endOfDocumentSamples / model.training.samples,
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,
   epochs: model.training.epochs,

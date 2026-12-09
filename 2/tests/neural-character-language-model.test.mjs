@@ -48,6 +48,28 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(Array.isArray(serialized.outputWeights));
 });
 
+test("two-sample external records do not spend half their budget on EOS", () => {
+  const twoSampleDocuments = Array.from({ length: 100 }, (_, index) => ({
+    text: "abcdefghij record " + index,
+    language: "en", variant: "en", split: "train",
+    sampleLimit: 2, sourceId: "amazon-massive"
+  }));
+  const twoSampleModel = trainNeuralCharacterLanguageModel(twoSampleDocuments, {
+    maxVocabulary: 64, embeddingSize: 4, hiddenSize: 8, epochs: 1,
+    maxSamples: 200, seed: 107
+  });
+  assert.equal(twoSampleModel.training.samples, 200);
+  assert.equal(twoSampleModel.training.endOfDocumentSamples, 0);
+
+  const threeSampleDocuments = twoSampleDocuments.map(document => ({ ...document, sampleLimit: 3 }));
+  const threeSampleModel = trainNeuralCharacterLanguageModel(threeSampleDocuments, {
+    maxVocabulary: 64, embeddingSize: 4, hiddenSize: 8, epochs: 1,
+    maxSamples: 300, seed: 108
+  });
+  assert.equal(threeSampleModel.training.samples, 300);
+  assert.equal(threeSampleModel.training.endOfDocumentSamples, 100);
+});
+
 test("minimum visible generation length delays EOS until the requested characters exist", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 1, maxSamples: 500, seed: 104

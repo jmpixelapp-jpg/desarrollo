@@ -174,8 +174,10 @@ jobs:
               Object.values(report.massiveTrainingDocumentsByLocale).reduce((sum, count) => sum + count, 0) !== report.massiveTrainingDocuments) {
             throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 and MASSIVE training partitions.");
           }
-          if (!Number.isSafeInteger(report.trainingEndOfDocumentSamples) || report.trainingEndOfDocumentSamples <= 0) {
-            throw new Error("Autoregressive training must include explicit end-of-document EOS targets.");
+          if (!Number.isSafeInteger(report.trainingEndOfDocumentSamples) || report.trainingEndOfDocumentSamples <= 0 ||
+              !Number.isFinite(report.trainingEndOfDocumentRate) || report.trainingEndOfDocumentRate <= 0 ||
+              report.trainingEndOfDocumentRate > 0.05) {
+            throw new Error("Autoregressive training must include EOS targets without oversampling document endings above 5%.");
           }
           const samplesBySource = report.trainingSamplesBySource ?? {};
           const sourcedSampleTotal = Object.values(samplesBySource).reduce((sum, count) => sum + count, 0);

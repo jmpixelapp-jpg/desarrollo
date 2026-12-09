@@ -37,7 +37,7 @@ const SCRIPT_SIGNALS: Readonly<Partial<Record<NarrativeNeuralTask, RegExp>>> = O
   coherence: /(?:但是|然而|与此同时|尽管如此|相反|随后|首先|接着|最后|また|しかし|その間|それにもかかわらず|その後|最後に|하지만|한편|그럼에도|동시에|이후|먼저|그다음|फिर|हालांकि|इसके बावजूद|इसके अलावा|इस बीच|बाद में|لكن|ومع ذلك|في المقابل|في الوقت نفسه|بعد ذلك|ثم|أخيرا|بالإضافة إلى ذلك|இருப்பினும்|இதற்கிடையில்|அதே நேரத்தில்|பின்னர்|முதலில்|nicméně|mezitím|poté|následně|přesto|nakonec|однак|проте|згодом|потім|водночас|তবে|অন্যদিকে|এদিকে|এরপর|তারপর|তবুও|অবশেষে|একই সময়ে|हालाँकि|दूसरी ओर|अंततः|ஆனால்|அதன்பிறகு|மறுபுறம்|இறுதியில்|ωστόσο|ενώ|παράλληλα|στη συνέχεια|έπειτα|αργότερα|τελικά|tuy nhiên|trong khi đó|mặt khác|sau đó|tiếp theo|cuối cùng|đồng thời|dù vậy)/iu,
 });
 
-const CAUSAL_NEGATION_BEFORE = /(?:\\b(?:not|never|no|without|hardly|didn['’]t|doesn['’]t|cannot|can['’]t|wasn['’]t|weren['’]t|isn['’]t|aren['’]t|no fue|no era|nunca|jamás|sin|não|nunca|jamais|sem|ne\\s+pas|ne\\s+jamais|pas|nicht|nie|kein(?:e|en|er|es)?|не|никогда|без|не\\s+было|没有|并非|不是|未|なかった|ではない|ない|아니|않았|없|नहीं|कभी नहीं|बिना|لم|لا|ليس|لم\\s+يكن|değil|hiç|yok|tidak|bukan|belum|ไม่|ไม่ได้|ไม่เคย|לא|אינו|אינה|לא\\s+היה)\\b(?:\\s+[\\p{L}\\p{M}’'-]+){0,3}\\s*)$/iu;
+const CAUSAL_NEGATION_BEFORE = /(?:not|never|no|without|hardly|didn['’]t|doesn['’]t|cannot|can['’]t|wasn['’]t|weren['’]t|isn['’]t|aren['’]t|no fue|no era|nunca|jamás|sin|não|jamais|sem|ne\s+pas|ne\s+jamais|pas|nicht|nie|kein(?:e|en|er|es)?|не|никогда|без|没有|并非|不是|未|なかった|ではない|ない|아니|않았|없|नहीं|कभी नहीं|बिना|لم|لا|ليس|değיל|hiç|yok|tidak|bukan|belum|ไม่|ไม่ได้|ไม่เคย|לא|אינו|אינה)(?:\s+[\p{L}\p{M}’'-]+){0,4}\s*$/iu;
 
 const CAUSAL_SCRIPT_NEGATION = /(?:不是|并非|没有|未曾|未|なかった|ではない|じゃない|ない|아니|않았|없|नहीं|कभी नहीं|बिना|لم|لا|ليس|لن|ما|לא|אינו|אינה|אינם|אינן|בלי|ไม่|ไม่ได้|ไม่เคย)/u;
 

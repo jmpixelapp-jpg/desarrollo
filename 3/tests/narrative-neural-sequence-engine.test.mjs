@@ -96,6 +96,11 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
   const mild=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:0.5}).exportArtifact();
   const strong=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:1}).exportArtifact();
   const maximum=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:2}).exportArtifact();
+  const taskSpecific=NarrativeNeuralSequenceEngine.train(imbalanced,{
+    ...base,
+    classLossWeightExponent:0.5,
+    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}
+  }).exportArtifact();
   assert.equal(mild.training.classLossWeightExponent,0.5);
   assert.equal(strong.training.classLossWeightExponent,1);
   assert.equal(maximum.training.classLossWeightExponent,2);
@@ -103,6 +108,14 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
     mild.training.classLossWeights["event:signal-present"]);
   assert.ok(maximum.training.classLossWeights["event:signal-present"]>
     strong.training.classLossWeights["event:signal-present"]);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.memory,2);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.causal,2);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.coherence,2);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.dialogue,0.5);
+  assert.ok(taskSpecific.training.classLossWeights["memory:signal-present"]>
+    mild.training.classLossWeights["memory:signal-present"]);
+  assert.equal(taskSpecific.training.classLossWeights["dialogue:signal-present"],
+    mild.training.classLossWeights["dialogue:signal-present"]);
   const majorityWeight=maximum.training.classLossWeights["event:signal-absent"];
   const minorityWeight=maximum.training.classLossWeights["event:signal-present"];
   assert.ok(minorityWeight/majorityWeight<=50+1e-9,
@@ -111,6 +124,12 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
     /classLossWeightExponent/u);
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:2.1}),
     /classLossWeightExponent/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{
+    ...base,classLossWeightExponentByTask:{unknown:1}
+  }),/tarea no admitida/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{
+    ...base,classLossWeightExponentByTask:{memory:2.1}
+  }),/entre 0 y 2/u);
 });
 
 test("evaluates holdout by task, language and variant without reusing training works",()=>{

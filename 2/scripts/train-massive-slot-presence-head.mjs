@@ -269,7 +269,7 @@ function calibrateSlotThresholds(data, model) {
       const positiveCount = rows.reduce((sum, row) => sum + Number(row.actual), 0);
       // Avoid overfitting rare locale-slot combinations; fall back to the
       // cross-locale validation threshold until at least 20 positives exist.
-      return positiveCount >= 20 ? selectF1Threshold(rows, global[slot]) : global[slot];
+      return positiveCount >= 20 ? selectFbetaThreshold(rows, global[slot]) : global[slot];
     });
     return [locale, thresholds];
   }));

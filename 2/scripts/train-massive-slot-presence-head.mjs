@@ -9,11 +9,11 @@
  */
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { mkdir, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
-import { extractCharacterFeatures, VOCAB_SIZE, FEATURE_LIMIT } from "./train-massive-intent-neural-head.mjs";
+import { extractCharacterFeatures, VOCAB_SIZE } from "./train-massive-intent-neural-head.mjs";
 import { LOCALE_TO_TARGET, MASSIVE_LICENSE } from "./acquire-massive-1.1-auxiliary.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));

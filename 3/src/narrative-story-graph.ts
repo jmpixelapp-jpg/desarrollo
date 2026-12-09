@@ -183,19 +183,19 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
   });
   characters.forEach((c, i) => {
     if (!nonempty(c.canonicalName) || !Array.isArray(c.aliases) ||
-        c.aliases.some(alias => !nonempty(alias))) {
+        c.aliases.some((alias: string) => !nonempty(alias))) {
       issues.push({ code: "CHARACTER_INVALID", path: "characters[" + i + "]", message: "Personaje o alias inválido." });
     }
   });
   events.forEach((event, i) => {
     const path = "events[" + i + "]";
     if (!segmentIds.has(event.segmentId) || !nonempty(event.description) ||
-        !Array.isArray(event.participantIds) || event.participantIds.some(id => !characterIds.has(id)) ||
+        !Array.isArray(event.participantIds) || event.participantIds.some((id: string) => !characterIds.has(id)) ||
         !Array.isArray(event.evidence) || event.evidence.length === 0 ||
         (event.storyTimeOrder !== undefined && !Number.isFinite(event.storyTimeOrder))) {
       issues.push({ code: "EVENT_INVALID", path, message: "Evento sin segmento, descripción, participantes, evidencia o tiempo válido." });
     }
-    event.evidence?.forEach((span, j) => evidenceValid(span, segmentMap, path + ".evidence[" + j + "]", issues));
+    event.evidence?.forEach((span: StoryEvidence, j: number) => evidenceValid(span, segmentMap, path + ".evidence[" + j + "]", issues));
   });
   references.forEach((reference, i) => {
     const targetExists = reference.targetKind === "character"
@@ -247,7 +247,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
   coherence.forEach((claim, i) => {
     if (!segmentIds.has(claim.segmentId) || !nonempty(claim.statement) ||
         !Array.isArray(claim.relatedEventIds) || claim.relatedEventIds.length === 0 ||
-        claim.relatedEventIds.some(id => !eventIds.has(id))) {
+        claim.relatedEventIds.some((id: string) => !eventIds.has(id))) {
       issues.push({ code: "COHERENCE_LINK_INVALID", path: "coherenceClaims[" + i + "]", message: "La afirmación de coherencia debe enlazar eventos existentes." });
     }
     evidenceValid(claim.evidence, segmentMap, "coherenceClaims[" + i + "].evidence", issues);

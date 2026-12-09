@@ -118,6 +118,29 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   };
 }
 
+
+
+let externalExamples = [];
+let externalDocuments = [];
+if (externalPackagePath) {
+  const privatePath = await resolvePrivateNarrativeCorpusFile(externalPackagePath, root);
+  const rows = parseJsonl(await readFile(privatePath, "utf8"), "Paquete externo");
+  externalExamples = [...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
+  if (externalExamples.some(item => item.provenance.split !== "train" || item.provenance.purpose !== "training")) {
+    throw new Error("El paquete externo generativo solo puede aportar ejemplos train-only.");
+  }
+  const seen = new Set();
+  for (const item of externalExamples) {
+    const key = item.provenance.sourceId + "|" + item.provenance.workId + "|" + sha256(item.text);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    externalDocuments.push({
+      text: item.text, language: item.language, variant: item.variant, split: "train",
+      documentId: item.provenance.workId, sourceId: item.provenance.sourceId
+    });
+  }
+}
+
 let multilingualClassicsRows = [];
 let multilingualClassicsReceipt = null;
 let multilingualClassicsDocuments = [];
@@ -157,27 +180,6 @@ if (multilingualClassicsPreparedPath || multilingualClassicsReportPath) {
       split: "train",
       documentId: item.documentId,
       sourceId: item.datasetId
-    });
-  }
-}
-
-let externalExamples = [];
-let externalDocuments = [];
-if (externalPackagePath) {
-  const privatePath = await resolvePrivateNarrativeCorpusFile(externalPackagePath, root);
-  const rows = parseJsonl(await readFile(privatePath, "utf8"), "Paquete externo");
-  externalExamples = [...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
-  if (externalExamples.some(item => item.provenance.split !== "train" || item.provenance.purpose !== "training")) {
-    throw new Error("El paquete externo generativo solo puede aportar ejemplos train-only.");
-  }
-  const seen = new Set();
-  for (const item of externalExamples) {
-    const key = item.provenance.sourceId + "|" + item.provenance.workId + "|" + sha256(item.text);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    externalDocuments.push({
-      text: item.text, language: item.language, variant: item.variant, split: "train",
-      documentId: item.provenance.workId, sourceId: item.provenance.sourceId
     });
   }
 }

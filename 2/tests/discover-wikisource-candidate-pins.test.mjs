@@ -198,14 +198,15 @@ test("rejects duplicate candidate ids and duplicate resolved pages", () => {
   );
 });
 
-test("queues the corrected Hebrew Bialik title for fresh exact pins without approving acquisition", async () => {
+test("does not requeue the exact Hebrew Bialik page already admitted to the approved manifest", async () => {
   const source = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
+  const manifestSource = await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8");
   const committed = JSON.parse(source);
-  const matches = committed.candidates.filter(candidate => candidate.candidateId === "he-bialik-al-hatzipor-1892");
-  assert.equal(matches.length, 1);
-  assert.equal(matches[0].baseLanguage, "he");
-  assert.equal(matches[0].pageTitle, "אל הציפור (ביאליק)");
-  assert.equal(matches[0].reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
-  assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
-  assert.match(matches[0].sourceWorkEvidenceUrl, /^https:\/\//u);
+  const manifest = JSON.parse(manifestSource);
+  assert.equal(committed.candidates.some(candidate => candidate.candidateId === "he-bialik-al-hatzipor-1892"), false);
+  const admitted = manifest.pages.filter(page => page.sourceEdition === "he" && page.pageTitle === "אל הציפור (ביאליק)");
+  assert.equal(admitted.length, 1);
+  assert.equal(Number.isSafeInteger(admitted[0].expectedPageId), true);
+  assert.equal(Number.isSafeInteger(admitted[0].expectedRevisionId), true);
+  assert.equal(admitted[0].rightsReview?.status, "approved");
 });

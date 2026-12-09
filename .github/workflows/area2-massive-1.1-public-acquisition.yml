@@ -15,9 +15,12 @@ on:
       - "2/tests/massive-base-language-metrics.test.mjs"
       - "2/scripts/train-massive-slot-presence-head.mjs"
       - "2/tests/massive-slot-presence-head.test.mjs"
+      - "2/docs/DATA_191_MASSIVE_LOCALE_THRESHOLD_CALIBRATION_2026-12-09.md"
+      - "2/docs/DATA_192_MASSIVE_PRECISION_WEIGHTED_SLOT_CALIBRATION_2026-12-09.md"
       - "2/data/external-training-sources/registry.json"
       - "2/docs/DATA_194_MASSIVE_REAL_NEURAL_TRAINING_2026-12-08.md"
-      - "2/docs/DATA_194_MASSIVE_REAL_NEURAL_TRAINING_2026-12-08.md"
+      - "2/docs/DATA_191_MASSIVE_LOCALE_THRESHOLD_CALIBRATION_2026-12-09.md"
+      - "2/docs/DATA_192_MASSIVE_PRECISION_WEIGHTED_SLOT_CALIBRATION_2026-12-09.md"
   pull_request:
     branches: [main]
     paths:

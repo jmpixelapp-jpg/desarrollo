@@ -38,3 +38,11 @@ La cobertura de fuente no equivale a comprensión lingüística. La comparación
 ## Credenciales
 
 La adquisición pública de Tatoeba y Wikisource no necesita claves. El workflow manual de Common Voice MDC también termina correctamente sin clave: muestra un aviso y omite el paso privado; la credencial solo se utiliza si el operador decide configurar ese flujo opcional.
+
+
+## Hallazgo de la primera integración de entrenamiento
+
+- La adquisición de Wikisource terminó correctamente: 35 páginas / 33 obras / 30 idiomas, con 3.211.655 bytes de texto preparado en staging privado. El origen devolvió respuestas HTTP 429 durante el lote; los reintentos configurados permitieron completar la adquisición.
+- El primer intento de entrenamiento se bloqueó por un contrato demasiado estricto del adaptador: exigía el campo `assurance` dentro de cada registro, pero el preparador mantiene la garantía de revisión asistida por IA en el manifiesto y conserva el objeto de revisión por página en cada registro.
+- Corrección: el adaptador ahora comprueba la garantía global del manifiesto y compara cada campo de revisión de la fila contra la evidencia de la página fijada. No se relaja la validación de licencias, pins, hash ni atribución.
+- El entrenamiento autoregresivo integrado debe repetirse; hasta que pase, las 35 páginas se cuentan como adquiridas/preparadas, no como entrenamiento completado.

@@ -30,6 +30,8 @@ export function prepareWikisourceNeuralTrainingDocuments({ rows, receipt, manife
     Number.isSafeInteger(receipt.languageCount), "el recibo de adquisición no coincide con los documentos.");
   invariant(plain(manifest) && manifest.schemaVersion === "1.0.0" &&
     manifest.datasetId === "wikimedia-wikisource" && typeof manifest.datasetVersion === "string" &&
+    manifest.reviewPolicy === "assistant-ai-evidence-review" &&
+    manifest.reviewAssurance === "assistant-ai-reviewed-not-human-or-legal-certification" &&
     Array.isArray(manifest.pages) && manifest.pages.length === rows.length,
     "el manifiesto de páginas fijadas no coincide con el lote preparado.");
   invariant(Array.isArray(expectedLanguages) && expectedLanguages.length === 30 &&
@@ -91,10 +93,15 @@ export function prepareWikisourceNeuralTrainingDocuments({ rows, receipt, manife
       "el documento " + (index + 1) + " no coincide con el manifiesto revisado.");
     invariant(row.workLicense === "public-domain" &&
       row.wikisource.workLicense === "public-domain" &&
-      row.wikisource.rightsReview?.reviewMethod === "assistant-ai-evidence-review" &&
-      row.wikisource.rightsReview?.reviewerReference === "assistant-ai" &&
-      row.wikisource.rightsReview?.confidence === "high" &&
-      row.wikisource.rightsReview?.assurance === "assistant-ai-reviewed-not-human-or-legal-certification" &&
+      row.wikisource.rightsReview?.status === page.rightsReview.status &&
+      row.wikisource.rightsReview?.reviewMethod === page.rightsReview.reviewMethod &&
+      row.wikisource.rightsReview?.reviewerReference === page.rightsReview.reviewerReference &&
+      row.wikisource.rightsReview?.confidence === page.rightsReview.confidence &&
+      row.wikisource.rightsReview?.jurisdiction === page.rightsReview.jurisdiction &&
+      row.wikisource.rightsReview?.reviewBasis === page.rightsReview.reviewBasis &&
+      row.wikisource.rightsReview?.evidenceUrl === page.rightsReview.evidenceUrl &&
+      row.wikisource.rightsReview?.evidenceReference === page.rightsReview.evidenceReference &&
+      row.wikisource.rightsReview?.reviewedAt === page.rightsReview.reviewedAt &&
       row.wikisource.workLicenseEvidenceUrl === page.workLicenseEvidenceUrl &&
       isHttps(row.wikisource.transcriptionLicenseEvidenceUrl),
       "el documento " + (index + 1) + " perdió la separación entre derechos de obra y revisión IA.");

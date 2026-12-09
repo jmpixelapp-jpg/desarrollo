@@ -28,7 +28,7 @@ function fixture() {
       text,textSha256:hash(text),
       wikisource:{sourceEdition:page.sourceEdition,pageId:page.expectedPageId,revisionId:page.expectedRevisionId,
         workLicense:"public-domain",transcriptionLicense:page.expectedTranscriptionLicenseId,
-        rightsReview:{reviewMethod:"assistant-ai-evidence-review",reviewerReference:"assistant-ai",confidence:"high",assurance:"assistant-ai-reviewed-not-human-or-legal-certification"},
+        rightsReview:page.rightsReview,
         workLicenseEvidenceUrl:page.workLicenseEvidenceUrl,
         transcriptionLicenseEvidenceUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
         reviewedSourcePin:{status:"exact-match",expectedPageId:page.expectedPageId,expectedRevisionId:page.expectedRevisionId,expectedTranscriptionLicenseId:page.expectedTranscriptionLicenseId}}
@@ -38,7 +38,7 @@ function fixture() {
   const receipt = {datasetId:"wikimedia-wikisource",datasetVersion:"seed-30",
     status:"prepared-external-candidates-not-independent-rights-certification",
     pagesPrepared:30,languageCount:30,byLanguage,licenseCounts:{"cc-by-sa-4.0":30}};
-  return {rows,receipt,manifest:{schemaVersion:"1.0.0",datasetId:"wikimedia-wikisource",datasetVersion:"seed-30",pages},expectedLanguages:languages};
+  return {rows,receipt,manifest:{schemaVersion:"1.0.0",datasetId:"wikimedia-wikisource",datasetVersion:"seed-30",reviewPolicy:"assistant-ai-evidence-review",reviewAssurance:"assistant-ai-reviewed-not-human-or-legal-certification",pages},expectedLanguages:languages};
 }
 test("adapts exact AI-rights-reviewed Wikisource revisions as train-only data for all 30 languages",()=>{
   const result=prepareWikisourceNeuralTrainingDocuments(fixture());

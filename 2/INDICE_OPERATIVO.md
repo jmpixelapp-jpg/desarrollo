@@ -446,3 +446,6 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 
 - DATA-222: la vía manual Common Voice MDC se ajusta para omitir la adquisición privada con aviso si falta MDC_API_KEY; no es una dependencia de CI ni del entrenamiento principal.
+
+
+- DATA-222 — hallazgo CI: adquisición Wikisource 35 páginas / 30 idiomas completada (3.211.655 bytes privados); primer entrenamiento rechazó por discrepancia en ubicación de la garantía de revisión IA. Adaptador corregido para comparar revisión por página con manifiesto y la repetición de entrenamiento queda pendiente.

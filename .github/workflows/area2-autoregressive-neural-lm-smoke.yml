@@ -1,4 +1,4 @@
-name: DATA-30 controlled neural corpus ablation — DATA-77 vs Tatoeba CC0 + Wikisource
+name: DATA-30 controlled neural corpus ablation — rights-aligned Wikisource adapter
 
 on:
   pull_request:
@@ -127,7 +127,7 @@ jobs:
           mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
           chmod 700 "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
           node 2/scripts/train-neural-character-language-model.mjs
-      - name: Verify controlled ablation, calibration, held-out evaluation and 30-language generation
+      - name: Verify rights-aligned Wikisource feed, controlled ablation, calibration and 30-language generation
         run: |
           REPORT_PATH="$RUNNER_TEMP/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";

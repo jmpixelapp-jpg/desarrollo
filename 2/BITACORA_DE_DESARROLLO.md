@@ -4034,3 +4034,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - DATA-222: el workflow manual de Common Voice MDC ahora trata MDC_API_KEY como opcional: si falta, informa y omite adquisición/subida; Tatoeba y Wikisource continúan siendo los corpus externos públicos del pipeline principal sin secretos.
+
+
+## 2026-12-09 — DATA-222: conciliación del contrato de revisión de derechos Wikisource
+
+- CI descargó y preparó 35 páginas / 33 obras / 30 idiomas base (3.211.655 bytes en staging privado). Hubo respuestas HTTP 429; los reintentos completaron el lote.
+- El primer entrenamiento se detuvo correctamente: el adaptador esperaba `rightsReview.assurance` dentro de cada fila, pero el contrato real ubica `reviewAssurance` en el manifiesto y entrega los campos de revisión por página en `wikisource.rightsReview`.
+- Corregido el adaptador para validar la garantía global y comparar estado, método, referencia, confianza, jurisdicción, base, evidencia y fecha de revisión contra el manifiesto. No se omiten checks de licencia, atribución, pins ni hash.
+- El siguiente CI repetirá entrenamiento y ablación; no se contabiliza aún Wikisource como entrenado.

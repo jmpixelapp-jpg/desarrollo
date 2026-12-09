@@ -155,6 +155,10 @@ export function validateHumanGoldStory(
             !isText(decision.rationale) || typeof decision.resolvedDisagreement !== "boolean") {
           issues.push({ code: "ADJUDICATION_INVALID", path: taskPath, message: "Adjudicación incompleta." });
         }
+        if (uniqueAnnotators.has(decision.adjudicatorId)) {
+          issues.push({ code: "ADJUDICATOR_NOT_INDEPENDENT", path: taskPath,
+            message: "La adjudicación debe realizarla una persona distinta de los anotadores del segmento." });
+        }
         validateEvidence(segment.text, decision.evidence, taskPath + ".finalEvidence", issues, decision.polarity !== "uncertain");
         if (independent.length >= 2) {
           const disagreement = independent.some(j => j.polarity !== independent[0]?.polarity);

@@ -151,7 +151,7 @@ for (const [archiveLanguage, pin] of Object.entries(MOT_ARCHIVES)) {
   const prepared = prepareMotArticleRecords(records, {
     archiveLanguage, archiveName: pin.name, archiveSha256, datasetVersion: "v1.11"
   });
-  const selected = prepared.documents.slice(0, ACCEPTED_PER_LANGUAGE);
+  const selected = prepared.documents\n    .sort((left, right) => sha256Buffer(archiveSha256 + "|" + left.documentId).localeCompare(sha256Buffer(archiveSha256 + "|" + right.documentId)))\n    .slice(0, ACCEPTED_PER_LANGUAGE);
   if (selected.length !== ACCEPTED_PER_LANGUAGE) {
     throw new Error("MOT yielded only " + selected.length + " accepted records for " + pin.language + "; expected " + ACCEPTED_PER_LANGUAGE + ".");
   }

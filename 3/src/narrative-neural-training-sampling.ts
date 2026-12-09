@@ -236,13 +236,14 @@ export function capNarrativeNeuralTrainingWeakNegatives(
 
 
 export interface NarrativeNeuralExternalWeakCapReport {
-  readonly method: "external-weak-labels-excluded-from-semantic-classifier-v1" | "external-weak-label-per-task-class-capped-to-project-support-v1";
+  readonly method: "external-weak-labels-excluded-from-semantic-classifier-v1" | "external-weak-label-per-task-class-locale-capped-to-project-support-v2";
   readonly semanticWeakLabelsEnabled: boolean;
   readonly externalTrainBefore: number;
   readonly externalTrainAfter: number;
   readonly externalTrainDropped: number;
   readonly externalNonTrainPreserved: number;
   readonly byTaskAndLabel: Readonly<Record<string, Readonly<{ referenceSupport: number; before: number; after: number }>>>;
+  readonly byTaskLabelLocale: Readonly<Record<string, Readonly<{ referenceSupport: number; before: number; after: number }>>>;
 }
 
 export interface NarrativeNeuralExternalWeakCapResult {
@@ -269,7 +270,7 @@ export function capExternalNarrativeWeakExamplesToProjectSupport(
   for (const row of projectRows) {
     if (row.provenance?.origin !== "project-original" ||
         row.provenance.split !== "train" || row.provenance.purpose !== "training") continue;
-    const key = row.task + ":" + row.label;
+    const key = row.task + ":" + row.label + ":" + row.language + "/" + row.variant;
     reference.set(key, (reference.get(key) ?? 0) + 1);
   }
   const externalTrain = externalRows.filter(row =>
@@ -280,23 +281,35 @@ export function capExternalNarrativeWeakExamplesToProjectSupport(
   for (const row of externalTrain) {
     invariant(row.provenance?.origin === "external-corpus",
       "El limitador externo solo acepta ejemplos de corpus externo en train.");
-    const key = row.task + ":" + row.label;
+    invariant(typeof row.language === "string" && typeof row.variant === "string",
+      "Cada etiqueta externa requiere idioma y variante exactos.");
+    const key = row.task + ":" + row.label + ":" + row.language + "/" + row.variant;
     const group = groups.get(key) ?? [];
     group.push(row);
     groups.set(key, group);
   }
   const retained: NarrativeNeuralExample[] = [];
-  const report: Record<string, { referenceSupport: number; before: number; after: number }> = {};
+  const byLocale: Record<string, { referenceSupport: number; before: number; after: number }> = {};
+  const byTaskAndLabel: Record<string, { referenceSupport: number; before: number; after: number }> = {};
   for (const [key, rows] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const referenceSupport = reference.get(key) ?? 0;
     const limit = options.allowWeakLabels === true ? Math.min(rows.length, referenceSupport) : 0;
-    const ranked = [...rows].sort((a, b) => {
-      const left = stableHash(key + ":" + a.language + "/" + a.variant + ":" + a.provenance.workId + ":" + a.id);
-      const right = stableHash(key + ":" + b.language + "/" + b.variant + ":" + b.provenance.workId + ":" + b.id);
-      return left - right || a.id.localeCompare(b.id);
-    });
-    retained.push(...ranked.slice(0, limit));
-    report[key] = Object.freeze({ referenceSupport, before: rows.length, after: limit });
+    const [task, label, locale] = [rows[0]!.task, rows[0]!.label, rows[0]!.language + "/" + rows[0]!.variant];
+    const localeQueue = createLocaleQueue(task, locale, rows);
+    const selected: NarrativeNeuralExample[] = [];
+    for (let index = 0; index < limit; index += 1) {
+      const next = localeQueue.take();
+      if (next) selected.push(next);
+    }
+    retained.push(...selected);
+    byLocale[key] = Object.freeze({ referenceSupport, before: rows.length, after: selected.length });
+    const summaryKey = task + ":" + label;
+    const summary = byTaskAndLabel[summaryKey] ?? { referenceSupport: 0, before: 0, after: 0 };
+    byTaskAndLabel[summaryKey] = {
+      referenceSupport: summary.referenceSupport + referenceSupport,
+      before: summary.before + rows.length,
+      after: summary.after + selected.length
+    };
   }
   const selectedIds = new Set(retained.map(row => row.id));
   const orderedTrain = externalTrain.filter(row => selectedIds.has(row.id));
@@ -305,14 +318,15 @@ export function capExternalNarrativeWeakExamplesToProjectSupport(
     examples: Object.freeze(examples),
     report: Object.freeze({
       method: options.allowWeakLabels === true
-        ? "external-weak-label-per-task-class-capped-to-project-support-v1" as const
+        ? "external-weak-label-per-task-class-locale-capped-to-project-support-v2" as const
         : "external-weak-labels-excluded-from-semantic-classifier-v1" as const,
       semanticWeakLabelsEnabled: options.allowWeakLabels === true,
       externalTrainBefore: externalTrain.length,
       externalTrainAfter: orderedTrain.length,
       externalTrainDropped: externalTrain.length - orderedTrain.length,
       externalNonTrainPreserved: externalNonTrain.length,
-      byTaskAndLabel: Object.freeze(report)
+      byTaskAndLabel: Object.freeze(Object.fromEntries(Object.entries(byTaskAndLabel).map(([key,value])=>[key,Object.freeze(value)]))),
+      byTaskLabelLocale: Object.freeze(byLocale)
     })
   });
 }

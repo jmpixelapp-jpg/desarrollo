@@ -126,3 +126,34 @@ test("preserves repeated punctuation and exact Unicode source offsets", () => {
     cursor = span.offset + span.text.length;
   }
 });
+
+
+test("limits negative-only external work/task groups so weak absence cues cannot swamp positives",()=>{
+  const examples=[];
+  for(let index=0;index<40;index++){
+    examples.push({
+      id:"negative-only:"+index,task:"memory",label:"signal-absent",
+      provenance:{workId:"negative-only-work"},
+      continuity:{sequenceIndex:0,sequenceOffset:index}
+    });
+    examples.push({
+      id:"rare-positive:"+index,task:"memory",label:"signal-absent",
+      provenance:{workId:"rare-positive-work"},
+      continuity:{sequenceIndex:0,sequenceOffset:index+100}
+    });
+  }
+  for(let index=0;index<3;index++){
+    examples.push({
+      id:"rare-positive:present:"+index,task:"memory",label:"signal-present",
+      provenance:{workId:"rare-positive-work"},
+      continuity:{sequenceIndex:0,sequenceOffset:index}
+    });
+  }
+  const selected=capExternalExamplesByWorkTask(examples,24);
+  const negativeOnly=selected.filter(x=>x.provenance.workId==="negative-only-work");
+  const rare=selected.filter(x=>x.provenance.workId==="rare-positive-work");
+  assert.equal(negativeOnly.length,4);
+  assert.equal(negativeOnly.every(x=>x.label==="signal-absent"),true);
+  assert.equal(rare.filter(x=>x.label==="signal-present").length,3);
+  assert.equal(rare.filter(x=>x.label==="signal-absent").length,21);
+});

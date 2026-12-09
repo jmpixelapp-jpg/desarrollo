@@ -1233,6 +1233,51 @@
       "productRuntimeIntake": false,
       "acquisitionMode": "pinned-public-codeload-archive-no-credentials",
       "importer": "scripts/prepare-rodracor-training-corpus.mjs"
+    },
+    {
+      "datasetId": "librivox-indonesia",
+      "datasetUrl": "https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia",
+      "use": "Indonesian public-domain transcript text only; auxiliary generative language-model training; train-only",
+      "status": "approved-cc0-train-only-pinned-source",
+      "license": "CC0-1.0",
+      "pinnedRevision": "5e44009",
+      "acquisitionAdapter": "scripts/prepare-librivox-indonesia-training-corpus.mjs",
+      "acquisitionMode": "download pinned metadata_train.csv.gz only; never download or retain audio",
+      "sourceLanguagePolicy": {
+        "acceptedSourceLanguageCode": "ind",
+        "codeSystem": "ISO-639-3",
+        "exactTargetBaseLanguage": "id",
+        "exactTargetTag": "id",
+        "mapping": "ISO-639-3 ind to ISO-639-1 id",
+        "excludedSourceLanguageCodes": [
+          "ace",
+          "ban",
+          "bug",
+          "min",
+          "jav",
+          "sun"
+        ],
+        "regionalVariantInference": false
+      },
+      "requires": [
+        "pinned Hugging Face repository revision and SHA-256 of downloaded metadata archive",
+        "retain only rows whose source language code is exactly ind",
+        "retain only public-domain LibriVox transcript text; never retain audio or reader identifiers",
+        "record exact target language id and keep source code ind in provenance",
+        "separate dataset-level CC0 license from the public-domain status of underlying LibriVox works",
+        "private JSONL staging and aggregate-only report",
+        "train-only use; no calibration, evaluation, narrative gold, owned-corpus admission or product-runtime intake"
+      ],
+      "restrictions": [
+        "never map Javanese, Sundanese, Balinese, Acehnese, Minangkabau or Buginese rows to Indonesian",
+        "never infer regional tags from this base-language subset",
+        "never retain reader identifiers, audio, or speaker metadata",
+        "dataset card documents incomplete curation and annotation details; not native-speaker gold or independently verified transcription quality",
+        "no independent jurisdiction-by-jurisdiction legal review is claimed"
+      ],
+      "privacyPolicy": "audio and reader identifiers excluded; no speaker identification",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
     }
   ],
   "storage": {

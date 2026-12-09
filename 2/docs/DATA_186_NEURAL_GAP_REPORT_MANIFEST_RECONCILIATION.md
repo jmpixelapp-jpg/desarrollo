@@ -1,0 +1,39 @@
+# DATA-186 — conciliación de manifiestos del informe de brechas neuronales
+
+**Fecha:** 2026-12-09  
+**Área:** 2 — DATA-30 / alimentación y evaluación del motor neuronal  
+**Rama de trabajo:** `codex/data30-neural-gap-report-integrity-20261209`  
+**Estado:** implementación y pruebas añadidas; CI pendiente.
+
+## Problema corregido
+
+El informe `report-neural-training-gaps.mjs` consumía el desglose granular por tarea, idioma, variante, etiqueta y partición, pero no comprobaba que ese desglose coincidiera con los agregados del manifiesto (`total`, `byTask`, `byLanguage`, `byVariant` y `bySplit`). Un manifiesto desactualizado o inconsistente podía producir prioridades de adquisición incorrectas sin que el informe detectara el problema.
+
+## Cambio implementado
+
+- Suma los ejemplos del desglose granular y exige igualdad con `counts.total`.
+- Reconstruye los contadores por tarea, idioma base, tag exacto y partición.
+- Compara claves y valores de cada agregado; rechaza claves faltantes, adicionales, inválidas o con valores divergentes.
+- Añade `manifestIntegrity.aggregateCountsReconciled` y `examplesReconciled` al informe resultante.
+- No lee ni publica texto fuente, IDs, URLs ni hashes de documentos.
+
+## Regresiones añadidas
+
+`tests/neural-training-gap-report.test.mjs` cubre:
+1. Manifiesto coherente para catálogo de 30 idiomas y 97 pares exactos.
+2. Total distinto de la suma granular.
+3. Agregado por tarea inconsistente.
+4. Agregado por partición inconsistente.
+
+La suite de carpeta 2 descubre automáticamente los archivos `.test.mjs` nuevos.
+
+## Validación y límites
+
+- Escritura del cambio y del archivo de pruebas confirmada en la rama indicada.
+- **No se declara aún que las pruebas hayan pasado:** se requiere el resultado del workflow de CI asociado a la rama/PR.
+- Esta corrección valida coherencia de los contadores de cobertura. No adquiere corpus, no entrena pesos neuronales, no acredita competencia lingüística ni modifica G-DATA-30/G-EXTRACT-30.
+- No se modificó `main` ni ninguna rama de colaboradores.
+
+## Siguiente paso
+
+Esperar el CI de esta rama; corregir cualquier regresión antes de solicitar integración. Después, ejecutar el informe con un manifiesto real generado por `validate-neural-training-feed.mjs` y conservar su estado de brechas por los 97 tags y ocho tareas.

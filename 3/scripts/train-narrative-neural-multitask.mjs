@@ -87,8 +87,12 @@ const outputDir=externalExamples.length || humanGoldExamples.length || process.e
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
+// Explicitly train on rights-reviewed external narrative cues as WEAK supervision.
+ // The sampler caps each task/class/exact-locale to the project-original support
+ // and round-robins across independent works. Calibration/test remain untouched;
+ // weak labels are never promoted to human gold.
 const externalWeakCap=capExternalNarrativeWeakExamplesToProjectSupport(
-  externalExamples,projectExamples
+  externalExamples,projectExamples,{allowWeakLabels:true}
 );
 const classifierExternalExamples=externalWeakCap.examples;
 const examples=[...projectExamples,...classifierExternalExamples,...humanGoldExamples];

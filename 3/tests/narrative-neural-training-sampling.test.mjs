@@ -196,3 +196,23 @@ test("drops weak negatives from an exact locale with no positive support",()=>{
   assert.equal(result.report.byTaskAndLocale["memory:es/es-ES"].negativesDropped,2);
   assert.equal(result.report.byTaskAndLocale["memory:en/en-US"].after.present,1);
 });
+
+
+test("caps external weak labels by exact locale support and never transfers another locale's budget",()=>{
+  const project=[
+    example({id:"project-es-positive",task:"causal",label:"signal-present",language:"es",variant:"es-ES"}),
+    example({id:"project-es-negative",task:"causal",label:"signal-absent",language:"es",variant:"es-ES"})
+  ];
+  const external=[];
+  for(const [language,variant] of [["en","en-US"],["es","es-ES"]]){
+    for(let i=0;i<4;i++){
+      const base=example({id:"external-"+language+"-"+i,task:"causal",label:"signal-present",language,variant,workId:language+"-work-"+i});
+      external.push({...base,provenance:{...base.provenance,origin:"external-corpus",sourceId:"wikisource"}});
+    }
+  }
+  const result=capExternalNarrativeWeakExamplesToProjectSupport(external,project,{allowWeakLabels:true});
+  assert.equal(result.report.externalTrainAfter,1);
+  assert.equal(result.report.byTaskLabelLocale["causal:signal-present:en/en-US"].after,0);
+  assert.equal(result.report.byTaskLabelLocale["causal:signal-present:es/es-ES"].after,1);
+  assert.ok(result.examples.every(row=>row.language==="es"&&row.variant==="es-ES"));
+});

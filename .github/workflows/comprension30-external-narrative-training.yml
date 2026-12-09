@@ -229,9 +229,9 @@ jobs:
 
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
-        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
         env:
-          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
           COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
@@ -245,7 +245,10 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
           if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
               report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
-              report.externalTrainingExamples <= 0 || report.externalUniqueTextDocuments <= 0 ||
+              report.tatoebaTrainingDocuments <= 0 || report.tatoebaLanguageCount <= 0 ||
+              report.trainingSourceCoverage?.total?.documents !== report.trainingDocuments ||
+              report.trainingSourceCoverage?.bySource?.['tatoeba-cc0']?.documents !== report.tatoebaTrainingDocuments ||
+              report.trainingSourceCoverage?.bySource?.['AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS']?.documents !== report.projectOriginalTrainingDocuments ||
               report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
               report.tatoebaDatasetVersion !== "2026-12-08" || report.tatoebaLicense !== "CC0-1.0" ||
               report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||

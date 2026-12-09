@@ -58,6 +58,8 @@ export interface NarrativeNeuralConfig {
   readonly epochs?: number;
   readonly learningRate?: number;
   readonly seed?: number;
+  /** Equalizes task and class contribution to shared-encoder gradients. */
+  readonly balanceTaskAndClassLoss?: boolean;
 }
 
 export interface NarrativeNeuralPrediction {
@@ -77,6 +79,7 @@ export interface NarrativeNeuralTrainingReport {
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
+  readonly lossWeighting: "equal-task-equal-class-v1" | "unweighted-v1";
   readonly trainingAccuracy: number;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -386,6 +389,24 @@ export class NarrativeNeuralEngine {
     }
     for (const [task, labels] of taskLabels) invariant(labels.size >= 2,
       "La tarea " + task + " requiere al menos dos clases para aprender.");
+    const balanceTaskAndClassLoss = config.balanceTaskAndClassLoss !== false;
+    const taskCounts = new Map<string, number>();
+    const classCounts = new Map<string, number>();
+    for (const example of examples) {
+      taskCounts.set(example.task, (taskCounts.get(example.task) ?? 0) + 1);
+      const key = example.task + ":" + example.label;
+      classCounts.set(key, (classCounts.get(key) ?? 0) + 1);
+    }
+    const taskCount = taskCounts.size;
+    const classCountByTask = new Map<string, number>();
+    for (const [task, labels] of taskLabels) classCountByTask.set(task, labels.size);
+    const sampleWeights = examples.map(example => {
+      if (!balanceTaskAndClassLoss) return 1;
+      const taskSupport = taskCounts.get(example.task)!;
+      const classesInTask = classCountByTask.get(example.task)!;
+      const classSupport = classCounts.get(example.task + ":" + example.label)!;
+      return examples.length / (taskCount * taskSupport * classesInTask * classSupport);
+    });
     const rng = randomGenerator(seed);
     const encoderWeights = Array.from({ length: hiddenSize }, () =>
       Array.from({ length: inputSize }, () => (rng() * 2 - 1) * Math.sqrt(2 / inputSize)));
@@ -414,8 +435,10 @@ export class NarrativeNeuralEngine {
           row.reduce((sum, value, i) => sum + value * hidden[i]!, head.outputBias[index]!));
         const probabilities = softmax(logits);
         const target = head.labels.indexOf(example.label);
-        loss -= Math.log(Math.max(probabilities[target]!, 1e-12));
-        const outputDelta = probabilities.map((value, index) => value - (index === target ? 1 : 0));
+        const sampleWeight = sampleWeights[sampleIndex]!;
+        loss -= sampleWeight * Math.log(Math.max(probabilities[target]!, 1e-12));
+        const outputDelta = probabilities.map((value, index) =>
+          (value - (index === target ? 1 : 0)) * sampleWeight);
         const hiddenDelta = new Array<number>(hiddenSize).fill(0);
         for (let out = 0; out < head.labels.length; out += 1) {
           for (let h = 0; h < hiddenSize; h += 1) {
@@ -459,6 +482,7 @@ export class NarrativeNeuralEngine {
     const report: NarrativeNeuralTrainingReport = {
       architecture: NARRATIVE_NEURAL_ARCHITECTURE, modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION,
       examplesSeen: examples.length, taskCounts, labelCounts, epochs, finalTrainingLoss: finalLoss,
+      lossWeighting: balanceTaskAndClassLoss ? "equal-task-equal-class-v1" : "unweighted-v1",
       trainingAccuracy: correct / examples.length,
       languages: [...new Set(examples.map(item => item.language))].sort(),
       variants: [...new Set(examples.map(item => item.variant))].sort(),

@@ -37,6 +37,11 @@ async function loadRightsReviewedExternalPackage(filename){
       workCount:works.size,
       examplesBySplit:bySplit,
       examplesByTask:byTask,
+      examplesByTaskAndLabel:accepted.reduce((counts,item)=>{
+        const key=item.task+":"+item.label;
+        counts[key]=(counts[key]??0)+1;
+        return counts;
+      },{}),
       rawTextPublished:false,
       limitations:["El paquete se lee desde almacenamiento privado fuera del repositorio; no se copia al árbol del proyecto.","Las etiquetas externas conservan su procedencia y no se consideran gold humano."]
     }
@@ -228,6 +233,11 @@ const report={
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
+  externalExamplesByTaskAndLabel:externalExamples.reduce((counts,x)=>{
+    const key=x.task+":"+x.label;
+    counts[key]=(counts[key]??0)+1;
+    return counts;
+  },{}),
   externalExamplesBySplit:externalExamples.reduce((counts,x)=>{counts[x.provenance.split]=(counts[x.provenance.split]??0)+1;return counts;},{}),
   externalExamplesByLanguageVariant:externalLanguageVariantCounts,
   externalExamplesByTaskLanguageVariant:externalTaskLanguageVariantCounts,

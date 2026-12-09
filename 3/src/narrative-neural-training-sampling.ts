@@ -16,7 +16,7 @@ export interface NarrativeNeuralTrainingNegativeCapTaskReport {
 }
 
 export interface NarrativeNeuralTrainingNegativeCapReport {
-  readonly method: "deterministic-task-locale-work-round-robin-3-to-1-v1";
+  readonly method: "deterministic-task-locale-work-positive-supported-3-to-1-v2";
   readonly scope: "train-only";
   readonly maxAbsentPerPresent: number;
   readonly totalExamplesBefore: number;
@@ -25,6 +25,7 @@ export interface NarrativeNeuralTrainingNegativeCapReport {
   readonly positiveExamplesPreserved: true;
   readonly calibrationAndTestUnchanged: true;
   readonly byTask: Readonly<Record<string, NarrativeNeuralTrainingNegativeCapTaskReport>>;
+  readonly byTaskAndLocale: Readonly<Record<string, Readonly<{ before: NarrativeNeuralTrainingLabelCounts; after: NarrativeNeuralTrainingLabelCounts; negativesDropped: number }>>>;
 }
 
 export interface NarrativeNeuralTrainingNegativeCapResult {
@@ -150,6 +151,11 @@ export function capNarrativeNeuralTrainingWeakNegatives(
 
   const retainedIds = new Set<string>();
   const reportByTask: Record<string, NarrativeNeuralTrainingNegativeCapTaskReport> = {};
+  const reportByTaskAndLocale: Record<string, {
+    before: NarrativeNeuralTrainingLabelCounts;
+    after: NarrativeNeuralTrainingLabelCounts;
+    negativesDropped: number;
+  }> = {};
   let totalNegativesDropped = 0;
 
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
@@ -158,39 +164,41 @@ export function capNarrativeNeuralTrainingWeakNegatives(
     const absent = taskRows.filter(row => row.label === "signal-absent");
     for (const row of present) retainedIds.add(row.id);
 
-    const negativeLimit = present.length === 0
-      ? absent.length
-      : Math.min(absent.length, present.length * maximumAbsentPerPresent);
-    const selectedAbsent: NarrativeNeuralExample[] = [];
-
-    if (negativeLimit === absent.length) {
-      selectedAbsent.push(...absent);
-    } else if (negativeLimit > 0) {
-      const byLocale = new Map<string, NarrativeNeuralExample[]>();
-      for (const row of absent) {
-        const locale = row.language + "/" + row.variant;
-        const group = byLocale.get(locale) ?? [];
-        group.push(row);
-        byLocale.set(locale, group);
-      }
-      const localeQueues = [...byLocale.entries()]
-        .map(([locale, localeRows]) => createLocaleQueue(task, locale, localeRows))
-        .sort((a, b) => stableOrder(a.locale, b.locale, task + ":locale"));
-      while (selectedAbsent.length < negativeLimit) {
-        let progressed = false;
-        for (const locale of localeQueues) {
-          if (selectedAbsent.length >= negativeLimit) break;
-          const next = locale.take();
-          if (next) {
-            selectedAbsent.push(next);
-            retainedIds.add(next.id);
-            progressed = true;
-          }
-        }
-        if (!progressed) break;
-      }
+    const byLocale = new Map<string, NarrativeNeuralExample[]>();
+    for (const row of taskRows) {
+      const locale = row.language + "/" + row.variant;
+      const group = byLocale.get(locale) ?? [];
+      group.push(row);
+      byLocale.set(locale, group);
     }
-    for (const row of selectedAbsent) retainedIds.add(row.id);
+    const selectedAbsent: NarrativeNeuralExample[] = [];
+    for (const [locale, localeRows] of [...byLocale.entries()]
+      .sort(([a], [b]) => stableOrder(a, b, task + ":locale"))) {
+      const localePresent = localeRows.filter(row => row.label === "signal-present");
+      const localeAbsent = localeRows.filter(row => row.label === "signal-absent");
+      // A task with no positive support anywhere cannot be learned yet; retain
+      // its negatives so the downstream two-class readiness gate fails loudly.
+      // Once a task has positives, discard negatives from locales with no
+      // positive evidence instead of teaching the model that the locale itself
+      // implies absence.
+      const localeLimit = present.length === 0
+        ? localeAbsent.length
+        : Math.min(localeAbsent.length, localePresent.length * maximumAbsentPerPresent);
+      const queue = createLocaleQueue(task, locale, localeAbsent);
+      const selectedLocaleAbsent: NarrativeNeuralExample[] = [];
+      for (let index = 0; index < localeLimit; index += 1) {
+        const next = queue.take();
+        if (!next) break;
+        selectedLocaleAbsent.push(next);
+        selectedAbsent.push(next);
+        retainedIds.add(next.id);
+      }
+      reportByTaskAndLocale[task + ":" + locale] = Object.freeze({
+        before: countLabels(localeRows),
+        after: Object.freeze({ present: localePresent.length, absent: selectedLocaleAbsent.length }),
+        negativesDropped: localeAbsent.length - selectedLocaleAbsent.length
+      });
+    }
 
     const after = Object.freeze({ present: present.length, absent: selectedAbsent.length });
     invariant(after.present === present.length,
@@ -211,7 +219,7 @@ export function capNarrativeNeuralTrainingWeakNegatives(
   invariant(selected.length === rows.length - totalNegativesDropped,
     "El total seleccionado no coincide con los negativos eliminados.");
   const report: NarrativeNeuralTrainingNegativeCapReport = Object.freeze({
-    method: "deterministic-task-locale-work-round-robin-3-to-1-v1",
+    method: "deterministic-task-locale-work-positive-supported-3-to-1-v2",
     scope: "train-only",
     maxAbsentPerPresent: maximumAbsentPerPresent,
     totalExamplesBefore: rows.length,

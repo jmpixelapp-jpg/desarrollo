@@ -157,7 +157,7 @@ export const NARRATIVE_CAUSAL_MARKERS: Readonly<Record<Language, readonly string
  uk:Object.freeze(["тому що","тому","отже","у результаті","через"]),
  ro:Object.freeze(["deoarece","prin urmare","așadar","ca rezultat","din cauza"]),
  cs:Object.freeze(["protože","proto","tedy","v důsledku","kvůli"]),
- th:Object.freeze(["เพราะ","ดังนั้น","จึง","ผล შედეგად","เนื่องจาก"]),
+ th:Object.freeze(["เพราะ","ดังนั้น","จึง","ผลลัพธ์","เนื่องจาก"]),
  da:Object.freeze(["fordi","derfor","følgelig","som følge","på grund af"]),
  no:Object.freeze(["fordi","derfor","følgelig","som følge","på grunn av"]),
  ta:Object.freeze(["ஏனெனில்","எனவே","அதனால்","இதன் விளைவாக","காரணமாக"])

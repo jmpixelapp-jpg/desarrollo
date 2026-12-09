@@ -24,8 +24,9 @@ const ACCEPTED_PER_LANGUAGE = 96;
 const MAX_JSON_BYTES = 2 * 1024 * 1024;
 
 function assertPrivateRoot() {
+  const relativePath = relative(REPO_ROOT, ROOT);
   if (!isAbsolute(ROOT_INPUT) || ROOT === REPO_ROOT ||
-      relative(REPO_ROOT, ROOT) !== ".." && !relative(REPO_ROOT, ROOT).startsWith(".." + sep) && !relative(REPO_ROOT, ROOT).startsWith(".." + sep)) {
+      (relativePath !== ".." && !relativePath.startsWith(".." + sep))) {
     throw new Error("DATA-226: private MOT staging must be an absolute path outside the repository.");
   }
 }

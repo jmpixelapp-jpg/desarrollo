@@ -480,7 +480,9 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       "Los marcadores condicionales explícitos vuelven hipotéticos los predicados de la oración completa; todavía no se delimita el alcance de la subordinada ni se interpreta el modo verbal.",
       "Los marcadores léxicos de posibilidad clasifican los predicados de la oración como modales/no confirmados; no se determina el alcance del modal ni se distingue posibilidad epistémica, capacidad, permiso o cortesía.",
       "El signo final de interrogación identifica una oración interrogativa, no su tipo, presuposiciones ni si contiene una pregunta retórica; el predicado no se trata como hecho afirmado.",
-      "Los marcadores causales solo identifican conectores explícitos: no determinan causa, efecto, alcance ni causalidad contrafactual.",\n      "Los marcadores de memoria solo detectan menciones explícitas de recuerdo u olvido: no enlazan por sí solos al personaje con el hecho recordado.",\n      "Las señales son candidatas explicables, no hechos narrativos confirmados; causalidad, cronología y contradicción requieren evidencia adicional."
+      "Los marcadores causales solo identifican conectores explícitos: no determinan causa, efecto, alcance ni causalidad contrafactual.",
+      "Los marcadores de memoria solo detectan menciones explícitas de recuerdo u olvido: no enlazan por sí solos al personaje con el hecho recordado.",
+      "Las señales son candidatas explicables, no hechos narrativos confirmados; causalidad, cronología y contradicción requieren evidencia adicional."
     ])
   };
 }

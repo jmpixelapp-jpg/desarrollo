@@ -220,11 +220,11 @@ test("filters short mixed-source fragments and reports exclusions without hiding
 
 test("balances the neural sample budget across external corpus sources within each exact locale", () => {
   const documents = [
-    ...Array.from({ length: 20 }, (_, index) => ({
+    ...Array.from({ length: 50 }, (_, index) => ({
       text: "sentence from Tatoeba source " + index,
       language: "en", variant: "en", split: "train", sampleLimit: 1, sourceId: "tatoeba-cc0"
     })),
-    ...Array.from({ length: 20 }, (_, index) => ({
+    ...Array.from({ length: 50 }, (_, index) => ({
       text: "utterance from MASSIVE source " + index,
       language: "en", variant: "en", split: "train", sampleLimit: 1, sourceId: "amazon-massive"
     }))

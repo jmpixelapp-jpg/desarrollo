@@ -29,7 +29,7 @@ El workflow completó con éxito adquisición, entrenamiento de cuatro candidato
 - Wikisource: 3.360 muestras, procedentes de las 35 obras adquiridas.
 - Tatoeba CC0: 1.985 muestras.
 
-Total: 24.000 muestras de entrenamiento. Se incorporaron 419.945 documentos candidatos antes del muestreo (1.940 propios + 86.954 Tatoeba + 332.499 MASSIVE + 35 Wikisource; el informe de entrenamiento indica 419.945 documentos por su conteo final de entrada).
+Total: 24.000 muestras de entrenamiento. Se incorporaron 419.945 documentos candidatos antes del muestreo (457 documentos propios de entrenamiento + 86.954 Tatoeba + 332.499 MASSIVE + 35 Wikisource = 419.945).
 
 El candidato seleccionado fue `multilingual-balanced-long-context-v0.4`. En la evaluación retenida: 5.000 muestras, cross-entropy 3,9944, perplexity 54,29 y exactitud de siguiente carácter 16,66 %. Se realizaron 30 comprobaciones de generación, una por idioma base. La calibración cubrió 30 idiomas y 97 variantes.
 

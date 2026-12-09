@@ -4,7 +4,7 @@
 **Área:** 2 — DATA-30 / pipeline COMPRENSIÓN-30  
 **Rama:** `data30/wikisource-turkish-intake-20261208`  
 **Estado:** manifiestos, workflow y prueba añadidos; ejecución de adquisición/entrenamiento y CI pendientes.
-**Snapshot:** `2026-12-08-multilingual-wikisource-32-pages-30-languages`.
+**Snapshot:** `2026-12-08-multilingual-wikisource-36-pages-30-languages-34-works`.
 
 ## Objetivo y brecha
 
@@ -44,8 +44,18 @@ La revisión queda registrada como `assistant-ai-evidence-review`, con confianza
 1. Añadida la página revisada al manifiesto de adquisición con pin exacto y revisión de derechos.
 2. Añadida la entrada correspondiente al catálogo de candidatos, con procedencia, fechas y alcance lingüístico.
 3. Workflow COMPRENSIÓN-30 ampliado de 29 a 30 páginas y de 27 a 28 idiomas base.
-4. Controles de conciliación actualizados: 31 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0; 31 registros de secuencia y 29 obras.
+4. Controles de conciliación actualizados: 35 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0; 31 registros de secuencia y 29 obras.
 5. Pruebas unitarias nuevas para verificar los tres pins, sus licencias y las advertencias de alcance lingüístico.
+
+## DATA-216: cuatro obras independientes adicionales
+
+La revisión de la cola de descubrimiento confirmó cuatro páginas nuevas que no estaban en el manifiesto:
+- Chino: `西遊記`, Wu Cheng'en, pageId 305 / revisionId 7905272.
+- Japonés: `羅生門`, Ryūnosuke Akutagawa, pageId 10055 / revisionId 146965.
+- Hebreo: `אל הציפור`, Hayim Nahman Bialik, pageId 1700460 / revisionId 2708765.
+- Tailandés: `นิราศเมืองแกลง`, Sunthorn Phu, pageId 15280 / revisionId 227074.
+
+Cada obra tiene revisión asistida por IA para dominio público en Brasil y conserva por separado la licencia CC BY-SA 4.0 de la transcripción. La fecha de muerte de Wu Cheng'en es aproximada y se documenta como tal; la revisión no es certificación jurídica ni revisión humana independiente. El lote pasa de 32 a 36 páginas y de 30 a 34 obras, manteniendo los 30 idiomas base. El workflow fija el snapshot `2026-12-08-multilingual-wikisource-36-pages-30-languages-34-works`.
 
 ## Línea base neuronal anterior a la nueva adquisición
 
@@ -63,7 +73,7 @@ El patrón confirma que el accuracy global es engañoso por desbalance de etique
 
 ## Resultado esperado tras ejecutar el workflow
 
-- 32 páginas Wikisource, 30 idiomas base y 30 obras independientes.
+- 36 páginas Wikisource, 30 idiomas base y 34 obras independientes.
 - Los 30 registros permanecen en `train`; ninguna fuente externa entra en calibration/test.
 - El motor neuronal se entrena nuevamente con DATA-77, Tatoeba CC0 y el paquete externo rights-reviewed.
 - Se comparan loss, métricas por tarea/idioma/variante y cobertura efectiva. No se atribuye mejora hasta observar el nuevo reporte.

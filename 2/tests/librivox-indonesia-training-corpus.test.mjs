@@ -41,7 +41,7 @@ test("prepares only explicit Indonesian ISO-639-3 rows as exact id/id train-only
 
 test("rejects source paths that cannot be tied to the Indonesian subset", async () => {
   const targets = await catalog();
-  const bad = csv.replace("indonesian/book/title_0001.mp3", "other/book/title_0001.mp3");
+  const bad = csv.replaceAll("indonesian/book/", "other/book/");
   assert.throws(() => prepareLibriVoxIndonesiaRecords(bad, targets, SHA), /ningún registro indonesio/u);
 });
 

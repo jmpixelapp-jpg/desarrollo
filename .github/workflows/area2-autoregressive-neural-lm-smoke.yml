@@ -1,4 +1,4 @@
-name: DATA-30 controlled neural corpus ablation — rights-aligned Wikisource adapter
+name: DATA-30 controlled neural corpus ablation — Wikisource nested work-license schema fix
 
 on:
   pull_request:

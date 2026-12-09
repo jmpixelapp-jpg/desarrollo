@@ -91,17 +91,17 @@ export function prepareWikisourceNeuralTrainingDocuments({ rows, receipt, manife
       page.expectedTranscriptionLicenseId === row.license &&
       page.title === row.title && page.creator === row.creator,
       "el documento " + (index + 1) + " no coincide con el manifiesto revisado.");
-    invariant(row.workLicense === "public-domain" &&
-      row.wikisource.workLicense === "public-domain" &&
+    invariant(row.wikisource.workLicense === "public-domain" &&
       row.wikisource.rightsReview?.status === page.rightsReview.status &&
       row.wikisource.rightsReview?.reviewMethod === page.rightsReview.reviewMethod &&
       row.wikisource.rightsReview?.reviewerReference === page.rightsReview.reviewerReference &&
       row.wikisource.rightsReview?.confidence === page.rightsReview.confidence &&
-      row.wikisource.rightsReview?.jurisdiction === page.rightsReview.jurisdiction &&
-      row.wikisource.rightsReview?.reviewBasis === page.rightsReview.reviewBasis &&
+      row.wikisource.rightsReview?.jurisdiction === page.rightsReview.jurisdiction.trim() &&
+      row.wikisource.rightsReview?.reviewBasis === page.rightsReview.reviewBasis.trim() &&
       row.wikisource.rightsReview?.evidenceUrl === page.rightsReview.evidenceUrl &&
-      row.wikisource.rightsReview?.evidenceReference === page.rightsReview.evidenceReference &&
+      row.wikisource.rightsReview?.evidenceReference === page.rightsReview.evidenceReference.trim() &&
       row.wikisource.rightsReview?.reviewedAt === page.rightsReview.reviewedAt &&
+      row.wikisource.rightsReview?.assurance === manifest.reviewAssurance &&
       row.wikisource.workLicenseEvidenceUrl === page.workLicenseEvidenceUrl &&
       isHttps(row.wikisource.transcriptionLicenseEvidenceUrl),
       "el documento " + (index + 1) + " perdió la separación entre derechos de obra y revisión IA.");

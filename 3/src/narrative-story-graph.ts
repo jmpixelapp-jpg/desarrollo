@@ -172,9 +172,9 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
   addUniqueIds(temporal, "temporalBefore", issues);
   addUniqueIds(causal, "causal", issues);
   addUniqueIds(coherence, "coherenceClaims", issues);
-  const segmentMap = new Map(segments.filter(s => segmentIds.has(s.id)).map(s => [s.id, s]));
-  const characterMap = new Map(characters.filter(c => characterIds.has(c.id)).map(c => [c.id, c]));
-  const eventMap = new Map(events.filter(e => eventIds.has(e.id)).map(e => [e.id, e]));
+  const segmentMap = new Map<string, StorySegment>(segments.filter(s => segmentIds.has(s.id)).map(s => [s.id, s] as const));
+  const characterMap = new Map<string, StoryCharacter>(characters.filter(c => characterIds.has(c.id)).map(c => [c.id, c] as const));
+  const eventMap = new Map<string, StoryEvent>(events.filter(e => eventIds.has(e.id)).map(e => [e.id, e] as const));
 
   segments.forEach((s, i) => {
     if (!nonempty(s.text) || !Number.isSafeInteger(s.sequenceIndex) || s.sequenceIndex < 0) {

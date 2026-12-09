@@ -4045,3 +4045,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Ajuste de velocidad CI: el workflow autoregresivo cancela ejecuciones obsoletas del mismo PR al llegar un commit nuevo, para no consumir varios lotes de descarga pública con un adaptador ya corregido.
+
+
+## 2026-12-09 — DATA-223: entrenamiento externo y ablación completados
+
+- La repetición corregida pasó: 86.954 Tatoeba CC0 + 35 Wikisource (34 CC BY-SA 4.0, 1 CC BY-SA 3.0) + 457 documentos propios = 87.446 documentos train-only.
+- Comparación controlada sobre los mismos 5.000 ejemplos reservados: cross-entropy 4,17451 → 3,92408; perplejidad 65,0080 → 50,6065; exactitud siguiente carácter 16,82 % → 20,78 % (+3,96 pp). El conteo de objetivos desconocidos subió 153 → 254 y queda como deuda técnica.
+- La calibración eligió baseline-v0.2; el candidato expanded-vocabulary-context-v0.3 no ganó en macro cross-entropy. Se prioriza el resultado medido y no el tamaño de vocabulario.
+- Entrenamiento, evaluación de 30 idiomas/97 variantes, generación mecánica 30/30 y limpieza de staging concluyeron. La integración entre áreas 2 y 3 también pasó.
+- No se declara comprensión, fluidez ni producción: humanGold=false y productionEligible=false.
+- Ficha: docs/DATA_223_EXTERNAL_CORPUS_CONTROLLED_ABLATION_2026-12-09.md.

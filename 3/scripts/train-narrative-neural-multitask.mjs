@@ -10,6 +10,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { capNarrativeNeuralTrainingWeakNegatives } from "../dist/narrative-neural-training-sampling.js";
+import { measureNarrativeNeuralExactLocaleCoverage } from "../dist/narrative-neural-exact-locale-coverage.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
@@ -140,6 +141,12 @@ for(const example of externalExamples){
   }
 }
 const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
+const trainingExactLocaleCoverage=measureNarrativeNeuralExactLocaleCoverage(training,TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+const calibrationExactLocaleCoverage=measureNarrativeNeuralExactLocaleCoverage(calibration,TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+const evaluationExactLocaleCoverage=measureNarrativeNeuralExactLocaleCoverage(evaluation,TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+const modelCalibrationExactLocaleCoverage=measureNarrativeNeuralExactLocaleCoverage(calibrationSupported,TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+const modelEvaluationExactLocaleCoverage=measureNarrativeNeuralExactLocaleCoverage(evaluationSupported,TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+const externalExactLocaleCoverage=measureNarrativeNeuralExactLocaleCoverage(externalExamples,TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
 if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
@@ -370,7 +377,10 @@ const report={
     representedExactVariantTags:externalVariantTags.length,
     representedVariantTags:externalVariantTags,
     missingVariantTags:missingExternalVariantTags,
-    representedExactLanguageVariantPairs:externalPairs.size,
+    representedExactLanguageVariantPairs:externalExactLocaleCoverage.exactLanguageVariantPairs,
+    targetLanguageVariantPairs:externalExactLocaleCoverage.targetLanguageVariantPairs,
+    coveragePercentByExactLanguageVariantPair:externalExactLocaleCoverage.pairCoveragePercent,
+    missingExactLanguageVariantPairs:externalExactLocaleCoverage.missingLanguageVariantPairs,
     coveragePercentByExactVariantTag:targetVariantTags.length
       ? externalVariantTags.length/targetVariantTags.length*100 : 0,
     interpretation:"Coverage is counted only from admitted external examples with exact catalog language/variant pairs; project-original DATA-77 coverage is reported separately."
@@ -422,11 +432,11 @@ const report={
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
-  trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
-  calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
-  evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
-  modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},
-  modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
+  trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingExactLocaleCoverage.exactLanguageVariantPairs,exactLanguageVariantPairs:trainingExactLocaleCoverage.exactLanguageVariantPairs,targetVariants:trainingExactLocaleCoverage.targetLanguageVariantPairs,coveragePercent:trainingExactLocaleCoverage.pairCoveragePercent,uniqueVariantTags:trainingVariants.size,uniqueVariantTagCoveragePercent:trainingVariants.size/targetVariantTags.length*100,missingLanguageVariantPairs:trainingExactLocaleCoverage.missingLanguageVariantPairs,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
+  calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationExactLocaleCoverage.exactLanguageVariantPairs,exactLanguageVariantPairs:calibrationExactLocaleCoverage.exactLanguageVariantPairs,targetVariants:calibrationExactLocaleCoverage.targetLanguageVariantPairs,coveragePercent:calibrationExactLocaleCoverage.pairCoveragePercent,uniqueVariantTags:calibrationVariants.size,missingLanguageVariantPairs:calibrationExactLocaleCoverage.missingLanguageVariantPairs},
+  evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationExactLocaleCoverage.exactLanguageVariantPairs,exactLanguageVariantPairs:evaluationExactLocaleCoverage.exactLanguageVariantPairs,targetVariants:evaluationExactLocaleCoverage.targetLanguageVariantPairs,coveragePercent:evaluationExactLocaleCoverage.pairCoveragePercent,uniqueVariantTags:evaluationVariants.size,missingLanguageVariantPairs:evaluationExactLocaleCoverage.missingLanguageVariantPairs},
+  modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationExactLocaleCoverage.exactLanguageVariantPairs,exactLanguageVariantPairs:modelCalibrationExactLocaleCoverage.exactLanguageVariantPairs,targetVariants:modelCalibrationExactLocaleCoverage.targetLanguageVariantPairs,coveragePercent:modelCalibrationExactLocaleCoverage.pairCoveragePercent,uniqueVariantTags:modelCalibrationVariants.size,missingLanguageVariantPairs:modelCalibrationExactLocaleCoverage.missingLanguageVariantPairs},
+  modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationExactLocaleCoverage.exactLanguageVariantPairs,exactLanguageVariantPairs:modelEvaluationExactLocaleCoverage.exactLanguageVariantPairs,targetVariants:modelEvaluationExactLocaleCoverage.targetLanguageVariantPairs,coveragePercent:modelEvaluationExactLocaleCoverage.pairCoveragePercent,uniqueVariantTags:modelEvaluationVariants.size,missingLanguageVariantPairs:modelEvaluationExactLocaleCoverage.missingLanguageVariantPairs},
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
@@ -441,7 +451,7 @@ const report={
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
-    "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
+    "El entrenamiento cubre "+trainingExactLocaleCoverage.exactLanguageVariantPairs+"/"+trainingExactLocaleCoverage.targetLanguageVariantPairs+" parejas exactas idioma-variante; la cobertura de tags únicos se informa por separado y los pares ausentes se abstienen aunque aparezcan en calibration/test.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),

@@ -19,6 +19,7 @@ on:
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-exact-locale-coverage.ts"
       - "3/tests/**"
       - ".github/workflows/comprension30-external-narrative-training.yml"
   pull_request:
@@ -353,13 +354,40 @@ jobs:
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
           const sources = report.externalSourceManifests ?? [];
           if (sources.length !== report.externalWorkCount || sources.some(source => source.sourceId !== "wikimedia-wikisource")) throw new Error("Only per-work Wikisource manifests admitted by the PD/CC0 and explicit assistant-AI evidence gate may enter this run");
-          if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97) throw new Error("Training coverage accounting changed unexpectedly");
+          const assertExactLocaleCoverage = (name, coverage, countKey = "exactLanguageVariantPairs") => {
+            const count = coverage?.[countKey];
+            if (coverage?.targetLanguageVariantPairs !== 97 ||
+                !Number.isSafeInteger(count) || count < 0 || count > 97 ||
+                coverage.variants !== count ||
+                !Array.isArray(coverage.missingLanguageVariantPairs) ||
+                coverage.missingLanguageVariantPairs.length !== 97 - count ||
+                Math.abs(coverage.coveragePercent - count / 97 * 100) > 1e-9) {
+              throw new Error(name + " exact language/variant coverage does not reconcile");
+            }
+          };
+          if (report.trainingCoverage?.languages !== 30) {
+            throw new Error("Training must represent all 30 base languages");
+          }
+          for (const [name, coverage] of [
+            ["training", report.trainingCoverage],
+            ["calibration", report.calibrationCoverage],
+            ["evaluation", report.evaluationCoverage],
+            ["model-calibration", report.modelCalibrationCoverage],
+            ["model-evaluation", report.modelEvaluationCoverage]
+          ]) assertExactLocaleCoverage(name, coverage);
+          assertExactLocaleCoverage("external", {
+            targetLanguageVariantPairs: report.externalCoverage?.targetLanguageVariantPairs,
+            exactLanguageVariantPairs: report.externalCoverage?.representedExactLanguageVariantPairs,
+            variants: report.externalCoverage?.representedExactLanguageVariantPairs,
+            coveragePercent: report.externalCoverage?.coveragePercentByExactLanguageVariantPair,
+            missingLanguageVariantPairs: report.externalCoverage?.missingExactLanguageVariantPairs
+          });
           for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
             const positive = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-present"];
             if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
             console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted);
           }
-          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,trainingExamplesAfterNegativeCap:report.trainingExamplesAfterNegativeCap,weakLabelNegativesDropped:report.weakLabelNegativesDropped,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,weakLabelTrainingSampling:report.weakLabelTrainingSampling,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
+          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,trainingExamplesAfterNegativeCap:report.trainingExamplesAfterNegativeCap,weakLabelNegativesDropped:report.weakLabelNegativesDropped,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,weakLabelTrainingSampling:report.weakLabelTrainingSampling,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,exactLocaleCoveragePercent:report.trainingCoverage.coveragePercent,missingExactLocalePairs:report.trainingCoverage.missingLanguageVariantPairs,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
           NODE
 
       - name: Publish privacy-safe aggregate training report only

@@ -193,3 +193,42 @@ test("calibrates available sparse memory positives without consuming the five tr
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
 });
+
+test("recognizes explicit causative predicates across all 30 target base languages", () => {
+  const examples = [
+    ["en", "The storm caused the bridge to collapse."],
+    ["zh", "暴雨导致道路中断。"],
+    ["es", "La tormenta provocó el cierre del puente."],
+    ["fr", "La tempête a provoqué la fermeture du pont."],
+    ["de", "Der Sturm verursachte die Sperrung der Brücke."],
+    ["ru", "Буря вызвала закрытие моста."],
+    ["ja", "嵐が橋の崩壊を引き起こした。"],
+    ["pt", "A tempestade causou o fechamento da ponte."],
+    ["it", "La tempesta causò la chiusura del ponte."],
+    ["ar", "أدى المطر إلى إغلاق الطريق."],
+    ["ko", "폭풍은 지연을 초래했다."],
+    ["nl", "De storm veroorzaakte de sluiting van de brug."],
+    ["hi", "तूफान ने पुल बंद करने का कारण बना।"],
+    ["bn", "ঝড়টি তাদের বাধ্য করল ফিরে যেতে।"],
+    ["ur", "طوفان واپسی کا سبب بنا۔"],
+    ["tr", "Fırtına köprünün kapanmasına neden oldu."],
+    ["pl", "Burza spowodowała zamknięcie mostu."],
+    ["sv", "Stormen orsakade att bron stängdes."],
+    ["fa", "طوفان باعث شد پل بسته شود."],
+    ["id", "Badai menyebabkan jembatan ditutup."],
+    ["vi", "Cơn bão gây ra việc đóng cầu."],
+    ["el", "Η καταιγίδα προκάλεσε το κλείσιμο της γέφυρας."],
+    ["he", "הגשם גרם לעיכוב בדרך."],
+    ["uk", "Буря спричинила закриття мосту."],
+    ["ro", "Furtuna a provocat închiderea podului."],
+    ["cs", "Bouře způsobila uzavření mostu."],
+    ["th", "พายุทำให้เกิดความล่าช้า"],
+    ["da", "Stormen forårsagede forsinkelsen."],
+    ["no", "Stormen forårsaket forsinkelsen."],
+    ["ta", "மழை தாமதத்தை ஏற்படுத்தியது."]
+  ];
+  assert.equal(examples.length, 30);
+  for (const [language, text] of examples) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, language + ": " + text);
+  }
+});

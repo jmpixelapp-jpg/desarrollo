@@ -98,3 +98,33 @@ test("rejects different stories from the same work being assigned to different s
   const report = validateHumanGoldStory([first, second]);
   assert.ok(report.issues.some(issue => issue.code === "WORK_SPLIT_LEAKAGE"));
 });
+
+test("rejects adjudication that contradicts unanimous annotator agreement", () => {
+  const value = segment();
+  value.adjudicated = value.adjudicated.map(j =>
+    j.task === "memory" ? { ...j, polarity: "absent" } : j
+  );
+  const report = validateHumanGoldStory([value]);
+  assert.ok(report.issues.some(issue => issue.code === "ADJUDICATION_CONTRADICTS_AGREEMENT"));
+});
+
+test("rejects adjudication that invents a third polarity after disagreement", () => {
+  const value = segment();
+  value.annotatorJudgments = value.annotatorJudgments.map(j =>
+    j.task === "causal" && j.annotatorId === "annotator-b" ? { ...j, polarity: "absent" } : j
+  );
+  value.adjudicated = value.adjudicated.map(j =>
+    j.task === "causal" ? { ...j, polarity: "uncertain", resolvedDisagreement: true } : j
+  );
+  const report = validateHumanGoldStory([value]);
+  assert.ok(report.issues.some(issue => issue.code === "ADJUDICATION_INVENTS_POLARITY"));
+});
+
+test("rejects false disagreement flags when both annotators agree", () => {
+  const value = segment();
+  value.adjudicated = value.adjudicated.map(j =>
+    j.task === "event" ? { ...j, resolvedDisagreement: true } : j
+  );
+  const report = validateHumanGoldStory([value]);
+  assert.ok(report.issues.some(issue => issue.code === "FALSE_DISAGREEMENT"));
+});

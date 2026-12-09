@@ -30,6 +30,8 @@ test("MASSIVE slot-presence inference respects a caller-supplied threshold", () 
     weights:[Array(8192).fill(0)], biases:[0]
   };
   assert.deepEqual(predictSlotPresence("turn on the light", model, 0.49), ["device"]);
+  assert.deepEqual(predictSlotPresence("turn on the light", { ...model, slotThresholds:[0.51] }), []);
+  assert.deepEqual(predictSlotPresence("turn on the light", { ...model, slotThresholds:[0.49] }), ["device"]);
   assert.deepEqual(predictSlotPresence("turn on the light", model, 0.51), []);
   assert.throws(() => predictSlotPresence("", model), /modelo o umbral inválido/u);
   assert.throws(() => predictSlotPresence("turn on the light", {
@@ -46,4 +48,9 @@ test("slot training report is valid JSON with a real trailing newline", () => {
   assert.equal(serialized.endsWith("\\n"), false);
   assert.equal(serialized.endsWith("\n"), true);
   assert.deepEqual(JSON.parse(serialized), report);
+});
+
+test("slot-presence inference rejects malformed per-slot validation thresholds", () => {
+  const model = { slotLabels:["device"], vocabSize:8192, featureLimit:20, weights:[Array(8192).fill(0)], biases:[0], slotThresholds:[1.2] };
+  assert.throws(() => predictSlotPresence("turn on the light", model), /modelo o umbral inválido/u);
 });

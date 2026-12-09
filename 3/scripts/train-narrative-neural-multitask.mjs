@@ -10,7 +10,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { buildHumanGoldNarrativeExamples } from "../dist/narrative-human-gold-training-adapter.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
-import { capNarrativeNeuralTrainingWeakNegatives } from "../dist/narrative-neural-training-sampling.js";
+import { capNarrativeNeuralTrainingWeakNegatives, capExternalNarrativeWeakExamplesToProjectSupport } from "../dist/narrative-neural-training-sampling.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
@@ -86,7 +86,11 @@ const outputDir=externalExamples.length || humanGoldExamples.length || process.e
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
-const examples=[...projectExamples,...externalExamples,...humanGoldExamples];
+const externalWeakCap=capExternalNarrativeWeakExamplesToProjectSupport(
+  externalExamples,projectExamples
+);
+const classifierExternalExamples=externalWeakCap.examples;
+const examples=[...projectExamples,...classifierExternalExamples,...humanGoldExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const trainingSource=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
@@ -274,7 +278,7 @@ const humanGoldTrainingLabelCounts=countTrainingLabels(
     example.provenance.sourceId===humanGoldAdmissionReport.datasetId)
 );
 const externalTrainingLabelCounts=countTrainingLabels(
-  externalExamples.filter(example=>example.provenance.origin==="external-corpus"&&
+   classifierExternalExamples.filter(example=>example.provenance.origin==="external-corpus"&&
     example.provenance.split==="train")
 );
 const expectedSourceTrainingLabelCounts={...projectOriginalTrainingLabelCounts};
@@ -382,6 +386,9 @@ const report={
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
+  externalWeakLabelsSelectedForClassifier:externalWeakCap.report.externalTrainAfter,
+  externalWeakLabelsDroppedToPreventSupervisionDominance:externalWeakCap.report.externalTrainDropped,
+  externalWeakLabelCap:externalWeakCap.report,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),

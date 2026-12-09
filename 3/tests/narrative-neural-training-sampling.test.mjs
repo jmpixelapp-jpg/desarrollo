@@ -15,7 +15,10 @@ function example({id,task="memory",label,language="en",variant="en-US",workId=id
 
 test("retains every positive and caps combined weak negatives at 3:1 per task",()=>{
   const rows=[];
-  for(let i=0;i<3;i++)rows.push(example({id:"positive-"+i,label:"signal-present"}));
+  for(let i=0;i<3;i++)rows.push(example({
+    id:"positive-"+i,label:"signal-present",
+    language:i===2?"es":"en",variant:i===2?"es-ES":"en-US"
+  }));
   for(let i=0;i<40;i++)rows.push(example({
     id:"negative-"+i,label:"signal-absent",
     language:i%5===0?"es":"en",
@@ -33,8 +36,8 @@ test("retains every positive and caps combined weak negatives at 3:1 per task",(
 
 test("round-robins negatives over locale pairs and works before taking second rows",()=>{
   const rows=[];
-  for(let i=0;i<4;i++)rows.push(example({id:"p-"+i,label:"signal-present"}));
   for(const [language,variant] of [["en","en-US"],["es","es-ES"],["fr","fr-FR"],["de","de-DE"]]){
+    rows.push(example({id:"p-"+language,label:"signal-present",language,variant}));
     for(let work=0;work<4;work++)for(let i=0;i<4;i++)rows.push(example({
       id:language+"-"+work+"-"+i,label:"signal-absent",language,variant,
       workId:language+"-work-"+work
@@ -104,6 +107,26 @@ test("rejects calibration/test leakage, duplicate IDs and invalid labels",()=>{
   assert.throws(()=>capNarrativeNeuralTrainingWeakNegatives([{
     ...base,label:"uncertain"
   }]),/Etiqueta débil/u);
+});
+
+
+test("does not let a locale with zero positive support consume another locale's negative budget",()=>{
+  const rows=[
+    example({id:"positive-en",label:"signal-present",language:"en",variant:"en-US"}),
+    ...Array.from({length:3},(_,i)=>example({
+      id:"negative-en-"+i,label:"signal-absent",language:"en",variant:"en-US"
+    })),
+    ...Array.from({length:20},(_,i)=>example({
+      id:"negative-pt-"+i,label:"signal-absent",language:"pt",variant:"pt-BR"
+    }))
+  ];
+  const result=capNarrativeNeuralTrainingWeakNegatives(rows,3);
+  const selected=result.examples.filter(row=>row.label==="signal-absent");
+  assert.equal(selected.length,3);
+  assert.ok(selected.every(row=>row.language==="en"&&row.variant==="en-US"));
+  assert.equal(result.report.byTask.memory.after.present,1);
+  assert.equal(result.report.byTask.memory.after.absent,3);
+  assert.equal(result.report.totalNegativesDropped,20);
 });
 
 test("does not alter the caller's examples or their original order",()=>{

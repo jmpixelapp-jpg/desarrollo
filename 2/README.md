@@ -280,6 +280,10 @@ DATA-30 continúa con contenido original asistido por IA, claramente identificad
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
 
+## Incremento DATA-187 — entrenamiento autoregresivo multifuente (2026-12-09)
+
+El LM autoregresivo ahora recibe datos train-only de Tatoeba CC0 y MASSIVE 1.1 CC BY 4.0, además del corpus original. El muestreo se equilibra por locale exacto y fuente; el informe verifica muestras realmente consumidas por cada fuente. Se compararon tres candidatos y se seleccionó el modelo de contexto largo con 24.000 muestras. Evaluación experimental retenida: perplexity 52,09 y exactitud de siguiente carácter 16,66 %; sigue sin ser apto para producción y conserva déficits en japonés, chino y tailandés. Ficha: [DATA-187](docs/DATA_187_AUTHORIZED_CORPUS_AUTOREGRESSIVE_TRAINING.md).
+
 ## Incremento DATA-186 — conciliación de manifiestos neuronales (2026-12-09)
 
 El informe de brechas del feed neuronal ahora concilia el total y los contadores agregados por tarea, idioma, variante, partición y sus combinaciones multidimensionales contra el desglose granular. Se añadieron seis regresiones, incluida compatibilidad con manifiestos históricos. La suite de carpeta 2 y la integración narrativa 2→3 finalizaron correctamente; la comprobación transversal entre áreas sigue pendiente. Ficha: [DATA-186](docs/DATA_186_NEURAL_GAP_REPORT_MANIFEST_RECONCILIATION.md).

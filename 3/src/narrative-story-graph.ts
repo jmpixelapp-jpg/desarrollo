@@ -1,0 +1,265 @@
+/**
+ * COMPRENSIÓN-30 — validación estructural de grafos narrativos completos.
+ *
+ * Comprueba consistencia entre personajes, eventos, memoria, diálogos,
+ * referencias, cronología, causalidad y afirmaciones de coherencia.
+ * No extrae hechos del texto ni sustituye anotación humana: valida un grafo
+ * explícito y exige evidencia textual para cada afirmación.
+ */
+export interface StoryEvidence {
+  readonly segmentId: string;
+  readonly start: number;
+  readonly end: number;
+  readonly quote: string;
+}
+export interface StorySegment {
+  readonly id: string;
+  readonly text: string;
+  readonly sequenceIndex: number;
+}
+export interface StoryCharacter {
+  readonly id: string;
+  readonly canonicalName: string;
+  readonly aliases: readonly string[];
+}
+export interface StoryEvent {
+  readonly id: string;
+  readonly segmentId: string;
+  readonly description: string;
+  readonly participantIds: readonly string[];
+  readonly evidence: readonly StoryEvidence[];
+  /** In-world chronology; independent of narration/flashback order. */
+  readonly storyTimeOrder?: number;
+}
+export interface StoryReference {
+  readonly id: string;
+  readonly segmentId: string;
+  readonly surface: string;
+  readonly targetKind: "character" | "event";
+  readonly targetId: string;
+  readonly evidence: StoryEvidence;
+}
+export interface StoryDialogueTurn {
+  readonly id: string;
+  readonly segmentId: string;
+  readonly speakerId: string | null;
+  readonly quote: string;
+  readonly evidence: StoryEvidence;
+}
+export interface StoryMemoryClaim {
+  readonly id: string;
+  readonly characterId: string;
+  readonly rememberedEventId: string;
+  readonly recallEventId: string;
+  readonly evidence: StoryEvidence;
+}
+export interface StoryRelation {
+  readonly id: string;
+  readonly fromEventId: string;
+  readonly toEventId: string;
+  readonly evidence: StoryEvidence;
+}
+export interface StoryCoherenceClaim {
+  readonly id: string;
+  readonly segmentId: string;
+  readonly relatedEventIds: readonly string[];
+  readonly statement: string;
+  readonly evidence: StoryEvidence;
+}
+export interface NarrativeStoryGraph {
+  readonly workId: string;
+  readonly storyId: string;
+  readonly segments: readonly StorySegment[];
+  readonly characters: readonly StoryCharacter[];
+  readonly events: readonly StoryEvent[];
+  readonly references: readonly StoryReference[];
+  readonly dialogueTurns: readonly StoryDialogueTurn[];
+  readonly memories: readonly StoryMemoryClaim[];
+  readonly temporalBefore: readonly StoryRelation[];
+  readonly causal: readonly StoryRelation[];
+  readonly coherenceClaims: readonly StoryCoherenceClaim[];
+}
+export interface StoryGraphIssue {
+  readonly code: string;
+  readonly path: string;
+  readonly message: string;
+}
+export interface StoryGraphValidationReport {
+  readonly valid: boolean;
+  readonly issues: readonly StoryGraphIssue[];
+  readonly counts: Readonly<Record<"segments" | "characters" | "events" | "references" | "dialogueTurns" | "memories" | "temporalRelations" | "causalRelations" | "coherenceClaims", number>>;
+}
+
+const nonempty = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value === value.trim();
+
+function addUniqueIds<T extends { readonly id: string }>(
+  items: readonly T[], path: string, issues: StoryGraphIssue[]
+): Set<string> {
+  const ids = new Set<string>();
+  items.forEach((item, index) => {
+    if (!item || !nonempty(item.id)) {
+      issues.push({ code: "ID_INVALID", path: path + "[" + index + "].id", message: "Identificador vacío o no canónico." });
+    } else if (ids.has(item.id)) {
+      issues.push({ code: "ID_DUPLICATE", path: path + "[" + index + "].id", message: "Identificador duplicado." });
+    } else ids.add(item.id);
+  });
+  return ids;
+}
+
+function evidenceValid(
+  evidence: StoryEvidence, segments: ReadonlyMap<string, StorySegment>,
+  path: string, issues: StoryGraphIssue[]
+): boolean {
+  const segment = evidence && segments.get(evidence.segmentId);
+  const valid = !!segment && Number.isInteger(evidence.start) && Number.isInteger(evidence.end) &&
+    evidence.start >= 0 && evidence.end > evidence.start && evidence.end <= segment.text.length &&
+    nonempty(evidence.quote) && segment.text.slice(evidence.start, evidence.end) === evidence.quote;
+  if (!valid) issues.push({
+    code: "EVIDENCE_INVALID", path,
+    message: "La evidencia debe coincidir exactamente con los offsets UTF-16 del segmento citado."
+  });
+  return valid;
+}
+
+function hasCycle(nodes: Iterable<string>, edges: readonly StoryRelation[]): boolean {
+  const adjacency = new Map<string, string[]>();
+  for (const node of nodes) adjacency.set(node, []);
+  for (const edge of edges) adjacency.get(edge.fromEventId)?.push(edge.toEventId);
+  const state = new Map<string, number>();
+  const visit = (node: string): boolean => {
+    const current = state.get(node) ?? 0;
+    if (current === 1) return true;
+    if (current === 2) return false;
+    state.set(node, 1);
+    for (const next of adjacency.get(node) ?? []) if (visit(next)) return true;
+    state.set(node, 2);
+    return false;
+  };
+  for (const node of nodes) if (visit(node)) return true;
+  return false;
+}
+
+/** Valida integridad referencial y coherencia temporal/causal del grafo completo. */
+export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGraphValidationReport {
+  const issues: StoryGraphIssue[] = [];
+  const arrays = ["segments", "characters", "events", "references", "dialogueTurns", "memories",
+    "temporalBefore", "causal", "coherenceClaims"] as const;
+  for (const key of arrays) {
+    if (!Array.isArray(graph?.[key])) {
+      issues.push({ code: "COLLECTION_INVALID", path: key, message: "La colección narrativa debe ser un array." });
+    }
+  }
+  if (!nonempty(graph?.workId) || !nonempty(graph?.storyId)) {
+    issues.push({ code: "STORY_IDENTITY_INVALID", path: "identity", message: "La obra y la historia necesitan identificadores estables." });
+  }
+  const segments = Array.isArray(graph?.segments) ? graph.segments : [];
+  const characters = Array.isArray(graph?.characters) ? graph.characters : [];
+  const events = Array.isArray(graph?.events) ? graph.events : [];
+  const references = Array.isArray(graph?.references) ? graph.references : [];
+  const dialogue = Array.isArray(graph?.dialogueTurns) ? graph.dialogueTurns : [];
+  const memories = Array.isArray(graph?.memories) ? graph.memories : [];
+  const temporal = Array.isArray(graph?.temporalBefore) ? graph.temporalBefore : [];
+  const causal = Array.isArray(graph?.causal) ? graph.causal : [];
+  const coherence = Array.isArray(graph?.coherenceClaims) ? graph.coherenceClaims : [];
+
+  const segmentIds = addUniqueIds(segments, "segments", issues);
+  const characterIds = addUniqueIds(characters, "characters", issues);
+  const eventIds = addUniqueIds(events, "events", issues);
+  addUniqueIds(references, "references", issues);
+  addUniqueIds(dialogue, "dialogueTurns", issues);
+  addUniqueIds(memories, "memories", issues);
+  addUniqueIds(temporal, "temporalBefore", issues);
+  addUniqueIds(causal, "causal", issues);
+  addUniqueIds(coherence, "coherenceClaims", issues);
+  const segmentMap = new Map(segments.filter(s => segmentIds.has(s.id)).map(s => [s.id, s]));
+  const characterMap = new Map(characters.filter(c => characterIds.has(c.id)).map(c => [c.id, c]));
+  const eventMap = new Map(events.filter(e => eventIds.has(e.id)).map(e => [e.id, e]));
+
+  segments.forEach((s, i) => {
+    if (!nonempty(s.text) || !Number.isSafeInteger(s.sequenceIndex) || s.sequenceIndex < 0) {
+      issues.push({ code: "SEGMENT_INVALID", path: "segments[" + i + "]", message: "Texto o índice narrativo inválido." });
+    }
+  });
+  characters.forEach((c, i) => {
+    if (!nonempty(c.canonicalName) || !Array.isArray(c.aliases) ||
+        c.aliases.some(alias => !nonempty(alias))) {
+      issues.push({ code: "CHARACTER_INVALID", path: "characters[" + i + "]", message: "Personaje o alias inválido." });
+    }
+  });
+  events.forEach((event, i) => {
+    const path = "events[" + i + "]";
+    if (!segmentIds.has(event.segmentId) || !nonempty(event.description) ||
+        !Array.isArray(event.participantIds) || event.participantIds.some(id => !characterIds.has(id)) ||
+        !Array.isArray(event.evidence) || event.evidence.length === 0 ||
+        (event.storyTimeOrder !== undefined && !Number.isFinite(event.storyTimeOrder))) {
+      issues.push({ code: "EVENT_INVALID", path, message: "Evento sin segmento, descripción, participantes, evidencia o tiempo válido." });
+    }
+    event.evidence?.forEach((span, j) => evidenceValid(span, segmentMap, path + ".evidence[" + j + "]", issues));
+  });
+  references.forEach((reference, i) => {
+    const targetExists = reference.targetKind === "character"
+      ? characterIds.has(reference.targetId)
+      : reference.targetKind === "event" && eventIds.has(reference.targetId);
+    if (!segmentIds.has(reference.segmentId) || !nonempty(reference.surface) || !targetExists) {
+      issues.push({ code: "REFERENCE_UNRESOLVED", path: "references[" + i + "]", message: "Referencia sin antecedente válido." });
+    }
+    evidenceValid(reference.evidence, segmentMap, "references[" + i + "].evidence", issues);
+  });
+  dialogue.forEach((turn, i) => {
+    if (!segmentIds.has(turn.segmentId) || !nonempty(turn.quote) ||
+        (turn.speakerId !== null && !characterIds.has(turn.speakerId))) {
+      issues.push({ code: "DIALOGUE_INVALID", path: "dialogueTurns[" + i + "]", message: "Diálogo sin segmento, cita o hablante válido." });
+    }
+    evidenceValid(turn.evidence, segmentMap, "dialogueTurns[" + i + "].evidence", issues);
+    if (turn.quote !== turn.evidence.quote) {
+      issues.push({ code: "DIALOGUE_EVIDENCE_MISMATCH", path: "dialogueTurns[" + i + "]", message: "La cita del diálogo debe coincidir con su evidencia." });
+    }
+  });
+  memories.forEach((memory, i) => {
+    const remembered = eventMap.get(memory.rememberedEventId);
+    const recall = eventMap.get(memory.recallEventId);
+    if (!characterIds.has(memory.characterId) || !remembered || !recall ||
+        !remembered.participantIds.includes(memory.characterId) ||
+        !recall.participantIds.includes(memory.characterId)) {
+      issues.push({ code: "MEMORY_LINK_INVALID", path: "memories[" + i + "]", message: "La memoria debe vincular al personaje con un evento recordado y otro de evocación." });
+    } else if (remembered.storyTimeOrder !== undefined && recall.storyTimeOrder !== undefined &&
+        remembered.storyTimeOrder >= recall.storyTimeOrder) {
+      issues.push({ code: "MEMORY_TIME_CONTRADICTION", path: "memories[" + i + "]", message: "El hecho recordado debe preceder al momento de evocación en el tiempo de la historia." });
+    }
+    evidenceValid(memory.evidence, segmentMap, "memories[" + i + "].evidence", issues);
+  });
+  const validateRelations = (relations: readonly StoryRelation[], path: string) => relations.forEach((relation, i) => {
+    if (!eventIds.has(relation.fromEventId) || !eventIds.has(relation.toEventId) ||
+        relation.fromEventId === relation.toEventId) {
+      issues.push({ code: "RELATION_ENDPOINT_INVALID", path: path + "[" + i + "]", message: "Relación con extremos inexistentes o idénticos." });
+    }
+    evidenceValid(relation.evidence, segmentMap, path + "[" + i + "].evidence", issues);
+  });
+  validateRelations(temporal, "temporalBefore");
+  validateRelations(causal, "causal");
+  if (hasCycle(eventIds, temporal)) {
+    issues.push({ code: "TEMPORAL_CYCLE", path: "temporalBefore", message: "Las relaciones antes/después contienen un ciclo imposible." });
+  }
+  if (hasCycle(eventIds, causal)) {
+    issues.push({ code: "CAUSAL_CYCLE", path: "causal", message: "Las relaciones causa-efecto contienen un ciclo." });
+  }
+  coherence.forEach((claim, i) => {
+    if (!segmentIds.has(claim.segmentId) || !nonempty(claim.statement) ||
+        !Array.isArray(claim.relatedEventIds) || claim.relatedEventIds.length === 0 ||
+        claim.relatedEventIds.some(id => !eventIds.has(id))) {
+      issues.push({ code: "COHERENCE_LINK_INVALID", path: "coherenceClaims[" + i + "]", message: "La afirmación de coherencia debe enlazar eventos existentes." });
+    }
+    evidenceValid(claim.evidence, segmentMap, "coherenceClaims[" + i + "].evidence", issues);
+  });
+
+  return Object.freeze({
+    valid: issues.length === 0,
+    issues: Object.freeze(issues),
+    counts: Object.freeze({
+      segments: segments.length, characters: characters.length, events: events.length,
+      references: references.length, dialogueTurns: dialogue.length, memories: memories.length,
+      temporalRelations: temporal.length, causalRelations: causal.length, coherenceClaims: coherence.length
+    })
+  });
+}

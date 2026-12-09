@@ -66,6 +66,8 @@ jobs:
           npm install --prefix 3 --no-audit --no-fund
       - name: Build Folder 3 contracts
         run: npm run build --prefix 3
+      - name: Test MOT adapter rights and provenance
+        run: node --test 2/tests/mot-neural-corpus-adapter.test.mjs
       - name: Acquire and verify the official Tatoeba CC0 training snapshot
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private

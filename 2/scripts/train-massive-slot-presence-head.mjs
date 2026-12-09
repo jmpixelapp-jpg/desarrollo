@@ -22,6 +22,7 @@ export const DEFAULT_OUTPUT = resolve(HERE, "../.private-training-corpus/massive
 export const SLOT_FEATURE_LIMIT = 20;
 export const SLOT_EPOCHS = 4;
 export const SLOT_LEARNING_RATE = 0.08;
+export const SLOT_NEGATIVE_TO_POSITIVE_RATIO = 4;
 const REGULARIZATION = 0.00001;
 
 function invariant(value, message) {
@@ -305,16 +306,23 @@ export async function trainMassiveSlotPresenceHead({
   const trainingBySlot = meta.slotLabels.map((_, slot) => {
     const positives = [], negatives = [];
     for (const row of trainRows) (hasSlot(data, row, slot) ? positives : negatives).push(row);
-    const sampleCount = Math.min(positives.length, negatives.length);
-    invariant(sampleCount > 0, "slot sin positivos o negativos suficientes: " + meta.slotLabels[slot]);
-    return { positives, negatives, sampleCount };
+    invariant(positives.length > 0 && negatives.length > 0,
+      "slot sin positivos o negativos suficientes: " + meta.slotLabels[slot]);
+    const negativeSampleCount = Math.min(
+      negatives.length, positives.length * SLOT_NEGATIVE_TO_POSITIVE_RATIO
+    );
+    return { positives, negatives, negativeSampleCount };
   });
   for (let epoch = 0; epoch < epochs; epoch += 1) {
     for (let slot = 0; slot < meta.slotLabels.length; slot += 1) {
       const random = seededRandom(seed + epoch * 1009 + slot * 9176);
       const sample = trainingBySlot[slot];
-      const positiveRows = shuffle(sample.positives.slice(), random).slice(0, sample.sampleCount);
-      const negativeRows = shuffle(sample.negatives.slice(), random).slice(0, sample.sampleCount);
+      // Keep every positive and sample up to 4 negatives per positive. The former
+      // 1:1 balance distorted the training prior and caused severe false positives
+      // on naturally sparse slot labels. Validation-only threshold calibration
+      // remains responsible for the final operating point.
+      const positiveRows = shuffle(sample.positives.slice(), random);
+      const negativeRows = shuffle(sample.negatives.slice(), random).slice(0, sample.negativeSampleCount);
       const batch = shuffle([
         ...positiveRows.map(row => [row,1]),
         ...negativeRows.map(row => [row,0])
@@ -333,7 +341,8 @@ export async function trainMassiveSlotPresenceHead({
     vocabSize:VOCAB_SIZE, featureLimit:SLOT_FEATURE_LIMIT, threshold:0.5,
     slotLabels:meta.slotLabels, unmodeledSlotLabels:meta.unmodeledSlotLabels, locales:meta.locales,
     weights:weights.map(values => Array.from(values)), biases,
-    trainingExamples:meta.counts.train, validationExamples:meta.counts.validation,
+    trainingExamples:meta.counts.train, sampledTrainingExamplesPerEpoch:trainingBySlot.reduce((sum, item) => sum + item.positives.length + item.negativeSampleCount, 0),
+    negativeToPositiveSamplingRatio:SLOT_NEGATIVE_TO_POSITIVE_RATIO, validationExamples:meta.counts.validation,
     testExamples:meta.counts.test, epochs, learningRate,
     limitations:["slot type presence only","does not extract slot value spans","not narrative entity/event extraction","slot labels absent from train are excluded and reported separately"]
   };
@@ -351,7 +360,8 @@ export async function trainMassiveSlotPresenceHead({
     status:"trained-private-slot-presence-head",
     modelId:model.modelId, modelBytes:Buffer.byteLength(payload),
     modelSha256:sha256(payload), slotTypeCount:model.slotLabels.length,
-    trainingExamples:model.trainingExamples, validationExamples:model.validationExamples,
+    trainingExamples:model.trainingExamples, sampledTrainingExamplesPerEpoch:model.sampledTrainingExamplesPerEpoch,
+    negativeToPositiveSamplingRatio:model.negativeToPositiveSamplingRatio, validationExamples:model.validationExamples,
     testExamples:model.testExamples, epochs, validation:{microF1:validation.microF1,macroF1:validation.macroF1},
     test:{microF1:test.microF1,macroF1:test.macroF1,byLocale:test.byLocale,byBaseLanguage:test.byBaseLanguage},
     unmodeledSlotLabels:model.unmodeledSlotLabels,

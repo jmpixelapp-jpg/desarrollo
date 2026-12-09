@@ -23,6 +23,8 @@
     "prepare:external-training-corpus": "node scripts/prepare-external-training-corpus.mjs",
     "train:external-language-profiles": "node scripts/prepare-external-training-corpus.mjs --mode train",
     "download:tatoeba-cc0-training": "node scripts/prepare-external-training-corpus.mjs --mode download-tatoeba-cc0",
+    "acquire:mot-v1.11-private": "node scripts/acquire-mot-v1.11-training-corpus.mjs",
+    "test:mot-adapter": "node --test tests/mot-neural-corpus-adapter.test.mjs",
     "prepare:common-voice-30": "node scripts/prepare-external-training-corpus.mjs --mode prepare-common-voice-directory",
     "discover:common-voice-v27": "node scripts/discover-common-voice-v27-locales.mjs",
     "acquire:common-voice-v27-private": "node scripts/acquire-common-voice-v27-private-batch.mjs",

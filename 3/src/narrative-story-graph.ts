@@ -238,6 +238,21 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
   });
   validateRelations(temporal, "temporalBefore");
   validateRelations(causal, "causal");
+  // When explicit in-world timestamps exist, graph edges must agree with them.
+  // Narration order is deliberately NOT used here: flashbacks may reorder segments.
+  const validateKnownChronology = (relations: readonly StoryRelation[], path: string, relationName: string) => {
+    relations.forEach((relation, i) => {
+      const from = eventMap.get(relation.fromEventId);
+      const to = eventMap.get(relation.toEventId);
+      if (from?.storyTimeOrder !== undefined && to?.storyTimeOrder !== undefined &&
+          from.storyTimeOrder >= to.storyTimeOrder) {
+        issues.push({ code: relationName + "_TIME_CONTRADICTION", path: path + "[" + i + "]",
+          message: "La relación contradice el orden temporal explícito de los acontecimientos." });
+      }
+    });
+  };
+  validateKnownChronology(temporal, "temporalBefore", "TEMPORAL");
+  validateKnownChronology(causal, "causal", "CAUSAL");
   if (hasCycle(eventIds, temporal)) {
     issues.push({ code: "TEMPORAL_CYCLE", path: "temporalBefore", message: "Las relaciones antes/después contienen un ciclo imposible." });
   }

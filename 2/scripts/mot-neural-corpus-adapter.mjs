@@ -17,14 +17,14 @@ export const MOT_RELEASE = Object.freeze({
 });
 
 export const MOT_ARCHIVES = Object.freeze({
-  ell: { assetId: 253029013, name: "ell_gr_voanews.tgz", bytes: 43205160, language: "el" },
-  fas: { assetId: 253029045, name: "fas_ir_voanews.tgz", bytes: 384135156, language: "fa" },
-  ind: { assetId: 253029082, name: "ind_voaindonesia.tgz", bytes: 287744924, language: "id" },
-  kor: { assetId: 253029128, name: "kor_voakorea.tgz", bytes: 343095260, language: "ko" },
-  tha: { assetId: 253029248, name: "tha_voathai.tgz", bytes: 60610755, language: "th" },
-  tur: { assetId: 253029272, name: "tur_amerikaninsesi.tgz", bytes: 219280046, language: "tr" },
-  urd: { assetId: 253029314, name: "urd_urduvoa.tgz", bytes: 267439194, language: "ur" },
-  vie: { assetId: 253029320, name: "vie_voatiengviet.tgz", bytes: 356287673, language: "vi" }
+  ell: { assetId: 253029013, name: "ell_gr_voanews.tgz", bytes: 43205160, language: "el", hosts: ["gr.voanews.com"] },
+  fas: { assetId: 253029045, name: "fas_ir_voanews.tgz", bytes: 384135156, language: "fa", hosts: ["ir.voanews.com"] },
+  ind: { assetId: 253029082, name: "ind_voaindonesia.tgz", bytes: 287744924, language: "id", hosts: ["voaindonesia.com"] },
+  kor: { assetId: 253029128, name: "kor_voakorea.tgz", bytes: 343095260, language: "ko", hosts: ["voakorea.com"] },
+  tha: { assetId: 253029248, name: "tha_voathai.tgz", bytes: 60610755, language: "th", hosts: ["voathai.com"] },
+  tur: { assetId: 253029272, name: "tur_amerikaninsesi.tgz", bytes: 219280046, language: "tr", hosts: ["amerikaninsesi.com"] },
+  urd: { assetId: 253029314, name: "urd_urduvoa.tgz", bytes: 267439194, language: "ur", hosts: ["urduvoa.com"] },
+  vie: { assetId: 253029320, name: "vie_voatiengviet.tgz", bytes: 356287673, language: "vi", hosts: ["voatiengviet.com"] }
 });
 
 const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
@@ -82,7 +82,7 @@ export function prepareMotArticleRecords(records, {
     const sourceUrl = row.url;
     if (!isHttps(sourceUrl)) { reject("missing-or-invalid-source-url"); continue; }
     const sourceHost = new URL(sourceUrl).hostname.toLowerCase();
-    if (!/(^|\\.)voanews\\.com$/u.test(sourceHost) && !/(^|\\.)voa\\.org$/u.test(sourceHost)) {
+    if (!pin.hosts.some(host => sourceHost === host || sourceHost.endsWith("." + host))) {
       reject("source-host-outside-voice-of-america"); continue;
     }
     const siteCode = typeof row.site_language === "string" ? row.site_language.toLowerCase() : "";

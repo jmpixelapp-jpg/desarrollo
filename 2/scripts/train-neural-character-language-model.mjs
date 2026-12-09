@@ -13,7 +13,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  filterNeuralCharacterLanguageModelDocuments
 } from "./neural-character-language-model.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -196,7 +197,17 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...massiveDocuments, ...externalDocuments];
+const candidateTrainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...massiveDocuments, ...externalDocuments];
+const shortDocumentFilter = filterNeuralCharacterLanguageModelDocuments(candidateTrainingDocuments);
+const trainingDocuments = [...shortDocumentFilter.documents];
+if (trainingDocuments.length < 100) {
+  throw new Error("Tras excluir fragmentos inferiores a cuatro puntos de código, quedan menos de 100 documentos para entrenar.");
+}
+const trainingDocumentsBySource = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
+  const source = item.sourceId ?? "unspecified";
+  counts.set(source, (counts.get(source) ?? 0) + 1);
+  return counts;
+}, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -293,6 +304,10 @@ const report = {
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,
+  candidateTrainingDocumentsBeforeLengthFilter: candidateTrainingDocuments.length,
+  trainingDocumentsExcludedTooShort: shortDocumentFilter.excludedDocuments,
+  trainingDocumentsExcludedTooShortBySource: shortDocumentFilter.excludedBySource,
+  trainingDocumentsBySource,
   projectOriginalTrainingDocuments: ownedTraining.length,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,

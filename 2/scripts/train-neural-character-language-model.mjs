@@ -163,7 +163,7 @@ if (motPreparedPath || motReportPath) {
     seenMot.add(item.documentId);
     externalDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
-      documentId: item.documentId, sourceId: "multilingual-open-text"
+      documentId: item.documentId, sourceId: "multilingual-open-text", sampleLimit: 96
     });
   }
   motMetadata = {

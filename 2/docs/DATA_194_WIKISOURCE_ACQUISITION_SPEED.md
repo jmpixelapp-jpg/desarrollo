@@ -26,3 +26,8 @@ Para 35 páginas, la espera fija se reduce aproximadamente de 204 a 68 segundos 
 ## Verificación pendiente
 
 La suite `2/tests/run-wikisource-pinned-public-seed.test.mjs` debe pasar y el siguiente entrenamiento debe confirmar la adquisición de 35/35 páginas y el consumo efectivo de muestras Wikisource. No se declara entrenamiento completado por el mero cambio del intervalo.
+
+
+## DATA-195 — descarga concurrente por edición (2026-12-09)
+
+Se eliminó el cuello de botella de procesar las 35 páginas de forma globalmente secuencial. El ejecutor agrupa por edición Wikisource y descarga hasta seis ediciones distintas en paralelo; dentro de cada servidor mantiene la secuencia metadatos → validación de pageId/revisionId/licencia → HTML de revisión, con el intervalo de cortesía configurable de un segundo. El cliente curl ahora es asíncrono para que la concurrencia sea real y tiene un límite de proceso de 200 segundos. No se omiten páginas, pins, reintentos, atribución, separación train-only ni staging privado. La regresión usa dos ediciones y comprueba concurrencia efectiva, orden de validación y salida agregada sin texto fuente. El ahorro exacto depende de latencia y reintentos; se medirá en el siguiente workflow, no se presume.

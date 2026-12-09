@@ -260,23 +260,23 @@ function macroEvaluation(groups) {
 const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
-    maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+    maxVocabulary: 1024, embeddingSize: 8, hiddenSize: 8, contextLength: 8, epochs: 1,
+    learningRate: 0.035, maxSamples: 4000, perDocumentLimit: 48, seed: 30120826
   },
   {
     candidateId: "expanded-vocabulary-context-v0.3",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 12, epochs: 2,
-    learningRate: 0.03, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+    maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 12, contextLength: 12, epochs: 1,
+    learningRate: 0.03, maxSamples: 5000, perDocumentLimit: 48, seed: 30120826
   },
   {
     candidateId: "multilingual-balanced-long-context-v0.4",
-    maxVocabulary: 4096, embeddingSize: 12, hiddenSize: 24, contextLength: 16, epochs: 3,
-    learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 96, seed: 30120826
+    maxVocabulary: 3072, embeddingSize: 12, hiddenSize: 16, contextLength: 16, epochs: 1,
+    learningRate: 0.025, maxSamples: 6000, perDocumentLimit: 48, seed: 30120826
   },
   {
     candidateId: "cjk-expanded-vocabulary-v0.5",
-    maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 16, contextLength: 16, epochs: 3,
-    learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 96, seed: 30120826
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 16, epochs: 1,
+    learningRate: 0.025, maxSamples: 6000, perDocumentLimit: 48, seed: 30120826
   }
 ];
 const candidateResults = [];

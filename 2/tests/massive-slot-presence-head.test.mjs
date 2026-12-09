@@ -32,4 +32,10 @@ test("MASSIVE slot-presence inference respects a caller-supplied threshold", () 
   assert.deepEqual(predictSlotPresence("turn on the light", model, 0.49), ["device"]);
   assert.deepEqual(predictSlotPresence("turn on the light", model, 0.51), []);
   assert.throws(() => predictSlotPresence("", model), /modelo o umbral inválido/u);
+  assert.throws(() => predictSlotPresence("turn on the light", {
+    ...model, weights:[[0, 1]], biases:[0]
+  }), /modelo o umbral inválido/u);
+  assert.throws(() => predictSlotPresence("turn on the light", {
+    ...model, biases:[Number.NaN]
+  }), /modelo o umbral inválido/u);
 });

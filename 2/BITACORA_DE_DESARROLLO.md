@@ -4055,3 +4055,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Entrenamiento, evaluación de 30 idiomas/97 variantes, generación mecánica 30/30 y limpieza de staging concluyeron. La integración entre áreas 2 y 3 también pasó.
 - No se declara comprensión, fluidez ni producción: humanGold=false y productionEligible=false.
 - Ficha: docs/DATA_223_EXTERNAL_CORPUS_CONTROLLED_ABLATION_2026-12-09.md.
+
+## 2026-12-09 — DATA-224: ablación reproducida y prioridades por idioma
+
+- La ejecución 48290294832 terminó en success: adquisición Tatoeba y Wikisource, entrenamiento autoregresivo, validación de 30 idiomas/97 variantes y limpieza privada completados.
+- 87.446 documentos train-only: 457 propios DATA-77, 86.954 Tatoeba CC0 y 35 Wikisource (34 CC BY-SA 4.0, 1 CC BY-SA 3.0).
+- La ablación de mismo seed/configuración/holdout repitió CE 4,17451 → 3,92408; perplejidad 65,00797 → 50,60647; exactitud siguiente carácter 16,82 % → 20,78 %; objetivos desconocidos 153 → 254.
+- Diagnóstico por idioma: 12/30 mejoran CE y 18/30 empeoran. Se prioriza muestreo balanceado por idioma/variante, volumen real de obras independientes y auditoría de regresiones, no solo promedio global.
+- Se investigaron HPLT v3.0 y MOT. HPLT declara CC0 para empaquetado pero no posee los textos subyacentes; no se asume que el texto sea CC0. MOT declara fuente VOA de dominio público y colección CC BY 4.0; queda como siguiente adaptador candidato, aún no adquirido.
+- Se mantienen humanGold=false y productionEligible=false; no se afirma comprensión narrativa.
+- Ficha: docs/DATA_224_LANGUAGE_LEVEL_ABLATION_AND_NEXT_CORPORA_2026-12-09.md.

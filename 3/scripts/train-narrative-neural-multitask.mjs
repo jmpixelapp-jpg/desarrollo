@@ -8,6 +8,7 @@ import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervis
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
+import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
@@ -140,12 +141,21 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Each candidate gets two complete passes; the lower exponents test whether the
 // previous positive-class overprediction came from overly aggressive weighting.
 // Only calibration selects the candidate; the held-out test is never consulted.
-const candidateEpochs=[2,2,2];
-const candidateClassLossWeightExponents=[0.25,0.5,0.75];
+// External examples increase the training set. Preserve the 96-token narrative
+// context by spending the fixed compute budget on two equally trained candidates
+// instead of silently shrinking every narrative window from 96 to 66 tokens.
+const candidateEpochs=[2,2];
+const candidateClassLossWeightExponents=[0.5,1.0];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
-const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(trainingForModel.length*16*(24+16)*totalCandidateEpochs));
-const safeMaxTokens=Math.min(96,maxTokensByBudget);
-if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
+const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
+  trainingExamples:trainingForModel.length,
+  tokenSize:24,
+  hiddenSize:16,
+  candidateEpochs,
+  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+  targetMaxTokens:96,
+  minimumMaxTokens:32
+});
 const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent
@@ -330,7 +340,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossWeightExponents,windowPolicy:"preserve-96-token-context-before-expanding-sweep"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,

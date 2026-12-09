@@ -76,3 +76,10 @@ test("rejects memory claims that reverse in-world chronology", () => {
   const report = validateNarrativeStoryGraph(value);
   assert.ok(report.issues.some(issue => issue.code === "MEMORY_TIME_CONTRADICTION"));
 });
+
+test("rejects a dialogue turn attributed to an unknown speaker", () => {
+  const value = graph();
+  value.dialogueTurns[0].speakerId = "unknown";
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "DIALOGUE_INVALID"));
+});

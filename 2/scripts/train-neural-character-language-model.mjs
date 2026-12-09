@@ -247,8 +247,8 @@ const candidateConfigs = [
   },
   {
     candidateId: "cjk-expanded-vocabulary-v0.5",
-    maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 16, contextLength: 16, epochs: 2,
-    learningRate: 0.025, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+    maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 16, contextLength: 16, epochs: 3,
+    learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 96, seed: 30120826
   }
 ];
 const candidateResults = [];

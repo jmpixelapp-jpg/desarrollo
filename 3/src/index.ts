@@ -319,3 +319,4 @@ export * from "./narrative-neural-calibration-scoring.js";
 
 export * from "./narrative-neural-relation-pair-engine.js";
 export * from "./narrative-neural-human-gold-evaluation.js";
+export * from "./narrative-human-gold-training-adapter.js";

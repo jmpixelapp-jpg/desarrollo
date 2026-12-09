@@ -226,7 +226,8 @@ export function capNarrativeNeuralTrainingWeakNegatives(
 
 
 export interface NarrativeNeuralExternalWeakCapReport {
-  readonly method: "external-weak-label-per-task-class-capped-to-project-support-v1";
+  readonly method: "external-weak-labels-excluded-from-semantic-classifier-v1" | "external-weak-label-per-task-class-capped-to-project-support-v1";
+  readonly semanticWeakLabelsEnabled: boolean;
   readonly externalTrainBefore: number;
   readonly externalTrainAfter: number;
   readonly externalTrainDropped: number;
@@ -242,12 +243,15 @@ export interface NarrativeNeuralExternalWeakCapResult {
 /**
  * External text remains useful for language modelling, but automatically
  * generated narrative cue labels must not swamp the project's own supervision.
- * Cap each external train task/class at the corresponding project-original
- * train support. Calibration and test rows are passed through unchanged.
+ * By default, external weak labels are excluded from semantic classification:
+ * external text is still used by the separate language-model objective, but
+ * lexical cue heuristics are not treated as semantic truth. A capped weak-label
+ * experiment requires explicit opt-in. Calibration and test rows pass through.
  */
 export function capExternalNarrativeWeakExamplesToProjectSupport(
   externalRows: readonly NarrativeNeuralExample[],
-  projectRows: readonly NarrativeNeuralExample[]
+  projectRows: readonly NarrativeNeuralExample[],
+  options: { readonly allowWeakLabels?: boolean } = {}
 ): NarrativeNeuralExternalWeakCapResult {
   invariant(Array.isArray(externalRows) && Array.isArray(projectRows),
     "Los ejemplos externos y de referencia deben ser arrays.");
@@ -275,7 +279,7 @@ export function capExternalNarrativeWeakExamplesToProjectSupport(
   const report: Record<string, { referenceSupport: number; before: number; after: number }> = {};
   for (const [key, rows] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const referenceSupport = reference.get(key) ?? 0;
-    const limit = Math.min(rows.length, referenceSupport);
+    const limit = options.allowWeakLabels === true ? Math.min(rows.length, referenceSupport) : 0;
     const ranked = [...rows].sort((a, b) => {
       const left = stableHash(key + ":" + a.language + "/" + a.variant + ":" + a.provenance.workId + ":" + a.id);
       const right = stableHash(key + ":" + b.language + "/" + b.variant + ":" + b.provenance.workId + ":" + b.id);
@@ -290,7 +294,10 @@ export function capExternalNarrativeWeakExamplesToProjectSupport(
   return Object.freeze({
     examples: Object.freeze(examples),
     report: Object.freeze({
-      method: "external-weak-label-per-task-class-capped-to-project-support-v1" as const,
+      method: options.allowWeakLabels === true
+        ? "external-weak-label-per-task-class-capped-to-project-support-v1" as const
+        : "external-weak-labels-excluded-from-semantic-classifier-v1" as const,
+      semanticWeakLabelsEnabled: options.allowWeakLabels === true,
       externalTrainBefore: externalTrain.length,
       externalTrainAfter: orderedTrain.length,
       externalTrainDropped: externalTrain.length - orderedTrain.length,

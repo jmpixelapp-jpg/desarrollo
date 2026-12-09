@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-09  
 **Área:** 2 — DATA-30  
-**Estado:** integración de adquisición, adaptador y validaciones añadida; entrenamiento CI pendiente.
+**Estado:** adquisición, integración y entrenamiento multifuente completados en CI; evaluación smoke aprobada. El presupuesto rápido DATA-193 está documentado por separado y su nueva ejecución debe confirmarse.
 
 ## Fuente y selección
 
@@ -18,6 +18,22 @@ La página hebrea אל הציפור se excluyó porque una ejecución anterior d
 - Los 35 documentos se incorporan como train únicamente, con sourceId=wikimedia-wikisource y un máximo de 96 posiciones de muestreo por página.
 - El informe registra páginas por idioma, conteos de licencia, hash del preparado y atribución por autor/obra/URL/licencia.
 - El texto se adquiere directamente en RUNNER_TEMP, fuera del checkout, con permisos privados; el directorio completo se elimina al finalizar el workflow.
+
+
+## Resultado comprobado de entrenamiento CI (run 48274138433)
+
+El workflow completó con éxito adquisición, entrenamiento de cuatro candidatos, evaluación y limpieza de los datos privados. El informe de la ejecución confirma que el modelo seleccionado consumió muestras de las cuatro fuentes:
+
+- Corpus original DATA-77: 12.525 muestras.
+- MASSIVE 1.1: 6.130 muestras.
+- Wikisource: 3.360 muestras, procedentes de las 35 obras adquiridas.
+- Tatoeba CC0: 1.985 muestras.
+
+Total: 24.000 muestras de entrenamiento. Se incorporaron 419.945 documentos candidatos antes del muestreo (1.940 propios + 86.954 Tatoeba + 332.499 MASSIVE + 35 Wikisource; el informe de entrenamiento indica 419.945 documentos por su conteo final de entrada).
+
+El candidato seleccionado fue `multilingual-balanced-long-context-v0.4`. En la evaluación retenida: 5.000 muestras, cross-entropy 3,9944, perplexity 54,29 y exactitud de siguiente carácter 16,66 %. Se realizaron 30 comprobaciones de generación, una por idioma base. La calibración cubrió 30 idiomas y 97 variantes.
+
+Esto demuestra que las fuentes externas llegaron al entrenamiento y que el pipeline multilingüe se ejecutó; **no** demuestra comprensión narrativa ni preparación para producción. El modelo mantiene `humanGold=false` y `productionEligible=false`. La ejecución también eliminó los artefactos privados temporales al terminar.
 
 ## Licencias y límites
 

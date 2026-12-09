@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  normalizeSlotLabels, summarizeBinaryMetrics, predictSlotPresence, serializeSlotTrainingReport
+  normalizeSlotLabels, summarizeBinaryMetrics, predictSlotPresence, serializeSlotTrainingReport, SLOT_NEGATIVE_TO_POSITIVE_RATIO
 } from "../scripts/train-massive-slot-presence-head.mjs";
 
 test("MASSIVE slot labels are validated, unique and stable", () => {
@@ -53,4 +53,8 @@ test("slot training report is valid JSON with a real trailing newline", () => {
 test("slot-presence inference rejects malformed per-slot validation thresholds", () => {
   const model = { slotLabels:["device"], vocabSize:8192, featureLimit:20, weights:[Array(8192).fill(0)], biases:[0], slotThresholds:[1.2] };
   assert.throws(() => predictSlotPresence("turn on the light", model), /modelo o umbral inválido/u);
+});
+
+test("slot head trains with a conservative negative sampling prior", () => {
+  assert.equal(SLOT_NEGATIVE_TO_POSITIVE_RATIO, 4);
 });

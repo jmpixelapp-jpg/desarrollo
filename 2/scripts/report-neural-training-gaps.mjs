@@ -73,6 +73,7 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
       nonnegativeInteger(value.independentWorks) && value.independentWorks <= value.examples,
     "entrada de soporte agregada inválida.");
     supportExamples += value.examples;
+    invariant(Number.isSafeInteger(supportExamples), "la suma del soporte granular supera el rango entero seguro.");
     add(reconciled.byTask, parsed[0], value.examples);
     add(reconciled.byLanguage, parsed[1], value.examples);
     add(reconciled.byVariant, parsed[2], value.examples);
@@ -142,7 +143,12 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     thresholds: { minimumExamples, minimumIndependentWorks },
     target: { baseLanguages: 30, exactLanguageVariantPairs: 97, tasks: REQUIRED_TASKS.length, labels: REQUIRED_LABELS.length, splits: REQUIRED_SPLITS.length },
     support: { expectedCells, completeCells, incompleteCells: gaps.length, completionRate: expectedCells ? completeCells / expectedCells : 0 },
-    manifestIntegrity: { aggregateCountsReconciled: true, examplesReconciled: supportExamples },
+    manifestIntegrity: {
+      aggregateCountsReconciled: true,
+      aggregateCountersPresent: Object.keys(reconciled).filter(key => manifest.counts[key] !== undefined).sort(),
+      aggregateCountersOmitted: Object.keys(reconciled).filter(key => manifest.counts[key] === undefined).sort(),
+      examplesReconciled: supportExamples
+    },
     gaps,
     byLanguage: summarize(languageStats),
     byTask: summarize(taskStats),

@@ -7,8 +7,11 @@ on:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
       - "2/scripts/prepare-rodracor-training-corpus.mjs"
+      - "2/scripts/prepare-librivox-indonesia-training-corpus.mjs"
+      - "2/tests/librivox-indonesia-training-corpus.test.mjs"
       - "2/tests/multilingual-classics-training-corpus.test.mjs"
       - "2/tests/rodracor-training-corpus.test.mjs"
+      - "2/tests/librivox-indonesia-training-corpus.test.mjs"
       - "2/data/external-training-sources/registry.json"
       - "2/package.json"
       - "2/data/external-training-sources/registry.json"
@@ -24,7 +27,9 @@ on:
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
+      - "2/scripts/prepare-librivox-indonesia-training-corpus.mjs"
       - "2/tests/multilingual-classics-training-corpus.test.mjs"
+      - "2/tests/librivox-indonesia-training-corpus.test.mjs"
       - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
@@ -60,7 +65,7 @@ jobs:
       - name: Build Folder 3 contracts
         run: npm run build --prefix 3
       - name: Test pinned external corpus importers and rights/partition gates
-        run: node --test 2/tests/multilingual-classics-training-corpus.test.mjs 2/tests/rodracor-training-corpus.test.mjs
+        run: node --test 2/tests/multilingual-classics-training-corpus.test.mjs 2/tests/rodracor-training-corpus.test.mjs 2/tests/librivox-indonesia-training-corpus.test.mjs
       - name: Acquire the pinned public-domain/CC0 multilingual classics snapshot
         id: acquire_multilingual_classics
         env:
@@ -71,12 +76,19 @@ jobs:
         env:
           DATA30_RODRACOR_PRIVATE_ROOT: ${{ runner.temp }}/area2-rodracor-private
         run: node 2/scripts/prepare-rodracor-training-corpus.mjs
+      - name: Acquire pinned CC0 LibriVox Indonesian transcripts into private train-only staging
+        id: acquire_librivox_indonesia
+        env:
+          DATA30_LIBRIVOX_INDONESIA_PRIVATE_ROOT: ${{ runner.temp }}/area2-librivox-indonesia-private
+        run: node 2/scripts/prepare-librivox-indonesia-training-corpus.mjs
       - name: Train both autoregressive candidates on DATA-77 plus pinned external corpora (train-only)
         env:
           COMPRENSION30_MULTILINGUAL_CLASSICS_PREPARED: ${{ steps.acquire_multilingual_classics.outputs.prepared_path }}
           COMPRENSION30_MULTILINGUAL_CLASSICS_REPORT: ${{ steps.acquire_multilingual_classics.outputs.report_path }}
           COMPRENSION30_RODRACOR_PREPARED: ${{ steps.acquire_rodracor.outputs.prepared_path }}
           COMPRENSION30_RODRACOR_REPORT: ${{ steps.acquire_rodracor.outputs.report_path }}
+          COMPRENSION30_LIBRIVOX_INDONESIA_PREPARED: ${{ steps.acquire_librivox_indonesia.outputs.prepared_path }}
+          COMPRENSION30_LIBRIVOX_INDONESIA_REPORT: ${{ steps.acquire_librivox_indonesia.outputs.report_path }}
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
         run: |
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
@@ -115,6 +127,17 @@ jobs:
               !report.externalSources?.includes("rodracor")) {
             throw new Error("The pinned RoDraCor source receipt, exact ro tag, or train-only source counts do not reconcile.");
           }
+          const libriVoxDocuments = report.libriVoxIndonesiaTrainingDocuments ?? 0;
+          if (!Number.isSafeInteger(libriVoxDocuments) || libriVoxDocuments <= 0 ||
+              report.libriVoxIndonesiaPreparedDocuments < libriVoxDocuments ||
+              report.libriVoxIndonesiaDatasetVersion !== "1.0.0" ||
+              report.libriVoxIndonesiaSourceCommit !== "5e44009" ||
+              report.libriVoxIndonesiaContentLicense !== "CC0-1.0" ||
+              report.libriVoxIndonesiaRepresentedBaseLanguageCount !== 1 ||
+              report.libriVoxIndonesiaRepresentedExactTagCount !== 1 ||
+              !report.externalSources?.includes("librivox-indonesia")) {
+            throw new Error("LibriVox Indonesian source receipt or train-only source counts do not reconcile.");
+          }
           if (report.calibrationLocalePairs !== 97 || report.evaluationLocalePairs !== 97 ||
               !report.calibrationByLanguage || Object.keys(report.calibrationByLanguage).length !== 30 ||
               !report.calibrationByVariant || Object.keys(report.calibrationByVariant).length !== 97 ||
@@ -145,6 +168,10 @@ jobs:
             rodracorPreparedDocuments: report.rodracorPreparedDocuments,
             rodracorRepresentedBaseLanguageCount: report.rodracorRepresentedBaseLanguageCount,
             rodracorRepresentedExactTagCount: report.rodracorRepresentedExactTagCount,
+            libriVoxIndonesiaTrainingDocuments: report.libriVoxIndonesiaTrainingDocuments,
+            libriVoxIndonesiaPreparedDocuments: report.libriVoxIndonesiaPreparedDocuments,
+            libriVoxIndonesiaRepresentedBaseLanguageCount: report.libriVoxIndonesiaRepresentedBaseLanguageCount,
+            libriVoxIndonesiaRepresentedExactTagCount: report.libriVoxIndonesiaRepresentedExactTagCount,
             calibrationDocuments: report.calibrationDocuments,
             candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
             selectedHyperparameters: report.selectedHyperparameters,
@@ -156,4 +183,4 @@ jobs:
           NODE
       - name: Remove private smoke artifacts
         if: always()
-        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private"
+        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private" "$RUNNER_TEMP/area2-librivox-indonesia-private"

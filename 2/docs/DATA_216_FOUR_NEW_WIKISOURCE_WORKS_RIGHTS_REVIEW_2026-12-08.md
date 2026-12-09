@@ -29,7 +29,7 @@ Las obras subyacentes se registran como dominio público en Brasil bajo el artí
 - 30 idiomas base.
 - 34 obras independientes.
 - 35 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0.
-- Todas las páginas externas siguen train-only.
+- Las cuatro obras incorporadas tienen evidencia de derechos subyacentes revisada en Brasil y licencia de transcripción registrada por separado. La evidencia de la obra china y la tailandesa se reforzó el 9 de diciembre con fuentes académicas y catálogos institucionales; la atribución tradicional de 西遊記 se declara discutida, sin hacer depender de ella la antigüedad del texto. Todas las páginas externas siguen train-only.
 - DATA-77 calibration y test no reciben material externo.
 
 El workflow COMPRENSIÓN-30 se actualiza para exigir 36 páginas, 34 obras, pins exactos, conteos de licencias y conciliación train-only. Solo se declarará la adquisición y el entrenamiento después de que el workflow completo termine con éxito.

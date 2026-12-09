@@ -68,6 +68,15 @@ export function buildHumanGoldNarrativeExamples(
       validation.issues.map(issue => issue.code + "@" + issue.path).join(", "));
   }
 
+  const workSplits = new Map<string, string>();
+  for (const segment of input.segments) {
+    const priorSplit = workSplits.get(segment.workId);
+    if (priorSplit && priorSplit !== segment.split) {
+      throw new TypeError("Una misma obra no puede repartirse entre train, calibration y test: " + segment.workId);
+    }
+    workSplits.set(segment.workId, segment.split);
+  }
+
   const examples: NarrativeNeuralExample[] = [];
   const examplesBySplit = { train: 0, calibration: 0, test: 0 };
   const examplesByTask: Record<string, number> = Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, 0]));

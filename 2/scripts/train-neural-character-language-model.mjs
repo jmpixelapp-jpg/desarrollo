@@ -8,6 +8,7 @@ import {
 } from "../../3/dist/index.js";
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
+import { prepareWikisourceNeuralTrainingDocuments } from "./wikisource-neural-corpus-adapter.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -125,6 +126,73 @@ if (externalPackagePath) {
     });
   }
 }
+let motMetadata = null;
+const motPreparedPath = process.env.COMPRENSION30_MOT_PREPARED;
+const motReportPath = process.env.COMPRENSION30_MOT_REPORT;
+if (motPreparedPath || motReportPath) {
+  if (!motPreparedPath || !motReportPath) throw new Error("MOT requiere el preparado privado y su recibo agregado.");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(motPreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(motReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "MOT v1.11 preparado");
+  const expectedMotLanguages = new Set(["el", "fa", "id", "ko", "th", "tr", "ur", "vi"]);
+  if (receipt.datasetId !== "multilingual-open-text" || receipt.datasetVersion !== "v1.11" ||
+      receipt.releaseId !== 217453338 || receipt.collectionLicense !== "CC-BY-4.0" ||
+      receipt.sourceWorkRights !== "public-domain-as-declared-by-MOT" ||
+      receipt.acceptedDocuments !== 768 || receipt.languageCount !== 8 ||
+      receipt.trainingOnly !== true || receipt.rawTextIncludedInReport !== false ||
+      rows.length !== receipt.acceptedDocuments ||
+      Object.keys(receipt.byLanguage ?? {}).length !== 8 ||
+      [...expectedMotLanguages].some(language => receipt.byLanguage[language] !== 96)) {
+    throw new Error("MOT receipt must prove the pinned release, CC BY attribution, 8 languages × 96 train-only documents and private text handling.");
+  }
+  const seenMot = new Set();
+  for (const item of rows) {
+    if (item.datasetId !== "multilingual-open-text" || item.datasetVersion !== "v1.11" ||
+        item.releaseId !== 217453338 || item.split !== "train" ||
+        item.sourceWorkLicense !== "public-domain" || item.collectionLicense !== "cc-by-4.0" ||
+        item.attributionRequired !== true || !item.attribution ||
+        !/^https:\\/\\//u.test(item.sourceUrl) || item.attribution.sourceUrl !== item.sourceUrl ||
+        !expectedMotLanguages.has(item.baseLanguage) || item.languageTag !== item.baseLanguage ||
+        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag) ||
+        typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
+        !/^[a-f0-9]{64}$/u.test(item.archiveSha256) || !item.documentId) {
+      throw new Error("MOT record failed release, license, attribution, language, hash or train-only validation.");
+    }
+    if (seenMot.has(item.documentId)) throw new Error("Duplicate MOT document ID.");
+    seenMot.add(item.documentId);
+    externalDocuments.push({
+      text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
+      documentId: item.documentId, sourceId: "multilingual-open-text", sampleLimit: 96
+    });
+  }
+  motMetadata = {
+    datasetVersion: receipt.datasetVersion,
+    releaseId: receipt.releaseId,
+    collectionLicense: receipt.collectionLicense,
+    acceptedDocuments: rows.length,
+    languageCount: new Set(rows.map(item => item.baseLanguage)).size,
+    byLanguage: receipt.byLanguage,
+    archiveReceipts: receipt.archiveReceipts
+  };
+}
+let wikisourceMetadata = null;
+const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
+const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
+const wikisourceManifestPath = process.env.COMPRENSION30_WIKISOURCE_MANIFEST;
+if (wikisourcePreparedPath || wikisourceReportPath || wikisourceManifestPath) {
+  if (!wikisourcePreparedPath || !wikisourceReportPath || !wikisourceManifestPath) {
+    throw new Error("Wikisource requiere el texto preparado privado, recibo agregado y manifiesto de pins.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikisourceReportPath, root);
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikisource PD/CC-BY-SA preparado");
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const manifest = JSON.parse(await readFile(resolve(wikisourceManifestPath), "utf8"));
+  const prepared = prepareWikisourceNeuralTrainingDocuments({ rows, receipt, manifest, expectedLanguages });
+  externalDocuments.push(...prepared.documents);
+  wikisourceMetadata = prepared.summary;
+}
 const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
@@ -190,6 +258,10 @@ candidateResults.sort((left, right) =>
   left.candidateId.localeCompare(right.candidateId)
 );
 const selectedCandidate = candidateResults[0];
+const baselineModel = trainNeuralCharacterLanguageModel(ownedTraining, selectedCandidate.config);
+const baselineEvaluation = evaluateNeuralCharacterLanguageModel(baselineModel, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
+const baselineEvaluationByLanguage = evaluateGroups(baselineModel, heldOut, item => item.language, 128);
+const baselineEvaluationByVariant = evaluateGroups(baselineModel, heldOut, item => item.variant, 64);
 const model = selectedCandidate.model;
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
@@ -229,6 +301,11 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  wikisourceTrainingDocuments: wikisourceMetadata?.documents ?? 0,
+  wikisourceLanguageCount: wikisourceMetadata?.languageCount ?? 0,
+  wikisourceDatasetVersion: wikisourceMetadata?.datasetVersion ?? null,
+  wikisourceLicenseCounts: wikisourceMetadata?.licenseCounts ?? {},
+  wikisourceTrainingOnly: wikisourceMetadata?.trainingOnly ?? false,\n  motTrainingDocuments: motMetadata?.acceptedDocuments ?? 0,\n  motLanguageCount: motMetadata?.languageCount ?? 0,\n  motDatasetVersion: motMetadata?.datasetVersion ?? null,\n  motReleaseId: motMetadata?.releaseId ?? null,\n  motCollectionLicense: motMetadata?.collectionLicense ?? null,\n  motByLanguage: motMetadata?.byLanguage ?? {},\n  motArchiveReceipts: motMetadata?.archiveReceipts ?? [],
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
@@ -260,6 +337,55 @@ const report = {
     perplexity: evaluation.perplexity,
     nextCharacterAccuracy: evaluation.nextCharacterAccuracy,
     unknownTargets: evaluation.unknownTargets
+  },
+  controlledComparison: {
+    design: "same-seed-same-selected-hyperparameters-same-heldout-train-data-ablation",
+    sameSeed: true,
+    sameHyperparameters: selectedCandidate.config,
+    sameHeldOut: true,
+    baseline: {
+      trainingDocuments: ownedTraining.length,
+      evaluation: {
+        samples: baselineEvaluation.samples,
+        crossEntropy: baselineEvaluation.crossEntropy,
+        perplexity: baselineEvaluation.perplexity,
+        nextCharacterAccuracy: baselineEvaluation.nextCharacterAccuracy,
+        unknownTargets: baselineEvaluation.unknownTargets
+      },
+      macroByLanguage: macroEvaluation(baselineEvaluationByLanguage),
+      macroByVariant: macroEvaluation(baselineEvaluationByVariant),
+      evaluationByLanguage: baselineEvaluationByLanguage,
+      evaluationByVariant: baselineEvaluationByVariant
+    },
+    augmented: {
+      trainingDocuments: trainingDocuments.length,
+      evaluation: {
+        samples: evaluation.samples,
+        crossEntropy: evaluation.crossEntropy,
+        perplexity: evaluation.perplexity,
+        nextCharacterAccuracy: evaluation.nextCharacterAccuracy,
+        unknownTargets: evaluation.unknownTargets
+      },
+      macroByLanguage: macroEvaluation(evaluationByLanguage),
+      macroByVariant: macroEvaluation(evaluationByVariant),
+      evaluationByLanguage,
+      evaluationByVariant
+    },
+    deltaByLanguage: Object.fromEntries(expectedLanguages.map(language => [language, {
+      crossEntropy: evaluationByLanguage[language].crossEntropy - baselineEvaluationByLanguage[language].crossEntropy,
+      perplexity: evaluationByLanguage[language].perplexity - baselineEvaluationByLanguage[language].perplexity,
+      nextCharacterAccuracy: evaluationByLanguage[language].nextCharacterAccuracy - baselineEvaluationByLanguage[language].nextCharacterAccuracy
+    }])),
+    deltaByVariant: Object.fromEntries(expectedVariants.map(variant => [variant, {
+      crossEntropy: evaluationByVariant[variant].crossEntropy - baselineEvaluationByVariant[variant].crossEntropy,
+      perplexity: evaluationByVariant[variant].perplexity - baselineEvaluationByVariant[variant].perplexity,
+      nextCharacterAccuracy: evaluationByVariant[variant].nextCharacterAccuracy - baselineEvaluationByVariant[variant].nextCharacterAccuracy
+    }])),
+    deltaAugmentedMinusBaseline: {
+      crossEntropy: evaluation.crossEntropy - baselineEvaluation.crossEntropy,
+      perplexity: evaluation.perplexity - baselineEvaluation.perplexity,
+      nextCharacterAccuracy: evaluation.nextCharacterAccuracy - baselineEvaluation.nextCharacterAccuracy
+    }
   },
   evaluationByLanguage,
   evaluationByVariant,

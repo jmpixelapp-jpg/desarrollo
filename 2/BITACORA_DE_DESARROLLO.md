@@ -3993,3 +3993,85 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Corrección aplicada: muestreo determinista estratificado de hasta 24 ejemplos por obra/tarea, con selección equilibrada de positivos y negativos y conservación de positivos raros cuando no superan el cupo. Máximo teórico: 5.184 ejemplos externos; el informe conserva cantidades anteriores y posteriores al muestreo.
 - Se añadieron pruebas de determinismo, balance y conservación de positivos, y el workflow ahora concilia ejemplos, etiquetas, límite y presupuesto antes de entrenar.
 - Calidad de Área 3 pasó con los cambios del builder; el nuevo workflow 48060966042 está repitiendo la adquisición. Todavía no se registran métricas de entrenamiento de este paquete.
+
+
+## 2026-12-09 — DATA-220: cuota mínima de vocabulario Unicode por idioma
+
+- Hallazgo: la asignación proporcional podía redondear a cero la cuota de un idioma con inventario pequeño cuando competía con escrituras de alta diversidad.
+- Corrección en `scripts/neural-character-language-model.mjs`: reserva un token observado por idioma y reparte el presupuesto restante por diversidad con restos mayores deterministas; rechaza presupuestos inferiores al número de idiomas más tres tokens especiales.
+- Regresión en `tests/neural-character-language-model.test.mjs`: 30 inventarios Unicode sintéticos disjuntos, cobertura mínima de token por idioma y rechazo de presupuesto insuficiente.
+- Ficha: [DATA-220](docs/DATA_220_NEURAL_VOCABULARY_LANGUAGE_FLOOR_2026-12-09.md).
+- No se modifican datos fuente ni particiones. No se declara entrenamiento ni mejora de métricas; CI y reentrenamiento comparativo quedan pendientes.
+
+
+## 2026-12-09 — DATA-221: integrar Tatoeba CC0 al entrenamiento autoregresivo real
+
+- Hallazgo: el workflow autoregresivo de smoke solo entrenaba con DATA-77 aunque el entrenador ya soportaba Tatoeba externo.
+- Actualizado `.github/workflows/area2-autoregressive-neural-lm-smoke.yml`: descarga oficial fijada de Tatoeba CC0, comprueba 86.954 filas, 20 idiomas, SHA-256, licencia y privacidad, y entrega el JSONL preparado + recibo al entrenador.
+- El feed Tatoeba se usa exclusivamente como train; calibration/test permanecen separados y basados en DATA-77.
+- Staging privado, checkpoint e informes temporales se eliminan al final. No se publica texto fuente.
+- Ficha: [DATA-221](docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md). CI pendiente.
+
+
+## 2026-12-09 — DATA-221: resultados del entrenamiento con Tatoeba CC0 y corrección de limpieza
+
+- Ejecución CI 48283144413 descargó y verificó 86.954 frases Tatoeba CC0-1.0 (20 idiomas; SHA-256 fijado) y las incorporó a train junto a 457 documentos propios DATA-77: 87.411 documentos de entrenamiento.
+- Calibration/test permanecieron separados y basados en DATA-77. Holdout 5.000 muestras: cross-entropy 4,17535; perplexity 65,0624; exactitud siguiente carácter 16,70 %; 152 targets desconocidos.
+- No se observa mejora contra smoke DATA-77-only (CE 4,16280; PPL 64,2510; exactitud 16,70 %); comparación no causal porque el selector eligió candidatos distintos.
+- Auditoría del log detectó que el cleanup omitía el staging Tatoeba. Se corrigió para borrar tanto staging como checkpoint incluso en fallos. La repetición CI queda pendiente.
+- Ficha: docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md.
+
+
+## 2026-12-09 — DATA-222: Wikisource train-only y comparación controlada del motor
+
+- Se conectó el lote Wikisource ya revisado por obra: 35 páginas / 33 obras / 30 idiomas base. La obra subyacente PD y la licencia de transcripción CC BY-SA 3.0/4.0 se mantienen como capas separadas.
+- Nuevo adaptador verifica manifiesto, pageId/revisionId, idioma exacto, SHA-256, duplicados, atribución y conteos de licencia antes de permitir train-only.
+- El workflow autoregresivo adquiere Wikisource en staging privado fuera del repo, entrena junto a DATA-77 y Tatoeba CC0, y elimina el staging aun si falla.
+- Se añade una ablación DATA-77-only vs. corpus aumentado con la misma semilla, los mismos hiperparámetros seleccionados y el mismo holdout DATA-77. No se anticipa una mejora; se publicarán deltas reales por idioma/variante.
+- Common Voice MDC queda como vía opcional no utilizada por el pipeline principal.
+- Pruebas del adaptador y CI de integración pendientes al crear este commit.
+- Ficha: docs/DATA_222_WIKISOURCE_30_LANGUAGE_NEURAL_TRAINING_2026-12-09.md.
+
+
+- DATA-222: el workflow manual de Common Voice MDC ahora trata MDC_API_KEY como opcional: si falta, informa y omite adquisición/subida; Tatoeba y Wikisource continúan siendo los corpus externos públicos del pipeline principal sin secretos.
+
+
+## 2026-12-09 — DATA-222: conciliación del contrato de revisión de derechos Wikisource
+
+- CI descargó y preparó 35 páginas / 33 obras / 30 idiomas base (3.211.655 bytes en staging privado). Hubo respuestas HTTP 429; los reintentos completaron el lote.
+- El primer entrenamiento se detuvo correctamente: el adaptador esperaba `workLicense` en el nivel superior, pero el contrato real lo almacena en `wikisource.workLicense`; la revisión por página también llega normalizada.
+- Corregido el adaptador para comprobar la licencia en su ubicación real, comparar los campos normalizados de revisión y conciliar la garantía con el manifiesto. No se omiten checks de licencia de transcripción, atribución, pins ni hash.
+- El siguiente CI repetirá entrenamiento y ablación; no se contabiliza aún Wikisource como entrenado.
+
+
+- Ajuste de velocidad CI: el workflow autoregresivo cancela ejecuciones obsoletas del mismo PR al llegar un commit nuevo, para no consumir varios lotes de descarga pública con un adaptador ya corregido.
+
+
+## 2026-12-09 — DATA-223: entrenamiento externo y ablación completados
+
+- La repetición corregida pasó: 86.954 Tatoeba CC0 + 35 Wikisource (34 CC BY-SA 4.0, 1 CC BY-SA 3.0) + 457 documentos propios = 87.446 documentos train-only.
+- Comparación controlada sobre los mismos 5.000 ejemplos reservados: cross-entropy 4,17451 → 3,92408; perplejidad 65,0080 → 50,6065; exactitud siguiente carácter 16,82 % → 20,78 % (+3,96 pp). El conteo de objetivos desconocidos subió 153 → 254 y queda como deuda técnica.
+- La calibración eligió baseline-v0.2; el candidato expanded-vocabulary-context-v0.3 no ganó en macro cross-entropy. Se prioriza el resultado medido y no el tamaño de vocabulario.
+- Entrenamiento, evaluación de 30 idiomas/97 variantes, generación mecánica 30/30 y limpieza de staging concluyeron. La integración entre áreas 2 y 3 también pasó.
+- No se declara comprensión, fluidez ni producción: humanGold=false y productionEligible=false.
+- Ficha: docs/DATA_223_EXTERNAL_CORPUS_CONTROLLED_ABLATION_2026-12-09.md.
+
+## 2026-12-09 — DATA-224: ablación reproducida y prioridades por idioma
+
+- La ejecución 48290294832 terminó en success: adquisición Tatoeba y Wikisource, entrenamiento autoregresivo, validación de 30 idiomas/97 variantes y limpieza privada completados.
+- 87.446 documentos train-only: 457 propios DATA-77, 86.954 Tatoeba CC0 y 35 Wikisource (34 CC BY-SA 4.0, 1 CC BY-SA 3.0).
+- La ablación de mismo seed/configuración/holdout repitió CE 4,17451 → 3,92408; perplejidad 65,00797 → 50,60647; exactitud siguiente carácter 16,82 % → 20,78 %; objetivos desconocidos 153 → 254.
+- Diagnóstico por idioma: 12/30 mejoran CE y 18/30 empeoran. Se prioriza muestreo balanceado por idioma/variante, volumen real de obras independientes y auditoría de regresiones, no solo promedio global.
+- Se investigaron HPLT v3.0 y MOT. HPLT declara CC0 para empaquetado pero no posee los textos subyacentes; no se asume que el texto sea CC0. MOT declara fuente VOA de dominio público y colección CC BY 4.0; queda como siguiente adaptador candidato, aún no adquirido.
+- Se mantienen humanGold=false y productionEligible=false; no se afirma comprensión narrativa.
+- Ficha: docs/DATA_224_LANGUAGE_LEVEL_ABLATION_AND_NEXT_CORPORA_2026-12-09.md.
+
+
+## 2026-12-09 — DATA-226: ampliar entrenamiento externo con MOT v1.11
+
+- Se implementó un adaptador de artículos MOT con controles de release, dominio VOA, idioma, atribución, integridad y deduplicación.
+- Se agregó adquisición de ocho assets de release v1.11, inspección segura de tar.gz sin extracción, muestreo equilibrado de 96 documentos por idioma y staging privado fuera del repositorio.
+- Se conectó el preparado al entrenamiento autoregresivo como datos externos train-only; calibración y holdout permanecen en DATA-77.
+- La validación CI exige 768 documentos (8 idiomas × 96), derechos/atribución, hashes de archivos y privacidad. La ejecución debe terminar antes de declarar estos datos incorporados.
+- La suite de pruebas del adaptador se ejecuta antes de la adquisición. El workflow amplió su timeout a 60 minutos para incluir la descarga de archivos grandes.
+- Detalle técnico y límites: [DATA-226 — MOT v1.11](docs/DATA_226_MOT_V1_11_BALANCED_PRIVATE_TRAINING_2026-12-09.md).

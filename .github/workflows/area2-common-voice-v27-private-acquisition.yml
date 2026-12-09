@@ -34,11 +34,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.13"
+      - name: Skip optional credentialed acquisition when no MDC API key is configured
+        if: env.MDC_API_KEY == ''
+        run: echo "::notice::Common Voice private intake skipped because MDC_API_KEY is optional; public Tatoeba and Wikisource training does not need secrets."
       - name: Install Area 2 dependencies
+        if: env.MDC_API_KEY != ''
         run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
       - name: Run private CC0 text-only acquisition and auxiliary training
+        if: env.MDC_API_KEY != ''
         run: node 2/scripts/acquire-common-voice-v27-private-batch.mjs --tags "$TARGET_TAGS" --run-id "$RUN_ID"
       - name: Publish derived report and model only
+        if: env.MDC_API_KEY != ''
         uses: actions/upload-artifact@v4
         with:
           name: data30-common-voice-v27-private-derived-${{ env.RUN_ID }}

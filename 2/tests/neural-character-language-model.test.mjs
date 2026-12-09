@@ -87,6 +87,29 @@ test("allocates shared vocabulary proportionally to CJK character diversity", ()
   assert.ok(model.vocabulary.length <= 128);
 });
 
+test("reserves vocabulary support for every observed language before proportional expansion", () => {
+  const documents = Array.from({ length: 30 }, (_, languageIndex) => ({
+    text: Array.from({ length: 12 }, (_, offset) =>
+      String.fromCodePoint(0x1000 + languageIndex * 16 + offset)).join(""),
+    language: "l" + String(languageIndex).padStart(2, "0"),
+    variant: "l" + String(languageIndex).padStart(2, "0"),
+    split: "train",
+    sampleLimit: 4
+  }));
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 300, perDocumentLimit: 4, seed: 20261209
+  });
+  for (const document of documents) {
+    assert.ok(Array.from(document.text).some(character => model.vocabulary.includes(character)),
+      "each language must contribute at least one vocabulary token: " + document.language);
+  }
+  assert.throws(() => trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 32, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 300, perDocumentLimit: 4, seed: 20261209
+  }), /al menos un token por idioma/u);
+});
+
 test("reports exact Unicode vocabulary coverage by base language and target variant", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 97

@@ -24,7 +24,7 @@ export interface IndependentHumanGoldRecord {
 
 export interface HumanGoldAgreement {
   readonly examples: number;
-  readonly observedAgreement: number;
+  readonly observedAgreement: number | null;
   readonly expectedAgreement: number | null;
   readonly cohenKappa: number | null;
   readonly reviewerPairCount: number;
@@ -99,11 +99,12 @@ function agreementAcrossReviewerPairs(
   records: readonly IndependentHumanGoldRecord[],
   reviewerPairCount: number
 ): HumanGoldAgreement {
-  const observed = records.filter(record =>
-    record.annotations[0]!.label === record.annotations[1]!.label).length;
+  // Different locale-level reviewer pairs do not share stable rater axes.
+  // Even raw agreement cannot be pooled across these distinct pairs without
+  // making the reviewer positions appear comparable when they are not.
   return Object.freeze({
     examples: records.length,
-    observedAgreement: observed / records.length,
+    observedAgreement: null,
     expectedAgreement: null,
     cohenKappa: null,
     reviewerPairCount
@@ -125,6 +126,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
 
   const trainedLabels = engine.exportArtifact().heads;
   const exampleIds = new Set<string>();
+  const documentIdentityById = new Map<string, string>();
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
@@ -142,6 +144,22 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "Cada registro gold debe ser una obra de test/evaluation.");
     invariant(record.example.provenance.origin !== "synthetic-test",
       "Los datos sintéticos no pueden formar parte del gold humano.");
+    const provenance = record.example.provenance;
+    invariant(canonical(record.example.language) && canonical(record.example.variant) &&
+      canonical(provenance.sourceId) && canonical(provenance.workId) &&
+      canonical(provenance.release),
+      "Cada documento gold requiere idioma, variante, fuente, obra y release verificables.");
+    // A caller-supplied documentId must not stitch task labels from different
+    // works, sources, releases or exact language variants into a fake story.
+    const documentIdentity = JSON.stringify([
+      record.example.language, record.example.variant,
+      provenance.sourceId, provenance.workId, provenance.release
+    ]);
+    const establishedDocumentIdentity = documentIdentityById.get(record.documentId);
+    invariant(establishedDocumentIdentity === undefined ||
+      establishedDocumentIdentity === documentIdentity,
+      "Un documentId gold no puede combinar obras, fuentes, releases ni variantes distintas.");
+    documentIdentityById.set(record.documentId, documentIdentity);
     invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(record.example.task),
       "Tarea narrativa no admitida.");
     // A complete narrative must be allowed to contribute multiple task/span

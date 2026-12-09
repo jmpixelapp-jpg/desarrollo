@@ -20,6 +20,10 @@ const validManifest = () => ({
     byLanguage: { en: 1 },
     byVariant: { en: 1 },
     bySplit: { train: 1 },
+    byTaskLanguageVariant: { [JSON.stringify(["character","en","en"])]: 1 },
+    byTaskSplit: { [JSON.stringify(["character","train"])]: 1 },
+    byTaskLabel: { [JSON.stringify(["character","signal-present"])]: 1 },
+    byTaskLanguageVariantSplit: { [JSON.stringify(["character","en","en","train"])]: 1 },
     byTaskLanguageVariantLabelSplit: {
       [key]: { examples: 1, independentWorks: 1 }
     }
@@ -59,5 +63,16 @@ test("neural gap report rejects split aggregates that do not reconcile", () => {
   assert.throws(
     () => buildNeuralTrainingGapReport(manifest, catalog),
     /counts.bySplit no concilia/u
+  );
+});
+
+test("neural gap report rejects exact task/locale/split aggregate drift", () => {
+  const manifest = validManifest();
+  manifest.counts.byTaskLanguageVariantSplit = {
+    [JSON.stringify(["character","en","en","test"])]: 1
+  };
+  assert.throws(
+    () => buildNeuralTrainingGapReport(manifest, catalog),
+    /counts.byTaskLanguageVariantSplit no concilia/u
   );
 });

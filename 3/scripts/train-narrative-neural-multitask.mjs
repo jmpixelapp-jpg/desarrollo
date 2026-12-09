@@ -76,6 +76,12 @@ const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
 const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
+const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
+const augmentedLabelExampleCount = sumCounts(countTrainingLabels(trainingForModel));
+if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples ||
+    augmentedLabelExampleCount !== trainingForModel.length) {
+  throw new Error("El total de ejemplos fuente + ventanas de evidencia no coincide con el paquete de entrenamiento.");
+}
 const trainingWorks=new Set(training.map(x=>x.provenance.workId));
 const calibrationWorks=new Set(calibration.map(x=>x.provenance.workId));
 const evaluationWorks=new Set(evaluation.map(x=>x.provenance.workId));
@@ -256,6 +262,11 @@ for(const key of consumedLabelKeys){
 if(weakEvidenceAugmentation.addedExamples!==Object.values(weakWindowLabelCounts).reduce((sum,count)=>sum+count,0)){
   throw new Error("El total de ventanas de evidencia no coincide con el inventario por tarea/clase.");
 }
+if (model.training.examplesSeen !== trainingForModel.length ||
+    sumCounts(model.training.labelCounts) !== trainingForModel.length ||
+    sumCounts(augmentedTrainingLabelCounts) !== trainingForModel.length) {
+  throw new Error("El motor no consumió exactamente todos los ejemplos aumentados reconciliados.");
+}
 const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
   trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
@@ -338,7 +349,7 @@ const report={
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
-  trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossWeightExponents,windowPolicy:"preserve-96-token-context-before-expanding-sweep"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
@@ -402,8 +413,9 @@ await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExam
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
   status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
-  documents:docs.length,trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
-  workSplitCounts:report.workSplitCounts,
+  documents:docs.length,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,
+  weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,
+  calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
   externalExamples:externalExamples.length,selectedHyperparameters:report.selectedHyperparameters,
   trainingLoss:report.trainingLoss,trainingAccuracyWeakLabels:report.trainingAccuracyWeakLabels,
   trainingAccuracyByTaskWeakLabels:report.trainingAccuracyByTaskWeakLabels,

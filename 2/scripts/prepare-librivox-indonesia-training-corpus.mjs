@@ -16,10 +16,10 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = resolve(HERE, "../..");
 export const DATASET_ID = "librivox-indonesia";
 export const DATASET_VERSION = "1.0.0";
-export const SOURCE_REPOSITORY = "https://huggingface.co/datasets/cahya/librivox-indonesia";
-export const SOURCE_COMMIT = "a030062";
+export const SOURCE_REPOSITORY = "https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia";
+export const SOURCE_COMMIT = "5e44009";
 export const SOURCE_URL = SOURCE_REPOSITORY + "/resolve/" + SOURCE_COMMIT + "/data/metadata_train.csv.gz";
-export const EXPECTED_METADATA_SHA256 = "f8269deca88ca1a90efc485e70f160a83151c988dff6ab30b5be14614f04d077";
+export const EXPECTED_METADATA_SHA256 = "075516a8d1b97550570e0d4c006aa30da2d6b55856e35d0cef65d2ca28e867fe";
 export const PRIVATE_ROOT = resolve(process.env.DATA30_LIBRIVOX_INDONESIA_PRIVATE_ROOT || resolve(REPOSITORY_ROOT, "../.data30-librivox-indonesia-private"));
 const MAX_COMPRESSED_BYTES = 8 * 1024 * 1024;
 const MAX_TEXT_CODEPOINTS = 10000;
@@ -71,7 +71,7 @@ export function prepareLibriVoxIndonesiaRecords(csvText, catalog, archiveSha256)
   const seen = new Set();
   let totalCodePoints = 0;
   for (const row of rows) {
-    if (row.language !== "id") { excluded.non_indonesian_language += 1; continue; }
+    if (row.language !== "ind") { excluded.non_indonesian_language += 1; continue; }
     if (!/^(?:librivox-indonesia\/)?indonesian\/[A-Za-z0-9._/-]+\.mp3$/u.test(row.path ?? "") || row.path.split("/").some(part => part === "." || part === "..")) {
       excluded.invalid_source_path += 1; continue;
     }
@@ -92,12 +92,12 @@ export function prepareLibriVoxIndonesiaRecords(csvText, catalog, archiveSha256)
       sourceArchiveSha256: archiveSha256,
       documentId: "librivox-id-" + sha256(row.path).slice(0, 28),
       sourcePath: row.path,
-      sourceLanguageCode: "id",
-      sourceLanguageCodeSystem: "ISO-639-1",
+      sourceLanguageCode: "ind",
+      sourceLanguageCodeSystem: "ISO-639-3",
       baseLanguage: target.baseLanguage,
       languageTag: target.languageTag,
       languageTagWasExplicit: true,
-      languageMapping: "dataset ISO-639-1 id -> catalog ISO-639-1 id; no regional variant inference",
+      languageMapping: "dataset ISO-639-3 ind -> catalog ISO-639-1 id; no regional variant inference",
       repositoryContentLicense: "CC0-1.0",
       sourceWorkOrigin: "LibriVox public-domain audiobook transcript",
       textOrigin: "human-authored-public-domain-book; machine-aligned-transcription",
@@ -155,7 +155,7 @@ export function validateLibriVoxIndonesiaRecords(records, report, catalog) {
   for (const row of records) {
     invariant(row?.datasetId === DATASET_ID && row.sourceCommit === SOURCE_COMMIT &&
       row.sourceArchiveSha256 === report.sourceArchiveSha256 && row.repositoryContentLicense === "CC0-1.0" &&
-      row.sourceLanguageCode === "id" && row.baseLanguage === "id" && row.languageTag === "id" &&
+      row.sourceLanguageCode === "ind" && row.baseLanguage === "id" && row.languageTag === "id" &&
       row.languageTagWasExplicit === true && row.syntheticText === false &&
       row.speakerIdentifierRetained === false && row.audioRetained === false &&
       row.split === "train" && row.trainingOnly === true && typeof row.text === "string" &&

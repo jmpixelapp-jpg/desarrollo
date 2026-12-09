@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
+      - "2/tests/multilingual-classics-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
@@ -16,6 +19,9 @@ on:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
+      - "2/tests/multilingual-classics-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
@@ -49,6 +55,8 @@ jobs:
           npm install --prefix 3 --no-audit --no-fund
       - name: Build Folder 3 contracts
         run: npm run build --prefix 3
+      - name: Test the pinned multilingual classics importer and rights/partition gates
+        run: node --test 2/tests/multilingual-classics-training-corpus.test.mjs
       - name: Train both autoregressive candidates on DATA-77 only
         run: |
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"

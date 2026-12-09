@@ -57,18 +57,23 @@ jobs:
       - name: Test auxiliary neural head feature extraction
         run: node --test tests/train-massive-intent-neural-head.test.mjs tests/massive-base-language-metrics.test.mjs
       - name: Download public MASSIVE 1.1, prepare exact 29 locales and verify annotations
+        env:
+          AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
         run: npm run acquire:massive-1.1
       - name: Train auxiliary neural intent head on the real train split
+        env:
+          AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
         run: npm run train:massive-intent-neural-head
       - name: Verify aggregate report, neural model and private staging
         shell: bash
         run: |
           node --input-type=module <<'NODE'
           import { readFile, stat } from 'node:fs/promises';
-          const report = JSON.parse(await readFile('.private-training-corpus/massive-1.1/massive-1.1-acquisition-report.json', 'utf8'));
-          const prepared = await stat('.private-training-corpus/massive-1.1/prepared-intent-slot-training.jsonl');
-          const neural = JSON.parse(await readFile('.private-training-corpus/massive-1.1/massive-1.1-intent-neural-training-report.json', 'utf8'));
-          const modelPath = '.private-training-corpus/massive-1.1/massive-1.1-intent-neural-model.json';
+          const root = process.env.AREA2_MASSIVE_PRIVATE_ROOT;
+          const report = JSON.parse(await readFile(root + '/massive-1.1-acquisition-report.json', 'utf8'));
+          const prepared = await stat(root + '/prepared-intent-slot-training.jsonl');
+          const neural = JSON.parse(await readFile(root + '/massive-1.1-intent-neural-training-report.json', 'utf8'));
+          const modelPath = root + '/massive-1.1-intent-neural-model.json';
           const model = await stat(modelPath);
           const modelPayload = JSON.parse(await readFile(modelPath, 'utf8'));
           if (report.status !== 'real-public-source-acquired-private-training-staging') throw new Error('Acquisition status invalid');
@@ -92,8 +97,11 @@ jobs:
         with:
           name: data30-massive-1.1-aggregate-report
           path: |
-            2/.private-training-corpus/massive-1.1/massive-1.1-acquisition-report.json
-            2/.private-training-corpus/massive-1.1/massive-1.1-intent-neural-training-report.json
-            2/.private-training-corpus/massive-1.1/massive-1.1-intent-neural-model.json
+            ${{ runner.temp }}/data30-massive-private/massive-1.1-acquisition-report.json
+            ${{ runner.temp }}/data30-massive-private/massive-1.1-intent-neural-training-report.json
+            ${{ runner.temp }}/data30-massive-private/massive-1.1-intent-neural-model.json
           if-no-files-found: error
           retention-days: 30
+      - name: Delete private MASSIVE source text and staging
+        if: ${{ always() }}
+        run: rm -rf "$RUNNER_TEMP/data30-massive-private" "2/.private-training-corpus/massive-1.1"

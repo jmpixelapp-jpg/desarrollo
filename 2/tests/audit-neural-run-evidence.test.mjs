@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditNeuralRunEvidence, TASKS } from "../scripts/audit-neural-run-evidence.mjs";
+
+function narrative() {
+  const tags = ["ar","bn","cs","da","de","el","en","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","pt","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"];
+  const byTask = Object.fromEntries(TASKS.map(task => [task, {
+    examples: 100, macroF1: 0.5, balancedAccuracy: 0.5,
+    byLabel: { "signal-present": { support: task === "memory" ? 30 : 10, recall: task === "memory" ? 0 : 0.4 } }
+  }]));
+  return {
+    schemaVersion: "2.1.0", model: "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2", modelVersion: "0.5.0",
+    trainingExamples: 6301, calibrationExamples: 1496, evaluationExamples: 10368, evaluationAccuracyWeakLabels: 0.6788,
+    externalExamples: 2615, externalExamplesByTask: { causal:359, character:333, coherence:313, dialogue:505, event:218, memory:253, reference:393, temporal:241 },
+    externalSourceCount: 1, externalWorkCount: 30, externalAnnotationCounts: { weak:2615 },
+    externalExamplesBySplit: { train:2615, calibration:0, test:0 }, externalEvaluationExamples: 0,
+    externalExamplesByLanguageVariant: Object.fromEntries(tags.map((lang,i) => [lang+"/"+lang, i===23?8:80+i])),
+    externalCoverage: { targetBaseLanguages:30, representedBaseLanguages:30, missingBaseLanguages:[], targetVariantTags:97, representedExactVariantTags:30, missingVariantTags:Array.from({length:67},(_,i)=>"missing-"+i), representedExactLanguageVariantPairs:30 },
+    externalSourceManifests: Array.from({length:30},(_,i)=>({provider:"Wikisource",sourceId:"wikimedia-wikisource",workId:"work-"+i})),
+    trainingCoverage:{languages:30,targetLanguages:30,variants:97,targetVariants:97}, evaluationByTaskWeakLabels:byTask,
+    goldEvaluation:false, productionEligible:false
+  };
+}
+function autoregressive() {
+  return {
+    status:"trained-and-evaluated-experimental-autoregressive-model",modelVersion:"0.3.0",architecture:"unicode-configurable-context-character-embedding-tanh-softmax-autoregressive-v3",
+    trainingDocuments:88888,projectOriginalTrainingDocuments:457,externalTrainingExamples:2615,tatoebaTrainingDocuments:86954,tatoebaLanguageCount:20,tatoebaLicense:"CC0-1.0",
+    trainingSamples:16000,trainingCharacters:6525660,epochs:2,trainingLanguages:30,trainingVariants:97,
+    trainingSamplesByLocale:Object.fromEntries(Array.from({length:97},(_,i)=>["tag-"+i,10])),
+    evaluationByLanguage:Object.fromEntries(Array.from({length:30},(_,i)=>["lang-"+i,{}])),evaluationByVariant:Object.fromEntries(Array.from({length:97},(_,i)=>["tag-"+i,{}])),evaluationLocalePairs:97,
+    evaluation:{samples:5000,crossEntropy:3.92704,perplexity:50.756491,nextCharacterAccuracy:0.1976},
+    macroEvaluationByLanguage:{meanNextCharacterAccuracy:0.189323},macroEvaluationByVariant:{meanNextCharacterAccuracy:0.207474},
+    generationChecks:Array.from({length:30},(_,i)=>({language:"lang-"+i,trained:true,generated:true})),humanGold:false,productionEligible:false,rawTextPublished:false
+  };
+}
+const audit = () => auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:autoregressive()});
+
+test("separa cobertura externa 30/97 de cobertura combinada DATA-77", () => {
+  const r=audit().auditedComponents.narrativeRnn;
+  assert.equal(r.external.coverage.exactTags,30); assert.equal(r.external.coverage.percent,30.93); assert.equal(r.combinedProjectTraining.tags,97);
+});
+test("mantiene el corpus narrativo externo en train-only", () => {
+  const r=audit().auditedComponents.narrativeRnn.external;
+  assert.deepEqual(r.splits,{train:2615,calibration:0,test:0}); assert.equal(r.externalEvaluationExamples,0);
+});
+test("avisa de poco volumen y recall positivo bajo", () => {
+  const r=audit(); assert.equal(r.auditedComponents.narrativeRnn.external.lowestVolumeLocales[0].examples,8);
+  assert.ok(r.warnings.some(w=>w.code==="positive-recall-critical-memory"));
+});
+test("no interpreta los smoke checks de generación como fluidez", () => {
+  const r=audit(); assert.equal(r.auditedComponents.autoregressiveCharacterModel.generationChecks,30);
+  assert.equal(r.auditedComponents.autoregressiveCharacterModel.evaluation.nextCharacterAccuracy,0.1976);
+  assert.ok(r.warnings.some(w=>w.code==="human-gold-evaluation-unavailable"));
+});
+test("rechaza reclasificar weak-label como gold", () => {
+  const n=narrative(); n.externalAnnotationCounts={gold:2615};
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:n,autoregressiveReport:autoregressive()}),/weak-only/u);
+});
+test("rechaza falsa cobertura externa 97/97", () => {
+  const n=narrative(); n.externalCoverage.representedExactVariantTags=97;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:n,autoregressiveReport:autoregressive()}),/97 target tags/u);
+});
+test("rechaza fuga externa a test/calibration", () => {
+  const n=narrative(); n.externalExamplesBySplit.test=5;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:n,autoregressiveReport:autoregressive()}),/train-only/u);
+});
+test("rechaza falta de evaluación de uno de los 97 tags generativos", () => {
+  const a=autoregressive(); delete a.evaluationByVariant["tag-96"];
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/30 languages and 97 tags/u);
+});
+test("la salida agregada no expone URLs, IDs de obra ni hashes", () => {
+  const r=audit(), json=JSON.stringify(r);
+  assert.equal(json.includes("https://"),false); assert.equal(json.includes("workId"),false); assert.equal(json.includes("checksumSha256"),false);
+  assert.equal(r.privacy.rawTextIncluded,false); assert.equal(r.privacy.documentHashesIncluded,false);
+});

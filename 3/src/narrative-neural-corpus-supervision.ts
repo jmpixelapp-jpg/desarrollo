@@ -37,10 +37,29 @@ const SCRIPT_SIGNALS: Readonly<Partial<Record<NarrativeNeuralTask, RegExp>>> = O
   coherence: /(?:但是|然而|与此同时|尽管如此|相反|随后|首先|接着|最后|また|しかし|その間|それにもかかわらず|その後|最後に|하지만|한편|그럼에도|동시에|이후|먼저|그다음|फिर|हालांकि|इसके बावजूद|इसके अलावा|इस बीच|बाद में|لكن|ومع ذلك|في المقابل|في الوقت نفسه|بعد ذلك|ثم|أخيرا|بالإضافة إلى ذلك|இருப்பினும்|இதற்கிடையில்|அதே நேரத்தில்|பின்னர்|முதலில்|nicméně|mezitím|poté|následně|přesto|nakonec|однак|проте|згодом|потім|водночас|তবে|অন্যদিকে|এদিকে|এরপর|তারপর|তবুও|অবশেষে|একই সময়ে|हालाँकि|दूसरी ओर|अंततः|ஆனால்|அதன்பிறகு|மறுபுறம்|இறுதியில்|ωστόσο|ενώ|παράλληλα|στη συνέχεια|έπειτα|αργότερα|τελικά|tuy nhiên|trong khi đó|mặt khác|sau đó|tiếp theo|cuối cùng|đồng thời|dù vậy)/iu,
 });
 
+const CAUSAL_NEGATION_BEFORE = /(?:\\b(?:not|never|no|without|hardly|didn['’]t|doesn['’]t|cannot|can['’]t|wasn['’]t|weren['’]t|isn['’]t|aren['’]t|no fue|no era|nunca|jamás|sin|não|nunca|jamais|sem|ne\\s+pas|ne\\s+jamais|nicht|nie|kein(?:e|en|er|es)?|не|никогда|без|не\\s+было|没有|并非|不是|未|なかった|ではない|ない|아니|않았|없|नहीं|कभी नहीं|बिना|لم|لا|ليس|لم\\s+يكن|değil|hiç|yok|tidak|bukan|belum|ไม่|ไม่ได้|ไม่เคย|לא|אינו|אינה|לא\\s+היה)\\b(?:\\s+[\\p{L}\\p{M}’'-]+){0,3}\\s*)$/iu;
+
+function hasCausalSignal(text: string): boolean {
+  // A causal marker inside a locally negated clause is not a positive relation.
+  // Keep this conservative and weak: it only suppresses clear pre-cue negation;
+  // ambiguous scope, contrast and cross-sentence relations remain unlabelled.
+  const cues = new RegExp(
+    "(?:" + SIGNALS.causal.source + ")|(?:" + CAUSAL_VERB_SIGNALS.source + ")|(?:" +
+      (SCRIPT_SIGNALS.causal?.source ?? "(?!)") + ")",
+    "giu"
+  );
+  for (const match of text.matchAll(cues)) {
+    const prefix = text.slice(Math.max(0, (match.index ?? 0) - 64), match.index ?? 0);
+    if (!CAUSAL_NEGATION_BEFORE.test(prefix)) return true;
+  }
+  return false;
+}
+
 function hasSignal(task: NarrativeNeuralTask, text: string): boolean {
   // Labels must be inferable from model input; genre metadata is not part of the encoder.
   // Using genre here creates label leakage and makes dialogue/character calibration fail.
-  return SIGNALS[task].test(text) || (task === "causal" && CAUSAL_VERB_SIGNALS.test(text)) || (SCRIPT_SIGNALS[task]?.test(text) ?? false);
+  if (task === "causal") return hasCausalSignal(text);
+  return SIGNALS[task].test(text) || (SCRIPT_SIGNALS[task]?.test(text) ?? false);
 }
 
 /** Exposes the deterministic weak-label signal without claiming human annotation. */

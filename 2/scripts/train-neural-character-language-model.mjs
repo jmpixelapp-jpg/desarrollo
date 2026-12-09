@@ -9,6 +9,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import { validateMultilingualClassicsTrainingRecords } from "./prepare-multilingual-classics-training-corpus.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -71,6 +72,8 @@ let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+const multilingualClassicsPreparedPath = process.env.COMPRENSION30_MULTILINGUAL_CLASSICS_PREPARED;
+const multilingualClassicsReportPath = process.env.COMPRENSION30_MULTILINGUAL_CLASSICS_REPORT;
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -106,6 +109,53 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   };
 }
 
+let multilingualClassicsRows = [];
+let multilingualClassicsReceipt = null;
+let multilingualClassicsDocuments = [];
+let multilingualClassicsDuplicateDocumentsSkipped = 0;
+if (multilingualClassicsPreparedPath || multilingualClassicsReportPath) {
+  if (!multilingualClassicsPreparedPath || !multilingualClassicsReportPath) {
+    throw new Error("El corpus clásico multilingüe requiere el preparado y su recibo agregado.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(multilingualClassicsPreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(multilingualClassicsReportPath, root);
+  multilingualClassicsReceipt = JSON.parse(await readFile(reportPath, "utf8"));
+  multilingualClassicsRows = parseJsonl(
+    await readFile(preparedPath, "utf8"),
+    "Multilingual Classics CC0 preparado"
+  );
+  const exactTargetCatalog = {
+    targets: Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flatMap(([baseLanguage, tags]) =>
+      tags.map(languageTag => ({ baseLanguage, languageTag })))
+  };
+  validateMultilingualClassicsTrainingRecords(
+    multilingualClassicsRows,
+    multilingualClassicsReceipt,
+    exactTargetCatalog
+  );
+
+  const existingTrainingTextKeys = new Set(
+    [...ownedTraining, ...tatoebaDocuments, ...externalDocuments].map(document =>
+      document.language + "|" + sha256(document.text.normalize("NFC")))
+  );
+  for (const item of multilingualClassicsRows) {
+    const key = item.baseLanguage + "|" + sha256(item.text.normalize("NFC"));
+    if (existingTrainingTextKeys.has(key)) {
+      multilingualClassicsDuplicateDocumentsSkipped += 1;
+      continue;
+    }
+    existingTrainingTextKeys.add(key);
+    multilingualClassicsDocuments.push({
+      text: item.text,
+      language: item.baseLanguage,
+      variant: item.languageTag,
+      split: "train",
+      documentId: item.documentId,
+      sourceId: item.datasetId
+    });
+  }
+}
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -126,7 +176,7 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...multilingualClassicsDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -232,9 +282,28 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
-  externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  multilingualClassicsTrainingDocuments: multilingualClassicsDocuments.length,
+  multilingualClassicsPreparedDocuments: multilingualClassicsRows.length,
+  multilingualClassicsDuplicateDocumentsSkipped,
+  multilingualClassicsDatasetVersion: multilingualClassicsReceipt?.datasetVersion ?? null,
+  multilingualClassicsSourceCommit: multilingualClassicsReceipt?.sourceCommit ?? null,
+  multilingualClassicsSourceArchiveSha256: multilingualClassicsReceipt?.sourceArchiveSha256 ?? null,
+  multilingualClassicsContentLicense: multilingualClassicsReceipt?.licensing?.repositoryContentLicense ?? null,
+  multilingualClassicsRepresentedBaseLanguageCount: multilingualClassicsReceipt?.representedBaseLanguageCount ?? 0,
+  multilingualClassicsRepresentedExactTagCount: multilingualClassicsReceipt?.representedExactTagCount ?? 0,
+  multilingualClassicsExcludedByReason: multilingualClassicsReceipt?.excludedByReason ?? null,
+  externalUniqueTextDocuments: externalDocuments.length + multilingualClassicsDocuments.length,
+  wikisourceExternalUniqueTextDocuments: externalDocuments.length,
+  externalSources: [...new Set([
+    ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...externalDocuments.map(item => item.sourceId),
+    ...(multilingualClassicsDocuments.length > 0 ? ["multilingual-classics-markdown"] : [])
+  ])].sort(),
+  externalSourceCount: new Set([
+    ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...externalDocuments.map(item => item.sourceId),
+    ...(multilingualClassicsDocuments.length > 0 ? ["multilingual-classics-markdown"] : [])
+  ]).size,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

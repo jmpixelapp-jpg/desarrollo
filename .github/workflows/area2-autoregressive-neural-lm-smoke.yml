@@ -1,4 +1,4 @@
-name: DATA-30 autoregressive neural LM smoke training
+name: DATA-30 autoregressive neural LM smoke training with pinned classics
 
 on:
   pull_request:
@@ -39,9 +39,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  train-and-evaluate-data77-only:
+  train-and-evaluate-data77-plus-pinned-classics:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -57,16 +57,39 @@ jobs:
         run: npm run build --prefix 3
       - name: Test the pinned multilingual classics importer and rights/partition gates
         run: node --test 2/tests/multilingual-classics-training-corpus.test.mjs
-      - name: Train both autoregressive candidates on DATA-77 only
+      - name: Acquire the pinned public-domain/CC0 multilingual classics snapshot
+        id: acquire_multilingual_classics
+        env:
+          DATA30_MULTILINGUAL_CLASSICS_PRIVATE_ROOT: ${{ runner.temp }}/area2-multilingual-classics-private
+        run: node 2/scripts/prepare-multilingual-classics-training-corpus.mjs
+      - name: Train both autoregressive candidates on DATA-77 plus pinned CC0 classics (train-only)
+        env:
+          COMPRENSION30_MULTILINGUAL_CLASSICS_PREPARED: ${{ steps.acquire_multilingual_classics.outputs.prepared_path }}
+          COMPRENSION30_MULTILINGUAL_CLASSICS_REPORT: ${{ steps.acquire_multilingual_classics.outputs.report_path }}
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
         run: |
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/comprension30-neural-char-lm-smoke" node 2/scripts/train-neural-character-language-model.mjs
+          node 2/scripts/train-neural-character-language-model.mjs
       - name: Verify calibration, held-out evaluation and 30-language generation
         run: |
           REPORT_PATH="$RUNNER_TEMP/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          const classicsDocuments = report.multilingualClassicsTrainingDocuments ?? 0;
+          const classicsSourceDocuments = report.trainingSourceCoverage?.bySource?.["multilingual-classics-markdown"]?.documents ?? 0;
+          if (!Number.isSafeInteger(classicsDocuments) || classicsDocuments <= 0 ||
+              classicsSourceDocuments !== classicsDocuments ||
+              classicsDocuments > report.multilingualClassicsPreparedDocuments ||
+              report.multilingualClassicsDatasetVersion !== "v1.0.1" ||
+              report.multilingualClassicsSourceCommit !== "ec33e9cea2480add1627ad1e79435edb92402184" ||
+              report.multilingualClassicsContentLicense !== "CC0-1.0" ||
+              !/^[a-f0-9]{64}$/u.test(report.multilingualClassicsSourceArchiveSha256 ?? "") ||
+              report.multilingualClassicsRepresentedBaseLanguageCount < 1 ||
+              report.multilingualClassicsRepresentedExactTagCount < 1 ||
+              !report.externalSources?.includes("multilingual-classics-markdown")) {
+            throw new Error("The pinned classics source was not acquired, validated and counted in train-only source coverage.");
+          }
           if (report.calibrationLocalePairs !== 97 || report.evaluationLocalePairs !== 97 ||
               !report.calibrationByLanguage || Object.keys(report.calibrationByLanguage).length !== 30 ||
               !report.calibrationByVariant || Object.keys(report.calibrationByVariant).length !== 97 ||
@@ -89,6 +112,10 @@ jobs:
             status: report.status,
             modelVersion: report.modelVersion,
             trainingDocuments: report.trainingDocuments,
+            multilingualClassicsTrainingDocuments: report.multilingualClassicsTrainingDocuments,
+            multilingualClassicsPreparedDocuments: report.multilingualClassicsPreparedDocuments,
+            multilingualClassicsRepresentedBaseLanguageCount: report.multilingualClassicsRepresentedBaseLanguageCount,
+            multilingualClassicsRepresentedExactTagCount: report.multilingualClassicsRepresentedExactTagCount,
             calibrationDocuments: report.calibrationDocuments,
             candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
             selectedHyperparameters: report.selectedHyperparameters,
@@ -100,4 +127,4 @@ jobs:
           NODE
       - name: Remove private smoke artifacts
         if: always()
-        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-multilingual-classics-private"

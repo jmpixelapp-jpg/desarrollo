@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * DATA-30 train-only intake for the CC0 LibriVox Indonesia transcripts.
- * Only the dataset's ISO-639-3 "ind" rows are mapped to catalog language "id".
+ * Only rows with source code "id" (ISO-639-1) are admitted as catalog language "id".
  * Other Indonesian-region languages are excluded, never relabeled as Indonesian.
  * Speaker identifiers and audio are never retained.
  */

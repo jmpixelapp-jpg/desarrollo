@@ -48,3 +48,30 @@ test("searches observed low-probability boundaries when rare positives are genui
   assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
   assert.equal(rows.filter(row=>!row.positive&&row.probability>=threshold).length,0);
 });
+
+
+test("prior-adjusted F2 corrects positive-enriched calibration toward DATA-77 prevalence",()=>{
+  const rows=[
+    {probability:0.9,positive:true},{probability:0.65,positive:true},
+    {probability:0.45,positive:true},{probability:0.3,positive:true},
+    {probability:0.7,positive:false},{probability:0.6,positive:false},
+    {probability:0.5,positive:false},{probability:0.4,positive:false},
+    {probability:0.2,positive:false},{probability:0.1,positive:false}
+  ];
+  const unweighted=selectNarrativeNeuralRecallAwareThreshold(rows);
+  const targetPositivePrior=0.1, calibrationPositivePrior=0.4;
+  const weighted=rows.map(row=>({...row,weight:row.positive
+    ? targetPositivePrior/calibrationPositivePrior
+    : (1-targetPositivePrior)/(1-calibrationPositivePrior)}));
+  const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
+  assert.ok(adjusted>=unweighted,
+    "La corrección de prevalencia no debe bajar el umbral cuando los positivos están sobrerrepresentados.");
+  assert.ok(adjusted>=0.6);
+});
+
+test("rejects invalid importance weights during threshold calibration",()=>{
+  assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([
+    {probability:0.2,positive:true,weight:0},
+    {probability:0.8,positive:false}
+  ]),/inválida/u);
+});

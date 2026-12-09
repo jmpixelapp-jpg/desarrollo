@@ -176,7 +176,9 @@ jobs:
           }
           const samplesBySource = report.trainingSamplesBySource ?? {};
           const sourcedSampleTotal = Object.values(samplesBySource).reduce((sum, count) => sum + count, 0);
-          if (samplesBySource["tatoeba-cc0"] <= 0 || samplesBySource["amazon-massive"] <= 0 ||
+          if (!Number.isSafeInteger(samplesBySource["tatoeba-cc0"]) || samplesBySource["tatoeba-cc0"] <= 0 ||
+              !Number.isSafeInteger(samplesBySource["amazon-massive"]) || samplesBySource["amazon-massive"] <= 0 ||
+              !Number.isSafeInteger(samplesBySource["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"]) ||
               samplesBySource["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"] <= 0 ||
               sourcedSampleTotal !== report.trainingSamples) {
             throw new Error("The selected neural training samples must contain project, Tatoeba and MASSIVE sources.");

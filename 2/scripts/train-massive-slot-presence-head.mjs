@@ -210,9 +210,15 @@ function hasSlot(data, rowIndex, slotIndex) {
   return (byte & (1 << (slotIndex & 7))) !== 0;
 }
 
-function selectF1Threshold(rows, fallback = 0.975) {
+export function selectFbetaThreshold(rows, fallback = 0.975, beta = 0.5) {
+  invariant(Array.isArray(rows) && Number.isFinite(fallback) && fallback > 0 && fallback < 1 &&
+    Number.isFinite(beta) && beta > 0 && beta <= 2 &&
+    rows.every(row => row && Number.isFinite(row.probability) && row.probability >= 0 &&
+      row.probability <= 1 && typeof row.actual === "boolean"),
+  "muestras o parámetros de calibración inválidos.");
   if (!rows.length || !rows.some(row => row.actual)) return fallback;
-  let bestThreshold = 0.5, bestF1 = -1, bestPrecision = -1;
+  const betaSquared = beta * beta;
+  let bestThreshold = 0.5, bestScore = -1, bestPrecision = -1;
   for (let step = 1; step <= 39; step += 1) {
     const threshold = step * 0.025;
     let tp = 0, fp = 0, fn = 0;
@@ -223,9 +229,12 @@ function selectF1Threshold(rows, fallback = 0.975) {
       else if (row.actual) fn += 1;
     }
     const metrics = summarizeBinaryMetrics({tp,fp,fn,tn:0});
-    if (metrics.f1 > bestF1 + 1e-12 ||
-        (Math.abs(metrics.f1 - bestF1) <= 1e-12 && metrics.precision > bestPrecision)) {
-      bestF1 = metrics.f1;
+    const denominator = betaSquared * metrics.precision + metrics.recall;
+    const score = denominator === 0 ? 0 :
+      (1 + betaSquared) * metrics.precision * metrics.recall / denominator;
+    if (score > bestScore + 1e-12 ||
+        (Math.abs(score - bestScore) <= 1e-12 && metrics.precision > bestPrecision)) {
+      bestScore = score;
       bestPrecision = metrics.precision;
       bestThreshold = threshold;
     }
@@ -252,7 +261,7 @@ function calibrateSlotThresholds(data, model) {
   }
   const global = globalScores.map((rows, slot) => {
     invariant(rows.length > 0, "validación vacía para slot: " + model.slotLabels[slot]);
-    return selectF1Threshold(rows);
+    return selectFbetaThreshold(rows);
   });
   const byLocale = Object.fromEntries(model.locales.map(locale => {
     const thresholds = localeScores[locale].map((rows, slot) => {

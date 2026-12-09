@@ -110,17 +110,11 @@ jobs:
               ["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(transcriptionLicense) &&
               assistantEvidenceReview && assistantVariantEvidenceReview;
           };
-          const highConfidencePages = pages.filter(pageEligible);
-          // This exact pinned Hebrew poem fragment is too short to satisfy the
-          // acquisition's 120-code-point minimum. Exclude it explicitly rather
-          // than weakening the source-text quality threshold for every work.
-          const shortTextExcluded = highConfidencePages.filter(page => page.expectedPageId === 1700460);
-          const eligiblePages = highConfidencePages.filter(page => page.expectedPageId !== 1700460);
+          const eligiblePages = pages.filter(pageEligible);
           const excludedPages = pages.filter(page => !pageEligible(page));
           const eligibleLanguages = new Set(eligiblePages.map(page => page.baseLanguage));
-          const eligible = pages.length === 36 && highConfidencePages.length === 36 &&
-            eligiblePages.length === 35 && eligibleLanguages.size === 30 &&
-            excludedPages.length === 0 && shortTextExcluded.length === 1;
+          const eligible = pages.length === 35 && eligiblePages.length === 35 &&
+            eligibleLanguages.size === 30 && excludedPages.length === 0;
           const eligibleManifestPath = process.env.RUNNER_TEMP + "/wikisource-high-confidence-manifest.json";
           if (eligible) {
             await writeFile(eligibleManifestPath, JSON.stringify({...manifest, pages: eligiblePages}), {mode: 0o600});
@@ -131,11 +125,10 @@ jobs:
             status: eligible ? "eligible-for-source-specific-validation" : "blocked-before-download",
             reviewedPages: pages.length,
             admittedHighConfidencePages: eligiblePages.length,
-            excludedForInsufficientText: shortTextExcluded.map(page => ({title: page.title, languageTag: page.languageTag, expectedPageId: page.expectedPageId})),
             admittedBaseLanguages: eligibleLanguages.size,
             excludedPages: excludedPages.map(page => ({title: page.title, languageTag: page.languageTag, confidence: page.rightsReview?.confidence ?? "missing"})),
-            reason: eligible ? "35 PD/CC0 pages with complete high-confidence assistant-AI work and variant evidence and sufficient text are admitted; one short fragment is excluded before download; CC BY-SA attribution and share-alike provenance are preserved" :
-              "requires exactly 35 sufficiently long high-confidence PD/CC0 pages spanning 30 base languages; all other candidates remain excluded"
+            reason: eligible ? "35 PD/CC0 pages with complete high-confidence assistant-AI work and exact-variant evidence are admitted; transcription attribution and share-alike provenance remain preserved" :
+              "requires exactly 35 high-confidence PD/CC0 pages spanning 30 base languages; every excluded candidate remains blocked"
           }));
           NODE
 

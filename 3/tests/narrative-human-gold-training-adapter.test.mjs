@@ -115,5 +115,5 @@ test("rejects malformed, single-annotator, or split-leaking gold instead of conv
   assert.throws(() => buildHumanGoldNarrativeExamples({
     rights,
     segments: [sameWorkTrain, sameWorkTest]
-  }), /misma obra no puede repartirse/u);
+  }), /WORK_SPLIT_LEAKAGE/u);
 });

@@ -255,3 +255,41 @@ test("keeps negation inside reported dialogue from becoming a confirmed action",
  assert.ok(result.eventCandidates[0].negationSignals.some(x=>x.value==="No"));
  assert.equal(text.slice(result.eventCandidates[0].evidence.start,result.eventCandidates[0].evidence.end),result.eventCandidates[0].evidence.excerpt);
 });
+
+
+test("extracts explicit causal and memory cues with exact evidence in all 30 target languages",()=>{
+ const causal={
+  en:"because",zh:"因为",es:"porque",fr:"parce que",de:"weil",ru:"потому что",ja:"なぜなら",
+  pt:"porque",it:"perché",ar:"لأن",ko:"왜냐하면",nl:"omdat",hi:"क्योंकि",bn:"কারণ",ur:"کیونکہ",
+  tr:"çünkü",pl:"ponieważ",sv:"eftersom",fa:"زیرا",id:"karena",vi:"bởi vì",el:"επειδή",
+  he:"כי",uk:"тому що",ro:"deoarece",cs:"protože",th:"เพราะ",da:"fordi",no:"fordi",ta:"ஏனெனில்"
+ };
+ const memory={
+  en:"remembered",zh:"记得",es:"recordó",fr:"se souvenait",de:"erinnerte sich",ru:"вспомнил",
+  ja:"覚えていた",pt:"lembrou",it:"ricordò",ar:"تذكر",ko:"기억했다",nl:"herinnerde zich",
+  hi:"याद किया",bn:"মনে পড়ল",ur:"یاد کیا",tr:"hatırladı",pl:"pamiętał",sv:"mindes",
+  fa:"به یاد آورد",id:"mengingat",vi:"nhớ lại",el:"θυμήθηκε",he:"זכר",uk:"згадав",
+  ro:"și-a amintit",cs:"vzpomněl",th:"จำได้",da:"huskede",no:"husket",ta:"நினைத்தான்"
+ };
+ assert.equal(Object.keys(causal).length,30);
+ assert.equal(Object.keys(memory).length,30);
+ for(const language of Object.keys(causal)){
+  const text=causal[language]+" "+memory[language]+".";
+  const result=analyzeNarrativeSignals(make(language,text));
+  const cause=result.signals.find(x=>x.kind==="causal");
+  const recall=result.signals.find(x=>x.kind==="memory");
+  assert.equal(cause?.value,causal[language],language+" causal");
+  assert.equal(recall?.value,memory[language],language+" memory");
+  for(const signal of result.signals){
+   assert.equal(text.slice(signal.evidence.start,signal.evidence.end),signal.evidence.excerpt,language);
+  }
+ }
+});
+
+test("causal and memory markers remain evidence cues, not resolved story relations",()=>{
+ const result=analyzeNarrativeSignals(make("es","Mara recordó la llave porque Luis la guardó."));
+ assert.ok(result.signals.some(x=>x.kind==="memory"&&x.value==="recordó"));
+ assert.ok(result.signals.some(x=>x.kind==="causal"&&x.value==="porque"));
+ assert.ok(result.limitations.some(x=>x.includes("no determinan causa")));
+ assert.ok(result.limitations.some(x=>x.includes("no enlazan por sí solos")));
+});

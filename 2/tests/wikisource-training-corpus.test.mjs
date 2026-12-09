@@ -168,6 +168,7 @@ test("DATA-216 pins four new independent works with separate public-domain and t
   }
   assert.equal(manifest.pages.length, 36);
   assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 34);
+  for (const page of pages) assert.equal(page.rightsReview.confidence, "high");
 });
 
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {

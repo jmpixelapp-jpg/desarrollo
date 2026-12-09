@@ -76,3 +76,14 @@ test("neural gap report rejects exact task/locale/split aggregate drift", () => 
     /counts.byTaskLanguageVariantSplit no concilia/u
   );
 });
+
+test("neural gap report remains compatible with valid legacy manifests containing granular counts only", () => {
+  const manifest = validManifest();
+  for (const key of [
+    "byTask","byLanguage","byVariant","bySplit","byTaskLanguageVariant",
+    "byTaskSplit","byTaskLabel","byTaskLanguageVariantSplit"
+  ]) delete manifest.counts[key];
+  const report = buildNeuralTrainingGapReport(manifest, catalog);
+  assert.equal(report.manifestIntegrity.aggregateCountsReconciled, true);
+  assert.equal(report.manifestIntegrity.examplesReconciled, 1);
+});

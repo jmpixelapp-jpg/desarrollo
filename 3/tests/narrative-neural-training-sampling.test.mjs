@@ -145,7 +145,7 @@ test("caps external weak labels at project-original support per task and class",
     provenance:{...example({id:"tmp-heldout",label:"signal-present"}).provenance,origin:"external-corpus",sourceId:"wikisource",split:"test",purpose:"evaluation"}
   };
   external.push(heldOut);
-  const result=capExternalNarrativeWeakExamplesToProjectSupport(external,project);
+  const result=capExternalNarrativeWeakExamplesToProjectSupport(external,project,{allowWeakLabels:true});
   assert.equal(result.report.externalTrainBefore,16);
   assert.equal(result.report.externalTrainAfter,3);
   assert.equal(result.report.externalTrainDropped,13);
@@ -154,6 +154,28 @@ test("caps external weak labels at project-original support per task and class",
   assert.equal(result.report.byTaskAndLabel["causal:signal-absent"].after,1);
   assert.equal(result.report.byTaskAndLabel["memory:signal-present"].after,1);
   assert.ok(result.examples.some(row=>row.id==="external-heldout"));
-  assert.equal(capExternalNarrativeWeakExamplesToProjectSupport(external,project).examples.map(x=>x.id).join("|"),
+  assert.equal(capExternalNarrativeWeakExamplesToProjectSupport(external,project,{allowWeakLabels:true}).examples.map(x=>x.id).join("|"),
     result.examples.map(x=>x.id).join("|"));
+});
+
+
+test("excludes heuristic external labels from semantic heads unless explicitly opted in",()=>{
+  const project=[example({id:"project-p",task:"causal",label:"signal-present"})];
+  const external=[
+    {...example({id:"external-train",task:"causal",label:"signal-present"}),provenance:{
+      ...example({id:"x",task:"causal",label:"signal-present"}).provenance,
+      origin:"external-corpus",sourceId:"wikisource"
+    }},
+    {...example({id:"external-test",task:"causal",label:"signal-present"}),provenance:{
+      ...example({id:"y",task:"causal",label:"signal-present"}).provenance,
+      origin:"external-corpus",sourceId:"wikisource",split:"test",purpose:"evaluation"
+    }}
+  ];
+  const result=capExternalNarrativeWeakExamplesToProjectSupport(external,project);
+  assert.equal(result.report.semanticWeakLabelsEnabled,false);
+  assert.equal(result.report.method,"external-weak-labels-excluded-from-semantic-classifier-v1");
+  assert.equal(result.report.externalTrainAfter,0);
+  assert.equal(result.report.externalTrainDropped,1);
+  assert.equal(result.report.externalNonTrainPreserved,1);
+  assert.deepEqual(result.examples.map(row=>row.id),["external-test"]);
 });

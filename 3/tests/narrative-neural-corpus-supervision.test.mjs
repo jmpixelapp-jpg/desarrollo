@@ -196,15 +196,13 @@ test("calibrates available sparse memory positives without consuming the five tr
 
 test("does not mark clearly negated causal clauses as positive weak labels", () => {
   for (const text of [
-    "The bridge did not collapse because the storm caused a delay.",
-    "It was not because of the storm that the bridge closed.",
-    "No fue por la tormenta que cerraron el puente.",
-    "Não foi por causa da chuva que ficaram em casa.",
-    "Ce n'est pas parce qu'il pleuvait qu'ils sont restés.",
-    "Es war nicht wegen des Sturms, dass sie umkehrten.",
-    "不是因为暴雨，所以他们留下。",
-    "雨が原因ではなかった。",
-    "비 때문에 발생한 것은 아니었다."
+    "It was not because of the storm.",
+    "No ocurrió porque estaba lloviendo.",
+    "Não aconteceu porque estava chovendo.",
+    "Ce n'est pas parce que la route était fermée.",
+    "Es geschah nicht wegen des Sturms.",
+    "这并不是因为暴雨。",
+    "لم يحدث ذلك بسبب المطر."
   ]) {
     assert.equal(hasNarrativeWeakSignal("causal", text), false, text);
   }

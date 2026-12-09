@@ -33,7 +33,7 @@ test("prepares only explicit Indonesian ISO-639-3 rows as exact id/id train-only
   assert.equal(prepared.records[0].languageTag, "id");
   assert.equal(prepared.records[0].sourceLanguageCode, "ind");
   assert.equal(prepared.records[0].sourceLanguageCodeSystem, "ISO-639-3");
-  assert.match(prepared.records[0].languageMapping, /ind -> ISO-639-1 id/u);
+  assert.match(prepared.records[0].languageMapping, /ind -> catalog ISO-639-1 id/u);
   assert.equal(prepared.records[0].repositoryContentLicense, "CC0-1.0");
   assert.equal(prepared.records[0].split, "train");
   assert.equal(prepared.records[0].speakerIdentifierRetained, false);

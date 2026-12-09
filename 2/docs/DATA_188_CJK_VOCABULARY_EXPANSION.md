@@ -33,3 +33,7 @@ El entrenamiento multifuente sigue usando Tatoeba CC0 y MASSIVE 1.1 CC BY 4.0, a
 ## Límites
 
 El modelo de caracteres es experimental y no acredita comprensión narrativa, traducción ni razonamiento. El resultado debe evaluarse por idioma y variante, con prioridad en japonés, chino y tailandés, antes de cualquier afirmación de aptitud.
+
+## DATA-189 — supervisión del final de documento
+
+La auditoría del muestreador detectó que el cálculo de posiciones podía dejar fuera el último punto de código y, por tanto, no producir objetivos EOS. Se corrigió la selección para incluir explícitamente la posición final de cada documento cuando hay dos o más muestras, se expone el contador agregado `trainingEndOfDocumentSamples`, y el workflow ahora falla si no hay objetivos EOS. La suite de regresión comprueba que el modelo recibe estos objetivos; la nueva ejecución CI está pendiente.

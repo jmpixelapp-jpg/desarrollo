@@ -115,7 +115,7 @@ jobs:
             sourceArchiveSha256: report.sourceArchiveSha256
           }));
           NODE
-      - name: Train both autoregressive candidates on DATA-77 plus Tatoeba CC0 and MASSIVE
+      - name: Train four autoregressive candidates on DATA-77 plus Tatoeba CC0 and MASSIVE
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
@@ -173,6 +173,9 @@ jobs:
               Object.keys(report.massiveTrainingDocumentsByLocale).length !== 29 ||
               Object.values(report.massiveTrainingDocumentsByLocale).reduce((sum, count) => sum + count, 0) !== report.massiveTrainingDocuments) {
             throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 and MASSIVE training partitions.");
+          }
+          if (!Number.isSafeInteger(report.trainingEndOfDocumentSamples) || report.trainingEndOfDocumentSamples <= 0) {
+            throw new Error("Autoregressive training must include explicit end-of-document EOS targets.");
           }
           const samplesBySource = report.trainingSamplesBySource ?? {};
           const sourcedSampleTotal = Object.values(samplesBySource).reduce((sum, count) => sum + count, 0);

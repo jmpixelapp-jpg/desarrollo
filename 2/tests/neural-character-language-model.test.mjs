@@ -32,6 +32,7 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.equal(model.contextLength, 8);
   assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * model.contextLength);
   assert.ok(model.training.samples >= 100);
+  assert.ok(model.training.endOfDocumentSamples > 0, "training must include end-of-document EOS targets");
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
   assert.ok(model.training.languages.includes("ar"));
   assert.ok(model.training.languages.includes("ja"));

@@ -121,7 +121,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
-      const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
+      const position = count === 1 ? 0 : sample === count - 1 ? chars.length : Math.floor(sample * chars.length / (count - 1));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const sourcePosition = position - contextLength + offset;
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
@@ -280,7 +280,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     outputWeights: initMatrix(vocabulary.length, config.hiddenSize, random, 0.04),
     outputBias: new Float64Array(vocabulary.length),
     config,
-    training: { documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs, lossByEpoch: [] }
+    training: { documents: trainingDocuments.length, samples: samples.length, endOfDocumentSamples: samples.reduce((count, sample) => count + (sample[1] === EOS ? 1 : 0), 0), epochs: config.epochs, lossByEpoch: [] }
   };
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     // Deterministic Fisher-Yates shuffle keeps runs reproducible.

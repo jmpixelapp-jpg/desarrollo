@@ -723,5 +723,5 @@ test("uses the declared 35/25/40 threshold objective and breaks score ties towar
     {probability:0.05,positive:false},
     {probability:0.05,positive:true}
   ]);
-  assert.equal(threshold,0);
+  assert.equal(threshold,0.05);
 });

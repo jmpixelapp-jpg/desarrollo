@@ -12,7 +12,7 @@ export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
-export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
+export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 3_750_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 
@@ -74,10 +74,11 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Keep class balance and macro-F1 ahead of the recall-oriented F2
-    // component. F2 breaks ties and nudges recall, but cannot justify flooding
-    // the model with positives when precision collapses to base prevalence.
-    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
+    // DATA-77 exposed a mismatch: the old 10% F2 term contradicted the
+    // recall-first objective and let macro-F1 select thresholds that missed
+    // rare memory/causal positives. Give positive F2 the largest single share,
+    // while retaining 60% combined class-balance safeguards.
+    const score = 0.35 * macroF1 + 0.25 * balancedAccuracy + 0.40 * f2Positive;
     if (score > bestScore + 1e-12 ||
         (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
         (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&

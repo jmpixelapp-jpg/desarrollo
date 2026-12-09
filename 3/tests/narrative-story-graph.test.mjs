@@ -148,3 +148,32 @@ test("reports malformed null graph entries without throwing", () => {
   assert.equal(report.valid, false);
   assert.ok(report.issues.some(issue => issue.code === "ID_INVALID"));
 });
+
+
+test("validates long chronological chains without recursive call-stack growth", () => {
+  const count = 12000;
+  const segments = Array.from({ length: count }, (_, index) => ({
+    id: "long-s" + index,
+    text: "Event " + index + " happened.",
+    sequenceIndex: index
+  }));
+  const events = segments.map((segment, index) => ({
+    id: "long-e" + index,
+    segmentId: segment.id,
+    description: "Event " + index,
+    participantIds: [],
+    evidence: [span(segment.id, segment.text, segment.text)]
+  }));
+  const temporalBefore = Array.from({ length: count - 1 }, (_, index) => ({
+    id: "long-t" + index,
+    fromEventId: "long-e" + index,
+    toEventId: "long-e" + (index + 1),
+    evidence: span(segments[index + 1].id, segments[index + 1].text, segments[index + 1].text)
+  }));
+  const value = {
+    workId: "long-work", storyId: "long-story", segments, events,
+    characters: [], references: [], dialogueTurns: [], memories: [],
+    temporalBefore, causal: [], coherenceClaims: []
+  };
+  assert.equal(validateNarrativeStoryGraph(value).valid, true);
+});

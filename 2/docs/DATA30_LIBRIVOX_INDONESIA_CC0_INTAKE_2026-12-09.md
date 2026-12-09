@@ -6,13 +6,13 @@ This source supplements the exact base-language gap for Indonesian (id) with tra
 
 Source dataset: https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia
 Pinned repository revision: 5e44009
-Pinned metadata file: data/metadata_train.csv.gz
+Pinned metadata file: data/metadata_train.csv.gz (SHA-256: 075516a8d1b97550570e0d4c006aa30da2d6b55856e35d0cef65d2ca28e867fe)
 Acquisition URL: https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia/resolve/5e44009/data/metadata_train.csv.gz
 Dataset card declares Public Domain / CC-0 and describes text aligned to public-domain LibriVox audiobooks. The dataset's annotation/curation details are incomplete; this is not independent transcription-quality certification.
 
 ## Exact language handling
 
-The dataset uses ISO-639-3 language codes. The importer accepts only rows whose code is exactly ind and maps that code to the catalog's exact ISO-639-1 base target id. It explicitly excludes ace, ban, bug, min, jav, and sun; none may be relabeled as Indonesian. No regional variant is inferred, so this source contributes only id, not regional tags.
+The dataset uses ISO-639-3 language codes. The importer accepts only rows whose code is exactly ind and maps that code to the catalog's exact ISO-639-1 base target id. It accepts only source paths under train/indonesian/ and explicitly excludes ace, ban, bug, min, jav, and sun; none may be relabeled as Indonesian. No regional variant is inferred, so this source contributes only id, not regional tags.
 
 ## Privacy and integrity
 

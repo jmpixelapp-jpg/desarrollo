@@ -124,7 +124,7 @@ export function selectMultilingualClassicsBooks(manifest, catalog) {
     if (!target) continue;
     targetCandidates += 1;
     invariant(book.language === book.locale, "language y locale no coinciden en " + String(book.path) + ".");
-    invariant(safeBookPath(book.path), "ruta de libro insegura en manifest.json.");
+    invariant(safeBookPath(book.path) && book.path.split("/")[1] === book.locale, "ruta de libro insegura o locale inconsistente en manifest.json.");
     invariant(typeof book.title === "string" && book.title.trim() &&
       typeof book.author === "string" && book.author.trim() &&
       typeof book.source === "string" && book.source.trim() &&
@@ -436,8 +436,8 @@ export async function acquireMultilingualClassicsTrainingCorpus(options = {}) {
     const licenseText = decodeUtf8(licenseBytes, "LICENSE");
     const contentLicenseText = decodeUtf8(contentLicenseBytes, "LICENSE-CONTENT.md");
     const readmeText = decodeUtf8(readmeBytes, "README.md");
-    invariant(licenseText.includes("CC0 1.0 Universal") && contentLicenseText.toLowerCase().includes("cc0") &&
-      contentLicenseText.includes("multilingual-classics-markdown"),
+    invariant(licenseText.includes("CC0 1.0 Universal") && contentLicenseText.includes("CC0 1.0 Universal Public Domain Dedication") &&
+      contentLicenseText.includes("The dedication cannot reach rights this repository does not hold"),
     "el snapshot no acredita la dedicación CC0 del contenido.");
     invariant(readmeText.includes("Most texts haven't been checked in this corpus by someone who reads the language."),
       "el aviso de revisión lingüística del proveedor cambió; se requiere nueva revisión de admisión.");

@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/area2-public-massive-acquisition-20261208
+      - codex/data30-massive-slot-head-main-current-20261209
     paths:
       - ".github/workflows/area2-massive-1.1-public-acquisition.yml"
       - "2/scripts/acquire-massive-1.1-auxiliary.mjs"

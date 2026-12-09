@@ -1,0 +1,35 @@
+# DATA-188 — expansión de vocabulario Unicode para CJK
+
+**Fecha:** 2026-12-09  
+**Área:** 2 — DATA-30  
+**Estado:** implementación y regresiones añadidas; candidato experimental pendiente de evaluación CI.
+
+## Problema reproducido
+
+El modelo repartía el vocabulario entre idiomas según diversidad de puntos de código, pero la validación de configuración mantenía un máximo absoluto de 4.096 tokens. Ese límite impedía ejecutar candidatos mayores aunque el algoritmo de vocabulario ya pudiera asignar más capacidad a escrituras con inventarios extensos.
+
+La evaluación retenida previa mostraba un déficit claro:
+- Japonés: exactitud de siguiente carácter 1,56 %, perplexity 760,43.
+- Chino: exactitud 1,56 %, perplexity 2.227,44, unknown-target rate 7,81 %.
+- Tailandés: exactitud 3,13 %, perplexity 154,25.
+
+Estos valores son una línea base experimental; no se interpretan como comprensión lingüística.
+
+## Cambios
+
+- Se amplió el límite permitido de `maxVocabulary` de 4.096 a 16.384.
+- Se añadió el candidato `cjk-expanded-vocabulary-v0.5`: vocabulario 8.192, embedding 8, capa oculta 16, contexto 16, dos épocas y presupuesto de 16.000 muestras.
+- El selector compara ahora cuatro candidatos y sigue usando exclusivamente métricas de calibration/validation macro-promediadas por los 30 idiomas y 97 variantes. El conjunto test retenido no participa en la selección.
+- Se amplió la regresión para aceptar presupuestos de 8.192, rechazar 16.385 y llenar el vocabulario con 8.189 puntos de código CJK más los tres tokens reservados.
+
+## Validación pendiente
+
+La ejecución del candidato ampliado y la suite de pruebas asociada se están verificando en GitHub Actions. No se afirma que el nuevo candidato mejore hasta comparar sus métricas de calibration y held-out con los otros tres modelos.
+
+## Fuentes y restricciones
+
+El entrenamiento multifuente sigue usando Tatoeba CC0 y MASSIVE 1.1 CC BY 4.0, además del corpus original del proyecto. Common Voice v27 CC0 no se usa en esta ruta sin secretos: su importador actual requiere autenticación de Mozilla Data Collective mediante `MDC_API_KEY`. No se solicita ni se inventa esa credencial. No se publican textos externos ni artefactos privados.
+
+## Límites
+
+El modelo de caracteres es experimental y no acredita comprensión narrativa, traducción ni razonamiento. El resultado debe evaluarse por idioma y variante, con prioridad en japonés, chino y tailandés, antes de cualquier afirmación de aptitud.

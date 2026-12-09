@@ -156,9 +156,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
     visibleBuckets.set(locale, visibleSources);
   }
+  if (total <= limit) return flatten();
   const endSampleBudget = Math.max(1, Math.floor(limit * 0.05));
-  const needsBoundedSampling = total > limit || allEndSamples.length > endSampleBudget;
-  if (!needsBoundedSampling) return flatten();
   // Reserve one EOS target per eligible exact-locale/source bucket before the
   // round-robin. Otherwise a tight global budget can truncate every bucket
   // before its final sample and silently train zero document-ending targets.

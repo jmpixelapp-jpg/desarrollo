@@ -51,6 +51,12 @@ test("runs the actual engine against two independent human annotations and repor
   assert.equal(report.engineMetrics.examples, 1);
   assert.equal(report.agreementByTask.event.observedAgreement, 1);
   assert.equal(report.agreementByTask.event.cohenKappa, null);
+  assert.equal(report.localeCoverage.targetLanguageVariantCount, 97);
+  assert.equal(report.localeCoverage.representedLanguageVariantCount, 1);
+  assert.equal(report.localeCoverage.byLanguageVariant["en/en-US"].submittedRecords, 1);
+  assert.equal(report.localeCoverage.byLanguageVariant["en/en-US"].acceptedRecords, 1);
+  assert.equal(report.localeCoverage.byLanguageVariant["en/en-US"].missingTasks.length, 7);
+  assert.ok(report.localeCoverage.missingLanguageVariantPairs.includes("es/es-ES"));
 });
 
 test("excludes unresolved disagreements and accepts a separately adjudicated disagreement", () => {
@@ -225,6 +231,23 @@ test("rejects stitching task labels from different document identities into one 
       /no puede combinar obras, fuentes, releases ni variantes/u
     );
   }
+});
+
+
+test("rejects a gold record tagged with a non-target locale instead of silently counting regional coverage", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-out-of-catalog",
+    example: example("gold-out-of-catalog", "event", "class-a", "test", "gold-work-out-of-catalog"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+      ...base,
+      example: { ...base.example, language: "en", variant: "en-GB-x-unreviewed" }
+    }]),
+    /pareja exacta idioma\/variante/u
+  );
 });
 
 test("requires a third human adjudicator and forbids inventing an unannotated label", () => {

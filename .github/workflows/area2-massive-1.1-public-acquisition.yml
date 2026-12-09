@@ -1,4 +1,5 @@
 name: DATA-30 — public MASSIVE 1.1 auxiliary acquisition
+# Branch validation runs the exact public-source acquisition and both private neural heads.
 
 on:
   push:

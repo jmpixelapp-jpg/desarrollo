@@ -76,3 +76,25 @@ test("reports disagreement rate when independent annotators differ", () => {
   assert.equal(report.annotatorAgreementByTask.causal.agreementRate, 0);
   assert.equal(report.adjudicatedDisagreements, 1);
 });
+
+test("rejects more than two annotators because the gold protocol requires an exact independent pair", () => {
+  const value = segment();
+  value.annotatorJudgments = value.annotatorJudgments.flatMap(j => [
+    j,
+    j.annotatorId === "annotator-a" ? { ...j, annotatorId: "annotator-extra" } : j
+  ]);
+  const report = validateHumanGoldStory([value]);
+  assert.ok(report.issues.some(issue => issue.code === "DOUBLE_ANNOTATION_REQUIRED"));
+});
+
+test("rejects different stories from the same work being assigned to different splits", () => {
+  const first = segment("train");
+  const second = {
+    ...segment("test"),
+    segmentId: "s2",
+    storyId: "story2",
+    sequenceIndex: 0
+  };
+  const report = validateHumanGoldStory([first, second]);
+  assert.ok(report.issues.some(issue => issue.code === "WORK_SPLIT_LEAKAGE"));
+});

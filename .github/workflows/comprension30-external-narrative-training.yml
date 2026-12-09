@@ -11,12 +11,16 @@ on:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
       - "2/scripts/prepare-rodracor-training-corpus.mjs"
+      - "2/scripts/prepare-librivox-indonesia-training-corpus.mjs"
+      - "2/tests/librivox-indonesia-training-corpus.test.mjs"
+      - "2/docs/DATA30_LIBRIVOX_INDONESIA_CC0_INTAKE_2026-12-09.md"
       - "2/docs/DATA30_MULTILINGUAL_CLASSICS_CC0_INTAKE_2026-12-09.md"
       - "2/docs/DATA30_RODRACOR_CC0_INTAKE_2026-12-09.md"
       - "2/data/external-training-sources/registry.json"
       - "2/package.json"
       - "2/tests/multilingual-classics-training-corpus.test.mjs"
       - "2/tests/rodracor-training-corpus.test.mjs"
+      - "2/tests/librivox-indonesia-training-corpus.test.mjs"
       - "2/scripts/training-source-coverage.mjs"
       - "2/tests/training-source-coverage.test.mjs"
       - "2/tests/neural-character-language-model.test.mjs"
@@ -251,6 +255,14 @@ jobs:
           DATA30_RODRACOR_PRIVATE_ROOT: ${{ runner.temp }}/area2-rodracor-private
         run: node 2/scripts/prepare-rodracor-training-corpus.mjs
 
+      - name: Acquire pinned CC0 LibriVox Indonesian transcripts into private train-only staging
+        id: libriVoxIndonesia
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          DATA30_LIBRIVOX_INDONESIA_PRIVATE_ROOT: ${{ runner.temp }}/area2-librivox-indonesia-private
+        run: node 2/scripts/prepare-librivox-indonesia-training-corpus.mjs
+
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
         if: ${{ always() && steps.tatoeba.outcome == 'success' }}
@@ -262,6 +274,8 @@ jobs:
           COMPRENSION30_MULTILINGUAL_CLASSICS_REPORT: ${{ steps.multilingual_classics.outcome == 'success' && steps.multilingual_classics.outputs.report_path || '' }}
           COMPRENSION30_RODRACOR_PREPARED: ${{ steps.rodracor.outcome == 'success' && steps.rodracor.outputs.prepared_path || '' }}
           COMPRENSION30_RODRACOR_REPORT: ${{ steps.rodracor.outcome == 'success' && steps.rodracor.outputs.report_path || '' }}
+          COMPRENSION30_LIBRIVOX_INDONESIA_PREPARED: ${{ steps.libriVoxIndonesia.outcome == 'success' && steps.libriVoxIndonesia.outputs.prepared_path || '' }}
+          COMPRENSION30_LIBRIVOX_INDONESIA_REPORT: ${{ steps.libriVoxIndonesia.outcome == 'success' && steps.libriVoxIndonesia.outputs.report_path || '' }}
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
         run: node 2/scripts/train-neural-character-language-model.mjs
 
@@ -301,6 +315,21 @@ jobs:
               ))) {
             throw new Error("RoDraCor receipt, exact ro tag or train-only counts do not reconcile");
           }
+          const libriVoxDocuments = report.libriVoxIndonesiaTrainingDocuments ?? 0;
+          const libriVoxSourceDocuments = report.trainingSourceCoverage?.bySource?.["librivox-indonesia"]?.documents ?? 0;
+          if (!Number.isSafeInteger(libriVoxDocuments) || libriVoxDocuments < 0 ||
+              libriVoxSourceDocuments !== libriVoxDocuments ||
+              libriVoxDocuments > (report.libriVoxIndonesiaPreparedDocuments ?? 0) ||
+              (libriVoxDocuments > 0 && (
+                report.libriVoxIndonesiaDatasetVersion !== "1.0.0" ||
+                report.libriVoxIndonesiaSourceCommit !== "5e44009" ||
+                report.libriVoxIndonesiaContentLicense !== "CC0-1.0" ||
+                report.libriVoxIndonesiaRepresentedBaseLanguageCount !== 1 ||
+                report.libriVoxIndonesiaRepresentedExactTagCount !== 1 ||
+                !/^[a-f0-9]{64}$/u.test(report.libriVoxIndonesiaSourceArchiveSha256 ?? "")
+              ))) {
+            throw new Error("LibriVox Indonesian source receipt, exact id tag or train-only counts do not reconcile");
+          }
           if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
               report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
               report.tatoebaTrainingDocuments <= 0 || report.tatoebaLanguageCount <= 0 ||
@@ -336,6 +365,10 @@ jobs:
             rodracorPreparedDocuments:report.rodracorPreparedDocuments,
             rodracorRepresentedBaseLanguageCount:report.rodracorRepresentedBaseLanguageCount,
             rodracorRepresentedExactTagCount:report.rodracorRepresentedExactTagCount,
+            libriVoxIndonesiaTrainingDocuments:report.libriVoxIndonesiaTrainingDocuments,
+            libriVoxIndonesiaPreparedDocuments:report.libriVoxIndonesiaPreparedDocuments,
+            libriVoxIndonesiaRepresentedBaseLanguageCount:report.libriVoxIndonesiaRepresentedBaseLanguageCount,
+            libriVoxIndonesiaRepresentedExactTagCount:report.libriVoxIndonesiaRepresentedExactTagCount,
             trainingSamples:report.trainingSamples,trainingLanguages:report.trainingLanguages,
             trainingVariants:report.trainingVariants,trainingLocales:Object.keys(report.trainingSamplesByLocale).length,
             evaluation:report.evaluation,macroEvaluationByLanguage:report.macroEvaluationByLanguage,
@@ -402,7 +435,7 @@ jobs:
       - name: Delete private source text, derived package, manifest, and checkpoint
         if: ${{ always() }}
         run: |
-          rm -rf "$RUNNER_TEMP/area2-wikisource-private" "$RUNNER_TEMP/area2-tatoeba-private" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private"
+          rm -rf "$RUNNER_TEMP/area2-wikisource-private" "$RUNNER_TEMP/area2-tatoeba-private" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private" "$RUNNER_TEMP/area2-librivox-indonesia-private"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"

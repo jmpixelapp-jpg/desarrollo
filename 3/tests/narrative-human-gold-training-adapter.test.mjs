@@ -46,6 +46,8 @@ const rights = {
   rightsHolder: "Project owner",
   licenseId: "project-owned",
   trainingPermission: true,
+  rightsVerified: true,
+  rightsEvidenceUrl: "https://example.org/rights-review",
   evidenceReference: "rights-review-2026-12-09"
 };
 

@@ -13,7 +13,7 @@ El informe `report-neural-training-gaps.mjs` consumía el desglose granular por 
 
 - Suma los ejemplos del desglose granular y exige igualdad con `counts.total`.
 - Reconstruye los contadores por tarea, idioma base, tag exacto y partición, además de las combinaciones tarea/locale, tarea/partición, tarea/etiqueta y tarea/locale/partición.
-- Compara claves y valores de cada agregado; rechaza claves faltantes, adicionales, inválidas o con valores divergentes.
+- Compara claves y valores de cada agregado cuando está presente; mantiene compatibilidad con manifiestos anteriores que solo contienen total y desglose granular. Si un agregado opcional aparece, rechaza claves faltantes, adicionales, inválidas o valores divergentes.
 - Añade `manifestIntegrity.aggregateCountsReconciled` y `examplesReconciled` al informe resultante.
 - No lee ni publica texto fuente, IDs, URLs ni hashes de documentos.
 
@@ -25,6 +25,7 @@ El informe `report-neural-training-gaps.mjs` consumía el desglose granular por 
 3. Agregado por tarea inconsistente.
 4. Agregado por partición inconsistente.
 5. Agregado combinado tarea/locale/partición inconsistente.
+6. Compatibilidad con manifiestos históricos válidos sin agregados redundantes.
 
 La suite de carpeta 2 descubre automáticamente los archivos `.test.mjs` nuevos.
 

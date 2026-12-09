@@ -17,7 +17,8 @@ test("counts only exact language-variant pairs from the target registry", () => 
   ], targets);
   assert.equal(result.exactLanguageVariantPairs, 2);
   assert.equal(result.targetLanguageVariantPairs, 3);
-  assert.equal(result.pairCoveragePercent, 200 / 3);
+  assert.ok(Math.abs(result.pairCoveragePercent - 200 / 3) < Number.EPSILON * 100,
+    "pair coverage should be numerically equivalent within floating-point precision");
   assert.deepEqual(result.missingLanguageVariantPairs, ["en/en-GB"]);
 });
 

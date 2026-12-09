@@ -14,8 +14,9 @@ import { createInterface } from "node:readline";
 import { LOCALE_TO_TARGET } from "./acquire-massive-1.1-auxiliary.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_INPUT = resolve(HERE, "../.private-training-corpus/massive-1.1/prepared-intent-slot-training.jsonl");
-export const DEFAULT_OUTPUT = resolve(HERE, "../.private-training-corpus/massive-1.1");
+const PRIVATE_ROOT = resolve(process.env.AREA2_MASSIVE_PRIVATE_ROOT || resolve(HERE, "../.private-training-corpus/massive-1.1"));
+export const DEFAULT_INPUT = resolve(PRIVATE_ROOT, "prepared-intent-slot-training.jsonl");
+export const DEFAULT_OUTPUT = PRIVATE_ROOT;
 export const VOCAB_SIZE = 8192;
 export const FEATURE_LIMIT = 24;
 export const EMBEDDING_DIM = 24;

@@ -7,6 +7,7 @@ import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervis
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const RIGHTS_EVIDENCE_CODE_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/scripts/prepare-narrative-neural-external-package.mjs";
 const TASKS = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+const MAX_NEGATIVE_EXAMPLES_PER_POSITIVE = 3;
 const TEXT_LICENSES = new Set(["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const ATTRIBUTION_LICENSES = new Set(["CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const SHARE_ALIKE_LICENSES = new Set(["CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
@@ -169,14 +170,38 @@ export function capExternalExamplesByWorkTask(examples, capPerWorkTask = 24) {
       ...deterministicSample(group.absent, absentQuota)
     );
   }
-  selected.sort((a, b) =>
+  // Apply a second, task-wide cap after the per-work quotas. Negative-only
+  // works are weak absence signals, not evidence that a phenomenon never occurs.
+  // Keep every sampled positive and deterministically downsample only negatives.
+  const byTask = new Map();
+  for (const example of selected) {
+    const group = byTask.get(example.task) ?? { present: [], absent: [] };
+    group[example.label === "signal-present" ? "present" : "absent"].push(example);
+    byTask.set(example.task, group);
+  }
+  const balanced = [];
+  for (const group of byTask.values()) {
+    if (group.present.length === 0 || group.absent.length === 0) {
+      balanced.push(...group.present, ...group.absent);
+      continue;
+    }
+    const negativeLimit = Math.min(
+      group.absent.length,
+      group.present.length * MAX_NEGATIVE_EXAMPLES_PER_POSITIVE
+    );
+    balanced.push(
+      ...group.present,
+      ...deterministicSample(group.absent, negativeLimit)
+    );
+  }
+  balanced.sort((a, b) =>
     a.provenance.workId.localeCompare(b.provenance.workId) ||
     a.task.localeCompare(b.task) ||
     (a.continuity?.sequenceIndex ?? 0) - (b.continuity?.sequenceIndex ?? 0) ||
     (a.continuity?.sequenceOffset ?? 0) - (b.continuity?.sequenceOffset ?? 0) ||
     a.id.localeCompare(b.id)
   );
-  return selected;
+  return balanced;
 }
 function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   if (!record || record.datasetId !== "wikimedia-wikisource" ||
@@ -460,13 +485,20 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     examplesBeforeCap: examples.length,
     examples: cappedExamples.length,
     sampling: {
-      method: "deterministic-per-work-task-stratified-v1",
+      method: "deterministic-per-work-task-global-negative-ratio-v2",
       capPerWorkTask,
+      maxAbsentPerPresent: MAX_NEGATIVE_EXAMPLES_PER_POSITIVE,
       taskCountsBeforeCap: taskCounts,
       labelCountsBeforeCap: labelCounts
     },
     tasks: cappedTaskCounts,
     labels: cappedLabelCounts,
+    negativeToPositiveRatioByTask: Object.fromEntries(TASKS.map(task => [
+      task,
+      cappedLabelCounts[task].present > 0
+        ? cappedLabelCounts[task].absent / cappedLabelCounts[task].present
+        : null
+    ])),
     languages: languageCounts,
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-labels-not-human-gold",

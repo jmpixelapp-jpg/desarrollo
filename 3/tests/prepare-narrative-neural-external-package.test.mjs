@@ -92,11 +92,44 @@ test("preserves all rare positive labels before filling the per-work/task cap wi
     });
   }
   const selected = capExternalExamplesByWorkTask(examples, 24);
-  assert.equal(selected.length, 24);
   assert.equal(selected.filter(example => example.label === "signal-present").length, 3);
-  assert.equal(selected.filter(example => example.label === "signal-absent").length, 21);
+  assert.equal(selected.filter(example => example.label === "signal-absent").length, 9);
+  assert.equal(selected.length, 12);
 });
 
+
+
+test("caps global weak negatives at three per positive while retaining every sampled positive",()=>{
+  const examples=[];
+  const add=(workId,task,positive,negative)=>{
+    for(let i=0;i<positive;i++)examples.push({
+      id:workId+":p:"+i,task,label:"signal-present",
+      provenance:{workId},continuity:{sequenceIndex:0,sequenceOffset:i}
+    });
+    for(let i=0;i<negative;i++)examples.push({
+      id:workId+":n:"+i,task,label:"signal-absent",
+      provenance:{workId},continuity:{sequenceIndex:0,sequenceOffset:100+i}
+    });
+  };
+  add("work-a","memory",2,30);
+  add("work-b","memory",10,30);
+  add("work-c","memory",0,30);
+  add("work-d","event",4,30);
+  const selected=capExternalExamplesByWorkTask(examples,24);
+  for(const task of ["memory","event"]){
+    const taskRows=selected.filter(x=>x.task===task);
+    const positives=taskRows.filter(x=>x.label==="signal-present").length;
+    const negatives=taskRows.filter(x=>x.label==="signal-absent").length;
+    assert.ok(positives>0);
+    assert.ok(negatives<=positives*3);
+  }
+  assert.equal(selected.filter(x=>x.task==="memory"&&x.label==="signal-present").length,12);
+  assert.equal(selected.filter(x=>x.task==="memory"&&x.label==="signal-absent").length,36);
+  assert.deepEqual(
+    selected.map(x=>x.id),
+    capExternalExamplesByWorkTask(examples,24).map(x=>x.id)
+  );
+});
 
 test("resolves unique source offsets for repeated Unicode paragraphs", () => {
   const paragraph = "A sufficiently long repeated paragraph describes a character remembering an important promise.";
@@ -152,8 +185,12 @@ test("limits negative-only external work/task groups so weak absence cues cannot
   const selected=capExternalExamplesByWorkTask(examples,24);
   const negativeOnly=selected.filter(x=>x.provenance.workId==="negative-only-work");
   const rare=selected.filter(x=>x.provenance.workId==="rare-positive-work");
-  assert.equal(negativeOnly.length,4);
+  assert.ok(negativeOnly.length <= 4);
   assert.equal(negativeOnly.every(x=>x.label==="signal-absent"),true);
   assert.equal(rare.filter(x=>x.label==="signal-present").length,3);
-  assert.equal(rare.filter(x=>x.label==="signal-absent").length,21);
+  const positiveCount=selected.filter(x=>x.label==="signal-present").length;
+  const negativeCount=selected.filter(x=>x.label==="signal-absent").length;
+  assert.equal(positiveCount,3);
+  assert.equal(negativeCount,9);
+  assert.ok(negativeCount <= positiveCount * 3);
 });

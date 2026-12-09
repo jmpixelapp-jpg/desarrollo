@@ -206,7 +206,8 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
           if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 32 || report.works !== 30 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
-          if (report.sampling?.method !== "deterministic-per-work-task-stratified-v1" || report.sampling?.capPerWorkTask !== 24 ||
+          if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" ||
+              report.sampling?.capPerWorkTask !== 24 || report.sampling?.maxAbsentPerPresent !== 3 ||
               report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 24 ||
               !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
             throw new Error("External package sampling/compute budget or contact-redaction accounting is invalid");
@@ -214,7 +215,8 @@ jobs:
           for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
             const counts = report.labels?.[task];
             if (!report.tasks?.[task] || !counts || counts.present <= 0 || counts.absent <= 0 ||
-                counts.present + counts.absent !== report.tasks[task]) {
+                counts.present + counts.absent !== report.tasks[task] ||
+                counts.absent > counts.present * report.sampling.maxAbsentPerPresent) {
               throw new Error("External package missing balanced labels for task " + task);
             }
           }

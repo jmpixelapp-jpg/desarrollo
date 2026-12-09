@@ -88,7 +88,7 @@ export function buildHumanGoldNarrativeExamples(
         uncertainJudgmentsSkipped += 1;
         continue;
       }
-      const split = segment.split;
+      const split: "train" | "calibration" | "test" = segment.split;
       const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
       examples.push(Object.freeze({
         id: "human-gold:" + rights.datasetId + ":" + segment.segmentId + ":" + judgment.task,

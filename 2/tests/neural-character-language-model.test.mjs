@@ -47,25 +47,25 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(Array.isArray(serialized.outputWeights));
 });
 
-test("accepts an expanded 4096-token vocabulary budget for multilingual scripts", () => {
+test("accepts an expanded 8192-token vocabulary budget for multilingual scripts", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
+    maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
   });
-  assert.ok(model.vocabularySize <= 4096);
+  assert.ok(model.vocabularySize <= 8192);
   assert.throws(() => trainNeuralCharacterLanguageModel(training, {
-    maxVocabulary: 4097, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
+    maxVocabulary: 16385, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
   }), /maxVocabulary/u);
 });
 
-test("fills the expanded vocabulary with 4093 distinct code points plus reserved tokens", () => {
-  const text = Array.from({ length: 4093 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+test("fills the expanded vocabulary with 8189 distinct CJK code points plus reserved tokens", () => {
+  const text = Array.from({ length: 8189 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
   const model = trainNeuralCharacterLanguageModel([
     { text, language: "zh", variant: "zh", split: "train" }
   ], {
     maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 128, perDocumentLimit: 128, seed: 103
   });
-  assert.equal(model.vocabularySize, 4096);
+  assert.equal(model.vocabularySize, 8192);
   assert.equal(model.vocabulary.filter(token => token.startsWith("<")).length, 3);
 });
 

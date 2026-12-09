@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  normalizeSlotLabels, summarizeBinaryMetrics, predictSlotPresence
+  normalizeSlotLabels, summarizeBinaryMetrics, predictSlotPresence, serializeSlotTrainingReport
 } from "../scripts/train-massive-slot-presence-head.mjs";
 
 test("MASSIVE slot labels are validated, unique and stable", () => {
@@ -38,4 +38,12 @@ test("MASSIVE slot-presence inference respects a caller-supplied threshold", () 
   assert.throws(() => predictSlotPresence("turn on the light", {
     ...model, biases:[Number.NaN]
   }), /modelo o umbral inválido/u);
+});
+
+test("slot training report is valid JSON with a real trailing newline", () => {
+  const report = { status:"trained-private-slot-presence-head", count:3 };
+  const serialized = serializeSlotTrainingReport(report);
+  assert.equal(serialized.endsWith("\\n"), false);
+  assert.equal(serialized.endsWith("\n"), true);
+  assert.deepEqual(JSON.parse(serialized), report);
 });

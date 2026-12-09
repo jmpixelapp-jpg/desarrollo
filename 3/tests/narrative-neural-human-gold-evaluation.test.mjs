@@ -270,3 +270,33 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
     }
   }]), /no presente/u);
 });
+
+
+test("rejects human gold without a verified work license", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-unverified-rights",
+    example: example("gold-unverified-rights", "event", "class-a", "test", "gold-work-unverified-rights"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+      ...base,
+      example: {
+        ...base.example,
+        provenance: { ...base.example.provenance, rightsVerified: false }
+      }
+    }]),
+    /licencia identificada y derechos verificados/u
+  );
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+      ...base,
+      example: {
+        ...base.example,
+        provenance: { ...base.example.provenance, licenseId: "" }
+      }
+    }]),
+    /licencia identificada y derechos verificados/u
+  );
+});

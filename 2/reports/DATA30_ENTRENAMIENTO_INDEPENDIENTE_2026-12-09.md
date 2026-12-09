@@ -33,3 +33,12 @@ El workflow tenía `cancel-in-progress: true`, por lo que una nueva actualizaci�
 2. Usar el recibo de cobertura por fuente/tag para priorizar idiomas con menor volumen externo real.
 3. Ampliar adquisición sin claves mediante fuentes CC0/dominio público con manifests verificables.
 4. Mantener evaluación held-out y etiquetas humanas separadas de señales débiles; no elevar el modelo a producción por métricas de corpus.
+
+
+## MASSIVE 1.1 — entrenamiento auxiliar adicional
+
+Se reutiliza el workflow ya existente `.github/workflows/area2-massive-1.1-public-acquisition.yml` en vez de mantener un segundo workflow duplicado. La fuente MASSIVE 1.1 está registrada como CC-BY-4.0 y su importer admite 29 tags exactos en 28 idiomas base; no cubre checo ni ucraniano y no es una fuente de etiquetas narrativas.
+
+La adquisición y entrenamiento se mantienen como componente auxiliar de intención/slots, separado del modelo autoregresivo y de las ocho tareas narrativas. Se movió el staging a `$RUNNER_TEMP/data30-massive-private`, el entrenador comparte la misma raíz privada mediante `AREA2_MASSIVE_PRIVATE_ROOT`, el artefacto publica solo pesos y recibos agregados, y un paso `always()` elimina el texto de origen y el staging incluso si falla un paso anterior.
+
+La ejecución debe comprobar los 29 locales, 28 idiomas base, atribución CC-BY-4.0, particiones train/dev/test y test no usado para optimización. El workflow nuevo duplicado se eliminó para evitar descargas y entrenamientos redundantes. No se declara una nueva ejecución MASSIVE completada hasta que el workflow existente termine.

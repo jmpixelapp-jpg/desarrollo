@@ -117,6 +117,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly seed?: number;
   /** Tunable inverse-frequency exponent; selected only against calibration data. */
   readonly classLossWeightExponent?: number;
+  /** Optional per-head override; each value is selected against calibration only. */
+  readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -142,6 +144,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   /** Per-class inverse-frequency weights, capped at 50:1 and normalized to mean 1 within each task. */
   readonly classLossWeights: Readonly<Record<string, number>>;
   readonly classLossWeightExponent: number;
+  readonly classLossWeightExponentByTask: Readonly<Record<string, number>>;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
@@ -449,6 +452,18 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
+    const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
+    invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
+      !Array.isArray(suppliedTaskExponents) &&
+      Object.keys(suppliedTaskExponents).every(task =>
+        NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)),
+      "classLossWeightExponentByTask contiene una tarea no admitida.");
+    const classLossWeightExponentByTask=Object.fromEntries(
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>[
+        task,
+        suppliedTaskExponents[task] ?? classLossWeightExponent
+      ])
+    ) as Record<NarrativeNeuralTask,number>;
     invariant(Number.isSafeInteger(tokenSize) && tokenSize>=16 && tokenSize<=256, "tokenSize fuera de rango.");
     invariant(Number.isSafeInteger(hiddenSize) && hiddenSize>=8 && hiddenSize<=256, "hiddenSize fuera de rango.");
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
@@ -456,6 +471,10 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
+    invariant(Object.entries(classLossWeightExponentByTask).every(([task,exponent])=>
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
+      Number.isFinite(exponent) && exponent>=0 && exponent<=2),
+      "Cada classLossWeightExponentByTask debe estar entre 0 y 2.");
     invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
@@ -487,7 +506,7 @@ export class NarrativeNeuralSequenceEngine {
     for(const [task,taskLabels] of labels){
       const uncappedRaw=Object.fromEntries([...taskLabels].map(label=>{
         const key=task+":"+label;
-        return [key,Math.pow(taskCounts[task]!/(taskLabels.size*labelCounts[key]!),classLossWeightExponent)];
+        return [key,Math.pow(taskCounts[task]!/(taskLabels.size*labelCounts[key]!),classLossWeightExponentByTask[task as NarrativeNeuralTask])];
       }));
       const maximumRaw=Math.max(...Object.values(uncappedRaw));
       const minimumAllowed=maximumRaw/NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
@@ -600,6 +619,7 @@ export class NarrativeNeuralSequenceEngine {
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
+      classLossWeightExponentByTask,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),

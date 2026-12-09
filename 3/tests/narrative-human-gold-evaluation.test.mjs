@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { validateHumanGoldStory, HUMAN_GOLD_TASKS } from "../dist/narrative-human-gold-evaluation.js";
+
+const text = "Ana recordó la carta.";
+const evidence = [{ start: 0, end: 3, quote: "Ana" }];
+function segment(split = "test") {
+  return {
+    segmentId: "s1", workId: "w1", storyId: "story1", sequenceIndex: 0,
+    text, language: "es", variant: "es", split,
+    annotatorJudgments: HUMAN_GOLD_TASKS.flatMap(task => [
+      { task, annotatorId: "annotator-a", polarity: "present", evidence, rationale: "Evidencia identificada." },
+      { task, annotatorId: "annotator-b", polarity: "present", evidence, rationale: "Evidencia identificada." }
+    ]),
+    adjudicated: HUMAN_GOLD_TASKS.map(task => ({
+      task, polarity: "present", evidence, rationale: "Acuerdo revisado.",
+      adjudicatorId: "adjudicator-c", resolvedDisagreement: false
+    }))
+  };
+}
+
+test("accepts complete double-annotated and adjudicated story segment", () => {
+  const report = validateHumanGoldStory([segment()]);
+  assert.equal(report.valid, true, JSON.stringify(report.issues));
+  assert.equal(report.segmentCount, 1);
+  assert.equal(report.taskCoverage.character, 1);
+});
+
+test("rejects evidence spans that do not match exact source text", () => {
+  const value = segment();
+  value.adjudicated[0].evidence = [{ start: 0, end: 3, quote: "Eva" }];
+  const report = validateHumanGoldStory([value]);
+  assert.equal(report.valid, false);
+  assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_SPAN_INVALID"));
+});
+
+test("rejects split leakage across chapters of the same story", () => {
+  const first = segment("train");
+  const second = { ...segment("test"), segmentId: "s2", sequenceIndex: 1 };
+  const report = validateHumanGoldStory([first, second]);
+  assert.ok(report.issues.some(issue => issue.code === "STORY_SPLIT_LEAKAGE"));
+});
+
+test("rejects one annotator masquerading as independent double annotation", () => {
+  const value = segment();
+  value.annotatorJudgments = value.annotatorJudgments.map(j => ({ ...j, annotatorId: "same-person" }));
+  const report = validateHumanGoldStory([value]);
+  assert.ok(report.issues.some(issue => issue.code === "DOUBLE_ANNOTATION_REQUIRED"));
+});

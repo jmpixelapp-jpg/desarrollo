@@ -9,6 +9,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { validateMultilingualClassicsTrainingRecords } from "./prepare-multilingual-classics-training-corpus.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -59,6 +60,14 @@ const heldOut = splitDocuments.filter(item => item.partition === "test").map(ite
 }));
 const expectedLanguages = Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const expectedVariants = [...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())];
+const exactTargetCatalog = await loadArea2SourceCorpusTargetCatalog();
+const modelTargetPairs = new Set(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flatMap(([baseLanguage, tags]) =>
+  tags.map(languageTag => baseLanguage + "/" + languageTag)));
+const registryTargetPairs = new Set(exactTargetCatalog.targets.map(item => item.baseLanguage + "/" + item.languageTag));
+if (modelTargetPairs.size !== 97 || registryTargetPairs.size !== 97 ||
+    [...modelTargetPairs].some(pair => !registryTargetPairs.has(pair))) {
+  throw new Error("El mapa de variantes del motor neuronal no coincide exactamente con el catálogo DATA-30 30/97.");
+}
 for (const [label, documents] of [["train", ownedTraining], ["calibration", calibrationDocuments], ["test", heldOut]]) {
   const languages = new Set(documents.map(item => item.language));
   const variants = new Set(documents.map(item => item.variant));
@@ -124,10 +133,6 @@ if (multilingualClassicsPreparedPath || multilingualClassicsReportPath) {
     await readFile(preparedPath, "utf8"),
     "Multilingual Classics CC0 preparado"
   );
-  const exactTargetCatalog = {
-    targets: Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flatMap(([baseLanguage, tags]) =>
-      tags.map(languageTag => ({ baseLanguage, languageTag })))
-  };
   validateMultilingualClassicsTrainingRecords(
     multilingualClassicsRows,
     multilingualClassicsReceipt,

@@ -122,6 +122,16 @@ function evidenceValid(
   return valid;
 }
 
+function evidenceBelongsTo(
+  evidence: StoryEvidence, allowedSegmentIds: ReadonlySet<string>,
+  path: string, issues: StoryGraphIssue[]
+): void {
+  if (!evidence || !allowedSegmentIds.has(evidence.segmentId)) {
+    issues.push({ code: "EVIDENCE_CONTEXT_MISMATCH", path,
+      message: "La evidencia debe pertenecer al segmento del elemento o a uno de los segmentos de sus extremos." });
+  }
+}
+
 function hasCycle(nodes: Iterable<string>, edges: readonly StoryRelation[]): boolean {
   const adjacency = new Map<string, string[]>();
   for (const node of nodes) adjacency.set(node, []);
@@ -195,7 +205,10 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
         (event.storyTimeOrder !== undefined && !Number.isFinite(event.storyTimeOrder))) {
       issues.push({ code: "EVENT_INVALID", path, message: "Evento sin segmento, descripción, participantes, evidencia o tiempo válido." });
     }
-    event.evidence?.forEach((span: StoryEvidence, j: number) => evidenceValid(span, segmentMap, path + ".evidence[" + j + "]", issues));
+    event.evidence?.forEach((span: StoryEvidence, j: number) => {
+      evidenceValid(span, segmentMap, path + ".evidence[" + j + "]", issues);
+      evidenceBelongsTo(span, new Set([event.segmentId]), path + ".evidence[" + j + "]", issues);
+    });
   });
   references.forEach((reference, i) => {
     const targetExists = reference.targetKind === "character"
@@ -205,6 +218,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
       issues.push({ code: "REFERENCE_UNRESOLVED", path: "references[" + i + "]", message: "Referencia sin antecedente válido." });
     }
     evidenceValid(reference.evidence, segmentMap, "references[" + i + "].evidence", issues);
+    evidenceBelongsTo(reference.evidence, new Set([reference.segmentId]), "references[" + i + "].evidence", issues);
   });
   dialogue.forEach((turn, i) => {
     if (!segmentIds.has(turn.segmentId) || !nonempty(turn.quote) ||
@@ -212,6 +226,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
       issues.push({ code: "DIALOGUE_INVALID", path: "dialogueTurns[" + i + "]", message: "Diálogo sin segmento, cita o hablante válido." });
     }
     evidenceValid(turn.evidence, segmentMap, "dialogueTurns[" + i + "].evidence", issues);
+    evidenceBelongsTo(turn.evidence, new Set([turn.segmentId]), "dialogueTurns[" + i + "].evidence", issues);
     if (turn.quote !== turn.evidence.quote) {
       issues.push({ code: "DIALOGUE_EVIDENCE_MISMATCH", path: "dialogueTurns[" + i + "]", message: "La cita del diálogo debe coincidir con su evidencia." });
     }
@@ -228,6 +243,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
       issues.push({ code: "MEMORY_TIME_CONTRADICTION", path: "memories[" + i + "]", message: "El hecho recordado debe preceder al momento de evocación en el tiempo de la historia." });
     }
     evidenceValid(memory.evidence, segmentMap, "memories[" + i + "].evidence", issues);
+    if (recall) evidenceBelongsTo(memory.evidence, new Set([recall.segmentId]), "memories[" + i + "].evidence", issues);
   });
   const validateRelations = (relations: readonly StoryRelation[], path: string) => relations.forEach((relation, i) => {
     if (!eventIds.has(relation.fromEventId) || !eventIds.has(relation.toEventId) ||
@@ -235,6 +251,10 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
       issues.push({ code: "RELATION_ENDPOINT_INVALID", path: path + "[" + i + "]", message: "Relación con extremos inexistentes o idénticos." });
     }
     evidenceValid(relation.evidence, segmentMap, path + "[" + i + "].evidence", issues);
+    const fromSegment = eventMap.get(relation.fromEventId)?.segmentId;
+    const toSegment = eventMap.get(relation.toEventId)?.segmentId;
+    evidenceBelongsTo(relation.evidence, new Set([fromSegment, toSegment].filter((id): id is string => !!id)),
+      path + "[" + i + "].evidence", issues);
   });
   validateRelations(temporal, "temporalBefore");
   validateRelations(causal, "causal");
@@ -266,6 +286,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
       issues.push({ code: "COHERENCE_LINK_INVALID", path: "coherenceClaims[" + i + "]", message: "La afirmación de coherencia debe enlazar eventos existentes." });
     }
     evidenceValid(claim.evidence, segmentMap, "coherenceClaims[" + i + "].evidence", issues);
+    evidenceBelongsTo(claim.evidence, new Set([claim.segmentId]), "coherenceClaims[" + i + "].evidence", issues);
   });
 
   return Object.freeze({

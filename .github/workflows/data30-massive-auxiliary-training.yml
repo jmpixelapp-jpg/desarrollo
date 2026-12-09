@@ -25,8 +25,6 @@ jobs:
     name: Acquire public MASSIVE CC-BY-4.0 data and train intent head
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    env:
-      AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,12 +47,18 @@ jobs:
             2/tests/massive-base-language-metrics.test.mjs
 
       - name: Acquire official MASSIVE 1.1 release into isolated private staging
+        env:
+          AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
         run: npm run acquire:massive-1.1 --prefix 2
 
       - name: Train the auxiliary neural intent classifier on real MASSIVE train split
+        env:
+          AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
         run: npm run train:massive-intent-neural-head --prefix 2
 
       - name: Verify license, exact locale coverage, train/validation/test separation and model integrity
+        env:
+          AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";

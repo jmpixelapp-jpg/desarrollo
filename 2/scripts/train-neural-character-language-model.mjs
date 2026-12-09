@@ -12,6 +12,7 @@ import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs"
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { validateMultilingualClassicsTrainingRecords } from "./prepare-multilingual-classics-training-corpus.mjs";
 import { validateRoDraCorTrainingRecords } from "./prepare-rodracor-training-corpus.mjs";
+import { validateLibriVoxIndonesiaRecords } from "./prepare-librivox-indonesia-training-corpus.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -86,6 +87,8 @@ const multilingualClassicsPreparedPath = process.env.COMPRENSION30_MULTILINGUAL_
 const multilingualClassicsReportPath = process.env.COMPRENSION30_MULTILINGUAL_CLASSICS_REPORT;
 const rodracorPreparedPath = process.env.COMPRENSION30_RODRACOR_PREPARED;
 const rodracorReportPath = process.env.COMPRENSION30_RODRACOR_REPORT;
+const libriVoxIndonesiaPreparedPath = process.env.COMPRENSION30_LIBRIVOX_INDONESIA_PREPARED;
+const libriVoxIndonesiaReportPath = process.env.COMPRENSION30_LIBRIVOX_INDONESIA_REPORT;
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -223,12 +226,38 @@ if (rodracorPreparedPath || rodracorReportPath) {
     });
   }
 }
+let libriVoxIndonesiaRows = [];
+let libriVoxIndonesiaReceipt = null;
+let libriVoxIndonesiaDocuments = [];
+let libriVoxIndonesiaDuplicateDocumentsSkipped = 0;
+if (libriVoxIndonesiaPreparedPath || libriVoxIndonesiaReportPath) {
+  if (!libriVoxIndonesiaPreparedPath || !libriVoxIndonesiaReportPath) {
+    throw new Error("LibriVox Indonesia requiere el preparado y su recibo agregado.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(libriVoxIndonesiaPreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(libriVoxIndonesiaReportPath, root);
+  libriVoxIndonesiaReceipt = JSON.parse(await readFile(reportPath, "utf8"));
+  libriVoxIndonesiaRows = parseJsonl(await readFile(preparedPath, "utf8"), "LibriVox Indonesia CC0 preparado");
+  validateLibriVoxIndonesiaRecords(libriVoxIndonesiaRows, libriVoxIndonesiaReceipt, exactTargetCatalog);
+  const existingTrainingTextKeys = new Set([
+    ...ownedTraining, ...tatoebaDocuments, ...externalDocuments,
+    ...multilingualClassicsDocuments, ...rodracorDocuments
+  ].map(document => document.language + "|" + sha256(document.text.normalize("NFC"))));
+  for (const item of libriVoxIndonesiaRows) {
+    const key = item.baseLanguage + "|" + sha256(item.text.normalize("NFC"));
+    if (existingTrainingTextKeys.has(key)) { libriVoxIndonesiaDuplicateDocumentsSkipped += 1; continue; }
+    existingTrainingTextKeys.add(key);
+    libriVoxIndonesiaDocuments.push({ text: item.text, language: item.baseLanguage, variant: item.languageTag,
+      split: "train", documentId: item.documentId, sourceId: item.datasetId });
+  }
+}
 const trainingDocuments = [
   ...ownedTraining,
   ...tatoebaDocuments,
   ...externalDocuments,
   ...multilingualClassicsDocuments,
-  ...rodracorDocuments
+  ...rodracorDocuments,
+  ...libriVoxIndonesiaDocuments
 ];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
@@ -355,19 +384,30 @@ const report = {
   rodracorRepresentedBaseLanguageCount: rodracorReceipt?.representedBaseLanguageCount ?? 0,
   rodracorRepresentedExactTagCount: rodracorReceipt?.representedExactTagCount ?? 0,
   rodracorExcludedByReason: rodracorReceipt?.excludedByReason ?? null,
+  libriVoxIndonesiaTrainingDocuments: libriVoxIndonesiaDocuments.length,
+  libriVoxIndonesiaPreparedDocuments: libriVoxIndonesiaRows.length,
+  libriVoxIndonesiaDuplicateDocumentsSkipped,
+  libriVoxIndonesiaDatasetVersion: libriVoxIndonesiaReceipt?.datasetVersion ?? null,
+  libriVoxIndonesiaSourceCommit: libriVoxIndonesiaReceipt?.sourceCommit ?? null,
+  libriVoxIndonesiaSourceArchiveSha256: libriVoxIndonesiaReceipt?.sourceArchiveSha256 ?? null,
+  libriVoxIndonesiaContentLicense: libriVoxIndonesiaRows.length > 0 ? "CC0-1.0" : null,
+  libriVoxIndonesiaRepresentedBaseLanguageCount: libriVoxIndonesiaReceipt?.representedBaseLanguageCount ?? 0,
+  libriVoxIndonesiaRepresentedExactTagCount: libriVoxIndonesiaReceipt?.representedExactTagCount ?? 0,
   externalUniqueTextDocuments: externalDocuments.length + multilingualClassicsDocuments.length + rodracorDocuments.length,
   wikisourceExternalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
     ...(multilingualClassicsDocuments.length > 0 ? ["multilingual-classics-markdown"] : []),
-    ...(rodracorDocuments.length > 0 ? ["rodracor"] : [])
+    ...(rodracorDocuments.length > 0 ? ["rodracor"] : []),
+    ...(libriVoxIndonesiaDocuments.length > 0 ? ["librivox-indonesia"] : [])
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
     ...(multilingualClassicsDocuments.length > 0 ? ["multilingual-classics-markdown"] : []),
-    ...(rodracorDocuments.length > 0 ? ["rodracor"] : [])
+    ...(rodracorDocuments.length > 0 ? ["rodracor"] : []),
+    ...(libriVoxIndonesiaDocuments.length > 0 ? ["librivox-indonesia"] : [])
   ]).size,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,

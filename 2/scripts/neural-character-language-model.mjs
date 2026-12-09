@@ -112,8 +112,12 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const chars = codepoints(document.text);
     if (chars.length < 1) continue;
     const locale = document.language + "/" + document.variant;
-    let bucket = buckets.get(locale);
-    if (!bucket) { bucket = []; buckets.set(locale, bucket); }
+    let sources = buckets.get(locale);
+    if (!sources) { sources = new Map(); buckets.set(locale, sources); }
+    const sourceId = typeof document.sourceId === "string" && document.sourceId
+      ? document.sourceId : "project-original";
+    let bucket = sources.get(sourceId);
+    if (!bucket) { bucket = []; sources.set(sourceId, bucket); }
     const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
@@ -123,23 +127,32 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([context, target, locale]);
+      bucket.push([context, target, locale, sourceId]);
     }
   }
   const locales = [...buckets.keys()].sort();
-  const total = locales.reduce((sum, locale) => sum + buckets.get(locale).length, 0);
-  if (total <= limit) return locales.flatMap(locale => buckets.get(locale));
-  // Round-robin by exact language/variant pair so high-volume languages cannot
-  // monopolize the fixed training budget.
+  const sourcesByLocale = new Map(locales.map(locale => [
+    locale, [...buckets.get(locale).keys()].sort()
+  ]));
+  const total = locales.reduce((sum, locale) =>
+    sum + [...buckets.get(locale).values()].reduce((count, bucket) => count + bucket.length, 0), 0);
+  const flatten = () => locales.flatMap(locale =>
+    sourcesByLocale.get(locale).flatMap(sourceId => buckets.get(locale).get(sourceId)));
+  if (total <= limit) return flatten();
+  // Round-robin by exact locale and source: no source can consume a locale's
+  // budget before the other admitted sources have contributed samples.
   const selected = [];
   for (let cursor = 0; selected.length < limit; cursor += 1) {
     let added = false;
     for (const locale of locales) {
-      const sample = buckets.get(locale)[cursor];
-      if (!sample) continue;
-      selected.push(sample);
-      added = true;
       if (selected.length >= limit) break;
+      for (const sourceId of sourcesByLocale.get(locale)) {
+        if (selected.length >= limit) break;
+        const sample = buckets.get(locale).get(sourceId)[cursor];
+        if (!sample) continue;
+        selected.push(sample);
+        added = true;
+      }
     }
     if (!added) break;
   }
@@ -284,6 +297,10 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample[3], (counts.get(sample[3]) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);

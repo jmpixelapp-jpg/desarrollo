@@ -4065,3 +4065,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se investigaron HPLT v3.0 y MOT. HPLT declara CC0 para empaquetado pero no posee los textos subyacentes; no se asume que el texto sea CC0. MOT declara fuente VOA de dominio público y colección CC BY 4.0; queda como siguiente adaptador candidato, aún no adquirido.
 - Se mantienen humanGold=false y productionEligible=false; no se afirma comprensión narrativa.
 - Ficha: docs/DATA_224_LANGUAGE_LEVEL_ABLATION_AND_NEXT_CORPORA_2026-12-09.md.
+
+
+## 2026-12-09 — DATA-226: ampliar entrenamiento externo con MOT v1.11
+
+- Se implementó un adaptador de artículos MOT con controles de release, dominio VOA, idioma, atribución, integridad y deduplicación.
+- Se agregó adquisición de ocho assets de release v1.11, inspección segura de tar.gz sin extracción, muestreo equilibrado de 96 documentos por idioma y staging privado fuera del repositorio.
+- Se conectó el preparado al entrenamiento autoregresivo como datos externos train-only; calibración y holdout permanecen en DATA-77.
+- La validación CI exige 768 documentos (8 idiomas × 96), derechos/atribución, hashes de archivos y privacidad. La ejecución debe terminar antes de declarar estos datos incorporados.
+- La suite de pruebas del adaptador se ejecuta antes de la adquisición. El workflow amplió su timeout a 60 minutos para incluir la descarga de archivos grandes.
+- Detalle técnico y límites: [DATA-226 — MOT v1.11](docs/DATA_226_MOT_V1_11_BALANCED_PRIVATE_TRAINING_2026-12-09.md).

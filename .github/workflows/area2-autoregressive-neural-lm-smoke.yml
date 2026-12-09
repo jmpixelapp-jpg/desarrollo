@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/external-training-source-policy.mjs"
@@ -18,6 +20,8 @@ on:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/external-training-source-policy.mjs"
@@ -81,7 +85,37 @@ jobs:
             sourceSha256: report.sourceSha256
           }));
           NODE
-      - name: Train both autoregressive candidates on DATA-77 plus Tatoeba CC0
+      - name: Acquire and verify official MASSIVE 1.1 CC-BY-4.0 training partition
+        env:
+          MASSIVE_OUTPUT_ROOT: ${{ runner.temp }}/area2-massive-private
+        run: |
+          mkdir -p "$RUNNER_TEMP/area2-massive-private"
+          chmod 700 "$RUNNER_TEMP/area2-massive-private"
+          node --input-type=module <<'NODE'
+          import { acquireMassive11 } from "./2/scripts/acquire-massive-1.1-auxiliary.mjs";
+          const report = await acquireMassive11({ outputRoot: process.env.MASSIVE_OUTPUT_ROOT });
+          if (report.datasetId !== "amazon-massive" || report.datasetVersion !== "1.1" ||
+              report.license !== "CC-BY-4.0" ||
+              report.sourceArchiveSha256 !== "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577" ||
+              report.counts?.total !== 479109 || report.counts?.bySplit?.train !== 333906 ||
+              report.coverage?.exactLocaleCount !== 29 || report.coverage?.baseLanguageCount !== 28 ||
+              report.coverage?.missingLocales?.length !== 0 || report.coverage?.missingBaseLanguages?.length !== 0 ||
+              report.rawTextPublished !== false || report.workerIdentifiersRetained !== false ||
+              report.judgmentsRetained !== false) {
+            throw new Error("MASSIVE 1.1 source, license, split, locale or privacy verification failed.");
+          }
+          console.log(JSON.stringify({
+            dataset: report.datasetId + "@" + report.datasetVersion,
+            license: report.license,
+            totalRecords: report.counts.total,
+            trainRecords: report.counts.bySplit.train,
+            exactLocales: report.coverage.exactLocaleCount,
+            baseLanguages: report.coverage.baseLanguageCount,
+            unsupportedTargetBaseLanguages: report.unsupportedTargetBaseLanguages,
+            sourceArchiveSha256: report.sourceArchiveSha256
+          }));
+          NODE
+      - name: Train both autoregressive candidates on DATA-77 plus Tatoeba CC0 and MASSIVE
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
@@ -117,14 +151,28 @@ jobs:
               report.tatoebaLicense !== "CC0-1.0" ||
               report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
               !report.externalSources?.includes("tatoeba-cc0") ||
-              report.externalSourceCount < 1 ||
+              !report.externalSources?.includes("amazon-massive") ||
+              report.externalSourceCount < 2 ||
               !report.tatoebaTrainingDocumentsByLanguage ||
               Object.keys(report.tatoebaTrainingDocumentsByLanguage).length !== 20 ||
               Object.values(report.tatoebaTrainingDocumentsByLanguage).reduce((sum, count) => sum + count, 0) !== 86954 ||
-              Object.values(report.tatoebaTrainingDocumentsByLanguage).some(count => !Number.isSafeInteger(count) || count <= 0)) {
+              Object.values(report.tatoebaTrainingDocumentsByLanguage).some(count => !Number.isSafeInteger(count) || count <= 0) ||
+              report.massiveTrainingDocuments !== 333906 ||
+              report.massiveTrainingLocaleTags !== 29 ||
+              report.massiveTrainingBaseLanguages !== 28 ||
+              report.massiveDatasetVersion !== "1.1" ||
+              report.massiveLicense !== "CC-BY-4.0" ||
+              report.massiveSourceArchiveSha256 !== "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577" ||
+              !report.massiveTrainingDocumentsByLanguage ||
+              Object.keys(report.massiveTrainingDocumentsByLanguage).length !== 28 ||
+              Object.values(report.massiveTrainingDocumentsByLanguage).reduce((sum, count) => sum + count, 0) !== 333906 ||
+              Object.values(report.massiveTrainingDocumentsByLanguage).some(count => !Number.isSafeInteger(count) || count <= 0) ||
+              !report.massiveTrainingDocumentsByLocale ||
+              Object.keys(report.massiveTrainingDocumentsByLocale).length !== 29 ||
+              Object.values(report.massiveTrainingDocumentsByLocale).reduce((sum, count) => sum + count, 0) !== 333906) {
             throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 training documents.");
           }
-          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {            throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
+          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {            throw new Error("An experimental DATA-30 run cannot claim human gold, production readiness or raw-text publication.");
           }
           console.log(JSON.stringify({
             status: report.status,
@@ -134,6 +182,11 @@ jobs:
             tatoebaLanguageCount: report.tatoebaLanguageCount,
             tatoebaTrainingDocumentsByLanguage: report.tatoebaTrainingDocumentsByLanguage,
             tatoebaLicense: report.tatoebaLicense,
+            massiveTrainingDocuments: report.massiveTrainingDocuments,
+            massiveTrainingLocaleTags: report.massiveTrainingLocaleTags,
+            massiveTrainingBaseLanguages: report.massiveTrainingBaseLanguages,
+            massiveTrainingDocumentsByLanguage: report.massiveTrainingDocumentsByLanguage,
+            massiveTrainingDocumentsByLocale: report.massiveTrainingDocumentsByLocale,
             trainingDocuments: report.trainingDocuments,
             calibrationDocuments: report.calibrationDocuments,
             candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
@@ -149,3 +202,4 @@ jobs:
         run: |
           rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           rm -rf "$RUNNER_TEMP/area2-tatoeba-private"
+          rm -rf "$RUNNER_TEMP/area2-massive-private"

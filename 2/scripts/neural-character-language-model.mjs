@@ -144,17 +144,34 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     sum + [...buckets.get(locale).values()].reduce((count, bucket) => count + bucket.length, 0), 0);
   const flatten = () => locales.flatMap(locale =>
     sourcesByLocale.get(locale).flatMap(sourceId => buckets.get(locale).get(sourceId)));
-  if (total <= limit) return flatten();
-  // Round-robin by exact locale and source: no source can consume a locale's
-  // budget before the other admitted sources have contributed samples.
-  const selected = [];
-  for (let cursor = 0; selected.length < limit; cursor += 1) {
+  const allEndSamples = [];
+  const visibleBuckets = new Map();
+  for (const locale of locales) {
+    const visibleSources = new Map();
+    for (const sourceId of sourcesByLocale.get(locale)) {
+      const bucket = buckets.get(locale).get(sourceId);
+      const endSample = bucket.find(sample => sample[1] === EOS);
+      if (endSample) allEndSamples.push(endSample);
+      visibleSources.set(sourceId, bucket.filter(sample => sample[1] !== EOS));
+    }
+    visibleBuckets.set(locale, visibleSources);
+  }
+  const endSampleBudget = Math.max(1, Math.floor(limit * 0.05));
+  const needsBoundedSampling = total > limit || allEndSamples.length > endSampleBudget;
+  if (!needsBoundedSampling) return flatten();
+  // Reserve one EOS target per eligible exact-locale/source bucket before the
+  // round-robin. Otherwise a tight global budget can truncate every bucket
+  // before its final sample and silently train zero document-ending targets.
+  const selected = allEndSamples.slice(0, endSampleBudget);
+  const targetCount = Math.min(limit, total);
+  // Round-robin visible character targets by exact locale and source.
+  for (let cursor = 0; selected.length < targetCount; cursor += 1) {
     let added = false;
     for (const locale of locales) {
-      if (selected.length >= limit) break;
+      if (selected.length >= targetCount) break;
       for (const sourceId of sourcesByLocale.get(locale)) {
-        if (selected.length >= limit) break;
-        const sample = buckets.get(locale).get(sourceId)[cursor];
+        if (selected.length >= targetCount) break;
+        const sample = visibleBuckets.get(locale).get(sourceId)[cursor];
         if (!sample) continue;
         selected.push(sample);
         added = true;

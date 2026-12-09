@@ -1236,19 +1236,19 @@
     },
     {
       "datasetId": "librivox-indonesia",
-      "datasetUrl": "https://huggingface.co/datasets/cahya/librivox-indonesia",
+      "datasetUrl": "https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia",
       "use": "Indonesian public-domain transcript text only; auxiliary generative language-model training; train-only",
       "status": "approved-cc0-train-only-pinned-source",
       "license": "CC0-1.0",
-      "pinnedRevision": "a030062",
+      "pinnedRevision": "5e44009",
       "acquisitionAdapter": "scripts/prepare-librivox-indonesia-training-corpus.mjs",
       "acquisitionMode": "download pinned metadata_train.csv.gz only; never download or retain audio",
       "sourceLanguagePolicy": {
-        "acceptedSourceLanguageCode": "id",
-        "codeSystem": "ISO-639-1",
+        "acceptedSourceLanguageCode": "ind",
+        "codeSystem": "ISO-639-3",
         "exactTargetBaseLanguage": "id",
         "exactTargetTag": "id",
-        "mapping": "ISO-639-1 id to exact catalog ISO-639-1 id",
+        "mapping": "ISO-639-3 ind to exact catalog ISO-639-1 id",
         "excludedSourceLanguageCodes": [
           "ace",
           "ban",
@@ -1261,9 +1261,9 @@
       },
       "requires": [
         "pinned Hugging Face repository revision and SHA-256 of downloaded metadata file",
-        "retain only rows whose source language code is exactly id",
+        "retain only rows whose source language code is exactly ind",
         "retain only public-domain LibriVox transcript text; never retain audio or reader identifiers",
-        "record exact target language id and keep source code id in provenance",
+        "record exact target language id and keep source code ind in provenance",
         "separate dataset-level CC0 license from the public-domain status of underlying LibriVox works",
         "private JSONL staging and aggregate-only report",
         "train-only use; no calibration, evaluation, narrative gold, owned-corpus admission or product-runtime intake"
@@ -1278,7 +1278,7 @@
       "privacyPolicy": "audio and reader identifiers excluded; no speaker identification",
       "data30InventoryEffect": "none",
       "productRuntimeIntake": false,
-      "sourceFileSha256": "f8269deca88ca1a90efc485e70f160a83151c988dff6ab30b5be14614f04d077"
+      "sourceFileSha256": "075516a8d1b97550570e0d4c006aa30da2d6b55856e35d0cef65d2ca28e867fe"
     }
   ],
   "storage": {

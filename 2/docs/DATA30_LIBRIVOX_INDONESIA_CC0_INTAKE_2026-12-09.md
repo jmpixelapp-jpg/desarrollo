@@ -46,3 +46,9 @@ The neural smoke workflow acquires this source in private staging, runs the impo
 - Mozilla Data Collective re-publication identifies the CC0-1.0 package and states that it contains LibriVox public-domain book transcripts: https://mozilladatacollective.com/datasets/cmwcnachv003007o1frm0lclz
 - The source is a small speech-transcript corpus (roughly eight hours across seven languages), not a substitute for a large Indonesian literary corpus.
 - Dataset-level CC0 is recorded separately from the underlying work's public-domain claim. This intake is train-only and does not claim legal certification.
+
+## Ejecución real y corrección de integración — 2026-12-09
+
+La ejecución de GitHub Actions en el commit anterior confirmó la descarga del archivo fijado y la preparación de **5.567 registros indonesios** a partir de 7.061 filas de metadatos. Los otros idiomas del paquete no se incorporaron a la etiqueta id. El mismo job preparó 95 documentos de clásicos multilingües y 90 obras RoDraCor; estos conteos son de preparación train-only, no una afirmación de calidad editorial ni de cobertura completa de las 97 variantes.
+
+Los 15 tests de los tres importadores terminaron correctamente. La etapa de entrenamiento falló después por un error de declaración de variable (`ReferenceError: libriVoxIndonesiaRows is not defined`): una secuencia de escape había dejado la declaración dentro de un comentario. Se corrigió el salto de línea y la declaración en el commit `c38cb860e120018b7eb5640019221942a195b5f0`. La adquisición del corpus sí terminó en ese job, pero el entrenamiento combinado no; por tanto, no se reporta todavía como entrenamiento validado. La confirmación final depende de una nueva ejecución satisfactoria de CI.

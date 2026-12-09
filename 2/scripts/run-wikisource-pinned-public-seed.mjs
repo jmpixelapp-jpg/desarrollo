@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
+import { DEFAULT_PRIVATE_ROOT, prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -181,6 +181,7 @@ export function expectedLanguageCounts(manifest) {
 export async function runWikisourcePinnedPublicSeed({
   manifestPath = DEFAULT_MANIFEST,
   reportPath = DEFAULT_REPORT,
+  outputRoot = DEFAULT_PRIVATE_ROOT,
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
@@ -223,6 +224,7 @@ export async function runWikisourcePinnedPublicSeed({
     minCodePoints: 120,
     delayMs: 0,
     maxPages: manifest.pages.length,
+    outputRoot,
     catalog: await catalogLoader(),
     fetchImpl: createPinnedSnapshotFetch(snapshots)
   });
@@ -246,7 +248,7 @@ export async function runWikisourcePinnedPublicSeed({
     report,
     metadataSummary,
     expectedByLanguage,
-    privateTextPath: resolve(".private-training-corpus/wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
+    privateTextPath: resolve(outputRoot, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
   };
 }
 
@@ -258,7 +260,8 @@ function readArg(name) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const manifestPath = resolve(readArg("--manifest") || DEFAULT_MANIFEST);
   const reportPath = resolve(readArg("--report") || DEFAULT_REPORT);
-  const result = await runWikisourcePinnedPublicSeed({ manifestPath, reportPath });
+  const outputRoot = resolve(readArg("--output-root") || process.env.AREA2_WIKISOURCE_PRIVATE_ROOT || DEFAULT_PRIVATE_ROOT);
+  const result = await runWikisourcePinnedPublicSeed({ manifestPath, reportPath, outputRoot });
   console.log(JSON.stringify({
     status: result.report.status,
     pagesPrepared: result.report.pagesPrepared,

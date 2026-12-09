@@ -17,7 +17,7 @@ La página hebrea אל הציפור se excluyó porque una ejecución anterior d
 - El adaptador vuelve a validar el recibo, cada pin, hash de texto, licencia, evidencia de obra, revisión de derechos y atribución.
 - Los 35 documentos se incorporan como train únicamente, con sourceId=wikimedia-wikisource y un máximo de 96 posiciones de muestreo por página.
 - El informe registra páginas por idioma, conteos de licencia, hash del preparado y atribución por autor/obra/URL/licencia.
-- El texto queda en almacenamiento privado temporal y se elimina al finalizar el workflow.
+- El texto se adquiere directamente en RUNNER_TEMP, fuera del checkout, con permisos privados; el directorio completo se elimina al finalizar el workflow.
 
 ## Licencias y límites
 

@@ -5,7 +5,8 @@
 function assertDocument(item, index) {
   const validTag = typeof item?.variant === "string" &&
     (item.variant.toLowerCase() === item.language ||
-     item.variant.toLowerCase().startsWith(item.language.toLowerCase() + "-"));
+     item.variant.toLowerCase().startsWith(item.language.toLowerCase() + "-") ||
+     (item.language === "no" && /^(nb|nn)(?:-|$)/iu.test(item.variant)));
   if (!item || typeof item !== "object" || typeof item.text !== "string" ||
       item.text.length === 0 || typeof item.language !== "string" ||
       !/^[a-z]{2,3}$/u.test(item.language) || !validTag ||

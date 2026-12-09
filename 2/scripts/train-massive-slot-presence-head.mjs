@@ -92,9 +92,13 @@ function score(features, weights, bias) {
 
 export function predictSlotPresence(text, model, threshold = 0.5) {
   invariant(typeof text === "string" && text.length > 0 &&
-    model && Array.isArray(model.slotLabels) && Array.isArray(model.weights) &&
-    model.weights.length === model.slotLabels.length &&
+    model && Array.isArray(model.slotLabels) && model.slotLabels.length > 0 &&
+    Array.isArray(model.weights) && model.weights.length === model.slotLabels.length &&
+    Number.isSafeInteger(model.vocabSize) && model.vocabSize > 1 &&
+    Number.isSafeInteger(model.featureLimit) && model.featureLimit > 0 &&
+    model.weights.every(row => Array.isArray(row) && row.length === model.vocabSize) &&
     Array.isArray(model.biases) && model.biases.length === model.slotLabels.length &&
+    model.biases.every(Number.isFinite) &&
     Number.isFinite(threshold) && threshold > 0 && threshold < 1,
   "modelo o umbral inválido.");
   const features = extractCharacterFeatures(text, {

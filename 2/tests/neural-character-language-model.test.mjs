@@ -5,7 +5,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  filterNeuralCharacterLanguageModelDocuments
 } from "../scripts/neural-character-language-model.mjs";
 
 const training = [
@@ -192,4 +193,27 @@ test("excludes BOS probability from the autoregressive sampling range", () => {
     maxCharacters: 1, temperature: 0.85, seed: 6400
   });
   assert.equal(generated, "testa", "BOS must not consume sampling probability or stall generation");
+});
+
+
+test("filters short mixed-source fragments and reports exclusions without hiding malformed records", () => {
+  const documents = [
+    { text: "abc", language: "en", variant: "en", split: "train", sourceId: "wikisource" },
+    { text: "你好世界", language: "zh", variant: "zh", split: "train", sourceId: "wikisource" },
+    { text: "  hola  ", language: "es", variant: "es", split: "train", sourceId: "tatoeba-cc0" },
+    { text: "x", language: "en", variant: "en", split: "train", sourceId: "amazon-massive" },
+    null
+  ];
+  const result = filterNeuralCharacterLanguageModelDocuments(documents);
+  assert.equal(result.documents.length, 3);
+  assert.equal(result.excludedDocuments, 2);
+  assert.deepEqual(result.excludedBySource, {
+    "amazon-massive": 1,
+    "wikisource": 1
+  });
+  assert.equal(result.documents[0].text, "你好世界");
+  assert.equal(result.documents[1].text, "  hola  ");
+  assert.equal(result.documents[2], null, "malformed records must reach strict validation");
+  assert.throws(() => trainNeuralCharacterLanguageModel(result.documents), /Documento de lenguaje/u);
+  assert.throws(() => filterNeuralCharacterLanguageModelDocuments([]), /documentos/u);
 });

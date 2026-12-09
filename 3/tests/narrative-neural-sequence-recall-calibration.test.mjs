@@ -75,3 +75,22 @@ test("rejects invalid importance weights during threshold calibration",()=>{
     {probability:0.8,positive:false}
   ]),/inválida/u);
 });
+
+
+test("gives positive F2 primary weight when rare-positive recall conflicts with macro-F1",()=>{
+  const rows=[
+    {probability:0.6,positive:true},{probability:0.5,positive:true},
+    {probability:0.8,positive:true},{probability:0.1,positive:true},
+    {probability:0.3,positive:false},{probability:0.4,positive:false},
+    {probability:0.7,positive:false},{probability:0.8,positive:false},
+    {probability:0.7,positive:false},{probability:0.4,positive:false},
+    {probability:0.5,positive:false},{probability:0.5,positive:false},
+    {probability:0.4,positive:false},{probability:0.6,positive:false},
+    {probability:0.7,positive:false},{probability:0.8,positive:false},
+    {probability:0.7,positive:false},{probability:0.8,positive:false},
+    {probability:0.1,positive:false},{probability:0.5,positive:false}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.equal(threshold,0.5);
+  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,3);
+});

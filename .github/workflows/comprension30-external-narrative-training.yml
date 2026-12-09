@@ -21,13 +21,33 @@ on:
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/**"
       - ".github/workflows/comprension30-external-narrative-training.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/tests/neural-character-language-model.test.mjs"
+      - "2/tests/wikisource-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/tests/**"
+      - ".github/workflows/comprension30-external-narrative-training.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: comprension30-wikisource-neural-training
+  group: comprension30-wikisource-neural-training-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -59,11 +79,11 @@ jobs:
         if: ${{ hashFiles('2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
         run: |
           node --input-type=module <<'NODE'
-          import { readFile, appendFile } from "node:fs/promises";
+          import { readFile, appendFile, writeFile } from "node:fs/promises";
           const path = "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json";
           const manifest = JSON.parse(await readFile(path, "utf8"));
           const pages = Array.isArray(manifest.pages) ? manifest.pages : [];
-          const eligible = pages.length > 0 && pages.every(page => {
+          const pageEligible = page => {
             const workLicense = String(page.workLicense ?? "").toLowerCase();
             const transcriptionLicense = String(page.expectedTranscriptionLicenseId ?? "").toLowerCase();
             const rights = page.rightsReview ?? {};
@@ -89,13 +109,33 @@ jobs:
             return ["public-domain","cc0-1.0"].includes(workLicense) &&
               ["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(transcriptionLicense) &&
               assistantEvidenceReview && assistantVariantEvidenceReview;
-          });
+          };
+          const highConfidencePages = pages.filter(pageEligible);
+          // This exact pinned Hebrew poem fragment is too short to satisfy the
+          // acquisition's 120-code-point minimum. Exclude it explicitly rather
+          // than weakening the source-text quality threshold for every work.
+          const shortTextExcluded = highConfidencePages.filter(page => page.expectedPageId === 1700460);
+          const eligiblePages = highConfidencePages.filter(page => page.expectedPageId !== 1700460);
+          const excludedPages = pages.filter(page => !pageEligible(page));
+          const eligibleLanguages = new Set(eligiblePages.map(page => page.baseLanguage));
+          const eligible = pages.length === 36 && highConfidencePages.length === 36 &&
+            eligiblePages.length === 35 && eligibleLanguages.size === 30 &&
+            excludedPages.length === 0 && shortTextExcluded.length === 1;
+          const eligibleManifestPath = process.env.RUNNER_TEMP + "/wikisource-high-confidence-manifest.json";
+          if (eligible) {
+            await writeFile(eligibleManifestPath, JSON.stringify({...manifest, pages: eligiblePages}), {mode: 0o600});
+            await appendFile(process.env.GITHUB_OUTPUT, "manifest_path=" + eligibleManifestPath + "\n");
+          }
           await appendFile(process.env.GITHUB_OUTPUT, "admitted=" + (eligible ? "true" : "false") + "\n");
           console.log(JSON.stringify({
             status: eligible ? "eligible-for-source-specific-validation" : "blocked-before-download",
-            pages: pages.length,
-            reason: eligible ? "all underlying works are PD/CC0 and each work/variant has explicit high-confidence assistant-AI evidence review; CC0/public-domain and explicitly attribution-bearing CC BY-SA 3.0/4.0 transcription layers are admitted; downstream adapter preserves attribution and share-alike provenance" :
-              "requires PD/CC0 underlying works, a CC0/public-domain or CC BY-SA 3.0/4.0 transcription license, and complete assistant-AI per-work plus exact-variant evidence review"
+            reviewedPages: pages.length,
+            admittedHighConfidencePages: eligiblePages.length,
+            excludedForInsufficientText: shortTextExcluded.map(page => ({title: page.title, languageTag: page.languageTag, expectedPageId: page.expectedPageId})),
+            admittedBaseLanguages: eligibleLanguages.size,
+            excludedPages: excludedPages.map(page => ({title: page.title, languageTag: page.languageTag, confidence: page.rightsReview?.confidence ?? "missing"})),
+            reason: eligible ? "35 PD/CC0 pages with complete high-confidence assistant-AI work and variant evidence and sufficient text are admitted; one short fragment is excluded before download; CC BY-SA attribution and share-alike provenance are preserved" :
+              "requires exactly 35 sufficiently long high-confidence PD/CC0 pages spanning 30 base languages; all other candidates remain excluded"
           }));
           NODE
 
@@ -135,8 +175,8 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             if node 2/scripts/prepare-wikisource-training-corpus.mjs \
-              --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
-              --dataset-version 2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works \
+              --manifest "$RUNNER_TEMP/wikisource-high-confidence-manifest.json" \
+              --dataset-version 2026-12-09-multilingual-wikisource-35-pages-33-works-30-languages \
               --min-code-points 120 --delay-ms 3000 --max-pages 35 \
               > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"; then
               exit 0
@@ -157,7 +197,7 @@ jobs:
           import { readFile, stat } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
-          if (report.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" || report.pagesPrepared !== 35 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned page fragments in 30 base languages");
+          if (report.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-33-works-30-languages" || report.pagesPrepared !== 35 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned high-confidence page fragments with sufficient text in 30 base languages");
           const licenseCounts = report.licenseCounts ?? {};
           if (licenseCounts["cc-by-sa-4.0"] !== 34 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
               Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
@@ -188,7 +228,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
-          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 32 || report.works !== 30 || report.assignmentsBySplit.train !== 32 || report.worksBySplit.train !== 30 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 35 || report.works !== 33 || report.assignmentsBySplit.train !== 35 || report.worksBySplit.train !== 33 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
           console.log(JSON.stringify(report));
           NODE
 
@@ -204,7 +244,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
-          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 32 || report.works !== 30 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
+          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 35 || report.works !== 33 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" ||
               report.sampling?.capPerWorkTask !== 24 || report.sampling?.maxAbsentPerPresent !== 3 ||
@@ -294,14 +334,26 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
           const sumCounts = counts => Object.values(counts ?? {}).reduce((sum,count) => sum + count, 0);
           if (!Number.isSafeInteger(report.trainingExamplesOriginal) ||
+              !Number.isSafeInteger(report.trainingExamplesAfterNegativeCap) ||
+              !Number.isSafeInteger(report.weakLabelNegativesDropped) ||
               !Number.isSafeInteger(report.weakEvidenceWindowsAdded) ||
               !Number.isSafeInteger(report.trainingExamples) ||
-              report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
+              report.trainingExamplesOriginal !== report.trainingExamplesAfterNegativeCap + report.weakLabelNegativesDropped ||
+              report.trainingExamples !== report.trainingExamplesAfterNegativeCap + report.weakEvidenceWindowsAdded ||
+              report.weakLabelTrainingSampling?.scope !== "train-only" ||
+              report.weakLabelTrainingSampling?.maxAbsentPerPresent !== 3 ||
+              Object.values(report.weakLabelTrainingSampling?.byTask ?? {}).some(counts =>
+                counts.after.present !== counts.before.present ||
+                (counts.after.present === 0
+                  ? counts.after.absent !== counts.before.absent || counts.negativeToPositiveRatioAfter !== null
+                  : counts.after.absent > counts.after.present * 3)) ||
+              sumCounts(report.trainingSourceExamplesByTaskAndLabel) !== report.trainingExamplesOriginal ||
+              sumCounts(report.selectedTrainingExamplesByTaskAndLabel) !== report.trainingExamplesAfterNegativeCap ||
               report.modelConsumedTrainingExamples !== report.trainingExamples ||
               report.augmentedLabelExampleCount !== report.trainingExamples ||
               sumCounts(report.augmentedTrainingExamplesByTaskAndLabel) !== report.trainingExamples ||
               sumCounts(report.taskLabelCounts) !== report.trainingExamples) {
-            throw new Error("Training examples, added weak-evidence windows, label totals and RNN-consumed examples do not reconcile");
+            throw new Error("Train-only weak-label cap, positives, source counts, augmentation and RNN-consumed examples do not reconcile");
           }
           if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
           if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
@@ -314,7 +366,7 @@ jobs:
             if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
             console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted);
           }
-          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
+          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,trainingExamplesAfterNegativeCap:report.trainingExamplesAfterNegativeCap,weakLabelNegativesDropped:report.weakLabelNegativesDropped,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,weakLabelTrainingSampling:report.weakLabelTrainingSampling,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
           NODE
 
       - name: Publish privacy-safe aggregate training report only

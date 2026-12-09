@@ -158,31 +158,46 @@ export function capNarrativeNeuralTrainingWeakNegatives(
     const absent = taskRows.filter(row => row.label === "signal-absent");
     for (const row of present) retainedIds.add(row.id);
 
-    const negativeLimit = present.length === 0
-      ? absent.length
-      : Math.min(absent.length, present.length * maximumAbsentPerPresent);
     const selectedAbsent: NarrativeNeuralExample[] = [];
-
-    if (negativeLimit === absent.length) {
+    if (present.length === 0) {
+      // A task with no positive supervision cannot establish a locale prior;
+      // retain its negatives for the existing explicit missing-positive gate.
       selectedAbsent.push(...absent);
-    } else if (negativeLimit > 0) {
-      const byLocale = new Map<string, NarrativeNeuralExample[]>();
+    } else {
+      const positiveByLocale = new Map<string, number>();
+      for (const row of present) {
+        const locale = row.language + "/" + row.variant;
+        positiveByLocale.set(locale, (positiveByLocale.get(locale) ?? 0) + 1);
+      }
+      const negativesByLocale = new Map<string, NarrativeNeuralExample[]>();
       for (const row of absent) {
         const locale = row.language + "/" + row.variant;
-        const group = byLocale.get(locale) ?? [];
+        const group = negativesByLocale.get(locale) ?? [];
         group.push(row);
-        byLocale.set(locale, group);
+        negativesByLocale.set(locale, group);
       }
-      const localeQueues = [...byLocale.entries()]
-        .map(([locale, localeRows]) => createLocaleQueue(task, locale, localeRows))
-        .sort((a, b) => stableOrder(a.locale, b.locale, task + ":locale"));
+      // A global 3:1 cap still lets a locale with zero positive support
+      // consume the entire negative budget. Bound each exact locale by its
+      // own positive support, then round-robin only among supported locales.
+      const localeQueues = [...negativesByLocale.entries()]
+        .map(([locale, localeRows]) => ({
+          queue: createLocaleQueue(task, locale, localeRows),
+          quota: Math.min(localeRows.length,
+            (positiveByLocale.get(locale) ?? 0) * maximumAbsentPerPositive),
+          selected: 0
+        }))
+        .filter(item => item.quota > 0)
+        .sort((a, b) => stableOrder(a.queue.locale, b.queue.locale, task + ":locale"));
+      const negativeLimit = localeQueues.reduce((sum, item) => sum + item.quota, 0);
       while (selectedAbsent.length < negativeLimit) {
         let progressed = false;
-        for (const locale of localeQueues) {
+        for (const item of localeQueues) {
           if (selectedAbsent.length >= negativeLimit) break;
-          const next = locale.take();
+          if (item.selected >= item.quota) continue;
+          const next = item.queue.take();
           if (next) {
             selectedAbsent.push(next);
+            item.selected += 1;
             retainedIds.add(next.id);
             progressed = true;
           }

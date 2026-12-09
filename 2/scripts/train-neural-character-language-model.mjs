@@ -129,6 +129,7 @@ if (massivePreparedPath || massiveReportPath) {
   const splitCounts = { train: 0, validation: 0, test: 0 };
   const localeCounts = new Map();
   const languageCounts = new Map();
+  let massiveShortDocumentsExcluded = 0;
   for (const item of rows) {
     if (item.datasetId !== "amazon-massive" || item.datasetVersion !== "1.1" ||
         item.license !== "CC-BY-4.0" ||
@@ -146,6 +147,10 @@ if (massivePreparedPath || massiveReportPath) {
     seenRecords.add(recordKey);
     splitCounts[item.split] += 1;
     if (item.split === "train") {
+      if (Array.from(item.utterance.normalize("NFC").trim()).length < 4) {
+        massiveShortDocumentsExcluded += 1;
+        continue;
+      }
       localeCounts.set(item.languageTag, (localeCounts.get(item.languageTag) ?? 0) + 1);
       languageCounts.set(item.baseLanguage, (languageCounts.get(item.baseLanguage) ?? 0) + 1);
       massiveDocuments.push({
@@ -162,7 +167,9 @@ if (massivePreparedPath || massiveReportPath) {
   massiveMetadata = {
     datasetVersion: receipt.datasetVersion, license: receipt.license,
     sourceArchiveSha256: receipt.sourceArchiveSha256, totalRecords: rows.length,
-    trainingDocuments: massiveDocuments.length, localeCount: localeCounts.size,
+    sourceTrainingDocuments: splitCounts.train,
+    trainingDocuments: massiveDocuments.length, shortDocumentsExcluded: massiveShortDocumentsExcluded,
+    localeCount: localeCounts.size,
     languageCount: languageCounts.size,
     documentsByLanguage: Object.fromEntries([...languageCounts].sort((a, b) => a[0].localeCompare(b[0]))),
     documentsByLocale: Object.fromEntries([...localeCounts].sort((a, b) => a[0].localeCompare(b[0])))
@@ -297,6 +304,8 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   massiveTrainingDocuments: massiveDocuments.length,
+  massiveSourceTrainingDocuments: massiveMetadata?.sourceTrainingDocuments ?? 0,
+  massiveShortDocumentsExcluded: massiveMetadata?.shortDocumentsExcluded ?? 0,
   massiveTrainingDocumentsByLanguage: massiveMetadata?.documentsByLanguage ?? {},
   massiveTrainingDocumentsByLocale: massiveMetadata?.documentsByLocale ?? {},
   massiveTrainingLocaleTags: massiveMetadata?.localeCount ?? 0,

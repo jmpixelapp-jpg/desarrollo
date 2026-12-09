@@ -192,10 +192,23 @@ export function validateHumanGoldStory(
             message: "La adjudicación debe realizarla una persona distinta de los anotadores del segmento." });
         }
         validateEvidence(segment.text, decision.evidence, taskPath + ".finalEvidence", issues, decision.polarity !== "uncertain");
-        if (independent.length >= 2) {
-          const disagreement = independent.some(j => j.polarity !== independent[0]?.polarity);
+        if (independent.length === 2) {
+          const disagreement = independent[0]!.polarity !== independent[1]!.polarity;
+          const annotatedPolarities = new Set(independent.map(j => j.polarity));
+          if (!disagreement && decision.polarity !== independent[0]!.polarity) {
+            issues.push({ code: "ADJUDICATION_CONTRADICTS_AGREEMENT", path: taskPath,
+              message: "La adjudicación no puede contradecir el acuerdo unánime de los dos anotadores." });
+          }
+          if (disagreement && !annotatedPolarities.has(decision.polarity)) {
+            issues.push({ code: "ADJUDICATION_INVENTS_POLARITY", path: taskPath,
+              message: "La adjudicación debe elegir una de las dos polaridades humanas en desacuerdo." });
+          }
           if (disagreement && !decision.resolvedDisagreement) {
             issues.push({ code: "DISAGREEMENT_UNRESOLVED", path: taskPath, message: "La adjudicación debe declarar y resolver el desacuerdo." });
+          }
+          if (!disagreement && decision.resolvedDisagreement) {
+            issues.push({ code: "FALSE_DISAGREEMENT", path: taskPath,
+              message: "No debe marcarse como desacuerdo una tarea en la que ambos anotadores coinciden." });
           }
           if (disagreement && decision.resolvedDisagreement) adjudicatedDisagreements += 1;
         }

@@ -145,11 +145,12 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Each candidate gets two complete passes; the lower exponents test whether the
 // previous positive-class overprediction came from overly aggressive weighting.
 // Only calibration selects the candidate; the held-out test is never consulted.
-// External examples increase the training set. Preserve the 96-token narrative
-// context by spending the fixed compute budget on two equally trained candidates
-// instead of silently shrinking every narrative window from 96 to 66 tokens.
+// External examples increase training support, but rare positive heads still
+// collapse after the first external run. Keep the 96-token context and use the
+// same two-epoch compute budget to compare mild weighting against the engine's
+// maximum capped minority-class weighting; calibration alone chooses the model.
 const candidateEpochs=[2,2];
-const candidateClassLossWeightExponents=[0.5,1.0];
+const candidateClassLossWeightExponents=[0.5,2.0];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,

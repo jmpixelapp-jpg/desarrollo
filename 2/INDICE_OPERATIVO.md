@@ -410,3 +410,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+
+## DATA-220 — reserva mínima de vocabulario Unicode por idioma (2026-12-09)
+
+- El generador autoregresivo ahora reserva un token observado por cada idioma del lote antes de distribuir proporcionalmente el vocabulario restante.
+- Añadida regresión sintética para 30 idiomas con inventarios disjuntos y rechazo de presupuesto insuficiente.
+- La mejora evita cuotas de cero tokens por redondeo, pero no acredita una mejora de calidad lingüística; requiere reentrenamiento y comparación en el mismo holdout.
+- Ficha: [DATA-220](docs/DATA_220_NEURAL_VOCABULARY_LANGUAGE_FLOOR_2026-12-09.md). CI pendiente.

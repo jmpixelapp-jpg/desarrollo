@@ -46,28 +46,53 @@ function buildVocabulary(documents, maximum) {
       languageCounts.set(character, (languageCounts.get(character) ?? 0) + 1);
     }
   }
-  // Allocate per-language vocabulary capacity in proportion to the observed
-  // number of distinct code points. Equal quotas severely underrepresented
-  // CJK and other large-script inventories in the shared 30-language model.
+  // Reserve one token per observed base language before distributing the
+  // remaining budget proportionally. This prevents small scripts from
+  // receiving a zero-token quota when a large CJK inventory dominates.
   const budget = maximum - 3;
   const entries = [...countsByLanguage.entries()].map(([language, languageCounts]) => ({
-    language, languageCounts, weight: languageCounts.size
+    language, languageCounts
   })).sort((a, b) => a.language.localeCompare(b.language));
-  const totalWeight = entries.reduce((sum, entry) => sum + entry.weight, 0);
-  const quotas = entries.map(entry => {
-    const exact = budget * entry.weight / Math.max(1, totalWeight);
-    return { ...entry, quota: Math.floor(exact), remainder: exact - Math.floor(exact) };
-  });
-  let remaining = budget - quotas.reduce((sum, entry) => sum + entry.quota, 0);
-  for (const entry of [...quotas].sort((a, b) =>
-    b.remainder - a.remainder || a.language.localeCompare(b.language)).slice(0, remaining)) {
-    entry.quota += 1;
-  }
+  assert(entries.length <= budget,
+    "maxVocabulary debe reservar al menos un token por idioma observado, además de BOS/UNK/EOS.");
+  const rankedByLanguage = entries.map(entry => ({
+    ...entry,
+    ranked: [...entry.languageCounts]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([character]) => character)
+  }));
   const selected = new Set();
-  for (const entry of quotas) {
-    const rankedLanguage = [...entry.languageCounts]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    for (const [character] of rankedLanguage.slice(0, entry.quota)) selected.add(character);
+  for (const entry of rankedByLanguage) {
+    if (entry.ranked.length > 0) selected.add(entry.ranked[0]);
+  }
+  const remaining = Math.max(0, budget - selected.size);
+  const candidates = rankedByLanguage.map(entry => ({
+    ...entry,
+    available: entry.ranked.filter(character => !selected.has(character))
+  }));
+  const totalWeight = candidates.reduce((sum, entry) => sum + entry.available.length, 0);
+  if (remaining > 0 && totalWeight > 0) {
+    const quotas = candidates.map(entry => {
+      const exact = remaining * entry.available.length / totalWeight;
+      return { ...entry, quota: Math.min(entry.available.length, Math.floor(exact)), remainder: exact - Math.floor(exact) };
+    });
+    let unallocated = remaining - quotas.reduce((sum, entry) => sum + entry.quota, 0);
+    const byRemainder = [...quotas].sort((a, b) =>
+      b.remainder - a.remainder || a.language.localeCompare(b.language));
+    while (unallocated > 0) {
+      let allocated = false;
+      for (const entry of byRemainder) {
+        if (unallocated === 0) break;
+        if (entry.quota >= entry.available.length) continue;
+        entry.quota += 1;
+        unallocated -= 1;
+        allocated = true;
+      }
+      if (!allocated) break;
+    }
+    for (const entry of quotas) {
+      for (const character of entry.available.slice(0, entry.quota)) selected.add(character);
+    }
   }
   const ranked = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   for (const [character] of ranked) {

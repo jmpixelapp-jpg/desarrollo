@@ -3993,3 +3993,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Corrección aplicada: muestreo determinista estratificado de hasta 24 ejemplos por obra/tarea, con selección equilibrada de positivos y negativos y conservación de positivos raros cuando no superan el cupo. Máximo teórico: 5.184 ejemplos externos; el informe conserva cantidades anteriores y posteriores al muestreo.
 - Se añadieron pruebas de determinismo, balance y conservación de positivos, y el workflow ahora concilia ejemplos, etiquetas, límite y presupuesto antes de entrenar.
 - Calidad de Área 3 pasó con los cambios del builder; el nuevo workflow 48060966042 está repitiendo la adquisición. Todavía no se registran métricas de entrenamiento de este paquete.
+
+
+## 2026-12-09 — DATA-220: cuota mínima de vocabulario Unicode por idioma
+
+- Hallazgo: la asignación proporcional podía redondear a cero la cuota de un idioma con inventario pequeño cuando competía con escrituras de alta diversidad.
+- Corrección en `scripts/neural-character-language-model.mjs`: reserva un token observado por idioma y reparte el presupuesto restante por diversidad con restos mayores deterministas; rechaza presupuestos inferiores al número de idiomas más tres tokens especiales.
+- Regresión en `tests/neural-character-language-model.test.mjs`: 30 inventarios Unicode sintéticos disjuntos, cobertura mínima de token por idioma y rechazo de presupuesto insuficiente.
+- Ficha: [DATA-220](docs/DATA_220_NEURAL_VOCABULARY_LANGUAGE_FLOOR_2026-12-09.md).
+- No se modifican datos fuente ni particiones. No se declara entrenamiento ni mejora de métricas; CI y reentrenamiento comparativo quedan pendientes.

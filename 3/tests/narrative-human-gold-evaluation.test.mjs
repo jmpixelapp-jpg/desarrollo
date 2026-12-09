@@ -54,3 +54,25 @@ test("rejects adjudication by one of the original annotators", () => {
   const report = validateHumanGoldStory([value]);
   assert.ok(report.issues.some(issue => issue.code === "ADJUDICATOR_NOT_INDEPENDENT"));
 });
+
+test("reports per-task inter-annotator agreement without treating it as model accuracy", () => {
+  const value = segment();
+  const report = validateHumanGoldStory([value]);
+  for (const task of HUMAN_GOLD_TASKS) {
+    assert.equal(report.annotatorAgreementByTask[task].pairCount, 1);
+    assert.equal(report.annotatorAgreementByTask[task].agreementRate, 1);
+  }
+});
+
+test("reports disagreement rate when independent annotators differ", () => {
+  const value = segment();
+  value.annotatorJudgments = value.annotatorJudgments.map(j =>
+    j.task === "causal" && j.annotatorId === "annotator-b" ? { ...j, polarity: "absent" } : j
+  );
+  value.adjudicated = value.adjudicated.map(j =>
+    j.task === "causal" ? { ...j, resolvedDisagreement: true } : j
+  );
+  const report = validateHumanGoldStory([value]);
+  assert.equal(report.annotatorAgreementByTask.causal.agreementRate, 0);
+  assert.equal(report.adjudicatedDisagreements, 1);
+});

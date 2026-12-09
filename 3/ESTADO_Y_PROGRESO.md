@@ -818,3 +818,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-09 — robustez del validador human-gold ante evidencia malformada
+
+- Se corrigió `validateEvidence` para que un elemento `null`/no objeto dentro del array de spans produzca `EVIDENCE_SPAN_INVALID` en lugar de lanzar una excepción al leer offsets.
+- Se añadió regresión que verifica que la validación no arroja y rechaza el paquete malformado.
+- Commits: `2e6060c` (validador), `3fac0f9` (prueba).
+- Estado de CI de estos dos commits: pendiente de ejecución/confirmación; no se declara aún typecheck ni suite aprobados.
+- Alcance: endurece el intake de anotaciones humanas; no crea anotaciones, no acredita revisores ni cambia el estado de gold humano disponible.

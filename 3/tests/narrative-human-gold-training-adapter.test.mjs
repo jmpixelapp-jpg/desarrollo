@@ -103,4 +103,15 @@ test("rejects malformed, single-annotator, or split-leaking gold instead of conv
     rights,
     segments: [first, second]
   }), /validación humana/u);
+
+  const sameWorkTrain = segment("same-work-train", "train");
+  const sameWorkTest = {
+    ...segment("same-work-test", "test"),
+    workId: sameWorkTrain.workId,
+    storyId: "different-story"
+  };
+  assert.throws(() => buildHumanGoldNarrativeExamples({
+    rights,
+    segments: [sameWorkTrain, sameWorkTest]
+  }), /misma obra no puede repartirse/u);
 });

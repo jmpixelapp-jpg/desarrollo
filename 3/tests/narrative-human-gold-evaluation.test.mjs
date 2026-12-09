@@ -47,3 +47,10 @@ test("rejects one annotator masquerading as independent double annotation", () =
   const report = validateHumanGoldStory([value]);
   assert.ok(report.issues.some(issue => issue.code === "DOUBLE_ANNOTATION_REQUIRED"));
 });
+
+test("rejects adjudication by one of the original annotators", () => {
+  const value = segment();
+  value.adjudicated = value.adjudicated.map(j => ({ ...j, adjudicatorId: "annotator-a" }));
+  const report = validateHumanGoldStory([value]);
+  assert.ok(report.issues.some(issue => issue.code === "ADJUDICATOR_NOT_INDEPENDENT"));
+});

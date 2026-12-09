@@ -51,6 +51,9 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
   let supportExamples = 0;
   const add = (map, key, amount) => { map[key] = (map[key] ?? 0) + amount; };
   const assertCountersEqual = (actual, expected, name) => {
+    // Older valid manifests expose only total + granular support. Validate every
+    // optional aggregate when present, without rejecting those existing manifests.
+    if (actual === undefined) return;
     invariant(record(actual), name + " debe ser un objeto agregado.");
     const actualKeys = Object.keys(actual).sort();
     const expectedKeys = Object.keys(expected).sort();

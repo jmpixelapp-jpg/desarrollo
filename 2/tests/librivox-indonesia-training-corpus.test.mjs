@@ -19,7 +19,7 @@ const csv = [
 
 async function catalog() { return loadArea2SourceCorpusTargetCatalog(); }
 
-test("prepares only explicit Indonesian ISO-639-3 rows as exact id/id train-only records", async () => {
+test("prepares only explicit Indonesian ISO-639-1 rows as exact id/id train-only records", async () => {
   const targets = await catalog();
   const prepared = prepareLibriVoxIndonesiaRecords(csv, targets, SHA);
   assert.equal(DATASET_ID, "librivox-indonesia");
@@ -31,7 +31,7 @@ test("prepares only explicit Indonesian ISO-639-3 rows as exact id/id train-only
   assert.equal(prepared.report.excludedByReason.duplicate, 1);
   assert.equal(prepared.records[0].baseLanguage, "id");
   assert.equal(prepared.records[0].languageTag, "id");
-  assert.equal(prepared.records[0].sourceLanguageCode, "ind");
+  assert.equal(prepared.records[0].sourceLanguageCode, "id");
   assert.equal(prepared.records[0].repositoryContentLicense, "CC0-1.0");
   assert.equal(prepared.records[0].split, "train");
   assert.equal(prepared.records[0].speakerIdentifierRetained, false);

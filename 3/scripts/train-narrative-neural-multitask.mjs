@@ -288,7 +288,10 @@ const report={
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalTrainingExamplesByTaskAndLabel:externalTrainingLabelCounts,
   projectOriginalTrainingExamplesByTaskAndLabel:projectOriginalTrainingLabelCounts,
-  trainingExamplesByTaskAndLabel:observedTrainingLabelCounts,\n  augmentedTrainingExamplesByTaskAndLabel:augmentedTrainingLabelCounts,\n  weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,\n  weakEvidenceWindowsByTaskAndLabel:weakWindowLabelCounts,
+  trainingExamplesByTaskAndLabel:observedTrainingLabelCounts,
+  augmentedTrainingExamplesByTaskAndLabel:augmentedTrainingLabelCounts,
+  weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,
+  weakEvidenceWindowsByTaskAndLabel:weakWindowLabelCounts,
   externalExamplesByTaskAndLabel:externalExamples.reduce((counts,x)=>{
     const key=x.task+":"+x.label;
     counts[key]=(counts[key]??0)+1;

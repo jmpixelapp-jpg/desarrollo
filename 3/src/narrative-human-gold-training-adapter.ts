@@ -36,6 +36,7 @@ export interface HumanGoldTrainingAdapterResult {
     rightsHolder: string;
     licenseId: string;
     evidenceReference: string;
+    rightsEvidenceUrl: string;
     segmentCount: number;
     storyCount: number;
     examplesBySplit: Readonly<Record<"train" | "calibration" | "test", number>>;

@@ -185,7 +185,7 @@ export async function runWikisourcePinnedPublicSeed({
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
-  delayMs = 3_000,
+  delayMs = 1_000,
   sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms))
 } = {}) {
   invariant(typeof curlImpl === "function" && typeof prepareImpl === "function" &&

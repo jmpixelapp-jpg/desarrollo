@@ -136,12 +136,38 @@ test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", as
 
 test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
-  assert.equal(manifest.datasetVersion, "2026-12-08-multilingual-wikisource-32-pages-30-languages");
-  assert.equal(manifest.pages.length, 32);
+  assert.equal(manifest.datasetVersion, "2026-12-08-multilingual-wikisource-36-pages-30-languages-34-works");
+  assert.equal(manifest.pages.length, 36);
   assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
-  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 31);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 35);
   assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
   assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
+});
+
+test("DATA-216 pins four new independent works with separate public-domain and transcription reviews", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const expected = [
+    { language: "zh", page: "西遊記", pageId: 305, revisionId: 7905272 },
+    { language: "ja", page: "羅生門", pageId: 10055, revisionId: 146965 },
+    { language: "he", page: "אל הציפור", pageId: 1700460, revisionId: 2708765 },
+    { language: "th", page: "นิราศเมืองแกลง", pageId: 15280, revisionId: 227074 }
+  ];
+  for (const item of expected) {
+    const matches = manifest.pages.filter(page =>
+      page.baseLanguage === item.language && page.pageTitle === item.page);
+    assert.equal(matches.length, 1, item.page);
+    const page = matches[0];
+    assert.equal(page.expectedPageId, item.pageId, item.page);
+    assert.equal(page.expectedRevisionId, item.revisionId, item.page);
+    assert.equal(page.workLicense, "public-domain", item.page);
+    assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0", item.page);
+    assert.equal(page.rightsReview.status, "approved", item.page);
+    assert.equal(page.rightsReview.jurisdiction, "Brazil", item.page);
+    assert.ok(page.rightsReview.evidenceReference.includes("https://"), item.page);
+    assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
+  }
+  assert.equal(manifest.pages.length, 36);
+  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 34);
 });
 
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {

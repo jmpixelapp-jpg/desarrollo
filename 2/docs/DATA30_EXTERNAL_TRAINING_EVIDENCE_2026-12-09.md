@@ -85,3 +85,15 @@ GitHub marcó el workflow completo como `cancelled` y omitió el paso posterior 
 ## 6. Límites de esta evidencia
 
 Este flujo demuestra adquisición externa autorizada bajo las revisiones documentadas y uso real en dos entrenamientos experimentales. No demuestra comprensión multilingüe, fluidez, razonamiento general, cobertura externa 97/97 ni aptitud de producción. No se hizo evaluación externa holdout ni evaluación gold humana.
+
+
+## 7. Lote ampliado de Wikisource — ejecución 48262818988
+
+La ejecución del 9 de diciembre validó y adquirió correctamente el snapshot ampliado:
+- 35 páginas fijadas y 33 obras en 30 idiomas base.
+- 35 asignaciones externas en `train`; 0 en `calibration` y 0 en `test`.
+- 34 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0.
+- El informe de privacidad registró 0 identificadores directos detectados y 9 coincidencias de patrones telefónicos saneadas.
+- El informe no incluyó texto fuente ni IDs individuales.
+
+**No se declara entrenamiento para este lote todavía.** El workflow se detuvo inmediatamente después de crear el manifiesto porque dos aserciones de integración seguían esperando 32 registros/30 obras. La adquisición y el manifiesto sí terminaron; la construcción del paquete débil, ambos entrenamientos y sus evaluaciones quedaron omitidos. El siguiente cambio alinea esas aserciones con 35/33 y vuelve a ejecutar el flujo completo.

@@ -783,11 +783,11 @@
       "baseLanguage": "cs",
       "languageTag": "cs",
       "sourceEdition": "cs",
-      "pageTitle": "Máj (Mácha)",
-      "title": "Máj (1836), Karel Hynek Mácha",
+      "pageTitle": "Máj (Mácha)/1",
+      "title": "Máj, primera parte (edición checa)",
       "creator": "Karel Hynek Mácha",
       "workLicense": "public-domain",
-      "workLicenseEvidenceUrl": "https://cs.wikisource.org/wiki/M%C3%A1j_(M%C3%A1cha)",
+      "workLicenseEvidenceUrl": "https://cs.wikisource.org/wiki/M%C3%A1j_%28M%C3%A1cha%29/1",
       "rightsReview": {
         "status": "approved",
         "reviewMethod": "assistant-ai-evidence-review",
@@ -795,12 +795,12 @@
         "reviewerReference": "assistant-ai",
         "reviewedAt": "2026-12-09",
         "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "La página exacta de Wikisource https://cs.wikisource.org/wiki/M%C3%A1j_(M%C3%A1cha) identifica Máj de Karel Hynek Mácha y declara la obra como PD old 70. La Biblioteca Nacional de la República Checa registra a Mácha como 1810–1836 (https://arl.pamatnik-np.cz/arl-pnp/en/detail-pnp_us_auth-0000590-Macha-Karel-Hynek-18101836/). La obra se publicó en 1836. Conforme al artículo 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años desde el 1 de enero siguiente al fallecimiento terminó hace más de un siglo. La transcripción digital de Wikisource es una capa separada CC BY-SA 4.0, que se atribuye y conserva con sus condiciones. Revisión asistida por IA, no revisión humana independiente ni certificación jurídica.",
-        "reviewBasis": "Revisión asistida por IA de la obra Máj y de la edición checa exacta de Wikisource. La página identifica al autor y marca la obra subyacente como PD old 70; la autoridad bibliográfica nacional checa registra la vida de Karel Hynek Mácha como 1810–1836 y la obra fue publicada en 1836. Bajo el artículo 41 de la Ley brasileña 9.610/1998, el plazo de protección patrimonial de 70 años desde el 1 de enero siguiente al fallecimiento expiró hace más de un siglo. Se autoriza solo el texto de la obra subyacente, no imágenes o materiales de terceros. La transcripción Wikisource se conserva como CC BY-SA 4.0, con atribución y obligaciones de licencia. No es revisión humana independiente ni dictamen jurídico.",
+        "evidenceReference": "La página exacta de Wikisource https://cs.wikisource.org/wiki/M%C3%A1j_%28M%C3%A1cha%29/1 contiene el texto de la primera parte de Máj de Karel Hynek Mácha y declara la obra como PD old 70. La Biblioteca Nacional de la República Checa registra a Mácha como 1810–1836 (https://arl.pamatnik-np.cz/arl-pnp/en/detail-pnp_us_auth-0000590-Macha-Karel-Hynek-18101836/). La obra se publicó en 1836. Conforme al artículo 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años desde el 1 de enero siguiente al fallecimiento terminó hace más de un siglo. La transcripción digital de Wikisource es una capa separada CC BY-SA 4.0, que se atribuye y conserva con sus condiciones. Revisión asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "reviewBasis": "Revisión asistida por IA de la primera parte textual de Máj, no de la página índice. La página exacta de Wikisource identifica el poema, su autor y la primera parte con texto íntegro suficiente para corpus; marca la obra subyacente PD old 70. La autoridad bibliográfica nacional checa registra la vida de Karel Hynek Mácha como 1810–1836 y la obra fue publicada en 1836. Bajo el artículo 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años desde el 1 de enero siguiente al fallecimiento expiró hace más de un siglo. La transcripción Wikisource se conserva separadamente bajo CC BY-SA 4.0, con atribución y obligaciones de licencia. No es revisión humana independiente ni dictamen jurídico.",
         "confidence": "high"
       },
-      "expectedPageId": 1821,
-      "expectedRevisionId": 307330,
+      "expectedPageId": 7792,
+      "expectedRevisionId": 229411,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     },
     {

@@ -126,6 +126,56 @@ if (externalPackagePath) {
     });
   }
 }
+let motMetadata = null;
+const motPreparedPath = process.env.COMPRENSION30_MOT_PREPARED;
+const motReportPath = process.env.COMPRENSION30_MOT_REPORT;
+if (motPreparedPath || motReportPath) {
+  if (!motPreparedPath || !motReportPath) throw new Error("MOT requiere el preparado privado y su recibo agregado.");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(motPreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(motReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "MOT v1.11 preparado");
+  const expectedMotLanguages = new Set(["el", "fa", "id", "ko", "th", "tr", "ur", "vi"]);
+  if (receipt.datasetId !== "multilingual-open-text" || receipt.datasetVersion !== "v1.11" ||
+      receipt.releaseId !== 217453338 || receipt.collectionLicense !== "CC-BY-4.0" ||
+      receipt.sourceWorkRights !== "public-domain-as-declared-by-MOT" ||
+      receipt.acceptedDocuments !== 768 || receipt.languageCount !== 8 ||
+      receipt.trainingOnly !== true || receipt.rawTextIncludedInReport !== false ||
+      rows.length !== receipt.acceptedDocuments ||
+      Object.keys(receipt.byLanguage ?? {}).length !== 8 ||
+      [...expectedMotLanguages].some(language => receipt.byLanguage[language] !== 96)) {
+    throw new Error("MOT receipt must prove the pinned release, CC BY attribution, 8 languages × 96 train-only documents and private text handling.");
+  }
+  const seenMot = new Set();
+  for (const item of rows) {
+    if (item.datasetId !== "multilingual-open-text" || item.datasetVersion !== "v1.11" ||
+        item.releaseId !== 217453338 || item.split !== "train" ||
+        item.sourceWorkLicense !== "public-domain" || item.collectionLicense !== "cc-by-4.0" ||
+        item.attributionRequired !== true || !item.attribution ||
+        !/^https:\\/\\//u.test(item.sourceUrl) || item.attribution.sourceUrl !== item.sourceUrl ||
+        !expectedMotLanguages.has(item.baseLanguage) || item.languageTag !== item.baseLanguage ||
+        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag) ||
+        typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
+        !/^[a-f0-9]{64}$/u.test(item.archiveSha256) || !item.documentId) {
+      throw new Error("MOT record failed release, license, attribution, language, hash or train-only validation.");
+    }
+    if (seenMot.has(item.documentId)) throw new Error("Duplicate MOT document ID.");
+    seenMot.add(item.documentId);
+    externalDocuments.push({
+      text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
+      documentId: item.documentId, sourceId: "multilingual-open-text"
+    });
+  }
+  motMetadata = {
+    datasetVersion: receipt.datasetVersion,
+    releaseId: receipt.releaseId,
+    collectionLicense: receipt.collectionLicense,
+    acceptedDocuments: rows.length,
+    languageCount: new Set(rows.map(item => item.baseLanguage)).size,
+    byLanguage: receipt.byLanguage,
+    archiveReceipts: receipt.archiveReceipts
+  };
+}
 let wikisourceMetadata = null;
 const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
 const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
@@ -255,7 +305,7 @@ const report = {
   wikisourceLanguageCount: wikisourceMetadata?.languageCount ?? 0,
   wikisourceDatasetVersion: wikisourceMetadata?.datasetVersion ?? null,
   wikisourceLicenseCounts: wikisourceMetadata?.licenseCounts ?? {},
-  wikisourceTrainingOnly: wikisourceMetadata?.trainingOnly ?? false,
+  wikisourceTrainingOnly: wikisourceMetadata?.trainingOnly ?? false,\n  motTrainingDocuments: motMetadata?.acceptedDocuments ?? 0,\n  motLanguageCount: motMetadata?.languageCount ?? 0,\n  motDatasetVersion: motMetadata?.datasetVersion ?? null,\n  motReleaseId: motMetadata?.releaseId ?? null,\n  motCollectionLicense: motMetadata?.collectionLicense ?? null,\n  motByLanguage: motMetadata?.byLanguage ?? {},
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,

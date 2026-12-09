@@ -300,6 +300,7 @@ export * from "./narrative-dialogue-participant-wire-adapter.js";
 export * from "./narrative-character-evolution-integration.js";
 
 export * from "./narrative-neural-engine.js";
+export * from "./narrative-neural-training-budget.js";
 
 export * from "./narrative-neural-evidence-adapter.js";
 

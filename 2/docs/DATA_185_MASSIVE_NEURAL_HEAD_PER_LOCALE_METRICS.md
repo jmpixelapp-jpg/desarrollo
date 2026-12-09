@@ -61,3 +61,8 @@ La primera ejecución de CI completó la adquisición MASSIVE 1.1 y entrenó amb
 ## DATA-187 — calibración de umbral por slot sin contaminar test
 
 La evaluación inicial mostró un sesgo de sobrepredicción: el muestreo balanceado de train combinado con un umbral fijo de 0,5 producía demasiados falsos positivos en varios idiomas. La cabeza ahora selecciona un umbral independiente por tipo de slot maximizando F1 en `validation` (búsqueda determinista de 0,025 a 0,975); el conjunto `test` permanece intacto y se evalúa una sola vez después de fijar los umbrales. La inferencia usa por defecto los umbrales guardados por slot, aunque permite un umbral global explícito para diagnóstico. Se añaden pruebas de umbrales válidos, inválidos y de precedencia del parámetro explícito. Esta calibración puede mejorar el equilibrio precisión/recobrado, pero el resultado debe confirmarse en la nueva ejecución y no se garantiza una mejora antes de medir.
+
+
+## DATA-188 — sincronización de prueba del manifiesto Wikisource
+
+La suite completa de carpeta 2 detectó una aserción de snapshot obsoleta: seguía esperando 32 páginas y la versión del manifiesto del 8 de diciembre después de ampliar el manifiesto a 34 páginas/30 idiomas el 9 de diciembre. Se actualizó la prueba para exigir el `datasetVersion` vigente, 34 páginas, 30 idiomas base y 33 transcripciones CC BY-SA 4.0 más una CC BY-SA 3.0. La prueba conserva la validación de que no se inventan tags regionales. Este era un desfase de fixture/test, no una pérdida de datos ni un fallo de adquisición.

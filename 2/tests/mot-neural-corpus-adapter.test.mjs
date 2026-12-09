@@ -62,7 +62,7 @@ test("rejects metadata language mismatch and missing attribution", () => {
   assert.equal(result.summary.rejectedByReason["missing-title-or-author-attribution"], 1);
 });
 
-test("rejects non-VOA sources and unpinned archive metadata", () => {
+test("excludes syndicated AP, AFP and Reuters bylines", () => {\n  const result = run([record({authors:["Associated Press"]})]);\n  assert.equal(result.documents.length, 0);\n  assert.equal(result.summary.rejectedByReason["excluded-syndicated-byline"], 1);\n});\n\ntest("rejects non-VOA sources and unpinned archive metadata", () => {
   assert.equal(run([record({url:"https://example.org/article"})]).documents.length, 0);
   assert.throws(() => prepareMotArticleRecords([record()], {
     archiveLanguage:"ell", archiveName:"un-pinned.tgz", archiveSha256:"a".repeat(64)

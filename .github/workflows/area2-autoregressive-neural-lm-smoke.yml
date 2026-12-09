@@ -225,7 +225,7 @@ jobs:
               !Number.isSafeInteger(samplesBySource["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"]) ||
               samplesBySource["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"] <= 0 ||
               sourcedSampleTotal !== report.trainingSamples) {
-            throw new Error("The selected neural training samples must contain project, Tatoeba and MASSIVE sources.");
+            throw new Error("The selected neural training samples must contain project, Tatoeba, MASSIVE and Wikisource sources.");
           }
           if (report.wikisourceTrainingDocuments !== 35 || report.wikisourceLanguageCount !== 30 ||
               !/^[a-f0-9]{64}$/u.test(report.wikisourcePreparedSha256 ?? "") ||

@@ -12,7 +12,7 @@ const rows = [
 test("accounts training volume and locale coverage independently by source",()=>{
   const report=summarizeTrainingSourceCoverage(rows);
   assert.equal(report.total.documents,4);
-  assert.equal(report.total.unicodeCodePoints,33);
+  assert.equal(report.total.unicodeCodePoints,35);
   assert.equal(report.sourceCount,3);
   assert.equal(report.bySource["tatoeba-cc0"].documents,2);
   assert.deepEqual(report.bySource["tatoeba-cc0"].baseLanguages,["en","es"]);

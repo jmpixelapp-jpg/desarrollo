@@ -4002,3 +4002,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Regresión en `tests/neural-character-language-model.test.mjs`: 30 inventarios Unicode sintéticos disjuntos, cobertura mínima de token por idioma y rechazo de presupuesto insuficiente.
 - Ficha: [DATA-220](docs/DATA_220_NEURAL_VOCABULARY_LANGUAGE_FLOOR_2026-12-09.md).
 - No se modifican datos fuente ni particiones. No se declara entrenamiento ni mejora de métricas; CI y reentrenamiento comparativo quedan pendientes.
+
+
+## 2026-12-09 — DATA-221: integrar Tatoeba CC0 al entrenamiento autoregresivo real
+
+- Hallazgo: el workflow autoregresivo de smoke solo entrenaba con DATA-77 aunque el entrenador ya soportaba Tatoeba externo.
+- Actualizado `.github/workflows/area2-autoregressive-neural-lm-smoke.yml`: descarga oficial fijada de Tatoeba CC0, comprueba 86.954 filas, 20 idiomas, SHA-256, licencia y privacidad, y entrega el JSONL preparado + recibo al entrenador.
+- El feed Tatoeba se usa exclusivamente como train; calibration/test permanecen separados y basados en DATA-77.
+- Staging privado, checkpoint e informes temporales se eliminan al final. No se publica texto fuente.
+- Ficha: [DATA-221](docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md). CI pendiente.

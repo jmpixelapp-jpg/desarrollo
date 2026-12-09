@@ -418,3 +418,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Añadida regresión sintética para 30 idiomas con inventarios disjuntos y rechazo de presupuesto insuficiente.
 - La mejora evita cuotas de cero tokens por redondeo, pero no acredita una mejora de calidad lingüística; requiere reentrenamiento y comparación en el mismo holdout.
 - Ficha: [DATA-220](docs/DATA_220_NEURAL_VOCABULARY_LANGUAGE_FLOOR_2026-12-09.md). CI pendiente.
+
+
+## DATA-221 — entrenamiento autoregresivo con Tatoeba CC0 (2026-12-09)
+
+- El workflow de modelo autoregresivo ahora adquiere y valida el snapshot Tatoeba CC0 fijado y lo incorpora realmente a train junto a DATA-77.
+- 86.954 frases CC0-1.0 / 20 idiomas, con hash y metadatos verificados; no entran a calibration/test ni al corpus propio.
+- La ejecución CI y las métricas comparativas siguen pendientes. Ficha: [DATA-221](docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md).

@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  normalizeSlotLabels, summarizeBinaryMetrics, predictSlotPresence
+} from "../scripts/train-massive-slot-presence-head.mjs";
+
+test("MASSIVE slot labels are validated, unique and stable", () => {
+  assert.deepEqual(normalizeSlotLabels([
+    { slot:"device", method:"span" },
+    { slot:"location", method:"span" },
+    { slot:"device", method:"span" }
+  ]), ["device","location"]);
+  assert.throws(() => normalizeSlotLabels([{ slot:"Bad Slot", method:"span" }]), /anotación de slot inválida/u);
+  assert.throws(() => normalizeSlotLabels(null), /slots debe ser una lista/u);
+});
+
+test("MASSIVE slot presence reports binary precision, recall and F1", () => {
+  const metrics = summarizeBinaryMetrics({ tp:8, fp:2, fn:2, tn:10 });
+  assert.equal(metrics.support, 10);
+  assert.equal(metrics.predicted, 10);
+  assert.equal(metrics.precision, 0.8);
+  assert.equal(metrics.recall, 0.8);
+  assert.equal(metrics.f1, 0.8);
+  assert.throws(() => summarizeBinaryMetrics({ tp:-1, fp:0, fn:0, tn:0 }), /contadores binarios inválidos/u);
+});
+
+test("MASSIVE slot-presence inference respects a caller-supplied threshold", () => {
+  const model = {
+    slotLabels:["device"], vocabSize:8192, featureLimit:20,
+    weights:[Array(8192).fill(0)], biases:[0]
+  };
+  assert.deepEqual(predictSlotPresence("turn on the light", model, 0.49), ["device"]);
+  assert.deepEqual(predictSlotPresence("turn on the light", model, 0.51), []);
+  assert.throws(() => predictSlotPresence("", model), /modelo o umbral inválido/u);
+  assert.throws(() => predictSlotPresence("turn on the light", {
+    ...model, weights:[[0, 1]], biases:[0]
+  }), /modelo o umbral inválido/u);
+  assert.throws(() => predictSlotPresence("turn on the light", {
+    ...model, biases:[Number.NaN]
+  }), /modelo o umbral inválido/u);
+});

@@ -447,7 +447,7 @@ const report={
   humanGoldEvaluationTaskSupport,
   humanGoldLocaleCoverage,
   humanGoldEvaluationByTask:humanGoldEvaluationMetrics?.byTask??null,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only combined weak-negative 3:1 locale/work-round-robin cap; train-only original-text weak-evidence windows; calibration/test unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only exact-locale positive-supported weak-negative 3:1 cap with round-robin work selection; train-only original-text weak-evidence windows; calibration/test unchanged",
   weakLabelNegativeCap:trainingNegativeCap.report,
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,

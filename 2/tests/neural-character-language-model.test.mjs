@@ -49,7 +49,7 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
 });
 
 test("retains bounded EOS targets when the global sample budget truncates source buckets", () => {
-  const documents = Array.from({ length: 20 }, (_, index) => ({
+  const documents = Array.from({ length: 40 }, (_, index) => ({
     text: "A sufficiently long training document number " + index + " with useful context.",
     language: index % 2 === 0 ? "en" : "fr",
     variant: index % 2 === 0 ? "en" : "fr",
@@ -61,7 +61,7 @@ test("retains bounded EOS targets when the global sample budget truncates source
     maxVocabulary: 96, embeddingSize: 4, hiddenSize: 8, epochs: 1,
     maxSamples: 200, perDocumentLimit: 6, seed: 109
   });
-  assert.equal(model.training.samples, 102);
+  assert.equal(model.training.samples, 200);
   assert.equal(model.training.endOfDocumentSamples, 2);
   assert.ok(model.training.endOfDocumentSamples / model.training.samples <= 0.05);
 });

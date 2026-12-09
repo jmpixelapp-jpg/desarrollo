@@ -295,3 +295,7 @@ El LM autoregresivo ahora recibe datos train-only de Tatoeba CC0 y MASSIVE 1.1 C
 ## Incremento DATA-186 — conciliación de manifiestos neuronales (2026-12-09)
 
 El informe de brechas del feed neuronal ahora concilia el total y los contadores agregados por tarea, idioma, variante, partición y sus combinaciones multidimensionales contra el desglose granular. Se añadieron seis regresiones, incluida compatibilidad con manifiestos históricos. La suite de carpeta 2 y la integración narrativa 2→3 finalizaron correctamente; la comprobación transversal entre áreas sigue pendiente. Ficha: [DATA-186](docs/DATA_186_NEURAL_GAP_REPORT_MANIFEST_RECONCILIATION.md).
+
+## Incremento DATA-193 — presupuesto rápido de entrenamiento smoke (2026-12-09)
+
+Se redujo el coste computacional de la comparación de cuatro candidatos sin quitar ninguna fuente autorizada ni reducir la cobertura exigida de evaluación (30 idiomas y 97 tags). El smoke usa 4.000–6.000 muestras por candidato y una época, manteniendo muestreo equilibrado por locale/fuente, validación retenida y comprobación de consumo real de Tatoeba CC0, MASSIVE 1.1, Wikisource y corpus original. Este presupuesto acelera CI; no representa entrenamiento final ni demuestra mejora de calidad. Ficha: [DATA-193](docs/DATA_193_SMOKE_TRAINING_BUDGET.md).

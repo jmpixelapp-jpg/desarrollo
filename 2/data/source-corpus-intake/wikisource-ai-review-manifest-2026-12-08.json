@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-08-multilingual-wikisource-36-pages-30-languages-34-works",
+  "datasetVersion": "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -267,30 +267,6 @@
       },
       "expectedPageId": 5529,
       "expectedRevisionId": 15495767,
-      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
-    },
-    {
-      "baseLanguage": "he",
-      "languageTag": "he",
-      "sourceEdition": "he",
-      "pageTitle": "אל הציפור",
-      "title": "אל הציפור",
-      "creator": "Hayim Nahman Bialik",
-      "workLicense": "public-domain",
-      "workLicenseEvidenceUrl": "https://he.wikisource.org/wiki/%D7%90%D7%9C%20%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8",
-      "rightsReview": {
-        "status": "approved",
-        "reviewMethod": "assistant-ai-evidence-review",
-        "jurisdiction": "Brazil",
-        "reviewerReference": "assistant-ai",
-        "reviewedAt": "2026-12-08",
-        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "Rights review evidence: The National Library of Israel identifies Hayim Nahman Bialik as 1873–1934; the exact Hebrew Wikisource page is his poem אל הציפור, published in 1892. Under Brazil Law 9.610/1998 Article 41, the 70-year post-mortem term expired in 2005. The transcription is separately CC BY-SA 4.0. Exact source page: https://he.wikisource.org/wiki/%D7%90%D7%9C%20%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8 Author/edition evidence: https://www.nli.org.il/en/discover/literature-and-poetry/poets/hayim-nahman-bialik Brazilian copyright term: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm. AI-assisted review only; not independent human review or legal certification.",
-        "reviewBasis": "Revisión asistida por IA de la obra y transcripción exactas. La Biblioteca Nacional de Israel identifica a Hayim Nahman Bialik (1873–1934); la página hebrea exacta es su poema אל הציפור, publicado en 1892. Conforme al artículo 41 de la Ley brasileña 9.610/1998, el plazo de 70 años post mortem terminó en 2005. Se conserva separadamente la licencia CC BY-SA 4.0 de la transcripción. No se importan traducciones ni ediciones modernas. Esta revisión no es certificación jurídica ni revisión humana independiente. Fuente exacta: https://he.wikisource.org/wiki/%D7%90%D7%9C%20%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8 Evidencia bibliográfica: https://www.nli.org.il/en/discover/literature-and-poetry/poets/hayim-nahman-bialik",
-        "confidence": "high"
-      },
-      "expectedPageId": 1700460,
-      "expectedRevisionId": 2708765,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     },
     {

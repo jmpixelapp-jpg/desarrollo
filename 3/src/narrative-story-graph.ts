@@ -182,22 +182,25 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
   addUniqueIds(temporal, "temporalBefore", issues);
   addUniqueIds(causal, "causal", issues);
   addUniqueIds(coherence, "coherenceClaims", issues);
-  const segmentMap = new Map<string, StorySegment>(segments.filter(s => segmentIds.has(s.id)).map(s => [s.id, s] as const));
-  const characterMap = new Map<string, StoryCharacter>(characters.filter(c => characterIds.has(c.id)).map(c => [c.id, c] as const));
-  const eventMap = new Map<string, StoryEvent>(events.filter(e => eventIds.has(e.id)).map(e => [e.id, e] as const));
+  const segmentMap = new Map<string, StorySegment>(segments.filter(s => !!s && typeof s === "object" && segmentIds.has(s.id)).map(s => [s.id, s] as const));
+  const characterMap = new Map<string, StoryCharacter>(characters.filter(c => !!c && typeof c === "object" && characterIds.has(c.id)).map(c => [c.id, c] as const));
+  const eventMap = new Map<string, StoryEvent>(events.filter(e => !!e && typeof e === "object" && eventIds.has(e.id)).map(e => [e.id, e] as const));
 
   segments.forEach((s, i) => {
+    if (!s || typeof s !== "object") return;
     if (!nonempty(s.text) || !Number.isSafeInteger(s.sequenceIndex) || s.sequenceIndex < 0) {
       issues.push({ code: "SEGMENT_INVALID", path: "segments[" + i + "]", message: "Texto o índice narrativo inválido." });
     }
   });
   characters.forEach((c, i) => {
+    if (!c || typeof c !== "object") return;
     if (!nonempty(c.canonicalName) || !Array.isArray(c.aliases) ||
         c.aliases.some((alias: string) => !nonempty(alias))) {
       issues.push({ code: "CHARACTER_INVALID", path: "characters[" + i + "]", message: "Personaje o alias inválido." });
     }
   });
   events.forEach((event, i) => {
+    if (!event || typeof event !== "object") return;
     const path = "events[" + i + "]";
     if (!segmentIds.has(event.segmentId) || !nonempty(event.description) ||
         !Array.isArray(event.participantIds) || event.participantIds.some((id: string) => !characterIds.has(id)) ||
@@ -211,6 +214,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
     });
   });
   references.forEach((reference, i) => {
+    if (!reference || typeof reference !== "object") return;
     const targetExists = reference.targetKind === "character"
       ? characterIds.has(reference.targetId)
       : reference.targetKind === "event" && eventIds.has(reference.targetId);
@@ -221,6 +225,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
     evidenceBelongsTo(reference.evidence, new Set([reference.segmentId]), "references[" + i + "].evidence", issues);
   });
   dialogue.forEach((turn, i) => {
+    if (!turn || typeof turn !== "object") return;
     if (!segmentIds.has(turn.segmentId) || !nonempty(turn.quote) ||
         (turn.speakerId !== null && !characterIds.has(turn.speakerId))) {
       issues.push({ code: "DIALOGUE_INVALID", path: "dialogueTurns[" + i + "]", message: "Diálogo sin segmento, cita o hablante válido." });
@@ -232,6 +237,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
     }
   });
   memories.forEach((memory, i) => {
+    if (!memory || typeof memory !== "object") return;
     const remembered = eventMap.get(memory.rememberedEventId);
     const recall = eventMap.get(memory.recallEventId);
     if (!characterIds.has(memory.characterId) || !remembered || !recall ||
@@ -246,6 +252,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
     if (recall) evidenceBelongsTo(memory.evidence, new Set([recall.segmentId]), "memories[" + i + "].evidence", issues);
   });
   const validateRelations = (relations: readonly StoryRelation[], path: string) => relations.forEach((relation, i) => {
+    if (!relation || typeof relation !== "object") return;
     if (!eventIds.has(relation.fromEventId) || !eventIds.has(relation.toEventId) ||
         relation.fromEventId === relation.toEventId) {
       issues.push({ code: "RELATION_ENDPOINT_INVALID", path: path + "[" + i + "]", message: "Relación con extremos inexistentes o idénticos." });
@@ -262,6 +269,7 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
   // Narration order is deliberately NOT used here: flashbacks may reorder segments.
   const validateKnownChronology = (relations: readonly StoryRelation[], path: string, relationName: string) => {
     relations.forEach((relation, i) => {
+      if (!relation || typeof relation !== "object") return;
       const from = eventMap.get(relation.fromEventId);
       const to = eventMap.get(relation.toEventId);
       if (from?.storyTimeOrder !== undefined && to?.storyTimeOrder !== undefined &&
@@ -273,13 +281,16 @@ export function validateNarrativeStoryGraph(graph: NarrativeStoryGraph): StoryGr
   };
   validateKnownChronology(temporal, "temporalBefore", "TEMPORAL");
   validateKnownChronology(causal, "causal", "CAUSAL");
-  if (hasCycle(eventIds, temporal)) {
+  const validTemporal = temporal.filter(relation => !!relation && typeof relation === "object" && typeof relation.fromEventId === "string" && typeof relation.toEventId === "string");
+  const validCausal = causal.filter(relation => !!relation && typeof relation === "object" && typeof relation.fromEventId === "string" && typeof relation.toEventId === "string");
+  if (hasCycle(eventIds, validTemporal)) {
     issues.push({ code: "TEMPORAL_CYCLE", path: "temporalBefore", message: "Las relaciones antes/después contienen un ciclo imposible." });
   }
-  if (hasCycle(eventIds, causal)) {
+  if (hasCycle(eventIds, validCausal)) {
     issues.push({ code: "CAUSAL_CYCLE", path: "causal", message: "Las relaciones causa-efecto contienen un ciclo." });
   }
   coherence.forEach((claim, i) => {
+    if (!claim || typeof claim !== "object") return;
     if (!segmentIds.has(claim.segmentId) || !nonempty(claim.statement) ||
         !Array.isArray(claim.relatedEventIds) || claim.relatedEventIds.length === 0 ||
         claim.relatedEventIds.some((id: string) => !eventIds.has(id))) {

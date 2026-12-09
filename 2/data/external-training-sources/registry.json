@@ -1147,6 +1147,49 @@
         "workerIdentifiersRetained": false,
         "judgmentsRetained": false
       }
+    },
+    {
+      "datasetId": "multilingual-classics-markdown",
+      "datasetUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown",
+      "release": "v1.0.1",
+      "pinnedCommit": "ec33e9cea2480add1627ad1e79435edb92402184",
+      "manifestGitBlobSha1": "8698dee3058ed68222f46d0b63fc6e089a5a7992",
+      "repositoryContentLicense": "CC0-1.0",
+      "perWorkLicenseStatement": "Public domain in the United States",
+      "use": "private supplementary generative character-language-model training only; exact source locale is preserved; never narrative-label generation, calibration, held-out evaluation, DATA-30 owned-corpus inventory, or product runtime",
+      "status": "pinned-train-only-source-approved-with-upstream-rights-and-editorial-caveats",
+      "targetManifestEvidence": {
+        "matchingWorkRecordsBeforeExclusions": 97,
+        "exactTargetTags": 35,
+        "targetTagsTotal": 97,
+        "representedBaseLanguages": 27,
+        "baseLanguagesTotal": 30,
+        "snapshotReleaseBooks": 145,
+        "snapshotReleaseLocales": 66
+      },
+      "mandatoryExclusions": [
+        "books/ko/Anonymous/춘향가.md (withdrawn by upstream after v1.0.1 while its source is reviewed)",
+        "all books with upstream text_quality=noisy or alpha",
+        "books with translator metadata pending separate translation-rights verification",
+        "books without the exact locale recorded in manifest.json or whose rights statement falls outside the importer allowlist",
+        "texts shorter than 64 Unicode code points, likely direct email/phone contact data and exact duplicate text within the same base language"
+      ],
+      "restrictions": [
+        "download only the pinned public GitHub codeload archive; no API key or secret is required",
+        "verify the pinned manifest Git blob SHA-1, release book/locale counts, CC0 LICENSE and LICENSE-CONTENT.md, and upstream editorial caveat before extraction",
+        "retain per-work author, title, edition year, source, HTTPS source URL, source note, explicit BCP-47 locale, source file SHA-256, extracted-text SHA-256 and archive SHA-256 in private prepared records",
+        "the upstream content license is CC0 1.0; each work separately declares Public domain in the United States; the importer does not independently certify copyright status in every jurisdiction",
+        "the upstream README states that most texts have not been checked by someone who reads the language; do not use as native-speaker gold or language-quality evidence",
+        "private staging only; publish aggregate receipt without source text, per-work IDs, paths or per-document hashes",
+        "train-only for next-character generative model; never use for calibration, held-out evaluation, narrative supervision, or original project corpus inventory",
+        "count only the source's exact manifest locale; do not infer regional variants from a base language",
+        "exclude withdrawn work 춘향가 despite its presence in the older v1.0.1 release because upstream later removed it pending source review"
+      ],
+      "privacy": "no speaker identities, demographics, audio, contributor usernames or user IDs are imported; source text is kept in private runner staging and deleted after training",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "acquisitionMode": "pinned-public-codeload-archive-no-credentials",
+      "importer": "scripts/prepare-multilingual-classics-training-corpus.mjs"
     }
   ],
   "storage": {

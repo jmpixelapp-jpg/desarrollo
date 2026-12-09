@@ -227,7 +227,8 @@ export function capNarrativeNeuralTrainingWeakNegatives(
     totalNegativesDropped,
     positiveExamplesPreserved: true,
     calibrationAndTestUnchanged: true,
-    byTask: Object.freeze(reportByTask)
+    byTask: Object.freeze(reportByTask),
+    byTaskAndLocale: Object.freeze(reportByTaskAndLocale)
   });
   return Object.freeze({ examples: Object.freeze(selected), report });
 }

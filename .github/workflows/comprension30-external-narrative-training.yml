@@ -52,7 +52,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Disabled by the repository's current data-use policy: external corpora may be
+  # consulted as references but must not be acquired or used for training/evaluation.
+  # Keep the workflow definition for audit history; all steps remain unreachable.
   acquire-admit-train:
+    if: ${{ false }}
     name: Verify PD/CC0 works and reviewed transcription licenses; acquire and train
     runs-on: ubuntu-latest
     timeout-minutes: 45

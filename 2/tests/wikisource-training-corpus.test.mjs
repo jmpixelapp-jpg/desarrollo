@@ -144,12 +144,11 @@ test("DATA-206 source snapshot contains all 30 base languages without inferred r
   assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
 });
 
-test("DATA-216 pins four new independent works with separate public-domain and transcription reviews", async () => {
+test("DATA-216 pins three additional works and retains Hebrew text coverage with separate public-domain and transcription reviews", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
   const expected = [
     { language: "zh", page: "西遊記", pageId: 305, revisionId: 7905272 },
     { language: "ja", page: "羅生門", pageId: 10055, revisionId: 146965 },
-    { language: "he", page: "אל הציפור", pageId: 1700460, revisionId: 2708765 },
     { language: "th", page: "นิราศเมืองแกลง", pageId: 15280, revisionId: 227074 }
   ];
   for (const item of expected) {
@@ -167,8 +166,10 @@ test("DATA-216 pins four new independent works with separate public-domain and t
     assert.ok(page.rightsReview.evidenceReference.includes("https://"), item.page);
     assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
   }
-  assert.equal(manifest.pages.length, 36);
-  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 34);
+  assert.equal(manifest.pages.length, 35);
+  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 33);
+  assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור"), false);
+  assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "המתמיד"), true);
 });
 
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {

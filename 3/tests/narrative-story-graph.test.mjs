@@ -83,3 +83,21 @@ test("rejects a dialogue turn attributed to an unknown speaker", () => {
   const report = validateNarrativeStoryGraph(value);
   assert.ok(report.issues.some(issue => issue.code === "DIALOGUE_INVALID"));
 });
+
+test("rejects temporal edges that contradict explicit in-world timestamps without using narration order", () => {
+  const value = graph();
+  value.segments[0].sequenceIndex = 9;
+  value.segments[1].sequenceIndex = 1;
+  value.events[0].storyTimeOrder = 4;
+  value.events[1].storyTimeOrder = 2;
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "TEMPORAL_TIME_CONTRADICTION"));
+});
+
+test("rejects causal edges whose cause is explicitly later than their effect", () => {
+  const value = graph();
+  value.events[0].storyTimeOrder = 5;
+  value.events[1].storyTimeOrder = 2;
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "CAUSAL_TIME_CONTRADICTION"));
+});

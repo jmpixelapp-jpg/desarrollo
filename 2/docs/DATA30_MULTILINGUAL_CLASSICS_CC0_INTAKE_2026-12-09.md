@@ -95,6 +95,12 @@ npm run prepare:multilingual-classics-training-corpus --prefix 2
 
 La ejecución demuestra adquisición, preparación e incorporación al entrenamiento, además de evaluación autoregresiva retenida. **No demuestra comprensión, razonamiento, fluidez lingüística ni validación humana/native-speaker.** Tampoco convierte las 35 etiquetas de la fuente en 35 variantes lingüísticas expertamente verificadas.
 
+## Ejecución combinada posterior con RoDraCor
+
+La ejecución posterior [48433427819](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48433427819) mantuvo los 95 documentos clásicos y añadió 90 obras de RoDraCor. Resultado combinado: 642 documentos (457 originales + 95 clásicos + 90 rumanos), con 20.456.513 puntos de código. Bajo el mismo candidato `baseline-v0.2`, las mismas 187 muestras de calibración y las mismas 1.296 muestras retenidas de DATA-77, el test de 5.000 caracteres obtuvo cross-entropy 3,9647, perplexity 52,71 y exactitud de siguiente carácter 19,58 %. La ejecución anterior con solo el corpus clásico obtuvo 4,0156, 55,45 y 19,04 %, respectivamente. Es una mejora observada en esta evaluación autoregresiva, no prueba de comprensión ni de generalización humana. DATA-77 no cambió; no se incluyeron los corpus externos en calibración/test.
+
+La fuente rumana está etiquetada solo como `ro`. El conjunto combinado ya incluía `ro`, `ro-RO` y `ro-MD` en los datos originales, por lo que RoDraCor incrementa volumen para el idioma base, no el número de tags distintos.
+
 ## Próximos pasos verificables
 
 1. Comparar estos resultados con la ejecución anterior sin esta fuente, usando el mismo test DATA-77 sin alterarlo; no asumir que más datos mejoran automáticamente la métrica.

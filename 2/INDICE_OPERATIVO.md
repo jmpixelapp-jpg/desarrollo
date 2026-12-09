@@ -458,3 +458,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Cobertura comprobada: calibración/evaluación 30 idiomas y 97 variantes; generación mecánica 30/30. No equivale a comprensión ni a validación de calidad humana.
 - El candidato de vocabulario/contexto ampliado no ganó en calibración; se conserva baseline-v0.2 como selección experimental.
 - CI: entrenamiento y contrato 2–3 aprobados. Ficha: [DATA-223](docs/DATA_223_EXTERNAL_CORPUS_CONTROLLED_ABLATION_2026-12-09.md).
+
+## DATA-224 — ablación por idioma y próxima expansión de corpus (2026-12-09)
+
+- Repetición CI aprobada: 87.446 documentos train-only (457 DATA-77 + 86.954 Tatoeba CC0 + 35 Wikisource), 30 idiomas y 97 variantes en calibración/evaluación; generación mecánica 30/30.
+- La ablación global repite CE 4,17451 → 3,92408 y exactitud siguiente carácter 16,82 % → 20,78 %, pero solo 12/30 idiomas mejoran cross-entropy y 18/30 empeoran. Objetivos desconocidos: 153 → 254.
+- Nueva prioridad: balance de muestreo por idioma/variante, ampliar documentos por idioma y auditar regresiones; no optimizar solo el promedio global.
+- HPLT v3.0 queda como fuente en evaluación: CC0 aplica al empaquetado, no automáticamente a los textos fuente. MOT (VOA) queda como candidata de alta prioridad con fuente PD y colección CC BY 4.0, pendiente de adapter, pins y adquisición real.
+- Ficha: [DATA-224](docs/DATA_224_LANGUAGE_LEVEL_ABLATION_AND_NEXT_CORPORA_2026-12-09.md).

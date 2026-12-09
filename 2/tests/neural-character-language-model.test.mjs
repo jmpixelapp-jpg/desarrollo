@@ -217,3 +217,25 @@ test("filters short mixed-source fragments and reports exclusions without hiding
   assert.throws(() => trainNeuralCharacterLanguageModel(result.documents), /Documento de lenguaje/u);
   assert.throws(() => filterNeuralCharacterLanguageModelDocuments([]), /documentos/u);
 });
+
+test("balances the neural sample budget across external corpus sources within each exact locale", () => {
+  const documents = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "sentence from Tatoeba source " + index,
+      language: "en", variant: "en", split: "train", sampleLimit: 1, sourceId: "tatoeba-cc0"
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "utterance from MASSIVE source " + index,
+      language: "en", variant: "en", split: "train", sampleLimit: 1, sourceId: "amazon-massive"
+    }))
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 96, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 10, perDocumentLimit: 1, seed: 106
+  });
+  assert.equal(model.training.samples, 10);
+  assert.deepEqual(model.training.samplesBySource, {
+    "amazon-massive": 5,
+    "tatoeba-cc0": 5
+  });
+});

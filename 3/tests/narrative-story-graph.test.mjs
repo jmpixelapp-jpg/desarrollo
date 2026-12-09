@@ -130,3 +130,21 @@ test("rejects memory evidence outside the recall event segment", () => {
   const report = validateNarrativeStoryGraph(value);
   assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_CONTEXT_MISMATCH"));
 });
+
+
+test("reports malformed null graph entries without throwing", () => {
+  const value = graph();
+  value.segments.push(null);
+  value.characters.push(null);
+  value.events.push(null);
+  value.references.push(null);
+  value.dialogueTurns.push(null);
+  value.memories.push(null);
+  value.temporalBefore.push(null);
+  value.causal.push(null);
+  value.coherenceClaims.push(null);
+  assert.doesNotThrow(() => validateNarrativeStoryGraph(value));
+  const report = validateNarrativeStoryGraph(value);
+  assert.equal(report.valid, false);
+  assert.ok(report.issues.some(issue => issue.code === "ID_INVALID"));
+});

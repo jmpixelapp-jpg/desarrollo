@@ -62,7 +62,7 @@ test("fills the expanded vocabulary with 4093 distinct code points plus reserved
   const model = trainNeuralCharacterLanguageModel([
     { text, language: "zh", variant: "zh", split: "train" }
   ], {
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 128, perDocumentLimit: 128, seed: 103
   });
   assert.equal(model.vocabularySize, 4096);

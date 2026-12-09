@@ -95,10 +95,18 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
   const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4401};
   const mild=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:0.5}).exportArtifact();
   const strong=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:1}).exportArtifact();
+  const maximum=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:2}).exportArtifact();
   assert.equal(mild.training.classLossWeightExponent,0.5);
   assert.equal(strong.training.classLossWeightExponent,1);
+  assert.equal(maximum.training.classLossWeightExponent,2);
   assert.ok(strong.training.classLossWeights["event:signal-present"]>
     mild.training.classLossWeights["event:signal-present"]);
+  assert.ok(maximum.training.classLossWeights["event:signal-present"]>
+    strong.training.classLossWeights["event:signal-present"]);
+  const majorityWeight=maximum.training.classLossWeights["event:signal-absent"];
+  const minorityWeight=maximum.training.classLossWeights["event:signal-present"];
+  assert.ok(minorityWeight/majorityWeight<=50+1e-9,
+    "El exponente máximo conserva el límite de ponderación 50:1.");
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:-0.1}),
     /classLossWeightExponent/u);
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:2.1}),

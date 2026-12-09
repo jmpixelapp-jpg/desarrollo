@@ -105,6 +105,69 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   };
 }
 
+let massiveDocuments = [];
+let massiveMetadata = null;
+const massivePreparedPath = process.env.COMPRENSION30_MASSIVE_PREPARED;
+const massiveReportPath = process.env.COMPRENSION30_MASSIVE_REPORT;
+if (massivePreparedPath || massiveReportPath) {
+  if (!massivePreparedPath || !massiveReportPath) throw new Error("MASSIVE requiere el preparado y su recibo agregado.");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(massivePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(massiveReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  if (receipt.datasetId !== "amazon-massive" || receipt.datasetVersion !== "1.1" ||
+      receipt.license !== "CC-BY-4.0" || receipt.sourceArchiveSha256 !== "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577" ||
+      receipt.counts?.total !== 479109 || receipt.counts?.bySplit?.train !== 333906 ||
+      receipt.coverage?.exactLocaleCount !== 29 || receipt.coverage?.baseLanguageCount !== 28 ||
+      receipt.coverage?.missingLocales?.length !== 0 || receipt.coverage?.missingBaseLanguages?.length !== 0 ||
+      receipt.rawTextPublished !== false || receipt.workerIdentifiersRetained !== false ||
+      receipt.judgmentsRetained !== false) {
+    throw new Error("El recibo MASSIVE no coincide con el release 1.1 CC-BY-4.0 aprobado.");
+  }
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "MASSIVE 1.1 preparado");
+  if (rows.length !== receipt.counts.total) throw new Error("El número de filas MASSIVE no coincide con el recibo.");
+  const seenRecords = new Set();
+  const splitCounts = { train: 0, validation: 0, test: 0 };
+  const localeCounts = new Map();
+  const languageCounts = new Map();
+  for (const item of rows) {
+    if (item.datasetId !== "amazon-massive" || item.datasetVersion !== "1.1" ||
+        item.license !== "CC-BY-4.0" ||
+        item.attribution !== "FitzGerald et al. (2023), MASSIVE: A 1M-Example Multilingual Natural Language Understanding Dataset with 51 Typologically-Diverse Languages, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0." ||
+        item.sourceUrl !== "https://github.com/alexa/massive" ||
+        typeof item.sourceRecordId !== "string" || !item.sourceRecordId ||
+        !["train", "validation", "test"].includes(item.split) ||
+        typeof item.utterance !== "string" || !item.utterance.trim() ||
+        item.locale !== item.languageTag || item.languageTagWasExplicit !== true ||
+        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
+      throw new Error("Registro MASSIVE sin procedencia, licencia, partición o locale exacto válido.");
+    }
+    if (seenRecords.has(item.sourceRecordId)) throw new Error("ID de registro MASSIVE duplicado.");
+    seenRecords.add(item.sourceRecordId);
+    splitCounts[item.split] += 1;
+    localeCounts.set(item.languageTag, (localeCounts.get(item.languageTag) ?? 0) + 1);
+    languageCounts.set(item.baseLanguage, (languageCounts.get(item.baseLanguage) ?? 0) + 1);
+    if (item.split === "train") {
+      massiveDocuments.push({
+        text: item.utterance, language: item.baseLanguage, variant: item.languageTag, split: "train",
+        documentId: item.sourceRecordId, sourceId: "amazon-massive", sampleLimit: 2
+      });
+    }
+  }
+  if (splitCounts.train !== 333906 || splitCounts.validation !== 58957 || splitCounts.test !== 86246 ||
+      localeCounts.size !== 29 || languageCounts.size !== 28 ||
+      Object.keys(receipt.coverage.recordsByLocale ?? {}).length !== 29) {
+    throw new Error("Las particiones o la cobertura real de MASSIVE 1.1 no coinciden con el manifiesto.");
+  }
+  massiveMetadata = {
+    datasetVersion: receipt.datasetVersion, license: receipt.license,
+    sourceArchiveSha256: receipt.sourceArchiveSha256, totalRecords: rows.length,
+    trainingDocuments: massiveDocuments.length, localeCount: localeCounts.size,
+    languageCount: languageCounts.size,
+    documentsByLanguage: Object.fromEntries([...languageCounts].sort((a, b) => a[0].localeCompare(b[0]))),
+    documentsByLocale: Object.fromEntries([...localeCounts].sort((a, b) => a[0].localeCompare(b[0])))
+  };
+}
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -125,7 +188,7 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...massiveDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -232,9 +295,17 @@ const report = {
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
+  massiveTrainingDocuments: massiveDocuments.length,
+  massiveTrainingDocumentsByLanguage: massiveMetadata?.documentsByLanguage ?? {},
+  massiveTrainingDocumentsByLocale: massiveMetadata?.documentsByLocale ?? {},
+  massiveTrainingLocaleTags: massiveMetadata?.localeCount ?? 0,
+  massiveTrainingBaseLanguages: massiveMetadata?.languageCount ?? 0,
+  massiveDatasetVersion: massiveMetadata?.datasetVersion ?? null,
+  massiveLicense: massiveMetadata?.license ?? null,
+  massiveSourceArchiveSha256: massiveMetadata?.sourceArchiveSha256 ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
+  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(massiveDocuments.length > 0 ? ["amazon-massive"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,

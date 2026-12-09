@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  normalizeSlotLabels, summarizeBinaryMetrics, predictSlotPresence, serializeSlotTrainingReport, SLOT_NEGATIVE_TO_POSITIVE_RATIO
+  normalizeSlotLabels, summarizeBinaryMetrics, predictSlotPresence, serializeSlotTrainingReport, selectFbetaThreshold, SLOT_NEGATIVE_TO_POSITIVE_RATIO
 } from "../scripts/train-massive-slot-presence-head.mjs";
 
 test("MASSIVE slot labels are validated, unique and stable", () => {
@@ -69,4 +69,19 @@ test("slot-presence inference selects locale-specific thresholds when a locale i
   assert.deepEqual(predictSlotPresence("turn on the light", model, null, "fr-FR"), []);
   assert.deepEqual(predictSlotPresence("turn on the light", model), []);
   assert.throws(() => predictSlotPresence("turn on the light", model, null, "de-DE"), /modelo o umbral inválido/u);
+});
+
+test("slot threshold calibration weights precision more than recall", () => {
+  const rows = [
+    { probability:0.99, actual:true }, { probability:0.90, actual:false },
+    { probability:0.80, actual:true }, { probability:0.70, actual:false },
+    { probability:0.60, actual:false }, { probability:0.50, actual:true },
+    { probability:0.40, actual:false }, { probability:0.30, actual:false },
+    { probability:0.20, actual:true }, { probability:0.10, actual:false }
+  ];
+  const f1Threshold = selectFbetaThreshold(rows, 0.975, 1);
+  const precisionWeightedThreshold = selectFbetaThreshold(rows, 0.975, 0.5);
+  assert.ok(precisionWeightedThreshold > f1Threshold);
+  assert.equal(selectFbetaThreshold([], 0.975, 0.5), 0.975);
+  assert.throws(() => selectFbetaThreshold(rows, 1.2, 0.5), /muestras o parámetros de calibración inválidos/u);
 });

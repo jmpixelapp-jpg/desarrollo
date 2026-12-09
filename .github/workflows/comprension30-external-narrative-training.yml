@@ -294,14 +294,17 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
           const sumCounts = counts => Object.values(counts ?? {}).reduce((sum,count) => sum + count, 0);
           if (!Number.isSafeInteger(report.trainingExamplesOriginal) ||
+              !Number.isSafeInteger(report.trainingExamplesAfterNegativeCap) ||
+              !Number.isSafeInteger(report.weakLabelNegativesDropped) ||
               !Number.isSafeInteger(report.weakEvidenceWindowsAdded) ||
               !Number.isSafeInteger(report.trainingExamples) ||
-              report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
+              report.trainingExamplesOriginal - report.weakLabelNegativesDropped !== report.trainingExamplesAfterNegativeCap ||
+              report.trainingExamplesAfterNegativeCap + report.weakEvidenceWindowsAdded !== report.trainingExamples ||
               report.modelConsumedTrainingExamples !== report.trainingExamples ||
               report.augmentedLabelExampleCount !== report.trainingExamples ||
               sumCounts(report.augmentedTrainingExamplesByTaskAndLabel) !== report.trainingExamples ||
               sumCounts(report.taskLabelCounts) !== report.trainingExamples) {
-            throw new Error("Training examples, added weak-evidence windows, label totals and RNN-consumed examples do not reconcile");
+            throw new Error("Pre-cap, capped, augmented, label-inventory and RNN-consumed training counts do not reconcile");
           }
           if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
           if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");

@@ -1236,19 +1236,19 @@
     },
     {
       "datasetId": "librivox-indonesia",
-      "datasetUrl": "https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia",
+      "datasetUrl": "https://huggingface.co/datasets/cahya/librivox-indonesia",
       "use": "Indonesian public-domain transcript text only; auxiliary generative language-model training; train-only",
       "status": "approved-cc0-train-only-pinned-source",
       "license": "CC0-1.0",
-      "pinnedRevision": "5e44009",
+      "pinnedRevision": "a030062",
       "acquisitionAdapter": "scripts/prepare-librivox-indonesia-training-corpus.mjs",
       "acquisitionMode": "download pinned metadata_train.csv.gz only; never download or retain audio",
       "sourceLanguagePolicy": {
-        "acceptedSourceLanguageCode": "ind",
-        "codeSystem": "ISO-639-3",
+        "acceptedSourceLanguageCode": "id",
+        "codeSystem": "ISO-639-1",
         "exactTargetBaseLanguage": "id",
         "exactTargetTag": "id",
-        "mapping": "ISO-639-3 ind to ISO-639-1 id",
+        "mapping": "ISO-639-1 id to exact catalog ISO-639-1 id",
         "excludedSourceLanguageCodes": [
           "ace",
           "ban",
@@ -1260,10 +1260,10 @@
         "regionalVariantInference": false
       },
       "requires": [
-        "pinned Hugging Face repository revision and SHA-256 of downloaded metadata archive",
-        "retain only rows whose source language code is exactly ind",
+        "pinned Hugging Face repository revision and SHA-256 of downloaded metadata file",
+        "retain only rows whose source language code is exactly id",
         "retain only public-domain LibriVox transcript text; never retain audio or reader identifiers",
-        "record exact target language id and keep source code ind in provenance",
+        "record exact target language id and keep source code id in provenance",
         "separate dataset-level CC0 license from the public-domain status of underlying LibriVox works",
         "private JSONL staging and aggregate-only report",
         "train-only use; no calibration, evaluation, narrative gold, owned-corpus admission or product-runtime intake"
@@ -1277,7 +1277,8 @@
       ],
       "privacyPolicy": "audio and reader identifiers excluded; no speaker identification",
       "data30InventoryEffect": "none",
-      "productRuntimeIntake": false
+      "productRuntimeIntake": false,
+      "sourceFileSha256": "f8269deca88ca1a90efc485e70f160a83151c988dff6ab30b5be14614f04d077"
     }
   ],
   "storage": {

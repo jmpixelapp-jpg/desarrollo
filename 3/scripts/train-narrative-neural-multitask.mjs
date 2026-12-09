@@ -63,6 +63,7 @@ const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
+if(externalPackagePath)throw new Error("La política vigente de COMPRENSIÓN-30 prohíbe adquirir o usar corpus externos para entrenamiento, calibración o evaluación; entrene solo con datos originales del proyecto.");
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;

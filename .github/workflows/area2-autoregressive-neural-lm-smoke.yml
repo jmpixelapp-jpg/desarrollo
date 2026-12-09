@@ -117,7 +117,11 @@ jobs:
               report.tatoebaLicense !== "CC0-1.0" ||
               report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
               !report.externalSources?.includes("tatoeba-cc0") ||
-              report.externalSourceCount < 1) {
+              report.externalSourceCount < 1 ||
+              !report.tatoebaTrainingDocumentsByLanguage ||
+              Object.keys(report.tatoebaTrainingDocumentsByLanguage).length !== 20 ||
+              Object.values(report.tatoebaTrainingDocumentsByLanguage).reduce((sum, count) => sum + count, 0) !== 86954 ||
+              Object.values(report.tatoebaTrainingDocumentsByLanguage).some(count => !Number.isSafeInteger(count) || count <= 0)) {
             throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 training documents.");
           }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {            throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
@@ -128,6 +132,7 @@ jobs:
             externalSources: report.externalSources,
             tatoebaTrainingDocuments: report.tatoebaTrainingDocuments,
             tatoebaLanguageCount: report.tatoebaLanguageCount,
+            tatoebaTrainingDocumentsByLanguage: report.tatoebaTrainingDocumentsByLanguage,
             tatoebaLicense: report.tatoebaLicense,
             trainingDocuments: report.trainingDocuments,
             calibrationDocuments: report.calibrationDocuments,

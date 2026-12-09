@@ -50,7 +50,7 @@ El modelo y el JSONL se guardan exclusivamente en `2/.private-training-corpus/ma
 
 Comando: `npm run train:massive-slot-presence-neural-head`.
 
-**Estado:** implementación y pruebas incorporadas; entrenamiento real de esta cabeza pendiente de ejecutar en staging privado. No publicar métricas hasta ejecutar el comando sobre el JSONL preparado y comprobar procedencia/hash.
+**Estado actualizado (2026-12-09):** implementación, pruebas y entrenamiento real ejecutados en staging privado. Workflow `48201365527` completó adquisición, entrenamiento, verificación agregada, publicación del informe y eliminación del staging. Artefacto `data30-massive-1.1-aggregate-reports`; no se publicaron textos fuente ni pesos.
 
 
 ## DATA-186 — corrección de serialización del informe de slots
@@ -60,9 +60,23 @@ La primera ejecución de CI completó la adquisición MASSIVE 1.1 y entrenó amb
 
 ## DATA-187 — calibración de umbral por slot sin contaminar test
 
-La evaluación inicial mostró un sesgo de sobrepredicción: el muestreo balanceado de train combinado con un umbral fijo de 0,5 producía demasiados falsos positivos en varios idiomas. La cabeza ahora selecciona un umbral independiente por tipo de slot maximizando F1 en `validation` (búsqueda determinista de 0,025 a 0,975); el conjunto `test` permanece intacto y se evalúa una sola vez después de fijar los umbrales. La inferencia usa por defecto los umbrales guardados por slot, aunque permite un umbral global explícito para diagnóstico. Se añaden pruebas de umbrales válidos, inválidos y de precedencia del parámetro explícito. Esta calibración puede mejorar el equilibrio precisión/recobrado, pero el resultado debe confirmarse en la nueva ejecución y no se garantiza una mejora antes de medir.
+La evaluación inicial mostró un sesgo de sobrepredicción: el muestreo balanceado de train combinado con un umbral fijo de 0,5 producía demasiados falsos positivos en varios idiomas. La cabeza ahora selecciona un umbral independiente por tipo de slot maximizando F1 en `validation` (búsqueda determinista de 0,025 a 0,975); el conjunto `test` permanece intacto y se evalúa una sola vez después de fijar los umbrales. La inferencia usa por defecto los umbrales guardados por slot, aunque permite un umbral global explícito para diagnóstico. Se añaden pruebas de umbrales válidos, inválidos y de precedencia del parámetro explícito. La ejecución `48201365527` completó la calibración y la evaluación reservada: micro-F1 de test 0,057079 y macro-F1 0,176418. El resultado sigue siendo insuficiente para uso fiable; calibrar umbrales no resolvió el desbalance multilingüe. Se requiere mejorar representación, negativos y calibración por locale antes de promover esta cabeza.
 
 
 ## DATA-188 — sincronización de prueba del manifiesto Wikisource
 
 La suite completa de carpeta 2 detectó una aserción de snapshot obsoleta: seguía esperando 32 páginas y la versión del manifiesto del 8 de diciembre después de ampliar el manifiesto a 34 páginas/30 idiomas el 9 de diciembre. Se actualizó la prueba para exigir el `datasetVersion` vigente, 34 páginas, 30 idiomas base y 33 transcripciones CC BY-SA 4.0 más una CC BY-SA 3.0. La prueba conserva la validación de que no se inventan tags regionales. Este era un desfase de fixture/test, no una pérdida de datos ni un fallo de adquisición.
+
+
+## DATA-189 — evidencia de entrenamiento real MASSIVE y diagnóstico de calidad (2026-12-09)
+
+La ejecución GitHub Actions [48201365527](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48201365527), sobre el commit `9c4d375088f3d8991629ff938f1693b04cb6b3da`, completó adquisición de MASSIVE 1.1, tests de las dos cabezas, entrenamiento, verificación agregada, publicación de informes y limpieza del staging privado. El artefacto contiene tres informes agregados; no contiene textos de entrenamiento ni pesos del modelo.
+
+- Fuente: MASSIVE 1.1, CC BY 4.0, SHA-256 `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.
+- Adquisición: 479.109 registros; 333.906 train, 58.957 validation y 86.246 test; 29 locales exactos y 28 idiomas base. Faltan checo (`cs`) y ucraniano (`uk`) en esta fuente; no se extrapola cobertura.
+- Cabeza de intención: 10 épocas, 333.906 ejemplos; test accuracy 0,434385 y macro-F1 0,393017.
+- Cabeza de presencia de slots: 55 tipos, 4 épocas, 333.906 ejemplos; test micro-F1 0,057079 y macro-F1 0,176418, con desglose agregado por 29 locales y 28 idiomas base.
+- Diagnóstico: la cabeza de slots está entrenada pero no es apta para extracción fiable. Clasifica presencia de tipos, no spans/valores; su micro-F1 bajo revela que el muestreo balanceado más la calibración global por slot no bastan para el rendimiento multilingüe.
+- Privacidad: el workflow publicó únicamente informes agregados y eliminó el staging privado. No versionar JSONL, utterances, identificadores, juicios ni checkpoints.
+
+Próximas mejoras técnicas: comparar baseline por frecuencia y baseline por idioma; medir precisión/recall por slot y locale; introducir calibración por locale solo con validation; revisar extracción de rasgos para escrituras no latinas y negativos difíciles; y evaluar extracción de spans únicamente con un corpus/licencia/etiquetado compatible. Mantener test sellado hasta congelar cada cambio. No declarar comprensión narrativa ni cobertura completa 30/97 a partir de MASSIVE.

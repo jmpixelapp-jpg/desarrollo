@@ -145,18 +145,27 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
     const curlCalls = [];
     const delays = [];
+    let activeRequests = 0;
+    let maxActiveRequests = 0;
     let prepareCalls = 0;
     const result = await runWikisourcePinnedPublicSeed({
       manifestPath,
       reportPath,
       outputRoot,
-      curlImpl: url => {
+      curlImpl: async url => {
         curlCalls.push(url);
-        const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
-        assert.ok(page, "unexpected URL");
-        return url.endsWith("/bare")
-          ? JSON.stringify(metadata(page))
-          : "<html><body><p>private source text for test only</p></body></html>";
+        activeRequests += 1;
+        maxActiveRequests = Math.max(maxActiveRequests, activeRequests);
+        try {
+          await new Promise(resolveDelay => setTimeout(resolveDelay, 2));
+          const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
+          assert.ok(page, "unexpected URL");
+          return url.endsWith("/bare")
+            ? JSON.stringify(metadata(page))
+            : "<html><body><p>private source text for test only</p></body></html>";
+        } finally {
+          activeRequests -= 1;
+        }
       },
       catalogLoader: async () => ({ fixture: true }),
       delayMs: 5,
@@ -186,7 +195,8 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       }
     });
     assert.equal(curlCalls.length, 4);
-    assert.deepEqual(delays, [5, 5, 5]);
+    assert.deepEqual(delays, [5, 5]);
+    assert.ok(maxActiveRequests >= 2, "distinct Wikisource editions must be acquired concurrently");
     assert.equal(prepareCalls, 1);
     assert.deepEqual(result.expectedByLanguage, { cs: 1, uk: 1 });
     assert.equal(result.report.pagesPrepared, 2);

@@ -305,7 +305,7 @@ const report = {
   wikisourceLanguageCount: wikisourceMetadata?.languageCount ?? 0,
   wikisourceDatasetVersion: wikisourceMetadata?.datasetVersion ?? null,
   wikisourceLicenseCounts: wikisourceMetadata?.licenseCounts ?? {},
-  wikisourceTrainingOnly: wikisourceMetadata?.trainingOnly ?? false,\n  motTrainingDocuments: motMetadata?.acceptedDocuments ?? 0,\n  motLanguageCount: motMetadata?.languageCount ?? 0,\n  motDatasetVersion: motMetadata?.datasetVersion ?? null,\n  motReleaseId: motMetadata?.releaseId ?? null,\n  motCollectionLicense: motMetadata?.collectionLicense ?? null,\n  motByLanguage: motMetadata?.byLanguage ?? {},
+  wikisourceTrainingOnly: wikisourceMetadata?.trainingOnly ?? false,\n  motTrainingDocuments: motMetadata?.acceptedDocuments ?? 0,\n  motLanguageCount: motMetadata?.languageCount ?? 0,\n  motDatasetVersion: motMetadata?.datasetVersion ?? null,\n  motReleaseId: motMetadata?.releaseId ?? null,\n  motCollectionLicense: motMetadata?.collectionLicense ?? null,\n  motByLanguage: motMetadata?.byLanguage ?? {},\n  motArchiveReceipts: motMetadata?.archiveReceipts ?? [],
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,

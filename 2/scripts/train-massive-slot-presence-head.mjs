@@ -94,7 +94,7 @@ function score(features, weights, bias) {
   return sigmoid(value);
 }
 
-export function predictSlotPresence(text, model, threshold = 0.5) {
+export function predictSlotPresence(text, model, threshold = null) {
   invariant(typeof text === "string" && text.length > 0 &&
     model && Array.isArray(model.slotLabels) && model.slotLabels.length > 0 &&
     Array.isArray(model.weights) && model.weights.length === model.slotLabels.length &&
@@ -103,13 +103,17 @@ export function predictSlotPresence(text, model, threshold = 0.5) {
     model.weights.every(row => Array.isArray(row) && row.length === model.vocabSize) &&
     Array.isArray(model.biases) && model.biases.length === model.slotLabels.length &&
     model.biases.every(Number.isFinite) &&
-    Number.isFinite(threshold) && threshold > 0 && threshold < 1,
+    (threshold === null || (Number.isFinite(threshold) && threshold > 0 && threshold < 1)) &&
+    (model.slotThresholds === undefined || (Array.isArray(model.slotThresholds) &&
+      model.slotThresholds.length === model.slotLabels.length &&
+      model.slotThresholds.every(value => Number.isFinite(value) && value > 0 && value < 1)),
   "modelo o umbral inválido.");
   const features = extractCharacterFeatures(text, {
     vocabSize: model.vocabSize, maxFeatures: model.featureLimit
   });
   return model.slotLabels.filter((_, index) =>
-    score(features, model.weights[index], model.biases[index]) >= threshold);
+    score(features, model.weights[index], model.biases[index]) >=
+      (threshold ?? model.slotThresholds?.[index] ?? model.threshold ?? 0.5));
 }
 
 function trainOne(features, target, weights, bias, learningRate) {
@@ -201,6 +205,42 @@ function hasSlot(data, rowIndex, slotIndex) {
   return (byte & (1 << (slotIndex & 7))) !== 0;
 }
 
+function calibrateSlotThresholds(data, model) {
+  const validationScores = model.slotLabels.map(() => []);
+  for (let row = 0; row < data.splits.length; row += 1) {
+    if (data.splits[row] !== 1) continue;
+    const features = rowFeatures(data, row);
+    for (let slot = 0; slot < model.slotLabels.length; slot += 1) {
+      validationScores[slot].push({
+        probability: score(features, model.weights[slot], model.biases[slot]),
+        actual: hasSlot(data, row, slot)
+      });
+    }
+  }
+  return validationScores.map((rows, slot) => {
+    invariant(rows.length > 0, "validación vacía para slot: " + model.slotLabels[slot]);
+    let bestThreshold = 0.5, bestF1 = -1, bestPrecision = -1;
+    for (let step = 1; step <= 39; step += 1) {
+      const threshold = step * 0.025;
+      let tp = 0, fp = 0, fn = 0;
+      for (const row of rows) {
+        const predicted = row.probability >= threshold;
+        if (predicted && row.actual) tp += 1;
+        else if (predicted) fp += 1;
+        else if (row.actual) fn += 1;
+      }
+      const metrics = summarizeBinaryMetrics({tp,fp,fn,tn:0});
+      if (metrics.f1 > bestF1 + 1e-12 ||
+          (Math.abs(metrics.f1 - bestF1) <= 1e-12 && metrics.precision > bestPrecision)) {
+        bestF1 = metrics.f1;
+        bestPrecision = metrics.precision;
+        bestThreshold = threshold;
+      }
+    }
+    return bestThreshold;
+  });
+}
+
 function evaluate(data, model, splitCode) {
   const slotCounts = model.slotLabels.map(() => ({ tp:0, fp:0, fn:0, tn:0 }));
   const localeCounts = model.locales.map(() => ({ tp:0, fp:0, fn:0, tn:0 }));
@@ -212,7 +252,8 @@ function evaluate(data, model, splitCode) {
     const locale = data.locales[row];
     for (let slot = 0; slot < model.slotLabels.length; slot += 1) {
       const actual = hasSlot(data, row, slot);
-      const predicted = score(features, model.weights[slot], model.biases[slot]) >= 0.5;
+      const predicted = score(features, model.weights[slot], model.biases[slot]) >=
+        (model.slotThresholds?.[slot] ?? model.threshold ?? 0.5);
       const key = actual ? (predicted ? "tp" : "fn") : (predicted ? "fp" : "tn");
       slotCounts[slot][key] += 1;
       localeCounts[locale][key] += 1;
@@ -295,6 +336,7 @@ export async function trainMassiveSlotPresenceHead({
     testExamples:meta.counts.test, epochs, learningRate,
     limitations:["slot type presence only","does not extract slot value spans","not narrative entity/event extraction","slot labels absent from train are excluded and reported separately"]
   };
+  model.slotThresholds = calibrateSlotThresholds(data, model);
   const validation = evaluate(data, model, 1);
   const test = evaluate(data, model, 2);
   const payload = JSON.stringify({ ...model, validation, test }, null, 2) + "\n";

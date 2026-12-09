@@ -26,7 +26,7 @@ export const EXPECTED_MANIFEST_LOCALE_COUNT = 66;
 export const WITHDRAWN_BOOK_PATHS = Object.freeze([
   "books/ko/Anonymous/춘향가.md"
 ]);
-export const PRIVATE_ROOT = resolve(process.env.DATA30_MULTILINGUAL_CLASSICS_PRIVATE_ROOT || resolve(HERE, "../.private-training-corpus"));
+export const PRIVATE_ROOT = resolve(process.env.DATA30_MULTILINGUAL_CLASSICS_PRIVATE_ROOT || resolve(REPOSITORY_ROOT, "../.data30-multilingual-classics-private"));
 export const MAX_ARCHIVE_BYTES = 80 * 1024 * 1024;
 export const MAX_SELECTED_TEXT_BYTES = 80 * 1024 * 1024;
 export const MIN_TEXT_CODEPOINTS = 64;
@@ -449,27 +449,34 @@ export async function acquireMultilingualClassicsTrainingCorpus(options = {}) {
     "el snapshot no acredita la dedicación CC0 del contenido.");
     invariant(readmeText.includes("Most texts haven't been checked in this corpus by someone who reads the language."),
       "el aviso de revisión lingüística del proveedor cambió; se requiere nueva revisión de admisión.");
-    const selectedPaths = selection.selected.map(item => item.book.path);
-    for (const path of selectedPaths) {
-      invariant(memberSet.has(rootDirectory + "/" + path), "falta el archivo fijado " + path + ".");
-    }
+    const selectedByPath = new Map(selection.selected.map(item => [item.book.path, item]));
+    const selectedPaths = new Set(selectedByPath.keys());
+    const archiveSelectedPaths = members
+      .map(value => value.replace(/\/$/u, ""))
+      .filter(member => member.startsWith(rootDirectory + "/"))
+      .map(member => member.slice(rootDirectory.length + 1))
+      .filter(path => selectedPaths.has(path));
+    invariant(archiveSelectedPaths.length === selectedPaths.size &&
+      new Set(archiveSelectedPaths).size === selectedPaths.size,
+    "el archivo no contiene exactamente una entrada para cada obra admitida.");
     const expectedBytes = selection.selected.reduce((total, item) => total + item.book.sizeBytes, 0);
     invariant(expectedBytes > 0 && expectedBytes <= MAX_SELECTED_TEXT_BYTES,
       "el contenido seleccionado supera el límite de staging.");
     const booksBytes = await tarStdout(
       archivePath,
-      ["-xOzf", archivePath, ...selectedPaths.map(path => rootDirectory + "/" + path)],
+      ["-xOzf", archivePath, ...archiveSelectedPaths.map(path => rootDirectory + "/" + path)],
       { buffer: true, maxBuffer: MAX_SELECTED_TEXT_BYTES }
     );
     invariant(Buffer.isBuffer(booksBytes) && booksBytes.length === expectedBytes,
       "el contenido extraído no coincide con los tamaños de manifest.json.");
     const markdownByPath = new Map();
     let offset = 0;
-    for (const item of selection.selected) {
+    for (const path of archiveSelectedPaths) {
+      const item = selectedByPath.get(path);
       const size = item.book.sizeBytes;
       const fileBytes = booksBytes.subarray(offset, offset + size);
-      invariant(fileBytes.length === size, "tamaño truncado en " + item.book.path + ".");
-      markdownByPath.set(item.book.path, decodeUtf8(fileBytes, item.book.path));
+      invariant(fileBytes.length === size, "tamaño truncado en " + path + ".");
+      markdownByPath.set(path, decodeUtf8(fileBytes, path));
       offset += size;
     }
     invariant(offset === booksBytes.length, "quedaron bytes sin asignar tras extraer las obras.");

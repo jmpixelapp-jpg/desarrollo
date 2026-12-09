@@ -138,9 +138,9 @@ jobs:
               !report.evaluationByVariant || Object.keys(report.evaluationByVariant).length !== 97) {
             throw new Error("DATA-77 calibration and test must each cover all 30 languages and 97 variants.");
           }
-          if (!Array.isArray(report.candidateModels) || report.candidateModels.length !== 3 ||
+          if (!Array.isArray(report.candidateModels) || report.candidateModels.length !== 4 ||
               !report.selectedHyperparameters || !Number.isFinite(report.calibrationScore?.macroCrossEntropy)) {
-            throw new Error("All three autoregressive candidates must be trained and selected using validation only.");
+            throw new Error("All four autoregressive candidates must be trained and selected using validation only.");
           }
           if (!Array.isArray(report.generationChecks) || report.generationChecks.length !== 30 ||
               report.generationChecks.some(item => !item.trained || !item.generated)) {

@@ -129,6 +129,74 @@ export const NARRATIVE_CONDITIONAL_MARKERS: Readonly<Record<Language, readonly s
  ta:Object.freeze(["என்றால்","ஒருவேளை","இல்லையெனில்","நிபந்தனையாக"])
 });
 
+/** Marcadores causales explícitos: pistas de relación, no causalidad confirmada. */
+export const NARRATIVE_CAUSAL_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
+ en:Object.freeze(["because","therefore","as a result","consequently","due to"]),
+ zh:Object.freeze(["因为","因此","所以","由于","结果"]),
+ es:Object.freeze(["porque","por tanto","por eso","como resultado","debido a"]),
+ fr:Object.freeze(["parce que","donc","par conséquent","à cause de","en raison de"]),
+ de:Object.freeze(["weil","deshalb","daher","infolgedessen","aufgrund"]),
+ ru:Object.freeze(["потому что","поэтому","в результате","из-за","вследствие"]),
+ ja:Object.freeze(["なぜなら","そのため","したがって","結果として","によって"]),
+ pt:Object.freeze(["porque","portanto","por isso","como resultado","devido a"]),
+ it:Object.freeze(["perché","quindi","pertanto","di conseguenza","a causa di"]),
+ ar:Object.freeze(["لأن","لذلك","وبالتالي","نتيجة لذلك","بسبب"]),
+ ko:Object.freeze(["왜냐하면","그래서","따라서","그 결과","때문에"]),
+ nl:Object.freeze(["omdat","daarom","dus","daardoor","als gevolg"]),
+ hi:Object.freeze(["क्योंकि","इसलिए","फलस्वरूप","के कारण","नतीजतन"]),
+ bn:Object.freeze(["কারণ","তাই","ফলে","এর ফলে","জন্য"]),
+ ur:Object.freeze(["کیونکہ","اس لیے","لہٰذا","نتیجتاً","کی وجہ سے"]),
+ tr:Object.freeze(["çünkü","bu nedenle","dolayısıyla","sonuç olarak","nedeniyle"]),
+ pl:Object.freeze(["ponieważ","dlatego","w rezultacie","wskutek","z powodu"]),
+ sv:Object.freeze(["eftersom","därför","följaktligen","som ett resultat","på grund av"]),
+ fa:Object.freeze(["زیرا","بنابراین","در نتیجه","به دلیل","ازاین‌رو"]),
+ id:Object.freeze(["karena","oleh karena itu","sehingga","akibatnya","disebabkan"]),
+ vi:Object.freeze(["bởi vì","vì vậy","do đó","kết quả là","do"]),
+ el:Object.freeze(["επειδή","γι’ αυτό","επομένως","ως αποτέλεσμα","λόγω"]),
+ he:Object.freeze(["כי","לכן","כתוצאה מכך","בגלל","משום כך"]),
+ uk:Object.freeze(["тому що","тому","отже","у результаті","через"]),
+ ro:Object.freeze(["deoarece","prin urmare","așadar","ca rezultat","din cauza"]),
+ cs:Object.freeze(["protože","proto","tedy","v důsledku","kvůli"]),
+ th:Object.freeze(["เพราะ","ดังนั้น","จึง","ผล შედეგად","เนื่องจาก"]),
+ da:Object.freeze(["fordi","derfor","følgelig","som følge","på grund af"]),
+ no:Object.freeze(["fordi","derfor","følgelig","som følge","på grunn av"]),
+ ta:Object.freeze(["ஏனெனில்","எனவே","அதனால்","இதன் விளைவாக","காரணமாக"])
+});
+
+/** Verbos explícitos de recuerdo/olvido: indicios de memoria, no prueba de continuidad mental. */
+export const NARRATIVE_MEMORY_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
+ en:Object.freeze(["remembered","remember","recalled","forgot","memory"]),
+ zh:Object.freeze(["记得","想起","回忆","忘记","记忆"]),
+ es:Object.freeze(["recordó","recordaba","recuerda","rememoró","olvidó"]),
+ fr:Object.freeze(["se souvenait","se rappela","se souvint","oublia","mémoire"]),
+ de:Object.freeze(["erinnerte sich","erinnert","gedachte","vergaß","Erinnerung"]),
+ ru:Object.freeze(["вспомнил","помнил","вспоминал","забыл","память"]),
+ ja:Object.freeze(["覚えていた","思い出した","思い出す","忘れた","記憶"]),
+ pt:Object.freeze(["lembrou","lembrava","recordou","esqueceu","memória"]),
+ it:Object.freeze(["ricordò","ricordava","rammentò","dimenticò","memoria"]),
+ ar:Object.freeze(["تذكر","يتذكر","استذكر","نسي","ذاكرة"]),
+ ko:Object.freeze(["기억했다","기억하다","떠올렸다","잊었다","기억"]),
+ nl:Object.freeze(["herinnerde zich","herinnert","dacht terug","vergat","herinnering"]),
+ hi:Object.freeze(["याद किया","याद आया","याद रखता","भूल गया","स्मृति"]),
+ bn:Object.freeze(["মনে পড়ল","মনে রেখেছিল","স্মরণ করল","ভুলে গেল","স্মৃতি"]),
+ ur:Object.freeze(["یاد کیا","یاد آیا","یاد رکھا","بھول گیا","یادداشت"]),
+ tr:Object.freeze(["hatırladı","hatırlıyordu","anımsadı","unuttu","hafıza"]),
+ pl:Object.freeze(["pamiętał","przypomniał sobie","wspomniał","zapomniał","pamięć"]),
+ sv:Object.freeze(["mindes","kom ihåg","erinrade sig","glömde","minne"]),
+ fa:Object.freeze(["به یاد آورد","یادش آمد","به خاطر داشت","فراموش کرد","خاطره"]),
+ id:Object.freeze(["mengingat","teringat","mengingat kembali","melupakan","ingatan"]),
+ vi:Object.freeze(["nhớ lại","nhớ","hồi tưởng","quên","ký ức"]),
+ el:Object.freeze(["θυμήθηκε","θυμόταν","ανακάλεσε","ξέχασε","μνήμη"]),
+ he:Object.freeze(["זכר","נזכר","נזכרה","שכח","זיכרון"]),
+ uk:Object.freeze(["згадав","пам’ятав","пригадав","забув","пам’ять"]),
+ ro:Object.freeze(["și-a amintit","își amintea","a rememorat","a uitat","memorie"]),
+ cs:Object.freeze(["vzpomněl","pamatoval","rozpomněl","zapomněl","paměť"]),
+ th:Object.freeze(["จำได้","นึกถึง","ระลึก","ลืม","ความทรงจำ"]),
+ da:Object.freeze(["huskede","mindedes","kom i tanke","glemte","minde"]),
+ no:Object.freeze(["husket","mintes","kom på","glemte","minne"]),
+ ta:Object.freeze(["நினைத்தான்","நினைவுக்கு வந்தது","நினைவுகூர்ந்தான்","மறந்தான்","நினைவு"])
+});
+
 /** Marcadores léxicos de posibilidad o incertidumbre; no equivalen a alcance modal resuelto. */
 export const NARRATIVE_MODALITY_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
  en:Object.freeze(["perhaps","maybe","possibly","might"]),
@@ -197,7 +265,7 @@ export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Ob
   ta: lex("சொன்னான்|கேட்டான்|சென்றான்|சென்றாள்|ஓடினான்|திறந்தான்|திறந்தாள்|கண்டான்|விட்டான்", "சொன்னான்|கேட்டான்|பதிலளித்தான்|கிசுகிசுத்தான்|கத்தினான்", "முன்|பின்|பிறகு|நேற்று|நாளை", "இல்லை|அல்ல|மாட்ட", "அவன்|அவள்|அவர்கள்")
 });
 
-export type NarrativeSignalKind = "action" | "speech" | "temporal" | "negation" | "conditional" | "modality" | "interrogative" | "pronoun" | "dialogue";
+export type NarrativeSignalKind = "action" | "speech" | "temporal" | "causal" | "memory" | "negation" | "conditional" | "modality" | "interrogative" | "pronoun" | "dialogue";
 export interface NarrativeSignal {
   readonly id: string;
   readonly kind: NarrativeSignalKind;
@@ -351,7 +419,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       )
     );
     for(const hit of temporalHits) add("temporal",text.slice(hit.start,hit.end),range.start+hit.start,range.start+hit.end,i);
-    collect("negation",l.negation); collect("conditional",NARRATIVE_CONDITIONAL_MARKERS[language]); collect("modality",NARRATIVE_MODALITY_MARKERS[language]); collect("pronoun",l.pronouns);
+    collect("negation",l.negation); collect("causal",NARRATIVE_CAUSAL_MARKERS[language]); collect("memory",NARRATIVE_MEMORY_MARKERS[language]); collect("conditional",NARRATIVE_CONDITIONAL_MARKERS[language]); collect("modality",NARRATIVE_MODALITY_MARKERS[language]); collect("pronoun",l.pronouns);
     const questionEnd = text.search(/[?؟？]\s*$/u);
     if (questionEnd >= 0) add("interrogative",text[questionEnd]!,range.start+questionEnd,range.start+questionEnd+1,i);
     for (const r of ranges) {
@@ -412,7 +480,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       "Los marcadores condicionales explícitos vuelven hipotéticos los predicados de la oración completa; todavía no se delimita el alcance de la subordinada ni se interpreta el modo verbal.",
       "Los marcadores léxicos de posibilidad clasifican los predicados de la oración como modales/no confirmados; no se determina el alcance del modal ni se distingue posibilidad epistémica, capacidad, permiso o cortesía.",
       "El signo final de interrogación identifica una oración interrogativa, no su tipo, presuposiciones ni si contiene una pregunta retórica; el predicado no se trata como hecho afirmado.",
-      "Las señales son candidatas explicables, no hechos narrativos confirmados; causalidad, cronología y contradicción requieren evidencia adicional."
+      "Los marcadores causales solo identifican conectores explícitos: no determinan causa, efecto, alcance ni causalidad contrafactual.",\n      "Los marcadores de memoria solo detectan menciones explícitas de recuerdo u olvido: no enlazan por sí solos al personaje con el hecho recordado.",\n      "Las señales son candidatas explicables, no hechos narrativos confirmados; causalidad, cronología y contradicción requieren evidencia adicional."
     ])
   };
 }

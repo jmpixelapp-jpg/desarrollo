@@ -51,3 +51,8 @@ El modelo y el JSONL se guardan exclusivamente en `2/.private-training-corpus/ma
 Comando: `npm run train:massive-slot-presence-neural-head`.
 
 **Estado:** implementación y pruebas incorporadas; entrenamiento real de esta cabeza pendiente de ejecutar en staging privado. No publicar métricas hasta ejecutar el comando sobre el JSONL preparado y comprobar procedencia/hash.
+
+
+## DATA-186 — corrección de serialización del informe de slots
+
+La primera ejecución de CI completó la adquisición MASSIVE 1.1 y entrenó ambas cabezas privadas, pero la verificación final falló al leer `massive-slot-presence-training-report.json`: el serializador añadía los caracteres literales `\\n` tras el objeto JSON. Se corrigió el generador para añadir un salto de línea real y se incorporó una prueba de regresión que vuelve a analizar el informe con `JSON.parse`. El fallo afectó a la validación/publicación del informe, no a la adquisición ni al cálculo del entrenamiento. La ejecución posterior debe completar la verificación agregada y publicar el artefacto antes de considerar acreditadas las métricas.

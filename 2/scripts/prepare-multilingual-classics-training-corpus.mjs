@@ -114,6 +114,15 @@ export function selectMultilingualClassicsBooks(manifest, catalog) {
     manifest.locales.length === EXPECTED_MANIFEST_LOCALE_COUNT,
   "el manifest no coincide con el snapshot v1.0.1 fijado.");
   invariant(new Set(manifest.locales).size === manifest.locales.length, "manifest contiene locales duplicados.");
+  const manifestLocales = new Set(manifest.locales);
+  const manifestPaths = new Set();
+  for (const book of manifest.books) {
+    invariant(book && typeof book.locale === "string" && manifestLocales.has(book.locale) &&
+      safeBookPath(book.path) && book.path.split("/")[1] === book.locale,
+    "manifest contiene un locale o una ruta de obra inconsistente.");
+    invariant(!manifestPaths.has(book.path), "manifest contiene rutas de obra duplicadas: " + book.path + ".");
+    manifestPaths.add(book.path);
+  }
   const targets = targetPairs(catalog);
   const selected = [];
   const excluded = [];
@@ -124,7 +133,6 @@ export function selectMultilingualClassicsBooks(manifest, catalog) {
     if (!target) continue;
     targetCandidates += 1;
     invariant(book.language === book.locale, "language y locale no coinciden en " + String(book.path) + ".");
-    invariant(safeBookPath(book.path) && book.path.split("/")[1] === book.locale, "ruta de libro insegura o locale inconsistente en manifest.json.");
     invariant(typeof book.title === "string" && book.title.trim() &&
       typeof book.author === "string" && book.author.trim() &&
       typeof book.source === "string" && book.source.trim() &&

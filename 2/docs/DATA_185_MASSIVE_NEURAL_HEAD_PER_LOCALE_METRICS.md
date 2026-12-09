@@ -56,3 +56,8 @@ Comando: `npm run train:massive-slot-presence-neural-head`.
 ## DATA-186 — corrección de serialización del informe de slots
 
 La primera ejecución de CI completó la adquisición MASSIVE 1.1 y entrenó ambas cabezas privadas, pero la verificación final falló al leer `massive-slot-presence-training-report.json`: el serializador añadía los caracteres literales `\\n` tras el objeto JSON. Se corrigió el generador para añadir un salto de línea real y se incorporó una prueba de regresión que vuelve a analizar el informe con `JSON.parse`. El fallo afectó a la validación/publicación del informe, no a la adquisición ni al cálculo del entrenamiento. La ejecución posterior debe completar la verificación agregada y publicar el artefacto antes de considerar acreditadas las métricas.
+
+
+## DATA-187 — calibración de umbral por slot sin contaminar test
+
+La evaluación inicial mostró un sesgo de sobrepredicción: el muestreo balanceado de train combinado con un umbral fijo de 0,5 producía demasiados falsos positivos en varios idiomas. La cabeza ahora selecciona un umbral independiente por tipo de slot maximizando F1 en `validation` (búsqueda determinista de 0,025 a 0,975); el conjunto `test` permanece intacto y se evalúa una sola vez después de fijar los umbrales. La inferencia usa por defecto los umbrales guardados por slot, aunque permite un umbral global explícito para diagnóstico. Se añaden pruebas de umbrales válidos, inválidos y de precedencia del parámetro explícito. Esta calibración puede mejorar el equilibrio precisión/recobrado, pero el resultado debe confirmarse en la nueva ejecución y no se garantiza una mejora antes de medir.

@@ -65,6 +65,8 @@ jobs:
           AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
         run: npm run train:massive-intent-neural-head
       - name: Verify aggregate report, neural model and private staging
+        env:
+          AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
         shell: bash
         run: |
           node --input-type=module <<'NODE'

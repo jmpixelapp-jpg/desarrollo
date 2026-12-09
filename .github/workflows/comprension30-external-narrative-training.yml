@@ -10,9 +10,13 @@ on:
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
+      - "2/scripts/prepare-rodracor-training-corpus.mjs"
       - "2/docs/DATA30_MULTILINGUAL_CLASSICS_CC0_INTAKE_2026-12-09.md"
+      - "2/docs/DATA30_RODRACOR_CC0_INTAKE_2026-12-09.md"
+      - "2/data/external-training-sources/registry.json"
       - "2/package.json"
       - "2/tests/multilingual-classics-training-corpus.test.mjs"
+      - "2/tests/rodracor-training-corpus.test.mjs"
       - "2/scripts/training-source-coverage.mjs"
       - "2/tests/training-source-coverage.test.mjs"
       - "2/tests/neural-character-language-model.test.mjs"
@@ -239,6 +243,14 @@ jobs:
           DATA30_MULTILINGUAL_CLASSICS_PRIVATE_ROOT: ${{ runner.temp }}/area2-multilingual-classics-private
         run: node 2/scripts/prepare-multilingual-classics-training-corpus.mjs
 
+      - name: Acquire pinned Romanian RoDraCor CC0 plays into private train-only staging
+        id: rodracor
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          DATA30_RODRACOR_PRIVATE_ROOT: ${{ runner.temp }}/area2-rodracor-private
+        run: node 2/scripts/prepare-rodracor-training-corpus.mjs
+
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
         if: ${{ always() && steps.tatoeba.outcome == 'success' }}
@@ -248,6 +260,8 @@ jobs:
           COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
           COMPRENSION30_MULTILINGUAL_CLASSICS_PREPARED: ${{ steps.multilingual_classics.outcome == 'success' && steps.multilingual_classics.outputs.prepared_path || '' }}
           COMPRENSION30_MULTILINGUAL_CLASSICS_REPORT: ${{ steps.multilingual_classics.outcome == 'success' && steps.multilingual_classics.outputs.report_path || '' }}
+          COMPRENSION30_RODRACOR_PREPARED: ${{ steps.rodracor.outcome == 'success' && steps.rodracor.outputs.prepared_path || '' }}
+          COMPRENSION30_RODRACOR_REPORT: ${{ steps.rodracor.outcome == 'success' && steps.rodracor.outputs.report_path || '' }}
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
         run: node 2/scripts/train-neural-character-language-model.mjs
 
@@ -271,6 +285,21 @@ jobs:
                 report.multilingualClassicsRepresentedExactTagCount > 97
               ))) {
             throw new Error("Multilingual Classics source receipt, source coverage or train-only counts do not reconcile");
+          }
+          const rodracorDocuments = report.rodracorTrainingDocuments ?? 0;
+          const rodracorSourceDocuments = report.trainingSourceCoverage?.bySource?.["rodracor"]?.documents ?? 0;
+          if (!Number.isSafeInteger(rodracorDocuments) || rodracorDocuments < 0 ||
+              rodracorSourceDocuments !== rodracorDocuments ||
+              rodracorDocuments > (report.rodracorPreparedDocuments ?? 0) ||
+              (rodracorDocuments > 0 && (
+                report.rodracorDatasetVersion !== "2026-10-02" ||
+                report.rodracorSourceCommit !== "973767c79485fc66d27c13cb0b87b798c6481dfc" ||
+                report.rodracorContentLicense !== "CC0-1.0" ||
+                report.rodracorRepresentedBaseLanguageCount !== 1 ||
+                report.rodracorRepresentedExactTagCount !== 1 ||
+                !/^[a-f0-9]{64}$/u.test(report.rodracorSourceArchiveSha256 ?? "")
+              ))) {
+            throw new Error("RoDraCor receipt, exact ro tag or train-only counts do not reconcile");
           }
           if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
               report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
@@ -303,6 +332,10 @@ jobs:
             multilingualClassicsSourceCommit:report.multilingualClassicsSourceCommit,
             multilingualClassicsRepresentedBaseLanguageCount:report.multilingualClassicsRepresentedBaseLanguageCount,
             multilingualClassicsRepresentedExactTagCount:report.multilingualClassicsRepresentedExactTagCount,
+            rodracorTrainingDocuments:report.rodracorTrainingDocuments,
+            rodracorPreparedDocuments:report.rodracorPreparedDocuments,
+            rodracorRepresentedBaseLanguageCount:report.rodracorRepresentedBaseLanguageCount,
+            rodracorRepresentedExactTagCount:report.rodracorRepresentedExactTagCount,
             trainingSamples:report.trainingSamples,trainingLanguages:report.trainingLanguages,
             trainingVariants:report.trainingVariants,trainingLocales:Object.keys(report.trainingSamplesByLocale).length,
             evaluation:report.evaluation,macroEvaluationByLanguage:report.macroEvaluationByLanguage,
@@ -369,7 +402,7 @@ jobs:
       - name: Delete private source text, derived package, manifest, and checkpoint
         if: ${{ always() }}
         run: |
-          rm -rf "$RUNNER_TEMP/area2-wikisource-private" "$RUNNER_TEMP/area2-tatoeba-private" "$RUNNER_TEMP/area2-multilingual-classics-private"
+          rm -rf "$RUNNER_TEMP/area2-wikisource-private" "$RUNNER_TEMP/area2-tatoeba-private" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"

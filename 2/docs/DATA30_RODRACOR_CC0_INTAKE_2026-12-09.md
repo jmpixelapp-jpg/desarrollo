@@ -16,7 +16,7 @@ La adquisición es privada y está limitada a la partición `train` del modelo a
 - SHA-1 Git de `LICENSE`: `0e259d42c996742e9e3cba14c677129b2c1b6311`
 - El árbol fijado contiene 93 archivos TEI, con aproximadamente 11,5 MB de XML.
 - El README del commit declara 93 obras teatrales rumanas de 1849–1944.
-- Licencia de publicación del repositorio y de las ediciones TEI: CC0 1.0.
+- Licencia de publicación del repositorio y de las ediciones TEI: CC0 1.0. El encabezado del corpus usa el URI `https://creativecommons.org/share-your-work/public-domain/cc0/`; los TEI individuales usan `https://creativecommons.org/publicdomain/zero/1.0/`. El importador valida cada URI en su propia capa.
 
 ### Diferencias de metadatos upstream
 
@@ -75,7 +75,7 @@ El workflow smoke del PR ejecuta esta suite, descarga la fuente y obliga a que l
 
 ## Estado
 
-El importador, su suite, el registro y la integración al entrenador/CI han sido añadidos en la rama del PR #661. **El número aceptado de obras y el entrenamiento con RoDraCor todavía están pendientes de la ejecución CI de esta revisión.** No se atribuyen aún documentos rumanos a las métricas del modelo.
+El importador, su suite, el registro y la integración al entrenador/CI han sido añadidos en la rama del PR #661. La primera adquisición alcanzó el archivo y sus manifiestos, pero se detuvo por una comparación demasiado estricta entre el URI CC0 del encabezado del corpus y el URI CC0 usado por los TEI individuales. Se corrigió para verificar cada URI por separado; la nueva ejecución debe confirmar que la descarga termina, qué obras superan la comprobación de dominio público original y cuántas llegan al modelo. **Todavía no se atribuyen documentos rumanos a las métricas de entrenamiento.**
 
 ## Próximos pasos
 

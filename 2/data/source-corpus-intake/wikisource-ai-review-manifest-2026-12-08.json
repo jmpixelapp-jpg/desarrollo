@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-08-multilingual-wikisource-32-pages-30-languages",
+  "datasetVersion": "2026-12-09-multilingual-wikisource-34-pages-30-languages",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -777,6 +777,54 @@
       },
       "expectedPageId": 1987,
       "expectedRevisionId": 374590,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "cs",
+      "languageTag": "cs",
+      "sourceEdition": "cs",
+      "pageTitle": "Máj (Mácha)",
+      "title": "Máj (1836), Karel Hynek Mácha",
+      "creator": "Karel Hynek Mácha",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://cs.wikisource.org/wiki/M%C3%A1j_(M%C3%A1cha)",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-09",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "La página exacta de Wikisource https://cs.wikisource.org/wiki/M%C3%A1j_(M%C3%A1cha) identifica Máj de Karel Hynek Mácha y declara la obra como PD old 70. La Biblioteca Nacional de la República Checa registra a Mácha como 1810–1836 (https://arl.pamatnik-np.cz/arl-pnp/en/detail-pnp_us_auth-0000590-Macha-Karel-Hynek-18101836/). La obra se publicó en 1836. Conforme al artículo 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años desde el 1 de enero siguiente al fallecimiento terminó hace más de un siglo. La transcripción digital de Wikisource es una capa separada CC BY-SA 4.0, que se atribuye y conserva con sus condiciones. Revisión asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "reviewBasis": "Revisión asistida por IA de la obra Máj y de la edición checa exacta de Wikisource. La página identifica al autor y marca la obra subyacente como PD old 70; la autoridad bibliográfica nacional checa registra la vida de Karel Hynek Mácha como 1810–1836 y la obra fue publicada en 1836. Bajo el artículo 41 de la Ley brasileña 9.610/1998, el plazo de protección patrimonial de 70 años desde el 1 de enero siguiente al fallecimiento expiró hace más de un siglo. Se autoriza solo el texto de la obra subyacente, no imágenes o materiales de terceros. La transcripción Wikisource se conserva como CC BY-SA 4.0, con atribución y obligaciones de licencia. No es revisión humana independiente ni dictamen jurídico.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1821,
+      "expectedRevisionId": 307330,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "uk",
+      "languageTag": "uk",
+      "sourceEdition": "uk",
+      "pageTitle": "Кобзарь (1840)",
+      "title": "Кобзарь (primera edición, 1840)",
+      "creator": "Тарас Шевченко",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_(1840)",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-09",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "La página exacta https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_(1840) identifica la primera edición de Кобзарь de Taras Shevchenko, publicada en San Petersburgo en 1840, y declara la obra de dominio público mundial. La Biblioteca Nacional Vernadsky registra que Shevchenko vivió de 1814 a 1861 (https://www.nbuv.gov.ua/node/1879). El artículo 41 de la Ley brasileña 9.610/1998 fija 70 años desde el 1 de enero siguiente al fallecimiento; el plazo terminó en 1931. La transcripción digital de Wikisource es una capa separada CC BY-SA 4.0, que se atribuye y conserva con sus condiciones. Revisión asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "reviewBasis": "Revisión asistida por IA de la primera edición exacta de Кобзарь, publicada en 1840. La página de Wikisource identifica a Taras Shevchenko, fecha y edición, y declara la obra de dominio público mundial; la Biblioteca Nacional Vernadsky registra su vida como 1814–1861. Conforme al artículo 41 de la Ley brasileña 9.610/1998, la protección patrimonial expira 70 años después del 1 de enero siguiente al fallecimiento: el plazo terminó el 31 de diciembre de 1931. Se admite solo el texto de la obra original de 1840, no imágenes ni elementos de terceros. La transcripción Wikisource se conserva separadamente bajo CC BY-SA 4.0, con atribución y condiciones. No es revisión humana independiente ni certificación legal.",
+        "confidence": "high"
+      },
+      "expectedPageId": 36873,
+      "expectedRevisionId": 1151225,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]

@@ -282,4 +282,4 @@ El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activa
 
 ## Incremento DATA-186 — conciliación de manifiestos neuronales (2026-12-09)
 
-El informe de brechas del feed neuronal ahora concilia el total y los contadores agregados por tarea, idioma, variante y partición contra el desglose granular. Se añadieron cuatro regresiones; el resultado de CI sigue pendiente. Ficha: [DATA-186](docs/DATA_186_NEURAL_GAP_REPORT_MANIFEST_RECONCILIATION.md).
+El informe de brechas del feed neuronal ahora concilia el total y los contadores agregados por tarea, idioma, variante, partición y sus combinaciones multidimensionales contra el desglose granular. Se añadieron cinco regresiones; el resultado de CI sigue pendiente. Ficha: [DATA-186](docs/DATA_186_NEURAL_GAP_REPORT_MANIFEST_RECONCILIATION.md).

@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/area2-tatoeba-private"
           chmod 700 "$RUNNER_TEMP/area2-tatoeba-private"
-          npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version 2026-12-08 --skip-profile
+          npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-08 --skip-profile
           REPORT_PATH="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json" node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));

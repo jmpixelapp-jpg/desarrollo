@@ -1,0 +1,186 @@
+/**
+ * COMPRENSIÓN-30 — validación de evaluación humana de historias completas.
+ *
+ * Este módulo NO genera etiquetas ni convierte heurísticas en verdad de referencia.
+ * Solo admite anotaciones humanas con evidencia localizable, doble revisión y
+ * adjudicación explícita; mantiene la identidad de obra para evitar fugas entre splits.
+ */
+import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
+
+export const HUMAN_GOLD_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
+  "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
+]);
+
+export type HumanGoldSplit = "train" | "calibration" | "test";
+export type AnnotationPolarity = "present" | "absent" | "uncertain";
+
+export interface EvidenceSpan {
+  /** Offsets UTF-16 [start,end), compatibles con String.slice. */
+  readonly start: number;
+  readonly end: number;
+  readonly quote: string;
+}
+export interface HumanTaskJudgment {
+  readonly task: NarrativeNeuralTask;
+  readonly annotatorId: string;
+  readonly polarity: AnnotationPolarity;
+  readonly evidence: readonly EvidenceSpan[];
+  readonly rationale: string;
+}
+export interface AdjudicatedTaskJudgment {
+  readonly task: NarrativeNeuralTask;
+  readonly polarity: AnnotationPolarity;
+  readonly evidence: readonly EvidenceSpan[];
+  readonly rationale: string;
+  readonly adjudicatorId: string;
+  readonly resolvedDisagreement: boolean;
+}
+export interface HumanGoldStorySegment {
+  readonly segmentId: string;
+  readonly workId: string;
+  readonly storyId: string;
+  readonly sequenceIndex: number;
+  readonly text: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly split: HumanGoldSplit;
+  readonly annotatorJudgments: readonly HumanTaskJudgment[];
+  readonly adjudicated: readonly AdjudicatedTaskJudgment[];
+}
+export interface HumanGoldValidationIssue {
+  readonly code: string;
+  readonly path: string;
+  readonly message: string;
+}
+export interface HumanGoldValidationReport {
+  readonly valid: boolean;
+  readonly issues: readonly HumanGoldValidationIssue[];
+  readonly storyCount: number;
+  readonly segmentCount: number;
+  readonly taskCoverage: Readonly<Record<NarrativeNeuralTask, number>>;
+  readonly adjudicatedDisagreements: number;
+}
+
+const isText = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value === value.trim();
+const taskSet = new Set<string>(HUMAN_GOLD_TASKS);
+const splitSet = new Set<string>(["train", "calibration", "test"]);
+const polaritySet = new Set<string>(["present", "absent", "uncertain"]);
+
+function validateEvidence(
+  text: string, spans: readonly EvidenceSpan[], path: string, issues: HumanGoldValidationIssue[],
+  required: boolean
+): void {
+  if (!Array.isArray(spans) || (required && spans.length === 0)) {
+    issues.push({ code: "EVIDENCE_REQUIRED", path, message: "La decisión necesita al menos un fragmento de evidencia." });
+    return;
+  }
+  for (let i = 0; i < spans.length; i += 1) {
+    const span = spans[i];
+    if (!Number.isInteger(span.start) || !Number.isInteger(span.end) ||
+        span.start < 0 || span.end <= span.start || span.end > text.length ||
+        !isText(span.quote) || text.slice(span.start, span.end) !== span.quote) {
+      issues.push({ code: "EVIDENCE_SPAN_INVALID", path: path + "[" + i + "]",
+        message: "El fragmento debe coincidir exactamente con los offsets UTF-16 del segmento." });
+    }
+  }
+}
+
+/** Valida anotaciones, doble anotación independiente y decisión final humana por tarea. */
+export function validateHumanGoldStory(
+  segments: readonly HumanGoldStorySegment[]
+): HumanGoldValidationReport {
+  const issues: HumanGoldValidationIssue[] = [];
+  const ids = new Set<string>();
+  const storySplits = new Map<string, HumanGoldSplit>();
+  const storyWork = new Map<string, string>();
+  const storySequences = new Map<string, Set<number>>();
+  const taskCoverage = Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
+  let adjudicatedDisagreements = 0;
+  const storyKeys = new Set<string>();
+
+  if (!Array.isArray(segments) || segments.length === 0) {
+    issues.push({ code: "EMPTY_STORY", path: "segments", message: "La evaluación requiere al menos un segmento." });
+  }
+
+  for (let i = 0; i < (segments?.length ?? 0); i += 1) {
+    const segment = segments[i];
+    const path = "segments[" + i + "]";
+    if (!segment || !isText(segment.segmentId) || !isText(segment.workId) ||
+        !isText(segment.storyId) || !isText(segment.text) || !isText(segment.language) ||
+        !isText(segment.variant) || !Number.isInteger(segment.sequenceIndex) || segment.sequenceIndex < 0) {
+      issues.push({ code: "SEGMENT_METADATA_INVALID", path, message: "Metadatos y texto del segmento incompletos o no canónicos." });
+      continue;
+    }
+    if (ids.has(segment.segmentId)) issues.push({ code: "DUPLICATE_SEGMENT", path, message: "segmentId duplicado." });
+    ids.add(segment.segmentId);
+    if (!splitSet.has(segment.split)) issues.push({ code: "SPLIT_INVALID", path: path + ".split", message: "Partición no admitida." });
+
+    const storyKey = segment.workId + "::" + segment.storyId;
+    storyKeys.add(storyKey);
+    const previousSplit = storySplits.get(storyKey);
+    if (previousSplit && previousSplit !== segment.split) {
+      issues.push({ code: "STORY_SPLIT_LEAKAGE", path, message: "Todos los segmentos de una historia deben permanecer en una sola partición." });
+    } else storySplits.set(storyKey, segment.split);
+    const previousWork = storyWork.get(segment.storyId);
+    if (previousWork && previousWork !== segment.workId) {
+      issues.push({ code: "STORY_ID_COLLISION", path, message: "storyId debe ser único dentro de workId." });
+    } else storyWork.set(segment.storyId, segment.workId);
+    const sequence = storySequences.get(storyKey) ?? new Set<number>();
+    if (sequence.has(segment.sequenceIndex)) issues.push({ code: "DUPLICATE_SEQUENCE", path, message: "sequenceIndex repetido dentro de la historia." });
+    sequence.add(segment.sequenceIndex);
+    storySequences.set(storyKey, sequence);
+
+    const judgments = Array.isArray(segment.annotatorJudgments) ? segment.annotatorJudgments : [];
+    const adjudications = Array.isArray(segment.adjudicated) ? segment.adjudicated : [];
+    for (const task of HUMAN_GOLD_TASKS) {
+      const independent = judgments.filter(j => j?.task === task);
+      const final = adjudications.filter(j => j?.task === task);
+      const uniqueAnnotators = new Set(independent.map(j => j.annotatorId));
+      const taskPath = path + "." + task;
+      if (independent.length < 2 || uniqueAnnotators.size < 2) {
+        issues.push({ code: "DOUBLE_ANNOTATION_REQUIRED", path: taskPath, message: "Se requieren dos anotadores humanos independientes." });
+      }
+      if (final.length !== 1) {
+        issues.push({ code: "ADJUDICATION_REQUIRED", path: taskPath, message: "Se requiere exactamente una decisión adjudicada por tarea." });
+      }
+      for (const judgment of independent) {
+        if (!taskSet.has(judgment.task) || !isText(judgment.annotatorId) ||
+            !polaritySet.has(judgment.polarity) || !isText(judgment.rationale)) {
+          issues.push({ code: "JUDGMENT_INVALID", path: taskPath, message: "Juicio humano incompleto." });
+        }
+        validateEvidence(segment.text, judgment.evidence, taskPath + ".annotatorEvidence", issues, judgment.polarity !== "uncertain");
+      }
+      const decision = final[0];
+      if (decision) {
+        if (!polaritySet.has(decision.polarity) || !isText(decision.adjudicatorId) ||
+            !isText(decision.rationale) || typeof decision.resolvedDisagreement !== "boolean") {
+          issues.push({ code: "ADJUDICATION_INVALID", path: taskPath, message: "Adjudicación incompleta." });
+        }
+        validateEvidence(segment.text, decision.evidence, taskPath + ".finalEvidence", issues, decision.polarity !== "uncertain");
+        if (independent.length >= 2) {
+          const disagreement = independent.some(j => j.polarity !== independent[0].polarity);
+          if (disagreement && !decision.resolvedDisagreement) {
+            issues.push({ code: "DISAGREEMENT_UNRESOLVED", path: taskPath, message: "La adjudicación debe declarar y resolver el desacuerdo." });
+          }
+          if (disagreement && decision.resolvedDisagreement) adjudicatedDisagreements += 1;
+        }
+        taskCoverage[task] += 1;
+      }
+    }
+    for (const judgment of judgments) {
+      if (!taskSet.has(judgment.task)) issues.push({ code: "TASK_UNKNOWN", path: path + ".annotatorJudgments", message: "Tarea desconocida." });
+    }
+    for (const decision of adjudications) {
+      if (!taskSet.has(decision.task)) issues.push({ code: "TASK_UNKNOWN", path: path + ".adjudicated", message: "Tarea desconocida." });
+    }
+  }
+  return Object.freeze({
+    valid: issues.length === 0,
+    issues: Object.freeze(issues),
+    storyCount: storyKeys.size,
+    segmentCount: segments?.length ?? 0,
+    taskCoverage: Object.freeze(taskCoverage),
+    adjudicatedDisagreements
+  });
+}

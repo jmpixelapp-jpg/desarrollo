@@ -46,3 +46,8 @@ La adquisición pública de Tatoeba y Wikisource no necesita claves. El workflow
 - El primer intento de entrenamiento se bloqueó por una discrepancia de esquema: el adaptador exigía `workLicense` en el nivel superior del documento, mientras que el preparador lo conserva dentro de `wikisource.workLicense`. Además, los campos de revisión por página se normalizan (espacios recortados) antes de guardarse.
 - Corrección: el adaptador valida la licencia de obra en su ubicación real y compara los campos de revisión normalizados con la página fijada y la garantía global del manifiesto. No se relaja la validación de licencias de transcripción, pins, hash ni atribución.
 - El entrenamiento autoregresivo integrado debe repetirse; hasta que pase, las 35 páginas se cuentan como adquiridas/preparadas, no como entrenamiento completado.
+
+
+## CI eficiente para cambios sucesivos
+
+El workflow de entrenamiento usa ahora `cancel-in-progress: true` por rama/PR. Si se corrige el adaptador mientras una descarga pública larga sigue activa, GitHub cancela la ejecución obsoleta y prioriza el último commit, evitando repetir descargas con código que ya fue reemplazado.

@@ -4042,3 +4042,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El primer entrenamiento se detuvo correctamente: el adaptador esperaba `workLicense` en el nivel superior, pero el contrato real lo almacena en `wikisource.workLicense`; la revisión por página también llega normalizada.
 - Corregido el adaptador para comprobar la licencia en su ubicación real, comparar los campos normalizados de revisión y conciliar la garantía con el manifiesto. No se omiten checks de licencia de transcripción, atribución, pins ni hash.
 - El siguiente CI repetirá entrenamiento y ablación; no se contabiliza aún Wikisource como entrenado.
+
+
+- Ajuste de velocidad CI: el workflow autoregresivo cancela ejecuciones obsoletas del mismo PR al llegar un commit nuevo, para no consumir varios lotes de descarga pública con un adaptador ya corregido.

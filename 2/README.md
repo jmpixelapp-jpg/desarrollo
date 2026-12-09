@@ -308,3 +308,8 @@ Se redujo el coste computacional de la comparación de cuatro candidatos sin qui
 ## Incremento DATA-195 — adquisición concurrente Wikisource (2026-12-09)
 
 Se paralelizó la descarga entre ediciones lingüísticas diferentes (máximo seis workers), manteniendo serializadas y espaciadas las peticiones dentro de cada servidor. El cliente de descarga es asíncrono y la prueba de regresión exige concurrencia real. Se conservan pins exactos, validación de licencias, atribución, privacidad y train-only. El tiempo real se verificará en CI. Ficha: [DATA-195](docs/DATA_194_WIKISOURCE_ACQUISITION_SPEED.md).
+
+
+## Incremento DATA-196 — objetivos EOS preservados en entrenamiento (2026-12-09)
+
+Se corrigió una falla real detectada por el workflow: el presupuesto global de muestras truncaba todos los objetivos EOS aunque los documentos elegibles los generaran. El muestreador reserva finales de documento por bucket de locale/fuente antes del reparto round-robin y limita EOS al 5 %; Tatoeba/MASSIVE de dos muestras siguen aportando solo objetivos visibles. Nueva regresión incluida; la verificación con corpus real está pendiente. Ficha: [DATA-193](docs/DATA_193_SMOKE_TRAINING_BUDGET.md).

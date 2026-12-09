@@ -280,6 +280,10 @@ DATA-30 continúa con contenido original asistido por IA, claramente identificad
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
 
+## Incremento DATA-188 — expansión de vocabulario CJK (2026-12-09)
+
+Se corrigió el límite rígido de vocabulario del LM, que bloqueaba configuraciones superiores a 4.096 tokens pese a la necesidad de representar escrituras CJK. El límite ahora es 16.384; se añadió un candidato de 8.192 tokens, contexto 16 y pruebas de regresión para inventarios CJK amplios. La comparación de cuatro candidatos y el CI de la nueva regresión están pendientes; no se presume mejora hasta disponer de métricas. Ficha: [DATA-188](docs/DATA_188_CJK_VOCABULARY_EXPANSION.md).
+
 ## Incremento DATA-187 — entrenamiento autoregresivo multifuente (2026-12-09)
 
 El LM autoregresivo ahora recibe datos train-only de Tatoeba CC0 y MASSIVE 1.1 CC BY 4.0, además del corpus original. El muestreo se equilibra por locale exacto y fuente; el informe verifica muestras realmente consumidas por cada fuente. Se compararon tres candidatos y se seleccionó el modelo de contexto largo con 24.000 muestras. Evaluación experimental retenida: perplexity 52,09 y exactitud de siguiente carácter 16,66 %; sigue sin ser apto para producción y conserva déficits en japonés, chino y tailandés. Ficha: [DATA-187](docs/DATA_187_AUTHORIZED_CORPUS_AUTOREGRESSIVE_TRAINING.md).

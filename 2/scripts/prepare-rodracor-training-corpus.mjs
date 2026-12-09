@@ -30,6 +30,7 @@ export const PRIVATE_ROOT = resolve(
 export const MAX_ARCHIVE_BYTES = 30 * 1024 * 1024;
 export const MIN_TEXT_CODEPOINTS = 64;
 const CC0_URI = "https://creativecommons.org/publicdomain/zero/1.0/";
+const CORPUS_CC0_URI = "https://creativecommons.org/share-your-work/public-domain/cc0/";
 const PUBLIC_DOMAIN_URI_PART = "creativecommons.org/share-your-work/public-domain";
 const HEX_256 = /^[a-f0-9]{64}$/u;
 const CONTACT_PATTERN = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\+\d{1,3}[\s().-]*)?(?:\d[\s().-]*){9,}/u;
@@ -456,7 +457,7 @@ export async function acquireRoDraCorTrainingCorpus(options = {}) {
     const corpusXml = decodeUtf8(corpusBytes, "corpus.xml");
     const licenseText = decodeUtf8(licenseBytes, "LICENSE");
     const readme = decodeUtf8(readmeBytes, "README.md");
-    invariant(licenseText.includes("CC0 1.0 Universal") && corpusXml.includes(CC0_URI) &&
+    invariant(licenseText.includes("CC0 1.0 Universal") && corpusXml.includes(CORPUS_CC0_URI) &&
       /\bCC0\b/u.test(corpusXml), "el snapshot no acredita CC0 en su LICENSE y corpus.xml.");
     invariant(readme.includes("Features 93 Romanian-language plays") && readme.includes("from 1849 to 1944"),
       "el README del corpus cambió sus metadatos esperados.");

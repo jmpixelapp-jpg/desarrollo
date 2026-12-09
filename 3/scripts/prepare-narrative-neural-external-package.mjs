@@ -58,7 +58,7 @@ function hasDirectContactDetails(text) {
   return candidates.some(value => (value.match(/[0-9]/gu) ?? []).length >= 10);
 }
 function splitLongBlock(block, maxCodePoints = 1800) {
-  const sentences = [...block.matchAll(/[^.!?。！？]+[.!?。！？]?/gu)];
+  const sentences = [...block.matchAll(/[^.!?。！？]+[.!?。！？]*/gu)];
   const units = sentences.length ? sentences : [{ 0: block, index: 0 }];
   const result = [];
   let current = "", currentStart = 0;

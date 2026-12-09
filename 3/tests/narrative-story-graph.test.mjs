@@ -101,3 +101,32 @@ test("rejects causal edges whose cause is explicitly later than their effect", (
   const report = validateNarrativeStoryGraph(value);
   assert.ok(report.issues.some(issue => issue.code === "CAUSAL_TIME_CONTRADICTION"));
 });
+
+test("rejects event evidence cited from a different segment", () => {
+  const value = graph();
+  value.events[0].evidence = [span("s2", s2, "ella")];
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_CONTEXT_MISMATCH"));
+});
+
+test("rejects reference evidence detached from the reference's segment", () => {
+  const value = graph();
+  value.references[0].evidence = span("s1", s1, "Ana");
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_CONTEXT_MISMATCH"));
+});
+
+test("rejects relation evidence detached from both linked event segments", () => {
+  const value = graph();
+  value.segments.push({ id: "s3", text: "El cielo estaba gris.", sequenceIndex: 2 });
+  value.temporalBefore[0].evidence = span("s3", "El cielo estaba gris.", "gris");
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_CONTEXT_MISMATCH"));
+});
+
+test("rejects memory evidence outside the recall event segment", () => {
+  const value = graph();
+  value.memories[0].evidence = span("s1", s1, "Ana");
+  const report = validateNarrativeStoryGraph(value);
+  assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_CONTEXT_MISMATCH"));
+});

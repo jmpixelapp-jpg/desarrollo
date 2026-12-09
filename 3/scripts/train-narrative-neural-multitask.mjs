@@ -77,9 +77,7 @@ const tasks=["character","memory","event","dialogue","reference","temporal","cau
 const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
-const augmentedLabelExampleCount = sumCounts(countTrainingLabels(trainingForModel));
-if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples ||
-    augmentedLabelExampleCount !== trainingForModel.length) {
+if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
   throw new Error("El total de ejemplos fuente + ventanas de evidencia no coincide con el paquete de entrenamiento.");
 }
 const trainingWorks=new Set(training.map(x=>x.provenance.workId));
@@ -230,6 +228,10 @@ for(const [key,count] of Object.entries(externalTrainingLabelCounts)){
 }
 const observedTrainingLabelCounts=countTrainingLabels(training);
 const augmentedTrainingLabelCounts=countTrainingLabels(trainingForModel);
+const augmentedLabelExampleCount = sumCounts(augmentedTrainingLabelCounts);
+if (augmentedLabelExampleCount !== trainingForModel.length) {
+  throw new Error("El inventario de etiquetas no coincide con el total de ejemplos aumentados.");
+}
 const weakWindowLabelCounts=countTrainingLabels(
   trainingForModel.filter(example=>example.id.includes(":weak-window:"))
 );

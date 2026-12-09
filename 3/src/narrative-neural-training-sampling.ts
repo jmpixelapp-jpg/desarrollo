@@ -223,3 +223,79 @@ export function capNarrativeNeuralTrainingWeakNegatives(
   });
   return Object.freeze({ examples: Object.freeze(selected), report });
 }
+
+
+export interface NarrativeNeuralExternalWeakCapReport {
+  readonly method: "external-weak-label-per-task-class-capped-to-project-support-v1";
+  readonly externalTrainBefore: number;
+  readonly externalTrainAfter: number;
+  readonly externalTrainDropped: number;
+  readonly externalNonTrainPreserved: number;
+  readonly byTaskAndLabel: Readonly<Record<string, Readonly<{ referenceSupport: number; before: number; after: number }>>>;
+}
+
+export interface NarrativeNeuralExternalWeakCapResult {
+  readonly examples: readonly NarrativeNeuralExample[];
+  readonly report: NarrativeNeuralExternalWeakCapReport;
+}
+
+/**
+ * External text remains useful for language modelling, but automatically
+ * generated narrative cue labels must not swamp the project's own supervision.
+ * Cap each external train task/class at the corresponding project-original
+ * train support. Calibration and test rows are passed through unchanged.
+ */
+export function capExternalNarrativeWeakExamplesToProjectSupport(
+  externalRows: readonly NarrativeNeuralExample[],
+  projectRows: readonly NarrativeNeuralExample[]
+): NarrativeNeuralExternalWeakCapResult {
+  invariant(Array.isArray(externalRows) && Array.isArray(projectRows),
+    "Los ejemplos externos y de referencia deben ser arrays.");
+  const reference = new Map<string, number>();
+  for (const row of projectRows) {
+    if (row.provenance?.origin !== "project-original" ||
+        row.provenance.split !== "train" || row.provenance.purpose !== "training") continue;
+    const key = row.task + ":" + row.label;
+    reference.set(key, (reference.get(key) ?? 0) + 1);
+  }
+  const externalTrain = externalRows.filter(row =>
+    row.provenance?.split === "train" && row.provenance.purpose === "training");
+  const externalNonTrain = externalRows.filter(row =>
+    row.provenance?.split !== "train" || row.provenance.purpose !== "training");
+  const groups = new Map<string, NarrativeNeuralExample[]>();
+  for (const row of externalTrain) {
+    invariant(row.provenance?.origin === "external-corpus",
+      "El limitador externo solo acepta ejemplos de corpus externo en train.");
+    const key = row.task + ":" + row.label;
+    const group = groups.get(key) ?? [];
+    group.push(row);
+    groups.set(key, group);
+  }
+  const retained: NarrativeNeuralExample[] = [];
+  const report: Record<string, { referenceSupport: number; before: number; after: number }> = {};
+  for (const [key, rows] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const referenceSupport = reference.get(key) ?? 0;
+    const limit = Math.min(rows.length, referenceSupport);
+    const ranked = [...rows].sort((a, b) => {
+      const left = stableHash(key + ":" + a.language + "/" + a.variant + ":" + a.provenance.workId + ":" + a.id);
+      const right = stableHash(key + ":" + b.language + "/" + b.variant + ":" + b.provenance.workId + ":" + b.id);
+      return left - right || a.id.localeCompare(b.id);
+    });
+    retained.push(...ranked.slice(0, limit));
+    report[key] = Object.freeze({ referenceSupport, before: rows.length, after: limit });
+  }
+  const selectedIds = new Set(retained.map(row => row.id));
+  const orderedTrain = externalTrain.filter(row => selectedIds.has(row.id));
+  const examples = [...orderedTrain, ...externalNonTrain];
+  return Object.freeze({
+    examples: Object.freeze(examples),
+    report: Object.freeze({
+      method: "external-weak-label-per-task-class-capped-to-project-support-v1" as const,
+      externalTrainBefore: externalTrain.length,
+      externalTrainAfter: orderedTrain.length,
+      externalTrainDropped: externalTrain.length - orderedTrain.length,
+      externalNonTrainPreserved: externalNonTrain.length,
+      byTaskAndLabel: Object.freeze(report)
+    })
+  });
+}

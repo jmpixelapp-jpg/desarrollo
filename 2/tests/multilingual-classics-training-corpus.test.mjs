@@ -145,7 +145,7 @@ test("validates exact language/variant, source hashes, rights and train-only par
 
   const wrongTag = prepared.records.map(row => ({ ...row }));
   wrongTag[0].languageTag = "en-AU";
-  assert.throws(() => validateMultilingualClassicsTrainingRecords(wrongTag, prepared.report, catalog), /registro clásico externo inválido/u);
+  assert.throws(() => validateMultilingualClassicsTrainingRecords(wrongTag, prepared.report, catalog), /variante no exacta|registro clásico externo inválido/u);
 
   const corruptHash = prepared.records.map(row => ({ ...row }));
   corruptHash[0].textSha256 = "0".repeat(64);

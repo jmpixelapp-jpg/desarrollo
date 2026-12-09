@@ -664,3 +664,18 @@ test("uses Unicode property escapes in the deterministic fallback when Intl.Segm
   const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
 });
+
+
+test("restores DATA-77 original class priors when calibrating on enriched positive samples",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4481
+  });
+  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>example("prior-cal-"+task+"-absent-"+index,task,"class-a","calibration","prior-cal-absent-"+task+"-"+index)),
+    ...Array.from({length:2},(_,index)=>example("prior-cal-"+task+"-present-"+index,task,"class-b","calibration","prior-cal-present-"+task+"-"+index))
+  ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  const reference=train.map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  const calibrated=model.calibrateDecisionThresholds(calibration,reference);
+  assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
+  assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+});

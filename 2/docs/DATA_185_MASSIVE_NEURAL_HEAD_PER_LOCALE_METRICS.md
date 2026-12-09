@@ -39,3 +39,15 @@ El corpus preparado y los artefactos del modelo se mantienen en staging privado.
 3. Entrenar el MLP en el entorno privado y revisar F1 macro global y por locale, recall de clases minoritarias y baseline.
 4. Añadir cabezas independientes para slots/entidades/eventos solo cuando haya corpus y etiquetas compatibles; no extrapolar las etiquetas de intención a comprensión narrativa.
 5. Ampliar corpus narrativos licenciados en los idiomas deficitarios mediante manifiestos por obra, edición, jurisdicción y tag exacto; conservar datos externos separados de originales asistidos por IA.
+
+## DATA-30 — cabeza auxiliar de presencia de tipos de slot MASSIVE
+
+Se añade `scripts/train-massive-slot-presence-head.mjs`, una cabeza logística multietiqueta propia que utiliza las anotaciones de slots ya incluidas en MASSIVE 1.1. Entrena exclusivamente con la partición `train`; usa `validation` y `test` solo para evaluación. Informa micro/macro-F1 por tipo de slot, locale e idioma base, y reporta por separado etiquetas no observadas en train.
+
+**Límite funcional:** predice presencia de tipos de slot en una utterance. No localiza ni extrae el valor/span del slot y no demuestra extracción de entidades narrativas, comprensión de documentos largos ni razonamiento. El resultado MASSIVE cubre 29 locales exactos y 28 idiomas base; checo y ucraniano siguen fuera de este dataset.
+
+El modelo y el JSONL se guardan exclusivamente en `2/.private-training-corpus/massive-1.1/`; no se versiona texto, identificadores de trabajadores, juicios ni pesos en CI pública. La fuente CC BY 4.0 requiere conservar la atribución de MASSIVE en el informe y modelo privado. La adquisición se mantiene separada del inventario de escritos originales DATA-30.
+
+Comando: `npm run train:massive-slot-presence-neural-head`.
+
+**Estado:** implementación y pruebas incorporadas; entrenamiento real de esta cabeza pendiente de ejecutar en staging privado. No publicar métricas hasta ejecutar el comando sobre el JSONL preparado y comprobar procedencia/hash.

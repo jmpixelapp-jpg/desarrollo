@@ -1190,6 +1190,49 @@
       "productRuntimeIntake": false,
       "acquisitionMode": "pinned-public-codeload-archive-no-credentials",
       "importer": "scripts/prepare-multilingual-classics-training-corpus.mjs"
+    },
+    {
+      "datasetId": "rodracor",
+      "datasetUrl": "https://github.com/dracor-org/rodracor",
+      "release": "pinned-commit-2026-10-02",
+      "pinnedCommit": "973767c79485fc66d27c13cb0b87b798c6481dfc",
+      "corpusGitBlobSha1": "b44ddee4000c61e346c103c237817d68f86be50b",
+      "repositoryLicenseGitBlobSha1": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+      "repositoryAndTeiLicense": "CC0-1.0",
+      "expectedTeiDocuments": 93,
+      "perWorkUnderlyingRights": "Only TEI works with an explicit public-domain licence in sourceDesc/originalSource are admitted",
+      "exactData30Tag": "ro",
+      "use": "private supplementary generative character-language-model training only; exact xml:lang='ro' is retained as DATA-30 base tag ro; no regional tag inference",
+      "status": "pinned-train-only-source-approved-with-per-work-public-domain-gate",
+      "coverageEvidence": {
+        "candidateTeiFiles": 93,
+        "exactTargetTags": 1,
+        "targetTagsTotal": 97,
+        "representedBaseLanguages": 1,
+        "baseLanguagesTotal": 30
+      },
+      "mandatoryExclusions": [
+        "TEI files without xml:lang='ro'",
+        "TEI files whose publicationStmt does not declare CC0 1.0",
+        "TEI files whose originalSource licence does not explicitly identify public domain",
+        "files with unresolved XML entities, invalid UTF-8, missing title/author/body or less than 64 Unicode code points",
+        "possible direct email/phone contact data and exact duplicate body text"
+      ],
+      "restrictions": [
+        "download only the pinned public GitHub codeload archive; no API key or secret is required",
+        "verify the pinned corpus.xml and LICENSE Git blob SHA-1 values, CC0 repository/corpus declarations, README document count, and exact 93 TEI files before processing",
+        "retain author, title, original edition year, source title/name/URL, TEI id, original-work public-domain statement, TEI CC0 statement, digital-source licence, source-file SHA-256, text SHA-256 and archive SHA-256",
+        "repository and TEI publication licence is CC0-1.0; preserve the digital source licence for every work as a distinct provenance layer",
+        "the importer does not independently certify copyright status in every jurisdiction and excludes any original work without an explicit per-work public-domain statement",
+        "private staging only; aggregate receipt is published without source text, document IDs, source paths or per-document hashes",
+        "train-only for next-character generative model; never use for calibration, held-out evaluation, narrative supervision, or original DATA-30 corpus inventory",
+        "use exact source xml:lang='ro' only; never infer ro-RO or ro-MD"
+      ],
+      "privacy": "source text is stored only in private runner staging and deleted after training; metadata retains literary author names and historical work references",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "acquisitionMode": "pinned-public-codeload-archive-no-credentials",
+      "importer": "scripts/prepare-rodracor-training-corpus.mjs"
     }
   ],
   "storage": {

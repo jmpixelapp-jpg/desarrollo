@@ -449,3 +449,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 
 - DATA-222 — hallazgo CI: adquisición Wikisource 35 páginas / 30 idiomas completada (3.211.655 bytes privados); primer entrenamiento rechazó por discrepancia de esquema: `workLicense` está bajo `wikisource`, no en el nivel superior. Adaptador corregido para validar ubicación real y comparar campos normalizados con manifiesto; repetición de entrenamiento pendiente.
+
+
+## DATA-223 — Resultado de ablación externa (2026-12-09)
+
+- CI de entrenamiento completada: DATA-77 (457) + Tatoeba CC0 (86.954) + Wikisource (35) = 87.446 documentos train-only.
+- Comparación con mismo seed, hiperparámetros y holdout de 5.000 muestras: CE 4,17451 → 3,92408; perplejidad 65,0080 → 50,6065; exactitud siguiente carácter 16,82 % → 20,78 % (+3,96 pp).
+- Cobertura comprobada: calibración/evaluación 30 idiomas y 97 variantes; generación mecánica 30/30. No equivale a comprensión ni a validación de calidad humana.
+- El candidato de vocabulario/contexto ampliado no ganó en calibración; se conserva baseline-v0.2 como selección experimental.
+- CI: entrenamiento y contrato 2–3 aprobados. Ficha: [DATA-223](docs/DATA_223_EXTERNAL_CORPUS_CONTROLLED_ABLATION_2026-12-09.md).

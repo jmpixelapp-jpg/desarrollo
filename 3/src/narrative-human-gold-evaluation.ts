@@ -11,6 +11,18 @@ export const HUMAN_GOLD_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
 
+/** Guía operacional compartida; las anotaciones siguen siendo decisiones humanas. */
+export const HUMAN_GOLD_TASK_RUBRICS: Readonly<Record<NarrativeNeuralTask, string>> = Object.freeze({
+  character: "Identifica entidades/personajes persistentes; separa alias, homónimos y cambios de identidad con evidencia.",
+  memory: "Marca recuerdos explícitos o inferibles con evidencia; distingue evento recordado, personaje que recuerda y momento de evocación.",
+  event: "Anota sucesos con participantes y evidencia; separa acciones, estados, planes, hipótesis y sucesos negados.",
+  dialogue: "Identifica turnos de habla y cita exacta; atribuye hablante solo con evidencia y permite hablante desconocido.",
+  reference: "Resuelve pronombres, demostrativos y expresiones correferenciales a un antecedente explícito; usa uncertain si hay ambigüedad.",
+  temporal: "Anota relaciones antes/después, simultaneidad, duración y flashback según tiempo de la historia, no orden de narración.",
+  causal: "Marca causa/consecuencia solo cuando el texto sustenta relación causal; no confundir sucesión temporal con causalidad.",
+  coherence: "Evalúa continuidad global de entidades, hechos, objetivos y restricciones; registra contradicciones y evidencia en contexto."
+});
+
 export type HumanGoldSplit = "train" | "calibration" | "test";
 export type AnnotationPolarity = "present" | "absent" | "uncertain";
 
@@ -59,6 +71,11 @@ export interface HumanGoldValidationReport {
   readonly segmentCount: number;
   readonly taskCoverage: Readonly<Record<NarrativeNeuralTask, number>>;
   readonly adjudicatedDisagreements: number;
+  readonly annotatorAgreementByTask: Readonly<Record<NarrativeNeuralTask, {
+    readonly pairCount: number;
+    readonly agreements: number;
+    readonly agreementRate: number | null;
+  }>>;
 }
 
 const isText = (value: unknown): value is string =>
@@ -96,6 +113,8 @@ export function validateHumanGoldStory(
   const storySequences = new Map<string, Set<number>>();
   const taskCoverage = Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
   let adjudicatedDisagreements = 0;
+  const agreementCounts = Object.fromEntries(HUMAN_GOLD_TASKS.map(task => [task, { pairCount: 0, agreements: 0 }])) as
+    Record<NarrativeNeuralTask, { pairCount: number; agreements: number }>;
   const storyKeys = new Set<string>();
 
   if (!Array.isArray(segments) || segments.length === 0) {
@@ -133,6 +152,13 @@ export function validateHumanGoldStory(
       const final = adjudications.filter(j => j?.task === task);
       const uniqueAnnotators = new Set(independent.map(j => j.annotatorId));
       const taskPath = path + "." + task;
+      for (let left = 0; left < independent.length; left += 1) {
+        for (let right = left + 1; right < independent.length; right += 1) {
+          if (independent[left]!.annotatorId === independent[right]!.annotatorId) continue;
+          agreementCounts[task].pairCount += 1;
+          if (independent[left]!.polarity === independent[right]!.polarity) agreementCounts[task].agreements += 1;
+        }
+      }
       if (uniqueAnnotators.size !== independent.length) {
         issues.push({ code: "DUPLICATE_ANNOTATOR_JUDGMENT", path: taskPath, message: "Cada anotador solo puede emitir un juicio por tarea y segmento." });
       }
@@ -183,6 +209,14 @@ export function validateHumanGoldStory(
     storyCount: storyKeys.size,
     segmentCount: segments?.length ?? 0,
     taskCoverage: Object.freeze(taskCoverage),
-    adjudicatedDisagreements
+    adjudicatedDisagreements,
+    annotatorAgreementByTask: Object.freeze(Object.fromEntries(HUMAN_GOLD_TASKS.map(task => {
+      const counts = agreementCounts[task];
+      return [task, Object.freeze({
+        pairCount: counts.pairCount,
+        agreements: counts.agreements,
+        agreementRate: counts.pairCount > 0 ? counts.agreements / counts.pairCount : null
+      })];
+    })) as Record<NarrativeNeuralTask, { pairCount: number; agreements: number; agreementRate: number | null }>)
   });
 }

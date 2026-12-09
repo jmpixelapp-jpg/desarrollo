@@ -145,9 +145,9 @@ if (massivePreparedPath || massiveReportPath) {
     if (seenRecords.has(recordKey)) throw new Error("ID de registro MASSIVE duplicado dentro del locale.");
     seenRecords.add(recordKey);
     splitCounts[item.split] += 1;
-    localeCounts.set(item.languageTag, (localeCounts.get(item.languageTag) ?? 0) + 1);
-    languageCounts.set(item.baseLanguage, (languageCounts.get(item.baseLanguage) ?? 0) + 1);
     if (item.split === "train") {
+      localeCounts.set(item.languageTag, (localeCounts.get(item.languageTag) ?? 0) + 1);
+      languageCounts.set(item.baseLanguage, (languageCounts.get(item.baseLanguage) ?? 0) + 1);
       massiveDocuments.push({
         text: item.utterance, language: item.baseLanguage, variant: item.languageTag, split: "train",
         documentId: item.sourceRecordId, sourceId: "amazon-massive", sampleLimit: 2

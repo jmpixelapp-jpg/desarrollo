@@ -137,3 +137,33 @@ test("reports malformed null evidence spans instead of throwing", () => {
   assert.equal(report.valid, false);
   assert.ok(report.issues.some(issue => issue.code === "EVIDENCE_SPAN_INVALID"));
 });
+
+
+test("reports explicit gold coverage for every target variant, including zero-coverage locales", () => {
+  const report = validateHumanGoldStory([segment()]);
+  assert.equal(Object.keys(report.localeCoverageByVariant).length, 97);
+  assert.equal(report.localeCoverageByVariant.es.storyCount, 1);
+  assert.equal(report.localeCoverageByVariant.es.segmentCount, 1);
+  assert.equal(report.localeCoverageByVariant["pt-BR"].storyCount, 0);
+  assert.equal(report.localeCoverageByVariant["pt-BR"].taskCoverage.causal, 0);
+});
+
+test("rejects story segments that mix exact locale variants", () => {
+  const first = segment();
+  const second = { ...segment(), segmentId: "s2", sequenceIndex: 1, language: "es", variant: "es-MX" };
+  const report = validateHumanGoldStory([first, second]);
+  assert.ok(report.issues.some(issue => issue.code === "STORY_LOCALE_MISMATCH"));
+});
+
+test("rejects locale tags outside the audited 30-language 97-variant target catalog", () => {
+  const value = { ...segment(), language: "es", variant: "es-XX" };
+  const report = validateHumanGoldStory([value]);
+  assert.ok(report.issues.some(issue => issue.code === "LOCALE_NOT_IN_TARGET"));
+});
+
+test("rejects incomplete chapter sequences when evaluating complete stories", () => {
+  const first = segment();
+  const third = { ...segment(), segmentId: "s3", sequenceIndex: 2 };
+  const report = validateHumanGoldStory([first, third]);
+  assert.ok(report.issues.some(issue => issue.code === "STORY_SEQUENCE_INCOMPLETE"));
+});

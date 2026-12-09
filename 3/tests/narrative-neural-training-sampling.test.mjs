@@ -15,7 +15,9 @@ function example({id,task="memory",label,language="en",variant="en-US",workId=id
 
 test("retains every positive and caps combined weak negatives at 3:1 per task",()=>{
   const rows=[];
-  for(let i=0;i<3;i++)rows.push(example({id:"positive-"+i,label:"signal-present"}));
+  rows.push(example({id:"positive-en-0",label:"signal-present",language:"en",variant:"en-US"}));
+  rows.push(example({id:"positive-en-1",label:"signal-present",language:"en",variant:"en-US"}));
+  rows.push(example({id:"positive-es-0",label:"signal-present",language:"es",variant:"es-ES"}));
   for(let i=0;i<40;i++)rows.push(example({
     id:"negative-"+i,label:"signal-absent",
     language:i%5===0?"es":"en",
@@ -33,8 +35,8 @@ test("retains every positive and caps combined weak negatives at 3:1 per task",(
 
 test("round-robins negatives over locale pairs and works before taking second rows",()=>{
   const rows=[];
-  for(let i=0;i<4;i++)rows.push(example({id:"p-"+i,label:"signal-present"}));
   for(const [language,variant] of [["en","en-US"],["es","es-ES"],["fr","fr-FR"],["de","de-DE"]]){
+    rows.push(example({id:"p-"+language,label:"signal-present",language,variant}));
     for(let work=0;work<4;work++)for(let i=0;i<4;i++)rows.push(example({
       id:language+"-"+work+"-"+i,label:"signal-absent",language,variant,
       workId:language+"-work-"+work
@@ -178,4 +180,19 @@ test("excludes heuristic external labels from semantic heads unless explicitly o
   assert.equal(result.report.externalTrainDropped,1);
   assert.equal(result.report.externalNonTrainPreserved,1);
   assert.deepEqual(result.examples.map(row=>row.id),["external-test"]);
+});
+
+test("drops weak negatives from an exact locale with no positive support",()=>{
+  const rows=[
+    example({id:"en-positive",label:"signal-present",language:"en",variant:"en-US"}),
+    example({id:"en-negative-1",label:"signal-absent",language:"en",variant:"en-US"}),
+    example({id:"en-negative-2",label:"signal-absent",language:"en",variant:"en-US"}),
+    example({id:"es-negative-1",label:"signal-absent",language:"es",variant:"es-ES"}),
+    example({id:"es-negative-2",label:"signal-absent",language:"es",variant:"es-ES"})
+  ];
+  const result=capNarrativeNeuralTrainingWeakNegatives(rows,3);
+  assert.deepEqual(result.examples.map(row=>row.id),["en-positive","en-negative-1","en-negative-2"]);
+  assert.equal(result.report.byTaskAndLocale["memory:es/es-ES"].after.absent,0);
+  assert.equal(result.report.byTaskAndLocale["memory:es/es-ES"].negativesDropped,2);
+  assert.equal(result.report.byTaskAndLocale["memory:en/en-US"].after.present,1);
 });

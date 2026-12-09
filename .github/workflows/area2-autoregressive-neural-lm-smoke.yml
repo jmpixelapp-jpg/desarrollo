@@ -115,13 +115,51 @@ jobs:
             sourceArchiveSha256: report.sourceArchiveSha256
           }));
           NODE
-      - name: Train four autoregressive candidates on DATA-77 plus Tatoeba CC0 and MASSIVE
+      - name: Test Wikisource revision pins and the private training adapter
+        run: node --test 2/tests/run-wikisource-pinned-public-seed.test.mjs 2/tests/wikisource-neural-training-adapter.test.mjs
+      - name: Acquire 35 pinned public-domain Wikisource works for train-only use
+        run: |
+          node 2/scripts/run-wikisource-pinned-public-seed.mjs \
+            --manifest 2/data/source-corpus-intake/wikisource-data30-training-manifest-2026-12-09.json \
+            --report "$RUNNER_TEMP/wikisource-report.json"
+          REPORT_PATH="$RUNNER_TEMP/wikisource-report.json" \
+          PREPARED_PATH="$GITHUB_WORKSPACE/2/.private-training-corpus/wikimedia-wikisource/2026-12-09-data30-wikisource-35-pages/prepared-training.jsonl" \
+          node --input-type=module <<'NODE'
+          import { readFile, stat } from "node:fs/promises";
+          const manifest = JSON.parse(await readFile("2/data/source-corpus-intake/wikisource-data30-training-manifest-2026-12-09.json", "utf8"));
+          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          const prepared = await stat(process.env.PREPARED_PATH);
+          const languages = new Set(manifest.pages.map(page => page.baseLanguage));
+          if (manifest.pages.length !== 35 || languages.size !== 30 ||
+              report.datasetId !== "wikimedia-wikisource" ||
+              report.datasetVersion !== manifest.datasetVersion ||
+              report.pagesPrepared !== 35 || report.languageCount !== 30 ||
+              report.completeBaseLanguageCoverage !== true ||
+              report.privacy?.sourceTextIncluded !== false ||
+              report.privacy?.individualDocumentIdsIncluded !== false ||
+              report.privacy?.individualHashesIncluded !== false ||
+              report.gates?.data30InventoryEffect !== "none" || prepared.size <= 0) {
+            throw new Error("Pinned Wikisource acquisition, 30-language coverage or privacy receipt failed.");
+          }
+          console.log(JSON.stringify({
+            datasetVersion: report.datasetVersion,
+            pagesPrepared: report.pagesPrepared,
+            languageCount: report.languageCount,
+            byLanguage: report.byLanguage,
+            licenseCounts: report.licenseCounts,
+            privatePreparedBytes: prepared.size,
+            rightsAssurance: manifest.reviewAssurance
+          }));
+          NODE
+      - name: Train four autoregressive candidates on DATA-77 plus Tatoeba CC0, MASSIVE and Wikisource
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
           COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
           COMPRENSION30_MASSIVE_PREPARED: ${{ runner.temp }}/area2-massive-private/prepared-intent-slot-training.jsonl
           COMPRENSION30_MASSIVE_REPORT: ${{ runner.temp }}/area2-massive-private/massive-1.1-acquisition-report.json
+          COMPRENSION30_WIKISOURCE_PREPARED: ${{ github.workspace }}/2/.private-training-corpus/wikimedia-wikisource/2026-12-09-data30-wikisource-35-pages/prepared-training.jsonl
+          COMPRENSION30_WIKISOURCE_REPORT: ${{ runner.temp }}/wikisource-report.json
         run: |
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
@@ -188,6 +226,19 @@ jobs:
               sourcedSampleTotal !== report.trainingSamples) {
             throw new Error("The selected neural training samples must contain project, Tatoeba and MASSIVE sources.");
           }
+          if (report.wikisourceTrainingDocuments !== 35 || report.wikisourceLanguageCount !== 30 ||
+              !/^[a-f0-9]{64}$/u.test(report.wikisourcePreparedSha256 ?? "") ||
+              report.wikisourceAttributions?.length !== 35 ||
+              report.wikisourceAttributionRequiredDocuments !== 35 ||
+              report.wikisourceSourceTextPublished !== false ||
+              Object.values(report.wikisourceLicenseCounts ?? {}).reduce((sum, count) => sum + count, 0) !== 35) {
+            throw new Error("The selected model must consume the 35 pinned Wikisource pages and retain CC attribution metadata.");
+          }
+          if (!Number.isSafeInteger(report.trainingSamplesBySource?.["wikimedia-wikisource"]) ||
+              report.trainingSamplesBySource["wikimedia-wikisource"] <= 0 ||
+              report.trainingDocumentsBySource?.["wikimedia-wikisource"] !== 35) {
+            throw new Error("The model must consume actual Wikisource samples, not only acquire the source.");
+          }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
             throw new Error("An experimental DATA-30 run cannot claim human gold, production readiness or raw-text publication.");
           }
@@ -200,6 +251,11 @@ jobs:
             tatoebaTrainingDocumentsByLanguage: report.tatoebaTrainingDocumentsByLanguage,
             tatoebaLicense: report.tatoebaLicense,
             massiveTrainingDocuments: report.massiveTrainingDocuments,
+            wikisourceTrainingDocuments: report.wikisourceTrainingDocuments,
+            wikisourceTrainingDocumentsByLanguage: report.wikisourceTrainingDocumentsByLanguage,
+            wikisourceLicenseCounts: report.wikisourceLicenseCounts,
+            wikisourceAttributionRequiredDocuments: report.wikisourceAttributionRequiredDocuments,
+            wikisourcePreparedSha256: report.wikisourcePreparedSha256,
             massiveSourceTrainingDocuments: report.massiveSourceTrainingDocuments,
             massiveShortDocumentsExcluded: report.massiveShortDocumentsExcluded,
             massiveTrainingLocaleTags: report.massiveTrainingLocaleTags,
@@ -224,3 +280,5 @@ jobs:
           rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           rm -rf "$RUNNER_TEMP/area2-tatoeba-private"
           rm -rf "$RUNNER_TEMP/area2-massive-private"
+          rm -rf "$GITHUB_WORKSPACE/2/.private-training-corpus/wikimedia-wikisource"
+          rm -f "$RUNNER_TEMP/wikisource-report.json"

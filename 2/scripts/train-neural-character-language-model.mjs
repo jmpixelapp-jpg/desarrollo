@@ -8,6 +8,7 @@ import {
 } from "../../3/dist/index.js";
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
+import { prepareWikisourceNeuralTrainingDocuments } from "./prepare-wikisource-neural-training-documents.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -197,7 +198,34 @@ if (externalPackagePath) {
     });
   }
 }
-const candidateTrainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...massiveDocuments, ...externalDocuments];
+
+let wikisourceDocuments = [];
+let wikisourceMetadata = null;
+const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
+const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
+if (wikisourcePreparedPath || wikisourceReportPath) {
+  if (!wikisourcePreparedPath || !wikisourceReportPath) {
+    throw new Error("Wikisource requiere el JSONL preparado y su recibo agregado.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikisourceReportPath, root);
+  const manifestPath = join(root, "2/data/source-corpus-intake/wikisource-data30-training-manifest-2026-12-09.json");
+  const [preparedText, reportText, manifestText] = await Promise.all([
+    readFile(preparedPath, "utf8"), readFile(reportPath, "utf8"), readFile(manifestPath, "utf8")
+  ]);
+  const adapted = prepareWikisourceNeuralTrainingDocuments({
+    rows: parseJsonl(preparedText, "Wikisource preparado"),
+    report: JSON.parse(reportText),
+    manifest: JSON.parse(manifestText),
+    targetVariantsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE,
+    preparedFileSha256: sha256(preparedText)
+  });
+  wikisourceDocuments = adapted.documents;
+  wikisourceMetadata = adapted.metadata;
+}
+const candidateTrainingDocuments = [
+  ...ownedTraining, ...tatoebaDocuments, ...massiveDocuments, ...externalDocuments, ...wikisourceDocuments
+];
 const shortDocumentFilter = filterNeuralCharacterLanguageModelDocuments(candidateTrainingDocuments);
 const trainingDocuments = [...shortDocumentFilter.documents];
 if (trainingDocuments.length < 100) {
@@ -339,9 +367,19 @@ const report = {
   massiveLicense: massiveMetadata?.license ?? null,
   massiveSourceArchiveSha256: massiveMetadata?.sourceArchiveSha256 ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  wikisourceTrainingDocuments: wikisourceDocuments.length,
+  wikisourceTrainingDocumentsByLanguage: wikisourceMetadata?.documentsByLanguage ?? {},
+  wikisourceLanguageCount: wikisourceMetadata?.languageCount ?? 0,
+  wikisourceLicenseCounts: wikisourceMetadata?.licenseCounts ?? {},
+  wikisourceAttributionRequiredDocuments: wikisourceMetadata?.attributionRequiredDocuments ?? 0,
+  wikisourceAttributions: wikisourceMetadata?.attributions ?? [],
+  wikisourceDatasetVersion: wikisourceMetadata?.datasetVersion ?? null,
+  wikisourcePreparedSha256: wikisourceMetadata?.preparedFileSha256 ?? null,
+  wikisourceRightsAssurance: wikisourceMetadata?.rightsAssurance ?? null,
+  wikisourceSourceTextPublished: wikisourceMetadata?.sourceTextPublished ?? false,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(massiveDocuments.length > 0 ? ["amazon-massive"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(massiveDocuments.length > 0 ? ["amazon-massive"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(massiveDocuments.length > 0 ? ["amazon-massive"] : []), ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
+  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(massiveDocuments.length > 0 ? ["amazon-massive"] : []), ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

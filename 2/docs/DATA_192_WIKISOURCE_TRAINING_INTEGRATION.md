@@ -1,0 +1,30 @@
+# DATA-192 — Wikisource multilingüe en entrenamiento DATA-30
+
+**Fecha:** 2026-12-09  
+**Área:** 2 — DATA-30  
+**Estado:** integración de adquisición, adaptador y validaciones añadida; entrenamiento CI pendiente.
+
+## Fuente y selección
+
+Se incorpora el manifiesto wikisource-data30-training-manifest-2026-12-09.json, con 35 páginas de Wikisource fijadas por edición, pageId y revisionId. Las obras son de dominio público; las transcripciones admitidas llevan CC BY-SA 3.0 o CC BY-SA 4.0 y requieren atribución. El manifiesto contiene revisión asistida por IA por obra y jurisdicción, con evidencia y pines exactos.
+
+La página hebrea אל הציפור se excluyó porque una ejecución anterior detectó que no alcanzaba el mínimo de 120 puntos de código útiles. La cobertura del hebreo permanece mediante la segunda obra. El manifiesto resultante conserva 35 páginas y los 30 idiomas base, incluidos japonés, chino y tailandés.
+
+## Uso en el entrenamiento
+
+- Descarga únicamente las revisiones exactas declaradas en el manifiesto.
+- Valida metadata MediaWiki, licencia, pageId, revisionId, título, idioma y derechos antes de extraer texto.
+- El adaptador vuelve a validar el recibo, cada pin, hash de texto, licencia, evidencia de obra, revisión de derechos y atribución.
+- Los 35 documentos se incorporan como train únicamente, con sourceId=wikimedia-wikisource y un máximo de 96 posiciones de muestreo por página.
+- El informe registra páginas por idioma, conteos de licencia, hash del preparado y atribución por autor/obra/URL/licencia.
+- El texto queda en almacenamiento privado temporal y se elimina al finalizar el workflow.
+
+## Licencias y límites
+
+Las transcripciones CC BY-SA requieren atribución; esa metadata se conserva en el informe. La revisión de derechos es asistida por IA y se declara explícitamente que no equivale a revisión humana independiente ni certificación legal. La fuente no modifica el corpus original de DATA-30 ni entra al runtime del producto.
+
+La fuente aporta tags base, no las 97 variantes regionales. No se debe contabilizar como cobertura de variantes no presentes. La incorporación al entrenamiento no demuestra comprensión narrativa, razonamiento ni preparación para producción.
+
+## Validación
+
+La suite dedicada verifica pins, hashes, licencias, atribución y privacidad. El workflow DATA-30 adquiere la fuente, exige 35 páginas y 30 idiomas, confirma que la fuente aporta muestras reales al modelo y elimina el texto privado al terminar. La mejora de métricas se determinará con la evaluación retenida; no se presume.

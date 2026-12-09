@@ -284,6 +284,10 @@ El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activa
 
 Se corrigió el límite rígido de vocabulario del LM, que bloqueaba configuraciones superiores a 4.096 tokens pese a la necesidad de representar escrituras CJK. El límite ahora es 16.384; se añadió un candidato de 8.192 tokens, contexto 16 y pruebas de regresión para inventarios CJK amplios. La comparación de cuatro candidatos y el CI de la nueva regresión están pendientes; no se presume mejora hasta disponer de métricas. Ficha: [DATA-188](docs/DATA_188_CJK_VOCABULARY_EXPANSION.md).
 
+## Incremento DATA-192 — Wikisource multilingüe en entrenamiento real (2026-12-09)
+
+Se incorporó una adquisición privada y temporal de 35 páginas Wikisource fijadas por pageId/revisionId, con obras de dominio público y transcripciones CC BY-SA 3.0/4.0 revisadas por obra con evidencia asistida por IA. Aporta textos largos a 30 idiomas base, incluidos japonés, chino y tailandés. La página hebrea que no alcanzó el mínimo de 120 puntos de código se excluyó; la cobertura hebrea se conserva con otra obra. No se afirma cobertura de 97 variantes con esta fuente. El adaptador valida pins, hashes, licencia, atribución, privacidad y separación train-only. Se conserva la atribución por obra en el informe, sin publicar texto fuente. La revisión es asistida por IA, no revisión humana independiente ni certificación legal. Ficha: [DATA-192](docs/DATA_192_WIKISOURCE_TRAINING_INTEGRATION.md).
+
 ## Incremento DATA-187 — entrenamiento autoregresivo multifuente (2026-12-09)
 
 El LM autoregresivo ahora recibe datos train-only de Tatoeba CC0 y MASSIVE 1.1 CC BY 4.0, además del corpus original. El muestreo se equilibra por locale exacto y fuente; el informe verifica muestras realmente consumidas por cada fuente. Se compararon tres candidatos y se seleccionó el modelo de contexto largo con 24.000 muestras. Evaluación experimental retenida: perplexity 52,09 y exactitud de siguiente carácter 16,66 %; sigue sin ser apto para producción y conserva déficits en japonés, chino y tailandés. Ficha: [DATA-187](docs/DATA_187_AUTHORIZED_CORPUS_AUTOREGRESSIVE_TRAINING.md).

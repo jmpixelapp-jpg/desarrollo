@@ -76,14 +76,28 @@ npm run test:multilingual-classics-training-corpus --prefix 2
 npm run prepare:multilingual-classics-training-corpus --prefix 2
 ```
 
-## Estado de ejecución
+## Estado de ejecución y evidencia CI (2026-12-09)
 
-En este commit se ha añadido el importador, la suite de pruebas, la integración opcional del entrenador, el registro de fuentes y este documento. **La descarga real de este corpus, el número final de documentos aceptados y el nuevo entrenamiento todavía deben confirmarse mediante GitHub Actions.** No se atribuyen todavía ejemplos ni métricas de este corpus al modelo.
+**Ejecución completada con éxito:** GitHub Actions run [48431748082](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48431748082), commit `e7504eae795880e526ea9bba5be033139a7cc22e`.
+
+- La compilación de los contratos de Folder 3 pasó.
+- Las seis pruebas de `multilingual-classics-training-corpus.test.mjs` pasaron.
+- La adquisición del archivo público fijado pasó; SHA-256 del archivo: `ff7a779d0a4dbd9cdb41208556ff28887bacc94eec3b4d19635d629ee6c63819`.
+- Se prepararon y validaron 95 de 97 registros candidatos del manifiesto. Se excluyeron exactamente una obra marcada `noisy` y la obra coreana retirada por upstream.
+- Los 95 registros admitidos se incorporaron al entrenamiento generativo, sin duplicados frente a las fuentes ya cargadas en esa ejecución.
+- Cobertura exacta acreditada para esta fuente: 27 idiomas base y 35 de 97 tags objetivo. No cubre los tres idiomas base indonesio, rumano y danés, ni los otros 62 tags regionales/base.
+- Corpus usado por el modelo en esa ejecución: 552 documentos de entrenamiento, compuestos por 457 documentos originales del proyecto y 95 documentos de esta fuente.
+- La fuente clásica aportó 15.361.272 puntos de código Unicode; el manifiesto upstream cuenta palabras mediante espacios, por lo que la métrica de puntos de código es la señal más comparable entre escrituras.
+- DATA-77 mantuvo 187 documentos de calibración y 1.296 documentos de test; ambos conjuntos conservaron 97 pares idioma/tag. La fuente clásica no se usó para calibración, selección de hiperparámetros ni test.
+- Se entrenaron y compararon dos candidatos; el seleccionado se eligió únicamente por calibración. En test retenido: 5.000 muestras, cross-entropy 4,0156, perplexity 55,45 y exactitud del siguiente carácter 19,04 %. Media macro de exactitud: 18,36 % por idioma base y 20,10 % por tag.
+- La comprobación técnica generó texto nuevo para los 30 idiomas base. No es una prueba de comprensión semántica ni de razonamiento.
+- El informe indicó `humanGold: false`, `productionEligible: false` y `rawTextPublished: false`. El staging privado del runner se eliminó.
+
+La ejecución demuestra adquisición, preparación e incorporación al entrenamiento, además de evaluación autoregresiva retenida. **No demuestra comprensión, razonamiento, fluidez lingüística ni validación humana/native-speaker.** Tampoco convierte las 35 etiquetas de la fuente en 35 variantes lingüísticas expertamente verificadas.
 
 ## Próximos pasos verificables
 
-1. Ejecutar la suite de pruebas y corregir cualquier error del importador.
-2. Ejecutar en runner aislado la descarga completa y validar tamaño, SHA-1 del manifiesto, SHA-256 del archivo, cobertura efectiva y privacidad.
-3. Entrenar el modelo con este paquete únicamente en `train`, manteniendo intactos calibración y test; comparar métricas por idioma y tag con la ejecución anterior.
-4. Priorizar fuentes complementarias para los 62 tags aún ausentes y los tres idiomas base sin obras en este snapshot: indonesio, rumano y danés.
-5. No declarar comprensión, razonamiento ni fluidez por obtener generación de caracteres o menor pérdida autoregresiva; esos resultados requieren evaluaciones diseñadas para esas capacidades y gold independiente.
+1. Comparar estos resultados con la ejecución anterior sin esta fuente, usando el mismo test DATA-77 sin alterarlo; no asumir que más datos mejoran automáticamente la métrica.
+2. Buscar corpus suplementarios con evidencia exacta para los 62 tags no cubiertos y los tres idiomas base que faltan en esta fuente, especialmente indonesio, rumano y danés.
+3. Ampliar la cantidad de texto por variante: una etiqueta con una obra o un fragmento corto no equivale a cobertura suficiente.
+4. Mantener separadas las evaluaciones de generación de caracteres, calidad lingüística, comprensión, razonamiento y conocimiento; las últimas requieren conjuntos de evaluación específicos y gold independiente.

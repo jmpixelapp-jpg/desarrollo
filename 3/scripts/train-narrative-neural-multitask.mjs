@@ -208,25 +208,43 @@ const externalTrainingLabelCounts=countTrainingLabels(
   externalExamples.filter(example=>example.provenance.origin==="external-corpus"&&
     example.provenance.split==="train")
 );
-const expectedTrainingLabelCounts={...projectOriginalTrainingLabelCounts};
+const expectedSourceTrainingLabelCounts={...projectOriginalTrainingLabelCounts};
 for(const [key,count] of Object.entries(externalTrainingLabelCounts)){
-  expectedTrainingLabelCounts[key]=(expectedTrainingLabelCounts[key]??0)+count;
+  expectedSourceTrainingLabelCounts[key]=(expectedSourceTrainingLabelCounts[key]??0)+count;
 }
 const observedTrainingLabelCounts=countTrainingLabels(training);
-const labelKeys=new Set([
-  ...Object.keys(expectedTrainingLabelCounts),
-  ...Object.keys(observedTrainingLabelCounts),
-  ...Object.keys(model.training.labelCounts)
+const augmentedTrainingLabelCounts=countTrainingLabels(trainingForModel);
+const weakWindowLabelCounts=countTrainingLabels(
+  trainingForModel.filter(example=>example.id.includes(":weak-window:"))
+);
+const sourceLabelKeys=new Set([
+  ...Object.keys(expectedSourceTrainingLabelCounts),
+  ...Object.keys(observedTrainingLabelCounts)
 ]);
-for(const key of labelKeys){
-  const expected=expectedTrainingLabelCounts[key]??0;
+for(const key of sourceLabelKeys){
+  const expected=expectedSourceTrainingLabelCounts[key]??0;
   const observed=observedTrainingLabelCounts[key]??0;
-  const consumed=model.training.labelCounts[key]??0;
-  if(expected!==observed||expected!==consumed){
-    throw new Error("Discrepancia de etiquetas train por tarea/clase en "+key+
-      ": esperado="+expected+", split="+observed+", motor="+consumed+
+  if(expected!==observed){
+    throw new Error("Discrepancia de etiquetas fuente train por tarea/clase en "+key+
+      ": esperado="+expected+", split="+observed+
       ". No se publica un checkpoint con ejemplos externos omitidos o reclasificados.");
   }
+}
+const consumedLabelKeys=new Set([
+  ...Object.keys(augmentedTrainingLabelCounts),
+  ...Object.keys(model.training.labelCounts)
+]);
+for(const key of consumedLabelKeys){
+  const augmented=augmentedTrainingLabelCounts[key]??0;
+  const consumed=model.training.labelCounts[key]??0;
+  if(augmented!==consumed){
+    throw new Error("Discrepancia entre ejemplos aumentados y motor por tarea/clase en "+key+
+      ": ventanas="+augmented+", motor="+consumed+
+      ". No se publica un checkpoint con ejemplos omitidos o reclasificados.");
+  }
+}
+if(weakEvidenceAugmentation.addedExamples!==Object.values(weakWindowLabelCounts).reduce((sum,count)=>sum+count,0)){
+  throw new Error("El total de ventanas de evidencia no coincide con el inventario por tarea/clase.");
 }
 const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
@@ -270,7 +288,7 @@ const report={
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalTrainingExamplesByTaskAndLabel:externalTrainingLabelCounts,
   projectOriginalTrainingExamplesByTaskAndLabel:projectOriginalTrainingLabelCounts,
-  trainingExamplesByTaskAndLabel:observedTrainingLabelCounts,
+  trainingExamplesByTaskAndLabel:observedTrainingLabelCounts,\n  augmentedTrainingExamplesByTaskAndLabel:augmentedTrainingLabelCounts,\n  weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,\n  weakEvidenceWindowsByTaskAndLabel:weakWindowLabelCounts,
   externalExamplesByTaskAndLabel:externalExamples.reduce((counts,x)=>{
     const key=x.task+":"+x.label;
     counts[key]=(counts[key]??0)+1;

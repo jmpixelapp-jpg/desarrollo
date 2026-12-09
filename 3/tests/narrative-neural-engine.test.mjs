@@ -89,6 +89,18 @@ test("reports abstention, selective accuracy and per-task exact-variant evaluati
   assert.equal(raw.coverage, 1);
   assert.equal(raw.abstentionRate, 0);
   assert.equal(raw.byTask.character.examples, 3);
+  assert.equal(raw.byTask.character.byLabel["character-centered"].support, 2);
+  assert.equal(raw.byTask.character.byLabel["event-centered"].support, 1);
+  assert.equal(raw.byTask.character.byLabel["character-centered"].predicted +
+    raw.byTask.character.byLabel["event-centered"].predicted, 3);
+  for (const metric of [raw, raw.byTask.character]) {
+    assert.ok(metric.macroF1 >= 0 && metric.macroF1 <= 1);
+    for (const label of Object.values(metric.byLabel)) {
+      assert.ok(label.precision >= 0 && label.precision <= 1);
+      assert.ok(label.recall >= 0 && label.recall <= 1);
+      assert.ok(label.f1 >= 0 && label.f1 <= 1);
+    }
+  }
   assert.equal(raw.byLanguageVariant["es/es-ES"].examples, 2);
   assert.equal(raw.byLanguageVariant["es/es-MX"].examples, 1);
   const esEsKey = JSON.stringify(["character", "es", "es-ES"]);

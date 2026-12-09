@@ -425,3 +425,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El workflow de modelo autoregresivo ahora adquiere y valida el snapshot Tatoeba CC0 fijado y lo incorpora realmente a train junto a DATA-77.
 - 86.954 frases CC0-1.0 / 20 idiomas, con hash y metadatos verificados; no entran a calibration/test ni al corpus propio.
 - La ejecución CI y las métricas comparativas siguen pendientes. Ficha: [DATA-221](docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md).
+
+
+## DATA-221 — entrenamiento autoregresivo con Tatoeba CC0 (2026-12-09)
+
+- CI ejecutó entrenamiento con 87.411 documentos: 457 escritos propios DATA-77 + 86.954 frases Tatoeba CC0 en 20 idiomas.
+- Tatoeba se utilizó solo en train; calibration y test permanecieron propios y separados.
+- Holdout: cross-entropy 4,17535; perplexity 65,0624; exactitud 16,70 %. No mejora frente al smoke anterior DATA-77-only; falta comparación controlada.
+- Detectada y corregida la limpieza incompleta del staging externo; nueva CI pendiente.
+- Ficha: docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md.

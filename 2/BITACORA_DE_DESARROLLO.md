@@ -4011,3 +4011,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El feed Tatoeba se usa exclusivamente como train; calibration/test permanecen separados y basados en DATA-77.
 - Staging privado, checkpoint e informes temporales se eliminan al final. No se publica texto fuente.
 - Ficha: [DATA-221](docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md). CI pendiente.
+
+
+## 2026-12-09 — DATA-221: resultados del entrenamiento con Tatoeba CC0 y corrección de limpieza
+
+- Ejecución CI 48283144413 descargó y verificó 86.954 frases Tatoeba CC0-1.0 (20 idiomas; SHA-256 fijado) y las incorporó a train junto a 457 documentos propios DATA-77: 87.411 documentos de entrenamiento.
+- Calibration/test permanecieron separados y basados en DATA-77. Holdout 5.000 muestras: cross-entropy 4,17535; perplexity 65,0624; exactitud siguiente carácter 16,70 %; 152 targets desconocidos.
+- No se observa mejora contra smoke DATA-77-only (CE 4,16280; PPL 64,2510; exactitud 16,70 %); comparación no causal porque el selector eligió candidatos distintos.
+- Auditoría del log detectó que el cleanup omitía el staging Tatoeba. Se corrigió para borrar tanto staging como checkpoint incluso en fallos. La repetición CI queda pendiente.
+- Ficha: docs/DATA_221_TATOEBA_CC0_AUTOREGRESSIVE_TRAINING_2026-12-09.md.

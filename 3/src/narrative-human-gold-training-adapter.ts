@@ -17,6 +17,8 @@ export interface HumanGoldTrainingAttestation {
   readonly rightsHolder: string;
   readonly licenseId: string;
   readonly trainingPermission: true;
+  readonly rightsVerified: true;
+  readonly rightsEvidenceUrl: string;
   readonly evidenceReference: string;
 }
 
@@ -59,7 +61,9 @@ export function buildHumanGoldNarrativeExamples(
   const rights = input.rights;
   if (!isNonEmpty(rights.datasetId) || !isNonEmpty(rights.release) ||
       !isNonEmpty(rights.rightsHolder) || !isNonEmpty(rights.licenseId) ||
-      rights.trainingPermission !== true || !isNonEmpty(rights.evidenceReference)) {
+      rights.trainingPermission !== true || rights.rightsVerified !== true ||
+      !isNonEmpty(rights.rightsEvidenceUrl) || !/^https:\/\//u.test(rights.rightsEvidenceUrl) ||
+      !isNonEmpty(rights.evidenceReference)) {
     throw new TypeError("El paquete human-gold requiere titular, licencia y autorización de entrenamiento con evidencia.");
   }
   const validation = validateHumanGoldStory(input.segments);
@@ -107,7 +111,8 @@ export function buildHumanGoldNarrativeExamples(
           workId: segment.workId,
           release: rights.release,
           licenseId: rights.licenseId,
-          rightsVerified: false,
+          rightsVerified: true,
+          rightsEvidenceUrl: rights.rightsEvidenceUrl,
           purpose,
           split
         })
@@ -127,6 +132,7 @@ export function buildHumanGoldNarrativeExamples(
       rightsHolder: rights.rightsHolder,
       licenseId: rights.licenseId,
       evidenceReference: rights.evidenceReference,
+      rightsEvidenceUrl: rights.rightsEvidenceUrl,
       segmentCount: validation.segmentCount,
       storyCount: validation.storyCount,
       examplesBySplit: Object.freeze(examplesBySplit),

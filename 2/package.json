@@ -80,7 +80,9 @@
     "report:neural-training-gaps": "node scripts/report-neural-training-gaps.mjs",
     "audit:neural-run-evidence": "node scripts/audit-neural-run-evidence.mjs",
     "prepare:multilingual-classics-training-corpus": "node scripts/prepare-multilingual-classics-training-corpus.mjs",
-    "test:multilingual-classics-training-corpus": "node --test tests/multilingual-classics-training-corpus.test.mjs"
+    "test:multilingual-classics-training-corpus": "node --test tests/multilingual-classics-training-corpus.test.mjs",
+    "prepare:rodracor-training-corpus": "node scripts/prepare-rodracor-training-corpus.mjs",
+    "test:rodracor-training-corpus": "node --test tests/rodracor-training-corpus.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

@@ -35,6 +35,34 @@ function validateDocuments(documents, split) {
   }
 }
 function codepoints(text) { return Array.from(text.normalize("NFC")); }
+
+/**
+ * Keep the autoregressive trainer's documented four-code-point minimum
+ * without aborting a mixed-source run when an otherwise rights-valid source
+ * contains a short fragment. Malformed records are deliberately passed through
+ * so validateDocuments still rejects them instead of silently dropping them.
+ */
+export function filterNeuralCharacterLanguageModelDocuments(documents) {
+  assert(Array.isArray(documents) && documents.length > 0,
+    "Se requieren documentos para filtrar el modelo de caracteres.");
+  const accepted = [];
+  const excludedBySource = {};
+  for (const document of documents) {
+    if (document && typeof document.text === "string" &&
+        codepoints(document.text.trim()).length < 4) {
+      const source = typeof document.sourceId === "string" && document.sourceId.trim()
+        ? document.sourceId : "unspecified";
+      excludedBySource[source] = (excludedBySource[source] ?? 0) + 1;
+    } else {
+      accepted.push(document);
+    }
+  }
+  return Object.freeze({
+    documents: Object.freeze(accepted),
+    excludedDocuments: Object.values(excludedBySource).reduce((sum, count) => sum + count, 0),
+    excludedBySource: Object.freeze(excludedBySource)
+  });
+}
 function buildVocabulary(documents, maximum) {
   const counts = new Map();
   const countsByLanguage = new Map();

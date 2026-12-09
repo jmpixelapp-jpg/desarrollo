@@ -191,10 +191,10 @@ jobs:
               report.motDatasetVersion !== "v1.11" || report.motReleaseId !== 217453338 ||
               report.motCollectionLicense !== "CC-BY-4.0" ||
               Object.keys(report.motByLanguage ?? {}).length !== 8 ||
-              Object.values(report.motByLanguage ?? {}).some(count => count !== 96) ||
+              Object.values(report.motByLanguage ?? {}).some(count => count !== 96) ||\n              report.motArchiveReceipts?.length !== 8 ||\n              report.motArchiveReceipts.some(item => !/^[a-f0-9]{64}$/u.test(item.archiveSha256)) ||
               report.externalSources?.includes("multilingual-open-text") !== true ||
               report.trainingDocuments !== report.projectOriginalTrainingDocuments + 86954 + 35 + 768) {
-            throw new Error("Tatoeba and Wikisource must be included in train only with verified provenance.");
+            throw new Error("Tatoeba, Wikisource and MOT must be included in train only with verified provenance.");
           }
           if (!report.controlledComparison?.sameSeed || !report.controlledComparison?.sameHeldOut ||
               report.controlledComparison?.baseline?.trainingDocuments !== report.projectOriginalTrainingDocuments ||
@@ -218,7 +218,7 @@ jobs:
             wikisourceLanguageCount: report.wikisourceLanguageCount,
             motTrainingDocuments: report.motTrainingDocuments,
             motLanguageCount: report.motLanguageCount,
-            motByLanguage: report.motByLanguage,
+            motByLanguage: report.motByLanguage,\n            motArchiveReceipts: report.motArchiveReceipts,
             wikisourceLicenseCounts: report.wikisourceLicenseCounts,
             externalSources: report.externalSources,
             calibrationDocuments: report.calibrationDocuments,

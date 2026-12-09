@@ -322,7 +322,7 @@ jobs:
               libriVoxDocuments > (report.libriVoxIndonesiaPreparedDocuments ?? 0) ||
               (libriVoxDocuments > 0 && (
                 report.libriVoxIndonesiaDatasetVersion !== "1.0.0" ||
-                report.libriVoxIndonesiaSourceCommit !== "a030062" ||
+                report.libriVoxIndonesiaSourceCommit !== "5e44009" ||
                 report.libriVoxIndonesiaContentLicense !== "CC0-1.0" ||
                 report.libriVoxIndonesiaRepresentedBaseLanguageCount !== 1 ||
                 report.libriVoxIndonesiaRepresentedExactTagCount !== 1 ||

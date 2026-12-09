@@ -148,14 +148,19 @@ export function capExternalExamplesByWorkTask(examples, capPerWorkTask = 24) {
   const selected = [];
   for (const group of groups.values()) {
     let presentQuota = Math.min(group.present.length, Math.ceil(capPerWorkTask / 2));
-    let absentQuota = Math.min(group.absent.length, capPerWorkTask - presentQuota);
+    // Negative-only work/task groups are weak evidence of absence, not proof
+    // that the narrative phenomenon is absent. Limit their contribution so
+    // they cannot swamp rare positive examples from other works.
+    const negativeOnlyCap = Math.min(4, capPerWorkTask);
+    let absentQuota = Math.min(group.absent.length,
+      group.present.length === 0 ? negativeOnlyCap : capPerWorkTask - presentQuota);
     let remaining = capPerWorkTask - presentQuota - absentQuota;
-    if (remaining > 0) {
+    if (remaining > 0 && group.present.length > 0) {
       const addPresent = Math.min(group.present.length - presentQuota, remaining);
       presentQuota += addPresent;
       remaining -= addPresent;
     }
-    if (remaining > 0) {
+    if (remaining > 0 && group.present.length > 0) {
       const addAbsent = Math.min(group.absent.length - absentQuota, remaining);
       absentQuota += addAbsent;
     }

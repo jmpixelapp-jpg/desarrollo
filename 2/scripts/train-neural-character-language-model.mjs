@@ -225,6 +225,10 @@ const report = {
   projectOriginalTrainingDocuments: ownedTraining.length,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
+  tatoebaTrainingDocumentsByLanguage: Object.fromEntries([...tatoebaDocuments.reduce((counts, item) => {
+    counts.set(item.language, (counts.get(item.language) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0]))),
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,

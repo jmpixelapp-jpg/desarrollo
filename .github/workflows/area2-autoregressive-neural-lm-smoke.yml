@@ -5,7 +5,11 @@ on:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
       - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
@@ -16,7 +20,11 @@ on:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
       - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
@@ -33,7 +41,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  train-and-evaluate-data77-only:
+  train-and-evaluate-multisource:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -49,11 +57,114 @@ jobs:
           npm install --prefix 3 --no-audit --no-fund
       - name: Build Folder 3 contracts
         run: npm run build --prefix 3
-      - name: Train both autoregressive candidates on DATA-77 only
+      - name: Download and verify the official Tatoeba CC0 snapshot for training only
+        env:
+          AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
+        run: |
+          mkdir -p "$RUNNER_TEMP/area2-tatoeba-private"
+          chmod 700 "$RUNNER_TEMP/area2-tatoeba-private"
+          npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-08 --skip-profile
+          REPORT_PATH="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json" node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          if (report.datasetId !== "tatoeba-cc0" || report.datasetVersion !== "2026-12-08" ||
+              report.acceptedDocuments !== 86954 || report.languageCount !== 20 ||
+              report.licenses?.["cc0-1.0"] !== 86954 ||
+              report.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+              report.sourceTextIncludedInReport !== false || report.trainingOnly !== true ||
+              report.audioIncluded !== false || report.speakerIdentifiersIncluded !== false ||
+              report.demographicMetadataIncluded !== false) {
+            throw new Error("Tatoeba CC0 receipt, privacy, release or count verification failed.");
+          }
+          console.log(JSON.stringify({
+            dataset: report.datasetId + "@" + report.datasetVersion,
+            acceptedDocuments: report.acceptedDocuments,
+            languages: report.languageCount,
+            explicitRegionalTags: report.explicitRegionalVariantDocuments,
+            license: "CC0-1.0",
+            sourceSha256: report.sourceSha256
+          }));
+          NODE
+      - name: Acquire and verify official MASSIVE 1.1 CC-BY-4.0 training partition
+        env:
+          MASSIVE_OUTPUT_ROOT: ${{ runner.temp }}/area2-massive-private
+        run: |
+          mkdir -p "$RUNNER_TEMP/area2-massive-private"
+          chmod 700 "$RUNNER_TEMP/area2-massive-private"
+          node --input-type=module <<'NODE'
+          import { acquireMassive11 } from "./2/scripts/acquire-massive-1.1-auxiliary.mjs";
+          const report = await acquireMassive11({ outputRoot: process.env.MASSIVE_OUTPUT_ROOT });
+          if (report.datasetId !== "amazon-massive" || report.datasetVersion !== "1.1" ||
+              report.license !== "CC-BY-4.0" ||
+              report.sourceArchiveSha256 !== "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577" ||
+              report.counts?.total !== 479109 || report.counts?.bySplit?.train !== 333906 ||
+              report.coverage?.exactLocaleCount !== 29 || report.coverage?.baseLanguageCount !== 28 ||
+              report.coverage?.missingLocales?.length !== 0 || report.coverage?.missingBaseLanguages?.length !== 0 ||
+              report.rawTextPublished !== false || report.workerIdentifiersRetained !== false ||
+              report.judgmentsRetained !== false) {
+            throw new Error("MASSIVE 1.1 source, license, split, locale or privacy verification failed.");
+          }
+          console.log(JSON.stringify({
+            dataset: report.datasetId + "@" + report.datasetVersion,
+            license: report.license,
+            totalRecords: report.counts.total,
+            trainRecords: report.counts.bySplit.train,
+            exactLocales: report.coverage.exactLocaleCount,
+            baseLanguages: report.coverage.baseLanguageCount,
+            unsupportedTargetBaseLanguages: report.unsupportedTargetBaseLanguages,
+            sourceArchiveSha256: report.sourceArchiveSha256
+          }));
+          NODE
+      - name: Test Wikisource revision pins and the private training adapter
+        run: node --test 2/tests/run-wikisource-pinned-public-seed.test.mjs 2/tests/wikisource-neural-training-adapter.test.mjs
+      - name: Acquire 35 pinned public-domain Wikisource works for train-only use
+        run: |
+          node 2/scripts/run-wikisource-pinned-public-seed.mjs \
+            --manifest 2/data/source-corpus-intake/wikisource-data30-training-manifest-2026-12-09.json \
+            --report "$RUNNER_TEMP/wikisource-report.json" \
+            --output-root "$RUNNER_TEMP/area2-wikisource-private"
+          REPORT_PATH="$RUNNER_TEMP/wikisource-report.json" \
+          PREPARED_PATH="$RUNNER_TEMP/area2-wikisource-private/wikimedia-wikisource/2026-12-09-data30-wikisource-35-pages/prepared-training.jsonl" \
+          node --input-type=module <<'NODE'
+          import { readFile, stat } from "node:fs/promises";
+          const manifest = JSON.parse(await readFile("2/data/source-corpus-intake/wikisource-data30-training-manifest-2026-12-09.json", "utf8"));
+          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          const prepared = await stat(process.env.PREPARED_PATH);
+          const languages = new Set(manifest.pages.map(page => page.baseLanguage));
+          if (manifest.pages.length !== 35 || languages.size !== 30 ||
+              report.datasetId !== "wikimedia-wikisource" ||
+              report.datasetVersion !== manifest.datasetVersion ||
+              report.pagesPrepared !== 35 || report.languageCount !== 30 ||
+              report.completeBaseLanguageCoverage !== true ||
+              report.privacy?.sourceTextIncluded !== false ||
+              report.privacy?.individualDocumentIdsIncluded !== false ||
+              report.privacy?.individualHashesIncluded !== false ||
+              report.gates?.data30InventoryEffect !== "none" || prepared.size <= 0) {
+            throw new Error("Pinned Wikisource acquisition, 30-language coverage or privacy receipt failed.");
+          }
+          console.log(JSON.stringify({
+            datasetVersion: report.datasetVersion,
+            pagesPrepared: report.pagesPrepared,
+            languageCount: report.languageCount,
+            byLanguage: report.byLanguage,
+            licenseCounts: report.licenseCounts,
+            privatePreparedBytes: prepared.size,
+            rightsAssurance: manifest.reviewAssurance
+          }));
+          NODE
+      - name: Train four autoregressive candidates on DATA-77 plus Tatoeba CC0, MASSIVE and Wikisource
+        env:
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
+          COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
+          COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
+          COMPRENSION30_MASSIVE_PREPARED: ${{ runner.temp }}/area2-massive-private/prepared-intent-slot-training.jsonl
+          COMPRENSION30_MASSIVE_REPORT: ${{ runner.temp }}/area2-massive-private/massive-1.1-acquisition-report.json
+          COMPRENSION30_WIKISOURCE_PREPARED: ${{ runner.temp }}/area2-wikisource-private/wikimedia-wikisource/2026-12-09-data30-wikisource-35-pages/prepared-training.jsonl
+          COMPRENSION30_WIKISOURCE_REPORT: ${{ runner.temp }}/wikisource-report.json
         run: |
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/comprension30-neural-char-lm-smoke" node 2/scripts/train-neural-character-language-model.mjs
+          node 2/scripts/train-neural-character-language-model.mjs
       - name: Verify calibration, held-out evaluation and 30-language generation
         run: |
           REPORT_PATH="$RUNNER_TEMP/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
@@ -66,21 +177,95 @@ jobs:
               !report.evaluationByVariant || Object.keys(report.evaluationByVariant).length !== 97) {
             throw new Error("DATA-77 calibration and test must each cover all 30 languages and 97 variants.");
           }
-          if (!Array.isArray(report.candidateModels) || report.candidateModels.length !== 2 ||
+          if (!Array.isArray(report.candidateModels) || report.candidateModels.length !== 4 ||
               !report.selectedHyperparameters || !Number.isFinite(report.calibrationScore?.macroCrossEntropy)) {
-            throw new Error("Both autoregressive candidates must be trained and selected using validation only.");
+            throw new Error("All four autoregressive candidates must be trained and selected using validation only.");
           }
           if (!Array.isArray(report.generationChecks) || report.generationChecks.length !== 30 ||
               report.generationChecks.some(item => !item.trained || !item.generated)) {
             throw new Error("The model must generate at least one new character for every base language.");
           }
+          if (report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
+              report.tatoebaLicense !== "CC0-1.0" ||
+              report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+              !report.externalSources?.includes("tatoeba-cc0") ||
+              !report.externalSources?.includes("amazon-massive") ||
+              report.externalSourceCount < 2 ||
+              !report.tatoebaTrainingDocumentsByLanguage ||
+              Object.keys(report.tatoebaTrainingDocumentsByLanguage).length !== 20 ||
+              Object.values(report.tatoebaTrainingDocumentsByLanguage).reduce((sum, count) => sum + count, 0) !== 86954 ||
+              Object.values(report.tatoebaTrainingDocumentsByLanguage).some(count => !Number.isSafeInteger(count) || count <= 0) ||
+              report.massiveSourceTrainingDocuments !== 333906 ||
+              !Number.isSafeInteger(report.massiveTrainingDocuments) || report.massiveTrainingDocuments <= 0 ||
+              report.massiveTrainingDocuments > 333906 ||
+              report.massiveShortDocumentsExcluded !== 333906 - report.massiveTrainingDocuments ||
+              report.massiveTrainingLocaleTags !== 29 ||
+              report.massiveTrainingBaseLanguages !== 28 ||
+              report.massiveDatasetVersion !== "1.1" ||
+              report.massiveLicense !== "CC-BY-4.0" ||
+              report.massiveSourceArchiveSha256 !== "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577" ||
+              !report.massiveTrainingDocumentsByLanguage ||
+              Object.keys(report.massiveTrainingDocumentsByLanguage).length !== 28 ||
+              Object.values(report.massiveTrainingDocumentsByLanguage).reduce((sum, count) => sum + count, 0) !== report.massiveTrainingDocuments ||
+              Object.values(report.massiveTrainingDocumentsByLanguage).some(count => !Number.isSafeInteger(count) || count <= 0) ||
+              !report.massiveTrainingDocumentsByLocale ||
+              Object.keys(report.massiveTrainingDocumentsByLocale).length !== 29 ||
+              Object.values(report.massiveTrainingDocumentsByLocale).reduce((sum, count) => sum + count, 0) !== report.massiveTrainingDocuments) {
+            throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 and MASSIVE training partitions.");
+          }
+          if (!Number.isSafeInteger(report.trainingEndOfDocumentSamples) || report.trainingEndOfDocumentSamples <= 0 ||
+              !Number.isFinite(report.trainingEndOfDocumentRate) || report.trainingEndOfDocumentRate <= 0 ||
+              report.trainingEndOfDocumentRate > 0.05) {
+            throw new Error("Autoregressive training must include EOS targets without oversampling document endings above 5%.");
+          }
+          const samplesBySource = report.trainingSamplesBySource ?? {};
+          const sourcedSampleTotal = Object.values(samplesBySource).reduce((sum, count) => sum + count, 0);
+          if (!Number.isSafeInteger(samplesBySource["tatoeba-cc0"]) || samplesBySource["tatoeba-cc0"] <= 0 ||
+              !Number.isSafeInteger(samplesBySource["amazon-massive"]) || samplesBySource["amazon-massive"] <= 0 ||
+              !Number.isSafeInteger(samplesBySource["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"]) ||
+              samplesBySource["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"] <= 0 ||
+              sourcedSampleTotal !== report.trainingSamples) {
+            throw new Error("The selected neural training samples must contain project, Tatoeba, MASSIVE and Wikisource sources.");
+          }
+          if (report.wikisourceTrainingDocuments !== 35 || report.wikisourceLanguageCount !== 30 ||
+              !/^[a-f0-9]{64}$/u.test(report.wikisourcePreparedSha256 ?? "") ||
+              report.wikisourceAttributions?.length !== 35 ||
+              report.wikisourceAttributionRequiredDocuments !== 35 ||
+              report.wikisourceSourceTextPublished !== false ||
+              Object.values(report.wikisourceLicenseCounts ?? {}).reduce((sum, count) => sum + count, 0) !== 35) {
+            throw new Error("The selected model must consume the 35 pinned Wikisource pages and retain CC attribution metadata.");
+          }
+          if (!Number.isSafeInteger(report.trainingSamplesBySource?.["wikimedia-wikisource"]) ||
+              report.trainingSamplesBySource["wikimedia-wikisource"] <= 0 ||
+              report.trainingDocumentsBySource?.["wikimedia-wikisource"] !== 35) {
+            throw new Error("The model must consume actual Wikisource samples, not only acquire the source.");
+          }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
-            throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
+            throw new Error("An experimental DATA-30 run cannot claim human gold, production readiness or raw-text publication.");
           }
           console.log(JSON.stringify({
             status: report.status,
             modelVersion: report.modelVersion,
+            externalSources: report.externalSources,
+            tatoebaTrainingDocuments: report.tatoebaTrainingDocuments,
+            tatoebaLanguageCount: report.tatoebaLanguageCount,
+            tatoebaTrainingDocumentsByLanguage: report.tatoebaTrainingDocumentsByLanguage,
+            tatoebaLicense: report.tatoebaLicense,
+            massiveTrainingDocuments: report.massiveTrainingDocuments,
+            wikisourceTrainingDocuments: report.wikisourceTrainingDocuments,
+            wikisourceTrainingDocumentsByLanguage: report.wikisourceTrainingDocumentsByLanguage,
+            wikisourceLicenseCounts: report.wikisourceLicenseCounts,
+            wikisourceAttributionRequiredDocuments: report.wikisourceAttributionRequiredDocuments,
+            wikisourcePreparedSha256: report.wikisourcePreparedSha256,
+            massiveSourceTrainingDocuments: report.massiveSourceTrainingDocuments,
+            massiveShortDocumentsExcluded: report.massiveShortDocumentsExcluded,
+            massiveTrainingLocaleTags: report.massiveTrainingLocaleTags,
+            massiveTrainingBaseLanguages: report.massiveTrainingBaseLanguages,
+            massiveTrainingDocumentsByLanguage: report.massiveTrainingDocumentsByLanguage,
+            massiveTrainingDocumentsByLocale: report.massiveTrainingDocumentsByLocale,
             trainingDocuments: report.trainingDocuments,
+            trainingSamples: report.trainingSamples,
+            trainingSamplesBySource: report.trainingSamplesBySource,
             calibrationDocuments: report.calibrationDocuments,
             candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
             selectedHyperparameters: report.selectedHyperparameters,
@@ -90,6 +275,11 @@ jobs:
             productionEligible: report.productionEligible
           }, null, 2));
           NODE
-      - name: Remove private smoke artifacts
+      - name: Remove private smoke artifacts and downloaded CC0 text
         if: always()
-        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+        run: |
+          rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+          rm -rf "$RUNNER_TEMP/area2-tatoeba-private"
+          rm -rf "$RUNNER_TEMP/area2-massive-private"
+          rm -rf "$RUNNER_TEMP/area2-wikisource-private"
+          rm -f "$RUNNER_TEMP/wikisource-report.json"

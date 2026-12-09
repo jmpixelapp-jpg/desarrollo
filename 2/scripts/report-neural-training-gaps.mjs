@@ -38,6 +38,30 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     "minimumIndependentWorks fuera de rango.");
 
   const support = manifest.counts.byTaskLanguageVariantLabelSplit;
+  const reconciled = {
+    byTask: Object.create(null),
+    byLanguage: Object.create(null),
+    byVariant: Object.create(null),
+    bySplit: Object.create(null),
+    byTaskLanguageVariant: Object.create(null),
+    byTaskSplit: Object.create(null),
+    byTaskLabel: Object.create(null),
+    byTaskLanguageVariantSplit: Object.create(null)
+  };
+  let supportExamples = 0;
+  const add = (map, key, amount) => { map[key] = (map[key] ?? 0) + amount; };
+  const assertCountersEqual = (actual, expected, name) => {
+    // Older valid manifests expose only total + granular support. Validate every
+    // optional aggregate when present, without rejecting those existing manifests.
+    if (actual === undefined) return;
+    invariant(record(actual), name + " debe ser un objeto agregado.");
+    const actualKeys = Object.keys(actual).sort();
+    const expectedKeys = Object.keys(expected).sort();
+    invariant(actualKeys.length === expectedKeys.length &&
+      actualKeys.every((key, index) => key === expectedKeys[index]) &&
+      actualKeys.every(key => nonnegativeInteger(actual[key]) && actual[key] === expected[key]),
+    name + " no concilia con el desglose por tarea/locale/etiqueta/partición.");
+  };
   for (const [key, value] of Object.entries(support)) {
     let parsed;
     try { parsed = JSON.parse(key); } catch { invariant(false, "clave de soporte no es JSON."); }
@@ -48,6 +72,21 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
       record(value) && nonnegativeInteger(value.examples) &&
       nonnegativeInteger(value.independentWorks) && value.independentWorks <= value.examples,
     "entrada de soporte agregada inválida.");
+    supportExamples += value.examples;
+    invariant(Number.isSafeInteger(supportExamples), "la suma del soporte granular supera el rango entero seguro.");
+    add(reconciled.byTask, parsed[0], value.examples);
+    add(reconciled.byLanguage, parsed[1], value.examples);
+    add(reconciled.byVariant, parsed[2], value.examples);
+    add(reconciled.bySplit, parsed[4], value.examples);
+    add(reconciled.byTaskLanguageVariant, JSON.stringify([parsed[0], parsed[1], parsed[2]]), value.examples);
+    add(reconciled.byTaskSplit, JSON.stringify([parsed[0], parsed[4]]), value.examples);
+    add(reconciled.byTaskLabel, JSON.stringify([parsed[0], parsed[3]]), value.examples);
+    add(reconciled.byTaskLanguageVariantSplit, JSON.stringify([parsed[0], parsed[1], parsed[2], parsed[4]]), value.examples);
+  }
+  invariant(nonnegativeInteger(manifest.counts.total) && manifest.counts.total === supportExamples,
+    "counts.total no coincide con la suma del soporte granular.");
+  for (const key of Object.keys(reconciled)) {
+    assertCountersEqual(manifest.counts[key], reconciled[key], "counts." + key);
   }
 
   const gaps = [];
@@ -104,6 +143,12 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     thresholds: { minimumExamples, minimumIndependentWorks },
     target: { baseLanguages: 30, exactLanguageVariantPairs: 97, tasks: REQUIRED_TASKS.length, labels: REQUIRED_LABELS.length, splits: REQUIRED_SPLITS.length },
     support: { expectedCells, completeCells, incompleteCells: gaps.length, completionRate: expectedCells ? completeCells / expectedCells : 0 },
+    manifestIntegrity: {
+      aggregateCountsReconciled: true,
+      aggregateCountersPresent: Object.keys(reconciled).filter(key => manifest.counts[key] !== undefined).sort(),
+      aggregateCountersOmitted: Object.keys(reconciled).filter(key => manifest.counts[key] === undefined).sort(),
+      examplesReconciled: supportExamples
+    },
     gaps,
     byLanguage: summarize(languageStats),
     byTask: summarize(taskStats),

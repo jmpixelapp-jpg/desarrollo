@@ -5,7 +5,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  filterNeuralCharacterLanguageModelDocuments
 } from "../scripts/neural-character-language-model.mjs";
 
 const training = [
@@ -31,6 +32,7 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.equal(model.contextLength, 8);
   assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * model.contextLength);
   assert.ok(model.training.samples >= 100);
+  assert.ok(model.training.endOfDocumentSamples > 0, "training must include end-of-document EOS targets");
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
   assert.ok(model.training.languages.includes("ar"));
   assert.ok(model.training.languages.includes("ja"));
@@ -46,25 +48,79 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(Array.isArray(serialized.outputWeights));
 });
 
-test("accepts an expanded 4096-token vocabulary budget for multilingual scripts", () => {
-  const model = trainNeuralCharacterLanguageModel(training, {
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
+test("retains bounded EOS targets when the global sample budget truncates source buckets", () => {
+  const documents = Array.from({ length: 40 }, (_, index) => ({
+    text: "A sufficiently long training document number " + index + " with useful context.",
+    language: index % 2 === 0 ? "en" : "fr",
+    variant: index % 2 === 0 ? "en" : "fr",
+    split: "train",
+    sampleLimit: 6,
+    sourceId: index % 2 === 0 ? "project-original" : "wikimedia-wikisource"
+  }));
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 96, embeddingSize: 4, hiddenSize: 8, epochs: 1,
+    maxSamples: 200, perDocumentLimit: 6, seed: 109
   });
-  assert.ok(model.vocabularySize <= 4096);
+  assert.equal(model.training.samples, 200);
+  assert.equal(model.training.endOfDocumentSamples, 2);
+  assert.ok(model.training.endOfDocumentSamples / model.training.samples <= 0.05);
+});
+
+test("two-sample external records do not spend half their budget on EOS", () => {
+  const twoSampleDocuments = Array.from({ length: 100 }, (_, index) => ({
+    text: "abcdefghij record " + index,
+    language: "en", variant: "en", split: "train",
+    sampleLimit: 2, sourceId: "amazon-massive"
+  }));
+  const twoSampleModel = trainNeuralCharacterLanguageModel(twoSampleDocuments, {
+    maxVocabulary: 64, embeddingSize: 4, hiddenSize: 8, epochs: 1,
+    maxSamples: 200, seed: 107
+  });
+  assert.equal(twoSampleModel.training.samples, 200);
+  assert.equal(twoSampleModel.training.endOfDocumentSamples, 0);
+
+  const threeSampleDocuments = twoSampleDocuments.map(document => ({ ...document, sampleLimit: 3 }));
+  const threeSampleModel = trainNeuralCharacterLanguageModel(threeSampleDocuments, {
+    maxVocabulary: 64, embeddingSize: 4, hiddenSize: 8, epochs: 1,
+    maxSamples: 300, seed: 108
+  });
+  assert.equal(threeSampleModel.training.samples, 300);
+  assert.equal(threeSampleModel.training.endOfDocumentSamples, 100);
+});
+
+test("minimum visible generation length delays EOS until the requested characters exist", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 1, maxSamples: 500, seed: 104
+  });
+  model.outputBias[2] = 1000;
+  const generated = generateNeuralCharacterText(model, "La", {
+    maxCharacters: 12, minCharacters: 5, temperature: 0.85, seed: 105
+  });
+  assert.equal(Array.from(generated).length - Array.from("La").length, 5);
+  assert.throws(() => generateNeuralCharacterText(model, "La", {
+    maxCharacters: 4, minCharacters: 5
+  }), /minCharacters/u);
+});
+
+test("accepts an expanded 8192-token vocabulary budget for multilingual scripts", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
+  });
+  assert.ok(model.vocabularySize <= 8192);
   assert.throws(() => trainNeuralCharacterLanguageModel(training, {
-    maxVocabulary: 4097, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
+    maxVocabulary: 16385, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
   }), /maxVocabulary/u);
 });
 
-test("fills the expanded vocabulary with 4093 distinct code points plus reserved tokens", () => {
-  const text = Array.from({ length: 4093 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+test("fills the expanded vocabulary with 8189 distinct CJK code points plus reserved tokens", () => {
+  const text = Array.from({ length: 8189 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
   const model = trainNeuralCharacterLanguageModel([
     { text, language: "zh", variant: "zh", split: "train" }
   ], {
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxVocabulary: 8192, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 128, perDocumentLimit: 128, seed: 103
   });
-  assert.equal(model.vocabularySize, 4096);
+  assert.equal(model.vocabularySize, 8192);
   assert.equal(model.vocabulary.filter(token => token.startsWith("<")).length, 3);
 });
 
@@ -73,7 +129,7 @@ test("allocates shared vocabulary proportionally to CJK character diversity", ()
   const latinText = "the traveller remembers the river and opens the door repeatedly ";
   const documents = [
     { text: cjkText, language: "zh", variant: "zh", split: "train" },
-    ...Array.from({ length: 20 }, (_, index) => ({
+    ...Array.from({ length: 50 }, (_, index) => ({
       text: latinText + index, language: "en", variant: "en", split: "train"
     }))
   ];
@@ -192,4 +248,49 @@ test("excludes BOS probability from the autoregressive sampling range", () => {
     maxCharacters: 1, temperature: 0.85, seed: 6400
   });
   assert.equal(generated, "testa", "BOS must not consume sampling probability or stall generation");
+});
+
+
+test("filters short mixed-source fragments and reports exclusions without hiding malformed records", () => {
+  const documents = [
+    { text: "abc", language: "en", variant: "en", split: "train", sourceId: "wikisource" },
+    { text: "你好世界", language: "zh", variant: "zh", split: "train", sourceId: "wikisource" },
+    { text: "  hola  ", language: "es", variant: "es", split: "train", sourceId: "tatoeba-cc0" },
+    { text: "x", language: "en", variant: "en", split: "train", sourceId: "amazon-massive" },
+    null
+  ];
+  const result = filterNeuralCharacterLanguageModelDocuments(documents);
+  assert.equal(result.documents.length, 3);
+  assert.equal(result.excludedDocuments, 2);
+  assert.deepEqual(result.excludedBySource, {
+    "amazon-massive": 1,
+    "wikisource": 1
+  });
+  assert.equal(result.documents[0].text, "你好世界");
+  assert.equal(result.documents[1].text, "  hola  ");
+  assert.equal(result.documents[2], null, "malformed records must reach strict validation");
+  assert.throws(() => trainNeuralCharacterLanguageModel(result.documents), /Documento de lenguaje/u);
+  assert.throws(() => filterNeuralCharacterLanguageModelDocuments([]), /documentos/u);
+});
+
+test("balances the neural sample budget across external corpus sources within each exact locale", () => {
+  const documents = [
+    ...Array.from({ length: 50 }, (_, index) => ({
+      text: "sentence from Tatoeba source " + index,
+      language: "en", variant: "en", split: "train", sampleLimit: 1, sourceId: "tatoeba-cc0"
+    })),
+    ...Array.from({ length: 50 }, (_, index) => ({
+      text: "utterance from MASSIVE source " + index,
+      language: "en", variant: "en", split: "train", sampleLimit: 1, sourceId: "amazon-massive"
+    }))
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 96, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 100, perDocumentLimit: 1, seed: 106
+  });
+  assert.equal(model.training.samples, 100);
+  assert.deepEqual(model.training.samplesBySource, {
+    "amazon-massive": 50,
+    "tatoeba-cc0": 50
+  });
 });

@@ -35,6 +35,34 @@ function validateDocuments(documents, split) {
   }
 }
 function codepoints(text) { return Array.from(text.normalize("NFC")); }
+
+/**
+ * Keep the autoregressive trainer's documented four-code-point minimum
+ * without aborting a mixed-source run when an otherwise rights-valid source
+ * contains a short fragment. Malformed records are deliberately passed through
+ * so validateDocuments still rejects them instead of silently dropping them.
+ */
+export function filterNeuralCharacterLanguageModelDocuments(documents) {
+  assert(Array.isArray(documents) && documents.length > 0,
+    "Se requieren documentos para filtrar el modelo de caracteres.");
+  const accepted = [];
+  const excludedBySource = {};
+  for (const document of documents) {
+    if (document && typeof document.text === "string" &&
+        codepoints(document.text.trim()).length < 4) {
+      const source = typeof document.sourceId === "string" && document.sourceId.trim()
+        ? document.sourceId : "unspecified";
+      excludedBySource[source] = (excludedBySource[source] ?? 0) + 1;
+    } else {
+      accepted.push(document);
+    }
+  }
+  return Object.freeze({
+    documents: Object.freeze(accepted),
+    excludedDocuments: Object.values(excludedBySource).reduce((sum, count) => sum + count, 0),
+    excludedBySource: Object.freeze(excludedBySource)
+  });
+}
 function buildVocabulary(documents, maximum) {
   const counts = new Map();
   const countsByLanguage = new Map();
@@ -84,34 +112,69 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const chars = codepoints(document.text);
     if (chars.length < 1) continue;
     const locale = document.language + "/" + document.variant;
-    let bucket = buckets.get(locale);
-    if (!bucket) { bucket = []; buckets.set(locale, bucket); }
+    let sources = buckets.get(locale);
+    if (!sources) { sources = new Map(); buckets.set(locale, sources); }
+    const sourceId = typeof document.sourceId === "string" && document.sourceId
+      ? document.sourceId : "project-original";
+    let bucket = sources.get(sourceId);
+    if (!bucket) { bucket = []; sources.set(sourceId, bucket); }
     const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
-      const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
+      // Two-sample external records (Tatoeba/MASSIVE) must contribute two
+      // visible character targets, not spend half their budget on EOS.
+      // Reserve EOS for documents with at least three sampled positions.
+      const includesEndOfDocument = count >= 3;
+      const position = includesEndOfDocument && sample === count - 1
+        ? chars.length
+        : count === 1 ? 0 : Math.floor(sample * (chars.length - 1) / (count - 1));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const sourcePosition = position - contextLength + offset;
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([context, target, locale]);
+      bucket.push([context, target, locale, sourceId]);
     }
   }
   const locales = [...buckets.keys()].sort();
-  const total = locales.reduce((sum, locale) => sum + buckets.get(locale).length, 0);
-  if (total <= limit) return locales.flatMap(locale => buckets.get(locale));
-  // Round-robin by exact language/variant pair so high-volume languages cannot
-  // monopolize the fixed training budget.
-  const selected = [];
-  for (let cursor = 0; selected.length < limit; cursor += 1) {
+  const sourcesByLocale = new Map(locales.map(locale => [
+    locale, [...buckets.get(locale).keys()].sort()
+  ]));
+  const total = locales.reduce((sum, locale) =>
+    sum + [...buckets.get(locale).values()].reduce((count, bucket) => count + bucket.length, 0), 0);
+  const flatten = () => locales.flatMap(locale =>
+    sourcesByLocale.get(locale).flatMap(sourceId => buckets.get(locale).get(sourceId)));
+  const allEndSamples = [];
+  const visibleBuckets = new Map();
+  for (const locale of locales) {
+    const visibleSources = new Map();
+    for (const sourceId of sourcesByLocale.get(locale)) {
+      const bucket = buckets.get(locale).get(sourceId);
+      const endSample = bucket.find(sample => sample[1] === EOS);
+      if (endSample) allEndSamples.push(endSample);
+      visibleSources.set(sourceId, bucket.filter(sample => sample[1] !== EOS));
+    }
+    visibleBuckets.set(locale, visibleSources);
+  }
+  if (total <= limit) return flatten();
+  const endSampleBudget = Math.max(1, Math.floor(limit * 0.05));
+  // Reserve one EOS target per eligible exact-locale/source bucket before the
+  // round-robin. Otherwise a tight global budget can truncate every bucket
+  // before its final sample and silently train zero document-ending targets.
+  const selected = allEndSamples.slice(0, endSampleBudget);
+  const targetCount = Math.min(limit, total);
+  // Round-robin visible character targets by exact locale and source.
+  for (let cursor = 0; selected.length < targetCount; cursor += 1) {
     let added = false;
     for (const locale of locales) {
-      const sample = buckets.get(locale)[cursor];
-      if (!sample) continue;
-      selected.push(sample);
-      added = true;
-      if (selected.length >= limit) break;
+      if (selected.length >= targetCount) break;
+      for (const sourceId of sourcesByLocale.get(locale)) {
+        if (selected.length >= targetCount) break;
+        const sample = visibleBuckets.get(locale).get(sourceId)[cursor];
+        if (!sample) continue;
+        selected.push(sample);
+        added = true;
+      }
     }
     if (!added) break;
   }
@@ -213,7 +276,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     seed: options.seed ?? 30120826,
     contextLength: options.contextLength ?? 8
   };
-  assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 4096, "maxVocabulary fuera de rango.");
+  assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 16384, "maxVocabulary fuera de rango.");
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 64, "embeddingSize fuera de rango.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 128, "hiddenSize fuera de rango.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 10, "epochs fuera de rango.");
@@ -239,7 +302,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     outputWeights: initMatrix(vocabulary.length, config.hiddenSize, random, 0.04),
     outputBias: new Float64Array(vocabulary.length),
     config,
-    training: { documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs, lossByEpoch: [] }
+    training: { documents: trainingDocuments.length, samples: samples.length, endOfDocumentSamples: samples.reduce((count, sample) => count + (sample[1] === EOS ? 1 : 0), 0), epochs: config.epochs, lossByEpoch: [] }
   };
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     // Deterministic Fisher-Yates shuffle keeps runs reproducible.
@@ -256,6 +319,10 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample[3], (counts.get(sample[3]) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
@@ -318,8 +385,10 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
   assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
   assert(typeof prompt === "string", "El prompt debe ser texto.");
   const maxCharacters = options.maxCharacters ?? 240;
+  const minCharacters = options.minCharacters ?? 0;
   const temperature = options.temperature ?? 0.85;
   assert(Number.isSafeInteger(maxCharacters) && maxCharacters >= 1 && maxCharacters <= 2000, "maxCharacters fuera de rango.");
+  assert(Number.isSafeInteger(minCharacters) && minCharacters >= 0 && minCharacters <= maxCharacters, "minCharacters fuera de rango.");
   assert(Number.isFinite(temperature) && temperature >= 0.1 && temperature <= 2, "temperature fuera de rango.");
   const ids = new Map(model.vocabulary.map((character, index) => [character, index]));
   const reverse = model.vocabulary;
@@ -330,6 +399,7 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
   });
   const random = makeRandom(options.seed ?? 30120826);
   let generated = "";
+  let generatedCharacters = 0;
   for (let step = 0; step < maxCharacters; step += 1) {
     const probabilities = forward(model, context).probabilities;
     const scaled = new Float64Array(probabilities.length);
@@ -337,10 +407,14 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
     for (let i = 0; i < probabilities.length; i += 1) {
       scaled[i] = Math.pow(probabilities[i], 1 / temperature);
     }
-    // BOS is a context-only token, never a legal generated token. Exclude it
-    // before computing the sampling mass; otherwise its probability remains
-    // in the random range and can select the default BOS index by fallthrough.
+    // BOS is context-only. EOS and UNK are also suppressed until the caller's
+    // minimum visible-character budget is met, so a learned stop token cannot
+    // turn a generation smoke check into an empty completion.
     scaled[BOS] = 0;
+    if (generatedCharacters < minCharacters) {
+      scaled[UNK] = 0;
+      scaled[EOS] = 0;
+    }
     for (let i = 0; i < scaled.length; i += 1) total += scaled[i];
     assert(Number.isFinite(total) && total > 0, "Distribución de generación sin masa probabilística válida.");
     let sample = random() * total, selected = EOS;
@@ -350,7 +424,10 @@ export function generateNeuralCharacterText(model, prompt, options = {}) {
     }
     if (selected === EOS) break;
     const character = reverse[selected] ?? "";
-    if (selected >= 3) generated += character;
+    if (selected >= 3) {
+      generated += character;
+      generatedCharacters += 1;
+    }
     context = [...context.slice(1), selected];
   }
   return prompt + generated;

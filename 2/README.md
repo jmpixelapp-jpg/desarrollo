@@ -279,3 +279,37 @@ DATA-30 continúa con contenido original asistido por IA, claramente identificad
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+
+## Incremento DATA-188 — expansión de vocabulario CJK (2026-12-09)
+
+Se corrigió el límite rígido de vocabulario del LM, que bloqueaba configuraciones superiores a 4.096 tokens pese a la necesidad de representar escrituras CJK. El límite ahora es 16.384; se añadió un candidato de 8.192 tokens, contexto 16 y pruebas de regresión para inventarios CJK amplios. La comparación de cuatro candidatos y el CI de la nueva regresión están pendientes; no se presume mejora hasta disponer de métricas. Ficha: [DATA-188](docs/DATA_188_CJK_VOCABULARY_EXPANSION.md).
+
+## Incremento DATA-192 — Wikisource multilingüe en entrenamiento real (2026-12-09)
+
+Se incorporó una adquisición privada y temporal de 35 páginas Wikisource fijadas por pageId/revisionId, con obras de dominio público y transcripciones CC BY-SA 3.0/4.0 revisadas por obra con evidencia asistida por IA. Aporta textos largos a 30 idiomas base, incluidos japonés, chino y tailandés. La página hebrea que no alcanzó el mínimo de 120 puntos de código se excluyó; la cobertura hebrea se conserva con otra obra. No se afirma cobertura de 97 variantes con esta fuente. El adaptador valida pins, hashes, licencia, atribución, privacidad y separación train-only. Se conserva la atribución por obra en el informe, sin publicar texto fuente. La revisión es asistida por IA, no revisión humana independiente ni certificación legal. Ficha: [DATA-192](docs/DATA_192_WIKISOURCE_TRAINING_INTEGRATION.md).
+
+## Incremento DATA-187 — entrenamiento autoregresivo multifuente (2026-12-09)
+
+El LM autoregresivo ahora recibe datos train-only de Tatoeba CC0 y MASSIVE 1.1 CC BY 4.0, además del corpus original. El muestreo se equilibra por locale exacto y fuente; el informe verifica muestras realmente consumidas por cada fuente. Se compararon tres candidatos y se seleccionó el modelo de contexto largo con 24.000 muestras. Evaluación experimental retenida: perplexity 52,09 y exactitud de siguiente carácter 16,66 %; sigue sin ser apto para producción y conserva déficits en japonés, chino y tailandés. Ficha: [DATA-187](docs/DATA_187_AUTHORIZED_CORPUS_AUTOREGRESSIVE_TRAINING.md).
+
+## Incremento DATA-186 — conciliación de manifiestos neuronales (2026-12-09)
+
+El informe de brechas del feed neuronal ahora concilia el total y los contadores agregados por tarea, idioma, variante, partición y sus combinaciones multidimensionales contra el desglose granular. Se añadieron seis regresiones, incluida compatibilidad con manifiestos históricos. La suite de carpeta 2 y la integración narrativa 2→3 finalizaron correctamente; la comprobación transversal entre áreas sigue pendiente. Ficha: [DATA-186](docs/DATA_186_NEURAL_GAP_REPORT_MANIFEST_RECONCILIATION.md).
+
+## Incremento DATA-194 — adquisición Wikisource más rápida (2026-12-09)
+
+Se redujo de tres a un segundo el intervalo predeterminado entre peticiones de adquisición Wikisource, manteniendo pins de revisión, validación de licencia, reintentos, privacidad y atribución. Para 35 obras, reduce aproximadamente 136 segundos de espera fija. La mejora aplica a ejecuciones futuras; la validación de CI sigue siendo obligatoria. Ficha: [DATA-194](docs/DATA_194_WIKISOURCE_ACQUISITION_SPEED.md).
+
+## Incremento DATA-193 — presupuesto rápido de entrenamiento smoke (2026-12-09)
+
+Se redujo el coste computacional de la comparación de cuatro candidatos sin quitar ninguna fuente autorizada ni reducir la cobertura exigida de evaluación (30 idiomas y 97 tags). El smoke usa 4.000–6.000 muestras por candidato y una época, manteniendo muestreo equilibrado por locale/fuente, validación retenida y comprobación de consumo real de Tatoeba CC0, MASSIVE 1.1, Wikisource y corpus original. Este presupuesto acelera CI; no representa entrenamiento final ni demuestra mejora de calidad. Ficha: [DATA-193](docs/DATA_193_SMOKE_TRAINING_BUDGET.md).
+
+
+## Incremento DATA-195 — adquisición concurrente Wikisource (2026-12-09)
+
+Se paralelizó la descarga entre ediciones lingüísticas diferentes (máximo seis workers), manteniendo serializadas y espaciadas las peticiones dentro de cada servidor. El cliente de descarga es asíncrono y la prueba de regresión exige concurrencia real. Se conservan pins exactos, validación de licencias, atribución, privacidad y train-only. El tiempo real se verificará en CI. Ficha: [DATA-195](docs/DATA_194_WIKISOURCE_ACQUISITION_SPEED.md).
+
+
+## Incremento DATA-196 — objetivos EOS preservados en entrenamiento (2026-12-09)
+
+Se corrigió una falla real detectada por el workflow: el presupuesto global de muestras truncaba todos los objetivos EOS aunque los documentos elegibles los generaran. El muestreador reserva finales de documento por bucket de locale/fuente antes del reparto round-robin y limita EOS al 5 %; Tatoeba/MASSIVE de dos muestras siguen aportando solo objetivos visibles. Nueva regresión incluida; la verificación con corpus real está pendiente. Ficha: [DATA-193](docs/DATA_193_SMOKE_TRAINING_BUDGET.md).

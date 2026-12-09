@@ -8,12 +8,14 @@ import {
 } from "../../3/dist/index.js";
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
+import { prepareWikisourceNeuralTrainingDocuments } from "./prepare-wikisource-neural-training-documents.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  filterNeuralCharacterLanguageModelDocuments
 } from "./neural-character-language-model.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -105,6 +107,77 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   };
 }
 
+let massiveDocuments = [];
+let massiveMetadata = null;
+const massivePreparedPath = process.env.COMPRENSION30_MASSIVE_PREPARED;
+const massiveReportPath = process.env.COMPRENSION30_MASSIVE_REPORT;
+if (massivePreparedPath || massiveReportPath) {
+  if (!massivePreparedPath || !massiveReportPath) throw new Error("MASSIVE requiere el preparado y su recibo agregado.");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(massivePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(massiveReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  if (receipt.datasetId !== "amazon-massive" || receipt.datasetVersion !== "1.1" ||
+      receipt.license !== "CC-BY-4.0" || receipt.sourceArchiveSha256 !== "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577" ||
+      receipt.counts?.total !== 479109 || receipt.counts?.bySplit?.train !== 333906 ||
+      receipt.coverage?.exactLocaleCount !== 29 || receipt.coverage?.baseLanguageCount !== 28 ||
+      receipt.coverage?.missingLocales?.length !== 0 || receipt.coverage?.missingBaseLanguages?.length !== 0 ||
+      receipt.rawTextPublished !== false || receipt.workerIdentifiersRetained !== false ||
+      receipt.judgmentsRetained !== false) {
+    throw new Error("El recibo MASSIVE no coincide con el release 1.1 CC-BY-4.0 aprobado.");
+  }
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "MASSIVE 1.1 preparado");
+  if (rows.length !== receipt.counts.total) throw new Error("El número de filas MASSIVE no coincide con el recibo.");
+  const seenRecords = new Set();
+  const splitCounts = { train: 0, validation: 0, test: 0 };
+  const localeCounts = new Map();
+  const languageCounts = new Map();
+  let massiveShortDocumentsExcluded = 0;
+  for (const item of rows) {
+    if (item.datasetId !== "amazon-massive" || item.datasetVersion !== "1.1" ||
+        item.license !== "CC-BY-4.0" ||
+        item.attribution !== "FitzGerald et al. (2023), MASSIVE: A 1M-Example Multilingual Natural Language Understanding Dataset with 51 Typologically-Diverse Languages, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0." ||
+        item.sourceUrl !== "https://github.com/alexa/massive" ||
+        typeof item.sourceRecordId !== "string" || !item.sourceRecordId ||
+        !["train", "validation", "test"].includes(item.split) ||
+        typeof item.utterance !== "string" || !item.utterance.trim() ||
+        item.locale !== item.languageTag || item.languageTagWasExplicit !== true ||
+        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
+      throw new Error("Registro MASSIVE sin procedencia, licencia, partición o locale exacto válido.");
+    }
+    const recordKey = item.locale + "|" + item.sourceRecordId;
+    if (seenRecords.has(recordKey)) throw new Error("ID de registro MASSIVE duplicado dentro del locale.");
+    seenRecords.add(recordKey);
+    splitCounts[item.split] += 1;
+    if (item.split === "train") {
+      if (Array.from(item.utterance.normalize("NFC").trim()).length < 4) {
+        massiveShortDocumentsExcluded += 1;
+        continue;
+      }
+      localeCounts.set(item.languageTag, (localeCounts.get(item.languageTag) ?? 0) + 1);
+      languageCounts.set(item.baseLanguage, (languageCounts.get(item.baseLanguage) ?? 0) + 1);
+      massiveDocuments.push({
+        text: item.utterance, language: item.baseLanguage, variant: item.languageTag, split: "train",
+        documentId: item.sourceRecordId, sourceId: "amazon-massive", sampleLimit: 2
+      });
+    }
+  }
+  if (splitCounts.train !== 333906 || splitCounts.validation !== 58957 || splitCounts.test !== 86246 ||
+      localeCounts.size !== 29 || languageCounts.size !== 28 ||
+      Object.keys(receipt.coverage.recordsByLocale ?? {}).length !== 29) {
+    throw new Error("Las particiones o la cobertura real de MASSIVE 1.1 no coinciden con el manifiesto.");
+  }
+  massiveMetadata = {
+    datasetVersion: receipt.datasetVersion, license: receipt.license,
+    sourceArchiveSha256: receipt.sourceArchiveSha256, totalRecords: rows.length,
+    sourceTrainingDocuments: splitCounts.train,
+    trainingDocuments: massiveDocuments.length, shortDocumentsExcluded: massiveShortDocumentsExcluded,
+    localeCount: localeCounts.size,
+    languageCount: languageCounts.size,
+    documentsByLanguage: Object.fromEntries([...languageCounts].sort((a, b) => a[0].localeCompare(b[0]))),
+    documentsByLocale: Object.fromEntries([...localeCounts].sort((a, b) => a[0].localeCompare(b[0])))
+  };
+}
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -125,7 +198,44 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+
+let wikisourceDocuments = [];
+let wikisourceMetadata = null;
+const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
+const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
+if (wikisourcePreparedPath || wikisourceReportPath) {
+  if (!wikisourcePreparedPath || !wikisourceReportPath) {
+    throw new Error("Wikisource requiere el JSONL preparado y su recibo agregado.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikisourceReportPath, root);
+  const manifestPath = join(root, "2/data/source-corpus-intake/wikisource-data30-training-manifest-2026-12-09.json");
+  const [preparedText, reportText, manifestText] = await Promise.all([
+    readFile(preparedPath, "utf8"), readFile(reportPath, "utf8"), readFile(manifestPath, "utf8")
+  ]);
+  const adapted = prepareWikisourceNeuralTrainingDocuments({
+    rows: parseJsonl(preparedText, "Wikisource preparado"),
+    report: JSON.parse(reportText),
+    manifest: JSON.parse(manifestText),
+    targetVariantsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE,
+    preparedFileSha256: sha256(preparedText)
+  });
+  wikisourceDocuments = adapted.documents;
+  wikisourceMetadata = adapted.metadata;
+}
+const candidateTrainingDocuments = [
+  ...ownedTraining, ...tatoebaDocuments, ...massiveDocuments, ...externalDocuments, ...wikisourceDocuments
+];
+const shortDocumentFilter = filterNeuralCharacterLanguageModelDocuments(candidateTrainingDocuments);
+const trainingDocuments = [...shortDocumentFilter.documents];
+if (trainingDocuments.length < 100) {
+  throw new Error("Tras excluir fragmentos inferiores a cuatro puntos de código, quedan menos de 100 documentos para entrenar.");
+}
+const trainingDocumentsBySource = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
+  const source = item.sourceId ?? "unspecified";
+  counts.set(source, (counts.get(source) ?? 0) + 1);
+  return counts;
+}, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -150,13 +260,23 @@ function macroEvaluation(groups) {
 const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
-    maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+    maxVocabulary: 1024, embeddingSize: 8, hiddenSize: 8, contextLength: 8, epochs: 1,
+    learningRate: 0.035, maxSamples: 4000, perDocumentLimit: 48, seed: 30120826
   },
   {
     candidateId: "expanded-vocabulary-context-v0.3",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 12, epochs: 2,
-    learningRate: 0.03, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+    maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 12, contextLength: 12, epochs: 1,
+    learningRate: 0.03, maxSamples: 5000, perDocumentLimit: 48, seed: 30120826
+  },
+  {
+    candidateId: "multilingual-balanced-long-context-v0.4",
+    maxVocabulary: 3072, embeddingSize: 12, hiddenSize: 16, contextLength: 16, epochs: 1,
+    learningRate: 0.025, maxSamples: 6000, perDocumentLimit: 48, seed: 30120826
+  },
+  {
+    candidateId: "cjk-expanded-vocabulary-v0.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 16, epochs: 1,
+    learningRate: 0.025, maxSamples: 6000, perDocumentLimit: 48, seed: 30120826
   }
 ];
 const candidateResults = [];
@@ -204,7 +324,7 @@ const generationChecks = expectedLanguages.map(language => {
   const source = trainingDocuments.find(item => item.language === language);
   const prefix = source ? Array.from(source.text).slice(0, 24).join("") : "";
   const generatedText = source ? generateNeuralCharacterText(model, prefix, {
-    maxCharacters: 48, temperature: 0.85, seed: 30120826
+    maxCharacters: 48, minCharacters: 8, temperature: 0.85, seed: 30120826
   }) : "";
   const generatedCharacters = Math.max(0, Array.from(generatedText).length - Array.from(prefix).length);
   return { language, trained: Boolean(source), generated: generatedCharacters > 0, generatedCharacters };
@@ -222,16 +342,44 @@ const report = {
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,
+  candidateTrainingDocumentsBeforeLengthFilter: candidateTrainingDocuments.length,
+  trainingDocumentsExcludedTooShort: shortDocumentFilter.excludedDocuments,
+  trainingDocumentsExcludedTooShortBySource: shortDocumentFilter.excludedBySource,
+  trainingDocumentsBySource,
   projectOriginalTrainingDocuments: ownedTraining.length,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
+  tatoebaTrainingDocumentsByLanguage: Object.fromEntries([...tatoebaDocuments.reduce((counts, item) => {
+    counts.set(item.language, (counts.get(item.language) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0]))),
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
+  massiveTrainingDocuments: massiveDocuments.length,
+  massiveSourceTrainingDocuments: massiveMetadata?.sourceTrainingDocuments ?? 0,
+  massiveShortDocumentsExcluded: massiveMetadata?.shortDocumentsExcluded ?? 0,
+  massiveTrainingDocumentsByLanguage: massiveMetadata?.documentsByLanguage ?? {},
+  massiveTrainingDocumentsByLocale: massiveMetadata?.documentsByLocale ?? {},
+  massiveTrainingLocaleTags: massiveMetadata?.localeCount ?? 0,
+  massiveTrainingBaseLanguages: massiveMetadata?.languageCount ?? 0,
+  massiveDatasetVersion: massiveMetadata?.datasetVersion ?? null,
+  massiveLicense: massiveMetadata?.license ?? null,
+  massiveSourceArchiveSha256: massiveMetadata?.sourceArchiveSha256 ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  wikisourceTrainingDocuments: wikisourceDocuments.length,
+  wikisourceTrainingDocumentsByLanguage: wikisourceMetadata?.documentsByLanguage ?? {},
+  wikisourceLanguageCount: wikisourceMetadata?.languageCount ?? 0,
+  wikisourceLicenseCounts: wikisourceMetadata?.licenseCounts ?? {},
+  wikisourceAttributionRequiredDocuments: wikisourceMetadata?.attributionRequiredDocuments ?? 0,
+  wikisourceAttributions: wikisourceMetadata?.attributions ?? [],
+  wikisourceDatasetVersion: wikisourceMetadata?.datasetVersion ?? null,
+  wikisourcePreparedSha256: wikisourceMetadata?.preparedFileSha256 ?? null,
+  wikisourceRightsAssurance: wikisourceMetadata?.rightsAssurance ?? null,
+  wikisourceSourceTextPublished: wikisourceMetadata?.sourceTextPublished ?? false,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(massiveDocuments.length > 0 ? ["amazon-massive"] : []), ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
+  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(massiveDocuments.length > 0 ? ["amazon-massive"] : []), ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
@@ -245,7 +393,10 @@ const report = {
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
+  trainingEndOfDocumentSamples: model.training.endOfDocumentSamples,
+  trainingEndOfDocumentRate: model.training.endOfDocumentSamples / model.training.samples,
   trainingSamplesByLocale: model.training.samplesByLocale,
+  trainingSamplesBySource: model.training.samplesBySource,
   epochs: model.training.epochs,
   lossByEpoch: model.training.lossByEpoch,
   vocabularySize: model.vocabularySize,
@@ -269,6 +420,7 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
+  minimumGeneratedCharactersRequired: 8,
   dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
   humanGold: false,
   productionEligible: false,

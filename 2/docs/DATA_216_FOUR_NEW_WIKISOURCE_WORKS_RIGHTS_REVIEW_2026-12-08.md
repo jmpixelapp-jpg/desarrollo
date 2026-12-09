@@ -1,16 +1,16 @@
-# DATA-216 — incorporar cuatro obras Wikisource con revisión de derechos
+# DATA-216 — incorporar tres obras Wikisource y retener un candidato hebreo pendiente
 
 **Fecha:** 8 de diciembre de 2026  
 **Área:** 2 — adquisición de corpus narrativo externo  
-**Estado:** cuatro obras añadidas al manifiesto aprobado; adquisición y entrenamiento del lote ampliado pendientes de CI.
+**Estado:** tres obras añadidas al manifiesto aprobado; el pin hebreo corto se retiró de adquisición y quedó como candidato pendiente de nuevos metadatos.
 
 ## Páginas descubiertas
 
 La ejecución metadata-only `48102303103` encontró seis candidatos. Cuatro son obras nuevas no presentes en el manifiesto aprobado; las otras dos continúan pendientes de revisión:
 - Chino `西遊記`: pageId 305, revisionId 7905272.
 - Japonés `羅生門`: pageId 10055, revisionId 146965.
-- Hebreo `אל הציפור`: pageId 1700460, revisionId 2708765.
 - Tailandés `นิราศเมืองแกลง`: pageId 15280, revisionId 227074.
+- El candidato hebreo `אל הציפור (ביאליק)` queda en cola metadata-only: el pin anterior `אל הציפור` no superó el mínimo de texto extraído y no se reutiliza.
 
 Todas las páginas descubiertas declaran la licencia por defecto del wiki CC BY-SA 4.0; el pin de revisión exacto queda guardado en el manifiesto.
 
@@ -25,11 +25,11 @@ Las obras subyacentes se registran como dominio público en Brasil bajo el artí
 
 ## Snapshot y particiones
 
-- 36 páginas.
+- 35 páginas.
 - 30 idiomas base.
-- 34 obras independientes.
-- 35 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0.
+- 33 obras independientes.
+- 34 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0.
 - Las cuatro obras incorporadas tienen evidencia de derechos subyacentes revisada en Brasil y licencia de transcripción registrada por separado. La evidencia de la obra china y la tailandesa se reforzó el 9 de diciembre con fuentes académicas y catálogos institucionales; la atribución tradicional de 西遊記 se declara discutida, sin hacer depender de ella la antigüedad del texto. Todas las páginas externas siguen train-only.
 - DATA-77 calibration y test no reciben material externo.
 
-El workflow COMPRENSIÓN-30 se actualiza para exigir 36 páginas, 34 obras, pins exactos, conteos de licencias y conciliación train-only. Solo se declarará la adquisición y el entrenamiento después de que el workflow completo termine con éxito.
+El workflow COMPRENSIÓN-30 se actualiza para exigir 35 páginas, 33 obras, pins exactos, conteos de licencias y conciliación train-only. Solo se declarará la adquisición y el entrenamiento después de que el workflow completo termine con éxito.

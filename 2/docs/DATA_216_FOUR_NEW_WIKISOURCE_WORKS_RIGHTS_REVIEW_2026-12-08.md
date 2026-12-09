@@ -1,0 +1,35 @@
+# DATA-216 — incorporar cuatro obras Wikisource con revisión de derechos
+
+**Fecha:** 8 de diciembre de 2026  
+**Área:** 2 — adquisición de corpus narrativo externo  
+**Estado:** pins y revisión de derechos añadidos; CI y entrenamiento pendientes.
+
+## Páginas descubiertas
+
+La ejecución metadata-only `48102303103` encontró seis candidatos. Cuatro son obras nuevas no presentes en el manifiesto aprobado; las otras dos continúan pendientes de revisión:
+- Chino `西遊記`: pageId 305, revisionId 7905272.
+- Japonés `羅生門`: pageId 10055, revisionId 146965.
+- Hebreo `אל הציפור`: pageId 1700460, revisionId 2708765.
+- Tailandés `นิราศเมืองแกลง`: pageId 15280, revisionId 227074.
+
+Todas las páginas descubiertas declaran la licencia por defecto del wiki CC BY-SA 4.0; el pin de revisión exacto queda guardado en el manifiesto.
+
+## Revisión de derechos por obra
+
+- Chino: novela Ming atribuida a Wu Cheng'en; la fuente literaria sitúa su muerte alrededor de 1580 y la edición impresa tradicional en 1592. La fecha de muerte se registra como aproximada.
+- Japonés: Ryūnosuke Akutagawa (1892–1927), obra de 1915; término brasileño expirado en 1997.
+- Hebreo: Hayim Nahman Bialik (1873–1934), poema de 1892; término brasileño expirado en 2005.
+- Tailandés: poema de Sunthorn Phu (fallecido en 1855), identificado en una colección histórica de 1939; término brasileño del texto subyacente expirado hace décadas.
+
+Las obras subyacentes se registran como dominio público en Brasil bajo el artículo 41 de la Ley 9.610/1998. La licencia CC BY-SA 4.0 de la transcripción se conserva separadamente. Las revisiones son asistidas por IA; no son revisión humana independiente ni certificación jurídica.
+
+## Snapshot y particiones
+
+- 36 páginas.
+- 30 idiomas base.
+- 34 obras independientes.
+- 35 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0.
+- Todas las páginas externas siguen train-only.
+- DATA-77 calibration y test no reciben material externo.
+
+El workflow COMPRENSIÓN-30 se actualiza para exigir 36 páginas, 34 obras, pins exactos, conteos de licencias y conciliación train-only. Solo se declarará la adquisición y el entrenamiento después de que el workflow completo termine con éxito.

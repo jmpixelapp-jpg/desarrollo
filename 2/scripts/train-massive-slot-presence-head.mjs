@@ -106,7 +106,7 @@ export function predictSlotPresence(text, model, threshold = null) {
     (threshold === null || (Number.isFinite(threshold) && threshold > 0 && threshold < 1)) &&
     (model.slotThresholds === undefined || (Array.isArray(model.slotThresholds) &&
       model.slotThresholds.length === model.slotLabels.length &&
-      model.slotThresholds.every(value => Number.isFinite(value) && value > 0 && value < 1)),
+      model.slotThresholds.every(value => Number.isFinite(value) && value > 0 && value < 1))),
   "modelo o umbral inválido.");
   const features = extractCharacterFeatures(text, {
     vocabSize: model.vocabSize, maxFeatures: model.featureLimit

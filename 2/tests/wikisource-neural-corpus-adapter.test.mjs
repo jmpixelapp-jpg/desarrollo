@@ -66,6 +66,10 @@ test("rejects a CC BY-SA record with missing attribution",()=>{
   assert.throws(()=>prepareWikisourceNeuralTrainingDocuments(input),/atribución\/share-alike/);
 });
 test("rejects any non-train partition or non-approved transcription license",()=>{
-  const input=fixture(); input.rows[0].license="cc-by-nc-4.0";
+  const input=fixture();
+  input.manifest.pages[0].expectedTranscriptionLicenseId = "cc-by-nc-4.0";
+  input.rows[0].license = "cc-by-nc-4.0";
+  input.rows[0].wikisource.transcriptionLicense = "cc-by-nc-4.0";
+  input.rows[0].wikisource.reviewedSourcePin.expectedTranscriptionLicenseId = "cc-by-nc-4.0";
   assert.throws(()=>prepareWikisourceNeuralTrainingDocuments(input),/licencia de transcripción/);
 });

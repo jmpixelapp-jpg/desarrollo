@@ -48,6 +48,24 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(Array.isArray(serialized.outputWeights));
 });
 
+test("retains bounded EOS targets when the global sample budget truncates source buckets", () => {
+  const documents = Array.from({ length: 20 }, (_, index) => ({
+    text: "A sufficiently long training document number " + index + " with useful context.",
+    language: index % 2 === 0 ? "en" : "fr",
+    variant: index % 2 === 0 ? "en" : "fr",
+    split: "train",
+    sampleLimit: 6,
+    sourceId: index % 2 === 0 ? "project-original" : "wikimedia-wikisource"
+  }));
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 96, embeddingSize: 4, hiddenSize: 8, epochs: 1,
+    maxSamples: 200, perDocumentLimit: 6, seed: 109
+  });
+  assert.equal(model.training.samples, 102);
+  assert.equal(model.training.endOfDocumentSamples, 2);
+  assert.ok(model.training.endOfDocumentSamples / model.training.samples <= 0.05);
+});
+
 test("two-sample external records do not spend half their budget on EOS", () => {
   const twoSampleDocuments = Array.from({ length: 100 }, (_, index) => ({
     text: "abcdefghij record " + index,

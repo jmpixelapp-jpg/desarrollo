@@ -111,3 +111,18 @@ test("resolves unique source offsets for repeated Unicode paragraphs", () => {
   }
   assert.ok(spans[1].offset < spans[2].offset);
 });
+
+ 
+test("preserves repeated punctuation and exact Unicode source offsets", () => {
+  const source = "😀 Opening narrative sentence with enough context...?!\n\n" +
+    "A second paragraph contains an ellipsis…… and a repeated question mark؟؟ " +
+    "followed by a final sentence with enough narrative detail.";
+  const spans = extractNarrativeSpans(source);
+  assert.ok(spans.length >= 2);
+  let cursor = 0;
+  for (const span of spans) {
+    assert.ok(span.offset >= cursor);
+    assert.equal(source.slice(span.offset, span.offset + span.text.length), span.text);
+    cursor = span.offset + span.text.length;
+  }
+});

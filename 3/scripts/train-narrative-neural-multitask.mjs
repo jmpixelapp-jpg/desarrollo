@@ -82,7 +82,7 @@ const humanGoldAdmission=humanGoldPackagePath
   : {examples:[],report:null};
 const humanGoldExamples=humanGoldAdmission.examples;
 const humanGoldAdmissionReport=humanGoldAdmission.report;
-const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
+const outputDir=externalExamples.length || humanGoldExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;

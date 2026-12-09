@@ -133,21 +133,34 @@ function evidenceBelongsTo(
 }
 
 function hasCycle(nodes: Iterable<string>, edges: readonly StoryRelation[]): boolean {
+  // Iterative Kahn traversal avoids call-stack overflow on long novels or
+  // machine-generated graphs with tens of thousands of linked events.
+  const indegree = new Map<string, number>();
   const adjacency = new Map<string, string[]>();
-  for (const node of nodes) adjacency.set(node, []);
-  for (const edge of edges) adjacency.get(edge.fromEventId)?.push(edge.toEventId);
-  const state = new Map<string, number>();
-  const visit = (node: string): boolean => {
-    const current = state.get(node) ?? 0;
-    if (current === 1) return true;
-    if (current === 2) return false;
-    state.set(node, 1);
-    for (const next of adjacency.get(node) ?? []) if (visit(next)) return true;
-    state.set(node, 2);
-    return false;
-  };
-  for (const node of nodes) if (visit(node)) return true;
-  return false;
+  for (const node of nodes) {
+    indegree.set(node, 0);
+    adjacency.set(node, []);
+  }
+  for (const edge of edges) {
+    const outgoing = adjacency.get(edge.fromEventId);
+    if (!outgoing || !indegree.has(edge.toEventId)) continue;
+    outgoing.push(edge.toEventId);
+    indegree.set(edge.toEventId, indegree.get(edge.toEventId)! + 1);
+  }
+  const ready: string[] = [];
+  for (const [node, degree] of indegree) if (degree === 0) ready.push(node);
+  let cursor = 0;
+  let visited = 0;
+  while (cursor < ready.length) {
+    const node = ready[cursor++]!;
+    visited += 1;
+    for (const next of adjacency.get(node) ?? []) {
+      const degree = indegree.get(next)! - 1;
+      indegree.set(next, degree);
+      if (degree === 0) ready.push(next);
+    }
+  }
+  return visited !== indegree.size;
 }
 
 /** Valida integridad referencial y coherencia temporal/causal del grafo completo. */

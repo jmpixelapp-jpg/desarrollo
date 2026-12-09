@@ -219,7 +219,7 @@ function evaluate(data, model, splitCode) {
   }), { tp:0, fp:0, fn:0, tn:0 });
   const perLocale = Object.fromEntries(model.locales.map((locale, index) => {
     const metrics = summarizeBinaryMetrics(localeCounts[index]);
-    return [locale, { ...metrics }];
+    return [locale, { ...metrics, microF1: metrics.f1 }];
   }));
   const byBaseLanguage = {};
   for (const [locale, metrics] of Object.entries(perLocale)) {
@@ -229,7 +229,8 @@ function evaluate(data, model, splitCode) {
     target.localeTags.push(locale);
   }
   for (const [base, counts] of Object.entries(byBaseLanguage)) {
-    byBaseLanguage[base] = { ...summarizeBinaryMetrics(counts), localeTags: counts.localeTags.sort() };
+    const metrics = summarizeBinaryMetrics(counts);
+    byBaseLanguage[base] = { ...metrics, microF1: metrics.f1, localeTags: counts.localeTags.sort() };
   }
   return {
     examples, slotTypeCount: model.slotLabels.length,

@@ -112,10 +112,11 @@ function createLocaleQueue(
 }
 
 /**
- * Caps only weak negative labels in a train split. Every positive remains,
- * and negative sampling cycles across exact locale pairs and independent
- * works before taking a second example from any locale. Calibration and test
- * inputs are rejected rather than silently changed.
+ * Caps weak negative labels independently within each exact locale/task.
+ * Every positive remains; a locale receives weak negatives only when that
+ * locale has positive support for the same task. Work queues keep selection
+ * deterministic and spread retained negatives across works. Calibration and
+ * test inputs are rejected rather than silently changed.
  */
 export function capNarrativeNeuralTrainingWeakNegatives(
   rows: readonly NarrativeNeuralExample[],

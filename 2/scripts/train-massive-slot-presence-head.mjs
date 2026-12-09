@@ -219,6 +219,7 @@ function calibrateSlotThresholds(data, model) {
   }
   return validationScores.map((rows, slot) => {
     invariant(rows.length > 0, "validación vacía para slot: " + model.slotLabels[slot]);
+    if (!rows.some(row => row.actual)) return 0.975;
     let bestThreshold = 0.5, bestF1 = -1, bestPrecision = -1;
     for (let step = 1; step <= 39; step += 1) {
       const threshold = step * 0.025;

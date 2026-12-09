@@ -156,7 +156,10 @@ jobs:
               Object.keys(report.tatoebaTrainingDocumentsByLanguage).length !== 20 ||
               Object.values(report.tatoebaTrainingDocumentsByLanguage).reduce((sum, count) => sum + count, 0) !== 86954 ||
               Object.values(report.tatoebaTrainingDocumentsByLanguage).some(count => !Number.isSafeInteger(count) || count <= 0) ||
-              report.massiveTrainingDocuments !== 333906 ||
+              report.massiveSourceTrainingDocuments !== 333906 ||
+              !Number.isSafeInteger(report.massiveTrainingDocuments) || report.massiveTrainingDocuments <= 0 ||
+              report.massiveTrainingDocuments > 333906 ||
+              report.massiveShortDocumentsExcluded !== 333906 - report.massiveTrainingDocuments ||
               report.massiveTrainingLocaleTags !== 29 ||
               report.massiveTrainingBaseLanguages !== 28 ||
               report.massiveDatasetVersion !== "1.1" ||
@@ -164,11 +167,11 @@ jobs:
               report.massiveSourceArchiveSha256 !== "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577" ||
               !report.massiveTrainingDocumentsByLanguage ||
               Object.keys(report.massiveTrainingDocumentsByLanguage).length !== 28 ||
-              Object.values(report.massiveTrainingDocumentsByLanguage).reduce((sum, count) => sum + count, 0) !== 333906 ||
+              Object.values(report.massiveTrainingDocumentsByLanguage).reduce((sum, count) => sum + count, 0) !== report.massiveTrainingDocuments ||
               Object.values(report.massiveTrainingDocumentsByLanguage).some(count => !Number.isSafeInteger(count) || count <= 0) ||
               !report.massiveTrainingDocumentsByLocale ||
               Object.keys(report.massiveTrainingDocumentsByLocale).length !== 29 ||
-              Object.values(report.massiveTrainingDocumentsByLocale).reduce((sum, count) => sum + count, 0) !== 333906) {
+              Object.values(report.massiveTrainingDocumentsByLocale).reduce((sum, count) => sum + count, 0) !== report.massiveTrainingDocuments) {
             throw new Error("The autoregressive model must consume the pinned Tatoeba CC0 and MASSIVE training partitions.");
           }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
@@ -183,6 +186,8 @@ jobs:
             tatoebaTrainingDocumentsByLanguage: report.tatoebaTrainingDocumentsByLanguage,
             tatoebaLicense: report.tatoebaLicense,
             massiveTrainingDocuments: report.massiveTrainingDocuments,
+            massiveSourceTrainingDocuments: report.massiveSourceTrainingDocuments,
+            massiveShortDocumentsExcluded: report.massiveShortDocumentsExcluded,
             massiveTrainingLocaleTags: report.massiveTrainingLocaleTags,
             massiveTrainingBaseLanguages: report.massiveTrainingBaseLanguages,
             massiveTrainingDocumentsByLanguage: report.massiveTrainingDocumentsByLanguage,

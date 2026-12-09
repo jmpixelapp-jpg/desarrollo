@@ -1,6 +1,14 @@
 name: DATA-148 — assistant-reviewed multilingual public Wikisource seed
 
 on:
+  push:
+    branches:
+      - codex/data30-massive-slot-head-main-current-20261209
+    paths:
+      - ".github/workflows/area2-wikisource-public-seed.yml"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
   workflow_dispatch:
 
 permissions:
@@ -73,3 +81,7 @@ jobs:
           path: 2/.private-training-corpus/wikisource-report.json
           if-no-files-found: error
           retention-days: 30
+      - name: Remove private Wikisource text and temporary reports
+        if: always()
+        shell: bash
+        run: rm -rf .private-training-corpus

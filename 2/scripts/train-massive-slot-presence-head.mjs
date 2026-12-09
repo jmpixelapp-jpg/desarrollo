@@ -300,15 +300,21 @@ export async function trainMassiveSlotPresenceHead({
   const target = resolve(rootReal, "massive-slot-presence-model.json");
   invariant(within(rootReal, target), "ruta de salida fuera del staging.");
   await writeFile(target, payload, { encoding:"utf8", flag:"w", mode:0o600 });
-  return {
+  const report = {
     status:"trained-private-slot-presence-head",
-    modelId:model.modelId, modelPath:target, modelBytes:Buffer.byteLength(payload),
+    modelId:model.modelId, modelBytes:Buffer.byteLength(payload),
     modelSha256:sha256(payload), slotTypeCount:model.slotLabels.length,
     trainingExamples:model.trainingExamples, validationExamples:model.validationExamples,
     testExamples:model.testExamples, epochs, validation:{microF1:validation.microF1,macroF1:validation.macroF1},
     test:{microF1:test.microF1,macroF1:test.macroF1,byLocale:test.byLocale,byBaseLanguage:test.byBaseLanguage},
-    limitations:model.limitations
+    unmodeledSlotLabels:model.unmodeledSlotLabels,
+    limitations:model.limitations,
+    source:{datasetId:model.datasetId,datasetVersion:model.datasetVersion,license:model.license,attribution:model.attribution}
   };
+  const reportPath = resolve(rootReal, "massive-slot-presence-training-report.json");
+  invariant(within(rootReal, reportPath), "ruta del informe fuera del staging.");
+  await writeFile(reportPath, JSON.stringify(report, null, 2) + "\\n", { encoding:"utf8", flag:"w", mode:0o600 });
+  return report;
 }
 
 async function main() {

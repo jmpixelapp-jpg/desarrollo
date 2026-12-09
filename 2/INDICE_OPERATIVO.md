@@ -466,3 +466,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Nueva prioridad: balance de muestreo por idioma/variante, ampliar documentos por idioma y auditar regresiones; no optimizar solo el promedio global.
 - HPLT v3.0 queda como fuente en evaluación: CC0 aplica al empaquetado, no automáticamente a los textos fuente. MOT (VOA) queda como candidata de alta prioridad con fuente PD y colección CC BY 4.0, pendiente de adapter, pins y adquisición real.
 - Ficha: [DATA-224](docs/DATA_224_LANGUAGE_LEVEL_ABLATION_AND_NEXT_CORPORA_2026-12-09.md).
+
+
+## DATA-226 — MOT v1.11: adquisición equilibrada y entrenamiento privado (2026-12-09)
+
+- Se añadió adaptador, adquisición segura de ocho archivos, muestreo 96 × 8 idiomas, verificación de hashes y feed train-only para el entrenador autoregresivo.
+- La colección conserva atribución CC BY 4.0 y la declaración de dominio público de las obras según MOT; no se publican textos fuente.
+- **Estado:** código y gates añadidos; entrenamiento MOT pendiente de CI exitosa. No sumar 768 documentos a las métricas hasta disponer del informe final.
+- Detalle: [DATA-226 — MOT v1.11](docs/DATA_226_MOT_V1_11_BALANCED_PRIVATE_TRAINING_2026-12-09.md).

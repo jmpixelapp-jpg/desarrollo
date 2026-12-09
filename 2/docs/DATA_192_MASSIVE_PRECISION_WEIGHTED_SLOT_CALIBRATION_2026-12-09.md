@@ -31,3 +31,6 @@ No se declarará mejora hasta que el nuevo workflow complete entrenamiento y pub
 ## Derechos y privacidad
 
 MASSIVE se usa como corpus auxiliar con licencia CC BY 4.0 y atribución. El texto crudo, utterances, identificadores, etiquetas individuales y checkpoints permanecen en staging privado y se eliminan al finalizar el workflow. Solo se publican agregados. Esta cabeza detecta presencia de tipos de slot; no extrae spans/valores ni demuestra comprensión narrativa.
+## Corrección DATA-193 — fallback locale y regresión CI
+
+La primera ejecución de la nueva calibración falló al entrar en un locale con menos de 20 positivos: una referencia residual al antiguo selector F1 quedó en la rama de fallback. El log de Actions identificó `ReferenceError: selectF1Threshold is not defined`; no fue un fallo de adquisición ni del corpus. Se corrigió el fallback para invocar `selectFbetaThreshold` también en ese caso y se verificó por lectura del archivo que ya no queda ninguna referencia al selector eliminado. El entrenamiento sobre la versión corregida debe completar en CI antes de aceptar las métricas. La ejecución previa con el error terminó limpiando el staging privado.

@@ -141,8 +141,9 @@ if (massivePreparedPath || massiveReportPath) {
         !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
       throw new Error("Registro MASSIVE sin procedencia, licencia, partición o locale exacto válido.");
     }
-    if (seenRecords.has(item.sourceRecordId)) throw new Error("ID de registro MASSIVE duplicado.");
-    seenRecords.add(item.sourceRecordId);
+    const recordKey = item.locale + "|" + item.sourceRecordId;
+    if (seenRecords.has(recordKey)) throw new Error("ID de registro MASSIVE duplicado dentro del locale.");
+    seenRecords.add(recordKey);
     splitCounts[item.split] += 1;
     localeCounts.set(item.languageTag, (localeCounts.get(item.languageTag) ?? 0) + 1);
     languageCounts.set(item.baseLanguage, (languageCounts.get(item.baseLanguage) ?? 0) + 1);

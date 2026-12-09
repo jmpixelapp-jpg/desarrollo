@@ -47,7 +47,7 @@ El proceso:
 - verifica metadatos de frontmatter frente al manifiesto y retiene por obra procedencia, autor, título, edición, URL HTTPS, notas, etiqueta exacta e hashes;
 - distingue el texto humano original de su transcripción digital derivada y lo marca como no sintético;
 - aplica filtros de longitud, privacidad y duplicados;
-- guarda JSONL preparado y recibo agregado únicamente bajo `.private-training-corpus/`, ignorado por Git y con permisos privados;
+- guarda JSONL preparado y recibo agregado fuera de la raíz del repositorio (por defecto, en el directorio hermano `.data30-multilingual-classics-private/`; CI usa `$RUNNER_TEMP`) y con permisos privados;
 - elimina el archivo de descarga temporal al terminar.
 
 El recibo no contiene texto fuente, IDs individuales, rutas ni hashes por documento. El JSONL privado sí conserva trazabilidad por documento y hashes para validar la integridad de los registros antes de entrenar.

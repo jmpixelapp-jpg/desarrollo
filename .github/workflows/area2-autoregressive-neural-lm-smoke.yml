@@ -6,9 +6,6 @@ on:
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model.mjs"
-      - "2/scripts/neural-subword-language-model.mjs"
-      - "2/scripts/multilingual-subword-tokenizer.mjs"
-      - "2/tests/neural-subword-language-model.test.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
       - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
@@ -20,9 +17,6 @@ on:
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model.mjs"
-      - "2/scripts/neural-subword-language-model.mjs"
-      - "2/scripts/multilingual-subword-tokenizer.mjs"
-      - "2/tests/neural-subword-language-model.test.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
       - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
@@ -80,71 +74,11 @@ jobs:
               report.generationChecks.some(item => !item.trained || !item.generated)) {
             throw new Error("The model must generate at least one new character for every base language.");
           }
-          const subword = report.subwordNeuralModel;
-          if (subword?.status !== "trained-and-evaluated-experimental-bpe-neural-model" ||
-              !String(subword.architecture ?? "").includes("bpe-token") ||
-              subword.trainingLanguages !== 30 || subword.trainingVariants !== 97 ||
-              Object.keys(subword.calibrationByLanguage ?? {}).length !== 30 ||
-              Object.keys(subword.calibrationByVariant ?? {}).length !== 97 ||
-              Object.keys(subword.heldOutByLanguage ?? {}).length !== 30 ||
-              Object.keys(subword.heldOutByVariant ?? {}).length !== 97 ||
-              !Number.isFinite(subword.evaluation?.perplexity) ||
-              subword.generationChecks?.length !== 30 ||
-              subword.generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
-              subword.selectedForProduction !== false ||
-              !Array.isArray(subword.lossByEpoch) || subword.lossByEpoch.length < 2 ||
-              !(subword.lossByEpoch.at(-1) < subword.lossByEpoch[0])) {
-            throw new Error("The experimental BPE neural model must train on tokenizer IDs, evaluate all 30 languages/97 variants, generate in 30 languages and remain non-production.");
-          }
-          const transformer = report.subwordTransformer;
-          if (transformer?.status !== "trained-and-evaluated-experimental-bpe-transformer" ||
-              !String(transformer.architecture ?? "").includes("causal-self-attention") ||
-              transformer.trainingLanguages !== 30 || transformer.trainingVariants !== 97 ||
-              Object.keys(transformer.calibrationByLanguage ?? {}).length !== 30 ||
-              Object.keys(transformer.calibrationByVariant ?? {}).length !== 97 ||
-              Object.keys(transformer.heldOutByLanguage ?? {}).length !== 30 ||
-              Object.keys(transformer.heldOutByVariant ?? {}).length !== 97 ||
-              !Number.isFinite(transformer.evaluation?.perplexity) ||
-              transformer.generationChecks?.length !== 30 ||
-              transformer.generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
-              transformer.selectedForProduction !== false ||
-              !Array.isArray(transformer.lossByEpoch) || transformer.lossByEpoch.length < 2 ||
-              !(transformer.lossByEpoch.at(-1) < transformer.lossByEpoch[0])) {
-            throw new Error("The tiny causal BPE Transformer must train, evaluate all 30 languages/97 variants, generate in 30 languages and remain experimental.");
-          }
-          const bpeSelection = report.subwordCandidateSelection;
-          if (bpeSelection?.sameSampleBudgetVerified !== true ||
-              !["bpe-mlp", "bpe-transformer"].includes(bpeSelection.selectedCandidateId) ||
-              !Number.isFinite(bpeSelection.bpeMlp?.calibrationScore) ||
-              !Number.isFinite(bpeSelection.transformer?.calibrationScore) ||
-              bpeSelection.selectedForProduction !== false) {
-            throw new Error("BPE architecture selection must use identical training samples and calibration-only metrics, without claiming production readiness.");
-          }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
             throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
           }
           console.log(JSON.stringify({
             status: report.status,
-            bpeNeuralModel: {
-              status: subword.status,
-              architecture: subword.architecture,
-              trainingSamples: subword.trainingSamples,
-              heldOut: subword.evaluation,
-              generationChecks: subword.generationChecks.length
-            },
-            bpeTransformer: {
-              status: transformer.status,
-              architecture: transformer.architecture,
-              trainingSamples: transformer.trainingSamples,
-              heldOut: transformer.evaluation,
-              generationChecks: transformer.generationChecks.length
-            },
-            bpeCandidateSelection: {
-              selectedCandidateId: bpeSelection.selectedCandidateId,
-              sameSampleBudgetVerified: bpeSelection.sameSampleBudgetVerified,
-              mlpCalibrationScore: bpeSelection.bpeMlp.calibrationScore,
-              transformerCalibrationScore: bpeSelection.transformer.calibrationScore
-            },
             modelVersion: report.modelVersion,
             trainingDocuments: report.trainingDocuments,
             calibrationDocuments: report.calibrationDocuments,

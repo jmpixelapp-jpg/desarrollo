@@ -35,7 +35,8 @@ No requiere `MDC_API_KEY`, token de Hugging Face ni otro secreto. Common Voice a
 
 - El corpus preparado y el recibo permanecen en un directorio privado del sistema temporal, fuera del repositorio. Se puede cambiar mediante `AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT`.
 - Los checkpoints y reportes neuronales se guardan fuera del repositorio, bajo `DATA30_PRIVATE_ARTIFACT_ROOT` o el directorio temporal del sistema. El orquestador rechaza rutas privadas dentro del checkout porque el entrenador valida esa separación.
-- Si el export oficial ya no coincide con el snapshot esperado por el entrenador, la ejecución falla cerrada; no actualiza automáticamente el pin ni acepta una versión distinta.\n- Si solo existe el JSONL preparado o solo el recibo agregado, el orquestador detiene la ejecución y exige aislar/eliminar manualmente el directorio parcial; nunca mezcla ni sobrescribe una adquisición incompleta.
+- Si el export oficial ya no coincide con el snapshot esperado por el entrenador, la ejecución falla cerrada; no actualiza automáticamente el pin ni acepta una versión distinta.
+- Si solo existe el JSONL preparado o solo el recibo agregado, el orquestador detiene la ejecución y exige aislar/eliminar manualmente el directorio parcial; nunca mezcla ni sobrescribe una adquisición incompleta.
 - La adquisición omite el perfil n-grama auxiliar para reservar cómputo al entrenador neuronal.
 - El entrenador mantiene separados entrenamiento, calibración y test de DATA-77; los datos externos solo entran como entrenamiento.
 - El modelo experimental no se declara productivo ni competente por el mero hecho de terminar el proceso.

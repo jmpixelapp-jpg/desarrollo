@@ -125,8 +125,7 @@ const characterKey = (characterId: string, language: string, variant: string): s
   JSON.stringify([characterId, language, variant]);
 const trackKey = (domain: string, itemId: string, timelineId: string): string =>
   JSON.stringify([domain, itemId, timelineId]);
-const entryFingerprint = (entry: NarrativeKnowledgeEvolutionEntry, track: NarrativeKnowledgeEvolutionTrack): string => sha256(JSON.stringify({
-  trackStatus: track.status,
+const entryFingerprint = (entry: NarrativeKnowledgeEvolutionEntry): string => sha256(JSON.stringify({
   entryId: entry.entryId, domain: entry.domain, continuityGroupId: entry.continuityGroupId,
   scopedCharacterId: entry.scopedCharacterId, sourceCharacterId: entry.sourceCharacterId,
   sourceId: entry.sourceId ?? null, itemId: entry.itemId, timelineId: entry.timelineId,
@@ -347,7 +346,7 @@ export function advanceNarrativeNeuralCharacterMemory(
   let duplicateQuarantinedEntries = 0;
   for (const item of flattened) {
     const { entry, track } = item;
-    const fingerprint = entryFingerprint(entry, track);
+    const fingerprint = entryFingerprint(entry);
     const existing = previousProcessed.get(entry.entryId);
     if (existing) {
       if (existing !== fingerprint) fail("entryId reutilizado con evidencia o contenido diferente.");

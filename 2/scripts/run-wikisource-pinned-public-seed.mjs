@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
+import { prepareWikisourceTrainingCorpus, resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -223,6 +223,7 @@ export async function runWikisourcePinnedPublicSeed({
     minCodePoints: 120,
     delayMs: 0,
     maxPages: manifest.pages.length,
+    outputRoot: resolveWikisourcePrivateOutputRoot(process.env.DATA148_PRIVATE_ROOT),
     catalog: await catalogLoader(),
     fetchImpl: createPinnedSnapshotFetch(snapshots)
   });

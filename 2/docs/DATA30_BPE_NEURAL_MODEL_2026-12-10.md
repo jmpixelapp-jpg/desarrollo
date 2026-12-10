@@ -248,3 +248,16 @@ En el commit de entrenamiento `0e05211c55a62749b8ea1b4929f5f2987c99b2ca`:
 - [ ] Entrenamiento externo actualizado con Tatoeba/Wikisource y selector BPE: adquisición/entrenamiento en ejecución [48464181027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464181027).
 
 Los resultados externos anteriores siguen siendo válidos para la configuración de tres épocas/contexto cuatro, pero el último entrenamiento externo debe confirmar la selección con muestras idénticas y la trazabilidad por variante/fuente antes de aceptarlo como resultado final.
+
+
+### Resultado final de integración de carpeta 2
+
+La ejecución [48464180880](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464180880) terminó con `success`:
+- build y typecheck de carpeta 2;
+- auditoría de corpus externos;
+- auditoría de integridad y duplicados;
+- suite unitaria completa de carpeta 2;
+- suite de carpeta 3;
+- pruebas reales de integración entre carpeta 2 y carpeta 3.
+
+La ejecución de smoke [48464181057](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464181057) también terminó con `success`, con el modelo BPE y el Transformer evaluados y el selector automático ejecutado. El entrenamiento externo más reciente [48464181027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464181027) sigue en ejecución durante la adquisición de Wikisource; sus métricas no se anticipan ni se cuentan todavía como resultado.

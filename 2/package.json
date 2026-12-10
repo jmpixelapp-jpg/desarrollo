@@ -80,7 +80,8 @@
     "report:neural-training-gaps": "node scripts/report-neural-training-gaps.mjs",
     "audit:neural-run-evidence": "node scripts/audit-neural-run-evidence.mjs",
     "train:massive-intent-neural-head:hierarchical": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical",
-    "train:data30-authorized-parallel": "node scripts/run-data30-parallel-training.mjs"
+    "train:data30-authorized-parallel": "node scripts/run-data30-parallel-training.mjs",
+    "train:massive-intent-neural-head:baseline": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=inverse-sqrt"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

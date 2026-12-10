@@ -7,10 +7,16 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   const windowChars = options.windowChars ?? 480;
   const stride = options.stride ?? 240;
   const maxWindowsPerExample = options.maxWindowsPerExample ?? 2;
+  const maxWindowsPerExampleByTask = options.maxWindowsPerExampleByTask ?? {};
   const signalDetector = options.signalDetector;
   if (!Number.isSafeInteger(windowChars) || windowChars < 64 ||
       !Number.isSafeInteger(stride) || stride < 1 || stride > windowChars ||
       !Number.isSafeInteger(maxWindowsPerExample) || maxWindowsPerExample < 1 || maxWindowsPerExample > 8 ||
+      !maxWindowsPerExampleByTask || typeof maxWindowsPerExampleByTask !== "object" ||
+      Array.isArray(maxWindowsPerExampleByTask) ||
+      Object.entries(maxWindowsPerExampleByTask).some(([task, cap]) =>
+        !["character","memory","event","dialogue","reference","temporal","causal","coherence"].includes(task) ||
+        !Number.isSafeInteger(cap) || cap < 1 || cap > 8) ||
       typeof signalDetector !== "function") throw new RangeError("Configuración de ventanas de evidencia inválida.");
   const ids = new Set();
   for (const example of examples) {
@@ -55,10 +61,11 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       candidates.push(windowText);
     }
     if (!candidates.length) continue;
-    const selected = candidates.length <= maxWindowsPerExample
+    const taskWindowCap = maxWindowsPerExampleByTask[example.task] ?? maxWindowsPerExample;
+    const selected = candidates.length <= taskWindowCap
       ? candidates
-      : Array.from({ length: maxWindowsPerExample }, (_, index) =>
-          candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, maxWindowsPerExample - 1))]
+      : Array.from({ length: taskWindowCap }, (_, index) =>
+          candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, taskWindowCap - 1))]
         ).filter((value, index, all) => all.indexOf(value) === index);
     let ordinal = 0;
     for (const windowText of selected) {
@@ -76,6 +83,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     byTask: Object.freeze({ ...byTask }),
     policy: Object.freeze({
       windowChars, stride, maxWindowsPerExample,
+      maxWindowsPerExampleByTask: Object.freeze({ ...maxWindowsPerExampleByTask }),
       scope: "project-original-positive-train-only",
       normalization: "NFC",
       calibrationAndTestModified: false,

@@ -34,15 +34,14 @@ El workflow público de adquisición y entrenamiento terminó correctamente. Se 
 | Métrica | Validación | Test reservado |
 |---|---:|---:|
 | Ejemplos | 58.957 | 86.246 |
-| Accuracy | 42,58 % | 43,44 % |
-| Macro-F1 global | 39,05 % | 39,30 % |
-| Macro-F1 equilibrado por locale | 38,62 % | 38,94 % |
-| Cross-entropy | 2,2194 | 2,1872 |
+| Accuracy | 42,55 % | 43,38 % |
+| Macro-F1 global | 39,04 % | 39,18 % |
+| Macro-F1 equilibrado por locale | 38,70 % | 38,89 % |
+| Cross-entropy | 2,2193 | 2,1883 |
 
-El baseline trivial de clase mayoritaria en test obtuvo 7,03 % de accuracy y 0,22 % de macro-F1. El MLP entrenado superó ampliamente ese baseline en clasificación de intenciones. El mejor checkpoint se seleccionó en epoch 10 por macro-F1 medio por locale; el test no se usó para optimización. **Auditoría posterior:** en esta primera ejecución, el registro de los candidatos de calibración omitía el campo macroLocaleF1, por lo que la ordenación de la corrección posterior cayó al desempate por macro-F1 global. El código se corrigió después y ahora valida explícitamente el campo y tiene pruebas de regresión; las cifras de esta tabla pertenecen a la ejecución anterior a esa corrección y deben repetirse antes de aceptar el nuevo pipeline. El modelo del artefacto agregado pesa 4.068.506 bytes y no conserva frases originales ni identificadores de trabajadores.
+El baseline trivial de clase mayoritaria en test obtuvo 7,03 % de accuracy y 0,22 % de macro-F1. El MLP entrenado superó ampliamente ese baseline en clasificación de intenciones. El mejor checkpoint se seleccionó en epoch 10 por macro-F1 medio por locale y la calibración eligió exponente 0,75 por el mismo criterio; el test no se usó para optimización. El modelo publicado en el artefacto agregado pesa 4.068.506 bytes y no conserva frases originales ni identificadores de trabajadores.
 
-Cobertura real de MASSIVE 1.1: 479.109 registros, 29 locales exactos y 28 idiomas base. No incluye checo (cs) ni ucraniano (uk); estos dos idiomas siguen pendientes de otra fuente compatible. Los locales más débiles en test fueron tamil (31,3 % macro-F1), árabe (31,8 %), hindi (31,9 %) y urdu (32,4 %). Esto define la prioridad de siguientes experimentos.
-
+La primera ejecución anterior a la corrección de calibración queda sustituida por esta repetición válida (workflow 48441761416, commit 1b9b2b99656df527a56552b739def4f0bbf566d2).
 ## Interpretación y límites
 
 El resultado demuestra aprendizaje útil para **clasificación auxiliar de intenciones**, no comprensión narrativa, razonamiento, generación ni dominio de 30 idiomas/97 variantes. El baseline comparado es la clase mayoritaria, no un modelo anterior equivalente; por ello no debe presentarse como mejora sobre el modelo neuronal previo. El test mide las 29 etiquetas de locale representadas en MASSIVE, no la totalidad del objetivo DATA-30.

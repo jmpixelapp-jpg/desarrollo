@@ -84,3 +84,34 @@ Se extendió la comparación experimental del entrenador a cuatro candidatos ent
 Todos usan el mismo tokenizador, los mismos documentos de entrenamiento, el mismo presupuesto global, las mismas cuotas por locale y fuente y tres épocas. La selección compara únicamente calibración (macro con el mismo peso para cada idioma y para cada tag). Un candidato debe respetar el gate de regresión por variante frente a BPE-MLP/contexto 4: como máximo 20 % de tags empeoran más de 0,02, ninguna regresión individual excede 0,25 y el decil más difícil no empeora más de 0,10. El conjunto held-out no participa en la selección; se consulta después para informar generalización. Las cuatro métricas por 30 idiomas y 97 variantes quedan en el informe privado.
 
 El checkpoint que supera la selección robusta se guarda como candidato BPE experimental. La referencia de caracteres y los modelos context4 se conservan. Ningún candidato se vuelve productivo por ganar este barrido: producción sigue false hasta validación adicional. Prueba de regresión: `tests/neural-subword-language-model.test.mjs`, que comprueba contexto 8 en MLP y Transformer con presupuestos de muestras idénticos, pérdidas/perplejidad finitas y métricas por idioma.
+
+
+### Resultado medido del smoke DATA-30 — 10-12-2026
+
+Run de GitHub Actions: `48584705259` (DATA-30 autoregressive neural LM smoke training, `success`). El reporte privado del trabajo DATA-77 confirmó 457 documentos originales de entrenamiento, 30 idiomas y 97 tags exactos. Esta ejecución no incorporó corpus externos: Tatoeba=0 y Wikisource=0. Por ello, los siguientes números comparan arquitectura/contexto usando solo el corpus original dividido.
+
+Los cuatro candidatos BPE recibieron exactamente 2.364 muestras de entrenamiento con distribución idéntica por fuente y locale. La calibración macro (igual peso por idioma y por tag) produjo:
+
+| Candidato | Contexto | Cross-entropy de calibración | Regresión máxima vs. BPE-MLP/4 | Gate robusto |
+|---|---:|---:|---:|---|
+| BPE-MLP | 4 | 5,7961 | 0 | Pasa (referencia) |
+| Transformer causal | 4 | 5,4077 | 0,5149 | No pasa |
+| BPE-MLP | 8 | **5,5359** | 0,0211 | **Pasa** |
+| Transformer causal | 8 | 5,5048 | 0,3908 | No pasa |
+
+El BPE-MLP/8 se seleccionó como mejor candidato experimental porque mejoró la calibración frente al BPE-MLP/4 y pasó el gate de robustez. Un tag de 97 superó el umbral de regresión 0,02 (1,03 %); la regresión máxima fue 0,02115, inferior al máximo 0,25. Ambos Transformers se descartaron pese a sus medias globales menores porque una o más variantes empeoraban por encima del límite permitido.
+
+La prueba held-out, no utilizada en la selección, también mejoró para BPE-MLP/8 frente a BPE-MLP/4:
+
+| Métrica macro held-out | BPE-MLP/4 | BPE-MLP/8 |
+|---|---:|---:|
+| Cross-entropy por idioma | 6,0463 | **5,8805** |
+| Cross-entropy por tag | 6,0878 | **5,9181** |
+| Perplejidad media por idioma | 575,27 | **472,15** |
+| Perplejidad media por tag | 633,89 | **508,55** |
+| Exactitud siguiente token/idioma | 12,12 % | **13,35 %** |
+| Exactitud siguiente token/tag | 11,67 % | **13,39 %** |
+
+El BPE-MLP/8 bajó la cross-entropy held-out aproximadamente 2,74 % por idioma y 2,79 % por tag. La exactitud subió 1,23 puntos porcentuales por idioma y 1,72 puntos por tag. Es una mejora del predictor de siguiente token en esta partición y corpus; no prueba comprensión narrativa, calidad nativa ni generalización a obras externas no vistas.
+
+Pérdida de entrenamiento por época para BPE-MLP/8: 7,2389 → 6,4664 → 5,9501. Para BPE-MLP/4: 7,2317 → 6,4893 → 6,1674. Se reportan ambas curvas y held-out para poder detectar sobreajuste; el contexto mayor no se promovió de forma automática a producción.

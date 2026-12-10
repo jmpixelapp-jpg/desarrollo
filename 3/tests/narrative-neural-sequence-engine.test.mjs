@@ -85,6 +85,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(Object.keys(artifact.heads).length,8);
   assert.equal(artifact.training.examplesSeen,16);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
+  assert.ok(artifact.training.finalTrainingLoss >= 0, "Cross-entropy training loss must be non-negative.");
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });

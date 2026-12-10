@@ -732,7 +732,7 @@ test("reweights persistently difficult examples with bounded per-task loss EMA",
   });
   const mining=model.exportArtifact().training.hardExampleMining;
   assert.equal(mining.enabled,true);
-  assert.equal(mining.strategy,"bounded-per-task-loss-ema-v1");
+  assert.equal(mining.strategy,"bounded-per-task-class-loss-ema-v2");
   assert.ok(mining.reweightedExamples>=0&&mining.reweightedExamples<=train.length);
   assert.ok(mining.minimumWeight>=0.75&&mining.minimumWeight<=1.5);
   assert.ok(mining.maximumWeight>=0.75&&mining.maximumWeight<=1.5);

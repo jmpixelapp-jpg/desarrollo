@@ -144,3 +144,21 @@ La segunda ejecución integral reveló que la prueba intentaba entrenar un model
 - El smoke confirma ejecución técnica y generación en 30 idiomas; no demuestra comprensión, calidad humana ni aptitud de producción. El modelo permanece `productionEligible: false`.
 
 El cambio de prueba quedó corregido en el límite adecuado: ocho muestras y EOS se verifican directamente en el muestreador, sin pretender entrenar un modelo con solo ocho ejemplos.
+
+
+## Diagnóstico de vocabulario y selección de candidato — smoke 48505591102
+
+La ejecución DATA-77-only más reciente comparó los dos candidatos con idénticos documentos y particiones:
+
+| Candidato | CE macro calibración | Exactitud macro siguiente carácter | Gate robusto |
+|---|---:|---:|---|
+| baseline-v0.2 (2 épocas, LR 0,035) | 4,0571 | 17,72 % | Aprobado |
+| lower-rate-third-epoch-v0.4 (3 épocas, LR 0,025) | 4,0704 | 15,02 % | Rechazado |
+
+El candidato de tres épocas empeoró 41 de 97 variantes (42,27 %) y su regresión máxima fue 0,2543, por encima del límite 0,25. Se mantuvo baseline-v0.2. En el test retenido general del candidato elegido: CE 4,2438, perplejidad 69,67 y exactitud 16,18 % sobre 5.000 muestras. La macro de test fue CE 4,2337 / exactitud 15,65 % para idiomas y CE 4,2422 / exactitud 15,24 % para variantes. El smoke sigue siendo DATA-77-only: 457 documentos originales, cero ejemplos externos y no es una nueva ronda de entrenamiento Tatoeba/Wikisource.
+
+El diagnóstico Unicode identificó la principal carencia del modelo de caracteres en chino: 79,46 % de cobertura de puntos de código, pero solo 42,63 % de cobertura de caracteres únicos en el conjunto retenido (602 de 1.412). En contraste, Tamil alcanzó 99,95 % de cobertura de puntos de código y 96,67 % de caracteres únicos. Esta diferencia no se debe ocultar con la cobertura agregada.
+
+### Experimento correctivo de vocabulario
+
+Se amplió el límite del vocabulario de caracteres a 8.192 (incluidos tres tokens reservados) en ambos candidatos y en el validador. El objetivo es aumentar la capacidad para escrituras con inventarios extensos, en especial Han, sin retirar la cuota por idioma ni las métricas de regresión por variante. Se añadió una prueba con 8.189 puntos de código Han distintos para verificar el límite completo. La ampliación queda como experimento hasta que CI mida cobertura y calidad; no se afirma mejora antes de la ejecución.

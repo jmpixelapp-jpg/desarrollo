@@ -209,17 +209,31 @@ export async function runAuthorizedExternalNeuralTraining(argv = process.argv.sl
         trainingReport.wikisourceLanguageCount !== 30 ||
         trainingReport.wikisourceTrainingSegments <= 0 ||
         trainingReport.subwordNeuralModel?.trainingVariants !== 97 ||
-        trainingReport.subwordTransformer?.trainingVariants !== 97) {
-      fail("el informe final no concilia el snapshot externo con la evaluación 30/97.");
+        trainingReport.subwordTransformer?.trainingVariants !== 97 ||
+        trainingReport.subwordContext8NeuralModel?.trainingVariants !== 97 ||
+        trainingReport.subwordContext8Transformer?.trainingVariants !== 97 ||
+        trainingReport.subwordCandidateSelection?.sameSampleBudgetVerified !== true ||
+        trainingReport.subwordCandidateSelection?.completeLocaleTrainingCoverage !== true) {
+      fail("el informe final no concilia fuentes externas, muestras comunes y evaluación 30/97.");
     }
-    const bpeSamples = requirePositiveSamples(trainingReport.subwordNeuralModel, "BPE-MLP");
-    const transformerSamples = requirePositiveSamples(trainingReport.subwordTransformer, "Transformer");
-    const bpeWikisourceSamples = trainingReport.subwordNeuralModel.trainingSamplesBySource?.["wikimedia-wikisource"] ?? 0;
-    const transformerWikisourceSamples = trainingReport.subwordTransformer.trainingSamplesBySource?.["wikimedia-wikisource"] ?? 0;
-    if (!Number.isSafeInteger(bpeWikisourceSamples) || bpeWikisourceSamples <= 0 ||
-        !Number.isSafeInteger(transformerWikisourceSamples) || transformerWikisourceSamples <= 0) {
-      fail("las obras largas de Wikisource no aportaron muestras tanto al BPE-MLP como al Transformer.");
+    const candidateModels = [
+      ["BPE-MLP-context4", trainingReport.subwordNeuralModel],
+      ["Transformer-context4", trainingReport.subwordTransformer],
+      ["BPE-MLP-context8", trainingReport.subwordContext8NeuralModel],
+      ["Transformer-context8", trainingReport.subwordContext8Transformer]
+    ];
+    const candidateSourceSamples = candidateModels.map(([label, model]) => ({
+      label,
+      tatoeba: requirePositiveSamples(model, label),
+      wikisource: model?.trainingSamplesBySource?.["wikimedia-wikisource"] ?? 0
+    }));
+    if (candidateSourceSamples.some(item => !Number.isSafeInteger(item.wikisource) || item.wikisource <= 0)) {
+      fail("las obras largas Wikisource deben aportar muestras a los cuatro candidatos BPE/Transformer.");
     }
+    const bpeSamples = candidateSourceSamples[0].tatoeba;
+    const transformerSamples = candidateSourceSamples[1].tatoeba;
+    const bpeWikisourceSamples = candidateSourceSamples[0].wikisource;
+    const transformerWikisourceSamples = candidateSourceSamples[1].wikisource;
 
     const summary = {
       status: "fresh-tatoeba-cc0-trained-in-private-neural-candidates",

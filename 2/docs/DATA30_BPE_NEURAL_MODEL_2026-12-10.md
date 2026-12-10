@@ -59,3 +59,20 @@ El conjunto de pruebas de proyecto recoge automáticamente los archivos `.test.m
 - [ ] Comparación de calibración por idioma/variante con el baseline y decisión documentada.
 
 No se declara todavía una mejora de calidad ni se acepta el candidato como modelo principal.
+
+
+## Segundo candidato: Transformer causal pequeño
+
+Se añadió al mismo módulo un segundo candidato separado: `trainNeuralSubwordTransformer`. Es un bloque decoder mínimo con:
+- embeddings de tokens y posiciones;
+- una cabeza de self-attention causal sobre la ventana de contexto;
+- conexión residual;
+- red feed-forward tanh con conexión residual;
+- proyección softmax al vocabulario BPE;
+- gradientes explícitos para embeddings, Q/K/V, atención, feed-forward y salida.
+
+El Transformer usa IDs del mismo tokenizador BPE y no altera el baseline ni el primer candidato BPE-MLP. Se integra en el mismo pipeline con calibración, test retenido y generación por idioma/variante. Su checkpoint permanece en el directorio privado temporal.
+
+La prueba de `neural-subword-language-model.test.mjs` incluye ahora entrenamiento, evaluación y generación del bloque causal de atención. El smoke workflow exige que ambos candidatos BPE reporten 30 idiomas, 97 variantes, métricas finitas y generación para 30 idiomas, manteniéndolos explícitamente como no aptos para producción.
+
+**Validación del Transformer:** pendiente de CI en esta iteración. La arquitectura implementada es deliberadamente pequeña y sin normalización de capas; no debe describirse como un Transformer grande o moderno. Tampoco se declara mejora de calidad hasta comparar las métricas de calibración con el baseline y aumentar el volumen de entrenamiento externo.

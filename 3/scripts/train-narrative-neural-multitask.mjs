@@ -148,10 +148,12 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // External examples increase training support, but one global weighting
 // exponent trades recall between common and rare narrative heads. Keep the
 // 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
+// profile that moderately strengthens minority heads. The prior exponent 2.0
+// over-predicted positives on memory/causality; exponent 1.0 is a less extreme
+// inverse-frequency correction and is compared with/without online mining.
 // Calibration alone chooses between the two equal-compute candidates.
 const candidateEpochs=[2,2];
-const rareHeadClassLossProfile={character:2,memory:2,causal:2,coherence:2};
+const rareHeadClassLossProfile={character:1,memory:1,causal:1,coherence:1};
 const candidateClassLossProfiles=[
   {name:"rare-heads-1.0-no-hard-mining",classLossWeightExponent:0.5,
     hardExampleMiningStrength:0,classLossWeightExponentByTask:rareHeadClassLossProfile},

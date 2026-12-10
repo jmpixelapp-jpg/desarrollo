@@ -99,7 +99,7 @@ jobs:
         run: node 2/scripts/prepare-librivox-indonesia-training-corpus.mjs
       - name: Acquire exact assistant-reviewed Wikisource revisions into private train-only staging
         env:
-          DATA148_PRIVATE_ROOT: ${{ github.workspace }}/2/.private-training-corpus
+          DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private/corpus
         working-directory: 2
         run: |
           mkdir -p .private-training-corpus
@@ -117,7 +117,7 @@ jobs:
           COMPRENSION30_RODRACOR_REPORT: ${{ steps.acquire_rodracor.outputs.report_path }}
           COMPRENSION30_LIBRIVOX_INDONESIA_PREPARED: ${{ steps.acquire_librivox_indonesia.outputs.prepared_path }}
           COMPRENSION30_LIBRIVOX_INDONESIA_REPORT: ${{ steps.acquire_librivox_indonesia.outputs.report_path }}
-          COMPRENSION30_WIKISOURCE_PREPARED: ${{ github.workspace }}/2/.private-training-corpus/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl
+          COMPRENSION30_WIKISOURCE_PREPARED: ${{ runner.temp }}/area2-wikisource-private/corpus/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl
           COMPRENSION30_WIKISOURCE_REPORT: ${{ runner.temp }}/area2-wikisource-private/wikisource-report.json
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-external-training-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
           COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-external-training-private/tatoeba-cc0/2026-12-08/preparation-report.json
@@ -240,4 +240,4 @@ jobs:
           NODE
       - name: Remove private smoke artifacts
         if: always()
-        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private" "$RUNNER_TEMP/area2-librivox-indonesia-private" "$RUNNER_TEMP/area2-external-training-private" "$RUNNER_TEMP/area2-wikisource-private" "2/.private-training-corpus/wikimedia-wikisource"
+        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private" "$RUNNER_TEMP/area2-librivox-indonesia-private" "$RUNNER_TEMP/area2-external-training-private" "$RUNNER_TEMP/area2-wikisource-private"

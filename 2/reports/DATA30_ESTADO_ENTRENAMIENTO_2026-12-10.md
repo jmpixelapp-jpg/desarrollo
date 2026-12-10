@@ -159,9 +159,9 @@ El candidato de tres épocas empeoró 41 de 97 variantes (42,27 %) y su regresi�
 
 El diagnóstico Unicode identificó la principal carencia del modelo de caracteres en chino: 79,46 % de cobertura de puntos de código, pero solo 42,63 % de cobertura de caracteres únicos en el conjunto retenido (602 de 1.412). En contraste, Tamil alcanzó 99,95 % de cobertura de puntos de código y 96,67 % de caracteres únicos. Esta diferencia no se debe ocultar con la cobertura agregada.
 
-### Experimento correctivo de vocabulario
+### Experimento de vocabulario y decisión
 
-Se amplió el límite del vocabulario de caracteres a 8.192 (incluidos tres tokens reservados) en ambos candidatos y en el validador. El objetivo es aumentar la capacidad para escrituras con inventarios extensos, en especial Han, sin retirar la cuota por idioma ni las métricas de regresión por variante. Se añadió una prueba con 8.189 puntos de código Han distintos para verificar el límite completo. La ampliación queda como experimento hasta que CI mida cobertura y calidad; no se afirma mejora antes de la ejecución.
+Se probó temporalmente un límite de 8.192 unidades, pero el smoke demostró que el vocabulario real seguía teniendo solo 1.629 unidades y que la cobertura china no cambiaba. El cambio se revirtió y se conserva el límite de 4.096, con prueba de capacidad correspondiente. La evidencia indica que se necesita ampliar la exposición a caracteres chinos en los documentos train mediante fuentes autorizadas; aumentar el límite del modelo no resuelve la ausencia de ejemplos.
 
 
 ### Resultado del experimento 8.192 y corrección de rumbo

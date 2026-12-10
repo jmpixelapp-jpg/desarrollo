@@ -38,6 +38,8 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   assert.equal(Object.values(model.training.samplesByLocaleAndSource).reduce((sum, count) => sum + count, 0),
     model.training.samples);
   assert.ok(Object.keys(model.training.samplesByLocaleAndSource).length > 0);
+  assert.equal(Object.keys(model.training.samplesByLanguage).length, 4);
+  assert.equal(new Set(Object.values(model.training.samplesByLanguage)).size, 1);
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
   const evaluation = evaluateNeuralSubwordLanguageModel(tokenizer, model, heldOut, {
     maxSamples: 256, perDocumentLimit: 64
@@ -137,6 +139,9 @@ test("DATA-30 compares context length 8 BPE-MLP and Transformer on the same bala
   assert.deepEqual(mlp.training.samplesByLocale, transformer.training.samplesByLocale);
   assert.deepEqual(mlp.training.samplesBySource, transformer.training.samplesBySource);
   assert.deepEqual(mlp.training.samplesByLocaleAndSource, transformer.training.samplesByLocaleAndSource);
+  assert.equal(Object.keys(mlp.training.samplesByLanguage).length, 4);
+  assert.equal(new Set(Object.values(mlp.training.samplesByLanguage)).size, 1);
+  assert.deepEqual(mlp.training.samplesByLanguage, transformer.training.samplesByLanguage);
   assert.ok(mlp.training.lossByEpoch.every(Number.isFinite));
   assert.ok(transformer.training.lossByEpoch.every(Number.isFinite));
 

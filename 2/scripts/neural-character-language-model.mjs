@@ -98,7 +98,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([context, target, locale, sourceId]);
+      bucket.push([context, target, locale, sourceId, position === chars.length ? 0 : new TextEncoder().encode(chars[position]).length]);
     }
   }
   // Interleave sources within each exact locale before applying the locale cap.
@@ -232,18 +232,27 @@ function update(model, sample, learningRate) {
   return loss;
 }
 function scoreSamples(model, samples) {
-  let loss = 0, correct = 0, unknownTargets = 0;
-  for (const [context, target] of samples) {
+  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
+  for (const sample of samples) {
+    const [context, target] = sample;
     const probabilities = forward(model, context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === target) correct += 1;
     if (target === UNK) unknownTargets += 1;
     loss -= Math.log(Math.max(1e-12, probabilities[target]));
+    targetUtf8Bytes += sample[4] ?? 0;
   }
   const meanLoss = samples.length ? loss / samples.length : 0;
-  return { samples: samples.length, crossEntropy: meanLoss, perplexity: Math.exp(Math.min(20, meanLoss)),
-    nextCharacterAccuracy: samples.length ? correct / samples.length : 0, unknownTargets };
+  return {
+    samples: samples.length,
+    crossEntropy: meanLoss,
+    perplexity: Math.exp(Math.min(20, meanLoss)),
+    nextCharacterAccuracy: samples.length ? correct / samples.length : 0,
+    unknownTargets,
+    targetUtf8Bytes,
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+  };
 }
 
 /** Small trainable Elman-style character predictor; autoregressive generation uses its learned next-codepoint distribution. */

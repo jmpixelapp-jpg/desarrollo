@@ -21,6 +21,8 @@ test("trains a deterministic tiny causal self-attention model and scores held-ou
   const b = trainTinyCausalTransformer(train, options);
   assert.equal(a.architecture, "single-layer-single-head-causal-self-attention-residual-softmax-bpe-byte-fallback");
   assert.equal(a.tokenizer.training.byteFallbackTokens, 256);
+  assert.ok(a.tokenizer.training.observedSources.includes("tatoeba-cc0"));
+  assert.ok(a.tokenizer.training.observedSources.includes("wikimedia-wikisource"));
   assert.ok(a.tokenizer.merges.length > 0);
   assert.ok(a.training.sourceSamples["tatoeba-cc0"] > 0);
   assert.ok(a.training.sourceSamples["wikimedia-wikisource"] > 0);

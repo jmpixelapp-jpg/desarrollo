@@ -209,3 +209,52 @@ test("keeps processed-entry fingerprints stable when aggregate track status chan
   assert.equal(second.diagnostics.quarantinedEntries,2);
   assert.equal(second.state.generation,2);
 });
+
+
+test("loads, commits and idempotently reuses durable character memory through atomic CAS",async()=>{
+  const {advanceAndPersistNarrativeNeuralCharacterMemory,loadNarrativeNeuralCharacterMemory}=await import("../dist/index.js");
+  const model=fakeModel(),input=fixture(),records=new Map();
+  const store={
+    read:async projectId=>records.get(projectId)??null,
+    compareAndSwap:async(projectId,expectedGeneration,serialized)=>{
+      const current=records.get(projectId);
+      const currentGeneration=current===undefined?0:JSON.parse(current).state.generation;
+      if(currentGeneration!==expectedGeneration)return false;
+      const next=JSON.parse(serialized);
+      if(next.state.generation!==expectedGeneration+1)return false;
+      records.set(projectId,serialized);
+      return true;
+    }
+  };
+  const first=await advanceAndPersistNarrativeNeuralCharacterMemory(model,store,input);
+  assert.equal(first.persisted,true);
+  assert.equal(first.state.generation,1);
+  const restored=await loadNarrativeNeuralCharacterMemory(model,store,"project-1");
+  assert.deepEqual(restored,first.state);
+
+  const duplicate=await advanceAndPersistNarrativeNeuralCharacterMemory(model,store,input);
+  assert.equal(duplicate.persisted,false);
+  assert.equal(duplicate.state.generation,1);
+  assert.equal(duplicate.diagnostics.processedEntries,0);
+});
+
+test("rejects concurrent durable memory writers instead of overwriting a newer generation",async()=>{
+  const {advanceAndPersistNarrativeNeuralCharacterMemory}=await import("../dist/index.js");
+  const model=fakeModel(),input=fixture();
+  const store={
+    read:async()=>null,
+    compareAndSwap:async()=>false
+  };
+  await assert.rejects(
+    advanceAndPersistNarrativeNeuralCharacterMemory(model,store,input),
+    /Conflicto CAS de memoria narrativa/u
+  );
+});
+
+test("rejects a durable snapshot stored under a different project key",async()=>{
+  const {loadNarrativeNeuralCharacterMemory,serializeNarrativeNeuralCharacterMemorySnapshot}=await import("../dist/index.js");
+  const model=fakeModel();
+  const other=createNarrativeNeuralCharacterMemorySnapshot("other-project",model);
+  const store={read:async()=>serializeNarrativeNeuralCharacterMemorySnapshot(other),compareAndSwap:async()=>false};
+  await assert.rejects(loadNarrativeNeuralCharacterMemory(model,store,"project-1"),/otro proyecto/u);
+});

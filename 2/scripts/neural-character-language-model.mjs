@@ -246,7 +246,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 10, "epochs fuera de rango.");
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.2, "learningRate fuera de rango.");
   assert(Number.isSafeInteger(config.maxSamples) && config.maxSamples >= 100 && config.maxSamples <= 100000, "maxSamples fuera de rango.");
-  assert(Number.isSafeInteger(config.perLocaleSampleLimit) && config.perLocaleSampleLimit >= 1 && config.perLocaleSampleLimit <= 10000, "perLocaleSampleLimit fuera de rango.");
+  assert(Number.isSafeInteger(config.perLocaleSampleLimit) && config.perLocaleSampleLimit >= 1 && config.perLocaleSampleLimit <= 100000, "perLocaleSampleLimit fuera de rango.");
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
   const vocabulary = buildVocabulary(trainingDocuments, config.maxVocabulary);
   const samples = makeSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit, config.contextLength, config.perLocaleSampleLimit);

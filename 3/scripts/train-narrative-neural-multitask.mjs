@@ -152,13 +152,23 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // over-predicted positives on memory/causality; exponent 1.0 is a less extreme
 // inverse-frequency correction and is compared with/without online mining.
 // Calibration alone chooses between the two equal-compute candidates.
-const candidateEpochs=[2,2];
-const rareHeadClassLossProfile={character:1,memory:1,causal:1,coherence:1};
+const candidateEpochs=[2,2,2,2];
+// The previous run still collapsed memory and causal heads to all-negative
+// predictions. Sweep progressively stronger per-head positive weighting and
+// bounded hard-example mining. Calibration, never held-out test, chooses the
+// least overfit candidate using macro balanced F1 as the primary criterion.
 const candidateClassLossProfiles=[
-  {name:"rare-heads-1.0-hard-mining-0.25-lr-0.025",classLossWeightExponent:0.5,
-    hardExampleMiningStrength:0.25,learningRate:0.025,classLossWeightExponentByTask:rareHeadClassLossProfile},
-  {name:"rare-heads-1.0-hard-mining-0.25-lr-0.01875",classLossWeightExponent:0.5,
-    hardExampleMiningStrength:0.25,learningRate:0.01875,classLossWeightExponentByTask:rareHeadClassLossProfile}
+  {name:"balanced-1.0-mining-0.5-lr-0.025",classLossWeightExponent:1.0,
+    hardExampleMiningStrength:0.5,learningRate:0.025},
+  {name:"rare-heads-1.25-mining-1.0-lr-0.025",classLossWeightExponent:0.75,
+    hardExampleMiningStrength:1.0,learningRate:0.025,
+    classLossWeightExponentByTask:{character:1.25,memory:1.25,event:1.25,causal:1.25,coherence:1.25}},
+  {name:"rare-heads-1.5-mining-1.5-lr-0.01875",classLossWeightExponent:0.75,
+    hardExampleMiningStrength:1.5,learningRate:0.01875,
+    classLossWeightExponentByTask:{character:1.5,memory:1.5,event:1.5,causal:1.5,coherence:1.5}},
+  {name:"rare-heads-1.75-mining-1.5-lr-0.0125",classLossWeightExponent:0.75,
+    hardExampleMiningStrength:1.5,learningRate:0.0125,
+    classLossWeightExponentByTask:{character:1.75,memory:1.75,event:1.5,causal:1.75,coherence:1.5}}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({

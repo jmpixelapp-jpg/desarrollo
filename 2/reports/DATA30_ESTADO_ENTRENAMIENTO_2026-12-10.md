@@ -231,3 +231,21 @@ El último smoke de la rama mantiene `externalTrainingExamples: 0`. La ejecució
 6. El job terminó correctamente y borró los textos, paquetes, manifiestos y checkpoints temporales privados; solo publicó informes agregados sin texto fuente.
 
 **Corrección de estado:** las notas anteriores que describían #48526449121 como “en curso” quedan superadas por este resultado final. Las validaciones paralelas #48526449111 y #48526449196 también finalizaron en success.
+
+
+## Cambio DATA-30 — métrica comparable normalizada por bytes UTF-8
+
+**Rama:** `data30/utf8-bits-per-byte-evaluation-2026-12-10`  
+**Commits de implementación:** `bd780ad6f8b1026338df1f32a2706ded0cddcb28` (muestreo y scoring) y `d436682c031f4d780f30f9019c77f65807024efd` (informe del entrenador).
+
+Se añade `bitsPerByte` al evaluador del modelo autoregresivo de caracteres. El denominador cuenta los bytes UTF-8 reales de cada carácter objetivo evaluado, incluidos caracteres desconocidos; EOS aporta cero bytes. La métrica se calcula como:
+
+`bitsPerByte = suma(crossEntropyNats) / (ln(2) × bytesObjetivoUTF8)`
+
+El informe del entrenamiento ahora publica `targetUtf8Bytes` y `bitsPerByte` globales. Los resultados agrupados por idioma y variante también conservan ambos campos porque se generan mediante el mismo evaluador.
+
+**Por qué importa:** cross-entropy por carácter no es comparable directamente con cross-entropy por token BPE. Bits por byte permite una comparación normalizada de familias de tokenización cuando se evalúan exactamente los mismos textos, posiciones y splits. No autoriza comparar runs con holdouts o muestreos distintos.
+
+**Prueba añadida:** un fixture japonés de cinco puntos de código debe producir seis objetivos (cinco caracteres + EOS) y exactamente 15 bytes UTF-8 en el denominador. Se verifica además la fórmula numérica y que el resultado sea finito.
+
+**Estado:** código y prueba añadidos; validación CI pendiente. No se declara mejora de calidad ni de entrenamiento hasta que el workflow compile y ejecute la suite. La métrica nueva es diagnóstica/comparativa; no cambia el optimizador, los datos, los splits ni la selección del checkpoint.

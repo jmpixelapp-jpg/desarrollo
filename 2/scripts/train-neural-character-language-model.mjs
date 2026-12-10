@@ -21,8 +21,14 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  makeNeuralCharacterSamples
 } from "./neural-character-language-model.mjs";
+import {
+  trainTinyCausalTransformer,
+  evaluateTinyCausalTransformer,
+  generateTinyCausalTransformerText
+} from "./neural-character-transformer.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const dataDirectory = join(root, "2/data/original-written-corpus-30");
@@ -290,6 +296,20 @@ function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   }
   return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) =>
     [key, evaluateNeuralCharacterLanguageModel(modelToEvaluate, group, { maxSamples, perDocumentLimit: 64 })]));
+}
+function evaluateTransformerGroups(modelToEvaluate, documents, keyFor, maxSamples) {
+  const groups = new Map();
+  for (const document of documents) {
+    const key = keyFor(document);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(document);
+  }
+  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) => {
+    const samples = makeNeuralCharacterSamples(group, modelToEvaluate.vocabulary, {
+      maxSamples, perDocumentLimit: 64, contextLength: modelToEvaluate.contextLength
+    });
+    return [key, evaluateTinyCausalTransformer(modelToEvaluate, samples)];
+  }));
 }
 function macroEvaluation(groups) {
   const values = Object.values(groups);

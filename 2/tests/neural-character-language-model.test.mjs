@@ -218,3 +218,12 @@ test("balances training samples across source provenance within each exact local
   assert.equal(samples.length, 20);
   assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
 });
+
+test("includes EOS targets when sampling short documents", () => {
+  const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "fixture" }];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 64);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 20, perDocumentLimit: 20, contextLength: 4, perLocaleSampleLimit: 20
+  });
+  assert.ok(samples.some(sample => sample[1] === 2), "short-document sampling must include the EOS target");
+});

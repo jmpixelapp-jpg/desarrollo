@@ -68,3 +68,19 @@ El checkpoint experimental seleccionado no es automáticamente de producción. E
 - No se modificó ninguna ruta fuera de `2/`.
 - No se fusionó ningún cambio.
 - Resultado de ejecución local: no disponible en esta sesión; queda pendiente el resultado de CI.
+
+
+## DATA-187 — barrido de contexto 4/8 para BPE-MLP y Transformer
+
+Se extendió la comparación experimental del entrenador a cuatro candidatos entrenados con el mismo conjunto de documentos y presupuesto de muestras:
+
+| Candidato | Contexto | Arquitectura |
+|---|---:|---|
+| BPE-MLP base | 4 tokens | MLP autoregresivo |
+| Transformer base | 4 tokens | atención causal pequeña |
+| BPE-MLP extendido | 8 tokens | MLP autoregresivo |
+| Transformer extendido | 8 tokens | atención causal pequeña |
+
+Todos usan el mismo tokenizador, los mismos documentos de entrenamiento, el mismo presupuesto global, las mismas cuotas por locale y fuente y tres épocas. La selección compara únicamente calibración (macro con el mismo peso para cada idioma y para cada tag). Un candidato debe respetar el gate de regresión por variante frente a BPE-MLP/contexto 4: como máximo 20 % de tags empeoran más de 0,02, ninguna regresión individual excede 0,25 y el decil más difícil no empeora más de 0,10. El conjunto held-out no participa en la selección; se consulta después para informar generalización. Las cuatro métricas por 30 idiomas y 97 variantes quedan en el informe privado.
+
+El checkpoint que supera la selección robusta se guarda como candidato BPE experimental. La referencia de caracteres y los modelos context4 se conservan. Ningún candidato se vuelve productivo por ganar este barrido: producción sigue false hasta validación adicional. Prueba de regresión: `tests/neural-subword-language-model.test.mjs`, que comprueba contexto 8 en MLP y Transformer con presupuestos de muestras idénticos, pérdidas/perplejidad finitas y métricas por idioma.

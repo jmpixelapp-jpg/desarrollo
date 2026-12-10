@@ -56,3 +56,5 @@ La comparación no permite declarar mejora global: aumenta la recuperación macr
 En el holdout de calibration había solo 8 positivos de memoria, 5 de causalidad y 18 de coherencia. Se registra esta limitación como causa prioritaria; el test no se reutiliza para selección.
 
 **Corrección del primer valor:** la ejecución con fuerza de contracción 20 redujo los umbrales demasiado hacia 0,5 y produjo cero predicciones positivas en siete de las ocho tareas (solo diálogo conservó positivos). Se considera regresión, no mejora. Se baja la fuerza a 4 para regularizar suavemente sin anular la recuperación; el siguiente test debe confirmar precisión y recall antes de aceptar el cambio.
+
+**Resultado de la contracción (prior strength 4):** también produjo cero positivos en siete tareas (recall solo diálogo 25,9%), con exactitud 84,02% y balanced accuracy 50% en siete cabezas. Se revierte el regularizador y se conserva el calibrador anterior, que al menos recuperaba positivos. No se acepta ningún umbral regularizado hasta disponer de más positivos independientes en calibration; la solución correcta es ampliar supervisión válida, no forzar un umbral.

@@ -268,5 +268,5 @@ test("reports equal-weight macro bits per byte across exact locale groups", () =
   assert.equal(summary.groupsWithBitsPerByte, 2);
   assert.equal(summary.meanBitsPerByte, 2);
   assert.equal(summary.meanCrossEntropy, 3);
-  assert.equal(summary.meanUnknownTargetRate, 0.1);
+  assert.ok(Math.abs(summary.meanUnknownTargetRate - 0.1) < 1e-12);
 });

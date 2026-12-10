@@ -689,7 +689,7 @@ export class NarrativeNeuralSequenceEngine {
         hardExampleUpdateCount+=1;
         hardExampleMinimumWeight=Math.min(hardExampleMinimumWeight,hardnessWeight);
         hardExampleMaximumWeight=Math.max(hardExampleMaximumWeight,hardnessWeight);
-        if(targetConfidence<1/head.labels.length)hardExampleUpweightedUpdates+=1;
+        if(hardExampleMiningStrength>0&&targetConfidence<1/head.labels.length)hardExampleUpweightedUpdates+=1;
         const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*localeLossWeights[ex.task+":"+ex.label+":"+ex.language+"/"+ex.variant]!*hardnessWeight;
         loss+=sampleWeight*exampleLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);

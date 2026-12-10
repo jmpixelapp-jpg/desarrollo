@@ -307,10 +307,20 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
-  const availablePrior = maxTokens - current.length;
-  return Object.freeze([...prior.slice(-availablePrior), ...current]);
+  if (prior.length === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
+
+  // Reserve one third of the window for recent prior narrative context when
+  // it exists. Long current chapters must not evict every earlier fact:
+  // memory, temporal and causal heads need evidence from previous chapters.
+  // If the current span is short, unused capacity flows back to prior context.
+  const reservedPrior = Math.min(prior.length, Math.floor(maxTokens / 3));
+  const currentBudget = maxTokens - reservedPrior;
+  const sampledCurrent = current.length <= currentBudget
+    ? current
+    : tokenize(currentText, currentBudget, locale);
+  const priorBudget = Math.min(prior.length, maxTokens - sampledCurrent.length);
+  return Object.freeze([...prior.slice(-priorBudget), ...sampledCurrent]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);

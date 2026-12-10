@@ -5,7 +5,9 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  buildNeuralCharacterVocabulary,
+  makeNeuralCharacterSamples
 } from "../scripts/neural-character-language-model.mjs";
 
 const training = [
@@ -192,4 +194,27 @@ test("excludes BOS probability from the autoregressive sampling range", () => {
     maxCharacters: 1, temperature: 0.85, seed: 6400
   });
   assert.equal(generated, "testa", "BOS must not consume sampling probability or stall generation");
+});
+
+test("balances training samples across source provenance within each exact locale", () => {
+  const documents = [
+    ...Array.from({ length: 12 }, (_, index) => ({
+      text: "original corpus sample " + index + " contains enough words",
+      language: "en", variant: "en-US", split: "train",
+      sourceId: "project-original"
+    })),
+    ...Array.from({ length: 12 }, (_, index) => ({
+      text: "external corpus sample " + index + " contains enough words",
+      language: "en", variant: "en-US", split: "train",
+      sourceId: "tatoeba-cc0"
+    }))
+  ];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 128);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 20, perDocumentLimit: 10, contextLength: 4, perLocaleSampleLimit: 20
+  });
+  const bySource = new Map();
+  for (const sample of samples) bySource.set(sample[3], (bySource.get(sample[3]) ?? 0) + 1);
+  assert.equal(samples.length, 20);
+  assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
 });

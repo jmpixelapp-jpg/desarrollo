@@ -73,3 +73,10 @@ Los ejemplos Tatoeba son auxiliares, train-only, CC0 y no cuentan como escritos 
 - Mantiene export, JSONL y checkpoints fuera del repositorio.
 - No declara una mejora del modelo hasta ejecutar el flujo completo y comparar métricas con el baseline.
 - No modifica corpus originales, inventario DATA-30, carpeta 1 ni carpeta 3.
+
+
+## DATA-185 follow-up — corrección de fixture y regresión
+
+La primera ejecución integral en CI encontró un fallo en el caso negativo de duplicados: el fixture proporcionaba dos filas de un idioma pero reutilizaba un recibo de dos idiomas. El validador rechazó correctamente el recibo antes de alcanzar la aserción de duplicado. Se corrigió el fixture para conciliar dos documentos CC0 del mismo idioma (languages: { en: 2 }, languageCount: 1, acceptedDocuments: 2) y mantener la prueba centrada en el duplicado de documentId.
+
+La corrección cambia solo la prueba de carpeta 2; el validador estricto no se debilitó. Commit de la corrección: 44212440d0ef55b5a236880f6c66e1de7aab2760. La aprobación queda supeditada a la siguiente ejecución de CI.

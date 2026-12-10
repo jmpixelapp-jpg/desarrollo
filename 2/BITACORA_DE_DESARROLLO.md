@@ -1,3 +1,11 @@
+## 2026-12-10 — DATA-30: balanceo de fuentes también en el tokenizador
+
+- Se corrigió un sesgo de adquisición/preparación: el muestreo del BPE limitaba por idioma y variante, pero podía llenar la cuota con documentos de la primera fuente y dejar fuera Tatoeba/Wikisource de los merges.
+- El selector ahora intercala de forma determinista por fuente dentro de cada variante y después por variante dentro del idioma. Se registra `observedSources` en el recibo del tokenizador y en el checkpoint experimental.
+- Se añadió una prueba con 100 documentos originales + 100 Tatoeba en el mismo locale: con cuota 48, selecciona 24 de cada fuente.
+- El entrenamiento neuronal ya alternaba por locale/fuente para los gradientes; esta corrección extiende el equilibrio a la etapa previa de aprendizaje del vocabulario BPE.
+- Pendiente CI del head con esta corrección y entrenamiento real del Transformer con paquetes externos aprobados. No se afirma que Tatoeba/Wikisource hayan participado en gradientes hasta validar `samplesBySource` en una ejecución externa.
+
 ## 2026-12-10 — DATA-30: métrica BPE normalizada por punto de código Unicode
 
 - Se añadió al evaluador del Transformer una NLL estimada por punto de código Unicode. Cada pérdida BPE muestreada se pondera por la fracción de secuencia que representa y se divide por los puntos de código del documento; el informe conserva también CE/PPL por token para no ocultar la unidad original.

@@ -99,7 +99,11 @@ export async function main(argv = process.argv.slice(2)) {
   }
   await mkdir(privateRoot, { recursive: true, mode: 0o700 });
   await mkdir(artifactRoot, { recursive: true, mode: 0o700 });
-  if (!(await exists(plan.preparedPath)) || !(await exists(plan.reportPath))) {
+  const corpusState = classifyPreparedCorpusState(
+    await exists(plan.preparedPath),
+    await exists(plan.reportPath)
+  );
+  if (corpusState === "missing") {
     run(plan.acquisition, REPOSITORY_ROOT, { ...process.env, AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: privateRoot }, "Adquisición Tatoeba CC0");
   }
   const trainingEnv = {

@@ -7,7 +7,8 @@ import {
   serializeNeuralCharacterLanguageModel,
   summarizeNeuralCharacterVocabularyCoverage,
   buildNeuralCharacterVocabulary,
-  makeNeuralCharacterSamples
+  makeNeuralCharacterSamples,
+  summarizeNeuralCharacterEvaluationGroups
 } from "../scripts/neural-character-language-model.mjs";
 
 const training = [
@@ -255,4 +256,17 @@ test("reports UTF-8 bits per byte using the actual Unicode target-byte denominat
   assert.equal(metrics.targetUtf8Bytes, 15, "the five Japanese code points occupy fifteen UTF-8 bytes");
   assert.ok(Math.abs(metrics.bitsPerByte -
     (metrics.crossEntropy * metrics.samples / Math.LN2 / 15)) < 1e-12);
+});
+
+test("reports equal-weight macro bits per byte across exact locale groups", () => {
+  const summary = summarizeNeuralCharacterEvaluationGroups({
+    ja: { crossEntropy: 4, perplexity: 54, nextCharacterAccuracy: 0.2, unknownTargets: 2, samples: 10, bitsPerByte: 2.5 },
+    en: { crossEntropy: 3, perplexity: 20, nextCharacterAccuracy: 0.3, unknownTargets: 1, samples: 10, bitsPerByte: 1.5 },
+    emptyBytes: { crossEntropy: 2, perplexity: 7, nextCharacterAccuracy: 0.4, unknownTargets: 0, samples: 10, bitsPerByte: null }
+  });
+  assert.equal(summary.groups, 3);
+  assert.equal(summary.groupsWithBitsPerByte, 2);
+  assert.equal(summary.meanBitsPerByte, 2);
+  assert.equal(summary.meanCrossEntropy, 3);
+  assert.equal(summary.meanUnknownTargetRate, 0.1);
 });

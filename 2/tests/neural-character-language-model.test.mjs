@@ -218,3 +218,31 @@ test("balances training samples across source provenance within each exact local
   assert.equal(samples.length, 20);
   assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
 });
+
+test("character LM interleaves distinct documents per source and enforces source document caps", () => {
+  const documents = [];
+  for (let index = 0; index < 8; index++) {
+    documents.push({
+      text: ("original record " + index + " contains enough language model training text. ").repeat(3),
+      language: "es", variant: "es-ES", split: "train", sourceId: "project-original", documentId: "original-" + index
+    });
+    documents.push({
+      text: ("Wikisource passage " + index + " contains enough literary training text. ").repeat(3),
+      language: "es", variant: "es-ES", split: "train", sourceId: "wikimedia-wikisource", documentId: "wiki-" + index
+    });
+    documents.push({
+      text: ("Tatoeba sentence " + index + " contains enough CC0 training text. ").repeat(3),
+      language: "es", variant: "es-ES", split: "train", sourceId: "tatoeba-cc0", documentId: "tatoeba-" + index,
+      sampleLimit: 2
+    });
+  }
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 90, perDocumentLimit: 24, perLocaleSampleLimit: 90, seed: 171
+  });
+  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 16);
+  assert.equal(model.training.documentsBySource["tatoeba-cc0"], 8);
+  assert.ok(model.training.documentsBySource["project-original"] >= 8);
+  assert.ok(model.training.documentsBySource["wikimedia-wikisource"] >= 8);
+  assert.equal(model.training.documentsByLocaleAndSource["es-ES" === "" ? "" : "es/es-ES|tatoeba-cc0"], 8);
+});

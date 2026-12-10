@@ -276,6 +276,7 @@ if (wikisourcePreparedPath || wikisourceReportPath) {
     existingTrainingTextKeys.add(key);
     return true;
   });
+  var wikisourceDuplicateDocumentsSkipped = wikisourceRows.length - wikisourceDocuments.length;
 }
 const trainingDocuments = [
   ...ownedTraining,
@@ -427,6 +428,7 @@ const report = {
   libriVoxIndonesiaRepresentedBaseLanguageCount: libriVoxIndonesiaReceipt?.representedBaseLanguageCount ?? 0,
   libriVoxIndonesiaRepresentedExactTagCount: libriVoxIndonesiaReceipt?.representedExactTagCount ?? 0,
   wikisourceTrainingDocuments: wikisourceDocuments.length,
+  wikisourceDuplicateDocumentsSkipped: wikisourceRows.length - wikisourceDocuments.length,
   wikisourcePreparedPages: wikisourceRows.length,
   wikisourceDatasetVersion: wikisourceReceipt?.datasetVersion ?? null,
   wikisourceLanguageCount: wikisourceReceipt?.languageCount ?? 0,

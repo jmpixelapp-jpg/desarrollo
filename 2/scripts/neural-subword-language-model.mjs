@@ -1,0 +1,283 @@
+import {
+  encodeMultilingualSubwordText,
+  decodeMultilingualSubwordTokens
+} from "./multilingual-subword-tokenizer.mjs";
+
+const BOS = 0;
+const EOS = 2;
+
+function assert(condition, message) {
+  if (!condition) throw new TypeError(message);
+}
+function randomGenerator(seed) {
+  let state = (seed >>> 0) || 1;
+  return () => {
+    state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
+}
+function softmax(logits) {
+  let max = -Infinity;
+  for (const value of logits) max = Math.max(max, value);
+  const output = new Float64Array(logits.length);
+  let total = 0;
+  for (let i = 0; i < logits.length; i += 1) {
+    output[i] = Math.exp(Math.max(-40, logits[i] - max));
+    total += output[i];
+  }
+  for (let i = 0; i < output.length; i += 1) output[i] /= total;
+  return output;
+}
+function matrix(rows, columns, random, scale) {
+  const values = new Float64Array(rows * columns);
+  for (let i = 0; i < values.length; i += 1) values[i] = (random() * 2 - 1) * scale;
+  return values;
+}
+function encodeDocuments(tokenizer, documents) {
+  return documents.map(document => ({
+    ...document,
+    tokenIds: encodeMultilingualSubwordText(tokenizer, document.text, { addSpecialTokens: false })
+  }));
+}
+function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit) {
+  const byLocale = new Map();
+  for (const document of encoded) {
+    if (!document.tokenIds.length) continue;
+    const locale = document.language + "/" + document.variant;
+    if (!byLocale.has(locale)) byLocale.set(locale, new Map());
+    const sources = byLocale.get(locale);
+    const source = document.sourceId ?? "unspecified";
+    if (!sources.has(source)) sources.set(source, []);
+    const bucket = sources.get(source);
+    const count = Math.min(perDocumentLimit, document.tokenIds.length + 1);
+    for (let i = 0; i < count; i += 1) {
+      const position = Math.min(document.tokenIds.length, Math.floor((i + 0.5) * document.tokenIds.length / count));
+      const context = Array.from({ length: contextLength }, (_, offset) => {
+        const index = position - contextLength + offset;
+        return index < 0 ? BOS : document.tokenIds[index];
+      });
+      const target = position === document.tokenIds.length ? EOS : document.tokenIds[position];
+      bucket.push({ context, target, locale, source });
+    }
+  }
+  const localeSamples = new Map();
+  for (const [locale, sources] of byLocale) {
+    const names = [...sources.keys()].sort();
+    const interleaved = [];
+    for (let cursor = 0; ; cursor += 1) {
+      let added = false;
+      for (const source of names) {
+        const sample = sources.get(source)[cursor];
+        if (sample) { interleaved.push(sample); added = true; }
+      }
+      if (!added) break;
+    }
+    localeSamples.set(locale, interleaved);
+  }
+  const locales = [...localeSamples.keys()].sort();
+  const quota = Math.min(perLocaleLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, locales.length))));
+  const selected = [];
+  for (let cursor = 0; selected.length < maxSamples; cursor += 1) {
+    let added = false;
+    for (const locale of locales) {
+      if (cursor >= quota) continue;
+      const sample = localeSamples.get(locale)[cursor];
+      if (!sample) continue;
+      selected.push(sample);
+      added = true;
+      if (selected.length >= maxSamples) break;
+    }
+    if (!added) break;
+  }
+  return selected;
+}
+function forward(model, context) {
+  const features = new Float64Array(model.contextLength * model.embeddingSize);
+  for (let p = 0; p < context.length; p += 1) {
+    const source = context[p] * model.embeddingSize;
+    for (let d = 0; d < model.embeddingSize; d += 1) {
+      features[p * model.embeddingSize + d] = model.embeddings[source + d];
+    }
+  }
+  const hidden = new Float64Array(model.hiddenSize);
+  for (let h = 0; h < model.hiddenSize; h += 1) {
+    let value = model.inputBias[h];
+    const offset = h * features.length;
+    for (let j = 0; j < features.length; j += 1) value += model.inputWeights[offset + j] * features[j];
+    hidden[h] = Math.tanh(value);
+  }
+  const logits = new Float64Array(model.vocabularySize);
+  for (let token = 0; token < model.vocabularySize; token += 1) {
+    let value = model.outputBias[token];
+    const offset = token * model.hiddenSize;
+    for (let h = 0; h < model.hiddenSize; h += 1) value += model.outputWeights[offset + h] * hidden[h];
+    logits[token] = value;
+  }
+  return { features, hidden, probabilities: softmax(logits) };
+}
+function trainStep(model, sample, learningRate) {
+  const { context, target } = sample;
+  const pass = forward(model, context);
+  const errors = pass.probabilities;
+  const loss = -Math.log(Math.max(1e-12, errors[target]));
+  errors[target] -= 1;
+  const hiddenGradient = new Float64Array(model.hiddenSize);
+  for (let token = 0; token < model.vocabularySize; token += 1) {
+    const gradient = errors[token];
+    const offset = token * model.hiddenSize;
+    for (let h = 0; h < model.hiddenSize; h += 1) {
+      hiddenGradient[h] += model.outputWeights[offset + h] * gradient;
+      model.outputWeights[offset + h] -= learningRate * gradient * pass.hidden[h];
+    }
+    model.outputBias[token] -= learningRate * gradient;
+  }
+  const featureGradient = new Float64Array(pass.features.length);
+  for (let h = 0; h < model.hiddenSize; h += 1) {
+    const gradient = Math.max(-5, Math.min(5, hiddenGradient[h] * (1 - pass.hidden[h] ** 2)));
+    const offset = h * pass.features.length;
+    for (let j = 0; j < pass.features.length; j += 1) {
+      featureGradient[j] += model.inputWeights[offset + j] * gradient;
+      model.inputWeights[offset + j] -= learningRate * gradient * pass.features[j];
+    }
+    model.inputBias[h] -= learningRate * gradient;
+  }
+  for (let p = 0; p < context.length; p += 1) {
+    const offset = context[p] * model.embeddingSize;
+    for (let d = 0; d < model.embeddingSize; d += 1) {
+      model.embeddings[offset + d] -= learningRate * featureGradient[p * model.embeddingSize + d];
+    }
+  }
+  return loss;
+}
+function score(model, samples) {
+  let loss = 0, correct = 0, unknownTargets = 0;
+  for (const sample of samples) {
+    const probabilities = forward(model, sample.context).probabilities;
+    let best = 0;
+    for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
+    if (best === sample.target) correct += 1;
+    if (sample.target === 1) unknownTargets += 1;
+    loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+  }
+  const crossEntropy = samples.length ? loss / samples.length : 0;
+  return { samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets };
+}
+function samplesForDocuments(tokenizer, model, documents, options = {}) {
+  const encoded = encodeDocuments(tokenizer, documents);
+  return makeSamples(encoded, model.contextLength, options.perDocumentLimit ?? 12,
+    options.maxSamples ?? 5000, options.perLocaleSampleLimit ?? 64);
+}
+export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, options = {}) {
+  assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback", "Tokenizador BPE DATA-30 inválido.");
+  assert(Array.isArray(trainingDocuments) && trainingDocuments.length > 0 &&
+    trainingDocuments.every(item => item.split === "train" && typeof item.text === "string" &&
+      typeof item.language === "string" && typeof item.variant === "string"),
+  "El modelo subléxico solo admite documentos train con idioma y variante.");
+  const config = {
+    embeddingSize: options.embeddingSize ?? 8,
+    hiddenSize: options.hiddenSize ?? 16,
+    contextLength: options.contextLength ?? 4,
+    epochs: options.epochs ?? 1,
+    learningRate: options.learningRate ?? 0.025,
+    maxSamples: options.maxSamples ?? 5000,
+    perDocumentLimit: options.perDocumentLimit ?? 12,
+    perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
+    seed: options.seed ?? 30121026
+  };
+  assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
+  assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
+  assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 8, "contextLength inválido.");
+  assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 4, "epochs inválidos.");
+  assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate inválido.");
+  const samples = makeSamples(encodeDocuments(tokenizer, trainingDocuments), config.contextLength,
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit);
+  assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
+  const random = randomGenerator(config.seed);
+  const model = {
+    format: "data30-neural-subword-language-model",
+    version: "0.1.0-experimental",
+    architecture: "bpe-token-embedding-context-tanh-softmax-autoregressive",
+    tokenizerVersion: tokenizer.version,
+    vocabularySize: tokenizer.vocabulary.length,
+    contextLength: config.contextLength,
+    embeddingSize: config.embeddingSize,
+    hiddenSize: config.hiddenSize,
+    embeddings: matrix(tokenizer.vocabulary.length, config.embeddingSize, random, 0.08),
+    inputWeights: matrix(config.hiddenSize, config.embeddingSize * config.contextLength, random, 0.06),
+    inputBias: new Float64Array(config.hiddenSize),
+    outputWeights: matrix(tokenizer.vocabulary.length, config.hiddenSize, random, 0.04),
+    outputBias: new Float64Array(tokenizer.vocabulary.length),
+    config,
+    training: { documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs, lossByEpoch: [] }
+  };
+  for (let epoch = 0; epoch < config.epochs; epoch += 1) {
+    const order = samples.map((_, index) => index);
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    let loss = 0;
+    for (const index of order) loss += trainStep(model, samples[index], config.learningRate);
+    model.training.lossByEpoch.push(loss / samples.length);
+  }
+  model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
+  model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
+  model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample.locale, (counts.get(sample.locale) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-v1";
+  return model;
+}
+export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {
+  assert(model?.format === "data30-neural-subword-language-model" && model.tokenizerVersion === tokenizer.version,
+    "Modelo subléxico o versión de tokenizador incompatible.");
+  assert(Array.isArray(documents) && documents.every(item => typeof item.text === "string"), "Documentos de evaluación inválidos.");
+  return score(model, samplesForDocuments(tokenizer, model, documents, options));
+}
+export function evaluateNeuralSubwordLanguageModelGroups(tokenizer, model, documents, keyFor, options = {}) {
+  const groups = new Map();
+  for (const document of documents) {
+    const key = keyFor(document);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(document);
+  }
+  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, rows]) =>
+    [key, evaluateNeuralSubwordLanguageModel(tokenizer, model, rows, {
+      ...options, maxSamples: options.maxSamplesPerGroup ?? 256
+    })]));
+}
+export function generateNeuralSubwordText(tokenizer, model, prompt, options = {}) {
+  assert(model?.format === "data30-neural-subword-language-model" && model.tokenizerVersion === tokenizer.version,
+    "Modelo subléxico o tokenizador incompatible.");
+  const maxTokens = options.maxTokens ?? 64;
+  const temperature = options.temperature ?? 0.85;
+  const encoded = encodeMultilingualSubwordText(tokenizer, prompt, { addSpecialTokens: false });
+  let context = Array.from({ length: model.contextLength }, (_, i) =>
+    encoded[encoded.length - model.contextLength + i] ?? BOS);
+  const random = randomGenerator(options.seed ?? 30121026);
+  const generated = [];
+  for (let step = 0; step < maxTokens; step += 1) {
+    const probabilities = forward(model, context).probabilities;
+    const scaled = new Float64Array(probabilities.length);
+    let total = 0;
+    for (let i = 0; i < probabilities.length; i += 1) {
+      scaled[i] = Math.pow(probabilities[i], 1 / temperature);
+      if (i === BOS || i === 1) scaled[i] = 0;
+      total += scaled[i];
+    }
+    assert(total > 0 && Number.isFinite(total), "Distribución subléxica inválida.");
+    let sample = random() * total, selected = EOS;
+    for (let i = 0; i < scaled.length; i += 1) {
+      sample -= scaled[i];
+      if (sample <= 0) { selected = i; break; }
+    }
+    if (selected === EOS) break;
+    generated.push(selected);
+    context = [...context.slice(1), selected];
+  }
+  return prompt + decodeMultilingualSubwordTokens(tokenizer, generated);
+}

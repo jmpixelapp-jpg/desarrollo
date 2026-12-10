@@ -139,6 +139,10 @@ jobs:
         run: |
           npm run build --prefix 2
           npm test --prefix 3
+      - name: Test Wikisource rights gate, pinned acquisition and privacy safeguards
+        run: |
+          node --test 2/tests/wikisource-training-corpus.test.mjs
+          node --test 2/tests/run-wikisource-pinned-public-seed.test.mjs
       - name: Verify per-work rights and exact regional evidence before acquisition
         id: policy_gate
         run: |

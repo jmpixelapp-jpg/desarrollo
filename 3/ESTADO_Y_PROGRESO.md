@@ -1,3 +1,13 @@
+## 2026-12-10 — entrenamiento DATA-77 reproducible de la arquitectura v0.8.0
+
+- CI Área 3 #48464178233: type-check/build y 3.063/3.063 pruebas aprobadas.
+- Entrenamiento real v0.8.0 #48464178109: completó entrenamiento/calibración/evaluación de ocho cabezas; 1.940 documentos, 3.686 ejemplos train, 1.496 calibration, 10.368 test; 0 corpus externos; 457 hashes de obra en entrenamiento; 30/30 idiomas y 97/97 tags presentes en los datos de train. El reporte agregado se publicó; checkpoint privado y reporte detallado se eliminaron.
+- Minería v2 activa: 3.686 ejemplos reponderados; peso mínimo 0,875, máximo 1,25, media 0,998; el muestreo conserva contexto previo y el 99,52% de tokens contabilizados. Estado recurrente residual 20%.
+- Resultados test v0.8.0 (etiquetas débiles; precisión/recall positivos): character 66,7%/10,5%; memory 6,3%/45,2%; event 11,6%/47,0%; dialogue 14,2%/44,6%; reference 42,2%/43,9%; temporal 14,4%/40,4%; causal 10,1%/6,7%; coherence 10,6%/22,7%.
+- Frente a la ejecución intermedia v0.6.0, la normalización por clase redujo el recall de memoria de 74,0% a 45,2% y su precisión de 7,4% a 6,3%; coherencia recuperó recall de 0% a 22,7%, pero precisión 10,6%; referencia mejoró precisión de 40,2% a 42,2%; temporalidad y causalidad siguen débiles. No hay mejora global demostrada. Esto confirma que el cuello de botella principal es la calidad/representatividad de las etiquetas débiles y la ausencia de positivos fiables, no el umbral solamente.
+- Aunque el split DATA-77 declara cobertura 30 idiomas/97 variantes, es cobertura de datos, no validación independiente de competencia narrativa por variante. El test sigue usando weak labels, no gold humano.
+- La nueva RNN v0.8.0 todavía no ha sido entrenada con corpus externos. La última ejecución Wikisource de 3.664 ejemplos train-only pertenece a una arquitectura anterior. El workflow privado manual es necesario para repetir el paquete rights-reviewed de DATA-30 con esta versión.
+
 ## 2026-12-10 — resultados reproducibles de la RNN con minería inicial (v0.6.0)
 
 - CI Área 3 #48463612129: type-check/build y 3.063/3.063 pruebas aprobadas; la prueba de memoria entre capítulos pasó tras añadir el residual del estado.

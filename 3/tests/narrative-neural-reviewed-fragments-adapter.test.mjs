@@ -91,6 +91,21 @@ test("requires Brazil review for public-domain claims and an exact regional vari
     reviewerReference:"DATA30-variant-reviewer",reviewedAt:"2026-12-08",evidenceUrl:rightsUrl};
   const prepared=buildNarrativeExternalExamplesFromReviewedFragments([regional],manifest([regional]));
   assert.ok(prepared.examples.every(item=>item.variantReview.languageTag==="pt-BR"));
+
+  const assistantReviewed=makeRecord("regional-ai",0);
+  assistantReviewed.variant="pt-BR";
+  assistantReviewed.variantReview={status:"approved",languageTag:"pt-BR",
+    method:"assistant-ai-locale-evidence-review",reviewerReference:"assistant-ai",
+    confidence:"high",reviewedAt:"2026-12-08",evidenceUrl:assistantReviewed.sourceUrl,
+    evidenceReference:"The exact pinned source frontmatter declares language: pt-BR."};
+  const aiPrepared=buildNarrativeExternalExamplesFromReviewedFragments([assistantReviewed],manifest([assistantReviewed]));
+  assert.ok(aiPrepared.examples.every(item=>item.variantReview.method==="assistant-ai-locale-evidence-review"));
+
+  const weakEvidence=makeRecord("regional-ai-weak",0);
+  weakEvidence.variant="pt-BR";
+  weakEvidence.variantReview={...assistantReviewed.variantReview,evidenceUrl:"https://example.org/unrelated"};
+  assert.throws(()=>buildNarrativeExternalExamplesFromReviewedFragments([weakEvidence],manifest([weakEvidence])),
+    /variante regional sin revisión humana o evidencia exacta/u);
 });
 
 test("keeps private fragments and reports outside the repository and never copies source text into reports",async()=>{

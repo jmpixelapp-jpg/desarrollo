@@ -19,7 +19,7 @@ export interface NarrativeNeuralCalibrationMetrics {
 export interface NarrativeNeuralCalibrationScore {
   readonly macroTaskPositiveF2: number;
   readonly macroTaskPositiveRecall: number;
-  /** Mean positive recall on the five lowest-support/lowest-recall narrative heads. */
+  /** Mean positive recall on the five protected low-recovery narrative heads. */
   readonly macroRareTaskPositiveRecall?: number;
   /** Mean positive precision on character, memory, event, causal and coherence. */
   readonly macroRareTaskPositivePrecision?: number;
@@ -170,8 +170,9 @@ export function compareNarrativeNeuralCalibrationScores(
   // Guard the weakest heads with a precision/recall-balanced positive F1
   // before maximizing recall. This prevents a classifier that predicts
   // almost everything as positive from winning on recall alone.
-  for (const key of ["minimumRareTaskPositiveF1", "macroRareTaskPositiveF1",
-    "minimumRareTaskPositiveRecallLowerBound", "minimumRareTaskPositiveRecall",
+  for (const key of ["minimumRareTaskPositiveRecallLowerBound",
+    "minimumRareTaskPositiveF1", "macroRareTaskPositiveF1",
+    "minimumRareTaskPositiveRecall",
     "macroRareTaskPositiveRecall",
     "macroRareTaskPositivePrecision"] as const) {
     if (Number.isFinite(left[key]) && Number.isFinite(right[key]) && left[key] !== right[key]) {

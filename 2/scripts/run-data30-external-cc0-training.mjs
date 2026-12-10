@@ -6,7 +6,7 @@
 import { access, mkdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -17,7 +17,7 @@ export const DATASET_VERSION = "2026-12-08";
 function invariant(value, message) {
   if (!value) throw new TypeError("DATA-30 external training: " + message);
 }
-function safeId(value) {
+function isInside(parent, candidate) {\n  const rel = relative(parent, candidate);\n  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));\n}\nfunction safeId(value) {
   return typeof value === "string" && /^[a-z0-9][a-z0-9._-]{0,60}$/u.test(value);
 }
 async function exists(path) {
@@ -76,7 +76,7 @@ export async function main(argv = process.argv.slice(2)) {
   const privateRoot = resolve(process.env.AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT ||
     join(AREA2_ROOT, ".private-training-corpus"));
   const artifactRoot = resolve(process.env.DATA30_PRIVATE_ARTIFACT_ROOT || tmpdir());
-  const plan = buildData30ExternalTrainingPlan({ runId: args.runId, privateRoot, artifactRoot });
+  invariant(!isInside(REPOSITORY_ROOT, privateRoot), "el corpus privado debe quedar fuera del repositorio.");\n  invariant(!isInside(REPOSITORY_ROOT, artifactRoot), "los artefactos privados deben quedar fuera del repositorio.");\n  const plan = buildData30ExternalTrainingPlan({ runId: args.runId, privateRoot, artifactRoot });
   if (args.plan) {
     process.stdout.write(JSON.stringify({
       dataset: "Tatoeba CC0", license: "CC0-1.0", datasetVersion: DATASET_VERSION,
@@ -89,7 +89,7 @@ export async function main(argv = process.argv.slice(2)) {
   await mkdir(privateRoot, { recursive: true, mode: 0o700 });
   await mkdir(artifactRoot, { recursive: true, mode: 0o700 });
   if (!(await exists(plan.preparedPath)) || !(await exists(plan.reportPath))) {
-    run(plan.acquisition, REPOSITORY_ROOT, process.env, "Adquisición Tatoeba CC0");
+    run(plan.acquisition, REPOSITORY_ROOT, { ...process.env, AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: privateRoot }, "Adquisición Tatoeba CC0");
   }
   const trainingEnv = {
     ...process.env,

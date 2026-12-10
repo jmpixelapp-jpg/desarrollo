@@ -261,6 +261,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplingStrategy = "deterministic-round-robin-with-per-locale-ceiling-v1";
+  model.training.perLocaleSampleLimit = config.perLocaleSampleLimit;
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
   return model;
 }

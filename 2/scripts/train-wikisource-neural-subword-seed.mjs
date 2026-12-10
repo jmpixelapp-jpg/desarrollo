@@ -177,7 +177,7 @@ export async function main(argv = process.argv.slice(2)) {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   const root = resolve(process.env.DATA30_WIKISOURCE_PRIVATE_ROOT || PRIVATE_ROOT, manifest.datasetVersion);
   const preparedPath = resolve(root, "prepared-training.jsonl");
-  const reportPath = resolve(root, "wikisource-report.json");
+  const reportPath = resolve(process.env.DATA30_WIKISOURCE_ACQUISITION_REPORT || resolve(HERE, "../.private-training-corpus/wikisource-report.json"));
   const [prepared, acquisition] = await Promise.all([
     readFile(preparedPath, "utf8"), readFile(reportPath, "utf8")
   ]);

@@ -107,6 +107,11 @@ En el último chequeo, [48502711783](https://github.com/jmpixelapp-jpg/desarroll
 
 Se ajustó el adaptador de Tatoeba CC0 para extraer hasta 8 posiciones de entrenamiento por frase, en lugar de 2. La muestra sigue siendo determinista, train-only y sometida al reparto por fuente dentro de cada par idioma-variante; el límite de cada documento y la cuota de cada locale siguen impidiendo que un idioma o una fuente monopolice el entrenamiento.
 
-Se añadió un tercer candidato experimental `expanded-locale-budget-v0.5` con hasta 24.000 muestras y cuota máxima de 256 por par idioma-variante (frente a 16.000 y 128 en los candidatos anteriores). La selección sigue dependiendo de calibración, comparación por variante y los mismos límites de regresión; el candidato nuevo no se considera ganador ni se publica como modelo de producción por el mero hecho de entrenarse.
+Se amplió el presupuesto de los dos candidatos ya contemplados por el contrato CI: hasta 24.000 muestras y cuota máxima de 256 por par idioma-variante (antes 16.000 y 128). Se mantuvieron exactamente dos candidatos porque el workflow de smoke valida ese contrato. La selección sigue dependiendo de calibración, comparación por variante y los mismos límites de regresión; ampliar el presupuesto no convierte automáticamente al candidato en ganador ni en modelo de producción.
 
 Se añadió una prueba que verifica que el presupuesto ampliado de una frase Tatoeba se respeta y contabiliza como ocho muestras. La validación CI del cambio está pendiente; no se atribuye todavía mejora de pérdida, perplejidad o exactitud. La siguiente comprobación es ejecutar los tres candidatos con la adquisición externa autorizada y comparar los resultados por 30 idiomas y 97 variantes.
+
+
+### Corrección del fallo de CI
+
+La primera ejecución del nuevo cambio entrenó ambos modelos, produjo calibración para 30 idiomas y 97 variantes y generó texto para los 30 idiomas, pero falló en el paso de verificación porque el workflow de smoke exige exactamente dos candidatos y el cambio anterior había añadido un tercero. Se corrigió dentro de `2/`: se conservaron los dos candidatos exigidos y se amplió el presupuesto de ambos a 24.000 muestras/256 por locale. La ampliación de Tatoeba a ocho posiciones por frase y su prueba de regresión se mantienen. El siguiente run debe confirmar que el contrato de CI vuelve a pasar; no se atribuye mejora de métricas hasta la comparación retenida.

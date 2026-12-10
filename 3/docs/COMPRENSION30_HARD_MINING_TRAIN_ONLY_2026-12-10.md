@@ -13,12 +13,22 @@ Fecha: 2026-12-10
 - Se añaden pruebas de monotonicidad (más pérdida implica más peso dentro del mismo grupo), determinismo, aislamiento entre tarea/clase y rechazo de valores inválidos.
 - El entrenador rechaza explícitamente `COMPRENSION30_EXTERNAL_PACKAGE`: esta ejecución solo admite el corpus original propio DATA-77. La existencia de una licencia abierta no sustituye la política vigente del repositorio.
 
+## Memoria persistente por personaje y relaciones dirigidas
+
+- Se incorpora un puente de memoria neuronal por personaje que consume explícitamente informes de evolución del conocimiento y snapshots de documentos; no infiere hechos nuevos ni convierte ambigüedades en certezas.
+- Cada registro separa personaje, grupo de continuidad, idioma y variante; conserva estado recurrente, tracks de conocimiento/memoria, cronología y referencias de evidencia mediante offsets y hashes, no extractos de texto.
+- Los snapshots incluyen fingerprints de entradas procesadas para idempotencia, cuarentena de evidencia con origen/orden ambiguo y generación CAS para evitar sobrescrituras concurrentes. Se incluyen serialización, deserialización y predicción desde memoria.
+- La integración de evolución de personajes puede activar esta memoria solo si recibe un informe explícito de evolución del conocimiento y locales por documento.
+- El encoder de pares de eventos pasa a versión 0.2.0 e incorpora bandas posicionales, bigramas/skip-gramas ordenados y señales de negación multilingüe. La representación conserva la dirección origen→destino y sus diferencias; está dirigida a temporalidad, causalidad y coherencia.
+- Estas mejoras tienen pruebas de contrato y regresión. El entrenamiento DATA-77 ejecutado no incluye aún un entrenamiento separado del modelo de pares de relaciones ni una evaluación gold de memoria por personaje.
+
 ## Validación y límites
 
 - Las pruebas nuevas cubren tanto minería activa como ablación desactivada; CI debe ejecutarlas en el nuevo HEAD.
 - No se ha ejecutado un nuevo entrenamiento completo en esta revisión; por tanto no hay métricas nuevas atribuibles a esta modificación.
 - Los datos de DATA-77 siguen etiquetados mediante weak supervision. No equivalen a anotación humana gold ni prueban comprensión narrativa.
 - El factor de dificultad es un mecanismo de priorización de optimización, no una fuente de hechos, relaciones o anotaciones nuevas.
+- La memoria por personaje es persistente como snapshot serializable, pero la aplicación que la invoca debe almacenar y recuperar esos snapshots con su generación; la integración no garantiza por sí sola persistencia durable en disco/DB.
 - La cobertura de 30 idiomas y 97 variantes describe presencia en el catálogo/dataset; no certifica generalización por idioma o variante.
 
 ## Siguiente criterio de aceptación

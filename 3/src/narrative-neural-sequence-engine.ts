@@ -103,7 +103,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v3" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v4-hard-example-replay" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -146,6 +146,14 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly classLossWeightExponent: number;
   readonly classLossWeightExponentByTask: Readonly<Record<string, number>>;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+  readonly hardExampleMining: {
+    readonly strategy: "bounded-per-task-loss-ema-v1";
+    readonly enabled: true;
+    readonly reweightedExamples: number;
+    readonly minimumWeight: number;
+    readonly maximumWeight: number;
+    readonly meanWeight: number;
+  };
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -552,7 +560,12 @@ export class NarrativeNeuralSequenceEngine {
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
+    // Track per-example difficulty from unweighted cross-entropy. Every example
+    // remains in every epoch; only its next-epoch contribution changes. The
+    // bounded EMA avoids letting noisy weak labels dominate the gradient.
+    const difficultyWeights = new Array<number>(examples.length).fill(1);
     for(let epoch=0;epoch<epochs;epoch+=1){
+      const epochExampleLosses = new Array<number>(examples.length).fill(0);
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
       let loss=0;
@@ -572,8 +585,10 @@ export class NarrativeNeuralSequenceEngine {
         const finalState=states[states.length-1]!;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const exampleLoss=-Math.log(Math.max(probabilities[target]!,1e-12));
+        epochExampleLosses[sampleIndex]=exampleLoss;
+        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*difficultyWeights[sampleIndex]!;
+        loss+=sampleWeight*exampleLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.
@@ -614,6 +629,23 @@ export class NarrativeNeuralSequenceEngine {
         }
       }
       finalLoss=loss/examples.length;
+      if(epoch+1<epochs){
+        const taskLossSums = new Map<string,{sum:number;count:number}>();
+        for(let i=0;i<examples.length;i+=1){
+          const task=examples[i]!.task;
+          const stats=taskLossSums.get(task)??{sum:0,count:0};
+          stats.sum+=epochExampleLosses[i]!;
+          stats.count+=1;
+          taskLossSums.set(task,stats);
+        }
+        for(let i=0;i<examples.length;i+=1){
+          const stats=taskLossSums.get(examples[i]!.task)!;
+          const mean=stats.sum/stats.count;
+          const relativeDifficulty=epochExampleLosses[i]!/Math.max(mean,1e-9);
+          const targetWeight=Math.max(0.75,Math.min(1.5,1+0.35*(relativeDifficulty-1)));
+          difficultyWeights[i]=Math.max(0.75,Math.min(1.5,0.5*difficultyWeights[i]!+0.5*targetWeight));
+        }
+      }
     }
     let correct=0;
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
@@ -638,6 +670,13 @@ export class NarrativeNeuralSequenceEngine {
       classLossWeightExponent,
       classLossWeightExponentByTask,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
+      hardExampleMining:{
+        strategy:"bounded-per-task-loss-ema-v1",enabled:true,
+        reweightedExamples:difficultyWeights.filter(weight=>Math.abs(weight-1)>1e-6).length,
+        minimumWeight:Math.min(...difficultyWeights),
+        maximumWeight:Math.max(...difficultyWeights),
+        meanWeight:difficultyWeights.reduce((sum,weight)=>sum+weight,0)/difficultyWeights.length
+      },
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),

@@ -95,3 +95,11 @@ El workflow de smoke autoregresivo volvió a terminar correctamente en el run `4
 La evaluación cubrió 30 idiomas base y 97 grupos de variante, tanto en calibración como en test retenido. Se compararon tres candidatos; la selección por calibración volvió a elegir `baseline-v0.2` (entropía cruzada macro 3,94897; exactitud macro de siguiente carácter 0,19288). El test retenido de 5.000 contextos obtuvo entropía cruzada 4,00292, perplejidad 54,7577 y exactitud 0,1962. Los candidatos de mayor capacidad no mejoraron el baseline. Hubo 30 comprobaciones de generación técnica, una por idioma base.
 
 El resultado mantiene `productionEligible: false` y `humanGold: false`. La cobertura de la unión de fuentes no implica distribución equilibrada ni dominio de las 97 variantes; Tatoeba sigue sin cubrir el, fa, id, ko, ro, ta, th, tr, ur y vi, y LibriVox solo aporta id. Esta ejecución acredita repetibilidad del pipeline y entrenamiento experimental, no comprensión semántica o razonamiento. La validación de contratos compartidos entre áreas continúa en su workflow independiente y se documentará cuando finalice.
+
+## Reentrenamiento auxiliar MASSIVE 1.1 — 2026-12-10
+
+La adquisición pública y el entrenamiento de la cabeza neuronal auxiliar MASSIVE 1.1 finalizaron correctamente en el run `48437586252` (job `148780371978`). Se validaron **479.109 registros**, 29 locales exactos y 28 idiomas base; el paquete preparado ocupó 355.117.899 bytes y su SHA-256 fue `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`. La licencia registrada es CC-BY-4.0 y el flujo conservó atribución en el artefacto del modelo.
+
+Se entrenaron 333.906 ejemplos reales. La accuracy de validación fue 0,42575; la accuracy de test, 0,43439; y el macro-F1 de test, 0,39302. Se comprobaron métricas por clase y por cada uno de los 28 idiomas base, pesos positivos de balance para los 29 locales y separación del conjunto de test. El modelo auxiliar resultante ocupa 4.068.506 bytes. El staging privado se eliminó tras publicar el reporte agregado y el modelo derivado.
+
+Este resultado corresponde a clasificación de intención, no a comprensión de documentos, razonamiento narrativo ni dominio de los 30 idiomas/97 variantes DATA-30. No se incorporó como corpus original DATA-30 ni como evidencia de comprensión semántica.

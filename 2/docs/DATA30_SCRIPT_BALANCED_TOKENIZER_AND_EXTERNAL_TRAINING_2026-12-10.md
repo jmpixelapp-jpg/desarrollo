@@ -108,3 +108,23 @@ La política v2 mejoró chino y japonés, pero empeoró coreano y algunos idioma
 El primer smoke de la política v3 detectó un error de sintaxis: la variable `selectedByScript` quedó declarada dos veces al sustituir el reparto general por cuotas separadas Han/kana/Hangul. Se eliminó la declaración obsoleta y se elevó la versión del tokenizador a `0.3.0-experimental`. El informe ahora también publica `tokenizerVersion` en el nivel superior para facilitar auditorías.
 
 La ejecución fallida se conserva como evidencia del defecto; no se oculta ni se cuenta como prueba aprobada. El siguiente smoke, activado por el cambio del script de entrenamiento, debe validar el arreglo y medir v3 con las mismas particiones DATA-77.
+
+
+## Resultado de v3 — smoke DATA-77-only aprobado
+
+La ejecución [48461636785](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48461636785) terminó con `success`: ambos candidatos autoregresivos se entrenaron, calibración/test cubrieron los 30 idiomas y 97 variantes, se verificó generación y se eliminaron los artefactos privados.
+
+| Idioma | Byte fallback v0.1 | Byte fallback v0.3 |
+|---|---:|---:|
+| Chino | 48,42 % | 44,00 % |
+| Japonés | 26,43 % | 23,28 % |
+| Coreano | 16,84 % | 27,51 % |
+| Tailandés | 0,21 % | 0,21 % |
+| Bengalí | 0,47 % | 0,47 % |
+| Tamil | 0,20 % | 0,18 % |
+
+La política v3 mantiene mejora parcial en chino y japonés, pero coreano empeora respecto al baseline de tokenizador. No se aprueba como mejora global ni se debe conservar como política final sin una iteración adicional para Hangul.
+
+La asignación observada de caracteres directos fue: Han 686, kana 65, Hangul 187, otras escrituras 411, latín 151 y comunes/heredados 33. Las cuotas son objetivos máximos: los grupos con menos caracteres observados dejan capacidad libre que se rellena desde el ranking global. El corpus de entrenamiento original es insuficiente para cubrir todos los caracteres que aparecen en test coreano.
+
+Las métricas del LM DATA-77-only permanecieron idénticas a las ejecuciones con tokenizador v0.1/v0.2: cross-entropy 4,4164, perplejidad 82,80, exactitud 12,28 %. Esto confirma que el tokenizador aún no afecta al optimizador del modelo. El entrenamiento con Tatoeba/Wikisource debe compararse por separado porque usa fuentes y volúmenes distintos.

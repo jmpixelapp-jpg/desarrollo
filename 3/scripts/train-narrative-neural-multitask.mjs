@@ -164,12 +164,8 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 const candidateEpochs=[2,2];
 const rareHeadClassLossProfile={character:2,memory:2,causal:2,coherence:2};
 const candidateClassLossProfiles=[
-  {name:"external-weak-0.25-no-hard-mining",classLossWeightExponent:0.5,
-    externalWeakLabelLossWeight:0.25,hardExampleMiningStrength:0,classLossWeightExponentByTask:rareHeadClassLossProfile},
   {name:"external-weak-0.25-hard-mining",classLossWeightExponent:0.5,
     externalWeakLabelLossWeight:0.25,hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile},
-  {name:"external-weak-0.5-hard-mining",classLossWeightExponent:0.5,
-    externalWeakLabelLossWeight:0.5,hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile},
   {name:"external-weak-1.0-hard-mining",classLossWeightExponent:0.5,
     externalWeakLabelLossWeight:1,hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile}
 ];

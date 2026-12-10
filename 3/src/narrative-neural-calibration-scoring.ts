@@ -110,6 +110,15 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
+  // Balance discrimination with positive recovery. Pure macro-balanced-F1
+  // selection can still choose a checkpoint that nearly abandons one rare
+  // narrative head. Calibration-only composite rewards recall without letting
+  // recall alone justify an indiscriminate positive flood.
+  const leftSelection = 0.7 * left.macroTaskBalancedF1 + 0.3 * left.macroTaskPositiveRecall;
+  const rightSelection = 0.7 * right.macroTaskBalancedF1 + 0.3 * right.macroTaskPositiveRecall;
+  if (Math.abs(leftSelection - rightSelection) > 1e-12) {
+    return leftSelection > rightSelection ? 1 : -1;
+  }
   for (const key of ["macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }

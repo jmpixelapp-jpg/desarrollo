@@ -307,7 +307,16 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "deterministic-round-robin-with-per-locale-ceiling-v1";
+  model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample[3], (counts.get(sample[3]) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLocaleAndSource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const key = sample[2] + "|" + sample[3];
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplingStrategy = "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2";
   model.training.perLocaleSampleLimit = config.perLocaleSampleLimit;
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
   return model;

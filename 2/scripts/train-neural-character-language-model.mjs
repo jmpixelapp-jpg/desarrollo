@@ -537,6 +537,15 @@ const candidateDefinitions = [
     calibrationByVariant: transformerContext8Evaluation.calibrationByVariant
   }
 ];
+for (const candidate of candidateDefinitions) {
+  if (Object.keys(candidate.calibrationByLanguage).length !== 30 ||
+      Object.keys(candidate.calibrationByVariant).length !== 97 ||
+      [...Object.values(candidate.calibrationByLanguage), ...Object.values(candidate.calibrationByVariant)].some(metric =>
+        metric.samples <= 0 || !Number.isFinite(metric.crossEntropy) || !Number.isFinite(metric.perplexity) ||
+        !Number.isFinite(metric.nextTokenAccuracy))) {
+    throw new Error(candidate.candidateId + " no completó calibración finita en los 30 idiomas y 97 variantes.");
+  }
+}
 const bpeBaselineCandidate = candidateDefinitions[0];
 const bpeBaselineVariantLoss = bpeBaselineCandidate.calibrationByVariant;
 const bpeBaselineWorstCount = Math.max(1, Math.ceil(Object.keys(bpeBaselineVariantLoss).length * 0.1));
@@ -637,11 +646,11 @@ const subwordCandidateSelection = {
   selectedForProduction: false
 };
 if (!sameSampleBudgetVerified || !completeLocaleTrainingCoverage ||
+    bpeCandidateResults.length !== 4 ||
     bpeCandidateResults.some(item =>
       !Number.isFinite(item.calibrationScore) ||
       !Number.isFinite(item.variantRegressionRateVsBaseline) ||
-      candidateDefinitions.find(candidate => candidate.candidateId === item.candidateId)?.calibrationByLanguage &&
-        Object.keys(candidateDefinitions.find(candidate => candidate.candidateId === item.candidateId).calibrationByLanguage).length !== 30
+      !Number.isFinite(item.maxVariantRegressionVsBaseline)
     )) {
   throw new Error("La comparación 4/8 de BPE-MLP y Transformer requiere muestras comunes y cobertura de calibración 30/97.");
 }

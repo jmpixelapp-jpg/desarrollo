@@ -162,3 +162,10 @@ El diagnóstico Unicode identificó la principal carencia del modelo de caracter
 ### Experimento correctivo de vocabulario
 
 Se amplió el límite del vocabulario de caracteres a 8.192 (incluidos tres tokens reservados) en ambos candidatos y en el validador. El objetivo es aumentar la capacidad para escrituras con inventarios extensos, en especial Han, sin retirar la cuota por idioma ni las métricas de regresión por variante. Se añadió una prueba con 8.189 puntos de código Han distintos para verificar el límite completo. La ampliación queda como experimento hasta que CI mida cobertura y calidad; no se afirma mejora antes de la ejecución.
+
+
+### Resultado del experimento 8.192 y corrección de rumbo
+
+El smoke `48509448129` pasó con el límite de 8.192, pero el informe mostró que el vocabulario real contenía solo 1.629 unidades (1.626 caracteres observados más tres tokens reservados). Las métricas y la cobertura china permanecieron idénticas: 602/1.412 caracteres únicos (42,63 %). Por tanto, el límite superior no era el cuello de botella: faltan ejemplos de esos caracteres en el corpus de entrenamiento original. Se revirtió el límite a 4.096 para evitar ampliar coste de cómputo sin beneficio y se mantiene la prueba de capacidad 4.096.
+
+La corrección prioritaria es aportar más texto externo train-only en chino y otras escrituras de baja cobertura, y verificar la contribución real por fuente y locale. No se debe intentar resolver una carencia de datos aumentando el tamaño del vocabulario vacío.

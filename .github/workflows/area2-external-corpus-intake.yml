@@ -13,9 +13,6 @@ on:
       - ".github/workflows/area2-external-corpus-intake.yml"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/data/external-training-sources/registry.json"
-      - "2/package.json"
-      - "2/scripts/train-massive-intent-neural-head.mjs"
-      - "2/scripts/tokenize-multilingual-fallback.mjs"
 
 permissions:
   contents: read

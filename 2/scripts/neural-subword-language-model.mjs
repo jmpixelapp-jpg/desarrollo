@@ -229,6 +229,13 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample.locale, (counts.get(sample.locale) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLocaleAndSource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const key = sample.locale + "|" + sample.source;
+    counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-v1";
   return model;
 }
@@ -520,6 +527,13 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample.locale, (counts.get(sample.locale) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLocaleAndSource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const key = sample.locale + "|" + sample.source;
+    counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-transformer-v1";
   return model;

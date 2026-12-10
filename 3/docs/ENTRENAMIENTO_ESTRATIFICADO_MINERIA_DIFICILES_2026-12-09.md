@@ -26,6 +26,19 @@ Configuración predeterminada: `hardExampleMiningRate=0.5`. El valor 0 desactiva
 - `hardExampleMiningReweightedExamples`: cantidad de ejemplos cuyo peso normalizado fue superior a 1 en la última época.
 - `meanHardExampleWeight`: media observada de los pesos normalizados (debe ser 1 salvo tolerancia numérica).
 
+## Comparación diagnóstica reproducible DATA-77
+
+Dos ejecuciones completadas con los mismos 1.940 documentos, 3.686 ejemplos train, 1.496 calibration y 10.368 evaluation (0 ejemplos externos) permitieron detectar una regresión antes de cambiar el criterio de selección:
+
+| Ejecución | Versión | Recall positivo macro | Precisión positiva macro |
+|---|---:|---:|---:|
+| Baseline PR #663 | 0.5.0 | 0.3328 | 0.1506 |
+| Candidato estratificado/minería, selección antigua | 0.6.0 | 0.2211 | 0.0968 |
+
+El candidato inicial empeoró ambas métricas; por tanto, el equilibrado y la minería por sí solos **no demostraron mejora**. La ejecución candidata también reveló un error de signo exclusivamente en el acumulador informativo de `trainingLoss` (la fórmula de gradiente no dependía de ese acumulador); se corrigió y se añadió una aserción de pérdida no negativa.
+
+La comparación justifica cambiar la selección de hiperparámetros a F2 positivo primero. La ejecución final de ese cambio sigue pendiente y deberá compararse con el baseline usando exactamente el mismo split. Las métricas anteriores son concordancia con weak labels, no gold humano.
+
 ## Selección de checkpoints orientada a recuperar positivos
 
 La evaluación diagnóstica DATA-77 mostró que el criterio anterior priorizaba el F1 balanceado antes que el F2 positivo. En un escenario donde las etiquetas positivas son escasas y la red tiene poca separación, ese orden puede seleccionar un checkpoint que predice casi todo como negativo. Se invierte el orden de selección: F2 positivo macro y recall positivo macro son primarios; F1 balanceado y exactitud balanceada son salvaguardas secundarias. La calibración conserva sus límites de precisión positiva ajustada por prevalencia y recall negativo mínimo del 50 %, de modo que no se autoriza una predicción indiscriminada de positivos.

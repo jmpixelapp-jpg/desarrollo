@@ -514,5 +514,10 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
+  evaluationDiscriminationByTask:report.evaluationDiscriminationByTask,
+  positiveClassSupportByTask:report.positiveClassSupportByTask,
+  taskLabelCounts:report.taskLabelCounts,
+  weakEvidenceWindowsByTask:report.weakEvidenceWindowsByTask,
+  selectedCalibrationScore:report.selectedCalibrationScore,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

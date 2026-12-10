@@ -46,3 +46,9 @@ No se declara todavía mejora del modelo, reducción de pérdida ni aumento de c
 ## Próximo paso
 
 Ejecutar el conjunto de pruebas de carpeta 2 y una comparación controlada del tokenizador antiguo frente al nuevo. Después, usar los resultados para ajustar la distribución del vocabulario y avanzar al entrenamiento con contexto progresivo, manteniendo el modelo de referencia intacto.
+
+## Brecha de integración detectada durante la revisión
+
+El entrenamiento actual del modelo autoregresivo todavía llama a `trainNeuralCharacterLanguageModel`, que construye muestras de puntos de código Unicode. El tokenizador BPE se entrena y se evalúa en el mismo pipeline, pero sus IDs **no alimentan todavía** los pasos de optimización del modelo. Por tanto, esta corrección mejora la selección y medición del tokenizador experimental, pero no cambia directamente el objetivo ni los pesos del LM actual.
+
+La arquitectura de referencia también es un predictor Elman/MLP de contexto fijo con embeddings y capa oculta tanh; no es un Transformer. Se mantiene como referencia. La siguiente integración debe crear un candidato subléxico/Transformer separado, compartir las mismas particiones y semillas, y compararlo por idioma y variante antes de considerar cualquier sustitución.

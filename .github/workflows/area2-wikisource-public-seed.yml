@@ -8,7 +8,9 @@ on:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/run-wikisource-pinned-public-seed.mjs"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/train-wikisource-neural-subword-seed.mjs"
       - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
+      - "2/tests/train-wikisource-neural-subword-seed.test.mjs"
   workflow_dispatch:
 
 permissions:

@@ -9,7 +9,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
-import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens } from "./multilingual-subword-tokenizer.mjs";
+import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -132,14 +132,9 @@ const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDoc
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
 // Train the tokenizer only on training partitions and cap every exact locale equally.
-const tokenizerGroups = new Map();
-for (const document of trainingDocuments) {
-  const locale = document.language + "/" + document.variant;
-  if (!tokenizerGroups.has(locale)) tokenizerGroups.set(locale, []);
-  tokenizerGroups.get(locale).push(document);
-}
-const tokenizerTrainingDocuments = [...tokenizerGroups.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-  .flatMap(([, documents]) => documents.slice(0, 48));
+const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
+  maxPerLanguage: 48
+});
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 3
 });

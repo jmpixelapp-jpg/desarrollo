@@ -678,7 +678,7 @@ export class NarrativeNeuralSequenceEngine {
       classLossWeightExponentByTask,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
       hardExampleMining:{
-        strategy:"bounded-per-task-loss-ema-v1",enabled:true,
+        strategy:"bounded-per-task-class-loss-ema-v2",enabled:true,
         reweightedExamples:difficultyWeights.filter(weight=>Math.abs(weight-1)>1e-6).length,
         minimumWeight:Math.min(...difficultyWeights),
         maximumWeight:Math.max(...difficultyWeights),

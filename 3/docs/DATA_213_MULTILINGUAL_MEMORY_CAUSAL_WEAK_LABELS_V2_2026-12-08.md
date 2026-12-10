@@ -50,3 +50,23 @@ La prueba automatizada cubre los siete idiomas y las dos tareas. La CI Área 3 d
 ## Evidencia de entrenamiento y siguiente comparación
 
 El entrenamiento DATA-77 v0.8.0 se ejecutó de nuevo con el mismo seed y presupuesto y reprodujo los resultados anteriores; la ampliación de señales no alteró las métricas del modelo base. El informe externo v0.8.0 disponible contiene 2.465 ejemplos externos de 33 obras, todos train-only; en su evaluación con weak labels, memory recall fue 0%, causal recall 3,81% y coherence recall 0%. La nueva adquisición Tatoeba CC0/Wikisource ha superado sus gates de derechos, privacidad y secuenciación, y el paquete externo está preparado fuera del repositorio para el entrenamiento integrado. La siguiente ejecución comparará la candidata v0.9.0 con el baseline bajo el mismo presupuesto. No se declara mejora hasta tener el informe.
+
+
+## v0.9.0 — resultado comparativo de entrenamiento real (2026-12-10)
+
+Se compararon v0.8.0 y v0.9.0 con el mismo paquete externo de 2.536 ejemplos de 33 obras (todos train-only), DATA-77, semilla 3012026, 94 tokens de contexto, 2 épocas y particiones idénticas. El holdout DATA-77 mantuvo 1.496 ejemplos de calibración y 10.368 de evaluación, separados por obra.
+
+| Métrica macro sobre ocho tareas | v0.8.0 | v0.9.0 |
+|---|---:|---:|
+| Recall positivo (weak labels) | 19,04 % | 29,30 % |
+| Precisión positiva (weak labels) | 11,54 % | 24,74 % |
+| F1 macro (weak labels) | 47,44 % | 49,72 % |
+| Exactitud balanceada macro | 47,91 % | 51,30 % |
+
+Recall positivo por tarea v0.9.0: character 10,53%; memory 26,80%; event 33,58%; dialogue 28,31%; reference 74,33%; temporal 42,25%; causal 6,50%; coherence 12,06%. Las ganancias macro son reproducibles bajo el mismo presupuesto, pero las debilidades de causalidad, coherencia y personajes siguen siendo grandes; memory/causal/coherence precision sigue baja. La evidencia es concordancia con weak labels, no gold humano ni comprensión narrativa certificada.
+
+La adquisición externa representa 30 idiomas base, pero solo 30/97 tags exactos (30,93%). El 30/97 del conjunto combinado se debe también al corpus original DATA-77; no atribuirlo al corpus externo.
+
+## v0.9.1 — siguiente corrección del pipeline
+
+La revisión del informe identificó que solo 30 ventanas locales de evidencia se habían añadido y todas procedían de escritos originales del proyecto; los positivos externos largos no se dividían en ventanas locales aunque fueran train-only y tuvieran derechos y anotación weak verificados. Se amplía el generador para admitir como máximo una ventana por ejemplo externo positivo únicamente cuando existe manifiesto con checksum, permiso de entrenamiento, cuatro capas de derechos, anotación weak verificada y continuidad por obra/offset. Los ejemplos source-annotation, sin revisión de derechos, negativos, calibration y test quedan excluidos. Los offsets de secuencia se desplazan al inicio real de cada ventana. El informe de entrenamiento expone pesos por idioma/variante para auditoría.

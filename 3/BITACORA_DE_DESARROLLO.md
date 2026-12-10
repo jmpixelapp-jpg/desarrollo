@@ -2789,3 +2789,10 @@ La CI propia de Área 3 #48502306146 aprobó typecheck/build y 3.071/3.071 prueb
 ## 2026-12-10 — balanceo de gradientes y cobertura de señales débiles
 
 Se integró en la rama de trabajo de COMPRENSIÓN-30 la candidata neuronal v0.9.0/v7 con ponderación por tarea/clase/idioma/variante, límite 8:1 y prueba sintética determinista. En paralelo se ampliaron las señales débiles de memoria y causalidad a neerlandés, polaco, sueco, rumano, danés, noruego y urdu, con una prueba por cada uno. La CI de Área 3 aprobó 3.071/3.071 pruebas. El entrenamiento DATA-77 v0.8.0 completó con éxito, pero sus métricas son iguales a la referencia anterior; la expansión de lexicones no se acredita como mejora de modelo. El informe externo v0.8.0 (2.465 ejemplos, 33 obras) mostró memoria 0%, causalidad 3,81% y coherencia 0% de recall débil. La nueva ejecución de entrenamiento externo se está realizando tras superar las verificaciones de adquisición y derechos. Se mantienen los artefactos privados y el texto bruto fuera del repositorio. Ningún resultado weak-label se presenta como gold o comprensión validada.
+
+
+## 2026-12-10 — resultados de v0.9.0 y preparación de v0.9.1
+
+El entrenamiento externo v0.9.0 terminó con éxito. Comparado con v0.8.0 bajo el mismo paquete de 2.536 ejemplos externos, 33 obras, DATA-77, seed y presupuesto, mejoró recall positivo macro +10,25 puntos, precisión positiva macro +13,20 puntos, F1 macro +2,28 puntos y exactitud balanceada macro +3,38 puntos. Los resultados siguen siendo concordancia con weak labels, no gold humano. La evaluación por tarea mantiene debilidades de recall en character (10,53%), causal (6,50%) y coherence (12,06%).
+
+Se detectó que las ventanas locales solo cubrían 30 ejemplos originales del proyecto y no los positivos externos largos. v0.9.1 habilita ventanas train-only para positivos externos únicamente con derechos de entrenamiento verificados, checksum, anotación weak verificada y continuidad/offset por obra; limita a una ventana por ejemplo externo, conserva offsets, no toca calibration/test y excluye source-annotation. El reporte expone pesos exactos por tarea/clase/idioma/variante para auditoría.

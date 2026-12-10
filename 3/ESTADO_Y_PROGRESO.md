@@ -907,3 +907,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La adquisición autorizada de Tatoeba CC0 y Wikisource con revisión por obra ya superó las puertas de derechos, secuenciación, privacidad y preparación del paquete; la ejecución de entrenamiento RNN externo continúa en Actions.
 - La candidata v0.9.0 de balanceo por tarea/clase/idioma/variante se integra ahora en esta rama para que la próxima ejecución mida su efecto con los mismos controles de partición.
 - No se declara mejora de comprensión ni elegibilidad de producción. Los corpus externos y etiquetas débiles se mantienen diferenciados de gold humano.
+
+
+## 2026-12-10 — resultado v0.9.0 y pipeline v0.9.1
+
+- Entrenamiento externo real v0.9.0 completado y validado: 2.536 ejemplos externos, 33 obras, todos train-only; 6.222 ejemplos train combinados, 1.496 calibration y 10.368 test. Seed 3012026, maxTokens 94, 2 épocas.
+- Frente a v0.8.0 con el mismo paquete y particiones: recall positivo macro 19,04%→29,30%; precisión positiva macro 11,54%→24,74%; F1 macro 47,44%→49,72%; balanced accuracy macro 47,91%→51,30%. Todas las cifras son weak-label, no gold.
+- Recall aún bajo en character 10,53%, causal 6,50%, coherence 12,06%; no se declara comprensión completa.
+- Externos: 30 idiomas base, 30/97 variantes exactas (30,93%); DATA-77 contribuye a la cobertura combinada 30/97.
+- Corrección siguiente: v0.9.1 añade ventanas locales a positivos externos solo si su paquete trae derechos de entrenamiento verificados, checksum, anotación weak y continuidad por obra/offset. Calibration/test y source-annotation no se modifican. Se añade auditoría de pesos de tarea/idioma/variante al informe.

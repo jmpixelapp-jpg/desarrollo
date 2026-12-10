@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +103,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v3" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -293,10 +293,24 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
-  const availablePrior = maxTokens - current.length;
-  return Object.freeze([...prior.slice(-availablePrior), ...current]);
+  if (prior.length === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
+  if (current.length < maxTokens) {
+    const availablePrior = maxTokens - current.length;
+    return Object.freeze([...prior.slice(-availablePrior), ...current]);
+  }
+
+  // Long target fragments previously consumed the entire token budget and
+  // silently erased every preceding chapter/scene. Reserve up to 25% of the
+  // bounded context for the most recent prior evidence, while retaining an
+  // ordered, document-wide sample of the current fragment. This keeps both
+  // longitudinal evidence and the current passage visible to the RNN.
+  const priorBudget = Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 4)));
+  const currentBudget = maxTokens - priorBudget;
+  return Object.freeze([
+    ...prior.slice(-priorBudget),
+    ...tokenize(currentText, currentBudget, locale)
+  ]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);

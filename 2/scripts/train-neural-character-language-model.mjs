@@ -537,25 +537,25 @@ const candidateDefinitions = [
     calibrationByVariant: transformerContext8Evaluation.calibrationByVariant
   }
 ];
-const baselineCandidate = candidateDefinitions[0];
-const baselineVariantLoss = baselineCandidate.calibrationByVariant;
-const baselineWorstCount = Math.max(1, Math.ceil(Object.keys(baselineVariantLoss).length * 0.1));
-const baselineWorstDecile = Object.values(baselineVariantLoss)
-  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, baselineWorstCount)
-  .reduce((sum, value) => sum + value, 0) / baselineWorstCount;
-const candidateResults = candidateDefinitions.map(candidate => {
+const bpeBaselineCandidate = candidateDefinitions[0];
+const bpeBaselineVariantLoss = bpeBaselineCandidate.calibrationByVariant;
+const bpeBaselineWorstCount = Math.max(1, Math.ceil(Object.keys(bpeBaselineVariantLoss).length * 0.1));
+const bpeBaselineWorstDecile = Object.values(bpeBaselineVariantLoss)
+  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, bpeBaselineWorstCount)
+  .reduce((sum, value) => sum + value, 0) / bpeBaselineWorstCount;
+const bpeCandidateResults = candidateDefinitions.map(candidate => {
   const languageMacro = subwordMacro(candidate.calibrationByLanguage);
   const variantMacro = subwordMacro(candidate.calibrationByVariant);
   const deltas = Object.entries(candidate.calibrationByVariant).map(([variant, metric]) =>
-    metric.crossEntropy - baselineVariantLoss[variant].crossEntropy);
+    metric.crossEntropy - bpeBaselineVariantLoss[variant].crossEntropy);
   const regressions = deltas.filter(delta => delta > 0.02);
   const worstDecile = Object.values(candidate.calibrationByVariant)
-    .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, baselineWorstCount)
-    .reduce((sum, value) => sum + value, 0) / baselineWorstCount;
+    .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, bpeBaselineWorstCount)
+    .reduce((sum, value) => sum + value, 0) / bpeBaselineWorstCount;
   const regressionRate = regressions.length / Math.max(1, deltas.length);
   const maxRegression = Math.max(0, ...deltas);
-  const robustEligible = candidate.candidateId === baselineCandidate.candidateId ||
-    (regressionRate <= 0.2 && maxRegression <= 0.25 && worstDecile <= baselineWorstDecile + 0.1);
+  const robustEligible = candidate.candidateId === bpeBaselineCandidate.candidateId ||
+    (regressionRate <= 0.2 && maxRegression <= 0.25 && worstDecile <= bpeBaselineWorstDecile + 0.1);
   return {
     candidateId: candidate.candidateId,
     kind: candidate.kind,
@@ -567,7 +567,7 @@ const candidateResults = candidateDefinitions.map(candidate => {
     variantRegressionRateVsBaseline: regressionRate,
     maxVariantRegressionVsBaseline: maxRegression,
     worstDecileCrossEntropy: worstDecile,
-    baselineWorstDecileCrossEntropy: baselineWorstDecile,
+    baselineWorstDecileCrossEntropy: bpeBaselineWorstDecile,
     robustEligible
   };
 });
@@ -585,7 +585,7 @@ const completeLocaleTrainingCoverage = commonSampleModels.every(model =>
   model.training.languages.length === 30 &&
   model.training.variants.length === 97
 );
-const selectedCandidateResult = candidateResults
+const selectedBpeCandidateResult = bpeCandidateResults
   .filter(item => item.robustEligible)
   .sort((left, right) =>
     left.calibrationScore - right.calibrationScore ||
@@ -593,8 +593,8 @@ const selectedCandidateResult = candidateResults
     right.macroByLanguage.meanNextTokenAccuracy - left.macroByLanguage.meanNextTokenAccuracy ||
     left.candidateId.localeCompare(right.candidateId)
   )[0];
-if (!selectedCandidateResult) throw new Error("No hay un candidato BPE que supere el gate robusto.");
-const selectedBpeCandidateId = selectedCandidateResult.candidateId;
+if (!selectedBpeCandidateResult) throw new Error("No hay un candidato BPE que supere el gate robusto.");
+const selectedBpeCandidateId = selectedBpeCandidateResult.candidateId;
 const subwordCandidateSelection = {
   objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 exact variants among BPE-MLP/Transformer candidates at context lengths 4 and 8; candidate must pass a per-variant regression gate against BPE-MLP context 4; held-out test is never used for selection",
   commonTrainingSamples: referenceSamples.samples,
@@ -609,35 +609,35 @@ const subwordCandidateSelection = {
   },
   bpeMlp: {
     candidateId: "bpe-mlp-context4",
-    calibrationScore: candidateResults.find(item => item.candidateId === "bpe-mlp-context4").calibrationScore,
+    calibrationScore: bpeCandidateResults.find(item => item.candidateId === "bpe-mlp-context4").calibrationScore,
     macroByLanguage: subwordMlpMacroCalibrationByLanguage,
     macroByVariant: subwordMlpMacroCalibrationByVariant
   },
   transformer: {
     candidateId: "bpe-transformer-context4",
-    calibrationScore: candidateResults.find(item => item.candidateId === "bpe-transformer-context4").calibrationScore,
+    calibrationScore: bpeCandidateResults.find(item => item.candidateId === "bpe-transformer-context4").calibrationScore,
     macroByLanguage: transformerMacroCalibrationByLanguage,
     macroByVariant: transformerMacroCalibrationByVariant
   },
   bpeMlpContext8: {
     candidateId: "bpe-mlp-context8",
-    calibrationScore: candidateResults.find(item => item.candidateId === "bpe-mlp-context8").calibrationScore,
+    calibrationScore: bpeCandidateResults.find(item => item.candidateId === "bpe-mlp-context8").calibrationScore,
     macroByLanguage: subwordMlpContext8MacroCalibrationByLanguage,
     macroByVariant: subwordMlpContext8MacroCalibrationByVariant
   },
   transformerContext8: {
     candidateId: "bpe-transformer-context8",
-    calibrationScore: candidateResults.find(item => item.candidateId === "bpe-transformer-context8").calibrationScore,
+    calibrationScore: bpeCandidateResults.find(item => item.candidateId === "bpe-transformer-context8").calibrationScore,
     macroByLanguage: transformerContext8MacroCalibrationByLanguage,
     macroByVariant: transformerContext8MacroCalibrationByVariant
   },
-  candidates: candidateResults,
+  candidates: bpeCandidateResults,
   selectedCandidateId: selectedBpeCandidateId,
-  selectedCandidateCalibrationScore: selectedCandidateResult.calibrationScore,
+  selectedCandidateCalibrationScore: selectedBpeCandidateResult.calibrationScore,
   selectedForProduction: false
 };
 if (!sameSampleBudgetVerified || !completeLocaleTrainingCoverage ||
-    candidateResults.some(item =>
+    bpeCandidateResults.some(item =>
       !Number.isFinite(item.calibrationScore) ||
       !Number.isFinite(item.variantRegressionRateVsBaseline) ||
       candidateDefinitions.find(candidate => candidate.candidateId === item.candidateId)?.calibrationByLanguage &&

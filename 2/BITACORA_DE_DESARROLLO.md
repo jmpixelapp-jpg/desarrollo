@@ -4092,3 +4092,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - En esa misma revisión, el smoke de entrenamiento del modelo autoregresivo completó correctamente y generó verificaciones de generación para 30/30 idiomas y métricas de evaluación para 30 idiomas/97 variantes. El experimento Transformer v0.3 quedó entrenado/evaluado como candidato experimental, pero no seleccionado; el smoke utilizó 457 documentos del corpus original DATA-77, no Tatoeba/Wikisource.
 - Resultado del CI anterior: 3.060/3.060 pruebas del área de integración y 34/34 pruebas de integración entre áreas pasaron; los dos workflows quedaron fallidos exclusivamente por la aserción obsoleta indicada. Se espera la repetición automática de CI tras este commit.
 - No se afirma entrenamiento externo nuevo del Transformer: el workflow de corpus externo se ejecuta en `main` y el PR #669 sigue sin fusionar. Todo el cambio permanece dentro de `2/`.
+
+
+## 2026-12-10 — nueva validación de entrenamiento y cobertura DATA-30
+
+- En el commit `f4885cd7b1d3c0df6ac6a6b78d95f95e7efaab5d`, el workflow `DATA-30 autoregressive neural LM smoke training` terminó correctamente (run `48458823912`). El informe verificó 30/30 idiomas con generación y 97/97 pares idioma-variante evaluados; cobertura de 457 documentos y 99.403 puntos Unicode del corpus original DATA-30.
+- El candidato Transformer `0.3.0-experimental` se entrenó en ese smoke con 7.995 muestras de esos 457 documentos, dos épocas; el informe lo mantiene explícitamente como `experimental-trained-and-evaluated-not-selected`. No se afirma mejora ni aptitud de producción.
+- El informe de cobertura de ese smoke identifica una sola fuente de entrenamiento: `AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS`. Por tanto, esta ejecución NO usó Tatoeba ni Wikisource.
+- El workflow de entrenamiento multitarea COMPRENSIÓN-30 también terminó correctamente (run `48458823895`). Los workflows de integración contractual y de integración narrativa seguían pendientes/en curso al registrar esta entrada; no se declara CI global verde.
+- Próximo bloqueo operativo: el flujo ya existente que descarga Tatoeba CC0 y Wikisource con revisión de derechos está configurado para ejecutarse desde `main`; este PR aún está abierto. Para hacer el entrenamiento externo del nuevo candidato se necesita que los cambios estén en `main` o disponer de un disparador autorizado para ejecutar ese workflow desde la rama. No se modifica ningún archivo fuera de `2/` ni se fusiona el PR sin autorización explícita.

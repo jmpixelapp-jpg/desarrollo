@@ -213,6 +213,10 @@ test("compares byte-BPE with Unicode-character baseline using lossless byte fall
   }
   const coverage = evaluateMultilingualByteBpeCoverage(tokenizer, holdout);
   assert.equal(Object.keys(coverage).length, 2);
+  const unseenCoverage = evaluateMultilingualByteBpeCoverage(tokenizer, [
+    { text: "🪷𑁍", language: "ta", variant: "ta-IN" }
+  ]);
+  assert.ok(unseenCoverage["ta/ta-IN"].byteFallbackRate > 0);
   for (const metric of Object.values(coverage)) {
     assert.ok(metric.tokens > 0);
     assert.ok(metric.bytesPerToken > 0);

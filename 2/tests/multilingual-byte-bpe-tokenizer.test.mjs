@@ -72,3 +72,24 @@ test("byte-BPE rejects missing exact locale tags, invalid configuration and inva
   assert.throws(() => decodeMultilingualByteBpe([tokenizer.vocabulary.length], tokenizer), /fuera de rango/u);
   assert.throws(() => encodeMultilingualByteBpe("", tokenizer), /no vacía/u);
 });
+
+test("byte-BPE training quotas balance project and external sources within each locale", () => {
+  const input = [
+    ...Array.from({ length: 10 }, (_, index) => ({
+      text: "Original project sentence number " + index + " with a narrative key.",
+      language: "en", variant: "en-US", sourceId: "project-original"
+    })),
+    ...Array.from({ length: 200 }, (_, index) => ({
+      text: "CC0 source sentence number " + index + " with a narrative river.",
+      language: "en", variant: "en-US", sourceId: "tatoeba-cc0"
+    }))
+  ];
+  const tokenizer = trainMultilingualByteBpeTokenizer(input, {
+    maxMerges: 8, maxBytesPerLocale: 1024, maxBytesPerDocument: 256
+  });
+  const quotas = tokenizer.training.bytesByLocaleAndSource;
+  const original = quotas["en/en-US|project-original"];
+  const external = quotas["en/en-US|tatoeba-cc0"];
+  assert.ok(original > 0 && external > 0);
+  assert.ok(Math.abs(original - external) <= 1);
+});

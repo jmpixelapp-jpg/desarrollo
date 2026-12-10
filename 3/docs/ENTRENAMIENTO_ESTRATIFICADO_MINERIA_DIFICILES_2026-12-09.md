@@ -1,0 +1,51 @@
+# COMPRENSIÓN-30 — entrenamiento estratificado y minería de ejemplos difíciles
+
+**Fecha:** 9 de diciembre de 2026  
+**Rama:** `work/comprension30-stratified-hard-mining-20261209`  
+**Estado:** implementación propuesta en PR; validación CI y entrenamiento real pendientes.
+
+## Problema observado
+
+El entrenamiento secuencial aplicaba una permutación global aleatoria por época. Aunque ya ponderaba pérdida por tarea y clase, el orden de actualización no controlaba la concentración temporal de ejemplos de una clase/tarea. Tampoco conservaba una señal de dificultad entre épocas: todos los ejemplos recibían el mismo factor de dificultad.
+
+## Cambio implementado
+
+1. Agrupar índices por estrato `tarea:etiqueta`.
+2. Barajar cada estrato con el generador pseudoaleatorio sembrado del entrenamiento.
+3. Construir el orden de cada época por round-robin entre estratos. Cada ejemplo fuente aparece exactamente una vez por época; no se crean copias ni se cambian etiquetas.
+4. Medir la dificultad por ejemplo mediante la pérdida logarítmica no ponderada de su predicción antes de la actualización.
+5. Desde la segunda época, calcular por estrato la dificultad media y aumentar el peso únicamente de los ejemplos por encima de esa media. El incremento se limita por `hardExampleMiningRate` (rango [0,1]) y por un exceso relativo máximo de 2.
+6. Normalizar los pesos de dificultad a media 1 dentro de cada estrato. La minería no reemplaza los pesos inversos de clase/tarea ni cambia el peso medio de cada estrato.
+
+Configuración predeterminada: `hardExampleMiningRate=0.5`. El valor 0 desactiva la minería y conserva el orden estratificado. La semilla, configuración y métricas del reporte permiten repetir la ejecución.
+
+## Evidencia incorporada al checkpoint
+
+- `samplingStrategy`: identifica `task-label-stratified-round-robin`.
+- `hardExampleMiningRate`: intensidad aplicada.
+- `hardExampleMiningReweightedExamples`: cantidad de ejemplos cuyo peso normalizado fue superior a 1 en la última época.
+- `meanHardExampleWeight`: media observada de los pesos normalizados (debe ser 1 salvo tolerancia numérica).
+
+## Pruebas y validación
+
+Se añade una regresión de entrenamiento que comprueba estrategia, intensidad, normalización y rechazo de valores fuera de rango. La prueba utiliza exclusivamente fixtures `synthetic-test` con habilitación explícita de test.
+
+La ejecución de CI y el entrenamiento DATA-77 se disparan mediante PR. Hasta que terminen, el resultado es **pendiente**: no se atribuye mejora a recall, F1, comprensión, idiomas ni variantes. La comparación válida debe conservar el mismo split por obra y reportar métricas por las ocho tareas, idioma y variante; la partición test no puede intervenir en la selección del modelo.
+
+## Límites que permanecen
+
+- La minería optimiza el régimen de actualización, pero no corrige etiquetas débiles erróneas ni crea gold humano.
+- El codificador sigue siendo un Elman-RNN con embeddings Unicode hash; no equivale a comprensión semántica integral ni garantiza memoria factual a través de libros completos.
+- Los 30 idiomas y 97 variantes son el catálogo objetivo, no una afirmación de validación independiente. La aceptación lingüística requiere evidencia por par idioma-variante.
+- Los datos de corpus externos solo pueden utilizarse tras la revisión de derechos, licencia, privacidad, procedencia y finalidad de cada fuente/release. Los lotes históricos en cuarentena siguen excluidos.
+- No se modifica calibración/test ni se utilizan esas particiones para seleccionar ejemplos difíciles.
+
+## Criterio de aceptación posterior a CI
+
+Aceptar la mejora únicamente si:
+1. typecheck, build y suites unitarias/integración terminan correctamente;
+2. el entrenamiento consume todos los ejemplos conciliados una sola vez por época;
+3. el reporte confirma la estrategia y pesos normalizados;
+4. la comparación de baseline y candidato se realiza con idénticas particiones por obra;
+5. recall positivo aumenta sin colapso de precisión, especificidad o balanced accuracy;
+6. no se presenta weak-label como anotación humana independiente.

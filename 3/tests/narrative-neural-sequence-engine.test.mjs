@@ -87,6 +87,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
   assert.ok(artifact.training.finalTrainingLoss >= 0, "Cross-entropy training loss must be non-negative.");
   assert.equal(artifact.training.hardExampleMining.method,"per-task-label-loss-ratio-sqrt-v1");
+  assert.equal(artifact.training.hardExampleMining.enabled,true);
   assert.equal(artifact.training.hardExampleMining.scope,"train-only");
   assert.equal(artifact.training.hardExampleMining.feedbackEpochs,0);
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
@@ -728,4 +729,16 @@ test("uses the declared 35/25/40 threshold objective and breaks score ties towar
     {probability:0.05,positive:true}
   ]);
   assert.equal(threshold,0.05);
+});
+
+
+test("supports a no-mining ablation with explicit report metadata",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:4482,
+    hardExampleMining:false
+  });
+  const report=model.exportArtifact().training.hardExampleMining;
+  assert.equal(report.enabled,false);
+  assert.equal(report.method,"disabled");
+  assert.equal(report.feedbackEpochs,0);
 });

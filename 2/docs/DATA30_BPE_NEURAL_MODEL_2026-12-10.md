@@ -169,3 +169,12 @@ La ejecución [48463227544](https://github.com/jmpixelapp-jpg/desarrollo/actions
 El contexto más largo no produjo una mejora material: el BPE-MLP quedó prácticamente igual y el Transformer mejoró menos de una décima de punto de cross-entropy. Por coste/beneficio, se vuelve al contexto de cuatro tokens para la siguiente comparación externa. No se aumenta el contexto por intuición si la evaluación no lo respalda.
 
 El smoke CI comprobó pérdida descendente durante las tres épocas, métricas retenidas, cobertura de 30 idiomas/97 variantes y generación en 30 idiomas para ambos candidatos.
+
+
+## Corrección de regresión en pruebas de generación
+
+La integración [48462877897](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48462877897) detectó que, con algunos prompts/semillas sintéticas, los modelos BPE seleccionaban EOS antes de emitir el primer token. Esto era una terminación vacía válida según el muestreo, pero no servía para la prueba de generación solicitada.
+
+Se corrigió la política de generación de ambos candidatos para impedir EOS antes de producir al menos un token nuevo. Se alinearon las pruebas con las semillas deterministas usadas por el smoke de 30 idiomas. También se añadió una prueba de regresión para confirmar que el muestreo del tokenizador intercala las fuentes original, Tatoeba CC0 y Wikisource dentro de cada variante.
+
+La ejecución de integración que incluye esta corrección sigue en curso; no se declara todavía la suite completa aprobada.

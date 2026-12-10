@@ -153,9 +153,9 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 const candidateEpochs=[2,2];
 const rareHeadClassLossProfile={character:2,memory:2,causal:2,coherence:2};
 const candidateClassLossProfiles=[
-  {name:"rare-heads-2.0-no-hard-mining",classLossWeightExponent:0.5,
+  {name:"rare-heads-1.0-no-hard-mining",classLossWeightExponent:0.5,
     hardExampleMiningStrength:0,classLossWeightExponentByTask:rareHeadClassLossProfile},
-  {name:"rare-heads-2.0-hard-mining-0.5",classLossWeightExponent:0.5,
+  {name:"rare-heads-1.0-hard-mining-0.25",classLossWeightExponent:0.5,
     hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);

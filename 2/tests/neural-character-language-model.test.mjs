@@ -142,7 +142,9 @@ test("honors a smaller per-document sample budget for large sentence corpora", (
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 500, perDocumentLimit: 96, seed: 92
   });
-  assert.equal(model.training.samples, 200);
+  assert.equal(model.training.samples, 198,
+    "the shared budget of 200 is floored to an equal integer quota of 66 for each of three base languages");
+  assert.deepEqual(Object.values(model.training.samplesByLanguage), [66, 66, 66]);
 });
 
 test("accepts short CC0 sentences and balances samples across minority language variants", () => {

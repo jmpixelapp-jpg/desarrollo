@@ -58,3 +58,10 @@ La CI de Área 3 sobre el commit de esta ampliación aprobó **3.071/3.071 prueb
 ## Resultado v0.9.0 y siguiente paso v0.9.1 — 2026-12-10
 
 La comparación externa v0.8.0/v0.9.0, con datos, seed, contexto y presupuesto iguales, elevó recall positivo macro de 19,04% a 29,30%, precisión positiva macro de 11,54% a 24,74%, F1 macro de 47,44% a 49,72% y exactitud balanceada macro de 47,91% a 51,30%. Son métricas weak-label. Recall de causalidad (6,50%), coherencia (12,06%) y personajes (10,53%) continúa bajo. Se detectó que la ampliación de ventanas de evidencia solo había generado 30 ventanas de escritos originales y ninguna de corpus externo. v0.9.1 añade ventanas externas solo para train positives con derechos, checksum, anotación weak verificada y continuidad/offset válidos; calibration/test y anotaciones source-annotation quedan excluidas. El reporte ahora incluye los pesos de tarea y de idioma/variante.
+
+
+## v0.9.1 — fallo de offsets y corrección v0.9.2
+
+La primera ejecución externa v0.9.1 superó adquisición, gates de derechos y preparación del paquete, pero el motor rechazó algunas ventanas porque compartían el offset inicial del span original con un texto derivado distinto. La ejecución se marca como fallida; no se conserva ni promueve checkpoint.
+
+v0.9.2 construye un índice por obra/capítulo/offset de origen, conserva el texto asociado a cada posición y omite cualquier ventana externa que reutilice un offset ocupado por un texto distinto. Las ventanas idénticas de una misma posición entre tareas pueden compartir offset; los fragmentos distintos no. Se añadió una prueba específica para el conflicto de offset cero. Se conserva la validación estricta del paquete y no se fabrican offsets.

@@ -70,3 +70,10 @@ La adquisición externa representa 30 idiomas base, pero solo 30/97 tags exactos
 ## v0.9.1 — siguiente corrección del pipeline
 
 La revisión del informe identificó que solo 30 ventanas locales de evidencia se habían añadido y todas procedían de escritos originales del proyecto; los positivos externos largos no se dividían en ventanas locales aunque fueran train-only y tuvieran derechos y anotación weak verificados. Se amplía el generador para admitir como máximo una ventana por ejemplo externo positivo únicamente cuando existe manifiesto con checksum, permiso de entrenamiento, cuatro capas de derechos, anotación weak verificada y continuidad por obra/offset. Los ejemplos source-annotation, sin revisión de derechos, negativos, calibration y test quedan excluidos. Los offsets de secuencia se desplazan al inicio real de cada ventana. El informe de entrenamiento expone pesos por idioma/variante para auditoría.
+
+
+## v0.9.1 — fallo de offsets y corrección v0.9.2
+
+La primera ejecución externa v0.9.1 superó adquisición, gates de derechos y preparación del paquete, pero el motor rechazó algunas ventanas porque compartían el offset inicial del span original con un texto derivado distinto. La ejecución se marca como fallida; no se conserva ni promueve checkpoint.
+
+v0.9.2 construye un índice por obra/capítulo/offset de origen, conserva el texto asociado a cada posición y omite cualquier ventana externa que reutilice un offset ocupado por un texto distinto. Las ventanas idénticas de una misma posición entre tareas pueden compartir offset; los fragmentos distintos no. Se añadió una prueba específica para el conflicto de offset cero. Se conserva la validación estricta del paquete y no se fabrican offsets.

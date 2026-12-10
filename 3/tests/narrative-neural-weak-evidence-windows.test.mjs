@@ -71,6 +71,21 @@ test("adds bounded windows to project originals and rights-reviewed external wea
   assert.equal(new Set(result.examples.map(item => item.id)).size, result.examples.length);
 });
 
+test("skips external windows that collide with the original span source offset", () => {
+  const input = [example("external-offset-zero", {
+    origin: "external-corpus",
+    rightsReviewed: true,
+    text: "CAUSE " + "neutral ".repeat(80)
+  })];
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    windowChars: 120,
+    stride: 60,
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  assert.equal(result.addedExamples, 0);
+  assert.equal(result.examples.length, 1);
+});
+
 test("does not duplicate short examples or invent windows without a local weak signal", () => {
   const inputs = [
     example("short", { text: "CAUSE short." }),

@@ -37,6 +37,21 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     example.continuity?.continuityId === example.provenance?.workId &&
     Number.isSafeInteger(example.continuity?.sequenceIndex) &&
     Number.isSafeInteger(example.continuity?.sequenceOffset);
+  const externalOffsetTexts = new Map();
+  for (const example of examples) {
+    if (example.provenance?.origin !== "external-corpus" ||
+        !Number.isSafeInteger(example.continuity?.sequenceOffset)) continue;
+    const key = JSON.stringify([
+      example.provenance.workId,
+      example.continuity.sequenceIndex,
+      example.continuity.sequenceOffset
+    ]);
+    const prior = externalOffsetTexts.get(key);
+    if (prior !== undefined && prior !== example.text) {
+      throw new TypeError("Los spans externos de origen ya contienen offsets duplicados.");
+    }
+    externalOffsetTexts.set(key, example.text);
+  }
   const output = [];
   const byTask = Object.create(null);
   const byOrigin = Object.create(null);
@@ -76,9 +91,24 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       const windowText = normalizedSlice.trim();
       if (seen.has(windowText) || !signalDetector(example.task, windowText)) continue;
       seen.add(windowText);
+      const sourceStartOffset = safeStart + leadingTrim;
+      if (isExternalWeak) {
+        const sourceOffset = example.continuity.sequenceOffset + sourceStartOffset;
+        if (!Number.isSafeInteger(sourceOffset) || sourceOffset < 0) continue;
+        const offsetKey = JSON.stringify([
+          example.provenance.workId,
+          example.continuity.sequenceIndex,
+          sourceOffset
+        ]);
+        const existingText = externalOffsetTexts.get(offsetKey);
+        // The original full span already owns its starting offset. Never
+        // attach a different substring to that same source position.
+        if (existingText !== undefined && existingText !== windowText) continue;
+        externalOffsetTexts.set(offsetKey, windowText);
+      }
       candidates.push({
         text: windowText,
-        sourceStartOffset: safeStart + leadingTrim,
+        sourceStartOffset,
         sourceEndOffset: end
       });
     }

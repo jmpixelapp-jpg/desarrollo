@@ -2796,3 +2796,8 @@ Se integró en la rama de trabajo de COMPRENSIÓN-30 la candidata neuronal v0.9.
 El entrenamiento externo v0.9.0 terminó con éxito. Comparado con v0.8.0 bajo el mismo paquete de 2.536 ejemplos externos, 33 obras, DATA-77, seed y presupuesto, mejoró recall positivo macro +10,25 puntos, precisión positiva macro +13,20 puntos, F1 macro +2,28 puntos y exactitud balanceada macro +3,38 puntos. Los resultados siguen siendo concordancia con weak labels, no gold humano. La evaluación por tarea mantiene debilidades de recall en character (10,53%), causal (6,50%) y coherence (12,06%).
 
 Se detectó que las ventanas locales solo cubrían 30 ejemplos originales del proyecto y no los positivos externos largos. v0.9.1 habilita ventanas train-only para positivos externos únicamente con derechos de entrenamiento verificados, checksum, anotación weak verificada y continuidad/offset por obra; limita a una ventana por ejemplo externo, conserva offsets, no toca calibration/test y excluye source-annotation. El reporte expone pesos exactos por tarea/clase/idioma/variante para auditoría.
+
+
+## 2026-12-10 — v0.9.1 fallido y corrección de offsets v0.9.2
+
+La ejecución real detectó un conflicto de offsets en ventanas externas derivadas. Se conserva la regla de validación estricta y se corrige el generador con un índice de offset→texto por obra/capítulo; ventanas con colisión se omiten en vez de inventar posiciones. Prueba específica añadida. La ejecución v0.9.1 queda fallida y no se promueve. Se inicia v0.9.2 con el mismo corpus/licencias y el mismo holdout.

@@ -916,3 +916,8 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Recall aún bajo en character 10,53%, causal 6,50%, coherence 12,06%; no se declara comprensión completa.
 - Externos: 30 idiomas base, 30/97 variantes exactas (30,93%); DATA-77 contribuye a la cobertura combinada 30/97.
 - Corrección siguiente: v0.9.1 añade ventanas locales a positivos externos solo si su paquete trae derechos de entrenamiento verificados, checksum, anotación weak y continuidad por obra/offset. Calibration/test y source-annotation no se modifican. Se añade auditoría de pesos de tarea/idioma/variante al informe.
+
+
+## 2026-12-10 — corrección v0.9.2
+
+La ejecución v0.9.1 falló correctamente al detectar que una ventana derivada podía compartir el offset inicial del párrafo original con texto distinto. Se implementó un índice de offsets por obra/capítulo y se omiten ventanas que colisionan con otra evidencia textual. Se añadió prueba del caso de offset cero. No se promueve el checkpoint fallido; se reejecutará el entrenamiento con v0.9.2.

@@ -330,6 +330,7 @@ const report = {
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
+  tokenizerVersion: subwordTokenizer.version,
   subwordTokenizer: {
     format: subwordTokenizer.format,
     version: subwordTokenizer.version,

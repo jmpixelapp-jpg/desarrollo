@@ -357,6 +357,7 @@ const transformerMacro = rows => {
   const values = Object.values(rows);
   return {
     crossEntropy: values.reduce((sum, row) => sum + row.crossEntropy, 0) / values.length,
+    estimatedNllPerCodepoint: values.reduce((sum, row) => sum + row.estimatedNllPerCodepoint, 0) / values.length,
     perplexity: values.reduce((sum, row) => sum + row.perplexity, 0) / values.length,
     accuracy: values.reduce((sum, row) => sum + row.accuracy, 0) / values.length
   };
@@ -393,7 +394,13 @@ const subwordTransformerReport = {
     byLanguage: transformerHeldOut.byLanguage,
     byVariant: transformerHeldOut.byVariant
   },
-  comparisonNote: "BPE-token cross-entropy/perplexity is not numerically comparable to the reference character-level model; compare only after normalization to original Unicode code points or against another model using the identical tokenizer and partitions.",
+  comparisonNote: "BPE-token cross-entropy/perplexity is not directly comparable to character-level cross-entropy. estimatedNllPerCodepoint weights sampled token losses by represented sequence length and divides by Unicode code points; it is a stratified estimate when perDocumentLimit is below the full token count. Use paired 97-variant macro and worst-decile reporting; never select on held-out test.",
+  referenceComparison: {
+    unit: "estimated negative log-likelihood per Unicode code point",
+    referenceCharacterMacroByVariant: Object.values(evaluationByVariant).reduce((sum, row) => sum + row.crossEntropy, 0) / Object.keys(evaluationByVariant).length,
+    transformerBpeMacroByVariant: transformerMacro(transformerHeldOut.byVariant).estimatedNllPerCodepoint,
+    variantCount: Object.keys(transformerHeldOut.byVariant).length
+  },
   humanGold: false,
   productionEligible: false
 };

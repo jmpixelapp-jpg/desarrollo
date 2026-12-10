@@ -195,21 +195,29 @@ if (process.env.COMPRENSION30_SKIP_AUTO_WIKISOURCE !== "1") {
         manifest.pages.some(page => page.languageTag !== page.baseLanguage)) {
       throw new Error("El manifiesto Wikisource no coincide con la revisión por obra aprobada para los 30 idiomas base.");
     }
+    const selectedPages = [...new Map(manifest.pages.map(page => [page.baseLanguage, page])).values()]
+      .sort((left, right) => left.baseLanguage.localeCompare(right.baseLanguage));
+    const selectedManifest = { ...manifest, pages: selectedPages };
+    if (selectedManifest.pages.length !== 30) {
+      throw new Error("Wikisource debe seleccionar exactamente una página fijada por cada idioma base.");
+    }
+    const selectedManifestPath = join(wikisourceRoot, "wikisource-manifest.json");
+    await writeFile(selectedManifestPath, JSON.stringify(selectedManifest, null, 2) + "\n", { mode: 0o600 });
     const result = await runWikisourcePinnedPublicSeed({
-      manifestPath: WIKISOURCE_DEFAULT_MANIFEST,
+      manifestPath: selectedManifestPath,
       reportPath: join(wikisourceRoot, "wikisource-report.json"),
       outputRoot: wikisourceRoot,
-      delayMs: 1000
+      delayMs: 5000
     });
     const preparedPath = resolve(wikisourceRoot, result.report.output);
     const preparedText = await readPrivateStagingFile(preparedPath, wikisourceRoot, "Wikisource");
     const rows = parseJsonl(preparedText, "Wikisource CC-BY-SA preparado");
-    if (rows.length !== result.report.pagesPrepared || rows.length !== manifest.pages.length ||
+    if (rows.length !== result.report.pagesPrepared || rows.length !== selectedManifest.pages.length ||
         result.report.languageCount !== 30 || result.report.missingBaseLanguages?.length !== 0 ||
         result.report.privacy?.sourceTextIncluded !== false) {
       throw new Error("El preparado Wikisource no cubre los 30 idiomas base o viola la política de privacidad.");
     }
-    const expectedPins = new Map(manifest.pages.map(page => [
+    const expectedPins = new Map(selectedManifest.pages.map(page => [
       "ws-" + page.sourceEdition + "-" + page.expectedPageId + "-" + page.expectedRevisionId, page
     ]));
     const seenWikisource = new Set();
@@ -245,7 +253,9 @@ if (process.env.COMPRENSION30_SKIP_AUTO_WIKISOURCE !== "1") {
     }
     wikisourceMetadata = {
       datasetVersion: manifest.datasetVersion,
+      manifestPages: manifest.pages.length,
       pagesPrepared: rows.length,
+      selectedPagePolicy: "first pinned page per base language",
       languageCount: result.report.languageCount,
       byLanguage: result.report.byLanguage,
       licenseCounts: result.report.licenseCounts,

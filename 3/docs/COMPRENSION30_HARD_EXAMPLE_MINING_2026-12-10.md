@@ -39,7 +39,7 @@ La política vigente autoriza entrenamiento con datos externos cuando se revisan
 
 ## Regularización estadística de calibración escasa (10-12-2026)
 
-La última validación mostró que la partición de calibración solo contenía 8 positivos para memoria, 5 para causalidad y 18 para coherencia. Los umbrales aprendidos para esas cabezas eran extremos (0,045; 0,043; 0,083), por lo que una pequeña muestra podía dominar la decisión. Se añadió una contracción hacia el umbral de posterior 0,5, ponderada por soporte positivo: fiabilidad = n/(n+20). La calibración con soporte abundante apenas cambia; la calibración con pocos positivos se regulariza con más fuerza. Se mantiene el ajuste de umbral con calibration solamente y no se consulta test para elegirlo.
+La última validación mostró que la partición de calibración solo contenía 8 positivos para memoria, 5 para causalidad y 18 para coherencia. Los umbrales aprendidos para esas cabezas eran extremos (0,045; 0,043; 0,083), por lo que una pequeña muestra podía dominar la decisión. Se añadió una contracción hacia el umbral de posterior 0,5, ponderada por soporte positivo: fiabilidad = n/(n+4). La calibración con soporte abundante apenas cambia; la calibración con pocos positivos se regulariza con más fuerza. Se mantiene el ajuste de umbral con calibration solamente y no se consulta test para elegirlo.
 
 ## Resultado reproducible del siguiente entrenamiento DATA-77-only (run 48525423058)
 
@@ -54,3 +54,5 @@ La configuración seleccionada por calibration fue minería 0,25 y exponente 1,0
 La comparación no permite declarar mejora global: aumenta la recuperación macro, pero cae la exactitud y el equilibrio; coherencia continúa siendo crítica. En calibration, minería 0,25 superó a fuerza 0 en balanced F1 (0,5725 vs 0,5604) y balanced accuracy (0,6100 vs 0,5847), pero ese mejor ajuste no se trasladó íntegramente a test. Esto revela sobreajuste/ruido en las etiquetas débiles y motivó regularizar umbrales con soporte escaso, no volver a elegir parámetros mirando test.
 
 En el holdout de calibration había solo 8 positivos de memoria, 5 de causalidad y 18 de coherencia. Se registra esta limitación como causa prioritaria; el test no se reutiliza para selección.
+
+**Corrección del primer valor:** la ejecución con fuerza de contracción 20 redujo los umbrales demasiado hacia 0,5 y produjo cero predicciones positivas en siete de las ocho tareas (solo diálogo conservó positivos). Se considera regresión, no mejora. Se baja la fuerza a 4 para regularizar suavemente sin anular la recuperación; el siguiente test debe confirmar precisión y recall antes de aceptar el cambio.

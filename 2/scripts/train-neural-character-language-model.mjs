@@ -447,8 +447,10 @@ const transformerEvaluationByVariant = evaluateTransformerGroups(
 );
 const transformerMacroEvaluationByLanguage = macroEvaluation(transformerEvaluationByLanguage);
 const transformerMacroEvaluationByVariant = macroEvaluation(transformerEvaluationByVariant);
-const referenceMacroTestCrossEntropy = (macroEvaluationByLanguage.meanCrossEntropy +
-  macroEvaluationByVariant.meanCrossEntropy) / 2;
+const referenceMacroTestByLanguage = macroEvaluation(evaluationByLanguage);
+const referenceMacroTestByVariant = macroEvaluation(evaluationByVariant);
+const referenceMacroTestCrossEntropy = (referenceMacroTestByLanguage.meanCrossEntropy +
+  referenceMacroTestByVariant.meanCrossEntropy) / 2;
 const transformerMacroTestCrossEntropy = (transformerMacroEvaluationByLanguage.meanCrossEntropy +
   transformerMacroEvaluationByVariant.meanCrossEntropy) / 2;
 const transformerGenerationChecks = expectedLanguages.map(language => {

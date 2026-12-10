@@ -171,12 +171,13 @@ test("uses a wider per-document sample budget for short external text without ex
     text: "abcdefghijkl", language: "en", variant: "en", split: "train",
     sourceId: "tatoeba-cc0", sampleLimit: 8
   }];
-  const model = trainNeuralCharacterLanguageModel(documents, {
-    maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
-    maxSamples: 100, perDocumentLimit: 96, perLocaleSampleLimit: 32, seed: 941
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 64);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 100, perDocumentLimit: 96, perLocaleSampleLimit: 32, contextLength: 8
   });
-  assert.equal(model.training.samples, 8);
-  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 8);
+  assert.equal(samples.length, 8);
+  assert.ok(samples.some(sample => sample[1] === 2), "external short-text sampling must include EOS");
+  assert.ok(samples.every(sample => sample[3] === "tatoeba-cc0"));
 });
 
 test("accepts four-codepoint sentences used by the CC0 sentence corpus", () => {

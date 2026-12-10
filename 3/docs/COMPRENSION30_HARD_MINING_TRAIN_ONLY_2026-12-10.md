@@ -22,14 +22,56 @@ Fecha: 2026-12-10
 - El encoder de pares de eventos pasa a versión 0.2.0 e incorpora bandas posicionales, bigramas/skip-gramas ordenados y señales de negación multilingüe. La representación conserva la dirección origen→destino y sus diferencias; está dirigida a temporalidad, causalidad y coherencia.
 - Estas mejoras tienen pruebas de contrato y regresión. El entrenamiento DATA-77 ejecutado no incluye aún un entrenamiento separado del modelo de pares de relaciones ni una evaluación gold de memoria por personaje.
 
-## Validación y límites
+## Entrenamiento real DATA-77 (run 48538993420)
 
-- Las pruebas nuevas cubren tanto minería activa como ablación desactivada; CI debe ejecutarlas en el nuevo HEAD.
-- No se ha ejecutado un nuevo entrenamiento completo en esta revisión; por tanto no hay métricas nuevas atribuibles a esta modificación.
-- Los datos de DATA-77 siguen etiquetados mediante weak supervision. No equivalen a anotación humana gold ni prueban comprensión narrativa.
-- El factor de dificultad es un mecanismo de priorización de optimización, no una fuente de hechos, relaciones o anotaciones nuevas.
-- La memoria por personaje es persistente como snapshot serializable, pero la aplicación que la invoca debe almacenar y recuperar esos snapshots con su generación; la integración no garantiza por sí sola persistencia durable en disco/DB.
-- La cobertura de 30 idiomas y 97 variantes describe presencia en el catálogo/dataset; no certifica generalización por idioma o variante.
+- 1.940 documentos originales; 1.231 ejemplos consumidos; 1.496 calibration; 10.368 test; 0 ejemplos externos.
+- Configuración seleccionada: tokenSize 24, hiddenSize 16, maxTokens 96, 3 épocas, LR 0,025, seed 3012026, exponente global 1,5, minería activada.
+- Pérdida de entrenamiento no negativa: 0,6890.
+- Minería: razón de pérdida por tarea/clase, raíz cuadrada, pesos 0,5–2, dos rondas de feedback train-only.
+
+### Evaluación reservada (weak labels; no gold humano)
+
+| Tarea | Recall positivo | Precisión positiva | F2 positivo | Soporte positivo |
+|---|---:|---:|---:|---:|
+| Personajes | 14,0% | 8,8% | 12,5% | 57 |
+| Memoria | 27,4% | 6,4% | 16,6% | 73 |
+| Acontecimientos | 32,8% | 9,9% | 22,4% | 134 |
+| Diálogo | 69,9% | 13,1% | 37,4% | 166 |
+| Referencias | 81,6% | 44,0% | 69,7% | 483 |
+| Temporalidad | 57,3% | 15,3% | 37,0% | 213 |
+| Causalidad | 15,2% | 8,5% | 13,1% | 105 |
+| Coherencia | 9,9% | 8,3% | 9,6% | 141 |
+| **Macro** | **38,5%** | **14,3%** | **27,3%** | **1.372** |
+
+La precisión es baja y personajes, causalidad y coherencia siguen siendo los límites principales. No se interpreta este resultado como comprensión narrativa certificada.
+
+### Cobertura 30 idiomas / 97 variantes
+
+- Presencia de entrenamiento: 30/30 idiomas y 97/97 variantes.
+- En evaluación hay 97 grupos idioma/variante con 24–144 ejemplos cada uno.
+- En las 776 celdas tarea×variante, 382 no tienen positivos y 689 tienen menos de cinco. La cobertura nominal no demuestra generalización fiable por tarea y variante.
+
+### Ablación de minería (calibration; perfil base idéntico)
+
+- Sin minería: macro balanced-F1 51,36%; balanced accuracy 55,01%; F2 positivo 39,69%; recall positivo 53,61%.
+- Con minería: macro balanced-F1 51,71%; balanced accuracy 55,23%; F2 positivo 39,54%; recall positivo 53,10%.
+- Resultado mixto: mejora pequeña de F1/BA y caída pequeña de F2/recall. No se atribuye a la minería una mejora aislada de recuperación positiva.
+
+### CI verificada en el HEAD de código
+
+- Área 3: 3.084/3.084 pruebas, 0 fallos.
+- Entrenamiento DATA-77: 3.084/3.084 pruebas, 0 fallos; entrenamiento y auditoría de procedencia SUCCESS.
+- Integración Área 2→3: 1.445/1.445 pruebas de Área 2, 3.084/3.084 de Área 3 y 19/19 de integración.
+- La integración transversal 1–2–3 debe quedar verde antes de integrar el PR.
+
+### Límites
+
+- `goldEvaluation=false` y `productionEligible=false`.
+- DATA-77 usa weak supervision, no anotación humana gold.
+- La memoria por personaje produce snapshots serializables; la aplicación invocadora debe persistirlos y recuperar su generación. La integración no garantiza por sí sola persistencia durable en disco/DB.
+- El encoder de pares de relaciones tiene pruebas de características dirigidas, pero todavía no se ha ejecutado un entrenamiento separado de pares de eventos.
+- El entrenamiento principal usa ventanas con contexto y 96 tokens; la inferencia de memoria puede recorrer documentos completos por fragmentos, pero eso no prueba aprendizaje de historias completas.
+- El puente de memoria y el encoder de relaciones no han sido evaluados con un conjunto gold independiente.
 
 ## Siguiente criterio de aceptación
 

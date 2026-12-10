@@ -168,7 +168,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 });
 const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
+  seed:3012026,hardExampleMiningRate:0.5,classLossWeightExponent:profile.classLossWeightExponent,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
@@ -363,6 +363,10 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
+  trainingSamplingStrategy:model.training.samplingStrategy,
+  hardExampleMiningRate:model.training.hardExampleMiningRate,
+  hardExampleMiningReweightedExamples:model.training.hardExampleMiningReweightedExamples,
+  meanHardExampleWeight:model.training.meanHardExampleWeight,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,

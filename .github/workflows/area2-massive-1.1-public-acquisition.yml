@@ -5,15 +5,12 @@ on:
     branches:
       - main
       - feature/area2-public-massive-acquisition-20261208
-      - data30-training-20261210
     paths:
       - ".github/workflows/area2-massive-1.1-public-acquisition.yml"
       - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
       - "2/scripts/train-massive-intent-neural-head.mjs"
       - "2/tests/train-massive-intent-neural-head.test.mjs"
       - "2/tests/massive-base-language-metrics.test.mjs"
-      - "2/scripts/tokenize-multilingual-fallback.mjs"
-      - "2/tests/tokenize-multilingual-fallback.test.mjs"
       - "2/data/external-training-sources/registry.json"
       - "2/docs/DATA_194_MASSIVE_REAL_NEURAL_TRAINING_2026-12-08.md"
       - "2/docs/DATA_194_MASSIVE_REAL_NEURAL_TRAINING_2026-12-08.md"
@@ -57,8 +54,8 @@ jobs:
           node-version: "22.13"
       - name: Verify source-intake unit tests
         run: node --test tests/acquire-massive-1.1-auxiliary.test.mjs
-      - name: Test auxiliary neural head and multilingual tokenizer
-        run: node --test tests/train-massive-intent-neural-head.test.mjs tests/massive-base-language-metrics.test.mjs tests/tokenize-multilingual-fallback.test.mjs
+      - name: Test auxiliary neural head feature extraction
+        run: node --test tests/train-massive-intent-neural-head.test.mjs tests/massive-base-language-metrics.test.mjs
       - name: Download public MASSIVE 1.1, prepare exact 29 locales and verify annotations
         env:
           AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
@@ -66,7 +63,7 @@ jobs:
       - name: Train auxiliary neural intent head on the real train split
         env:
           AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private
-        run: npm run train:massive-intent-neural-head:hierarchical
+        run: npm run train:massive-intent-neural-head
       - name: Verify aggregate report, neural model and private staging
         env:
           AREA2_MASSIVE_PRIVATE_ROOT: ${{ runner.temp }}/data30-massive-private

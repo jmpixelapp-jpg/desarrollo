@@ -40,7 +40,7 @@ En las tareas narrativas supervisadas por etiquetas débiles, el recall positivo
 
 ## 3. Corrección del muestreo del LM
 
-Se corrigió `makeSamples` para intercalar las fuentes dentro de cada locale antes de aplicar la cuota. La selección ahora es jerárquica:
+Se corrigió `makeSamples` para intercalar las fuentes dentro de cada locale antes de aplicar la cuota. El entrenador ahora falla explícitamente si Tatoeba o Wikisource fue admitido pero no aporta ninguna muestra a los gradientes. La selección ahora es jerárquica:
 
 1. cuota global por locale exacto idioma/variante;
 2. intercalado determinista por fuente dentro de ese locale;
@@ -50,7 +50,7 @@ Se añadió una prueba sintética que exige 10 muestras de cada una de dos fuent
 
 ## 4. Corrección del presupuesto BPE
 
-El informe del entrenamiento externo anterior mostró cero fusiones BPE: el alfabeto de caracteres consumía todo el vocabulario de 2.048 entradas cuando la diversidad Unicode superaba el presupuesto. Se reservó capacidad explícita para fusiones y se bajó la frecuencia mínima de pares a 2. Se añadió una prueba con más puntos de código únicos que el presupuesto y texto repetido.
+El informe del entrenamiento externo anterior mostró cero fusiones BPE: el alfabeto de caracteres consumía todo el vocabulario de 2.048 entradas cuando la diversidad Unicode superaba el presupuesto. Se reservó capacidad explícita para 256 fusiones y se bajó la frecuencia mínima de pares a 2. En el smoke DATA-77 del commit `a8d2f68`, el tokenizador ya aprendió 256 fusiones con 1.533 caracteres, cubrió 30 idiomas y 97 variantes y tuvo 0 fallos de round-trip. Se añadió además una prueba con más puntos de código únicos que el presupuesto y texto repetido.
 
 La nueva ejecución debe confirmar:
 - fusiones aprendidas mayores que cero;

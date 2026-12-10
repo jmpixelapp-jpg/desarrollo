@@ -126,7 +126,7 @@ function makeReport(rows) {
 }
 
 test("DATA-30 admits exact pinned Wikisource works only after separate rights and transcription checks", () => {
-  const rows = [makeWork({ id: 101 }), makeWork({ tag: "en-US", id: 102 })];
+  const rows = [makeWork({ id: 101 }), makeWork({ tag: "en-US", id: 102, text: "A distinct regional edition with its own reviewed wording and preserved public-domain and transcription provenance. ".repeat(3) })];
   const report = makeReport(rows);
   const result = validateWikisourceNeuralTrainingRows(rows, report, targetLanguages);
   assert.equal(result.acceptedWorks, 2);

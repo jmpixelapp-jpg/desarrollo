@@ -173,15 +173,23 @@ function makeSubwordSamples(documents, tokenizer, config) {
 }
 function score(model, documents, options = {}) {
   invariant(Array.isArray(documents) && documents.length, "Se requieren documentos de evaluación.");
-  let samples = 0, loss = 0, correct = 0, unknown = 0;
+  let samples = 0, loss = 0, correct = 0, unknown = 0, weightedLoss = 0, codepoints = 0;
   const byLanguage = {}, byVariant = {};
   const maxSamples = options.maxSamples ?? 100000;
   const perDocumentLimit = options.perDocumentLimit ?? 96;
   for (const doc of documents) {
     invariant(typeof doc.text === "string" && doc.language && doc.variant, "Documento de evaluación incompleto.");
     const ids = encodeMultilingualSubwordText(model.tokenizer, doc.text, { addSpecialTokens: false });
-    const count = Math.min(ids.length + 1, perDocumentLimit);
-    for (let n = 0; n < count && samples < maxSamples; n++) {
+    const totalTargets = ids.length + 1;
+    const count = Math.min(totalTargets, perDocumentLimit, Math.max(0, maxSamples - samples));
+    if (count === 0) break;
+    const documentCodepoints = Array.from(doc.text).length;
+    codepoints += documentCodepoints;
+    for (const [bucket, key] of [[byLanguage, doc.language], [byVariant, doc.variant]]) {
+      if (!bucket[key]) bucket[key] = { samples: 0, loss: 0, weightedLoss: 0, codepoints: 0, correct: 0 };
+      bucket[key].codepoints += documentCodepoints;
+    }
+    for (let n = 0; n < count; n++) {
       const position = Math.min(ids.length, Math.floor((n + 0.5) * (ids.length + 1) / count));
       const context = Array.from({ length: model.contextLength }, (_, j) => {
         const at = position - model.contextLength + j;
@@ -192,20 +200,27 @@ function score(model, documents, options = {}) {
       const l = -Math.log(Math.max(1e-12, p[target]));
       let best = 0;
       for (let k = 1; k < p.length; k++) if (p[k] > p[best]) best = k;
-      loss += l; correct += best === target ? 1 : 0; unknown += target === UNK ? 1 : 0; samples++;
+      const sampleWeight = totalTargets / count;
+      loss += l; weightedLoss += l * sampleWeight;
+      correct += best === target ? 1 : 0; unknown += target === UNK ? 1 : 0; samples++;
       for (const [bucket, key] of [[byLanguage, doc.language], [byVariant, doc.variant]]) {
-        if (!bucket[key]) bucket[key] = { samples: 0, loss: 0, correct: 0 };
-        bucket[key].samples++; bucket[key].loss += l; bucket[key].correct += best === target ? 1 : 0;
+        bucket[key].samples++; bucket[key].loss += l;
+        bucket[key].weightedLoss += l * sampleWeight;
+        bucket[key].correct += best === target ? 1 : 0;
       }
     }
     if (samples >= maxSamples) break;
   }
   const finalize = bucket => Object.fromEntries(Object.entries(bucket).map(([key, row]) => [key, {
     samples: row.samples, crossEntropy: row.loss / row.samples,
+    estimatedNllPerCodepoint: row.weightedLoss / Math.max(1, row.codepoints),
+    codepoints: row.codepoints,
     perplexity: Math.exp(Math.min(20, row.loss / row.samples)), accuracy: row.correct / row.samples
   }]));
   const mean = loss / Math.max(1, samples);
-  return { samples, crossEntropy: mean, perplexity: Math.exp(Math.min(20, mean)),
+  return { samples, codepoints, crossEntropy: mean,
+    estimatedNllPerCodepoint: weightedLoss / Math.max(1, codepoints),
+    perplexity: Math.exp(Math.min(20, mean)),
     accuracy: correct / Math.max(1, samples), unknownTargetRate: unknown / Math.max(1, samples),
     byLanguage: finalize(byLanguage), byVariant: finalize(byVariant) };
 }

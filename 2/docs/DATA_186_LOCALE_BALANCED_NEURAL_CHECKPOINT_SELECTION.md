@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-09  
 **Área:** DATA-30 / entrenamiento neuronal auxiliar  
-**Estado:** implementación y pruebas unitarias añadidas en rama; entrenamiento real y CI de esta revisión pendientes.
+**Estado:** implementación añadida; entrenamiento real MASSIVE 1.1 completado en CI y resultados agregados auditados. CI de la revisión aún en curso.
 
 ## Problema
 
@@ -27,12 +27,29 @@ Prueba focal:
 Suite de Área 2:
 `npm --prefix 2 test`
 
+## Resultado del entrenamiento real MASSIVE 1.1
+
+El workflow público de adquisición y entrenamiento terminó correctamente. Se descargó el archivo original de 40.251.390 bytes y se verificó SHA-256 4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577. Licencia declarada: CC-BY-4.0, con atribución a FitzGerald et al. (2023), ACL 2023 y Amazon.
+
+| Métrica | Validación | Test reservado |
+|---|---:|---:|
+| Ejemplos | 58.957 | 86.246 |
+| Accuracy | 42,58 % | 43,44 % |
+| Macro-F1 global | 39,05 % | 39,30 % |
+| Macro-F1 equilibrado por locale | 38,62 % | 38,94 % |
+| Cross-entropy | 2,2194 | 2,1872 |
+
+El baseline trivial de clase mayoritaria en test obtuvo 7,03 % de accuracy y 0,22 % de macro-F1. El MLP entrenado superó ampliamente ese baseline en clasificación de intenciones. El mejor checkpoint se seleccionó en epoch 10 por macro-F1 medio por locale; el test no se usó para optimización. El modelo del artefacto agregado pesa 4.068.506 bytes y no conserva frases originales ni identificadores de trabajadores.
+
+Cobertura real de MASSIVE 1.1: 479.109 registros, 29 locales exactos y 28 idiomas base. No incluye checo (cs) ni ucraniano (uk); estos dos idiomas siguen pendientes de otra fuente compatible. Los locales más débiles en test fueron tamil (31,3 % macro-F1), árabe (31,8 %), hindi (31,9 %) y urdu (32,4 %). Esto define la prioridad de siguientes experimentos.
+
 ## Interpretación y límites
 
-Este cambio corrige el criterio de selección del clasificador auxiliar MASSIVE; no implica por sí mismo que la exactitud, F1 ni la comprensión hayan mejorado. No se declara un resultado de entrenamiento hasta ejecutar el pipeline con el paquete privado adquirido, verificar su hash y publicar el informe agregado. MASSIVE cubre 29 locales exactos y 28 idiomas base, no los 30 idiomas/97 variantes del objetivo.
+El resultado demuestra aprendizaje útil para **clasificación auxiliar de intenciones**, no comprensión narrativa, razonamiento, generación ni dominio de 30 idiomas/97 variantes. El baseline comparado es la clase mayoritaria, no un modelo anterior equivalente; por ello no debe presentarse como mejora sobre el modelo neuronal previo. El test mide las 29 etiquetas de locale representadas en MASSIVE, no la totalidad del objetivo DATA-30.
+
+El informe del entrenamiento narrativo DATA-77 (ejecutado en otra área y no modificado aquí) registra cero ejemplos externos: no se debe confundir el éxito del entrenamiento MASSIVE de intenciones con el entrenamiento narrativo del motor. La incorporación de corpus externos a modelado narrativo requiere una fuente autorizada y un objetivo de aprendizaje compatible, con licencia y procedencia verificadas; no se deben convertir traducciones o textos sin anotación en ejemplos gold de causalidad/personajes.
 
 No se altera el MLP de referencia ni se declara superioridad frente a un Transformer. El benchmark comparativo debe conservar la misma partición por obra, tokenizer, presupuesto de pasos/tiempo, semilla y evaluación por locale; el test se consulta una sola vez tras seleccionar la configuración.
-
 ## Próximos experimentos priorizados
 
 1. Ejecutar baseline anterior y versión locale-balanced con los mismos datos, semilla y presupuesto; comparar macro-F1 por locale, peor locale, cross-entropy y dispersión entre locales.

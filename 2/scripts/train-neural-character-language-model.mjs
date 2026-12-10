@@ -412,7 +412,8 @@ const transformerModel = trainTinyCausalTransformer(model.vocabulary, transforme
 });
 if (transformerModel.training.samples !== model.training.samples ||
     JSON.stringify(transformerModel.training.samplesByLocale) !== JSON.stringify(model.training.samplesByLocale) ||
-    JSON.stringify(transformerModel.training.samplesBySource) !== JSON.stringify(model.training.samplesBySource)) {
+    JSON.stringify(transformerModel.training.samplesBySource) !== JSON.stringify(model.training.samplesBySource) ||
+    JSON.stringify(transformerModel.training.samplesByLocaleAndSource) !== JSON.stringify(model.training.samplesByLocaleAndSource)) {
   throw new Error("El Transformer y el modelo de referencia deben recibir exactamente las mismas muestras por locale y fuente.");
 }
 const transformerCalibration = evaluateTinyCausalTransformer(transformerModel,

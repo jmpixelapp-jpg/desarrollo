@@ -84,10 +84,14 @@ const tasks=["character","memory","event","dialogue","reference","temporal","cau
 const trainingNegativeCap=capNarrativeNeuralTrainingWeakNegatives(trainingSource,3);
 const training=trainingNegativeCap.examples;
 const weakEvidenceWindowPolicy={
-  windowChars:480,stride:240,maxWindowsPerExample:1,
+  // Shorter windows isolate the actual weak cue instead of diluting it inside
+  // long paragraphs. Keep the expanded sampling on rare narrative heads;
+  // dialogue/reference stay conservative because their current false-positive
+  // rates are already high. Only train-positive project-original examples pass.
+  windowChars:240,stride:120,maxWindowsPerExample:1,
   maxWindowsPerExampleByTask:{
-    character:4,memory:4,event:4,dialogue:1,
-    reference:1,temporal:3,causal:4,coherence:3
+    character:8,memory:8,event:8,dialogue:1,
+    reference:1,temporal:8,causal:8,coherence:8
   },
   signalDetector:hasNarrativeWeakSignal
 };

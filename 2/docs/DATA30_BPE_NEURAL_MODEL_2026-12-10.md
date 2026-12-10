@@ -178,3 +178,12 @@ La integración [48462877897](https://github.com/jmpixelapp-jpg/desarrollo/actio
 Se corrigió la política de generación de ambos candidatos para impedir EOS antes de producir al menos un token nuevo. Se alinearon las pruebas con las semillas deterministas usadas por el smoke de 30 idiomas. También se añadió una prueba de regresión para confirmar que el muestreo del tokenizador intercala las fuentes original, Tatoeba CC0 y Wikisource dentro de cada variante.
 
 La ejecución de integración que incluye esta corrección sigue en curso; no se declara todavía la suite completa aprobada.
+
+
+## Selección automática entre arquitecturas BPE
+
+Se igualaron los presupuestos de entrenamiento de BPE-MLP y Transformer: misma selección de documentos, tokenizador, contexto, número de épocas, máximo de muestras, límite por documento, límite por variante y semilla. Así, ambos candidatos reciben las mismas muestras y la comparación deja de favorecer a uno por volumen.
+
+El pipeline calcula la puntuación de calibración como la media de cross-entropy macro entre 30 idiomas y 97 variantes. El Transformer solo puede ganar al BPE-MLP si además pasa un gate de regresión por variante (máximo 20 % de variantes con regresión >0,02; ninguna regresión individual >0,25; peor decil no más de 0,1 por encima del MLP). El test retenido nunca participa en la selección.
+
+El pipeline guarda un checkpoint privado `data30-best-bpe-neural-model.json` del candidato BPE seleccionado y conserva los dos checkpoints experimentales para auditoría. Este selector solo elige entre los dos candidatos BPE; no los declara mejores que el modelo de caracteres ni aptos para producción.

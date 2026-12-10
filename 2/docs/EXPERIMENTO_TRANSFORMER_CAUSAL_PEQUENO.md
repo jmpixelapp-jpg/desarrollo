@@ -67,8 +67,11 @@ El entrenamiento narrativo DATA-77 separado [48453378914](https://github.com/jmp
 
 El entrenador ya integra el candidato Transformer y recibe las mismas particiones train/calibration/test. Cuando Tatoeba o Wikisource se incorporen a `trainingDocuments`, exige que cada fuente admitida contribuya realmente a las muestras de gradiente del Transformer y registra el reparto. Sin embargo, **esta primera ejecución del Transformer no incluyó corpus externos**: fue deliberadamente DATA-77-only. La ejecución externa anterior (Tatoeba CC0 + Wikisource) validó el LM de referencia, no este nuevo candidato. Falta repetir el entrenamiento externo con esta versión después de integrar el PR en el flujo que adquiere esos paquetes.
 
-## Validación inicial
+## Próximo experimento
 
-Se añadió una prueba automatizada para verificar entrenamiento determinista, métricas finitas en holdout, cobertura separada por idioma/variante, generación y serialización. **La prueba todavía no se ha ejecutado**: el entorno de esta sesión no pudo clonar el repositorio porque no tiene resolución de red hacia GitHub, y el repositorio no reportó una ejecución de Actions para estos commits. No se atribuyen resultados de ejecución ni mejoras al prototipo.
+1. Repetir el entrenamiento con Tatoeba CC0 y Wikisource train-only en el workflow de adquisición externa.
+2. Verificar en el recibo que ambas fuentes aportan muestras a los gradientes del Transformer.
+3. Añadir normalización de pérdida por punto de código Unicode para comparaciones justas entre tokenizadores.
+4. Evaluar macro métricas y peor decila por idioma/variante; no promover el modelo si empeora los mínimos.
+5. Solo después experimentar con normalización y feed-forward, conservando este candidato y la referencia como baselines.
 
-La comparación completa con el corpus DATA-30 aprobado sigue pendiente. El siguiente paso es ejecutar `node --test tests/tiny-causal-transformer.test.mjs` desde `2/`, corregir cualquier fallo y después comparar contra el modelo de referencia con las mismas particiones de calibración; solo después considerar una versión con normalización y feed-forward.

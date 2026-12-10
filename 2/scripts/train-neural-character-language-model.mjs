@@ -329,6 +329,66 @@ const subwordTrainingEvidence = {
   selectedForProduction: false
 };
 
+const transformerMacroCalibrationByLanguage = subwordMacro(transformerCalibrationByLanguage);
+const transformerMacroCalibrationByVariant = subwordMacro(transformerCalibrationByVariant);
+const subwordMlpMacroCalibrationByLanguage = subwordMacro(subwordCalibrationByLanguage);
+const subwordMlpMacroCalibrationByVariant = subwordMacro(subwordCalibrationByVariant);
+const transformerVariantDeltas = Object.entries(transformerCalibrationByVariant).map(([variant, metric]) =>
+  metric.crossEntropy - subwordCalibrationByVariant[variant].crossEntropy);
+const transformerRegressions = transformerVariantDeltas.filter(delta => delta > 0.02);
+const transformerWorstCount = Math.max(1, Math.ceil(transformerVariantDeltas.length * 0.1));
+const transformerWorstDecile = Object.values(transformerCalibrationByVariant)
+  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, transformerWorstCount)
+  .reduce((sum, value) => sum + value, 0) / transformerWorstCount;
+const mlpWorstDecile = Object.values(subwordCalibrationByVariant)
+  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, transformerWorstCount)
+  .reduce((sum, value) => sum + value, 0) / transformerWorstCount;
+const transformerRegressionRate = transformerRegressions.length / Math.max(1, transformerVariantDeltas.length);
+const transformerMaxRegression = Math.max(0, ...transformerVariantDeltas);
+const transformerRobustEligible = transformerRegressionRate <= 0.2 &&
+  transformerMaxRegression <= 0.25 && transformerWorstDecile <= mlpWorstDecile + 0.1;
+const mlpCalibrationScore = (subwordMlpMacroCalibrationByLanguage.meanCrossEntropy +
+  subwordMlpMacroCalibrationByVariant.meanCrossEntropy) / 2;
+const transformerCalibrationScore = (transformerMacroCalibrationByLanguage.meanCrossEntropy +
+  transformerMacroCalibrationByVariant.meanCrossEntropy) / 2;
+const selectedBpeCandidateId = transformerRobustEligible && transformerCalibrationScore < mlpCalibrationScore
+  ? "bpe-transformer" : "bpe-mlp";
+const subwordCandidateSelection = {
+  objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 variants, with a per-variant regression gate against BPE-MLP; held-out test is never used for selection",
+  commonTrainingSamples: subwordModel.training.samples,
+  commonSourceSamples: subwordModel.training.samplesBySource,
+  sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
+    JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource),
+  bpeMlp: {
+    calibrationScore: mlpCalibrationScore,
+    macroByLanguage: subwordMlpMacroCalibrationByLanguage,
+    macroByVariant: subwordMlpMacroCalibrationByVariant
+  },
+  transformer: {
+    calibrationScore: transformerCalibrationScore,
+    macroByLanguage: transformerMacroCalibrationByLanguage,
+    macroByVariant: transformerMacroCalibrationByVariant,
+    variantRegressionCount: transformerRegressions.length,
+    variantRegressionRate: transformerRegressionRate,
+    maxVariantRegression: transformerMaxRegression,
+    worstDecileCrossEntropy: transformerWorstDecile,
+    baselineWorstDecileCrossEntropy: mlpWorstDecile,
+    robustEligible: transformerRobustEligible
+  },
+  selectedCandidateId: selectedBpeCandidateId,
+  selectedForProduction: false
+};
+if (!subwordCandidateSelection.sameSampleBudgetVerified ||
+    Object.keys(subwordCalibrationByLanguage).length !== 30 ||
+    Object.keys(subwordCalibrationByVariant).length !== 97 ||
+    Object.keys(transformerCalibrationByLanguage).length !== 30 ||
+    Object.keys(transformerCalibrationByVariant).length !== 97) {
+  throw new Error("La comparación BPE-MLP/Transformer requiere muestras comunes y calibración completa en 30 idiomas y 97 variantes.");
+}
+const selectedBpeCheckpoint = selectedBpeCandidateId === "bpe-transformer"
+  ? serializeNeuralSubwordTransformer(transformerModel)
+  : serializeNeuralSubwordLanguageModel(subwordModel);
+
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
   for (const document of documents) {
@@ -496,6 +556,7 @@ const report = {
   tokenizerVersion: subwordTokenizer.version,
   subwordNeuralModel: subwordTrainingEvidence,
   subwordTransformer: transformerTrainingEvidence,
+  subwordCandidateSelection,
   subwordTokenizer: {
     format: subwordTokenizer.format,
     version: subwordTokenizer.version,
@@ -558,6 +619,8 @@ await writeFile(join(outputDirectory, "data30-neural-subword-language-model.json
   serializeNeuralSubwordLanguageModel(subwordModel), { mode: 0o600 });
 await writeFile(join(outputDirectory, "data30-neural-subword-transformer.json"),
   serializeNeuralSubwordTransformer(transformerModel), { mode: 0o600 });
+await writeFile(join(outputDirectory, "data30-best-bpe-neural-model.json"),
+  selectedBpeCheckpoint, { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm.json"),
   serializeNeuralCharacterLanguageModel(model), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm-report.json"),

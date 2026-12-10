@@ -200,3 +200,34 @@ El último smoke de la rama mantiene `externalTrainingExamples: 0`. La ejecució
 - [#48526449196](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48526449196) terminó **success**; incluye auditorías de corpus externo, calidad/solapamiento y suites de Área 2 e integración narrativa.
 - [#48526449187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48526449187) terminó **success** para el smoke de modelos DATA-77-only. Se mantiene separado del entrenamiento externo.
 - En [#48526449121](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48526449121), los gates de derechos, descarga fijada Tatoeba CC0 (86.954 registros/20 idiomas), adquisición Wikisource (35 páginas/30 idiomas), verificación de release/privacidad, manifiesto train-only y preparación de paquete narrativo terminaron **success**. El job está en la fase de entrenamiento autoregresivo; evaluación retenida, RNN integrado, informe agregado y borrado de temporales aún están pendientes. No se declaran pesos nuevos aceptados ni resultados finales hasta que esos pasos terminen.
+
+## Resultado final de entrenamiento externo — ejecución #48526449121
+
+**Estado final de Actions:** `completed / success` (2026-12-10 10:40:22 UTC). [Ejecución #48526449121](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48526449121).
+
+### Adquisición y uso real en entrenamiento
+
+- El modelo autoregresivo consumió 88.847 documentos: 457 del corpus original, 86.954 registros Tatoeba CC0 y 1.436 documentos únicos preparados desde Wikisource. Dos fuentes externas autorizadas participaron efectivamente.
+- Muestras autoregresivas: 13.623. El modelo evaluó 5.000 muestras retenidas.
+- Cobertura agregada declarada: 30 idiomas base y 97 etiquetas de variante. Esta cobertura combina los metadatos de DATA-77 con las etiquetas disponibles en los corpus; no significa que las 97 variantes tengan corpus regional independiente ni volumen equilibrado.
+- Evaluación autoregresiva retenida: cross-entropy 4,4191; perplejidad 83,02; exactitud de siguiente carácter 14,52 %. Macro por idioma: CE 4,4100 / exactitud 15,42 %; macro por variante: CE 4,3665 / exactitud 15,87 %. Estos resultados son un baseline experimental, no evidencia de comprensión semántica ni de mejora frente al smoke DATA-77-only.
+
+### RNN narrativo integrado
+
+- Estado: `trained-calibrated-and-evaluated`, versión 0.5.0, arquitectura Elman RNN multilingüe con BPTT y ocho tareas.
+- Consumió 2.465 ejemplos externos de Wikisource, derivados de 35 registros/33 obras y distribuidos únicamente en `train`; 0 ejemplos externos entraron en calibración o test.
+- Conteo de entrenamiento del informe: 6.121 ejemplos originales + 30 ventanas débiles añadidas = 6.151 ejemplos consumidos. Evaluación retenida original: 10.368 ejemplos; calibración: 1.496.
+- Cobertura nominal reportada por el paquete: 30 idiomas / 97 variantes, pero las 2.465 señales externas vienen de 33 obras en 30 idiomas base, no de 97 corpus regionales.
+- Exactitud global sobre etiquetas débiles: 73,64 %. Esta cifra está sesgada por desbalance y no debe interpretarse sola. La exactitud balanceada por tarea fue: character 55,18 %, memory 50,00 %, event 52,70 %, dialogue 48,90 %, reference 49,97 %, temporal 43,64 %, causal 49,08 %, coherence 50,00 %. La recuperación de positivos fue especialmente baja en character (10,53 %), memory (0 %), event (14,18 %), causal (8,57 %) y coherence (0 %).
+- `goldEvaluation=false` y `productionEligible=false`: las etiquetas son señales débiles generadas por el proyecto, no anotación humana de referencia. El RNN no está listo para producción.
+
+### Diagnóstico y prioridad de corrección
+
+1. El cuello de botella inmediato del RNN no es la descarga: es el desequilibrio de etiquetas y la escasa recuperación de señales positivas. La exactitud simple de 73,64 % oculta que varias tareas casi nunca detectan positivos.
+2. Preparar más ejemplos externos de obras aprobadas, manteniendo separación por obra y split, y mejorar el generador de señales débiles para que no etiquete como ausente un fenómeno solo porque no coincide con una heurística.
+3. Ajustar calibración/pesos por tarea usando únicamente train y calibration; elegir umbrales con calibration y reportar test una sola vez. No subir pesos a producción hasta demostrar mejoras en balanced accuracy, macro-F1 y recall positivo sin regresiones por idioma.
+4. El modelo autoregresivo necesita una evaluación comparativa contra el smoke de DATA-77-only con idéntico holdout y muestreo. No afirmar mejora por el mero aumento de documentos.
+5. Ampliar primero los idiomas con baja cantidad real de documentos y las variantes con solo un registro sintético/etiquetado. No presentar la etiqueta regional como adquisición de texto regional.
+6. El job terminó correctamente y borró los textos, paquetes, manifiestos y checkpoints temporales privados; solo publicó informes agregados sin texto fuente.
+
+**Corrección de estado:** las notas anteriores que describían #48526449121 como “en curso” quedan superadas por este resultado final. Las validaciones paralelas #48526449111 y #48526449196 también finalizaron en success.

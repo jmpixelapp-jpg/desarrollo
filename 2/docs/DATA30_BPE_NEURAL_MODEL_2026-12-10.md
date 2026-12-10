@@ -206,3 +206,21 @@ La cross-entropy bajó un 10,29 % y la perplejidad un 52,6 % frente a la ejecuci
 El Transformer de esa ejecución recibió 1.466 muestras (924 originales, 198 Tatoeba, 344 Wikisource); su CE test fue 6,5625 y PPL 708,04. Como no tuvo el mismo número de muestras que el BPE-MLP, esos valores **no se usan para declarar una arquitectura ganadora**.
 
 Se implementó después una comparación justa con presupuestos idénticos y selección solo por calibración; su siguiente smoke DATA-77-only y su entrenamiento externo están en cola/ejecución. La selección automática de BPE no sustituye el baseline de caracteres.
+
+
+## Comparación justa BPE-MLP vs Transformer — DATA-77-only
+
+La ejecución [48463737417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48463737417) completó con éxito y confirmó que ambos modelos recibieron exactamente las mismas 1.466 muestras train y la misma distribución de fuentes. La calibración cubrió 30 idiomas y 97 variantes; el test retenido usó las mismas 4.204 muestras para ambos candidatos.
+
+| Métrica | BPE-MLP | Transformer |
+|---|---:|---:|
+| Cross-entropy test | 6,8249 | 6,7013 |
+| Perplejidad test | 920,52 | 813,50 |
+| Exactitud siguiente token | 2,88 % | 2,88 % |
+| Cross-entropy macro calibración | 6,8136 | 6,6683 |
+
+Aunque el Transformer tuvo mejor media de calibración y test, su rendimiento fue menos robusto entre variantes: 22/97 variantes empeoraron más de 0,02 frente al MLP, la regresión máxima fue 0,503 y el peor decil excedió al MLP en 0,413. Por eso el gate rechazó el Transformer y seleccionó `bpe-mlp` como mejor candidato BPE de esta ejecución.
+
+La selección se hizo solo con calibración; el test se muestra después como evaluación retenida. El checkpoint seleccionado se guarda en el directorio privado. **Esto no significa que BPE-MLP supere al baseline de caracteres ni que sea apto para producción.** La exactitud de siguiente token sigue siendo baja.
+
+La siguiente validación repetirá la misma comparación con Tatoeba CC0 y Wikisource train-only. Se conservará el gate por variante para evitar que una mejora macro oculte regresiones en idiomas concretos.

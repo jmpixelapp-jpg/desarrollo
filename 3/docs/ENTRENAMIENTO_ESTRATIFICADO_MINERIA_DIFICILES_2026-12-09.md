@@ -26,6 +26,12 @@ Configuración predeterminada: `hardExampleMiningRate=0.5`. El valor 0 desactiva
 - `hardExampleMiningReweightedExamples`: cantidad de ejemplos cuyo peso normalizado fue superior a 1 en la última época.
 - `meanHardExampleWeight`: media observada de los pesos normalizados (debe ser 1 salvo tolerancia numérica).
 
+## Corrección de continuidad de memoria entre capítulos
+
+La CI detectó que el estado recurrente del capítulo anterior podía perder influencia efectiva después de procesar el siguiente capítulo. Se añadió un carry residual explícito en el límite de capítulo: la nueva representación conserva el 50 % del estado anterior y combina el 50 % con la salida recurrente del capítulo actual. Este mecanismo evita que la contracción del RNN borre silenciosamente todo el estado previo.
+
+El carry es una política determinista de persistencia, no una compuerta aprendida ni prueba de que el modelo recuerde correctamente cada hecho. Debe evaluarse con pruebas de retención, interferencia, actualización y olvido selectivo sobre secuencias multi-capítulo antes de considerarlo memoria narrativa fiable.
+
 ## Pruebas y validación
 
 Se añade una regresión de entrenamiento que comprueba estrategia, intensidad, normalización y rechazo de valores fuera de rango. La prueba utiliza exclusivamente fixtures `synthetic-test` con habilitación explícita de test.

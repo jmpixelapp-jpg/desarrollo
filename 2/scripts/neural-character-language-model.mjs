@@ -95,13 +95,13 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([context, target, locale]);
+      bucket.push([context, target, locale, document.sourceId ?? "unspecified"]);
     }
   }
   const locales = [...buckets.keys()].sort();
   // Apply a per-locale ceiling even when the global budget is not exhausted.
   // Otherwise a large corpus silently reintroduces source-volume dominance.
-  const globalLocaleBudget = Math.max(1, Math.floor(limit / Math.max(1, locales.length)));
+  const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
   const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
   const selected = [];
   for (let cursor = 0; selected.length < limit; cursor += 1) {
@@ -118,6 +118,31 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   }
   return selected;
 }
+
+/** Public shared vocabulary builder used by both the reference LM and the tiny Transformer. */
+export function buildNeuralCharacterVocabulary(documents, maximum = 512) {
+  validateDocuments(documents);
+  assert(Number.isSafeInteger(maximum) && maximum >= 32 && maximum <= 4096, "maximum fuera de rango.");
+  return buildVocabulary(documents, maximum);
+}
+
+/** Shared deterministic sample builder; each sample carries locale and source provenance. */
+export function makeNeuralCharacterSamples(documents, vocabulary, options = {}) {
+  validateDocuments(documents, "train");
+  assert(Array.isArray(vocabulary) && vocabulary.length >= 3, "vocabulario neuronal inválido.");
+  const maxSamples = options.maxSamples ?? 12000;
+  const perDocumentLimit = options.perDocumentLimit ?? 96;
+  const contextLength = options.contextLength ?? 8;
+  const perLocaleSampleLimit = options.perLocaleSampleLimit ?? maxSamples;
+  for (const [name, value, minimum, maximum] of [
+    ["maxSamples", maxSamples, 1, 100000],
+    ["perDocumentLimit", perDocumentLimit, 1, 100000],
+    ["contextLength", contextLength, 2, 16],
+    ["perLocaleSampleLimit", perLocaleSampleLimit, 1, 100000]
+  ]) assert(Number.isSafeInteger(value) && value >= minimum && value <= maximum, name + " fuera de rango.");
+  return makeSamples(documents, vocabulary, maxSamples, perDocumentLimit, contextLength, perLocaleSampleLimit);
+}
+
 function initMatrix(rows, columns, random, scale) {
   const matrix = new Float64Array(rows * columns);
   for (let i = 0; i < matrix.length; i += 1) matrix[i] = (random() * 2 - 1) * scale;
@@ -211,7 +236,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     learningRate: options.learningRate ?? 0.035,
     maxSamples: options.maxSamples ?? 12000,
     perDocumentLimit: options.perDocumentLimit ?? 96,
-    perLocaleSampleLimit: options.perLocaleSampleLimit ?? 128,
+    perLocaleSampleLimit: options.perLocaleSampleLimit ?? options.maxSamples ?? 12000,
     seed: options.seed ?? 30120826,
     contextLength: options.contextLength ?? 8
   };

@@ -14,10 +14,12 @@ const held = [
 ];
 
 test("trains a deterministic tiny causal self-attention model and scores held-out text", () => {
-  const options = { maxVocabulary: 96, dimension: 8, contextLength: 6, epochs: 2, maxSamples: 300, perDocumentLimit: 32, perLocaleSampleLimit: 100, seed: 7 };
+  const options = { tokenizerMaxVocabulary: 320, tokenizerMaxMergeOperations: 32, dimension: 8, contextLength: 6, epochs: 2, maxSamples: 300, perDocumentLimit: 32, perLocaleSampleLimit: 100, seed: 7 };
   const a = trainTinyCausalTransformer(train, options);
   const b = trainTinyCausalTransformer(train, options);
-  assert.equal(a.architecture, "single-layer-single-head-causal-self-attention-residual-softmax");
+  assert.equal(a.architecture, "single-layer-single-head-causal-self-attention-residual-softmax-bpe-byte-fallback");
+  assert.equal(a.tokenizer.training.byteFallbackTokens, 256);
+  assert.ok(a.tokenizer.merges.length > 0);
   assert.deepEqual(a.training.lossByEpoch, b.training.lossByEpoch);
   assert.ok(a.training.lossByEpoch.every(Number.isFinite));
   const metrics = evaluateTinyCausalTransformer(a, held, { maxSamples: 100, perDocumentLimit: 24 });
@@ -30,9 +32,11 @@ test("trains a deterministic tiny causal self-attention model and scores held-ou
   const restored = JSON.parse(serializeTinyCausalTransformer(a));
   assert.equal(restored.format, a.format);
   assert.equal(restored.wq.length, 64);
+  assert.ok(restored.tokenizer.merges.length > 0);
 });
 
 test("rejects calibration/test documents in training and malformed settings", () => {
   assert.throws(() => trainTinyCausalTransformer([{ ...train[0], split: "test" }]), /solo admite/u);
   assert.throws(() => trainTinyCausalTransformer(train, { dimension: 2 }), /dimension/u);
+  assert.throws(() => trainTinyCausalTransformer(train, { tokenizerMaxVocabulary: 200 }), /tokenizerMaxVocabulary/u);
 });

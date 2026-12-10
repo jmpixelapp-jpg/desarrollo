@@ -305,7 +305,10 @@ export function sampleNarrativeContextTokens(
   // bounded context for the most recent prior evidence, while retaining an
   // ordered, document-wide sample of the current fragment. This keeps both
   // longitudinal evidence and the current passage visible to the RNN.
-  const priorBudget = Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 4)));
+  const priorBudget = maxTokens >= 4
+    ? Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 4)))
+    : 0;
+  if (priorBudget === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const currentBudget = maxTokens - priorBudget;
   return Object.freeze([
     ...prior.slice(-priorBudget),

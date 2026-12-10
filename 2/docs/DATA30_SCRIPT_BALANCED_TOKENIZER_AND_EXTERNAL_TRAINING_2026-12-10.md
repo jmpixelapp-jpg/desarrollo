@@ -81,3 +81,23 @@ La clasificación es deliberadamente conservadora y aproximada por rangos Unicod
 3. Integrar un candidato de LM subléxico separado que aprenda IDs del tokenizador; no sustituir el baseline.
 4. Implementar el Transformer experimental pequeño en paralelo, con la misma división train/calibration/test.
 5. Mantener los corpus externos en train-only y conservar licencia, procedencia, versión y hashes; no contar candidatos sin derechos verificados como corpus admitido.
+
+
+## Comparación controlada de la política v2 y diagnóstico de la siguiente iteración
+
+La ejecución [DATA-30 smoke 48461348761](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48461348761) terminó con `success`: entrenó ambos candidatos, evaluó calibración/test en 30 idiomas y 97 variantes, verificó generación y eliminó los artefactos privados.
+
+Como el workflow DATA-77-only usa exactamente los mismos 457 documentos y 10.023 muestras que el smoke anterior, se pudo comparar el tokenizador sin mezclar fuentes adicionales:
+
+| Idioma | Byte fallback v0.1 | Byte fallback v0.2 |
+|---|---:|---:|
+| Chino | 48,42 % | 44,00 % |
+| Japonés | 26,43 % | 23,28 % |
+| Coreano | 16,84 % | 25,68 % |
+| Tailandés | 0,21 % | 0,92 % |
+| Bengalí | 0,47 % | 0,86 % |
+| Tamil | 0,20 % | 0,31 % |
+
+La política v2 mejoró chino y japonés, pero empeoró coreano y algunos idiomas de menor volumen. No se acepta como solución final. El resultado motivó v3, que reserva presupuestos separados para Han, kana, hangul, otras escrituras, latín y caracteres comunes. El smoke de v2 también confirmó que las métricas del LM no cambiaron: cross-entropy 4,4164, perplejidad 82,80 y exactitud 12,28 %, idénticas al baseline porque el optimizador aún aprende caracteres y no IDs BPE.
+
+**Estado de v3:** código y pruebas actualizados; nueva ejecución de CI/smoke pendiente. No se declara mejora hasta comparar sus tasas por idioma con la tabla anterior.

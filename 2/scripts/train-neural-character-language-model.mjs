@@ -74,7 +74,8 @@ for (const [label, documents] of [["train", ownedTraining], ["calibration", cali
 
 let tatoebaDocuments = [];
 let tatoebaMetadata = null;
-const tatoebaVersion = process.env.COMPRENSION30_TATOEBA_VERSION || "2026-12-09";
+const tatoebaVersion = process.env.COMPRENSION30_TATOEBA_VERSION ||
+  (process.env.COMPRENSION30_TATOEBA_PREPARED ? "2026-12-08" : "2026-12-09");
 let tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 let tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
 let autoAcquiredTatoeba = false;

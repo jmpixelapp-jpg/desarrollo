@@ -87,12 +87,15 @@ const weakEvidenceWindowPolicy={
   // Shorter windows isolate the actual weak cue instead of diluting it inside
   // long paragraphs. Keep the expanded sampling on rare narrative heads;
   // dialogue/reference stay conservative because their current false-positive
-  // rates are already high. Only train-positive project-original examples pass.
+  // rates are already high. Only positive train examples pass; reviewed
+  // external-corpus works are train-only and receive at most two extra windows
+  // per source example to improve rare-head evidence without exhausting budget.
   windowChars:240,stride:120,maxWindowsPerExample:1,
   maxWindowsPerExampleByTask:{
     character:8,memory:8,event:8,dialogue:1,
     reference:1,temporal:8,causal:8,coherence:8
   },
+  maxWindowsPerExampleByOrigin:{"external-corpus":2},
   signalDetector:hasNarrativeWeakSignal
 };
 const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,weakEvidenceWindowPolicy);

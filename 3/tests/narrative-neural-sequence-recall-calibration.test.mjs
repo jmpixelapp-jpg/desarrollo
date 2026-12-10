@@ -5,7 +5,7 @@ import {
   selectNarrativeNeuralRecallAwareThreshold
 } from "../dist/narrative-neural-sequence-engine.js";
 
-test("F2 calibration lowers the threshold to retain minority positive examples",()=>{
+test("F2 calibration recovers positives without dropping negative recall below 50%",()=>{
   const rows=[
     {probability:0.21,positive:true},
     {probability:0.36,positive:true},
@@ -15,8 +15,13 @@ test("F2 calibration lowers the threshold to retain minority positive examples",
   ];
   const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
   assert.equal(NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,2);
-  assert.ok(threshold<=0.21);
-  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
+  assert.equal(threshold,0.36);
+  const tp=rows.filter(row=>row.positive&&row.probability>=threshold).length;
+  const fp=rows.filter(row=>!row.positive&&row.probability>=threshold).length;
+  const negatives=rows.filter(row=>!row.positive).length;
+  assert.equal(tp,1);
+  assert.ok(tp/(tp+fp)>=2/5);
+  assert.ok((negatives-fp)/negatives>=0.5);
 });
 
 test("one-class calibration keeps the neutral threshold",()=>{

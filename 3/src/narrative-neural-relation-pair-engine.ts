@@ -145,8 +145,8 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
     const token = tokens[index]!;
     add("w:" + token, 1);
     // Four coarse positional bands and ordered local n-grams preserve event
-    // word order; a bag-of-words vector cannot distinguish "A before B"
-    // from "B before A", a critical failure for temporal and causal relations.
+    // word order; a bag-of-words vector cannot distinguish the two opposite
+    // event orders, a critical failure for temporal and causal relations.
     const positionBand = Math.min(3, Math.floor(index * 4 / Math.max(1, tokens.length)));
     add("p" + positionBand + ":w:" + token, 0.45);
     if (index > 0) add("b:" + tokens[index - 1] + ">" + token, 0.5);

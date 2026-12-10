@@ -113,18 +113,33 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   // This prevents either a large language or a large source from crowding out
   // project-original documents when CC0 sentence data is added.
   const selected = [];
+  const sourceCursors = new Map();
+  for (const locale of locales) {
+    sourceCursors.set(locale, new Map([...buckets.get(locale).keys()].map(source => [source, 0])));
+  }
   for (let cursor = 0; selected.length < limit; cursor += 1) {
     let added = false;
     for (const locale of locales) {
       const sources = [...buckets.get(locale).keys()].sort();
-      for (const source of sources) {
-        const sample = buckets.get(locale).get(source)[cursor];
+      const start = cursor % sources.length;
+      let selectedForLocale = false;
+      // Exactly one sample per locale per round. Sources rotate within that
+      // locale, so locales with two available sources do not get twice the
+      // global sample budget of locales with only project-original material.
+      for (let offset = 0; offset < sources.length; offset += 1) {
+        const source = sources[(start + offset) % sources.length];
+        const sourceCursor = sourceCursors.get(locale);
+        const sampleIndex = sourceCursor.get(source);
+        const sample = buckets.get(locale).get(source)[sampleIndex];
         if (!sample) continue;
         selected.push(sample);
+        sourceCursor.set(source, sampleIndex + 1);
         added = true;
-        if (selected.length >= limit) break;
+        selectedForLocale = true;
+        break;
       }
       if (selected.length >= limit) break;
+      if (!selectedForLocale) continue;
     }
     if (!added) break;
   }

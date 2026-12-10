@@ -237,9 +237,25 @@ const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
-const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
-const evaluationByLanguage = evaluateGroups(model, heldOut, item => item.language, 128);
-const evaluationByVariant = evaluateGroups(model, heldOut, item => item.variant, 64);
+// Evaluate every calibrated candidate on the held-out test only after selection.
+ // These test metrics are reported for generalization comparison and never feed candidate selection.
+const heldOutCandidateResults = candidateResults.map(candidate => {
+  const overall = evaluateNeuralCharacterLanguageModel(candidate.model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
+  const byLanguage = evaluateGroups(candidate.model, heldOut, item => item.language, 128);
+  const byVariant = evaluateGroups(candidate.model, heldOut, item => item.variant, 64);
+  return {
+    candidateId: candidate.candidateId,
+    overall,
+    byLanguage,
+    byVariant,
+    macroByLanguage: macroEvaluation(byLanguage),
+    macroByVariant: macroEvaluation(byVariant)
+  };
+});
+const selectedHeldOut = heldOutCandidateResults.find(item => item.candidateId === selectedCandidate.candidateId);
+const evaluation = selectedHeldOut.overall;
+const evaluationByLanguage = selectedHeldOut.byLanguage;
+const evaluationByVariant = selectedHeldOut.byVariant;
 const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(model, heldOut);
 const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabularyCoverageByLanguage).filter(([key]) => key.includes("/")));
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
@@ -298,6 +314,7 @@ const report = {
   calibrationMacroByLanguage: selectedCandidate.languageMacro,
   calibrationMacroByVariant: selectedCandidate.variantMacro,
   candidateModels: candidateResults.map(item => ({candidateId:item.candidateId,config:item.config,calibrationScore:item.score,calibrationMacroByLanguage:item.languageMacro,calibrationMacroByVariant:item.variantMacro})),
+  heldOutCandidateResults,
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,

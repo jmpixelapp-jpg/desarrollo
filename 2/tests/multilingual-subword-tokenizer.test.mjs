@@ -105,7 +105,7 @@ test("DATA-30 reserves shared vocabulary capacity for low-resource scripts under
 
 test("DATA-30 allocates direct character tokens across Latin, non-Latin and common Unicode groups", () => {
   const latin = "abcdefghijklmnopqrstuvwxyz".repeat(20);
-  const nonLatin = "ภาษาไทย中文日本語한국어العربيةБългарскиहिन्दीதமிழ்".repeat(20);
+  const nonLatin = "ภาษาไทย中文日本語かなカナ한국어العربيةБългарскиहिन्दीதமிழ்".repeat(20);
   const common = "  .,!?—()0123456789".repeat(20);
   const tokenizer = trainMultilingualSubwordTokenizer([
     { text: latin + common, language: "en", variant: "en" },

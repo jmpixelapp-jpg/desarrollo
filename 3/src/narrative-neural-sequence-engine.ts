@@ -440,6 +440,20 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
     }
   }
+  // Multiple distinct spans within one chapter need explicit source offsets.
+  // Falling back to input-array order can leak future evidence or make training
+  // depend on JSONL row order, so reject ambiguous/mixed ordering metadata.
+  for (const [continuityId, chapters] of groups) {
+    for (const [sequenceIndex, chunks] of chapters) {
+      const values = [...chunks.values()];
+      if (values.length > 1 && values.some(chunk => chunk.offset === undefined)) {
+        throw new TypeError(
+          "Los capítulos con varios spans requieren offsets de origen completos: " +
+          continuityId + "/" + sequenceIndex + "."
+        );
+      }
+    }
+  }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();

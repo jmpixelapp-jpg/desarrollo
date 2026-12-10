@@ -110,6 +110,26 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
+export const NARRATIVE_NEURAL_CALIBRATION_THRESHOLD_PRIOR_STRENGTH = 20;
+
+/**
+ * Shrinks a task threshold toward the equal-cost posterior boundary when the
+ * calibration set has little positive support. Rare weak-label heads otherwise
+ * overfit a handful of positive rows and extrapolate extreme thresholds.
+ */
+export function regularizeNarrativeNeuralDecisionThreshold(
+  threshold: number,
+  positiveSupport: number,
+  priorStrength = NARRATIVE_NEURAL_CALIBRATION_THRESHOLD_PRIOR_STRENGTH
+): number {
+  invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1 &&
+    Number.isSafeInteger(positiveSupport) && positiveSupport >= 0 &&
+    Number.isFinite(priorStrength) && priorStrength > 0,
+    "Parámetros de regularización del umbral inválidos.");
+  const reliability = positiveSupport / (positiveSupport + priorStrength);
+  return 0.5 + (threshold - 0.5) * reliability;
+}
+
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
@@ -951,7 +971,11 @@ export class NarrativeNeuralSequenceEngine {
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
       const rows = scores.get(task) ?? [];
-      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
+      const selectedThreshold = selectNarrativeNeuralRecallAwareThreshold(rows);
+      const positiveSupport = rows.filter(row => row.positive).length;
+      thresholds[task] = regularizeNarrativeNeuralDecisionThreshold(
+        selectedThreshold, positiveSupport
+      );
 
     }
     return new NarrativeNeuralSequenceEngine({

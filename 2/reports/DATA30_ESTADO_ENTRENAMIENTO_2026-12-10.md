@@ -187,3 +187,9 @@ El último smoke de la rama mantiene `externalTrainingExamples: 0`. La ejecució
 - En el último chequeo, #48526449121 había superado build y gate de derechos, adquirido Tatoeba CC0 fijado y estaba adquiriendo las obras Wikisource revisadas por obra. Las otras dos ejecuciones habían superado build/auditorías previas y continuaban con sus suites. Los resultados finales quedan pendientes de sus propios estados de Actions.
 
 **Próximo paso obligatorio:** confirmar adquisición efectiva y entrenamiento con fuentes externas en #48526449121; revisar métricas por idioma/variante y contribución por fuente. No confundir el smoke original-only con el entrenamiento externo ni promover un candidato sin pasar la evaluación retenida y los gates de no regresión.
+
+### Actualización de CI — 2026-12-10 10:36 UTC
+
+- [#48526449196](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48526449196) terminó **success**: build de las carpetas 2 y 3, auditoría de unión de corpus externos (30 idiomas base), preparación/auditoría de intake, calidad de corpus original, auditoría de solapamiento privado, suite de Área 2 y suite de Área 3/integración. El job terminó sin fallos.
+- [#48526449111](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48526449111) seguía ejecutando la suite de Área 2 tras completar los builds independientes y las auditorías iniciales de las áreas 1, 2 y 3.
+- [#48526449121](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48526449121) seguía en adquisición de las obras Wikisource tras superar build, gate de derechos y descarga/validación de Tatoeba CC0. Aún no se contabiliza entrenamiento externo hasta que termine el job y su informe concilie documentos, fuentes y métricas.

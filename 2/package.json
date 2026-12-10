@@ -55,6 +55,7 @@
     "review:cjk-residual-decisions": "node scripts/ingest-cjk-residual-review-decisions.mjs",
     "prepare:original-community-service-stories-30": "npm run build && node scripts/prepare-original-community-service-stories-30.mjs",
     "prepare:wikisource-training-corpus": "node scripts/prepare-wikisource-training-corpus.mjs",
+    "prepare:textgrid-conssa-training-corpus": "node scripts/prepare-textgrid-conssa-training-corpus.mjs",
     "report:human-acquisition-queue": "npm run build && node scripts/report-human-acquisition-queue.mjs",
     "verify:reference-only-policy": "npm --prefix ../1 run verify:reference-only-policy",
     "audit:human-test-corpus": "node ../1/scripts/external-corpus-policy-block.mjs --operation=audit:human-test-corpus",

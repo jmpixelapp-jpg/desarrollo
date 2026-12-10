@@ -275,3 +275,21 @@ Se detectó que el presupuesto BPE anterior dejaba muestras sin aprovechar: 96 d
 La selección de documentos sigue alternando variantes y fuentes dentro de cada idioma. No se relaja la separación train/calibration/test: el tokenizador y ambos modelos se ajustan solo con train; la selección de arquitectura usa calibration; test queda retenido.
 
 Además, el pipeline ahora exige explícitamente muestras de entrenamiento no nulas en **las 97 variantes** para ambos candidatos, y compara la distribución exacta por variante y fuente antes de aceptar la comparación. La ejecución smoke de esta ampliación está en curso; no se publican cifras de mejora hasta que termine.
+
+
+### Resultado del nuevo presupuesto — smoke DATA-77-only
+
+La ejecución [48464688310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464688310) terminó con éxito con el presupuesto ampliado. Ambos candidatos entrenaron 2.364 muestras idénticas y cubrieron 97 variantes.
+
+| Métrica retenida | BPE-MLP | Transformer |
+|---|---:|---:|
+| Cross-entropy | 6,6656 | 6,6685 |
+| Perplejidad | 784,97 | 787,18 |
+| Exactitud siguiente token | 2,88 % | 0,81 % |
+| Cross-entropy macro de calibración | 6,6378 | 6,6423 |
+
+La pérdida media de entrenamiento BPE-MLP descendió 7,5127 → 6,9853 → 6,5551. El selector mantuvo BPE-MLP: el Transformer tuvo regresión superior al umbral en 45 de 97 variantes (46,4 %) y una regresión máxima de 0,445. No se selecciona por la puntuación de test; la elección sigue basada en calibración.
+
+Comparada con la anterior ejecución DATA-77-only de 1.466 muestras (CE test 6,8249), la CE del BPE-MLP bajó aproximadamente 2,33 % al usar 2.364 muestras. La exactitud top-1 apenas cambió (2,88 % frente a 2,88 %), por lo que el avance está en la pérdida probabilística, no en una mejora demostrada de exactitud.
+
+**Este smoke no incorporó Tatoeba ni Wikisource** (0 muestras externas); solo verifica la nueva configuración sobre los originales DATA-77. La validación de entrenamiento externo corre por separado en [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005). No se atribuye a los corpus externos el resultado de este smoke.

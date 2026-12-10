@@ -132,3 +132,15 @@ La suite completa de Folder 2 detectó que la nueva prueba de muestreo usaba `ma
 ### Ajuste de la prueba de muestreo de frases cortas
 
 La segunda ejecución integral reveló que la prueba intentaba entrenar un modelo completo con solo ocho muestras, cuando el entrenador exige al menos 100 contextos. El objetivo de la prueba era verificar el adaptador de muestreo, no entrenar con un único ejemplo. Se corrigió para probar directamente `makeNeuralCharacterSamples`: comprueba ocho posiciones, inclusión de EOS y conservación de la procedencia Tatoeba. Así se valida el comportamiento real del muestreador sin contradecir el mínimo de datos requerido por el entrenador.
+
+
+## Validación posterior a las correcciones — 2026-12-10
+
+- Run DATA-30 autoregressive smoke `48505099343`: SUCCESS.
+- Run COMPRENSIÓN-30 DATA-77 baseline `48505099497`: SUCCESS.
+- Run integración Área 2–3 `48505077479`: SUCCESS; la suite de Folder 2 terminó con 1.444 pruebas aprobadas y 0 fallidas.
+- La ejecución smoke usó el corpus original DATA-77: 457 documentos, 30 idiomas y 97 variantes; vocabulario máximo 4.096, presupuesto máximo 24.000 muestras y cuota máxima 256 por locale. El candidato seleccionado fue baseline-v0.2, con calibración macro cross-entropy 4,0571 y exactitud de siguiente carácter 17,72%; evaluación retenida general: cross-entropy 4,2438, perplexity 69,67 y exactitud 16,18% sobre 5.000 muestras.
+- Importante: este smoke reporta `externalTrainingExamples: 0`; valida el código y el entrenamiento con datos propios, no una nueva ronda externa. La ejecución externa histórica `48464778005` sí incorporó Tatoeba CC0 y Wikisource; aún falta repetirla después de los cambios EOS y del presupuesto ampliado. El workflow externo requiere ejecución en `main`/dispatch y no se ha simulado desde esta rama.
+- El smoke confirma ejecución técnica y generación en 30 idiomas; no demuestra comprensión, calidad humana ni aptitud de producción. El modelo permanece `productionEligible: false`.
+
+El cambio de prueba quedó corregido en el límite adecuado: ocho muestras y EOS se verifican directamente en el muestreador, sin pretender entrenar un modelo con solo ocho ejemplos.

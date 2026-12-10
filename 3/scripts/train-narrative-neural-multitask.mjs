@@ -168,6 +168,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 });
 const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
+  hardExampleMiningStrength:1.5,
   seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})

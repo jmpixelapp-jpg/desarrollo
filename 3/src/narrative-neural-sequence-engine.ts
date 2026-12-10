@@ -13,6 +13,8 @@ export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
+/** Bounded online hard-example emphasis, applied after class-prior correction. */
+export const NARRATIVE_NEURAL_HARD_EXAMPLE_MINING_STRENGTH = 1.5 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 
@@ -119,6 +121,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Online difficulty multiplier strength; 0 disables mining, 4 is the safety cap. */
+  readonly hardExampleMiningStrength?: number;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -146,6 +150,11 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly classLossWeightExponent: number;
   readonly classLossWeightExponentByTask: Readonly<Record<string, number>>;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+  readonly hardExampleMiningStrength: number;
+  /** Mean per-update multiplier, averaged over all epochs (1 means disabled). */
+  readonly meanHardExampleWeight: number;
+  /** Fraction of updates where corrected target confidence was below chance. */
+  readonly hardExampleUpweightRate: number;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -452,6 +461,7 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
+    const hardExampleMiningStrength=config.hardExampleMiningStrength ?? NARRATIVE_NEURAL_HARD_EXAMPLE_MINING_STRENGTH;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&
@@ -475,6 +485,8 @@ export class NarrativeNeuralSequenceEngine {
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
       Number.isFinite(exponent) && exponent>=0 && exponent<=2),
       "Cada classLossWeightExponentByTask debe estar entre 0 y 2.");
+    invariant(Number.isFinite(hardExampleMiningStrength) && hardExampleMiningStrength>=0 && hardExampleMiningStrength<=4,
+      "hardExampleMiningStrength debe estar entre 0 y 4.");
     invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
@@ -535,6 +547,9 @@ export class NarrativeNeuralSequenceEngine {
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
+    let hardExampleWeightTotal=0;
+    let hardExampleUpweightedUpdates=0;
+    let hardExampleUpdateCount=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
@@ -553,9 +568,19 @@ export class NarrativeNeuralSequenceEngine {
           states.push(state); previous=state;
         }
         const finalState=states[states.length-1]!;
-        const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
+        const logits=head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!));
+        const probabilities=softmax(logits);
         const target=head.labels.indexOf(ex.label);
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
+        // Estimate difficulty from the de-biased posterior, not the class-weighted
+        // posterior; otherwise rare-class weighting would mislabel easy negatives
+        // as hard and amplify the very prior distortion corrected at inference.
+        const correctedProbabilities=correctClassWeightedProbabilities(head.labels,logits,ex.task,classLossWeights);
+        const targetConfidence=correctedProbabilities[target]!;
+        const hardnessWeight=1+hardExampleMiningStrength*(1-targetConfidence);
+        hardExampleWeightTotal+=hardnessWeight;
+        hardExampleUpdateCount+=1;
+        if(targetConfidence<1/head.labels.length)hardExampleUpweightedUpdates+=1;
+        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*hardnessWeight;
         loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
@@ -621,6 +646,9 @@ export class NarrativeNeuralSequenceEngine {
       classLossWeightExponent,
       classLossWeightExponentByTask,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
+      hardExampleMiningStrength,
+      meanHardExampleWeight:hardExampleUpdateCount?hardExampleWeightTotal/hardExampleUpdateCount:1,
+      hardExampleUpweightRate:hardExampleUpdateCount?hardExampleUpweightedUpdates/hardExampleUpdateCount:0,
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
@@ -632,6 +660,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "Cada actualización aplica minería online de ejemplos difíciles: multiplica la pérdida por 1 + fuerza × (1 − probabilidad objetivo corregida por prior), con fuerza acotada entre 0 y 4. No duplica datos ni altera calibration/test.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

@@ -706,3 +706,21 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
 });
+
+test("applies deterministic online hard-example mining using prior-corrected confidence",()=>{
+  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:90210};
+  const disabled=NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:0}).exportArtifact();
+  const mined=NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:2}).exportArtifact();
+  const repeated=NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:2}).exportArtifact();
+  assert.equal(disabled.training.hardExampleMiningStrength,0);
+  assert.equal(disabled.training.meanHardExampleWeight,1);
+  assert.equal(mined.training.hardExampleMiningStrength,2);
+  assert.ok(mined.training.meanHardExampleWeight>1);
+  assert.ok(mined.training.meanHardExampleWeight<=3);
+  assert.ok(mined.training.hardExampleUpweightRate>=0&&mined.training.hardExampleUpweightRate<=1);
+  assert.deepEqual(mined,repeated,"same seed and inputs must produce identical weights and reports");
+  assert.notDeepEqual(mined.inputWeights,disabled.inputWeights,
+    "hard-example weighting must change the learned parameters, not only the report");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:4.1}),
+    /hardExampleMiningStrength/u);
+});

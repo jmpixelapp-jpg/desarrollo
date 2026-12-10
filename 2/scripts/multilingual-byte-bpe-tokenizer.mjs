@@ -177,9 +177,10 @@ export function evaluateMultilingualByteBpeCoverage(tokenizer, documents) {
     const encoded = encodeMultilingualByteBpe(document.text, tokenizer);
     const byteLength = encoder.encode(normalizeText(document.text)).length;
     const byteFallbackTokens = encoded.filter(id => tokenizer.vocabulary[id].length === 2).length;
-    const state = groups.get(locale) ?? { documents: 0, utf8Bytes: 0, tokens: 0, byteFallbackTokens: 0 };
+    const state = groups.get(locale) ?? { documents: 0, utf8Bytes: 0, codePoints: 0, tokens: 0, byteFallbackTokens: 0 };
     state.documents += 1;
     state.utf8Bytes += byteLength;
+    state.codePoints += Array.from(normalizeText(document.text)).length;
     state.tokens += encoded.length;
     state.byteFallbackTokens += byteFallbackTokens;
     groups.set(locale, state);
@@ -188,6 +189,7 @@ export function evaluateMultilingualByteBpeCoverage(tokenizer, documents) {
     locale, {
       ...state,
       bytesPerToken: state.tokens ? state.utf8Bytes / state.tokens : 0,
+      tokensPerCodePoint: state.codePoints ? state.tokens / state.codePoints : 0,
       byteFallbackRate: state.tokens ? state.byteFallbackTokens / state.tokens : 0
     }
   ]));

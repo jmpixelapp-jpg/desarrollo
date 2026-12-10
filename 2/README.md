@@ -279,3 +279,5 @@ DATA-30 continúa con contenido original asistido por IA, claramente identificad
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+
+- [DATA-186 — selección de checkpoint neuronal equilibrada por locale](docs/DATA_186_LOCALE_BALANCED_NEURAL_CHECKPOINT_SELECTION.md)

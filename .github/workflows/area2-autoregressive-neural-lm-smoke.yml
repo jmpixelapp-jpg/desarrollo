@@ -112,6 +112,14 @@ jobs:
               !(transformer.lossByEpoch.at(-1) < transformer.lossByEpoch[0])) {
             throw new Error("The tiny causal BPE Transformer must train, evaluate all 30 languages/97 variants, generate in 30 languages and remain experimental.");
           }
+          const bpeSelection = report.subwordCandidateSelection;
+          if (bpeSelection?.sameSampleBudgetVerified !== true ||
+              !["bpe-mlp", "bpe-transformer"].includes(bpeSelection.selectedCandidateId) ||
+              !Number.isFinite(bpeSelection.bpeMlp?.calibrationScore) ||
+              !Number.isFinite(bpeSelection.transformer?.calibrationScore) ||
+              bpeSelection.selectedForProduction !== false) {
+            throw new Error("BPE architecture selection must use identical training samples and calibration-only metrics, without claiming production readiness.");
+          }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
             throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
           }
@@ -130,6 +138,12 @@ jobs:
               trainingSamples: transformer.trainingSamples,
               heldOut: transformer.evaluation,
               generationChecks: transformer.generationChecks.length
+            },
+            bpeCandidateSelection: {
+              selectedCandidateId: bpeSelection.selectedCandidateId,
+              sameSampleBudgetVerified: bpeSelection.sameSampleBudgetVerified,
+              mlpCalibrationScore: bpeSelection.bpeMlp.calibrationScore,
+              transformerCalibrationScore: bpeSelection.transformer.calibrationScore
             },
             modelVersion: report.modelVersion,
             trainingDocuments: report.trainingDocuments,

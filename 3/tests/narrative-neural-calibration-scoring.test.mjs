@@ -222,6 +222,8 @@ test("discounts sparse rare-head recall with a Wilson confidence bound", () => {
     supportedScore.taskPositiveRecallLowerBound.causal >
       sparseScore.taskPositiveRecallLowerBound.causal
   );
+  assert.ok(Math.abs(sparseScore.taskPositiveRecallLowerBound.causal - 0.0822171657) < 1e-8);
+  assert.ok(Math.abs(supportedScore.taskPositiveRecallLowerBound.causal - 0.1118600528) < 1e-8);
   assert.ok(sparseScore.minimumRareTaskPositiveRecallLowerBound < 0.25);
   assert.ok(supportedScore.minimumRareTaskPositiveRecallLowerBound >
     sparseScore.minimumRareTaskPositiveRecallLowerBound);

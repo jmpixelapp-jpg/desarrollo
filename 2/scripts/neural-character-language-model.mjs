@@ -90,10 +90,16 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     if (!localeBucket) { localeBucket = new Map(); buckets.set(locale, localeBucket); }
     let sourceBucket = localeBucket.get(source);
     if (!sourceBucket) { sourceBucket = []; localeBucket.set(source, sourceBucket); }
-    const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
+    const hasExplicitSampleLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0;
+    const documentLimit = hasExplicitSampleLimit ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
-      const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
+      // Tatoeba's explicit two-position cap samples inside each short sentence.
+      // Project-original and long-form works span the complete document and
+      // include the EOS target, rather than repeatedly sampling its prefix.
+      const position = hasExplicitSampleLimit && chars.length >= count
+        ? Math.min(chars.length - 1, Math.floor((sample + 0.5) * chars.length / count))
+        : (count === 1 ? chars.length : Math.floor(sample * chars.length / (count - 1)));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const sourcePosition = position - contextLength + offset;
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);

@@ -147,7 +147,7 @@ test("rejects mismatched evidence, unsupported locales and out-of-order document
 
   const unsupported=fixture();
   unsupported.localeByDocument["doc-1"]={language:"fr",variant:"fr-FR"};
-  assert.throws(()=>advanceNarrativeNeuralCharacterMemory(model,unsupported),/locale no explícito o no cubierto/u);
+  assert.throws(()=>advanceNarrativeNeuralCharacterMemory(model,unsupported),/locale no cubierto/u);
 
   const first=advanceNarrativeNeuralCharacterMemory(model,input);
   const laterText="Alice recalls another promise.";

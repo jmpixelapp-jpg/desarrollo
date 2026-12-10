@@ -482,18 +482,35 @@ test("rejects continuity metadata that attempts to join a different source work"
 });
 
 
-test("groups multiple evidence spans from one chapter into the same recurrent context",()=>{
+test("groups multiple evidence spans from one chapter in explicit source-offset order",()=>{
   const chapterGrouped=train.map((row,index)=>{
     const continuityId=index%2===0?"story-chapter-a":"story-chapter-b";
     return {...row,provenance:{...row.provenance,workId:continuityId},
-      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2}};
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2,sequenceOffset:index}};
   });
   const model=NarrativeNeuralSequenceEngine.train(chapterGrouped,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301211
   });
   assert.equal(model.exportArtifact().training.continuityGroups,2);
   assert.equal(model.exportArtifact().training.continuityExamples,16);
-  assert.equal(model.exportArtifact().training.maximumContinuityDepth,5);
+  assert.equal(model.exportArtifact().training.maximumContinuityDepth,8);
+});
+
+test("rejects multiple distinct chapter spans when source offsets are absent or mixed",()=>{
+  const missing=train.map((row,index)=>{
+    const continuityId=index%2===0?"ambiguous-story-a":"ambiguous-story-b";
+    return {...row,provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex:0}};
+  });
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(missing,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301213
+  }),/offsets de origen completos/u);
+  const mixed=missing.map((row,index)=>index===0
+    ? {...row,continuity:{...row.continuity,sequenceOffset:0}}
+    : row);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(mixed,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301214
+  }),/offsets de origen completos/u);
 });
 
 

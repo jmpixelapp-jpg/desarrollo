@@ -565,11 +565,11 @@ test("conditions the shared recurrent state on exact language and variant tags",
 });
 
 
-test("keeps the current narrative span intact and fills the remaining window with recent context",()=>{
+test("keeps the current narrative span intact and samples opening, middle and ending of prior story",()=>{
   const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
   const current="alpha beta gamma";
   const sampled=sampleNarrativeContextTokens(prior,current,8);
-  assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
+  assert.deepEqual(sampled,["prior0","prior5","prior10","prior14","prior19","alpha","beta","gamma"]);
 });
 
 test("uses document-wide sampling while retaining prior evidence when the current narrative span exceeds the window",()=>{

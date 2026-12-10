@@ -77,3 +77,16 @@ test("reserves BPE merge slots when unique Unicode code points exceed vocabulary
     sample
   );
 });
+
+test("tokenizer sampling round-robins sources inside each exact locale", () => {
+  const documents = [];
+  for (let index = 0; index < 100; index += 1) {
+    documents.push({ text: "original " + index, language: "es", variant: "es-ES", sourceId: "original" });
+    documents.push({ text: "external " + index, language: "es", variant: "es-ES", sourceId: "tatoeba-cc0" });
+  }
+  const selected = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 48 });
+  const bySource = Object.fromEntries(["original", "tatoeba-cc0"].map(source => [
+    source, selected.filter(item => item.sourceId === source).length
+  ]));
+  assert.deepEqual(bySource, { original: 24, "tatoeba-cc0": 24 });
+});

@@ -44,9 +44,9 @@ Suite completa:
 
 ## Microprueba local del núcleo
 
-Se ejecutó el núcleo de entrenamiento en Node con un patrón sintético repetitivo (240 muestras, dimensión 8, feed-forward 16, contexto 4, dos épocas y semilla fija):
-- Pérdida media de entrenamiento: 1,6943 → 1,1525.
-- Evaluación sobre las mismas 240 muestras: cross-entropy 0,8655, perplejidad 2,3761 y precisión de siguiente carácter 100 %.
+Se ejecutó el núcleo de entrenamiento en Node con un patrón sintético repetitivo (240 muestras, dimensión 16, feed-forward 32, contexto 4, dos épocas, tasa 0,004 y semilla fija):
+- Pérdida media de entrenamiento: 1,5251 → 0,7173.
+- Evaluación sobre las mismas 240 muestras: cross-entropy 0,3964, perplejidad 1,4864 y precisión de siguiente carácter 100 %.
 - La generación fue reproducible con semilla fija.
 
 Esto verifica que el bloque puede actualizar parámetros, reducir pérdida en un patrón simple y ejecutar inferencia determinista. **No es una evaluación del corpus DATA-30 ni evidencia de mejora multilingüe**; la comparación real por idioma/variante sigue pendiente.

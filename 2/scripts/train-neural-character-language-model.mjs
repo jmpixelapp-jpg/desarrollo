@@ -9,6 +9,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -127,7 +128,49 @@ if (externalPackagePath) {
   }
 }
 const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
+
+// Train the tokenizer only on training partitions and cap every exact locale equally.
+const tokenizerGroups = new Map();
+for (const document of trainingDocuments) {
+  const locale = document.language + "/" + document.variant;
+  if (!tokenizerGroups.has(locale)) tokenizerGroups.set(locale, []);
+  tokenizerGroups.get(locale).push(document);
+}
+const tokenizerTrainingDocuments = [...tokenizerGroups.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+  .flatMap(([, documents]) => documents.slice(0, 48));
+const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
+  maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 3
+});
+function evaluateTokenizerGroups(tokenizer, documents, keyFor) {
+  const groups = new Map();
+  for (const document of documents) {
+    const key = keyFor(document);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(document);
+  }
+  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) => {
+    let characters = 0, tokens = 0, byteFallbackTokens = 0, roundTripFailures = 0;
+    for (const document of group) {
+      const encoded = encodeMultilingualSubwordText(tokenizer, document.text, { addSpecialTokens: false });
+      characters += Array.from(document.text).length;
+      tokens += encoded.length;
+      byteFallbackTokens += encoded.filter(id => tokenizer.vocabulary[id]?.startsWith("b:")).length;
+      if (decodeMultilingualSubwordTokens(tokenizer, encoded) !== document.text) roundTripFailures += 1;
+    }
+    return [key, {
+      documents: group.length, characters, tokens, byteFallbackTokens, roundTripFailures,
+      tokensPerCharacter: tokens / Math.max(1, characters),
+      byteFallbackRate: byteFallbackTokens / Math.max(1, tokens)
+    }];
+  }));
+}
+const tokenizerCalibrationByLanguage = evaluateTokenizerGroups(subwordTokenizer, calibrationDocuments, item => item.language);
+const tokenizerCalibrationByVariant = evaluateTokenizerGroups(subwordTokenizer, calibrationDocuments, item => item.variant);
+const tokenizerHeldOutByLanguage = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.language);
+const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.variant);
+
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
   for (const document of documents) {
@@ -238,6 +281,16 @@ const report = {
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
+  subwordTokenizer: {
+    format: subwordTokenizer.format,
+    version: subwordTokenizer.version,
+    training: subwordTokenizer.training,
+    calibrationByLanguage: tokenizerCalibrationByLanguage,
+    calibrationByVariant: tokenizerCalibrationByVariant,
+    heldOutByLanguage: tokenizerHeldOutByLanguage,
+    heldOutByVariant: tokenizerHeldOutByVariant,
+    heldOutRoundTripFailures: Object.values(tokenizerHeldOutByLanguage).reduce((sum, item) => sum + item.roundTripFailures, 0)
+  },
   calibrationSelectionObjective: "lowest mean next-character cross-entropy averaged equally across 30 base languages and 97 exact variants; unknown-target rate and next-character accuracy are tie-breakers; held-out test is never used for selection",
   calibrationScore: selectedCandidate.score,
   calibrationByLanguage: selectedCandidate.calibrationByLanguage,
@@ -277,6 +330,8 @@ const report = {
   productionEligible: false,
   rawTextPublished: false
 };
+await writeFile(join(outputDirectory, "data30-multilingual-subword-tokenizer.json"),
+  JSON.stringify(subwordTokenizer), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm.json"),
   serializeNeuralCharacterLanguageModel(model), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm-report.json"),

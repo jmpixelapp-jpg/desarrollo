@@ -173,7 +173,7 @@ test("uses a wider per-document sample budget for short external text without ex
   }];
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
-    maxSamples: 32, perDocumentLimit: 96, perLocaleSampleLimit: 32, seed: 941
+    maxSamples: 100, perDocumentLimit: 96, perLocaleSampleLimit: 32, seed: 941
   });
   assert.equal(model.training.samples, 8);
   assert.equal(model.training.samplesBySource["tatoeba-cc0"], 8);

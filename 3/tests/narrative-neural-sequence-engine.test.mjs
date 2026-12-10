@@ -750,3 +750,33 @@ test("reweights persistently difficult examples within each task and class witho
   assert.equal(model.exportArtifact().training.examplesSeen,balanced.length,
     "hard-example mining must keep every original sample in every epoch");
 });
+
+
+test("balances training contribution by exact language-variant pair within each task and class", () => {
+  const localeImbalanced = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task =>
+    ["signal-absent", "signal-present"].flatMap(label => [
+      ...Array.from({ length: 8 }, (_, index) =>
+        example(task + "-es-" + label + "-" + index, task, label)),
+      example(task + "-en-" + label, task, label)
+    ])
+  ).map(item => item.id.includes("-en-")
+    ? { ...item, language: "en", variant: "en-US" }
+    : item);
+  const report = NarrativeNeuralSequenceEngine.train(localeImbalanced, {
+    allowSyntheticTestData: true,
+    tokenSize: 16,
+    hiddenSize: 8,
+    maxTokens: 16,
+    epochs: 1,
+    seed: 20261210
+  }).exportArtifact().training;
+  const common = report.localeLossWeights["event:signal-absent:es/es-ES"];
+  const rare = report.localeLossWeights["event:signal-absent:en/en-US"];
+  assert.ok(rare > common, "La variante con menor cobertura debe recibir mayor peso por ejemplo.");
+  assert.ok(Math.abs((8 * common + rare) / 9 - 1) < 1e-9,
+    "La ponderación media por ejemplo debe conservarse en 1 dentro de tarea/clase.");
+  assert.ok(report.localeBalance.maximumWeight / report.localeBalance.minimumWeight <=
+    report.localeBalance.maximumRatio + 1e-9);
+  assert.equal(report.localeBalance.strategy, "sqrt-inverse-task-class-locale-variant-frequency-v1");
+  assert.equal(report.localeBalance.groups, 32);
+});

@@ -116,7 +116,7 @@ export interface AdvanceNarrativeNeuralCharacterMemoryInput {
   readonly expectedGeneration?: number;
 }
 
-const fail = (message: string): never => { throw new TypeError("Memoria neuronal por personaje: " + message); };
+function fail(message: string): never { throw new TypeError("Memoria neuronal por personaje: " + message); }
 const sha256 = (value: string): string => createHash("sha256").update(value, "utf8").digest("hex");
 const safeId = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 256 && value === value.trim();

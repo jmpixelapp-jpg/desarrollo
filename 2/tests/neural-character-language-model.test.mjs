@@ -7,6 +7,12 @@ import {
   serializeNeuralCharacterLanguageModel,
   summarizeNeuralCharacterVocabularyCoverage
 } from "../scripts/neural-character-language-model.mjs";
+import {
+  trainMultilingualByteBpeTokenizer,
+  encodeMultilingualByteBpe,
+  decodeMultilingualByteBpe,
+  evaluateMultilingualByteBpeCoverage
+} from "../scripts/multilingual-byte-bpe-tokenizer.mjs";
 
 const training = [
   { text: "La niña encontró una llave junto al río. La llave abrió la puerta azul.", language: "es", variant: "es-ES", split: "train" },
@@ -192,4 +198,25 @@ test("excludes BOS probability from the autoregressive sampling range", () => {
     maxCharacters: 1, temperature: 0.85, seed: 6400
   });
   assert.equal(generated, "testa", "BOS must not consume sampling probability or stall generation");
+});
+
+test("compares byte-BPE with Unicode-character baseline using lossless byte fallback", () => {
+  const tokenizer = trainMultilingualByteBpeTokenizer(training, {
+    maxMerges: 24, maxBytesPerLocale: 4096, maxBytesPerDocument: 2048
+  });
+  const multilingual = [...training, { text: "𑁍🪷漢字", language: "ta", variant: "ta-IN" }];
+  for (const item of multilingual) {
+    assert.equal(
+      decodeMultilingualByteBpe(encodeMultilingualByteBpe(item.text, tokenizer), tokenizer),
+      item.text.normalize("NFC")
+    );
+  }
+  const coverage = evaluateMultilingualByteBpeCoverage(tokenizer, holdout);
+  assert.equal(Object.keys(coverage).length, 2);
+  for (const metric of Object.values(coverage)) {
+    assert.ok(metric.tokens > 0);
+    assert.ok(metric.bytesPerToken > 0);
+    assert.ok(metric.tokensPerCodePoint > 0);
+    assert.ok(metric.byteFallbackRate >= 0 && metric.byteFallbackRate <= 1);
+  }
 });

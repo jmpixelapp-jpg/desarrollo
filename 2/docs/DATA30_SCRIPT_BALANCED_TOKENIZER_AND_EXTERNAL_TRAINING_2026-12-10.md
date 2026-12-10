@@ -101,3 +101,10 @@ Como el workflow DATA-77-only usa exactamente los mismos 457 documentos y 10.023
 La política v2 mejoró chino y japonés, pero empeoró coreano y algunos idiomas de menor volumen. No se acepta como solución final. El resultado motivó v3, que reserva presupuestos separados para Han, kana, hangul, otras escrituras, latín y caracteres comunes. El smoke de v2 también confirmó que las métricas del LM no cambiaron: cross-entropy 4,4164, perplejidad 82,80 y exactitud 12,28 %, idénticas al baseline porque el optimizador aún aprende caracteres y no IDs BPE.
 
 **Estado de v3:** código y pruebas actualizados; nueva ejecución de CI/smoke pendiente. No se declara mejora hasta comparar sus tasas por idioma con la tabla anterior.
+
+
+## Incidencia de CI en v3 y corrección
+
+El primer smoke de la política v3 detectó un error de sintaxis: la variable `selectedByScript` quedó declarada dos veces al sustituir el reparto general por cuotas separadas Han/kana/Hangul. Se eliminó la declaración obsoleta y se elevó la versión del tokenizador a `0.3.0-experimental`. El informe ahora también publica `tokenizerVersion` en el nivel superior para facilitar auditorías.
+
+La ejecución fallida se conserva como evidencia del defecto; no se oculta ni se cuenta como prueba aprobada. El siguiente smoke, activado por el cambio del script de entrenamiento, debe validar el arreglo y medir v3 con las mismas particiones DATA-77.

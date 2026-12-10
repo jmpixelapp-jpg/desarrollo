@@ -132,6 +132,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Disable only for calibration-selected ablation candidates. */
+  readonly hardExampleMining?: boolean;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -149,7 +151,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
-  readonly hardExampleMining: Readonly<{ method: "per-task-label-loss-ratio-sqrt-v1"; minWeight: 0.5; maxWeight: 2; feedbackEpochs: number; scope: "train-only" }>;
+  readonly hardExampleMining: Readonly<{ method: "per-task-label-loss-ratio-sqrt-v1" | "disabled"; enabled: boolean; minWeight: 0.5; maxWeight: 2; feedbackEpochs: number; scope: "train-only" }>;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -549,6 +551,7 @@ export class NarrativeNeuralSequenceEngine {
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
+    const hardExampleMiningEnabled=config.hardExampleMining!==false;
     let hardExampleWeights: readonly number[]=new Array<number>(examples.length).fill(1);
     for(let epoch=0;epoch<epochs;epoch+=1){
       const epochLosses=new Array<number>(examples.length).fill(0);
@@ -615,7 +618,7 @@ export class NarrativeNeuralSequenceEngine {
         }
       }
       finalLoss=loss/examples.length;
-      if(epoch+1<epochs){
+      if(hardExampleMiningEnabled&&epoch+1<epochs){
         hardExampleWeights=calculateNarrativeNeuralHardExampleWeights(examples.map((example,index)=>({
           task:example.task,label:example.label,loss:epochLosses[index]!
         })),{minWeight:0.5,maxWeight:2});
@@ -640,8 +643,9 @@ export class NarrativeNeuralSequenceEngine {
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
-      hardExampleMining:{method:"per-task-label-loss-ratio-sqrt-v1",minWeight:0.5,maxWeight:2,
-        feedbackEpochs:Math.max(0,epochs-1),scope:"train-only"},
+      hardExampleMining:{method:hardExampleMiningEnabled?"per-task-label-loss-ratio-sqrt-v1":"disabled",
+        enabled:hardExampleMiningEnabled,minWeight:0.5,maxWeight:2,
+        feedbackEpochs:hardExampleMiningEnabled?Math.max(0,epochs-1):0,scope:"train-only"},
       trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,

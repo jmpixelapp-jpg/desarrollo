@@ -492,7 +492,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
     depthCount += 1;
-    textsById.set(example.id, boundedNarrativeContinuityText(context.map(chunk => chunk.text), example.text));
+    textsById.set(example.id, boundedNarrativeContinuityText(context, example.text));
   }
   return Object.freeze({
     textsById,

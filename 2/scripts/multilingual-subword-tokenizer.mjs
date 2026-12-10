@@ -1,0 +1,143 @@
+const BOS = "<BOS>";
+const UNK = "<UNK>";
+const EOS = "<EOS>";
+
+function codepoints(value) { return Array.from(value); }
+function hex(value) { return Array.from(value).map(char => char.codePointAt(0).toString(16)).join("-"); }
+function pairKey(left, right) { return left + "\u0001" + right; }
+function invariant(condition, message) { if (!condition) throw new TypeError(message); }
+
+function byteSymbols(value) {
+  return [...new TextEncoder().encode(value)].map(byte => "b:" + byte.toString(16).padStart(2, "0"));
+}
+
+/**
+ * Deterministic multilingual character-BPE tokenizer with UTF-8 byte fallback.
+ * Common Unicode code points are the base alphabet; frequent adjacent pairs are
+ * merged into sublexical units. Unseen code points remain losslessly encodable.
+ */
+export function trainMultilingualSubwordTokenizer(documents, options = {}) {
+  invariant(Array.isArray(documents) && documents.length > 0 &&
+    documents.every(item => item && typeof item.text === "string" && item.text.length > 0),
+  "Se requieren documentos de entrenamiento no vacíos.");
+  const maxVocabulary = options.maxVocabulary ?? 2048;
+  const maxMergeOperations = options.maxMergeOperations ?? 1024;
+  const minPairFrequency = options.minPairFrequency ?? 2;
+  invariant(Number.isSafeInteger(maxVocabulary) && maxVocabulary >= 300 && maxVocabulary <= 8192,
+    "maxVocabulary debe estar entre 300 y 8192.");
+  invariant(Number.isSafeInteger(maxMergeOperations) && maxMergeOperations >= 0 && maxMergeOperations <= 8000,
+    "maxMergeOperations fuera de rango.");
+  invariant(Number.isSafeInteger(minPairFrequency) && minPairFrequency >= 2,
+    "minPairFrequency debe ser al menos 2.");
+
+  const charCounts = new Map();
+  for (const document of documents) for (const character of codepoints(document.text)) {
+    charCounts.set(character, (charCounts.get(character) ?? 0) + 1);
+  }
+  const fixedCount = 3 + 256;
+  const charBudget = Math.max(0, maxVocabulary - fixedCount);
+  const selectedCharacters = [...charCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, charBudget).map(([character]) => character);
+  const charTokens = new Map(selectedCharacters.map(character => [character, "c:" + hex(character)]));
+  const sequences = documents.map(document => codepoints(document.text).map(character =>
+    charTokens.get(character) ?? byteSymbols(character)).flat());
+  const merges = [];
+  const tokenText = Object.fromEntries(selectedCharacters.map(character => ["c:" + hex(character), character]));
+  let nextMergeIndex = 0;
+
+  while (merges.length < maxMergeOperations && 3 + 256 + selectedCharacters.length + merges.length < maxVocabulary) {
+    const counts = new Map();
+    for (const sequence of sequences) for (let index = 0; index + 1 < sequence.length; index += 1) {
+      const left = sequence[index], right = sequence[index + 1];
+      if (!left.startsWith("c:") && !left.startsWith("m:")) continue;
+      if (!right.startsWith("c:") && !right.startsWith("m:")) continue;
+      const key = pairKey(left, right);
+      const item = counts.get(key);
+      if (item) item.count += 1;
+      else counts.set(key, { left, right, count: 1 });
+    }
+    const best = [...counts.entries()].sort((a, b) =>
+      b[1].count - a[1].count || a[0].localeCompare(b[0]))[0];
+    if (!best || best[1].count < minPairFrequency) break;
+    const merged = "m:" + String(nextMergeIndex++).padStart(6, "0");
+    const merge = { left: best[1].left, right: best[1].right, token: merged, frequency: best[1].count };
+    merges.push(merge);
+    tokenText[merged] = (tokenText[merge.left] ?? "") + (tokenText[merge.right] ?? "");
+    for (const sequence of sequences) {
+      const updated = [];
+      for (let index = 0; index < sequence.length; index += 1) {
+        if (index + 1 < sequence.length && sequence[index] === merge.left && sequence[index + 1] === merge.right) {
+          updated.push(merged);
+          index += 1;
+        } else updated.push(sequence[index]);
+      }
+      sequence.splice(0, sequence.length, ...updated);
+    }
+  }
+
+  const vocabulary = [BOS, UNK, EOS,
+    ...Array.from({ length: 256 }, (_, byte) => "b:" + byte.toString(16).padStart(2, "0")),
+    ...selectedCharacters.map(character => charTokens.get(character)),
+    ...merges.map(item => item.token)];
+  return {
+    format: "data30-multilingual-character-bpe-byte-fallback",
+    version: "0.1.0-experimental",
+    vocabulary,
+    merges,
+    tokenText,
+    training: {
+      documents: documents.length,
+      distinctCodepoints: charCounts.size,
+      characterTokens: selectedCharacters.length,
+      byteFallbackTokens: 256,
+      mergeOperations: merges.length,
+      maxVocabulary,
+      observedLanguages: [...new Set(documents.map(item => item.language).filter(Boolean))].sort(),
+      observedVariants: [...new Set(documents.map(item => item.variant).filter(Boolean))].sort()
+    }
+  };
+}
+
+export function encodeMultilingualSubwordText(tokenizer, text, options = {}) {
+  invariant(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback" && typeof text === "string",
+    "Tokenizer o texto inválido.");
+  const tokenIds = new Map(tokenizer.vocabulary.map((token, index) => [token, index]));
+  let symbols = codepoints(text).flatMap(character => {
+    const token = "c:" + hex(character);
+    return tokenIds.has(token) ? [token] : byteSymbols(character);
+  });
+  for (const merge of tokenizer.merges) {
+    const updated = [];
+    for (let index = 0; index < symbols.length; index += 1) {
+      if (index + 1 < symbols.length && symbols[index] === merge.left && symbols[index + 1] === merge.right) {
+        updated.push(merge.token);
+        index += 1;
+      } else updated.push(symbols[index]);
+    }
+    symbols = updated;
+  }
+  const ids = symbols.map(token => tokenIds.get(token));
+  invariant(ids.every(Number.isSafeInteger), "La codificación produjo un token no registrado.");
+  if (options.addSpecialTokens === false) return ids;
+  return [0, ...ids, 2];
+}
+
+export function decodeMultilingualSubwordTokens(tokenizer, ids) {
+  invariant(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback" && Array.isArray(ids),
+    "Tokenizer o IDs inválidos.");
+  const bytes = [];
+  let output = "";
+  const flushBytes = () => {
+    if (bytes.length) { output += new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(bytes)); bytes.length = 0; }
+  };
+  for (const id of ids) {
+    invariant(Number.isSafeInteger(id) && id >= 0 && id < tokenizer.vocabulary.length, "ID fuera del vocabulario.");
+    const token = tokenizer.vocabulary[id];
+    if (token === BOS || token === EOS || token === UNK) continue;
+    if (token.startsWith("b:")) { bytes.push(Number.parseInt(token.slice(2), 16)); continue; }
+    flushBytes();
+    output += tokenizer.tokenText[token] ?? "";
+  }
+  flushBytes();
+  return output;
+}

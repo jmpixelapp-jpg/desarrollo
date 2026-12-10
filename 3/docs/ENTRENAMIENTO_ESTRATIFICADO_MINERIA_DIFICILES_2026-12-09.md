@@ -61,7 +61,7 @@ El candidato elegido fue barajado global sin minería. En el test aislado reprod
 
 Por ello, el motor mantiene **barajado global y minería desactivada como valores predeterminados seguros**. El muestreo estratificado y la minería difícil permanecen disponibles como opciones explícitas de experimento; solo se promoverán si superan el baseline en test sin usarlo para seleccionar.
 
-## Siguiente experimento: ablación controlada de muestreo/minería
+## Diseño de la ablación controlada de muestreo/minería
 
 Se añade una tercera configuración de entrenamiento para comparar, con los mismos pesos por clase y semilla:
 - estratificado + minería 0.5;

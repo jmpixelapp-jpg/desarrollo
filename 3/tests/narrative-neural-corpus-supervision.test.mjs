@@ -45,6 +45,21 @@ test("does not leak genre metadata into character or dialogue weak labels", () =
   assert.equal(hasNarrativeWeakSignal("character", cjkExchange), true);
 });
 
+test("recognizes explicit causal verbs in addition to connective phrases", () => {
+  for (const text of [
+    "The storm caused the bridge to collapse.",
+    "A sudden noise led to the evacuation.",
+    "La tormenta provocó el cierre del camino.",
+    "O acidente causou o atraso.",
+    "La panne a entraîné une interruption.",
+    "Der Sturm verursachte große Schäden.",
+    "La caduta provocò il crollo del ponte.",
+    "Дождь вызвал наводнение."
+  ]) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+});
+
 test("recognizes non-Latin narrative cues without ASCII word-boundary failures", () => {
   assert.equal(hasNarrativeWeakSignal("reference", "她把钥匙交给他。"), true);
   assert.equal(hasNarrativeWeakSignal("memory", "他记得那封信。"), true);

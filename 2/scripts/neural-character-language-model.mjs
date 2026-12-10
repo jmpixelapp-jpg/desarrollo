@@ -376,6 +376,26 @@ export function summarizeNeuralCharacterVocabularyCoverage(model, documents) {
   ]));
 }
 
+/** Equal-weight macro summary for per-language and per-variant evaluations. */
+export function summarizeNeuralCharacterEvaluationGroups(groups) {
+  const values = Object.values(groups ?? {});
+  const mean = selector => values.length
+    ? values.reduce((sum, item) => sum + selector(item), 0) / values.length
+    : 0;
+  const byteGroups = values.filter(item => Number.isFinite(item.bitsPerByte));
+  return {
+    groups: values.length,
+    meanCrossEntropy: mean(item => item.crossEntropy),
+    meanPerplexity: mean(item => item.perplexity),
+    meanNextCharacterAccuracy: mean(item => item.nextCharacterAccuracy),
+    meanUnknownTargetRate: mean(item => item.unknownTargets / Math.max(1, item.samples)),
+    meanBitsPerByte: byteGroups.length
+      ? byteGroups.reduce((sum, item) => sum + item.bitsPerByte, 0) / byteGroups.length
+      : null,
+    groupsWithBitsPerByte: byteGroups.length
+  };
+}
+
 export function evaluateNeuralCharacterLanguageModel(model, documents, options = {}) {
   assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
   validateDocuments(documents);

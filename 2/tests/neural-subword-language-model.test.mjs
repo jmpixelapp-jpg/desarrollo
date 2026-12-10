@@ -35,6 +35,9 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   });
   assert.equal(model.tokenizerVersion, tokenizer.version);
   assert.ok(model.training.samples >= 100);
+  assert.equal(Object.values(model.training.samplesByLocaleAndSource).reduce((sum, count) => sum + count, 0),
+    model.training.samples);
+  assert.ok(Object.keys(model.training.samplesByLocaleAndSource).length > 0);
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
   const evaluation = evaluateNeuralSubwordLanguageModel(tokenizer, model, heldOut, {
     maxSamples: 256, perDocumentLimit: 64
@@ -76,6 +79,9 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.match(model.architecture, /causal-self-attention/u);
   assert.ok(model.training.samples >= 100);
+  assert.equal(Object.values(model.training.samplesByLocaleAndSource).reduce((sum, count) => sum + count, 0),
+    model.training.samples);
+  assert.ok(Object.keys(model.training.samplesByLocaleAndSource).length > 0);
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
   const evaluation = evaluateNeuralSubwordTransformer(tokenizer, model, heldOut, {
     maxSamples: 256, perDocumentLimit: 32

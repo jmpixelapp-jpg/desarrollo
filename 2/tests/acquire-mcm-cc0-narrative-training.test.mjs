@@ -10,7 +10,7 @@ const release="9b46e42725b2a7409d057eed93498682a3801099";
 const licenseText="# Content license\nEvery work is public domain in the United States. The content collection and markdown rendition of each text are under the CC0 1.0 Universal Public Domain Dedication. Anyone may copy, modify, distribute and perform them, even for commercial purposes.";
 const gitBlobSha1=text=>{
   const bytes=Buffer.from(text,"utf8");
-  return createHash("sha1").update(Buffer.concat([Buffer.from("blob "+bytes.length+"\\0"),bytes])).digest("hex");
+  return createHash("sha1").update(Buffer.concat([Buffer.from("blob "+bytes.length+"\0"),bytes])).digest("hex");
 };
 const work=(overrides={})=>({
   workId:"mcm-en-ca-work-a",sourceRecordPrefix:"mcm-work-a",title:"Anne of Green Gables",

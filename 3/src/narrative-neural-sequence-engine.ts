@@ -26,9 +26,9 @@ export interface NarrativeNeuralThresholdCalibrationRow {
 }
 
 /**
- * Select a binary threshold using calibration data only. F2 prioritizes
- * positive recall while macro-F1 and balanced accuracy retain negative-class
- * performance in the objective. Ties prefer recall, then balance, then 0.5.
+ * Select a binary threshold using calibration data only. Balanced macro-F1 and
+ * balanced accuracy lead the objective; positive F2 nudges recovery without
+ * allowing all-positive predictions at or below the weighted base prevalence.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
   rows: readonly NarrativeNeuralThresholdCalibrationRow[]
@@ -77,6 +77,10 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
+    // An all-positive classifier has precision equal to the weighted prior.
+    // Reject it unless precision beats that prior; this prevents recall-only
+    // calibration from selecting a model with no positive-class discrimination.
+    if (precisionPositive <= positivePrevalence + 1e-12 && threshold < 1) continue;
     // Keep class balance and macro-F1 ahead of the recall-oriented F2
     // component. F2 breaks ties and nudges recall, but cannot justify flooding
     // the model with positives when precision collapses to base prevalence.

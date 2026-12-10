@@ -109,7 +109,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
     seenTatoeba.add(item.documentId);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
-      documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 2
+      documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
     });
   }
   tatoebaMetadata = {
@@ -438,6 +438,11 @@ const candidateConfigs = [
     candidateId: "lower-rate-third-epoch-v0.4",
     maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
     learningRate: 0.025, maxSamples: 16000, perDocumentLimit: 96, perLocaleSampleLimit: 128, seed: 30120826
+  },
+  {
+    candidateId: "expanded-locale-budget-v0.5",
+    maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
+    learningRate: 0.02, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
   },
 ];
 const candidateResults = [];

@@ -23,7 +23,8 @@
       "sourcePath": "books/en-CA/L. M. Montgomery/Anne of Green Gables.md",
       "sourceBlobSha1": "2b05943ff4a9e73e2282e066430ba248f0a0647c",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/45/pg45.txt",
-      "split": "train"
+      "split": "train",
+      "variantReviewBasis": "The exact pinned MCM Markdown file frontmatter explicitly declares language: en-CA and identifies the Project Gutenberg source edition https://www.gutenberg.org/cache/epub/45/pg45.txt. The language tag is taken from that file-level metadata and source-edition record, not inferred from the author's nationality, geographic setting, or a presumed accent. This is a high-confidence metadata-level locale review only; it is not a claim of human native-speaker certification."
     },
     {
       "workId": "mcm-en-ca-sunshine-sketches",
@@ -38,7 +39,8 @@
       "sourcePath": "books/en-CA/Stephen Leacock/Sunshine Sketches of a Little Town.md",
       "sourceBlobSha1": "c32e487e2989854830fef8ed2a778a70caa22eb6",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/3533/pg3533.txt",
-      "split": "test"
+      "split": "test",
+      "variantReviewBasis": "The exact pinned MCM Markdown file frontmatter explicitly declares language: en-CA and identifies the Project Gutenberg source edition https://www.gutenberg.org/cache/epub/3533/pg3533.txt. The language tag is taken from that file-level metadata and source-edition record, not inferred from the author's nationality, geographic setting, or a presumed accent. This is a high-confidence metadata-level locale review only; it is not a claim of human native-speaker certification."
     }
   ],
   "copyrightRule": "Brazil Lei 9.610/1998 art. 41: economic rights last 70 years counted from 1 January following the author's death; the term ends on 31 December of deathYear+70 and the work is public domain from 1 January of deathYear+71.",

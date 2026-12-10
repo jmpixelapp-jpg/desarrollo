@@ -369,7 +369,12 @@ const subwordCandidateSelection = {
   commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
     JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
+    JSON.stringify(subwordModel.training.samplesByLocale) === JSON.stringify(transformerModel.training.samplesByLocale) &&
     JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
+  completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
+    Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
+    Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
+    Object.values(transformerModel.training.samplesByLocale).every(count => count > 0),
   bpeMlp: {
     calibrationScore: mlpCalibrationScore,
     macroByLanguage: subwordMlpMacroCalibrationByLanguage,
@@ -390,6 +395,7 @@ const subwordCandidateSelection = {
   selectedForProduction: false
 };
 if (!subwordCandidateSelection.sameSampleBudgetVerified ||
+    !subwordCandidateSelection.completeLocaleTrainingCoverage ||
     Object.keys(subwordCalibrationByLanguage).length !== 30 ||
     Object.keys(subwordCalibrationByVariant).length !== 97 ||
     Object.keys(transformerCalibrationByLanguage).length !== 30 ||

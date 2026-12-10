@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { trainTinyCausalTransformer, evaluateTinyCausalTransformer, generateTinyCausalTransformerText, serializeTinyCausalTransformer } from "../scripts/tiny-causal-transformer.mjs";
+
+const train = [
+  { text: "La viajera encontró una llave junto al río y abrió la puerta azul.", language: "es", variant: "es-ES", split: "train", sourceId: "original" },
+  { text: "The traveller found a key beside the river and opened the blue door.", language: "en", variant: "en-US", split: "train", sourceId: "original" },
+  { text: "العالمة وجدت مفتاحا قرب النهر وفتحت الباب الأزرق.", language: "ar", variant: "ar", split: "train", sourceId: "original" },
+  { text: "旅人は川のそばで鍵を見つけ、青い扉を開けた。", language: "ja", variant: "ja", split: "train", sourceId: "original" }
+];
+const held = [
+  { text: "La viajera encontró una llave y abrió la puerta.", language: "es", variant: "es-ES" },
+  { text: "A traveller found a key and opened the door.", language: "en", variant: "en-US" }
+];
+
+test("trains a deterministic tiny causal self-attention model and scores held-out text", () => {
+  const options = { maxVocabulary: 96, dimension: 8, contextLength: 6, epochs: 2, maxSamples: 300, perDocumentLimit: 32, perLocaleSampleLimit: 100, seed: 7 };
+  const a = trainTinyCausalTransformer(train, options);
+  const b = trainTinyCausalTransformer(train, options);
+  assert.equal(a.architecture, "single-layer-single-head-causal-self-attention-residual-softmax");
+  assert.deepEqual(a.training.lossByEpoch, b.training.lossByEpoch);
+  assert.ok(a.training.lossByEpoch.every(Number.isFinite));
+  const metrics = evaluateTinyCausalTransformer(a, held, { maxSamples: 100, perDocumentLimit: 24 });
+  assert.ok(metrics.samples > 0);
+  assert.ok(Number.isFinite(metrics.crossEntropy) && metrics.perplexity >= 1);
+  assert.ok(metrics.accuracy >= 0 && metrics.accuracy <= 1);
+  assert.deepEqual(Object.keys(metrics.byLanguage).sort(), ["en", "es"]);
+  assert.deepEqual(Object.keys(metrics.byVariant).sort(), ["en-US", "es-ES"]);
+  assert.ok(generateTinyCausalTransformerText(a, "La viajera", { maxCharacters: 8 }).startsWith("La viajera"));
+  const restored = JSON.parse(serializeTinyCausalTransformer(a));
+  assert.equal(restored.format, a.format);
+  assert.equal(restored.wq.length, 64);
+});
+
+test("rejects calibration/test documents in training and malformed settings", () => {
+  assert.throws(() => trainTinyCausalTransformer([{ ...train[0], split: "test" }]), /solo admite/u);
+  assert.throws(() => trainTinyCausalTransformer(train, { dimension: 2 }), /dimension/u);
+});

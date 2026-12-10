@@ -632,16 +632,21 @@ export class NarrativeNeuralSequenceEngine {
       }
       finalLoss=loss/examples.length;
       if(epoch+1<epochs){
-        const taskLossSums = new Map<string,{sum:number;count:number}>();
+        // Normalize difficulty within each task AND label. Task-only
+        // normalization accidentally reweighted the positive/negative prior
+        // again, compounding inverse-frequency class weights on rare positives.
+        const classLossSums = new Map<string,{sum:number;count:number}>();
         for(let i=0;i<examples.length;i+=1){
-          const task=examples[i]!.task;
-          const stats=taskLossSums.get(task)??{sum:0,count:0};
+          const ex=examples[i]!;
+          const group=ex.task+":"+ex.label;
+          const stats=classLossSums.get(group)??{sum:0,count:0};
           stats.sum+=epochExampleLosses[i]!;
           stats.count+=1;
-          taskLossSums.set(task,stats);
+          classLossSums.set(group,stats);
         }
         for(let i=0;i<examples.length;i+=1){
-          const stats=taskLossSums.get(examples[i]!.task)!;
+          const ex=examples[i]!;
+          const stats=classLossSums.get(ex.task+":"+ex.label)!;
           const mean=stats.sum/stats.count;
           const relativeDifficulty=epochExampleLosses[i]!/Math.max(mean,1e-9);
           const targetWeight=Math.max(0.75,Math.min(1.5,1+0.35*(relativeDifficulty-1)));

@@ -79,7 +79,10 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     charCounts.set(character, (charCounts.get(character) ?? 0) + 1);
   }
   const fixedCount = 3 + 256;
-  const charBudget = Math.max(0, maxVocabulary - fixedCount);
+  // Reserve explicit capacity for merges; otherwise a corpus with more unique
+  // code points than the vocabulary budget silently leaves zero room for BPE.
+  const mergeCapacity = Math.min(maxMergeOperations, Math.max(0, maxVocabulary - fixedCount - 1));
+  const charBudget = Math.max(0, maxVocabulary - fixedCount - mergeCapacity);
   const selectedCharacters = [...charCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, charBudget).map(([character]) => character);
   const charTokens = new Map(selectedCharacters.map(character => [character, "c:" + hex(character)]));
@@ -136,6 +139,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       byteFallbackTokens: 256,
       mergeOperations: merges.length,
       maxVocabulary,
+      mergeCapacity,
       observedLanguages: [...new Set(documents.map(item => item.language).filter(Boolean))].sort(),
       observedVariants: [...new Set(documents.map(item => item.variant).filter(Boolean))].sort()
     }

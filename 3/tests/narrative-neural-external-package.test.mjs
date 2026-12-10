@@ -278,3 +278,15 @@ test("requires explicit share-alike tracking for CC BY-SA text layers",()=>{
  delete missing.rightsManifest.rightsLayers[0].shareAlikeRequired;
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missing]),/Derechos por capa incompletos/u);
 });
+
+
+test("keeps identical chapter offsets independent across parallel language and variant tracks",()=>{
+ const english=item("parallel-en");
+ const spanish=item("parallel-es");
+ spanish.language="es";
+ spanish.variant="es";
+ spanish.text="La viajera abrió la puerta y entró en la ciudad.";
+ english.continuity.sequenceOffset=0;
+ spanish.continuity.sequenceOffset=0;
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([english,spanish]).length,2);
+});

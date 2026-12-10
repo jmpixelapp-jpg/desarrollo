@@ -2779,3 +2779,8 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 ## 2026-12-10 — balanceo por par idioma/variante en COMPRENSIÓN-30
 
 Se corrigió una carencia del entrenamiento multitarea: la ponderación de tareas/clases no impedía que los pares idioma/variante con más ejemplos dominaran el gradiente. La candidata v0.9.0 calcula pesos por tarea/clase/idioma/variante mediante raíz inversa de frecuencia, limita la razón a 8:1 y normaliza la media ponderada por ejemplo a 1. El peso se aplica en la pérdida/gradiente, no solo en los metadatos. Se añadió una prueba sintética de distribución 8:1. No se afirma mejora de recall ni comprensión; la validación real con DATA-195 y gold humano sigue pendiente. Trabajo confinado a 3/. Ver `docs/MEJORA_BALANCEO_IDIOMA_VARIANTE_2026-12-10.md`.
+
+
+### Verificación de 2026-12-10 — candidata v0.9.0
+
+La CI propia de Área 3 #48502306146 aprobó typecheck/build y 3.071/3.071 pruebas. La integración Área 2→3 ejecutó 3.071/3.071 pruebas de Área 3 y 19/19 de integración; la integración transversal ejecutó 3.071/3.071 y 34/34, respectivamente. Los dos workflows globales quedaron en failure por una prueba de Área 2 no relacionada con este diff (`2/tests/neural-subword-language-model.test.mjs`, `generated.length > "The author".length`). Se documenta sin modificar la carpeta 2. No se ha ejecutado entrenamiento privado DATA-195 ni existe aún comparación de calidad entre versiones; por tanto, el balanceo está implementado y probado, pero su efecto sobre recall/comprensión sigue sin medir.

@@ -706,3 +706,20 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
 });
+
+
+test("preserves recent cross-chapter evidence when the current passage exceeds the training context window", () => {
+  const prior = "opening clue middle clue priorlast";
+  const current = Array.from({ length: 20 }, (_, index) => "current" + index).join(" ");
+  const tokens = sampleNarrativeContextTokens(prior, current, 8, "es-ES");
+  assert.equal(tokens.length, 8);
+  assert.equal(tokens[0], "priorlast");
+  assert.ok(tokens.includes("current0"), "the current passage keeps its opening evidence");
+  assert.ok(tokens.includes("current19"), "the current passage keeps its ending evidence");
+  assert.ok(!tokens.includes("opening"), "older context is trimmed before recent context");
+});
+
+test("keeps the complete current passage when it fits and fills only the remaining budget with prior context", () => {
+  const tokens = sampleNarrativeContextTokens("older evidence recent evidence", "current opening current ending", 8, "es-ES");
+  assert.deepEqual(tokens, ["older", "evidence", "recent", "evidence", "current", "opening", "current", "ending"]);
+});

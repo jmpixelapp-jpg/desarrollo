@@ -958,3 +958,15 @@ v0.9.2 entrenó con 2.536 ejemplos externos y añadió 234 ventanas externas má
 - Diagnóstico: causalidad y memoria recuperan más positivos que character/event/dialogue, pero la precisión de varias cabezas continúa baja. La exactitud agregada está dominada por la clase negativa y no debe presentarse como comprensión. `goldEvaluation=false`, `productionEligible=false`; los resultados son concordancia con weak labels, no gold humano.
 - Los resultados del entrenamiento externo v0.9.3 rights-reviewed descritos en el PR #670 son una ejecución distinta y se mantienen separados de esta línea base DATA-77 sin ejemplos externos.
 - CI transversal 1→2→3 #48512650304 seguía ejecutándose al registrar esta nota; no se considera aprobado hasta que finalice.
+
+
+## 2026-12-10 — memoria neuronal conectada a la integración de evolución de personajes
+
+- `integrateNarrativeCharacterEvolution` ahora admite el bloque opcional `neuralCharacterMemory`: modelo, snapshots exactos, locale por documento, snapshot previo y generación esperada. Cuando se proporciona, ejecuta `advanceNarrativeNeuralCharacterMemory` y devuelve el estado persistente y sus diagnósticos junto a continuidad, cronología y evolución. Exige `knowledgeEvolution` explícito y comprueba la pertenencia al mismo proyecto.
+- Se agregan dos regresiones de integración: ejecución real del puente desde la integración narrativa y rechazo cuando falta el informe explícito de conocimiento/memoria.
+- HEAD: `95d827e294bb5620c41b5d8a65e98729a5960802`.
+- CI Área 3 #48513552522 (run 8175): **3.081/3.081 pruebas**, 0 fallos; type-check/build aprobados.
+- Integración Área 2→3 #48513552692 (run 13007): **1.442/1.442** Área 2, **3.081/3.081** Área 3 y **19/19** integración, sin fallos.
+- Integración transversal 1→2→3 #48513552824 (run 18142): **2.445/2.445** Área 1, **1.442/1.442** Área 2, **3.081/3.081** Área 3 y **34/34** contratos cruzados, sin fallos.
+- Entrenamiento DATA-77 #48513552443 (run 1785): completado correctamente. Esta ejecución usa 0 ejemplos externos; se conserva separada del entrenamiento externo rights-reviewed v0.9.3 registrado en PR #670. Métricas de DATA-77 continúan siendo weak-label, no gold humano; `goldEvaluation=false` y `productionEligible=false`.
+- El workflow de nueva adquisición/entrenamiento Wikisource #48513544345 permanecía pendiente sin jobs iniciados al cierre de esta actualización; no se cuenta como entrenamiento ejecutado.

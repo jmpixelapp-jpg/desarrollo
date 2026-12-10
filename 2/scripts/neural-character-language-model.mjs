@@ -109,11 +109,15 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   }
 
   const localeSamples = new Map();
-  for (const [locale, sourceBuckets] of buckets) {
+  const locales = [...buckets.keys()].sort();
+  const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
+  const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
+  for (const locale of locales) {
+    const sourceBuckets = buckets.get(locale);
     const sources = [...sourceBuckets.keys()].sort();
     const documentCursors = new Map(sources.map(sourceId => [sourceId, 0]));
     const interleaved = [];
-    while (true) {
+    while (interleaved.length < localeQuota) {
       let added = false;
       for (const sourceId of sources) {
         const documentsForSource = sourceBuckets.get(sourceId);
@@ -134,9 +138,6 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
     localeSamples.set(locale, interleaved);
   }
-  const locales = [...localeSamples.keys()].sort();
-  const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
-  const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
   const selected = [];
   for (let cursor = 0; selected.length < limit; cursor += 1) {
     let added = false;

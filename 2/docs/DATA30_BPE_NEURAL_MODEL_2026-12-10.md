@@ -95,3 +95,29 @@ Esta primera ejecución no incluyó corpus externos en el workflow DATA-77-only:
 ## Siguiente experimento de optimización
 
 Se elevó de una a tres épocas, manteniendo las mismas semillas y el mismo límite de muestras por candidato, para medir si la señal de entrenamiento mejora sin cambiar simultáneamente la arquitectura. El smoke exige una disminución de pérdida entre primera y última época. Si no ocurre, se ajustará la tasa de aprendizaje/regularización antes de ampliar el entrenamiento externo.
+
+
+## Segunda ejecución DATA-77-only — tres épocas
+
+La ejecución [48462997829](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48462997829) completó con éxito. Mantuvo las mismas muestras, semillas, tokenizador y contexto de cuatro tokens que la ejecución de una época; solo aumentó el número de épocas de uno a tres.
+
+| Candidato | CE test (1 época) | CE test (3 épocas) | PPL test (1 época) | PPL test (3 épocas) |
+|---|---:|---:|---:|---:|
+| BPE-MLP | 7,3513 | 6,6505 | 1.558,20 | 773,16 |
+| Transformer BPE | 7,5405 | 6,7310 | 1.882,68 | 837,95 |
+
+La pérdida de entrenamiento descendió en los tres epochs:
+- BPE-MLP: 7,5127 → 6,9853 → 6,5551.
+- Transformer: 7,5820 → 7,2558 → 6,6063.
+
+Es una mejora reproducible de optimización para ambos candidatos sobre la misma partición de test, pero la exactitud de siguiente token permaneció baja (3,55 % BPE-MLP; 2,88 % Transformer). No alcanza para desplazar el baseline de caracteres. Los candidatos siguen siendo experimentales.
+
+### Diagnóstico por idioma
+
+En el BPE-MLP de tres épocas, los mayores valores de cross-entropy se observaron en chino (8,329), japonés (8,261), tailandés (7,704), coreano (7,636), hindi (7,589) y bengalí (7,438). El Transformer mostró el mismo patrón de dificultad, con japonés (8,452), chino (8,406) y tailandés (7,930) entre los más difíciles.
+
+Esto orienta el siguiente trabajo hacia más texto train-only autorizado y más muestras por idioma/variante para escrituras CJK y de baja cobertura. No se debe aumentar indiscriminadamente el vocabulario: la cobertura y el tamaño del conjunto de entrenamiento deben medirse por escritura, idioma y variante.
+
+### Experimento siguiente: contexto progresivo
+
+Se cambió el contexto de ambos candidatos de 4 a 8 tokens manteniendo tres épocas, semillas y límites de muestra. La siguiente ejecución comprobará si el contexto adicional mejora la generalización por idioma y variante. El baseline de caracteres queda intacto.

@@ -5,7 +5,11 @@ import {
   trainNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
-  generateNeuralSubwordText
+  generateNeuralSubwordText,
+  trainNeuralSubwordTransformer,
+  evaluateNeuralSubwordTransformer,
+  evaluateNeuralSubwordTransformerGroups,
+  generateNeuralSubwordTransformerText
 } from "../scripts/neural-subword-language-model.mjs";
 
 test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-out text", () => {
@@ -46,4 +50,45 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   });
   assert.ok(generated.startsWith("The author"));
   assert.ok(generated.length > "The author".length);
+});
+
+
+test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generates held-out text", () => {
+  const train = [];
+  const heldOut = [];
+  const texts = [
+    ["en", "en", "A traveller entered the house and discovered a hidden letter. ".repeat(3)],
+    ["es", "es", "Una viajera entró en la casa y descubrió una carta escondida. ".repeat(3)],
+    ["zh", "zh", "旅人走进房子，发现了一封隐藏的信。".repeat(12)],
+    ["ko", "ko", "여행자는 집에 들어가 숨겨진 편지를 발견했다. ".repeat(5)]
+  ];
+  for (const [language, variant, text] of texts) {
+    train.push({ language, variant, text, split: "train", sourceId: "fixture" });
+    heldOut.push({ language, variant, text: text + text, split: "test", sourceId: "fixture-test" });
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+  });
+  const model = trainNeuralSubwordTransformer(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.01, maxSamples: 256, perDocumentLimit: 64,
+    perLocaleSampleLimit: 64, seed: 27
+  });
+  assert.match(model.architecture, /causal-self-attention/u);
+  assert.ok(model.training.samples >= 100);
+  assert.ok(model.training.lossByEpoch.every(Number.isFinite));
+  const evaluation = evaluateNeuralSubwordTransformer(tokenizer, model, heldOut, {
+    maxSamples: 256, perDocumentLimit: 32
+  });
+  assert.ok(evaluation.samples > 0);
+  assert.ok(Number.isFinite(evaluation.perplexity));
+  const byLanguage = evaluateNeuralSubwordTransformerGroups(
+    tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
+  );
+  assert.equal(Object.keys(byLanguage).length, 4);
+  const generated = generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
+    maxTokens: 8, temperature: 0.9, seed: 28
+  });
+  assert.ok(generated.startsWith("A traveller"));
+  assert.ok(generated.length > "A traveller".length);
 });

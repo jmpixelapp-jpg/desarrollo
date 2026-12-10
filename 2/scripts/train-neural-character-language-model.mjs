@@ -216,12 +216,12 @@ const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+    learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 160, seed: 30120826
   },
   {
     candidateId: "expanded-vocabulary-context-v0.3",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 12, epochs: 2,
-    learningRate: 0.03, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+    learningRate: 0.03, maxSamples: 16000, perDocumentLimit: 160, seed: 30120826
   }
 ];
 const candidateResults = [];
@@ -258,7 +258,7 @@ const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
-const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
+const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 160 });
 const evaluationByLanguage = evaluateGroups(model, heldOut, item => item.language, 128);
 const evaluationByVariant = evaluateGroups(model, heldOut, item => item.variant, 64);
 const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(model, heldOut);

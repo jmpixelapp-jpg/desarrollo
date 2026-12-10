@@ -185,15 +185,12 @@ const targetedClassLossProfile={
     reference:0.75,temporal:1.5,causal:2.0,coherence:2.0
   }
 };
-// The latest independent DATA-77 calibration selected the balanced 1.0
-// profile, not the aggressive rare-class profile. Reuse that calibrated
-// setting for the licensed external-data run: the previous aggressive run
-// produced severe positive overprediction and very low precision. Keep the
-// two-profile comparison in the DATA-77-only run, where it is selected using
-// its own untouched calibration partition.
-const candidateClassLossProfiles=externalExamples.length>0
-  ? [balancedClassLossProfile]
-  : [balancedClassLossProfile,targetedClassLossProfile];
+// Evaluate both the balanced baseline and targeted rare-head recovery on
+// every source configuration. The external Wikisource run previously skipped
+// the targeted profile and then failed its own recovery-coverage guard. The
+// calibration partition selects between equal-budget candidates; the held-out
+// DATA-77 test remains untouched and decides no hyperparameter.
+const candidateClassLossProfiles=[balancedClassLossProfile,targetedClassLossProfile];
 const rareHeadRecoveryTasks=["character","memory","event","causal","coherence"];
 const targetedRecoveryProfiles=candidateClassLossProfiles.filter(profile=>
   profile.classLossWeightExponentByTask &&

@@ -17,7 +17,7 @@ El entrenamiento secuencial aplicaba una permutación global aleatoria por époc
 5. Desde la segunda época, calcular por estrato la dificultad media y aumentar el peso únicamente de los ejemplos por encima de esa media. El incremento se limita por `hardExampleMiningRate` (rango [0,1]) y por un exceso relativo máximo de 2.
 6. Normalizar los pesos de dificultad a media 1 dentro de cada estrato. La minería no reemplaza los pesos inversos de clase/tarea ni cambia el peso medio de cada estrato.
 
-Configuración predeterminada: `hardExampleMiningRate=0.5`. El valor 0 desactiva la minería y conserva el orden estratificado. La semilla, configuración y métricas del reporte permiten repetir la ejecución.
+Configuración segura predeterminada tras la ablación: `samplingStrategy=global-shuffle` y `hardExampleMiningRate=0`. El perfil `task-label-stratified-round-robin` con tasa 0.5 queda disponible solo como experimento explícito; la tasa 0 permite aislar el efecto del orden. La semilla, configuración y métricas del reporte permiten repetir la ejecución.
 
 ## Evidencia incorporada al checkpoint
 

@@ -83,7 +83,15 @@ const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
 const trainingNegativeCap=capNarrativeNeuralTrainingWeakNegatives(trainingSource,3);
 const training=trainingNegativeCap.examples;
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceWindowPolicy={
+  windowChars:480,stride:240,maxWindowsPerExample:1,
+  maxWindowsPerExampleByTask:{
+    character:4,memory:4,event:4,dialogue:1,
+    reference:1,temporal:3,causal:4,coherence:3
+  },
+  signalDetector:hasNarrativeWeakSignal
+};
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,weakEvidenceWindowPolicy);
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (training.length !== trainingSource.length - trainingNegativeCap.report.totalNegativesDropped ||

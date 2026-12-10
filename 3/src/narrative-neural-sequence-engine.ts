@@ -629,7 +629,7 @@ export class NarrativeNeuralSequenceEngine {
         const unweightedExampleLoss=-Math.log(Math.max(probabilities[target]!,1e-12));
         exampleDifficulty[sampleIndex]=unweightedExampleLoss;
         const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*hardWeights[sampleIndex]!;
-        loss-=sampleWeight*unweightedExampleLoss;
+        loss+=sampleWeight*unweightedExampleLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.

@@ -417,3 +417,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se excluyen locales sin ejemplos del promedio y se informa su ausencia; no se asignan ceros artificiales.
 - Se añaden pruebas para locales con tamaños muy distintos y validación de entradas inválidas.
 - Entrenamiento MASSIVE 1.1 real ejecutado con CC-BY-4.0 y métricas de test registradas; la auditoría detectó que la primera ejecución no aplicó la métrica equilibrada al ordenar la calibración posterior. Código y regresiones corregidos; repetir el entrenamiento antes de aceptar el resultado final. Ficha: [DATA-186](docs/DATA_186_LOCALE_BALANCED_NEURAL_CHECKPOINT_SELECTION.md).
+
+## DATA-188 — tokenizador híbrido y CC0 autoregresivo (2026-12-09)
+
+- Importación fresca Tatoeba CC0 sin claves; 86.954 frases en 20 idiomas, con staging privado temporal y hash SHA-256.
+- Muestreo autoregresivo equilibrado por locale y fuente; el primer resultado mostró regresión y se corrigió para la nueva ejecución.
+- Experimento byte-BPE híbrido con tokens de caracteres Unicode, respaldo UTF-8 y comparación 64/256 fusiones. No está integrado en la red; test tokenizer provisional: 0,7852 tokens por punto de código en promedio, con debilidad en CJK.
+- La nueva validación tras el ajuste del muestreo está en curso. Ficha: [DATA-188](docs/DATA_188_HYBRID_BYTE_BPE_AND_CC0_AUTOREGRESSIVE_TRAINING.md).

@@ -201,6 +201,11 @@ const candidateConfigs = [
     candidateId: "expanded-vocabulary-context-v0.3",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 12, epochs: 2,
     learningRate: 0.03, maxSamples: 16000, perDocumentLimit: 96, perLocaleSampleLimit: 128, seed: 30120826
+  },
+  {
+    candidateId: "long-context-conservative-v0.4",
+    maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 12, epochs: 2,
+    learningRate: 0.02, maxSamples: 16000, perDocumentLimit: 96, perLocaleSampleLimit: 128, seed: 30120826
   }
 ];
 const candidateResults = [];

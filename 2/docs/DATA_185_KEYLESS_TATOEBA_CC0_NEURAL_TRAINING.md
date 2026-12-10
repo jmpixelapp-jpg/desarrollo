@@ -80,3 +80,26 @@ Los ejemplos Tatoeba son auxiliares, train-only, CC0 y no cuentan como escritos 
 La primera ejecución integral en CI encontró un fallo en el caso negativo de duplicados: el fixture proporcionaba dos filas de un idioma pero reutilizaba un recibo de dos idiomas. El validador rechazó correctamente el recibo antes de alcanzar la aserción de duplicado. Se corrigió el fixture para conciliar dos documentos CC0 del mismo idioma (languages: { en: 2 }, languageCount: 1, acceptedDocuments: 2) y mantener la prueba centrada en el duplicado de documentId.
 
 La corrección cambia solo la prueba de carpeta 2; el validador estricto no se debilitó. Commit de la corrección: 44212440d0ef55b5a236880f6c66e1de7aab2760. La aprobación queda supeditada a la siguiente ejecución de CI.
+
+
+## DATA-186 — incorporar obras largas Wikisource con revisión por obra
+
+La misma ejecución externa también adquiere el manifiesto aprobado de Wikisource desde `2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`. La adquisición se ejecuta mediante `prepareWikisourceTrainingCorpus` en el mismo staging privado y no requiere claves API. El manifiesto declara 35 páginas para los 30 idiomas base y contiene pins de página/revisión y revisión de derechos por obra. La preparación vuelve a comprobar los metadatos MediaWiki, la edición, el ID de página, el ID de revisión y la licencia de transcripción antes de guardar el texto.
+
+El entrenador vuelve a validar cada fila y cada hash antes de incorporarla. Distingue la licencia de la obra (dominio público o CC0) de la licencia de transcripción; conserva atribución para las licencias CC-BY/CC-BY-SA autorizadas. Requiere revisión por obra con evidencia y marca los registros con revisión asistida por IA como `assistant-ai-reviewed-not-human-or-legal-certification`; nunca los presenta como certificación humana o legal. Las variantes regionales siguen exigiendo revisión y evidencia para el tag exacto; no se derivan del idioma base.
+
+Para mantener acotado el entrenamiento pequeño, cada obra larga se segmenta en ventanas distribuidas por el texto de hasta 2.048 puntos de código Unicode, con un máximo de cuatro segmentos por obra. Cada segmento conserva la procedencia de la obra, el idioma/tag exacto y `sourceId=wikimedia-wikisource`. El pipeline comprueba que el modelo de caracteres, BPE-MLP y Transformer registren muestras reales de Wikisource. La selección por idioma/variante y fuente del tokenizador sigue limitada a 160 documentos por idioma y el muestreo autoregresivo mantiene sus cuotas por locale y fuente.
+
+Comando recomendado:
+
+```bash
+npm --prefix 2 run train:neural:authorized-external -- --dataset-version 2026-12-10
+```
+
+El alias anterior `train:neural:tatoeba-cc0` se conserva. Ambos comandos descargan el Tatoeba CC0 reciente y preparan Wikisource desde el manifiesto fijado, entrenan los candidatos existentes y eliminan el staging que contiene el texto fuente al terminar. Los checkpoints y el informe agregado permanecen en el directorio privado de artefactos. Ningún texto se incorpora al corpus original ni a los artefactos públicos.
+
+La evidencia de este pipeline debe mostrar por separado: documentos CC0 Tatoeba, obras y segmentos Wikisource, páginas/idiomas representados, licencias y atribuciones, muestras de entrenamiento por fuente para BPE-MLP/Transformer, y métricas held-out del corpus original por 30 idiomas y 97 tags. La adquisición de 35 páginas no equivale a cobertura de 97 variantes ni a comprensión literaria; la revisión asistida por IA no es revisión nativa humana.
+
+## Resultado de validación de código
+
+CI completó correctamente el smoke training del modelo autoregresivo DATA-77 y su verificación de 30 idiomas/97 tags. La suite de carpeta 2 identificó y permitió corregir un recibo de fixture desbalanceado en una prueba negativa de Tatoeba; el validador se mantuvo estricto. Las pruebas añadidas para la validación de obras Wikisource están pendientes de la siguiente ejecución integral. El entrenamiento externo con una descarga nueva Tatoeba+Wikisource todavía debe ejecutarse en un runner con acceso a Internet; esta sesión no declara que los textos nuevos ya hayan sido descargados ni entrenados.

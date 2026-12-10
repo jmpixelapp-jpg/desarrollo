@@ -74,11 +74,32 @@ jobs:
               report.generationChecks.some(item => !item.trained || !item.generated)) {
             throw new Error("The model must generate at least one new character for every base language.");
           }
+          const subword = report.subwordNeuralModel;
+          if (subword?.status !== "trained-and-evaluated-experimental-bpe-neural-model" ||
+              !String(subword.architecture ?? "").includes("bpe-token") ||
+              subword.trainingLanguages !== 30 || subword.trainingVariants !== 97 ||
+              Object.keys(subword.calibrationByLanguage ?? {}).length !== 30 ||
+              Object.keys(subword.calibrationByVariant ?? {}).length !== 97 ||
+              Object.keys(subword.heldOutByLanguage ?? {}).length !== 30 ||
+              Object.keys(subword.heldOutByVariant ?? {}).length !== 97 ||
+              !Number.isFinite(subword.evaluation?.perplexity) ||
+              subword.generationChecks?.length !== 30 ||
+              subword.generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
+              subword.selectedForProduction !== false) {
+            throw new Error("The experimental BPE neural model must train on tokenizer IDs, evaluate all 30 languages/97 variants, generate in 30 languages and remain non-production.");
+          }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
             throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
           }
           console.log(JSON.stringify({
             status: report.status,
+            bpeNeuralModel: {
+              status: subword.status,
+              architecture: subword.architecture,
+              trainingSamples: subword.trainingSamples,
+              heldOut: subword.evaluation,
+              generationChecks: subword.generationChecks.length
+            },
             modelVersion: report.modelVersion,
             trainingDocuments: report.trainingDocuments,
             calibrationDocuments: report.calibrationDocuments,

@@ -81,7 +81,8 @@
     "audit:neural-run-evidence": "node scripts/audit-neural-run-evidence.mjs",
     "train:massive-intent-neural-head:hierarchical": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical",
     "train:data30-authorized-parallel": "node scripts/run-data30-parallel-training.mjs",
-    "train:massive-intent-neural-head:baseline": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=inverse-sqrt"
+    "train:massive-intent-neural-head:baseline": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=inverse-sqrt",
+    "train:massive-intent-neural-head:hierarchical-shrinkage": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

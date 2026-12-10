@@ -97,7 +97,8 @@ test("requires Brazil review for public-domain claims and an exact regional vari
   assistantReviewed.variantReview={status:"approved",languageTag:"pt-BR",
     method:"assistant-ai-locale-evidence-review",reviewerReference:"assistant-ai",
     confidence:"high",reviewedAt:"2026-12-08",evidenceUrl:assistantReviewed.sourceUrl,
-    evidenceReference:"The exact pinned source frontmatter declares language: pt-BR."};
+    evidenceReference:"The exact pinned source frontmatter declares language: pt-BR.",
+    reviewBasis:"The exact pinned edition metadata explicitly declares pt-BR. This is a source-bound locale review, not an inference from location, author identity or assumed accent, and not a native-speaker certification."};
   const aiPrepared=buildNarrativeExternalExamplesFromReviewedFragments([assistantReviewed],manifest([assistantReviewed]));
   assert.ok(aiPrepared.examples.every(item=>item.variantReview.method==="assistant-ai-locale-evidence-review"));
 

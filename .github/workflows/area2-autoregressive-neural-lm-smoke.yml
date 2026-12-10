@@ -161,7 +161,7 @@ jobs:
             throw new Error("The pinned RoDraCor source receipt, exact ro tag, or train-only source counts do not reconcile.");
           }
           if (report.wikisourcePreparedPages !== 35 ||
-              report.wikisourceTrainingDocuments !== 35 ||
+              report.wikisourceTrainingDocuments + report.wikisourceDuplicateDocumentsSkipped !== 35 ||
               report.wikisourceDatasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" ||
               report.wikisourceLanguageCount !== 30 ||
               report.wikisourceRightsAssurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||

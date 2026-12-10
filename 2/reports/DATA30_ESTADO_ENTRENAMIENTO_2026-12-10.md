@@ -101,3 +101,12 @@ La ejecución [48502712834](https://github.com/jmpixelapp-jpg/desarrollo/actions
 En el último chequeo, [48502711783](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502711783) seguía ejecutando la integración narrativa Área 2–3 y [48502711797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502711797) permanecía pendiente. El PR #672 sigue abierto como borrador y no está fusionado.
 
 **Separación de evidencias:** el entrenamiento externo Tatoeba/Wikisource corresponde a la ejecución anterior [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005). No se atribuye corpus externo al smoke DATA-77 ni se afirma que la corrección EOS haya mejorado métricas hasta ejecutar una evaluación externa posterior con los mismos splits y presupuesto.
+
+
+## 2026-12-10 — ampliación de muestreo externo y presupuesto por variante
+
+Se ajustó el adaptador de Tatoeba CC0 para extraer hasta 8 posiciones de entrenamiento por frase, en lugar de 2. La muestra sigue siendo determinista, train-only y sometida al reparto por fuente dentro de cada par idioma-variante; el límite de cada documento y la cuota de cada locale siguen impidiendo que un idioma o una fuente monopolice el entrenamiento.
+
+Se añadió un tercer candidato experimental `expanded-locale-budget-v0.5` con hasta 24.000 muestras y cuota máxima de 256 por par idioma-variante (frente a 16.000 y 128 en los candidatos anteriores). La selección sigue dependiendo de calibración, comparación por variante y los mismos límites de regresión; el candidato nuevo no se considera ganador ni se publica como modelo de producción por el mero hecho de entrenarse.
+
+Se añadió una prueba que verifica que el presupuesto ampliado de una frase Tatoeba se respeta y contabiliza como ocho muestras. La validación CI del cambio está pendiente; no se atribuye todavía mejora de pérdida, perplejidad o exactitud. La siguiente comprobación es ejecutar los tres candidatos con la adquisición externa autorizada y comparar los resultados por 30 idiomas y 97 variantes.

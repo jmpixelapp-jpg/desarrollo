@@ -3,6 +3,7 @@
  * Elman-RNN entrenable con BPTT, embeddings Unicode hasheados y ocho cabezas
  * multitarea. Implementación TypeScript/JavaScript propia, sin pesos externos.
  */
+import { createHash } from "node:crypto";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
@@ -393,7 +394,11 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+function workHash(workId: string): string {
+  // Stable, namespaced SHA-256 prevents practical collisions from weakening
+  // whole-work train/calibration/test isolation in persistent artifacts.
+  return createHash("sha256").update("comprension30-sequence-work\\0" + workId, "utf8").digest("hex");
+}
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;

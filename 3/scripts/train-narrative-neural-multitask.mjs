@@ -162,10 +162,12 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // profile that strengthens only character, memory, causality and coherence.
 // Calibration alone chooses between the two equal-compute candidates.
 const candidateEpochs=[2,2];
+const rareHeadClassLossProfile={character:2,memory:2,causal:2,coherence:2};
 const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}}
+  {name:"rare-heads-2.0-no-hard-mining",classLossWeightExponent:0.5,
+    hardExampleMiningStrength:0,classLossWeightExponentByTask:rareHeadClassLossProfile},
+  {name:"rare-heads-2.0-hard-mining-0.25",classLossWeightExponent:0.5,
+    hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -180,6 +182,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
+  hardExampleMiningStrength:profile.hardExampleMiningStrength,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));

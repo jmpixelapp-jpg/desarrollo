@@ -18,7 +18,8 @@ const aiRights = page => ({
   evidenceUrl: "https://en.wikisource.org/wiki/" + page,
   evidenceReference: "Pinned public-domain evidence and edition review for " + page,
   reviewBasis: "The work publication and edition history were checked against the cited source. The jurisdictional term and publication date support public-domain treatment; the transcription revision and its explicit license were checked separately. Any uncertainty is quarantined.",
-  confidence: "high"
+  confidence: "high",
+  assurance: "assistant-ai-reviewed-not-human-or-legal-certification"
 });
 
 function makeWork({ tag = "en", id = 100, text = "An open historical work with a verified public-domain publication and a separately reviewed transcription. " .repeat(3) } = {}) {
@@ -35,7 +36,8 @@ function makeWork({ tag = "en", id = 100, text = "An open historical work with a
     evidenceUrl: sourceUrl,
     evidenceReference: "Exact edition and locale evidence for " + title,
     reviewBasis: "The exact source edition and page use the requested regional tag. The reviewed source text and regional metadata support this locale designation without relying on an inferred country or dialect.",
-    confidence: "high"
+    confidence: "high",
+    assurance: "assistant-ai-locale-reviewed-not-human-native-speaker-certification"
   };
   const row = {
     schemaVersion: "1.0.0",

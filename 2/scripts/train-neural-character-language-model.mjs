@@ -378,6 +378,132 @@ const subwordTrainingEvidence = {
   selectedForProduction: false
 };
 
+
+function evaluateBpeCandidate(modelToEvaluate, kind, seed) {
+  const isTransformer = kind === "transformer";
+  const evaluateGroups = isTransformer
+    ? evaluateNeuralSubwordTransformerGroups
+    : evaluateNeuralSubwordLanguageModelGroups;
+  const evaluateOverall = isTransformer
+    ? evaluateNeuralSubwordTransformer
+    : evaluateNeuralSubwordLanguageModel;
+  const generate = isTransformer
+    ? generateNeuralSubwordTransformerText
+    : generateNeuralSubwordText;
+  const calibrationByLanguage = evaluateGroups(
+    subwordTokenizer, modelToEvaluate, calibrationDocuments, item => item.language,
+    { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+  );
+  const calibrationByVariant = evaluateGroups(
+    subwordTokenizer, modelToEvaluate, calibrationDocuments, item => item.variant,
+    { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+  );
+  const heldOutByLanguage = evaluateGroups(
+    subwordTokenizer, modelToEvaluate, heldOut, item => item.language,
+    { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+  );
+  const heldOutByVariant = evaluateGroups(
+    subwordTokenizer, modelToEvaluate, heldOut, item => item.variant,
+    { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+  );
+  const evaluation = evaluateOverall(subwordTokenizer, modelToEvaluate, heldOut, {
+    maxSamples: 5000, perDocumentLimit: 8, perLocaleSampleLimit: 64
+  });
+  const generationChecks = expectedLanguages.map(language => {
+    const source = subwordTrainingDocuments.find(item => item.language === language);
+    const prefix = source ? Array.from(source.text).slice(0, 32).join("") : "";
+    const generatedText = source ? generate(subwordTokenizer, modelToEvaluate, prefix, {
+      maxTokens: 24, temperature: 0.85, seed
+    }) : "";
+    const generatedTokens = source
+      ? encodeMultilingualSubwordText(subwordTokenizer, generatedText.slice(prefix.length), {
+          addSpecialTokens: false
+        }).length
+      : 0;
+    return { language, trained: Boolean(source), generatedTokens };
+  });
+  if (Object.keys(calibrationByLanguage).length !== 30 ||
+      Object.keys(calibrationByVariant).length !== 97 ||
+      Object.keys(heldOutByLanguage).length !== 30 ||
+      Object.keys(heldOutByVariant).length !== 97 ||
+      generationChecks.length !== 30 ||
+      generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
+      evaluation.samples <= 0 || !Number.isFinite(evaluation.perplexity)) {
+    throw new Error(kind + " context-length candidate did not complete 30/97 calibration, held-out evaluation and generation.");
+  }
+  return { calibrationByLanguage, calibrationByVariant, heldOutByLanguage, heldOutByVariant, evaluation, generationChecks };
+}
+
+const subwordContext8Model = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
+  embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
+  learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 64, seed: 30121028
+});
+const subwordContext8Evaluation = evaluateBpeCandidate(subwordContext8Model, "mlp", 30121028);
+const transformerContext8Model = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
+  embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
+  learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 64, seed: 30121029
+});
+const transformerContext8Evaluation = evaluateBpeCandidate(transformerContext8Model, "transformer", 30121029);
+for (const [label, candidateModel] of [
+  ["BPE-MLP-context4", subwordModel],
+  ["Transformer-context4", transformerModel],
+  ["BPE-MLP-context8", subwordContext8Model],
+  ["Transformer-context8", transformerContext8Model]
+]) {
+  if (wikisourceDocuments.length > 0 &&
+      !(candidateModel.training.samplesBySource?.["wikimedia-wikisource"] > 0)) {
+    throw new Error("Las obras Wikisource revisadas no aportaron muestras al candidato " + label + ".");
+  }
+}
+const subwordContext8TrainingEvidence = {
+  status: "trained-and-evaluated-experimental-bpe-neural-model",
+  modelVersion: subwordContext8Model.version,
+  architecture: subwordContext8Model.architecture,
+  tokenizerVersion: subwordContext8Model.tokenizerVersion,
+  trainingDocuments: subwordContext8Model.training.documents,
+  trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
+  trainingSamples: subwordContext8Model.training.samples,
+  trainingSamplesBySource: subwordContext8Model.training.samplesBySource,
+  trainingSamplesByLocale: subwordContext8Model.training.samplesByLocale,
+  trainingSamplesByLocaleAndSource: subwordContext8Model.training.samplesByLocaleAndSource,
+  trainingLanguages: subwordContext8Model.training.languages.length,
+  trainingVariants: subwordContext8Model.training.variants.length,
+  config: subwordContext8Model.config,
+  lossByEpoch: subwordContext8Model.training.lossByEpoch,
+  evaluation: subwordContext8Evaluation.evaluation,
+  calibrationByLanguage: subwordContext8Evaluation.calibrationByLanguage,
+  calibrationByVariant: subwordContext8Evaluation.calibrationByVariant,
+  heldOutByLanguage: subwordContext8Evaluation.heldOutByLanguage,
+  heldOutByVariant: subwordContext8Evaluation.heldOutByVariant,
+  generationChecks: subwordContext8Evaluation.generationChecks,
+  selectedForProduction: false
+};
+const transformerContext8TrainingEvidence = {
+  status: "trained-and-evaluated-experimental-bpe-transformer",
+  modelVersion: transformerContext8Model.version,
+  architecture: transformerContext8Model.architecture,
+  tokenizerVersion: transformerContext8Model.tokenizerVersion,
+  trainingDocuments: transformerContext8Model.training.documents,
+  trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
+  trainingSamples: transformerContext8Model.training.samples,
+  trainingSamplesBySource: transformerContext8Model.training.samplesBySource,
+  trainingSamplesByLocale: transformerContext8Model.training.samplesByLocale,
+  trainingSamplesByLocaleAndSource: transformerContext8Model.training.samplesByLocaleAndSource,
+  trainingLanguages: transformerContext8Model.training.languages.length,
+  trainingVariants: transformerContext8Model.training.variants.length,
+  config: transformerContext8Model.config,
+  lossByEpoch: transformerContext8Model.training.lossByEpoch,
+  evaluation: transformerContext8Evaluation.evaluation,
+  calibrationByLanguage: transformerContext8Evaluation.calibrationByLanguage,
+  calibrationByVariant: transformerContext8Evaluation.calibrationByVariant,
+  heldOutByLanguage: transformerContext8Evaluation.heldOutByLanguage,
+  heldOutByVariant: transformerContext8Evaluation.heldOutByVariant,
+  generationChecks: transformerContext8Evaluation.generationChecks,
+  selectedForProduction: false
+};
+
 const transformerMacroCalibrationByLanguage = subwordMacro(transformerCalibrationByLanguage);
 const transformerMacroCalibrationByVariant = subwordMacro(transformerCalibrationByVariant);
 const subwordMlpMacroCalibrationByLanguage = subwordMacro(subwordCalibrationByLanguage);

@@ -291,6 +291,11 @@ const candidateConfigs = [
     candidateId: "expanded-vocabulary-context-v0.3",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 12, epochs: 2,
     learningRate: 0.03, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+  },
+  {
+    candidateId: "balanced-capacity-context-v0.4",
+    maxVocabulary: 4096, embeddingSize: 12, hiddenSize: 24, contextLength: 16, epochs: 2,
+    learningRate: 0.025, maxSamples: 20000, perDocumentLimit: 128, seed: 30120827
   }
 ];
 const candidateResults = [];

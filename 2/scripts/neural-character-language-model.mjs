@@ -84,8 +84,11 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const chars = codepoints(document.text);
     if (chars.length < 1) continue;
     const locale = document.language + "/" + document.variant;
-    let bucket = buckets.get(locale);
-    if (!bucket) { bucket = []; buckets.set(locale, bucket); }
+    let sourceBuckets = buckets.get(locale);
+    if (!sourceBuckets) { sourceBuckets = new Map(); buckets.set(locale, sourceBuckets); }
+    const sourceId = document.sourceId ?? "unspecified";
+    let bucket = sourceBuckets.get(sourceId);
+    if (!bucket) { bucket = []; sourceBuckets.set(sourceId, bucket); }
     const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
@@ -95,12 +98,30 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([context, target, locale, document.sourceId ?? "unspecified"]);
+      bucket.push([context, target, locale, sourceId]);
     }
   }
-  const locales = [...buckets.keys()].sort();
+  // Interleave sources within each exact locale before applying the locale cap.
+  // This prevents the first, largest source from consuming the entire quota.
+  const localeSamples = new Map();
+  for (const [locale, sourceBuckets] of buckets) {
+    const sources = [...sourceBuckets.keys()].sort();
+    const interleaved = [];
+    for (let cursor = 0; ; cursor += 1) {
+      let added = false;
+      for (const sourceId of sources) {
+        const sample = sourceBuckets.get(sourceId)[cursor];
+        if (!sample) continue;
+        interleaved.push(sample);
+        added = true;
+      }
+      if (!added) break;
+    }
+    localeSamples.set(locale, interleaved);
+  }
+  const locales = [...localeSamples.keys()].sort();
   // Apply a per-locale ceiling even when the global budget is not exhausted.
-  // Otherwise a large corpus silently reintroduces source-volume dominance.
+  // Otherwise a large corpus silently reintroduces language/variant dominance.
   const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
   const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
   const selected = [];
@@ -108,7 +129,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     let added = false;
     for (const locale of locales) {
       if (cursor >= localeQuota) continue;
-      const sample = buckets.get(locale)[cursor];
+      const sample = localeSamples.get(locale)[cursor];
       if (!sample) continue;
       selected.push(sample);
       added = true;

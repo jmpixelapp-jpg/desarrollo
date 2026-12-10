@@ -19,7 +19,7 @@ test("trains a deterministic tiny causal self-attention model and scores held-ou
   const options = { tokenizerMaxVocabulary: 320, tokenizerMaxMergeOperations: 32, dimension: 8, contextLength: 6, epochs: 2, maxSamples: 300, perDocumentLimit: 32, perLocaleSampleLimit: 100, seed: 7 };
   const a = trainTinyCausalTransformer(train, options);
   const b = trainTinyCausalTransformer(train, options);
-  assert.equal(a.architecture, "single-layer-single-head-causal-self-attention-residual-softmax-bpe-byte-fallback");
+  assert.equal(a.architecture, "single-layer-single-head-causal-self-attention-residual-positionwise-tanh-ffn-softmax-bpe-byte-fallback");
   assert.equal(a.tokenizer.training.byteFallbackTokens, 256);
   assert.ok(a.tokenizer.training.observedSources.includes("tatoeba-cc0"));
   assert.ok(a.tokenizer.training.observedSources.includes("wikimedia-wikisource"));
@@ -42,6 +42,9 @@ test("trains a deterministic tiny causal self-attention model and scores held-ou
   const restored = JSON.parse(serializeTinyCausalTransformer(a));
   assert.equal(restored.format, a.format);
   assert.equal(restored.wq.length, 64);
+  assert.equal(restored.wf1.length, 128);
+  assert.equal(restored.wf2.length, 128);
+  assert.ok(restored.wf1.every(Number.isFinite) && restored.wf2.every(Number.isFinite));
   assert.ok(restored.tokenizer.merges.length > 0);
 });
 

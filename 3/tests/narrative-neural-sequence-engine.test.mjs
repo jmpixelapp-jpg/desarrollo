@@ -727,6 +727,7 @@ test("interleaves every task/class stratum and applies bounded hard-example rewe
   const report=model.exportArtifact().training;
   assert.equal(report.samplingStrategy,"task-label-stratified-round-robin");
   assert.equal(report.hardExampleMiningRate,0.6);
+  assert.ok(report.finalTrainingLoss>=0,"La entropía cruzada ponderada debe ser no negativa.");
   assert.ok(report.hardExampleMiningReweightedExamples>=0);
   assert.ok(Math.abs(report.meanHardExampleWeight-1)<1e-9);
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(examples,{

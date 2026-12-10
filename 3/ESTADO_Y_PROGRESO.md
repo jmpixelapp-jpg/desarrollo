@@ -945,3 +945,16 @@ v0.9.2 entrenó con 2.536 ejemplos externos y añadió 234 ventanas externas má
 - El módulo se exporta desde `src/index.ts`. Se añaden cinco pruebas de contrato para memoria entre documentos, persistencia/checksum/idempotencia/CAS, rechazo de evidencia/locale/orden incompatibles y estabilidad de fingerprints cuando cambia el estado agregado del track.
 - PR #673: https://github.com/jmpixelapp-jpg/desarrollo/pull/673. Una regresión adicional detectó y corrigió que el fingerprint de una entrada dependía del estado agregado mutable del track; ahora depende solo de la evidencia y metadatos estables de esa entrada. CI del nuevo HEAD pendiente; hasta su ejecución no se declara validación de integración ni mejora de métricas narrativas.
 - Límite explícito: la identidad, continuidad, orden editorial y anotaciones de conocimiento/memoria siguen siendo datos estructurados de entrada; el puente no infiere personajes ni coreferencia a partir del texto.
+
+
+## 2026-12-10 — validación y entrenamiento reproducible del HEAD con memoria por personaje
+
+- HEAD evaluado: `c2b0613b03129c838837e197f82f49cbf7c80d22`.
+- CI Área 3 #48512650265 (run 8173): type-check, build y **3.079/3.079 pruebas aprobadas**, 0 fallos. Incluye la nueva regresión de estabilidad del fingerprint.
+- Integración DATA-30/COMPRENSIÓN-30 #48512650324 (run 13005): **1.442/1.442** pruebas de Área 2, **3.079/3.079** de Área 3 y **19/19** pruebas reales de integración, todas aprobadas.
+- Entrenamiento DATA-77 #48512650332 (run 1783): **1.940 documentos**, **3.686 train** (3.656 ejemplos originales + 30 ventanas de evidencia), **1.496 calibration**, **10.368 test**, **0 ejemplos externos** en esta ejecución; seed 3012026, 2 épocas y contexto de 96 tokens. El modelo consumió los 3.686 ejemplos de entrenamiento.
+- La evaluación DATA-77 declara 30/30 idiomas y 97/97 tags presentes en los splits originales. Esto es cobertura de ejemplos del proyecto, no validación independiente de competencia en las 97 variantes.
+- Test por tarea con etiquetas débiles (precisión/recall de la clase positiva): character 66,7%/10,5%; memory 14,1%/43,3%; event 14,0%/27,6%; dialogue 12,9%/32,5%; reference 42,0%/37,3%; temporal 14,1%/36,2%; causal 11,2%/49,6%; coherence 20,2%/32,6%. Media macro: precisión 24,38%, recall 33,70%; exactitud agregada 69,64%.
+- Diagnóstico: causalidad y memoria recuperan más positivos que character/event/dialogue, pero la precisión de varias cabezas continúa baja. La exactitud agregada está dominada por la clase negativa y no debe presentarse como comprensión. `goldEvaluation=false`, `productionEligible=false`; los resultados son concordancia con weak labels, no gold humano.
+- Los resultados del entrenamiento externo v0.9.3 rights-reviewed descritos en el PR #670 son una ejecución distinta y se mantienen separados de esta línea base DATA-77 sin ejemplos externos.
+- CI transversal 1→2→3 #48512650304 seguía ejecutándose al registrar esta nota; no se considera aprobado hasta que finalice.

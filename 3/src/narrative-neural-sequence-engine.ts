@@ -44,13 +44,21 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   if (positives === 0 || negatives === 0) return 0.5;
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
-  // Search every decision boundary present in calibration scores. A fixed
-  // 0.01..0.99 grid can miss all positive examples when corrected posteriors
-  // are small (common with rare weak labels), silently selecting an
-  // all-negative classifier despite available positive calibration evidence.
+  const totalWeight = rows.reduce((sum, row) => sum + (row.weight ?? 1), 0);
+  const positivePrior = rows.reduce((sum, row) =>
+    sum + (row.positive ? row.weight ?? 1 : 0), 0) / totalWeight;
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
-  let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  const candidates: Array<{
+    threshold: number;
+    positivePrecision: number;
+    positiveRecall: number;
+    negativeRecall: number;
+    positiveF2: number;
+    macroF1: number;
+    balancedAccuracy: number;
+    fallbackScore: number;
+  }> = [];
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
@@ -61,46 +69,61 @@ export function selectNarrativeNeuralRecallAwareThreshold(
       else if (predicted) fp += weight;
       else tn += weight;
     }
-    const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
-    const recallPositive = tp + fn ? tp / (tp + fn) : 0;
-    const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
-    const recallNegative = tn + fp ? tn / (tn + fp) : 0;
-    const f1Positive = precisionPositive + recallPositive
-      ? 2 * precisionPositive * recallPositive / (precisionPositive + recallPositive) : 0;
-    const f1Negative = precisionNegative + recallNegative
-      ? 2 * precisionNegative * recallNegative / (precisionNegative + recallNegative) : 0;
-    const f2Positive = betaSquared * precisionPositive + recallPositive
-      ? (1 + betaSquared) * precisionPositive * recallPositive /
-        (betaSquared * precisionPositive + recallPositive) : 0;
+    const positivePrecision = tp + fp ? tp / (tp + fp) : 0;
+    const positiveRecall = tp + fn ? tp / (tp + fn) : 0;
+    const negativePrecision = tn + fn ? tn / (tn + fn) : 0;
+    const negativeRecall = tn + fp ? tn / (tn + fp) : 0;
+    const f1Positive = positivePrecision + positiveRecall
+      ? 2 * positivePrecision * positiveRecall / (positivePrecision + positiveRecall) : 0;
+    const f1Negative = negativePrecision + negativeRecall
+      ? 2 * negativePrecision * negativeRecall / (negativePrecision + negativeRecall) : 0;
+    const positiveF2 = betaSquared * positivePrecision + positiveRecall
+      ? (1 + betaSquared) * positivePrecision * positiveRecall /
+        (betaSquared * positivePrecision + positiveRecall) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
-    const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Keep class balance and macro-F1 ahead of the recall-oriented F2
-    // component. F2 breaks ties and nudges recall, but cannot justify flooding
-    // the model with positives when precision collapses to base prevalence.
-    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
-    if (score > bestScore + 1e-12 ||
-        (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          balancedAccuracy > bestBalanced + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && f2Positive > bestF2 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 &&
-          Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
-          Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
-      bestThreshold = threshold;
-      bestScore = score;
-      bestF2 = f2Positive;
-      bestBalanced = balancedAccuracy;
-      bestMacroF1 = macroF1;
-      bestPrecision = precisionPositive;
-    }
+    const balancedAccuracy = (positiveRecall + negativeRecall) / 2;
+    candidates.push({
+      threshold, positivePrecision, positiveRecall, negativeRecall, positiveF2,
+      macroF1, balancedAccuracy,
+      fallbackScore: 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * positiveF2
+    });
   }
-  return bestThreshold;
+
+  // First seek a useful recall/precision trade-off: positive precision must
+  // beat the prevalence-adjusted chance baseline, and specificity must remain
+  // at least 50%. Among feasible boundaries, maximize positive F2 directly.
+  // If calibration cannot satisfy both constraints, retain the conservative
+  // balanced fallback instead of forcing a positive prediction collapse.
+  const feasible = candidates.filter(candidate =>
+    candidate.positivePrecision + 1e-12 >= positivePrior &&
+    candidate.negativeRecall + 1e-12 >= 0.5
+  );
+  const compareWithTolerance = (left: number, right: number): number =>
+    Math.abs(left - right) <= 1e-12 ? 0 : left > right ? -1 : 1;
+  if (feasible.length > 0) {
+    feasible.sort((left, right) =>
+      compareWithTolerance(left.positiveF2, right.positiveF2) ||
+      compareWithTolerance(left.positiveRecall, right.positiveRecall) ||
+      compareWithTolerance(left.balancedAccuracy, right.balancedAccuracy) ||
+      compareWithTolerance(left.macroF1, right.macroF1) ||
+      compareWithTolerance(left.positivePrecision, right.positivePrecision) ||
+      Math.abs(left.threshold - 0.5) - Math.abs(right.threshold - 0.5)
+    );
+    return feasible[0]!.threshold;
+  }
+  // Even when no candidate beats the positive-prior baseline, never let
+  // the fallback collapse into predicting every row as positive. Retain the
+  // same 50% negative-recall floor and optimize the balanced fallback inside it.
+  const conservative = candidates.filter(candidate => candidate.negativeRecall + 1e-12 >= 0.5);
+  const fallback = conservative.length > 0 ? conservative : candidates;
+  fallback.sort((left, right) =>
+    compareWithTolerance(left.fallbackScore, right.fallbackScore) ||
+    compareWithTolerance(left.balancedAccuracy, right.balancedAccuracy) ||
+    compareWithTolerance(left.macroF1, right.macroF1) ||
+    compareWithTolerance(left.positiveF2, right.positiveF2) ||
+    Math.abs(left.threshold - 0.5) - Math.abs(right.threshold - 0.5)
+  );
+  return fallback[0]!.threshold;
 }
 
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;

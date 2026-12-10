@@ -590,8 +590,14 @@ const sameSampleBudgetVerified = commonSampleModels.every(model =>
   model.training.samples === referenceSamples.samples &&
   JSON.stringify(model.training.samplesBySource) === JSON.stringify(referenceSamples.samplesBySource) &&
   JSON.stringify(model.training.samplesByLocale) === JSON.stringify(referenceSamples.samplesByLocale) &&
-  JSON.stringify(model.training.samplesByLocaleAndSource) === JSON.stringify(referenceSamples.samplesByLocaleAndSource)
+  JSON.stringify(model.training.samplesByLocaleAndSource) === JSON.stringify(referenceSamples.samplesByLocaleAndSource) &&
+  JSON.stringify(model.training.samplesByLanguage) === JSON.stringify(referenceSamples.samplesByLanguage)
 );
+const balancedBaseLanguageTraining = Object.keys(referenceSamples.samplesByLanguage ?? {}).length === 30 &&
+  new Set(Object.values(referenceSamples.samplesByLanguage ?? {})).size === 1 &&
+  Object.values(referenceSamples.samplesByLanguage ?? {}).every(count => Number.isSafeInteger(count) && count > 0) &&
+  commonSampleModels.every(model => JSON.stringify(model.training.samplesByLanguage) ===
+    JSON.stringify(referenceSamples.samplesByLanguage));
 const completeLocaleTrainingCoverage = commonSampleModels.every(model =>
   Object.keys(model.training.samplesByLocale).length === 97 &&
   Object.values(model.training.samplesByLocale).every(count => count > 0) &&
@@ -613,6 +619,8 @@ const subwordCandidateSelection = {
   commonTrainingSamples: referenceSamples.samples,
   commonSourceSamples: referenceSamples.samplesBySource,
   commonLocaleSourceSamples: referenceSamples.samplesByLocaleAndSource,
+  samplesByBaseLanguage: referenceSamples.samplesByLanguage,
+  equalSamplesPerBaseLanguage: balancedBaseLanguageTraining,
   sameSampleBudgetVerified,
   completeLocaleTrainingCoverage,
   gates: {
@@ -649,7 +657,7 @@ const subwordCandidateSelection = {
   selectedCandidateCalibrationScore: selectedBpeCandidateResult.calibrationScore,
   selectedForProduction: false
 };
-if (!sameSampleBudgetVerified || !completeLocaleTrainingCoverage ||
+if (!sameSampleBudgetVerified || !balancedBaseLanguageTraining || !completeLocaleTrainingCoverage ||
     bpeCandidateResults.length !== 4 ||
     bpeCandidateResults.some(item =>
       !Number.isFinite(item.calibrationScore) ||

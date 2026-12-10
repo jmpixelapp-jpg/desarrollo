@@ -139,7 +139,7 @@ test("hierarchical shrinkage softens the multi-variant language penalty", () => 
   const softContribution = soft.map((weight, index) => weight * counts[index]);
   const baselineContribution = baseline.map((weight, index) => weight * counts[index]);
   assert.ok(strictContribution[0] + strictContribution[1] - strictContribution[2] < 1e-9);
-  assert.ok(Math.abs((softContribution[0] + softContribution[1]) / softContribution[2] - Math.pow(2, 0.9)) < 1e-9);
+  assert.ok(Math.abs((softContribution[0] + softContribution[1]) / softContribution[2] - Math.pow(2, 0.75)) < 1e-9);
   assert.ok(Math.abs(baselineContribution[0] + baselineContribution[1] - 2 * baselineContribution[2]) < 1e-9);
   assert.ok(soft[0] > strict[0] && soft[0] < baseline[0]);
   assert.ok(soft.every(value => Number.isFinite(value) && value > 0));

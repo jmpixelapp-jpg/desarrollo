@@ -19,15 +19,15 @@ export interface NarrativeNeuralCalibrationMetrics {
 export interface NarrativeNeuralCalibrationScore {
   readonly macroTaskPositiveF2: number;
   readonly macroTaskPositiveRecall: number;
-  /** Mean positive recall on the four historically weakest narrative heads. */
+  /** Mean positive recall on the five lowest-support/lowest-recall narrative heads. */
   readonly macroRareTaskPositiveRecall?: number;
-  /** Mean positive precision on character, memory, causal and coherence. */
+  /** Mean positive precision on character, memory, event, causal and coherence. */
   readonly macroRareTaskPositivePrecision?: number;
-  /** Mean positive F1 on character, memory, causal and coherence. */
+  /** Mean positive F1 on character, memory, event, causal and coherence. */
   readonly macroRareTaskPositiveF1?: number;
-  /** Lowest positive F1 among character, memory, causal and coherence. */
+  /** Lowest positive F1 among character, memory, event, causal and coherence. */
   readonly minimumRareTaskPositiveF1?: number;
-  /** Lowest positive recall among character, memory, causal and coherence. */
+  /** Lowest positive recall among character, memory, event, causal and coherence. */
   readonly minimumRareTaskPositiveRecall?: number;
   readonly macroTaskBalancedAccuracy: number;
   readonly macroTaskBalancedF1: number;
@@ -43,8 +43,8 @@ export interface NarrativeNeuralCalibrationScore {
 
 /**
  * Select checkpoints by class-balanced performance, not raw accuracy.
- * First maximize the minimum positive recall across character, memory, causal
- * and coherence, so no rare head is abandoned. Then maximize their mean recall
+ * First maximize the minimum positive F1 and recall across character, memory, event,
+ * causal and coherence, so no weak head is abandoned. Then maximize their mean recall
  * before optimizing positive-class F2 and balanced-performance safeguards.
  */
 export function scoreNarrativeNeuralCalibration(
@@ -100,7 +100,7 @@ export function scoreNarrativeNeuralCalibration(
     macroF1Sum += item.macroF1;
     positiveF2Sum += positiveF2;
     positiveRecallSum += positiveRecall;
-    if (task === "character" || task === "memory" || task === "causal" || task === "coherence") {
+    if (task === "character" || task === "memory" || task === "event" || task === "causal" || task === "coherence") {
       rarePositiveRecallSum += positiveRecall;
       rarePositivePrecisionSum += positivePrecision;
       const positiveF1 = positivePrecision + positiveRecall === 0 ? 0 :
@@ -114,9 +114,9 @@ export function scoreNarrativeNeuralCalibration(
   return Object.freeze({
     macroTaskPositiveF2: positiveF2Sum / taskCount,
     macroTaskPositiveRecall: positiveRecallSum / taskCount,
-    macroRareTaskPositiveRecall: rarePositiveRecallSum / 4,
-    macroRareTaskPositivePrecision: rarePositivePrecisionSum / 4,
-    macroRareTaskPositiveF1: rarePositiveF1Sum / 4,
+    macroRareTaskPositiveRecall: rarePositiveRecallSum / 5,
+    macroRareTaskPositivePrecision: rarePositivePrecisionSum / 5,
+    macroRareTaskPositiveF1: rarePositiveF1Sum / 5,
     minimumRareTaskPositiveF1: Math.min(...rareTaskPositiveF1s),
     minimumRareTaskPositiveRecall: Math.min(...rareTaskPositiveRecalls),
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,

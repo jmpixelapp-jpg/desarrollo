@@ -334,10 +334,31 @@ const transformerSampledSources = new Set(Object.keys(subwordTransformer.trainin
 if (tatoebaDocuments.length > 0 && !transformerSampledSources.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó muestras a los gradientes del Transformer subléxico.");
 }
-for (const sourceId of new Set(externalDocuments.map(item => item.sourceId))) {
+const externalGradientCoverageBySource = {};
+for (const sourceId of new Set([
+  ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+  ...externalDocuments.map(item => item.sourceId)
+])) {
   if (!transformerSampledSources.has(sourceId)) {
     throw new Error("La fuente externa " + sourceId + " fue admitida pero no aportó muestras a los gradientes del Transformer subléxico.");
   }
+  const sourceRows = trainingDocuments.filter(item => item.sourceId === sourceId);
+  const expectedLocales = [...new Set(sourceRows.map(item => item.language + "/" + item.variant))].sort();
+  const sampledLocales = expectedLocales.filter(locale =>
+    (subwordTransformer.training.samplesByLocaleAndSource[locale + "|" + sourceId] ?? 0) > 0 &&
+    (subwordTransformer.training.documentsByLocaleAndSource[locale + "|" + sourceId] ?? 0) > 0
+  );
+  const missingLocales = expectedLocales.filter(locale => !sampledLocales.includes(locale));
+  if (missingLocales.length > 0) {
+    throw new Error("La fuente externa " + sourceId + " no aportó gradientes en locales admitidos: " + missingLocales.join(", "));
+  }
+  externalGradientCoverageBySource[sourceId] = {
+    expectedLocales: expectedLocales.length,
+    sampledLocales: sampledLocales.length,
+    complete: sampledLocales.length === expectedLocales.length,
+    documentsWithGradientSamples: subwordTransformer.training.sourceDocuments[sourceId] ?? 0,
+    gradientSamples: subwordTransformer.training.sourceSamples[sourceId] ?? 0
+  };
 }
 const transformerCalibration = evaluateTinyCausalTransformer(subwordTransformer, calibrationDocuments, {
   maxSamples: 100000, perDocumentLimit: 64
@@ -393,6 +414,7 @@ const subwordTransformerReport = {
     documentsByLocaleAndSource: subwordTransformer.training.documentsByLocaleAndSource,
     samplesBySource: subwordTransformer.training.sourceSamples,
     documentsBySource: subwordTransformer.training.sourceDocuments,
+    externalGradientCoverageBySource,
     lossByEpoch: subwordTransformer.training.lossByEpoch,
     samplingStrategy: subwordTransformer.training.samplingStrategy,
     dimension: subwordTransformer.dimension,

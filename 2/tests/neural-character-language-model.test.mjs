@@ -5,7 +5,9 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  buildNeuralCharacterVocabulary,
+  makeNeuralCharacterSamples
 } from "../scripts/neural-character-language-model.mjs";
 import {
   trainMultilingualByteBpeTokenizer,

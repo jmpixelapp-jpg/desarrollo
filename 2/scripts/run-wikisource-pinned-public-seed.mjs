@@ -181,6 +181,7 @@ export function expectedLanguageCounts(manifest) {
 export async function runWikisourcePinnedPublicSeed({
   manifestPath = DEFAULT_MANIFEST,
   reportPath = DEFAULT_REPORT,
+  outputRoot = resolve(HERE, "../.private-training-corpus"),
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
@@ -220,6 +221,7 @@ export async function runWikisourcePinnedPublicSeed({
   const report = await prepareImpl({
     manifestPath,
     datasetVersion: manifest.datasetVersion,
+    outputRoot,
     minCodePoints: 120,
     delayMs: 0,
     maxPages: manifest.pages.length,
@@ -246,7 +248,7 @@ export async function runWikisourcePinnedPublicSeed({
     report,
     metadataSummary,
     expectedByLanguage,
-    privateTextPath: resolve(".private-training-corpus/wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
+    privateTextPath: resolve(outputRoot, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
   };
 }
 

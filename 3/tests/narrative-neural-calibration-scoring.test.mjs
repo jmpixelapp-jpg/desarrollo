@@ -68,6 +68,18 @@ test("uses balanced accuracy, macro-F1, macro accuracy and micro accuracy as det
   assert.ok(compareNarrativeNeuralCalibrationScores(microHigher, highBalanced) > 0);
 });
 
+test("prevents recall-only collapse by prioritizing minimum rare-head positive F1", () => {
+  const recallOnly = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.45), 0.45, Array(8).fill(0.9), Array(8).fill(0.2)
+  ));
+  const balanced = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.65), 0.65, Array(8).fill(0.65), Array(8).fill(0.65)
+  ));
+  assert.ok(recallOnly.macroTaskPositiveRecall > balanced.macroTaskPositiveRecall);
+  assert.ok(balanced.minimumRareTaskPositiveF1 > recallOnly.minimumRareTaskPositiveF1);
+  assert.ok(compareNarrativeNeuralCalibrationScores(balanced, recallOnly) > 0);
+});
+
 test("uses rare-head positive precision as a tie-breaker after protecting rare-head recall", () => {
   const lowPrecision = scoreNarrativeNeuralCalibration(metrics(
     Array(8).fill(0.7), 0.7, Array(8).fill(0.6), Array(8).fill(0.25)
@@ -106,7 +118,7 @@ test("prioritizes positive-class F2 and recall over raw accuracy when selecting 
   assert.ok(compareNarrativeNeuralCalibrationScores(positiveRecovery, highAccuracyCollapsed) > 0);
 });
 
-test("selects higher positive F2 before balanced-F1 tie-breakers when recall is the bottleneck", () => {
+test("balances rare-head positive precision and recall before optimizing recall alone", () => {
   const recallFocused = scoreNarrativeNeuralCalibration(metrics(
     Array(8).fill(0.62), 0.62, Array(8).fill(0.61), Array(8).fill(0.54)
   ));
@@ -123,7 +135,8 @@ test("selects higher positive F2 before balanced-F1 tie-breakers when recall is 
   ));
   assert.ok(highRecall.macroTaskPositiveF2 > highPrecision.macroTaskPositiveF2);
   assert.ok(highPrecision.macroTaskBalancedF1 > highRecall.macroTaskBalancedF1);
-  assert.ok(compareNarrativeNeuralCalibrationScores(highRecall, highPrecision) > 0);
+  assert.ok(highPrecision.macroRareTaskPositiveF1 > highRecall.macroRareTaskPositiveF1);
+  assert.ok(compareNarrativeNeuralCalibrationScores(highPrecision, highRecall) > 0);
 });
 
 

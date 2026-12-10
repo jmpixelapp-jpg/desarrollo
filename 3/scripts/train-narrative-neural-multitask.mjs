@@ -155,16 +155,15 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // labels across both DATA-77 and admitted external examples, and frees compute.
 // Allocate the full bounded BPTT budget evenly across every candidate profile,
 // retaining the full 96-token context where the shared budget allows it.
+// Spend the fixed BPTT budget on fewer, meaningfully trained candidates.
+// The previous six-way sweep often gave the external 30-language run only one
+// epoch per candidate, while selecting a weak 0.5 weighting/no-mining profile.
+// These three candidates all train every head with mining enabled and stronger
+// minority-class loss, leaving more epochs per candidate for the same budget.
 const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5-no-mining",classLossWeightExponent:0.5,hardExampleMining:false},
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-1.25",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:1.25,memory:1.25,causal:1.25,coherence:1.25}},
-  {name:"memory-causal-coherence-1.5",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{memory:1.5,causal:1.5,coherence:1.5}},
-  {name:"memory-causal-focused-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{memory:2.0,causal:1.5}},
-  {name:"positive-recovery-all-heads-1.5",classLossWeightExponent:1.5}
+  {name:"balanced-minority-1.0",classLossWeightExponent:1.0},
+  {name:"positive-recovery-all-heads-1.5",classLossWeightExponent:1.5},
+  {name:"positive-recovery-all-heads-2.0",classLossWeightExponent:2.0}
 ];
 const maxTotalEpochsAtFullContext=Math.floor(
   NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS /

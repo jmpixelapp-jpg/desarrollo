@@ -128,7 +128,8 @@ const trackKey = (domain: string, itemId: string, timelineId: string): string =>
 const entryFingerprint = (entry: NarrativeKnowledgeEvolutionEntry, track: NarrativeKnowledgeEvolutionTrack): string => sha256(JSON.stringify({
   trackStatus: track.status,
   entryId: entry.entryId, domain: entry.domain, continuityGroupId: entry.continuityGroupId,
-  scopedCharacterId: entry.scopedCharacterId, itemId: entry.itemId, timelineId: entry.timelineId,
+  scopedCharacterId: entry.scopedCharacterId, sourceCharacterId: entry.sourceCharacterId,
+  sourceId: entry.sourceId ?? null, itemId: entry.itemId, timelineId: entry.timelineId,
   documentId: entry.documentId, revision: entry.revision, documentOrder: entry.documentOrder,
   chronologyOrder: entry.chronologyOrder, eventKind: entry.eventKind,
   epistemicOrOriginKind: entry.epistemicOrOriginKind, sourceStatus: entry.sourceStatus,
@@ -176,7 +177,11 @@ function validateSnapshotShape(state: NarrativeNeuralCharacterMemorySnapshot): v
           !safeId(track.latestDocumentId) || !Number.isSafeInteger(track.latestRevision) ||
           !Number.isSafeInteger(track.latestDocumentOrder) || !Number.isSafeInteger(track.latestChronologyOrder) ||
           !safeId(track.latestEventKind) || !safeId(track.latestEpistemicOrOriginKind) ||
-          !Array.isArray(track.sourceCharacterIds) || !track.latestEvidence ||
+          !Array.isArray(track.sourceCharacterIds) || track.sourceCharacterIds.some(id => !safeId(id)) ||
+          !track.latestEvidence || !safeId(track.latestEvidence.documentId) ||
+          !Number.isSafeInteger(track.latestEvidence.revision) ||
+          !Number.isSafeInteger(track.latestEvidence.start) || !Number.isSafeInteger(track.latestEvidence.end) ||
+          track.latestEvidence.start < 0 || track.latestEvidence.end <= track.latestEvidence.start ||
           !/^[a-f0-9]{64}$/u.test(track.latestEvidence.excerptSha256)) {
         fail("track de conocimiento/memoria inválido.");
       }
@@ -248,8 +253,10 @@ export function advanceNarrativeNeuralCharacterMemory(
 ): Readonly<{ state: NarrativeNeuralCharacterMemorySnapshot; diagnostics: NarrativeNeuralCharacterMemoryDiagnostics }> {
   const report = input?.report;
   if (!report || report.version !== "0.1.0" || !safeId(report.projectId) ||
-      !Array.isArray(report.tracks) || !Array.isArray(input.snapshots) ||
-      !input.localeByDocument || typeof input.localeByDocument !== "object") {
+      !Array.isArray(report.tracks) || !report.counts ||
+      !Number.isSafeInteger(report.counts.entries) || !Number.isSafeInteger(report.counts.tracks) ||
+      !Array.isArray(input.snapshots) || !input.localeByDocument ||
+      typeof input.localeByDocument !== "object") {
     fail("se requieren informe de evolución, snapshots y locales por documento.");
   }
   const modelVersion = model.exportArtifact().version;

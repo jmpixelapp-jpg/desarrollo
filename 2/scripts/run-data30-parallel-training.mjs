@@ -31,6 +31,13 @@ export function createParallelTaskPlan(datasetVersion) {
       steps: [
         ["scripts/prepare-external-training-corpus.mjs", "--mode", "download-tatoeba-cc0", "--dataset-version", datasetVersion]
       ]
+    },
+    {
+      id: "wikisource-neural-subword",
+      steps: [
+        ["scripts/run-wikisource-pinned-public-seed.mjs", "--report", ".private-training-corpus/wikisource-report.json"],
+        ["scripts/train-wikisource-neural-subword-seed.mjs"]
+      ]
     }
   ];
 }

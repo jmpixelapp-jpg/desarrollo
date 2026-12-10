@@ -143,7 +143,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
 /** Public shared vocabulary builder used by both the reference LM and the tiny Transformer. */
 export function buildNeuralCharacterVocabulary(documents, maximum = 512) {
   validateDocuments(documents);
-  assert(Number.isSafeInteger(maximum) && maximum >= 32 && maximum <= 4096, "maximum fuera de rango.");
+  assert(Number.isSafeInteger(maximum) && maximum >= 32 && maximum <= 8192, "maximum fuera de rango.");
   return buildVocabulary(documents, maximum);
 }
 
@@ -261,7 +261,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     seed: options.seed ?? 30120826,
     contextLength: options.contextLength ?? 8
   };
-  assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 4096, "maxVocabulary fuera de rango.");
+  assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 8192, "maxVocabulary fuera de rango.");
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 64, "embeddingSize fuera de rango.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 128, "hiddenSize fuera de rango.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 10, "epochs fuera de rango.");

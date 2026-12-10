@@ -1,3 +1,11 @@
+## 2026-12-10 — DATA-30: métrica BPE normalizada por punto de código Unicode
+
+- Se añadió al evaluador del Transformer una NLL estimada por punto de código Unicode. Cada pérdida BPE muestreada se pondera por la fracción de secuencia que representa y se divide por los puntos de código del documento; el informe conserva también CE/PPL por token para no ocultar la unidad original.
+- La métrica queda desglosada por idioma y variante y se incluye una comparación de referencia character-level vs BPE en la macro de variantes. Se etiqueta como estimación estratificada cuando el límite por documento no evalúa todos los tokens; no autoriza por sí sola seleccionar el modelo.
+- Pruebas ampliadas para comprobar finitud, positividad y presencia de la métrica normalizada. Cambios solo en `2/`.
+- CI del nuevo head `b70d07f4cb9db6570159761aa873595e56751ffb`: smoke, integración Área 2→3, contrato transversal y entrenamiento DATA-77 iniciados; resultados pendientes al registrar esta entrada.
+- Sigue pendiente la validación de entrenamiento real del Transformer con Tatoeba CC0 + Wikisource: el smoke actual no aporta evidencia de gradientes de esas fuentes. No declarar entrenamiento externo hasta ver `samplesBySource` de una ejecución que use los paquetes aprobados.
+
 ## 2026-12-10 — DATA-30: primer entrenamiento BPE-Transformer y CI aprobada
 
 - Smoke [48453378887](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378887): success. El candidato BPE-Transformer entrenó 7.995 muestras de los 457 documentos originales DATA-77; 30 idiomas/97 tags; vocabulario 2.048, 256 merges y 256 byte tokens; dos épocas; pérdida train 7,0698 → 6,4234.

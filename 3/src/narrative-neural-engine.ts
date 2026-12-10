@@ -58,6 +58,8 @@ export interface NarrativeNeuralConfig {
   readonly epochs?: number;
   readonly learningRate?: number;
   readonly seed?: number;
+  /** Equalizes task and class contribution to shared-encoder gradients. */
+  readonly balanceTaskAndClassLoss?: boolean;
 }
 
 export interface NarrativeNeuralPrediction {
@@ -77,6 +79,7 @@ export interface NarrativeNeuralTrainingReport {
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
+  readonly lossWeighting: "equal-task-equal-class-v1" | "unweighted-v1";
   readonly trainingAccuracy: number;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -103,6 +106,17 @@ export interface NarrativeNeuralEvaluationMetrics {
   /** Correct / accepted; zero when no example was accepted. */
   readonly selectiveAccuracy: number;
   readonly abstentionRate: number;
+  /** Per-class counts and metrics; includes predictions even when abstained. */
+  readonly byLabel: Readonly<Record<string, Readonly<{
+    support: number;
+    predicted: number;
+    truePositive: number;
+    precision: number;
+    recall: number;
+    f1: number;
+  }>>>;
+  /** Macro-F1 over labels present in the evaluation support. */
+  readonly macroF1: number;
 }
 
 export interface NarrativeNeuralEvaluationOptions {
@@ -239,23 +253,44 @@ interface MutableEvaluationMetrics {
   accepted: number;
   abstained: number;
   acceptedCorrect: number;
+  labels: Record<string, { support: number; predicted: number; truePositive: number }>;
 }
 
 function createMutableEvaluationMetrics(): MutableEvaluationMetrics {
-  return { examples: 0, correct: 0, accepted: 0, abstained: 0, acceptedCorrect: 0 };
+  return { examples: 0, correct: 0, accepted: 0, abstained: 0, acceptedCorrect: 0, labels: {} };
 }
 
-function updateEvaluationMetrics(metrics: MutableEvaluationMetrics, matched: boolean, abstained: boolean): void {
+function updateEvaluationMetrics(metrics: MutableEvaluationMetrics, expectedLabel: string,
+  predictedLabel: string, abstained: boolean): void {
   metrics.examples += 1;
-  if (matched) metrics.correct += 1;
+  const expected = metrics.labels[expectedLabel] ?? { support: 0, predicted: 0, truePositive: 0 };
+  expected.support += 1;
+  if (expectedLabel === predictedLabel) expected.truePositive += 1;
+  metrics.labels[expectedLabel] = expected;
+  if (predictedLabel !== expectedLabel) {
+    const predicted = metrics.labels[predictedLabel] ?? { support: 0, predicted: 0, truePositive: 0 };
+    metrics.labels[predictedLabel] = predicted;
+  }
+  metrics.labels[predictedLabel]!.predicted += 1;
+  if (expectedLabel === predictedLabel) metrics.correct += 1;
   if (abstained) metrics.abstained += 1;
   else {
     metrics.accepted += 1;
-    if (matched) metrics.acceptedCorrect += 1;
+    if (expectedLabel === predictedLabel) metrics.acceptedCorrect += 1;
   }
 }
 
 function freezeEvaluationMetrics(metrics: MutableEvaluationMetrics): NarrativeNeuralEvaluationMetrics {
+  const byLabel = Object.fromEntries(Object.entries(metrics.labels).sort(([a], [b]) => a.localeCompare(b))
+    .map(([label, counts]) => {
+      const precision = counts.predicted > 0 ? counts.truePositive / counts.predicted : 0;
+      const recall = counts.support > 0 ? counts.truePositive / counts.support : 0;
+      const f1 = precision + recall > 0 ? 2 * precision * recall / (precision + recall) : 0;
+      return [label, Object.freeze({ ...counts, precision, recall, f1 })];
+    }));
+  const macroF1 = Object.values(byLabel).length
+    ? Object.values(byLabel).reduce((sum, value) => sum + value.f1, 0) / Object.values(byLabel).length
+    : 0;
   return Object.freeze({
     examples: metrics.examples,
     correct: metrics.correct,
@@ -265,7 +300,9 @@ function freezeEvaluationMetrics(metrics: MutableEvaluationMetrics): NarrativeNe
     acceptedCorrect: metrics.acceptedCorrect,
     coverage: metrics.examples > 0 ? metrics.accepted / metrics.examples : 0,
     selectiveAccuracy: metrics.accepted > 0 ? metrics.acceptedCorrect / metrics.accepted : 0,
-    abstentionRate: metrics.examples > 0 ? metrics.abstained / metrics.examples : 0
+    abstentionRate: metrics.examples > 0 ? metrics.abstained / metrics.examples : 0,
+    byLabel: Object.freeze(byLabel),
+    macroF1
   });
 }
 
@@ -352,6 +389,24 @@ export class NarrativeNeuralEngine {
     }
     for (const [task, labels] of taskLabels) invariant(labels.size >= 2,
       "La tarea " + task + " requiere al menos dos clases para aprender.");
+    const balanceTaskAndClassLoss = config.balanceTaskAndClassLoss !== false;
+    const taskExampleCounts = new Map<string, number>();
+    const classCounts = new Map<string, number>();
+    for (const example of examples) {
+      taskExampleCounts.set(example.task, (taskExampleCounts.get(example.task) ?? 0) + 1);
+      const key = example.task + ":" + example.label;
+      classCounts.set(key, (classCounts.get(key) ?? 0) + 1);
+    }
+    const taskCount = taskExampleCounts.size;
+    const classCountByTask = new Map<string, number>();
+    for (const [task, labels] of taskLabels) classCountByTask.set(task, labels.size);
+    const sampleWeights = examples.map(example => {
+      if (!balanceTaskAndClassLoss) return 1;
+      const taskSupport = taskExampleCounts.get(example.task)!;
+      const classesInTask = classCountByTask.get(example.task)!;
+      const classSupport = classCounts.get(example.task + ":" + example.label)!;
+      return examples.length / (taskCount * taskSupport * classesInTask * classSupport);
+    });
     const rng = randomGenerator(seed);
     const encoderWeights = Array.from({ length: hiddenSize }, () =>
       Array.from({ length: inputSize }, () => (rng() * 2 - 1) * Math.sqrt(2 / inputSize)));
@@ -380,8 +435,10 @@ export class NarrativeNeuralEngine {
           row.reduce((sum, value, i) => sum + value * hidden[i]!, head.outputBias[index]!));
         const probabilities = softmax(logits);
         const target = head.labels.indexOf(example.label);
-        loss -= Math.log(Math.max(probabilities[target]!, 1e-12));
-        const outputDelta = probabilities.map((value, index) => value - (index === target ? 1 : 0));
+        const sampleWeight = sampleWeights[sampleIndex]!;
+        loss -= sampleWeight * Math.log(Math.max(probabilities[target]!, 1e-12));
+        const outputDelta = probabilities.map((value, index) =>
+          (value - (index === target ? 1 : 0)) * sampleWeight);
         const hiddenDelta = new Array<number>(hiddenSize).fill(0);
         for (let out = 0; out < head.labels.length; out += 1) {
           for (let h = 0; h < hiddenSize; h += 1) {
@@ -425,6 +482,7 @@ export class NarrativeNeuralEngine {
     const report: NarrativeNeuralTrainingReport = {
       architecture: NARRATIVE_NEURAL_ARCHITECTURE, modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION,
       examplesSeen: examples.length, taskCounts, labelCounts, epochs, finalTrainingLoss: finalLoss,
+      lossWeighting: balanceTaskAndClassLoss ? "equal-task-equal-class-v1" : "unweighted-v1",
       trainingAccuracy: correct / examples.length,
       languages: [...new Set(examples.map(item => item.language))].sort(),
       variants: [...new Set(examples.map(item => item.variant))].sort(),
@@ -481,9 +539,9 @@ export class NarrativeNeuralEngine {
     const overall = createMutableEvaluationMetrics();
 
     const update = (target: Record<string, MutableEvaluationMetrics>, key: string,
-      matched: boolean, abstained: boolean) => {
+      expectedLabel: string, predictedLabel: string, abstained: boolean) => {
       const metrics = target[key] ?? createMutableEvaluationMetrics();
-      updateEvaluationMetrics(metrics, matched, abstained);
+      updateEvaluationMetrics(metrics, expectedLabel, predictedLabel, abstained);
       target[key] = metrics;
     };
 
@@ -498,13 +556,13 @@ export class NarrativeNeuralEngine {
 
       const prediction = this.predict(example.task, example.text, threshold);
       const matched = prediction.label === example.label;
-      updateEvaluationMetrics(overall, matched, prediction.abstained);
-      update(byTask, example.task, matched, prediction.abstained);
-      update(byLanguage, example.language, matched, prediction.abstained);
-      update(byVariant, example.variant, matched, prediction.abstained);
-      update(byLanguageVariant, example.language + "/" + example.variant, matched, prediction.abstained);
+      updateEvaluationMetrics(overall, example.label, prediction.label, prediction.abstained);
+      update(byTask, example.task, example.label, prediction.label, prediction.abstained);
+      update(byLanguage, example.language, example.label, prediction.label, prediction.abstained);
+      update(byVariant, example.variant, example.label, prediction.label, prediction.abstained);
+      update(byLanguageVariant, example.language + "/" + example.variant, example.label, prediction.label, prediction.abstained);
       update(byTaskLanguageVariant, JSON.stringify([example.task, example.language, example.variant]),
-        matched, prediction.abstained);
+        example.label, prediction.label, prediction.abstained);
     }
 
     return deepFreeze({

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { selectNarrativeNeuralRecallAwareThreshold, NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS } from "../dist/narrative-neural-sequence-engine.js";
 import assert from "node:assert/strict";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
@@ -705,4 +706,22 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   const calibrated=model.calibrateDecisionThresholds(calibration,reference);
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+});
+
+
+test("uses the declared 35/25/40 threshold objective and breaks score ties toward positive recall",()=>{
+  assert.deepEqual(NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS,{
+    macroF1:0.35,balancedAccuracy:0.25,positiveF2:0.40
+  });
+  // One weak positive and four negatives share the same low score. The old
+  // 55/35/10 objective chose the all-negative boundary (0.5); the declared
+  // F2-oriented objective must not silently keep that zero-recall decision.
+  const threshold=selectNarrativeNeuralRecallAwareThreshold([
+    {probability:0.05,positive:false},
+    {probability:0.05,positive:false},
+    {probability:0.05,positive:false},
+    {probability:0.05,positive:false},
+    {probability:0.05,positive:true}
+  ]);
+  assert.equal(threshold,0.05);
 });

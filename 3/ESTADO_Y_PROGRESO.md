@@ -818,3 +818,24 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-09 — robustez del validador human-gold ante evidencia malformada
+
+- Se corrigió `validateEvidence` para que un elemento `null`/no objeto dentro del array de spans produzca `EVIDENCE_SPAN_INVALID` en lugar de lanzar una excepción al leer offsets.
+- Se añadió regresión que verifica que la validación no arroja y rechaza el paquete malformado.
+- Commits: `2e6060c` (validador), `3fac0f9` (prueba).
+- Estado de CI de estos dos commits: pendiente de ejecución/confirmación; no se declara aún typecheck ni suite aprobados.
+- Alcance: endurece el intake de anotaciones humanas; no crea anotaciones, no acredita revisores ni cambia el estado de gold humano disponible.
+
+
+## 2026-12-09 — cobertura gold estricta y resultados de entrenamiento externo
+
+- Se añadió `assessNarrativeHumanGoldLocaleCoverage`: exige positivos y negativos para cada una de las ocho tareas en cada pareja exacta de las 97 variantes; cobertura global por tarea ya no puede ocultar una variante ausente.
+- `train-narrative-neural-multitask.mjs` integra el gate y publica `humanGoldLocaleCoverage`; `goldEvaluation` solo puede ser true con 97/97 parejas completas.
+- Nuevas pruebas: cobertura completa, falta de positivo en una sola variante y rechazo de locale fuera del catálogo.
+- Commits: `4685222` (módulo), `a48a1da` (tests), `93bcf39` (integración), `b794bb6` (informe de resultados y limitaciones).
+- Evidencia externa previa: workflow `48302227664` terminó success; Tatoeba CC0-1.0 (86.954 registros, 20 idiomas) y Wikisource (35 fragmentos, 33 obras, 30 idiomas; transcripciones CC BY-SA 3.0/4.0) se usaron en entrenamiento autoregresivo privado. El modelo propio de caracteres 0.3.0 evaluó 5.000 muestras: perplexity 51,98 y exactitud de siguiente carácter 19,8%; experimental, no producción.
+- La RNN narrativa se entrenó con DATA-77 y ocho cabezas, pero las etiquetas débiles dieron recall positivo macro 46,44% y precisión positiva macro 21,58% en test. No acredita comprensión; el paquete externo débil se excluyó de clasificación semántica (0 etiquetas externas seleccionadas).
+- Gold humano: no recibido; `goldEvaluation=false`. Elegibilidad de producción: false.
+- CI de los cambios de esta tanda: pendiente de resultado final al registrar esta nota.

@@ -193,3 +193,33 @@ test("calibrates available sparse memory positives without consuming the five tr
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
 });
+
+
+test("expands weak-label memory and causal cues for underrepresented European and Asian forms",()=>{
+ const memory=[
+  "Zij herinnerde zich de belofte en vergat haar niet.",
+  "Han huskede løftet og glemte det aldrig.",
+  "Han husket løftet og glemte det aldri.",
+  "Ea și-a amintit promisiunea și nu a uitat-o.",
+  "Pamiętał obietnicę i nigdy jej nie zapomniał.",
+  "Erinnerte sich an das Versprechen und vergaß es nicht.",
+  "彼女は約束を覚えていた。",
+  "그는 약속을 기억했다.",
+  "उसे वादा याद आया और वह नहीं भूला।",
+  "তিনি প্রতিশ্রুতিটি মনে রেখেছিলেন।"
+ ];
+ for(const text of memory)assert.equal(hasNarrativeWeakSignal("memory",text),true,text);
+ const causal=[
+  "Omdat het regende, bleven ze thuis.",
+  "Fordi det regnede, blev de hjemme.",
+  "Fordi det regnet, ble de hjemme.",
+  "Ea a rămas acasă deoarece ploua.",
+  "W rezultacie zmienili plan.",
+  "Deshalb kehrten sie um.",
+  "そのため、彼女は戻った。",
+  "그래서 그들은 머물렀다.",
+  "फलस्वरूप वे लौट आए।",
+  "نتیجتاً وہ گھر رہے۔"
+ ];
+ for(const text of causal)assert.equal(hasNarrativeWeakSignal("causal",text),true,text);
+});

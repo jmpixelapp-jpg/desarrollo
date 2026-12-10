@@ -60,6 +60,23 @@ test("recognizes explicit causal verbs in addition to connective phrases", () =>
   }
 });
 
+test("recognizes causal mechanisms expressed as verbs across supported languages", () => {
+  for (const text of [
+    "The alarm triggered a rapid evacuation.",
+    "The new evidence forced the judge to reconsider.",
+    "La noticia desencadenó una discusión.",
+    "El ruido hizo que todos despertaran.",
+    "A descoberta fez com que mudassem de rota.",
+    "La panne a déclenché une alerte.",
+    "Der Fehler löste eine Warnung aus.",
+    "La paura costrinse il gruppo a fuggire.",
+    "Сильный ветер заставил их вернуться.",
+    "Рішення спричинило затримку."
+  ]) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+});
+
 test("recognizes non-Latin narrative cues without ASCII word-boundary failures", () => {
   assert.equal(hasNarrativeWeakSignal("reference", "她把钥匙交给他。"), true);
   assert.equal(hasNarrativeWeakSignal("memory", "他记得那封信。"), true);

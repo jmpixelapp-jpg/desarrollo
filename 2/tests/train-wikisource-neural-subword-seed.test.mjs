@@ -4,6 +4,10 @@ import { createHash } from "node:crypto";
 import {
   validateWikisourceTrainingInputs, trainWikisourceNeuralSubwordSeed
 } from "../scripts/train-wikisource-neural-subword-seed.mjs";
+import {
+  trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText,
+  decodeMultilingualSubwordTokens
+} from "../scripts/multilingual-subword-tokenizer.mjs";
 
 const languages = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const manifest = {
@@ -87,4 +91,16 @@ test("trains the experimental causal subword Transformer without claiming held-o
   assert.equal(result.report.evaluation.heldOutEvaluation, false);
   assert.equal(result.report.comprehensionClaim, false);
   assert.equal(result.report.productionEligible, false);
+});
+
+
+test("tokenizer replaces long sequences without argument-spread stack overflow and remains lossless", () => {
+  const text = "ab".repeat(100_000);
+  const tokenizer = trainMultilingualSubwordTokenizer(
+    [{ text, language: "en", variant: "en" }],
+    { maxVocabulary: 300, maxMergeOperations: 1, minPairFrequency: 2 }
+  );
+  const encoded = encodeMultilingualSubwordText(tokenizer, text, { addSpecialTokens: false });
+  assert.equal(decodeMultilingualSubwordTokens(tokenizer, encoded), text);
+  assert.equal(tokenizer.merges.length, 1);
 });

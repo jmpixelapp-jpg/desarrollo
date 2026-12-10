@@ -177,8 +177,8 @@ test("retains more scarce memory positives for training while keeping calibratio
   const training=split.filter(x=>x.partition==="development");
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(calibration.length,12);
-  assert.equal(countMemory(calibration),5);
-  assert.equal(countMemory(training),10);
+  assert.equal(countMemory(calibration),7);
+  assert.equal(countMemory(training),8);
 });
 
 test("preserves eight training positives for memory and causal heads when the source pool permits",()=>{

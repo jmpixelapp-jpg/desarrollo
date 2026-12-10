@@ -2,7 +2,7 @@
 
 **Fecha de registro:** 2026-12-10  
 **Área:** exclusivamente `2/` — DATA-30  
-**Estado:** adquisiciones MASSIVE/Tatoeba verificadas; balance estricto comparado; balance suavizado en nueva ejecución.
+**Estado:** adquisiciones MASSIVE/Tatoeba verificadas; balance estricto y suavizado 0,25 comparados con baseline; exponente 0,10 en validación automatizada.
 
 ## 1. MASSIVE 1.1 — adquisición y entrenamiento neuronal real
 
@@ -58,9 +58,28 @@ peso bruto = 1 / (conteo_del_locale × variantes_observadas_del_idioma ^ 0,25)
 
 Se mantiene la normalización a media 1. La opción estricta usa exponente 1; `inverse-sqrt` continúa disponible como baseline. La nueva ejecución [Actions 48592269899](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48592269899) debe aportar métricas antes de aceptar el cambio como mejor que el baseline.
 
+### Resultado del balance suavizado 0,25
+
+Ejecución completada: [Actions 48592269899](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48592269899).
+
+Con los mismos 333.906 ejemplos de entrenamiento, splits, semilla, arquitectura y evaluación:
+
+| Métrica | inverse-sqrt | hierarchical-shrinkage 0,25 |
+|---|---:|---:|
+| Validación accuracy | 42,5751 % | 42,9075 % |
+| Validación macro-F1 | 39,0490 % | 39,4880 % |
+| Validación cross-entropy | 2,21938 | 2,20986 |
+| Test accuracy | 43,4385 % | 43,5452 % |
+| Test macro-F1 | 39,3017 % | 39,4245 % |
+| Test cross-entropy | 2,18724 | 2,18102 |
+
+El resultado global de 0,25 supera modestamente al baseline en las tres métricas de test y en validación. La mejora de macro-F1 de test es +0,1228 puntos porcentuales; no debe exagerarse. Por idioma base, subió el macro-F1 en 17 de 28 idiomas y cayó en 11. Chino sigue siendo el retroceso mayor: -0,02338 de macro-F1 y -0,02421 de accuracy frente al baseline. El balance estricto había caído -0,08666 de macro-F1 chino. No se ha usado el test para seleccionar hiperparámetros.
+
+Por esta razón, 0,25 queda como experimento reproducible y evidencia positiva de mejora global moderada, no como solución universal. El exponente 0,10 se introduce para la siguiente comparación, que debe decidirse por validación, con test reservado para informar generalización.
+
 ## Límites y próximos pasos
 
-1. Adoptar el balance suavizado solo si mejora macro-F1/macro cross-entropy y no introduce regresiones inaceptables por idioma.
+1. Comparar el exponente 0,10 contra baseline y 0,25 mediante validación; inspeccionar especialmente chino y los idiomas con bajo volumen. Conservar 0,25 como referencia experimental hasta cerrar esa comparación.
 2. Aumentar el volumen de las lenguas débiles usando fuentes públicas sin credenciales y con licencia revisada por obra; no depender de Common Voice MDC porque el flujo privado exige una clave.
 3. Mantener separación entre clasificación de intenciones, perfiles de superficie lingüística y modelo autoregresivo/subword. Ninguna de estas métricas, por sí sola, acredita comprensión semántica o narrativa.
 4. Medir presencia y volumen por cada uno de los 97 tags; no inferir variantes a partir de un tag base.

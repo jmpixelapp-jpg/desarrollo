@@ -112,14 +112,12 @@ const packageRows = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
   externalExample("train-" + task + "-a-3", task, "class-a", "train", 1, "second"),
   externalExample("train-" + task + "-b-2", task, "class-b", "train", 0, "second"),
   externalExample("train-" + task + "-b-3", task, "class-b", "train", 1, "second"),
-  externalExample("cal-" + task + "-a-0", task, "class-a", "calibration", 0),
-  externalExample("cal-" + task + "-a-1", task, "class-a", "calibration", 1),
-  externalExample("cal-" + task + "-b-0", task, "class-b", "calibration", 0),
-  externalExample("cal-" + task + "-b-1", task, "class-b", "calibration", 1),
-  externalExample("test-" + task + "-a-0", task, "class-a", "test", 0),
-  externalExample("test-" + task + "-a-1", task, "class-a", "test", 1),
-  externalExample("test-" + task + "-b-0", task, "class-b", "test", 0),
-  externalExample("test-" + task + "-b-1", task, "class-b", "test", 1)
+  ...["calibration", "test"].flatMap(split => ["class-a", "class-b"].flatMap(label => [
+    externalExample(split.slice(0, 3) + "-" + task + "-" + label.slice(-1) + "-0", task, label, split, 0),
+    externalExample(split.slice(0, 3) + "-" + task + "-" + label.slice(-1) + "-1", task, label, split, 1),
+    externalExample(split.slice(0, 3) + "-" + task + "-" + label.slice(-1) + "-2", task, label, split, 0, "second"),
+    externalExample(split.slice(0, 3) + "-" + task + "-" + label.slice(-1) + "-3", task, label, split, 1, "second")
+  ]))
 ]);
 
 test("trains and evaluates the recurrent model from a rights-verified external package", () => {
@@ -127,14 +125,14 @@ test("trains and evaluates the recurrent model from a rights-verified external p
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 2, seed: 301207
   });
   assert.equal(result.report.examples.train, 64);
-  assert.equal(result.report.examples.calibration, 32);
-  assert.equal(result.report.examples.test, 32);
+  assert.equal(result.report.examples.calibration, 64);
+  assert.equal(result.report.examples.test, 64);
   assert.equal(result.report.sourceCount, 1);
   assert.equal(result.report.productionEligible, false);
   assert.equal(result.report.labelQuality, "external-weak-or-source-annotation-not-project-gold");
   assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 64);
-  assert.equal(result.report.calibration.examples, 32);
-  assert.equal(result.report.evaluation.examples, 32);
+  assert.equal(result.report.calibration.examples, 64);
+  assert.equal(result.report.evaluation.examples, 64);
   assert.equal(result.report.privacy.rawTextWritten, false);
   assert.doesNotMatch(JSON.stringify(result.report), /Fixture externo no publicable/u);
 });
@@ -149,8 +147,8 @@ test("rejects train/test contamination by narrative work", () => {
     ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
   }));
   const trainingStory = contaminated.find(row => row.id === "train-character-a-0");
-  const testStoryA = contaminated.find(row => row.id === "test-character-a-0");
-  const testStoryB = contaminated.find(row => row.id === "test-character-b-0");
+  const testStoryA = contaminated.find(row => row.id === "tes-character-a-0");
+  const testStoryB = contaminated.find(row => row.id === "tes-character-b-0");
   testStoryA.provenance.workId = trainingStory.provenance.workId;
   testStoryA.continuity.continuityId = trainingStory.continuity.continuityId;
   testStoryA.continuity.sequenceIndex = 8;
@@ -174,7 +172,7 @@ test("rejects calibration/test work overlap before fitting or scoring",()=>{
     ...row,provenance:{...row.provenance},continuity:{...row.continuity}
   }));
   const calibrationStory=contaminated.find(row=>row.id==="cal-character-a-0");
-  const testStory=contaminated.find(row=>row.id==="test-character-a-0");
+  const testStory=contaminated.find(row=>row.id==="tes-character-a-0");
   calibrationStory.provenance.workId=testStory.provenance.workId;
   calibrationStory.continuity.continuityId=testStory.continuity.continuityId;
   calibrationStory.continuity.sequenceIndex=8;
@@ -231,4 +229,19 @@ test("requires each training class to span multiple works and every evaluation s
     row.provenance.split==="test"&&row.task==="causal"&&row.label==="class-b"
   ));
   assert.throws(()=>trainNarrativeSequenceFromExternalPackage(missingHoldoutClass),/no cubre exactamente las clases de causal/u);
+});
+
+test("requires each calibration and test class to span two independent narrative works", () => {
+  for (const split of ["calibration", "test"]) {
+    const oneWorkPerClass = packageRows.filter(row => !(
+      row.provenance.split === split && row.provenance.workId.endsWith("-second") &&
+      row.task === "causal" && row.label === "class-b"
+    ));
+    assert.throws(
+      () => trainNarrativeSequenceFromExternalPackage(oneWorkPerClass, {
+        tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301210
+      }),
+      new RegExp("clase class-b de causal requiere al menos 2 obras independientes en " + split, "u")
+    );
+  }
 });

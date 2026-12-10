@@ -130,3 +130,26 @@ test("rejects an evaluation work that was already used for training",()=>{
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
 });
+
+test("round-trips a serialized relation checkpoint and rejects corrupted weights",()=>{
+  const trained=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:3,seed:20261210
+  });
+  const artifact=trained.exportArtifact();
+  const restored=NarrativeNeuralRelationPairEngine.fromArtifact(JSON.parse(JSON.stringify(artifact)));
+  const before=trained.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
+  const after=restored.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
+  assert.deepEqual(after,before);
+  const corrupted=JSON.parse(JSON.stringify(artifact));
+  corrupted.inputWeights[0].pop();
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(corrupted),/Pesos del encoder/u);
+});
+test("rejects relation checkpoints with forged locale coverage or inconsistent work counts",()=>{
+  const artifact=NarrativeNeuralRelationPairEngine.train(trainingRows(),{epochs:1,seed:20261211}).exportArtifact();
+  const badLocale=JSON.parse(JSON.stringify(artifact));
+  badLocale.languageVariants=["es/es-XX"];
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(badLocale),/idiomas\/variantes/u);
+  const badCount=JSON.parse(JSON.stringify(artifact));
+  badCount.trainingWorkCount+=1;
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(badCount),/Procedencia de entrenamiento/u);
+});

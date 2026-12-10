@@ -28,7 +28,7 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
     readonly attributionRequired: boolean;
     readonly attributionText?: string;
   };
-  readonly variantReview?: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly method: string; readonly evidenceUrl: string; readonly languageTag?: string; readonly confidence?: string; readonly evidenceReference?: string };
+  readonly variantReview?: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly method: string; readonly evidenceUrl: string; readonly languageTag?: string; readonly confidence?: string; readonly evidenceReference?: string; readonly reviewBasis?: string };
   readonly annotationProvenance: {
     readonly status: "weak" | "source-annotation";
     readonly method: string;

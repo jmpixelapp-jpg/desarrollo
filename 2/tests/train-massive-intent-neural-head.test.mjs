@@ -111,7 +111,7 @@ test("hierarchical balancing rejects unknown locales and invalid counts", () => 
 
 test("hierarchical locale balancing is the default for real MASSIVE training", () => {
   assert.equal(DEFAULT_LOCALE_WEIGHTING, "hierarchical-shrinkage");
-  assert.equal(DEFAULT_LOCALE_VARIANT_EXPONENT, 0.10);
+  assert.equal(DEFAULT_LOCALE_VARIANT_EXPONENT, 0.25);
   const locales = ["ar-SA", "bn-BD", "zh-CN", "zh-TW", "da-DK", "de-DE", "el-GR", "en-US",
     "es-ES", "fa-IR", "fr-FR", "he-IL", "hi-IN", "id-ID", "it-IT", "ja-JP",
     "ko-KR", "nb-NO", "nl-NL", "pl-PL", "pt-PT", "ro-RO", "ru-RU", "sv-SE",

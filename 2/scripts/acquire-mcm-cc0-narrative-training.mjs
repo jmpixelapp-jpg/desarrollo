@@ -115,7 +115,8 @@ export function buildMcmNarrativeInput(manifest, sourceContents, licenseText, re
         typeof work.sourcePath !== "string" || !work.sourcePath.startsWith("books/en-CA/") ||
         !/^[0-9a-f]{40}$/u.test(work.sourceBlobSha1 ?? "") ||
         !/^https:\/\//u.test(work.authorDeathEvidenceUrl ?? "") ||
-        !/^https:\/\//u.test(work.sourceUrl ?? "")) {
+        !/^https:\/\//u.test(work.sourceUrl ?? "") ||
+        typeof work.variantReviewBasis !== "string" || work.variantReviewBasis.length < 80 || work.variantReviewBasis.length > 4000) {
       fail("identidad, derechos o variante de obra inválidos.");
     }
     seenWorkIds.add(work.workId);
@@ -176,7 +177,8 @@ export function buildMcmNarrativeInput(manifest, sourceContents, licenseText, re
         method: "assistant-ai-locale-evidence-review", evidenceUrl: sourceUrl,
         languageTag: work.variant, confidence: "high",
         evidenceReference: "El frontmatter del archivo exacto fijado en " + sourceUrl +
-          " declara literalmente language: " + work.variant + "; no se infiere la variante por ubicación, autor o nacionalidad."
+          " declara literalmente language: " + work.variant + " y documenta la edición de origen " + work.sourceUrl + ".",
+        reviewBasis: work.variantReviewBasis
       };
       records.push({
         sourceRecordId, sourceId: manifest.datasetId + "-en-ca", title: work.title, creator: work.author,

@@ -37,3 +37,37 @@ test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global
   assert.equal(model.training.samplingStrategy, "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2");
   assert.equal(model.training.perLocaleSampleLimit, 12);
 });
+
+
+test("DATA-30 informa pérdida, perplejidad y precisión por idioma y variante exacta", async () => {
+  const { evaluateNeuralCharacterLanguageModel } = await import("../scripts/neural-character-language-model.mjs");
+  const training = [
+    ...Array.from({ length: 30 }, () => ({
+      text: "the river remembers every quiet journey",
+      language: "en", variant: "en-US", split: "train", sampleLimit: 2
+    })),
+    ...Array.from({ length: 30 }, () => ({
+      text: "la rivière garde chaque voyage tranquille",
+      language: "fr", variant: "fr-FR", split: "train", sampleLimit: 2
+    }))
+  ];
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 96, embeddingSize: 4, hiddenSize: 8, contextLength: 4,
+    epochs: 1, maxSamples: 120, perDocumentLimit: 2, perLocaleSampleLimit: 60, seed: 144
+  });
+  const evaluation = [
+    { text: "the river remembers this journey", language: "en", variant: "en-US" },
+    { text: "la rivière garde ce voyage", language: "fr", variant: "fr-FR" }
+  ];
+  const metrics = evaluateNeuralCharacterLanguageModel(model, evaluation, { maxSamples: 200 });
+  assert.deepEqual(Object.keys(metrics.byLocale), ["en/en-US", "fr/fr-FR"]);
+  assert.deepEqual(Object.keys(metrics.byLanguage), ["en", "fr"]);
+  for (const result of [...Object.values(metrics.byLocale), ...Object.values(metrics.byLanguage)]) {
+    assert.ok(result.samples > 0);
+    assert.ok(Number.isFinite(result.crossEntropy) && result.crossEntropy >= 0);
+    assert.ok(Number.isFinite(result.perplexity) && result.perplexity >= 1);
+    assert.ok(result.nextCharacterAccuracy >= 0 && result.nextCharacterAccuracy <= 1);
+  }
+  assert.equal(metrics.macroByLanguage.languages, 2);
+  assert.ok(Number.isFinite(metrics.macroByLanguage.crossEntropy));
+});

@@ -93,3 +93,19 @@ test("byte-BPE training quotas balance project and external sources within each 
   assert.ok(original > 0 && external > 0);
   assert.ok(Math.abs(original - external) <= 1);
 });
+
+test("caps long UTF-8 documents with distributed windows instead of rejecting them", () => {
+  const tokenizer = trainMultilingualByteBpeTokenizer([
+    {
+      text: "漢字かな交じり文。".repeat(1200),
+      language: "ja", variant: "ja-JP", sourceId: "wikimedia-wikisource"
+    }
+  ], {
+    maxMerges: 8, maxBytesPerLocale: 1024, maxBytesPerDocument: 256
+  });
+  assert.equal(tokenizer.training.documents, 1);
+  assert.equal(tokenizer.training.truncatedDocuments, 1);
+  assert.ok(tokenizer.training.sequences >= 1);
+  assert.ok(tokenizer.training.totalBytes <= 256);
+  assert.ok(tokenizer.training.bytesByLocale["ja/ja-JP"] <= 1024);
+});

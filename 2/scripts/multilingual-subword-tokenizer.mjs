@@ -202,7 +202,12 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       languageBalancedScore: best[1].score };
     merges.push(merge);
     tokenText[merged] = (tokenText[merge.left] ?? "") + (tokenText[merge.right] ?? "");
-    for (const sequence of sequences) {
+    // Replace the sequence by reference instead of spreading a potentially
+    // multi-million-token array into splice(). Large real-world documents can
+    // exceed the JavaScript argument limit and crash training with
+    // "Maximum call stack size exceeded".
+    for (let sequenceIndex = 0; sequenceIndex < sequences.length; sequenceIndex += 1) {
+      const sequence = sequences[sequenceIndex];
       const updated = [];
       for (let index = 0; index < sequence.length; index += 1) {
         if (index + 1 < sequence.length && sequence[index] === merge.left && sequence[index + 1] === merge.right) {
@@ -210,7 +215,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
           index += 1;
         } else updated.push(sequence[index]);
       }
-      sequence.splice(0, sequence.length, ...updated);
+      sequences[sequenceIndex] = updated;
     }
   }
 

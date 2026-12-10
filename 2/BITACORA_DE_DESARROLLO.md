@@ -1,3 +1,10 @@
+## 2026-12-10 — DATA-30: límite temprano de construcción de muestras
+
+- El generador de muestras del LM de caracteres y del Transformer ahora deja de construir muestras de un locale al alcanzar su cuota; antes generaba todas las muestras del corpus y descartaba la mayoría después. Con Tatoeba y Wikisource esto reducía memoria y trabajo innecesario.
+- Se conserva el round-robin por fuente y documento, y la selección final continúa limitada por el presupuesto global y por locale.
+- Se ajustaron los fixtures de prueba para respetar el mínimo de 100 muestras requerido por el modelo, sin relajar las aserciones de procedencia ni de límite Tatoeba.
+- La CI del head actual debe validar las optimizaciones y las pruebas antes de considerarlas terminadas.
+
 ## 2026-12-10 — DATA-30: corrección paralela del muestreador del LM de referencia
 
 - Se aplicó la misma corrección de diversidad documental al LM autoregresivo de caracteres: round-robin por locale, fuente y documento, no solo por índice de muestra. Evita que un fragmento largo de Wikisource consuma la cuota antes de que participen otras obras.

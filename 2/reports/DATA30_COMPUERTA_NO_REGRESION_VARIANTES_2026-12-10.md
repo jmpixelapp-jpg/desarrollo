@@ -25,4 +25,12 @@ El informe incluye la compuerta y las métricas de calibración por variante de 
 
 ## Estado
 
-La modificación quedó en el commit `6e415e3fde35844f2d422801a91dca02e687b333`. La nueva ejecución de smoke training y la ejecución completa con corpus externos están en curso/cola; solo se considerará validada cuando terminen correctamente.
+La modificación quedó en el commit `6e415e3fde35844f2d422801a91dca02e687b333`. La ejecución smoke terminó correctamente en [run 48447380154](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48447380154).
+
+## Resultado de la compuerta
+
+En calibración, el candidato contexto 12 / vocabulario 4096 empeoró más de 0,02 en 29/97 variantes (29,9%) y tuvo una regresión máxima de 0,3066; por tanto, quedó **no elegible**. La referencia v0.2 se conservó automáticamente. Esta decisión respeta el criterio de no sacrificar variantes minoritarias por el promedio global.
+
+La comparación en test, realizada solo después de la selección, mostró que el candidato no elegible tenía menor cross-entropy global (4,40252 frente a 4,41637) y mayor precisión (15,42% frente a 12,28%), pero ese promedio no compensa las regresiones por variante. El test no se usó para seleccionar.
+
+Se añadió un tercer candidato conservador, `long-context-conservative-v0.4` (vocabulario 2048, contexto 12, tasa 0,02), para aislar el efecto de contexto largo sin ampliar simultáneamente el vocabulario. Su validación está pendiente.

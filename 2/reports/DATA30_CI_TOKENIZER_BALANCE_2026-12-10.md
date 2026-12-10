@@ -25,7 +25,13 @@ Se añadió una prueba que comprueba igualdad de presupuesto entre idiomas y rep
 - El pipeline externo Tatoeba CC0 + Wikisource se lanzó en el run `48447896896`.
 - La integración general de carpeta 2 se lanzó en el run `48447916122`.
 
-Los runs anteriores estaban en ejecución/cola al redactar este recibo. No se declara resuelta la regresión hasta consultar sus conclusiones.
+Resultados confirmados posteriormente:
+
+- Smoke DATA-77 del commit `d2f24de`: éxito; 30/30 generaciones y cobertura de evaluación 30 idiomas/97 variantes.
+- Integración de carpeta 2/3 del commit `3fd3214`: éxito; 3.060 pruebas de carpeta 2, 1.435 pruebas de tokenizer y 19 pruebas de integración, todas con 0 fallos.
+- La prueba nueva de muestreo jerárquico por idioma/variante pasó.
+- La adquisición pública MASSIVE 1.1 completó correctamente la descarga y preparación de 29 locales/28 idiomas; el entrenamiento auxiliar estaba en curso al actualizar este informe.
+- El entrenamiento externo Tatoeba/Wikisource sigue en cola; no se cuenta como completado en esta ejecución.
 
 ## Restricciones y próximos pasos
 

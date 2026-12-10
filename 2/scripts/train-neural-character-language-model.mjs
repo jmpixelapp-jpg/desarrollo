@@ -617,7 +617,9 @@ const report = {
     crossEntropy: evaluation.crossEntropy,
     perplexity: evaluation.perplexity,
     nextCharacterAccuracy: evaluation.nextCharacterAccuracy,
-    unknownTargets: evaluation.unknownTargets
+    unknownTargets: evaluation.unknownTargets,
+    targetUtf8Bytes: evaluation.targetUtf8Bytes,
+    bitsPerByte: evaluation.bitsPerByte
   },
   evaluationByLanguage,
   evaluationByVariant,

@@ -23,7 +23,7 @@ export function createParallelTaskPlan(datasetVersion) {
       id: "massive-neural",
       steps: [
         ["scripts/acquire-massive-1.1-auxiliary.mjs"],
-        ["scripts/train-massive-intent-neural-head.mjs", "--locale-weighting=hierarchical"]
+        ["scripts/train-massive-intent-neural-head.mjs", "--locale-weighting=hierarchical-shrinkage", "--locale-variant-exponent=0.25"]
       ]
     },
     {

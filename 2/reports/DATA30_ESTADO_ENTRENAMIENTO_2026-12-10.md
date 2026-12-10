@@ -169,3 +169,10 @@ Se amplió el límite del vocabulario de caracteres a 8.192 (incluidos tres toke
 El smoke `48509448129` pasó con el límite de 8.192, pero el informe mostró que el vocabulario real contenía solo 1.629 unidades (1.626 caracteres observados más tres tokens reservados). Las métricas y la cobertura china permanecieron idénticas: 602/1.412 caracteres únicos (42,63 %). Por tanto, el límite superior no era el cuello de botella: faltan ejemplos de esos caracteres en el corpus de entrenamiento original. Se revirtió el límite a 4.096 para evitar ampliar coste de cómputo sin beneficio y se mantiene la prueba de capacidad 4.096.
 
 La corrección prioritaria es aportar más texto externo train-only en chino y otras escrituras de baja cobertura, y verificar la contribución real por fuente y locale. No se debe intentar resolver una carencia de datos aumentando el tamaño del vocabulario vacío.
+
+
+## Confirmación final del límite de vocabulario y estado de CI
+
+El smoke `48509902822` volvió a pasar tras revertir el experimento de 8.192. Se confirmó el tamaño real del vocabulario: 1.629 unidades. La evaluación retenida permaneció en CE 4,2438, perplejidad 69,67 y exactitud 16,18 % sobre 5.000 objetivos. Esto confirma que aumentar el límite de 4.096 a 8.192 no cambia el vocabulario efectivo ni la cobertura de chino; el problema es la escasez de caracteres observados en el particionado train original, no el límite de capacidad. Se conserva el límite 4.096.
+
+El último smoke de la rama mantiene `externalTrainingExamples: 0`. La ejecución real con Tatoeba/Wikisource sigue siendo la referencia histórica `48464778005`; debe repetirse con los cambios nuevos en el workflow de `main`. El workflow externo no se activa en esta rama y el PR #672 permanece draft. No se han cambiado archivos fuera de `2/` ni se ha integrado el PR.

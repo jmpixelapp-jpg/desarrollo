@@ -7,6 +7,50 @@ function hex(value) { return Array.from(value).map(char => char.codePointAt(0).t
 function pairKey(left, right) { return left + "\u0001" + right; }
 function invariant(condition, message) { if (!condition) throw new TypeError(message); }
 
+
+/**
+ * Select a deterministic, language-balanced tokenizer training sample.
+ * Each base language receives the same maximum budget; exact variants are
+ * visited round-robin so a language with many locale tags cannot dominate.
+ */
+export function selectBalancedTokenizerDocuments(documents, options = {}) {
+  invariant(Array.isArray(documents), "Se requiere una lista de documentos.");
+  const maxPerLanguage = options.maxPerLanguage ?? 48;
+  invariant(Number.isSafeInteger(maxPerLanguage) && maxPerLanguage > 0 && maxPerLanguage <= 4096,
+    "maxPerLanguage debe estar entre 1 y 4096.");
+  const byLanguage = new Map();
+  for (const document of documents) {
+    invariant(document && typeof document.text === "string" &&
+      typeof document.language === "string" && typeof document.variant === "string",
+    "Cada documento debe incluir texto, idioma base y variante.");
+    if (!byLanguage.has(document.language)) byLanguage.set(document.language, new Map());
+    const variants = byLanguage.get(document.language);
+    if (!variants.has(document.variant)) variants.set(document.variant, []);
+    variants.get(document.variant).push(document);
+  }
+  const selected = [];
+  for (const language of [...byLanguage.keys()].sort()) {
+    const variants = [...byLanguage.get(language).entries()]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([, rows]) => rows);
+    const cursors = variants.map(() => 0);
+    let remaining = Math.min(maxPerLanguage, variants.reduce((sum, rows) => sum + rows.length, 0));
+    while (remaining > 0) {
+      let progressed = false;
+      for (let index = 0; index < variants.length && remaining > 0; index += 1) {
+        const cursor = cursors[index];
+        if (cursor >= variants[index].length) continue;
+        selected.push(variants[index][cursor]);
+        cursors[index] += 1;
+        remaining -= 1;
+        progressed = true;
+      }
+      if (!progressed) break;
+    }
+  }
+  return selected;
+}
+
 function byteSymbols(value) {
   return [...new TextEncoder().encode(value)].map(byte => "b:" + byte.toString(16).padStart(2, "0"));
 }
@@ -31,13 +75,73 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     "minPairFrequency debe ser al menos 2.");
 
   const charCounts = new Map();
-  for (const document of documents) for (const character of codepoints(document.text)) {
-    charCounts.set(character, (charCounts.get(character) ?? 0) + 1);
+  const charCountsByLanguage = new Map();
+  for (const document of documents) {
+    const language = document.language || "und";
+    if (!charCountsByLanguage.has(language)) charCountsByLanguage.set(language, new Map());
+    const languageCounts = charCountsByLanguage.get(language);
+    for (const character of codepoints(document.text)) {
+      charCounts.set(character, (charCounts.get(character) ?? 0) + 1);
+      languageCounts.set(character, (languageCounts.get(character) ?? 0) + 1);
+    }
+  }
+  // Each base language contributes one normalized vote to character ranking.
+  // Raw token frequency otherwise lets a few long/high-volume languages
+  // monopolize the shared alphabet and pushes low-resource scripts to bytes.
+  const characterScores = new Map();
+  for (const languageCounts of charCountsByLanguage.values()) {
+    const total = [...languageCounts.values()].reduce((sum, count) => sum + count, 0);
+    for (const [character, count] of languageCounts) {
+      characterScores.set(character, (characterScores.get(character) ?? 0) + count / Math.max(1, total));
+    }
   }
   const fixedCount = 3 + 256;
-  const charBudget = Math.max(0, maxVocabulary - fixedCount);
-  const selectedCharacters = [...charCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, charBudget).map(([character]) => character);
+  // Reserve explicit capacity for merges; otherwise a corpus with more unique
+  // code points than the vocabulary budget silently leaves zero room for BPE.
+  const mergeCapacity = Math.min(maxMergeOperations, Math.max(0, maxVocabulary - fixedCount - 1));
+  const charBudget = Math.max(0, maxVocabulary - fixedCount - mergeCapacity);
+  const rankedCharacters = [...charCounts.keys()].sort((a, b) =>
+    (characterScores.get(b) ?? 0) - (characterScores.get(a) ?? 0) || a.localeCompare(b));
+  const scriptGroup = character => {
+    const point = character.codePointAt(0);
+    if ((point >= 0x0041 && point <= 0x024f) || (point >= 0x1e00 && point <= 0x1eff)) return "latin";
+    if ((point >= 0x3400 && point <= 0x9fff) || (point >= 0xf900 && point <= 0xfaff) ||
+        (point >= 0x20000 && point <= 0x2fa1f)) return "han";
+    if ((point >= 0x3040 && point <= 0x30ff) || (point >= 0x31f0 && point <= 0x31ff) ||
+        (point >= 0xff65 && point <= 0xff9f)) return "kana";
+    if ((point >= 0x1100 && point <= 0x11ff) || (point >= 0x3130 && point <= 0x318f) ||
+        (point >= 0xac00 && point <= 0xd7af)) return "hangul";
+    if (point <= 0x0040 || (point >= 0x2000 && point <= 0x206f) ||
+        (point >= 0x3000 && point <= 0x303f)) return "common-inherited";
+    return "other-script";
+  };
+  const scriptShares = {
+    han: 0.16, kana: 0.06, hangul: 0.10,
+    "other-script": 0.30, latin: 0.28, "common-inherited": 0.10
+  };
+  const allocationOrder = ["han", "kana", "hangul", "other-script", "latin", "common-inherited"];
+  const scriptGroups = new Map(allocationOrder.map(group => [group, []]));
+  for (const character of rankedCharacters) scriptGroups.get(scriptGroup(character)).push(character);
+  const quotas = Object.fromEntries(Object.entries(scriptShares).map(([group, share]) =>
+    [group, Math.floor(charBudget * share)]));
+  let unallocated = charBudget - Object.values(quotas).reduce((sum, quota) => sum + quota, 0);
+  for (const group of allocationOrder) {
+    if (unallocated <= 0) break;
+    quotas[group] += 1;
+    unallocated -= 1;
+  }
+  const selectedCharacterSet = new Set();
+  for (const group of allocationOrder) {
+    for (const character of scriptGroups.get(group).slice(0, quotas[group])) selectedCharacterSet.add(character);
+  }
+  for (const character of rankedCharacters) {
+    if (selectedCharacterSet.size >= charBudget) break;
+    selectedCharacterSet.add(character);
+  }
+  const selectedByScript = Object.fromEntries(allocationOrder.map(group =>
+    [group, [...selectedCharacterSet].filter(character => scriptGroup(character) === group).length]));
+  const selectedCharacters = [...selectedCharacterSet].sort((a, b) =>
+    (characterScores.get(b) ?? 0) - (characterScores.get(a) ?? 0) || a.localeCompare(b));
   const charTokens = new Map(selectedCharacters.map(character => [character, "c:" + hex(character)]));
   const sequences = documents.map(document => codepoints(document.text).map(character =>
     charTokens.get(character) ?? byteSymbols(character)).flat());
@@ -46,21 +150,38 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
   let nextMergeIndex = 0;
 
   while (merges.length < maxMergeOperations && 3 + 256 + selectedCharacters.length + merges.length < maxVocabulary) {
-    const counts = new Map();
-    for (const sequence of sequences) for (let index = 0; index + 1 < sequence.length; index += 1) {
-      const left = sequence[index], right = sequence[index + 1];
-      if (!left.startsWith("c:") && !left.startsWith("m:")) continue;
-      if (!right.startsWith("c:") && !right.startsWith("m:")) continue;
-      const key = pairKey(left, right);
-      const item = counts.get(key);
-      if (item) item.count += 1;
-      else counts.set(key, { left, right, count: 1 });
+    const countsByLanguage = new Map();
+    for (let documentIndex = 0; documentIndex < sequences.length; documentIndex += 1) {
+      const language = documents[documentIndex].language || "und";
+      if (!countsByLanguage.has(language)) countsByLanguage.set(language, new Map());
+      const counts = countsByLanguage.get(language);
+      const sequence = sequences[documentIndex];
+      for (let index = 0; index + 1 < sequence.length; index += 1) {
+        const left = sequence[index], right = sequence[index + 1];
+        if (!left.startsWith("c:") && !left.startsWith("m:")) continue;
+        if (!right.startsWith("c:") && !right.startsWith("m:")) continue;
+        const key = pairKey(left, right);
+        const item = counts.get(key);
+        if (item) item.count += 1;
+        else counts.set(key, { left, right, count: 1 });
+      }
     }
-    const best = [...counts.entries()].sort((a, b) =>
-      b[1].count - a[1].count || a[0].localeCompare(b[0]))[0];
+    const aggregate = new Map();
+    for (const counts of countsByLanguage.values()) {
+      const total = [...counts.values()].reduce((sum, item) => sum + item.count, 0);
+      for (const [key, item] of counts) {
+        const current = aggregate.get(key) ?? { left: item.left, right: item.right, count: 0, score: 0 };
+        current.count += item.count;
+        current.score += item.count / Math.max(1, total);
+        aggregate.set(key, current);
+      }
+    }
+    const best = [...aggregate.entries()].sort((a, b) =>
+      b[1].score - a[1].score || b[1].count - a[1].count || a[0].localeCompare(b[0]))[0];
     if (!best || best[1].count < minPairFrequency) break;
     const merged = "m:" + String(nextMergeIndex++).padStart(6, "0");
-    const merge = { left: best[1].left, right: best[1].right, token: merged, frequency: best[1].count };
+    const merge = { left: best[1].left, right: best[1].right, token: merged, frequency: best[1].count,
+      languageBalancedScore: best[1].score };
     merges.push(merge);
     tokenText[merged] = (tokenText[merge.left] ?? "") + (tokenText[merge.right] ?? "");
     for (const sequence of sequences) {
@@ -81,7 +202,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     ...merges.map(item => item.token)];
   return {
     format: "data30-multilingual-character-bpe-byte-fallback",
-    version: "0.1.0-experimental",
+    version: "0.3.0-experimental",
     vocabulary,
     merges,
     tokenText,
@@ -92,6 +213,10 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       byteFallbackTokens: 256,
       mergeOperations: merges.length,
       maxVocabulary,
+      mergeCapacity,
+      balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3",
+      characterAllocationByScript: selectedByScript,
+      characterAllocationShares: scriptShares,
       observedLanguages: [...new Set(documents.map(item => item.language).filter(Boolean))].sort(),
       observedVariants: [...new Set(documents.map(item => item.variant).filter(Boolean))].sort()
     }

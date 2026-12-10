@@ -17,9 +17,9 @@ export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 export const NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS = Object.freeze({
-  macroF1: 0.35,
-  balancedAccuracy: 0.25,
-  positiveF2: 0.40
+  macroF1: 0.15,
+  balancedAccuracy: 0.15,
+  positiveF2: 0.70
 } as const);
 
 export interface NarrativeNeuralThresholdCalibrationRow {

@@ -127,13 +127,18 @@ function trainOne(model, sample, rate) {
 }
 function makeSubwordSamples(documents, tokenizer, config) {
   const buckets = new Map();
-  for (const doc of documents) {
+  for (let documentIndex = 0; documentIndex < documents.length; documentIndex++) {
+    const doc = documents[documentIndex];
     const locale = doc.language + "/" + doc.variant;
     if (!buckets.has(locale)) buckets.set(locale, new Map());
     const sources = buckets.get(locale), source = doc.sourceId ?? "unspecified";
     if (!sources.has(source)) sources.set(source, []);
     const ids = encodeMultilingualSubwordText(tokenizer, doc.text, { addSpecialTokens: false });
-    const count = Math.min(config.perDocumentLimit, ids.length + 1);
+    const documentLimit = Number.isSafeInteger(doc.sampleLimit) && doc.sampleLimit > 0
+      ? Math.min(config.perDocumentLimit, doc.sampleLimit)
+      : config.perDocumentLimit;
+    const count = Math.min(documentLimit, ids.length + 1);
+    const documentSamples = [];
     for (let n = 0; n < count; n++) {
       const position = Math.min(ids.length, Math.floor((n + 0.5) * (ids.length + 1) / count));
       const context = Array.from({ length: config.contextLength }, (_, j) => {
@@ -141,17 +146,36 @@ function makeSubwordSamples(documents, tokenizer, config) {
         return at < 0 ? BOS : ids[at];
       });
       const target = position === ids.length ? EOS : ids[position];
-      sources.get(source).push([context, target, locale, source]);
+      const documentKey = String(doc.documentId ?? (source + "#" + documentIndex));
+      documentSamples.push([context, target, locale, source, documentKey]);
     }
+    if (documentSamples.length) sources.get(source).push({ samples: documentSamples, cursor: 0 });
   }
+
   const byLocale = new Map();
   for (const [locale, sourceBuckets] of buckets) {
-    const sources = [...sourceBuckets.keys()].sort(), merged = [];
-    for (let cursor = 0; ; cursor++) {
+    const sources = [...sourceBuckets.keys()].sort();
+    const sourceCursors = new Map(sources.map(source => [source, 0]));
+    const merged = [];
+    while (true) {
       let added = false;
       for (const source of sources) {
-        const sample = sourceBuckets.get(source)[cursor];
-        if (sample) { merged.push(sample); added = true; }
+        const documentsForSource = sourceBuckets.get(source);
+        if (!documentsForSource.length) continue;
+        let selected = null;
+        for (let attempt = 0; attempt < documentsForSource.length; attempt++) {
+          const cursor = sourceCursors.get(source) % documentsForSource.length;
+          sourceCursors.set(source, (cursor + 1) % documentsForSource.length);
+          const candidate = documentsForSource[cursor];
+          if (candidate.cursor < candidate.samples.length) {
+            selected = candidate.samples[candidate.cursor++];
+            break;
+          }
+        }
+        if (selected) {
+          merged.push(selected);
+          added = true;
+        }
       }
       if (!added) break;
     }
@@ -171,6 +195,7 @@ function makeSubwordSamples(documents, tokenizer, config) {
   }
   return samples;
 }
+
 function score(model, documents, options = {}) {
   invariant(Array.isArray(documents) && documents.length, "Se requieren documentos de evaluación.");
   let samples = 0, loss = 0, correct = 0, unknown = 0, weightedLoss = 0, codepoints = 0;
@@ -270,10 +295,13 @@ export function trainTinyCausalTransformer(trainingDocuments, options = {}) {
   model.training.samplesByLocale = Object.fromEntries(samples.reduce((map, row) => map.set(row[2], (map.get(row[2]) ?? 0) + 1), new Map()));
   model.training.samplingStrategy = "shared-locale-and-source-round-robin-v2";
   model.training.sourceSamples = Object.fromEntries(samples.reduce((map, row) => map.set(row[3], (map.get(row[3]) ?? 0) + 1), new Map()));
+  model.training.sourceDocuments = Object.fromEntries([...new Set(samples.map(row => row[3]))].map(source => [
+    source, new Set(samples.filter(row => row[3] === source).map(row => row[4])).size
+  ]));
   model.training.tokenizer = { format: tokenizer.format, vocabularySize: tokenizer.vocabulary.length,
     mergeOperations: tokenizer.merges.length, byteFallbackTokens: 256,
     trainingDocuments: tokenizer.training.documents, languages: tokenizer.training.observedLanguages,
-    variants: tokenizer.training.observedVariants };
+    variants: tokenizer.training.observedVariants, sources: tokenizer.training.observedSources };
   return model;
 }
 

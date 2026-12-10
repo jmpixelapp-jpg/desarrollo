@@ -46,6 +46,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   if (positives === 0 || negatives === 0) return 0.5;
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
+  const positivePrevalence = positives / rows.length;
   // Search every decision boundary present in calibration scores. A fixed
   // 0.01..0.99 grid can miss all positive examples when corrected posteriors
   // are small (common with rare weak labels), silently selecting an
@@ -76,6 +77,10 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
+    // A classifier that predicts every row positive has precision equal to
+    // prevalence and no evidence lift. Exclude it whenever calibration offers
+    // any threshold with better-than-base-rate precision.
+    if (precisionPositive <= positivePrevalence + 1e-12 && threshold < 1) continue;
     // Recover positive narrative evidence first (F2); balanced accuracy,
     // macro-F1 and precision prevent recall gains from collapsing the negative
     // class or flooding predictions. Calibration remains strictly train-only.

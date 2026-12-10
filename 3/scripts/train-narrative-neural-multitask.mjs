@@ -194,6 +194,11 @@ const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
 const metrics=engine.evaluate(evaluationSupported,"test");
+const externalEvaluationExamples=externalExamples.filter(example=>
+  example.provenance.origin==="external-corpus"&&example.provenance.split==="test"&&
+  trainingPairs.has(example.language+"/"+example.variant));
+const externalEvaluationMetrics=externalEvaluationExamples.length
+  ? engine.evaluate(externalEvaluationExamples,"test") : null;
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -348,6 +353,11 @@ const report={
     interpretation:"Coverage is counted only from admitted external examples with exact catalog language/variant pairs; project-original DATA-77 coverage is reported separately."
   },
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
+  externalEvaluationAccuracyWeakLabels:externalEvaluationMetrics?.accuracy??null,
+  externalEvaluationByTaskWeakLabels:externalEvaluationMetrics?.byTask??{},
+  externalEvaluationDiscriminationByTask:externalEvaluationMetrics
+    ? discriminationByTask(externalEvaluationMetrics) : {},
+  externalEvaluationScope:"independent work-level text holdout; labels are project-generated weak cues, not independent human gold",
   externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId]),{
     sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
     title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,

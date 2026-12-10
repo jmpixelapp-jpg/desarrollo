@@ -322,8 +322,8 @@ jobs:
                 report.goldEvaluation === false && report.productionEligible === false)) {
             throw new Error("External training not proven or train-only source leaked into evaluation; DATA-77 must remain the independent holdout.");
           }
-          const tasks = Object.values(report.evaluationByTaskWeakLabels ?? {});
-          const mean = key => tasks.length ? tasks.reduce((sum, item) => sum + item.byLabel["signal-present"][key], 0) / tasks.length : 0;
+          const tasks = Object.values(report.evaluationDiscriminationByTask ?? {});
+          const mean = key => tasks.length ? tasks.reduce((sum, item) => sum + item[key], 0) / tasks.length : 0;
           console.log("## COMPRENSIÓN-30 — entrenamiento con Wikisource CC BY-SA / obras de dominio público");
           console.log("");
           console.log("| Indicador | Resultado |");
@@ -332,9 +332,9 @@ jobs:
           console.log("| Fuentes / obras externas | " + report.externalSourceCount + " / " + report.externalWorkCount + " |");
           console.log("| Ejemplos externos en test | " + externalTest + " (fuente train-only) |");
           console.log("| Ejemplos de evaluación DATA-77 | " + report.evaluationScoredExamples + " |");
-          console.log("| Recall positivo macro DATA-77 | " + (100 * mean("recall")).toFixed(2) + "% |");
-          console.log("| Precisión positiva macro DATA-77 | " + (100 * mean("precision")).toFixed(2) + "% |");
-          console.log("| F2 positivo macro DATA-77 | " + (100 * mean("f2")).toFixed(2) + "% |");
+          console.log("| Recall positivo macro DATA-77 | " + (100 * mean("positiveRecall")).toFixed(2) + "% |");
+          console.log("| Precisión positiva macro DATA-77 | " + (100 * mean("positivePrecision")).toFixed(2) + "% |");
+          console.log("| F2 positivo macro DATA-77 | " + (100 * mean("positiveF2")).toFixed(2) + "% |");
           console.log("");
           console.log("Las anotaciones externas son señales débiles generadas por reglas propias, no gold. Wikisource se usa solo en train; DATA-77 conserva su holdout independiente.");
           NODE

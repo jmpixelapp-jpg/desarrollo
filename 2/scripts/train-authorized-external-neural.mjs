@@ -213,6 +213,7 @@ export async function runAuthorizedExternalNeuralTraining(argv = process.argv.sl
         trainingReport.subwordContext8NeuralModel?.trainingVariants !== 97 ||
         trainingReport.subwordContext8Transformer?.trainingVariants !== 97 ||
         trainingReport.subwordCandidateSelection?.sameSampleBudgetVerified !== true ||
+        trainingReport.subwordCandidateSelection?.equalSamplesPerBaseLanguage !== true ||
         trainingReport.subwordCandidateSelection?.completeLocaleTrainingCoverage !== true) {
       fail("el informe final no concilia fuentes externas, muestras comunes y evaluación 30/97.");
     }

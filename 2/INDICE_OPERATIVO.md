@@ -410,3 +410,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+## DATA-186 — selección de checkpoint equilibrada por locale (2026-12-09)
+
+- El entrenador MASSIVE selecciona ahora por macro-F1 medio entre locales representados, con macro-F1 global y cross-entropy como desempates; la calibración usa el mismo criterio.
+- Se excluyen locales sin ejemplos del promedio y se informa su ausencia; no se asignan ceros artificiales.
+- Se añaden pruebas para locales con tamaños muy distintos y validación de entradas inválidas.
+- Entrenamiento real y CI de esta revisión pendientes. Ficha: [DATA-186](docs/DATA_186_LOCALE_BALANCED_NEURAL_CHECKPOINT_SELECTION.md).

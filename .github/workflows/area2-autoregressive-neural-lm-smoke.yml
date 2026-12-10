@@ -91,6 +91,20 @@ jobs:
               subword.selectedForProduction !== false) {
             throw new Error("The experimental BPE neural model must train on tokenizer IDs, evaluate all 30 languages/97 variants, generate in 30 languages and remain non-production.");
           }
+          const transformer = report.subwordTransformer;
+          if (transformer?.status !== "trained-and-evaluated-experimental-bpe-transformer" ||
+              !String(transformer.architecture ?? "").includes("causal-self-attention") ||
+              transformer.trainingLanguages !== 30 || transformer.trainingVariants !== 97 ||
+              Object.keys(transformer.calibrationByLanguage ?? {}).length !== 30 ||
+              Object.keys(transformer.calibrationByVariant ?? {}).length !== 97 ||
+              Object.keys(transformer.heldOutByLanguage ?? {}).length !== 30 ||
+              Object.keys(transformer.heldOutByVariant ?? {}).length !== 97 ||
+              !Number.isFinite(transformer.evaluation?.perplexity) ||
+              transformer.generationChecks?.length !== 30 ||
+              transformer.generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
+              transformer.selectedForProduction !== false) {
+            throw new Error("The tiny causal BPE Transformer must train, evaluate all 30 languages/97 variants, generate in 30 languages and remain experimental.");
+          }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
             throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
           }
@@ -102,6 +116,13 @@ jobs:
               trainingSamples: subword.trainingSamples,
               heldOut: subword.evaluation,
               generationChecks: subword.generationChecks.length
+            },
+            bpeTransformer: {
+              status: transformer.status,
+              architecture: transformer.architecture,
+              trainingSamples: transformer.trainingSamples,
+              heldOut: transformer.evaluation,
+              generationChecks: transformer.generationChecks.length
             },
             modelVersion: report.modelVersion,
             trainingDocuments: report.trainingDocuments,

@@ -1,3 +1,12 @@
+## 2026-12-10 — DATA-30: corrección paralela del muestreador del LM de referencia
+
+- Se aplicó la misma corrección de diversidad documental al LM autoregresivo de caracteres: round-robin por locale, fuente y documento, no solo por índice de muestra. Evita que un fragmento largo de Wikisource consuma la cuota antes de que participen otras obras.
+- El límite `sampleLimit` ahora queda acotado además por `perDocumentLimit`; se conserva el tope de dos objetivos por frase Tatoeba.
+- Se corrigió la posición de muestreo para incluir el objetivo EOS al recorrer el documento completo.
+- La evaluación del LM aplica por defecto un presupuesto por locale en lugar de dejar el límite sin definir.
+- El informe generativo ahora registra documentos únicos por fuente y por locale/fuente, además de muestras. Pruebas nuevas cubren diversidad documental y EOS.
+- Esta corrección afecta al LM de referencia y al Transformer experimental; ninguno queda validado para corpus externo hasta ejecutar el workflow externo con el paquete privado aprobado.
+
 ## 2026-12-10 — DATA-30: exigir gradientes externos en todos los locales de cada fuente
 
 - Se endureció la compuerta del entrenador: no basta con que Tatoeba/Wikisource aporten una muestra global. Ahora se calcula el conjunto de locales exactos donde cada fuente fue admitida y se exige al menos una muestra y un documento con gradientes en cada uno.

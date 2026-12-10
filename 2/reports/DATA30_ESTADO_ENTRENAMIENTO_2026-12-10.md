@@ -1,0 +1,178 @@
+# DATA-30 — estado verificable de entrenamiento y prioridades inmediatas
+
+**Fecha de corte:** 2026-12-10  
+**Ámbito de cambios:** exclusivamente `2/`  
+**Rama de trabajo:** `data30/estado-entrenamiento-2026-12-10`  
+**Objetivo:** consolidar evidencia reproducible reciente y evitar que los indicadores de adquisición se confundan con aprendizaje o comprensión.
+
+## Ejecuciones verificadas
+
+| Ejecución | Resultado confirmado | Qué demuestra | Qué no demuestra |
+|---|---|---|---|
+| [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005) | success | Gate de derechos por obra, adquisición Tatoeba CC0 + Wikisource revisado, preparación privada, entrenamiento de caracteres y candidatos BPE/Transformer, evaluación y limpieza de staging/checkpoints. | No certifica revisión jurídica independiente, calidad lingüística humana ni comprensión. |
+| [48465667278](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48465667278) | success | Smoke DATA-77-only: entrenamiento de candidatos, calibración/test, cobertura 30 idiomas/97 variantes y generación mecánica. | No contiene Tatoeba/Wikisource; no es evidencia de entrenamiento externo. |
+| [48466070132](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48466070132) | success | Build independiente de Área 2, auditorías de corpus y suite de pruebas de Área 2 e integración narrativa. | No convierte las etiquetas débiles en gold humano. |
+| [48466070179](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48466070179) | success | Build, auditorías y suites de las áreas 1, 2 y 3 en el contrato de integración. | No autoriza cambios en las otras carpetas desde esta tarea. |
+
+## Evidencia de adquisición y uso externo
+
+La ejecución 48464778005 confirmó:
+
+- 457 documentos originales DATA-30 usados para entrenamiento.
+- 86.954 frases Tatoeba con licencia CC0-1.0 fijadas a una versión concreta.
+- 1.436 documentos únicos de Wikisource con revisión de derechos por obra y de la licencia de transcripción.
+- 88.847 documentos/frases en el conjunto de origen de entrenamiento.
+- El conjunto externo aporta cobertura de 30 idiomas base combinando Tatoeba y Wikisource; Tatoeba aporta 20 y Wikisource 30.
+- Los textos externos se mantuvieron en train-only. No se contabilizan como evaluación retenida.
+- Los artefactos privados y textos fuente se eliminaron al terminar el workflow.
+
+En el modelo generativo de caracteres participaron 10.023 muestras: 7.795 originales, 659 Tatoeba y 1.569 Wikisource. La evaluación retenida reportó cross-entropy 4,1957, perplejidad 66,40 y exactitud de siguiente carácter 18,84 %. La exactitud macro fue 17,53 % por idioma y 19,20 % por variante.
+
+Estos números son evidencia de ejecución y predicción de siguiente carácter; no equivalen a fluidez ni comprensión.
+
+## Comparación BPE y Transformer con datos externos
+
+Los dos candidatos recibieron el mismo presupuesto de 2.364 muestras, con distribución idéntica por origen:
+
+- 1.440 muestras originales DATA-30.
+- 335 muestras Tatoeba CC0.
+- 589 muestras Wikisource.
+
+| Métrica retenida | BPE-MLP | Transformer causal pequeño |
+|---|---:|---:|
+| Cross-entropy | 6,5191 | 6,4692 |
+| Perplejidad | 677,96 | 644,96 |
+| Exactitud siguiente token | 3,57 % | 1,28 % |
+| Cross-entropy macro de calibración | 6,5401 | 6,4951 |
+
+Aunque el Transformer tuvo menor cross-entropy media, empeoró más de 0,02 en 32 de 97 variantes y tuvo una regresión máxima de 0,589 frente al BPE-MLP. La compuerta robusta lo rechazó. Se conserva BPE-MLP como candidato experimental seleccionado dentro de la familia BPE, no como ganador frente al modelo de caracteres ni como modelo apto para producción.
+
+Las pérdidas y perplejidades de modelos de caracteres y BPE tienen unidades objetivo diferentes. No deben compararse directamente como si predijeran el mismo alfabeto. La siguiente comparación entre arquitecturas debe incluir una métrica normalizada por bytes UTF-8 o bits por byte sobre exactamente los mismos textos y posiciones evaluables.
+
+## Problemas técnicos que siguen abiertos
+
+1. **Cobertura desigual de corpus externos:** la cantidad bruta de documentos sigue concentrada en unos pocos idiomas. El muestreo balanceado reduce el dominio durante el entrenamiento, pero no reemplaza la adquisición de obras diversas para los idiomas de baja cobertura.
+2. **Variantes regionales:** la cobertura de 97 etiquetas exactas procede principalmente del corpus original del proyecto. No se debe atribuir 97/97 al corpus externo ni inferir etiquetas regionales desde textos etiquetados solo con idioma base.
+3. **Tokenizador:** la asignación por escritura redujo fallback en chino/japonés en algunos experimentos, pero empeoró coreano en las políticas v2/v3. La política debe seguir siendo experimental hasta mejorar CJK sin perjudicar las demás escrituras.
+4. **Modelo BPE:** BPE-MLP y Transformer ya consumen IDs subléxicos y reciben corpus externos, pero su exactitud siguiente token sigue baja. El Transformer no pasa todavía el gate por variante.
+5. **Comprensión narrativa:** las anotaciones externas son weak-label y train-only. Los resultados de character, memory, causal y coherence siguen débiles; no hay evaluación narrativa externa independiente ni gold humano suficiente.
+6. **Métrica comparable:** cross-entropy por carácter y por token no es directamente comparable. Incorporar bits por byte UTF-8, junto a las métricas nativas, antes de decidir entre familias de tokenización.
+
+## Próximas acciones priorizadas
+
+1. Mantener el baseline de caracteres intacto y ejecutar experimentos de BPE/Transformer con muestras, semilla, particiones y fuentes idénticas.
+2. Añadir evaluación comparable en bits por byte UTF-8, además de cross-entropy/perplejidad nativas y exactitud por unidad.
+3. Auditar por idioma y variante: muestras train, documentos independientes, fuentes, tokens/bytes, fallback, pérdida y exactitud. Publicar mínimos y macro-promedios, no solo totales.
+4. Aumentar la adquisición autorizada para persa, tamil, coreano, chino, japonés, tailandés, hindi y hebreo. Mantener licencia, procedencia, versión y SHA-256 por obra/documento.
+5. Evaluar nuevas fuentes, como Multilingual Open Text, primero mediante adaptador y auditoría de licencia/atribución CC BY 4.0; no incorporarlas como CC0 ni declararlas adquiridas antes de un recibo verificable.
+6. Mantener separados los splits por obra: ninguna obra puede aparecer en más de una partición. Los corpus externos aprobados para entrenamiento permanecen train-only salvo que exista una partición independiente explícita.
+7. Conservar el mejor checkpoint solo mediante selección sobre calibration y compuertas de no regresión por variante. El test reservado no participa en selección.
+8. Añadir pruebas narrativas por documento para referencias, personajes, eventos, temporalidad y causalidad; declarar su naturaleza weak-label o gold de forma explícita.
+
+## Criterios de aceptación
+
+- [ ] 30 idiomas y 97 variantes con métricas finitas y muestras positivas en cada split requerido.
+- [ ] Muestreo de entrenamiento balanceado por idioma, variante y fuente; distribución registrada y reproducible.
+- [ ] Mejora de bits por byte y de métricas nativas, sin regresiones inadmisibles en idiomas/variantes.
+- [ ] Transformer comparado con BPE-MLP y baseline bajo presupuesto equivalente.
+- [ ] Evidencia de entrenamiento externo conciliada con derechos, versión, procedencia y hashes.
+- [ ] Suite de Área 2 y workflows smoke/integración aprobados en el commit candidato.
+- [ ] Sin afirmaciones de comprensión ni promoción a producción basadas únicamente en generación o etiquetas débiles.
+
+## Nota de integridad
+
+Este documento consolida resultados de workflows ya completados. No afirma que se haya ejecutado localmente el entrenamiento desde esta sesión, ni que se hayan descargado aquí los corpus privados. Las ejecuciones y sus informes agregados son la evidencia de ejecución. No se modifican archivos fuera de `2/`.
+
+
+## Corrección de entrenamiento aplicada en PR #672
+
+Se encontró y corrigió un defecto en el generador de muestras autoregresivas de caracteres y BPE: las posiciones de predicción se distribuían sobre `length` en vez de `length + 1`. En documentos cortos esto podía repetir posiciones y omitir el objetivo EOS (fin de documento). El modelo perdía ejemplos de cierre de secuencia y el muestreo no recorría correctamente todos los puntos posibles.
+
+La corrección distribuye las posiciones sobre el intervalo completo, incluido EOS, en ambos modelos. Se añadió una prueba de regresión con un documento corto. La validación automática está ejecutándose en el PR [#672](https://github.com/jmpixelapp-jpg/desarrollo/pull/672); no se debe considerar aprobada hasta que los workflows terminen en verde.
+
+**Límite del cambio:** no añade datos ni afirma una mejora de calidad por sí mismo. Corrige el conjunto de objetivos disponibles para el entrenamiento; la mejora en pérdida/perplejidad y generalización debe medirse con una nueva ejecución completa y splits intactos.
+
+## Validación posterior de la corrección EOS — commit 323147d
+
+La ejecución [48502711770](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502711770) terminó en **success** sobre el commit `323147d1d3aaee21aafe545e700502f9f5d7af23`. El job completó instalación, build de contratos, entrenamiento smoke de ambos candidatos autoregresivos sobre DATA-77, comprobaciones de calibración/evaluación retenida/generación en 30 idiomas y eliminación de artefactos privados.
+
+La ejecución [48502712834](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502712834) también terminó en **success** para el baseline multitarea DATA-77. Es una comprobación de integración de referencia, no entrenamiento con Tatoeba/Wikisource ni evidencia de comprensión gold.
+
+En el último chequeo, [48502711783](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502711783) seguía ejecutando la integración narrativa Área 2–3 y [48502711797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502711797) permanecía pendiente. El PR #672 sigue abierto como borrador y no está fusionado.
+
+**Separación de evidencias:** el entrenamiento externo Tatoeba/Wikisource corresponde a la ejecución anterior [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005). No se atribuye corpus externo al smoke DATA-77 ni se afirma que la corrección EOS haya mejorado métricas hasta ejecutar una evaluación externa posterior con los mismos splits y presupuesto.
+
+
+## 2026-12-10 — ampliación de muestreo externo y presupuesto por variante
+
+Se ajustó el adaptador de Tatoeba CC0 para extraer hasta 8 posiciones de entrenamiento por frase, en lugar de 2. La muestra sigue siendo determinista, train-only y sometida al reparto por fuente dentro de cada par idioma-variante; el límite de cada documento y la cuota de cada locale siguen impidiendo que un idioma o una fuente monopolice el entrenamiento.
+
+Se amplió el presupuesto de los dos candidatos ya contemplados por el contrato CI: hasta 24.000 muestras y cuota máxima de 256 por par idioma-variante (antes 16.000 y 128). Se mantuvieron exactamente dos candidatos porque el workflow de smoke valida ese contrato. La selección sigue dependiendo de calibración, comparación por variante y los mismos límites de regresión; ampliar el presupuesto no convierte automáticamente al candidato en ganador ni en modelo de producción.
+
+Se añadió una prueba que verifica que el presupuesto ampliado de una frase Tatoeba se respeta y contabiliza como ocho muestras. La validación CI del cambio está pendiente; no se atribuye todavía mejora de pérdida, perplejidad o exactitud. La siguiente comprobación es ejecutar los tres candidatos con la adquisición externa autorizada y comparar los resultados por 30 idiomas y 97 variantes.
+
+
+### Corrección del fallo de CI
+
+La primera ejecución del nuevo cambio entrenó ambos modelos, produjo calibración para 30 idiomas y 97 variantes y generó texto para los 30 idiomas, pero falló en el paso de verificación porque el workflow de smoke exige exactamente dos candidatos y el cambio anterior había añadido un tercero. Se corrigió dentro de `2/`: se conservaron los dos candidatos exigidos y se amplió el presupuesto de ambos a 24.000 muestras/256 por locale. La ampliación de Tatoeba a ocho posiciones por frase y su prueba de regresión se mantienen. El siguiente run debe confirmar que el contrato de CI vuelve a pasar; no se atribuye mejora de métricas hasta la comparación retenida.
+
+
+## Diagnóstico adicional de cobertura Unicode
+
+El log del smoke test anterior confirmó generación para los 30 idiomas y evaluación para 97 variantes, pero también mostró una debilidad clara de cobertura de caracteres chinos en el vocabulario: en varias variantes chinas la cobertura de puntos de código observada estuvo aproximadamente entre 74% y 86%, con cobertura de caracteres únicos más baja. No es un indicador de comprensión, pero sí identifica pérdida de representación antes de entrenar.
+
+Se amplió el límite de vocabulario de los dos candidatos de 2.048 a 4.096 unidades Unicode para dar más espacio a escrituras de alta diversidad, especialmente chino simplificado y tradicional. Se mantienen el reparto por locale, los límites de muestras y la evaluación retenida. La nueva cobertura debe medirse en CI; no se presume que el aumento del vocabulario mejore por sí solo la pérdida ni la generación.
+
+
+### Corrección adicional de prueba unitaria
+
+La suite completa de Folder 2 detectó que la nueva prueba de muestreo usaba `maxSamples: 32`, por debajo del mínimo contractual de 100 del entrenador. El error estaba en la configuración de la prueba, no en el muestreador. Se ajustó a 100 manteniendo la expectativa de ocho muestras efectivas para la frase externa. La siguiente ejecución debe confirmar la suite completa y el smoke autoregresivo con el contrato de dos candidatos.
+
+
+### Ajuste de la prueba de muestreo de frases cortas
+
+La segunda ejecución integral reveló que la prueba intentaba entrenar un modelo completo con solo ocho muestras, cuando el entrenador exige al menos 100 contextos. El objetivo de la prueba era verificar el adaptador de muestreo, no entrenar con un único ejemplo. Se corrigió para probar directamente `makeNeuralCharacterSamples`: comprueba ocho posiciones, inclusión de EOS y conservación de la procedencia Tatoeba. Así se valida el comportamiento real del muestreador sin contradecir el mínimo de datos requerido por el entrenador.
+
+
+## Validación posterior a las correcciones — 2026-12-10
+
+- Run DATA-30 autoregressive smoke `48505099343`: SUCCESS.
+- Run COMPRENSIÓN-30 DATA-77 baseline `48505099497`: SUCCESS.
+- Run integración Área 2–3 `48505077479`: SUCCESS; la suite de Folder 2 terminó con 1.444 pruebas aprobadas y 0 fallidas.
+- La ejecución smoke usó el corpus original DATA-77: 457 documentos, 30 idiomas y 97 variantes; vocabulario máximo 4.096, presupuesto máximo 24.000 muestras y cuota máxima 256 por locale. El candidato seleccionado fue baseline-v0.2, con calibración macro cross-entropy 4,0571 y exactitud de siguiente carácter 17,72%; evaluación retenida general: cross-entropy 4,2438, perplexity 69,67 y exactitud 16,18% sobre 5.000 muestras.
+- Importante: este smoke reporta `externalTrainingExamples: 0`; valida el código y el entrenamiento con datos propios, no una nueva ronda externa. La ejecución externa histórica `48464778005` sí incorporó Tatoeba CC0 y Wikisource; aún falta repetirla después de los cambios EOS y del presupuesto ampliado. El workflow externo requiere ejecución en `main`/dispatch y no se ha simulado desde esta rama.
+- El smoke confirma ejecución técnica y generación en 30 idiomas; no demuestra comprensión, calidad humana ni aptitud de producción. El modelo permanece `productionEligible: false`.
+
+El cambio de prueba quedó corregido en el límite adecuado: ocho muestras y EOS se verifican directamente en el muestreador, sin pretender entrenar un modelo con solo ocho ejemplos.
+
+
+## Diagnóstico de vocabulario y selección de candidato — smoke 48505591102
+
+La ejecución DATA-77-only más reciente comparó los dos candidatos con idénticos documentos y particiones:
+
+| Candidato | CE macro calibración | Exactitud macro siguiente carácter | Gate robusto |
+|---|---:|---:|---|
+| baseline-v0.2 (2 épocas, LR 0,035) | 4,0571 | 17,72 % | Aprobado |
+| lower-rate-third-epoch-v0.4 (3 épocas, LR 0,025) | 4,0704 | 15,02 % | Rechazado |
+
+El candidato de tres épocas empeoró 41 de 97 variantes (42,27 %) y su regresión máxima fue 0,2543, por encima del límite 0,25. Se mantuvo baseline-v0.2. En el test retenido general del candidato elegido: CE 4,2438, perplejidad 69,67 y exactitud 16,18 % sobre 5.000 muestras. La macro de test fue CE 4,2337 / exactitud 15,65 % para idiomas y CE 4,2422 / exactitud 15,24 % para variantes. El smoke sigue siendo DATA-77-only: 457 documentos originales, cero ejemplos externos y no es una nueva ronda de entrenamiento Tatoeba/Wikisource.
+
+El diagnóstico Unicode identificó la principal carencia del modelo de caracteres en chino: 79,46 % de cobertura de puntos de código, pero solo 42,63 % de cobertura de caracteres únicos en el conjunto retenido (602 de 1.412). En contraste, Tamil alcanzó 99,95 % de cobertura de puntos de código y 96,67 % de caracteres únicos. Esta diferencia no se debe ocultar con la cobertura agregada.
+
+### Experimento de vocabulario y decisión
+
+Se probó temporalmente un límite de 8.192 unidades, pero el smoke demostró que el vocabulario real seguía teniendo solo 1.629 unidades y que la cobertura china no cambiaba. El cambio se revirtió y se conserva el límite de 4.096, con prueba de capacidad correspondiente. La evidencia indica que se necesita ampliar la exposición a caracteres chinos en los documentos train mediante fuentes autorizadas; aumentar el límite del modelo no resuelve la ausencia de ejemplos.
+
+
+### Resultado del experimento 8.192 y corrección de rumbo
+
+El smoke `48509448129` pasó con el límite de 8.192, pero el informe mostró que el vocabulario real contenía solo 1.629 unidades (1.626 caracteres observados más tres tokens reservados). Las métricas y la cobertura china permanecieron idénticas: 602/1.412 caracteres únicos (42,63 %). Por tanto, el límite superior no era el cuello de botella: faltan ejemplos de esos caracteres en el corpus de entrenamiento original. Se revirtió el límite a 4.096 para evitar ampliar coste de cómputo sin beneficio y se mantiene la prueba de capacidad 4.096.
+
+La corrección prioritaria es aportar más texto externo train-only en chino y otras escrituras de baja cobertura, y verificar la contribución real por fuente y locale. No se debe intentar resolver una carencia de datos aumentando el tamaño del vocabulario vacío.
+
+
+## Confirmación final del límite de vocabulario y estado de CI
+
+El smoke `48509902822` volvió a pasar tras revertir el experimento de 8.192. Se confirmó el tamaño real del vocabulario: 1.629 unidades. La evaluación retenida permaneció en CE 4,2438, perplejidad 69,67 y exactitud 16,18 % sobre 5.000 objetivos. Esto confirma que aumentar el límite de 4.096 a 8.192 no cambia el vocabulario efectivo ni la cobertura de chino; el problema es la escasez de caracteres observados en el particionado train original, no el límite de capacidad. Se conserva el límite 4.096.
+
+El último smoke de la rama mantiene `externalTrainingExamples: 0`. La ejecución real con Tatoeba/Wikisource sigue siendo la referencia histórica `48464778005`; debe repetirse con los cambios nuevos en el workflow de `main`. El workflow externo no se activa en esta rama y el PR #672 permanece draft. No se han cambiado archivos fuera de `2/` ni se ha integrado el PR.

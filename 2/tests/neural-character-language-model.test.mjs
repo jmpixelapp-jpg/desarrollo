@@ -166,6 +166,20 @@ test("accepts short CC0 sentences and balances samples across minority language 
   assert.ok(model.vocabulary.includes("日"));
 });
 
+test("uses a wider per-document sample budget for short external text without exceeding EOS", () => {
+  const documents = [{
+    text: "abcdefghijkl", language: "en", variant: "en", split: "train",
+    sourceId: "tatoeba-cc0", sampleLimit: 8
+  }];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 64);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 100, perDocumentLimit: 96, perLocaleSampleLimit: 32, contextLength: 8
+  });
+  assert.equal(samples.length, 8);
+  assert.ok(samples.some(sample => sample[1] === 2), "external short-text sampling must include EOS");
+  assert.ok(samples.every(sample => sample[3] === "tatoeba-cc0"));
+});
+
 test("accepts four-codepoint sentences used by the CC0 sentence corpus", () => {
   const documents = Array.from({ length: 120 }, (_, index) => ({
     text: index % 3 === 0 ? "hola" : index % 3 === 1 ? "你好世界" : "مرحبا",
@@ -217,4 +231,13 @@ test("balances training samples across source provenance within each exact local
   for (const sample of samples) bySource.set(sample[3], (bySource.get(sample[3]) ?? 0) + 1);
   assert.equal(samples.length, 20);
   assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
+});
+
+test("includes EOS targets when sampling short documents", () => {
+  const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "fixture" }];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 64);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 2, perDocumentLimit: 2, contextLength: 4, perLocaleSampleLimit: 2
+  });
+  assert.ok(samples.some(sample => sample[1] === 2), "short-document sampling must include the EOS target");
 });

@@ -92,7 +92,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
-      const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
+      const position = (count === 1 ? chars.length : Math.round(sample * chars.length / (count - 1)));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const sourcePosition = position - contextLength + offset;
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);

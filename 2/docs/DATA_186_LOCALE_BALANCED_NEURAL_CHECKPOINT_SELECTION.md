@@ -39,7 +39,7 @@ El workflow público de adquisición y entrenamiento terminó correctamente. Se 
 | Macro-F1 equilibrado por locale | 38,62 % | 38,94 % |
 | Cross-entropy | 2,2194 | 2,1872 |
 
-El baseline trivial de clase mayoritaria en test obtuvo 7,03 % de accuracy y 0,22 % de macro-F1. El MLP entrenado superó ampliamente ese baseline en clasificación de intenciones. El mejor checkpoint se seleccionó en epoch 10 por macro-F1 medio por locale; el test no se usó para optimización. El modelo del artefacto agregado pesa 4.068.506 bytes y no conserva frases originales ni identificadores de trabajadores.
+El baseline trivial de clase mayoritaria en test obtuvo 7,03 % de accuracy y 0,22 % de macro-F1. El MLP entrenado superó ampliamente ese baseline en clasificación de intenciones. El mejor checkpoint se seleccionó en epoch 10 por macro-F1 medio por locale; el test no se usó para optimización. **Auditoría posterior:** en esta primera ejecución, el registro de los candidatos de calibración omitía el campo macroLocaleF1, por lo que la ordenación de la corrección posterior cayó al desempate por macro-F1 global. El código se corrigió después y ahora valida explícitamente el campo y tiene pruebas de regresión; las cifras de esta tabla pertenecen a la ejecución anterior a esa corrección y deben repetirse antes de aceptar el nuevo pipeline. El modelo del artefacto agregado pesa 4.068.506 bytes y no conserva frases originales ni identificadores de trabajadores.
 
 Cobertura real de MASSIVE 1.1: 479.109 registros, 29 locales exactos y 28 idiomas base. No incluye checo (cs) ni ucraniano (uk); estos dos idiomas siguen pendientes de otra fuente compatible. Los locales más débiles en test fueron tamil (31,3 % macro-F1), árabe (31,8 %), hindi (31,9 %) y urdu (32,4 %). Esto define la prioridad de siguientes experimentos.
 
@@ -60,4 +60,4 @@ No se altera el MLP de referencia ni se declara superioridad frente a un Transfo
 
 ## Trazabilidad
 
-La rama de trabajo es `codex/data30-locale-balanced-training`. Los cambios quedan dentro de `2/`; no se modifica ni fusiona ninguna otra carpeta. La aceptación queda pendiente de ejecución real y CI.
+La rama de trabajo es `codex/data30-locale-balanced-training`. Los cambios quedan dentro de `2/`; no se modifica ni fusiona ninguna otra carpeta. La aceptación final queda pendiente de repetir el entrenamiento MASSIVE tras la corrección de calibración y de completar la CI de esta revisión.

@@ -1,3 +1,13 @@
+## 2026-12-10 — DATA-30: primer entrenamiento BPE-Transformer y CI aprobada
+
+- Smoke [48453378887](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378887): success. El candidato BPE-Transformer entrenó 7.995 muestras de los 457 documentos originales DATA-77; 30 idiomas/97 tags; vocabulario 2.048, 256 merges y 256 byte tokens; dos épocas; pérdida train 7,0698 → 6,4234.
+- Calibración BPE: 11.967 muestras, cross-entropy 6,4027, perplejidad 603,46, precisión token 1,06%. Test reservado: 82.940 muestras, cross-entropy 6,4503, perplejidad 632,87, precisión token 1,15%, cobertura 30/30 y 97/97.
+- **No se selecciona**: el modelo sigue experimental. La referencia character-level tuvo test 4,4164 / PPL 82,80 / precisión 12,28%; las unidades difieren (token BPE vs carácter), así que no se afirma que una supere a la otra sin normalización por punto de código. El checkpoint no sustituye la referencia.
+- Este smoke no incluyó Tatoeba ni Wikisource: `samplesBySource` confirma 7.995 muestras del corpus original únicamente. El código integrado ya exige muestras reales de cada fuente externa cuando estén presentes; falta repetir el workflow externo con el PR integrado.
+- Integración [48453378898](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378898): success. Build/typecheck Área 2 y 3; auditoría unión externa 30 idiomas; Área 2 3.060/3.060 pruebas, Área 3 1.439/1.439, integración 19/19. Cero fallos.
+- Entrenamiento narrativo DATA-77 [48453378914](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378914): success. Ejecución de contrato transversal duplicada cancelada; no se contabiliza.
+- Próximo paso: ejecutar el mismo candidato con Tatoeba CC0 + Wikisource en train-only, confirmar aportes por fuente y comparar pérdida normalizada por carácter con métricas macro y peor decila de 97 variantes.
+
 ## 2026-12-10 — DATA-30: Transformer experimental subléxico y entrenamiento integrado
 
 - Se corrigió el alcance del prototipo: ahora consume tokens del BPE multilingüe con respaldo UTF-8 de 256 bytes, en lugar de entrenar únicamente sobre caracteres.

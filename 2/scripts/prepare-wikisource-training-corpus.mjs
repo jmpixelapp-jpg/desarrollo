@@ -632,7 +632,7 @@ export async function prepareWikisourceTrainingCorpus({
         },
         sourceEdition: spec.sourceEdition,
         variantReview: spec.variantReview,
-        variantReviewAssurance: spec.variantReview ? "operator-attested-not-authenticated" : "not-applicable-base-tag",
+        variantReviewAssurance: spec.variantReview?.assurance ?? "not-applicable-base-tag",
         extractionMethod: "mediawiki-rest-html-to-plain-text",
         extractorVersion: WIKISOURCE_EXTRACTOR_VERSION,
         codePointCount: codePoints

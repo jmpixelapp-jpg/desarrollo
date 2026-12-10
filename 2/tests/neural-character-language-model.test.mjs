@@ -220,3 +220,24 @@ test("compares byte-BPE with Unicode-character baseline using lossless byte fall
     assert.ok(metric.byteFallbackRate >= 0 && metric.byteFallbackRate <= 1);
   }
 });
+
+test("keeps project-original and external source samples represented inside each exact locale", () => {
+  const documents = [
+    ...Array.from({ length: 30 }, (_, index) => ({
+      text: "Original project narrative source sentence " + index + " with a key and a door.",
+      language: "en", variant: "en-US", split: "train", sourceId: "project-original"
+    })),
+    ...Array.from({ length: 500 }, (_, index) => ({
+      text: "CC0 sentence source " + index + " about a traveller and a river.",
+      language: "en", variant: "en-US", split: "train", sourceId: "tatoeba-cc0", sampleLimit: 2
+    }))
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 120, perDocumentLimit: 4, seed: 108
+  });
+  assert.ok(model.training.samplesBySource["project-original"] > 0);
+  assert.ok(model.training.samplesBySource["tatoeba-cc0"] > 0);
+  assert.ok(model.training.samplesByLocaleAndSource["en/en-US|project-original"] > 0);
+  assert.ok(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] > 0);
+});

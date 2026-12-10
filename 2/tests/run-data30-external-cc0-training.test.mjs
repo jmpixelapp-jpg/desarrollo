@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildData30ExternalTrainingPlan, DATASET_VERSION } from "../scripts/run-data30-external-cc0-training.mjs";
+import { buildData30ExternalTrainingPlan, classifyPreparedCorpusState, DATASET_VERSION } from "../scripts/run-data30-external-cc0-training.mjs";
 
 test("el plan usa exclusivamente la exportación oficial Tatoeba CC0 fijada", () => {
   const plan = buildData30ExternalTrainingPlan({
@@ -34,4 +34,11 @@ test("el plan rechaza identificadores inseguros", () => {
   assert.throws(() => buildData30ExternalTrainingPlan({
     runId: "../escape", privateRoot: "/tmp/private", artifactRoot: "/tmp/artifacts"
   }), /runId inválido/u);
+});
+
+test("el orquestador reutiliza solo corpus completo y bloquea estados parciales", () => {
+  assert.equal(classifyPreparedCorpusState(false, false), "missing");
+  assert.equal(classifyPreparedCorpusState(true, true), "complete");
+  assert.throws(() => classifyPreparedCorpusState(true, false), /corpus Tatoeba está incompleto/u);
+  assert.throws(() => classifyPreparedCorpusState(false, true), /corpus Tatoeba está incompleto/u);
 });

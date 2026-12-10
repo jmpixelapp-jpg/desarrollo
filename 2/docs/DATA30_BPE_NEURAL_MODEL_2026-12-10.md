@@ -293,3 +293,61 @@ La pérdida media de entrenamiento BPE-MLP descendió 7,5127 → 6,9853 → 6,55
 Comparada con la anterior ejecución DATA-77-only de 1.466 muestras (CE test 6,8249), la CE del BPE-MLP bajó aproximadamente 2,33 % al usar 2.364 muestras. La exactitud top-1 apenas cambió (2,88 % frente a 2,88 %), por lo que el avance está en la pérdida probabilística, no en una mejora demostrada de exactitud.
 
 **Este smoke no incorporó Tatoeba ni Wikisource** (0 muestras externas); solo verifica la nueva configuración sobre los originales DATA-77. La validación de entrenamiento externo corre por separado en [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005). No se atribuye a los corpus externos el resultado de este smoke.
+
+
+## Entrenamiento externo ampliado — ejecución completa 48464778005
+
+La ejecución [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005) terminó con **success**. Se completaron adquisición, verificación de licencias, preparación privada, entrenamiento generativo, entrenamiento RNN integrado, evaluación, publicación de reportes agregados y eliminación del staging/checkpoints privados.
+
+### Datos realmente usados
+
+| Fuente | Documentos/frases | Uso |
+|---|---:|---|
+| DATA-30 original | 457 | Train |
+| Tatoeba CC0-1.0 | 86.954 | Train |
+| Wikisource revisado por obra | 1.436 | Train |
+| **Total** | **88.847** | **Train-only externo + original** |
+
+Los datos cubrieron 30 idiomas base. Los documentos originales aportaron las 97 etiquetas de variante; Tatoeba aportó 20 idiomas base y Wikisource 30. La procedencia externa efectiva fue 2.465 ejemplos Wikisource para el paquete débil narrativo y, en el modelo generativo, 659 muestras Tatoeba y 1.569 Wikisource para caracteres.
+
+### Modelo generativo de caracteres
+
+- 10.023 muestras de entrenamiento: 7.795 originales, 659 Tatoeba y 1.569 Wikisource.
+- Evaluación retenida: 5.000 muestras.
+- Cross-entropy: 4,1957; perplejidad: 66,40; exactitud siguiente carácter: 18,84 %.
+- Media macro por idioma: exactitud 17,53 %; media macro por variante: 19,20 %.
+- Generación comprobada mecánicamente en los 30 idiomas; esto prueba que produce secuencias, no que sean fluidas o correctas.
+
+### Comparación BPE con corpus externos
+
+Ambos candidatos recibieron exactamente las mismas 2.364 muestras, en las 97 variantes y con idéntica distribución por fuente:
+- 1.440 originales;
+- 335 Tatoeba CC0;
+- 589 Wikisource.
+
+| Métrica de test retenido | BPE-MLP | Transformer |
+|---|---:|---:|
+| Cross-entropy | 6,5191 | 6,4692 |
+| Perplejidad | 677,96 | 644,96 |
+| Exactitud siguiente token | 3,57 % | 1,28 % |
+| Cross-entropy macro de calibración | 6,5401 | 6,4951 |
+
+El Transformer tuvo mejor cross-entropy media, pero **32 de 97 variantes** (32,99 %) empeoraron más de 0,02 frente al MLP; la regresión máxima fue 0,589. El gate robusto lo rechazó y seleccionó BPE-MLP. Ninguno de los dos modelos BPE se declara apto para producción ni superior al baseline de caracteres.
+
+### Hallazgos de cobertura y siguiente corrección
+
+La distribución de los 88.847 documentos externos/originales sigue muy desequilibrada antes del muestreo: inglés 41.539 documentos, ruso 23.151, francés 14.293 y bengalí 7.182; varios idiomas tienen entre 17 y 200. El muestreo BPE sí equilibra las 97 variantes para la comparación, pero el conjunto de origen necesita más obras de calidad en persa, tamil, coreano, chino, japonés, tailandés, hindi y hebreo.
+
+### Resultado del RNN narrativo de etiquetas débiles
+
+El mismo workflow entrenó el RNN propio con 6.151 ejemplos de entrenamiento (6.121 originales y 30 ventanas débiles adicionales), 1.496 de calibración y 10.368 de evaluación DATA-77. Se incorporaron 2.465 ejemplos externos Wikisource únicamente en train, distribuidos entre ocho tareas. La cobertura declarada de los datos combinados fue 30/30 idiomas y 97/97 variantes.
+
+La evaluación **no es gold humano** y expone fallos que deben corregirse antes de cualquier afirmación de comprensión:
+- recall positivo: character 10,53 %, memory 0 %, event 14,18 %, dialogue 53,01 %, reference 56,52 %, temporal 35,21 %, causal 8,57 %, coherence 0 %;
+- memory y coherence no predijeron ningún positivo;
+- causal y character siguen con recall muy bajo;
+- dialogue y temporal presentan muchas predicciones positivas y precisión positiva baja.
+
+La exactitud global por tarea es engañosa por el desbalance de clases. El próximo ciclo debe revisar pesos de clase por tarea, calibrar umbrales únicamente con calibration, aumentar ejemplos positivos independientes y medir precisión/recall/F1 por clase y variante. No se debe bajar el umbral para mejorar recall sin controlar falsos positivos. El RNN se mantiene experimental y productionEligible=false.
+
+**Integridad y privacidad:** el workflow completo terminó correctamente, mantuvo fuentes externas en train, publicó solo métricas agregadas y eliminó textos, manifiestos y checkpoints privados.

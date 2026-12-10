@@ -1,3 +1,15 @@
+## 2026-12-10 — minería de ejemplos difíciles y retención de memoria recurrente
+
+- Se añadió aprendizaje adaptativo de ejemplos difíciles al entrenamiento de las ocho cabezas. Cada ejemplo sigue presente en cada época; la pérdida cruzada individual no ponderada alimenta una EMA por ejemplo, normalizada por tarea, con factor limitado a [0,75; 1,5]. Esto limita la amplificación de ruido en las etiquetas débiles.
+- El reporte de entrenamiento incorpora estrategia, número de ejemplos reponderados, peso mínimo, máximo y medio. Se agregó prueba específica de límites y activación.
+- La evaluación de regresión detectó que el estado recurrente anterior podía converger al mismo atractor tras procesar el siguiente fragmento, haciendo que el test de continuidad de capítulos fallara. Se añadió una conexión residual acotada del 20% del estado previo al cierre de cada fragmento durante la inferencia, para evitar borrar completamente la información anterior.
+- Arquitectura/checkpoint versionados a 0.7.0 / `locale-segmented-unicode-token-elman-rnn-bptt-multitask-v5-hard-example-memory-carry`.
+- Los cambios están en PR #670. Type-check aprobó en la ejecución anterior, pero el primer CI completo falló en la regresión de memoria entre capítulos; la corrección de estado residual está en una ejecución posterior y debe validarse antes de darla por aprobada.
+- La suite de integración Área 2→3 también mostró fallos independientes en dos pruebas generativas de DATA-30 (Área 2). No se modifica Área 2 desde esta rama; la compilación de ambas áreas y las pruebas de integración reales Área 2→3 sí completaron.
+- El entrenamiento externo Wikisource anterior (run #48072353859) preparó 3.664 ejemplos train-only y entrenó la RNN anterior con éxito; falló únicamente el entrenamiento generativo de caracteres. Ese checkpoint no valida la nueva v0.7.0.
+- La repetición externa v0.7.0 depende del workflow privado manual `.github/workflows/comprension30-private-external-training.yml`, del runner `comprension30-private` y de los archivos privados DATA-30/manifest configurados en secretos. No se publican ni se accede a corpus en cuarentena. La integración de corpus se mantiene condicionada a las evidencias por obra y capa.
+- No se declara mejora de recall ni comprensión hasta que el nuevo entrenamiento externo, evaluación independiente y desglose 30 idiomas/97 variantes estén completados.
+
 ## 2026-12-09 — contexto longitudinal preservado y nueva ejecución reproducible de la RNN
 
 - Auditoría del entrenamiento detectó que `sampleNarrativeContextTokens` descartaba por completo `priorContext` si el fragmento actual alcanzaba el máximo de tokens. Esto anulaba el contexto entre capítulos/escenas en los ejemplos largos.

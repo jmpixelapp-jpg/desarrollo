@@ -259,6 +259,7 @@ if (libriVoxIndonesiaPreparedPath || libriVoxIndonesiaReportPath) {
 let wikisourceRows = [];
 let wikisourceReceipt = null;
 let wikisourceDocuments = [];
+let wikisourceDuplicateDocumentsSkipped = 0;
 if (wikisourcePreparedPath || wikisourceReportPath) {
   if (!wikisourcePreparedPath || !wikisourceReportPath) throw new Error("Wikisource requiere el corpus preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
@@ -276,7 +277,7 @@ if (wikisourcePreparedPath || wikisourceReportPath) {
     existingTrainingTextKeys.add(key);
     return true;
   });
-  var wikisourceDuplicateDocumentsSkipped = wikisourceRows.length - wikisourceDocuments.length;
+  wikisourceDuplicateDocumentsSkipped = wikisourceRows.length - wikisourceDocuments.length;
 }
 const trainingDocuments = [
   ...ownedTraining,
@@ -428,7 +429,7 @@ const report = {
   libriVoxIndonesiaRepresentedBaseLanguageCount: libriVoxIndonesiaReceipt?.representedBaseLanguageCount ?? 0,
   libriVoxIndonesiaRepresentedExactTagCount: libriVoxIndonesiaReceipt?.representedExactTagCount ?? 0,
   wikisourceTrainingDocuments: wikisourceDocuments.length,
-  wikisourceDuplicateDocumentsSkipped: wikisourceRows.length - wikisourceDocuments.length,
+  wikisourceDuplicateDocumentsSkipped,
   wikisourcePreparedPages: wikisourceRows.length,
   wikisourceDatasetVersion: wikisourceReceipt?.datasetVersion ?? null,
   wikisourceLanguageCount: wikisourceReceipt?.languageCount ?? 0,

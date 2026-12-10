@@ -15,7 +15,8 @@ const gitBlobSha1=text=>{
 const work=(overrides={})=>({
   workId:"mcm-en-ca-work-a",sourceRecordPrefix:"mcm-work-a",title:"Anne of Green Gables",
   author:"L. M. Montgomery",language:"en",variant:"en-CA",publicationYear:1908,authorDeathYear:1942,
-  authorDeathEvidenceUrl:"https://parks.canada.ca/culture/designation/personnage-person/lucy-maud-montgomery",
+  authorDeathEvidenceUrl:"https://www.biographi.ca/en/bio/9255",
+  variantReviewBasis:"The pinned frontmatter explicitly declares en-CA and identifies the exact Project Gutenberg source edition. This is a metadata-level review, not a claim of native-speaker certification.",
   sourcePath:"books/en-CA/L. M. Montgomery/Anne of Green Gables.md",
   sourceBlobSha1:"",sourceUrl:"https://www.gutenberg.org/cache/epub/45/pg45.txt",split:"train",...overrides
 });

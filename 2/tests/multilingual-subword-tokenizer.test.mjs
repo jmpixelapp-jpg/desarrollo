@@ -93,7 +93,7 @@ test("DATA-30 reserves shared vocabulary capacity for low-resource scripts under
     "El idioma con menos caracteres no debe perder todo su alfabeto por la longitud del corpus dominante.");
   assert.equal(
     tokenizer.training.balancingStrategy,
-    "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v2"
+    "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3"
   );
   const sample = "ภาษาไทยและ English 🧪";
   assert.equal(
@@ -113,10 +113,13 @@ test("DATA-30 allocates direct character tokens across Latin, non-Latin and comm
   ], { maxVocabulary: 512, maxMergeOperations: 40, minPairFrequency: 2 });
   const allocation = tokenizer.training.characterAllocationByScript;
   assert.ok(allocation.latin > 0);
+  assert.ok(allocation.han > 0);
+  assert.ok(allocation.kana > 0);
+  assert.ok(allocation.hangul > 0);
   assert.ok(allocation["other-script"] > 0);
   assert.ok(allocation["common-inherited"] > 0);
   assert.equal(
-    allocation.latin + allocation["other-script"] + allocation["common-inherited"],
+    Object.values(allocation).reduce((sum, count) => sum + count, 0),
     tokenizer.training.characterTokens
   );
   const sample = "English ภาษาไทย 中文 日本語 한국어 العربية हिन्दी தமிழ் — 2026!";

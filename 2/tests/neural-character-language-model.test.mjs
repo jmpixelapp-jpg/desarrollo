@@ -238,7 +238,7 @@ test("character LM interleaves distinct documents per source and enforces source
   }
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1,
-    maxSamples: 90, perDocumentLimit: 24, perLocaleSampleLimit: 90, seed: 171
+    maxSamples: 120, perDocumentLimit: 24, perLocaleSampleLimit: 120, seed: 171
   });
   assert.equal(model.training.samplesBySource["tatoeba-cc0"], 16);
   assert.equal(model.training.documentsBySource["tatoeba-cc0"], 8);

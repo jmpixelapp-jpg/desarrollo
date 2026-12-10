@@ -110,7 +110,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_CALIBRATION_THRESHOLD_PRIOR_STRENGTH = 20;
+export const NARRATIVE_NEURAL_CALIBRATION_THRESHOLD_PRIOR_STRENGTH = 4;
 
 /**
  * Shrinks a task threshold toward the equal-cost posterior boundary when the

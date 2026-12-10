@@ -261,31 +261,57 @@ function macroByteBpeEvaluation(byLocale) {
     meanByteFallbackRate: values.reduce((sum, item) => sum + item.byteFallbackRate, 0) / Math.max(1, values.length)
   };
 }
-const byteBpeTokenizer = trainMultilingualByteBpeTokenizer(trainingDocuments, {
-  maxMerges: 64, minPairFrequency: 2, maxBytesPerLocale: 16384, maxBytesPerDocument: 16384
-});
-const byteBpeCalibrationByLocale = evaluateMultilingualByteBpeCoverage(byteBpeTokenizer, calibrationDocuments);
+const byteBpeCandidates = [];
+for (const maxMerges of [64, 256]) {
+  const tokenizer = trainMultilingualByteBpeTokenizer(trainingDocuments, {
+    maxMerges, minPairFrequency: 2, maxBytesPerLocale: 16384, maxBytesPerDocument: 16384
+  });
+  const calibrationByLocale = evaluateMultilingualByteBpeCoverage(tokenizer, calibrationDocuments);
+  if (Object.keys(calibrationByLocale).length !== 97 ||
+      Object.values(calibrationByLocale).some(item => item.tokens <= 0 ||
+        item.byteFallbackRate < 0 || item.byteFallbackRate > 1)) {
+    throw new Error("La calibración byte-BPE debe cubrir las 97 variantes con respaldo de bytes válido.");
+  }
+  byteBpeCandidates.push({
+    maxMerges, tokenizer, calibrationByLocale,
+    calibrationMacro: macroByteBpeEvaluation(calibrationByLocale)
+  });
+}
+byteBpeCandidates.sort((left, right) =>
+  left.calibrationMacro.meanTokensPerCodePoint - right.calibrationMacro.meanTokensPerCodePoint ||
+  left.calibrationMacro.meanByteFallbackRate - right.calibrationMacro.meanByteFallbackRate ||
+  right.calibrationMacro.meanBytesPerToken - left.calibrationMacro.meanBytesPerToken ||
+  left.maxMerges - right.maxMerges
+);
+const selectedByteBpeCandidate = byteBpeCandidates[0];
+const byteBpeTokenizer = selectedByteBpeCandidate.tokenizer;
 const byteBpeEvaluationByLocale = evaluateMultilingualByteBpeCoverage(byteBpeTokenizer, heldOut);
-if (Object.keys(byteBpeCalibrationByLocale).length !== 97 ||
-    Object.keys(byteBpeEvaluationByLocale).length !== 97 ||
-    Object.values(byteBpeCalibrationByLocale).some(item => item.tokens <= 0 || item.byteFallbackRate < 0 || item.byteFallbackRate > 1) ||
-    Object.values(byteBpeEvaluationByLocale).some(item => item.tokens <= 0 || item.byteFallbackRate < 0 || item.byteFallbackRate > 1)) {
-  throw new Error("La evaluación byte-BPE debe cubrir las 97 variantes en calibration y test con respaldo de bytes válido.");
+if (Object.keys(byteBpeEvaluationByLocale).length !== 97 ||
+    Object.values(byteBpeEvaluationByLocale).some(item => item.tokens <= 0 ||
+      item.byteFallbackRate < 0 || item.byteFallbackRate > 1)) {
+  throw new Error("El test byte-BPE debe cubrir las 97 variantes con respaldo de bytes válido.");
 }
 const byteBpeTokenizerExperiment = {
   tokenizerId: byteBpeTokenizer.tokenizerId,
   algorithm: byteBpeTokenizer.algorithm,
   byteFallback: byteBpeTokenizer.byteFallback,
   vocabularySize: byteBpeTokenizer.vocabularySize,
+  selectedMaxMerges: selectedByteBpeCandidate.maxMerges,
   mergesLearned: byteBpeTokenizer.training.mergesLearned,
   trainingLocalePairs: byteBpeTokenizer.training.localeCount,
   trainingBytesByLocale: byteBpeTokenizer.training.bytesByLocale,
-  calibrationByLocale: byteBpeCalibrationByLocale,
+  trainingBytesByLocaleAndSource: byteBpeTokenizer.training.bytesByLocaleAndSource,
+  candidates: byteBpeCandidates.map(item => ({
+    maxMerges: item.maxMerges,
+    vocabularySize: item.tokenizer.vocabularySize,
+    mergesLearned: item.tokenizer.training.mergesLearned,
+    calibrationMacro: item.calibrationMacro
+  })),
+  selectedCalibrationMacro: selectedByteBpeCandidate.calibrationMacro,
   evaluationByLocale: byteBpeEvaluationByLocale,
-  calibrationMacro: macroByteBpeEvaluation(byteBpeCalibrationByLocale),
   evaluationMacro: macroByteBpeEvaluation(byteBpeEvaluationByLocale),
-  selectionPolicy: "diagnostic-only; no held-out test selection; current neural model remains Unicode-codepoint baseline",
-  modelIntegration: "not-yet-integrated"
+  selectionPolicy: "calibration-only selection by tokens per code point, byte fallback rate, then bytes per token; held-out test evaluated only for selected tokenizer",
+  modelIntegration: "tokenizer-only experiment; neural model remains Unicode-codepoint baseline"
 };
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
 const report = {

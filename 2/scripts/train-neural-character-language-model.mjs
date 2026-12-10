@@ -13,7 +13,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 import { validateMultilingualClassicsTrainingRecords } from "./prepare-multilingual-classics-training-corpus.mjs";
 import { validateRoDraCorTrainingRecords } from "./prepare-rodracor-training-corpus.mjs";
 import { validateLibriVoxIndonesiaRecords } from "./prepare-librivox-indonesia-training-corpus.mjs";
-import { validateWikisourceNeuralTrainingRecords, WIKISOURCE_TRAINING_DATASET_VERSION } from "./wikisource-neural-training-adapter.mjs";
+import { validateWikisourceNeuralTrainingRecords } from "./wikisource-neural-training-adapter.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,

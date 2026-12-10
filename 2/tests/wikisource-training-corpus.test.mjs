@@ -190,6 +190,46 @@ test("Wikisource transport retries transient fetch errors and exposes host diagn
   assert.equal(attempts, 2);
 });
 
+test("Wikisource transport honors Retry-After before retrying HTTP 429", async () => {
+  let attempts = 0;
+  const delays = [];
+  const result = await fetchWikisourceResponse(async () => {
+    attempts += 1;
+    if (attempts === 1) return {
+      status: 429,
+      body: { async cancel() {} },
+      headers: { get(name) { return name.toLowerCase() === "retry-after" ? "7" : null; } }
+    };
+    return { status: 200, body: null };
+  }, "https://ta.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+    maxAttempts: 2,
+    retryDelayMs: 2_000,
+    sleepImpl: async ms => delays.push(ms),
+    randomImpl: () => 0
+  });
+  assert.equal(result.status, 200);
+  assert.equal(attempts, 2);
+  assert.deepEqual(delays, [7_000]);
+});
+
+test("Wikisource transport applies bounded exponential backoff with jitter when Retry-After is absent", async () => {
+  let attempts = 0;
+  const delays = [];
+  await fetchWikisourceResponse(async () => {
+    attempts += 1;
+    return attempts < 3
+      ? { status: 503, body: { async cancel() {} }, headers: { get() { return null; } } }
+      : { status: 200, body: null };
+  }, "https://bn.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+    maxAttempts: 3,
+    retryDelayMs: 2_000,
+    maxRetryDelayMs: 10_000,
+    sleepImpl: async ms => delays.push(ms),
+    randomImpl: () => 0
+  });
+  assert.deepEqual(delays, [1_500, 3_000]);
+});
+
 test("Wikisource transport fails fast for non-transient errors with the source host", async () => {
   await assert.rejects(
     () => fetchWikisourceResponse(async () => {

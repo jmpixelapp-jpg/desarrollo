@@ -1,9 +1,20 @@
+## 2026-12-10 — resultados reproducibles de la RNN con minería inicial (v0.6.0)
+
+- CI Área 3 #48463612129: type-check/build y 3.063/3.063 pruebas aprobadas; la prueba de memoria entre capítulos pasó tras añadir el residual del estado.
+- Entrenamiento DATA-77 #48463612112 completado: 1.940 documentos, 3.686 ejemplos train (3.656 originales + 30 ventanas train-only), 1.496 calibración, 10.368 evaluación; 0 ejemplos externos; goldEvaluation=false. Checkpoint y reporte detallado se eliminaron al terminar; solo se publicó un reporte agregado.
+- Comparación de test weak-label frente a la ejecución previa v0.5/v3: character recall 8,8→10,5% (precisión 62,5→66,7%); memory 0→74,0% (precisión 0→7,4%); event 41,8→41,8% (precisión 11,6→14,0%); dialogue 45,2→44,0% (precisión 13,0→14,4%); reference 60,7→43,7% (precisión 45,2→40,2%); temporal 56,8→51,2% (precisión 16,2→15,3%); causal 6,7→6,7% (precisión 9,5→11,9%); coherence 41,8→0% (precisión 13,4→0%).
+- Conclusión: la minería inicial elevó el recall de memoria pero a costa de una explosión de falsos positivos; además, referencia, temporalidad y coherencia empeoraron. **No es una mejora global y no se acepta como resultado final.**
+- Corrección en progreso: normalizar dificultad por tarea Y clase, no solo por tarea, para que el peso de ejemplos difíciles no vuelva a distorsionar la proporción positivo/negativo encima de los pesos de clase. Estrategia `bounded-per-task-class-loss-ema-v2`; todos los ejemplos permanecen en todas las épocas.
+- Nueva versión prevista 0.8.0 / arquitectura v6. El entrenamiento DATA-77 debe repetirse con esta corrección; todavía no hay métricas para v0.8.0.
+- Las métricas son concordancia con etiquetas débiles lexicales/estructurales, no comprensión gold. DATA-77 ofrece cobertura declarada de 30 idiomas y 97 tags en los splits, pero la cobertura de idioma/variante no demuestra generalización narrativa independiente.
+- La ejecución externa anterior #48072353859 (3.664 ejemplos train-only, 27 obras/idiomas declarados) usó la arquitectura anterior y no puede atribuirse a v0.8.0. El workflow privado manual y el runner protegido son necesarios para repetir el entrenamiento externo con el nuevo código.
+
 ## 2026-12-10 — minería de ejemplos difíciles y retención de memoria recurrente
 
 - Se añadió aprendizaje adaptativo de ejemplos difíciles al entrenamiento de las ocho cabezas. Cada ejemplo sigue presente en cada época; la pérdida cruzada individual no ponderada alimenta una EMA por ejemplo, normalizada por tarea, con factor limitado a [0,75; 1,5]. Esto limita la amplificación de ruido en las etiquetas débiles.
 - El reporte de entrenamiento incorpora estrategia, número de ejemplos reponderados, peso mínimo, máximo y medio. Se agregó prueba específica de límites y activación.
 - La evaluación de regresión detectó que el estado recurrente anterior podía converger al mismo atractor tras procesar el siguiente fragmento, haciendo que el test de continuidad de capítulos fallara. Se añadió una conexión residual acotada del 20% del estado previo al cierre de cada fragmento durante la inferencia, para evitar borrar completamente la información anterior.
-- Arquitectura/checkpoint versionados a 0.7.0 / `locale-segmented-unicode-token-elman-rnn-bptt-multitask-v5-hard-example-memory-carry`.
+- Arquitectura/checkpoint versionados provisionalmente a 0.8.0 / `locale-segmented-unicode-token-elman-rnn-bptt-multitask-v6-class-balanced-hard-example-memory-carry`.
 - Los cambios están en PR #670. Type-check aprobó en la ejecución anterior, pero el primer CI completo falló en la regresión de memoria entre capítulos; la corrección de estado residual está en una ejecución posterior y debe validarse antes de darla por aprobada.
 - La suite de integración Área 2→3 también mostró fallos independientes en dos pruebas generativas de DATA-30 (Área 2). No se modifica Área 2 desde esta rama; la compilación de ambas áreas y las pruebas de integración reales Área 2→3 sí completaron.
 - El entrenamiento externo Wikisource anterior (run #48072353859) preparó 3.664 ejemplos train-only y entrenó la RNN anterior con éxito; falló únicamente el entrenamiento generativo de caracteres. Ese checkpoint no valida la nueva v0.7.0.

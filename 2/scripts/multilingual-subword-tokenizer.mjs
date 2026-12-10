@@ -166,7 +166,15 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       mergeCapacity,
       observedLanguages: [...new Set(documents.map(item => item.language).filter(Boolean))].sort(),
       observedVariants: [...new Set(documents.map(item => item.variant).filter(Boolean))].sort(),
-      observedSources: [...new Set(documents.map(item => item.sourceId ?? "unspecified"))].sort()
+      observedSources: [...new Set(documents.map(item => item.sourceId ?? "unspecified"))].sort(),
+      documentsBySource: Object.fromEntries(documents.reduce((map, item) => {
+        const source = item.sourceId ?? "unspecified";
+        return map.set(source, (map.get(source) ?? 0) + 1);
+      }, new Map())),
+      documentsByLocaleAndSource: Object.fromEntries(documents.reduce((map, item) => {
+        const key = item.language + "/" + item.variant + "|" + (item.sourceId ?? "unspecified");
+        return map.set(key, (map.get(key) ?? 0) + 1);
+      }, new Map()))
     }
   };
 }

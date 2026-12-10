@@ -76,3 +76,21 @@ Comparado con v0.9.0 bajo el mismo holdout y semilla: recall positivo macro 29,3
 ## v0.9.3 — ventanas externas selectivas
 
 Se restringen las ventanas externas a las cabezas de menor recall observadas en v0.9.0: character, memory, event, causal y coherence. Se excluyen dialogue, reference y temporal de la ampliación externa para conservar su distribución y presupuesto de contexto; los escritos originales del proyecto siguen usando sus ventanas previas. Máximo una ventana externa por ejemplo, offsets estrictos y etiquetas weak. El objetivo es mantener la ganancia de recall de las cabezas débiles sin degradar las tareas fuertes ni reducir tanto el contexto.
+
+
+## v0.9.3 — resultado comparativo con ventanas externas selectivas (2026-12-10)
+
+Entrenamiento real completado con 2.536 ejemplos externos de 33 obras (train-only), 6.336 ejemplos de entrenamiento combinados, 1.496 calibration y 10.368 test. Seed 3012026, 92 tokens, 2 épocas. Se añadieron 144 ventanas train-only: 30 de textos originales del proyecto y 114 externas, restringidas a character (25), memory (23), event (5), causal (41) y coherence (20). No se generaron ventanas externas para dialogue, reference ni temporal.
+
+| Métrica macro sobre ocho tareas | v0.9.0 | v0.9.2 | v0.9.3 |
+|---|---:|---:|---:|
+| Recall positivo (weak labels) | 29,30 % | 43,83 % | **44,53 %** |
+| Precisión positiva (weak labels) | 24,74 % | 19,22 % | **22,99 %** |
+| F1 macro (weak labels) | **49,72 %** | 46,28 % | 47,40 % |
+| Exactitud balanceada macro | 51,30 % | 52,42 % | **54,25 %** |
+
+v0.9.3 domina v0.9.2 en las cuatro métricas. Frente a v0.9.0, eleva recall +15,23 puntos y balanced accuracy +2,95, pero reduce precisión -1,75 y F1 -2,32. Por ello se conservan v0.9.0 (mejor F1 macro) y v0.9.3 (mejor recall/balanced accuracy) como candidatos experimentales distintos; ninguno es gold ni producción.
+
+Recall por tarea v0.9.3: character 10,53%; memory 69,07%; event 39,55%; dialogue 66,27%; reference 32,92%; temporal 41,78%; causal 36,59%; coherence 59,57%. La precisión sigue siendo baja en memory (11,67%), event (11,42%), dialogue (13,87%), temporal (13,38%), causal (13,47%) y coherence (15,27%). Las evaluaciones siguen basadas en weak labels; se requiere gold humano independiente.
+
+La adquisición externa cubre 30 idiomas base y 30/97 tags exactos (30,93%). El conjunto combinado DATA-77 + externo conserva cobertura declarada de 30 idiomas/97 tags, pero esto no significa que el corpus externo contenga 97 variantes. goldEvaluation=false y productionEligible=false.

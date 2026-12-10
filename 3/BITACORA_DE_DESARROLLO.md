@@ -2806,3 +2806,8 @@ La ejecución real detectó un conflicto de offsets en ventanas externas derivad
 ## 2026-12-10 — v0.9.3: selección de ventanas por capacidad
 
 La evaluación de v0.9.2 mostró ganancia de recall, pero pérdida de precisión/F1 y menor contexto por añadir 234 ventanas externas en todas las tareas. Se restringe la ampliación externa a character, memory, event, causal y coherence; se mantienen ventanas originales y se excluyen dialogue/reference/temporal. La decisión se basa en las métricas comparativas por tarea, no en un umbral arbitrario. v0.9.0 se conserva como referencia con mejor F1 macro mientras se entrena v0.9.3.
+
+
+## 2026-12-10 — resultados v0.9.3 y selección de candidatos
+
+El entrenamiento externo v0.9.3 completó con 114 ventanas externas selectivas (character, memory, event, causal, coherence), más 30 ventanas originales. Frente a v0.9.2 subió recall macro 43,83→44,53%, precisión 19,22→22,99%, F1 46,28→47,40% y balanced accuracy 52,42→54,25%. Frente a v0.9.0, v0.9.3 gana recall y balanced accuracy, pero v0.9.0 conserva el F1 macro más alto (49,72% frente a 47,40%). Se documentan ambos como candidatos experimentales; no se promueve ninguno a producción. La cobertura externa es 30/97 tags exactos, no 97/97. Gold humano pendiente.

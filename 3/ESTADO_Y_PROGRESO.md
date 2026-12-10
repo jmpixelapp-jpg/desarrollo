@@ -926,3 +926,13 @@ La ejecución v0.9.1 falló correctamente al detectar que una ventana derivada p
 ## 2026-12-10 — v0.9.2 medido; v0.9.3 selectivo
 
 v0.9.2 entrenó con 2.536 ejemplos externos y añadió 234 ventanas externas más 30 originales. Recall positivo macro subió 29,30%→43,83%, pero precisión macro cayó 24,74%→19,22%, F1 macro 49,72%→46,28%; el contexto bajó de 94 a 90 tokens. Se mantiene v0.9.0 como mejor F1 general y v0.9.2 como candidato recall. v0.9.3 limita ventanas externas a character/memory/event/causal/coherence para proteger dialogue/reference/temporal y recuperar contexto.
+
+
+## 2026-12-10 — v0.9.3 completado
+
+- Entrenamiento externo v0.9.3 completado con 2.536 ejemplos externos/33 obras train-only; 6.336 train combinados, 1.496 calibration, 10.368 test; seed 3012026, 92 tokens, 2 épocas.
+- 144 ventanas locales: 30 project-original + 114 external, solo en character/memory/event/causal/coherence para preservar diálogo/referencia/temporalidad.
+- Métricas macro v0.9.3: recall 44,53%, precisión 22,99%, F1 47,40%, balanced accuracy 54,25%. Domina v0.9.2; frente a v0.9.0 gana recall y balanced accuracy, pero v0.9.0 mantiene el F1 macro más alto.
+- Se conservan v0.9.0 y v0.9.3 como candidatos con objetivos distintos; ninguno se promueve a producción ni se declara comprensión humana.
+- Cobertura externa exacta 30/97 (30,93%); DATA-77 contribuye a la cobertura combinada 30/97.
+- CI Área 3 3.074/3.074; integración Área 2→3 1.442/1.442 + 3.074/3.074 + 19/19; integración transversal 34/34, todo aprobado.

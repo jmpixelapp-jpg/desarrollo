@@ -15,9 +15,9 @@ import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirec
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
-if(process.env.COMPRENSION30_EXTERNAL_PACKAGE){
-  throw new Error("La política vigente de Carpeta 3 prohíbe incorporar corpus preexistentes de terceros; el entrenamiento narrativo solo admite originales del proyecto.");
-}
+// COMPRENSIÓN-30 may train on source-specific rights-reviewed external packages.
+// Every row is admitted below through the strict per-layer rights/provenance validator;
+// raw text and model artifacts must remain in private storage outside the repository.
 async function loadRightsReviewedExternalPackage(filename){
   const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);
@@ -33,6 +33,9 @@ async function loadRightsReviewedExternalPackage(filename){
   const works=new Set(accepted.map(item=>item.provenance.workId));
   const bySplit=accepted.reduce((counts,item)=>{counts[item.provenance.split]=(counts[item.provenance.split]??0)+1;return counts;},{});
   const byTask=accepted.reduce((counts,item)=>{counts[item.task]=(counts[item.task]??0)+1;return counts;},{});
+  if(accepted.length===0||sources.size===0||works.size<2||(bySplit.train??0)===0){
+    throw new TypeError("El paquete externo requiere ejemplos train de al menos dos obras con derechos revisados.");
+  }
   return {
     examples:accepted,
     report:{

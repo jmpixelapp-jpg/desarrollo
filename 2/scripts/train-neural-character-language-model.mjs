@@ -499,6 +499,8 @@ const report = {
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,
+  trainingDocumentsBySource: model.training.documentsBySource,
+  trainingDocumentsByLocaleAndSource: model.training.documentsByLocaleAndSource,
   samplingStrategy: model.training.samplingStrategy,
   epochs: model.training.epochs,
   lossByEpoch: model.training.lossByEpoch,

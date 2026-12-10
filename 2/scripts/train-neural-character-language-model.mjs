@@ -185,7 +185,7 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
   throw new Error("El entrenamiento subléxico debe conservar cobertura de 30 idiomas y 97 variantes.");
 }
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
-  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
+  embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
   learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
   perLocaleSampleLimit: 64, seed: 30121026
 });
@@ -239,7 +239,7 @@ function subwordMacro(groups) {
   };
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
-  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
+  embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
   learningRate: 0.015, maxSamples: 3000, perDocumentLimit: 8,
   perLocaleSampleLimit: 40, seed: 30121027
 });

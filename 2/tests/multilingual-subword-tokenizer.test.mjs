@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   trainMultilingualSubwordTokenizer,
   encodeMultilingualSubwordText,
-  decodeMultilingualSubwordTokens
+  decodeMultilingualSubwordTokens,
+  selectBalancedTokenizerDocuments
 } from "../scripts/multilingual-subword-tokenizer.mjs";
 
 test("DATA-30 subword tokenizer roundtrips 30-script text and unseen Unicode through byte fallback", () => {
@@ -36,4 +37,25 @@ test("DATA-30 subword tokenizer preserves exact Unicode when special tokens are 
   assert.equal(tokenizer.vocabulary[0], "<BOS>");
   assert.equal(tokenizer.vocabulary[1], "<UNK>");
   assert.equal(tokenizer.vocabulary[2], "<EOS>");
+});
+
+test("DATA-30 tokenizer sampling gives equal base-language budgets and round-robins exact variants", () => {
+  const documents = [];
+  for (let index = 0; index < 100; index += 1) {
+    documents.push({ text: "en base " + index, language: "en", variant: "en" });
+    documents.push({ text: "en US " + index, language: "en", variant: "en-US" });
+    documents.push({ text: "en GB " + index, language: "en", variant: "en-GB" });
+  }
+  for (let index = 0; index < 100; index += 1) {
+    documents.push({ text: "ta base " + index, language: "ta", variant: "ta" });
+  }
+  const selected = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 48 });
+  const byLanguage = new Map();
+  const byVariant = new Map();
+  for (const item of selected) {
+    byLanguage.set(item.language, (byLanguage.get(item.language) ?? 0) + 1);
+    byVariant.set(item.variant, (byVariant.get(item.variant) ?? 0) + 1);
+  }
+  assert.deepEqual([...byLanguage.entries()].sort(), [["en", 48], ["ta", 48]]);
+  assert.deepEqual([...byVariant.entries()].sort(), [["en", 16], ["en-GB", 16], ["en-US", 16], ["ta", 48]]);
 });

@@ -1,6 +1,7 @@
-import { lstat, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import {
   validateNarrativeNeuralRightsReviewedExternalPackage,
@@ -10,6 +11,7 @@ import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neur
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
 import { main as prepareExternalTrainingCorpus } from "./prepare-external-training-corpus.mjs";
+import { runWikisourcePinnedPublicSeed, DEFAULT_MANIFEST as WIKISOURCE_DEFAULT_MANIFEST } from "./run-wikisource-pinned-public-seed.mjs";
 import {
   trainMultilingualByteBpeTokenizer,
   evaluateMultilingualByteBpeCoverage
@@ -28,27 +30,30 @@ const artifactDirectory = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR;
 const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
-async function readPrivateTatoebaStagingFile(path) {
-  const privateRoot = resolve(root, "2/.private-training-corpus");
+async function readPrivateStagingFile(path, privateRoot, label) {
+  const rootPath = resolve(privateRoot);
   const candidate = resolve(path);
-  const relativePath = relative(privateRoot, candidate);
+  const relativePath = relative(rootPath, candidate);
   if (!relativePath || relativePath === ".." || relativePath.startsWith(".." + sep) || isAbsolute(relativePath)) {
-    throw new Error("El staging Tatoeba debe permanecer dentro de 2/.private-training-corpus.");
+    throw new Error(label + " debe permanecer dentro de su raíz privada temporal.");
   }
-  let current = privateRoot;
-  for (const [index, segment] of relativePath.split(sep).entries()) {
+  const rootInfo = await lstat(rootPath);
+  if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory() || await realpath(rootPath) !== rootPath) {
+    throw new Error(label + " tiene una raíz privada no regular.");
+  }
+  const segments = relativePath.split(sep);
+  let current = rootPath;
+  for (const [index, segment] of segments.entries()) {
     current = join(current, segment);
     const info = await lstat(current);
-    const final = index === relativePath.split(sep).length - 1;
+    const final = index === segments.length - 1;
     if (info.isSymbolicLink() || (final ? !info.isFile() : !info.isDirectory())) {
-      throw new Error("El staging Tatoeba contiene rutas no regulares o enlaces simbólicos.");
+      throw new Error(label + " contiene rutas no regulares o enlaces simbólicos.");
     }
   }
-  const canonical = await realpath(candidate);
-  if (canonical !== candidate) throw new Error("La ruta real del staging Tatoeba no coincide con su ruta privada.");
-  return readFile(canonical, "utf8");
+  if (await realpath(candidate) !== candidate) throw new Error(label + " no coincide con su ruta real.");
+  return readFile(candidate, "utf8");
 }
-
 function parseJsonl(source, label) {
   const lines = source.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
@@ -118,8 +123,8 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   let preparedText, reportText;
   if (autoAcquiredTatoeba) {
-    preparedText = await readPrivateTatoebaStagingFile(tatoebaPreparedPath);
-    reportText = await readPrivateTatoebaStagingFile(tatoebaReportPath);
+    preparedText = await readPrivateStagingFile(tatoebaPreparedPath, join(root, "2/.private-training-corpus"), "Tatoeba");
+    reportText = await readPrivateStagingFile(tatoebaReportPath, join(root, "2/.private-training-corpus"), "Tatoeba");
   } else {
     const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
     const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);

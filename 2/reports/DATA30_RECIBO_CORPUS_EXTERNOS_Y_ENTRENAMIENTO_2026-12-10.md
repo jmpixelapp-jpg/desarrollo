@@ -4,7 +4,7 @@
 
 Workflow `COMPRENSIÓN-30 Wikisource rights gate and neural training`, run [48445869520](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48445869520), terminó correctamente. El job ejecutó la adquisición/verificación de obras y `2/scripts/train-neural-character-language-model.mjs`; el informe de entrenamiento fue publicado como artefacto privado de Actions.
 
-### Corpus consumido por el LM autoregresivo
+### Corpus admitido por el pipeline del LM autoregresivo (no equivale a muestras efectivamente entrenadas)
 
 | Procedencia | Documentos | Idiomas base | Caracteres Unicode |
 |---|---:|---:|---:|
@@ -28,7 +28,9 @@ Workflow `COMPRENSIÓN-30 Wikisource rights gate and neural training`, run [4844
 - Macro por variante: cross-entropy 4,2208; perplejidad 130,2304; precisión 11,57%.
 - El checkpoint sigue siendo experimental y `productionEligible=false`.
 
-Estos números pertenecen a esta ejecución y configuración; no son una comparación controlada contra el nuevo candidato de test ni una prueba de comprensión narrativa.
+**Corrección importante de auditoría:** el número de documentos admitidos no demostraba qué procedencias llegaron a las muestras de gradiente. La selección anterior recorría primero los escritos originales y podía agotar la cuota de un locale antes de tomar Tatoeba. Por ello, no debe afirmarse que los 86.954 documentos Tatoeba contribuyeron efectivamente al ajuste de pesos en esa ejecución. Se corrigió el muestreador para intercalar fuentes dentro de cada idioma/variante y el informe ahora publica muestras por fuente, locale y par locale-fuente. Solo el siguiente entrenamiento con ese recibo permitirá certificar el uso efectivo de cada corpus.
+
+Estos números pertenecen a la ejecución y configuración anteriores; no son una comparación controlada contra el nuevo candidato de test ni una prueba de comprensión narrativa.
 
 ## Resultado de adquisición y entrenamiento narrativo supervisado
 
@@ -54,3 +56,10 @@ La evaluación no es gold humano y no habilita producción. Hay señales de desb
 - Tokenizador subléxico byte-fallback: implementado e integrado en el pipeline de entrenamiento; requiere ejecución completa del workflow actualizado para consolidar métricas.
 - Comparación generalización de todos los candidatos en test: añadida al entrenador; ejecución actual pendiente.
 - Transformer: no se modifica en este avance porque un commit de otro colaborador revirtió expresamente la creación accidental de su archivo en la rama por defecto. Se respeta ese cambio para no interferir; requiere coordinación antes de reintroducir la comparación.
+
+
+## Corrección de muestreo por procedencia (10-12-2026)
+
+La auditoría del constructor de muestras encontró que, dentro de cada locale, los ejemplos se agregaban en orden de fuente y el límite se aplicaba antes de equilibrar fuentes. La cuota podía quedar cubierta por DATA-77 original antes de que Tatoeba llegara a aportar muestras. Esto no afectaba el recibo de derechos ni la disponibilidad del corpus, pero sí la afirmación de entrenamiento efectivo.
+
+Se corrigió `makeSamples` para intercalar de forma determinista las fuentes dentro de cada locale antes de aplicar el techo por locale. Se añadieron métricas agregadas `trainingSamplesBySource`, `trainingSamplesByLocale` y `trainingSamplesByLocaleAndSource`, sin publicar textos. Una prueba sintética exige reparto 10/10 entre dos fuentes dentro del mismo locale. La nueva ejecución debe confirmar que Tatoeba y Wikisource aparecen en las muestras seleccionadas.

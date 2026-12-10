@@ -27,6 +27,18 @@ Registrar por idioma y variante: entropía cruzada, perplejidad, precisión de s
 - El prototipo es CPU/local y no requiere secretos ni servicios externos.
 - La serialización de checkpoints debe mantenerse fuera del repositorio público si contiene pesos entrenados sobre corpus de uso restringido.
 
+## Integración con el entrenamiento DATA-30
+
+La versión 0.2.0 usa ahora el tokenizador BPE multilingüe ya existente, con 256 símbolos de respaldo UTF-8 y fusiones subléxicas aprendidas solo desde la muestra equilibrada de train (48 documentos máximos por idioma, variantes recorridas en round-robin). Los ejemplos de entrenamiento se intercalan por locale exacto y procedencia antes de aplicar las cuotas. El modelo conserva métricas agregadas de muestras por locale y fuente.
+
+El entrenador `scripts/train-neural-character-language-model.mjs` entrena el candidato experimental con **los mismos documentos train-only** que recibe el modelo autoregresivo, reutiliza el mismo tokenizador BPE ya entrenado y evalúa por separado en calibración y test. Si Tatoeba o Wikisource se admiten pero no aportan muestras efectivas a los gradientes, el proceso falla. El informe y el checkpoint se escriben únicamente en el directorio privado de artefactos.
+
+El informe separa las métricas por 30 idiomas y 97 variantes. La entropía/perplejidad BPE por token no es directamente comparable con la pérdida por carácter del modelo de referencia; no se declara ganador sin normalizar ambas por puntos de código Unicode o comparar modelos con la misma tokenización y particiones.
+
+## Validación pendiente
+
+La integración y las pruebas se han añadido al branch/PR, pero todavía no hay ejecución de CI asociada al último commit. El entorno local de esta sesión tampoco puede resolver `github.com`, por lo que no se atribuyen resultados de ejecución. El PR permanece sin fusionar y el modelo de referencia no se modifica.
+
 ## Validación inicial
 
 Se añadió una prueba automatizada para verificar entrenamiento determinista, métricas finitas en holdout, cobertura separada por idioma/variante, generación y serialización. **La prueba todavía no se ha ejecutado**: el entorno de esta sesión no pudo clonar el repositorio porque no tiene resolución de red hacia GitHub, y el repositorio no reportó una ejecución de Actions para estos commits. No se atribuyen resultados de ejecución ni mejoras al prototipo.

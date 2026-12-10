@@ -128,7 +128,7 @@ if (externalPackagePath) {
     seen.add(key);
     externalDocuments.push({
       text: item.text, language: item.language, variant: item.variant, split: "train",
-      documentId: item.provenance.workId, sourceId: item.provenance.sourceId
+      documentId: item.provenance.workId + "|" + sha256(item.text), sourceId: item.provenance.sourceId
     });
   }
 }
@@ -360,7 +360,13 @@ const transformerMacro = rows => {
     crossEntropy: values.reduce((sum, row) => sum + row.crossEntropy, 0) / values.length,
     estimatedNllPerCodepoint: values.reduce((sum, row) => sum + row.estimatedNllPerCodepoint, 0) / values.length,
     perplexity: values.reduce((sum, row) => sum + row.perplexity, 0) / values.length,
-    accuracy: values.reduce((sum, row) => sum + row.accuracy, 0) / values.length
+    accuracy: values.reduce((sum, row) => sum + row.accuracy, 0) / values.length,
+    worstDecileCrossEntropy: values.map(row => row.crossEntropy).sort((a, b) => b - a)
+      .slice(0, Math.max(1, Math.ceil(values.length * 0.1)))
+      .reduce((sum, value, index, rows) => sum + value / rows.length, 0),
+    worstDecileEstimatedNllPerCodepoint: values.map(row => row.estimatedNllPerCodepoint).sort((a, b) => b - a)
+      .slice(0, Math.max(1, Math.ceil(values.length * 0.1)))
+      .reduce((sum, value, index, rows) => sum + value / rows.length, 0)
   };
 };
 const subwordTransformerReport = {
@@ -373,6 +379,7 @@ const subwordTransformerReport = {
     samples: subwordTransformer.training.samples,
     samplesByLocale: subwordTransformer.training.samplesByLocale,
     samplesBySource: subwordTransformer.training.sourceSamples,
+    documentsBySource: subwordTransformer.training.sourceDocuments,
     lossByEpoch: subwordTransformer.training.lossByEpoch,
     samplingStrategy: subwordTransformer.training.samplingStrategy,
     dimension: subwordTransformer.dimension,

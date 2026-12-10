@@ -127,3 +127,8 @@ Se amplió el límite de vocabulario de los dos candidatos de 2.048 a 4.096 unid
 ### Corrección adicional de prueba unitaria
 
 La suite completa de Folder 2 detectó que la nueva prueba de muestreo usaba `maxSamples: 32`, por debajo del mínimo contractual de 100 del entrenador. El error estaba en la configuración de la prueba, no en el muestreador. Se ajustó a 100 manteniendo la expectativa de ocho muestras efectivas para la frase externa. La siguiente ejecución debe confirmar la suite completa y el smoke autoregresivo con el contrato de dos candidatos.
+
+
+### Ajuste de la prueba de muestreo de frases cortas
+
+La segunda ejecución integral reveló que la prueba intentaba entrenar un modelo completo con solo ocho muestras, cuando el entrenador exige al menos 100 contextos. El objetivo de la prueba era verificar el adaptador de muestreo, no entrenar con un único ejemplo. Se corrigió para probar directamente `makeNeuralCharacterSamples`: comprueba ocho posiciones, inclusión de EOS y conservación de la procedencia Tatoeba. Así se valida el comportamiento real del muestreador sin contradecir el mínimo de datos requerido por el entrenador.

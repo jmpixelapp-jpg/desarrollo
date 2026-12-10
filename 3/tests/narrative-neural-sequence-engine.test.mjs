@@ -756,3 +756,15 @@ test("applies deterministic online hard-example mining using prior-corrected con
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:4.1}),
     /hardExampleMiningStrength/u);
 });
+
+
+test("uses namespaced SHA-256 fingerprints for whole-work split isolation", () => {
+  const model = NarrativeNeuralSequenceEngine.train(train, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 16, epochs: 1, seed: 4488
+  });
+  const fingerprints = model.exportArtifact().trainingWorkHashes;
+  assert.equal(fingerprints.length, new Set(train.map(row => row.provenance.workId)).size);
+  assert.equal(new Set(fingerprints).size, fingerprints.length);
+  assert.ok(fingerprints.every(value => /^[a-f0-9]{64}$/u.test(value)),
+    "Cada obra debe tener una huella SHA-256 completa, no un hash corto de 32 bits.");
+});

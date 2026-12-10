@@ -178,7 +178,7 @@ const tokenizerCalibrationByVariant = evaluateTokenizerGroups(subwordTokenizer, 
 const tokenizerHeldOutByLanguage = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.language);
 const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.variant);
 
-const subwordTrainingDocumentCapPerLanguage = 96;
+const subwordTrainingDocumentCapPerLanguage = 160;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
@@ -189,8 +189,8 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 }
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.025, maxSamples: 3000, perDocumentLimit: 8,
-  perLocaleSampleLimit: 40, seed: 30121026
+  learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 64, seed: 30121026
 });
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -243,8 +243,8 @@ function subwordMacro(groups) {
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.015, maxSamples: 3000, perDocumentLimit: 8,
-  perLocaleSampleLimit: 40, seed: 30121026
+  learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 64, seed: 30121026
 });
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,

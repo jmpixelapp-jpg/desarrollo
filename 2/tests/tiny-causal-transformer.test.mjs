@@ -29,6 +29,9 @@ test("trains a deterministic tiny causal self-attention model and scores held-ou
   const metrics = evaluateTinyCausalTransformer(a, held, { maxSamples: 100, perDocumentLimit: 24 });
   assert.ok(metrics.samples > 0);
   assert.ok(Number.isFinite(metrics.crossEntropy) && metrics.perplexity >= 1);
+  assert.ok(Number.isFinite(metrics.estimatedNllPerCodepoint) && metrics.estimatedNllPerCodepoint > 0);
+  assert.ok(metrics.codepoints > 0);
+  assert.ok(Number.isFinite(metrics.byVariant["es-ES"].estimatedNllPerCodepoint));
   assert.ok(metrics.accuracy >= 0 && metrics.accuracy <= 1);
   assert.deepEqual(Object.keys(metrics.byLanguage).sort(), ["en", "es"]);
   assert.deepEqual(Object.keys(metrics.byVariant).sort(), ["en-US", "es-ES"]);

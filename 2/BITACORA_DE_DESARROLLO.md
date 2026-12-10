@@ -1,3 +1,16 @@
+## 2026-12-10 — DATA-30: Transformer experimental subléxico y entrenamiento integrado
+
+- Se corrigió el alcance del prototipo: ahora consume tokens del BPE multilingüe con respaldo UTF-8 de 256 bytes, en lugar de entrenar únicamente sobre caracteres.
+- Reutiliza el tokenizador BPE train-only del pipeline, sin volver a entrenarlo; el tokenizador recibe una muestra jerárquica con tope igual por idioma base y round-robin por variante.
+- Se incorporó el candidato experimental al entrenador autoregresivo existente. Usa las mismas particiones train/calibration/test; intercalado por locale y fuente; registra muestras por fuente y locale.
+- Si Tatoeba CC0 o Wikisource están presentes pero no aportan muestras a los gradientes del Transformer, el entrenamiento falla explícitamente.
+- Se generan métricas separadas por idioma y variante para calibración y test; el checkpoint y el informe quedan en el directorio privado de artefactos. La pérdida por token BPE no se compara directamente con la pérdida por carácter.
+- Pruebas añadidas para determinismo, BPE/byte fallback, holdout, generación, serialización y participación de dos fuentes dentro del mismo locale.
+- PR #669 listo para revisión: https://github.com/jmpixelapp-jpg/desarrollo/pull/669. Cambios limitados a `2/`; no fusionado.
+- CI disparada para el head `f8a78ec6069a299273ab050bbc3aedd66b1a1514`: smoke LM #48453378887 e integración Área 2→3 #48453378898 en ejecución/cola al registrar esta entrada. No se declaran resultados hasta que terminen.
+- Corpus externo autorizado ya probado en ejecuciones anteriores: Tatoeba CC0 86.954 docs/20 idiomas; Wikisource 1.436 docs/30 lenguas/33 obras; MASSIVE 1.1 479.109 registros/29 locales/28 idiomas para cabeza auxiliar. La ejecución anterior documentó 88.847 documentos admitidos por el pipeline; la nueva prueba del Transformer debe verificar muestras efectivas por fuente.
+- Próximo paso: corregir los fallos que arroje CI, comprobar los recibos de muestras por procedencia y comparar BPE vs referencia con pérdida normalizada por punto de código y compuerta de no regresión en 97 variantes.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

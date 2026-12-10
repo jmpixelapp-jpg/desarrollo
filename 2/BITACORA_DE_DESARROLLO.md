@@ -1,3 +1,11 @@
+## 2026-12-10 — DATA-30: candidato Transformer v0.3 con feed-forward residual
+
+- A partir del smoke emparejado que mostró peor NLL y peor decila del candidato v0.2, se amplió la arquitectura experimental con un bloque feed-forward por posición de anchura 2×dimension, activación tanh y conexión residual.
+- Se añadieron gradientes manuales para las dos matrices feed-forward, inicialización determinista y serialización privada de ambos pesos.
+- La atención causal, el tokenizador BPE compartido, el balanceo por locale/fuente/documento, las cuotas Tatoeba y la evaluación reservada se mantienen.
+- Se amplió la prueba de determinismo y serialización para incluir `wf1` y `wf2`; la CI del nuevo head debe comprobar entrenamiento, métricas finitas y ausencia de regresiones.
+- Este cambio es otro candidato experimental, no una mejora demostrada. No se seleccionará sin superar la referencia en calibración y mantener la peor decila.
+
 ## 2026-12-10 — DATA-30: smoke del muestreador documental y comparación emparejada
 
 - Workflow [48456102116](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48456102116): **success**. Ejecutó el LM de caracteres y el Transformer BPE con 457 documentos originales DATA-77; no incluyó Tatoeba ni Wikisource.

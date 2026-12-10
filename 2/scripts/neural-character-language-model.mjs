@@ -77,7 +77,7 @@ function buildVocabulary(documents, maximum) {
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
-function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit) {
+function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit = limit) {
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
   const buckets = new Map();
   for (let documentIndex = 0; documentIndex < documents.length; documentIndex += 1) {
@@ -97,7 +97,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const documentKey = String(document.documentId ?? (sourceId + "#" + documentIndex));
     const documentSamples = [];
     for (let sample = 0; sample < count; sample += 1) {
-      const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
+      const position = Math.min(chars.length, Math.floor((sample + 0.5) * (chars.length + 1) / count));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const sourcePosition = position - contextLength + offset;
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);

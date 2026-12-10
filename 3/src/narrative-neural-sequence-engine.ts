@@ -12,6 +12,8 @@ export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
+/** Explicit chapter-boundary carry prevents long within-chapter recurrence from erasing prior chapters. */
+export const NARRATIVE_NEURAL_CHAPTER_MEMORY_CARRY_RATE = 0.5 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
@@ -808,6 +810,15 @@ export class NarrativeNeuralSequenceEngine {
       state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
         this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
       processedChunks+=1;
+    }
+    // Preserve a chapter-level residual explicitly. A long new chapter may
+    // contract the ordinary recurrent state toward its own content; blending
+    // the prior chapter state at the boundary prevents silent memory erasure.
+    if(previousState){
+      state=state.map((value,index)=>
+        (1-NARRATIVE_NEURAL_CHAPTER_MEMORY_CARRY_RATE)*value+
+        NARRATIVE_NEURAL_CHAPTER_MEMORY_CARRY_RATE*previousState.hiddenState[index]!
+      );
     }
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
       hiddenState:Object.freeze(state),processedChunks,chaptersSeen});

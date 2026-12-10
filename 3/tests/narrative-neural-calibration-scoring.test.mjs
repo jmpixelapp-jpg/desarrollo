@@ -68,7 +68,7 @@ test("uses balanced accuracy, macro-F1, macro accuracy and micro accuracy as det
   assert.ok(compareNarrativeNeuralCalibrationScores(microHigher, highBalanced) > 0);
 });
 
-test("prioritizes positive evidence recovery when balanced F1 would select a low-recall model", () => {
+test("does not let positive F2 override balanced discrimination when precision collapses", () => {
   const precisionBalanced = scoreNarrativeNeuralCalibration(metrics(
     Array(8).fill(0.8), 0.8, Array(8).fill(0.8), Array(8).fill(0.8)
   ));
@@ -77,7 +77,7 @@ test("prioritizes positive evidence recovery when balanced F1 would select a low
   ));
   assert.ok(precisionBalanced.macroTaskBalancedF1 > recallFocused.macroTaskBalancedF1);
   assert.ok(recallFocused.macroTaskPositiveF2 > precisionBalanced.macroTaskPositiveF2);
-  assert.ok(compareNarrativeNeuralCalibrationScores(recallFocused, precisionBalanced) > 0);
+  assert.ok(compareNarrativeNeuralCalibrationScores(recallFocused, precisionBalanced) < 0);
 });
 
 test("uses the harmonic mean so a small balanced-accuracy gain cannot hide a large macro-F1 loss", () => {

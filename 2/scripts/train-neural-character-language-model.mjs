@@ -348,7 +348,8 @@ const transformerHeldOut = evaluateTinyCausalTransformer(subwordTransformer, hel
 for (const [splitName, metrics] of [["calibration", transformerCalibration], ["test", transformerHeldOut]]) {
   if (Object.keys(metrics.byLanguage).length !== 30 || Object.keys(metrics.byVariant).length !== 97 ||
       [...Object.values(metrics.byLanguage), ...Object.values(metrics.byVariant)].some(row =>
-        row.samples <= 0 || !Number.isFinite(row.crossEntropy) || !Number.isFinite(row.perplexity) ||
+        row.samples <= 0 || row.codepoints <= 0 || !Number.isFinite(row.crossEntropy) ||
+        !Number.isFinite(row.estimatedNllPerCodepoint) || !Number.isFinite(row.perplexity) ||
         !Number.isFinite(row.accuracy))) {
     throw new Error("El Transformer subléxico no produjo métricas completas para 30 idiomas/97 variantes en " + splitName + ".");
   }

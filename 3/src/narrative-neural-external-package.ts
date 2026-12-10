@@ -233,7 +233,9 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
           (!Number.isSafeInteger(item.continuity.sequenceOffset) || item.continuity.sequenceOffset < 0))) {
       throw new TypeError("Falta continuidad narrativa por obra, índice y offset secuencial válido en línea " + (index + 1) + ".");
     }
-    // A work may have parallel editions/translations in different locales. Their offsets\n    // belong to separate narrative tracks and must not collide merely because both start at zero.\n    const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex, item.language, item.variant]);
+    // A work may have parallel editions/translations in different locales. Their offsets
+    // belong to separate narrative tracks and must not collide merely because both start at zero.
+    const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex, item.language, item.variant]);
     const spans = chapterSpans.get(chapterKey) ?? new Map<string, Set<number | undefined>>();
     const offsets = spans.get(item.text) ?? new Set<number | undefined>();
     offsets.add(item.continuity.sequenceOffset);

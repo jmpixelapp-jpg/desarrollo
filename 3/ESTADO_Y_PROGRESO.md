@@ -1,3 +1,16 @@
+## 2026-12-10 — conexión del feed anotado DATA-195 con entrenamiento neuronal
+
+- Hallazgo: el pipeline de fragmentos externos anterior generaba las ocho etiquetas mediante reglas léxicas débiles. El texto externo era auténtico y con derechos revisados, pero las etiquetas no expresaban adjudicación narrativa independiente; por tanto, ese flujo no basta para demostrar comprensión.
+- Se añade `3/scripts/narrative-neural-feed-adapter.mjs` para consumir directamente envelopes DATA-195 producidos por DATA-30: valida esquema, evidencia literal UTF-16, licencia/procedencia de anotación, rights manifest por capa, continuidad por obra y separación train/calibration/test.
+- El adaptador solo acepta las ocho tareas y las clases binarias que entiende la RNN actual (`signal-present` / `signal-absent`); no convierte etiquetas arbitrarias ni automatizadas en source-annotation. Rechaza anotaciones `source-annotation` con referencia de revisor IA/automatizada y preserva la diferencia `source-annotation` vs `weak`.
+- `3/scripts/train-narrative-neural-multitask.mjs` prioriza `COMPRENSION30_NEURAL_FEED_JSONL_PATH` (privado, fuera del repo) si se proporciona; el paquete anterior de fragmentos queda como fallback weak-label. El reporte ahora distingue el modo del feed y cuenta anotaciones source-annotation y weak por separado.
+- El workflow privado `.github/workflows/comprension30-private-external-training.yml` acepta el secreto opcional `COMPRENSION30_AREA2_NEURAL_FEED_JSONL_PATH`; si existe, no regenera etiquetas desde texto y exige que al menos una anotación source-annotation llegue al entrenamiento. Si no existe, conserva el camino previo de fragmentos rights-reviewed y etiquetas débiles.
+- Se agregan siete pruebas del adaptador para evidencia exacta, source-annotation, weak, rechazo de anotación IA presentada como fuente, fuga por obra, clases admitidas y JSONL.
+- Este cambio no modifica Área 2 ni sus contratos. La alimentación real source-annotation depende de que DATA-30 publique el paquete DATA-195 privado y configure el secreto/ruta en el runner protegido.
+- CI del commit `b887428730a04a6edf671eaaac8e00e4047de706`: type-check aprobado; suite completa y workflows de integración/entrenamiento todavía en curso al registrar esta nota. No se declara aún resultado de pruebas para este incremento.
+- La ejecución privada externa sigue siendo manual (`workflow_dispatch`) y requiere `run_external_training=true`, variable `COMPRENSION30_PRIVATE_TRAINING_ENABLED=true`, runner `comprension30-private`, almacenamiento privado y manifiestos DATA-30 válidos. No se afirma que se haya ejecutado desde esta sesión.
+- No se declara mejora de recall ni comprensión hasta que el feed anotado se entrene, se evalúe sobre obras externas no vistas y se obtenga evaluación gold humana independiente por idioma/variante.
+
 ## 2026-12-10 — entrenamiento DATA-77 reproducible de la arquitectura v0.8.0
 
 - CI Área 3 #48464178233: type-check/build y 3.063/3.063 pruebas aprobadas.

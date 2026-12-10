@@ -4083,3 +4083,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Corrección aplicada: muestreo determinista estratificado de hasta 24 ejemplos por obra/tarea, con selección equilibrada de positivos y negativos y conservación de positivos raros cuando no superan el cupo. Máximo teórico: 5.184 ejemplos externos; el informe conserva cantidades anteriores y posteriores al muestreo.
 - Se añadieron pruebas de determinismo, balance y conservación de positivos, y el workflow ahora concilia ejemplos, etiquetas, límite y presupuesto antes de entrenar.
 - Calidad de Área 3 pasó con los cambios del builder; el nuevo workflow 48060966042 está repitiendo la adquisición. Todavía no se registran métricas de entrenamiento de este paquete.
+
+
+## 2026-12-09 — corrección de CI del muestreo equilibrado DATA-30
+
+- La revisión de los workflows del commit `10e7610e0f9113fe34a9b33793f7e5bf10887350` encontró una única aserción obsoleta en `2/tests/neural-character-locale-sampling.test.mjs`: el test aún esperaba la estrategia v2, mientras el muestreador ya implementaba round-robin por locale, fuente y documento (v3).
+- Se actualizó únicamente la expectativa del test a `deterministic-round-robin-by-locale-source-and-document-with-per-locale-ceiling-v3`; no se alteró la lógica de entrenamiento ni los límites por locale.
+- En esa misma revisión, el smoke de entrenamiento del modelo autoregresivo completó correctamente y generó verificaciones de generación para 30/30 idiomas y métricas de evaluación para 30 idiomas/97 variantes. El experimento Transformer v0.3 quedó entrenado/evaluado como candidato experimental, pero no seleccionado; el smoke utilizó 457 documentos del corpus original DATA-77, no Tatoeba/Wikisource.
+- Resultado del CI anterior: 3.060/3.060 pruebas del área de integración y 34/34 pruebas de integración entre áreas pasaron; los dos workflows quedaron fallidos exclusivamente por la aserción obsoleta indicada. Se espera la repetición automática de CI tras este commit.
+- No se afirma entrenamiento externo nuevo del Transformer: el workflow de corpus externo se ejecuta en `main` y el PR #669 sigue sin fusionar. Todo el cambio permanece dentro de `2/`.

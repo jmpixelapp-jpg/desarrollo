@@ -722,7 +722,7 @@ test("interleaves every task/class stratum and applies bounded hard-example rewe
   });
   const model=NarrativeNeuralSequenceEngine.train(examples,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:60312,
-    hardExampleMiningRate:0.6
+    hardExampleMiningRate:0.6,samplingStrategy:"task-label-stratified-round-robin"
   });
   const report=model.exportArtifact().training;
   assert.equal(report.samplingStrategy,"task-label-stratified-round-robin");
@@ -749,4 +749,16 @@ test("supports a deterministic global-shuffle control for sampler/mining ablatio
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,samplingStrategy:"unknown"
   }),/samplingStrategy no admitida/u);
+});
+
+
+test("keeps measured global-shuffle/no-mining behavior as the safe default",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:60314
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.samplingStrategy,"global-shuffle");
+  assert.equal(report.hardExampleMiningRate,0);
+  assert.equal(report.hardExampleMiningReweightedExamples,0);
+  assert.equal(report.meanHardExampleWeight,1);
 });

@@ -105,6 +105,24 @@ test("prioritizes positive-class F2 and recall over raw accuracy when selecting 
   assert.ok(compareNarrativeNeuralCalibrationScores(positiveRecovery, highAccuracyCollapsed) > 0);
 });
 
+test("balances rare-head positive recovery against calibration discrimination", () => {
+  const balancedCheckpoint = {
+    ...scoreNarrativeNeuralCalibration(metrics(
+      Array(8).fill(0.7), 0.7, Array(8).fill(0.578415), Array(8).fill(0.55862)
+    )),
+    macroTaskPositiveRecall: 0.383875
+  };
+  const recallCheckpoint = {
+    ...scoreNarrativeNeuralCalibration(metrics(
+      Array(8).fill(0.7), 0.7, Array(8).fill(0.5655), Array(8).fill(0.525)
+    )),
+    macroTaskPositiveRecall: 0.4551
+  };
+  assert.ok(balancedCheckpoint.macroTaskBalancedF1 > recallCheckpoint.macroTaskBalancedF1);
+  assert.ok(recallCheckpoint.macroTaskPositiveRecall > balancedCheckpoint.macroTaskPositiveRecall);
+  assert.ok(compareNarrativeNeuralCalibrationScores(recallCheckpoint, balancedCheckpoint) > 0);
+});
+
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {
   const missing = metrics(Array(8).fill(0.5));
   delete missing.byTask.character;

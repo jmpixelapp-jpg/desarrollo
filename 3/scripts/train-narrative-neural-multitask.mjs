@@ -400,6 +400,8 @@ const report={
   augmentedTrainingExamplesByTaskAndLabel:augmentedTrainingLabelCounts,
   weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,
   weakEvidenceWindowsByTaskAndLabel:weakWindowLabelCounts,
+  weakEvidenceWindowsByOrigin:trainingForModel.filter(x=>x.id.includes(":weak-window:"))
+    .reduce((counts,x)=>{counts[x.provenance.origin]=(counts[x.provenance.origin]??0)+1;return counts;},{}),
   externalExamplesByTaskAndLabel:externalExamples.reduce((counts,x)=>{
     const key=x.task+":"+x.label;
     counts[key]=(counts[key]??0)+1;
@@ -433,7 +435,7 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only combined weak-negative 3:1 locale/work-round-robin cap; train-only original-text weak-evidence windows; calibration/test unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only combined weak-negative 3:1 locale/work-round-robin cap; train-only weak-evidence windows from original and rights-admitted external examples; calibration/test unchanged",
   weakLabelNegativeCap:trainingNegativeCap.report,
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,

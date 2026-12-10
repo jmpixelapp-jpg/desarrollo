@@ -5,11 +5,13 @@
  * Source files and checkpoints stay outside the repository; no API key is used.
  */
 import { spawn } from "node:child_process";
-import { lstat, mkdir, readFile, realpath, rm, chmod } from "node:fs/promises";
+import { lstat, mkdir, readFile, writeFile, realpath, rm, chmod } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep, join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import {
   TATOEBA_CC0_MINIMUM_SNAPSHOT_LABEL,
   validateTatoebaCc0TrainingReceipt
@@ -141,12 +143,54 @@ export async function runAuthorizedExternalNeuralTraining(argv = process.argv.sl
     ], importEnv);
 
     const prepared = await validatePreparedFiles(stagingRoot, version);
+
+    const wikisourceManifestPath = join(
+      REPOSITORY_ROOT,
+      "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+    );
+    const wikisourceManifest = JSON.parse(await readFile(wikisourceManifestPath, "utf8"));
+    if (wikisourceManifest.datasetId !== "wikimedia-wikisource" ||
+        !Array.isArray(wikisourceManifest.pages) ||
+        wikisourceManifest.pages.length < 30 ||
+        new Set(wikisourceManifest.pages.map(page => page.baseLanguage)).size !== 30) {
+      fail("el manifiesto Wikisource debe incluir obras revisadas de los 30 idiomas base.");
+    }
+    const wikisourceReport = await prepareWikisourceTrainingCorpus({
+      manifestPath: wikisourceManifestPath,
+      datasetVersion: wikisourceManifest.datasetVersion,
+      outputRoot: stagingRoot,
+      catalog: await loadArea2SourceCorpusTargetCatalog(),
+      minCodePoints: 120,
+      delayMs: 750,
+      maxPages: 100
+    });
+    if (wikisourceReport.pagesPrepared !== wikisourceManifest.pages.length ||
+        wikisourceReport.languageCount !== 30 ||
+        wikisourceReport.privacy?.sourceTextIncluded !== false ||
+        wikisourceReport.gates?.data30InventoryEffect !== "none") {
+      fail("la adquisición Wikisource no concilia manifiesto, 30 idiomas y límites de privacidad.");
+    }
+    const wikisourcePreparedPath = join(
+      stagingRoot,
+      "wikimedia-wikisource",
+      wikisourceManifest.datasetVersion,
+      "prepared-training.jsonl"
+    );
+    const wikisourceAggregateReportPath = join(stagingRoot, "wikimedia-wikisource-report.json");
+    await writeFile(wikisourceAggregateReportPath, JSON.stringify(wikisourceReport, null, 2) + "\n", {
+      encoding: "utf8",
+      mode: 0o600,
+      flag: "wx"
+    });
+
     const trainingEnv = {
       ...process.env,
       AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: stagingRoot,
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: artifactDirectory,
       COMPRENSION30_TATOEBA_PREPARED: prepared.preparedPath,
-      COMPRENSION30_TATOEBA_REPORT: prepared.reportPath
+      COMPRENSION30_TATOEBA_REPORT: prepared.reportPath,
+      COMPRENSION30_WIKISOURCE_PREPARED: wikisourcePreparedPath,
+      COMPRENSION30_WIKISOURCE_REPORT: wikisourceAggregateReportPath
     };
     if (args["external-package"]) {
       trainingEnv.COMPRENSION30_EXTERNAL_PACKAGE = resolve(args["external-package"]);
@@ -161,12 +205,21 @@ export async function runAuthorizedExternalNeuralTraining(argv = process.argv.sl
         trainingReport.tatoebaSourceSha256 !== prepared.validated.sourceSha256 ||
         trainingReport.tatoebaTrainingDocuments !== prepared.validated.acceptedDocuments ||
         trainingReport.tatoebaLanguageCount !== prepared.validated.languageCount ||
+        trainingReport.wikisourceTrainingDocuments !== wikisourceReport.pagesPrepared ||
+        trainingReport.wikisourceLanguageCount !== 30 ||
+        trainingReport.wikisourceTrainingSegments <= 0 ||
         trainingReport.subwordNeuralModel?.trainingVariants !== 97 ||
         trainingReport.subwordTransformer?.trainingVariants !== 97) {
       fail("el informe final no concilia el snapshot externo con la evaluación 30/97.");
     }
     const bpeSamples = requirePositiveSamples(trainingReport.subwordNeuralModel, "BPE-MLP");
     const transformerSamples = requirePositiveSamples(trainingReport.subwordTransformer, "Transformer");
+    const bpeWikisourceSamples = trainingReport.subwordNeuralModel.trainingSamplesBySource?.["wikimedia-wikisource"] ?? 0;
+    const transformerWikisourceSamples = trainingReport.subwordTransformer.trainingSamplesBySource?.["wikimedia-wikisource"] ?? 0;
+    if (!Number.isSafeInteger(bpeWikisourceSamples) || bpeWikisourceSamples <= 0 ||
+        !Number.isSafeInteger(transformerWikisourceSamples) || transformerWikisourceSamples <= 0) {
+      fail("las obras largas de Wikisource no aportaron muestras tanto al BPE-MLP como al Transformer.");
+    }
 
     const summary = {
       status: "fresh-tatoeba-cc0-trained-in-private-neural-candidates",
@@ -178,10 +231,17 @@ export async function runAuthorizedExternalNeuralTraining(argv = process.argv.sl
       acceptedDocuments: prepared.validated.acceptedDocuments,
       representedBaseLanguages: prepared.validated.languageCount,
       exactRegionalTagsInferred: 0,
+      wikisourcePages: wikisourceReport.pagesPrepared,
+      wikisourceBaseLanguages: wikisourceReport.languageCount,
+      wikisourceTrainingSegments: trainingReport.wikisourceTrainingSegments,
+      wikisourceLicenses: wikisourceReport.licenseCounts,
+      wikisourceRightsAssurance: "assistant-ai-reviewed-not-human-or-legal-certification",
       originalProjectDocumentsRemainSeparate: trainingReport.projectOriginalTrainingDocuments,
       totalNeuralTrainingDocuments: trainingReport.trainingDocuments,
       bpeMlpTrainingSamplesFromTatoeba: bpeSamples,
       transformerTrainingSamplesFromTatoeba: transformerSamples,
+      bpeMlpTrainingSamplesFromWikisource: bpeWikisourceSamples,
+      transformerTrainingSamplesFromWikisource: transformerWikisourceSamples,
       tokenizer: trainingReport.tokenizerVersion,
       bpeCandidateSelection: trainingReport.subwordCandidateSelection?.selectedCandidateId ?? null,
       evaluationLanguages: Object.keys(trainingReport.evaluationByLanguage ?? {}).length,

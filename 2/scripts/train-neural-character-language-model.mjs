@@ -452,6 +452,10 @@ for (const [label, candidateModel] of [
   ["BPE-MLP-context8", subwordContext8Model],
   ["Transformer-context8", transformerContext8Model]
 ]) {
+  if (tatoebaDocuments.length > 0 &&
+      !(candidateModel.training.samplesBySource?.["tatoeba-cc0"] > 0)) {
+    throw new Error("Tatoeba CC0 no aportó muestras al candidato " + label + ".");
+  }
   if (wikisourceDocuments.length > 0 &&
       !(candidateModel.training.samplesBySource?.["wikimedia-wikisource"] > 0)) {
     throw new Error("Las obras Wikisource revisadas no aportaron muestras al candidato " + label + ".");

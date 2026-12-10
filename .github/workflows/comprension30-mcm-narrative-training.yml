@@ -120,8 +120,9 @@ jobs:
           if (report.externalSourceCount !== 1 || report.externalWorkCount !== 2 ||
               !(splits.train > 0) || !(splits.test > 0) || !(report.externalEvaluationExamples > 0) ||
               required.some(task => !(tasks[task] > 0)) ||
-              report.externalCoverage?.languages !== 1 ||
-              report.externalCoverage?.variants !== 1) {
+              report.externalCoverage?.representedBaseLanguages !== 1 ||
+              report.externalCoverage?.representedExactVariantTags !== 1 ||
+              Object.keys(report.externalEvaluationByTaskWeakLabels ?? {}).length !== 8) {
             throw new Error("Independent external train/test work coverage was not preserved");
           }
           if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97 ||
@@ -133,6 +134,9 @@ jobs:
             modelVersion:report.modelVersion,externalExamples:report.externalExamples,
             externalWorkCount:report.externalWorkCount,externalExamplesBySplit:splits,
             externalEvaluationExamples:report.externalEvaluationExamples,
+            externalEvaluationAccuracyWeakLabels:report.externalEvaluationAccuracyWeakLabels,
+            externalEvaluationByTaskWeakLabels:report.externalEvaluationByTaskWeakLabels,
+            externalEvaluationScope:report.externalEvaluationScope,
             selectedHyperparameters:report.selectedHyperparameters,
             trainingLoss:report.trainingLoss,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
             trainingCoverage:report.trainingCoverage,externalCoverage:report.externalCoverage,

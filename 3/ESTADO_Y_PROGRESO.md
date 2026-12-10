@@ -936,3 +936,12 @@ v0.9.2 entrenó con 2.536 ejemplos externos y añadió 234 ventanas externas má
 - Se conservan v0.9.0 y v0.9.3 como candidatos con objetivos distintos; ninguno se promueve a producción ni se declara comprensión humana.
 - Cobertura externa exacta 30/97 (30,93%); DATA-77 contribuye a la cobertura combinada 30/97.
 - CI Área 3 3.074/3.074; integración Área 2→3 1.442/1.442 + 3.074/3.074 + 19/19; integración transversal 34/34, todo aprobado.
+
+
+## 2026-12-10 — puente de memoria neuronal persistente por personaje (PR #673)
+
+- Se integra en la rama apilada sobre PR #670 `narrative-neural-character-memory-bridge.ts`: estado recurrente aislado por personaje canónico y locale, tracks explícitos de conocimiento/memoria, evidencia vinculada a snapshot/revisión/offset y orden documental monotónico.
+- Solo actualiza memoria con entradas `supported` y `ordered`; los casos ambiguos o con empates cronológicos quedan en cuarentena. La persistencia usa SHA-256, fingerprints idempotentes y control CAS de generación; no almacena texto fuente ni extractos.
+- El módulo se exporta desde `src/index.ts`. Se añaden cuatro pruebas de contrato para memoria entre documentos, persistencia/checksum/idempotencia/CAS y rechazo de evidencia, locale u orden incompatibles.
+- PR #673: https://github.com/jmpixelapp-jpg/desarrollo/pull/673. CI del nuevo HEAD pendiente; hasta su ejecución no se declara validación de integración ni mejora de métricas narrativas.
+- Límite explícito: la identidad, continuidad, orden editorial y anotaciones de conocimiento/memoria siguen siendo datos estructurados de entrada; el puente no infiere personajes ni coreferencia a partir del texto.

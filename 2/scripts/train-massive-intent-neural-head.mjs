@@ -25,7 +25,7 @@ export const MAX_CLASSES = 128;
 export const SOURCE_LICENSE = "CC-BY-4.0";
 export const SOURCE_ATTRIBUTION = "FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
 export const DEFAULT_LOCALE_WEIGHTING = "hierarchical-shrinkage";
-export const DEFAULT_LOCALE_VARIANT_EXPONENT = 0.10;
+export const DEFAULT_LOCALE_VARIANT_EXPONENT = 0.25;
 
 function invariant(value, message) { if (!value) throw new Error("MASSIVE neural intent head: " + message); }
 const within = (root, path) => {

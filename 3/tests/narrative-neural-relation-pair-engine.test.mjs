@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NarrativeNeuralRelationPairEngine,
-  NARRATIVE_NEURAL_RELATION_MODEL_VERSION
+  NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+  encodeNarrativeNeuralRelationEventFeatures
 } from "../dist/narrative-neural-relation-pair-engine.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
@@ -41,6 +42,16 @@ function trainingRows() {
   }
   return rows;
 }
+test("event representation distinguishes word order and local negation scope",()=>{
+  const forward=encodeNarrativeNeuralRelationEventFeatures("Mara llegó antes de Luis","es",96,42);
+  const reversed=encodeNarrativeNeuralRelationEventFeatures("Luis llegó antes de Mara","es",96,42);
+  const negated=encodeNarrativeNeuralRelationEventFeatures("Mara no llegó antes de Luis","es",96,42);
+  assert.notDeepEqual(forward,reversed);
+  assert.notDeepEqual(forward,negated);
+  assert.ok(Math.abs(forward.reduce((sum,value)=>sum+value*value,0)-1)<1e-10);
+  assert.throws(()=>encodeNarrativeNeuralRelationEventFeatures("texto","es",8,42),/dimensión/u);
+});
+
 test("trains three directed relation heads and exposes class-level metrics",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
     featureSize:32,hiddenSize:24,epochs:8,learningRate:0.02,seed:20261208

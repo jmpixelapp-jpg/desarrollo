@@ -16,6 +16,12 @@ function normalizeText(text) {
 }
 function pairKey(left, right) { return left + "." + right; }
 
+function truncateUtf8Prefix(bytes, maximum) {
+  let end = Math.min(bytes.length, maximum);
+  while (end > 0 && end < bytes.length && (bytes[end] & 0xc0) === 0x80) end -= 1;
+  return bytes.slice(0, end);
+}
+
 function selectBalancedDocuments(documents, { maxBytesPerLocale, maxBytesPerDocument }) {
   invariant(Array.isArray(documents) && documents.length > 0, "se requieren documentos de entrenamiento.");
   const groups = new Map();
@@ -25,27 +31,40 @@ function selectBalancedDocuments(documents, { maxBytesPerLocale, maxBytesPerDocu
     invariant(typeof document.language === "string" && document.language.trim() &&
       typeof document.variant === "string" && document.variant.trim(), "cada documento requiere idioma y variante exactos.");
     const locale = document.language.trim() + "/" + document.variant.trim();
+    const source = typeof document.sourceId === "string" && document.sourceId.trim()
+      ? document.sourceId : "unspecified-source";
     const bytes = encoder.encode(text);
     invariant(bytes.length <= maxBytesPerDocument, "documento supera maxBytesPerDocument.");
-    if (!groups.has(locale)) groups.set(locale, []);
-    groups.get(locale).push({ bytes, textBytes: bytes.length });
+    if (!groups.has(locale)) groups.set(locale, new Map());
+    const sourceGroups = groups.get(locale);
+    if (!sourceGroups.has(source)) sourceGroups.set(source, []);
+    sourceGroups.get(source).push(bytes);
   }
   const selected = [];
   const bytesByLocale = {};
+  const bytesByLocaleAndSource = {};
   for (const locale of [...groups.keys()].sort()) {
-    let used = 0;
-    const rows = groups.get(locale);
-    for (const row of rows) {
-      if (used + row.textBytes > maxBytesPerLocale) continue;
-      selected.push(row.bytes);
-      used += row.textBytes;
+    const sources = [...groups.get(locale).keys()].sort();
+    const sourceBudget = Math.max(1, Math.floor(maxBytesPerLocale / sources.length));
+    let localeBytes = 0;
+    for (const source of sources) {
+      let sourceBytes = 0;
+      for (const bytes of groups.get(locale).get(source)) {
+        const remaining = sourceBudget - sourceBytes;
+        if (remaining <= 0) break;
+        const selectedBytes = truncateUtf8Prefix(bytes, remaining);
+        if (!selectedBytes.length) continue;
+        selected.push(selectedBytes);
+        sourceBytes += selectedBytes.length;
+      }
+      bytesByLocaleAndSource[locale + "|" + source] = sourceBytes;
+      localeBytes += sourceBytes;
     }
-    bytesByLocale[locale] = used;
+    bytesByLocale[locale] = localeBytes;
   }
   invariant(selected.length > 0, "los límites de bytes excluyeron todos los documentos.");
-  return { sequences: selected, bytesByLocale, locales: Object.keys(bytesByLocale) };
+  return { sequences: selected, bytesByLocale, bytesByLocaleAndSource, locales: Object.keys(bytesByLocale) };
 }
-
 function countPairs(sequences) {
   const counts = new Map();
   for (const sequence of sequences) {
@@ -126,6 +145,7 @@ export function trainMultilingualByteBpeTokenizer(documents, options = {}) {
       locales: selected.locales,
       localeCount: selected.locales.length,
       bytesByLocale: selected.bytesByLocale,
+      bytesByLocaleAndSource: selected.bytesByLocaleAndSource,
       totalBytes: Object.values(selected.bytesByLocale).reduce((sum, value) => sum + value, 0),
       maxMergesRequested: config.maxMerges,
       mergesLearned: merges.length,

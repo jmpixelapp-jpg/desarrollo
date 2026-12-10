@@ -246,7 +246,7 @@ export async function runWikisourcePinnedPublicSeed({
     report,
     metadataSummary,
     expectedByLanguage,
-    privateTextPath: resolve(".private-training-corpus/wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
+    privateTextPath: resolve(process.env.DATA148_PRIVATE_ROOT || ".private-training-corpus", "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
   };
 }
 

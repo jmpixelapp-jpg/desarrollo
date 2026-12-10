@@ -833,6 +833,8 @@ const report = {
   tokenizerVersion: subwordTokenizer.version,
   subwordNeuralModel: subwordTrainingEvidence,
   subwordTransformer: transformerTrainingEvidence,
+  subwordContext8NeuralModel: subwordContext8TrainingEvidence,
+  subwordContext8Transformer: transformerContext8TrainingEvidence,
   subwordCandidateSelection,
   subwordTokenizer: {
     format: subwordTokenizer.format,

@@ -87,13 +87,19 @@ const outputDir=externalExamples.length || humanGoldExamples.length || process.e
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
-// Explicitly train on rights-reviewed external narrative cues as WEAK supervision.
- // The sampler caps each task/class/exact-locale to the project-original support
- // and round-robins across independent works. Calibration/test remain untouched;
- // weak labels are never promoted to human gold.
+// External text is admitted for the separate autoregressive language objective,
+ // but heuristic narrative labels are excluded from semantic classifier training.
+ // Keep this fail-closed guard so a future option change cannot silently promote
+ // external weak labels into supervision for the eight narrative heads.
 const externalWeakCap=capExternalNarrativeWeakExamplesToProjectSupport(
   externalExamples,projectExamples,{allowWeakLabels:false}
 );
+if(externalWeakCap.report.semanticWeakLabelsEnabled ||
+   externalWeakCap.report.externalTrainAfter!==0 ||
+   externalWeakCap.examples.some(example=>example.provenance?.origin==="external-corpus" &&
+     example.provenance?.split==="train" && example.provenance?.purpose==="training")) {
+  throw new Error("Las etiquetas heurísticas externas deben permanecer excluidas del clasificador semántico.");
+}
 const classifierExternalExamples=externalWeakCap.examples;
 const examples=[...projectExamples,...classifierExternalExamples,...humanGoldExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");

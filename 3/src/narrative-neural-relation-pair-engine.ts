@@ -376,6 +376,69 @@ export class NarrativeNeuralRelationPairEngine {
     return new NarrativeNeuralRelationPairEngine(artifact);
   }
 
+  /** Rehidrata un checkpoint serializado sin confiar en su forma ni en sus dimensiones. */
+  static fromArtifact(input: NarrativeNeuralRelationArtifact): NarrativeNeuralRelationPairEngine {
+    invariant(input && typeof input === "object" &&
+      input.format === "comprension30-directed-relation-model" &&
+      input.version === NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+      "Formato o versión del checkpoint relacional incompatibles.");
+    invariant(Number.isSafeInteger(input.featureSize) && input.featureSize >= 16 && input.featureSize <= 512 &&
+      Number.isSafeInteger(input.hiddenSize) && input.hiddenSize >= 8 && input.hiddenSize <= 256 &&
+      Number.isSafeInteger(input.seed) && Number.isSafeInteger(input.epochs) && input.epochs >= 1 &&
+      Number.isFinite(input.learningRate) && input.learningRate > 0 && input.learningRate <= 1,
+      "Dimensiones o configuración del checkpoint relacional inválidas.");
+    const finiteMatrix = (value: unknown, rows: number, columns: number): value is number[][] =>
+      Array.isArray(value) && value.length === rows &&
+      value.every(row => Array.isArray(row) && row.length === columns &&
+        row.every(item => typeof item === "number" && Number.isFinite(item)));
+    invariant(finiteMatrix(input.inputWeights, input.hiddenSize, input.featureSize * 4) &&
+      Array.isArray(input.inputBias) && input.inputBias.length === input.hiddenSize &&
+      input.inputBias.every(value => Number.isFinite(value)),
+      "Pesos del encoder relacional corruptos.");
+    invariant(Array.isArray(input.languageVariants) && input.languageVariants.length > 0 &&
+      new Set(input.languageVariants).size === input.languageVariants.length &&
+      input.languageVariants.every(value => {
+        if (typeof value !== "string") return false;
+        const separator = value.indexOf("/");
+        if (separator <= 0 || separator === value.length - 1) return false;
+        const language = value.slice(0, separator);
+        const variant = value.slice(separator + 1);
+        const tags = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
+        return Array.isArray(tags) && tags.includes(variant);
+      }),
+      "Catálogo de idiomas/variantes del checkpoint relacional inválido.");
+    invariant(Array.isArray(input.trainingWorkHashes) && input.trainingWorkHashes.length > 0 &&
+      input.trainingWorkHashes.every(value => typeof value === "string" && /^[a-f0-9]{64}$/u.test(value)) &&
+      new Set(input.trainingWorkHashes).size === input.trainingWorkHashes.length &&
+      Number.isSafeInteger(input.trainingWorkCount) && input.trainingWorkCount === input.trainingWorkHashes.length &&
+      Number.isSafeInteger(input.trainingExamples) && input.trainingExamples >= input.trainingWorkCount,
+      "Procedencia de entrenamiento del checkpoint relacional inválida.");
+    invariant(input.heads && typeof input.heads === "object" && !Array.isArray(input.heads),
+      "Cabezas del checkpoint relacional ausentes.");
+    const taskNames = Object.keys(input.heads);
+    invariant(taskNames.length > 0 && taskNames.every(task =>
+      (NARRATIVE_NEURAL_RELATION_TASKS as readonly string[]).includes(task)),
+      "El checkpoint contiene tareas relacionales desconocidas.");
+    for (const task of taskNames) {
+      const head = input.heads[task]!;
+      invariant(Array.isArray(head.labels) && head.labels.length >= 2 &&
+        head.labels.every(label => typeof label === "string" && /^[a-z][a-z0-9-]{0,63}$/u.test(label)) &&
+        new Set(head.labels).size === head.labels.length &&
+        finiteMatrix(head.weights, head.labels.length, input.hiddenSize) &&
+        Array.isArray(head.bias) && head.bias.length === head.labels.length &&
+        head.bias.every(value => Number.isFinite(value)) &&
+        head.classWeights && typeof head.classWeights === "object" &&
+        Object.keys(head.classWeights).length === head.labels.length &&
+        head.labels.every(label => Number.isFinite(head.classWeights[label]) && head.classWeights[label]! > 0),
+        "La cabeza relacional " + task + " está corrupta o incompleta.");
+    }
+    invariant(Array.isArray(input.limitations) && input.limitations.every(value => typeof value === "string"),
+      "Limitaciones del checkpoint relacional inválidas.");
+    return new NarrativeNeuralRelationPairEngine(
+      JSON.parse(JSON.stringify(input)) as NarrativeNeuralRelationArtifact
+    );
+  }
+
   predict(
     task: NarrativeNeuralRelationTask,
     sourceEventText: string,

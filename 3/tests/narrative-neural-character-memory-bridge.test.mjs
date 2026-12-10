@@ -6,7 +6,7 @@ import {
   deserializeNarrativeNeuralCharacterMemorySnapshot,
   predictFromNarrativeNeuralCharacterMemory,
   serializeNarrativeNeuralCharacterMemorySnapshot
-} from "../src/narrative-neural-character-memory-bridge.js";
+} from "../dist/index.js";
 
 function fakeModel(version="0.6.1"){
   return {

@@ -43,8 +43,8 @@ test("DATA-30 gives each of 30 base languages the same sample budget across 97 e
 
   assert.equal(Object.keys(byLanguage).length, 30);
   assert.equal(Object.keys(byLocale).length, 97);
-  assert.deepEqual([...new Set(Object.values(byLanguage))], [36]);
-  assert.equal(selected.length, 1080);
+  assert.deepEqual([...new Set(Object.values(byLanguage))], [28]);
+  assert.equal(selected.length, 840);
   assert.ok([...byLocale.values()].every(count => count > 0 && count <= 12));
   assert.equal(new Set(selected.map(item => item.id)).size, selected.length);
   assert.deepEqual(
@@ -65,7 +65,7 @@ test("DATA-30 caps all languages to the least-supported base language without re
     localeSamples.set(language + "/" + language, Array.from({ length: baseCapacity }, (_, index) => ({
       id: language + "-base-" + index, locale: language + "/" + language
     })));
-    localeSamples.set(language + "/" + language + "-R", Array.from({ length: 20 }, (_, index) => ({
+    localeSamples.set(language + "/" + language + "-R", Array.from({ length: languageIndex === 29 ? 0 : 20 }, (_, index) => ({
       id: language + "-regional-" + index, locale: language + "/" + language + "-R"
     })));
   }

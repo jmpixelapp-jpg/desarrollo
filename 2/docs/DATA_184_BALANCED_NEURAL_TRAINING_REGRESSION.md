@@ -115,3 +115,10 @@ La prueba held-out, no utilizada en la selección, también mejoró para BPE-MLP
 El BPE-MLP/8 bajó la cross-entropy held-out aproximadamente 2,74 % por idioma y 2,79 % por tag. La exactitud subió 1,23 puntos porcentuales por idioma y 1,72 puntos por tag. Es una mejora del predictor de siguiente token en esta partición y corpus; no prueba comprensión narrativa, calidad nativa ni generalización a obras externas no vistas.
 
 Pérdida de entrenamiento por época para BPE-MLP/8: 7,2389 → 6,4664 → 5,9501. Para BPE-MLP/4: 7,2317 → 6,4893 → 6,1674. Se reportan ambas curvas y held-out para poder detectar sobreajuste; el contexto mayor no se promovió de forma automática a producción.
+
+
+## Relectura obligatoria tras DATA-188 — barrido context4/context8
+
+Los resultados numéricos del apartado “Resultado medido del smoke DATA-30” pertenecen a una versión del muestreador que equilibraba cuotas por locale, pero permitía que los idiomas con más variantes acumularan más muestras totales (64–148 por idioma en aquella ejecución). Esos resultados son evidencia reproducible de aquella ejecución, pero no son la referencia final del entrenamiento equilibrado.
+
+DATA-188 introduce cuotas totales iguales por idioma base y round-robin entre variantes, sin duplicar ventanas. El smoke, la calibración, la selección del checkpoint y la evaluación held-out deben repetirse con este muestreador. Hasta completar ese nuevo run y registrar sus métricas, el BPE-MLP/contexto 8 queda como candidato previo no vigente, y no se declara una nueva arquitectura ganadora.

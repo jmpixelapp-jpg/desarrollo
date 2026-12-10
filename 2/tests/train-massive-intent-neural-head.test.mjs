@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_LOCALE_WEIGHTING, applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, deriveHierarchicalLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { DEFAULT_LOCALE_WEIGHTING, DEFAULT_LOCALE_VARIANT_EXPONENT, applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, deriveHierarchicalLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -110,7 +110,8 @@ test("hierarchical balancing rejects unknown locales and invalid counts", () => 
 
 
 test("hierarchical locale balancing is the default for real MASSIVE training", () => {
-  assert.equal(DEFAULT_LOCALE_WEIGHTING, "hierarchical");
+  assert.equal(DEFAULT_LOCALE_WEIGHTING, "hierarchical-shrinkage");
+  assert.equal(DEFAULT_LOCALE_VARIANT_EXPONENT, 0.25);
   const locales = ["ar-SA", "bn-BD", "zh-CN", "zh-TW", "da-DK", "de-DE", "el-GR", "en-US",
     "es-ES", "fa-IR", "fr-FR", "he-IL", "hi-IN", "id-ID", "it-IT", "ja-JP",
     "ko-KR", "nb-NO", "nl-NL", "pl-PL", "pt-PT", "ro-RO", "ru-RU", "sv-SE",
@@ -122,4 +123,24 @@ test("hierarchical locale balancing is the default for real MASSIVE training", (
   const enIndex = locales.indexOf("en-US");
   assert.ok(weights[zhIndex] < weights[enIndex], "Chinese has two observed locales and must split its language budget");
   assert.ok(Math.abs(weights.reduce((sum, value) => sum + value, 0) / weights.length - 1) < 1e-10);
+});
+
+
+test("hierarchical shrinkage softens the multi-variant language penalty", () => {
+  const locales = ["en-US", "en-GB", "es-ES"];
+  const mapping = {
+    "en-US": ["en"], "en-GB": ["en"], "es-ES": ["es"]
+  };
+  const counts = [1000, 1000, 1000];
+  const strict = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: 1 });
+  const soft = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: 0.25 });
+  const baseline = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: 0 });
+  const strictContribution = strict.map((weight, index) => weight * counts[index]);
+  const softContribution = soft.map((weight, index) => weight * counts[index]);
+  const baselineContribution = baseline.map((weight, index) => weight * counts[index]);
+  assert.ok(strictContribution[0] + strictContribution[1] - strictContribution[2] < 1e-9);
+  assert.ok(Math.abs((softContribution[0] + softContribution[1]) / softContribution[2] - Math.pow(2, 0.75)) < 1e-9);
+  assert.ok(Math.abs(baselineContribution[0] + baselineContribution[1] - 2 * baselineContribution[2]) < 1e-9);
+  assert.ok(soft[0] > strict[0] && soft[0] < baseline[0]);
+  assert.ok(soft.every(value => Number.isFinite(value) && value > 0));
 });

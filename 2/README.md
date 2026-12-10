@@ -21,6 +21,7 @@
 - [Plan y criterios de aceptación](PLAN_DE_TRABAJO.md)
 - [DATA-159 — autorización y trazabilidad de materiales externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md)
 - [DATA-185 — entrenamiento neuronal con Tatoeba CC0 sin claves API](docs/DATA_185_KEYLESS_TATOEBA_CC0_NEURAL_TRAINING.md)
+- [DATA-188 — muestreo neuronal con cuota igual por idioma base](docs/DATA_188_EQUAL_BASE_LANGUAGE_NEURAL_SAMPLING.md)
 - [DATA-186 — obras largas Wikisource revisadas en entrenamiento neuronal](docs/DATA_185_KEYLESS_TATOEBA_CC0_NEURAL_TRAINING.md#data-186--incorporar-obras-largas-wikisource-con-revisión-por-obra)
 - [DATA-178 — procedimiento de adquisición y preparación en seis pasos](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md)
 - [DATA-179 — declaración de autoría humana e intake v2](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)

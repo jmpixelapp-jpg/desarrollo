@@ -39,6 +39,7 @@ test("tiny causal Transformer trains, evaluates and generates deterministically"
   assert.ok(first.training.lossByEpoch.every(Number.isFinite));
   assert.equal(first.training.samplesByLocale["en/en-US"], 240);
   assert.equal(first.training.samplesBySource["project-original"], 240);
+  assert.equal(first.training.samplesByLocaleAndSource["en/en-US|project-original"], 240);
 
   const metrics = evaluateTinyCausalTransformer(first, samples);
   assert.equal(metrics.samples, 240);

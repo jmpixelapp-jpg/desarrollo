@@ -170,17 +170,25 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // profile spends minority-class weight on historically weak heads (especially
 // memory/causal) without inflating dialogue/reference; calibration selects
 // between the baseline and targeted profile, never the test partition.
-const candidateClassLossProfiles=[
-  {name:"balanced-all-heads-1.0",classLossWeightExponent:1.0},
-  {
-    name:"targeted-rare-head-recovery-2.0",
-    classLossWeightExponent:1.0,
-    classLossWeightExponentByTask:{
-      character:1.75,memory:2.0,event:1.75,dialogue:0.65,
-      reference:0.75,temporal:1.5,causal:2.0,coherence:2.0
-    }
+const balancedClassLossProfile={
+  name:"balanced-all-heads-1.0",classLossWeightExponent:1.0
+};
+const targetedClassLossProfile={
+  name:"targeted-rare-head-recovery-2.0",
+  classLossWeightExponent:1.0,
+  classLossWeightExponentByTask:{
+    character:1.75,memory:2.0,event:1.75,dialogue:0.65,
+    reference:0.75,temporal:1.5,causal:2.0,coherence:2.0
   }
-];
+};
+// DATA-77 has its own parallel baseline run. In the external-data run, the
+// calibration history already selected the targeted profile; training a
+// second, redundant baseline candidate halves the BPTT budget without adding
+// independent evidence. Spend that budget on the targeted model instead.
+// The independent DATA-77 run retains the two-profile calibration comparison.
+const candidateClassLossProfiles=externalExamples.length>0
+  ? [targetedClassLossProfile]
+  : [balancedClassLossProfile,targetedClassLossProfile];
 const rareHeadRecoveryTasks=["character","memory","event","causal","coherence"];
 const targetedRecoveryProfiles=candidateClassLossProfiles.filter(profile=>
   profile.classLossWeightExponentByTask &&

@@ -758,7 +758,7 @@ test("keeps the complete current passage when it fits and fills only the remaini
 });
 
 
-test("reweights persistently difficult examples within each task and class without dropping samples",()=>{
+test("applies online hard-example weights from corrected target confidence and is reproducible",()=>{
   const balanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:5},(_,index)=>({
       ...example(task+"-absent-"+index,task,"signal-absent"),
@@ -769,18 +769,23 @@ test("reweights persistently difficult examples within each task and class witho
       text:index===0?"unexpected difficult positive example with a different narrative construction": "ordinary recurring positive narrative passage with stable vocabulary "+index
     }))
   ]);
-  const model=NarrativeNeuralSequenceEngine.train(balanced,{
-    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:4,seed:44117
-  });
-  const mining=model.exportArtifact().training.hardExampleMining;
-  assert.equal(mining.enabled,true);
-  assert.equal(mining.strategy,"bounded-per-task-class-loss-ema-v2");
-  assert.ok(mining.reweightedExamples>0&&mining.reweightedExamples<=balanced.length);
-  assert.ok(mining.minimumWeight>=0.75&&mining.minimumWeight<=1.5);
-  assert.ok(mining.maximumWeight>=0.75&&mining.maximumWeight<=1.5);
-  assert.ok(mining.meanWeight>=0.75&&mining.meanWeight<=1.5);
-  assert.equal(model.exportArtifact().training.examplesSeen,balanced.length,
+  const base={allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:4,seed:44117};
+  const disabled=NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:0}).exportArtifact();
+  const mined=NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:2}).exportArtifact();
+  const repeated=NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:2}).exportArtifact();
+  assert.equal(disabled.training.hardExampleMining.enabled,false);
+  assert.equal(disabled.training.hardExampleMining.meanWeight,1);
+  assert.equal(mined.training.hardExampleMining.enabled,true);
+  assert.equal(mined.training.hardExampleMining.strength,2);
+  assert.ok(mined.training.hardExampleMining.meanWeight>1);
+  assert.ok(mined.training.hardExampleMining.maximumWeight<=3);
+  assert.ok(mined.training.hardExampleMining.upweightRate>=0&&mined.training.hardExampleMining.upweightRate<=1);
+  assert.deepEqual(mined,repeated,"same seed and hard-example strength must reproduce the same checkpoint");
+  assert.notDeepEqual(disabled.heads,mined.heads,"hard-example mining must alter gradient updates");
+  assert.equal(mined.training.examplesSeen,balanced.length,
     "hard-example mining must keep every original sample in every epoch");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:4.1}),
+    /hardExampleMiningStrength/u);
 });
 
 

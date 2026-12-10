@@ -175,6 +175,90 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   }
 }
 
+let wikisourceDocuments = [];
+let wikisourceMetadata = null;
+if (process.env.COMPRENSION30_SKIP_AUTO_WIKISOURCE !== "1") {
+  const wikisourceRoot = await mkdtemp(join(tmpdir(), "data30-wikisource-"));
+  try {
+    const manifest = JSON.parse(await readFile(WIKISOURCE_DEFAULT_MANIFEST, "utf8"));
+    if (manifest.datasetId !== "wikimedia-wikisource" ||
+        manifest.reviewPolicy !== "assistant-ai-evidence-review" ||
+        manifest.reviewAssurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
+        manifest.pages?.length !== 35 ||
+        new Set(manifest.pages.map(page => page.baseLanguage)).size !== 30 ||
+        manifest.pages.some(page => page.languageTag !== page.baseLanguage)) {
+      throw new Error("El manifiesto Wikisource no coincide con la revisión por obra aprobada para los 30 idiomas base.");
+    }
+    const result = await runWikisourcePinnedPublicSeed({
+      manifestPath: WIKISOURCE_DEFAULT_MANIFEST,
+      reportPath: join(wikisourceRoot, "wikisource-report.json"),
+      outputRoot: wikisourceRoot,
+      delayMs: 1000
+    });
+    const preparedPath = resolve(wikisourceRoot, result.report.output);
+    const preparedText = await readPrivateStagingFile(preparedPath, wikisourceRoot, "Wikisource");
+    const rows = parseJsonl(preparedText, "Wikisource CC-BY-SA preparado");
+    if (rows.length !== result.report.pagesPrepared || rows.length !== manifest.pages.length ||
+        result.report.languageCount !== 30 || result.report.missingBaseLanguages?.length !== 0 ||
+        result.report.privacy?.sourceTextIncluded !== false) {
+      throw new Error("El preparado Wikisource no cubre los 30 idiomas base o viola la política de privacidad.");
+    }
+    const expectedPins = new Map(manifest.pages.map(page => [
+      "ws-" + page.sourceEdition + "-" + page.expectedPageId + "-" + page.expectedRevisionId, page
+    ]));
+    const seenWikisource = new Set();
+    for (const item of rows) {
+      const page = expectedPins.get(item.sourceRecordId);
+      const allowedLicense = ["cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"].includes(item.license);
+      const attributionRequired = ["cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"].includes(item.license);
+      if (!page || item.datasetId !== "wikimedia-wikisource" ||
+          item.datasetVersion !== manifest.datasetVersion ||
+          item.baseLanguage !== page.baseLanguage || item.languageTag !== page.languageTag ||
+          item.languageTagWasExplicit !== true || item.license !== page.expectedTranscriptionLicenseId ||
+          !allowedLicense || item.wikisource?.pageId !== page.expectedPageId ||
+          item.wikisource?.revisionId !== page.expectedRevisionId ||
+          item.wikisource?.workLicense !== "public-domain" ||
+          item.wikisource?.rightsReview?.status !== "approved" ||
+          item.wikisource?.rightsReview?.reviewMethod !== "assistant-ai-evidence-review" ||
+          item.wikisource?.rightsReview?.reviewerReference !== "assistant-ai" ||
+          item.wikisource?.rightsReview?.confidence !== "high" ||
+          !/^https:\/\//u.test(item.sourceUrl || "") ||
+          typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
+          item.attributionRequired !== attributionRequired ||
+          (attributionRequired && (!item.attribution || item.attribution.creator !== item.creator ||
+            item.attribution.title !== item.title || item.attribution.sourceUrl !== item.sourceUrl ||
+            item.attribution.license !== item.license))) {
+        throw new Error("Registro Wikisource no cumple pin, revisión de derechos, licencia, atribución o integridad.");
+      }
+      if (seenWikisource.has(item.documentId)) throw new Error("Documento Wikisource duplicado.");
+      seenWikisource.add(item.documentId);
+      wikisourceDocuments.push({
+        text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
+        documentId: item.documentId, sourceId: "wikimedia-wikisource"
+      });
+    }
+    wikisourceMetadata = {
+      datasetVersion: manifest.datasetVersion,
+      pagesPrepared: rows.length,
+      languageCount: result.report.languageCount,
+      byLanguage: result.report.byLanguage,
+      licenseCounts: result.report.licenseCounts,
+      rightsReviewPolicy: manifest.reviewPolicy,
+      reviewAssurance: manifest.reviewAssurance,
+      attributionRequiredDocuments: rows.filter(item => item.attributionRequired).length,
+      aggregateTextSha256: sha256(rows.map(item => item.textSha256).sort().join("\n")),
+      sourceTextIncludedInReport: false,
+      attribution: rows.map(item => ({
+        languageTag: item.languageTag, title: item.title, creator: item.creator,
+        sourceUrl: item.sourceUrl, license: item.license,
+        pageId: item.wikisource.pageId, revisionId: item.wikisource.revisionId
+      }))
+    };
+  } finally {
+    await rm(wikisourceRoot, { recursive: true, force: true });
+  }
+}
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -195,7 +279,7 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...wikisourceDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -359,6 +443,9 @@ const report = {
   projectOriginalTrainingDocuments: ownedTraining.length,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
+  wikisourceTrainingDocuments: wikisourceDocuments.length,
+  wikisourceLanguageCount: wikisourceMetadata?.languageCount ?? 0,
+  wikisourceMetadata,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaFreshImport: tatoebaMetadata?.freshImport ?? false,
@@ -366,8 +453,8 @@ const report = {
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
+  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

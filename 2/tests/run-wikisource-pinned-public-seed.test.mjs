@@ -142,6 +142,8 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     const manifestPath = join(directory, "manifest.json");
     const reportPath = join(directory, "report.json");
     await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+    const originalPrivateRoot = process.env.DATA148_PRIVATE_ROOT;
+    process.env.DATA148_PRIVATE_ROOT = join(directory, "private-root");
     const curlCalls = [];
     const delays = [];
     let prepareCalls = 0;

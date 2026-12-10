@@ -136,7 +136,7 @@ const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocu
   maxPerLanguage: 48
 });
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
-  maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 3
+  maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 2
 });
 function evaluateTokenizerGroups(tokenizer, documents, keyFor) {
   const groups = new Map();

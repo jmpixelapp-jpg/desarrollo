@@ -225,6 +225,8 @@ test("discounts sparse rare-head recall with a Wilson confidence bound", () => {
   assert.ok(sparseScore.minimumRareTaskPositiveRecallLowerBound < 0.25);
   assert.ok(supportedScore.minimumRareTaskPositiveRecallLowerBound >
     sparseScore.minimumRareTaskPositiveRecallLowerBound);
+  assert.ok(compareNarrativeNeuralCalibrationScores(supportedScore, sparseScore) > 0,
+    "equally strong point recall backed by more positive cases is more reliable");
 });
 
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {

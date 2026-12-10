@@ -76,3 +76,22 @@ El Transformer usa IDs del mismo tokenizador BPE y no altera el baseline ni el p
 La prueba de `neural-subword-language-model.test.mjs` incluye ahora entrenamiento, evaluación y generación del bloque causal de atención. El smoke workflow exige que ambos candidatos BPE reporten 30 idiomas, 97 variantes, métricas finitas y generación para 30 idiomas, manteniéndolos explícitamente como no aptos para producción.
 
 **Validación del Transformer:** pendiente de CI en esta iteración. La arquitectura implementada es deliberadamente pequeña y sin normalización de capas; no debe describirse como un Transformer grande o moderno. Tampoco se declara mejora de calidad hasta comparar las métricas de calibración con el baseline y aumentar el volumen de entrenamiento externo.
+
+
+## Primera ejecución DATA-77-only — candidatos BPE y Transformer
+
+La ejecución [48462805556](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48462805556) completó con éxito el entrenamiento y la evaluación de los tres modelos. El smoke cubrió 30 idiomas y 97 variantes para ambos candidatos BPE y comprobó generación en los 30 idiomas. Los artefactos se borraron al finalizar.
+
+| Candidato | Muestras train | Cross-entropy test | Perplejidad test | Exactitud siguiente unidad |
+|---|---:|---:|---:|---:|
+| Baseline caracteres | 10.023 | 4,4164 | 82,80 | 12,28 % |
+| BPE-MLP | 2.364 | 7,3513 | 1.558,20 | 3,55 % |
+| Transformer BPE | 1.466 | 7,5405 | 1.882,68 | 2,88 % |
+
+Las pérdidas/perplejidades de caracteres y tokens son magnitudes sobre vocabularios distintos y **no deben compararse como si fueran la misma tarea**. Los valores de BPE sí muestran que los dos candidatos están muy cerca de una distribución poco entrenada, con escasa exactitud de siguiente token. Por ello no son aceptables como modelos ganadores.
+
+Esta primera ejecución no incluyó corpus externos en el workflow DATA-77-only: los dos modelos BPE se entrenaron con los 457 documentos originales disponibles en esa ejecución. La ejecución de adquisición externa está separada y debe confirmar aportación efectiva de Tatoeba/Wikisource en `trainingSamplesBySource`.
+
+## Siguiente experimento de optimización
+
+Se elevó de una a tres épocas, manteniendo las mismas semillas y el mismo límite de muestras por candidato, para medir si la señal de entrenamiento mejora sin cambiar simultáneamente la arquitectura. El smoke exige una disminución de pérdida entre primera y última época. Si no ocurre, se ajustará la tasa de aprendizaje/regularización antes de ampliar el entrenamiento externo.

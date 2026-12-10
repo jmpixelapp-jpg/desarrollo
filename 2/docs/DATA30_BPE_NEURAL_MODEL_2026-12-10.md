@@ -351,3 +351,29 @@ La evaluación **no es gold humano** y expone fallos que deben corregirse antes 
 La exactitud global por tarea es engañosa por el desbalance de clases. El próximo ciclo debe revisar pesos de clase por tarea, calibrar umbrales únicamente con calibration, aumentar ejemplos positivos independientes y medir precisión/recall/F1 por clase y variante. No se debe bajar el umbral para mejorar recall sin controlar falsos positivos. El RNN se mantiene experimental y productionEligible=false.
 
 **Integridad y privacidad:** el workflow completo terminó correctamente, mantuvo fuentes externas en train, publicó solo métricas agregadas y eliminó textos, manifiestos y checkpoints privados.
+
+
+## Iteración de mejora del tokenizador — 10 de diciembre de 2026
+
+Se detectó un límite de aprovechamiento anterior: el tokenizador BPE se entrenaba con un máximo de 48 documentos por idioma, aunque el selector generativo ya admitía hasta 160 documentos por idioma. Esto reducía a menos de un tercio el material que podía contribuir al alfabeto compartido y a las fusiones subléxicas, especialmente perjudicial para escrituras con menor frecuencia y variedad de caracteres.
+
+Se elevó el presupuesto del tokenizador a **160 documentos por idioma**, igual al límite por idioma usado por los candidatos BPE. La selección sigue siendo determinista, balanceada por idioma base, con recorrido round-robin de variantes exactas e intercalado por fuente. No se cambia la separación train/calibration/test ni se permite que el idioma con más documentos domine el vocabulario.
+
+- Cambio de código: `2/scripts/train-neural-character-language-model.mjs`.
+- Commit: `9b97148823b202988b8039b507c516737fec84ca`.
+- Estado: cambio enviado a `main`; las cifras de mejora quedan pendientes de smoke y evaluación externa posteriores.
+- Criterio de aceptación: comparar tasa de byte fallback, tokens por carácter, CE de calibración/test y métricas macro por idioma/variante. Si no mejora sin regresiones, revertir el aumento.
+
+### Fuente externa adicional evaluada: Multilingual Open Text (MOT)
+
+MOT ofrece archivos comprimidos por sitio, con documentos JSON que contienen párrafos; el repositorio declara 43 idiomas, fuente original de dominio público y colección CC BY 4.0. Esto lo convierte en candidato útil para reforzar idiomas con poca cobertura, incluidos bengalí, persa, coreano, mandarín, tailandés, turco, urdu y vietnamita. La licencia de la colección exige conservar atribución y metadatos de fuente; no se importará como CC0 ni se etiquetarán automáticamente sus registros con variantes regionales. La primera integración debe admitir únicamente tags base explícitos y guardar sitio, URL, obra/documento, autoría cuando exista, versión del release, licencia CC BY 4.0 y hash por documento. Solo después de validar el parser, derechos y atribución se permitirá entrenamiento privado.
+
+Referencias:
+- Repositorio y formato de MOT: https://github.com/bltlab/mot
+- Descripción y licencia CC BY 4.0 de la colección: https://aclanthology.org/2022.lrec-1.224/
+
+MOT queda como **fuente candidata pendiente de adaptador y auditoría**, no como corpus ya descargado ni entrenado. Common Voice v27 sigue siendo CC0 para texto, pero la descarga oficial está canalizada por Mozilla Data Collective; la evidencia de catálogo no es evidencia de adquisición y no se afirmará que se importó mientras no exista recibo verificable sin secretos.
+
+### Integración y validación
+
+El commit anterior `bdb281177548f455ff3969a7bab4cf9051394cec` tenía dos integraciones en curso. La nueva iteración requiere volver a pasar la suite de carpeta 2 y las integraciones de contrato; los resultados de esos workflows se registrarán únicamente cuando GitHub confirme su conclusión.

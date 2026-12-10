@@ -2774,3 +2774,8 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Área 3 CI `47652786960`: 2.899/2.899 pruebas aprobadas.
 - El contrato externo ahora exige checksum, release, licencias separadas, permisos de uso, privacidad aprobada, retención, acceso, atribución y revisión específica de variante.
 - No se usó corpus externo: `externalExamples=0`; la adquisición primaria sigue en Área 2.
+
+
+## 2026-12-10 — balanceo por par idioma/variante en COMPRENSIÓN-30
+
+Se corrigió una carencia del entrenamiento multitarea: la ponderación de tareas/clases no impedía que los pares idioma/variante con más ejemplos dominaran el gradiente. La candidata v0.9.0 calcula pesos por tarea/clase/idioma/variante mediante raíz inversa de frecuencia, limita la razón a 8:1 y normaliza la media ponderada por ejemplo a 1. El peso se aplica en la pérdida/gradiente, no solo en los metadatos. Se añadió una prueba sintética de distribución 8:1. No se afirma mejora de recall ni comprensión; la validación real con DATA-195 y gold humano sigue pendiente. Trabajo confinado a 3/. Ver `docs/MEJORA_BALANCEO_IDIOMA_VARIANTE_2026-12-10.md`.

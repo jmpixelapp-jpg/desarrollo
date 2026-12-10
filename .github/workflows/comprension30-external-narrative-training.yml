@@ -1,6 +1,11 @@
 name: COMPRENSIÓN-30 Wikisource rights gate and neural training
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "3/**"
+      - ".github/workflows/comprension30-external-narrative-training.yml"
   push:
     branches: [main]
     paths:

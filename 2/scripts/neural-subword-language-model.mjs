@@ -281,3 +281,15 @@ export function generateNeuralSubwordText(tokenizer, model, prompt, options = {}
   }
   return prompt + decodeMultilingualSubwordTokens(tokenizer, generated);
 }
+
+export function serializeNeuralSubwordLanguageModel(model) {
+  assert(model?.format === "data30-neural-subword-language-model", "Checkpoint subléxico inválido.");
+  return JSON.stringify({
+    ...model,
+    embeddings: Array.from(model.embeddings),
+    inputWeights: Array.from(model.inputWeights),
+    inputBias: Array.from(model.inputBias),
+    outputWeights: Array.from(model.outputWeights),
+    outputBias: Array.from(model.outputBias)
+  });
+}

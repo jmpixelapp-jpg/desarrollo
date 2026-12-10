@@ -122,3 +122,8 @@ La primera ejecución del nuevo cambio entrenó ambos modelos, produjo calibraci
 El log del smoke test anterior confirmó generación para los 30 idiomas y evaluación para 97 variantes, pero también mostró una debilidad clara de cobertura de caracteres chinos en el vocabulario: en varias variantes chinas la cobertura de puntos de código observada estuvo aproximadamente entre 74% y 86%, con cobertura de caracteres únicos más baja. No es un indicador de comprensión, pero sí identifica pérdida de representación antes de entrenar.
 
 Se amplió el límite de vocabulario de los dos candidatos de 2.048 a 4.096 unidades Unicode para dar más espacio a escrituras de alta diversidad, especialmente chino simplificado y tradicional. Se mantienen el reparto por locale, los límites de muestras y la evaluación retenida. La nueva cobertura debe medirse en CI; no se presume que el aumento del vocabulario mejore por sí solo la pérdida ni la generación.
+
+
+### Corrección adicional de prueba unitaria
+
+La suite completa de Folder 2 detectó que la nueva prueba de muestreo usaba `maxSamples: 32`, por debajo del mínimo contractual de 100 del entrenador. El error estaba en la configuración de la prueba, no en el muestreador. Se ajustó a 100 manteniendo la expectativa de ocho muestras efectivas para la frase externa. La siguiente ejecución debe confirmar la suite completa y el smoke autoregresivo con el contrato de dos candidatos.

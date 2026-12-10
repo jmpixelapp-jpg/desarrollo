@@ -8,9 +8,11 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.9.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
+/** Bounds locale/variant reweighting so sparse groups cannot dominate. */
+export const NARRATIVE_NEURAL_MAX_LOCALE_LOSS_WEIGHT_RATIO = 8 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** Residual state carried across inference chunks to reduce chapter-boundary forgetting. */
@@ -105,7 +107,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v6-class-balanced-hard-example-memory-carry" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v7-class-locale-balanced-hard-example-memory-carry" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -148,6 +150,16 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly classLossWeightExponent: number;
   readonly classLossWeightExponentByTask: Readonly<Record<string, number>>;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+  /** Per task/class/language/variant weights; weighted mean is 1 within each task/class. */
+  readonly localeLossWeights: Readonly<Record<string, number>>;
+  readonly localeBalance: {
+    readonly strategy: "sqrt-inverse-task-class-locale-variant-frequency-v1";
+    readonly groups: number;
+    readonly maximumRatio: typeof NARRATIVE_NEURAL_MAX_LOCALE_LOSS_WEIGHT_RATIO;
+    readonly minimumWeight: number;
+    readonly maximumWeight: number;
+    readonly meanWeight: number;
+  };
   readonly hardExampleMining: {
     readonly strategy: "bounded-per-task-class-loss-ema-v2";
     readonly enabled: true;
@@ -547,6 +559,42 @@ export class NarrativeNeuralSequenceEngine {
         classLossWeights[key]=raw[key]!/mean;
       }
     }
+    // Balance each task/class across exact language-variant pairs. This
+    // reduces domination by high-volume locales without inventing examples
+    // for missing pairs; the square-root schedule and 8:1 cap protect sparse
+    // groups from noisy over-amplification.
+    const localeCounts = new Map<string, number>();
+    const localeGroupsByClass = new Map<string, string[]>();
+    for (const ex of examples) {
+      const classGroup = ex.task + ":" + ex.label;
+      const localeKey = classGroup + ":" + ex.language + "/" + ex.variant;
+      localeCounts.set(localeKey, (localeCounts.get(localeKey) ?? 0) + 1);
+      const groups = localeGroupsByClass.get(classGroup) ?? [];
+      if (!groups.includes(localeKey)) groups.push(localeKey);
+      localeGroupsByClass.set(classGroup, groups);
+    }
+    const localeLossWeights: Record<string, number> = {};
+    for (const [classGroup, keys] of localeGroupsByClass) {
+      const total = keys.reduce((sum, key) => sum + localeCounts.get(key)!, 0);
+      const raw = keys.map(key => ({
+        key,
+        weight: Math.sqrt(total / (keys.length * localeCounts.get(key)!))
+      }));
+      const maximumRaw = Math.max(...raw.map(item => item.weight));
+      const minimumAllowed = maximumRaw / NARRATIVE_NEURAL_MAX_LOCALE_LOSS_WEIGHT_RATIO;
+      const bounded = raw.map(item => ({
+        key: item.key,
+        weight: Math.max(item.weight, minimumAllowed)
+      }));
+      const mean = bounded.reduce((sum, item) =>
+        sum + item.weight * localeCounts.get(item.key)!, 0) / total;
+      for (const item of bounded) localeLossWeights[item.key] = item.weight / mean;
+      invariant(keys.every(key => Number.isFinite(localeLossWeights[key]) && localeLossWeights[key]! > 0),
+        "Ponderación de idioma/variante inválida para " + classGroup + ".");
+    }
+    const localeWeightValues = Object.values(localeLossWeights);
+    const localeWeightMean = examples.reduce((sum, ex) =>
+      sum + localeLossWeights[ex.task + ":" + ex.label + ":" + ex.language + "/" + ex.variant]!, 0) / examples.length;
     const random=rng(seed);
     const inputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
     const recurrentWeights=Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.025));
@@ -589,7 +637,7 @@ export class NarrativeNeuralSequenceEngine {
         const target=head.labels.indexOf(ex.label);
         const exampleLoss=-Math.log(Math.max(probabilities[target]!,1e-12));
         epochExampleLosses[sampleIndex]=exampleLoss;
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*difficultyWeights[sampleIndex]!;
+        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*localeLossWeights[ex.task+":"+ex.label+":"+ex.language+"/"+ex.variant]!*difficultyWeights[sampleIndex]!;
         loss+=sampleWeight*exampleLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
@@ -677,6 +725,15 @@ export class NarrativeNeuralSequenceEngine {
       classLossWeightExponent,
       classLossWeightExponentByTask,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
+      localeLossWeights,
+      localeBalance:{
+        strategy:"sqrt-inverse-task-class-locale-variant-frequency-v1",
+        groups:localeWeightValues.length,
+        maximumRatio:NARRATIVE_NEURAL_MAX_LOCALE_LOSS_WEIGHT_RATIO,
+        minimumWeight:Math.min(...localeWeightValues),
+        maximumWeight:Math.max(...localeWeightValues),
+        meanWeight:localeWeightMean
+      },
       hardExampleMining:{
         strategy:"bounded-per-task-class-loss-ema-v2",enabled:true,
         reweightedExamples:difficultyWeights.filter(weight=>Math.abs(weight-1)>1e-6).length,
@@ -695,7 +752,8 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
-        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
+        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos.",
+        "La pérdida también pondera cada par idioma/variante dentro de cada tarea/clase mediante raíz inversa de frecuencia, media ponderada 1 y límite de razón 8:1; no crea cobertura donde faltan ejemplos."
       ]
     };
     return new NarrativeNeuralSequenceEngine({format:"comprension30-sequence-neural-model",version:NARRATIVE_NEURAL_SEQUENCE_VERSION,

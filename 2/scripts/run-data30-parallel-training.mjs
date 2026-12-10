@@ -13,8 +13,10 @@ const AREA2 = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SAFE_VERSION = /^20\d{2}-\d{2}-\d{2}$/u;
 
 export function createParallelTaskPlan(datasetVersion) {
-  if (typeof datasetVersion !== "string" || !SAFE_VERSION.test(datasetVersion)) {
-    throw new TypeError("datasetVersion debe usar YYYY-MM-DD.");
+  const parsedDate = typeof datasetVersion === "string" && SAFE_VERSION.test(datasetVersion)
+    ? new Date(datasetVersion + "T00:00:00.000Z") : null;
+  if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== datasetVersion) {
+    throw new TypeError("datasetVersion debe ser una fecha real con formato YYYY-MM-DD.");
   }
   return [
     {

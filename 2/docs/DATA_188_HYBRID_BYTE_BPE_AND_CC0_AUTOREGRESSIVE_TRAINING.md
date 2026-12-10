@@ -47,6 +47,10 @@ La primera ejecución con 35 páginas alcanzó la preparación, pero el experime
 
 Una prueba anterior con el mínimo disponible de todos los locales redujo el entrenamiento a 5.141 muestras y empeoró el test (cross-entropy 4,70); ese límite global se descartó. El techo fijo por locale conserva el material de los locales con más datos sin permitir que excedan el presupuesto común. La nueva ejecución debe confirmar si el cambio mejora el test.
 
+### Microprueba de ventanas UTF-8
+
+Se verificó localmente el algoritmo de ventanas con un documento japonés sintético de 32.400 bytes y un límite de 256 bytes por documento: produjo cuatro ventanas de 63 bytes (252 bytes totales), todas decodificables como UTF-8 estricto. Esto valida que la selección no corta secuencias multibyte; no sustituye la ejecución del tokenizador sobre el corpus completo.
+
 ## Tokenizador híbrido Unicode + byte-BPE
 
 Se añadió un experimento independiente:

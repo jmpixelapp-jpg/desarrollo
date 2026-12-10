@@ -92,3 +92,36 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
 });
+
+
+test("applies larger evidence-window caps only to explicitly targeted rare tasks", () => {
+  const text = "CAUSE " + "neutral ".repeat(80) + "CAUSE " +
+    "neutral ".repeat(80) + "CAUSE " + "neutral ".repeat(80);
+  const inputs = [
+    { ...example("memory-target", { text }), task: "memory" },
+    { ...example("dialogue-control", { text }), task: "dialogue" }
+  ];
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows(inputs, {
+    windowChars: 120,
+    stride: 60,
+    maxWindowsPerExample: 1,
+    maxWindowsPerExampleByTask: { memory: 3 },
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  const memoryWindows = result.examples.filter(item => item.id.startsWith("memory-target:weak-window:"));
+  const dialogueWindows = result.examples.filter(item => item.id.startsWith("dialogue-control:weak-window:"));
+  assert.equal(memoryWindows.length, 3);
+  assert.equal(dialogueWindows.length, 1);
+  assert.equal(result.policy.maxWindowsPerExampleByTask.memory, 3);
+  assert.equal(result.policy.labelsRemainWeak, true);
+});
+
+test("rejects unknown tasks or out-of-range task-specific window caps", () => {
+  const input = [example("task-cap-invalid", { text: "CAUSE " + "neutral ".repeat(100) })];
+  assert.throws(() => augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    maxWindowsPerExampleByTask: { unknown: 2 }, signalDetector: () => true
+  }), /Configuración/u);
+  assert.throws(() => augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    maxWindowsPerExampleByTask: { memory: 9 }, signalDetector: () => true
+  }), /Configuración/u);
+});

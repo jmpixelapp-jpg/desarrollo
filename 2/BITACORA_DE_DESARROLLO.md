@@ -1,3 +1,12 @@
+## 2026-12-10 — DATA-30: muestreo documental y trazabilidad de gradientes
+
+- Se corrigió el muestreador del Transformer: antes recorría las muestras de cada fuente en orden documental y podía gastar la cuota de locale con uno o dos documentos. Ahora alterna por fuente y por documento, tomando objetivos de documentos distintos antes de volver al siguiente objetivo del mismo documento.
+- El límite `sampleLimit` por documento ya se aplica. Tatoeba queda limitado a dos objetivos por frase; el muestreo no transforma las 86.954 frases en un peso desproporcionado.
+- El informe ahora distingue muestras y documentos únicos por fuente, y desglosa ambos por locale exacto y fuente. Los fragmentos Wikisource reciben identificadores derivados del hash del texto junto al ID de obra para que varios fragmentos de una misma obra no se cuenten como un único documento.
+- La comparación character/BPE se calcula sobre los mismos documentos retenidos y el mismo límite de 64 objetivos por documento; se informa macro y peor decila de 97 variantes, marcada como diagnóstica y sin selección por test.
+- Se añadieron pruebas para diversidad documental, límite Tatoeba y trazabilidad locale/fuente. Pendiente CI del head actual y entrenamiento externo efectivo del candidato con el paquete Tatoeba/Wikisource.
+- No se modifica el modelo de referencia ni se declara superioridad del Transformer.
+
 ## 2026-12-10 — DATA-30: balanceo de fuentes también en el tokenizador
 
 - Se corrigió un sesgo de adquisición/preparación: el muestreo del BPE limitaba por idioma y variante, pero podía llenar la cuota con documentos de la primera fuente y dejar fuera Tatoeba/Wikisource de los merges.

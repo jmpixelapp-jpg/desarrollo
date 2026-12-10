@@ -420,7 +420,13 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 ## DATA-188 — tokenizador híbrido y CC0 autoregresivo (2026-12-09)
 
-- Importación fresca Tatoeba CC0 sin claves; 86.954 frases en 20 idiomas, con staging privado temporal y hash SHA-256.
-- Muestreo autoregresivo equilibrado por locale y fuente; el primer resultado mostró regresión y se corrigió para la nueva ejecución.
-- Experimento byte-BPE híbrido con tokens de caracteres Unicode, respaldo UTF-8 y comparación 64/256 fusiones. No está integrado en la red; test tokenizer provisional: 0,7852 tokens por punto de código en promedio, con debilidad en CJK.
-- La nueva validación tras el ajuste del muestreo está en curso. Ficha: [DATA-188](docs/DATA_188_HYBRID_BYTE_BPE_AND_CC0_AUTOREGRESSIVE_TRAINING.md).
+- Importación fresca Tatoeba CC0 sin claves: 86.954 frases en 20 idiomas, staging temporal privado y SHA-256.
+- Wikimedia Wikisource: manifiesto de 35 páginas/30 idiomas; se selecciona una página fijada por cada idioma base, con revisión de derechos asistida por IA, transcripción CC BY-SA 4.0 y atribución por obra. No se infieren variantes regionales.
+- Muestreo con techo fijo por locale exacto y rotación de fuentes; los documentos largos se muestrean en posiciones distribuidas y el BPE usa ventanas UTF-8 limitadas por documento.
+- El primer experimento BPE mostró 0,7852 tokens por punto de código en promedio, pero fue previo a Wikisource y tenía debilidad en CJK; debe repetirse. La nueva ejecución integrada está pendiente. Ficha: [DATA-188](docs/DATA_188_HYBRID_BYTE_BPE_AND_CC0_AUTOREGRESSIVE_TRAINING.md).
+
+## DATA-190 — Transformer causal pequeño (2026-12-10)
+
+- Se añadió un candidato de una capa/una cabeza de autoatención causal, posiciones aprendidas, residual y feed-forward, sin sustituir el RNN.
+- El candidato usa exactamente las mismas muestras por locale/fuente, semilla, particiones y épocas; informa métricas por 30 idiomas/97 variantes y generación por idioma.
+- La comparación CI y la decisión de conservar el baseline están pendientes. Ficha: [DATA-190](docs/DATA_190_SMALL_CAUSAL_TRANSFORMER_AB_EXPERIMENT.md).

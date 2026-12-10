@@ -25,7 +25,7 @@ export const MAX_CLASSES = 128;
 export const SOURCE_LICENSE = "CC-BY-4.0";
 export const SOURCE_ATTRIBUTION = "FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
 export const DEFAULT_LOCALE_WEIGHTING = "hierarchical-shrinkage";
-export const DEFAULT_LOCALE_VARIANT_EXPONENT = 0.25;
+export const DEFAULT_LOCALE_VARIANT_EXPONENT = 0.10;
 
 function invariant(value, message) { if (!value) throw new Error("MASSIVE neural intent head: " + message); }
 const within = (root, path) => {
@@ -572,7 +572,11 @@ async function hashFileFromReport(root) {
 async function main(){
   const weightingArgument = process.argv.find(argument => argument.startsWith("--locale-weighting="));
   const localeWeighting = weightingArgument ? weightingArgument.slice("--locale-weighting=".length) : DEFAULT_LOCALE_WEIGHTING;
-  const result=await trainMassiveIntentHead({localeWeighting});
+  const exponentArgument = process.argv.find(argument => argument.startsWith("--locale-variant-exponent="));
+  const localeVariantExponent = exponentArgument
+    ? Number(exponentArgument.slice("--locale-variant-exponent=".length))
+    : DEFAULT_LOCALE_VARIANT_EXPONENT;
+  const result=await trainMassiveIntentHead({localeWeighting, localeVariantExponent});
   process.stdout.write(JSON.stringify({reportPath:result.reportPath,modelPath:result.modelPath,report:result.report},null,2)+"\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) await main();

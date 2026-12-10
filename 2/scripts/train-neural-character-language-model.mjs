@@ -261,6 +261,13 @@ candidateResults.sort((left, right) =>
 );
 const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
+const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {}));
+if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
+  throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
+}
+if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
+  throw new Error("Wikisource fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
+}
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
 // Evaluate every calibrated candidate on the held-out test only after selection.

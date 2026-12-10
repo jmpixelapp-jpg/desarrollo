@@ -283,3 +283,5 @@ El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activa
 - [DATA-186 — selección de checkpoint neuronal equilibrada por locale](docs/DATA_186_LOCALE_BALANCED_NEURAL_CHECKPOINT_SELECTION.md)
 
 - [DATA-188 — tokenizador híbrido byte-BPE y entrenamiento autoregresivo CC0](docs/DATA_188_HYBRID_BYTE_BPE_AND_CC0_AUTOREGRESSIVE_TRAINING.md)
+
+- [DATA-190 — candidato Transformer causal pequeño y comparación A/B](docs/DATA_190_SMALL_CAUSAL_TRANSFORMER_AB_EXPERIMENT.md)

@@ -2801,3 +2801,8 @@ Se detectó que las ventanas locales solo cubrían 30 ejemplos originales del pr
 ## 2026-12-10 — v0.9.1 fallido y corrección de offsets v0.9.2
 
 La ejecución real detectó un conflicto de offsets en ventanas externas derivadas. Se conserva la regla de validación estricta y se corrige el generador con un índice de offset→texto por obra/capítulo; ventanas con colisión se omiten en vez de inventar posiciones. Prueba específica añadida. La ejecución v0.9.1 queda fallida y no se promueve. Se inicia v0.9.2 con el mismo corpus/licencias y el mismo holdout.
+
+
+## 2026-12-10 — v0.9.3: selección de ventanas por capacidad
+
+La evaluación de v0.9.2 mostró ganancia de recall, pero pérdida de precisión/F1 y menor contexto por añadir 234 ventanas externas en todas las tareas. Se restringe la ampliación externa a character, memory, event, causal y coherence; se mantienen ventanas originales y se excluyen dialogue/reference/temporal. La decisión se basa en las métricas comparativas por tarea, no en un umbral arbitrario. v0.9.0 se conserva como referencia con mejor F1 macro mientras se entrena v0.9.3.

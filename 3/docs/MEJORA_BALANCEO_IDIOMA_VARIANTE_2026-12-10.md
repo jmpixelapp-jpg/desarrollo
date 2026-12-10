@@ -65,3 +65,14 @@ La comparación externa v0.8.0/v0.9.0, con datos, seed, contexto y presupuesto i
 La primera ejecución externa v0.9.1 superó adquisición, gates de derechos y preparación del paquete, pero el motor rechazó algunas ventanas porque compartían el offset inicial del span original con un texto derivado distinto. La ejecución se marca como fallida; no se conserva ni promueve checkpoint.
 
 v0.9.2 construye un índice por obra/capítulo/offset de origen, conserva el texto asociado a cada posición y omite cualquier ventana externa que reutilice un offset ocupado por un texto distinto. Las ventanas idénticas de una misma posición entre tareas pueden compartir offset; los fragmentos distintos no. Se añadió una prueba específica para el conflicto de offset cero. Se conserva la validación estricta del paquete y no se fabrican offsets.
+
+
+## v0.9.2 — resultado real y trade-off de ventanas externas
+
+El entrenamiento externo v0.9.2 terminó correctamente con 2.536 ejemplos externos, 33 obras, 6.456 train combinados, 1.496 calibration y 10.368 test. Se añadieron 264 ventanas train-only (30 project-original y 234 external-corpus). El contexto seleccionado bajó de 94 a 90 tokens por el presupuesto de cómputo.
+
+Comparado con v0.9.0 bajo el mismo holdout y semilla: recall positivo macro 29,30%→43,83% (+14,54 puntos), balanced accuracy macro 51,30%→52,42% (+1,12), pero precisión positiva macro 24,74%→19,22% (-5,52) y F1 macro 49,72%→46,28% (-3,44). El recall de memory/causal/coherence subió, pero las ventanas en dialogue/reference/temporal degradaron F1 de tareas que ya eran más fuertes y el contexto perdió cuatro tokens. v0.9.2 queda como candidato orientado a recall, no como mejor modelo general; v0.9.0 conserva el mejor F1 macro.
+
+## v0.9.3 — ventanas externas selectivas
+
+Se restringen las ventanas externas a las cabezas de menor recall observadas en v0.9.0: character, memory, event, causal y coherence. Se excluyen dialogue, reference y temporal de la ampliación externa para conservar su distribución y presupuesto de contexto; los escritos originales del proyecto siguen usando sus ventanas previas. Máximo una ventana externa por ejemplo, offsets estrictos y etiquetas weak. El objetivo es mantener la ganancia de recall de las cabezas débiles sin degradar las tareas fuertes ni reducir tanto el contexto.

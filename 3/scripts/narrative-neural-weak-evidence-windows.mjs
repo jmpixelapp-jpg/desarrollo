@@ -8,12 +8,19 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   const stride = options.stride ?? 240;
   const maxWindowsPerExample = options.maxWindowsPerExample ?? 2;
   const maxWindowsPerExternalExample = options.maxWindowsPerExternalExample ?? 1;
+  const externalTaskAllowlist = options.externalTaskAllowlist ??
+    ["character", "memory", "event", "causal", "coherence"];
+  const allTasks = new Set(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"]);
   const signalDetector = options.signalDetector;
   if (!Number.isSafeInteger(windowChars) || windowChars < 64 ||
       !Number.isSafeInteger(stride) || stride < 1 || stride > windowChars ||
       !Number.isSafeInteger(maxWindowsPerExample) || maxWindowsPerExample < 1 || maxWindowsPerExample > 8 ||
       !Number.isSafeInteger(maxWindowsPerExternalExample) || maxWindowsPerExternalExample < 1 ||
-      maxWindowsPerExternalExample > 4 || typeof signalDetector !== "function") {
+      maxWindowsPerExternalExample > 4 ||
+      !Array.isArray(externalTaskAllowlist) || externalTaskAllowlist.length === 0 ||
+      new Set(externalTaskAllowlist).size !== externalTaskAllowlist.length ||
+      externalTaskAllowlist.some(task => typeof task !== "string" || !allTasks.has(task)) ||
+      typeof signalDetector !== "function") {
     throw new RangeError("Configuración de ventanas de evidencia inválida.");
   }
   const ids = new Set();
@@ -62,6 +69,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     const origin = example.provenance?.origin;
     const isProjectOriginal = origin === "project-original";
     const isExternalWeak = isRightsReviewedExternalWeakTrain(example);
+    if (isExternalWeak && !externalTaskAllowlist.includes(example.task)) continue;
     if ((!isProjectOriginal && !isExternalWeak) ||
         example.provenance?.split !== "train" ||
         example.label !== "signal-present" ||
@@ -162,6 +170,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     )),
     policy: Object.freeze({
       windowChars, stride, maxWindowsPerExample, maxWindowsPerExternalExample,
+      externalTaskAllowlist: Object.freeze([...externalTaskAllowlist]),
       scope: "positive-train-only-project-original-and-rights-reviewed-external-weak-label",
       externalEligibility: "weak annotation provenance + verified training rights + source checksum + per-work continuity",
       normalization: "NFC",

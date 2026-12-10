@@ -4,11 +4,11 @@ import { augmentTrainingExamplesWithWeakEvidenceWindows } from "../scripts/narra
 
 function example(id, {
   split = "train", origin = "project-original", label = "signal-present",
-  text = "", rightsReviewed = false, annotationStatus = "weak"
+  text = "", rightsReviewed = false, annotationStatus = "weak", task = "causal"
 } = {}) {
   const workId = "work-" + id;
   const base = {
-    id, task: "causal", text, label, language: "en", variant: "en",
+    id, task, text, label, language: "en", variant: "en",
     provenance: { origin, split, workId, sourceId: "source-" + id }
   };
   if (origin !== "external-corpus" || !rightsReviewed) return base;
@@ -84,6 +84,28 @@ test("skips external windows that collide with the original span source offset",
   });
   assert.equal(result.addedExamples, 0);
   assert.equal(result.examples.length, 1);
+});
+
+test("limits external weak windows to the low-recall narrative tasks", () => {
+  const text = "CAUSE " + "neutral ".repeat(80);
+  const inputs = [
+    example("external-character", { origin: "external-corpus", rightsReviewed: true, task: "character", text }),
+    example("external-memory", { origin: "external-corpus", rightsReviewed: true, task: "memory", text }),
+    example("external-event", { origin: "external-corpus", rightsReviewed: true, task: "event", text }),
+    example("external-causal", { origin: "external-corpus", rightsReviewed: true, task: "causal", text }),
+    example("external-coherence", { origin: "external-corpus", rightsReviewed: true, task: "coherence", text }),
+    example("external-dialogue", { origin: "external-corpus", rightsReviewed: true, task: "dialogue", text }),
+    example("external-reference", { origin: "external-corpus", rightsReviewed: true, task: "reference", text }),
+    example("external-temporal", { origin: "external-corpus", rightsReviewed: true, task: "temporal", text })
+  ];
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows(inputs, {
+    windowChars: 120, stride: 60,
+    signalDetector: () => true
+  });
+  const windowTasks = new Set(result.examples.filter(item => item.weakEvidenceWindow).map(item => item.task));
+  assert.deepEqual([...windowTasks].sort(), ["causal", "character", "coherence", "event", "memory"]);
+  assert.equal(result.policy.externalTaskAllowlist.length, 5);
+  assert.equal(result.byOrigin["external-corpus"], 5);
 });
 
 test("does not duplicate short examples or invent windows without a local weak signal", () => {

@@ -173,3 +173,39 @@ test("creates an empty persistent character memory snapshot bound to the model v
   assert.equal(state.generation,0);
   assert.deepEqual(state.characters,[]);
 });
+
+
+test("keeps processed-entry fingerprints stable when aggregate track status changes",()=>{
+  const model=fakeModel(),input=fixture();
+  const track=input.report.tracks.find(item=>item.trackId==="track-a");
+  const firstReport={
+    ...input.report,
+    tracks:[{...track,entries:[track.entries[0]]}],
+    counts:{tracks:1,entries:1,knowledgeEntries:1,memoryEntries:0,ambiguousEntries:0,tiedEntries:0,characters:1}
+  };
+  const first=advanceNarrativeNeuralCharacterMemory(model,{
+    report:firstReport,snapshots:[input.snapshots[0]],
+    localeByDocument:{"doc-1":{language:"en",variant:"en-CA"}}
+  });
+  const ambiguous=entry({
+    entryId:"entry-a3",domain:"knowledge",continuityGroupId:"group-a",
+    sourceCharacterId:"source-a",scopedCharacterId:"character-a",itemId:"secret",timelineId:"timeline-a",
+    documentId:"doc-2",documentOrder:2,chronologyOrder:2,
+    text:input.snapshots[1].text,excerpt:"Alice remembers the secret.",
+    sourceStatus:"ambiguous"
+  });
+  const expandedReport={
+    ...input.report,
+    tracks:input.report.tracks.map(item=>item.trackId==="track-a"
+      ? {...item,status:"contains-ambiguity",entries:[...item.entries,ambiguous]}
+      : item),
+    counts:{...input.report.counts,entries:5,knowledgeEntries:3,ambiguousEntries:2}
+  };
+  const second=advanceNarrativeNeuralCharacterMemory(model,{
+    ...input,report:expandedReport,previousState:first.state,expectedGeneration:1
+  });
+  assert.equal(second.diagnostics.duplicateEntries,1);
+  assert.equal(second.diagnostics.processedEntries,2);
+  assert.equal(second.diagnostics.quarantinedEntries,2);
+  assert.equal(second.state.generation,2);
+});

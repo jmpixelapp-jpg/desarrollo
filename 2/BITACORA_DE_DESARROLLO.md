@@ -4101,3 +4101,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El informe de cobertura de ese smoke identifica una sola fuente de entrenamiento: `AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS`. Por tanto, esta ejecución NO usó Tatoeba ni Wikisource.
 - El workflow de entrenamiento multitarea COMPRENSIÓN-30 también terminó correctamente (run `48458823895`). Los workflows de integración contractual y de integración narrativa seguían pendientes/en curso al registrar esta entrada; no se declara CI global verde.
 - Próximo bloqueo operativo: el flujo ya existente que descarga Tatoeba CC0 y Wikisource con revisión de derechos está configurado para ejecutarse desde `main`; este PR aún está abierto. Para hacer el entrenamiento externo del nuevo candidato se necesita que los cambios estén en `main` o disponer de un disparador autorizado para ejecutar ese workflow desde la rama. No se modifica ningún archivo fuera de `2/` ni se fusiona el PR sin autorización explícita.
+
+
+## 2026-12-10 — repetición de validación tras corrección v3
+
+- En el commit `eb167f8ca68dde5c79f072078ae0500e9e8b7d7c`, el smoke de entrenamiento DATA-30 volvió a terminar correctamente (run `48459172681`): entrenamiento/calibración/test del modelo autoregresivo y del candidato experimental sobre DATA-77, con comprobaciones de generación en 30 idiomas y métricas para 97 variantes.
+- El entrenamiento multitarea de COMPRENSIÓN-30 terminó correctamente (run `48459172721`).
+- En el workflow de integración narrativa `48459172673`, al registrar esta entrada, compilar Área 2, compilar Área 3, auditar unión de corpus externos (30 idiomas base), preparar y auditar el espacio privado, auditar calidad/duplicados y ejecutar la suite de Área 2 ya habían pasado. La suite de Área 3 y la integración Área 2→3 seguían en curso/pendientes; no se declara ese workflow completo.
+- El workflow de contratos transversales `48459172675` seguía en curso. No se declara CI global verde.
+- Los corpus Tatoeba CC0 (86.954 filas fijadas) y Wikisource (35 fragmentos, 30 idiomas base, licencias de transcripción CC BY-SA 3.0/4.0 y obras PD/CC0 con evidencia revisada) están integrados como entradas train-only del entrenador, con verificaciones de hash, recibos y procedencia. El código exige contribución real de cada fuente admitida a las muestras de gradiente del Transformer y cobertura de cada locale exacto que la fuente aporta. Sin embargo, los dos smokes repetidos de esta rama fueron DATA-77-only y no descargaron ni entrenaron con esos corpus externos.
+- El entrenamiento externo de extremo a extremo sigue dependiendo del workflow de adquisición configurado para `main`; el PR #669 no se ha fusionado. No se cambió nada fuera de `2/` ni se realizó merge.

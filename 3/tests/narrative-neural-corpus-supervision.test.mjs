@@ -193,3 +193,31 @@ test("calibrates available sparse memory positives without consuming the five tr
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
 });
+
+
+test("recognizes previously under-covered memory and causal cues in Dutch, Polish, Swedish, Romanian, Danish, Norwegian and Urdu", () => {
+  const memoryExamples = [
+    "Zij herinnerde zich de brief en vergat de belofte niet.",
+    "Przypomniała sobie obietnicę i nigdy jej nie zapomniała.",
+    "Hon mindes brevet men glömde inte löftet.",
+    "Și-a amintit promisiunea și nu a uitat-o.",
+    "Han huskede brevet, men glemte aldrig løftet.",
+    "Han husket brevet, men glemte aldri løftet.",
+    "اسے خط یاد آیا اور وہ وعدہ نہیں بھولا۔"
+  ];
+  const causalExamples = [
+    "Omdat het regende, bleven ze thuis.",
+    "Ponieważ padało, zostali w domu.",
+    "Eftersom det regnade stannade de hemma.",
+    "Deoarece ploua, au rămas acasă.",
+    "Fordi det regnede, blev de hjemme.",
+    "Fordi det regnet, ble de hjemme.",
+    "بارش ہوئی، اس لیے وہ گھر رہے۔"
+  ];
+  for (const text of memoryExamples) {
+    assert.equal(hasNarrativeWeakSignal("memory", text), true, text);
+  }
+  for (const text of causalExamples) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+});

@@ -109,3 +109,9 @@ test("rejects a mismatched aggregate receipt", () => {
   receipt.languageCount = 29;
   assert.throws(() => validateWikisourceNeuralTrainingRecords(rows, receipt, catalog), /receipt/u);
 });
+
+test("rejects a regional tag that was not explicitly reviewed for the exact edition", () => {
+  const { rows, receipt, catalog } = fixture();
+  rows[0].languageTag = "en-GB";
+  assert.throws(() => validateWikisourceNeuralTrainingRecords(rows, receipt, catalog), /validation failed/u);
+});

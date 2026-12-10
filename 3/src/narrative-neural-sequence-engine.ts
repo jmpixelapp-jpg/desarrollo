@@ -311,6 +311,16 @@ function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
   return sampled;
 }
 
+function sampleOrderedHistory(tokens: readonly string[], budget: number): string[] {
+  if (budget <= 0 || tokens.length === 0) return [];
+  if (tokens.length <= budget) return [...tokens];
+  if (budget === 1) return [tokens[tokens.length - 1]!];
+  // Keep the oldest, middle and newest evidence in source order. This avoids
+  // making long-story memory equivalent to a sliding window over only the
+  // last chapter while remaining deterministic and bounded.
+  return Array.from({length:budget},(_,index)=>
+    tokens[Math.round(index*(tokens.length-1)/(budget-1))]!);
+}
 export function sampleNarrativeContextTokens(
   priorContext: string,
   currentText: string,
@@ -325,21 +335,18 @@ export function sampleNarrativeContextTokens(
   if (prior.length === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
   if (current.length < maxTokens) {
     const availablePrior = maxTokens - current.length;
-    return Object.freeze([...prior.slice(-availablePrior), ...current]);
+    return Object.freeze([...sampleOrderedHistory(prior,availablePrior), ...current]);
   }
 
-  // Long target fragments previously consumed the entire token budget and
-  // silently erased every preceding chapter/scene. Reserve up to 25% of the
-  // bounded context for the most recent prior evidence, while retaining an
-  // ordered, document-wide sample of the current fragment. This keeps both
-  // longitudinal evidence and the current passage visible to the RNN.
+  // Long target fragments reserve up to 25% for the full prior narrative,
+  // sampled from opening/middle/ending evidence rather than only its tail.
   const priorBudget = maxTokens >= 4
     ? Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 4)))
     : 0;
   if (priorBudget === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const currentBudget = maxTokens - priorBudget;
   return Object.freeze([
-    ...prior.slice(-priorBudget),
+    ...sampleOrderedHistory(prior,priorBudget),
     ...tokenize(currentText, currentBudget, locale)
   ]);
 }
@@ -773,7 +780,7 @@ export class NarrativeNeuralSequenceEngine {
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
+        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y muestrea el historial previo en orden desde apertura, zona media y final; si el fragmento objetivo excede la ventana, reserva hasta 25% para el historial y muestrea también el fragmento actual de principio a fin. Los hechos omitidos aún pueden ser relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",

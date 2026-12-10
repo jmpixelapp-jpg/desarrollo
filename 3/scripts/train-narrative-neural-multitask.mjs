@@ -141,19 +141,21 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Controlled ablation after the first v0.6 run regressed on the held-out
-// positive F2. Hold task-specific class weights constant and isolate whether
-// hard-example mining or the stratified order caused the regression.
-// Only calibration selects the candidate; test remains untouched.
+// Targeted ablation after the sampler experiment identified global shuffle
+// as the safe baseline. Keep sampler, seed, epochs and compute fixed; isolate
+// whether stronger temporal-positive weighting repairs the lowest-recall head.
+// Calibration selects the candidate; the independent test remains untouched.
 const candidateEpochs=[2,2,2];
-const rareHeadProfile={character:2,memory:2,causal:2,coherence:2};
+const baselineRareHeadProfile={character:2,memory:2,causal:2,coherence:2};
+const temporalModerateProfile={...baselineRareHeadProfile,temporal:1.5};
+const temporalStrongProfile={...baselineRareHeadProfile,temporal:2};
 const candidateClassLossProfiles=[
-  {name:"stratified-rare-heads-hard-0.5",samplingStrategy:"task-label-stratified-round-robin",
-    hardExampleMiningRate:0.5,classLossWeightExponent:0.5,classLossWeightExponentByTask:rareHeadProfile},
-  {name:"stratified-rare-heads-hard-0.0",samplingStrategy:"task-label-stratified-round-robin",
-    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:rareHeadProfile},
-  {name:"global-shuffle-rare-heads-hard-0.0",samplingStrategy:"global-shuffle",
-    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:rareHeadProfile}
+  {name:"global-shuffle-baseline-rare-heads",samplingStrategy:"global-shuffle",
+    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:baselineRareHeadProfile},
+  {name:"global-shuffle-temporal-weight-1.5",samplingStrategy:"global-shuffle",
+    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:temporalModerateProfile},
+  {name:"global-shuffle-temporal-weight-2.0",samplingStrategy:"global-shuffle",
+    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:temporalStrongProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({

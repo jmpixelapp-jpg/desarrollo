@@ -245,3 +245,28 @@ test("keeps project-original and external source samples represented inside each
   assert.ok(model.training.samplesByLocaleAndSource["en/en-US|project-original"] > 0);
   assert.ok(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] > 0);
 });
+
+test("keeps exact locale sample budgets equal when only some locales have a second source", () => {
+  const documents = [
+    {
+      text: "Original English narrative. ".repeat(20),
+      language: "en", variant: "en", split: "train", sourceId: "project-original"
+    },
+    ...Array.from({ length: 100 }, (_, index) => ({
+      text: "CC0 sentence " + index + " with a traveller.",
+      language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0", sampleLimit: 2
+    })),
+    {
+      text: "قصة عربية قصيرة عن مسافر ونهر ومفتاح. ".repeat(20),
+      language: "ar", variant: "ar", split: "train", sourceId: "project-original"
+    }
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 256, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 240, perDocumentLimit: 120, seed: 109
+  });
+  assert.equal(model.training.samplesByLocale["en/en"], 120);
+  assert.equal(model.training.samplesByLocale["ar/ar"], 120);
+  assert.equal(model.training.samplesBySource["project-original"], 180);
+  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 60);
+});

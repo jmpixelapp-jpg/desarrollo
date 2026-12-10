@@ -29,7 +29,7 @@ Registrar por idioma y variante: entropía cruzada, perplejidad, precisión de s
 
 ## Integración con el entrenamiento DATA-30
 
-La versión 0.2.0 usa ahora el tokenizador BPE multilingüe ya existente, con 256 símbolos de respaldo UTF-8 y fusiones subléxicas aprendidas solo desde la muestra equilibrada de train (48 documentos máximos por idioma, variantes recorridas en round-robin). Los ejemplos de entrenamiento se intercalan por locale exacto y procedencia antes de aplicar las cuotas. El modelo conserva métricas agregadas de muestras por locale y fuente.
+La versión 0.2.0 usa ahora el tokenizador BPE multilingüe ya existente, con 256 símbolos de respaldo UTF-8 y fusiones subléxicas aprendidas solo desde la muestra equilibrada de train (48 documentos máximos por idioma, variantes y fuentes recorridas en round-robin). Los ejemplos de entrenamiento se intercalan por locale exacto y procedencia antes de aplicar las cuotas. El modelo conserva métricas agregadas de muestras por locale y fuente.
 
 El entrenador `scripts/train-neural-character-language-model.mjs` entrena el candidato experimental con **los mismos documentos train-only** que recibe el modelo autoregresivo, reutiliza el mismo tokenizador BPE ya entrenado y evalúa por separado en calibración y test. Si Tatoeba o Wikisource se admiten pero no aportan muestras efectivas a los gradientes, el proceso falla. El informe y el checkpoint se escriben únicamente en el directorio privado de artefactos.
 

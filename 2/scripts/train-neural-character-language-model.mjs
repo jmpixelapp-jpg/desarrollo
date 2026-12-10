@@ -370,6 +370,7 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  tatoebaTrainingSamplePolicy: tatoebaDocuments.length > 0 ? "max-two-context-samples-per-CC0-sentence;train-only" : null,
   multilingualClassicsTrainingDocuments: multilingualClassicsDocuments.length,
   multilingualClassicsPreparedDocuments: multilingualClassicsRows.length,
   multilingualClassicsDuplicateDocumentsSkipped,

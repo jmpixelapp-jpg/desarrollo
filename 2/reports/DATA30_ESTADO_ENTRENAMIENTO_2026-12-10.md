@@ -258,3 +258,8 @@ El PR [#675](https://github.com/jmpixelapp-jpg/desarrollo/pull/675) se integró 
 La siguiente mejora añade `meanBitsPerByte` a las macro-métricas con ponderación igual por grupo lingüístico y cuenta explícita de grupos con bytes evaluables. Así se evita que los idiomas con más bytes de test dominen el promedio macro. Los grupos sin bytes evaluables se excluyen solo de esta macro-métrica y se contabilizan por separado. Se añade una prueba con dos grupos válidos y uno sin denominador.
 
 **Límite:** la macro de bits por byte mejora el diagnóstico y la comparación de tokenizadores; no modifica entrenamiento, no demuestra mejora de calidad y no convierte cobertura de tags en corpus regional independiente. Common Voice v27 permanece sin adquisición: su importador actual requiere `MDC_API_KEY`, por lo que no se ejecuta bajo el requisito del proyecto de no depender de secretos/API keys.
+
+
+### Corrección de precisión numérica detectada por CI — 2026-12-10
+
+La primera ejecución de CI de la macro-métrica detectó una aserción demasiado estricta en la prueba de tasa de objetivos desconocidos: la media calculada por IEEE-754 fue `0.10000000000000002` frente al decimal esperado `0.1`. Las 3.060 pruebas restantes de la suite de Área 2 pasaron; el fallo estaba aislado en esa comparación exacta, no en el cálculo de bits por byte. Se sustituyó la igualdad exacta por una tolerancia numérica de `1e-12`. La corrección está en el mismo PR #676 y requiere volver a pasar CI antes de integrar.

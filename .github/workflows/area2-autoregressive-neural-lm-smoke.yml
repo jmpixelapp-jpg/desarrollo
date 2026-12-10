@@ -142,6 +142,7 @@ jobs:
               report.tatoebaLanguageCount !== 20 ||
               report.tatoebaDatasetVersion !== "2026-12-08" ||
               report.tatoebaLicense !== "CC0-1.0" ||
+              report.tatoebaTrainingSamplePolicy !== "max-two-context-samples-per-CC0-sentence;train-only" ||
               report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
               !report.externalSources?.includes("tatoeba-cc0") ||
               report.trainingSourceCoverage?.bySource?.["tatoeba-cc0"]?.documents !== tatoebaDocuments) {

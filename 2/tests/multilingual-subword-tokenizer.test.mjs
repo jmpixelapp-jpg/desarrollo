@@ -59,3 +59,21 @@ test("DATA-30 tokenizer sampling gives equal base-language budgets and round-rob
   assert.deepEqual([...byLanguage.entries()].sort(), [["en", 48], ["ta", 48]]);
   assert.deepEqual([...byVariant.entries()].sort(), [["en", 16], ["en-GB", 16], ["en-US", 16], ["ta", 48]]);
 });
+
+test("reserves BPE merge slots when unique Unicode code points exceed vocabulary capacity", () => {
+  const diverse = Array.from({ length: 300 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+  const repeated = "multilingualcommonphrase".repeat(4);
+  const tokenizer = trainMultilingualSubwordTokenizer([
+    { text: diverse + repeated + repeated, language: "zh", variant: "zh" },
+    { text: repeated + repeated, language: "en", variant: "en" }
+  ], { maxVocabulary: 300, maxMergeOperations: 20, minPairFrequency: 2 });
+  assert.equal(tokenizer.training.mergeCapacity, 20);
+  assert.ok(tokenizer.training.mergeOperations > 0);
+  assert.ok(tokenizer.training.mergeOperations <= 20);
+  assert.ok(tokenizer.vocabulary.length <= 300);
+  const sample = "multilingualcommonphrase🧪漢";
+  assert.equal(
+    decodeMultilingualSubwordTokens(tokenizer, encodeMultilingualSubwordText(tokenizer, sample)),
+    sample
+  );
+});

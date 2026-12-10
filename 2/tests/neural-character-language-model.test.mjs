@@ -166,6 +166,19 @@ test("accepts short CC0 sentences and balances samples across minority language 
   assert.ok(model.vocabulary.includes("日"));
 });
 
+test("uses a wider per-document sample budget for short external text without exceeding EOS", () => {
+  const documents = [{
+    text: "abcdefghijkl", language: "en", variant: "en", split: "train",
+    sourceId: "tatoeba-cc0", sampleLimit: 8
+  }];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 32, perDocumentLimit: 96, perLocaleSampleLimit: 32, seed: 941
+  });
+  assert.equal(model.training.samples, 8);
+  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 8);
+});
+
 test("accepts four-codepoint sentences used by the CC0 sentence corpus", () => {
   const documents = Array.from({ length: 120 }, (_, index) => ({
     text: index % 3 === 0 ? "hola" : index % 3 === 1 ? "你好世界" : "مرحبا",

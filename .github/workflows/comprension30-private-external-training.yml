@@ -26,6 +26,7 @@ jobs:
       COMPRENSION30_AREA2_NEURAL_FEED_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_NEURAL_FEED_JSONL_PATH }}
       COMPRENSION30_SEQUENCE_MANIFEST_PATH: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_PATH }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
+      COMPRENSION30_RELATION_PAIR_PACKAGE: ${{ secrets.COMPRENSION30_RELATION_PAIR_PACKAGE }}
     steps:
       - name: Checkout project code
         uses: actions/checkout@v4
@@ -47,6 +48,9 @@ jobs:
             test -n "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
             test -f "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
             test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
+          fi
+          if [[ -n "$COMPRENSION30_RELATION_PAIR_PACKAGE" ]]; then
+            test -f "$COMPRENSION30_RELATION_PAIR_PACKAGE"
           fi
           mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
 
@@ -77,6 +81,13 @@ jobs:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-external/narrative-package.jsonl
           COMPRENSION30_NEURAL_FEED_JSONL_PATH: ${{ env.COMPRENSION30_AREA2_NEURAL_FEED_JSONL_PATH }}
         run: node 3/scripts/train-narrative-neural-multitask.mjs
+
+      - name: Train directed narrative relation heads from reviewed DATA-30 pairs when available
+        if: ${{ env.COMPRENSION30_RELATION_PAIR_PACKAGE != '' }}
+        env:
+          COMPRENSION30_RELATION_PAIR_PACKAGE: ${{ env.COMPRENSION30_RELATION_PAIR_PACKAGE }}
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ env.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
+        run: node 3/scripts/train-narrative-neural-relations.mjs
 
       - name: Require real external training and work-separated external evaluation
         if: success()

@@ -244,5 +244,14 @@ test("character LM interleaves distinct documents per source and enforces source
   assert.equal(model.training.documentsBySource["tatoeba-cc0"], 8);
   assert.ok(model.training.documentsBySource["project-original"] >= 8);
   assert.ok(model.training.documentsBySource["wikimedia-wikisource"] >= 8);
-  assert.equal(model.training.documentsByLocaleAndSource["es-ES" === "" ? "" : "es/es-ES|tatoeba-cc0"], 8);
+  assert.equal(model.training.documentsByLocaleAndSource["es/es-ES|tatoeba-cc0"], 8);
+});
+
+test("character LM sample builder includes EOS targets when the full document is sampled", () => {
+  const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "fixture" }];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 32);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 100, perDocumentLimit: 100, contextLength: 4
+  });
+  assert.ok(samples.some(sample => sample[1] === 2), "EOS target must be present in a full-document sample");
 });

@@ -166,20 +166,12 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Spend the fixed BPTT budget on fewer, meaningfully trained candidates.
 // The previous six-way sweep often gave the external 30-language run only one
 // epoch per candidate, while selecting a weak 0.5 weighting/no-mining profile.
-// Keep three candidates so each receives the same bounded BPTT budget. The
-// targeted profiles spend minority-class weight on historically weak heads
-// (especially memory/causal) instead of increasing dialogue/reference false
-// positives indiscriminately; calibration selects the profile, never test.
+// Keep two candidates so each receives more bounded BPTT epochs. The targeted
+// profile spends minority-class weight on historically weak heads (especially
+// memory/causal) without inflating dialogue/reference; calibration selects
+// between the baseline and targeted profile, never the test partition.
 const candidateClassLossProfiles=[
   {name:"balanced-all-heads-1.0",classLossWeightExponent:1.0},
-  {
-    name:"targeted-rare-head-recovery-1.5",
-    classLossWeightExponent:1.0,
-    classLossWeightExponentByTask:{
-      character:1.5,memory:1.75,event:1.5,dialogue:0.8,
-      reference:0.9,temporal:1.25,causal:2.0,coherence:1.75
-    }
-  },
   {
     name:"targeted-rare-head-recovery-2.0",
     classLossWeightExponent:1.0,

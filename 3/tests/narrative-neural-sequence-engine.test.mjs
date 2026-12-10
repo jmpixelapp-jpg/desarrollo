@@ -105,7 +105,7 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
   const taskSpecific=NarrativeNeuralSequenceEngine.train(imbalanced,{
     ...base,
     classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}
+    classLossWeightExponentByTask:{character:2,memory:2,event:1.5,dialogue:0.5,reference:0.5,temporal:1.5,causal:2,coherence:2}
   }).exportArtifact();
   assert.equal(mild.training.classLossWeightExponent,0.5);
   assert.equal(strong.training.classLossWeightExponent,1);
@@ -114,14 +114,24 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
     mild.training.classLossWeights["event:signal-present"]);
   assert.ok(maximum.training.classLossWeights["event:signal-present"]>
     strong.training.classLossWeights["event:signal-present"]);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.character,2);
   assert.equal(taskSpecific.training.classLossWeightExponentByTask.memory,2);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.event,1.5);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.temporal,1.5);
   assert.equal(taskSpecific.training.classLossWeightExponentByTask.causal,2);
   assert.equal(taskSpecific.training.classLossWeightExponentByTask.coherence,2);
   assert.equal(taskSpecific.training.classLossWeightExponentByTask.dialogue,0.5);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.reference,0.5);
   assert.ok(taskSpecific.training.classLossWeights["memory:signal-present"]>
     mild.training.classLossWeights["memory:signal-present"]);
+  assert.ok(taskSpecific.training.classLossWeights["event:signal-present"]>
+    mild.training.classLossWeights["event:signal-present"]);
+  assert.ok(taskSpecific.training.classLossWeights["temporal:signal-present"]>
+    mild.training.classLossWeights["temporal:signal-present"]);
   assert.equal(taskSpecific.training.classLossWeights["dialogue:signal-present"],
     mild.training.classLossWeights["dialogue:signal-present"]);
+  assert.equal(taskSpecific.training.classLossWeights["reference:signal-present"],
+    mild.training.classLossWeights["reference:signal-present"]);
   const majorityWeight=maximum.training.classLossWeights["event:signal-absent"];
   const minorityWeight=maximum.training.classLossWeights["event:signal-present"];
   assert.ok(minorityWeight/majorityWeight<=50+1e-9,

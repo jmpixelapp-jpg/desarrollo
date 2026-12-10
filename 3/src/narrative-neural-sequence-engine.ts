@@ -111,14 +111,19 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     );
     return feasible[0]!.threshold;
   }
-  candidates.sort((left, right) =>
+  // Even when no candidate beats the positive-prior baseline, never let
+  // the fallback collapse into predicting every row as positive. Retain the
+  // same 50% negative-recall floor and optimize the balanced fallback inside it.
+  const conservative = candidates.filter(candidate => candidate.negativeRecall + 1e-12 >= 0.5);
+  const fallback = conservative.length > 0 ? conservative : candidates;
+  fallback.sort((left, right) =>
     compareWithTolerance(left.fallbackScore, right.fallbackScore) ||
     compareWithTolerance(left.balancedAccuracy, right.balancedAccuracy) ||
     compareWithTolerance(left.macroF1, right.macroF1) ||
     compareWithTolerance(left.positiveF2, right.positiveF2) ||
     Math.abs(left.threshold - 0.5) - Math.abs(right.threshold - 0.5)
   );
-  return candidates[0]!.threshold;
+  return fallback[0]!.threshold;
 }
 
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;

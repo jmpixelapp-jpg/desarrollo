@@ -1,8 +1,8 @@
 # DATA-194 — entrenamiento neuronal auxiliar con MASSIVE 1.1
 
-**Fecha:** 2026-12-08  
+**Fecha de actualización:** 2026-12-10  
 **Área:** 2  
-**Estado:** workflow activado por cambio de ruta; adquisición y entrenamiento dependen del resultado de GitHub Actions.
+**Estado:** preparado para reejecución pública sin credenciales; adquisición y entrenamiento solo se consideran completados cuando el workflow termina correctamente.
 
 ## Fuente y derechos
 
@@ -37,4 +37,6 @@ Common Voice se mantiene separado: el workflow actual depende de una credencial 
 
 ## Resultado
 
-La ejecución disparada por el commit de activación debe consultarse en GitHub Actions. Los conteos y métricas solo se completarán después de que el workflow termine correctamente.
+La ejecución debe consultarse en GitHub Actions. Esta actualización del documento vuelve a activar el workflow de adquisición pública, porque el repositorio aún no registra una ejecución MASSIVE exitosa. Los conteos y métricas solo se completarán después de que el workflow termine correctamente.
+
+**Uso complementario:** los ejemplos MASSIVE no se mezclan en el LM autoregresivo ni en el corpus literario. Se entrenan como cabeza neuronal auxiliar de intención/slots con licencia CC BY 4.0 y atribución preservada. La evaluación por locale y clase aporta una señal separada para la competencia semántica, sin presentarla como comprensión narrativa.

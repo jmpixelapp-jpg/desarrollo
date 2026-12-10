@@ -103,29 +103,28 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
   }
   const locales = [...buckets.keys()].sort();
-  const total = locales.reduce((sum, locale) =>
-    sum + [...buckets.get(locale).values()].reduce((sourceSum, samples) => sourceSum + samples.length, 0), 0);
-  const flatten = () => locales.flatMap(locale =>
-    [...buckets.get(locale).keys()].sort().flatMap(source => buckets.get(locale).get(source)));
-  if (total <= limit) return flatten();
-
-  // Round-robin first by exact locale and then by source within that locale.
-  // This prevents either a large language or a large source from crowding out
-  // project-original documents when CC0 sentence data is added.
+  const availableByLocale = new Map(locales.map(locale => [locale,
+    [...buckets.get(locale).values()].reduce((sum, samples) => sum + samples.length, 0)]));
+  // Equalize even when the raw corpus is smaller than maxSamples. Otherwise
+  // locales with extra CC0 rows get more updates simply because they have more
+  // source documents. The minimum available locale determines the shared cap;
+  // no locale is synthetically oversampled.
+  const samplesPerLocaleBudget = Math.min(
+    Math.floor(limit / Math.max(1, locales.length)),
+    Math.min(...availableByLocale.values())
+  );
   const selected = [];
   const sourceCursors = new Map();
+  const localeCounts = new Map(locales.map(locale => [locale, 0]));
   for (const locale of locales) {
     sourceCursors.set(locale, new Map([...buckets.get(locale).keys()].map(source => [source, 0])));
   }
   for (let cursor = 0; selected.length < limit; cursor += 1) {
     let added = false;
     for (const locale of locales) {
+      if (localeCounts.get(locale) >= samplesPerLocaleBudget) continue;
       const sources = [...buckets.get(locale).keys()].sort();
       const start = cursor % sources.length;
-      let selectedForLocale = false;
-      // Exactly one sample per locale per round. Sources rotate within that
-      // locale, so locales with two available sources do not get twice the
-      // global sample budget of locales with only project-original material.
       for (let offset = 0; offset < sources.length; offset += 1) {
         const source = sources[(start + offset) % sources.length];
         const sourceCursor = sourceCursors.get(locale);
@@ -134,12 +133,11 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         if (!sample) continue;
         selected.push(sample);
         sourceCursor.set(source, sampleIndex + 1);
+        localeCounts.set(locale, localeCounts.get(locale) + 1);
         added = true;
-        selectedForLocale = true;
         break;
       }
       if (selected.length >= limit) break;
-      if (!selectedForLocale) continue;
     }
     if (!added) break;
   }

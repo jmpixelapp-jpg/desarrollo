@@ -10,10 +10,18 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { adaptNarrativeNeuralFeedRows, parseNarrativeNeuralFeedJsonl } from "./narrative-neural-feed-adapter.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
+async function loadRightsReviewedNeuralFeed(filename){
+  const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
+  const bytes=await readFile(privatePath);
+  const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  const adapted=adaptNarrativeNeuralFeedRows(parseNarrativeNeuralFeedJsonl(source));
+  return {examples:adapted.examples,report:adapted.report};
+}
 async function loadRightsReviewedExternalPackage(filename){
   const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);
@@ -61,7 +69,10 @@ const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
-const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
+const neuralFeedPath=process.env.COMPRENSION30_NEURAL_FEED_JSONL_PATH;
+const externalAdmission=neuralFeedPath
+  ? await loadRightsReviewedNeuralFeed(neuralFeedPath)
+  : externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
@@ -313,6 +324,9 @@ const report={
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
+  externalFeedMode:neuralFeedPath?"DATA-195-evidence-backed-feed":externalPackagePath?"DATA-30-reviewed-fragments-weak-label-adapter":"none",
+  externalSourceAnnotationExamples:externalExamples.filter(x=>x.annotationProvenance?.status==="source-annotation").length,
+  externalWeakAnnotationExamples:externalExamples.filter(x=>x.annotationProvenance?.status==="weak").length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
@@ -410,7 +424,8 @@ const report={
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
-    "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
+    "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación preservada; source-annotation no autentica por sí sola al revisor ni equivale automáticamente a gold humano.",
+    ...(neuralFeedPath?["El feed DATA-195 conserva evidencia por span y distingue source-annotation de weak; el motor actual solo admite las etiquetas binarias señal-present/absent."]:[]),
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",

@@ -1,3 +1,93 @@
+## 2026-12-10 — DATA-30: candidato Transformer v0.3 con feed-forward residual
+
+- A partir del smoke emparejado que mostró peor NLL y peor decila del candidato v0.2, se amplió la arquitectura experimental con un bloque feed-forward por posición de anchura 2×dimension, activación tanh y conexión residual.
+- Se añadieron gradientes manuales para las dos matrices feed-forward, inicialización determinista y serialización privada de ambos pesos.
+- La atención causal, el tokenizador BPE compartido, el balanceo por locale/fuente/documento, las cuotas Tatoeba y la evaluación reservada se mantienen.
+- Se amplió la prueba de determinismo y serialización para incluir `wf1` y `wf2`; la CI del nuevo head debe comprobar entrenamiento, métricas finitas y ausencia de regresiones.
+- Este cambio es otro candidato experimental, no una mejora demostrada. No se seleccionará sin superar la referencia en calibración y mantener la peor decila.
+
+## 2026-12-10 — DATA-30: smoke del muestreador documental y comparación emparejada
+
+- Workflow [48456102116](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48456102116): **success**. Ejecutó el LM de caracteres y el Transformer BPE con 457 documentos originales DATA-77; no incluyó Tatoeba ni Wikisource.
+- Transformer: 7.995 muestras de gradiente, 457 documentos únicos, vocabulario 2.048, 256 merges, 256 bytes de respaldo, 2 épocas; pérdida 7,0793 → 6,4409.
+- Test Transformer: 82.940 muestras, CE 6,4668, PPL 643,43, exactitud 3,39%; macro NLL estimada por punto de código en 97 variantes: 5,3203; peor decila: 12,0771.
+- Comparación emparejada sobre los mismos 1.296 documentos retenidos y tope de 64 objetivos/documento: LM de caracteres macro NLL por variante 4,4075 y peor decila 7,4464; Transformer BPE 5,3203 y 12,0771. **El Transformer experimental queda por debajo de la referencia** en este smoke y no se selecciona.
+- La referencia character-level en test global: 5.000 muestras, CE 4,7925, PPL 120,60, exactitud siguiente carácter 13,46%. No confundir el test global de 5.000 con la evaluación emparejada por variante.
+- La diferencia de calidad justifica no promover el prototipo actual. Próxima mejora experimental: añadir bloque feed-forward por posición y comparar otra vez solo con calibración; mantener test reservado y referencia intacta.
+- La ejecución fue DATA-77-only; no acredita gradientes externos del Transformer.
+
+## 2026-12-10 — DATA-30: límite temprano de construcción de muestras
+
+- El generador de muestras del LM de caracteres y del Transformer ahora deja de construir muestras de un locale al alcanzar su cuota; antes generaba todas las muestras del corpus y descartaba la mayoría después. Con Tatoeba y Wikisource esto reducía memoria y trabajo innecesario.
+- Se conserva el round-robin por fuente y documento, y la selección final continúa limitada por el presupuesto global y por locale.
+- Se ajustaron los fixtures de prueba para respetar el mínimo de 100 muestras requerido por el modelo, sin relajar las aserciones de procedencia ni de límite Tatoeba.
+- La CI del head actual debe validar las optimizaciones y las pruebas antes de considerarlas terminadas.
+
+## 2026-12-10 — DATA-30: corrección paralela del muestreador del LM de referencia
+
+- Se aplicó la misma corrección de diversidad documental al LM autoregresivo de caracteres: round-robin por locale, fuente y documento, no solo por índice de muestra. Evita que un fragmento largo de Wikisource consuma la cuota antes de que participen otras obras.
+- El límite `sampleLimit` ahora queda acotado además por `perDocumentLimit`; se conserva el tope de dos objetivos por frase Tatoeba.
+- Se corrigió la posición de muestreo para incluir el objetivo EOS al recorrer el documento completo.
+- La evaluación del LM aplica por defecto un presupuesto por locale en lugar de dejar el límite sin definir.
+- El informe generativo ahora registra documentos únicos por fuente y por locale/fuente, además de muestras. Pruebas nuevas cubren diversidad documental y EOS.
+- Esta corrección afecta al LM de referencia y al Transformer experimental; ninguno queda validado para corpus externo hasta ejecutar el workflow externo con el paquete privado aprobado.
+
+## 2026-12-10 — DATA-30: exigir gradientes externos en todos los locales de cada fuente
+
+- Se endureció la compuerta del entrenador: no basta con que Tatoeba/Wikisource aporten una muestra global. Ahora se calcula el conjunto de locales exactos donde cada fuente fue admitida y se exige al menos una muestra y un documento con gradientes en cada uno.
+- El informe `externalGradientCoverageBySource` declara locales esperados, locales muestreados, completitud, documentos únicos y muestras efectivas por fuente.
+- Si una fuente externa pierde locales durante el muestreo, el entrenamiento falla antes de publicar un resultado como completo. Esto detecta desbalance oculto entre idiomas.
+- CI del head anterior estaba ejecutando smoke DATA-30 e integración Área 2→3; los cambios de muestreo documental y cobertura por locale requieren nueva ejecución antes de considerarse validados.
+- El entrenamiento externo real del nuevo Transformer sigue pendiente hasta ejecutar el workflow autorizado con los paquetes privados aprobados; el workflow existente en main entrena el modelo autoregresivo anterior, no demuestra por sí solo los gradientes del nuevo Transformer.
+
+## 2026-12-10 — DATA-30: muestreo documental y trazabilidad de gradientes
+
+- Se corrigió el muestreador del Transformer: antes recorría las muestras de cada fuente en orden documental y podía gastar la cuota de locale con uno o dos documentos. Ahora alterna por fuente y por documento, tomando objetivos de documentos distintos antes de volver al siguiente objetivo del mismo documento.
+- El límite `sampleLimit` por documento ya se aplica. Tatoeba queda limitado a dos objetivos por frase; el muestreo no transforma las 86.954 frases en un peso desproporcionado.
+- El informe ahora distingue muestras y documentos únicos por fuente, y desglosa ambos por locale exacto y fuente. Los fragmentos Wikisource reciben identificadores derivados del hash del texto junto al ID de obra para que varios fragmentos de una misma obra no se cuenten como un único documento.
+- La comparación character/BPE se calcula sobre los mismos documentos retenidos y el mismo límite de 64 objetivos por documento; se informa macro y peor decila de 97 variantes, marcada como diagnóstica y sin selección por test.
+- Se añadieron pruebas para diversidad documental, límite Tatoeba y trazabilidad locale/fuente. Pendiente CI del head actual y entrenamiento externo efectivo del candidato con el paquete Tatoeba/Wikisource.
+- No se modifica el modelo de referencia ni se declara superioridad del Transformer.
+
+## 2026-12-10 — DATA-30: balanceo de fuentes también en el tokenizador
+
+- Se corrigió un sesgo de adquisición/preparación: el muestreo del BPE limitaba por idioma y variante, pero podía llenar la cuota con documentos de la primera fuente y dejar fuera Tatoeba/Wikisource de los merges.
+- El selector ahora intercala de forma determinista por fuente dentro de cada variante y después por variante dentro del idioma. Se registra `observedSources` en el recibo del tokenizador y en el checkpoint experimental.
+- Se añadió una prueba con 100 documentos originales + 100 Tatoeba en el mismo locale: con cuota 48, selecciona 24 de cada fuente.
+- El entrenamiento neuronal ya alternaba por locale/fuente para los gradientes; esta corrección extiende el equilibrio a la etapa previa de aprendizaje del vocabulario BPE.
+- Pendiente CI del head con esta corrección y entrenamiento real del Transformer con paquetes externos aprobados. No se afirma que Tatoeba/Wikisource hayan participado en gradientes hasta validar `samplesBySource` en una ejecución externa.
+
+## 2026-12-10 — DATA-30: métrica BPE normalizada por punto de código Unicode
+
+- Se añadió al evaluador del Transformer una NLL estimada por punto de código Unicode. Cada pérdida BPE muestreada se pondera por la fracción de secuencia que representa y se divide por los puntos de código del documento; el informe conserva también CE/PPL por token para no ocultar la unidad original.
+- La métrica queda desglosada por idioma y variante y se incluye una comparación de referencia character-level vs BPE en la macro de variantes. Se etiqueta como estimación estratificada cuando el límite por documento no evalúa todos los tokens; no autoriza por sí sola seleccionar el modelo.
+- Pruebas ampliadas para comprobar finitud, positividad y presencia de la métrica normalizada. Cambios solo en `2/`.
+- CI del nuevo head `b70d07f4cb9db6570159761aa873595e56751ffb`: smoke, integración Área 2→3, contrato transversal y entrenamiento DATA-77 iniciados; resultados pendientes al registrar esta entrada.
+- Sigue pendiente la validación de entrenamiento real del Transformer con Tatoeba CC0 + Wikisource: el smoke actual no aporta evidencia de gradientes de esas fuentes. No declarar entrenamiento externo hasta ver `samplesBySource` de una ejecución que use los paquetes aprobados.
+
+## 2026-12-10 — DATA-30: primer entrenamiento BPE-Transformer y CI aprobada
+
+- Smoke [48453378887](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378887): success. El candidato BPE-Transformer entrenó 7.995 muestras de los 457 documentos originales DATA-77; 30 idiomas/97 tags; vocabulario 2.048, 256 merges y 256 byte tokens; dos épocas; pérdida train 7,0698 → 6,4234.
+- Calibración BPE: 11.967 muestras, cross-entropy 6,4027, perplejidad 603,46, precisión token 1,06%. Test reservado: 82.940 muestras, cross-entropy 6,4503, perplejidad 632,87, precisión token 1,15%, cobertura 30/30 y 97/97.
+- **No se selecciona**: el modelo sigue experimental. La referencia character-level tuvo test 4,4164 / PPL 82,80 / precisión 12,28%; las unidades difieren (token BPE vs carácter), así que no se afirma que una supere a la otra sin normalización por punto de código. El checkpoint no sustituye la referencia.
+- Este smoke no incluyó Tatoeba ni Wikisource: `samplesBySource` confirma 7.995 muestras del corpus original únicamente. El código integrado ya exige muestras reales de cada fuente externa cuando estén presentes; falta repetir el workflow externo con el PR integrado.
+- Integración [48453378898](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378898): success. Build/typecheck Área 2 y 3; auditoría unión externa 30 idiomas; Área 2 3.060/3.060 pruebas, Área 3 1.439/1.439, integración 19/19. Cero fallos.
+- Entrenamiento narrativo DATA-77 [48453378914](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378914): success. Ejecución de contrato transversal duplicada cancelada; no se contabiliza.
+- Próximo paso: ejecutar el mismo candidato con Tatoeba CC0 + Wikisource en train-only, confirmar aportes por fuente y comparar pérdida normalizada por carácter con métricas macro y peor decila de 97 variantes.
+
+## 2026-12-10 — DATA-30: Transformer experimental subléxico y entrenamiento integrado
+
+- Se corrigió el alcance del prototipo: ahora consume tokens del BPE multilingüe con respaldo UTF-8 de 256 bytes, en lugar de entrenar únicamente sobre caracteres.
+- Reutiliza el tokenizador BPE train-only del pipeline, sin volver a entrenarlo; el tokenizador recibe una muestra jerárquica con tope igual por idioma base y round-robin por variante.
+- Se incorporó el candidato experimental al entrenador autoregresivo existente. Usa las mismas particiones train/calibration/test; intercalado por locale y fuente; registra muestras por fuente y locale.
+- Si Tatoeba CC0 o Wikisource están presentes pero no aportan muestras a los gradientes del Transformer, el entrenamiento falla explícitamente.
+- Se generan métricas separadas por idioma y variante para calibración y test; el checkpoint y el informe quedan en el directorio privado de artefactos. La pérdida por token BPE no se compara directamente con la pérdida por carácter.
+- Pruebas añadidas para determinismo, BPE/byte fallback, holdout, generación, serialización y participación de dos fuentes dentro del mismo locale.
+- PR #669 listo para revisión: https://github.com/jmpixelapp-jpg/desarrollo/pull/669. Cambios limitados a `2/`; no fusionado.
+- CI disparada para el head `f8a78ec6069a299273ab050bbc3aedd66b1a1514`: smoke LM #48453378887 e integración Área 2→3 #48453378898 en ejecución/cola al registrar esta entrada. No se declaran resultados hasta que terminen.
+- Corpus externo autorizado ya probado en ejecuciones anteriores: Tatoeba CC0 86.954 docs/20 idiomas; Wikisource 1.436 docs/30 lenguas/33 obras; MASSIVE 1.1 479.109 registros/29 locales/28 idiomas para cabeza auxiliar. La ejecución anterior documentó 88.847 documentos admitidos por el pipeline; la nueva prueba del Transformer debe verificar muestras efectivas por fuente.
+- Próximo paso: corregir los fallos que arroje CI, comprobar los recibos de muestras por procedencia y comparar BPE vs referencia con pérdida normalizada por punto de código y compuerta de no regresión en 97 variantes.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.
@@ -3993,3 +4083,50 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Corrección aplicada: muestreo determinista estratificado de hasta 24 ejemplos por obra/tarea, con selección equilibrada de positivos y negativos y conservación de positivos raros cuando no superan el cupo. Máximo teórico: 5.184 ejemplos externos; el informe conserva cantidades anteriores y posteriores al muestreo.
 - Se añadieron pruebas de determinismo, balance y conservación de positivos, y el workflow ahora concilia ejemplos, etiquetas, límite y presupuesto antes de entrenar.
 - Calidad de Área 3 pasó con los cambios del builder; el nuevo workflow 48060966042 está repitiendo la adquisición. Todavía no se registran métricas de entrenamiento de este paquete.
+
+
+## 2026-12-09 — corrección de CI del muestreo equilibrado DATA-30
+
+- La revisión de los workflows del commit `10e7610e0f9113fe34a9b33793f7e5bf10887350` encontró una única aserción obsoleta en `2/tests/neural-character-locale-sampling.test.mjs`: el test aún esperaba la estrategia v2, mientras el muestreador ya implementaba round-robin por locale, fuente y documento (v3).
+- Se actualizó únicamente la expectativa del test a `deterministic-round-robin-by-locale-source-and-document-with-per-locale-ceiling-v3`; no se alteró la lógica de entrenamiento ni los límites por locale.
+- En esa misma revisión, el smoke de entrenamiento del modelo autoregresivo completó correctamente y generó verificaciones de generación para 30/30 idiomas y métricas de evaluación para 30 idiomas/97 variantes. El experimento Transformer v0.3 quedó entrenado/evaluado como candidato experimental, pero no seleccionado; el smoke utilizó 457 documentos del corpus original DATA-77, no Tatoeba/Wikisource.
+- Resultado del CI anterior: 3.060/3.060 pruebas del área de integración y 34/34 pruebas de integración entre áreas pasaron; los dos workflows quedaron fallidos exclusivamente por la aserción obsoleta indicada. Se espera la repetición automática de CI tras este commit.
+- No se afirma entrenamiento externo nuevo del Transformer: el workflow de corpus externo se ejecuta en `main` y el PR #669 sigue sin fusionar. Todo el cambio permanece dentro de `2/`.
+
+
+## 2026-12-10 — nueva validación de entrenamiento y cobertura DATA-30
+
+- En el commit `f4885cd7b1d3c0df6ac6a6b78d95f95e7efaab5d`, el workflow `DATA-30 autoregressive neural LM smoke training` terminó correctamente (run `48458823912`). El informe verificó 30/30 idiomas con generación y 97/97 pares idioma-variante evaluados; cobertura de 457 documentos y 99.403 puntos Unicode del corpus original DATA-30.
+- El candidato Transformer `0.3.0-experimental` se entrenó en ese smoke con 7.995 muestras de esos 457 documentos, dos épocas; el informe lo mantiene explícitamente como `experimental-trained-and-evaluated-not-selected`. No se afirma mejora ni aptitud de producción.
+- El informe de cobertura de ese smoke identifica una sola fuente de entrenamiento: `AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS`. Por tanto, esta ejecución NO usó Tatoeba ni Wikisource.
+- El workflow de entrenamiento multitarea COMPRENSIÓN-30 también terminó correctamente (run `48458823895`). Los workflows de integración contractual y de integración narrativa seguían pendientes/en curso al registrar esta entrada; no se declara CI global verde.
+- Próximo bloqueo operativo: el flujo ya existente que descarga Tatoeba CC0 y Wikisource con revisión de derechos está configurado para ejecutarse desde `main`; este PR aún está abierto. Para hacer el entrenamiento externo del nuevo candidato se necesita que los cambios estén en `main` o disponer de un disparador autorizado para ejecutar ese workflow desde la rama. No se modifica ningún archivo fuera de `2/` ni se fusiona el PR sin autorización explícita.
+
+
+## 2026-12-10 — repetición de validación tras corrección v3
+
+- En el commit `eb167f8ca68dde5c79f072078ae0500e9e8b7d7c`, el smoke de entrenamiento DATA-30 volvió a terminar correctamente (run `48459172681`): entrenamiento/calibración/test del modelo autoregresivo y del candidato experimental sobre DATA-77, con comprobaciones de generación en 30 idiomas y métricas para 97 variantes.
+- El entrenamiento multitarea de COMPRENSIÓN-30 terminó correctamente (run `48459172721`).
+- El workflow de integración narrativa `48459172673` terminó **success**: compilación de Áreas 2 y 3, auditoría de unión de corpus externos (30 idiomas base), preparación y auditoría del espacio privado, auditoría de calidad/duplicados, suite de Área 2 (3.060/3.060), suite de Área 3 (1.444/1.444) e integración real Área 2→3 (19/19), todo aprobado.
+- El workflow de contratos transversales `48459172675` seguía en curso. No se declara CI global verde.
+- Los corpus Tatoeba CC0 (86.954 filas fijadas) y Wikisource (35 fragmentos, 30 idiomas base, licencias de transcripción CC BY-SA 3.0/4.0 y obras PD/CC0 con evidencia revisada) están integrados como entradas train-only del entrenador, con verificaciones de hash, recibos y procedencia. El código exige contribución real de cada fuente admitida a las muestras de gradiente del Transformer y cobertura de cada locale exacto que la fuente aporta. Sin embargo, los dos smokes repetidos de esta rama fueron DATA-77-only y no descargaron ni entrenaron con esos corpus externos.
+- El entrenamiento externo de extremo a extremo sigue dependiendo del workflow de adquisición configurado para `main`; el PR #669 no se ha fusionado. No se cambió nada fuera de `2/` ni se realizó merge.
+
+
+## 2026-12-10 — nueva repetición de entrenamiento y mejora de calibración
+
+- En el commit `ef2ef97e306e5e88c3dc61ebac8965161f2b41aa`, el smoke DATA-30 terminó correctamente (run `48459476282`). Se entrenaron y compararon dos candidatos autoregresivos usando DATA-77: la calibración seleccionó el candidato de referencia `baseline-v0.2` (2 épocas, learning rate 0,035), no el candidato alternativo de 3 épocas.
+- La puntuación macro de calibración del candidato seleccionado fue cross-entropy 4,3201, tasa de objetivos desconocidos 1,495 % y exactitud del siguiente carácter 16,90 %. En el conjunto held-out: 5.000 muestras, cross-entropy 4,7925, perplexity 120,60, exactitud 13,46 % y 100 objetivos desconocidos. Se comprobaron 30 idiomas; la salida del workflow mantiene `productionEligible=false`.
+- Frente al registro previo del smoke (cross-entropy macro por idioma 4,6063 y exactitud 13,62 %), la calibración actual muestra una mejora observada, pero no debe confundirse con una comparación controlada entre ejecuciones: el test held-out se conserva separado y no se usa para seleccionar candidatos.
+- Esta ejecución volvió a usar únicamente `AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS` (457 documentos, 99.403 puntos Unicode); no usó Tatoeba ni Wikisource. El candidato Transformer subléxico continúa experimental/no seleccionado. No se afirma entrenamiento externo todavía.
+- El entrenamiento multitarea COMPRENSIÓN-30 (run `48459476152`) también terminó correctamente. Los workflows de integración `48459476109` y contratos `48459476119` seguían ejecutándose al registrar esta entrada; no se declara CI global verde.
+
+
+## 2026-12-10 — corrección de trazabilidad: entrenamiento externo DATA-30 confirmado en main
+
+- Se verificó el job completo del workflow externo `48448988202` (commit main `2a3a6c489ba3689aa3bda3b561aaba395d745394`), que terminó **success**. Esta evidencia corrige la afirmación anterior de que no existía entrenamiento externo DATA-30: sí hubo entrenamiento externo real del LM autoregresivo de caracteres v0.3.0 en main.
+- Recibo de Tatoeba CC0 fijado: **86.954 documentos**, **20 idiomas**, versión `2026-12-08`, licencia `CC0-1.0` y SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`. El flujo comprobó los conteos y el hash antes de entrenar.
+- El informe del LM registró **457 documentos originales**, **2.465 ejemplos externos**, **1.436 documentos externos únicos**, **10.023 muestras de entrenamiento**, 30 idiomas base y 97 variantes evaluadas. La evaluación held-out registró 5.000 muestras, cross-entropy 4,1957, perplexity 66,40 y exactitud de siguiente carácter 18,84 %. El artefacto de informe fue privado y el modelo permaneció `productionEligible=false`.
+- Esta evidencia corresponde al **LM autoregresivo de caracteres** ejecutado desde main. No demuestra que el candidato Tiny Transformer/BPE del PR #669 haya sido entrenado con los corpus externos; los smokes de la rama del PR siguen siendo DATA-77-only. Tampoco atribuye las 97 variantes a cobertura directa de Tatoeba: ese snapshot aporta 20 idiomas y la cobertura restante procede de otras fuentes del entrenamiento.
+- El workflow paralelo de COMPRENSIÓN-30 del mismo run verificó 35 fragmentos Wikisource en 30 idiomas y entrenó con **2.465 ejemplos weak-label** de 33 obras, únicamente en train; el informe mostró recall positivo débil en varias tareas (incluidos 0 en memory y coherence), por lo que no se presenta como comprensión validada ni como gold humano.
+- Próximo paso: integrar los cambios de `2/` del PR #669 tras los controles, y repetir el workflow externo para obtener evidencia equivalente del candidato actualizado; hasta entonces, mantener separados el recibo externo del LM de caracteres y los smokes DATA-77-only del Transformer experimental.

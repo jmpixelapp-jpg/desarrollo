@@ -218,3 +218,40 @@ test("balances training samples across source provenance within each exact local
   assert.equal(samples.length, 20);
   assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
 });
+
+test("character LM interleaves distinct documents per source and enforces source document caps", () => {
+  const documents = [];
+  for (let index = 0; index < 8; index++) {
+    documents.push({
+      text: ("original record " + index + " contains enough language model training text. ").repeat(3),
+      language: "es", variant: "es-ES", split: "train", sourceId: "project-original", documentId: "original-" + index
+    });
+    documents.push({
+      text: ("Wikisource passage " + index + " contains enough literary training text. ").repeat(3),
+      language: "es", variant: "es-ES", split: "train", sourceId: "wikimedia-wikisource", documentId: "wiki-" + index
+    });
+    documents.push({
+      text: ("Tatoeba sentence " + index + " contains enough CC0 training text. ").repeat(3),
+      language: "es", variant: "es-ES", split: "train", sourceId: "tatoeba-cc0", documentId: "tatoeba-" + index,
+      sampleLimit: 2
+    });
+  }
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 120, perDocumentLimit: 24, perLocaleSampleLimit: 120, seed: 171
+  });
+  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 16);
+  assert.equal(model.training.documentsBySource["tatoeba-cc0"], 8);
+  assert.ok(model.training.documentsBySource["project-original"] >= 8);
+  assert.ok(model.training.documentsBySource["wikimedia-wikisource"] >= 8);
+  assert.equal(model.training.documentsByLocaleAndSource["es/es-ES|tatoeba-cc0"], 8);
+});
+
+test("character LM sample builder includes EOS targets when the full document is sampled", () => {
+  const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "fixture" }];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 32);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 100, perDocumentLimit: 100, contextLength: 4
+  });
+  assert.ok(samples.some(sample => sample[1] === 2), "EOS target must be present in a full-document sample");
+});

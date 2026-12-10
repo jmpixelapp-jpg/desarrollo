@@ -9,6 +9,11 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import {
+  trainTinyCausalTransformer,
+  evaluateTinyCausalTransformer,
+  serializeTinyCausalTransformer
+} from "./tiny-causal-transformer.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -123,7 +128,7 @@ if (externalPackagePath) {
     seen.add(key);
     externalDocuments.push({
       text: item.text, language: item.language, variant: item.variant, split: "train",
-      documentId: item.provenance.workId, sourceId: item.provenance.sourceId
+      documentId: item.provenance.workId + "|" + sha256(item.text), sourceId: item.provenance.sourceId
     });
   }
 }
@@ -311,9 +316,149 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
+
+// Experimental subword-attention candidate: reuses the exact train-only BPE
+// tokenizer above, so external sources are measured at the gradient-sample level.
+const subwordTransformer = trainTinyCausalTransformer(trainingDocuments, {
+  tokenizer: subwordTokenizer,
+  dimension: 12,
+  contextLength: 8,
+  epochs: 2,
+  learningRate: 0.02,
+  maxSamples: 12000,
+  perDocumentLimit: 64,
+  perLocaleSampleLimit: 128,
+  seed: 30121026
+});
+const transformerSampledSources = new Set(Object.keys(subwordTransformer.training.sourceSamples ?? {}));
+if (tatoebaDocuments.length > 0 && !transformerSampledSources.has("tatoeba-cc0")) {
+  throw new Error("Tatoeba fue admitido pero no aportó muestras a los gradientes del Transformer subléxico.");
+}
+const externalGradientCoverageBySource = {};
+for (const sourceId of new Set([
+  ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+  ...externalDocuments.map(item => item.sourceId)
+])) {
+  if (!transformerSampledSources.has(sourceId)) {
+    throw new Error("La fuente externa " + sourceId + " fue admitida pero no aportó muestras a los gradientes del Transformer subléxico.");
+  }
+  const sourceRows = trainingDocuments.filter(item => item.sourceId === sourceId);
+  const expectedLocales = [...new Set(sourceRows.map(item => item.language + "/" + item.variant))].sort();
+  const sampledLocales = expectedLocales.filter(locale =>
+    (subwordTransformer.training.samplesByLocaleAndSource[locale + "|" + sourceId] ?? 0) > 0 &&
+    (subwordTransformer.training.documentsByLocaleAndSource[locale + "|" + sourceId] ?? 0) > 0
+  );
+  const missingLocales = expectedLocales.filter(locale => !sampledLocales.includes(locale));
+  if (missingLocales.length > 0) {
+    throw new Error("La fuente externa " + sourceId + " no aportó gradientes en locales admitidos: " + missingLocales.join(", "));
+  }
+  externalGradientCoverageBySource[sourceId] = {
+    expectedLocales: expectedLocales.length,
+    sampledLocales: sampledLocales.length,
+    complete: sampledLocales.length === expectedLocales.length,
+    documentsWithGradientSamples: subwordTransformer.training.sourceDocuments[sourceId] ?? 0,
+    gradientSamples: subwordTransformer.training.sourceSamples[sourceId] ?? 0
+  };
+}
+const transformerCalibration = evaluateTinyCausalTransformer(subwordTransformer, calibrationDocuments, {
+  maxSamples: 100000, perDocumentLimit: 64
+});
+const transformerHeldOut = evaluateTinyCausalTransformer(subwordTransformer, heldOut, {
+  maxSamples: 100000, perDocumentLimit: 64
+});
+for (const [splitName, metrics] of [["calibration", transformerCalibration], ["test", transformerHeldOut]]) {
+  if (Object.keys(metrics.byLanguage).length !== 30 || Object.keys(metrics.byVariant).length !== 97 ||
+      [...Object.values(metrics.byLanguage), ...Object.values(metrics.byVariant)].some(row =>
+        row.samples <= 0 || row.codepoints <= 0 || !Number.isFinite(row.crossEntropy) ||
+        !Number.isFinite(row.estimatedNllPerCodepoint) || !Number.isFinite(row.perplexity) ||
+        !Number.isFinite(row.accuracy))) {
+    throw new Error("El Transformer subléxico no produjo métricas completas para 30 idiomas/97 variantes en " + splitName + ".");
+  }
+}
+const transformerMacro = rows => {
+  const values = Object.values(rows);
+  return {
+    crossEntropy: values.reduce((sum, row) => sum + row.crossEntropy, 0) / values.length,
+    estimatedNllPerCodepoint: values.reduce((sum, row) => sum + row.estimatedNllPerCodepoint, 0) / values.length,
+    perplexity: values.reduce((sum, row) => sum + row.perplexity, 0) / values.length,
+    accuracy: values.reduce((sum, row) => sum + row.accuracy, 0) / values.length,
+    worstDecileCrossEntropy: values.map(row => row.crossEntropy).sort((a, b) => b - a)
+      .slice(0, Math.max(1, Math.ceil(values.length * 0.1)))
+      .reduce((sum, value, index, rows) => sum + value / rows.length, 0),
+    worstDecileEstimatedNllPerCodepoint: values.map(row => row.estimatedNllPerCodepoint).sort((a, b) => b - a)
+      .slice(0, Math.max(1, Math.ceil(values.length * 0.1)))
+      .reduce((sum, value, index, rows) => sum + value / rows.length, 0)
+  };
+};
+const characterReferenceByVariantForBpe = evaluateGroups(
+  model, heldOut, item => item.variant, 100000
+);
+const characterReferenceValues = Object.values(characterReferenceByVariantForBpe);
+const characterReferenceMacroByVariant =
+  characterReferenceValues.reduce((sum, row) => sum + row.crossEntropy, 0) /
+  Math.max(1, characterReferenceValues.length);
+const characterReferenceWorstDecileByVariant = characterReferenceValues
+  .map(row => row.crossEntropy).sort((a, b) => b - a)
+  .slice(0, Math.max(1, Math.ceil(characterReferenceValues.length * 0.1)))
+  .reduce((sum, value, index, rows) => sum + value / rows.length, 0);
+const subwordTransformerReport = {
+  status: "experimental-trained-and-evaluated-not-selected",
+  modelVersion: subwordTransformer.version,
+  architecture: subwordTransformer.architecture,
+  tokenizer: subwordTransformer.training.tokenizer,
+  training: {
+    documents: subwordTransformer.training.documents,
+    samples: subwordTransformer.training.samples,
+    samplesByLocale: subwordTransformer.training.samplesByLocale,
+    samplesByLocaleAndSource: subwordTransformer.training.samplesByLocaleAndSource,
+    documentsByLocaleAndSource: subwordTransformer.training.documentsByLocaleAndSource,
+    samplesBySource: subwordTransformer.training.sourceSamples,
+    documentsBySource: subwordTransformer.training.sourceDocuments,
+    externalGradientCoverageBySource,
+    lossByEpoch: subwordTransformer.training.lossByEpoch,
+    samplingStrategy: subwordTransformer.training.samplingStrategy,
+    dimension: subwordTransformer.dimension,
+    contextLength: subwordTransformer.contextLength,
+    epochs: subwordTransformer.config.epochs
+  },
+  calibration: {
+    overall: { samples: transformerCalibration.samples, crossEntropy: transformerCalibration.crossEntropy,
+      perplexity: transformerCalibration.perplexity, accuracy: transformerCalibration.accuracy },
+    macroByLanguage: transformerMacro(transformerCalibration.byLanguage),
+    macroByVariant: transformerMacro(transformerCalibration.byVariant),
+    byLanguage: transformerCalibration.byLanguage,
+    byVariant: transformerCalibration.byVariant
+  },
+  heldOut: {
+    overall: { samples: transformerHeldOut.samples, crossEntropy: transformerHeldOut.crossEntropy,
+      perplexity: transformerHeldOut.perplexity, accuracy: transformerHeldOut.accuracy },
+    macroByLanguage: transformerMacro(transformerHeldOut.byLanguage),
+    macroByVariant: transformerMacro(transformerHeldOut.byVariant),
+    byLanguage: transformerHeldOut.byLanguage,
+    byVariant: transformerHeldOut.byVariant
+  },
+  comparisonNote: "BPE-token cross-entropy/perplexity is not directly comparable to character-level cross-entropy. estimatedNllPerCodepoint weights sampled token losses by represented sequence length and divides by Unicode code points; it is a stratified estimate when perDocumentLimit is below the full token count. Use paired 97-variant macro and worst-decile reporting; never select on held-out test.",
+  referenceComparison: {
+    unit: "estimated negative log-likelihood per Unicode code point",
+    status: "diagnostic-only-same-heldout-documents-and-per-document-cap",
+    heldOutDocuments: heldOut.length,
+    variantCount: Object.keys(transformerHeldOut.byVariant).length,
+    perDocumentTargetCap: 64,
+    referenceCharacterSamples: characterReferenceValues.reduce((sum, row) => sum + row.samples, 0),
+    transformerBpeSamples: transformerHeldOut.samples,
+    referenceCharacterMacroByVariant: characterReferenceMacroByVariant,
+    transformerBpeMacroByVariant: transformerMacro(transformerHeldOut.byVariant).estimatedNllPerCodepoint,
+    referenceCharacterWorstDecileByVariant: characterReferenceWorstDecileByVariant,
+    transformerBpeWorstDecileByVariant: transformerMacro(transformerHeldOut.byVariant).worstDecileEstimatedNllPerCodepoint,
+    selectionUsesHeldOut: false
+  },
+  humanGold: false,
+  productionEligible: false
+};
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
+  experimentalSubwordTransformer: subwordTransformerReport,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,
@@ -354,6 +499,8 @@ const report = {
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,
+  trainingDocumentsBySource: model.training.documentsBySource,
+  trainingDocumentsByLocaleAndSource: model.training.documentsByLocaleAndSource,
   samplingStrategy: model.training.samplingStrategy,
   epochs: model.training.epochs,
   lossByEpoch: model.training.lossByEpoch,
@@ -385,6 +532,8 @@ const report = {
 };
 await writeFile(join(outputDirectory, "data30-multilingual-subword-tokenizer.json"),
   JSON.stringify(subwordTokenizer), { mode: 0o600 });
+await writeFile(join(outputDirectory, "data30-tiny-subword-transformer.json"),
+  serializeTinyCausalTransformer(subwordTransformer), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm.json"),
   serializeNeuralCharacterLanguageModel(model), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm-report.json"),

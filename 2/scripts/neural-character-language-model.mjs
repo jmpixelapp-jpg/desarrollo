@@ -77,53 +77,67 @@ function buildVocabulary(documents, maximum) {
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
-function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit) {
+function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit = limit) {
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
   const buckets = new Map();
-  for (const document of documents) {
+  for (let documentIndex = 0; documentIndex < documents.length; documentIndex += 1) {
+    const document = documents[documentIndex];
     const chars = codepoints(document.text);
     if (chars.length < 1) continue;
     const locale = document.language + "/" + document.variant;
     let sourceBuckets = buckets.get(locale);
     if (!sourceBuckets) { sourceBuckets = new Map(); buckets.set(locale, sourceBuckets); }
     const sourceId = document.sourceId ?? "unspecified";
-    let bucket = sourceBuckets.get(sourceId);
-    if (!bucket) { bucket = []; sourceBuckets.set(sourceId, bucket); }
-    const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
-    const count = Math.min(documentLimit, chars.length + 1);
+    let sourceDocuments = sourceBuckets.get(sourceId);
+    if (!sourceDocuments) { sourceDocuments = []; sourceBuckets.set(sourceId, sourceDocuments); }
+    const declaredLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0
+      ? Math.min(perDocumentLimit, document.sampleLimit)
+      : perDocumentLimit;
+    const count = Math.min(declaredLimit, chars.length + 1);
+    const documentKey = String(document.documentId ?? (sourceId + "#" + documentIndex));
+    const documentSamples = [];
     for (let sample = 0; sample < count; sample += 1) {
-      const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
+      const position = Math.min(chars.length, Math.floor((sample + 0.5) * (chars.length + 1) / count));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const sourcePosition = position - contextLength + offset;
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([context, target, locale, sourceId]);
+      documentSamples.push([context, target, locale, sourceId, documentKey]);
     }
+    if (documentSamples.length) sourceDocuments.push({ samples: documentSamples, cursor: 0 });
   }
-  // Interleave sources within each exact locale before applying the locale cap.
-  // This prevents the first, largest source from consuming the entire quota.
+
   const localeSamples = new Map();
-  for (const [locale, sourceBuckets] of buckets) {
+  const locales = [...buckets.keys()].sort();
+  const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
+  const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
+  for (const locale of locales) {
+    const sourceBuckets = buckets.get(locale);
     const sources = [...sourceBuckets.keys()].sort();
+    const documentCursors = new Map(sources.map(sourceId => [sourceId, 0]));
     const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
+    while (interleaved.length < localeQuota) {
       let added = false;
       for (const sourceId of sources) {
-        const sample = sourceBuckets.get(sourceId)[cursor];
-        if (!sample) continue;
-        interleaved.push(sample);
-        added = true;
+        const documentsForSource = sourceBuckets.get(sourceId);
+        if (!documentsForSource.length) continue;
+        let selected = null;
+        for (let attempt = 0; attempt < documentsForSource.length; attempt += 1) {
+          const cursor = documentCursors.get(sourceId) % documentsForSource.length;
+          documentCursors.set(sourceId, (cursor + 1) % documentsForSource.length);
+          const candidate = documentsForSource[cursor];
+          if (candidate.cursor < candidate.samples.length) {
+            selected = candidate.samples[candidate.cursor++];
+            break;
+          }
+        }
+        if (selected) { interleaved.push(selected); added = true; }
       }
       if (!added) break;
     }
     localeSamples.set(locale, interleaved);
   }
-  const locales = [...localeSamples.keys()].sort();
-  // Apply a per-locale ceiling even when the global budget is not exhausted.
-  // Otherwise a large corpus silently reintroduces language/variant dominance.
-  const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
-  const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
   const selected = [];
   for (let cursor = 0; selected.length < limit; cursor += 1) {
     let added = false;
@@ -316,7 +330,13 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     counts.set(key, (counts.get(key) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2";
+  model.training.documentsBySource = Object.fromEntries([...new Set(samples.map(sample => sample[3]))].map(sourceId => [
+    sourceId, new Set(samples.filter(sample => sample[3] === sourceId).map(sample => sample[4])).size
+  ]));
+  model.training.documentsByLocaleAndSource = Object.fromEntries([...new Set(samples.map(sample => sample[2] + "|" + sample[3]))].map(key => [
+    key, new Set(samples.filter(sample => sample[2] + "|" + sample[3] === key).map(sample => sample[4])).size
+  ]));
+  model.training.samplingStrategy = "deterministic-round-robin-by-locale-source-and-document-with-per-locale-ceiling-v3";
   model.training.perLocaleSampleLimit = config.perLocaleSampleLimit;
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
   return model;

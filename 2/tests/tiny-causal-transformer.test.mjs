@@ -50,3 +50,32 @@ test("rejects calibration/test documents in training and malformed settings", ()
   assert.throws(() => trainTinyCausalTransformer(train, { dimension: 2 }), /dimension/u);
   assert.throws(() => trainTinyCausalTransformer(train, { tokenizerMaxVocabulary: 200 }), /tokenizerMaxVocabulary/u);
 });
+
+test("round-robins documents within each source and respects per-document sample limits", () => {
+  const documents = [];
+  for (let index = 0; index < 6; index++) {
+    documents.push({
+      text: ("Original document " + index + " contiene suficiente texto para múltiples objetivos. ").repeat(4),
+      language: "es", variant: "es", split: "train", sourceId: "original", documentId: "orig-" + index
+    });
+    documents.push({
+      text: ("Tatoeba sentence " + index + " contiene texto de prueba. ").repeat(4),
+      language: "es", variant: "es", split: "train", sourceId: "tatoeba-cc0", documentId: "tat-" + index,
+      sampleLimit: 2
+    });
+    documents.push({
+      text: ("Wikisource fragment " + index + " contiene un pasaje literario. ").repeat(4),
+      language: "es", variant: "es", split: "train", sourceId: "wikimedia-wikisource", documentId: "wiki-" + index
+    });
+  }
+  const model = trainTinyCausalTransformer(documents, {
+    tokenizerMaxVocabulary: 320, tokenizerMaxMergeOperations: 20,
+    dimension: 8, contextLength: 6, epochs: 1, maxSamples: 300,
+    perDocumentLimit: 12, perLocaleSampleLimit: 90, seed: 19
+  });
+  assert.ok(model.training.sourceDocuments.original >= 5);
+  assert.ok(model.training.sourceDocuments["tatoeba-cc0"] >= 5);
+  assert.ok(model.training.sourceDocuments["wikimedia-wikisource"] >= 5);
+  assert.ok(model.training.sourceSamples["tatoeba-cc0"] <= model.training.sourceDocuments["tatoeba-cc0"] * 2);
+  assert.ok(model.training.sourceSamples["original"] > model.training.sourceDocuments.original);
+});

@@ -386,7 +386,7 @@ function freeze<T>(value: T): T {
 function workHash(workId: string): string {
   // Namespaced SHA-256 keeps whole-work train/calibration/test isolation robust
   // even when the corpus grows to many thousands of independently sourced works.
-  return createHash("sha256").update("comprension30-sequence-work\\0" + workId, "utf8").digest("hex");
+  return createHash("sha256").update("comprension30-sequence-work\0" + workId, "utf8").digest("hex");
 }
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {

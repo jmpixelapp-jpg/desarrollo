@@ -159,7 +159,7 @@ test("DATA-30 refuses altered text, mismatched edition pins, unlicensed work and
   regional.wikisource.variantReview = null;
   assert.throws(() => validateWikisourceNeuralTrainingRows(
     [regional], makeReport([regional]), targetLanguages
-  ), /revisión regional/u);
+  ), /tag regional exacto/u);
 });
 
 test("DATA-30 rejects a Wikisource report whose language/tag/license totals do not reconcile", () => {

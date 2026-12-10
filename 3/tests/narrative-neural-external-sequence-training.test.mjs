@@ -147,8 +147,8 @@ test("rejects train/test contamination by narrative work", () => {
     ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
   }));
   const trainingStory = contaminated.find(row => row.id === "train-character-a-0");
-  const testStoryA = contaminated.find(row => row.id === "test-character-a-0");
-  const testStoryB = contaminated.find(row => row.id === "test-character-b-0");
+  const testStoryA = contaminated.find(row => row.id === "tes-character-a-0");
+  const testStoryB = contaminated.find(row => row.id === "tes-character-b-0");
   testStoryA.provenance.workId = trainingStory.provenance.workId;
   testStoryA.continuity.continuityId = trainingStory.continuity.continuityId;
   testStoryA.continuity.sequenceIndex = 8;
@@ -172,7 +172,7 @@ test("rejects calibration/test work overlap before fitting or scoring",()=>{
     ...row,provenance:{...row.provenance},continuity:{...row.continuity}
   }));
   const calibrationStory=contaminated.find(row=>row.id==="cal-character-a-0");
-  const testStory=contaminated.find(row=>row.id==="test-character-a-0");
+  const testStory=contaminated.find(row=>row.id==="tes-character-a-0");
   calibrationStory.provenance.workId=testStory.provenance.workId;
   calibrationStory.continuity.continuityId=testStory.continuity.continuityId;
   calibrationStory.continuity.sequenceIndex=8;

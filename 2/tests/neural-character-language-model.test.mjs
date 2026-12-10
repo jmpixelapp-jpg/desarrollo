@@ -40,6 +40,8 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(metrics.samples > 0);
   assert.ok(Number.isFinite(metrics.perplexity) && metrics.perplexity >= 1);
   assert.ok(metrics.nextCharacterAccuracy >= 0 && metrics.nextCharacterAccuracy <= 1);
+  assert.ok(metrics.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(metrics.bitsPerByte) && metrics.bitsPerByte > 0);
   const generated = generateNeuralCharacterText(model, "La niña", { maxCharacters: 32, seed: 7 });
   assert.ok(generated.startsWith("La niña"));
   assert.ok(Array.from(generated).length >= Array.from("La niña").length);
@@ -240,4 +242,17 @@ test("includes EOS targets when sampling short documents", () => {
     maxSamples: 2, perDocumentLimit: 2, contextLength: 4, perLocaleSampleLimit: 2
   });
   assert.ok(samples.some(sample => sample[1] === 2), "short-document sampling must include the EOS target");
+});
+
+test("reports UTF-8 bits per byte using the actual Unicode target-byte denominator", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 107
+  });
+  const metrics = evaluateNeuralCharacterLanguageModel(model, [
+    { text: "日本語の鍵", language: "ja", variant: "ja" }
+  ], { maxSamples: 100 });
+  assert.equal(metrics.samples, 6, "five code points plus EOS are scored");
+  assert.equal(metrics.targetUtf8Bytes, 15, "the five Japanese code points occupy fifteen UTF-8 bytes");
+  assert.ok(Math.abs(metrics.bitsPerByte -
+    (metrics.crossEntropy * metrics.samples / Math.LN2 / 15)) < 1e-12);
 });

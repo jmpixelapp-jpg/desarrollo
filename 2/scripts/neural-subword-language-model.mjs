@@ -51,7 +51,7 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     const bucket = sources.get(source);
     const count = Math.min(perDocumentLimit, document.tokenIds.length + 1);
     for (let i = 0; i < count; i += 1) {
-      const position = Math.min(document.tokenIds.length, Math.floor((i + 0.5) * document.tokenIds.length / count));
+      const position = Math.min(document.tokenIds.length, Math.floor((i + 0.5) * (document.tokenIds.length + 1) / count));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const index = position - contextLength + offset;
         return index < 0 ? BOS : document.tokenIds[index];

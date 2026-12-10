@@ -224,3 +224,15 @@ Aunque el Transformer tuvo mejor media de calibración y test, su rendimiento fu
 La selección se hizo solo con calibración; el test se muestra después como evaluación retenida. El checkpoint seleccionado se guarda en el directorio privado. **Esto no significa que BPE-MLP supere al baseline de caracteres ni que sea apto para producción.** La exactitud de siguiente token sigue siendo baja.
 
 La siguiente validación repetirá la misma comparación con Tatoeba CC0 y Wikisource train-only. Se conservará el gate por variante para evitar que una mejora macro oculte regresiones en idiomas concretos.
+
+
+## Trazabilidad de muestras por variante y fuente
+
+Los dos candidatos registran ahora:
+- `trainingSamplesBySource`;
+- `trainingSamplesByLocale`;
+- `trainingSamplesByLocaleAndSource`.
+
+El selector automático compara no solo el total de muestras y el total por fuente, sino la distribución exacta de muestras por cada par idioma/variante × fuente. La ejecución smoke [48464044852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464044852) confirmó `sameSampleBudgetVerified=true`, 1.466 muestras comunes y 97 combinaciones de variante/fuente. Esto evita que una arquitectura parezca mejor por recibir más ejemplos de un idioma o corpus que la otra.
+
+La prueba de unidad también comprueba que la suma de las muestras atribuidas por locale/fuente coincide exactamente con el total de muestras entrenadas.

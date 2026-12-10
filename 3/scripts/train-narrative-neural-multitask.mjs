@@ -426,7 +426,7 @@ const report={
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
-  sequence:{maxTokens:model.maxTokens,sampling:"prior-context-reserved-plus-uniform-ordered-document-wide",samplingVersion:"prior-context-v1",
+  sequence:{maxTokens:model.maxTokens,sampling:"stratified-prior-history-plus-uniform-ordered-current",samplingVersion:"prior-context-v2-stratified-history",
     memoryCarryRatio:NARRATIVE_NEURAL_MEMORY_CARRY_RATIO,
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},

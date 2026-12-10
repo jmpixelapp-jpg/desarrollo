@@ -64,9 +64,20 @@ test("prior-adjusted F2 corrects positive-enriched calibration toward DATA-77 pr
     ? targetPositivePrior/calibrationPositivePrior
     : (1-targetPositivePrior)/(1-calibrationPositivePrior)}));
   const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
-  assert.ok(adjusted>=unweighted,
-    "La corrección de prevalencia no debe bajar el umbral cuando los positivos están sobrerrepresentados.");
-  assert.ok(adjusted>=0.6);
+  assert.ok(adjusted<=unweighted,
+    "La prevalencia positiva real menor debe permitir recuperar positivos con una frontera menos restrictiva.");
+  let tp=0,fp=0,tn=0;
+  for(const row of weighted){
+    const predicted=row.probability>=adjusted;
+    const weight=row.weight;
+    if(row.positive&&predicted)tp+=weight;
+    else if(!row.positive&&predicted)fp+=weight;
+    else if(!row.positive)tn+=weight;
+  }
+  assert.ok(tp/(tp+fp)>=targetPositivePrior,
+    "La precisión positiva debe superar la prevalencia real ajustada.");
+  assert.ok(tn/(tn+fp)>=0.5,
+    "La calibración no debe sacrificar más de la mitad de los negativos.");
 });
 
 test("rejects invalid importance weights during threshold calibration",()=>{
@@ -74,4 +85,36 @@ test("rejects invalid importance weights during threshold calibration",()=>{
     {probability:0.2,positive:true,weight:0},
     {probability:0.8,positive:false}
   ]),/inválida/u);
+});
+
+
+test("maximizes positive F2 only when precision beats prevalence and negative recall stays at least 50%",()=>{
+  const rows=[
+    {probability:0.61,positive:true},
+    {probability:0.31,positive:true},
+    {probability:0.71,positive:false},
+    {probability:0.21,positive:false},
+    {probability:0.11,positive:false},
+    {probability:0.06,positive:false}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.equal(threshold,0.31);
+  const predicted=rows.filter(row=>row.probability>=threshold);
+  const tp=predicted.filter(row=>row.positive).length;
+  const fp=predicted.filter(row=>!row.positive).length;
+  const negatives=rows.filter(row=>!row.positive).length;
+  assert.ok(tp/(tp+fp)>=2/6);
+  assert.ok((negatives-fp)/negatives>=0.5);
+});
+
+test("falls back conservatively when no threshold beats the positive-prior baseline",()=>{
+  const rows=[
+    {probability:0.1,positive:true},
+    {probability:0.2,positive:true},
+    {probability:0.8,positive:false},
+    {probability:0.9,positive:false}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.ok(threshold>=0.8);
+  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,0);
 });

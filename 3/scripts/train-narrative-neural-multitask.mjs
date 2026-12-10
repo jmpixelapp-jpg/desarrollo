@@ -181,6 +181,17 @@ const candidateClassLossProfiles=[
     }
   }
 ];
+const rareHeadRecoveryTasks=["character","memory","event","causal","coherence"];
+const targetedRecoveryProfiles=candidateClassLossProfiles.filter(profile=>
+  profile.classLossWeightExponentByTask &&
+  rareHeadRecoveryTasks.every(task=>
+    (profile.classLossWeightExponentByTask[task]??profile.classLossWeightExponent)>1) &&
+  (profile.classLossWeightExponentByTask.dialogue??profile.classLossWeightExponent)<=1 &&
+  (profile.classLossWeightExponentByTask.reference??profile.classLossWeightExponent)<=1
+);
+if(targetedRecoveryProfiles.length===0){
+  throw new Error("La búsqueda de hiperparámetros debe incluir recuperación explícita de personajes, memoria, eventos, causalidad y coherencia sin sobreponderar diálogo/referencias.");
+}
 const maxTotalEpochsAtFullContext=Math.floor(
   NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS /
   (trainingForModel.length * 96 * 16 * (24 + 16))

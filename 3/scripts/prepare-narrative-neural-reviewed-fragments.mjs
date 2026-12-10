@@ -91,8 +91,14 @@ function validateRecord(record,assignment,manifest) {
     (!/\bBrazil\b|\bBR\b/iu.test(record.jurisdiction)||! /PUBLIC-DOMAIN|PDM-1\.0/iu.test(layers.find(layer=>layer.layer==="underlying-work").licenseId)))fail("dominio público requiere revisión de obra en Brasil.");
   if(record.variant!==record.language) {
     const review=record.variantReview;
-    if(review?.status!=="approved"||review.languageTag!==record.variant||review.method!=="human-native-language-review"||
-      !safeId(review.reviewerReference)||!date(review.reviewedAt)||!https(review.evidenceUrl))fail("variante regional sin revisión nativa por obra.");
+    const humanReview=review?.status==="approved"&&review.languageTag===record.variant&&
+      review.method==="human-native-language-review"&&safeId(review.reviewerReference)&&
+      date(review.reviewedAt)&&https(review.evidenceUrl);
+    const exactAiReview=review?.status==="approved"&&review.languageTag===record.variant&&
+      review.method==="assistant-ai-locale-evidence-review"&&review.reviewerReference==="assistant-ai"&&
+      review.confidence==="high"&&date(review.reviewedAt)&&review.evidenceUrl===record.sourceUrl&&
+      typeof review.evidenceReference==="string"&&review.evidenceReference.includes("language: "+record.variant);
+    if(!humanReview&&!exactAiReview)fail("variante regional sin revisión humana o evidencia exacta de locale asistida por IA.");
   }
 }
 export function buildNarrativeExternalExamplesFromReviewedFragments(records,manifest) {

@@ -369,6 +369,34 @@ export function aggregateLocaleConfusionsByBaseLanguage(localeConfusions, locale
   }));
 }
 
+export function summarizeLocaleBalancedF1(localeMetrics) {
+  invariant(Array.isArray(localeMetrics) && localeMetrics.length > 0 &&
+    localeMetrics.every(row => row && Number.isSafeInteger(row.examples) && row.examples >= 0 &&
+      Number.isFinite(row.macroF1) && row.macroF1 >= 0 && row.macroF1 <= 1),
+    "métricas por locale inválidas.");
+  const represented=localeMetrics.filter(row=>row.examples>0);
+  return {
+    evaluatedLocales:represented.length,
+    missingLocales:localeMetrics.length-represented.length,
+    macroLocaleF1:represented.length
+      ? represented.reduce((sum,row)=>sum+row.macroF1,0)/represented.length
+      : 0
+  };
+}
+
+export function sortPosteriorCorrectionCalibration(candidates) {
+  invariant(Array.isArray(candidates) && candidates.length > 0 &&
+    candidates.every(row => row && Number.isFinite(row.exponent) && row.exponent >= 0 && row.exponent <= 1 &&
+      Number.isFinite(row.macroLocaleF1) && row.macroLocaleF1 >= 0 && row.macroLocaleF1 <= 1 &&
+      Number.isFinite(row.macroF1) && row.macroF1 >= 0 && row.macroF1 <= 1 &&
+      Number.isFinite(row.accuracy) && row.accuracy >= 0 && row.accuracy <= 1 &&
+      Number.isFinite(row.crossEntropy) && row.crossEntropy >= 0),
+    "candidatos de calibración inválidos.");
+  return [...candidates].sort((a,b)=>b.macroLocaleF1-a.macroLocaleF1||
+    b.macroF1-a.macroF1||b.accuracy-a.accuracy||
+    a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
+}
+
 function evaluate(data, model, splitCode, localeCount, classWeights = null, correctionExponent = 0) {
   const classes = model.classCount;
   const confusion = Array.from({length:classes},()=>new Uint32Array(classes));
@@ -406,18 +434,21 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
     if(support>0){macroF1+=f1;activeClasses+=1;}
     return {label,support,predicted,truePositive:tp,precision,recall,f1};
   });
+  const byLocale=Object.fromEntries(model.locales.map((locale,index)=>{
+    const metrics = summarizeConfusionMatrix(localeConfusions[index]);
+    return [locale,{
+      examples:localeStats[index].total,
+      accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0,
+      macroF1:metrics.macroF1,
+      evaluatedClasses:metrics.activeClasses
+    }];
+  }));
+  const localeBalanced=summarizeLocaleBalancedF1(Object.values(byLocale));
   return {
     examples:total, accuracy:total?correct/total:0, macroF1:activeClasses?macroF1/activeClasses:0,
-    crossEntropy:total?loss/total:0, perClass,
-    byLocale:Object.fromEntries(model.locales.map((locale,index)=>{
-      const metrics = summarizeConfusionMatrix(localeConfusions[index]);
-      return [locale,{
-        examples:localeStats[index].total,
-        accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0,
-        macroF1:metrics.macroF1,
-        evaluatedClasses:metrics.activeClasses
-      }];
-    })),
+    macroLocaleF1:localeBalanced.macroLocaleF1,
+    evaluatedLocales:localeBalanced.evaluatedLocales,
+    crossEntropy:total?loss/total:0, perClass, byLocale,
     byBaseLanguage: aggregateLocaleConfusionsByBaseLanguage(localeConfusions, model.locales)
   };
 }
@@ -459,9 +490,15 @@ export async function trainMassiveIntentHead({
     }
     epochsCompleted=epoch+1;
     const validationAtEpoch=evaluate(data,model,1,meta.locales.length);
-    validationHistory.push({epoch:epoch+1,accuracy:validationAtEpoch.accuracy,macroF1:validationAtEpoch.macroF1,crossEntropy:validationAtEpoch.crossEntropy});
-    const improved=!bestValidation || validationAtEpoch.macroF1>bestValidation.macroF1 ||
-      (validationAtEpoch.macroF1===bestValidation.macroF1 && validationAtEpoch.crossEntropy<bestValidation.crossEntropy);
+    validationHistory.push({epoch:epoch+1,accuracy:validationAtEpoch.accuracy,macroF1:validationAtEpoch.macroF1,
+      macroLocaleF1:validationAtEpoch.macroLocaleF1,evaluatedLocales:validationAtEpoch.evaluatedLocales,
+      crossEntropy:validationAtEpoch.crossEntropy});
+    // Select checkpoints by the mean locale score, so a high-volume locale cannot
+    // dominate model selection. Global macro-F1 and loss remain deterministic tie-breakers.
+    const improved=!bestValidation || validationAtEpoch.macroLocaleF1>bestValidation.macroLocaleF1 ||
+      (validationAtEpoch.macroLocaleF1===bestValidation.macroLocaleF1 &&
+        (validationAtEpoch.macroF1>bestValidation.macroF1 ||
+          (validationAtEpoch.macroF1===bestValidation.macroF1 && validationAtEpoch.crossEntropy<bestValidation.crossEntropy)));
     if(improved){
       bestValidation=validationAtEpoch;
       bestEpoch=epoch+1;
@@ -477,9 +514,10 @@ export async function trainMassiveIntentHead({
   const calibrationCandidates=[0,0.25,0.5,0.75,1];
   const posteriorCorrectionCalibration=calibrationCandidates.map(exponent=>{
     const metrics=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,exponent);
-    return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,crossEntropy:metrics.crossEntropy};
+    return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,macroLocaleF1:metrics.macroLocaleF1,evaluatedLocales:metrics.evaluatedLocales,crossEntropy:metrics.crossEntropy};
   });
-  posteriorCorrectionCalibration.sort((a,b)=>b.macroF1-a.macroF1||b.accuracy-a.accuracy||a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
+  const sortedPosteriorCorrectionCalibration=sortPosteriorCorrectionCalibration(posteriorCorrectionCalibration);
+  posteriorCorrectionCalibration.splice(0,posteriorCorrectionCalibration.length,...sortedPosteriorCorrectionCalibration);
   const posteriorCorrectionExponent=posteriorCorrectionCalibration[0].exponent;
   const validation=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
   const test=evaluate(data,model,2,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
@@ -509,7 +547,7 @@ export async function trainMassiveIntentHead({
     attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
     trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
     localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:new Set(meta.locales.map(locale => LOCALE_TO_TARGET[locale]?.[0]).filter(Boolean)).size,
-    sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
+    sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,checkpointSelectionMetric:"validation.macroLocaleF1",bestValidationMacroLocaleF1:bestValidation.macroLocaleF1,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
     limitations:["auxiliary intent classification only","not a narrative comprehension model","experimental one-hidden-layer baseline","no slot head trained in this run"]

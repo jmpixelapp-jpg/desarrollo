@@ -410,3 +410,17 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+## DATA-186 — selección de checkpoint equilibrada por locale (2026-12-09)
+
+- El entrenador MASSIVE selecciona ahora por macro-F1 medio entre locales representados, con macro-F1 global y cross-entropy como desempates; la calibración usa el mismo criterio.
+- Se excluyen locales sin ejemplos del promedio y se informa su ausencia; no se asignan ceros artificiales.
+- Se añaden pruebas para locales con tamaños muy distintos y validación de entradas inválidas.
+- Repetición MASSIVE 1.1 completada con selección y calibración por macro-F1 medio por locale: test 43,38 % accuracy, 39,18 % macro-F1 y 38,89 % macro-F1 locale-equilibrado. La primera ejecución fue sustituida tras corregir el orden de calibración. Ficha: [DATA-186](docs/DATA_186_LOCALE_BALANCED_NEURAL_CHECKPOINT_SELECTION.md).
+
+## DATA-188 — tokenizador híbrido y CC0 autoregresivo (2026-12-09)
+
+- Importación fresca Tatoeba CC0 sin claves; 86.954 frases en 20 idiomas, con staging privado temporal y hash SHA-256.
+- Muestreo autoregresivo equilibrado por locale y fuente; el primer resultado mostró regresión y se corrigió para la nueva ejecución.
+- Experimento byte-BPE híbrido con tokens de caracteres Unicode, respaldo UTF-8 y comparación 64/256 fusiones. No está integrado en la red; test tokenizer provisional: 0,7852 tokens por punto de código en promedio, con debilidad en CJK.
+- La nueva validación tras el ajuste del muestreo está en curso. Ficha: [DATA-188](docs/DATA_188_HYBRID_BYTE_BPE_AND_CC0_AUTOREGRESSIVE_TRAINING.md).

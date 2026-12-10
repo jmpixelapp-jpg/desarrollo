@@ -7,6 +7,12 @@ import {
   serializeNeuralCharacterLanguageModel,
   summarizeNeuralCharacterVocabularyCoverage
 } from "../scripts/neural-character-language-model.mjs";
+import {
+  trainMultilingualByteBpeTokenizer,
+  encodeMultilingualByteBpe,
+  decodeMultilingualByteBpe,
+  evaluateMultilingualByteBpeCoverage
+} from "../scripts/multilingual-byte-bpe-tokenizer.mjs";
 
 const training = [
   { text: "La niña encontró una llave junto al río. La llave abrió la puerta azul.", language: "es", variant: "es-ES", split: "train" },
@@ -192,4 +198,75 @@ test("excludes BOS probability from the autoregressive sampling range", () => {
     maxCharacters: 1, temperature: 0.85, seed: 6400
   });
   assert.equal(generated, "testa", "BOS must not consume sampling probability or stall generation");
+});
+
+test("compares byte-BPE with Unicode-character baseline using lossless byte fallback", () => {
+  const tokenizer = trainMultilingualByteBpeTokenizer(training, {
+    maxMerges: 24, maxBytesPerLocale: 4096, maxBytesPerDocument: 2048
+  });
+  const multilingual = [...training, { text: "𑁍🪷漢字", language: "ta", variant: "ta-IN" }];
+  for (const item of multilingual) {
+    assert.equal(
+      decodeMultilingualByteBpe(encodeMultilingualByteBpe(item.text, tokenizer), tokenizer),
+      item.text.normalize("NFC")
+    );
+  }
+  const coverage = evaluateMultilingualByteBpeCoverage(tokenizer, holdout);
+  assert.equal(Object.keys(coverage).length, 2);
+  const unseenCoverage = evaluateMultilingualByteBpeCoverage(tokenizer, [
+    { text: "🪷𑁍", language: "ta", variant: "ta-IN" }
+  ]);
+  assert.ok(unseenCoverage["ta/ta-IN"].byteFallbackRate > 0);
+  for (const metric of Object.values(coverage)) {
+    assert.ok(metric.tokens > 0);
+    assert.ok(metric.bytesPerToken > 0);
+    assert.ok(metric.tokensPerCodePoint > 0);
+    assert.ok(metric.byteFallbackRate >= 0 && metric.byteFallbackRate <= 1);
+  }
+});
+
+test("keeps project-original and external source samples represented inside each exact locale", () => {
+  const documents = [
+    ...Array.from({ length: 30 }, (_, index) => ({
+      text: "Original project narrative source sentence " + index + " with a key and a door.",
+      language: "en", variant: "en-US", split: "train", sourceId: "project-original"
+    })),
+    ...Array.from({ length: 500 }, (_, index) => ({
+      text: "CC0 sentence source " + index + " about a traveller and a river.",
+      language: "en", variant: "en-US", split: "train", sourceId: "tatoeba-cc0", sampleLimit: 2
+    }))
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 120, perDocumentLimit: 4, seed: 108
+  });
+  assert.ok(model.training.samplesBySource["project-original"] > 0);
+  assert.ok(model.training.samplesBySource["tatoeba-cc0"] > 0);
+  assert.ok(model.training.samplesByLocaleAndSource["en/en-US|project-original"] > 0);
+  assert.ok(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] > 0);
+});
+
+test("keeps exact locale sample budgets equal when only some locales have a second source", () => {
+  const documents = [
+    {
+      text: "Original English narrative. ".repeat(20),
+      language: "en", variant: "en", split: "train", sourceId: "project-original"
+    },
+    ...Array.from({ length: 100 }, (_, index) => ({
+      text: "CC0 sentence " + index + " with a traveller.",
+      language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0", sampleLimit: 2
+    })),
+    {
+      text: "قصة عربية قصيرة عن مسافر ونهر ومفتاح. ".repeat(20),
+      language: "ar", variant: "ar", split: "train", sourceId: "project-original"
+    }
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 256, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 240, perDocumentLimit: 120, seed: 109
+  });
+  assert.equal(model.training.samplesByLocale["en/en"], 120);
+  assert.equal(model.training.samplesByLocale["ar/ar"], 120);
+  assert.equal(model.training.samplesBySource["project-original"], 180);
+  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 60);
 });

@@ -770,6 +770,36 @@ test("samples the full prior story in source order when the current passage leav
 });
 
 
+test("downweights external weak labels without discarding or reclassifying them",()=>{
+  const weakAnnotation={status:"weak",method:"fixture weak labels",reviewerReference:"fixture-generator",
+    reviewedAt:"2026-12-07",licenseId:"project-owned-internal",rightsVerified:true,
+    rightsEvidenceUrl:"https://example.org/rights/weak-labels"};
+  const external=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...["signal-absent","signal-present"].map((label,index)=>({
+      ...example("weak-"+task+"-"+index,task,label),
+      language:"en",variant:"en",
+      provenance:{origin:"external-corpus",sourceId:"approved-source",workId:"weak-work-"+task,
+        release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
+        rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil",
+        purpose:"training",split:"train"},
+      rightsManifest:externalRightsFixture(),
+      annotationProvenance:weakAnnotation
+    }))
+  ]);
+  const combined=[...train,...external];
+  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:61210,
+    hardExampleMiningStrength:0};
+  const conservative=NarrativeNeuralSequenceEngine.train(combined,{...base,externalWeakLabelLossWeight:0.25}).exportArtifact();
+  const full=NarrativeNeuralSequenceEngine.train(combined,{...base,externalWeakLabelLossWeight:1}).exportArtifact();
+  assert.equal(conservative.training.externalWeakLabelExamples,16);
+  assert.equal(conservative.training.externalWeakLabelLossWeight,0.25);
+  assert.equal(conservative.training.meanExternalWeakLabelLossWeight,0.25);
+  assert.equal(full.training.externalWeakLabelLossWeight,1);
+  assert.equal(full.training.meanExternalWeakLabelLossWeight,1);
+  assert.equal(conservative.training.examplesSeen,combined.length);
+  assert.notDeepEqual(conservative.heads,full.heads,
+    "weak-label confidence weight must change the actual gradient updates");
+});
 test("applies online hard-example weights from corrected target confidence and is reproducible",()=>{
   const balanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:5},(_,index)=>({

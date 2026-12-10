@@ -377,3 +377,29 @@ MOT queda como **fuente candidata pendiente de adaptador y auditoría**, no como
 ### Integración y validación
 
 El commit anterior `bdb281177548f455ff3969a7bab4cf9051394cec` tenía dos integraciones en curso. La nueva iteración requiere volver a pasar la suite de carpeta 2 y las integraciones de contrato; los resultados de esos workflows se registrarán únicamente cuando GitHub confirme su conclusión.
+
+
+## Resultado de smoke con presupuesto ampliado — 10 de diciembre de 2026
+
+Ejecución verificable: [DATA-30 autoregressive neural LM smoke training](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48465667278), commit de código `9b97148823b202988b8039b507c516737fec84ca`, conclusión `success`.
+
+Este smoke valida el pipeline con el corpus original del proyecto; **no es el entrenamiento externo completo**. El reporte registró 457 documentos originales y cero ejemplos externos (Tatoeba/Wikisource), por lo que no debe usarse para afirmar adquisición externa nueva.
+
+### Datos y tokenizador
+
+- 30 idiomas y 97 tags representados en el conjunto original.
+- 457 documentos usados por el tokenizador; 1.628 puntos de código distintos.
+- 1.533 tokens directos de caracteres y 256 tokens de fallback por bytes.
+- 256 operaciones BPE.
+- Distribución de tokens de caracteres: Han 686, kana 65, hangul 187, otras escrituras 411, latino 151 y comunes/heredados 33.
+- El BPE generativo recibió 2.364 muestras: 52 para cada tag base y 12 para cada tag regional, con reparto idéntico para ambos candidatos.
+
+### Resultados de evaluación
+
+- Modelo autoregresivo por caracteres: test CE 4.4164, perplexity 82.80 y exactitud de siguiente carácter 12.28%.
+- BPE-MLP: test CE 6.6656, perplexity 784.97 y exactitud de siguiente token 2.88%; CE macro de calibración por variante 6.6494.
+- Transformer: CE macro de calibración por variante 6.6528 y exactitud macro por variante 0.68%; regresó en 45 de 97 variantes (46.39%), con regresión máxima 0.4448. La compuerta de robustez lo rechazó.
+- BPE-MLP quedó seleccionado solo como candidato experimental comparativo; `selectedForProduction=false`.
+
+**Conclusión:** ampliar el presupuesto del tokenizador no convierte por sí mismo este smoke en una mejora demostrada. El modelo de caracteres sigue siendo mejor en esta comparación. La prioridad es elevar la cantidad de texto externo real que llega a entrenamiento, sin convertir muestras regionales escasas en supuesta cobertura regional robusta, y aumentar calidad/variedad de ejemplos antes de volver a ajustar arquitectura.
+

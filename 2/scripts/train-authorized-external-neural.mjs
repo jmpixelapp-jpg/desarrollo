@@ -77,9 +77,14 @@ function runNode(script, args, env) {
 }
 
 async function createPrivateDirectory(path, label) {
-  await mkdir(path, { recursive: false, mode: 0o700 });
-  const canonical = await realpath(path);
-  if (isInside(REPOSITORY_ROOT, canonical)) fail(label + " debe permanecer fuera del repositorio.");
+  const requested = resolve(path);
+  if (isInside(REPOSITORY_ROOT, requested)) fail(label + " debe permanecer fuera del repositorio.");
+  await mkdir(requested, { recursive: false, mode: 0o700 });
+  const canonical = await realpath(requested);
+  if (isInside(REPOSITORY_ROOT, canonical)) {
+    await rm(canonical, { recursive: true, force: true });
+    fail(label + " resolvió dentro del repositorio y fue rechazado.");
+  }
   if (process.platform !== "win32") await chmod(canonical, 0o700);
   const info = await lstat(canonical);
   if (info.isSymbolicLink() || !info.isDirectory() ||

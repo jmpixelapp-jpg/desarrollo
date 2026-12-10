@@ -113,3 +113,10 @@ La suite de Área 2 detectó que la prueba positiva asignaba el mismo texto a do
 ### Precisión de garantías de revisión Wikisource
 
 Se corrigió la serialización de la atestación regional para conservar el assurance devuelto por el validador de revisión (separando revisión asistida por IA de atestación humana). El validador previo al entrenamiento ahora compara la garantía almacenada con la garantía recalculada para derechos y, cuando corresponda, para el tag regional exacto. Esto evita presentar una revisión asistida por IA como revisión humana. Cambios en carpeta 2; commit de tests/validación: `a71686ef3a9f93a13d2dbb3f99b881b9cad7095e`.
+
+
+### DATA-185 verification tightening — cuatro candidatos y conectividad
+
+El ejecutor ahora verifica recibos de muestras de ambas fuentes en los cuatro candidatos: BPE-MLP/contexto 4, Transformer/contexto 4, BPE-MLP/contexto 8 y Transformer/contexto 8. Además exige que la selección confirme un presupuesto de muestras idéntico y cobertura de entrenamiento 30/97 en todos ellos. La ejecución se detiene si una fuente desaparece del muestreo de cualquier candidato.
+
+El 10-12-2026 se intentó recuperar el export oficial CC0 directamente desde este entorno y la descarga falló por conectividad. En consecuencia, no hay un snapshot Tatoeba nuevo descargado ni un entrenamiento externo nuevo que pueda contabilizarse como realizado. El smoke de GitHub Actions descrito en DATA-187 entrenó con 457 documentos originales DATA-77 y registró cero documentos Tatoeba y cero obras Wikisource. El comando keyless queda preparado para ejecutarse desde un runner con salida HTTPS, pero hasta que se ejecute y publique su recibo agregado no se declarará la ingesta externa completada.

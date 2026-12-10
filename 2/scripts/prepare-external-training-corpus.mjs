@@ -38,6 +38,26 @@ const ALIASES = Object.freeze({
   ta:"ta",tam:"ta",tamil:"ta"
 });
 const sha256 = text => createHash("sha256").update(text).digest("hex");
+/** Collect a public response body while enforcing a hard byte cap during transfer. */
+export async function collectBoundedResponseBody(body, maxBytes = MAX_INPUT_BYTES) {
+  if (!body || typeof body[Symbol.asyncIterator] !== "function" ||
+      !Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+    throw new TypeError("Cuerpo HTTP o límite de bytes inválido.");
+  }
+  const chunks = [];
+  let totalBytes = 0;
+  for await (const chunk of body) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    totalBytes += buffer.byteLength;
+    if (totalBytes > maxBytes) {
+      throw new RangeError("La respuesta HTTP supera el límite de " + maxBytes + " bytes.");
+    }
+    chunks.push(buffer);
+  }
+  if (totalBytes === 0) throw new Error("La respuesta HTTP está vacía.");
+  return Buffer.concat(chunks, totalBytes);
+}
+
 const safeId = value => /^[a-z0-9][a-z0-9._-]{0,100}$/i.test(value);
 const within = (root, candidate) => {
   const rel = relative(root, candidate);
@@ -814,15 +834,15 @@ export async function main(argv = process.argv.slice(2)) {
   if (args.mode === "download-tatoeba-cc0") {
     const sourceUrl = DATASET_URLS["tatoeba-cc0"];
     const response = await fetch(sourceUrl, { redirect: "follow", headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0", "Accept": "text/tab-separated-values,text/plain;q=0.9,*/*;q=0.1" }, signal: AbortSignal.timeout(180_000) });
-    if (!response.ok) throw new Error("Tatoeba export devolvió HTTP " + response.status + ".");
+    if (!response.ok || !response.body) throw new Error("Tatoeba export devolvió HTTP " + response.status + " o no incluyó cuerpo.");
     const declaredBytes = Number(response.headers.get("content-length"));
     if (Number.isFinite(declaredBytes) && declaredBytes > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 declara un tamaño superior a 512 MiB.");
     const finalUrl = new URL(response.url || sourceUrl);
     if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "downloads.tatoeba.org") {
       throw new Error("La descarga terminó fuera del host oficial de Tatoeba.");
     }
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
+    // Enforce the cap while streaming; Content-Length may be absent or incorrect.
+    const bytes = await collectBoundedResponseBody(response.body, MAX_INPUT_BYTES);
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const rows = parseTatoebaCc0Tsv(text, { datasetVersion: args.datasetVersion });
     if (rows.length > MAX_RECORDS) throw new RangeError("Tatoeba CC0 supera el límite de " + MAX_RECORDS + " filas.");

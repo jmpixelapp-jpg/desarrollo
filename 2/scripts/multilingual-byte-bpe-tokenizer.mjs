@@ -1,0 +1,194 @@
+import { TextDecoder, TextEncoder } from "node:util";
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder("utf-8", { fatal: true });
+const BYTE_VOCABULARY = Object.freeze(Array.from({ length: 256 }, (_, value) => value.toString(16).padStart(2, "0")));
+
+function invariant(condition, message) {
+  if (!condition) throw new TypeError(message);
+}
+function normalizeText(text) {
+  invariant(typeof text === "string" && text.length > 0, "el texto debe ser una cadena no vacía.");
+  const normalized = text.normalize("NFC");
+  const bytes = encoder.encode(normalized);
+  invariant(decoder.decode(bytes) === normalized, "el texto contiene Unicode no válido.");
+  return normalized;
+}
+function pairKey(left, right) { return left + "." + right; }
+
+function selectBalancedDocuments(documents, { maxBytesPerLocale, maxBytesPerDocument }) {
+  invariant(Array.isArray(documents) && documents.length > 0, "se requieren documentos de entrenamiento.");
+  const groups = new Map();
+  for (const document of documents) {
+    invariant(document && typeof document === "object" && !Array.isArray(document), "documento inválido.");
+    const text = normalizeText(document.text);
+    invariant(typeof document.language === "string" && document.language.trim() &&
+      typeof document.variant === "string" && document.variant.trim(), "cada documento requiere idioma y variante exactos.");
+    const locale = document.language.trim() + "/" + document.variant.trim();
+    const bytes = encoder.encode(text);
+    invariant(bytes.length <= maxBytesPerDocument, "documento supera maxBytesPerDocument.");
+    if (!groups.has(locale)) groups.set(locale, []);
+    groups.get(locale).push({ bytes, textBytes: bytes.length });
+  }
+  const selected = [];
+  const bytesByLocale = {};
+  for (const locale of [...groups.keys()].sort()) {
+    let used = 0;
+    const rows = groups.get(locale);
+    for (const row of rows) {
+      if (used + row.textBytes > maxBytesPerLocale) continue;
+      selected.push(row.bytes);
+      used += row.textBytes;
+    }
+    bytesByLocale[locale] = used;
+  }
+  invariant(selected.length > 0, "los límites de bytes excluyeron todos los documentos.");
+  return { sequences: selected, bytesByLocale, locales: Object.keys(bytesByLocale) };
+}
+
+function countPairs(sequences) {
+  const counts = new Map();
+  for (const sequence of sequences) {
+    for (let index = 0; index + 1 < sequence.length; index += 1) {
+      const key = pairKey(sequence[index], sequence[index + 1]);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
+function mergePair(sequence, left, right, merged) {
+  const result = [];
+  for (let index = 0; index < sequence.length; index += 1) {
+    if (sequence[index] === left && sequence[index + 1] === right) {
+      result.push(merged);
+      index += 1;
+    } else {
+      result.push(sequence[index]);
+    }
+  }
+  return result;
+}
+
+export function trainMultilingualByteBpeTokenizer(documents, options = {}) {
+  const config = {
+    maxMerges: options.maxMerges ?? 128,
+    minPairFrequency: options.minPairFrequency ?? 2,
+    maxBytesPerLocale: options.maxBytesPerLocale ?? 65536,
+    maxBytesPerDocument: options.maxBytesPerDocument ?? 16384
+  };
+  invariant(Number.isSafeInteger(config.maxMerges) && config.maxMerges >= 0 && config.maxMerges <= 4096,
+    "maxMerges debe estar entre 0 y 4096.");
+  invariant(Number.isSafeInteger(config.minPairFrequency) && config.minPairFrequency >= 2,
+    "minPairFrequency debe ser un entero mayor o igual a 2.");
+  invariant(Number.isSafeInteger(config.maxBytesPerLocale) && config.maxBytesPerLocale >= 16,
+    "maxBytesPerLocale debe ser un entero de al menos 16.");
+  invariant(Number.isSafeInteger(config.maxBytesPerDocument) && config.maxBytesPerDocument >= 4 &&
+    config.maxBytesPerDocument <= config.maxBytesPerLocale, "maxBytesPerDocument fuera de rango.");
+
+  const selected = selectBalancedDocuments(documents, config);
+  let sequences = selected.sequences.map(bytes => Array.from(bytes, value =>
+    value.toString(16).padStart(2, "0")));
+  const merges = [];
+  for (let step = 0; step < config.maxMerges; step += 1) {
+    const counts = countPairs(sequences);
+    let best = null;
+    let bestCount = config.minPairFrequency - 1;
+    for (const [key, count] of counts) {
+      if (count > bestCount || (count === bestCount && (best === null || key < best.key))) {
+        best = { key, count };
+        bestCount = count;
+      }
+    }
+    if (!best) break;
+    const separator = best.key.indexOf(".");
+    const left = best.key.slice(0, separator);
+    const right = best.key.slice(separator + 1);
+    const merged = left + right;
+    merges.push({ left, right, token: merged, frequency: best.count });
+    sequences = sequences.map(sequence => mergePair(sequence, left, right, merged));
+  }
+
+  const vocabulary = [...new Set([...BYTE_VOCABULARY, ...merges.map(item => item.token)])];
+  const ids = new Map(vocabulary.map((token, index) => [token, index]));
+  return {
+    schemaVersion: "1.0.0",
+    tokenizerId: "DATA30-MULTILINGUAL-BYTE-BPE",
+    algorithm: "byte-level-bpe",
+    normalization: "Unicode NFC; UTF-8 byte fallback",
+    byteFallback: true,
+    baseByteTokenCount: 256,
+    merges,
+    vocabulary,
+    vocabularySize: vocabulary.length,
+    training: {
+      documents: selected.sequences.length,
+      locales: selected.locales,
+      localeCount: selected.locales.length,
+      bytesByLocale: selected.bytesByLocale,
+      totalBytes: Object.values(selected.bytesByLocale).reduce((sum, value) => sum + value, 0),
+      maxMergesRequested: config.maxMerges,
+      mergesLearned: merges.length,
+      minPairFrequency: config.minPairFrequency,
+      maxBytesPerLocale: config.maxBytesPerLocale,
+      maxBytesPerDocument: config.maxBytesPerDocument
+    },
+    privacy: { sourceTextIncluded: false, documentIdsIncluded: false }
+  };
+}
+
+export function encodeMultilingualByteBpe(text, tokenizer) {
+  invariant(tokenizer?.tokenizerId === "DATA30-MULTILINGUAL-BYTE-BPE" &&
+    tokenizer.byteFallback === true && Array.isArray(tokenizer.merges) && Array.isArray(tokenizer.vocabulary),
+    "tokenizer byte-BPE inválido.");
+  const normalized = normalizeText(text);
+  let sequence = Array.from(encoder.encode(normalized), value => value.toString(16).padStart(2, "0"));
+  for (const merge of tokenizer.merges) sequence = mergePair(sequence, merge.left, merge.right, merge.token);
+  const ids = new Map(tokenizer.vocabulary.map((token, index) => [token, index]));
+  return sequence.map(token => {
+    const id = ids.get(token);
+    invariant(id !== undefined, "token fuera del vocabulario sin respaldo de bytes.");
+    return id;
+  });
+}
+
+export function decodeMultilingualByteBpe(tokenIds, tokenizer) {
+  invariant(tokenizer?.tokenizerId === "DATA30-MULTILINGUAL-BYTE-BPE" &&
+    Array.isArray(tokenizer.vocabulary) && Array.isArray(tokenIds), "entrada de decodificación byte-BPE inválida.");
+  const bytes = [];
+  for (const id of tokenIds) {
+    invariant(Number.isSafeInteger(id) && id >= 0 && id < tokenizer.vocabulary.length, "ID de token fuera de rango.");
+    const token = tokenizer.vocabulary[id];
+    invariant(typeof token === "string" && token.length > 0 && token.length % 2 === 0 && /^[a-f0-9]+$/u.test(token),
+      "token de bytes inválido.");
+    for (let offset = 0; offset < token.length; offset += 2) bytes.push(Number.parseInt(token.slice(offset, offset + 2), 16));
+  }
+  return decoder.decode(Uint8Array.from(bytes));
+}
+
+export function evaluateMultilingualByteBpeCoverage(tokenizer, documents) {
+  invariant(Array.isArray(documents) && documents.length > 0, "se requieren documentos de evaluación.");
+  const groups = new Map();
+  for (const document of documents) {
+    invariant(document && typeof document.text === "string" &&
+      typeof document.language === "string" && typeof document.variant === "string",
+      "documento de evaluación inválido.");
+    const locale = document.language + "/" + document.variant;
+    const encoded = encodeMultilingualByteBpe(document.text, tokenizer);
+    const byteLength = encoder.encode(normalizeText(document.text)).length;
+    const byteFallbackTokens = encoded.filter(id => tokenizer.vocabulary[id].length === 2).length;
+    const state = groups.get(locale) ?? { documents: 0, utf8Bytes: 0, tokens: 0, byteFallbackTokens: 0 };
+    state.documents += 1;
+    state.utf8Bytes += byteLength;
+    state.tokens += encoded.length;
+    state.byteFallbackTokens += byteFallbackTokens;
+    groups.set(locale, state);
+  }
+  return Object.fromEntries([...groups].sort(([a], [b]) => a.localeCompare(b)).map(([locale, state]) => [
+    locale, {
+      ...state,
+      bytesPerToken: state.tokens ? state.utf8Bytes / state.tokens : 0,
+      byteFallbackRate: state.tokens ? state.byteFallbackTokens / state.tokens : 0
+    }
+  ]));
+}

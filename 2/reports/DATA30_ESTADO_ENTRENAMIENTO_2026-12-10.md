@@ -82,3 +82,12 @@ Las pérdidas y perplejidades de modelos de caracteres y BPE tienen unidades obj
 ## Nota de integridad
 
 Este documento consolida resultados de workflows ya completados. No afirma que se haya ejecutado localmente el entrenamiento desde esta sesión, ni que se hayan descargado aquí los corpus privados. Las ejecuciones y sus informes agregados son la evidencia de ejecución. No se modifican archivos fuera de `2/`.
+
+
+## Corrección de entrenamiento aplicada en PR #672
+
+Se encontró y corrigió un defecto en el generador de muestras autoregresivas de caracteres y BPE: las posiciones de predicción se distribuían sobre `length` en vez de `length + 1`. En documentos cortos esto podía repetir posiciones y omitir el objetivo EOS (fin de documento). El modelo perdía ejemplos de cierre de secuencia y el muestreo no recorría correctamente todos los puntos posibles.
+
+La corrección distribuye las posiciones sobre el intervalo completo, incluido EOS, en ambos modelos. Se añadió una prueba de regresión con un documento corto. La validación automática está ejecutándose en el PR [#672](https://github.com/jmpixelapp-jpg/desarrollo/pull/672); no se debe considerar aprobada hasta que los workflows terminen en verde.
+
+**Límite del cambio:** no añade datos ni afirma una mejora de calidad por sí mismo. Corrige el conjunto de objetivos disponibles para el entrenamiento; la mejora en pérdida/perplejidad y generalización debe medirse con una nueva ejecución completa y splits intactos.

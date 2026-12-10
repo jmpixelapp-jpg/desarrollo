@@ -115,3 +115,10 @@ Se añadió una prueba que verifica que el presupuesto ampliado de una frase Tat
 ### Corrección del fallo de CI
 
 La primera ejecución del nuevo cambio entrenó ambos modelos, produjo calibración para 30 idiomas y 97 variantes y generó texto para los 30 idiomas, pero falló en el paso de verificación porque el workflow de smoke exige exactamente dos candidatos y el cambio anterior había añadido un tercero. Se corrigió dentro de `2/`: se conservaron los dos candidatos exigidos y se amplió el presupuesto de ambos a 24.000 muestras/256 por locale. La ampliación de Tatoeba a ocho posiciones por frase y su prueba de regresión se mantienen. El siguiente run debe confirmar que el contrato de CI vuelve a pasar; no se atribuye mejora de métricas hasta la comparación retenida.
+
+
+## Diagnóstico adicional de cobertura Unicode
+
+El log del smoke test anterior confirmó generación para los 30 idiomas y evaluación para 97 variantes, pero también mostró una debilidad clara de cobertura de caracteres chinos en el vocabulario: en varias variantes chinas la cobertura de puntos de código observada estuvo aproximadamente entre 74% y 86%, con cobertura de caracteres únicos más baja. No es un indicador de comprensión, pero sí identifica pérdida de representación antes de entrenar.
+
+Se amplió el límite de vocabulario de los dos candidatos de 2.048 a 4.096 unidades Unicode para dar más espacio a escrituras de alta diversidad, especialmente chino simplificado y tradicional. Se mantienen el reparto por locale, los límites de muestras y la evaluación retenida. La nueva cobertura debe medirse en CI; no se presume que el aumento del vocabulario mejore por sí solo la pérdida ni la generación.

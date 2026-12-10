@@ -76,6 +76,9 @@ test("round-robins documents within each source and respects per-document sample
   assert.ok(model.training.sourceDocuments.original >= 5);
   assert.ok(model.training.sourceDocuments["tatoeba-cc0"] >= 5);
   assert.ok(model.training.sourceDocuments["wikimedia-wikisource"] >= 5);
+  assert.ok(model.training.samplesByLocaleAndSource["es/es|original"] > 0);
+  assert.ok(model.training.samplesByLocaleAndSource["es/es|tatoeba-cc0"] > 0);
+  assert.ok(model.training.documentsByLocaleAndSource["es/es|wikimedia-wikisource"] >= 5);
   assert.ok(model.training.sourceSamples["tatoeba-cc0"] <= model.training.sourceDocuments["tatoeba-cc0"] * 2);
   assert.ok(model.training.sourceSamples["original"] > model.training.sourceDocuments.original);
 });

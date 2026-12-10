@@ -335,6 +335,7 @@ const report = {
     version: subwordTokenizer.version,
     tokenizerBudgetPolicy: subwordTokenizer.training.balancingStrategy,
     characterAllocationByScript: subwordTokenizer.training.characterAllocationByScript,
+    characterAllocationShares: subwordTokenizer.training.characterAllocationShares,
     training: subwordTokenizer.training,
     calibrationByLanguage: tokenizerCalibrationByLanguage,
     calibrationByVariant: tokenizerCalibrationByVariant,

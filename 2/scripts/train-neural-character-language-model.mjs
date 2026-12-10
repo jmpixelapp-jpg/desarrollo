@@ -9,6 +9,8 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import { validateTatoebaCc0TrainingReceipt, validateTatoebaCc0TrainingRows } from "./tatoeba-neural-training-receipt.mjs";
+import { validateWikisourceNeuralTrainingRows, createWikisourceNeuralTrainingSegments } from "./wikisource-neural-training-receipt.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -84,38 +86,68 @@ let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
+const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
   const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
-  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== "2026-12-08" || receipt.licenses?.["cc0-1.0"] !== 86954 ||
-      receipt.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
-      receipt.acceptedDocuments !== 86954 || receipt.sourceTextIncludedInReport !== false) {
-    throw new Error("El recibo Tatoeba no coincide con la exportación CC0 aprobada y fijada del 2026-12-08.");
-  }
+  const receiptMetadata = validateTatoebaCc0TrainingReceipt(receipt);
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
-  if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
-  const seenTatoeba = new Set();
+  const validatedRows = validateTatoebaCc0TrainingRows(
+    rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+  );
+  if (validatedRows.acceptedDocuments !== receiptMetadata.acceptedDocuments) {
+    throw new Error("La validación de filas Tatoeba no coincide con el recibo de descarga.");
+  }
   for (const item of rows) {
-    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== "2026-12-08" ||
-        item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
-        item.languageTagWasExplicit !== false || !/^https:\/\//u.test(item.sourceUrl) ||
-        typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
-        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
-      throw new Error("Registro Tatoeba no cumple CC0, integridad, procedencia o mapeo base exacto.");
-    }
-    if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
-    seenTatoeba.add(item.documentId);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
     });
   }
   tatoebaMetadata = {
-    datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
-    sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
-    languageCount: new Set(rows.map(item => item.baseLanguage)).size
+    datasetVersion: receiptMetadata.datasetVersion,
+    license: receiptMetadata.license,
+    sourceSha256: receiptMetadata.sourceSha256,
+    acceptedDocuments: validatedRows.acceptedDocuments,
+    languageCount: validatedRows.languageCount,
+    representedBaseLanguages: validatedRows.representedBaseLanguages
+  };
+}
+
+
+let wikisourceDocuments = [];
+let wikisourceMetadata = null;
+if (wikisourcePreparedPath || wikisourceReportPath) {
+  if (!wikisourcePreparedPath || !wikisourceReportPath) {
+    throw new Error("Wikisource requiere el preparado privado y su recibo de adquisición.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikisourceReportPath, root);
+  const preparedText = await readFile(preparedPath, "utf8");
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const rows = parseJsonl(preparedText, "Wikisource revisado preparado");
+  const validated = validateWikisourceNeuralTrainingRows(
+    rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+  );
+  wikisourceDocuments = createWikisourceNeuralTrainingSegments(rows, {
+    maxCodePointsPerSegment: 2048,
+    maxSegmentsPerWork: 4,
+    sampleLimit: 96
+  });
+  if (!wikisourceDocuments.length ||
+      new Set(wikisourceDocuments.map(item => item.language)).size !== 30 ||
+      new Set(wikisourceDocuments.map(item => item.variant)).size < 30) {
+    throw new Error("Wikisource no generó segmentos train para los 30 idiomas base revisados.");
+  }
+  wikisourceMetadata = {
+    ...validated,
+    preparedSha256: sha256(preparedText),
+    trainingSegments: wikisourceDocuments.length,
+    maxCodePointsPerSegment: 2048,
+    maxSegmentsPerWork: 4
   };
 }
 
@@ -139,7 +171,7 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...wikisourceDocuments, ...externalDocuments];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
@@ -289,6 +321,12 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
     transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
   throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
 }
+for (const [label, candidateModel] of [["BPE-MLP", subwordModel], ["Transformer", transformerModel]]) {
+  if (wikisourceDocuments.length > 0 &&
+      !(candidateModel.training.samplesBySource?.["wikimedia-wikisource"] > 0)) {
+    throw new Error("Las obras Wikisource revisadas no aportaron muestras al candidato " + label + ".");
+  }
+}
 const transformerTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-transformer",
   modelVersion: transformerModel.version,
@@ -300,6 +338,7 @@ const transformerTrainingEvidence = {
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
+  trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
   trainingLanguages: transformerModel.training.languages.length,
   trainingVariants: transformerModel.training.variants.length,
   config: transformerModel.config,
@@ -323,6 +362,7 @@ const subwordTrainingEvidence = {
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
+  trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
   trainingLanguages: subwordModel.training.languages.length,
   trainingVariants: subwordModel.training.variants.length,
   config: subwordModel.config,
@@ -340,73 +380,300 @@ const subwordTrainingEvidence = {
   selectedForProduction: false
 };
 
-const transformerMacroCalibrationByLanguage = subwordMacro(transformerCalibrationByLanguage);
-const transformerMacroCalibrationByVariant = subwordMacro(transformerCalibrationByVariant);
+
+function evaluateBpeCandidate(modelToEvaluate, kind, seed) {
+  const isTransformer = kind === "transformer";
+  const evaluateGroups = isTransformer
+    ? evaluateNeuralSubwordTransformerGroups
+    : evaluateNeuralSubwordLanguageModelGroups;
+  const evaluateOverall = isTransformer
+    ? evaluateNeuralSubwordTransformer
+    : evaluateNeuralSubwordLanguageModel;
+  const generate = isTransformer
+    ? generateNeuralSubwordTransformerText
+    : generateNeuralSubwordText;
+  const calibrationByLanguage = evaluateGroups(
+    subwordTokenizer, modelToEvaluate, calibrationDocuments, item => item.language,
+    { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+  );
+  const calibrationByVariant = evaluateGroups(
+    subwordTokenizer, modelToEvaluate, calibrationDocuments, item => item.variant,
+    { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+  );
+  const heldOutByLanguage = evaluateGroups(
+    subwordTokenizer, modelToEvaluate, heldOut, item => item.language,
+    { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+  );
+  const heldOutByVariant = evaluateGroups(
+    subwordTokenizer, modelToEvaluate, heldOut, item => item.variant,
+    { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+  );
+  const evaluation = evaluateOverall(subwordTokenizer, modelToEvaluate, heldOut, {
+    maxSamples: 5000, perDocumentLimit: 8, perLocaleSampleLimit: 64
+  });
+  const generationChecks = expectedLanguages.map(language => {
+    const source = subwordTrainingDocuments.find(item => item.language === language);
+    const prefix = source ? Array.from(source.text).slice(0, 32).join("") : "";
+    const generatedText = source ? generate(subwordTokenizer, modelToEvaluate, prefix, {
+      maxTokens: 24, temperature: 0.85, seed
+    }) : "";
+    const generatedTokens = source
+      ? encodeMultilingualSubwordText(subwordTokenizer, generatedText.slice(prefix.length), {
+          addSpecialTokens: false
+        }).length
+      : 0;
+    return { language, trained: Boolean(source), generatedTokens };
+  });
+  if (Object.keys(calibrationByLanguage).length !== 30 ||
+      Object.keys(calibrationByVariant).length !== 97 ||
+      Object.keys(heldOutByLanguage).length !== 30 ||
+      Object.keys(heldOutByVariant).length !== 97 ||
+      generationChecks.length !== 30 ||
+      generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
+      evaluation.samples <= 0 || !Number.isFinite(evaluation.perplexity)) {
+    throw new Error(kind + " context-length candidate did not complete 30/97 calibration, held-out evaluation and generation.");
+  }
+  return { calibrationByLanguage, calibrationByVariant, heldOutByLanguage, heldOutByVariant, evaluation, generationChecks };
+}
+
+const subwordContext8Model = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
+  embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
+  learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 64, seed: 30121028
+});
+const subwordContext8Evaluation = evaluateBpeCandidate(subwordContext8Model, "mlp", 30121028);
+const transformerContext8Model = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
+  embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
+  learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 64, seed: 30121029
+});
+const transformerContext8Evaluation = evaluateBpeCandidate(transformerContext8Model, "transformer", 30121029);
+for (const [label, candidateModel] of [
+  ["BPE-MLP-context4", subwordModel],
+  ["Transformer-context4", transformerModel],
+  ["BPE-MLP-context8", subwordContext8Model],
+  ["Transformer-context8", transformerContext8Model]
+]) {
+  if (tatoebaDocuments.length > 0 &&
+      !(candidateModel.training.samplesBySource?.["tatoeba-cc0"] > 0)) {
+    throw new Error("Tatoeba CC0 no aportó muestras al candidato " + label + ".");
+  }
+  if (wikisourceDocuments.length > 0 &&
+      !(candidateModel.training.samplesBySource?.["wikimedia-wikisource"] > 0)) {
+    throw new Error("Las obras Wikisource revisadas no aportaron muestras al candidato " + label + ".");
+  }
+}
+const subwordContext8TrainingEvidence = {
+  status: "trained-and-evaluated-experimental-bpe-neural-model",
+  modelVersion: subwordContext8Model.version,
+  architecture: subwordContext8Model.architecture,
+  tokenizerVersion: subwordContext8Model.tokenizerVersion,
+  trainingDocuments: subwordContext8Model.training.documents,
+  trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
+  trainingSamples: subwordContext8Model.training.samples,
+  trainingSamplesBySource: subwordContext8Model.training.samplesBySource,
+  trainingSamplesByLocale: subwordContext8Model.training.samplesByLocale,
+  trainingSamplesByLocaleAndSource: subwordContext8Model.training.samplesByLocaleAndSource,
+  trainingSamplesByLanguage: subwordContext8Model.training.samplesByLanguage,
+  trainingLanguages: subwordContext8Model.training.languages.length,
+  trainingVariants: subwordContext8Model.training.variants.length,
+  config: subwordContext8Model.config,
+  lossByEpoch: subwordContext8Model.training.lossByEpoch,
+  evaluation: subwordContext8Evaluation.evaluation,
+  calibrationByLanguage: subwordContext8Evaluation.calibrationByLanguage,
+  calibrationByVariant: subwordContext8Evaluation.calibrationByVariant,
+  heldOutByLanguage: subwordContext8Evaluation.heldOutByLanguage,
+  heldOutByVariant: subwordContext8Evaluation.heldOutByVariant,
+  generationChecks: subwordContext8Evaluation.generationChecks,
+  selectedForProduction: false
+};
+const transformerContext8TrainingEvidence = {
+  status: "trained-and-evaluated-experimental-bpe-transformer",
+  modelVersion: transformerContext8Model.version,
+  architecture: transformerContext8Model.architecture,
+  tokenizerVersion: transformerContext8Model.tokenizerVersion,
+  trainingDocuments: transformerContext8Model.training.documents,
+  trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
+  trainingSamples: transformerContext8Model.training.samples,
+  trainingSamplesBySource: transformerContext8Model.training.samplesBySource,
+  trainingSamplesByLocale: transformerContext8Model.training.samplesByLocale,
+  trainingSamplesByLocaleAndSource: transformerContext8Model.training.samplesByLocaleAndSource,
+  trainingSamplesByLanguage: transformerContext8Model.training.samplesByLanguage,
+  trainingLanguages: transformerContext8Model.training.languages.length,
+  trainingVariants: transformerContext8Model.training.variants.length,
+  config: transformerContext8Model.config,
+  lossByEpoch: transformerContext8Model.training.lossByEpoch,
+  evaluation: transformerContext8Evaluation.evaluation,
+  calibrationByLanguage: transformerContext8Evaluation.calibrationByLanguage,
+  calibrationByVariant: transformerContext8Evaluation.calibrationByVariant,
+  heldOutByLanguage: transformerContext8Evaluation.heldOutByLanguage,
+  heldOutByVariant: transformerContext8Evaluation.heldOutByVariant,
+  generationChecks: transformerContext8Evaluation.generationChecks,
+  selectedForProduction: false
+};
+
 const subwordMlpMacroCalibrationByLanguage = subwordMacro(subwordCalibrationByLanguage);
 const subwordMlpMacroCalibrationByVariant = subwordMacro(subwordCalibrationByVariant);
-const transformerVariantDeltas = Object.entries(transformerCalibrationByVariant).map(([variant, metric]) =>
-  metric.crossEntropy - subwordCalibrationByVariant[variant].crossEntropy);
-const transformerRegressions = transformerVariantDeltas.filter(delta => delta > 0.02);
-const transformerWorstCount = Math.max(1, Math.ceil(transformerVariantDeltas.length * 0.1));
-const transformerWorstDecile = Object.values(transformerCalibrationByVariant)
-  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, transformerWorstCount)
-  .reduce((sum, value) => sum + value, 0) / transformerWorstCount;
-const mlpWorstDecile = Object.values(subwordCalibrationByVariant)
-  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, transformerWorstCount)
-  .reduce((sum, value) => sum + value, 0) / transformerWorstCount;
-const transformerRegressionRate = transformerRegressions.length / Math.max(1, transformerVariantDeltas.length);
-const transformerMaxRegression = Math.max(0, ...transformerVariantDeltas);
-const transformerRobustEligible = transformerRegressionRate <= 0.2 &&
-  transformerMaxRegression <= 0.25 && transformerWorstDecile <= mlpWorstDecile + 0.1;
-const mlpCalibrationScore = (subwordMlpMacroCalibrationByLanguage.meanCrossEntropy +
-  subwordMlpMacroCalibrationByVariant.meanCrossEntropy) / 2;
-const transformerCalibrationScore = (transformerMacroCalibrationByLanguage.meanCrossEntropy +
-  transformerMacroCalibrationByVariant.meanCrossEntropy) / 2;
-const selectedBpeCandidateId = transformerRobustEligible && transformerCalibrationScore < mlpCalibrationScore
-  ? "bpe-transformer" : "bpe-mlp";
+const transformerMacroCalibrationByLanguage = subwordMacro(transformerCalibrationByLanguage);
+const transformerMacroCalibrationByVariant = subwordMacro(transformerCalibrationByVariant);
+const subwordMlpContext8MacroCalibrationByLanguage = subwordMacro(subwordContext8Evaluation.calibrationByLanguage);
+const subwordMlpContext8MacroCalibrationByVariant = subwordMacro(subwordContext8Evaluation.calibrationByVariant);
+const transformerContext8MacroCalibrationByLanguage = subwordMacro(transformerContext8Evaluation.calibrationByLanguage);
+const transformerContext8MacroCalibrationByVariant = subwordMacro(transformerContext8Evaluation.calibrationByVariant);
+
+const candidateDefinitions = [
+  {
+    candidateId: "bpe-mlp-context4", kind: "mlp", contextLength: 4,
+    model: subwordModel, calibrationByLanguage: subwordCalibrationByLanguage,
+    calibrationByVariant: subwordCalibrationByVariant
+  },
+  {
+    candidateId: "bpe-transformer-context4", kind: "transformer", contextLength: 4,
+    model: transformerModel, calibrationByLanguage: transformerCalibrationByLanguage,
+    calibrationByVariant: transformerCalibrationByVariant
+  },
+  {
+    candidateId: "bpe-mlp-context8", kind: "mlp", contextLength: 8,
+    model: subwordContext8Model,
+    calibrationByLanguage: subwordContext8Evaluation.calibrationByLanguage,
+    calibrationByVariant: subwordContext8Evaluation.calibrationByVariant
+  },
+  {
+    candidateId: "bpe-transformer-context8", kind: "transformer", contextLength: 8,
+    model: transformerContext8Model,
+    calibrationByLanguage: transformerContext8Evaluation.calibrationByLanguage,
+    calibrationByVariant: transformerContext8Evaluation.calibrationByVariant
+  }
+];
+for (const candidate of candidateDefinitions) {
+  if (Object.keys(candidate.calibrationByLanguage).length !== 30 ||
+      Object.keys(candidate.calibrationByVariant).length !== 97 ||
+      [...Object.values(candidate.calibrationByLanguage), ...Object.values(candidate.calibrationByVariant)].some(metric =>
+        metric.samples <= 0 || !Number.isFinite(metric.crossEntropy) || !Number.isFinite(metric.perplexity) ||
+        !Number.isFinite(metric.nextTokenAccuracy))) {
+    throw new Error(candidate.candidateId + " no completó calibración finita en los 30 idiomas y 97 variantes.");
+  }
+}
+const bpeBaselineCandidate = candidateDefinitions[0];
+const bpeBaselineVariantLoss = bpeBaselineCandidate.calibrationByVariant;
+const bpeBaselineWorstCount = Math.max(1, Math.ceil(Object.keys(bpeBaselineVariantLoss).length * 0.1));
+const bpeBaselineWorstDecile = Object.values(bpeBaselineVariantLoss)
+  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, bpeBaselineWorstCount)
+  .reduce((sum, value) => sum + value, 0) / bpeBaselineWorstCount;
+const bpeCandidateResults = candidateDefinitions.map(candidate => {
+  const languageMacro = subwordMacro(candidate.calibrationByLanguage);
+  const variantMacro = subwordMacro(candidate.calibrationByVariant);
+  const deltas = Object.entries(candidate.calibrationByVariant).map(([variant, metric]) =>
+    metric.crossEntropy - bpeBaselineVariantLoss[variant].crossEntropy);
+  const regressions = deltas.filter(delta => delta > 0.02);
+  const worstDecile = Object.values(candidate.calibrationByVariant)
+    .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, bpeBaselineWorstCount)
+    .reduce((sum, value) => sum + value, 0) / bpeBaselineWorstCount;
+  const regressionRate = regressions.length / Math.max(1, deltas.length);
+  const maxRegression = Math.max(0, ...deltas);
+  const robustEligible = candidate.candidateId === bpeBaselineCandidate.candidateId ||
+    (regressionRate <= 0.2 && maxRegression <= 0.25 && worstDecile <= bpeBaselineWorstDecile + 0.1);
+  return {
+    candidateId: candidate.candidateId,
+    kind: candidate.kind,
+    contextLength: candidate.contextLength,
+    calibrationScore: (languageMacro.meanCrossEntropy + variantMacro.meanCrossEntropy) / 2,
+    macroByLanguage: languageMacro,
+    macroByVariant: variantMacro,
+    variantRegressionCountVsBaseline: regressions.length,
+    variantRegressionRateVsBaseline: regressionRate,
+    maxVariantRegressionVsBaseline: maxRegression,
+    worstDecileCrossEntropy: worstDecile,
+    baselineWorstDecileCrossEntropy: bpeBaselineWorstDecile,
+    robustEligible
+  };
+});
+const commonSampleModels = candidateDefinitions.map(item => item.model);
+const referenceSamples = commonSampleModels[0].training;
+const sameSampleBudgetVerified = commonSampleModels.every(model =>
+  model.training.samples === referenceSamples.samples &&
+  JSON.stringify(model.training.samplesBySource) === JSON.stringify(referenceSamples.samplesBySource) &&
+  JSON.stringify(model.training.samplesByLocale) === JSON.stringify(referenceSamples.samplesByLocale) &&
+  JSON.stringify(model.training.samplesByLocaleAndSource) === JSON.stringify(referenceSamples.samplesByLocaleAndSource) &&
+  JSON.stringify(model.training.samplesByLanguage) === JSON.stringify(referenceSamples.samplesByLanguage)
+);
+const balancedBaseLanguageTraining = Object.keys(referenceSamples.samplesByLanguage ?? {}).length === 30 &&
+  new Set(Object.values(referenceSamples.samplesByLanguage ?? {})).size === 1 &&
+  Object.values(referenceSamples.samplesByLanguage ?? {}).every(count => Number.isSafeInteger(count) && count > 0) &&
+  commonSampleModels.every(model => JSON.stringify(model.training.samplesByLanguage) ===
+    JSON.stringify(referenceSamples.samplesByLanguage));
+const completeLocaleTrainingCoverage = commonSampleModels.every(model =>
+  Object.keys(model.training.samplesByLocale).length === 97 &&
+  Object.values(model.training.samplesByLocale).every(count => count > 0) &&
+  model.training.languages.length === 30 &&
+  model.training.variants.length === 97
+);
+const selectedBpeCandidateResult = bpeCandidateResults
+  .filter(item => item.robustEligible)
+  .sort((left, right) =>
+    left.calibrationScore - right.calibrationScore ||
+    left.macroByLanguage.meanUnknownTargetRate - right.macroByLanguage.meanUnknownTargetRate ||
+    right.macroByLanguage.meanNextTokenAccuracy - left.macroByLanguage.meanNextTokenAccuracy ||
+    left.candidateId.localeCompare(right.candidateId)
+  )[0];
+if (!selectedBpeCandidateResult) throw new Error("No hay un candidato BPE que supere el gate robusto.");
+const selectedBpeCandidateId = selectedBpeCandidateResult.candidateId;
 const subwordCandidateSelection = {
-  objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 variants, with a per-variant regression gate against BPE-MLP; held-out test is never used for selection",
-  commonTrainingSamples: subwordModel.training.samples,
-  commonSourceSamples: subwordModel.training.samplesBySource,
-  commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
-  sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
-    JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
-    JSON.stringify(subwordModel.training.samplesByLocale) === JSON.stringify(transformerModel.training.samplesByLocale) &&
-    JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
-  completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
-    Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
-    Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
-    Object.values(transformerModel.training.samplesByLocale).every(count => count > 0),
+  objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 exact variants among BPE-MLP/Transformer candidates at context lengths 4 and 8; candidate must pass a per-variant regression gate against BPE-MLP context 4; held-out test is never used for selection",
+  commonTrainingSamples: referenceSamples.samples,
+  commonSourceSamples: referenceSamples.samplesBySource,
+  commonLocaleSourceSamples: referenceSamples.samplesByLocaleAndSource,
+  samplesByBaseLanguage: referenceSamples.samplesByLanguage,
+  equalSamplesPerBaseLanguage: balancedBaseLanguageTraining,
+  sameSampleBudgetVerified,
+  completeLocaleTrainingCoverage,
+  gates: {
+    maxAllowedVariantRegressionRate: 0.2,
+    maxAllowedSingleVariantRegression: 0.25,
+    maxAllowedWorstDecileRegression: 0.1
+  },
   bpeMlp: {
-    calibrationScore: mlpCalibrationScore,
+    candidateId: "bpe-mlp-context4",
+    calibrationScore: bpeCandidateResults.find(item => item.candidateId === "bpe-mlp-context4").calibrationScore,
     macroByLanguage: subwordMlpMacroCalibrationByLanguage,
     macroByVariant: subwordMlpMacroCalibrationByVariant
   },
   transformer: {
-    calibrationScore: transformerCalibrationScore,
+    candidateId: "bpe-transformer-context4",
+    calibrationScore: bpeCandidateResults.find(item => item.candidateId === "bpe-transformer-context4").calibrationScore,
     macroByLanguage: transformerMacroCalibrationByLanguage,
-    macroByVariant: transformerMacroCalibrationByVariant,
-    variantRegressionCount: transformerRegressions.length,
-    variantRegressionRate: transformerRegressionRate,
-    maxVariantRegression: transformerMaxRegression,
-    worstDecileCrossEntropy: transformerWorstDecile,
-    baselineWorstDecileCrossEntropy: mlpWorstDecile,
-    robustEligible: transformerRobustEligible
+    macroByVariant: transformerMacroCalibrationByVariant
   },
+  bpeMlpContext8: {
+    candidateId: "bpe-mlp-context8",
+    calibrationScore: bpeCandidateResults.find(item => item.candidateId === "bpe-mlp-context8").calibrationScore,
+    macroByLanguage: subwordMlpContext8MacroCalibrationByLanguage,
+    macroByVariant: subwordMlpContext8MacroCalibrationByVariant
+  },
+  transformerContext8: {
+    candidateId: "bpe-transformer-context8",
+    calibrationScore: bpeCandidateResults.find(item => item.candidateId === "bpe-transformer-context8").calibrationScore,
+    macroByLanguage: transformerContext8MacroCalibrationByLanguage,
+    macroByVariant: transformerContext8MacroCalibrationByVariant
+  },
+  candidates: bpeCandidateResults,
   selectedCandidateId: selectedBpeCandidateId,
+  selectedCandidateCalibrationScore: selectedBpeCandidateResult.calibrationScore,
   selectedForProduction: false
 };
-if (!subwordCandidateSelection.sameSampleBudgetVerified ||
-    !subwordCandidateSelection.completeLocaleTrainingCoverage ||
-    Object.keys(subwordCalibrationByLanguage).length !== 30 ||
-    Object.keys(subwordCalibrationByVariant).length !== 97 ||
-    Object.keys(transformerCalibrationByLanguage).length !== 30 ||
-    Object.keys(transformerCalibrationByVariant).length !== 97) {
-  throw new Error("La comparación BPE-MLP/Transformer requiere muestras comunes y calibración completa en 30 idiomas y 97 variantes.");
+if (!sameSampleBudgetVerified || !balancedBaseLanguageTraining || !completeLocaleTrainingCoverage ||
+    bpeCandidateResults.length !== 4 ||
+    bpeCandidateResults.some(item =>
+      !Number.isFinite(item.calibrationScore) ||
+      !Number.isFinite(item.variantRegressionRateVsBaseline) ||
+      !Number.isFinite(item.maxVariantRegressionVsBaseline)
+    )) {
+  throw new Error("La comparación 4/8 de BPE-MLP y Transformer requiere muestras comunes y cobertura de calibración 30/97.");
 }
-const selectedBpeCheckpoint = selectedBpeCandidateId === "bpe-transformer"
-  ? serializeNeuralSubwordTransformer(transformerModel)
-  : serializeNeuralSubwordLanguageModel(subwordModel);
+const selectedCandidateModel = candidateDefinitions.find(item => item.candidateId === selectedBpeCandidateId);
+const selectedBpeCheckpoint = selectedCandidateModel.kind === "transformer"
+  ? serializeNeuralSubwordTransformer(selectedCandidateModel.model)
+  : serializeNeuralSubwordLanguageModel(selectedCandidateModel.model);
 
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -507,6 +774,9 @@ const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
+if (wikisourceDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
+  throw new Error("Las obras Wikisource revisadas fueron admitidas pero no aportaron muestras al entrenamiento del LM.");
+}
 if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
   throw new Error("Wikisource fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
@@ -553,6 +823,11 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
+const externalTrainingSourceIds = [...new Set([
+  ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+  ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []),
+  ...externalDocuments.map(item => item.sourceId)
+])].sort();
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
@@ -566,15 +841,25 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  wikisourceTrainingDocuments: wikisourceMetadata?.acceptedWorks ?? 0,
+  wikisourceTrainingSegments: wikisourceDocuments.length,
+  wikisourceLanguageCount: wikisourceMetadata?.representedBaseLanguageCount ?? 0,
+  wikisourceDatasetVersion: wikisourceMetadata?.datasetVersion ?? null,
+  wikisourceLicenseCounts: wikisourceMetadata?.licenseCounts ?? {},
+  wikisourcePreparedSha256: wikisourceMetadata?.preparedSha256 ?? null,
+  wikisourceExactTags: wikisourceMetadata?.representedExactTags ?? [],
+  wikisourceSegmenting: wikisourceMetadata ? { maxCodePointsPerSegment: wikisourceMetadata.maxCodePointsPerSegment, maxSegmentsPerWork: wikisourceMetadata.maxSegmentsPerWork } : null,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  externalSources: externalTrainingSourceIds,
+  externalSourceCount: externalTrainingSourceIds.length,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
   tokenizerVersion: subwordTokenizer.version,
   subwordNeuralModel: subwordTrainingEvidence,
   subwordTransformer: transformerTrainingEvidence,
+  subwordContext8NeuralModel: subwordContext8TrainingEvidence,
+  subwordContext8Transformer: transformerContext8TrainingEvidence,
   subwordCandidateSelection,
   subwordTokenizer: {
     format: subwordTokenizer.format,
@@ -603,6 +888,7 @@ const report = {
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,
+  trainingSamplesByLanguage: model.training.samplesByLanguage,
   samplingStrategy: model.training.samplingStrategy,
   epochs: model.training.epochs,
   lossByEpoch: model.training.lossByEpoch,

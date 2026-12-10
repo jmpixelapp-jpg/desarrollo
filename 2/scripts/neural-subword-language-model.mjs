@@ -1,3 +1,4 @@
+import { selectBalancedBaseLanguageSamples, summarizeBalancedSamplesByLanguage } from "./balanced-neural-sampling.mjs";
 import {
   encodeMultilingualSubwordText,
   decodeMultilingualSubwordTokens
@@ -74,22 +75,12 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
     localeSamples.set(locale, interleaved);
   }
-  const locales = [...localeSamples.keys()].sort();
-  const quota = Math.min(perLocaleLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, locales.length))));
-  const selected = [];
-  for (let cursor = 0; selected.length < maxSamples; cursor += 1) {
-    let added = false;
-    for (const locale of locales) {
-      if (cursor >= quota) continue;
-      const sample = localeSamples.get(locale)[cursor];
-      if (!sample) continue;
-      selected.push(sample);
-      added = true;
-      if (selected.length >= maxSamples) break;
-    }
-    if (!added) break;
-  }
-  return selected;
+  // Apply an equal total sample budget per base language, then round-robin
+  // its exact variant tags. Per-locale source queues remain interleaved above.
+  return selectBalancedBaseLanguageSamples(localeSamples, {
+    maxSamples,
+    perLocaleSampleLimit: perLocaleLimit
+  });
 }
 function forward(model, context) {
   const features = new Float64Array(model.contextLength * model.embeddingSize);
@@ -229,11 +220,12 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.locale, (counts.get(sample.locale) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLanguage = summarizeBalancedSamplesByLanguage(samples, sample => sample.locale);
   model.training.samplesByLocaleAndSource = Object.fromEntries([...samples.reduce((counts, sample) => {
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-v1";
+  model.training.samplingStrategy = "equal-base-language-then-round-robin-exact-locale-and-source-tokenized-bpe-v2";
   return model;
 }
 export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {
@@ -528,11 +520,12 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.locale, (counts.get(sample.locale) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLanguage = summarizeBalancedSamplesByLanguage(samples, sample => sample.locale);
   model.training.samplesByLocaleAndSource = Object.fromEntries([...samples.reduce((counts, sample) => {
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-transformer-v1";
+  model.training.samplingStrategy = "equal-base-language-then-round-robin-exact-locale-and-source-tokenized-bpe-transformer-v2";
   return model;
 }
 export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, options = {}) {

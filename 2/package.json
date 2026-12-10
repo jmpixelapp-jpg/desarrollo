@@ -78,7 +78,9 @@
     "audit:neural-baseline": "node scripts/audit-neural-baseline-report.mjs",
     "validate:neural-feed": "node scripts/validate-neural-training-feed.mjs",
     "report:neural-training-gaps": "node scripts/report-neural-training-gaps.mjs",
-    "audit:neural-run-evidence": "node scripts/audit-neural-run-evidence.mjs"
+    "audit:neural-run-evidence": "node scripts/audit-neural-run-evidence.mjs",
+    "train:neural:tatoeba-cc0": "node scripts/train-authorized-external-neural.mjs",
+    "train:neural:authorized-external": "node scripts/train-authorized-external-neural.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

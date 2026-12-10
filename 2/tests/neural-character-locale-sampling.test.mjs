@@ -34,6 +34,7 @@ test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global
   assert.equal(counts.length, 10);
   assert.deepEqual(counts, Array(10).fill(12));
   assert.equal(model.training.samples, 120);
-  assert.equal(model.training.samplingStrategy, "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2");
+  assert.equal(model.training.samplingStrategy, "equal-base-language-then-round-robin-exact-locale-and-source-v3");
+  assert.deepEqual(Object.values(model.training.samplesByLanguage), Array(10).fill(12));
   assert.equal(model.training.perLocaleSampleLimit, 12);
 });

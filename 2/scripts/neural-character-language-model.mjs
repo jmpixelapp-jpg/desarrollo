@@ -1,3 +1,4 @@
+import { selectBalancedBaseLanguageSamples, summarizeBalancedSamplesByLanguage } from "./balanced-neural-sampling.mjs";
 const BOS = 0;
 const UNK = 1;
 const EOS = 2;
@@ -119,25 +120,12 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
     localeSamples.set(locale, interleaved);
   }
-  const locales = [...localeSamples.keys()].sort();
-  // Apply a per-locale ceiling even when the global budget is not exhausted.
-  // Otherwise a large corpus silently reintroduces language/variant dominance.
-  const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
-  const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
-  const selected = [];
-  for (let cursor = 0; selected.length < limit; cursor += 1) {
-    let added = false;
-    for (const locale of locales) {
-      if (cursor >= localeQuota) continue;
-      const sample = localeSamples.get(locale)[cursor];
-      if (!sample) continue;
-      selected.push(sample);
-      added = true;
-      if (selected.length >= limit) break;
-    }
-    if (!added) break;
-  }
-  return selected;
+  // Equalize total sample exposure across base languages first; exact tags
+  // then share each language budget round-robin without duplicating windows.
+  return selectBalancedBaseLanguageSamples(localeSamples, {
+    maxSamples: limit,
+    perLocaleSampleLimit
+  });
 }
 
 /** Public shared vocabulary builder used by both the reference LM and the tiny Transformer. */
@@ -316,6 +304,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLanguage = summarizeBalancedSamplesByLanguage(samples, sample => sample[2]);
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample[3], (counts.get(sample[3]) ?? 0) + 1);
     return counts;
@@ -325,7 +314,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     counts.set(key, (counts.get(key) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2";
+  model.training.samplingStrategy = "equal-base-language-then-round-robin-exact-locale-and-source-v3";
   model.training.perLocaleSampleLimit = config.perLocaleSampleLimit;
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
   return model;

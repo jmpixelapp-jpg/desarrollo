@@ -153,3 +153,61 @@ test("balanced tokenizer sampling interleaves original and licensed external sou
       "project-original", "tatoeba-cc0", "wikimedia-wikisource"]
   );
 });
+
+
+test("DATA-30 balances tokenizer selection across all 30 base languages and 97 exact variants", () => {
+  const documents = [];
+  const languages = Array.from({ length: 30 }, (_, index) => "l" + String(index).padStart(2, "0"));
+  const variantsByLanguage = new Map(languages.map((language, index) => [
+    language,
+    Array.from({ length: index < 7 ? 4 : 3 }, (_, variantIndex) =>
+      language + "-" + String.fromCharCode(97 + variantIndex))
+  ]));
+  assert.equal([...variantsByLanguage.values()].flat().length, 97);
+
+  for (const language of languages) {
+    const variants = variantsByLanguage.get(language);
+    for (const variant of variants) {
+      // Deliberately skew source volume: one source contributes most records.
+      for (let index = 0; index < 50; index += 1) {
+        documents.push({
+          text: language + " " + variant + " dominant " + index,
+          language, variant, sourceId: "large-source"
+        });
+      }
+      for (let index = 0; index < 10; index += 1) {
+        documents.push({
+          text: language + " " + variant + " small " + index,
+          language, variant, sourceId: "small-source"
+        });
+      }
+    }
+  }
+
+  const selected = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 60 });
+  const byLanguage = new Map();
+  const byVariant = new Map();
+  const byLocaleAndSource = new Map();
+  for (const item of selected) {
+    byLanguage.set(item.language, (byLanguage.get(item.language) ?? 0) + 1);
+    byVariant.set(item.variant, (byVariant.get(item.variant) ?? 0) + 1);
+    const key = item.variant + "|" + item.sourceId;
+    byLocaleAndSource.set(key, (byLocaleAndSource.get(key) ?? 0) + 1);
+  }
+
+  assert.equal(selected.length, 30 * 60);
+  assert.equal(byLanguage.size, 30);
+  assert.equal(byVariant.size, 97);
+  assert.ok([...byLanguage.values()].every(count => count === 60));
+  for (const variants of variantsByLanguage.values()) {
+    const expectedPerVariant = 60 / variants.length;
+    assert.ok(variants.every(variant => byVariant.get(variant) === expectedPerVariant));
+  }
+  assert.ok([...byLocaleAndSource.values()].every(count => count > 0));
+  assert.deepEqual(
+    selected.map(item => item.language + "|" + item.variant + "|" + item.sourceId),
+    selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 60 })
+      .map(item => item.language + "|" + item.variant + "|" + item.sourceId),
+    "La selección debe ser determinista para una misma entrada."
+  );
+});

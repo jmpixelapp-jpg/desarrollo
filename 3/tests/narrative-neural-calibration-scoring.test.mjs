@@ -204,6 +204,29 @@ test("does not trade broad recovery across five weak heads for a causal-only gai
   assert.ok(compareNarrativeNeuralCalibrationScores(broad, causalOnly) > 0);
 });
 
+test("discounts sparse rare-head recall with a Wilson confidence bound", () => {
+  const sparse = metrics(Array(8).fill(0.5), 0.5);
+  sparse.byTask.causal.examples = 100;
+  sparse.byTask.causal.byLabel["signal-present"].support = 7;
+  sparse.byTask.causal.byLabel["signal-present"].recall = 0.25;
+
+  const supported = metrics(Array(8).fill(0.5), 0.5);
+  supported.byTask.causal.examples = 100;
+  supported.byTask.causal.byLabel["signal-present"].support = 20;
+  supported.byTask.causal.byLabel["signal-present"].recall = 0.25;
+
+  const sparseScore = scoreNarrativeNeuralCalibration(sparse);
+  const supportedScore = scoreNarrativeNeuralCalibration(supported);
+  assert.equal(sparseScore.taskPositiveRecall.causal, supportedScore.taskPositiveRecall.causal);
+  assert.ok(
+    supportedScore.taskPositiveRecallLowerBound.causal >
+      sparseScore.taskPositiveRecallLowerBound.causal
+  );
+  assert.ok(sparseScore.minimumRareTaskPositiveRecallLowerBound < 0.25);
+  assert.ok(supportedScore.minimumRareTaskPositiveRecallLowerBound >
+    sparseScore.minimumRareTaskPositiveRecallLowerBound);
+});
+
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {
   const missing = metrics(Array(8).fill(0.5));
   delete missing.byTask.character;

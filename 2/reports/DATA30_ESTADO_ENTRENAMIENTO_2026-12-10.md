@@ -249,3 +249,12 @@ El informe del entrenamiento ahora publica `targetUtf8Bytes` y `bitsPerByte` glo
 **Prueba añadida:** un fixture japonés de cinco puntos de código debe producir seis objetivos (cinco caracteres + EOS) y exactamente 15 bytes UTF-8 en el denominador. Se verifica además la fórmula numérica y que el resultado sea finito.
 
 **Estado:** código y prueba añadidos; validación CI pendiente. No se declara mejora de calidad ni de entrenamiento hasta que el workflow compile y ejecute la suite. La métrica nueva es diagnóstica/comparativa; no cambia el optimizador, los datos, los splits ni la selección del checkpoint.
+
+
+## Validación CI y ampliación de macro-métricas — 2026-12-10
+
+El PR [#675](https://github.com/jmpixelapp-jpg/desarrollo/pull/675) se integró en `main` mediante squash (commit `d78833d60c37bfbd4b68bc4792cb63a3999dd012`). Los cuatro workflows asociados terminaron en `success`, incluidos la suite de Área 2, el smoke autoregresivo y las integraciones. La métrica global `bitsPerByte` y los campos por idioma/variante quedan integrados; la validación japonesa confirma el denominador UTF-8 real.
+
+La siguiente mejora añade `meanBitsPerByte` a las macro-métricas con ponderación igual por grupo lingüístico y cuenta explícita de grupos con bytes evaluables. Así se evita que los idiomas con más bytes de test dominen el promedio macro. Los grupos sin bytes evaluables se excluyen solo de esta macro-métrica y se contabilizan por separado. Se añade una prueba con dos grupos válidos y uno sin denominador.
+
+**Límite:** la macro de bits por byte mejora el diagnóstico y la comparación de tokenizadores; no modifica entrenamiento, no demuestra mejora de calidad y no convierte cobertura de tags en corpus regional independiente. Common Voice v27 permanece sin adquisición: su importador actual requiere `MDC_API_KEY`, por lo que no se ejecuta bajo el requisito del proyecto de no depender de secretos/API keys.

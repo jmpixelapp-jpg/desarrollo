@@ -62,6 +62,21 @@ test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   ),/Peso de clase ausente/u);
 });
 
+test("undoes locale-specific class-prior distortion during inference and calibration",()=>{
+  const labels=["signal-absent","signal-present"];
+  const classWeights={"event:signal-absent":1,"event:signal-present":1};
+  const localeWeights={
+    "event:signal-absent:en/en-US":0.5,
+    "event:signal-present:en/en-US":2
+  };
+  const weighted=correctClassWeightedProbabilities(labels,[0,0],"event",classWeights,localeWeights,"en/en-US");
+  assert.ok(Math.abs(weighted[0]-0.8)<1e-12);
+  assert.ok(Math.abs(weighted[1]-0.2)<1e-12);
+  const noLocale=correctClassWeightedProbabilities(labels,[0,0],"event",classWeights,localeWeights);
+  assert.ok(Math.abs(noLocale[0]-0.5)<1e-12);
+  assert.ok(Math.abs(noLocale[1]-0.5)<1e-12);
+});
+
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[

@@ -726,15 +726,27 @@ test("keeps the complete current passage when it fits and fills only the remaini
 });
 
 
-test("reweights persistently difficult examples with bounded per-task loss EMA",()=>{
-  const model=NarrativeNeuralSequenceEngine.train(train,{
+test("reweights persistently difficult examples within each task and class without dropping samples",()=>{
+  const balanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:5},(_,index)=>({
+      ...example(task+"-absent-"+index,task,"signal-absent"),
+      text:index===0?"rarely observed counterexample with unusual lexical structure": "ordinary recurring narrative passage with stable vocabulary "+index
+    })),
+    ...Array.from({length:5},(_,index)=>({
+      ...example(task+"-present-"+index,task,"signal-present"),
+      text:index===0?"unexpected difficult positive example with a different narrative construction": "ordinary recurring positive narrative passage with stable vocabulary "+index
+    }))
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train(balanced,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:4,seed:44117
   });
   const mining=model.exportArtifact().training.hardExampleMining;
   assert.equal(mining.enabled,true);
   assert.equal(mining.strategy,"bounded-per-task-class-loss-ema-v2");
-  assert.ok(mining.reweightedExamples>=0&&mining.reweightedExamples<=train.length);
+  assert.ok(mining.reweightedExamples>0&&mining.reweightedExamples<=balanced.length);
   assert.ok(mining.minimumWeight>=0.75&&mining.minimumWeight<=1.5);
   assert.ok(mining.maximumWeight>=0.75&&mining.maximumWeight<=1.5);
   assert.ok(mining.meanWeight>=0.75&&mining.meanWeight<=1.5);
+  assert.equal(model.exportArtifact().training.examplesSeen,balanced.length,
+    "hard-example mining must keep every original sample in every epoch");
 });

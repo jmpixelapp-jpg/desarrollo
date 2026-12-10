@@ -401,6 +401,40 @@ function workHash(workId: string): string {
   return createHash("sha256").update("comprension30-sequence-work\\0" + workId, "utf8").digest("hex");
 }
 
+/**
+ * Keeps story continuity context within the inference input budget.
+ * Preserve the current evidence and the most recent prior material first;
+ * older context is dropped from the left, never by truncating the target.
+ */
+function boundedNarrativeContinuityText(priorTexts: readonly string[], currentText: string): string {
+  const availableForPrior = NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS - currentText.length;
+  if (availableForPrior <= 1 || priorTexts.length === 0) return currentText;
+  // Reserve one separator between retained history and the current evidence.
+  const budget = availableForPrior - 1;
+  const retained: string[] = [];
+  let used = 0;
+  for (let index = priorTexts.length - 1; index >= 0; index -= 1) {
+    const separatorCost = retained.length > 0 ? 1 : 0;
+    const available = budget - used - separatorCost;
+    if (available <= 0) break;
+    let prior = priorTexts[index]!;
+    if (prior.length > available) {
+      let start = prior.length - available;
+      // Do not begin the retained suffix in the middle of a UTF-16 surrogate pair.
+      if (start > 0 && start < prior.length &&
+          prior.charCodeAt(start - 1) >= 0xD800 && prior.charCodeAt(start - 1) <= 0xDBFF &&
+          prior.charCodeAt(start) >= 0xDC00 && prior.charCodeAt(start) <= 0xDFFF) {
+        start += 1;
+      }
+      prior = prior.slice(start).trimStart();
+    }
+    if (!prior.trim()) continue;
+    retained.unshift(prior);
+    used += prior.length + separatorCost;
+  }
+  return retained.length > 0 ? [...retained, currentText].join(" ") : currentText;
+}
+
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
   readonly priorTextsById: ReadonlyMap<string, string>;
@@ -458,7 +492,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
     depthCount += 1;
-    textsById.set(example.id, [...context, example.text].join(" "));
+    textsById.set(example.id, boundedNarrativeContinuityText(context.map(chunk => chunk.text), example.text));
   }
   return Object.freeze({
     textsById,

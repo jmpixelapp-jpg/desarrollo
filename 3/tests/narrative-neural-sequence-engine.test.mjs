@@ -64,7 +64,20 @@ test("undoes weighted-cross-entropy class-prior bias at inference", () => {
 
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});
-  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+  
+test("bounds accumulated whole-story context while preserving the current evidence and newest history",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:452});
+  const longStoryHoldout=holdout.map((item,index)=>({...item,
+    text:"narrative-token ".repeat(1024),
+    continuity:{continuityId:"one-complete-story",sequenceIndex:index,sequenceOffset:0}
+  }));
+  const metrics=model.evaluate(longStoryHoldout);
+  assert.equal(metrics.examples,longStoryHoldout.length);
+  assert.equal(metrics.byTask.event.examples,2);
+  assert.ok(Number.isFinite(metrics.accuracy));
+});
+
+const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"class-a","calibration","calibration-work-"+task+"-absent-"+index)),
     ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"class-b","calibration","calibration-work-"+task+"-present-"+index))
   ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));

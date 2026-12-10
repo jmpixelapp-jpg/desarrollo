@@ -103,8 +103,6 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
   }
   const locales = [...buckets.keys()].sort();
-  const availableByLocale = new Map(locales.map(locale => [locale,
-    [...buckets.get(locale).values()].reduce((sum, samples) => sum + samples.length, 0)]));
   // Apply the same hard ceiling to every exact locale even when the raw
   // corpus is smaller than maxSamples. Low-resource locales contribute only
   // what exists; high-resource locales cannot consume their unused budget.

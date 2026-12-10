@@ -760,7 +760,7 @@ test("keeps the complete current passage when it fits and fills only the remaini
 
 test("samples the full prior story in source order when the current passage leaves a short history budget",()=>{
   const tokens=sampleNarrativeContextTokens(
-    "opening clue chapter-two revelation chapter-three consequence ending memory",
+    "opening clue chapter-two revelation chapter-three ending",
     "current scene starts",8,"en"
   );
   assert.equal(tokens.length,8);

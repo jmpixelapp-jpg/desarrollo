@@ -10,6 +10,7 @@ import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neur
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
 import { validateTatoebaCc0TrainingReceipt, validateTatoebaCc0TrainingRows } from "./tatoeba-neural-training-receipt.mjs";
+import { validateWikisourceNeuralTrainingRows, createWikisourceNeuralTrainingSegments } from "./wikisource-neural-training-receipt.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -85,6 +86,8 @@ let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
+const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -114,6 +117,40 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   };
 }
 
+
+let wikisourceDocuments = [];
+let wikisourceMetadata = null;
+if (wikisourcePreparedPath || wikisourceReportPath) {
+  if (!wikisourcePreparedPath || !wikisourceReportPath) {
+    throw new Error("Wikisource requiere el preparado privado y su recibo de adquisición.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikisourceReportPath, root);
+  const preparedText = await readFile(preparedPath, "utf8");
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const rows = parseJsonl(preparedText, "Wikisource revisado preparado");
+  const validated = validateWikisourceNeuralTrainingRows(
+    rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+  );
+  wikisourceDocuments = createWikisourceNeuralTrainingSegments(rows, {
+    maxCodePointsPerSegment: 2048,
+    maxSegmentsPerWork: 4,
+    sampleLimit: 96
+  });
+  if (!wikisourceDocuments.length ||
+      new Set(wikisourceDocuments.map(item => item.language)).size !== 30 ||
+      new Set(wikisourceDocuments.map(item => item.variant)).size < 30) {
+    throw new Error("Wikisource no generó segmentos train para los 30 idiomas base revisados.");
+  }
+  wikisourceMetadata = {
+    ...validated,
+    preparedSha256: sha256(preparedText),
+    trainingSegments: wikisourceDocuments.length,
+    maxCodePointsPerSegment: 2048,
+    maxSegmentsPerWork: 4
+  };
+}
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -134,7 +171,7 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...wikisourceDocuments, ...externalDocuments];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
@@ -283,6 +320,12 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
     transformerGenerationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
     transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
   throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
+}
+for (const [label, candidateModel] of [["BPE-MLP", subwordModel], ["Transformer", transformerModel]]) {
+  if (wikisourceDocuments.length > 0 &&
+      !(candidateModel.training.samplesBySource?.["wikimedia-wikisource"] > 0)) {
+    throw new Error("Las obras Wikisource revisadas no aportaron muestras al candidato " + label + ".");
+  }
 }
 const transformerTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-transformer",
@@ -502,6 +545,9 @@ const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
+if (wikisourceDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
+  throw new Error("Las obras Wikisource revisadas fueron admitidas pero no aportaron muestras al entrenamiento del LM.");
+}
 if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
   throw new Error("Wikisource fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
@@ -548,6 +594,11 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
+const externalTrainingSourceIds = [...new Set([
+  ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+  ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []),
+  ...externalDocuments.map(item => item.sourceId)
+])].sort();
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
@@ -561,9 +612,17 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  wikisourceTrainingDocuments: wikisourceMetadata?.acceptedWorks ?? 0,
+  wikisourceTrainingSegments: wikisourceDocuments.length,
+  wikisourceLanguageCount: wikisourceMetadata?.representedBaseLanguageCount ?? 0,
+  wikisourceDatasetVersion: wikisourceMetadata?.datasetVersion ?? null,
+  wikisourceLicenseCounts: wikisourceMetadata?.licenseCounts ?? {},
+  wikisourcePreparedSha256: wikisourceMetadata?.preparedSha256 ?? null,
+  wikisourceExactTags: wikisourceMetadata?.representedExactTags ?? [],
+  wikisourceSegmenting: wikisourceMetadata ? { maxCodePointsPerSegment: wikisourceMetadata.maxCodePointsPerSegment, maxSegmentsPerWork: wikisourceMetadata.maxSegmentsPerWork } : null,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  externalSources: externalTrainingSourceIds,
+  externalSourceCount: externalTrainingSourceIds.length,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

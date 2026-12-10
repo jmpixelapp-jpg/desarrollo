@@ -121,3 +121,37 @@ Esto orienta el siguiente trabajo hacia más texto train-only autorizado y más 
 ### Experimento siguiente: contexto progresivo
 
 Se cambió el contexto de ambos candidatos de 4 a 8 tokens manteniendo tres épocas, semillas y límites de muestra. La siguiente ejecución comprobará si el contexto adicional mejora la generalización por idioma y variante. El baseline de caracteres queda intacto.
+
+
+## Entrenamiento real con corpus externos autorizados
+
+La ejecución [48462535638](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48462535638) completó correctamente el gate de derechos, adquisición, preparación privada, entrenamiento y limpieza de artefactos.
+
+### Datos admitidos en esa ejecución
+
+| Procedencia | Documentos/frases | Uso |
+|---|---:|---|
+| DATA-30 original train | 457 | Train |
+| Tatoeba CC0-1.0 fijado 2026-12-08 | 86.954 | Train |
+| Wikisource, obras PD/CC0 revisadas por obra | 1.436 documentos únicos / 2.465 ejemplos | Train |
+| Total documentos de entrenamiento | 88.847 | Train-only externo + original |
+
+Tatoeba aportó 20 idiomas base y Wikisource cubrió obras de los 30 idiomas base. El pipeline registró licencia, versión, hashes y procedencia; los textos y checkpoints privados se eliminaron al terminar. La ejecución del modelo de caracteres confirmó 10.023 muestras con esta distribución: 7.795 DATA-30 original, 659 Tatoeba y 1.569 Wikisource.
+
+### El candidato BPE sí recibió corpus externos
+
+El muestreo equilibrado por idioma, variante y fuente produjo 2.364 muestras BPE:
+- 1.440 de DATA-30 original;
+- 335 de Tatoeba CC0;
+- 589 de Wikisource revisado.
+
+Por tanto, las fuentes externas no quedaron solo descargadas: sus ejemplos participaron efectivamente en la actualización de pesos del candidato BPE.
+
+| BPE-MLP | Cross-entropy test | Perplejidad test | Exactitud siguiente token |
+|---|---:|---:|---:|
+| DATA-77-only, 1 época | 7,3513 | 1.558,20 | 3,55 % |
+| DATA-77 + Tatoeba + Wikisource, 1 época | 7,2576 | 1.418,91 | 4,18 % |
+
+Con el mismo límite de 2.364 muestras, la incorporación de las fuentes externas redujo la cross-entropy un 1,27 %, la perplejidad un 8,94 % y elevó la exactitud de siguiente token 0,63 puntos porcentuales. Es una mejora experimental medible en el candidato BPE, pero pequeña: no basta para considerarlo ganador ni para sustituir el baseline.
+
+La ejecución externa se realizó con la configuración de una época. La siguiente ejecución con tres épocas y contexto de ocho tokens debe volver a medir estos resultados y demostrar que Tatoeba/Wikisource siguen aportando muestras por fuente. No se deben mezclar estos resultados con la ejecución DATA-77-only de tres épocas.

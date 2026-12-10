@@ -68,6 +68,19 @@ test("uses balanced accuracy, macro-F1, macro accuracy and micro accuracy as det
   assert.ok(compareNarrativeNeuralCalibrationScores(microHigher, highBalanced) > 0);
 });
 
+test("uses rare-head positive precision as a tie-breaker after protecting rare-head recall", () => {
+  const lowPrecision = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.7), 0.7, Array(8).fill(0.6), Array(8).fill(0.25)
+  ));
+  const higherPrecision = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.65), 0.65, Array(8).fill(0.6), Array(8).fill(0.45)
+  ));
+  assert.equal(lowPrecision.minimumRareTaskPositiveRecall, higherPrecision.minimumRareTaskPositiveRecall);
+  assert.equal(lowPrecision.macroRareTaskPositiveRecall, higherPrecision.macroRareTaskPositiveRecall);
+  assert.ok(higherPrecision.macroRareTaskPositivePrecision > lowPrecision.macroRareTaskPositivePrecision);
+  assert.ok(compareNarrativeNeuralCalibrationScores(higherPrecision, lowPrecision) > 0);
+});
+
 test("uses the harmonic mean for balanced F1 while rare-head recall stays equal", () => {
   const higherPrecision = scoreNarrativeNeuralCalibration(metrics(
     Array(8).fill(0.85), 0.85, Array(8).fill(0.54), Array(8).fill(0.35)

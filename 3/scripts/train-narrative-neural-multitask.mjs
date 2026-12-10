@@ -192,11 +192,17 @@ const maxTotalEpochsAtFullContext=Math.floor(
 const epochsPerCandidate=Math.max(1,Math.floor(maxTotalEpochsAtFullContext/candidateClassLossProfiles.length));
 const candidateEpochs=candidateClassLossProfiles.map(()=>epochsPerCandidate);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
+// The selected checkpoint is trained once more after the calibration sweep.
+// Reserve its epochs in the same operation budget; candidate-only accounting
+// silently overshoots the cap by one full training run.
+const selectedModelEpochs=epochsPerCandidate;
+const budgetedEpochs=[...candidateEpochs,selectedModelEpochs];
+const totalBudgetedEpochs=budgetedEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
   tokenSize:24,
   hiddenSize:16,
-  candidateEpochs,
+  candidateEpochs:budgetedEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
   targetMaxTokens:96,
   minimumMaxTokens:32
@@ -460,7 +466,15 @@ const report={
   weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,
   augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
+  trainingComputeBudget:(()=>{
+    const selectedModelOperations=trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs;
+    const hyperparameterSelectionOperations=trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs;
+    const totalOperations=selectedModelOperations+hyperparameterSelectionOperations;
+    if(!Number.isSafeInteger(totalOperations)||totalOperations>NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS){
+      throw new Error("La selección más el reentrenamiento final exceden el presupuesto neuronal declarado.");
+    }
+    return {maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations,hyperparameterSelectionOperations,totalOperations,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,selectedModelEpochs,budgetedEpochs,totalBudgetedEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-while-budgeting-candidate-sweep-and-final-refit"};
+  })(),
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,

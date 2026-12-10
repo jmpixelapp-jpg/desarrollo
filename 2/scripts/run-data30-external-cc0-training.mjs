@@ -89,8 +89,7 @@ export async function main(argv = process.argv.slice(2)) {
       acquisition: plan.acquisition.args, training: plan.training.args,
       preparedPath: plan.preparedPath, reportPath: plan.reportPath,
       artifactDirectory: plan.artifactDirectory, requiresSecrets: false
-    }, null, 2) + "
-");
+    }, null, 2) + "\n");
     return 0;
   }
   await mkdir(privateRoot, { recursive: true, mode: 0o700 });
@@ -112,14 +111,12 @@ export async function main(argv = process.argv.slice(2)) {
     privateArtifacts: plan.artifactDirectory,
     requiresSecrets: false,
     note: "El entrenador valida el hash y el número de registros fijados; si la exportación oficial cambió, se detiene sin aceptar datos distintos."
-  }, null, 2) + "
-");
+  }, null, 2) + "\n");
   return 0;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().then(code => { process.exitCode = code; }).catch(error => {
-    process.stderr.write(String(error?.stack ?? error) + "
-");
+    process.stderr.write(String(error?.stack ?? error) + "\n");
     process.exitCode = 1;
   });
 }

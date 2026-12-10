@@ -734,3 +734,19 @@ test("interleaves every task/class stratum and applies bounded hard-example rewe
     allowSyntheticTestData:true,hardExampleMiningRate:1.01
   }),/hardExampleMiningRate/u);
 });
+
+
+test("supports a deterministic global-shuffle control for sampler/mining ablations",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:60313,
+    hardExampleMiningRate:0,samplingStrategy:"global-shuffle"
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.samplingStrategy,"global-shuffle");
+  assert.equal(report.hardExampleMiningRate,0);
+  assert.equal(report.hardExampleMiningReweightedExamples,0);
+  assert.equal(report.meanHardExampleWeight,1);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,samplingStrategy:"unknown"
+  }),/samplingStrategy no admitida/u);
+});

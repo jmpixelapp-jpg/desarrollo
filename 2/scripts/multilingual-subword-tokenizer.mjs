@@ -7,6 +7,50 @@ function hex(value) { return Array.from(value).map(char => char.codePointAt(0).t
 function pairKey(left, right) { return left + "\u0001" + right; }
 function invariant(condition, message) { if (!condition) throw new TypeError(message); }
 
+
+/**
+ * Select a deterministic, language-balanced tokenizer training sample.
+ * Each base language receives the same maximum budget; exact variants are
+ * visited round-robin so a language with many locale tags cannot dominate.
+ */
+export function selectBalancedTokenizerDocuments(documents, options = {}) {
+  invariant(Array.isArray(documents), "Se requiere una lista de documentos.");
+  const maxPerLanguage = options.maxPerLanguage ?? 48;
+  invariant(Number.isSafeInteger(maxPerLanguage) && maxPerLanguage > 0 && maxPerLanguage <= 4096,
+    "maxPerLanguage debe estar entre 1 y 4096.");
+  const byLanguage = new Map();
+  for (const document of documents) {
+    invariant(document && typeof document.text === "string" &&
+      typeof document.language === "string" && typeof document.variant === "string",
+    "Cada documento debe incluir texto, idioma base y variante.");
+    if (!byLanguage.has(document.language)) byLanguage.set(document.language, new Map());
+    const variants = byLanguage.get(document.language);
+    if (!variants.has(document.variant)) variants.set(document.variant, []);
+    variants.get(document.variant).push(document);
+  }
+  const selected = [];
+  for (const language of [...byLanguage.keys()].sort()) {
+    const variants = [...byLanguage.get(language).entries()]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([, rows]) => rows);
+    const cursors = variants.map(() => 0);
+    let remaining = Math.min(maxPerLanguage, variants.reduce((sum, rows) => sum + rows.length, 0));
+    while (remaining > 0) {
+      let progressed = false;
+      for (let index = 0; index < variants.length && remaining > 0; index += 1) {
+        const cursor = cursors[index];
+        if (cursor >= variants[index].length) continue;
+        selected.push(variants[index][cursor]);
+        cursors[index] += 1;
+        remaining -= 1;
+        progressed = true;
+      }
+      if (!progressed) break;
+    }
+  }
+  return selected;
+}
+
 function byteSymbols(value) {
   return [...new TextEncoder().encode(value)].map(byte => "b:" + byte.toString(16).padStart(2, "0"));
 }

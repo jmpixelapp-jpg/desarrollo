@@ -145,8 +145,8 @@ export function buildNarrativeExternalExamplesFromReviewedFragments(records,mani
     schemaVersion:"comprension30-data30-reviewed-fragments-report-1.0.0",datasetId:manifest.datasetId,
     datasetVersion:manifest.datasetVersion,sourceRecords:records.length,works:works.size,examples:examples.length,
     tasks:taskCounts,labels,languages,variants,sources,annotationQuality:"project-generated-weak-cue-labels-not-human-gold",
-    privacy:{rawTextInReport:false,humanReview:"per-work-attested",automatedScreen:"email-and-direct-phone-pattern-screen-v1"},
-    limitations:["Etiquetas débiles deterministas; no gold humano.","Separación de train/calibration/test por obra.","Las atestaciones humanas se validan estructuralmente, no se autentica al revisor."]
+    privacy:{rawTextInReport:false,rightsReview:"per-work-attested-human-or-assistant-ai",automatedScreen:"email-and-direct-phone-pattern-screen-v1"},
+    limitations:["Etiquetas débiles deterministas; no gold humano.","Separación de train/calibration/test por obra.","Las revisiones humanas o asistidas por IA se validan estructuralmente; no se autentica al revisor ni se certifica jurídicamente."]
   })});
 }
 function within(root,candidate){const r=path.relative(root,candidate);return r===""||(r!==".."&&!r.startsWith(".."+path.sep)&&!path.isAbsolute(r));}

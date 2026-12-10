@@ -119,3 +119,7 @@ Archivos nuevos/modificados:
 - `.github/workflows/area2-autoregressive-neural-lm-smoke.yml`
 
 La incorporación mejora la presencia de documentos largos en los 30 idiomas base, pero no acredita cobertura equilibrada de las 97 variantes ni comprensión semántica. Los textos de Wikisource son capítulos/páginas heterogéneos y siguen siendo una fuente externa auxiliar.
+
+### Corrección de aislamiento del staging Wikisource — 2026-12-10
+
+La primera revisión del adaptador de almacenamiento detectó que el corpus Wikisource debía quedar fuera del árbol del repositorio: el resolvedor compartido rechaza explícitamente paquetes externos ubicados dentro del checkout. Se corrigió el workflow para guardar corpus y recibo bajo `$RUNNER_TEMP/area2-wikisource-private`, se ajustó la ruta informada por el script y se mantiene la eliminación completa en el paso `always()`. También se añadió una prueba para bloquear tags regionales no revisados. Esta corrección evita que los textos privados se escriban dentro del checkout y permite que el entrenador los valide con el contrato de almacenamiento existente.

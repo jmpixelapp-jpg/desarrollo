@@ -24,6 +24,11 @@ function isInside(parent, candidate) {
 function safeId(value) {
   return typeof value === "string" && /^[a-z0-9][a-z0-9._-]{0,60}$/u.test(value);
 }
+export function classifyPreparedCorpusState(preparedExists, receiptExists) {
+  if (preparedExists && receiptExists) return "complete";
+  if (!preparedExists && !receiptExists) return "missing";
+  throw new Error("El corpus Tatoeba está incompleto: existe solo el JSONL o solo el recibo. Aísla o elimina manualmente el directorio privado parcial antes de reintentar; no se sobrescribe evidencia automáticamente.");
+}
 async function exists(path) {
   try { await access(path); return true; } catch (error) {
     if (error?.code === "ENOENT") return false;

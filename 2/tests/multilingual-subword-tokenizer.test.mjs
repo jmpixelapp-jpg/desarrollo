@@ -77,3 +77,27 @@ test("reserves BPE merge slots when unique Unicode code points exceed vocabulary
     sample
   );
 });
+
+
+test("DATA-30 reserves shared vocabulary capacity for low-resource scripts under severe length imbalance", () => {
+  const dominant = ("abcdefghijklmnopqrstuvwxyz ".repeat(400));
+  const lowResource = "กขคงจฉชซญฎ";
+  const tokenizer = trainMultilingualSubwordTokenizer([
+    { text: dominant, language: "en", variant: "en" },
+    { text: lowResource, language: "th", variant: "th" }
+  ], { maxVocabulary: 300, maxMergeOperations: 20, minPairFrequency: 2 });
+
+  const thaiCharacterTokens = lowResource.split("").map(character =>
+    "c:" + Array.from(character).map(value => value.codePointAt(0).toString(16)).join("-"));
+  assert.ok(thaiCharacterTokens.some(token => tokenizer.vocabulary.includes(token)),
+    "El idioma con menos caracteres no debe perder todo su alfabeto por la longitud del corpus dominante.");
+  assert.equal(
+    tokenizer.training.balancingStrategy,
+    "equal-normalized-vote-per-base-language-for-characters-and-bpe-pairs-v1"
+  );
+  const sample = "ภาษาไทยและ English 🧪";
+  assert.equal(
+    decodeMultilingualSubwordTokens(tokenizer, encodeMultilingualSubwordText(tokenizer, sample)),
+    sample
+  );
+});

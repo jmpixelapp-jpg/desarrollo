@@ -99,3 +99,8 @@ Aceptar la mejora únicamente si:
 4. la comparación de baseline y candidato se realiza con idénticas particiones por obra;
 5. recall positivo aumenta sin colapso de precisión, especificidad o balanced accuracy;
 6. no se presenta weak-label como anotación humana independiente.
+
+
+## Límite de contexto acumulado en historias completas
+
+La evaluación externa MCM detectó que concatenar todos los capítulos anteriores podía superar el máximo de entrada del estado recurrente (262.144 caracteres), incluso cuando cada fragmento individual era válido. La corrección conserva íntegra la evidencia actual y limita el historial por la izquierda, priorizando los fragmentos previos más recientes; evita que el acumulado exceda el presupuesto de inferencia. Una regresión reproduce una historia con 16 fragmentos largos. Este límite es una política de ventana contextual, no memoria ilimitada ni evidencia de comprensión de libros completos.

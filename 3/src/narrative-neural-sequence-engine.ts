@@ -46,9 +46,6 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   if (positiveWeight === 0 || negativeWeight === 0) return 0.5;
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
-  // Compare precision against the same weighted prior used by confusion counts.
-  // Mixing weighted TP/FP with an unweighted prevalence can admit an all-positive
-  // threshold solely because calibration rows carry unequal source weights.
   const positivePrevalence = positiveWeight / (positiveWeight + negativeWeight);
   // Search every decision boundary present in calibration scores. A fixed
   // 0.01..0.99 grid can miss all positive examples when corrected posteriors
@@ -80,26 +77,22 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // A classifier that predicts every row positive has precision equal to
-    // prevalence and no evidence lift. Exclude it whenever calibration offers
-    // any threshold with better-than-base-rate precision.
-    if (precisionPositive <= positivePrevalence + 1e-12 && threshold < 1) continue;
-    // Recover positive narrative evidence first (F2); balanced accuracy,
-    // macro-F1 and precision prevent recall gains from collapsing the negative
-    // class or flooding predictions. Calibration remains strictly train-only.
-    const score = 0.60 * f2Positive + 0.25 * balancedAccuracy + 0.15 * macroF1;
+    // Keep class balance and macro-F1 ahead of the recall-oriented F2
+    // component. F2 breaks ties and nudges recall, but cannot justify flooding
+    // the model with positives when precision collapses to base prevalence.
+    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
     if (score > bestScore + 1e-12 ||
-        (Math.abs(score - bestScore) <= 1e-12 && f2Positive > bestF2 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(f2Positive - bestF2) <= 1e-12 &&
+        (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
           balancedAccuracy > bestBalanced + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(f2Positive - bestF2) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(f2Positive - bestF2) <= 1e-12 &&
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && f2Positive > bestF2 + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
           Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(macroF1 - bestMacroF1) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(f2Positive - bestF2) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
           Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 &&
           Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
           Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
       bestThreshold = threshold;

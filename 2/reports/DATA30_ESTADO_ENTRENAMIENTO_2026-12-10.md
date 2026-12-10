@@ -1,0 +1,84 @@
+# DATA-30 — estado verificable de entrenamiento y prioridades inmediatas
+
+**Fecha de corte:** 2026-12-10  
+**Ámbito de cambios:** exclusivamente `2/`  
+**Rama de trabajo:** `data30/estado-entrenamiento-2026-12-10`  
+**Objetivo:** consolidar evidencia reproducible reciente y evitar que los indicadores de adquisición se confundan con aprendizaje o comprensión.
+
+## Ejecuciones verificadas
+
+| Ejecución | Resultado confirmado | Qué demuestra | Qué no demuestra |
+|---|---|---|---|
+| [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005) | success | Gate de derechos por obra, adquisición Tatoeba CC0 + Wikisource revisado, preparación privada, entrenamiento de caracteres y candidatos BPE/Transformer, evaluación y limpieza de staging/checkpoints. | No certifica revisión jurídica independiente, calidad lingüística humana ni comprensión. |
+| [48465667278](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48465667278) | success | Smoke DATA-77-only: entrenamiento de candidatos, calibración/test, cobertura 30 idiomas/97 variantes y generación mecánica. | No contiene Tatoeba/Wikisource; no es evidencia de entrenamiento externo. |
+| [48466070132](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48466070132) | success | Build independiente de Área 2, auditorías de corpus y suite de pruebas de Área 2 e integración narrativa. | No convierte las etiquetas débiles en gold humano. |
+| [48466070179](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48466070179) | success | Build, auditorías y suites de las áreas 1, 2 y 3 en el contrato de integración. | No autoriza cambios en las otras carpetas desde esta tarea. |
+
+## Evidencia de adquisición y uso externo
+
+La ejecución 48464778005 confirmó:
+
+- 457 documentos originales DATA-30 usados para entrenamiento.
+- 86.954 frases Tatoeba con licencia CC0-1.0 fijadas a una versión concreta.
+- 1.436 documentos únicos de Wikisource con revisión de derechos por obra y de la licencia de transcripción.
+- 88.847 documentos/frases en el conjunto de origen de entrenamiento.
+- El conjunto externo aporta cobertura de 30 idiomas base combinando Tatoeba y Wikisource; Tatoeba aporta 20 y Wikisource 30.
+- Los textos externos se mantuvieron en train-only. No se contabilizan como evaluación retenida.
+- Los artefactos privados y textos fuente se eliminaron al terminar el workflow.
+
+En el modelo generativo de caracteres participaron 10.023 muestras: 7.795 originales, 659 Tatoeba y 1.569 Wikisource. La evaluación retenida reportó cross-entropy 4,1957, perplejidad 66,40 y exactitud de siguiente carácter 18,84 %. La exactitud macro fue 17,53 % por idioma y 19,20 % por variante.
+
+Estos números son evidencia de ejecución y predicción de siguiente carácter; no equivalen a fluidez ni comprensión.
+
+## Comparación BPE y Transformer con datos externos
+
+Los dos candidatos recibieron el mismo presupuesto de 2.364 muestras, con distribución idéntica por origen:
+
+- 1.440 muestras originales DATA-30.
+- 335 muestras Tatoeba CC0.
+- 589 muestras Wikisource.
+
+| Métrica retenida | BPE-MLP | Transformer causal pequeño |
+|---|---:|---:|
+| Cross-entropy | 6,5191 | 6,4692 |
+| Perplejidad | 677,96 | 644,96 |
+| Exactitud siguiente token | 3,57 % | 1,28 % |
+| Cross-entropy macro de calibración | 6,5401 | 6,4951 |
+
+Aunque el Transformer tuvo menor cross-entropy media, empeoró más de 0,02 en 32 de 97 variantes y tuvo una regresión máxima de 0,589 frente al BPE-MLP. La compuerta robusta lo rechazó. Se conserva BPE-MLP como candidato experimental seleccionado dentro de la familia BPE, no como ganador frente al modelo de caracteres ni como modelo apto para producción.
+
+Las pérdidas y perplejidades de modelos de caracteres y BPE tienen unidades objetivo diferentes. No deben compararse directamente como si predijeran el mismo alfabeto. La siguiente comparación entre arquitecturas debe incluir una métrica normalizada por bytes UTF-8 o bits por byte sobre exactamente los mismos textos y posiciones evaluables.
+
+## Problemas técnicos que siguen abiertos
+
+1. **Cobertura desigual de corpus externos:** la cantidad bruta de documentos sigue concentrada en unos pocos idiomas. El muestreo balanceado reduce el dominio durante el entrenamiento, pero no reemplaza la adquisición de obras diversas para los idiomas de baja cobertura.
+2. **Variantes regionales:** la cobertura de 97 etiquetas exactas procede principalmente del corpus original del proyecto. No se debe atribuir 97/97 al corpus externo ni inferir etiquetas regionales desde textos etiquetados solo con idioma base.
+3. **Tokenizador:** la asignación por escritura redujo fallback en chino/japonés en algunos experimentos, pero empeoró coreano en las políticas v2/v3. La política debe seguir siendo experimental hasta mejorar CJK sin perjudicar las demás escrituras.
+4. **Modelo BPE:** BPE-MLP y Transformer ya consumen IDs subléxicos y reciben corpus externos, pero su exactitud siguiente token sigue baja. El Transformer no pasa todavía el gate por variante.
+5. **Comprensión narrativa:** las anotaciones externas son weak-label y train-only. Los resultados de character, memory, causal y coherence siguen débiles; no hay evaluación narrativa externa independiente ni gold humano suficiente.
+6. **Métrica comparable:** cross-entropy por carácter y por token no es directamente comparable. Incorporar bits por byte UTF-8, junto a las métricas nativas, antes de decidir entre familias de tokenización.
+
+## Próximas acciones priorizadas
+
+1. Mantener el baseline de caracteres intacto y ejecutar experimentos de BPE/Transformer con muestras, semilla, particiones y fuentes idénticas.
+2. Añadir evaluación comparable en bits por byte UTF-8, además de cross-entropy/perplejidad nativas y exactitud por unidad.
+3. Auditar por idioma y variante: muestras train, documentos independientes, fuentes, tokens/bytes, fallback, pérdida y exactitud. Publicar mínimos y macro-promedios, no solo totales.
+4. Aumentar la adquisición autorizada para persa, tamil, coreano, chino, japonés, tailandés, hindi y hebreo. Mantener licencia, procedencia, versión y SHA-256 por obra/documento.
+5. Evaluar nuevas fuentes, como Multilingual Open Text, primero mediante adaptador y auditoría de licencia/atribución CC BY 4.0; no incorporarlas como CC0 ni declararlas adquiridas antes de un recibo verificable.
+6. Mantener separados los splits por obra: ninguna obra puede aparecer en más de una partición. Los corpus externos aprobados para entrenamiento permanecen train-only salvo que exista una partición independiente explícita.
+7. Conservar el mejor checkpoint solo mediante selección sobre calibration y compuertas de no regresión por variante. El test reservado no participa en selección.
+8. Añadir pruebas narrativas por documento para referencias, personajes, eventos, temporalidad y causalidad; declarar su naturaleza weak-label o gold de forma explícita.
+
+## Criterios de aceptación
+
+- [ ] 30 idiomas y 97 variantes con métricas finitas y muestras positivas en cada split requerido.
+- [ ] Muestreo de entrenamiento balanceado por idioma, variante y fuente; distribución registrada y reproducible.
+- [ ] Mejora de bits por byte y de métricas nativas, sin regresiones inadmisibles en idiomas/variantes.
+- [ ] Transformer comparado con BPE-MLP y baseline bajo presupuesto equivalente.
+- [ ] Evidencia de entrenamiento externo conciliada con derechos, versión, procedencia y hashes.
+- [ ] Suite de Área 2 y workflows smoke/integración aprobados en el commit candidato.
+- [ ] Sin afirmaciones de comprensión ni promoción a producción basadas únicamente en generación o etiquetas débiles.
+
+## Nota de integridad
+
+Este documento consolida resultados de workflows ya completados. No afirma que se haya ejecutado localmente el entrenamiento desde esta sesión, ni que se hayan descargado aquí los corpus privados. Las ejecuciones y sus informes agregados son la evidencia de ejecución. No se modifican archivos fuera de `2/`.

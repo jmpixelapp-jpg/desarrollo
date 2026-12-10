@@ -6,7 +6,9 @@ const train = [
   { text: "La viajera encontró una llave junto al río y abrió la puerta azul.", language: "es", variant: "es-ES", split: "train", sourceId: "original" },
   { text: "The traveller found a key beside the river and opened the blue door.", language: "en", variant: "en-US", split: "train", sourceId: "original" },
   { text: "العالمة وجدت مفتاحا قرب النهر وفتحت الباب الأزرق.", language: "ar", variant: "ar", split: "train", sourceId: "original" },
-  { text: "旅人は川のそばで鍵を見つけ、青い扉を開けた。", language: "ja", variant: "ja", split: "train", sourceId: "original" }
+  { text: "旅人は川のそばで鍵を見つけ、青い扉を開けた。", language: "ja", variant: "ja", split: "train", sourceId: "original" },
+  { text: "La investigadora siguió el sendero hasta la antigua biblioteca y encontró un mapa.", language: "es", variant: "es-ES", split: "train", sourceId: "tatoeba-cc0" },
+  { text: "La exploradora siguió el camino hasta la biblioteca antigua y halló un mapa.", language: "es", variant: "es-ES", split: "train", sourceId: "wikimedia-wikisource" }
 ];
 const held = [
   { text: "La viajera encontró una llave y abrió la puerta.", language: "es", variant: "es-ES" },
@@ -20,6 +22,8 @@ test("trains a deterministic tiny causal self-attention model and scores held-ou
   assert.equal(a.architecture, "single-layer-single-head-causal-self-attention-residual-softmax-bpe-byte-fallback");
   assert.equal(a.tokenizer.training.byteFallbackTokens, 256);
   assert.ok(a.tokenizer.merges.length > 0);
+  assert.ok(a.training.sourceSamples["tatoeba-cc0"] > 0);
+  assert.ok(a.training.sourceSamples["wikimedia-wikisource"] > 0);
   assert.deepEqual(a.training.lossByEpoch, b.training.lossByEpoch);
   assert.ok(a.training.lossByEpoch.every(Number.isFinite));
   const metrics = evaluateTinyCausalTransformer(a, held, { maxSamples: 100, perDocumentLimit: 24 });

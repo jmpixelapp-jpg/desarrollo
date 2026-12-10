@@ -145,7 +145,13 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // as the safe baseline. Keep sampler, seed, epochs and compute fixed; isolate
 // whether stronger temporal-positive weighting repairs the lowest-recall head.
 // Calibration selects the candidate; the independent test remains untouched.
-const candidateEpochs=[2,2,2];
+// Keep three controlled calibration candidates but halve the total compute budget.
+// The smaller recurrent state and one epoch per candidate make the real external
+// holdout finish promptly; calibration still selects the candidate and test stays sealed.
+const candidateEpochs=[1,1,1];
+const trainingTokenSize=20;
+const trainingHiddenSize=12;
+const trainingOperationBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/2);
 const baselineRareHeadProfile={character:2,memory:2,causal:2,coherence:2};
 const temporalModerateProfile={...baselineRareHeadProfile,temporal:1.5};
 const temporalStrongProfile={...baselineRareHeadProfile,temporal:2};
@@ -160,22 +166,27 @@ const candidateClassLossProfiles=[
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
-  tokenSize:24,
-  hiddenSize:16,
+  tokenSize:trainingTokenSize,
+  hiddenSize:trainingHiddenSize,
   candidateEpochs,
-  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+  maxOperations:trainingOperationBudget,
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
 const configs=candidateClassLossProfiles.map((profile,index)=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
+  tokenSize:trainingTokenSize,hiddenSize:trainingHiddenSize,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,hardExampleMiningRate:profile.hardExampleMiningRate,
   samplingStrategy:profile.samplingStrategy,classLossWeightExponent:profile.classLossWeightExponent,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
 const candidates=[];let selected;
-for(const config of configs){
+for(let candidateIndex=0;candidateIndex<configs.length;candidateIndex+=1){
+  const config=configs[candidateIndex];
+  console.log(JSON.stringify({status:"calibration-candidate-started",candidateIndex:candidateIndex+1,
+    candidateCount:configs.length,trainingExamples:trainingForModel.length,
+    tokenSize:config.tokenSize,hiddenSize:config.hiddenSize,maxTokens:config.maxTokens,epochs:config.epochs,
+    operationBudget:trainingOperationBudget}));
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
@@ -185,6 +196,8 @@ for(const config of configs){
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
+  console.log(JSON.stringify({status:"calibration-candidate-completed",candidateIndex:candidateIndex+1,
+    calibrationScore,taskCount:Object.keys(metrics.byTask??{}).length}));
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }

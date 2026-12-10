@@ -1,7 +1,9 @@
 import {
-  buildNeuralCharacterVocabulary,
-  makeNeuralCharacterSamples
-} from "./neural-character-language-model.mjs";
+  selectBalancedTokenizerDocuments,
+  trainMultilingualSubwordTokenizer,
+  encodeMultilingualSubwordText,
+  decodeMultilingualSubwordTokens
+} from "./multilingual-subword-tokenizer.mjs";
 
 const BOS = 0, UNK = 1, EOS = 2;
 function invariant(ok, message) { if (!ok) throw new TypeError(message); }
@@ -123,41 +125,87 @@ function trainOne(model, sample, rate) {
   }
   return loss;
 }
+function makeSubwordSamples(documents, tokenizer, config) {
+  const buckets = new Map();
+  for (const doc of documents) {
+    const locale = doc.language + "/" + doc.variant;
+    if (!buckets.has(locale)) buckets.set(locale, new Map());
+    const sources = buckets.get(locale), source = doc.sourceId ?? "unspecified";
+    if (!sources.has(source)) sources.set(source, []);
+    const ids = encodeMultilingualSubwordText(tokenizer, doc.text, { addSpecialTokens: false });
+    const count = Math.min(config.perDocumentLimit, ids.length + 1);
+    for (let n = 0; n < count; n++) {
+      const position = Math.min(ids.length, Math.floor((n + 0.5) * (ids.length + 1) / count));
+      const context = Array.from({ length: config.contextLength }, (_, j) => {
+        const at = position - config.contextLength + j;
+        return at < 0 ? BOS : ids[at];
+      });
+      const target = position === ids.length ? EOS : ids[position];
+      sources.get(source).push([context, target, locale, source]);
+    }
+  }
+  const byLocale = new Map();
+  for (const [locale, sourceBuckets] of buckets) {
+    const sources = [...sourceBuckets.keys()].sort(), merged = [];
+    for (let cursor = 0; ; cursor++) {
+      let added = false;
+      for (const source of sources) {
+        const sample = sourceBuckets.get(source)[cursor];
+        if (sample) { merged.push(sample); added = true; }
+      }
+      if (!added) break;
+    }
+    byLocale.set(locale, merged);
+  }
+  const locales = [...byLocale.keys()].sort();
+  const quota = Math.min(config.perLocaleSampleLimit, Math.ceil(config.maxSamples / Math.max(1, locales.length)));
+  const samples = [];
+  for (let cursor = 0; samples.length < config.maxSamples; cursor++) {
+    let added = false;
+    for (const locale of locales) {
+      const sample = cursor < quota ? byLocale.get(locale)[cursor] : null;
+      if (sample) { samples.push(sample); added = true; }
+      if (samples.length >= config.maxSamples) break;
+    }
+    if (!added) break;
+  }
+  return samples;
+}
 function score(model, documents, options = {}) {
   invariant(Array.isArray(documents) && documents.length, "Se requieren documentos de evaluación.");
-  const ids = new Map(model.vocabulary.map((token, i) => [token, i]));
   let samples = 0, loss = 0, correct = 0, unknown = 0;
   const byLanguage = {}, byVariant = {};
+  const maxSamples = options.maxSamples ?? 100000;
+  const perDocumentLimit = options.perDocumentLimit ?? 96;
   for (const doc of documents) {
     invariant(typeof doc.text === "string" && doc.language && doc.variant, "Documento de evaluación incompleto.");
-    const chars = Array.from(doc.text.normalize("NFC"));
-    const rows = [];
-    for (let i = 0; i < chars.length; i++) {
+    const ids = encodeMultilingualSubwordText(model.tokenizer, doc.text, { addSpecialTokens: false });
+    const count = Math.min(ids.length + 1, perDocumentLimit);
+    for (let n = 0; n < count && samples < maxSamples; n++) {
+      const position = Math.min(ids.length, Math.floor((n + 0.5) * (ids.length + 1) / count));
       const context = Array.from({ length: model.contextLength }, (_, j) => {
-        const at = i - model.contextLength + j;
-        return at < 0 ? BOS : (ids.get(chars[at]) ?? UNK);
+        const at = position - model.contextLength + j;
+        return at < 0 ? BOS : ids[at];
       });
-      rows.push([context, ids.get(chars[i]) ?? UNK]);
-    }
-    const limit = Math.min(rows.length, options.perDocumentLimit ?? 96);
-    const step = Math.max(1, Math.floor(rows.length / Math.max(1, limit)));
-    for (let i = 0; i < rows.length && samples < (options.maxSamples ?? 100000); i += step) {
-      const [context, target] = rows[i], p = forward(model, context);
+      const target = position === ids.length ? EOS : ids[position];
+      const p = forward(model, context);
       const l = -Math.log(Math.max(1e-12, p[target]));
-      loss += l; correct += p.indexOf(Math.max(...p)) === target ? 1 : 0;
-      unknown += target === UNK ? 1 : 0; samples++;
+      let best = 0;
+      for (let k = 1; k < p.length; k++) if (p[k] > p[best]) best = k;
+      loss += l; correct += best === target ? 1 : 0; unknown += target === UNK ? 1 : 0; samples++;
       for (const [bucket, key] of [[byLanguage, doc.language], [byVariant, doc.variant]]) {
         if (!bucket[key]) bucket[key] = { samples: 0, loss: 0, correct: 0 };
-        bucket[key].samples++; bucket[key].loss += l; bucket[key].correct += p.indexOf(Math.max(...p)) === target ? 1 : 0;
+        bucket[key].samples++; bucket[key].loss += l; bucket[key].correct += best === target ? 1 : 0;
       }
     }
+    if (samples >= maxSamples) break;
   }
   const finalize = bucket => Object.fromEntries(Object.entries(bucket).map(([key, row]) => [key, {
     samples: row.samples, crossEntropy: row.loss / row.samples,
-    perplexity: Math.exp(Math.min(20, row.loss / row.samples)),
-    accuracy: row.correct / row.samples
+    perplexity: Math.exp(Math.min(20, row.loss / row.samples)), accuracy: row.correct / row.samples
   }]));
-  return { samples, crossEntropy: loss / Math.max(1, samples), perplexity: Math.exp(Math.min(20, loss / Math.max(1, samples))),
+  const mean = loss / Math.max(1, samples);
+  return { samples, crossEntropy: mean, perplexity: Math.exp(Math.min(20, mean)),
     accuracy: correct / Math.max(1, samples), unknownTargetRate: unknown / Math.max(1, samples),
     byLanguage: finalize(byLanguage), byVariant: finalize(byVariant) };
 }
@@ -165,19 +213,28 @@ function score(model, documents, options = {}) {
 export function trainTinyCausalTransformer(trainingDocuments, options = {}) {
   invariant(Array.isArray(trainingDocuments) && trainingDocuments.length, "Se requieren documentos train.");
   invariant(trainingDocuments.every(doc => doc.split === "train"), "El Transformer solo admite la partición train.");
-  const config = { maxVocabulary: 512, dimension: 16, contextLength: 12, epochs: 3,
-    learningRate: 0.025, maxSamples: 8000, perDocumentLimit: 64, perLocaleSampleLimit: 128, seed: 30120926, ...options };
+  const config = { tokenizerMaxVocabulary: 512, tokenizerMaxMergeOperations: 128, dimension: 16,
+    contextLength: 12, epochs: 3, learningRate: 0.025, maxSamples: 8000,
+    perDocumentLimit: 64, perLocaleSampleLimit: 128, seed: 30120926, ...options };
   invariant(Number.isSafeInteger(config.dimension) && config.dimension >= 4 && config.dimension <= 64, "dimension fuera de rango.");
   invariant(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
   invariant(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 10, "epochs fuera de rango.");
   invariant(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate fuera de rango.");
-  const vocabulary = buildNeuralCharacterVocabulary(trainingDocuments, config.maxVocabulary);
-  const samples = makeNeuralCharacterSamples(trainingDocuments, vocabulary, config);
-  invariant(samples.length >= 100, "No hay suficientes muestras para el Transformer.");
+  invariant(Number.isSafeInteger(config.tokenizerMaxVocabulary) && config.tokenizerMaxVocabulary >= 300 && config.tokenizerMaxVocabulary <= 8192,
+    "tokenizerMaxVocabulary fuera de rango.");
+  const tokenizerDocuments = selectBalancedTokenizerDocuments(trainingDocuments, { maxPerLanguage: 48 });
+  const tokenizer = trainMultilingualSubwordTokenizer(tokenizerDocuments, {
+    maxVocabulary: config.tokenizerMaxVocabulary,
+    maxMergeOperations: config.tokenizerMaxMergeOperations,
+    minPairFrequency: 2
+  });
+  const vocabulary = tokenizer.vocabulary;
+  const samples = makeSubwordSamples(trainingDocuments, tokenizer, config);
+  invariant(samples.length >= 100, "No hay suficientes muestras subléxicas para el Transformer.");
   const random = randomFrom(config.seed), d = config.dimension, v = vocabulary.length;
-  const model = { format: "data30-tiny-causal-transformer", version: "0.1.0-experimental",
-    architecture: "single-layer-single-head-causal-self-attention-residual-softmax",
-    vocabulary, vocabularySize: v, dimension: d, contextLength: config.contextLength,
+  const model = { format: "data30-tiny-causal-transformer", version: "0.2.0-experimental",
+    architecture: "single-layer-single-head-causal-self-attention-residual-softmax-bpe-byte-fallback",
+    tokenizer, vocabulary, vocabularySize: v, dimension: d, contextLength: config.contextLength,
     embeddings: matrix(v, d, random, 0.08), positions: matrix(config.contextLength, d, random, 0.02),
     wq: matrix(d, d, random, 0.06), wk: matrix(d, d, random, 0.06), wv: matrix(d, d, random, 0.06),
     wo: matrix(d, v, random, 0.04), config,
@@ -193,6 +250,11 @@ export function trainTinyCausalTransformer(trainingDocuments, options = {}) {
   model.training.variants = [...new Set(trainingDocuments.map(x => x.variant))].sort();
   model.training.samplesByLocale = Object.fromEntries(samples.reduce((map, row) => map.set(row[2], (map.get(row[2]) ?? 0) + 1), new Map()));
   model.training.samplingStrategy = "shared-locale-and-source-round-robin-v2";
+  model.training.sourceSamples = Object.fromEntries(samples.reduce((map, row) => map.set(row[3], (map.get(row[3]) ?? 0) + 1), new Map()));
+  model.training.tokenizer = { format: tokenizer.format, vocabularySize: tokenizer.vocabulary.length,
+    mergeOperations: tokenizer.merges.length, byteFallbackTokens: 256,
+    trainingDocuments: tokenizer.training.documents, languages: tokenizer.training.observedLanguages,
+    variants: tokenizer.training.observedVariants };
   return model;
 }
 
@@ -202,23 +264,23 @@ export function evaluateTinyCausalTransformer(model, documents, options = {}) {
 }
 export function generateTinyCausalTransformerText(model, prompt, options = {}) {
   invariant(model?.format === "data30-tiny-causal-transformer" && typeof prompt === "string", "Modelo o prompt inválido.");
-  const maxCharacters = options.maxCharacters ?? 120;
-  invariant(Number.isSafeInteger(maxCharacters) && maxCharacters >= 1 && maxCharacters <= 1000, "maxCharacters fuera de rango.");
-  const ids = new Map(model.vocabulary.map((token, i) => [token, i]));
-  const chars = Array.from(prompt.normalize("NFC")), generated = [];
-  for (let step = 0; step < maxCharacters; step++) {
+  const maxTokens = options.maxTokens ?? options.maxCharacters ?? 120;
+  invariant(Number.isSafeInteger(maxTokens) && maxTokens >= 1 && maxTokens <= 1000, "maxTokens fuera de rango.");
+  const generated = [];
+  const promptIds = encodeMultilingualSubwordText(model.tokenizer, prompt, { addSpecialTokens: false });
+  for (let step = 0; step < maxTokens; step++) {
+    const sequence = [...promptIds, ...generated];
     const context = Array.from({ length: model.contextLength }, (_, i) => {
-      const at = chars.length - model.contextLength + i;
-      return at < 0 ? BOS : (ids.get(chars[at]) ?? UNK);
+      const at = sequence.length - model.contextLength + i;
+      return at < 0 ? BOS : sequence[at];
     });
     const p = forward(model, context);
     let best = EOS;
     for (let i = 3; i < p.length; i++) if (best === EOS || p[i] > p[best]) best = i;
     if (best === EOS) break;
-    const char = model.vocabulary[best];
-    chars.push(char); generated.push(char);
+    generated.push(best);
   }
-  return prompt + generated.join("");
+  return decodeMultilingualSubwordTokens(model.tokenizer, [...promptIds, ...generated]);
 }
 export function serializeTinyCausalTransformer(model) {
   invariant(model?.format === "data30-tiny-causal-transformer", "Checkpoint Transformer inválido.");

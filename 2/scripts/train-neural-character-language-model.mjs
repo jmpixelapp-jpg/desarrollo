@@ -391,6 +391,109 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
     generationChecks.length !== 30 || generationChecks.some(check => !check.trained || !check.generated)) {
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
+const transformerTrainingSamples = makeNeuralCharacterSamples(trainingDocuments, model.vocabulary, {
+  maxSamples: model.config.maxSamples,
+  perDocumentLimit: model.config.perDocumentLimit,
+  contextLength: model.contextLength
+});
+const transformerModel = trainTinyCausalTransformer(model.vocabulary, transformerTrainingSamples, {
+  contextLength: model.contextLength, modelDimension: 16, feedForwardSize: 32,
+  epochs: model.config.epochs, learningRate: 0.004, seed: model.config.seed
+});
+if (transformerModel.training.samples !== model.training.samples ||
+    JSON.stringify(transformerModel.training.samplesByLocale) !== JSON.stringify(model.training.samplesByLocale) ||
+    JSON.stringify(transformerModel.training.samplesBySource) !== JSON.stringify(model.training.samplesBySource)) {
+  throw new Error("El Transformer y el modelo de referencia deben recibir exactamente las mismas muestras por locale y fuente.");
+}
+const transformerCalibration = evaluateTinyCausalTransformer(transformerModel,
+  makeNeuralCharacterSamples(calibrationDocuments, model.vocabulary, {
+    maxSamples: 5000, perDocumentLimit: 160, contextLength: model.contextLength
+  }));
+const transformerCalibrationByLanguage = evaluateTransformerGroups(
+  transformerModel, calibrationDocuments, item => item.language, 128
+);
+const transformerCalibrationByVariant = evaluateTransformerGroups(
+  transformerModel, calibrationDocuments, item => item.variant, 64
+);
+const transformerCalibrationMacroByLanguage = macroEvaluation(transformerCalibrationByLanguage);
+const transformerCalibrationMacroByVariant = macroEvaluation(transformerCalibrationByVariant);
+const transformerCalibrationScore = {
+  macroCrossEntropy: (transformerCalibrationMacroByLanguage.meanCrossEntropy +
+    transformerCalibrationMacroByVariant.meanCrossEntropy) / 2,
+  macroUnknownTargetRate: (transformerCalibrationMacroByLanguage.meanUnknownTargetRate +
+    transformerCalibrationMacroByVariant.meanUnknownTargetRate) / 2,
+  macroNextCharacterAccuracy: (transformerCalibrationMacroByLanguage.meanNextCharacterAccuracy +
+    transformerCalibrationMacroByVariant.meanNextCharacterAccuracy) / 2
+};
+const transformerEvaluation = evaluateTinyCausalTransformer(transformerModel,
+  makeNeuralCharacterSamples(heldOut, model.vocabulary, {
+    maxSamples: 5000, perDocumentLimit: 160, contextLength: model.contextLength
+  }));
+const transformerEvaluationByLanguage = evaluateTransformerGroups(
+  transformerModel, heldOut, item => item.language, 128
+);
+const transformerEvaluationByVariant = evaluateTransformerGroups(
+  transformerModel, heldOut, item => item.variant, 64
+);
+const transformerMacroEvaluationByLanguage = macroEvaluation(transformerEvaluationByLanguage);
+const transformerMacroEvaluationByVariant = macroEvaluation(transformerEvaluationByVariant);
+const referenceMacroTestCrossEntropy = (macroEvaluationByLanguage.meanCrossEntropy +
+  macroEvaluationByVariant.meanCrossEntropy) / 2;
+const transformerMacroTestCrossEntropy = (transformerMacroEvaluationByLanguage.meanCrossEntropy +
+  transformerMacroEvaluationByVariant.meanCrossEntropy) / 2;
+const transformerGenerationChecks = expectedLanguages.map(language => {
+  const source = trainingDocuments.find(item => item.language === language);
+  const prefix = source ? Array.from(source.text).slice(0, 24).join("") : "";
+  const generatedText = source ? generateTinyCausalTransformerText(transformerModel, prefix, {
+    maxCharacters: 24, temperature: 0.85, seed: 30120826
+  }) : "";
+  const generatedCharacters = Math.max(0, Array.from(generatedText).length - Array.from(prefix).length);
+  return { language, trained: Boolean(source), generated: generatedCharacters > 0, generatedCharacters };
+});
+if (!Number.isFinite(transformerEvaluation.crossEntropy) || transformerEvaluation.samples !== evaluation.samples ||
+    Object.keys(transformerEvaluationByLanguage).length !== 30 ||
+    Object.keys(transformerEvaluationByVariant).length !== 97 ||
+    [...Object.values(transformerEvaluationByLanguage), ...Object.values(transformerEvaluationByVariant)].some(item =>
+      item.samples <= 0 || !Number.isFinite(item.crossEntropy) || !Number.isFinite(item.perplexity)) ||
+    transformerGenerationChecks.length !== 30 ||
+    transformerGenerationChecks.some(check => !check.trained || !check.generated)) {
+  throw new Error("La evaluación Transformer no cubrió 30 idiomas y 97 variantes con métricas finitas y generación válida.");
+}
+const transformerExperiment = {
+  status: "experimental-candidate-evaluated-not-selected",
+  architecture: transformerModel.architecture,
+  parameterCount: transformerModel.parameterCount,
+  modelDimension: transformerModel.modelDimension,
+  feedForwardSize: transformerModel.feedForwardSize,
+  contextLength: transformerModel.contextLength,
+  trainingConfig: transformerModel.config,
+  trainingSamples: transformerModel.training.samples,
+  trainingSamplesByLocale: transformerModel.training.samplesByLocale,
+  trainingSamplesBySource: transformerModel.training.samplesBySource,
+  trainingLossByEpoch: transformerModel.training.lossByEpoch,
+  calibration: transformerCalibration,
+  calibrationByLanguage: transformerCalibrationByLanguage,
+  calibrationByVariant: transformerCalibrationByVariant,
+  calibrationMacroByLanguage: transformerCalibrationMacroByLanguage,
+  calibrationMacroByVariant: transformerCalibrationMacroByVariant,
+  calibrationScore: transformerCalibrationScore,
+  referenceCalibrationScore: selectedCandidate.score,
+  calibrationCrossEntropyDeltaVsReference: transformerCalibrationScore.macroCrossEntropy -
+    selectedCandidate.score.macroCrossEntropy,
+  evaluation: transformerEvaluation,
+  evaluationByLanguage: transformerEvaluationByLanguage,
+  evaluationByVariant: transformerEvaluationByVariant,
+  macroEvaluationByLanguage: transformerMacroEvaluationByLanguage,
+  macroEvaluationByVariant: transformerMacroEvaluationByVariant,
+  testComparisonVsReference: {
+    crossEntropyDelta: transformerEvaluation.crossEntropy - evaluation.crossEntropy,
+    perplexityDelta: transformerEvaluation.perplexity - evaluation.perplexity,
+    nextCharacterAccuracyDelta: transformerEvaluation.nextCharacterAccuracy - evaluation.nextCharacterAccuracy,
+    macroCrossEntropyDelta: transformerMacroTestCrossEntropy - referenceMacroTestCrossEntropy
+  },
+  generationChecks: transformerGenerationChecks,
+  selectionPolicy: "same train/calibration/test splits, same locale/source sample set, same seed and epochs; calibration is reported, test is evaluated once; the Unicode-character RNN remains the reference until a separate review approves a reproducible improvement"
+};
 function macroByteBpeEvaluation(byLocale) {
   const values = Object.values(byLocale);
   return {
@@ -457,6 +560,7 @@ const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
   tokenizerExperiment: byteBpeTokenizerExperiment,
+  transformerExperiment,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,

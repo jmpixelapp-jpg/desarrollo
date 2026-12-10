@@ -15,6 +15,9 @@ import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirec
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
+if(process.env.COMPRENSION30_EXTERNAL_PACKAGE){
+  throw new Error("La política vigente de Carpeta 3 prohíbe incorporar corpus preexistentes de terceros; el entrenamiento narrativo solo admite originales del proyecto.");
+}
 async function loadRightsReviewedExternalPackage(filename){
   const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);

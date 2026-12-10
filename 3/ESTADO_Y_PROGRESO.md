@@ -888,3 +888,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Evidencia de la prueba: fixture sintético propio; no equivale a gold, no demuestra recall ni comprensión. Entrenamiento privado DATA-195 y comparación v0.8.0/v0.9.0 aún pendientes.
 - Cambios exclusivamente dentro de `3/`. Typecheck/build/suite completa pendientes de CI.
 - Diseño detallado: `docs/MEJORA_BALANCEO_IDIOMA_VARIANTE_2026-12-10.md`.
+
+
+### Validación CI de la candidata v0.9.0 — 2026-12-10
+
+- Área 3 CI #48502306146: typecheck/build y **3.071/3.071 pruebas aprobadas**.
+- Área 2→3 #48502306099: suite Área 3 **3.071/3.071** e integración **19/19** aprobadas. El workflow global queda en failure por una única prueba de Área 2: `2/tests/neural-subword-language-model.test.mjs`, aserción `generated.length > "The author".length` (test 764).
+- Integración transversal #48502306101: suite Área 3 **3.071/3.071** e integración **34/34** aprobadas; workflow global también queda en failure por la misma prueba de Área 2. No se modificó Área 2.
+- Entrenamiento DATA-195 privado y comparación de métricas v0.8.0/v0.9.0 no ejecutados; no se declara mejora de modelo.

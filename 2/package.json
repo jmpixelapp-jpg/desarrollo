@@ -82,7 +82,9 @@
     "train:massive-intent-neural-head:hierarchical": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical",
     "train:data30-authorized-parallel": "node scripts/run-data30-parallel-training.mjs",
     "train:massive-intent-neural-head:baseline": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=inverse-sqrt",
-    "train:massive-intent-neural-head:hierarchical-shrinkage": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage"
+    "train:massive-intent-neural-head:hierarchical-shrinkage": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage",
+    "train:massive-intent-neural-head:hierarchical-shrinkage-025": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage --locale-variant-exponent=0.25",
+    "train:massive-intent-neural-head:hierarchical-shrinkage-010": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage --locale-variant-exponent=0.10"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

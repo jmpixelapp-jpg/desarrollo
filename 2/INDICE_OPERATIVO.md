@@ -416,4 +416,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El entrenador MASSIVE selecciona ahora por macro-F1 medio entre locales representados, con macro-F1 global y cross-entropy como desempates; la calibración usa el mismo criterio.
 - Se excluyen locales sin ejemplos del promedio y se informa su ausencia; no se asignan ceros artificiales.
 - Se añaden pruebas para locales con tamaños muy distintos y validación de entradas inválidas.
-- Entrenamiento real y CI de esta revisión pendientes. Ficha: [DATA-186](docs/DATA_186_LOCALE_BALANCED_NEURAL_CHECKPOINT_SELECTION.md).
+- Entrenamiento MASSIVE 1.1 real ejecutado con CC-BY-4.0 y métricas de test registradas; la auditoría detectó que la primera ejecución no aplicó la métrica equilibrada al ordenar la calibración posterior. Código y regresiones corregidos; repetir el entrenamiento antes de aceptar el resultado final. Ficha: [DATA-186](docs/DATA_186_LOCALE_BALANCED_NEURAL_CHECKPOINT_SELECTION.md).

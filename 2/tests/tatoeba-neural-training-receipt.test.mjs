@@ -120,8 +120,15 @@ test("DATA-30 rejects tampered text, regional inference, duplicate records and u
   ), /esquema CC0/u);
 
   const duplicate = [makeRow("1003", "en", "One sentence."), makeRow("1003", "en", "Another sentence.")];
+  const duplicateReceipt = {
+    ...receipt,
+    acceptedDocuments: 2,
+    languageCount: 1,
+    licenses: { "cc0-1.0": 2 },
+    languages: { en: 2 }
+  };
   assert.throws(() => validateTatoebaCc0TrainingRows(
-    duplicate, { ...receipt, languages: { en: 2 } }, targetLanguages
+    duplicate, duplicateReceipt, targetLanguages
   ), /documentId duplicado/u);
 
   const unknown = [makeRow("1004", "xx", "An unknown language sentence.")];

@@ -178,7 +178,10 @@ const tokenizerCalibrationByVariant = evaluateTokenizerGroups(subwordTokenizer, 
 const tokenizerHeldOutByLanguage = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.language);
 const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.variant);
 
-const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, { maxPerLanguage: 96 });
+const subwordTrainingDocumentCapPerLanguage = 96;
+const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
+  maxPerLanguage: subwordTrainingDocumentCapPerLanguage
+});
 const subwordTrainingLanguages = new Set(subwordTrainingDocuments.map(item => item.language));
 const subwordTrainingVariants = new Set(subwordTrainingDocuments.map(item => item.variant));
 if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97) {
@@ -290,6 +293,7 @@ const transformerTrainingEvidence = {
   architecture: transformerModel.architecture,
   tokenizerVersion: transformerModel.tokenizerVersion,
   trainingDocuments: transformerModel.training.documents,
+  trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: transformerModel.training.samples,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
@@ -312,6 +316,7 @@ const subwordTrainingEvidence = {
   architecture: subwordModel.architecture,
   tokenizerVersion: subwordModel.tokenizerVersion,
   trainingDocuments: subwordModel.training.documents,
+  trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: subwordModel.training.samples,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,

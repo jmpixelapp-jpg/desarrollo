@@ -1,3 +1,11 @@
+## 2026-12-10 — DATA-30: exigir gradientes externos en todos los locales de cada fuente
+
+- Se endureció la compuerta del entrenador: no basta con que Tatoeba/Wikisource aporten una muestra global. Ahora se calcula el conjunto de locales exactos donde cada fuente fue admitida y se exige al menos una muestra y un documento con gradientes en cada uno.
+- El informe `externalGradientCoverageBySource` declara locales esperados, locales muestreados, completitud, documentos únicos y muestras efectivas por fuente.
+- Si una fuente externa pierde locales durante el muestreo, el entrenamiento falla antes de publicar un resultado como completo. Esto detecta desbalance oculto entre idiomas.
+- CI del head anterior estaba ejecutando smoke DATA-30 e integración Área 2→3; los cambios de muestreo documental y cobertura por locale requieren nueva ejecución antes de considerarse validados.
+- El entrenamiento externo real del nuevo Transformer sigue pendiente hasta ejecutar el workflow autorizado con los paquetes privados aprobados; el workflow existente en main entrena el modelo autoregresivo anterior, no demuestra por sí solo los gradientes del nuevo Transformer.
+
 ## 2026-12-10 — DATA-30: muestreo documental y trazabilidad de gradientes
 
 - Se corrigió el muestreador del Transformer: antes recorría las muestras de cada fuente en orden documental y podía gastar la cuota de locale con uno o dos documentos. Ahora alterna por fuente y por documento, tomando objetivos de documentos distintos antes de volver al siguiente objetivo del mismo documento.

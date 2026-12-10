@@ -155,10 +155,10 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 const candidateEpochs=[2,2];
 const rareHeadClassLossProfile={character:1,memory:1,causal:1,coherence:1};
 const candidateClassLossProfiles=[
-  {name:"rare-heads-1.0-no-hard-mining",classLossWeightExponent:0.5,
-    hardExampleMiningStrength:0,classLossWeightExponentByTask:rareHeadClassLossProfile},
-  {name:"rare-heads-1.0-hard-mining-0.25",classLossWeightExponent:0.5,
-    hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile}
+  {name:"rare-heads-1.0-hard-mining-0.25-lr-0.025",classLossWeightExponent:0.5,
+    hardExampleMiningStrength:0.25,learningRate:0.025,classLossWeightExponentByTask:rareHeadClassLossProfile},
+  {name:"rare-heads-1.0-hard-mining-0.25-lr-0.0125",classLossWeightExponent:0.5,
+    hardExampleMiningStrength:0.25,learningRate:0.0125,classLossWeightExponentByTask:rareHeadClassLossProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -171,7 +171,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   minimumMaxTokens:32
 });
 const configs=candidateClassLossProfiles.map((profile,index)=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:profile.learningRate,
   hardExampleMiningStrength:profile.hardExampleMiningStrength,
   seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
   ...(profile.classLossWeightExponentByTask

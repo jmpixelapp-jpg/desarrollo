@@ -10,6 +10,8 @@ const manifest = {
   schemaVersion: "1.0.0",
   datasetId: "wikimedia-wikisource",
   datasetVersion: "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works",
+  reviewPolicy: "assistant-ai-evidence-review",
+  reviewAssurance: "assistant-ai-reviewed-not-human-or-legal-certification",
   pages: languages.map((language, index) => ({
     baseLanguage: language, languageTag: language, sourceEdition: language,
     expectedPageId: index + 1, expectedRevisionId: index + 101,

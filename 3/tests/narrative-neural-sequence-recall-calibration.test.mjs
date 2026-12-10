@@ -69,8 +69,10 @@ test("prior-adjusted F2 corrects positive-enriched calibration toward DATA-77 pr
     ? targetPositivePrior/calibrationPositivePrior
     : (1-targetPositivePrior)/(1-calibrationPositivePrior)}));
   const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
-  assert.ok(adjusted<=unweighted,
-    "La prevalencia positiva real menor debe permitir recuperar positivos con una frontera menos restrictiva.");
+  assert.ok(adjusted>=unweighted,
+    "Una prevalencia positiva real menor debe elevar la frontera frente a una calibración enriquecida en positivos.");
+  assert.ok(adjusted>=0.6,
+    "La corrección de prevalencia debe conservar el ajuste hacia el prior positivo de DATA-77.");
   let tp=0,fp=0,tn=0;
   for(const row of weighted){
     const predicted=row.probability>=adjusted;

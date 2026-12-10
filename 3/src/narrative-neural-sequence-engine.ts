@@ -8,11 +8,17 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.9.3" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
+/** Bounds locale/variant reweighting so sparse groups cannot dominate. */
+export const NARRATIVE_NEURAL_MAX_LOCALE_LOSS_WEIGHT_RATIO = 8 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
+/** Bounded online hard-example emphasis applied after class/locale-prior correction. */
+export const NARRATIVE_NEURAL_HARD_EXAMPLE_MINING_STRENGTH = 1.5 as const;
+/** Residual state carried across inference chunks to reduce chapter-boundary forgetting. */
+export const NARRATIVE_NEURAL_MEMORY_CARRY_RATIO = 0.2 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 
@@ -103,7 +109,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v7-class-locale-balanced-hard-example-memory-carry" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -119,6 +125,10 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Online difficulty multiplier; 0 disables mining and 4 is the safety cap. */
+  readonly hardExampleMiningStrength?: number;
+  /** Gradient multiplier for external examples whose annotation provenance is explicitly weak. */
+  readonly externalWeakLabelLossWeight?: number;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -146,6 +156,29 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly classLossWeightExponent: number;
   readonly classLossWeightExponentByTask: Readonly<Record<string, number>>;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+  /** Per task/class/language/variant weights; weighted mean is 1 within each task/class. */
+  readonly localeLossWeights: Readonly<Record<string, number>>;
+  readonly localeBalance: {
+    readonly strategy: "sqrt-inverse-task-class-locale-variant-frequency-v1";
+    readonly groups: number;
+    readonly maximumRatio: typeof NARRATIVE_NEURAL_MAX_LOCALE_LOSS_WEIGHT_RATIO;
+    readonly minimumWeight: number;
+    readonly maximumWeight: number;
+    readonly meanWeight: number;
+  };
+  readonly externalWeakLabelLossWeight: number;
+  readonly externalWeakLabelExamples: number;
+  readonly meanExternalWeakLabelLossWeight: number;
+  readonly hardExampleMining: {
+    readonly strategy: "bounded-online-corrected-posterior-v1";
+    readonly enabled: boolean;
+    readonly strength: number;
+    readonly reweightedExamples: number;
+    readonly minimumWeight: number;
+    readonly maximumWeight: number;
+    readonly meanWeight: number;
+    readonly upweightRate: number;
+  };
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -283,6 +316,16 @@ function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
   return sampled;
 }
 
+function sampleOrderedHistory(tokens: readonly string[], budget: number): string[] {
+  if (budget <= 0 || tokens.length === 0) return [];
+  if (tokens.length <= budget) return [...tokens];
+  if (budget === 1) return [tokens[tokens.length - 1]!];
+  // Keep the oldest, middle and newest evidence in source order. This avoids
+  // making long-story memory equivalent to a sliding window over only the
+  // last chapter while remaining deterministic and bounded.
+  return Array.from({length:budget},(_,index)=>
+    tokens[Math.round(index*(tokens.length-1)/(budget-1))]!);
+}
 export function sampleNarrativeContextTokens(
   priorContext: string,
   currentText: string,
@@ -293,10 +336,24 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
-  const availablePrior = maxTokens - current.length;
-  return Object.freeze([...prior.slice(-availablePrior), ...current]);
+  if (prior.length === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
+  if (current.length < maxTokens) {
+    const availablePrior = maxTokens - current.length;
+    return Object.freeze([...sampleOrderedHistory(prior,availablePrior), ...current]);
+  }
+
+  // Long target fragments reserve up to 25% for the full prior narrative,
+  // sampled from opening/middle/ending evidence rather than only its tail.
+  const priorBudget = maxTokens >= 4
+    ? Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 4)))
+    : 0;
+  if (priorBudget === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
+  const currentBudget = maxTokens - priorBudget;
+  return Object.freeze([
+    ...sampleOrderedHistory(prior,priorBudget),
+    ...tokenize(currentText, currentBudget, locale)
+  ]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
@@ -334,19 +391,30 @@ export function correctClassWeightedProbabilities(
   labels: readonly string[],
   logits: readonly number[],
   task: NarrativeNeuralTask,
-  classLossWeights: Readonly<Record<string, number>>
+  classLossWeights: Readonly<Record<string, number>>,
+  localeLossWeights: Readonly<Record<string, number>> = {},
+  languageVariant?: string
 ): readonly number[] {
   invariant(Array.isArray(labels) && labels.length > 1 && labels.length === logits.length &&
     labels.every(label => typeof label === "string" && label.length > 0 && label.trim() === label) &&
     new Set(labels).size === labels.length && logits.every(Number.isFinite) &&
-    classLossWeights && typeof classLossWeights === "object",
-    "Logits, etiquetas o pesos de clase inválidos.");
+    classLossWeights && typeof classLossWeights === "object" &&
+    localeLossWeights && typeof localeLossWeights === "object" &&
+    (languageVariant === undefined || (typeof languageVariant === "string" && languageVariant.trim() === languageVariant && languageVariant.length > 0)),
+    "Logits, etiquetas o pesos de clase/locale inválidos.");
   const corrected = logits.map((logit, index) => {
     const key = task + ":" + labels[index]!;
     const weight = classLossWeights[key];
     invariant(typeof weight === "number" && Number.isFinite(weight) && weight > 0,
       "Peso de clase ausente o inválido para " + key + ".");
-    return logit - Math.log(weight);
+    const localeKey = languageVariant === undefined ? undefined : key + ":" + languageVariant;
+    const localeWeight = localeKey === undefined ? 1 : (localeLossWeights[localeKey] ?? 1);
+    invariant(typeof localeWeight === "number" && Number.isFinite(localeWeight) && localeWeight > 0,
+      "Peso de idioma/variante inválido para " + (localeKey ?? key) + ".");
+    // Locale balancing changes the effective class prior within a locale.
+    // Undo both multipliers before inference/calibration so the output is a
+    // posterior for the original, unweighted class distribution.
+    return logit - Math.log(weight) - Math.log(localeWeight);
   });
   return Object.freeze(softmax(corrected));
 }
@@ -388,6 +456,20 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       });
     } else if (prior.text !== example.text || prior.offset !== example.continuity.sequenceOffset) {
       throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
+    }
+  }
+  // Multiple distinct spans within one chapter need explicit source offsets.
+  // Falling back to input-array order can leak future evidence or make training
+  // depend on JSONL row order, so reject ambiguous/mixed ordering metadata.
+  for (const [continuityId, chapters] of groups) {
+    for (const [sequenceIndex, chunks] of chapters) {
+      const values = [...chunks.values()];
+      if (values.length > 1 && values.some(chunk => chunk.offset === undefined)) {
+        throw new TypeError(
+          "Los capítulos con varios spans requieren offsets de origen completos: " +
+          continuityId + "/" + sequenceIndex + "."
+        );
+      }
     }
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
@@ -452,6 +534,8 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
+    const hardExampleMiningStrength=config.hardExampleMiningStrength ?? NARRATIVE_NEURAL_HARD_EXAMPLE_MINING_STRENGTH;
+    const externalWeakLabelLossWeight=config.externalWeakLabelLossWeight ?? 0.25;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&
@@ -475,6 +559,10 @@ export class NarrativeNeuralSequenceEngine {
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
       Number.isFinite(exponent) && exponent>=0 && exponent<=2),
       "Cada classLossWeightExponentByTask debe estar entre 0 y 2.");
+    invariant(Number.isFinite(hardExampleMiningStrength) && hardExampleMiningStrength>=0 && hardExampleMiningStrength<=4,
+      "hardExampleMiningStrength debe estar entre 0 y 4.");
+    invariant(Number.isFinite(externalWeakLabelLossWeight) && externalWeakLabelLossWeight>=0 && externalWeakLabelLossWeight<=1,
+      "externalWeakLabelLossWeight debe estar entre 0 y 1.");
     invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
@@ -520,6 +608,42 @@ export class NarrativeNeuralSequenceEngine {
         classLossWeights[key]=raw[key]!/mean;
       }
     }
+    // Balance each task/class across exact language-variant pairs. This
+    // reduces domination by high-volume locales without inventing examples
+    // for missing pairs; the square-root schedule and 8:1 cap protect sparse
+    // groups from noisy over-amplification.
+    const localeCounts = new Map<string, number>();
+    const localeGroupsByClass = new Map<string, string[]>();
+    for (const ex of examples) {
+      const classGroup = ex.task + ":" + ex.label;
+      const localeKey = classGroup + ":" + ex.language + "/" + ex.variant;
+      localeCounts.set(localeKey, (localeCounts.get(localeKey) ?? 0) + 1);
+      const groups = localeGroupsByClass.get(classGroup) ?? [];
+      if (!groups.includes(localeKey)) groups.push(localeKey);
+      localeGroupsByClass.set(classGroup, groups);
+    }
+    const localeLossWeights: Record<string, number> = {};
+    for (const [classGroup, keys] of localeGroupsByClass) {
+      const total = keys.reduce((sum, key) => sum + localeCounts.get(key)!, 0);
+      const raw = keys.map(key => ({
+        key,
+        weight: Math.sqrt(total / (keys.length * localeCounts.get(key)!))
+      }));
+      const maximumRaw = Math.max(...raw.map(item => item.weight));
+      const minimumAllowed = maximumRaw / NARRATIVE_NEURAL_MAX_LOCALE_LOSS_WEIGHT_RATIO;
+      const bounded = raw.map(item => ({
+        key: item.key,
+        weight: Math.max(item.weight, minimumAllowed)
+      }));
+      const mean = bounded.reduce((sum, item) =>
+        sum + item.weight * localeCounts.get(item.key)!, 0) / total;
+      for (const item of bounded) localeLossWeights[item.key] = item.weight / mean;
+      invariant(keys.every(key => Number.isFinite(localeLossWeights[key]) && localeLossWeights[key]! > 0),
+        "Ponderación de idioma/variante inválida para " + classGroup + ".");
+    }
+    const localeWeightValues = Object.values(localeLossWeights);
+    const localeWeightMean = examples.reduce((sum, ex) =>
+      sum + localeLossWeights[ex.task + ":" + ex.label + ":" + ex.language + "/" + ex.variant]!, 0) / examples.length;
     const random=rng(seed);
     const inputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
     const recurrentWeights=Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.025));
@@ -535,6 +659,15 @@ export class NarrativeNeuralSequenceEngine {
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
+    const isExternalWeakLabel=(example:NarrativeNeuralExample):boolean =>
+      example.provenance.origin==="external-corpus" &&
+      (example as NarrativeNeuralExample & {annotationProvenance?:{status?:string}}).annotationProvenance?.status==="weak";
+    const externalWeakLabelExamples=examples.filter(isExternalWeakLabel).length;
+    let hardExampleWeightTotal=0;
+    let hardExampleUpweightedUpdates=0;
+    let hardExampleUpdateCount=0;
+    let hardExampleMinimumWeight=Number.POSITIVE_INFINITY;
+    let hardExampleMaximumWeight=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
@@ -553,10 +686,25 @@ export class NarrativeNeuralSequenceEngine {
           states.push(state); previous=state;
         }
         const finalState=states[states.length-1]!;
-        const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
+        const logits=head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!));
+        const probabilities=softmax(logits);
         const target=head.labels.indexOf(ex.label);
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const exampleLoss=-Math.log(Math.max(probabilities[target]!,1e-12));
+        // Estimate difficulty from the posterior corrected for class and locale
+        // weighting; balancing priors must not masquerade as semantic difficulty.
+        const correctedProbabilities=correctClassWeightedProbabilities(
+          head.labels,logits,ex.task,classLossWeights,localeLossWeights,ex.language+"/"+ex.variant
+        );
+        const targetConfidence=correctedProbabilities[target]!;
+        const hardnessWeight=1+hardExampleMiningStrength*(1-targetConfidence);
+        const supervisionWeight=isExternalWeakLabel(ex)?externalWeakLabelLossWeight:1;
+        hardExampleWeightTotal+=hardnessWeight;
+        hardExampleUpdateCount+=1;
+        hardExampleMinimumWeight=Math.min(hardExampleMinimumWeight,hardnessWeight);
+        hardExampleMaximumWeight=Math.max(hardExampleMaximumWeight,hardnessWeight);
+        if(hardExampleMiningStrength>0&&targetConfidence<1/head.labels.length)hardExampleUpweightedUpdates+=1;
+        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*localeLossWeights[ex.task+":"+ex.label+":"+ex.language+"/"+ex.variant]!*supervisionWeight*hardnessWeight;
+        loss+=sampleWeight*exampleLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.
@@ -604,7 +752,7 @@ export class NarrativeNeuralSequenceEngine {
       const ex=examples[i]!, head=heads[ex.task]!;
       const states=thisForward(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
       const probs=correctClassWeightedProbabilities(head.labels,
-        head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)),ex.task,classLossWeights);
+        head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)),ex.task,classLossWeights,localeLossWeights,ex.language+"/"+ex.variant);
       const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
       if(matched) correct+=1;
       const stats=trainingAccuracyByTask[ex.task]??{examples:0,correct:0,accuracy:0};
@@ -621,18 +769,42 @@ export class NarrativeNeuralSequenceEngine {
       classLossWeightExponent,
       classLossWeightExponentByTask,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
+      localeLossWeights,
+      localeBalance:{
+        strategy:"sqrt-inverse-task-class-locale-variant-frequency-v1",
+        groups:localeWeightValues.length,
+        maximumRatio:NARRATIVE_NEURAL_MAX_LOCALE_LOSS_WEIGHT_RATIO,
+        minimumWeight:Math.min(...localeWeightValues),
+        maximumWeight:Math.max(...localeWeightValues),
+        meanWeight:localeWeightMean
+      },
+      externalWeakLabelLossWeight,
+      externalWeakLabelExamples,
+      meanExternalWeakLabelLossWeight:externalWeakLabelExamples?externalWeakLabelLossWeight:1,
+      hardExampleMining:{
+        strategy:"bounded-online-corrected-posterior-v1",enabled:hardExampleMiningStrength>0,
+        strength:hardExampleMiningStrength,
+        reweightedExamples:hardExampleUpweightedUpdates,
+        minimumWeight:hardExampleUpdateCount?hardExampleMinimumWeight:1,
+        maximumWeight:hardExampleUpdateCount?hardExampleMaximumWeight:1,
+        meanWeight:hardExampleUpdateCount?hardExampleWeightTotal/hardExampleUpdateCount:1,
+        upweightRate:hardExampleUpdateCount?hardExampleUpweightedUpdates/hardExampleUpdateCount:0
+      },
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
+        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y muestrea el historial previo en orden desde apertura, zona media y final; si el fragmento objetivo excede la ventana, reserva hasta 25% para el historial y muestrea también el fragmento actual de principio a fin. Los hechos omitidos aún pueden ser relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
+        "La minería online pondera cada actualización por 1 + fuerza × (1 − confianza objetivo corregida por prior de clase y locale), con fuerza entre 0 y 4; no duplica muestras ni altera calibration/test.",
+        "Las etiquetas externas con annotationProvenance=weak reciben un multiplicador de pérdida explícito entre 0 y 1; las anotaciones de origen y los ejemplos originales del proyecto conservan peso 1.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
-        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
+        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos.",
+        "La pérdida también pondera cada par idioma/variante dentro de cada tarea/clase mediante raíz inversa de frecuencia, media ponderada 1 y límite de razón 8:1; no crea cobertura donde faltan ejemplos."
       ]
     };
     return new NarrativeNeuralSequenceEngine({format:"comprension30-sequence-neural-model",version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
@@ -728,8 +900,16 @@ export class NarrativeNeuralSequenceEngine {
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
       const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
-      state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
-        this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
+      const priorChunkState=state;
+      const encodedChunk=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
+        this.#artifact.recurrentBias,this.#artifact.hiddenSize,priorChunkState);
+      // Preserve a bounded residual of the preceding chunk. Without this carry,
+      // repeated recurrent transitions can converge to the same attractor and
+      // erase chapter-specific information even though a prior state was passed.
+      state=encodedChunk.map((value,index)=>Math.tanh(
+        (1-NARRATIVE_NEURAL_MEMORY_CARRY_RATIO)*value+
+        NARRATIVE_NEURAL_MEMORY_CARRY_RATIO*priorChunkState[index]!
+      ));
       processedChunks+=1;
     }
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
@@ -749,7 +929,7 @@ export class NarrativeNeuralSequenceEngine {
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
     const probabilities=correctClassWeightedProbabilities(head.labels,
       head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)),
-      task,this.#artifact.training.classLossWeights);
+      task,this.#artifact.training.classLossWeights,this.#artifact.training.localeLossWeights,state.language+"/"+state.variant);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
@@ -880,7 +1060,7 @@ export class NarrativeNeuralSequenceEngine {
       const state = this.advanceMemory(memoryText, example.language, example.variant);
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
-        example.task,this.#artifact.training.classLossWeights);
+        example.task,this.#artifact.training.classLossWeights,this.#artifact.training.localeLossWeights,example.language+"/"+example.variant);
       const taskScores = scores.get(example.task) ?? [];
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);

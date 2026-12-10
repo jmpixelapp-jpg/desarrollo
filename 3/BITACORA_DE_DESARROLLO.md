@@ -2774,3 +2774,40 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Área 3 CI `47652786960`: 2.899/2.899 pruebas aprobadas.
 - El contrato externo ahora exige checksum, release, licencias separadas, permisos de uso, privacidad aprobada, retención, acceso, atribución y revisión específica de variante.
 - No se usó corpus externo: `externalExamples=0`; la adquisición primaria sigue en Área 2.
+
+
+## 2026-12-10 — balanceo por par idioma/variante en COMPRENSIÓN-30
+
+Se corrigió una carencia del entrenamiento multitarea: la ponderación de tareas/clases no impedía que los pares idioma/variante con más ejemplos dominaran el gradiente. La candidata v0.9.0 calcula pesos por tarea/clase/idioma/variante mediante raíz inversa de frecuencia, limita la razón a 8:1 y normaliza la media ponderada por ejemplo a 1. El peso se aplica en la pérdida/gradiente, no solo en los metadatos. Se añadió una prueba sintética de distribución 8:1. No se afirma mejora de recall ni comprensión; la validación real con DATA-195 y gold humano sigue pendiente. Trabajo confinado a 3/. Ver `docs/MEJORA_BALANCEO_IDIOMA_VARIANTE_2026-12-10.md`.
+
+
+### Verificación de 2026-12-10 — candidata v0.9.0
+
+La CI propia de Área 3 #48502306146 aprobó typecheck/build y 3.071/3.071 pruebas. La integración Área 2→3 ejecutó 3.071/3.071 pruebas de Área 3 y 19/19 de integración; la integración transversal ejecutó 3.071/3.071 y 34/34, respectivamente. Los dos workflows globales quedaron en failure por una prueba de Área 2 no relacionada con este diff (`2/tests/neural-subword-language-model.test.mjs`, `generated.length > "The author".length`). Se documenta sin modificar la carpeta 2. No se ha ejecutado entrenamiento privado DATA-195 ni existe aún comparación de calidad entre versiones; por tanto, el balanceo está implementado y probado, pero su efecto sobre recall/comprensión sigue sin medir.
+
+
+## 2026-12-10 — balanceo de gradientes y cobertura de señales débiles
+
+Se integró en la rama de trabajo de COMPRENSIÓN-30 la candidata neuronal v0.9.0/v7 con ponderación por tarea/clase/idioma/variante, límite 8:1 y prueba sintética determinista. En paralelo se ampliaron las señales débiles de memoria y causalidad a neerlandés, polaco, sueco, rumano, danés, noruego y urdu, con una prueba por cada uno. La CI de Área 3 aprobó 3.071/3.071 pruebas. El entrenamiento DATA-77 v0.8.0 completó con éxito, pero sus métricas son iguales a la referencia anterior; la expansión de lexicones no se acredita como mejora de modelo. El informe externo v0.8.0 (2.465 ejemplos, 33 obras) mostró memoria 0%, causalidad 3,81% y coherencia 0% de recall débil. La nueva ejecución de entrenamiento externo se está realizando tras superar las verificaciones de adquisición y derechos. Se mantienen los artefactos privados y el texto bruto fuera del repositorio. Ningún resultado weak-label se presenta como gold o comprensión validada.
+
+
+## 2026-12-10 — resultados de v0.9.0 y preparación de v0.9.1
+
+El entrenamiento externo v0.9.0 terminó con éxito. Comparado con v0.8.0 bajo el mismo paquete de 2.536 ejemplos externos, 33 obras, DATA-77, seed y presupuesto, mejoró recall positivo macro +10,25 puntos, precisión positiva macro +13,20 puntos, F1 macro +2,28 puntos y exactitud balanceada macro +3,38 puntos. Los resultados siguen siendo concordancia con weak labels, no gold humano. La evaluación por tarea mantiene debilidades de recall en character (10,53%), causal (6,50%) y coherence (12,06%).
+
+Se detectó que las ventanas locales solo cubrían 30 ejemplos originales del proyecto y no los positivos externos largos. v0.9.1 habilita ventanas train-only para positivos externos únicamente con derechos de entrenamiento verificados, checksum, anotación weak verificada y continuidad/offset por obra; limita a una ventana por ejemplo externo, conserva offsets, no toca calibration/test y excluye source-annotation. El reporte expone pesos exactos por tarea/clase/idioma/variante para auditoría.
+
+
+## 2026-12-10 — v0.9.1 fallido y corrección de offsets v0.9.2
+
+La ejecución real detectó un conflicto de offsets en ventanas externas derivadas. Se conserva la regla de validación estricta y se corrige el generador con un índice de offset→texto por obra/capítulo; ventanas con colisión se omiten en vez de inventar posiciones. Prueba específica añadida. La ejecución v0.9.1 queda fallida y no se promueve. Se inicia v0.9.2 con el mismo corpus/licencias y el mismo holdout.
+
+
+## 2026-12-10 — v0.9.3: selección de ventanas por capacidad
+
+La evaluación de v0.9.2 mostró ganancia de recall, pero pérdida de precisión/F1 y menor contexto por añadir 234 ventanas externas en todas las tareas. Se restringe la ampliación externa a character, memory, event, causal y coherence; se mantienen ventanas originales y se excluyen dialogue/reference/temporal. La decisión se basa en las métricas comparativas por tarea, no en un umbral arbitrario. v0.9.0 se conserva como referencia con mejor F1 macro mientras se entrena v0.9.3.
+
+
+## 2026-12-10 — resultados v0.9.3 y selección de candidatos
+
+El entrenamiento externo v0.9.3 completó con 114 ventanas externas selectivas (character, memory, event, causal, coherence), más 30 ventanas originales. Frente a v0.9.2 subió recall macro 43,83→44,53%, precisión 19,22→22,99%, F1 46,28→47,40% y balanced accuracy 52,42→54,25%. Frente a v0.9.0, v0.9.3 gana recall y balanced accuracy, pero v0.9.0 conserva el F1 macro más alto (49,72% frente a 47,40%). Se documentan ambos como candidatos experimentales; no se promueve ninguno a producción. La cobertura externa es 30/97 tags exactos, no 97/97. Gold humano pendiente.

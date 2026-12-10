@@ -1,7 +1,7 @@
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, NARRATIVE_NEURAL_MEMORY_CARRY_RATIO, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
@@ -10,10 +10,18 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { adaptNarrativeNeuralFeedRows, parseNarrativeNeuralFeedJsonl } from "./narrative-neural-feed-adapter.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
+async function loadRightsReviewedNeuralFeed(filename){
+  const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
+  const bytes=await readFile(privatePath);
+  const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  const adapted=adaptNarrativeNeuralFeedRows(parseNarrativeNeuralFeedJsonl(source));
+  return {examples:adapted.examples,report:adapted.report};
+}
 async function loadRightsReviewedExternalPackage(filename){
   const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);
@@ -61,7 +69,10 @@ const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
-const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
+const neuralFeedPath=process.env.COMPRENSION30_NEURAL_FEED_JSONL_PATH;
+const externalAdmission=neuralFeedPath
+  ? await loadRightsReviewedNeuralFeed(neuralFeedPath)
+  : externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
@@ -74,7 +85,7 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,maxWindowsPerExternalExample:1,externalTaskAllowlist:["character","memory","event","causal","coherence"],signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
@@ -151,10 +162,12 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // profile that strengthens only character, memory, causality and coherence.
 // Calibration alone chooses between the two equal-compute candidates.
 const candidateEpochs=[2,2];
+const rareHeadClassLossProfile={character:2,memory:2,causal:2,coherence:2};
 const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}}
+  {name:"external-weak-0.25-hard-mining",classLossWeightExponent:0.5,
+    externalWeakLabelLossWeight:0.25,hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile},
+  {name:"external-weak-1.0-hard-mining",classLossWeightExponent:0.5,
+    externalWeakLabelLossWeight:1,hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -169,6 +182,8 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
+  hardExampleMiningStrength:profile.hardExampleMiningStrength,
+  externalWeakLabelLossWeight:profile.externalWeakLabelLossWeight,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
@@ -313,6 +328,9 @@ const report={
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
+  externalFeedMode:neuralFeedPath?"DATA-195-evidence-backed-feed":externalPackagePath?"DATA-30-reviewed-fragments-weak-label-adapter":"none",
+  externalSourceAnnotationExamples:externalExamples.filter(x=>x.annotationProvenance?.status==="source-annotation").length,
+  externalWeakAnnotationExamples:externalExamples.filter(x=>x.annotationProvenance?.status==="weak").length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
@@ -356,12 +374,12 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only project-original and rights-reviewed external weak-evidence windows restricted to character/memory/event/causal/coherence; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
-  trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,weakEvidenceWindowsByOrigin:weakEvidenceAugmentation.byOrigin,weakEvidenceWindowsByTaskAndOrigin:weakEvidenceAugmentation.byTaskAndOrigin,weakEvidenceWindowPolicy:weakEvidenceAugmentation.policy,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"reserve-prior-context; bounded local positive windows for project-original and rights-reviewed external weak labels on rare heads; task-class-locale-balanced gradients"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
@@ -369,6 +387,15 @@ const report={
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
+  taskLossWeights:model.training.taskLossWeights,
+  localeBalance:model.training.localeBalance,
+  localeLossWeights:model.training.localeLossWeights,
+  externalWeakLabelWeighting:{
+    lossWeight:model.training.externalWeakLabelLossWeight,
+    examples:model.training.externalWeakLabelExamples,
+    meanAppliedWeight:model.training.meanExternalWeakLabelLossWeight
+  },
+  hardExampleMining:model.training.hardExampleMining,
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
@@ -395,7 +422,8 @@ const report={
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
-  sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
+  sequence:{maxTokens:model.maxTokens,sampling:"stratified-prior-history-plus-uniform-ordered-current",samplingVersion:"prior-context-v2-stratified-history",
+    memoryCarryRatio:NARRATIVE_NEURAL_MEMORY_CARRY_RATIO,
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
   provenance:externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":
@@ -408,7 +436,8 @@ const report={
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
-    "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
+    "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación preservada; source-annotation no autentica por sí sola al revisor ni equivale automáticamente a gold humano.",
+    ...(neuralFeedPath?["El feed DATA-195 conserva evidencia por span y distingue source-annotation de weak; el motor actual solo admite las etiquetas binarias señal-present/absent."]:[]),
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",

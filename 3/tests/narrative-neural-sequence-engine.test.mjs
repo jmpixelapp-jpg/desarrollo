@@ -62,6 +62,21 @@ test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   ),/Peso de clase ausente/u);
 });
 
+test("undoes locale-specific class-prior distortion during inference and calibration",()=>{
+  const labels=["signal-absent","signal-present"];
+  const classWeights={"event:signal-absent":1,"event:signal-present":1};
+  const localeWeights={
+    "event:signal-absent:en/en-US":0.5,
+    "event:signal-present:en/en-US":2
+  };
+  const weighted=correctClassWeightedProbabilities(labels,[0,0],"event",classWeights,localeWeights,"en/en-US");
+  assert.ok(Math.abs(weighted[0]-0.8)<1e-12);
+  assert.ok(Math.abs(weighted[1]-0.2)<1e-12);
+  const noLocale=correctClassWeightedProbabilities(labels,[0,0],"event",classWeights,localeWeights);
+  assert.ok(Math.abs(noLocale[0]-0.5)<1e-12);
+  assert.ok(Math.abs(noLocale[1]-0.5)<1e-12);
+});
+
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
@@ -467,18 +482,35 @@ test("rejects continuity metadata that attempts to join a different source work"
 });
 
 
-test("groups multiple evidence spans from one chapter into the same recurrent context",()=>{
+test("groups multiple evidence spans from one chapter in explicit source-offset order",()=>{
   const chapterGrouped=train.map((row,index)=>{
     const continuityId=index%2===0?"story-chapter-a":"story-chapter-b";
     return {...row,provenance:{...row.provenance,workId:continuityId},
-      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2}};
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2,sequenceOffset:index}};
   });
   const model=NarrativeNeuralSequenceEngine.train(chapterGrouped,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301211
   });
   assert.equal(model.exportArtifact().training.continuityGroups,2);
   assert.equal(model.exportArtifact().training.continuityExamples,16);
-  assert.equal(model.exportArtifact().training.maximumContinuityDepth,5);
+  assert.equal(model.exportArtifact().training.maximumContinuityDepth,8);
+});
+
+test("rejects multiple distinct chapter spans when source offsets are absent or mixed",()=>{
+  const missing=train.map((row,index)=>{
+    const continuityId=index%2===0?"ambiguous-story-a":"ambiguous-story-b";
+    return {...row,provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex:0}};
+  });
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(missing,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301213
+  }),/offsets de origen completos/u);
+  const mixed=missing.map((row,index)=>index===0
+    ? {...row,continuity:{...row.continuity,sequenceOffset:0}}
+    : row);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(mixed,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301214
+  }),/offsets de origen completos/u);
 });
 
 
@@ -533,20 +565,21 @@ test("conditions the shared recurrent state on exact language and variant tags",
 });
 
 
-test("keeps the current narrative span intact and fills the remaining window with recent context",()=>{
+test("keeps the current narrative span intact and samples opening, middle and ending of prior story",()=>{
   const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
   const current="alpha beta gamma";
   const sampled=sampleNarrativeContextTokens(prior,current,8);
-  assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
+  assert.deepEqual(sampled,["prior0","prior5","prior10","prior14","prior19","alpha","beta","gamma"]);
 });
 
-test("uses document-wide sampling only when the current narrative span exceeds the window",()=>{
+test("uses document-wide sampling while retaining prior evidence when the current narrative span exceeds the window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);
   assert.equal(sampled.length,8);
-  assert.equal(sampled[0],"target0");
+  assert.deepEqual(sampled.slice(0,2),["old","context"]);
+  assert.ok(sampled.includes("target0"));
   assert.equal(sampled.at(-1),"target199");
-  assert.ok(sampled.every(token=>token.startsWith("target")));
+  assert.ok(sampled.slice(2).every(token=>token.startsWith("target")));
 });
 
 test("rejects empty current spans and invalid context windows",()=>{
@@ -705,4 +738,127 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   const calibrated=model.calibrateDecisionThresholds(calibration,reference);
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+});
+
+
+test("preserves recent cross-chapter evidence when the current passage exceeds the training context window", () => {
+  const prior = "opening clue middle clue priorlast";
+  const current = Array.from({ length: 20 }, (_, index) => "current" + index).join(" ");
+  const tokens = sampleNarrativeContextTokens(prior, current, 8, "es-ES");
+  assert.equal(tokens.length, 8);
+  assert.ok(tokens.includes("opening"), "the opening of the prior narrative survives bounded sampling");
+  assert.ok(tokens.includes("priorlast"), "the most recent prior evidence survives bounded sampling");
+  assert.ok(tokens.indexOf("opening")<tokens.indexOf("priorlast"), "sampled history preserves source order");
+  assert.ok(tokens.includes("current0"), "the current passage keeps its opening evidence");
+  assert.ok(tokens.includes("current19"), "the current passage keeps its ending evidence");
+});
+
+test("keeps the complete current passage when it fits and fills only the remaining budget with prior context", () => {
+  const tokens = sampleNarrativeContextTokens("older evidence recent evidence", "current opening current ending", 8, "es-ES");
+  assert.deepEqual(tokens, ["older", "evidence", "recent", "evidence", "current", "opening", "current", "ending"]);
+});
+
+test("samples the full prior story in source order when the current passage leaves a short history budget",()=>{
+  const tokens=sampleNarrativeContextTokens(
+    "opening clue chapter-two revelation chapter-three ending",
+    "current scene starts",8,"en"
+  );
+  assert.equal(tokens.length,8);
+  assert.equal(tokens[0],"opening");
+  assert.equal(tokens[4],"ending");
+  assert.deepEqual(tokens.slice(-3),["current","scene","starts"]);
+});
+
+
+test("downweights external weak labels without discarding or reclassifying them",()=>{
+  const weakAnnotation={status:"weak",method:"fixture weak labels",reviewerReference:"fixture-generator",
+    reviewedAt:"2026-12-07",licenseId:"project-owned-internal",rightsVerified:true,
+    rightsEvidenceUrl:"https://example.org/rights/weak-labels"};
+  const external=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...["signal-absent","signal-present"].map((label,index)=>({
+      ...example("weak-"+task+"-"+index,task,label),
+      language:"en",variant:"en",
+      continuity:{continuityId:"weak-work-"+task,sequenceIndex:index,sequenceOffset:index},
+      provenance:{origin:"external-corpus",sourceId:"approved-source",workId:"weak-work-"+task,
+        release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
+        rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil",
+        purpose:"training",split:"train"},
+      rightsManifest:externalRightsFixture(),
+      annotationProvenance:weakAnnotation
+    }))
+  ]);
+  const combined=[...train,...external];
+  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:61210,
+    hardExampleMiningStrength:0};
+  const conservative=NarrativeNeuralSequenceEngine.train(combined,{...base,externalWeakLabelLossWeight:0.25}).exportArtifact();
+  const full=NarrativeNeuralSequenceEngine.train(combined,{...base,externalWeakLabelLossWeight:1}).exportArtifact();
+  assert.equal(conservative.training.externalWeakLabelExamples,16);
+  assert.equal(conservative.training.externalWeakLabelLossWeight,0.25);
+  assert.equal(conservative.training.meanExternalWeakLabelLossWeight,0.25);
+  assert.equal(full.training.externalWeakLabelLossWeight,1);
+  assert.equal(full.training.meanExternalWeakLabelLossWeight,1);
+  assert.equal(conservative.training.examplesSeen,combined.length);
+  assert.notDeepEqual(conservative.heads,full.heads,
+    "weak-label confidence weight must change the actual gradient updates");
+});
+test("applies online hard-example weights from corrected target confidence and is reproducible",()=>{
+  const balanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:5},(_,index)=>({
+      ...example(task+"-absent-"+index,task,"signal-absent"),
+      text:index===0?"rarely observed counterexample with unusual lexical structure": "ordinary recurring narrative passage with stable vocabulary "+index
+    })),
+    ...Array.from({length:5},(_,index)=>({
+      ...example(task+"-present-"+index,task,"signal-present"),
+      text:index===0?"unexpected difficult positive example with a different narrative construction": "ordinary recurring positive narrative passage with stable vocabulary "+index
+    }))
+  ]);
+  const base={allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:4,seed:44117};
+  const disabled=NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:0}).exportArtifact();
+  const mined=NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:2}).exportArtifact();
+  const repeated=NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:2}).exportArtifact();
+  assert.equal(disabled.training.hardExampleMining.enabled,false);
+  assert.equal(disabled.training.hardExampleMining.reweightedExamples,0);
+  assert.equal(disabled.training.hardExampleMining.upweightRate,0);
+  assert.equal(disabled.training.hardExampleMining.meanWeight,1);
+  assert.equal(mined.training.hardExampleMining.enabled,true);
+  assert.equal(mined.training.hardExampleMining.strength,2);
+  assert.ok(mined.training.hardExampleMining.meanWeight>1);
+  assert.ok(mined.training.hardExampleMining.maximumWeight<=3);
+  assert.ok(mined.training.hardExampleMining.upweightRate>=0&&mined.training.hardExampleMining.upweightRate<=1);
+  assert.deepEqual(mined,repeated,"same seed and hard-example strength must reproduce the same checkpoint");
+  assert.notDeepEqual(disabled.heads,mined.heads,"hard-example mining must alter gradient updates");
+  assert.equal(mined.training.examplesSeen,balanced.length,
+    "hard-example mining must keep every original sample in every epoch");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:4.1}),
+    /hardExampleMiningStrength/u);
+});
+
+
+test("balances training contribution by exact language-variant pair within each task and class", () => {
+  const localeImbalanced = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task =>
+    ["signal-absent", "signal-present"].flatMap(label => [
+      ...Array.from({ length: 8 }, (_, index) =>
+        example(task + "-es-" + label + "-" + index, task, label)),
+      example(task + "-en-" + label, task, label)
+    ])
+  ).map(item => item.id.includes("-en-")
+    ? { ...item, language: "en", variant: "en-US" }
+    : item);
+  const report = NarrativeNeuralSequenceEngine.train(localeImbalanced, {
+    allowSyntheticTestData: true,
+    tokenSize: 16,
+    hiddenSize: 8,
+    maxTokens: 16,
+    epochs: 1,
+    seed: 20261210
+  }).exportArtifact().training;
+  const common = report.localeLossWeights["event:signal-absent:es/es-ES"];
+  const rare = report.localeLossWeights["event:signal-absent:en/en-US"];
+  assert.ok(rare > common, "La variante con menor cobertura debe recibir mayor peso por ejemplo.");
+  assert.ok(Math.abs((8 * common + rare) / 9 - 1) < 1e-9,
+    "La ponderación media por ejemplo debe conservarse en 1 dentro de tarea/clase.");
+  assert.ok(report.localeBalance.maximumWeight / report.localeBalance.minimumWeight <=
+    report.localeBalance.maximumRatio + 1e-9);
+  assert.equal(report.localeBalance.strategy, "sqrt-inverse-task-class-locale-variant-frequency-v1");
+  assert.equal(report.localeBalance.groups, 32);
 });

@@ -2,7 +2,7 @@ name: COMPRENSIÓN-30 Wikisource rights gate and neural training
 
 on:
   push:
-    branches: [main]
+    branches: [main, work/comprension30-context-preserving-rnn-20261209]
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"

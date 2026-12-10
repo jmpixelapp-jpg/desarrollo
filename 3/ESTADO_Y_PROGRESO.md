@@ -1,3 +1,62 @@
+## 2026-12-10 — conexión del feed anotado DATA-195 con entrenamiento neuronal
+
+- Hallazgo: el pipeline de fragmentos externos anterior generaba las ocho etiquetas mediante reglas léxicas débiles. El texto externo era auténtico y con derechos revisados, pero las etiquetas no expresaban adjudicación narrativa independiente; por tanto, ese flujo no basta para demostrar comprensión.
+- Se añade `3/scripts/narrative-neural-feed-adapter.mjs` para consumir directamente envelopes DATA-195 producidos por DATA-30: valida esquema, evidencia literal UTF-16, licencia/procedencia de anotación, rights manifest por capa, continuidad por obra y separación train/calibration/test.
+- El adaptador solo acepta las ocho tareas y las clases binarias que entiende la RNN actual (`signal-present` / `signal-absent`); no convierte etiquetas arbitrarias ni automatizadas en source-annotation. Rechaza anotaciones `source-annotation` con referencia de revisor IA/automatizada y preserva la diferencia `source-annotation` vs `weak`.
+- `3/scripts/train-narrative-neural-multitask.mjs` prioriza `COMPRENSION30_NEURAL_FEED_JSONL_PATH` (privado, fuera del repo) si se proporciona; el paquete anterior de fragmentos queda como fallback weak-label. El reporte ahora distingue el modo del feed y cuenta anotaciones source-annotation y weak por separado.
+- El workflow privado `.github/workflows/comprension30-private-external-training.yml` acepta el secreto opcional `COMPRENSION30_AREA2_NEURAL_FEED_JSONL_PATH`; si existe, no regenera etiquetas desde texto y exige que al menos una anotación source-annotation llegue al entrenamiento. Si no existe, conserva el camino previo de fragmentos rights-reviewed y etiquetas débiles.
+- Se agregan siete pruebas del adaptador para evidencia exacta, source-annotation, weak, rechazo de anotación IA presentada como fuente, fuga por obra, clases admitidas y JSONL.
+- Este cambio no modifica Área 2 ni sus contratos. La alimentación real source-annotation depende de que DATA-30 publique el paquete DATA-195 privado y configure el secreto/ruta en el runner protegido.
+- CI Área 3 del HEAD `b5cf6663adf035efdecc2860ef0c026e28410425`: type-check/build y **3.070/3.070 pruebas aprobadas**. Entrenamiento DATA-77 baseline #48465073735 completado con éxito: 1.940 documentos, 3.686 train, 1.496 calibración, 10.368 test y 0 ejemplos externos. Las métricas siguen siendo weak-label y no validan el feed DATA-195; el flujo privado source-annotation no se ha ejecutado desde esta sesión. La integración Área 2→3 y la matriz transversal continúan en curso al registrar esta nota.
+- La ejecución privada externa sigue siendo manual (`workflow_dispatch`) y requiere `run_external_training=true`, variable `COMPRENSION30_PRIVATE_TRAINING_ENABLED=true`, runner `comprension30-private`, almacenamiento privado y manifiestos DATA-30 válidos. No se afirma que se haya ejecutado desde esta sesión.
+- No se declara mejora de recall ni comprensión hasta que el feed anotado se entrene, se evalúe sobre obras externas no vistas y se obtenga evaluación gold humana independiente por idioma/variante.
+
+## 2026-12-10 — entrenamiento DATA-77 reproducible de la arquitectura v0.8.0
+
+- CI Área 3 #48464178233: type-check/build y 3.063/3.063 pruebas aprobadas.
+- Entrenamiento real v0.8.0 #48464178109: completó entrenamiento/calibración/evaluación de ocho cabezas; 1.940 documentos, 3.686 ejemplos train, 1.496 calibration, 10.368 test; 0 corpus externos; 457 hashes de obra en entrenamiento; 30/30 idiomas y 97/97 tags presentes en los datos de train. El reporte agregado se publicó; checkpoint privado y reporte detallado se eliminaron.
+- Minería v2 activa: 3.686 ejemplos reponderados; peso mínimo 0,875, máximo 1,25, media 0,998; el muestreo conserva contexto previo y el 99,52% de tokens contabilizados. Estado recurrente residual 20%.
+- Resultados test v0.8.0 (etiquetas débiles; precisión/recall positivos): character 66,7%/10,5%; memory 6,3%/45,2%; event 11,6%/47,0%; dialogue 14,2%/44,6%; reference 42,2%/43,9%; temporal 14,4%/40,4%; causal 10,1%/6,7%; coherence 10,6%/22,7%.
+- Frente a la ejecución intermedia v0.6.0, la normalización por clase redujo el recall de memoria de 74,0% a 45,2% y su precisión de 7,4% a 6,3%; coherencia recuperó recall de 0% a 22,7%, pero precisión 10,6%; referencia mejoró precisión de 40,2% a 42,2%; temporalidad y causalidad siguen débiles. No hay mejora global demostrada. Esto confirma que el cuello de botella principal es la calidad/representatividad de las etiquetas débiles y la ausencia de positivos fiables, no el umbral solamente.
+- Aunque el split DATA-77 declara cobertura 30 idiomas/97 variantes, es cobertura de datos, no validación independiente de competencia narrativa por variante. El test sigue usando weak labels, no gold humano.
+- La nueva RNN v0.8.0 todavía no ha sido entrenada con corpus externos. La última ejecución Wikisource de 3.664 ejemplos train-only pertenece a una arquitectura anterior. El workflow privado manual es necesario para repetir el paquete rights-reviewed de DATA-30 con esta versión.
+
+## 2026-12-10 — resultados reproducibles de la RNN con minería inicial (v0.6.0)
+
+- CI Área 3 #48463612129: type-check/build y 3.063/3.063 pruebas aprobadas; la prueba de memoria entre capítulos pasó tras añadir el residual del estado.
+- Entrenamiento DATA-77 #48463612112 completado: 1.940 documentos, 3.686 ejemplos train (3.656 originales + 30 ventanas train-only), 1.496 calibración, 10.368 evaluación; 0 ejemplos externos; goldEvaluation=false. Checkpoint y reporte detallado se eliminaron al terminar; solo se publicó un reporte agregado.
+- Comparación de test weak-label frente a la ejecución previa v0.5/v3: character recall 8,8→10,5% (precisión 62,5→66,7%); memory 0→74,0% (precisión 0→7,4%); event 41,8→41,8% (precisión 11,6→14,0%); dialogue 45,2→44,0% (precisión 13,0→14,4%); reference 60,7→43,7% (precisión 45,2→40,2%); temporal 56,8→51,2% (precisión 16,2→15,3%); causal 6,7→6,7% (precisión 9,5→11,9%); coherence 41,8→0% (precisión 13,4→0%).
+- Conclusión: la minería inicial elevó el recall de memoria pero a costa de una explosión de falsos positivos; además, referencia, temporalidad y coherencia empeoraron. **No es una mejora global y no se acepta como resultado final.**
+- Corrección en progreso: normalizar dificultad por tarea Y clase, no solo por tarea, para que el peso de ejemplos difíciles no vuelva a distorsionar la proporción positivo/negativo encima de los pesos de clase. Estrategia `bounded-per-task-class-loss-ema-v2`; todos los ejemplos permanecen en todas las épocas.
+- Nueva versión prevista 0.8.0 / arquitectura v6. El entrenamiento DATA-77 debe repetirse con esta corrección; todavía no hay métricas para v0.8.0.
+- Las métricas son concordancia con etiquetas débiles lexicales/estructurales, no comprensión gold. DATA-77 ofrece cobertura declarada de 30 idiomas y 97 tags en los splits, pero la cobertura de idioma/variante no demuestra generalización narrativa independiente.
+- La ejecución externa anterior #48072353859 (3.664 ejemplos train-only, 27 obras/idiomas declarados) usó la arquitectura anterior y no puede atribuirse a v0.8.0. El workflow privado manual y el runner protegido son necesarios para repetir el entrenamiento externo con el nuevo código.
+
+## 2026-12-10 — minería de ejemplos difíciles y retención de memoria recurrente
+
+- Se añadió aprendizaje adaptativo de ejemplos difíciles al entrenamiento de las ocho cabezas. Cada ejemplo sigue presente en cada época; la pérdida cruzada individual no ponderada alimenta una EMA por ejemplo, normalizada por tarea, con factor limitado a [0,75; 1,5]. Esto limita la amplificación de ruido en las etiquetas débiles.
+- El reporte de entrenamiento incorpora estrategia, número de ejemplos reponderados, peso mínimo, máximo y medio. Se agregó prueba específica de límites y activación.
+- La evaluación de regresión detectó que el estado recurrente anterior podía converger al mismo atractor tras procesar el siguiente fragmento, haciendo que el test de continuidad de capítulos fallara. Se añadió una conexión residual acotada del 20% del estado previo al cierre de cada fragmento durante la inferencia, para evitar borrar completamente la información anterior.
+- Arquitectura/checkpoint versionados provisionalmente a 0.8.0 / `locale-segmented-unicode-token-elman-rnn-bptt-multitask-v6-class-balanced-hard-example-memory-carry`.
+- Los cambios están en PR #670. Type-check aprobó en la ejecución anterior, pero el primer CI completo falló en la regresión de memoria entre capítulos; la corrección de estado residual está en una ejecución posterior y debe validarse antes de darla por aprobada.
+- La suite de integración Área 2→3 también mostró fallos independientes en dos pruebas generativas de DATA-30 (Área 2). No se modifica Área 2 desde esta rama; la compilación de ambas áreas y las pruebas de integración reales Área 2→3 sí completaron.
+- El entrenamiento externo Wikisource anterior (run #48072353859) preparó 3.664 ejemplos train-only y entrenó la RNN anterior con éxito; falló únicamente el entrenamiento generativo de caracteres. Ese checkpoint no valida la nueva v0.7.0.
+- La repetición externa v0.7.0 depende del workflow privado manual `.github/workflows/comprension30-private-external-training.yml`, del runner `comprension30-private` y de los archivos privados DATA-30/manifest configurados en secretos. No se publican ni se accede a corpus en cuarentena. La integración de corpus se mantiene condicionada a las evidencias por obra y capa.
+- No se declara mejora de recall ni comprensión hasta que el nuevo entrenamiento externo, evaluación independiente y desglose 30 idiomas/97 variantes estén completados.
+
+## 2026-12-09 — contexto longitudinal preservado y nueva ejecución reproducible de la RNN
+
+- Auditoría del entrenamiento detectó que `sampleNarrativeContextTokens` descartaba por completo `priorContext` si el fragmento actual alcanzaba el máximo de tokens. Esto anulaba el contexto entre capítulos/escenas en los ejemplos largos.
+- Corrección en `narrative-neural-sequence-engine.ts`: cuando el pasaje actual excede la ventana, reserva hasta el 25% para los tokens previos más recientes y usa el resto para muestreo ordenado del pasaje actual. Si el pasaje cabe, se conserva íntegro y el contexto previo solo ocupa el espacio sobrante. Las ventanas pequeñas no producen presupuestos inválidos.
+- Se versionó el checkpoint a RNN 0.6.0 / arquitectura v3 para no reutilizar silenciosamente pesos entrenados con el muestreo anterior.
+- PR #670: https://github.com/jmpixelapp-jpg/desarrollo/pull/670. Commit de código y pruebas: `3a3e01d30aceefd186ea87b8c8f478d2c91ba567`.
+- CI Área 3 #48462842728: type-check, build y **3.062/3.062 pruebas aprobadas**.
+- Entrenamiento real de regresión #48462842661: completó build, suite, entrenamiento de las ocho cabezas, calibración, evaluación, verificación de procedencia, publicación del reporte agregado y limpieza del checkpoint privado. Usó 1.940 escritos DATA-77, 3.686 ejemplos train (3.656 originales + 30 ventanas train-only), 1.496 calibración y 10.368 evaluación. El run declara explícitamente `externalExamples=0`; no se atribuyen estos resultados a corpus externos.
+- Resultados de test contra etiquetas débiles (recall/precisión positiva): character 8,8%/62,5%; memory 0%/0%; event 41,8%/11,6%; dialogue 45,2%/13,0%; reference 60,7%/45,2%; temporal 56,8%/16,2%; causal 6,7%/9,5%; coherence 41,8%/13,4%.
+- Soporte positivo original de entrenamiento por tarea: character 49, memory 10, event 34, dialogue 174, reference 134, temporal 62, causal 6 y coherence 31. Las ventanas añadieron positivos solo a event, dialogue, reference, temporal y coherence. Memoria y causalidad continúan severamente subrepresentadas.
+- La ejecución externa anterior #48072353859 sí registró 3.664 ejemplos Wikisource train-only, 29 páginas, 27 obras y 27 idiomas; esa ejecución usó la versión previa del modelo y no tuvo ejemplos externos en calibración/test. **La nueva v0.6.0 aún no se ha reentrenado con ese paquete externo.**
+- DATA-77 no aporta continuidad explícita entre capítulos; la ruta Wikisource usa un manifiesto secuencial con continuidad por obra. Por ello, la corrección del contexto queda cubierta por regresiones unitarias, pero su efecto en recall de memoria/coherencia de historias completas todavía debe medirse en una nueva ejecución externa y en evaluación independiente. Ninguna métrica weak-label demuestra comprensión ni habilita producción.
+
 ## 2026-12-08 — primera ejecución RNN con corpus externo autorizado
 
 - El run `48072353859` validó y adquirió en staging privado 29 páginas de Wikisource, 27 obras y 27 idiomas. Las obras subyacentes se verificaron como PD/CC0 en Brasil; las transcripciones son CC BY-SA 3.0/4.0, con atribución y share-alike registrados. La revisión es de evidencia asistida por IA, no una certificación legal o gold humana.
@@ -818,3 +877,109 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-10 — balanceo de gradiente por idioma y variante (v0.9.0)
+
+- Diagnóstico: la RNN v0.8.0 ya ponderaba tarea, clase y dificultad, pero no corregía la dominación por pares idioma/variante de alta frecuencia dentro de la misma tarea/clase.
+- Implementación en `src/narrative-neural-sequence-engine.ts`: ponderación de raíz inversa por grupo tarea/clase/idioma/variante, normalización a media ponderada 1 y límite 8:1; el peso entra directamente en el gradiente. Se versiona como v0.9.0 / arquitectura v7.
+- El checkpoint informa pesos y diagnóstico de balanceo. No se generan ejemplos para pares ausentes ni se atribuye cobertura por mera presencia de etiquetas.
+- Se añade prueba determinista de desbalance 8:1 español/inglés para las ocho tareas y ambas clases.
+- Evidencia de la prueba: fixture sintético propio; no equivale a gold, no demuestra recall ni comprensión. Entrenamiento privado DATA-195 y comparación v0.8.0/v0.9.0 aún pendientes.
+- Cambios exclusivamente dentro de `3/`. Typecheck/build/suite completa pendientes de CI.
+- Diseño detallado: `docs/MEJORA_BALANCEO_IDIOMA_VARIANTE_2026-12-10.md`.
+
+
+### Validación CI de la candidata v0.9.0 — 2026-12-10
+
+- Área 3 CI #48502306146: typecheck/build y **3.071/3.071 pruebas aprobadas**.
+- Área 2→3 #48502306099: suite Área 3 **3.071/3.071** e integración **19/19** aprobadas. El workflow global queda en failure por una única prueba de Área 2: `2/tests/neural-subword-language-model.test.mjs`, aserción `generated.length > "The author".length` (test 764).
+- Integración transversal #48502306101: suite Área 3 **3.071/3.071** e integración **34/34** aprobadas; workflow global también queda en failure por la misma prueba de Área 2. No se modificó Área 2.
+- Entrenamiento DATA-195 privado y comparación de métricas v0.8.0/v0.9.0 no ejecutados; no se declara mejora de modelo.
+
+
+## 2026-12-10 — ampliación de supervisión débil y entrenamiento externo
+
+- Se amplió `narrative-neural-corpus-supervision.ts` para detectar señales de memoria y causalidad en neerlandés, polaco, sueco, rumano, danés, noruego y urdu; se añadieron pruebas directas para los siete idiomas.
+- CI de Área 3: **3.071/3.071 pruebas aprobadas**, 0 fallos, 0 omitidas.
+- Entrenamiento DATA-77 v0.8.0 completado con 3.686 ejemplos train, 1.496 calibration y 10.368 test; el artefacto de informe confirma 30 idiomas/97 tags presentes, pero recall positivo sigue bajo y es supervisión débil.
+- Informe externo de referencia v0.8.0: 2.465 ejemplos externos, 33 obras, train-only; recall memoria 0%, causalidad 3,81%, coherencia 0%. No es gold.
+- La adquisición autorizada de Tatoeba CC0 y Wikisource con revisión por obra ya superó las puertas de derechos, secuenciación, privacidad y preparación del paquete; la ejecución de entrenamiento RNN externo continúa en Actions.
+- La candidata v0.9.0 de balanceo por tarea/clase/idioma/variante se integra ahora en esta rama para que la próxima ejecución mida su efecto con los mismos controles de partición.
+- No se declara mejora de comprensión ni elegibilidad de producción. Los corpus externos y etiquetas débiles se mantienen diferenciados de gold humano.
+
+
+## 2026-12-10 — resultado v0.9.0 y pipeline v0.9.1
+
+- Entrenamiento externo real v0.9.0 completado y validado: 2.536 ejemplos externos, 33 obras, todos train-only; 6.222 ejemplos train combinados, 1.496 calibration y 10.368 test. Seed 3012026, maxTokens 94, 2 épocas.
+- Frente a v0.8.0 con el mismo paquete y particiones: recall positivo macro 19,04%→29,30%; precisión positiva macro 11,54%→24,74%; F1 macro 47,44%→49,72%; balanced accuracy macro 47,91%→51,30%. Todas las cifras son weak-label, no gold.
+- Recall aún bajo en character 10,53%, causal 6,50%, coherence 12,06%; no se declara comprensión completa.
+- Externos: 30 idiomas base, 30/97 variantes exactas (30,93%); DATA-77 contribuye a la cobertura combinada 30/97.
+- Corrección siguiente: v0.9.1 añade ventanas locales a positivos externos solo si su paquete trae derechos de entrenamiento verificados, checksum, anotación weak y continuidad por obra/offset. Calibration/test y source-annotation no se modifican. Se añade auditoría de pesos de tarea/idioma/variante al informe.
+
+
+## 2026-12-10 — corrección v0.9.2
+
+La ejecución v0.9.1 falló correctamente al detectar que una ventana derivada podía compartir el offset inicial del párrafo original con texto distinto. Se implementó un índice de offsets por obra/capítulo y se omiten ventanas que colisionan con otra evidencia textual. Se añadió prueba del caso de offset cero. No se promueve el checkpoint fallido; se reejecutará el entrenamiento con v0.9.2.
+
+
+## 2026-12-10 — v0.9.2 medido; v0.9.3 selectivo
+
+v0.9.2 entrenó con 2.536 ejemplos externos y añadió 234 ventanas externas más 30 originales. Recall positivo macro subió 29,30%→43,83%, pero precisión macro cayó 24,74%→19,22%, F1 macro 49,72%→46,28%; el contexto bajó de 94 a 90 tokens. Se mantiene v0.9.0 como mejor F1 general y v0.9.2 como candidato recall. v0.9.3 limita ventanas externas a character/memory/event/causal/coherence para proteger dialogue/reference/temporal y recuperar contexto.
+
+
+## 2026-12-10 — v0.9.3 completado
+
+- Entrenamiento externo v0.9.3 completado con 2.536 ejemplos externos/33 obras train-only; 6.336 train combinados, 1.496 calibration, 10.368 test; seed 3012026, 92 tokens, 2 épocas.
+- 144 ventanas locales: 30 project-original + 114 external, solo en character/memory/event/causal/coherence para preservar diálogo/referencia/temporalidad.
+- Métricas macro v0.9.3: recall 44,53%, precisión 22,99%, F1 47,40%, balanced accuracy 54,25%. Domina v0.9.2; frente a v0.9.0 gana recall y balanced accuracy, pero v0.9.0 mantiene el F1 macro más alto.
+- Se conservan v0.9.0 y v0.9.3 como candidatos con objetivos distintos; ninguno se promueve a producción ni se declara comprensión humana.
+- Cobertura externa exacta 30/97 (30,93%); DATA-77 contribuye a la cobertura combinada 30/97.
+- CI Área 3 3.074/3.074; integración Área 2→3 1.442/1.442 + 3.074/3.074 + 19/19; integración transversal 34/34, todo aprobado.
+
+
+## 2026-12-10 — puente de memoria neuronal persistente por personaje (PR #673)
+
+- Se integra en la rama apilada sobre PR #670 `narrative-neural-character-memory-bridge.ts`: estado recurrente aislado por personaje canónico y locale, tracks explícitos de conocimiento/memoria, evidencia vinculada a snapshot/revisión/offset y orden documental monotónico.
+- Solo actualiza memoria con entradas `supported` y `ordered`; los casos ambiguos o con empates cronológicos quedan en cuarentena. La persistencia usa SHA-256, fingerprints idempotentes y control CAS de generación; no almacena texto fuente ni extractos.
+- El módulo se exporta desde `src/index.ts`. Se añaden cinco pruebas de contrato para memoria entre documentos, persistencia/checksum/idempotencia/CAS, rechazo de evidencia/locale/orden incompatibles y estabilidad de fingerprints cuando cambia el estado agregado del track.
+- PR #673: https://github.com/jmpixelapp-jpg/desarrollo/pull/673. Una regresión adicional detectó y corrigió que el fingerprint de una entrada dependía del estado agregado mutable del track; ahora depende solo de la evidencia y metadatos estables de esa entrada. CI del nuevo HEAD pendiente; hasta su ejecución no se declara validación de integración ni mejora de métricas narrativas.
+- Límite explícito: la identidad, continuidad, orden editorial y anotaciones de conocimiento/memoria siguen siendo datos estructurados de entrada; el puente no infiere personajes ni coreferencia a partir del texto.
+
+
+## 2026-12-10 — validación y entrenamiento reproducible del HEAD con memoria por personaje
+
+- HEAD evaluado: `c2b0613b03129c838837e197f82f49cbf7c80d22`.
+- CI Área 3 #48512650265 (run 8173): type-check, build y **3.079/3.079 pruebas aprobadas**, 0 fallos. Incluye la nueva regresión de estabilidad del fingerprint.
+- Integración DATA-30/COMPRENSIÓN-30 #48512650324 (run 13005): **1.442/1.442** pruebas de Área 2, **3.079/3.079** de Área 3 y **19/19** pruebas reales de integración, todas aprobadas.
+- Entrenamiento DATA-77 #48512650332 (run 1783): **1.940 documentos**, **3.686 train** (3.656 ejemplos originales + 30 ventanas de evidencia), **1.496 calibration**, **10.368 test**, **0 ejemplos externos** en esta ejecución; seed 3012026, 2 épocas y contexto de 96 tokens. El modelo consumió los 3.686 ejemplos de entrenamiento.
+- La evaluación DATA-77 declara 30/30 idiomas y 97/97 tags presentes en los splits originales. Esto es cobertura de ejemplos del proyecto, no validación independiente de competencia en las 97 variantes.
+- Test por tarea con etiquetas débiles (precisión/recall de la clase positiva): character 66,7%/10,5%; memory 14,1%/43,3%; event 14,0%/27,6%; dialogue 12,9%/32,5%; reference 42,0%/37,3%; temporal 14,1%/36,2%; causal 11,2%/49,6%; coherence 20,2%/32,6%. Media macro: precisión 24,38%, recall 33,70%; exactitud agregada 69,64%.
+- Diagnóstico: causalidad y memoria recuperan más positivos que character/event/dialogue, pero la precisión de varias cabezas continúa baja. La exactitud agregada está dominada por la clase negativa y no debe presentarse como comprensión. `goldEvaluation=false`, `productionEligible=false`; los resultados son concordancia con weak labels, no gold humano.
+- Los resultados del entrenamiento externo v0.9.3 rights-reviewed descritos en el PR #670 son una ejecución distinta y se mantienen separados de esta línea base DATA-77 sin ejemplos externos.
+- CI transversal 1→2→3 #48512650304 seguía ejecutándose al registrar esta nota; no se considera aprobado hasta que finalice.
+
+
+## 2026-12-10 — memoria neuronal conectada a la integración de evolución de personajes
+
+- `integrateNarrativeCharacterEvolution` ahora admite el bloque opcional `neuralCharacterMemory`: modelo, snapshots exactos, locale por documento, snapshot previo y generación esperada. Cuando se proporciona, ejecuta `advanceNarrativeNeuralCharacterMemory` y devuelve el estado persistente y sus diagnósticos junto a continuidad, cronología y evolución. Exige `knowledgeEvolution` explícito y comprueba la pertenencia al mismo proyecto.
+- Se agregan dos regresiones de integración: ejecución real del puente desde la integración narrativa y rechazo cuando falta el informe explícito de conocimiento/memoria.
+- HEAD: `95d827e294bb5620c41b5d8a65e98729a5960802`.
+- CI Área 3 #48513552522 (run 8175): **3.081/3.081 pruebas**, 0 fallos; type-check/build aprobados.
+- Integración Área 2→3 #48513552692 (run 13007): **1.442/1.442** Área 2, **3.081/3.081** Área 3 y **19/19** integración, sin fallos.
+- Integración transversal 1→2→3 #48513552824 (run 18142): **2.445/2.445** Área 1, **1.442/1.442** Área 2, **3.081/3.081** Área 3 y **34/34** contratos cruzados, sin fallos.
+- Entrenamiento DATA-77 #48513552443 (run 1785): completado correctamente. Esta ejecución usa 0 ejemplos externos; se conserva separada del entrenamiento externo rights-reviewed v0.9.3 registrado en PR #670. Métricas de DATA-77 continúan siendo weak-label, no gold humano; `goldEvaluation=false` y `productionEligible=false`.
+- El workflow de nueva adquisición/entrenamiento Wikisource #48513544345 permanecía pendiente sin jobs iniciados al cierre de esta actualización; no se cuenta como entrenamiento ejecutado.
+
+
+## 2026-12-10 — corrección de prior por locale, minería online y contexto narrativo de largo alcance
+
+- Se detectó que el entrenamiento ponderaba cada clase por idioma/variante, pero la inferencia y la calibración solo deshacían el peso de clase. Ahora `correctClassWeightedProbabilities` revierte ambos factores cuando conoce el par exacto idioma/variante; se añadieron regresiones para el prior locale. Esto evita que el balanceo de locales se interprete como evidencia semántica.
+- Se sustituyó la reponderación EMA de dificultad por una opción de minería online controlable: cada actualización usa `1 + strength × (1 − confianza objetivo corregida por prior)`, strength 0–4; no duplica ejemplos ni toca calibration/test. El entrenamiento compara strength 0 frente a 0,25 con igual presupuesto y selección solo por calibration. En DATA-77 #48515834700 se seleccionó strength=0; por tanto, esta ejecución no acredita que la minería mejore la calidad y el siguiente paso es analizar la candidata 0,25 antes de fijar fuerza positiva.
+- Se endureció la continuidad: varios spans distintos de un mismo capítulo requieren offsets de origen completos; entradas con orden ausente/mixto se rechazan para impedir que el orden accidental del JSONL cree fuga temporal. Se añadieron pruebas para offsets ausentes y mixtos.
+- Se amplió el muestreo del contexto de entrenamiento: al comprimir historial previo largo, conserva muestras ordenadas del inicio, zona media y final, además del fragmento actual, en vez de quedarse solo con el final del historial. La última modificación y su nueva prueba se añadieron después del último workflow verde; **CI de ese HEAD exacto aún pendiente**.
+- HEAD de la rama al registrar esta nota: `6ad3dbbc8e670547b44a152ea5583e8d1230cfa0`.
+- Validación CI del HEAD anterior `740d22e6443a940a941a14dfa9248434db78a044`: Área 3 **3.083/3.083**; Área 2→3 **1.442/1.442** Área 2, **3.083/3.083** Área 3 y **19/19** integración; transversal 1→2→3 **2.445/2.445** Área 1, **1.442/1.442** Área 2, **3.083/3.083** Área 3 y **34/34** integración. Todo ese HEAD pasó sin fallos.
+- Entrenamiento DATA-77 del mismo HEAD: 1.940 documentos; 3.656 ejemplos train originales + 30 ventanas = 3.686 consumidos; 1.496 calibration; 10.368 test; 0 externos en esa ejecución; seed 3012026, dos épocas, contexto 96. Modelo seleccionado con `hardExampleMiningStrength=0`.
+- Métricas de test weak-label de ese run: macro recall positivo 54,58%, macro precisión positiva 12,57%, macro-F1 positivo 17,60%, macro-F2 positivo 26,92%, exactitud agregada 46,48%. Por tarea, recall/precisión positiva: character 94,7/5,1%; memory 38,1/17,9%; event 74,6/8,7%; dialogue 92,2/13,6%; reference 38,3/22,0%; temporal 90,1/16,9%; causal 0/0%; coherence 8,5/16,4%. El aumento de recall viene acompañado de fuerte caída de precisión y de cabezas sin recuperación; **no se declara mejora global**.
+- La evaluación es contra etiquetas débiles DATA-77, no gold humano. El run no consumió corpus externo narrativo. Entrenamiento externo CC0/PD ya ejecutado en DATA-30/Área 2 para el modelo autoregresivo de caracteres: 95 documentos de clásicos CC0 en 27 idiomas/35 tags y 90 documentos RoDraCor CC0 en rumano; 642 documentos totales incluyendo 457 originales del proyecto; 5.000 muestras retenidas, perplexity 52,71 y exactitud de siguiente carácter 19,58%. Es un LM autoregresivo experimental, no evidencia de comprensión semántica. La RNN narrativa necesita el paquete privado DATA-30/DATA-195 para entrenamiento externo semántico real.

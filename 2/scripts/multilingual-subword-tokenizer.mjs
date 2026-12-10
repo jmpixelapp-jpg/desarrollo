@@ -100,9 +100,37 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
   // code points than the vocabulary budget silently leaves zero room for BPE.
   const mergeCapacity = Math.min(maxMergeOperations, Math.max(0, maxVocabulary - fixedCount - 1));
   const charBudget = Math.max(0, maxVocabulary - fixedCount - mergeCapacity);
-  const selectedCharacters = [...charCounts.keys()].sort((a, b) =>
-    (characterScores.get(b) ?? 0) - (characterScores.get(a) ?? 0) || a.localeCompare(b))
-    .slice(0, charBudget);
+  const rankedCharacters = [...charCounts.keys()].sort((a, b) =>
+    (characterScores.get(b) ?? 0) - (characterScores.get(a) ?? 0) || a.localeCompare(b));
+  const scriptGroup = character => {
+    const point = character.codePointAt(0);
+    if ((point >= 0x0041 && point <= 0x024f) || (point >= 0x1e00 && point <= 0x1eff)) return "latin";
+    if (point <= 0x0040 || (point >= 0x2000 && point <= 0x206f) || (point >= 0x3000 && point <= 0x303f)) return "common-inherited";
+    return "other-script";
+  };
+  const scriptShares = { "other-script": 0.55, latin: 0.35, "common-inherited": 0.10 };
+  const scriptGroups = new Map(Object.keys(scriptShares).map(group => [group, []]));
+  for (const character of rankedCharacters) scriptGroups.get(scriptGroup(character)).push(character);
+  const quotas = Object.fromEntries(Object.entries(scriptShares).map(([group, share]) =>
+    [group, Math.floor(charBudget * share)]));
+  let unallocated = charBudget - Object.values(quotas).reduce((sum, quota) => sum + quota, 0);
+  for (const group of ["other-script", "latin", "common-inherited"]) {
+    if (unallocated <= 0) break;
+    quotas[group] += 1;
+    unallocated -= 1;
+  }
+  const selectedCharacterSet = new Set();
+  for (const group of ["other-script", "latin", "common-inherited"]) {
+    for (const character of scriptGroups.get(group).slice(0, quotas[group])) selectedCharacterSet.add(character);
+  }
+  for (const character of rankedCharacters) {
+    if (selectedCharacterSet.size >= charBudget) break;
+    selectedCharacterSet.add(character);
+  }
+  const selectedCharacters = [...selectedCharacterSet].sort((a, b) =>
+    (characterScores.get(b) ?? 0) - (characterScores.get(a) ?? 0) || a.localeCompare(b));
+  const selectedByScript = Object.fromEntries(["other-script", "latin", "common-inherited"].map(group =>
+    [group, selectedCharacters.filter(character => scriptGroup(character) === group).length]));
   const charTokens = new Map(selectedCharacters.map(character => [character, "c:" + hex(character)]));
   const sequences = documents.map(document => codepoints(document.text).map(character =>
     charTokens.get(character) ?? byteSymbols(character)).flat());
@@ -163,7 +191,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     ...merges.map(item => item.token)];
   return {
     format: "data30-multilingual-character-bpe-byte-fallback",
-    version: "0.1.0-experimental",
+    version: "0.2.0-experimental",
     vocabulary,
     merges,
     tokenText,
@@ -175,7 +203,9 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       mergeOperations: merges.length,
       maxVocabulary,
       mergeCapacity,
-      balancingStrategy: "equal-normalized-vote-per-base-language-for-characters-and-bpe-pairs-v1",
+      balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v2",
+      characterAllocationByScript: selectedByScript,
+      characterAllocationShares: scriptShares,
       observedLanguages: [...new Set(documents.map(item => item.language).filter(Boolean))].sort(),
       observedVariants: [...new Set(documents.map(item => item.variant).filter(Boolean))].sort()
     }

@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-09  
 **Área:** DATA-30 / tokenización, adquisición externa y entrenamiento autoregresivo  
-**Estado:** implementación en rama; primera ejecución de adquisición/entrenamiento completada; corrección de muestreo por fuente en nueva ejecución CI.
+**Estado:** Tatoeba CC0 adquirido; Wikisource con revisión por obra integrado; correcciones de muestreo y ventanas UTF-8 implementadas; nueva ejecución comparativa pendiente.
 
 ## Adquisición externa autorizada
 
@@ -23,7 +23,29 @@ Tatoeba se utiliza solo como supervisión de siguiente carácter y superficie li
 
 Se modificó el generador autoregresivo para asignar el presupuesto primero por pareja exacta idioma/variante y rotar las fuentes dentro de cada pareja. Una variante con material propio y CC0 no recibe el doble de muestras que otra que solo tiene material original. Se publican métricas agregadas por locale, fuente y pareja locale-fuente para verificar el presupuesto real consumido.
 
-La primera ejecución con Tatoeba detectó una regresión: el muestreo por fuente anterior podía asignar más muestras a los locales con dos fuentes. El test reservado de esa ejecución fue peor que el DATA-77-only previo (cross-entropy 4,2422; perplexity 69,56; accuracy de siguiente carácter 12,92 %, frente a 4,1628; 64,25; 16,70 %). **No se acepta como mejora.** Se corrigió el round-robin para seleccionar exactamente una muestra por locale y alternar las fuentes dentro del locale. La nueva ejecución está pendiente.
+La primera ejecución con Tatoeba detectó una regresión: el muestreo por fuente anterior podía asignar más muestras a los locales con dos fuentes. El test reservado de esa ejecución fue peor que el DATA-77-only previo (cross-entropy 4,2422; perplexity 69,56; accuracy de siguiente carácter 12,92 %, frente a 4,1628; 64,25; 16,70 %). **No se acepta como mejora.** Se corrigió el round-robin para seleccionar exactamente una muestra por locale y alternar las fuentes dentro del locale. La nueva ejecución con techo fijo por locale, Wikisource y ventanas UTF-8 está pendiente.
+
+ 
+## Fuente documental larga: Wikimedia Wikisource
+
+Se integró el manifiesto fijado `wikisource-ai-review-manifest-2026-12-08.json`, con 35 páginas candidatas y cobertura de los 30 idiomas base. Para limitar solicitudes y evitar sobrecargar la API pública, el entrenamiento selecciona una página fijada por idioma (30 páginas), valida IDs de página/revisión y licencia de transcripción, y espera 5 segundos entre solicitudes.
+
+- Las obras subyacentes tienen revisión de dominio público por obra para la jurisdicción declarada en el manifiesto.
+- Las transcripciones utilizadas llevan licencia CC BY-SA 4.0 y se conserva atribución por título, autor, URL, licencia, page ID y revision ID.
+- La revisión es asistida por IA y basada en evidencia; no equivale a certificación jurídica humana.
+- Los textos se guardan en un directorio temporal fuera del repositorio, se cargan en memoria y se eliminan al terminar. El informe conserva metadatos de atribución y un hash agregado, nunca el texto fuente.
+- La fuente se usa solo para entrenamiento documental auxiliar; no se reclasifica como corpus original DATA-30 ni como anotación gold.
+
+La primera ejecución con 35 páginas alcanzó la preparación, pero el experimento BPE se detuvo porque algunos libros superaban el límite de bytes por documento; además hubo respuestas HTTP 429 transitorias. Se corrigió seleccionando 30 páginas y usando una espera de 5 segundos. El tokenizador ahora toma hasta cuatro ventanas UTF-8 distribuidas por documento largo, en vez de rechazarlo, y conserva cuotas por locale/fuente.
+
+## Correcciones adicionales de muestreo y preparación
+
+- El límite de entrenamiento es ahora un techo fijo por locale exacto: `floor(maxSamples / locales)`. Los locales con menos material aportan lo disponible; los de mayor volumen no pueden superar el mismo techo. No se duplican ejemplos artificialmente.
+- Las fuentes rotan dentro de cada locale y el informe registra muestras por locale, fuente y pareja locale-fuente.
+- Los documentos originales largos se muestrean a lo largo de todo el documento e incluyen objetivo EOS; las frases Tatoeba con límite explícito toman posiciones interiores distribuidas.
+- El tokenizador BPE registra documentos originales seleccionados, secuencias/ventanas y documentos truncados, además de bytes por locale/fuente.
+
+Una prueba anterior con el mínimo disponible de todos los locales redujo el entrenamiento a 5.141 muestras y empeoró el test (cross-entropy 4,70); ese límite global se descartó. El techo fijo por locale conserva el material de los locales con más datos sin permitir que excedan el presupuesto común. La nueva ejecución debe confirmar si el cambio mejora el test.
 
 ## Tokenizador híbrido Unicode + byte-BPE
 
@@ -39,7 +61,7 @@ Primera comparación real (antes de la corrección final del muestreo autoregres
 - Candidato elegido en calibración: 256 fusiones, vocabulario de 2.128 tokens.
 - Media de test en 97 variantes: 0,7852 tokens por punto de código, 2,0521 bytes por token y 2,28 % de puntos de código con respaldo de bytes.
 - El candidato de 64 fusiones obtuvo 0,8684 tokens por punto de código en calibración; 256 fusiones obtuvo 0,7738.
-- La media global mejora la compresión frente al baseline de un token por punto de código, pero no todos los scripts mejoran: chino tradicional/simplificado, japonés y coreano aún presentan expansión y mayor uso de bytes. Por ello no se integra todavía en el modelo neuronal.
+- La media global mejora la compresión frente al baseline de un token por punto de código, pero no todos los scripts mejoran: chino tradicional/simplificado, japonés y coreano aún presentan expansión y mayor uso de bytes. Los resultados anteriores se obtuvieron antes de añadir Wikisource y deben repetirse con el nuevo corpus; por ello el tokenizer no se integra todavía en el modelo neuronal.
 
 Estos valores miden eficiencia de tokenización, no calidad de predicción ni comprensión. La arquitectura neuronal sigue usando el modelo de caracteres como referencia hasta un A/B de lenguaje con el mismo presupuesto y las mismas particiones.
 

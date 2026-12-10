@@ -138,6 +138,29 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   }
   return selected;
 }
+
+export function buildNeuralCharacterVocabulary(documents, maximum = 512) {
+  validateDocuments(documents);
+  assert(Number.isSafeInteger(maximum) && maximum >= 32 && maximum <= 4096,
+    "maxVocabulary fuera de rango.");
+  return buildVocabulary(documents, maximum);
+}
+
+export function makeNeuralCharacterSamples(documents, vocabulary, options = {}) {
+  validateDocuments(documents);
+  assert(Array.isArray(vocabulary) && vocabulary.length >= 4, "vocabulario de caracteres inválido.");
+  const maxSamples = options.maxSamples ?? 16000;
+  const perDocumentLimit = options.perDocumentLimit ?? 160;
+  const contextLength = options.contextLength ?? 8;
+  assert(Number.isSafeInteger(maxSamples) && maxSamples >= 1 && maxSamples <= 100000,
+    "maxSamples fuera de rango.");
+  assert(Number.isSafeInteger(perDocumentLimit) && perDocumentLimit >= 1 && perDocumentLimit <= 10000,
+    "perDocumentLimit fuera de rango.");
+  assert(Number.isSafeInteger(contextLength) && contextLength >= 2 && contextLength <= 16,
+    "contextLength fuera de rango.");
+  return makeSamples(documents, vocabulary, maxSamples, perDocumentLimit, contextLength);
+}
+
 function initMatrix(rows, columns, random, scale) {
   const matrix = new Float64Array(rows * columns);
   for (let i = 0; i < matrix.length; i += 1) matrix[i] = (random() * 2 - 1) * scale;

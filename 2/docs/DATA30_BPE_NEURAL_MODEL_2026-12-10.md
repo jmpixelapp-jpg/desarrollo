@@ -155,3 +155,17 @@ Por tanto, las fuentes externas no quedaron solo descargadas: sus ejemplos parti
 Con el mismo límite de 2.364 muestras, la incorporación de las fuentes externas redujo la cross-entropy un 1,27 %, la perplejidad un 8,94 % y elevó la exactitud de siguiente token 0,63 puntos porcentuales. Es una mejora experimental medible en el candidato BPE, pero pequeña: no basta para considerarlo ganador ni para sustituir el baseline.
 
 La ejecución externa se realizó con la configuración de una época. La siguiente ejecución con tres épocas y contexto de ocho tokens debe volver a medir estos resultados y demostrar que Tatoeba/Wikisource siguen aportando muestras por fuente. No se deben mezclar estos resultados con la ejecución DATA-77-only de tres épocas.
+
+
+## Tercera ejecución DATA-77-only — contexto de ocho tokens
+
+La ejecución [48463227544](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48463227544) terminó con éxito con contexto de ocho tokens y tres épocas.
+
+| Candidato | CE test, contexto 4 | CE test, contexto 8 | PPL test, contexto 4 | PPL test, contexto 8 |
+|---|---:|---:|---:|---:|
+| BPE-MLP | 6,6505 | 6,6512 | 773,16 | 773,69 |
+| Transformer BPE | 6,7310 | 6,7259 | 837,95 | 833,72 |
+
+El contexto más largo no produjo una mejora material: el BPE-MLP quedó prácticamente igual y el Transformer mejoró menos de una décima de punto de cross-entropy. Por coste/beneficio, se vuelve al contexto de cuatro tokens para la siguiente comparación externa. No se aumenta el contexto por intuición si la evaluación no lo respalda.
+
+El smoke CI comprobó pérdida descendente durante las tres épocas, métricas retenidas, cobertura de 30 idiomas/97 variantes y generación en 30 idiomas para ambos candidatos.

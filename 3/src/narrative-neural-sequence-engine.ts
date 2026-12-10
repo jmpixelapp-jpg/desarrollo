@@ -13,6 +13,8 @@ export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
+/** Residual state carried across inference chunks to reduce chapter-boundary forgetting. */
+export const NARRATIVE_NEURAL_MEMORY_CARRY_RATIO = 0.2 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 
@@ -784,8 +786,16 @@ export class NarrativeNeuralSequenceEngine {
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
       const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
-      state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
-        this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
+      const priorChunkState=state;
+      const encodedChunk=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
+        this.#artifact.recurrentBias,this.#artifact.hiddenSize,priorChunkState);
+      // Preserve a bounded residual of the preceding chunk. Without this carry,
+      // repeated recurrent transitions can converge to the same attractor and
+      // erase chapter-specific information even though a prior state was passed.
+      state=encodedChunk.map((value,index)=>Math.tanh(
+        (1-NARRATIVE_NEURAL_MEMORY_CARRY_RATIO)*value+
+        NARRATIVE_NEURAL_MEMORY_CARRY_RATIO*priorChunkState[index]!
+      ));
       processedChunks+=1;
     }
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,

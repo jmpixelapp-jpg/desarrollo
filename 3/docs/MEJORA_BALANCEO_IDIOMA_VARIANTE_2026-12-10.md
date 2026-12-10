@@ -38,7 +38,9 @@ Se añadió una prueba determinista con ocho ejemplos españoles y uno inglés p
 - No es corpus humano, no es gold, no demuestra una mejora de recall ni comprensión narrativa.
 - No se ejecutó entrenamiento privado con el feed DATA-195 en este cambio.
 - Se mantiene el modelo de referencia y no se promueve la candidata a producción.
-- Typecheck, build y suite completa quedan pendientes de CI para esta rama.
+- CI Área 3 #48502306146: typecheck/build y **3.071/3.071 pruebas aprobadas**. Integración Área 2→3 #48502306099: suite de Área 3 **3.071/3.071** e integración **19/19** aprobadas. Integración transversal #48502306101: suite de Área 3 **3.071/3.071** e integración **34/34** aprobadas.
+- Ambos workflows integrados terminan globalmente en failure por una prueba de Área 2 ajena a esta carpeta: `2/tests/neural-subword-language-model.test.mjs`, aserción `generated.length > "The author".length` (test 764). No se modifica Área 2 por el alcance exclusivo de este trabajo.
+- No se ejecutó entrenamiento privado DATA-195 en esta validación. La evidencia de CI demuestra integridad del código y el fixture de ponderación, no mejora de recall ni comprensión.
 - No se modificó ningún archivo fuera de `3/`.
 
 ## Próximo paso

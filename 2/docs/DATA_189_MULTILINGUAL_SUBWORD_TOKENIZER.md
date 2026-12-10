@@ -62,7 +62,7 @@ Registrar por idioma y variante: tamaño del vocabulario, tokens por documento, 
 
 ## Validación
 
-Se añade `tests/tokenize-multilingual-fallback.test.mjs` para determinismo, límites, mezcla de escrituras, emojis, respaldo de bytes, respaldo por caracteres y round-trip. La suite del proyecto detecta automáticamente los archivos `.test.mjs`. La ejecución CI posterior a este commit queda pendiente.
+Se añade `tests/tokenize-multilingual-fallback.test.mjs` para determinismo, límites, mezcla de escrituras, emojis, respaldo de bytes, respaldo por caracteres y round-trip. La suite del proyecto detecta automáticamente los archivos `.test.mjs`. La ejecución aislada local de las cuatro pruebas del tokenizador terminó **4/4 aprobadas** con Node 22.16.0; la comprobación aislada de la fórmula jerárquica también pasó. Esto no equivale a ejecutar toda la suite del proyecto ni a un workflow de GitHub Actions: no se encontró una ejecución CI asociada a estos commits, por lo que ambas validaciones integradas siguen pendientes.
 
 ## Límites y siguiente paso
 

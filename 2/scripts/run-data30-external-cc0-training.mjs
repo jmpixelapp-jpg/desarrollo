@@ -17,7 +17,11 @@ export const DATASET_VERSION = "2026-12-08";
 function invariant(value, message) {
   if (!value) throw new TypeError("DATA-30 external training: " + message);
 }
-function isInside(parent, candidate) {\n  const rel = relative(parent, candidate);\n  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));\n}\nfunction safeId(value) {
+function isInside(parent, candidate) {
+  const rel = relative(parent, candidate);
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
+}
+function safeId(value) {
   return typeof value === "string" && /^[a-z0-9][a-z0-9._-]{0,60}$/u.test(value);
 }
 async function exists(path) {
@@ -74,16 +78,19 @@ function parseArgs(argv) {
 export async function main(argv = process.argv.slice(2)) {
   const args = parseArgs(argv);
   const privateRoot = resolve(process.env.AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT ||
-    join(AREA2_ROOT, ".private-training-corpus"));
+    join(tmpdir(), "data30-external-training-" + args.runId));
   const artifactRoot = resolve(process.env.DATA30_PRIVATE_ARTIFACT_ROOT || tmpdir());
-  invariant(!isInside(REPOSITORY_ROOT, privateRoot), "el corpus privado debe quedar fuera del repositorio.");\n  invariant(!isInside(REPOSITORY_ROOT, artifactRoot), "los artefactos privados deben quedar fuera del repositorio.");\n  const plan = buildData30ExternalTrainingPlan({ runId: args.runId, privateRoot, artifactRoot });
+  invariant(!isInside(REPOSITORY_ROOT, privateRoot), "el corpus privado debe quedar fuera del repositorio.");
+  invariant(!isInside(REPOSITORY_ROOT, artifactRoot), "los artefactos privados deben quedar fuera del repositorio.");
+  const plan = buildData30ExternalTrainingPlan({ runId: args.runId, privateRoot, artifactRoot });
   if (args.plan) {
     process.stdout.write(JSON.stringify({
       dataset: "Tatoeba CC0", license: "CC0-1.0", datasetVersion: DATASET_VERSION,
       acquisition: plan.acquisition.args, training: plan.training.args,
       preparedPath: plan.preparedPath, reportPath: plan.reportPath,
       artifactDirectory: plan.artifactDirectory, requiresSecrets: false
-    }, null, 2) + "\n");
+    }, null, 2) + "
+");
     return 0;
   }
   await mkdir(privateRoot, { recursive: true, mode: 0o700 });
@@ -105,12 +112,14 @@ export async function main(argv = process.argv.slice(2)) {
     privateArtifacts: plan.artifactDirectory,
     requiresSecrets: false,
     note: "El entrenador valida el hash y el número de registros fijados; si la exportación oficial cambió, se detiene sin aceptar datos distintos."
-  }, null, 2) + "\n");
+  }, null, 2) + "
+");
   return 0;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().then(code => { process.exitCode = code; }).catch(error => {
-    process.stderr.write(String(error?.stack ?? error) + "\n");
+    process.stderr.write(String(error?.stack ?? error) + "
+");
     process.exitCode = 1;
   });
 }

@@ -105,7 +105,11 @@ export function validateWikisourceNeuralTrainingRows(rows, report, targetLanguag
     }
 
     const sourceHost = new URL(row.sourceUrl).hostname;
+    const editionPrimary = ws.sourceEdition.split("-")[0];
+    const editionBaseLanguage = editionPrimary === "nb" || editionPrimary === "nn" ? "no" : editionPrimary;
     if (sourceHost !== ws.sourceEdition + ".wikisource.org" ||
+        editionBaseLanguage !== row.baseLanguage ||
+        row.sourceLanguageCode !== row.baseLanguage ||
         row.sourceRecordId !== "ws-" + ws.sourceEdition + "-" + ws.pageId + "-" + ws.revisionId ||
         row.documentId !== "wikimedia-wikisource-" + report.datasetVersion + "-" + row.sourceRecordId) {
       fail("la obra " + number + " no concilia URL, edición, pageId, revisionId e identidad.");

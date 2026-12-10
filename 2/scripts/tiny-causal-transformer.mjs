@@ -293,7 +293,14 @@ export function trainTinyCausalTransformer(trainingDocuments, options = {}) {
   model.training.languages = [...new Set(trainingDocuments.map(x => x.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(x => x.variant))].sort();
   model.training.samplesByLocale = Object.fromEntries(samples.reduce((map, row) => map.set(row[2], (map.get(row[2]) ?? 0) + 1), new Map()));
-  model.training.samplingStrategy = "shared-locale-and-source-round-robin-v2";
+  model.training.samplesByLocaleAndSource = Object.fromEntries(samples.reduce((map, row) => {
+    const key = row[2] + "|" + row[3];
+    return map.set(key, (map.get(key) ?? 0) + 1);
+  }, new Map()));
+  model.training.documentsByLocaleAndSource = Object.fromEntries([...new Set(samples.map(row => row[2] + "|" + row[3]))].map(key => [
+    key, new Set(samples.filter(row => row[2] + "|" + row[3] === key).map(row => row[4])).size
+  ]));
+  model.training.samplingStrategy = "locale-source-document-round-robin-v3";
   model.training.sourceSamples = Object.fromEntries(samples.reduce((map, row) => map.set(row[3], (map.get(row[3]) ?? 0) + 1), new Map()));
   model.training.sourceDocuments = Object.fromEntries([...new Set(samples.map(row => row[3]))].map(source => [
     source, new Set(samples.filter(row => row[3] === source).map(row => row[4])).size

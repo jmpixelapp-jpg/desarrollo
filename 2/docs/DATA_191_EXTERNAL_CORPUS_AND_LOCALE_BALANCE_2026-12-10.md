@@ -2,7 +2,7 @@
 
 **Fecha de registro:** 2026-12-10  
 **Área:** exclusivamente `2/` — DATA-30  
-**Estado:** adquisiciones MASSIVE/Tatoeba verificadas; balance estricto y suavizado 0,25 comparados con baseline; exponente 0,10 en validación automatizada.
+**Estado:** adquisiciones MASSIVE/Tatoeba verificadas; balance estricto, suavizado 0,25 y 0,10 comparados con baseline. Exponente 0,25 seleccionado como predeterminado experimental por métricas de validación.
 
 ## 1. MASSIVE 1.1 — adquisición y entrenamiento neuronal real
 
@@ -75,11 +75,26 @@ Con los mismos 333.906 ejemplos de entrenamiento, splits, semilla, arquitectura 
 
 El resultado global de 0,25 supera modestamente al baseline en las tres métricas de test y en validación. La mejora de macro-F1 de test es +0,1228 puntos porcentuales; no debe exagerarse. Por idioma base, subió el macro-F1 en 17 de 28 idiomas y cayó en 11. Chino sigue siendo el retroceso mayor: -0,02338 de macro-F1 y -0,02421 de accuracy frente al baseline. El balance estricto había caído -0,08666 de macro-F1 chino. No se ha usado el test para seleccionar hiperparámetros.
 
-Por esta razón, 0,25 queda como experimento reproducible y evidencia positiva de mejora global moderada, no como solución universal. El exponente 0,10 se introduce para la siguiente comparación, que debe decidirse por validación, con test reservado para informar generalización.
+Por esta razón, 0,25 queda como experimento reproducible y evidencia positiva de mejora global moderada, no como solución universal. ### Comparación adicional: exponente 0,10
+
+Ejecución completada: [Actions 48593314572](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48593314572).
+
+| Métrica | inverse-sqrt | shrinkage 0,25 | shrinkage 0,10 |
+|---|---:|---:|---:|
+| Validación accuracy | 42,5751 % | 42,9075 % | 42,6005 % |
+| Validación macro-F1 | 39,0490 % | 39,4880 % | 39,4175 % |
+| Validación cross-entropy | 2,21938 | 2,20986 | 2,22141 |
+| Test accuracy | 43,4385 % | 43,5452 % | 43,1962 % |
+| Test macro-F1 | 39,3017 % | 39,4245 % | 39,1863 % |
+| Test cross-entropy | 2,18724 | 2,18102 | 2,19047 |
+
+El exponente 0,10 no supera al 0,25 en ninguna de las tres métricas globales de validación; por tanto, se conserva 0,25 como predeterminado. La ejecución 0,10 también queda por debajo del baseline en las tres métricas de test. Test solo informa generalización después de seleccionar por validación; no intervino en la elección.
+
+El exponente 0,25 mejora modestamente el promedio global, pero no todos los idiomas. Se mantiene como experimental, sujeto a revisión específica de chino y evaluación por cada locale.
 
 ## Límites y próximos pasos
 
-1. Comparar el exponente 0,10 contra baseline y 0,25 mediante validación; inspeccionar especialmente chino y los idiomas con bajo volumen. Conservar 0,25 como referencia experimental hasta cerrar esa comparación.
+1. Mantener 0,25 como configuración predeterminada experimental; mejorar específicamente el rendimiento de chino sin usar el test para seleccionar pesos.
 2. Aumentar el volumen de las lenguas débiles usando fuentes públicas sin credenciales y con licencia revisada por obra; no depender de Common Voice MDC porque el flujo privado exige una clave.
 3. Mantener separación entre clasificación de intenciones, perfiles de superficie lingüística y modelo autoregresivo/subword. Ninguna de estas métricas, por sí sola, acredita comprensión semántica o narrativa.
 4. Medir presencia y volumen por cada uno de los 97 tags; no inferir variantes a partir de un tag base.

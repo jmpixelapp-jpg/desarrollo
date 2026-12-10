@@ -778,6 +778,7 @@ test("downweights external weak labels without discarding or reclassifying them"
     ...["signal-absent","signal-present"].map((label,index)=>({
       ...example("weak-"+task+"-"+index,task,label),
       language:"en",variant:"en",
+      continuity:{continuityId:"weak-work-"+task,sequenceIndex:index,sequenceOffset:index},
       provenance:{origin:"external-corpus",sourceId:"approved-source",workId:"weak-work-"+task,
         release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
         rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil",

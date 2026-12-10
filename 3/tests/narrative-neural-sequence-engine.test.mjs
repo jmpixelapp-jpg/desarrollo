@@ -786,6 +786,8 @@ test("applies online hard-example weights from corrected target confidence and i
   const mined=NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:2}).exportArtifact();
   const repeated=NarrativeNeuralSequenceEngine.train(balanced,{...base,hardExampleMiningStrength:2}).exportArtifact();
   assert.equal(disabled.training.hardExampleMining.enabled,false);
+  assert.equal(disabled.training.hardExampleMining.reweightedExamples,0);
+  assert.equal(disabled.training.hardExampleMining.upweightRate,0);
   assert.equal(disabled.training.hardExampleMining.meanWeight,1);
   assert.equal(mined.training.hardExampleMining.enabled,true);
   assert.equal(mined.training.hardExampleMining.strength,2);

@@ -768,6 +768,8 @@ test("stores collision-resistant SHA-256 work fingerprints for split isolation",
   const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:60315};
   const first=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();
   const second=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();
+  assert.equal(first.version,"0.6.1");
+  assert.equal(first.trainingWorkHashAlgorithm,"sha256");
   assert.equal(first.trainingWorkHashes.length,train.length);
   assert.ok(first.trainingWorkHashes.every(value=>/^[a-f0-9]{64}$/u.test(value)));
   assert.deepEqual(first.trainingWorkHashes,second.trainingWorkHashes);

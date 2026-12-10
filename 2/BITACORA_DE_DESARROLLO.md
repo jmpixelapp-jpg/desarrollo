@@ -1,3 +1,13 @@
+## 2026-12-10 — DATA-30: smoke del muestreador documental y comparación emparejada
+
+- Workflow [48456102116](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48456102116): **success**. Ejecutó el LM de caracteres y el Transformer BPE con 457 documentos originales DATA-77; no incluyó Tatoeba ni Wikisource.
+- Transformer: 7.995 muestras de gradiente, 457 documentos únicos, vocabulario 2.048, 256 merges, 256 bytes de respaldo, 2 épocas; pérdida 7,0793 → 6,4409.
+- Test Transformer: 82.940 muestras, CE 6,4668, PPL 643,43, exactitud 3,39%; macro NLL estimada por punto de código en 97 variantes: 5,3203; peor decila: 12,0771.
+- Comparación emparejada sobre los mismos 1.296 documentos retenidos y tope de 64 objetivos/documento: LM de caracteres macro NLL por variante 4,4075 y peor decila 7,4464; Transformer BPE 5,3203 y 12,0771. **El Transformer experimental queda por debajo de la referencia** en este smoke y no se selecciona.
+- La referencia character-level en test global: 5.000 muestras, CE 4,7925, PPL 120,60, exactitud siguiente carácter 13,46%. No confundir el test global de 5.000 con la evaluación emparejada por variante.
+- La diferencia de calidad justifica no promover el prototipo actual. Próxima mejora experimental: añadir bloque feed-forward por posición y comparar otra vez solo con calibración; mantener test reservado y referencia intacta.
+- La ejecución fue DATA-77-only; no acredita gradientes externos del Transformer.
+
 ## 2026-12-10 — DATA-30: límite temprano de construcción de muestras
 
 - El generador de muestras del LM de caracteres y del Transformer ahora deja de construir muestras de un locale al alcanzar su cuota; antes generaba todas las muestras del corpus y descartaba la mayoría después. Con Tatoeba y Wikisource esto reducía memoria y trabajo innecesario.

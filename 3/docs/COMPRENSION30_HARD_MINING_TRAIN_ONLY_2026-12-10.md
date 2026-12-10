@@ -62,7 +62,7 @@ La precisión es baja y personajes, causalidad y coherencia siguen siendo los l�
 - Área 3: 3.084/3.084 pruebas, 0 fallos.
 - Entrenamiento DATA-77: 3.084/3.084 pruebas, 0 fallos; entrenamiento y auditoría de procedencia SUCCESS.
 - Integración Área 2→3: 1.445/1.445 pruebas de Área 2, 3.084/3.084 de Área 3 y 19/19 de integración.
-- La integración transversal 1–2–3 debe quedar verde antes de integrar el PR.
+- Integración transversal 1–2–3: Área 1 2.445/2.445; Área 2 1.445/1.445; Área 3 3.084/3.084; integración 9/9; contratos 34/34; cero fallos.
 
 ### Límites
 

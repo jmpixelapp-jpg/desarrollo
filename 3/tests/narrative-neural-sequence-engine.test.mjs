@@ -706,3 +706,30 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
 });
+
+
+test("interleaves every task/class stratum and applies bounded hard-example reweighting",()=>{
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    example(task+"-a-easy",task,"class-a"),
+    example(task+"-a-hard",task,"class-a"),
+    example(task+"-b-easy",task,"class-b"),
+    example(task+"-b-hard",task,"class-b")
+  ]);
+  examples.forEach((item,index)=>{
+    item.text=index%2===0
+      ?"Mara abrió la puerta."
+      :"Contexto irrelevante ".repeat(45)+"Mara abrió la puerta y recordó la promesa.";
+  });
+  const model=NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:60312,
+    hardExampleMiningRate:0.6
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.samplingStrategy,"task-label-stratified-round-robin");
+  assert.equal(report.hardExampleMiningRate,0.6);
+  assert.ok(report.hardExampleMiningReweightedExamples>=0);
+  assert.ok(Math.abs(report.meanHardExampleWeight-1)<1e-9);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,hardExampleMiningRate:1.01
+  }),/hardExampleMiningRate/u);
+});

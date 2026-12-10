@@ -98,3 +98,64 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
 });
+
+
+test("DATA-30 compares context length 8 BPE-MLP and Transformer on the same balanced sample budget", () => {
+  const train = [];
+  const heldOut = [];
+  const texts = [
+    ["en", "en", "A researcher opened the archive, read the letter, and recorded why the village had moved the bridge. ".repeat(12)],
+    ["es", "es", "Una investigadora abrió el archivo, leyó la carta y anotó por qué el pueblo había trasladado el puente. ".repeat(12)],
+    ["zh", "zh", "研究人员打开档案，读了信件，并记录村庄为何移动了桥梁。".repeat(18)],
+    ["ta", "ta", "ஆராய்ச்சியாளர் காப்பகத்தைத் திறந்து கடிதத்தைப் படித்து, கிராமம் பாலத்தை ஏன் மாற்றியது என்பதைப் பதிவு செய்தார். ".repeat(12)]
+  ];
+  for (const [language, variant, text] of texts) {
+    train.push({ language, variant, text, split: "train", sourceId: "project-original" });
+    heldOut.push({ language, variant, text: text + text, split: "test", sourceId: "heldout-fixture" });
+  }
+
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 48, minPairFrequency: 2
+  });
+  const common = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 8, epochs: 1,
+    maxSamples: 256, perDocumentLimit: 64, perLocaleSampleLimit: 64
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...common, learningRate: 0.02, seed: 20261210
+  });
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+    ...common, learningRate: 0.01, seed: 20261211
+  });
+
+  assert.equal(mlp.contextLength, 8);
+  assert.equal(transformer.contextLength, 8);
+  assert.equal(mlp.training.samples, transformer.training.samples);
+  assert.deepEqual(mlp.training.samplesByLocale, transformer.training.samplesByLocale);
+  assert.deepEqual(mlp.training.samplesBySource, transformer.training.samplesBySource);
+  assert.deepEqual(mlp.training.samplesByLocaleAndSource, transformer.training.samplesByLocaleAndSource);
+  assert.ok(mlp.training.lossByEpoch.every(Number.isFinite));
+  assert.ok(transformer.training.lossByEpoch.every(Number.isFinite));
+
+  const mlpMetrics = evaluateNeuralSubwordLanguageModel(tokenizer, mlp, heldOut, {
+    maxSamples: 256, perDocumentLimit: 32, perLocaleSampleLimit: 64
+  });
+  const transformerMetrics = evaluateNeuralSubwordTransformer(tokenizer, transformer, heldOut, {
+    maxSamples: 256, perDocumentLimit: 32, perLocaleSampleLimit: 64
+  });
+  assert.ok(mlpMetrics.samples > 0 && Number.isFinite(mlpMetrics.crossEntropy));
+  assert.ok(transformerMetrics.samples > 0 && Number.isFinite(transformerMetrics.crossEntropy));
+  assert.ok(Number.isFinite(mlpMetrics.perplexity));
+  assert.ok(Number.isFinite(transformerMetrics.perplexity));
+
+  const mlpByLanguage = evaluateNeuralSubwordLanguageModelGroups(
+    tokenizer, mlp, heldOut, item => item.language, { maxSamplesPerGroup: 64, perDocumentLimit: 16 }
+  );
+  const transformerByLanguage = evaluateNeuralSubwordTransformerGroups(
+    tokenizer, transformer, heldOut, item => item.language, { maxSamplesPerGroup: 64, perDocumentLimit: 16 }
+  );
+  assert.equal(Object.keys(mlpByLanguage).length, 4);
+  assert.equal(Object.keys(transformerByLanguage).length, 4);
+  assert.ok(Object.values(mlpByLanguage).every(item => item.samples > 0 && Number.isFinite(item.perplexity)));
+  assert.ok(Object.values(transformerByLanguage).every(item => item.samples > 0 && Number.isFinite(item.perplexity)));
+});

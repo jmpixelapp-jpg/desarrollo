@@ -146,6 +146,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   /** Reweight persistently misclassified training examples after the first epoch. */
   readonly hardExampleMiningRate?: number;
+  /** Selectable only for controlled ablations; stratified round-robin is the default. */
+  readonly samplingStrategy?: "task-label-stratified-round-robin" | "global-shuffle";
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -169,7 +171,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   /** Per-task square-root inverse-frequency weights, normalized to mean 1. */
   readonly taskLossWeights: Readonly<Record<string, number>>;
   /** Deterministic task/label round-robin; every source example is visited once per epoch. */
-  readonly samplingStrategy: "task-label-stratified-round-robin";
+  readonly samplingStrategy: "task-label-stratified-round-robin" | "global-shuffle";
   /** Difficulty-based reweighting rate, selected without consulting calibration/test. */
   readonly hardExampleMiningRate: number;
   readonly hardExampleMiningReweightedExamples: number;
@@ -486,6 +488,7 @@ export class NarrativeNeuralSequenceEngine {
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const hardExampleMiningRate=config.hardExampleMiningRate ?? 0.5;
+    const samplingStrategy=config.samplingStrategy ?? "task-label-stratified-round-robin";
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&
@@ -505,6 +508,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
     invariant(Number.isFinite(hardExampleMiningRate) && hardExampleMiningRate>=0 && hardExampleMiningRate<=1,
       "hardExampleMiningRate debe estar entre 0 y 1.");
+    invariant(samplingStrategy==="task-label-stratified-round-robin"||samplingStrategy==="global-shuffle",
+      "samplingStrategy no admitida.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
     invariant(Object.entries(classLossWeightExponentByTask).every(([task,exponent])=>
@@ -582,14 +587,19 @@ export class NarrativeNeuralSequenceEngine {
     let meanHardExampleWeight=1;
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
-      const queues=[...strata.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,indices])=>{
-        const queue=[...indices];
-        for(let i=queue.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[queue[i],queue[j]]=[queue[j]!,queue[i]!];}
-        return queue;
-      });
       const order:number[]=[];
-      for(let cursor=0;queues.some(queue=>cursor<queue.length);cursor+=1){
-        for(const queue of queues)if(cursor<queue.length)order.push(queue[cursor]!);
+      if(samplingStrategy==="global-shuffle"){
+        order.push(...examples.map((_,index)=>index));
+        for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
+      }else{
+        const queues=[...strata.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,indices])=>{
+          const queue=[...indices];
+          for(let i=queue.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[queue[i],queue[j]]=[queue[j]!,queue[i]!];}
+          return queue;
+        });
+        for(let cursor=0;queues.some(queue=>cursor<queue.length);cursor+=1){
+          for(const queue of queues)if(cursor<queue.length)order.push(queue[cursor]!);
+        }
       }
       const hardWeights=new Array<number>(examples.length).fill(1);
       if(epoch>0&&hardExampleMiningRate>0){
@@ -691,7 +701,7 @@ export class NarrativeNeuralSequenceEngine {
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,
-      samplingStrategy:"task-label-stratified-round-robin",
+      samplingStrategy,
       hardExampleMiningRate,
       hardExampleMiningReweightedExamples,
       meanHardExampleWeight,

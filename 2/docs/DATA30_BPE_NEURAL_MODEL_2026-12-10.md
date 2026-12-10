@@ -187,3 +187,22 @@ Se igualaron los presupuestos de entrenamiento de BPE-MLP y Transformer: misma s
 El pipeline calcula la puntuación de calibración como la media de cross-entropy macro entre 30 idiomas y 97 variantes. El Transformer solo puede ganar al BPE-MLP si además pasa un gate de regresión por variante (máximo 20 % de variantes con regresión >0,02; ninguna regresión individual >0,25; peor decil no más de 0,1 por encima del MLP). El test retenido nunca participa en la selección.
 
 El pipeline guarda un checkpoint privado `data30-best-bpe-neural-model.json` del candidato BPE seleccionado y conserva los dos checkpoints experimentales para auditoría. Este selector solo elige entre los dos candidatos BPE; no los declara mejores que el modelo de caracteres ni aptos para producción.
+
+
+## Segunda ejecución externa — tres épocas con Tatoeba y Wikisource
+
+La ejecución [48462982442](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48462982442) terminó con éxito, incluyendo el gate de derechos, las particiones train-only, el entrenamiento externo y la eliminación de los artefactos privados.
+
+La misma selección BPE-MLP de 2.364 muestras incorporó 1.440 ejemplos originales, 335 Tatoeba CC0 y 589 Wikisource revisados. La pérdida por época fue 7,4870 → 6,8963 → 6,4980.
+
+| BPE-MLP externo | 1 época | 3 épocas |
+|---|---:|---:|
+| Cross-entropy test | 7,2576 | 6,5109 |
+| Perplejidad test | 1.418,91 | 672,45 |
+| Exactitud siguiente token | 4,18 % | 4,18 % |
+
+La cross-entropy bajó un 10,29 % y la perplejidad un 52,6 % frente a la ejecución externa de una época, con la misma selección de muestras. La exactitud top-1 no cambió, así que el candidato sigue teniendo limitaciones de discriminación aunque la distribución probabilística mejore.
+
+El Transformer de esa ejecución recibió 1.466 muestras (924 originales, 198 Tatoeba, 344 Wikisource); su CE test fue 6,5625 y PPL 708,04. Como no tuvo el mismo número de muestras que el BPE-MLP, esos valores **no se usan para declarar una arquitectura ganadora**.
+
+Se implementó después una comparación justa con presupuestos idénticos y selección solo por calibración; su siguiente smoke DATA-77-only y su entrenamiento externo están en cola/ejecución. La selección automática de BPE no sustituye el baseline de caracteres.

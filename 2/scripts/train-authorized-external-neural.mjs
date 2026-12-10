@@ -256,6 +256,7 @@ export async function runAuthorizedExternalNeuralTraining(argv = process.argv.sl
       transformerTrainingSamplesFromTatoeba: transformerSamples,
       bpeMlpTrainingSamplesFromWikisource: bpeWikisourceSamples,
       transformerTrainingSamplesFromWikisource: transformerWikisourceSamples,
+      candidateSourceSamples,
       tokenizer: trainingReport.tokenizerVersion,
       bpeCandidateSelection: trainingReport.subwordCandidateSelection?.selectedCandidateId ?? null,
       evaluationLanguages: Object.keys(trainingReport.evaluationByLanguage ?? {}).length,

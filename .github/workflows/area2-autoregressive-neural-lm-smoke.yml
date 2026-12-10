@@ -20,6 +20,9 @@ on:
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/neural-subword-language-model.mjs"
+      - "2/scripts/multilingual-subword-tokenizer.mjs"
+      - "2/tests/neural-subword-language-model.test.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
       - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"

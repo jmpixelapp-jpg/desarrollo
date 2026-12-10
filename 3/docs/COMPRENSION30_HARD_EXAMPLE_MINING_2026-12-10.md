@@ -24,3 +24,15 @@ El checkpoint registra fuerza, multiplicador medio por actualización y proporci
 ## Validación y límites
 
 Las pruebas deterministas comprueban el cambio de pesos, reproducibilidad, soporte de positivos, separación de particiones y corrección del prior ponderado. La evaluación de test permanece intacta y no interviene en selección. Los resultados de DATA-77 continúan siendo weak-label; presencia de ejemplos en 30 idiomas/97 variantes no acredita suficiencia ni generalización. No se declara gold humano ni elegibilidad de producción.
+
+## Iteración paralela de contexto y relaciones (10-12-2026)
+
+- La ventana secuencial ahora reserva hasta un tercio de sus tokens a contexto narrativo previo cuando existe. Si el fragmento actual es largo, el muestreo uniforme cubre su inicio/medio/final sin borrar por completo los hechos de capítulos anteriores; si el fragmento actual es corto, el presupuesto sobrante vuelve al contexto previo reciente.
+- El codificador de pares causales/temporales/coherencia añade bandas posicionales, bigramas y skip-grams ordenados, además de señales locales de negación multilingüe. La versión del artefacto de relaciones sube a 0.2.0 para impedir cargar checkpoints con la representación anterior.
+- Las pruebas comprueban que invertir el orden o introducir negación cambia la representación, y que el contexto previo sigue presente cuando el capítulo actual supera la ventana.
+- El perfil de ponderación de cabezas minoritarias baja de exponente 2.0 a 1.0 porque el último test weak-label mostró sobrepredicción en memoria y causalidad. La fuerza de minería sigue comparándose contra 0; solo calibración decide.
+- El último entrenamiento antes de esta iteración no seleccionó minería (fuerza 0) y tuvo precisión/recall positivos débiles: memoria 4,1%/13,7%; causalidad 11,3%/31,4%; coherencia 13,8%/22,0%. Por tanto, el cambio de ponderación es una hipótesis de corrección que debe confirmarse con una nueva ejecución; no se declara mejora aún.
+
+## Corpus externos autorizados: integración operativa
+
+La política vigente autoriza entrenamiento con datos externos cuando se revisan por separado obra, transcripción, anotaciones, release, licencia, privacidad y finalidad. Área 3 no realiza adquisición primaria: consume el paquete privado entregado por Área 2. El recibo DATA-30 del 10-12-2026 registra Tatoeba CC0-1.0 (86.954 frases) y 35 páginas/33 obras Wikisource revisadas; el paquete narrativo produjo 2.465 ejemplos débiles train-only. No se cuentan como originales propios ni gold humano. El workflow `.github/workflows/comprension30-external-narrative-training.yml` ejecuta el gate, la adquisición privada, la construcción del paquete y el RNN combinado; el test/calibración de Área 3 siguen separados por obra. Los 29 archivos históricos en cuarentena de `3/corpus/human/` permanecen intocables.

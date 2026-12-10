@@ -12,6 +12,12 @@ on:
       - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
       - "2/scripts/prepare-rodracor-training-corpus.mjs"
       - "2/scripts/prepare-librivox-indonesia-training-corpus.mjs"
+      - "2/scripts/wikisource-neural-training-adapter.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/tests/wikisource-neural-training-adapter.test.mjs"
+      - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
       - "2/tests/librivox-indonesia-training-corpus.test.mjs"
       - "2/tests/multilingual-classics-training-corpus.test.mjs"
       - "2/tests/rodracor-training-corpus.test.mjs"
@@ -32,6 +38,12 @@ on:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
       - "2/scripts/prepare-librivox-indonesia-training-corpus.mjs"
+      - "2/scripts/wikisource-neural-training-adapter.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/tests/wikisource-neural-training-adapter.test.mjs"
+      - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
       - "2/tests/multilingual-classics-training-corpus.test.mjs"
       - "2/tests/librivox-indonesia-training-corpus.test.mjs"
       - "2/data/external-training-sources/registry.json"
@@ -69,7 +81,7 @@ jobs:
       - name: Build Folder 3 contracts
         run: npm run build --prefix 3
       - name: Test pinned external corpus importers and rights/partition gates
-        run: node --test 2/tests/external-training-corpus.test.mjs 2/tests/external-training-source-policy.test.mjs 2/tests/multilingual-classics-training-corpus.test.mjs 2/tests/rodracor-training-corpus.test.mjs 2/tests/librivox-indonesia-training-corpus.test.mjs
+        run: node --test 2/tests/external-training-corpus.test.mjs 2/tests/external-training-source-policy.test.mjs 2/tests/multilingual-classics-training-corpus.test.mjs 2/tests/rodracor-training-corpus.test.mjs 2/tests/librivox-indonesia-training-corpus.test.mjs 2/tests/wikisource-neural-training-adapter.test.mjs 2/tests/run-wikisource-pinned-public-seed.test.mjs
       - name: Acquire the pinned public-domain/CC0 multilingual classics snapshot
         id: acquire_multilingual_classics
         env:
@@ -85,6 +97,14 @@ jobs:
         env:
           DATA30_LIBRIVOX_INDONESIA_PRIVATE_ROOT: ${{ runner.temp }}/area2-librivox-indonesia-private
         run: node 2/scripts/prepare-librivox-indonesia-training-corpus.mjs
+      - name: Acquire exact assistant-reviewed Wikisource revisions into private train-only staging
+        env:
+          DATA148_PRIVATE_ROOT: ${{ github.workspace }}/2/.private-training-corpus
+        working-directory: 2
+        run: |
+          mkdir -p .private-training-corpus
+          chmod 700 .private-training-corpus
+          node scripts/run-wikisource-pinned-public-seed.mjs --report "$RUNNER_TEMP/area2-wikisource-private/wikisource-report.json"
       - name: Acquire fresh official Tatoeba CC0 sentences into private train-only staging
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-external-training-private
@@ -97,6 +117,8 @@ jobs:
           COMPRENSION30_RODRACOR_REPORT: ${{ steps.acquire_rodracor.outputs.report_path }}
           COMPRENSION30_LIBRIVOX_INDONESIA_PREPARED: ${{ steps.acquire_librivox_indonesia.outputs.prepared_path }}
           COMPRENSION30_LIBRIVOX_INDONESIA_REPORT: ${{ steps.acquire_librivox_indonesia.outputs.report_path }}
+          COMPRENSION30_WIKISOURCE_PREPARED: ${{ github.workspace }}/2/.private-training-corpus/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl
+          COMPRENSION30_WIKISOURCE_REPORT: ${{ runner.temp }}/area2-wikisource-private/wikisource-report.json
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-external-training-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
           COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-external-training-private/tatoeba-cc0/2026-12-08/preparation-report.json
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
@@ -136,6 +158,17 @@ jobs:
               report.rodracorRepresentedExactTagCount !== 1 ||
               !report.externalSources?.includes("rodracor")) {
             throw new Error("The pinned RoDraCor source receipt, exact ro tag, or train-only source counts do not reconcile.");
+          }
+          if (report.wikisourcePreparedPages !== 35 ||
+              report.wikisourceTrainingDocuments !== 35 ||
+              report.wikisourceDatasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" ||
+              report.wikisourceLanguageCount !== 30 ||
+              report.wikisourceRightsAssurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
+              report.trainingSourceCoverage?.bySource?.["wikimedia-wikisource"]?.documents !== 35 ||
+              !report.externalSources?.includes("wikimedia-wikisource") ||
+              report.wikisourceLicenseCounts?.["cc-by-sa-4.0"] !== 34 ||
+              report.wikisourceLicenseCounts?.["cc-by-sa-3.0"] !== 1) {
+            throw new Error("Pinned Wikisource 35-page/30-language train-only intake did not reconcile.");
           }
           const tatoebaDocuments = report.tatoebaTrainingDocuments ?? 0;
           if (tatoebaDocuments !== 86954 ||
@@ -207,4 +240,4 @@ jobs:
           NODE
       - name: Remove private smoke artifacts
         if: always()
-        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private" "$RUNNER_TEMP/area2-librivox-indonesia-private" "$RUNNER_TEMP/area2-external-training-private"
+        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private" "$RUNNER_TEMP/area2-librivox-indonesia-private" "$RUNNER_TEMP/area2-external-training-private" "$RUNNER_TEMP/area2-wikisource-private" "2/.private-training-corpus/wikimedia-wikisource"

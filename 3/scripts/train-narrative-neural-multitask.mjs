@@ -164,10 +164,14 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 const candidateEpochs=[2,2];
 const rareHeadClassLossProfile={character:2,memory:2,causal:2,coherence:2};
 const candidateClassLossProfiles=[
-  {name:"rare-heads-2.0-no-hard-mining",classLossWeightExponent:0.5,
-    hardExampleMiningStrength:0,classLossWeightExponentByTask:rareHeadClassLossProfile},
-  {name:"rare-heads-2.0-hard-mining-0.25",classLossWeightExponent:0.5,
-    hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile}
+  {name:"external-weak-0.25-no-hard-mining",classLossWeightExponent:0.5,
+    externalWeakLabelLossWeight:0.25,hardExampleMiningStrength:0,classLossWeightExponentByTask:rareHeadClassLossProfile},
+  {name:"external-weak-0.25-hard-mining",classLossWeightExponent:0.5,
+    externalWeakLabelLossWeight:0.25,hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile},
+  {name:"external-weak-0.5-hard-mining",classLossWeightExponent:0.5,
+    externalWeakLabelLossWeight:0.5,hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile},
+  {name:"external-weak-1.0-hard-mining",classLossWeightExponent:0.5,
+    externalWeakLabelLossWeight:1,hardExampleMiningStrength:0.25,classLossWeightExponentByTask:rareHeadClassLossProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -183,6 +187,7 @@ const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
   hardExampleMiningStrength:profile.hardExampleMiningStrength,
+  externalWeakLabelLossWeight:profile.externalWeakLabelLossWeight,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
@@ -389,6 +394,11 @@ const report={
   taskLossWeights:model.training.taskLossWeights,
   localeBalance:model.training.localeBalance,
   localeLossWeights:model.training.localeLossWeights,
+  externalWeakLabelWeighting:{
+    lossWeight:model.training.externalWeakLabelLossWeight,
+    examples:model.training.externalWeakLabelExamples,
+    meanAppliedWeight:model.training.meanExternalWeakLabelLossWeight
+  },
   hardExampleMining:model.training.hardExampleMining,
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,

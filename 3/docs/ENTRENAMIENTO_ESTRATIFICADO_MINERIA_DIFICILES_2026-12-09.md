@@ -26,6 +26,12 @@ Configuración predeterminada: `hardExampleMiningRate=0.5`. El valor 0 desactiva
 - `hardExampleMiningReweightedExamples`: cantidad de ejemplos cuyo peso normalizado fue superior a 1 en la última época.
 - `meanHardExampleWeight`: media observada de los pesos normalizados (debe ser 1 salvo tolerancia numérica).
 
+## Selección de checkpoints orientada a recuperar positivos
+
+La evaluación diagnóstica DATA-77 mostró que el criterio anterior priorizaba el F1 balanceado antes que el F2 positivo. En un escenario donde las etiquetas positivas son escasas y la red tiene poca separación, ese orden puede seleccionar un checkpoint que predice casi todo como negativo. Se invierte el orden de selección: F2 positivo macro y recall positivo macro son primarios; F1 balanceado y exactitud balanceada son salvaguardas secundarias. La calibración conserva sus límites de precisión positiva ajustada por prevalencia y recall negativo mínimo del 50 %, de modo que no se autoriza una predicción indiscriminada de positivos.
+
+Esta modificación cambia la selección de candidato, no las etiquetas ni los umbrales de evaluación. Debe volver a entrenarse y evaluarse con el mismo split por obra antes de declarar cualquier mejora.
+
 ## Corrección de continuidad de memoria entre capítulos
 
 La CI detectó que el estado recurrente del capítulo anterior podía perder influencia efectiva después de procesar el siguiente capítulo. Se añadió un carry residual explícito en el límite de capítulo: la nueva representación conserva el 50 % del estado anterior y combina el 50 % con la salida recurrente del capítulo actual. Este mecanismo evita que la contracción del RNN borre silenciosamente todo el estado previo.

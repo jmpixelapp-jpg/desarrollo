@@ -4,6 +4,7 @@
  * multitarea. Implementación TypeScript/JavaScript propia, sin pesos externos.
  */
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
+import { calculateNarrativeNeuralHardExampleWeights } from "./narrative-neural-hard-example-mining.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
@@ -148,6 +149,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
+  readonly hardExampleMining: Readonly<{ method: "per-task-label-loss-ratio-sqrt-v1"; minWeight: 0.5; maxWeight: 2; feedbackEpochs: number; scope: "train-only" }>;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -547,7 +549,9 @@ export class NarrativeNeuralSequenceEngine {
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
+    let hardExampleWeights=new Array<number>(examples.length).fill(1);
     for(let epoch=0;epoch<epochs;epoch+=1){
+      const epochLosses=new Array<number>(examples.length).fill(0);
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
       let loss=0;
@@ -567,8 +571,10 @@ export class NarrativeNeuralSequenceEngine {
         const finalState=states[states.length-1]!;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const unweightedLoss=-Math.log(Math.max(probabilities[target]!,1e-12));
+        epochLosses[sampleIndex]=unweightedLoss;
+        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*hardExampleWeights[sampleIndex]!;
+        loss-=sampleWeight*unweightedLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.
@@ -609,6 +615,11 @@ export class NarrativeNeuralSequenceEngine {
         }
       }
       finalLoss=loss/examples.length;
+      if(epoch+1<epochs){
+        hardExampleWeights=calculateNarrativeNeuralHardExampleWeights(examples.map((example,index)=>({
+          task:example.task,label:example.label,loss:epochLosses[index]!
+        })),{minWeight:0.5,maxWeight:2});
+      }
     }
     let correct=0;
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
@@ -628,7 +639,10 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
+      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
+      hardExampleMining:{method:"per-task-label-loss-ratio-sqrt-v1",minWeight:0.5,maxWeight:2,
+        feedbackEpochs:Math.max(0,epochs-1),scope:"train-only"},
+      trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
@@ -644,6 +658,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "Los pesos de dificultad se recalculan entre épocas desde pérdidas individuales train-only, dentro de cada tarea y clase; el factor queda acotado entre 0,5 y 2 y no consulta calibration/test.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

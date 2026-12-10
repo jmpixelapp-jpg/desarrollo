@@ -157,8 +157,8 @@ const rareHeadClassLossProfile={character:1,memory:1,causal:1,coherence:1};
 const candidateClassLossProfiles=[
   {name:"rare-heads-1.0-hard-mining-0.25-lr-0.025",classLossWeightExponent:0.5,
     hardExampleMiningStrength:0.25,learningRate:0.025,classLossWeightExponentByTask:rareHeadClassLossProfile},
-  {name:"rare-heads-1.0-hard-mining-0.25-lr-0.0125",classLossWeightExponent:0.5,
-    hardExampleMiningStrength:0.25,learningRate:0.0125,classLossWeightExponentByTask:rareHeadClassLossProfile}
+  {name:"rare-heads-1.0-hard-mining-0.25-lr-0.01875",classLossWeightExponent:0.5,
+    hardExampleMiningStrength:0.25,learningRate:0.01875,classLossWeightExponentByTask:rareHeadClassLossProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({

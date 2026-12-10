@@ -132,6 +132,21 @@ function assertEvaluationClassCoverage(examples, training, split) {
   }
 }
 
+function assertEvaluationClassWorkDiversity(examples, split, minimumWorks = 2) {
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    const taskRows = examples.filter(example => example.task === task);
+    const labels = new Set(taskRows.map(example => example.label));
+    for (const label of labels) {
+      const works = new Set(taskRows.filter(example => example.label === label)
+        .map(example => example.provenance.workId));
+      if (works.size < minimumWorks) {
+        throw new RangeError("La clase " + label + " de " + task + " requiere al menos " +
+          minimumWorks + " obras independientes en " + split + ".");
+      }
+    }
+  }
+}
+
 function assertNoWorkOverlap(left, right, label) {
   const leftWorks = new Set(left.map(example => example.provenance.workId));
   const overlap = [...new Set(right.map(example => example.provenance.workId))]
@@ -158,6 +173,8 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertAllTasks(countTasks(holdout, "test"), "test");
   assertEvaluationClassCoverage(calibration, training, "calibration");
   assertEvaluationClassCoverage(holdout, training, "test");
+  assertEvaluationClassWorkDiversity(calibration, "calibration");
+  assertEvaluationClassWorkDiversity(holdout, "test");
   assertNoWorkOverlap(training, calibration, "train/calibration");
   assertNoWorkOverlap(training, holdout, "train/test");
   assertNoWorkOverlap(calibration, holdout, "calibration/test");

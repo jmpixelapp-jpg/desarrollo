@@ -94,7 +94,7 @@ test("blocks wrong source pins, mismatched frontmatter, and works not yet public
 });
 
 test("requires section boundaries and an explicit CC0 content license",()=>{
-  assert.throws(()=>splitNarrativeSections("Only one unstructured narrative paragraph with more than two hundred characters, enough to pass the minimum text length check, but it still has no chapter headings or section boundaries and must therefore be rejected by the narrative intake splitter."),/dos secciones/u);
+  assert.throws(()=>splitNarrativeSections("Only one unstructured narrative paragraph remains in this deliberately long fixture. It contains more than three hundred characters so the initial minimum-length validation succeeds, but it still has no Markdown chapter headings, no paragraph-based section markers, and no ordered story boundaries. The splitter must reject this input because it cannot preserve a reliable sequence of narrative chapters."),/dos secciones/u);
   const {manifest,contents}=fixture();
   assert.throws(()=>buildMcmNarrativeInput(manifest,contents,"CC BY-NC 4.0"),/licencia CC0 exacta/u);
 });

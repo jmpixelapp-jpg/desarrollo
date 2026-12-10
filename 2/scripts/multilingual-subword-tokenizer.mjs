@@ -32,7 +32,25 @@ export function selectBalancedTokenizerDocuments(documents, options = {}) {
   for (const language of [...byLanguage.keys()].sort()) {
     const variants = [...byLanguage.get(language).entries()]
       .sort(([left], [right]) => left.localeCompare(right))
-      .map(([, rows]) => rows);
+      .map(([, rows]) => {
+        const bySource = new Map();
+        for (const row of rows) {
+          const source = row.sourceId ?? "unspecified";
+          if (!bySource.has(source)) bySource.set(source, []);
+          bySource.get(source).push(row);
+        }
+        const sourceIds = [...bySource.keys()].sort();
+        const interleaved = [];
+        for (let cursor = 0; ; cursor += 1) {
+          let added = false;
+          for (const sourceId of sourceIds) {
+            const row = bySource.get(sourceId)[cursor];
+            if (row) { interleaved.push(row); added = true; }
+          }
+          if (!added) break;
+        }
+        return interleaved;
+      });
     const cursors = variants.map(() => 0);
     let remaining = Math.min(maxPerLanguage, variants.reduce((sum, rows) => sum + rows.length, 0));
     while (remaining > 0) {

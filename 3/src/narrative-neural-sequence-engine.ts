@@ -81,7 +81,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
     // Keep the implemented objective identical to the trainer report:
-    // 35% macro-F1, 25% balanced accuracy and 40% positive-class F2.
+    // 15% macro-F1, 15% balanced accuracy and 70% positive-class F2.
     // This gives recall a material influence without discarding negative-class
     // performance. Calibration remains the only source of threshold selection.
     const score = NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.macroF1 * macroF1 +

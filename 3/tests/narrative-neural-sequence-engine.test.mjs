@@ -69,6 +69,7 @@ test("bounds accumulated whole-story context while preserving the current eviden
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:452});
   const longStoryHoldout=holdout.map((item,index)=>({...item,
     text:"narrative-token ".repeat(1024).trimEnd(),
+    provenance:{...item.provenance,workId:"one-complete-story"},
     continuity:{continuityId:"one-complete-story",sequenceIndex:index,sequenceOffset:0}
   }));
   const metrics=model.evaluate(longStoryHoldout);

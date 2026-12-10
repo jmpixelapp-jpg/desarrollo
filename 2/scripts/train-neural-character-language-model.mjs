@@ -227,7 +227,38 @@ for (const config of candidateConfigs) {
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
   });
 }
+const baselineCandidate = candidateResults.find(item => item.candidateId === "baseline-v0.2");
+if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
+const baselineVariantLoss = baselineCandidate.calibrationByVariant;
+for (const candidate of candidateResults) {
+  const deltas = Object.entries(candidate.calibrationByVariant).map(([variant, metric]) =>
+    metric.crossEntropy - baselineVariantLoss[variant].crossEntropy);
+  const regressed = deltas.filter(delta => delta > 0.02);
+  const worstCount = Math.max(1, Math.ceil(deltas.length * 0.1));
+  const worstDecileCrossEntropy = Object.values(candidate.calibrationByVariant)
+    .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, worstCount)
+    .reduce((sum, value) => sum + value, 0) / worstCount;
+  const baselineWorstDecileCrossEntropy = Object.values(baselineVariantLoss)
+    .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, worstCount)
+    .reduce((sum, value) => sum + value, 0) / worstCount;
+  candidate.robustCalibration = {
+    variantsCompared: deltas.length,
+    variantRegressionCountVsBaseline: regressed.length,
+    variantRegressionRateVsBaseline: regressed.length / Math.max(1, deltas.length),
+    maxVariantRegressionVsBaseline: Math.max(0, ...deltas),
+    worstDecileCrossEntropy,
+    baselineWorstDecileCrossEntropy,
+    maxAllowedVariantRegressionRate: 0.2,
+    maxAllowedSingleVariantRegression: 0.25,
+    maxAllowedWorstDecileRegression: 0.1,
+    robustEligible: candidate.candidateId === "baseline-v0.2" ||
+      (regressed.length / Math.max(1, deltas.length) <= 0.2 &&
+       Math.max(0, ...deltas) <= 0.25 &&
+       worstDecileCrossEntropy <= baselineWorstDecileCrossEntropy + 0.1)
+  };
+}
 candidateResults.sort((left, right) =>
+  Number(right.robustCalibration.robustEligible) - Number(left.robustCalibration.robustEligible) ||
   left.score.macroCrossEntropy - right.score.macroCrossEntropy ||
   left.score.macroUnknownTargetRate - right.score.macroUnknownTargetRate ||
   right.score.macroNextCharacterAccuracy - left.score.macroNextCharacterAccuracy ||
@@ -307,13 +338,13 @@ const report = {
     heldOutByVariant: tokenizerHeldOutByVariant,
     heldOutRoundTripFailures: Object.values(tokenizerHeldOutByLanguage).reduce((sum, item) => sum + item.roundTripFailures, 0)
   },
-  calibrationSelectionObjective: "lowest mean next-character cross-entropy averaged equally across 30 base languages and 97 exact variants; unknown-target rate and next-character accuracy are tie-breakers; held-out test is never used for selection",
+  calibrationSelectionObjective: "lowest mean next-character cross-entropy averaged equally across 30 base languages and 97 exact variants among candidates passing a calibration-only locale-regression gate (<=20% variants regress by >0.02, no single regression >0.25, worst-decile mean regression <=0.1); unknown-target rate and accuracy are tie-breakers; held-out test is never used for selection",
   calibrationScore: selectedCandidate.score,
   calibrationByLanguage: selectedCandidate.calibrationByLanguage,
   calibrationByVariant: selectedCandidate.calibrationByVariant,
   calibrationMacroByLanguage: selectedCandidate.languageMacro,
   calibrationMacroByVariant: selectedCandidate.variantMacro,
-  candidateModels: candidateResults.map(item => ({candidateId:item.candidateId,config:item.config,calibrationScore:item.score,calibrationMacroByLanguage:item.languageMacro,calibrationMacroByVariant:item.variantMacro})),
+  candidateModels: candidateResults.map(item => ({candidateId:item.candidateId,config:item.config,calibrationScore:item.score,calibrationMacroByLanguage:item.languageMacro,calibrationMacroByVariant:item.variantMacro,robustCalibration:item.robustCalibration,calibrationByVariant:item.calibrationByVariant})),
   heldOutCandidateResults,
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,

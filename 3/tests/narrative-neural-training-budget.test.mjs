@@ -41,3 +41,19 @@ test("rejects invalid and over-budget training plans instead of silently shrinki
     maxOperations: 100_000
   }), /excede el presupuesto/u);
 });
+
+test("reserves compute for the final selected-model refit as well as every calibration candidate", () => {
+  const candidateEpochs = [2, 2, 2, 2, 2];
+  const selectedModelEpochs = 2;
+  const maxTokens = calculateNarrativeNeuralTrainingMaxTokens({
+    ...common,
+    candidateEpochs: [...candidateEpochs, selectedModelEpochs]
+  });
+  assert.equal(maxTokens, 33);
+  const totalEpochs = [...candidateEpochs, selectedModelEpochs].reduce((sum, value) => sum + value, 0);
+  const totalOperations = common.trainingExamples * maxTokens * common.hiddenSize *
+    (common.tokenSize + common.hiddenSize) * totalEpochs;
+  assert.ok(totalOperations <= common.maxOperations);
+  assert.ok(totalOperations > common.trainingExamples * maxTokens * common.hiddenSize *
+    (common.tokenSize + common.hiddenSize) * candidateEpochs.reduce((sum, value) => sum + value, 0));
+});

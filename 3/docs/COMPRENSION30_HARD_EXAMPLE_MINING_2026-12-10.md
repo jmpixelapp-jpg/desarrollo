@@ -40,3 +40,17 @@ La política vigente autoriza entrenamiento con datos externos cuando se revisan
 ## Regularización estadística de calibración escasa (10-12-2026)
 
 La última validación mostró que la partición de calibración solo contenía 8 positivos para memoria, 5 para causalidad y 18 para coherencia. Los umbrales aprendidos para esas cabezas eran extremos (0,045; 0,043; 0,083), por lo que una pequeña muestra podía dominar la decisión. Se añadió una contracción hacia el umbral de posterior 0,5, ponderada por soporte positivo: fiabilidad = n/(n+20). La calibración con soporte abundante apenas cambia; la calibración con pocos positivos se regulariza con más fuerza. Se mantiene el ajuste de umbral con calibration solamente y no se consulta test para elegirlo.
+
+## Resultado reproducible del siguiente entrenamiento DATA-77-only (run 48525423058)
+
+La configuración seleccionada por calibration fue minería 0,25 y exponente 1,0 en character/memory/causal/coherence. Con los mismos 1.940 documentos y 3.702 ejemplos, el test weak-label produjo:
+
+- Exactitud: 64,36% frente a 71,55% en la ejecución anterior.
+- Recall positivo macro: 33,04% frente a 29,38% (+3,66 puntos porcentuales).
+- Balanced accuracy macro: 50,58% frente a 52,32% (-1,74 puntos).
+- Precisión positiva: memory 4,1%, causal 10,0%, coherence 10,7%.
+- Recall positivo: memory 31,5%, causal 30,5%, coherence 2,1%.
+
+La comparación no permite declarar mejora global: aumenta la recuperación macro, pero cae la exactitud y el equilibrio; coherencia continúa siendo crítica. En calibration, minería 0,25 superó a fuerza 0 en balanced F1 (0,5725 vs 0,5604) y balanced accuracy (0,6100 vs 0,5847), pero ese mejor ajuste no se trasladó íntegramente a test. Esto revela sobreajuste/ruido en las etiquetas débiles y motivó regularizar umbrales con soporte escaso, no volver a elegir parámetros mirando test.
+
+En el holdout de calibration había solo 8 positivos de memoria, 5 de causalidad y 18 de coherencia. Se registra esta limitación como causa prioritaria; el test no se reutiliza para selección.

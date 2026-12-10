@@ -10,8 +10,9 @@ function invariant(condition, message) { if (!condition) throw new TypeError(mes
 
 /**
  * Select a deterministic, language-balanced tokenizer training sample.
- * Each base language receives the same maximum budget; exact variants are
- * visited round-robin so a language with many locale tags cannot dominate.
+ * Each base language receives the same maximum budget; exact variants and
+ * source IDs are both visited round-robin so neither locale nor source order
+ * can monopolize the tokenizer sample.
  */
 export function selectBalancedTokenizerDocuments(documents, options = {}) {
   invariant(Array.isArray(documents), "Se requiere una lista de documentos.");
@@ -32,7 +33,30 @@ export function selectBalancedTokenizerDocuments(documents, options = {}) {
   for (const language of [...byLanguage.keys()].sort()) {
     const variants = [...byLanguage.get(language).entries()]
       .sort(([left], [right]) => left.localeCompare(right))
-      .map(([, rows]) => rows);
+      .map(([, rows]) => {
+        const bySource = new Map();
+        for (const row of rows) {
+          const source = row.sourceId ?? "unspecified";
+          if (!bySource.has(source)) bySource.set(source, []);
+          bySource.get(source).push(row);
+        }
+        const sources = [...bySource.keys()].sort();
+        const cursors = new Map(sources.map(source => [source, 0]));
+        const balanced = [];
+        while (true) {
+          let progressed = false;
+          for (const source of sources) {
+            const cursor = cursors.get(source);
+            const row = bySource.get(source)[cursor];
+            if (!row) continue;
+            balanced.push(row);
+            cursors.set(source, cursor + 1);
+            progressed = true;
+          }
+          if (!progressed) break;
+        }
+        return balanced;
+      });
     const cursors = variants.map(() => 0);
     let remaining = Math.min(maxPerLanguage, variants.reduce((sum, rows) => sum + rows.length, 0));
     while (remaining > 0) {
@@ -141,7 +165,8 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       maxVocabulary,
       mergeCapacity,
       observedLanguages: [...new Set(documents.map(item => item.language).filter(Boolean))].sort(),
-      observedVariants: [...new Set(documents.map(item => item.variant).filter(Boolean))].sort()
+      observedVariants: [...new Set(documents.map(item => item.variant).filter(Boolean))].sort(),
+      observedSources: [...new Set(documents.map(item => item.sourceId ?? "unspecified"))].sort()
     }
   };
 }

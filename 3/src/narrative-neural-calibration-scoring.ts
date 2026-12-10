@@ -110,7 +110,7 @@ export function scoreNarrativeNeuralCalibration(
       zSquared / (2 * positiveSupport);
     const wilsonMargin = z * Math.sqrt(
       (observedTruePositives * (positiveSupport - observedTruePositives) /
-        (positiveSupport * positiveSupport)) +
+        (positiveSupport * positiveSupport * positiveSupport)) +
       zSquared / (4 * positiveSupport * positiveSupport)
     );
     const recallLowerBound = Math.max(0,
@@ -170,9 +170,8 @@ export function compareNarrativeNeuralCalibrationScores(
   // Guard the weakest heads with a precision/recall-balanced positive F1
   // before maximizing recall. This prevents a classifier that predicts
   // almost everything as positive from winning on recall alone.
-  for (const key of ["minimumRareTaskPositiveRecallLowerBound",
-    "minimumRareTaskPositiveF1", "macroRareTaskPositiveF1",
-    "minimumRareTaskPositiveRecall",
+  for (const key of ["minimumRareTaskPositiveF1", "macroRareTaskPositiveF1",
+    "minimumRareTaskPositiveRecallLowerBound", "minimumRareTaskPositiveRecall",
     "macroRareTaskPositiveRecall",
     "macroRareTaskPositivePrecision"] as const) {
     if (Number.isFinite(left[key]) && Number.isFinite(right[key]) && left[key] !== right[key]) {

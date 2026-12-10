@@ -232,18 +232,54 @@ function update(model, sample, learningRate) {
   return loss;
 }
 function scoreSamples(model, samples) {
-  let loss = 0, correct = 0, unknownTargets = 0;
-  for (const [context, target] of samples) {
+  const createTotals = () => ({ samples: 0, loss: 0, correct: 0, unknownTargets: 0 });
+  const totals = createTotals();
+  const byLocale = new Map();
+  const byLanguage = new Map();
+  for (const [context, target, locale = "unknown/unknown"] of samples) {
     const probabilities = forward(model, context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
-    if (best === target) correct += 1;
-    if (target === UNK) unknownTargets += 1;
-    loss -= Math.log(Math.max(1e-12, probabilities[target]));
+    const loss = -Math.log(Math.max(1e-12, probabilities[target]));
+    const correct = best === target ? 1 : 0;
+    const unknown = target === UNK ? 1 : 0;
+    for (const bucket of [totals]) {
+      bucket.samples += 1; bucket.loss += loss; bucket.correct += correct; bucket.unknownTargets += unknown;
+    }
+    const [language] = locale.split("/", 1);
+    for (const [map, key] of [[byLocale, locale], [byLanguage, language]]) {
+      if (!map.has(key)) map.set(key, createTotals());
+      const bucket = map.get(key);
+      bucket.samples += 1; bucket.loss += loss; bucket.correct += correct; bucket.unknownTargets += unknown;
+    }
   }
-  const meanLoss = samples.length ? loss / samples.length : 0;
-  return { samples: samples.length, crossEntropy: meanLoss, perplexity: Math.exp(Math.min(20, meanLoss)),
-    nextCharacterAccuracy: samples.length ? correct / samples.length : 0, unknownTargets };
+  const summarize = bucket => {
+    const crossEntropy = bucket.samples ? bucket.loss / bucket.samples : 0;
+    return {
+      samples: bucket.samples,
+      crossEntropy,
+      perplexity: Math.exp(Math.min(20, crossEntropy)),
+      nextCharacterAccuracy: bucket.samples ? bucket.correct / bucket.samples : 0,
+      unknownTargets: bucket.unknownTargets
+    };
+  };
+  const languageMetrics = [...byLanguage.values()].map(summarize);
+  const macroCrossEntropy = languageMetrics.length
+    ? languageMetrics.reduce((sum, metric) => sum + metric.crossEntropy, 0) / languageMetrics.length
+    : 0;
+  return {
+    ...summarize(totals),
+    byLocale: Object.fromEntries([...byLocale].sort((a, b) => a[0].localeCompare(b[0])).map(([key, value]) => [key, summarize(value)])),
+    byLanguage: Object.fromEntries([...byLanguage].sort((a, b) => a[0].localeCompare(b[0])).map(([key, value]) => [key, summarize(value)])),
+    macroByLanguage: {
+      languages: languageMetrics.length,
+      crossEntropy: macroCrossEntropy,
+      perplexity: Math.exp(Math.min(20, macroCrossEntropy)),
+      nextCharacterAccuracy: languageMetrics.length
+        ? languageMetrics.reduce((sum, metric) => sum + metric.nextCharacterAccuracy, 0) / languageMetrics.length
+        : 0
+    }
+  };
 }
 
 /** Small trainable Elman-style character predictor; autoregressive generation uses its learned next-codepoint distribution. */

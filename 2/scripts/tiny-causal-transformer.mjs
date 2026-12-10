@@ -52,21 +52,34 @@ function forward(model, context, retain = false) {
   const attention = softmax(scores);
   const hidden = new Float64Array(d);
   for (let pos = 0; pos < length; pos++) for (let k = 0; k < d; k++) hidden[k] += attention[pos] * values[pos][k];
-  // Residual connection from the final context state.
+  // Residual attention path followed by a position-wise two-layer FFN.
   for (let k = 0; k < d; k++) hidden[k] += x[length - 1][k];
+  const ffPre = new Float64Array(d * 2), ffHidden = new Float64Array(d * 2);
+  for (let unit = 0; unit < d * 2; unit++) {
+    for (let k = 0; k < d; k++) ffPre[unit] += hidden[k] * model.wf1[k * d * 2 + unit];
+    ffHidden[unit] = Math.tanh(ffPre[unit]);
+  }
+  const outputHidden = new Float64Array(d);
+  for (let k = 0; k < d; k++) {
+    outputHidden[k] = hidden[k];
+    for (let unit = 0; unit < d * 2; unit++) {
+      outputHidden[k] += ffHidden[unit] * model.wf2[unit * d + k];
+    }
+  }
   const logits = new Float64Array(v);
   for (let token = 0; token < v; token++) for (let k = 0; k < d; k++) {
-    logits[token] += hidden[k] * model.wo[k * v + token];
+    logits[token] += outputHidden[k] * model.wo[k * v + token];
   }
   const probabilities = softmax(logits);
-  return retain ? { x, q, keys, values, attention, hidden, probabilities } : probabilities;
+  return retain ? { x, q, keys, values, attention, hidden, ffPre, ffHidden, outputHidden, probabilities } : probabilities;
 }
 function trainOne(model, sample, rate) {
   const [context, target] = sample;
   const cache = forward(model, context, true);
-  const { x, q, keys, values, attention, hidden, probabilities } = cache;
+  const { x, q, keys, values, attention, hidden, ffHidden, outputHidden, probabilities } = cache;
   const d = model.dimension, length = model.contextLength, v = model.vocabularySize;
-  const dHidden = new Float64Array(d), dAttention = new Float64Array(length);
+  const dOutputHidden = new Float64Array(d), dHidden = new Float64Array(d);
+  const dFfHidden = new Float64Array(d * 2), dAttention = new Float64Array(length);
   const dValues = Array.from({ length }, () => new Float64Array(d));
   const dKeys = Array.from({ length }, () => new Float64Array(d));
   const dQuery = new Float64Array(d);
@@ -74,11 +87,25 @@ function trainOne(model, sample, rate) {
   for (let token = 0; token < v; token++) {
     const grad = probabilities[token] - (token === target ? 1 : 0);
     for (let k = 0; k < d; k++) {
-      dHidden[k] += model.wo[k * v + token] * grad;
-      model.wo[k * v + token] -= rate * hidden[k] * grad;
+      dOutputHidden[k] += model.wo[k * v + token] * grad;
+      model.wo[k * v + token] -= rate * outputHidden[k] * grad;
     }
   }
-  // Residual path.
+  // Backpropagate through the FFN and its residual path.
+  for (let unit = 0; unit < d * 2; unit++) {
+    for (let k = 0; k < d; k++) {
+      dFfHidden[unit] += model.wf2[unit * d + k] * dOutputHidden[k];
+      model.wf2[unit * d + k] -= rate * ffHidden[unit] * dOutputHidden[k];
+    }
+  }
+  for (let k = 0; k < d; k++) {
+    dHidden[k] = dOutputHidden[k];
+    for (let unit = 0; unit < d * 2; unit++) {
+      const dFfPre = dFfHidden[unit] * (1 - ffHidden[unit] * ffHidden[unit]);
+      dHidden[k] += model.wf1[k * d * 2 + unit] * dFfPre;
+      model.wf1[k * d * 2 + unit] -= rate * hidden[k] * dFfPre;
+    }
+  }
   const dInput = Array.from({ length }, () => new Float64Array(d));
   for (let k = 0; k < d; k++) dInput[length - 1][k] += dHidden[k];
   for (let pos = 0; pos < length; pos++) for (let k = 0; k < d; k++) {
@@ -278,11 +305,12 @@ export function trainTinyCausalTransformer(trainingDocuments, options = {}) {
   const samples = makeSubwordSamples(trainingDocuments, tokenizer, config);
   invariant(samples.length >= 100, "No hay suficientes muestras subléxicas para el Transformer.");
   const random = randomFrom(config.seed), d = config.dimension, v = vocabulary.length;
-  const model = { format: "data30-tiny-causal-transformer", version: "0.2.0-experimental",
-    architecture: "single-layer-single-head-causal-self-attention-residual-softmax-bpe-byte-fallback",
+  const model = { format: "data30-tiny-causal-transformer", version: "0.3.0-experimental",
+    architecture: "single-layer-single-head-causal-self-attention-residual-positionwise-tanh-ffn-softmax-bpe-byte-fallback",
     tokenizer, vocabulary, vocabularySize: v, dimension: d, contextLength: config.contextLength,
     embeddings: matrix(v, d, random, 0.08), positions: matrix(config.contextLength, d, random, 0.02),
     wq: matrix(d, d, random, 0.06), wk: matrix(d, d, random, 0.06), wv: matrix(d, d, random, 0.06),
+    wf1: matrix(d, d * 2, random, 0.05), wf2: matrix(d * 2, d, random, 0.05),
     wo: matrix(d, v, random, 0.04), config,
     training: { documents: trainingDocuments.length, samples: samples.length, lossByEpoch: [] } };
   for (let epoch = 0; epoch < config.epochs; epoch++) {
@@ -341,5 +369,6 @@ export function generateTinyCausalTransformerText(model, prompt, options = {}) {
 export function serializeTinyCausalTransformer(model) {
   invariant(model?.format === "data30-tiny-causal-transformer", "Checkpoint Transformer inválido.");
   return JSON.stringify({ ...model, embeddings: Array.from(model.embeddings), positions: Array.from(model.positions),
-    wq: Array.from(model.wq), wk: Array.from(model.wk), wv: Array.from(model.wv), wo: Array.from(model.wo) });
+    wq: Array.from(model.wq), wk: Array.from(model.wk), wv: Array.from(model.wv),
+    wf1: Array.from(model.wf1), wf2: Array.from(model.wf2), wo: Array.from(model.wo) });
 }

@@ -185,13 +185,14 @@ const targetedClassLossProfile={
     reference:0.75,temporal:1.5,causal:2.0,coherence:2.0
   }
 };
-// DATA-77 has its own parallel baseline run. In the external-data run, the
-// calibration history already selected the targeted profile; training a
-// second, redundant baseline candidate halves the BPTT budget without adding
-// independent evidence. Spend that budget on the targeted model instead.
-// The independent DATA-77 run retains the two-profile calibration comparison.
+// The latest independent DATA-77 calibration selected the balanced 1.0
+// profile, not the aggressive rare-class profile. Reuse that calibrated
+// setting for the licensed external-data run: the previous aggressive run
+// produced severe positive overprediction and very low precision. Keep the
+// two-profile comparison in the DATA-77-only run, where it is selected using
+// its own untouched calibration partition.
 const candidateClassLossProfiles=externalExamples.length>0
-  ? [targetedClassLossProfile]
+  ? [balancedClassLossProfile]
   : [balancedClassLossProfile,targetedClassLossProfile];
 const rareHeadRecoveryTasks=["character","memory","event","causal","coherence"];
 const targetedRecoveryProfiles=candidateClassLossProfiles.filter(profile=>

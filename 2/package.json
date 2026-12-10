@@ -84,7 +84,8 @@
     "train:massive-intent-neural-head:baseline": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=inverse-sqrt",
     "train:massive-intent-neural-head:hierarchical-shrinkage": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage",
     "train:massive-intent-neural-head:hierarchical-shrinkage-025": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage --locale-variant-exponent=0.25",
-    "train:massive-intent-neural-head:hierarchical-shrinkage-010": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage --locale-variant-exponent=0.10"
+    "train:massive-intent-neural-head:hierarchical-shrinkage-010": "node scripts/train-massive-intent-neural-head.mjs --locale-weighting=hierarchical-shrinkage --locale-variant-exponent=0.10",
+    "train:wikisource-neural-subword-seed": "node scripts/train-wikisource-neural-subword-seed.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

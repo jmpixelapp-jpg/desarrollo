@@ -373,19 +373,30 @@ export function correctClassWeightedProbabilities(
   labels: readonly string[],
   logits: readonly number[],
   task: NarrativeNeuralTask,
-  classLossWeights: Readonly<Record<string, number>>
+  classLossWeights: Readonly<Record<string, number>>,
+  localeLossWeights: Readonly<Record<string, number>> = {},
+  languageVariant?: string
 ): readonly number[] {
   invariant(Array.isArray(labels) && labels.length > 1 && labels.length === logits.length &&
     labels.every(label => typeof label === "string" && label.length > 0 && label.trim() === label) &&
     new Set(labels).size === labels.length && logits.every(Number.isFinite) &&
-    classLossWeights && typeof classLossWeights === "object",
-    "Logits, etiquetas o pesos de clase inválidos.");
+    classLossWeights && typeof classLossWeights === "object" &&
+    localeLossWeights && typeof localeLossWeights === "object" &&
+    (languageVariant === undefined || (typeof languageVariant === "string" && languageVariant.trim() === languageVariant && languageVariant.length > 0)),
+    "Logits, etiquetas o pesos de clase/locale inválidos.");
   const corrected = logits.map((logit, index) => {
     const key = task + ":" + labels[index]!;
     const weight = classLossWeights[key];
     invariant(typeof weight === "number" && Number.isFinite(weight) && weight > 0,
       "Peso de clase ausente o inválido para " + key + ".");
-    return logit - Math.log(weight);
+    const localeKey = languageVariant === undefined ? undefined : key + ":" + languageVariant;
+    const localeWeight = localeKey === undefined ? 1 : (localeLossWeights[localeKey] ?? 1);
+    invariant(typeof localeWeight === "number" && Number.isFinite(localeWeight) && localeWeight > 0,
+      "Peso de idioma/variante inválido para " + (localeKey ?? key) + ".");
+    // Locale balancing changes the effective class prior within a locale.
+    // Undo both multipliers before inference/calibration so the output is a
+    // posterior for the original, unweighted class distribution.
+    return logit - Math.log(weight) - Math.log(localeWeight);
   });
   return Object.freeze(softmax(corrected));
 }
@@ -708,7 +719,7 @@ export class NarrativeNeuralSequenceEngine {
       const ex=examples[i]!, head=heads[ex.task]!;
       const states=thisForward(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
       const probs=correctClassWeightedProbabilities(head.labels,
-        head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)),ex.task,classLossWeights);
+        head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)),ex.task,classLossWeights,localeLossWeights,ex.language+"/"+ex.variant);
       const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
       if(matched) correct+=1;
       const stats=trainingAccuracyByTask[ex.task]??{examples:0,correct:0,accuracy:0};
@@ -878,7 +889,7 @@ export class NarrativeNeuralSequenceEngine {
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
     const probabilities=correctClassWeightedProbabilities(head.labels,
       head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)),
-      task,this.#artifact.training.classLossWeights);
+      task,this.#artifact.training.classLossWeights,this.#artifact.training.localeLossWeights,state.language+"/"+state.variant);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
@@ -1009,7 +1020,7 @@ export class NarrativeNeuralSequenceEngine {
       const state = this.advanceMemory(memoryText, example.language, example.variant);
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
-        example.task,this.#artifact.training.classLossWeights);
+        example.task,this.#artifact.training.classLossWeights,this.#artifact.training.localeLossWeights,example.language+"/"+example.variant);
       const taskScores = scores.get(example.task) ?? [];
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);

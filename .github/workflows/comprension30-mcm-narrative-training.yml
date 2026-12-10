@@ -11,6 +11,7 @@ on:
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/narrative-neural-reviewed-fragments-adapter.test.mjs"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - ".github/workflows/comprension30-mcm-narrative-training.yml"
   push:
     branches: [main]
@@ -23,6 +24,7 @@ on:
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/narrative-neural-reviewed-fragments-adapter.test.mjs"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - ".github/workflows/comprension30-mcm-narrative-training.yml"
   workflow_dispatch:
 

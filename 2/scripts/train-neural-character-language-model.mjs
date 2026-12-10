@@ -389,6 +389,8 @@ const subwordTransformerReport = {
     documents: subwordTransformer.training.documents,
     samples: subwordTransformer.training.samples,
     samplesByLocale: subwordTransformer.training.samplesByLocale,
+    samplesByLocaleAndSource: subwordTransformer.training.samplesByLocaleAndSource,
+    documentsByLocaleAndSource: subwordTransformer.training.documentsByLocaleAndSource,
     samplesBySource: subwordTransformer.training.sourceSamples,
     documentsBySource: subwordTransformer.training.sourceDocuments,
     lossByEpoch: subwordTransformer.training.lossByEpoch,

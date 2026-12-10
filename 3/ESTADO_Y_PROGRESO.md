@@ -1,3 +1,16 @@
+## 2026-12-09 — contexto longitudinal preservado y nueva ejecución reproducible de la RNN
+
+- Auditoría del entrenamiento detectó que `sampleNarrativeContextTokens` descartaba por completo `priorContext` si el fragmento actual alcanzaba el máximo de tokens. Esto anulaba el contexto entre capítulos/escenas en los ejemplos largos.
+- Corrección en `narrative-neural-sequence-engine.ts`: cuando el pasaje actual excede la ventana, reserva hasta el 25% para los tokens previos más recientes y usa el resto para muestreo ordenado del pasaje actual. Si el pasaje cabe, se conserva íntegro y el contexto previo solo ocupa el espacio sobrante. Las ventanas pequeñas no producen presupuestos inválidos.
+- Se versionó el checkpoint a RNN 0.6.0 / arquitectura v3 para no reutilizar silenciosamente pesos entrenados con el muestreo anterior.
+- PR #670: https://github.com/jmpixelapp-jpg/desarrollo/pull/670. Commit de código y pruebas: `3a3e01d30aceefd186ea87b8c8f478d2c91ba567`.
+- CI Área 3 #48462842728: type-check, build y **3.062/3.062 pruebas aprobadas**.
+- Entrenamiento real de regresión #48462842661: completó build, suite, entrenamiento de las ocho cabezas, calibración, evaluación, verificación de procedencia, publicación del reporte agregado y limpieza del checkpoint privado. Usó 1.940 escritos DATA-77, 3.686 ejemplos train (3.656 originales + 30 ventanas train-only), 1.496 calibración y 10.368 evaluación. El run declara explícitamente `externalExamples=0`; no se atribuyen estos resultados a corpus externos.
+- Resultados de test contra etiquetas débiles (recall/precisión positiva): character 8,8%/62,5%; memory 0%/0%; event 41,8%/11,6%; dialogue 45,2%/13,0%; reference 60,7%/45,2%; temporal 56,8%/16,2%; causal 6,7%/9,5%; coherence 41,8%/13,4%.
+- Soporte positivo original de entrenamiento por tarea: character 49, memory 10, event 34, dialogue 174, reference 134, temporal 62, causal 6 y coherence 31. Las ventanas añadieron positivos solo a event, dialogue, reference, temporal y coherence. Memoria y causalidad continúan severamente subrepresentadas.
+- La ejecución externa anterior #48072353859 sí registró 3.664 ejemplos Wikisource train-only, 29 páginas, 27 obras y 27 idiomas; esa ejecución usó la versión previa del modelo y no tuvo ejemplos externos en calibración/test. **La nueva v0.6.0 aún no se ha reentrenado con ese paquete externo.**
+- DATA-77 no aporta continuidad explícita entre capítulos; la ruta Wikisource usa un manifiesto secuencial con continuidad por obra. Por ello, la corrección del contexto queda cubierta por regresiones unitarias, pero su efecto en recall de memoria/coherencia de historias completas todavía debe medirse en una nueva ejecución externa y en evaluación independiente. Ninguna métrica weak-label demuestra comprensión ni habilita producción.
+
 ## 2026-12-08 — primera ejecución RNN con corpus externo autorizado
 
 - El run `48072353859` validó y adquirió en staging privado 29 páginas de Wikisource, 27 obras y 27 idiomas. Las obras subyacentes se verificaron como PD/CC0 en Brasil; las transcripciones son CC BY-SA 3.0/4.0, con atribución y share-alike registrados. La revisión es de evidencia asistida por IA, no una certificación legal o gold humana.

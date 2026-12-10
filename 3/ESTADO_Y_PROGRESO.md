@@ -877,3 +877,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-10 — balanceo de gradiente por idioma y variante (v0.9.0)
+
+- Diagnóstico: la RNN v0.8.0 ya ponderaba tarea, clase y dificultad, pero no corregía la dominación por pares idioma/variante de alta frecuencia dentro de la misma tarea/clase.
+- Implementación en `src/narrative-neural-sequence-engine.ts`: ponderación de raíz inversa por grupo tarea/clase/idioma/variante, normalización a media ponderada 1 y límite 8:1; el peso entra directamente en el gradiente. Se versiona como v0.9.0 / arquitectura v7.
+- El checkpoint informa pesos y diagnóstico de balanceo. No se generan ejemplos para pares ausentes ni se atribuye cobertura por mera presencia de etiquetas.
+- Se añade prueba determinista de desbalance 8:1 español/inglés para las ocho tareas y ambas clases.
+- Evidencia de la prueba: fixture sintético propio; no equivale a gold, no demuestra recall ni comprensión. Entrenamiento privado DATA-195 y comparación v0.8.0/v0.9.0 aún pendientes.
+- Cambios exclusivamente dentro de `3/`. Typecheck/build/suite completa pendientes de CI.
+- Diseño detallado: `docs/MEJORA_BALANCEO_IDIOMA_VARIANTE_2026-12-10.md`.

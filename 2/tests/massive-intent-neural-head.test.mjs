@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarizeConfusionMatrix } from "../scripts/train-massive-intent-neural-head.mjs";
+import { summarizeConfusionMatrix, summarizeLocaleBalancedF1 } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("MASSIVE neural head reports macro-F1 over active classes", () => {
   const result = summarizeConfusionMatrix([
@@ -18,4 +18,21 @@ test("MASSIVE neural head reports macro-F1 over active classes", () => {
 test("MASSIVE neural head rejects malformed confusion matrices", () => {
   assert.throws(() => summarizeConfusionMatrix([[1, 0], [0]]), /matriz de confusión inválida/u);
   assert.throws(() => summarizeConfusionMatrix([[1, -1], [0, 1]]), /matriz de confusión inválida/u);
+});
+
+test("MASSIVE checkpoint metric gives every represented locale equal weight", () => {
+  const result = summarizeLocaleBalancedF1([
+    { examples: 1000, macroF1: 0.9 },
+    { examples: 10, macroF1: 0.3 },
+    { examples: 0, macroF1: 0 }
+  ]);
+  assert.equal(result.evaluatedLocales, 2);
+  assert.equal(result.missingLocales, 1);
+  assert.equal(result.macroLocaleF1, 0.6);
+});
+
+test("MASSIVE locale-balanced metric rejects invalid locale metrics", () => {
+  assert.throws(() => summarizeLocaleBalancedF1([]), /métricas por locale inválidas/u);
+  assert.throws(() => summarizeLocaleBalancedF1([{ examples: -1, macroF1: 0.5 }]), /métricas por locale inválidas/u);
+  assert.throws(() => summarizeLocaleBalancedF1([{ examples: 1, macroF1: 1.1 }]), /métricas por locale inválidas/u);
 });

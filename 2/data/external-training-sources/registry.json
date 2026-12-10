@@ -1147,6 +1147,138 @@
         "workerIdentifiersRetained": false,
         "judgmentsRetained": false
       }
+    },
+    {
+      "datasetId": "multilingual-classics-markdown",
+      "datasetUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown",
+      "release": "v1.0.1",
+      "pinnedCommit": "ec33e9cea2480add1627ad1e79435edb92402184",
+      "manifestGitBlobSha1": "8698dee3058ed68222f46d0b63fc6e089a5a7992",
+      "repositoryContentLicense": "CC0-1.0",
+      "perWorkLicenseStatement": "Public domain in the United States",
+      "use": "private supplementary generative character-language-model training only; exact source locale is preserved; never narrative-label generation, calibration, held-out evaluation, DATA-30 owned-corpus inventory, or product runtime",
+      "status": "pinned-train-only-source-approved-with-upstream-rights-and-editorial-caveats",
+      "targetManifestEvidence": {
+        "matchingWorkRecordsBeforeExclusions": 97,
+        "exactTargetTags": 35,
+        "targetTagsTotal": 97,
+        "representedBaseLanguages": 27,
+        "baseLanguagesTotal": 30,
+        "snapshotReleaseBooks": 145,
+        "snapshotReleaseLocales": 66
+      },
+      "mandatoryExclusions": [
+        "books/ko/Anonymous/춘향가.md (withdrawn by upstream after v1.0.1 while its source is reviewed)",
+        "all books with upstream text_quality=noisy or alpha",
+        "books with translator metadata pending separate translation-rights verification",
+        "books without the exact locale recorded in manifest.json or whose rights statement falls outside the importer allowlist",
+        "texts shorter than 64 Unicode code points, likely direct email/phone contact data and exact duplicate text within the same base language"
+      ],
+      "restrictions": [
+        "download only the pinned public GitHub codeload archive; no API key or secret is required",
+        "verify the pinned manifest Git blob SHA-1, release book/locale counts, CC0 LICENSE and LICENSE-CONTENT.md, and upstream editorial caveat before extraction",
+        "retain per-work author, title, edition year, source, HTTPS source URL, source note, explicit BCP-47 locale, source file SHA-256, extracted-text SHA-256 and archive SHA-256 in private prepared records",
+        "the upstream content license is CC0 1.0; each work separately declares Public domain in the United States; the importer does not independently certify copyright status in every jurisdiction",
+        "the upstream README states that most texts have not been checked by someone who reads the language; do not use as native-speaker gold or language-quality evidence",
+        "private staging only; publish aggregate receipt without source text, per-work IDs, paths or per-document hashes",
+        "train-only for next-character generative model; never use for calibration, held-out evaluation, narrative supervision, or original project corpus inventory",
+        "count only the source's exact manifest locale; do not infer regional variants from a base language",
+        "exclude withdrawn work 춘향가 despite its presence in the older v1.0.1 release because upstream later removed it pending source review"
+      ],
+      "privacy": "no speaker identities, demographics, audio, contributor usernames or user IDs are imported; source text is kept in private runner staging and deleted after training",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "acquisitionMode": "pinned-public-codeload-archive-no-credentials",
+      "importer": "scripts/prepare-multilingual-classics-training-corpus.mjs"
+    },
+    {
+      "datasetId": "rodracor",
+      "datasetUrl": "https://github.com/dracor-org/rodracor",
+      "release": "pinned-commit-2026-10-02",
+      "pinnedCommit": "973767c79485fc66d27c13cb0b87b798c6481dfc",
+      "corpusGitBlobSha1": "b44ddee4000c61e346c103c237817d68f86be50b",
+      "repositoryLicenseGitBlobSha1": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+      "repositoryAndTeiLicense": "CC0-1.0",
+      "expectedTeiDocuments": 93,
+      "perWorkUnderlyingRights": "Only TEI works with an explicit public-domain licence in sourceDesc/originalSource are admitted",
+      "exactData30Tag": "ro",
+      "use": "private supplementary generative character-language-model training only; exact xml:lang='ro' is retained as DATA-30 base tag ro; no regional tag inference",
+      "status": "pinned-train-only-source-approved-with-per-work-public-domain-gate",
+      "coverageEvidence": {
+        "candidateTeiFiles": 93,
+        "exactTargetTags": 1,
+        "targetTagsTotal": 97,
+        "representedBaseLanguages": 1,
+        "baseLanguagesTotal": 30
+      },
+      "mandatoryExclusions": [
+        "TEI files without xml:lang='ro'",
+        "TEI files whose publicationStmt does not declare CC0 1.0",
+        "TEI files whose originalSource licence does not explicitly identify public domain",
+        "files with unresolved XML entities, invalid UTF-8, missing title/author/body or less than 64 Unicode code points",
+        "possible direct email/phone contact data and exact duplicate body text"
+      ],
+      "restrictions": [
+        "download only the pinned public GitHub codeload archive; no API key or secret is required",
+        "verify the pinned corpus.xml and LICENSE Git blob SHA-1 values, CC0 repository/corpus declarations, README document count, and exact 93 TEI files before processing",
+        "retain author, title, original edition year, source title/name/URL, TEI id, original-work public-domain statement, TEI CC0 statement, digital-source licence, source-file SHA-256, text SHA-256 and archive SHA-256",
+        "repository and TEI publication licence is CC0-1.0; preserve the digital source licence for every work as a distinct provenance layer",
+        "the importer does not independently certify copyright status in every jurisdiction and excludes any original work without an explicit per-work public-domain statement",
+        "private staging only; aggregate receipt is published without source text, document IDs, source paths or per-document hashes",
+        "train-only for next-character generative model; never use for calibration, held-out evaluation, narrative supervision, or original DATA-30 corpus inventory",
+        "use exact source xml:lang='ro' only; never infer ro-RO or ro-MD"
+      ],
+      "privacy": "source text is stored only in private runner staging and deleted after training; metadata retains literary author names and historical work references",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "acquisitionMode": "pinned-public-codeload-archive-no-credentials",
+      "importer": "scripts/prepare-rodracor-training-corpus.mjs"
+    },
+    {
+      "datasetId": "librivox-indonesia",
+      "datasetUrl": "https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia",
+      "use": "Indonesian public-domain transcript text only; auxiliary generative language-model training; train-only",
+      "status": "approved-cc0-train-only-pinned-source",
+      "license": "CC0-1.0",
+      "pinnedRevision": "5e44009",
+      "acquisitionAdapter": "scripts/prepare-librivox-indonesia-training-corpus.mjs",
+      "acquisitionMode": "download pinned metadata_train.csv.gz only; never download or retain audio",
+      "sourceLanguagePolicy": {
+        "acceptedSourceLanguageCode": "ind",
+        "codeSystem": "ISO-639-3",
+        "exactTargetBaseLanguage": "id",
+        "exactTargetTag": "id",
+        "mapping": "ISO-639-3 ind to exact catalog ISO-639-1 id",
+        "excludedSourceLanguageCodes": [
+          "ace",
+          "ban",
+          "bug",
+          "min",
+          "jav",
+          "sun"
+        ],
+        "regionalVariantInference": false
+      },
+      "requires": [
+        "pinned Hugging Face repository revision and SHA-256 of downloaded metadata file",
+        "retain only rows whose source language code is exactly ind",
+        "retain only public-domain LibriVox transcript text; never retain audio or reader identifiers",
+        "record exact target language id and keep source code ind in provenance",
+        "separate dataset-level CC0 license from the public-domain status of underlying LibriVox works",
+        "private JSONL staging and aggregate-only report",
+        "train-only use; no calibration, evaluation, narrative gold, owned-corpus admission or product-runtime intake"
+      ],
+      "restrictions": [
+        "never map Javanese, Sundanese, Balinese, Acehnese, Minangkabau or Buginese rows to Indonesian",
+        "never infer regional tags from this base-language subset",
+        "never retain reader identifiers, audio, or speaker metadata",
+        "dataset card documents incomplete curation and annotation details; not native-speaker gold or independently verified transcription quality",
+        "no independent jurisdiction-by-jurisdiction legal review is claimed"
+      ],
+      "privacyPolicy": "audio and reader identifiers excluded; no speaker identification",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "sourceFileSha256": "075516a8d1b97550570e0d4c006aa30da2d6b55856e35d0cef65d2ca28e867fe"
     }
   ],
   "storage": {

@@ -1,14 +1,35 @@
-name: DATA-30 autoregressive neural LM smoke training
+name: DATA-30 autoregressive neural LM smoke training with pinned classics
 
 on:
   pull_request:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/tests/external-training-corpus.test.mjs"
+      - "2/tests/external-training-source-policy.test.mjs"
+      - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
+      - "2/scripts/prepare-rodracor-training-corpus.mjs"
+      - "2/scripts/prepare-librivox-indonesia-training-corpus.mjs"
+      - "2/scripts/wikisource-neural-training-adapter.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/tests/wikisource-neural-training-adapter.test.mjs"
+      - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
+      - "2/tests/librivox-indonesia-training-corpus.test.mjs"
+      - "2/tests/multilingual-classics-training-corpus.test.mjs"
+      - "2/tests/rodracor-training-corpus.test.mjs"
+      - "2/tests/librivox-indonesia-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "2/package.json"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
       - ".github/workflows/area2-common-voice-v27-private-acquisition.yml"
+      - ".github/workflows/area2-autoregressive-neural-lm-smoke.yml"
       - "2/tests/neural-character-language-model.test.mjs"
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-corpus-supervision.ts"
@@ -16,6 +37,17 @@ on:
     branches: [main]
     paths:
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/prepare-multilingual-classics-training-corpus.mjs"
+      - "2/scripts/prepare-librivox-indonesia-training-corpus.mjs"
+      - "2/scripts/wikisource-neural-training-adapter.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/tests/wikisource-neural-training-adapter.test.mjs"
+      - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
+      - "2/tests/multilingual-classics-training-corpus.test.mjs"
+      - "2/tests/librivox-indonesia-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/neural-character-language-model.mjs"
       - "2/scripts/neural-character-language-model-corpus-adapter.mjs"
       - "2/tests/neural-character-language-model-corpus-adapter.test.mjs"
@@ -33,9 +65,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  train-and-evaluate-data77-only:
+  train-and-evaluate-data77-plus-pinned-classics:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,16 +81,118 @@ jobs:
           npm install --prefix 3 --no-audit --no-fund
       - name: Build Folder 3 contracts
         run: npm run build --prefix 3
-      - name: Train both autoregressive candidates on DATA-77 only
+      - name: Test pinned external corpus importers and rights/partition gates
+        run: node --test 2/tests/external-training-corpus.test.mjs 2/tests/external-training-source-policy.test.mjs 2/tests/multilingual-classics-training-corpus.test.mjs 2/tests/rodracor-training-corpus.test.mjs 2/tests/librivox-indonesia-training-corpus.test.mjs 2/tests/wikisource-neural-training-adapter.test.mjs 2/tests/run-wikisource-pinned-public-seed.test.mjs
+      - name: Acquire the pinned public-domain/CC0 multilingual classics snapshot
+        id: acquire_multilingual_classics
+        env:
+          DATA30_MULTILINGUAL_CLASSICS_PRIVATE_ROOT: ${{ runner.temp }}/area2-multilingual-classics-private
+        run: node 2/scripts/prepare-multilingual-classics-training-corpus.mjs
+      - name: Acquire the pinned Romanian RoDraCor CC0 corpus into private train-only staging
+        id: acquire_rodracor
+        env:
+          DATA30_RODRACOR_PRIVATE_ROOT: ${{ runner.temp }}/area2-rodracor-private
+        run: node 2/scripts/prepare-rodracor-training-corpus.mjs
+      - name: Acquire pinned CC0 LibriVox Indonesian transcripts into private train-only staging
+        id: acquire_librivox_indonesia
+        env:
+          DATA30_LIBRIVOX_INDONESIA_PRIVATE_ROOT: ${{ runner.temp }}/area2-librivox-indonesia-private
+        run: node 2/scripts/prepare-librivox-indonesia-training-corpus.mjs
+      - name: Acquire exact assistant-reviewed Wikisource revisions into private train-only staging
+        env:
+          DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private/corpus
+        working-directory: 2
+        run: |
+          mkdir -p .private-training-corpus
+          chmod 700 .private-training-corpus
+          node scripts/run-wikisource-pinned-public-seed.mjs --report "$RUNNER_TEMP/area2-wikisource-private/wikisource-report.json"
+      - name: Acquire fresh official Tatoeba CC0 sentences into private train-only staging
+        env:
+          AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-external-training-private
+        run: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-08 --skip-profile
+      - name: Train both autoregressive candidates on DATA-77 plus pinned external corpora (train-only)
+        env:
+          COMPRENSION30_MULTILINGUAL_CLASSICS_PREPARED: ${{ steps.acquire_multilingual_classics.outputs.prepared_path }}
+          COMPRENSION30_MULTILINGUAL_CLASSICS_REPORT: ${{ steps.acquire_multilingual_classics.outputs.report_path }}
+          COMPRENSION30_RODRACOR_PREPARED: ${{ steps.acquire_rodracor.outputs.prepared_path }}
+          COMPRENSION30_RODRACOR_REPORT: ${{ steps.acquire_rodracor.outputs.report_path }}
+          COMPRENSION30_LIBRIVOX_INDONESIA_PREPARED: ${{ steps.acquire_librivox_indonesia.outputs.prepared_path }}
+          COMPRENSION30_LIBRIVOX_INDONESIA_REPORT: ${{ steps.acquire_librivox_indonesia.outputs.report_path }}
+          COMPRENSION30_WIKISOURCE_PREPARED: ${{ runner.temp }}/area2-wikisource-private/corpus/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl
+          COMPRENSION30_WIKISOURCE_REPORT: ${{ runner.temp }}/area2-wikisource-private/wikisource-report.json
+          COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-external-training-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
+          COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-external-training-private/tatoeba-cc0/2026-12-08/preparation-report.json
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
         run: |
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/comprension30-neural-char-lm-smoke" node 2/scripts/train-neural-character-language-model.mjs
+          node 2/scripts/train-neural-character-language-model.mjs
       - name: Verify calibration, held-out evaluation and 30-language generation
         run: |
           REPORT_PATH="$RUNNER_TEMP/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
+          const classicsDocuments = report.multilingualClassicsTrainingDocuments ?? 0;
+          const classicsSourceDocuments = report.trainingSourceCoverage?.bySource?.["multilingual-classics-markdown"]?.documents ?? 0;
+          if (!Number.isSafeInteger(classicsDocuments) || classicsDocuments <= 0 ||
+              classicsSourceDocuments !== classicsDocuments ||
+              classicsDocuments > report.multilingualClassicsPreparedDocuments ||
+              report.multilingualClassicsDatasetVersion !== "v1.0.1" ||
+              report.multilingualClassicsSourceCommit !== "ec33e9cea2480add1627ad1e79435edb92402184" ||
+              report.multilingualClassicsContentLicense !== "CC0-1.0" ||
+              !/^[a-f0-9]{64}$/u.test(report.multilingualClassicsSourceArchiveSha256 ?? "") ||
+              report.multilingualClassicsRepresentedBaseLanguageCount < 1 ||
+              report.multilingualClassicsRepresentedExactTagCount < 1 ||
+              !report.externalSources?.includes("multilingual-classics-markdown")) {
+            throw new Error("The pinned classics source was not acquired, validated and counted in train-only source coverage.");
+          }
+          const rodracorDocuments = report.rodracorTrainingDocuments ?? 0;
+          const rodracorSourceDocuments = report.trainingSourceCoverage?.bySource?.["rodracor"]?.documents ?? 0;
+          if (!Number.isSafeInteger(rodracorDocuments) || rodracorDocuments <= 0 ||
+              rodracorSourceDocuments !== rodracorDocuments ||
+              rodracorDocuments > report.rodracorPreparedDocuments ||
+              report.rodracorDatasetVersion !== "2026-10-02" ||
+              report.rodracorSourceCommit !== "973767c79485fc66d27c13cb0b87b798c6481dfc" ||
+              report.rodracorContentLicense !== "CC0-1.0" ||
+              !/^[a-f0-9]{64}$/u.test(report.rodracorSourceArchiveSha256 ?? "") ||
+              report.rodracorRepresentedBaseLanguageCount !== 1 ||
+              report.rodracorRepresentedExactTagCount !== 1 ||
+              !report.externalSources?.includes("rodracor")) {
+            throw new Error("The pinned RoDraCor source receipt, exact ro tag, or train-only source counts do not reconcile.");
+          }
+          if (report.wikisourcePreparedPages !== 35 ||
+              report.wikisourceTrainingDocuments + report.wikisourceDuplicateDocumentsSkipped !== 35 ||
+              report.wikisourceDatasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" ||
+              report.wikisourceLanguageCount !== 30 ||
+              report.wikisourceRightsAssurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
+              report.trainingSourceCoverage?.bySource?.["wikimedia-wikisource"]?.documents !== 35 ||
+              !report.externalSources?.includes("wikimedia-wikisource") ||
+              report.wikisourceLicenseCounts?.["cc-by-sa-4.0"] !== 34 ||
+              report.wikisourceLicenseCounts?.["cc-by-sa-3.0"] !== 1) {
+            throw new Error("Pinned Wikisource 35-page/30-language train-only intake did not reconcile.");
+          }
+          const tatoebaDocuments = report.tatoebaTrainingDocuments ?? 0;
+          if (tatoebaDocuments !== 86954 ||
+              report.tatoebaLanguageCount !== 20 ||
+              report.tatoebaDatasetVersion !== "2026-12-08" ||
+              report.tatoebaLicense !== "CC0-1.0" ||
+              report.tatoebaTrainingSamplePolicy !== "max-two-context-samples-per-CC0-sentence;train-only" ||
+              report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+              !report.externalSources?.includes("tatoeba-cc0") ||
+              report.trainingSourceCoverage?.bySource?.["tatoeba-cc0"]?.documents !== tatoebaDocuments) {
+            throw new Error("Fresh Tatoeba CC0 receipt or train-only source counts do not reconcile.");
+          }
+          const libriVoxDocuments = report.libriVoxIndonesiaTrainingDocuments ?? 0;
+          if (!Number.isSafeInteger(libriVoxDocuments) || libriVoxDocuments <= 0 ||
+              report.libriVoxIndonesiaPreparedDocuments < libriVoxDocuments ||
+              report.libriVoxIndonesiaDatasetVersion !== "1.0.0" ||
+              report.libriVoxIndonesiaSourceCommit !== "5e44009" ||
+              report.libriVoxIndonesiaContentLicense !== "CC0-1.0" ||
+              report.libriVoxIndonesiaRepresentedBaseLanguageCount !== 1 ||
+              report.libriVoxIndonesiaRepresentedExactTagCount !== 1 ||
+              !report.externalSources?.includes("librivox-indonesia")) {
+            throw new Error("LibriVox Indonesian source receipt or train-only source counts do not reconcile.");
+          }
           if (report.calibrationLocalePairs !== 97 || report.evaluationLocalePairs !== 97 ||
               !report.calibrationByLanguage || Object.keys(report.calibrationByLanguage).length !== 30 ||
               !report.calibrationByVariant || Object.keys(report.calibrationByVariant).length !== 97 ||
@@ -66,7 +200,7 @@ jobs:
               !report.evaluationByVariant || Object.keys(report.evaluationByVariant).length !== 97) {
             throw new Error("DATA-77 calibration and test must each cover all 30 languages and 97 variants.");
           }
-          if (!Array.isArray(report.candidateModels) || report.candidateModels.length !== 2 ||
+          if (!Array.isArray(report.candidateModels) || report.candidateModels.length !== 3 ||
               !report.selectedHyperparameters || !Number.isFinite(report.calibrationScore?.macroCrossEntropy)) {
             throw new Error("Both autoregressive candidates must be trained and selected using validation only.");
           }
@@ -81,6 +215,21 @@ jobs:
             status: report.status,
             modelVersion: report.modelVersion,
             trainingDocuments: report.trainingDocuments,
+            multilingualClassicsTrainingDocuments: report.multilingualClassicsTrainingDocuments,
+            multilingualClassicsPreparedDocuments: report.multilingualClassicsPreparedDocuments,
+            multilingualClassicsRepresentedBaseLanguageCount: report.multilingualClassicsRepresentedBaseLanguageCount,
+            multilingualClassicsRepresentedExactTagCount: report.multilingualClassicsRepresentedExactTagCount,
+            rodracorTrainingDocuments: report.rodracorTrainingDocuments,
+            rodracorPreparedDocuments: report.rodracorPreparedDocuments,
+            rodracorRepresentedBaseLanguageCount: report.rodracorRepresentedBaseLanguageCount,
+            rodracorRepresentedExactTagCount: report.rodracorRepresentedExactTagCount,
+            tatoebaTrainingDocuments: report.tatoebaTrainingDocuments,
+            tatoebaLanguageCount: report.tatoebaLanguageCount,
+            tatoebaDatasetVersion: report.tatoebaDatasetVersion,
+            libriVoxIndonesiaTrainingDocuments: report.libriVoxIndonesiaTrainingDocuments,
+            libriVoxIndonesiaPreparedDocuments: report.libriVoxIndonesiaPreparedDocuments,
+            libriVoxIndonesiaRepresentedBaseLanguageCount: report.libriVoxIndonesiaRepresentedBaseLanguageCount,
+            libriVoxIndonesiaRepresentedExactTagCount: report.libriVoxIndonesiaRepresentedExactTagCount,
             calibrationDocuments: report.calibrationDocuments,
             candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
             selectedHyperparameters: report.selectedHyperparameters,
@@ -92,4 +241,4 @@ jobs:
           NODE
       - name: Remove private smoke artifacts
         if: always()
-        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke" "$RUNNER_TEMP/area2-multilingual-classics-private" "$RUNNER_TEMP/area2-rodracor-private" "$RUNNER_TEMP/area2-librivox-indonesia-private" "$RUNNER_TEMP/area2-external-training-private" "$RUNNER_TEMP/area2-wikisource-private"

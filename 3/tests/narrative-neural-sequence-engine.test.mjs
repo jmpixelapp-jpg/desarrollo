@@ -89,7 +89,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.hardExampleMining.method,"per-task-label-loss-ratio-sqrt-v1");
   assert.equal(artifact.training.hardExampleMining.enabled,true);
   assert.equal(artifact.training.hardExampleMining.scope,"train-only");
-  assert.equal(artifact.training.hardExampleMining.feedbackEpochs,0);
+  assert.equal(artifact.training.hardExampleMining.feedbackEpochs,artifact.training.epochs-1);
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });

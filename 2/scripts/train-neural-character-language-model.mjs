@@ -10,6 +10,10 @@ import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neur
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
 import {
+  trainMultilingualByteBpeTokenizer,
+  evaluateMultilingualByteBpeCoverage
+} from "./multilingual-byte-bpe-tokenizer.mjs";
+import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
@@ -218,10 +222,46 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
     generationChecks.length !== 30 || generationChecks.some(check => !check.trained || !check.generated)) {
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
+function macroByteBpeEvaluation(byLocale) {
+  const values = Object.values(byLocale);
+  return {
+    exactLocalePairs: values.length,
+    meanBytesPerToken: values.reduce((sum, item) => sum + item.bytesPerToken, 0) / Math.max(1, values.length),
+    meanTokensPerCodePoint: values.reduce((sum, item) => sum + item.tokensPerCodePoint, 0) / Math.max(1, values.length),
+    meanByteFallbackRate: values.reduce((sum, item) => sum + item.byteFallbackRate, 0) / Math.max(1, values.length)
+  };
+}
+const byteBpeTokenizer = trainMultilingualByteBpeTokenizer(trainingDocuments, {
+  maxMerges: 64, minPairFrequency: 2, maxBytesPerLocale: 16384, maxBytesPerDocument: 16384
+});
+const byteBpeCalibrationByLocale = evaluateMultilingualByteBpeCoverage(byteBpeTokenizer, calibrationDocuments);
+const byteBpeEvaluationByLocale = evaluateMultilingualByteBpeCoverage(byteBpeTokenizer, heldOut);
+if (Object.keys(byteBpeCalibrationByLocale).length !== 97 ||
+    Object.keys(byteBpeEvaluationByLocale).length !== 97 ||
+    Object.values(byteBpeCalibrationByLocale).some(item => item.tokens <= 0 || item.byteFallbackRate < 0 || item.byteFallbackRate > 1) ||
+    Object.values(byteBpeEvaluationByLocale).some(item => item.tokens <= 0 || item.byteFallbackRate < 0 || item.byteFallbackRate > 1)) {
+  throw new Error("La evaluación byte-BPE debe cubrir las 97 variantes en calibration y test con respaldo de bytes válido.");
+}
+const byteBpeTokenizerExperiment = {
+  tokenizerId: byteBpeTokenizer.tokenizerId,
+  algorithm: byteBpeTokenizer.algorithm,
+  byteFallback: byteBpeTokenizer.byteFallback,
+  vocabularySize: byteBpeTokenizer.vocabularySize,
+  mergesLearned: byteBpeTokenizer.training.mergesLearned,
+  trainingLocalePairs: byteBpeTokenizer.training.localeCount,
+  trainingBytesByLocale: byteBpeTokenizer.training.bytesByLocale,
+  calibrationByLocale: byteBpeCalibrationByLocale,
+  evaluationByLocale: byteBpeEvaluationByLocale,
+  calibrationMacro: macroByteBpeEvaluation(byteBpeCalibrationByLocale),
+  evaluationMacro: macroByteBpeEvaluation(byteBpeEvaluationByLocale),
+  selectionPolicy: "diagnostic-only; no held-out test selection; current neural model remains Unicode-codepoint baseline",
+  modelIntegration: "not-yet-integrated"
+};
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
+  tokenizerExperiment: byteBpeTokenizerExperiment,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,

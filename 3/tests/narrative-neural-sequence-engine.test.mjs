@@ -1,4 +1,5 @@
 import test from "node:test";
+import { selectNarrativeNeuralRecallAwareThreshold } from "../dist/index.js";
 import assert from "node:assert/strict";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
@@ -60,6 +61,20 @@ test("undoes weighted-cross-entropy class-prior bias at inference", () => {
     ["signal-absent","signal-present"],[0,0],"memory",
     {"memory:signal-absent":1}
   ),/Peso de clase ausente/u);
+});
+
+test("threshold calibration favors positive evidence recovery while retaining balanced safeguards",()=>{
+  const rows=[
+    ...Array.from({length:8},()=>({probability:0.20,positive:true})),
+    ...Array.from({length:92},()=>({probability:0.19,positive:false}))
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.ok(threshold<=0.20);
+  const allNegative=selectNarrativeNeuralRecallAwareThreshold([
+    ...Array.from({length:8},()=>({probability:0.01,positive:true})),
+    ...Array.from({length:92},()=>({probability:0.99,positive:false}))
+  ]);
+  assert.ok(allNegative>0.01);
 });
 
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{

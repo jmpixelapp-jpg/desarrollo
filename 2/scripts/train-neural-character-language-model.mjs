@@ -361,8 +361,10 @@ const subwordCandidateSelection = {
   objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 variants, with a per-variant regression gate against BPE-MLP; held-out test is never used for selection",
   commonTrainingSamples: subwordModel.training.samples,
   commonSourceSamples: subwordModel.training.samplesBySource,
+  commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
-    JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource),
+    JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
+    JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
   bpeMlp: {
     calibrationScore: mlpCalibrationScore,
     macroByLanguage: subwordMlpMacroCalibrationByLanguage,

@@ -105,14 +105,11 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   const locales = [...buckets.keys()].sort();
   const availableByLocale = new Map(locales.map(locale => [locale,
     [...buckets.get(locale).values()].reduce((sum, samples) => sum + samples.length, 0)]));
-  // Equalize even when the raw corpus is smaller than maxSamples. Otherwise
-  // locales with extra CC0 rows get more updates simply because they have more
-  // source documents. The minimum available locale determines the shared cap;
-  // no locale is synthetically oversampled.
-  const samplesPerLocaleBudget = Math.min(
-    Math.floor(limit / Math.max(1, locales.length)),
-    Math.min(...availableByLocale.values())
-  );
+  // Apply the same hard ceiling to every exact locale even when the raw
+  // corpus is smaller than maxSamples. Low-resource locales contribute only
+  // what exists; high-resource locales cannot consume their unused budget.
+  // No locale is synthetically oversampled.
+  const samplesPerLocaleBudget = Math.max(1, Math.floor(limit / Math.max(1, locales.length)));
   const selected = [];
   const sourceCursors = new Map();
   const localeCounts = new Map(locales.map(locale => [locale, 0]));

@@ -90,3 +90,20 @@ test("tokenizer sampling round-robins sources inside each exact locale", () => {
   ]));
   assert.deepEqual(bySource, { original: 24, "tatoeba-cc0": 24 });
 });
+
+test("BPE training receipt exposes balanced document counts by source and exact locale", () => {
+  const documents = [];
+  for (let index = 0; index < 100; index++) {
+    documents.push({ text: "original phrase " + index, language: "es", variant: "es-ES", sourceId: "original" });
+    documents.push({ text: "tatoeba phrase " + index, language: "es", variant: "es-ES", sourceId: "tatoeba-cc0" });
+  }
+  const selected = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 48 });
+  const tokenizer = trainMultilingualSubwordTokenizer(selected, {
+    maxVocabulary: 320, maxMergeOperations: 20, minPairFrequency: 2
+  });
+  assert.deepEqual(tokenizer.training.documentsBySource, { original: 24, "tatoeba-cc0": 24 });
+  assert.deepEqual(tokenizer.training.documentsByLocaleAndSource, {
+    "es/es-ES|original": 24,
+    "es/es-ES|tatoeba-cc0": 24
+  });
+});

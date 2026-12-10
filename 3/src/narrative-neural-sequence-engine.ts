@@ -487,8 +487,10 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
-    const hardExampleMiningRate=config.hardExampleMiningRate ?? 0.5;
-    const samplingStrategy=config.samplingStrategy ?? "task-label-stratified-round-robin";
+    // Keep the measured baseline as the safe default; stratified scheduling and
+    // hard-example mining remain explicit, calibration-tested experimental options.
+    const hardExampleMiningRate=config.hardExampleMiningRate ?? 0;
+    const samplingStrategy=config.samplingStrategy ?? "global-shuffle";
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&

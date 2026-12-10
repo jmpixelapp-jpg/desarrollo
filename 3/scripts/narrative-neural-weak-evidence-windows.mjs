@@ -8,6 +8,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   const stride = options.stride ?? 240;
   const maxWindowsPerExample = options.maxWindowsPerExample ?? 2;
   const maxWindowsPerExampleByTask = options.maxWindowsPerExampleByTask ?? {};
+  const maxWindowsPerExampleByOrigin = options.maxWindowsPerExampleByOrigin ?? {};
   const signalDetector = options.signalDetector;
   if (!Number.isSafeInteger(windowChars) || windowChars < 64 ||
       !Number.isSafeInteger(stride) || stride < 1 || stride > windowChars ||
@@ -16,6 +17,11 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       Array.isArray(maxWindowsPerExampleByTask) ||
       Object.entries(maxWindowsPerExampleByTask).some(([task, cap]) =>
         !["character","memory","event","dialogue","reference","temporal","causal","coherence"].includes(task) ||
+        !Number.isSafeInteger(cap) || cap < 1 || cap > 8) ||
+      !maxWindowsPerExampleByOrigin || typeof maxWindowsPerExampleByOrigin !== "object" ||
+      Array.isArray(maxWindowsPerExampleByOrigin) ||
+      Object.entries(maxWindowsPerExampleByOrigin).some(([origin, cap]) =>
+        !["project-original","external-corpus"].includes(origin) ||
         !Number.isSafeInteger(cap) || cap < 1 || cap > 8) ||
       typeof signalDetector !== "function") throw new RangeError("Configuración de ventanas de evidencia inválida.");
   const ids = new Set();
@@ -30,7 +36,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   let addedExamples = 0;
   for (const example of examples) {
     output.push(example);
-    if (example.provenance?.origin !== "project-original" ||
+    if (!["project-original","external-corpus"].includes(example.provenance?.origin) ||
         example.provenance?.split !== "train" ||
         example.label !== "signal-present" ||
         typeof example.text !== "string" ||
@@ -62,10 +68,12 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     }
     if (!candidates.length) continue;
     const taskWindowCap = maxWindowsPerExampleByTask[example.task] ?? maxWindowsPerExample;
-    const selected = candidates.length <= taskWindowCap
+    const originWindowCap = maxWindowsPerExampleByOrigin[example.provenance.origin] ?? taskWindowCap;
+    const effectiveWindowCap = Math.min(taskWindowCap, originWindowCap);
+    const selected = candidates.length <= effectiveWindowCap
       ? candidates
-      : Array.from({ length: taskWindowCap }, (_, index) =>
-          candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, taskWindowCap - 1))]
+      : Array.from({ length: effectiveWindowCap }, (_, index) =>
+          candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, effectiveWindowCap - 1))]
         ).filter((value, index, all) => all.indexOf(value) === index);
     let ordinal = 0;
     for (const windowText of selected) {
@@ -84,7 +92,8 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     policy: Object.freeze({
       windowChars, stride, maxWindowsPerExample,
       maxWindowsPerExampleByTask: Object.freeze({ ...maxWindowsPerExampleByTask }),
-      scope: "project-original-positive-train-only",
+      maxWindowsPerExampleByOrigin: Object.freeze({ ...maxWindowsPerExampleByOrigin }),
+      scope: "rights-admitted-train-positive-only",
       normalization: "NFC",
       calibrationAndTestModified: false,
       labelsRemainWeak: true

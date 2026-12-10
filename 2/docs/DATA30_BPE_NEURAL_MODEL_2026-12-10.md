@@ -1,0 +1,61 @@
+# DATA-30 — primer candidato neuronal que aprende tokens BPE
+
+**Fecha:** 2026-12-10  
+**Ámbito:** exclusivamente `2/`  
+**Objetivo:** cerrar la brecha entre entrenar/evaluar el tokenizador y usar realmente sus IDs como entrada del optimizador neuronal.
+
+## Implementación
+
+Se incorporó `scripts/neural-subword-language-model.mjs`, un predictor autoregresivo neuronal independiente que opera sobre IDs del tokenizador BPE de DATA-30.
+
+Arquitectura del candidato:
+- Embeddings entrenables por ID BPE.
+- Ventana causal de contexto configurable.
+- Proyección densa con activación tanh.
+- Softmax sobre el vocabulario subléxico.
+- Optimización por gradiente descendente en línea.
+- Generación autoregresiva y decodificación con el mismo tokenizador.
+- Serialización privada del checkpoint.
+
+Configuración inicial de experimento: vocabulario BPE de 2.048 entradas, embeddings de 8 dimensiones, capa oculta de 16, contexto de 4 tokens, una época, tasa de aprendizaje 0,025 y hasta 5.000 muestras. Es un modelo pequeño de prueba de integración, no un Transformer ni un modelo listo para producción.
+
+## Integración en entrenamiento
+
+`train-neural-character-language-model.mjs` ahora:
+1. Sigue entrenando y evaluando los candidatos de caracteres sin alterarlos.
+2. Entrena el tokenizador solo con particiones train.
+3. Selecciona hasta 96 documentos por idioma, intercalando fuentes dentro de cada variante para que los documentos originales no oculten Tatoeba/Wikisource.
+4. Entrena el candidato neuronal BPE con documentos `split=train` solamente.
+5. Calcula pérdida, perplejidad, exactitud de siguiente token y tasa de objetivos desconocidos.
+6. Calcula métricas de calibración y test separadas por idioma y variante.
+7. Ejecuta generación en los 30 idiomas.
+8. Guarda el checkpoint BPE solo en el directorio privado temporal y agrega métricas al informe sin publicar texto fuente.
+
+El muestreador de documentos del tokenizador también se ajustó para intercalar `sourceId` dentro de cada variante. Así se evita que el primer corpus incorporado monopolice las 48/96 posiciones de un idioma.
+
+## Prueba automatizada
+
+Se añadió `tests/neural-subword-language-model.test.mjs`. La prueba crea un corpus de fixture en inglés, español, chino y coreano; entrena el tokenizador, actualiza pesos del modelo BPE, evalúa texto retenido por idioma y verifica generación.
+
+El conjunto de pruebas de proyecto recoge automáticamente los archivos `.test.mjs` de `2/tests`.
+
+## Límites de la evidencia
+
+- El modelo BPE es un candidato separado; no sustituye al baseline de caracteres.
+- No es todavía un Transformer con self-attention.
+- No se ha demostrado mejora sobre el baseline. Las métricas de BPE deben compararse con el modelo de caracteres usando exactamente los mismos documentos de calibración/test, aclarando que sus unidades (tokens vs caracteres) difieren y no deben compararse como si fueran la misma tarea sin una normalización adicional.
+- La selección de un modelo ganador debe basarse en calibración por idioma/variante y un protocolo de comparación definido; el test retenido no puede intervenir en la selección.
+- Los datos Tatoeba/Wikisource siguen siendo train-only; los originales DATA-77 conservan particiones train/calibration/test.
+- La evaluación de comprensión narrativa y causalidad es una tarea separada; este modelo solo mide predicción autoregresiva de tokens.
+
+## Validación CI
+
+- [x] Código del candidato BPE añadido.
+- [x] Integración en el pipeline privado de entrenamiento.
+- [x] Prueba unitaria dedicada añadida.
+- [ ] Smoke DATA-30-only: entrenamiento, calibración/test y generación.
+- [ ] Integración completa carpeta 2.
+- [ ] Ejecución con corpus externos autorizados y confirmación de que Tatoeba/Wikisource aportan muestras al modelo BPE.
+- [ ] Comparación de calibración por idioma/variante con el baseline y decisión documentada.
+
+No se declara todavía una mejora de calidad ni se acepta el candidato como modelo principal.

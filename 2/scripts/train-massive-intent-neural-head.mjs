@@ -384,6 +384,19 @@ export function summarizeLocaleBalancedF1(localeMetrics) {
   };
 }
 
+export function sortPosteriorCorrectionCalibration(candidates) {
+  invariant(Array.isArray(candidates) && candidates.length > 0 &&
+    candidates.every(row => row && Number.isFinite(row.exponent) && row.exponent >= 0 && row.exponent <= 1 &&
+      Number.isFinite(row.macroLocaleF1) && row.macroLocaleF1 >= 0 && row.macroLocaleF1 <= 1 &&
+      Number.isFinite(row.macroF1) && row.macroF1 >= 0 && row.macroF1 <= 1 &&
+      Number.isFinite(row.accuracy) && row.accuracy >= 0 && row.accuracy <= 1 &&
+      Number.isFinite(row.crossEntropy) && row.crossEntropy >= 0),
+    "candidatos de calibración inválidos.");
+  return [...candidates].sort((a,b)=>b.macroLocaleF1-a.macroLocaleF1||
+    b.macroF1-a.macroF1||b.accuracy-a.accuracy||
+    a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
+}
+
 function evaluate(data, model, splitCode, localeCount, classWeights = null, correctionExponent = 0) {
   const classes = model.classCount;
   const confusion = Array.from({length:classes},()=>new Uint32Array(classes));
@@ -503,8 +516,8 @@ export async function trainMassiveIntentHead({
     const metrics=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,exponent);
     return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,macroLocaleF1:metrics.macroLocaleF1,evaluatedLocales:metrics.evaluatedLocales,crossEntropy:metrics.crossEntropy};
   });
-  posteriorCorrectionCalibration.sort((a,b)=>b.macroLocaleF1-a.macroLocaleF1||b.macroF1-a.macroF1||
-    b.accuracy-a.accuracy||a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
+  const sortedPosteriorCorrectionCalibration=sortPosteriorCorrectionCalibration(posteriorCorrectionCalibration);
+  posteriorCorrectionCalibration.splice(0,posteriorCorrectionCalibration.length,...sortedPosteriorCorrectionCalibration);
   const posteriorCorrectionExponent=posteriorCorrectionCalibration[0].exponent;
   const validation=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
   const test=evaluate(data,model,2,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);

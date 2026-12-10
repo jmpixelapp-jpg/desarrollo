@@ -77,7 +77,7 @@ function buildVocabulary(documents, maximum) {
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
-function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength) {
+function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit) {
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
   const buckets = new Map();
   for (const document of documents) {
@@ -99,14 +99,15 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
   }
   const locales = [...buckets.keys()].sort();
-  const total = locales.reduce((sum, locale) => sum + buckets.get(locale).length, 0);
-  if (total <= limit) return locales.flatMap(locale => buckets.get(locale));
-  // Round-robin by exact language/variant pair so high-volume languages cannot
-  // monopolize the fixed training budget.
+  // Apply a per-locale ceiling even when the global budget is not exhausted.
+  // Otherwise a large corpus silently reintroduces source-volume dominance.
+  const globalLocaleBudget = Math.max(1, Math.floor(limit / Math.max(1, locales.length)));
+  const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
   const selected = [];
   for (let cursor = 0; selected.length < limit; cursor += 1) {
     let added = false;
     for (const locale of locales) {
+      if (cursor >= localeQuota) continue;
       const sample = buckets.get(locale)[cursor];
       if (!sample) continue;
       selected.push(sample);
@@ -210,6 +211,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     learningRate: options.learningRate ?? 0.035,
     maxSamples: options.maxSamples ?? 12000,
     perDocumentLimit: options.perDocumentLimit ?? 96,
+    perLocaleSampleLimit: options.perLocaleSampleLimit ?? 128,
     seed: options.seed ?? 30120826,
     contextLength: options.contextLength ?? 8
   };
@@ -219,9 +221,10 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 10, "epochs fuera de rango.");
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.2, "learningRate fuera de rango.");
   assert(Number.isSafeInteger(config.maxSamples) && config.maxSamples >= 100 && config.maxSamples <= 100000, "maxSamples fuera de rango.");
+  assert(Number.isSafeInteger(config.perLocaleSampleLimit) && config.perLocaleSampleLimit >= 1 && config.perLocaleSampleLimit <= 10000, "perLocaleSampleLimit fuera de rango.");
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
   const vocabulary = buildVocabulary(trainingDocuments, config.maxVocabulary);
-  const samples = makeSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit, config.contextLength);
+  const samples = makeSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit, config.contextLength, config.perLocaleSampleLimit);
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");
   const random = makeRandom(config.seed);
   const model = {

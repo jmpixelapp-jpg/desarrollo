@@ -142,8 +142,6 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     [group, [...selectedCharacterSet].filter(character => scriptGroup(character) === group).length]));
   const selectedCharacters = [...selectedCharacterSet].sort((a, b) =>
     (characterScores.get(b) ?? 0) - (characterScores.get(a) ?? 0) || a.localeCompare(b));
-  const selectedByScript = Object.fromEntries(["other-script", "latin", "common-inherited"].map(group =>
-    [group, selectedCharacters.filter(character => scriptGroup(character) === group).length]));
   const charTokens = new Map(selectedCharacters.map(character => [character, "c:" + hex(character)]));
   const sequences = documents.map(document => codepoints(document.text).map(character =>
     charTokens.get(character) ?? byteSymbols(character)).flat());
@@ -204,7 +202,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     ...merges.map(item => item.token)];
   return {
     format: "data30-multilingual-character-bpe-byte-fallback",
-    version: "0.2.0-experimental",
+    version: "0.3.0-experimental",
     vocabulary,
     merges,
     tokenText,

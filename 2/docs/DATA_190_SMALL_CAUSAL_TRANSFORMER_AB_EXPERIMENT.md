@@ -42,6 +42,15 @@ Prueba focal:
 Suite completa:
 `npm --prefix 2 test`
 
+## Microprueba local del núcleo
+
+Se ejecutó el núcleo de entrenamiento en Node con un patrón sintético repetitivo (240 muestras, dimensión 8, feed-forward 16, contexto 4, dos épocas y semilla fija):
+- Pérdida media de entrenamiento: 1,6943 → 1,1525.
+- Evaluación sobre las mismas 240 muestras: cross-entropy 0,8655, perplejidad 2,3761 y precisión de siguiente carácter 100 %.
+- La generación fue reproducible con semilla fija.
+
+Esto verifica que el bloque puede actualizar parámetros, reducir pérdida en un patrón simple y ejecutar inferencia determinista. **No es una evaluación del corpus DATA-30 ni evidencia de mejora multilingüe**; la comparación real por idioma/variante sigue pendiente.
+
 ## Criterio de aceptación
 
 No se declarará que el Transformer mejora al RNN por el hecho de compilar o generar texto. Solo será candidato a reemplazo si supera al RNN en calibración y mantiene una mejora reproducible en test, por idioma y variante, sin empeorar los locales de menor cobertura. Hasta entonces permanece experimental y no se conserva como mejor checkpoint.

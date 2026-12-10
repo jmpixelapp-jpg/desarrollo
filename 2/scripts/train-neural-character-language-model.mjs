@@ -1,6 +1,6 @@
-import { readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { lstat, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   validateNarrativeNeuralRightsReviewedExternalPackage,
@@ -28,6 +28,27 @@ const artifactDirectory = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR;
 const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
+async function readPrivateTatoebaStagingFile(path) {
+  const privateRoot = resolve(root, "2/.private-training-corpus");
+  const candidate = resolve(path);
+  const relativePath = relative(privateRoot, candidate);
+  if (!relativePath || relativePath === ".." || relativePath.startsWith(".." + sep) || isAbsolute(relativePath)) {
+    throw new Error("El staging Tatoeba debe permanecer dentro de 2/.private-training-corpus.");
+  }
+  let current = privateRoot;
+  for (const [index, segment] of relativePath.split(sep).entries()) {
+    current = join(current, segment);
+    const info = await lstat(current);
+    const final = index === relativePath.split(sep).length - 1;
+    if (info.isSymbolicLink() || (final ? !info.isFile() : !info.isDirectory())) {
+      throw new Error("El staging Tatoeba contiene rutas no regulares o enlaces simbólicos.");
+    }
+  }
+  const canonical = await realpath(candidate);
+  if (canonical !== candidate) throw new Error("La ruta real del staging Tatoeba no coincide con su ruta privada.");
+  return readFile(canonical, "utf8");
+}
+
 function parseJsonl(source, label) {
   const lines = source.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
@@ -95,9 +116,17 @@ if (!tatoebaPreparedPath && !tatoebaReportPath && process.env.COMPRENSION30_SKIP
 }
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
-  const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
-  const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
-  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  let preparedText, reportText;
+  if (autoAcquiredTatoeba) {
+    preparedText = await readPrivateTatoebaStagingFile(tatoebaPreparedPath);
+    reportText = await readPrivateTatoebaStagingFile(tatoebaReportPath);
+  } else {
+    const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
+    const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
+    preparedText = await readFile(preparedPath, "utf8");
+    reportText = await readFile(reportPath, "utf8");
+  }
+  const receipt = JSON.parse(reportText);
   if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== tatoebaVersion ||
       receipt.downloadUrl !== "https://downloads.tatoeba.org/exports/sentences_CC0.csv" ||
       receipt.finalDownloadHost !== "downloads.tatoeba.org" ||
@@ -110,7 +139,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
       receipt.trainingOnly !== true || receipt.data30InventoryEffect !== "none" || receipt.gateEffect !== "none") {
     throw new Error("El recibo Tatoeba no cumple la política de importación fresca CC0 y procedencia oficial.");
   }
-  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
+  const rows = parseJsonl(preparedText, "Tatoeba CC0 preparado");
   if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
   const seenTatoeba = new Set();
   for (const item of rows) {

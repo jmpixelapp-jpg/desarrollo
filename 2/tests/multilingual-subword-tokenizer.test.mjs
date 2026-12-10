@@ -128,3 +128,28 @@ test("DATA-30 allocates direct character tokens across Latin, non-Latin and comm
     sample
   );
 });
+
+
+test("balanced tokenizer sampling interleaves original and licensed external sources", () => {
+  const documents = [];
+  for (let index = 0; index < 20; index += 1) {
+    documents.push({ text: "original source document " + index, language: "en", variant: "en", sourceId: "project-original" });
+  }
+  for (let index = 0; index < 20; index += 1) {
+    documents.push({ text: "licensed external document " + index, language: "en", variant: "en", sourceId: "tatoeba-cc0" });
+  }
+  for (let index = 0; index < 20; index += 1) {
+    documents.push({ text: "reviewed book text " + index, language: "en", variant: "en", sourceId: "wikimedia-wikisource" });
+  }
+  const selected = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 9 });
+  assert.equal(selected.length, 9);
+  assert.deepEqual(
+    [...new Set(selected.map(item => item.sourceId))].sort(),
+    ["project-original", "tatoeba-cc0", "wikimedia-wikisource"]
+  );
+  assert.deepEqual(
+    selected.slice(0, 6).map(item => item.sourceId),
+    ["project-original", "tatoeba-cc0", "wikimedia-wikisource",
+      "project-original", "tatoeba-cc0", "wikimedia-wikisource"]
+  );
+});

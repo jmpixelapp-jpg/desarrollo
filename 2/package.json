@@ -79,7 +79,8 @@
     "validate:neural-feed": "node scripts/validate-neural-training-feed.mjs",
     "report:neural-training-gaps": "node scripts/report-neural-training-gaps.mjs",
     "audit:neural-run-evidence": "node scripts/audit-neural-run-evidence.mjs",
-    "train:data30:external-cc0": "node scripts/run-data30-external-cc0-training.mjs"
+    "train:data30:external-cc0": "node scripts/run-data30-external-cc0-training.mjs",
+    "train:data30:massive-real": "node scripts/run-data30-massive-neural-training.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

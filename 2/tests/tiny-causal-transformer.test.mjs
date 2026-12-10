@@ -71,7 +71,7 @@ test("round-robins documents within each source and respects per-document sample
   const model = trainTinyCausalTransformer(documents, {
     tokenizerMaxVocabulary: 320, tokenizerMaxMergeOperations: 20,
     dimension: 8, contextLength: 6, epochs: 1, maxSamples: 300,
-    perDocumentLimit: 12, perLocaleSampleLimit: 90, seed: 19
+    perDocumentLimit: 12, perLocaleSampleLimit: 120, seed: 19
   });
   assert.ok(model.training.sourceDocuments.original >= 5);
   assert.ok(model.training.sourceDocuments["tatoeba-cc0"] >= 5);

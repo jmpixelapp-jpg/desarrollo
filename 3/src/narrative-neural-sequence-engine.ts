@@ -4,6 +4,7 @@
  * multitarea. Implementación TypeScript/JavaScript propia, sin pesos externos.
  */
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
+import { calculateNarrativeNeuralHardExampleWeights } from "./narrative-neural-hard-example-mining.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
@@ -15,6 +16,11 @@ export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
+export const NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS = Object.freeze({
+  macroF1: 0.35,
+  balancedAccuracy: 0.25,
+  positiveF2: 0.40
+} as const);
 
 export interface NarrativeNeuralThresholdCalibrationRow {
   readonly probability: number;
@@ -50,7 +56,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   // all-negative classifier despite available positive calibration evidence.
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
-  let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestRecall = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
@@ -74,27 +80,34 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Keep class balance and macro-F1 ahead of the recall-oriented F2
-    // component. F2 breaks ties and nudges recall, but cannot justify flooding
-    // the model with positives when precision collapses to base prevalence.
-    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
+    // Keep the implemented objective identical to the trainer report:
+    // 35% macro-F1, 25% balanced accuracy and 40% positive-class F2.
+    // This gives recall a material influence without discarding negative-class
+    // performance. Calibration remains the only source of threshold selection.
+    const score = NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.macroF1 * macroF1 +
+      NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.balancedAccuracy * balancedAccuracy +
+      NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.positiveF2 * f2Positive;
     if (score > bestScore + 1e-12 ||
-        (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+        (Math.abs(score - bestScore) <= 1e-12 && recallPositive > bestRecall + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          f2Positive > bestF2 + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
           balancedAccuracy > bestBalanced + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && f2Positive > bestF2 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
           Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 &&
           Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
           Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
       bestThreshold = threshold;
       bestScore = score;
       bestF2 = f2Positive;
+      bestRecall = recallPositive;
       bestBalanced = balancedAccuracy;
       bestMacroF1 = macroF1;
       bestPrecision = precisionPositive;
@@ -136,6 +149,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
+  readonly hardExampleMining: Readonly<{ method: "per-task-label-loss-ratio-sqrt-v1"; minWeight: 0.5; maxWeight: 2; feedbackEpochs: number; scope: "train-only" }>;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -535,7 +549,9 @@ export class NarrativeNeuralSequenceEngine {
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
+    let hardExampleWeights: readonly number[]=new Array<number>(examples.length).fill(1);
     for(let epoch=0;epoch<epochs;epoch+=1){
+      const epochLosses=new Array<number>(examples.length).fill(0);
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
       let loss=0;
@@ -555,8 +571,10 @@ export class NarrativeNeuralSequenceEngine {
         const finalState=states[states.length-1]!;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const unweightedLoss=-Math.log(Math.max(probabilities[target]!,1e-12));
+        epochLosses[sampleIndex]=unweightedLoss;
+        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*hardExampleWeights[sampleIndex]!;
+        loss-=sampleWeight*unweightedLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.
@@ -597,6 +615,11 @@ export class NarrativeNeuralSequenceEngine {
         }
       }
       finalLoss=loss/examples.length;
+      if(epoch+1<epochs){
+        hardExampleWeights=calculateNarrativeNeuralHardExampleWeights(examples.map((example,index)=>({
+          task:example.task,label:example.label,loss:epochLosses[index]!
+        })),{minWeight:0.5,maxWeight:2});
+      }
     }
     let correct=0;
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
@@ -616,7 +639,10 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
+      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
+      hardExampleMining:{method:"per-task-label-loss-ratio-sqrt-v1",minWeight:0.5,maxWeight:2,
+        feedbackEpochs:Math.max(0,epochs-1),scope:"train-only"},
+      trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
@@ -632,6 +658,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "Los pesos de dificultad se recalculan entre épocas desde pérdidas individuales train-only, dentro de cada tarea y clase; el factor queda acotado entre 0,5 y 2 y no consulta calibration/test.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

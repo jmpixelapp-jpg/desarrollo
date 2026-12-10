@@ -30,8 +30,9 @@ test("trains a deterministic tiny causal self-attention model and scores held-ou
   assert.ok(metrics.samples > 0);
   assert.ok(Number.isFinite(metrics.crossEntropy) && metrics.perplexity >= 1);
   assert.ok(Number.isFinite(metrics.estimatedNllPerCodepoint) && metrics.estimatedNllPerCodepoint > 0);
-  assert.ok(metrics.codepoints > 0);
+  assert.equal(metrics.codepoints, held.reduce((sum, doc) => sum + Array.from(doc.text).length, 0));
   assert.ok(Number.isFinite(metrics.byVariant["es-ES"].estimatedNllPerCodepoint));
+  assert.equal(metrics.byVariant["es-ES"].codepoints, Array.from(held[0].text).length);
   assert.ok(metrics.accuracy >= 0 && metrics.accuracy <= 1);
   assert.deepEqual(Object.keys(metrics.byLanguage).sort(), ["en", "es"]);
   assert.deepEqual(Object.keys(metrics.byVariant).sort(), ["en-US", "es-ES"]);

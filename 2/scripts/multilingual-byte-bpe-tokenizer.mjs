@@ -22,9 +22,26 @@ function truncateUtf8Prefix(bytes, maximum) {
   return bytes.slice(0, end);
 }
 
+function sampleUtf8Windows(bytes, maximum) {
+  if (bytes.length <= maximum) return [bytes];
+  const windowSize = Math.max(1, Math.floor(maximum / 4));
+  const lastStart = Math.max(0, bytes.length - windowSize);
+  const proposed = [0, Math.floor(lastStart / 3), Math.floor((lastStart * 2) / 3), lastStart];
+  const starts = [...new Set(proposed)].sort((a, b) => a - b);
+  const windows = [];
+  for (let start of starts) {
+    while (start < bytes.length && (bytes[start] & 0xc0) === 0x80) start += 1;
+    if (start >= bytes.length) continue;
+    const window = truncateUtf8Prefix(bytes.slice(start), windowSize);
+    if (window.length) windows.push(window);
+  }
+  return windows;
+}
+
 function selectBalancedDocuments(documents, { maxBytesPerLocale, maxBytesPerDocument }) {
   invariant(Array.isArray(documents) && documents.length > 0, "se requieren documentos de entrenamiento.");
   const groups = new Map();
+  let truncatedDocuments = 0;
   for (const document of documents) {
     invariant(document && typeof document === "object" && !Array.isArray(document), "documento inválido.");
     const text = normalizeText(document.text);
@@ -34,28 +51,35 @@ function selectBalancedDocuments(documents, { maxBytesPerLocale, maxBytesPerDocu
     const source = typeof document.sourceId === "string" && document.sourceId.trim()
       ? document.sourceId : "unspecified-source";
     const bytes = encoder.encode(text);
-    invariant(bytes.length <= maxBytesPerDocument, "documento supera maxBytesPerDocument.");
+    if (bytes.length > maxBytesPerDocument) truncatedDocuments += 1;
+    const segments = sampleUtf8Windows(bytes, maxBytesPerDocument);
     if (!groups.has(locale)) groups.set(locale, new Map());
     const sourceGroups = groups.get(locale);
     if (!sourceGroups.has(source)) sourceGroups.set(source, []);
-    sourceGroups.get(source).push(bytes);
+    sourceGroups.get(source).push(segments);
   }
   const selected = [];
   const bytesByLocale = {};
   const bytesByLocaleAndSource = {};
+  let documentsSelected = 0;
   for (const locale of [...groups.keys()].sort()) {
     const sources = [...groups.get(locale).keys()].sort();
     const sourceBudget = Math.max(1, Math.floor(maxBytesPerLocale / sources.length));
     let localeBytes = 0;
     for (const source of sources) {
       let sourceBytes = 0;
-      for (const bytes of groups.get(locale).get(source)) {
-        const remaining = sourceBudget - sourceBytes;
-        if (remaining <= 0) break;
-        const selectedBytes = truncateUtf8Prefix(bytes, remaining);
-        if (!selectedBytes.length) continue;
-        selected.push(selectedBytes);
-        sourceBytes += selectedBytes.length;
+      for (const documentSegments of groups.get(locale).get(source)) {
+        const before = sourceBytes;
+        for (const segment of documentSegments) {
+          const remaining = sourceBudget - sourceBytes;
+          if (remaining <= 0) break;
+          const selectedBytes = truncateUtf8Prefix(segment, remaining);
+          if (!selectedBytes.length) continue;
+          selected.push(selectedBytes);
+          sourceBytes += selectedBytes.length;
+        }
+        if (sourceBytes > before) documentsSelected += 1;
+        if (sourceBytes >= sourceBudget) break;
       }
       bytesByLocaleAndSource[locale + "|" + source] = sourceBytes;
       localeBytes += sourceBytes;
@@ -63,7 +87,10 @@ function selectBalancedDocuments(documents, { maxBytesPerLocale, maxBytesPerDocu
     bytesByLocale[locale] = localeBytes;
   }
   invariant(selected.length > 0, "los límites de bytes excluyeron todos los documentos.");
-  return { sequences: selected, bytesByLocale, bytesByLocaleAndSource, locales: Object.keys(bytesByLocale) };
+  return {
+    sequences: selected, documentsSelected, truncatedDocuments,
+    bytesByLocale, bytesByLocaleAndSource, locales: Object.keys(bytesByLocale)
+  };
 }
 function countPairs(sequences) {
   const counts = new Map();
@@ -147,7 +174,9 @@ export function trainMultilingualByteBpeTokenizer(documents, options = {}) {
     vocabulary,
     vocabularySize: vocabulary.length,
     training: {
-      documents: selected.sequences.length,
+      documents: selected.documentsSelected,
+      sequences: selected.sequences.length,
+      truncatedDocuments: selected.truncatedDocuments,
       locales: selected.locales,
       localeCount: selected.locales.length,
       bytesByLocale: selected.bytesByLocale,

@@ -145,7 +145,9 @@ const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactD
 
 // Train the tokenizer only on training partitions and cap every exact locale equally.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
-  maxPerLanguage: 48
+  // Reuse the full per-language budget already admitted for BPE training.
+  // This improves script/variant representation without letting large languages dominate.
+  maxPerLanguage: 160
 });
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 2

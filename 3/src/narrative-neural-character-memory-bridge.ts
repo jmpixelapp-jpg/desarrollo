@@ -159,7 +159,7 @@ function validateSnapshotShape(state: NarrativeNeuralCharacterMemorySnapshot): v
         record.lastDocumentOrder < 0 || !Array.isArray(record.tracks) ||
         !safeId(record.neuralState.modelVersion) ||
         !Array.isArray(record.neuralState.hiddenState) || record.neuralState.hiddenState.length === 0 ||
-        record.neuralState.hiddenState.some(value => !Number.isFinite(value) || value < -1 || value > 1) ||
+        record.neuralState.hiddenState.some((value: number) => !Number.isFinite(value) || value < -1 || value > 1) ||
         !Number.isSafeInteger(record.neuralState.processedChunks) ||
         !Number.isSafeInteger(record.neuralState.chaptersSeen) ||
         record.neuralState.chaptersSeen < 1 || record.neuralState.processedChunks < record.neuralState.chaptersSeen) {
@@ -177,7 +177,7 @@ function validateSnapshotShape(state: NarrativeNeuralCharacterMemorySnapshot): v
           !safeId(track.latestDocumentId) || !Number.isSafeInteger(track.latestRevision) ||
           !Number.isSafeInteger(track.latestDocumentOrder) || !Number.isSafeInteger(track.latestChronologyOrder) ||
           !safeId(track.latestEventKind) || !safeId(track.latestEpistemicOrOriginKind) ||
-          !Array.isArray(track.sourceCharacterIds) || track.sourceCharacterIds.some(id => !safeId(id)) ||
+          !Array.isArray(track.sourceCharacterIds) || track.sourceCharacterIds.some((id: string) => !safeId(id)) ||
           !track.latestEvidence || !safeId(track.latestEvidence.documentId) ||
           !Number.isSafeInteger(track.latestEvidence.revision) ||
           !Number.isSafeInteger(track.latestEvidence.start) || !Number.isSafeInteger(track.latestEvidence.end) ||

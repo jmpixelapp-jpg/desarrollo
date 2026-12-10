@@ -8,9 +8,9 @@ import type {
 import type {
   NarrativeNeuralSequenceArtifact,
   NarrativeNeuralSequenceMemoryState,
-  NarrativeNeuralSequencePrediction,
-  NarrativeNeuralTask
+  NarrativeNeuralSequencePrediction
 } from "./narrative-neural-sequence-engine.js";
+import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
 export const NARRATIVE_NEURAL_CHARACTER_MEMORY_VERSION = "0.1.0" as const;
 export const NARRATIVE_NEURAL_CHARACTER_MEMORY_MAX_CONTEXT_CHARS = 50_000;
@@ -315,8 +315,9 @@ export function advanceNarrativeNeuralCharacterMemory(
       documentOrderById.set(entry.documentId, entry.documentOrder);
       documentIdByOrder.set(entry.documentOrder, entry.documentId);
       const snapshot = snapshots.get(entry.documentId);
-      if (!snapshot || snapshot.revision !== entry.revision) {
-        fail("falta el snapshot exacto de " + entry.documentId + " revision " + entry.revision + ".");
+      if (!snapshot) fail("falta el snapshot exacto de " + entry.documentId + " revision " + entry.revision + ".");
+      if (snapshot.revision !== entry.revision) {
+        fail("la revisión del snapshot no coincide para " + entry.documentId + ".");
       }
       validateEvidence(entry, snapshot, report.projectId);
       flattened.push({ entry, track });
@@ -354,9 +355,10 @@ export function advanceNarrativeNeuralCharacterMemory(
       continue;
     }
     const locale = input.localeByDocument[entry.documentId];
-    if (!locale || !safeId(locale.language) || !safeId(locale.variant) ||
+    if (!locale) fail("locale no explícito para " + entry.documentId + ".");
+    if (!safeId(locale.language) || !safeId(locale.variant) ||
         !model.supportsLanguageVariant(locale.language, locale.variant)) {
-      fail("locale no explícito o no cubierto para " + entry.documentId + ".");
+      fail("locale no cubierto para " + entry.documentId + ".");
     }
     const snapshot = snapshots.get(entry.documentId)!;
     if (snapshot.language !== locale.language) fail("el locale base no coincide con el snapshot.");
@@ -541,15 +543,17 @@ export function deserializeNarrativeNeuralCharacterMemorySnapshot(
   };
   if (candidate.format !== "comprension30-neural-character-memory" ||
       candidate.version !== NARRATIVE_NEURAL_CHARACTER_MEMORY_VERSION ||
-      !candidate.state || typeof candidate.checksumSha256 !== "string" ||
-      sha256(JSON.stringify(candidate.state)) !== candidate.checksumSha256) {
-    fail("checksum, formato o versión del snapshot inválidos.");
+      typeof candidate.checksumSha256 !== "string") {
+    fail("formato o versión del snapshot inválidos.");
   }
-  validateSnapshotShape(candidate.state);
-  if (candidate.state.modelVersion !== model.exportArtifact().version) {
+  if (!candidate.state) fail("falta el estado de memoria persistente.");
+  const state = candidate.state;
+  if (sha256(JSON.stringify(state)) !== candidate.checksumSha256) fail("checksum del snapshot inválido.");
+  validateSnapshotShape(state);
+  if (state.modelVersion !== model.exportArtifact().version) {
     fail("el snapshot pertenece a otra versión del modelo.");
   }
-  for (const record of candidate.state.characters) {
+  for (const record of state.characters) {
     if (!model.supportsLanguageVariant(record.language, record.variant)) {
       fail("el checkpoint no cubre un locale almacenado.");
     }
@@ -562,5 +566,5 @@ export function deserializeNarrativeNeuralCharacterMemorySnapshot(
       fail("vector neuronal persistido incompatible.");
     }
   }
-  return candidate.state;
+  return state;
 }

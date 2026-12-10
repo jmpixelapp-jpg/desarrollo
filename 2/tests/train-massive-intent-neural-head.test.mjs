@@ -111,7 +111,7 @@ test("hierarchical balancing rejects unknown locales and invalid counts", () => 
 
 test("hierarchical locale balancing is the default for real MASSIVE training", () => {
   assert.equal(DEFAULT_LOCALE_WEIGHTING, "hierarchical-shrinkage");
-  assert.equal(DEFAULT_LOCALE_VARIANT_EXPONENT, 0.25);
+  assert.equal(DEFAULT_LOCALE_VARIANT_EXPONENT, 0.10);
   const locales = ["ar-SA", "bn-BD", "zh-CN", "zh-TW", "da-DK", "de-DE", "el-GR", "en-US",
     "es-ES", "fa-IR", "fr-FR", "he-IL", "hi-IN", "id-ID", "it-IT", "ja-JP",
     "ko-KR", "nb-NO", "nl-NL", "pl-PL", "pt-PT", "ro-RO", "ru-RU", "sv-SE",
@@ -133,13 +133,13 @@ test("hierarchical shrinkage softens the multi-variant language penalty", () => 
   };
   const counts = [1000, 1000, 1000];
   const strict = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: 1 });
-  const soft = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: 0.25 });
+  const soft = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: DEFAULT_LOCALE_VARIANT_EXPONENT });
   const baseline = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: 0 });
   const strictContribution = strict.map((weight, index) => weight * counts[index]);
   const softContribution = soft.map((weight, index) => weight * counts[index]);
   const baselineContribution = baseline.map((weight, index) => weight * counts[index]);
   assert.ok(strictContribution[0] + strictContribution[1] - strictContribution[2] < 1e-9);
-  assert.ok(Math.abs((softContribution[0] + softContribution[1]) / softContribution[2] - Math.pow(2, 0.75)) < 1e-9);
+  assert.ok(Math.abs((softContribution[0] + softContribution[1]) / softContribution[2] - Math.pow(2, 0.9)) < 1e-9);
   assert.ok(Math.abs(baselineContribution[0] + baselineContribution[1] - 2 * baselineContribution[2]) < 1e-9);
   assert.ok(soft[0] > strict[0] && soft[0] < baseline[0]);
   assert.ok(soft.every(value => Number.isFinite(value) && value > 0));

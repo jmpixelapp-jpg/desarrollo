@@ -6,7 +6,7 @@ test("parallel plan keeps the neural and CC0 source pipelines independent", () =
   const plan = createParallelTaskPlan("2026-12-10");
   assert.deepEqual(plan.map(task => task.id), ["massive-neural", "tatoeba-cc0"]);
   assert.deepEqual(plan[0].steps[1], ["scripts/train-massive-intent-neural-head.mjs", "--locale-weighting=hierarchical"]);
-  assert.equal(plan[1].steps[0].includes("2026-12-10"), true);
+  assert.equal(plan[1].steps[0].at(-1), "2026-12-10");
 });
 
 test("parallel plan rejects unsafe dataset version labels", () => {

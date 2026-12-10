@@ -35,8 +35,11 @@ function manifestLanguages(manifest) {
   return [...new Set(manifest.pages.map(page => page.baseLanguage))].sort();
 }
 export function validateWikisourceTrainingInputs({ manifest, acquisitionReport, records }) {
-  invariant(manifest?.datasetId === "wikimedia-wikisource" && Array.isArray(manifest.pages) &&
-    manifest.pages.length > 0, "manifiesto Wikisource inválido.");
+  invariant(manifest?.datasetId === "wikimedia-wikisource" &&
+    manifest.reviewPolicy === "assistant-ai-evidence-review" &&
+    manifest.reviewAssurance === "assistant-ai-reviewed-not-human-or-legal-certification" &&
+    Array.isArray(manifest.pages) && manifest.pages.length > 0,
+  "manifiesto Wikisource inválido o con garantía de revisión no declarada.");
   invariant(acquisitionReport?.status === "prepared-external-candidates-not-independent-rights-certification" &&
     acquisitionReport.pagesPrepared === manifest.pages.length &&
     acquisitionReport.languageCount === manifestLanguages(manifest).length &&

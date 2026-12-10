@@ -266,7 +266,7 @@ export function generateNeuralSubwordText(tokenizer, model, prompt, options = {}
     let total = 0;
     for (let i = 0; i < probabilities.length; i += 1) {
       scaled[i] = Math.pow(probabilities[i], 1 / temperature);
-      if (i === BOS || i === 1) scaled[i] = 0;
+      if (i === BOS || i === 1 || (i === EOS && generated.length === 0)) scaled[i] = 0;
       total += scaled[i];
     }
     assert(total > 0 && Number.isFinite(total), "Distribución subléxica inválida.");
@@ -566,7 +566,8 @@ export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, o
     const scaled = new Float64Array(probabilities.length);
     let total = 0;
     for (let i = 0; i < probabilities.length; i += 1) {
-      scaled[i] = i === BOS || i === 1 ? 0 : Math.pow(probabilities[i], 1 / temperature);
+      scaled[i] = i === BOS || i === 1 || (i === EOS && generated.length === 0)
+        ? 0 : Math.pow(probabilities[i], 1 / temperature);
       total += scaled[i];
     }
     assert(total > 0 && Number.isFinite(total), "Distribución del Transformer inválida.");

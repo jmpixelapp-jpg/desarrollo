@@ -88,7 +88,9 @@ jobs:
               !Number.isFinite(subword.evaluation?.perplexity) ||
               subword.generationChecks?.length !== 30 ||
               subword.generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
-              subword.selectedForProduction !== false) {
+              subword.selectedForProduction !== false ||
+              !Array.isArray(subword.lossByEpoch) || subword.lossByEpoch.length < 2 ||
+              !(subword.lossByEpoch.at(-1) < subword.lossByEpoch[0])) {
             throw new Error("The experimental BPE neural model must train on tokenizer IDs, evaluate all 30 languages/97 variants, generate in 30 languages and remain non-production.");
           }
           const transformer = report.subwordTransformer;
@@ -102,7 +104,9 @@ jobs:
               !Number.isFinite(transformer.evaluation?.perplexity) ||
               transformer.generationChecks?.length !== 30 ||
               transformer.generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
-              transformer.selectedForProduction !== false) {
+              transformer.selectedForProduction !== false ||
+              !Array.isArray(transformer.lossByEpoch) || transformer.lossByEpoch.length < 2 ||
+              !(transformer.lossByEpoch.at(-1) < transformer.lossByEpoch[0])) {
             throw new Error("The tiny causal BPE Transformer must train, evaluate all 30 languages/97 variants, generate in 30 languages and remain experimental.");
           }
           if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {

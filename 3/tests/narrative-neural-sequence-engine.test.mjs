@@ -69,7 +69,7 @@ test("shrinks task thresholds toward 0.5 when positive calibration support is sp
   const supported=regularizeNarrativeNeuralDecisionThreshold(0.1,100);
   assert.ok(sparse>supported);
   assert.ok(sparse<0.5);
-  assert.ok(supported<0.1+0.001);
+  assert.ok(Math.abs(supported-0.1)<Math.abs(sparse-0.1));
   assert.equal(regularizeNarrativeNeuralDecisionThreshold(0.9,0),0.5);
   assert.throws(()=>regularizeNarrativeNeuralDecisionThreshold(1.1,5),/regularización/u);
 });

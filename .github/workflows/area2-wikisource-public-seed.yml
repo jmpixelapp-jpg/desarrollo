@@ -38,8 +38,8 @@ jobs:
         run: |
           mkdir -p .private-training-corpus
           chmod 700 .private-training-corpus
-      - name: Test multi-page pinning and privacy safeguards
-        run: node --test tests/run-wikisource-pinned-public-seed.test.mjs
+      - name: Test multi-page pinning, privacy and neural subword training safeguards
+        run: node --test tests/run-wikisource-pinned-public-seed.test.mjs tests/train-wikisource-neural-subword-seed.test.mjs
       - name: Download and prepare only exact AI-reviewed revisions
         run: |
           node scripts/run-wikisource-pinned-public-seed.mjs \
@@ -118,4 +118,4 @@ jobs:
           retention-days: 30
       - name: Remove private Wikisource source text and checkpoint
         if: always()
-        run: rm -rf 2/.private-training-corpus/wikimedia-wikisource 2/.private-training-corpus/wikisource-report.json
+        run: rm -rf .private-training-corpus/wikimedia-wikisource .private-training-corpus/wikisource-report.json

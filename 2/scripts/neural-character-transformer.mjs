@@ -223,6 +223,15 @@ function countSamplesBy(samples, index) {
   return Object.fromEntries([...counts].sort((a, b) => a[0].localeCompare(b[0])));
 }
 
+function countSamplesByLocaleAndSource(samples) {
+  const counts = new Map();
+  for (const sample of samples) {
+    const key = sample[2] + "|" + (typeof sample[3] === "string" && sample[3] ? sample[3] : "unspecified");
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return Object.fromEntries([...counts].sort((a, b) => a[0].localeCompare(b[0])));
+}
+
 export function trainTinyCausalTransformer(vocabulary, trainingSamples, options = {}) {
   invariant(Array.isArray(vocabulary) && vocabulary.length >= 4, "vocabulario Transformer inválido.");
   invariant(Array.isArray(trainingSamples) && trainingSamples.length >= 100, "Se requieren al menos 100 muestras para el Transformer.");
@@ -279,6 +288,7 @@ export function trainTinyCausalTransformer(vocabulary, trainingSamples, options 
       samples: trainingSamples.length,
       samplesByLocale: countSamplesBy(trainingSamples, 2),
       samplesBySource: countSamplesBy(trainingSamples, 3),
+      samplesByLocaleAndSource: countSamplesByLocaleAndSource(trainingSamples),
       epochs: config.epochs,
       lossByEpoch: []
     }

@@ -91,3 +91,13 @@ Se encontró y corrigió un defecto en el generador de muestras autoregresivas d
 La corrección distribuye las posiciones sobre el intervalo completo, incluido EOS, en ambos modelos. Se añadió una prueba de regresión con un documento corto. La validación automática está ejecutándose en el PR [#672](https://github.com/jmpixelapp-jpg/desarrollo/pull/672); no se debe considerar aprobada hasta que los workflows terminen en verde.
 
 **Límite del cambio:** no añade datos ni afirma una mejora de calidad por sí mismo. Corrige el conjunto de objetivos disponibles para el entrenamiento; la mejora en pérdida/perplejidad y generalización debe medirse con una nueva ejecución completa y splits intactos.
+
+## Validación posterior de la corrección EOS — commit 323147d
+
+La ejecución [48502711770](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502711770) terminó en **success** sobre el commit `323147d1d3aaee21aafe545e700502f9f5d7af23`. El job completó instalación, build de contratos, entrenamiento smoke de ambos candidatos autoregresivos sobre DATA-77, comprobaciones de calibración/evaluación retenida/generación en 30 idiomas y eliminación de artefactos privados.
+
+La ejecución [48502712834](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502712834) también terminó en **success** para el baseline multitarea DATA-77. Es una comprobación de integración de referencia, no entrenamiento con Tatoeba/Wikisource ni evidencia de comprensión gold.
+
+En el último chequeo, [48502711783](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502711783) seguía ejecutando la integración narrativa Área 2–3 y [48502711797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48502711797) permanecía pendiente. El PR #672 sigue abierto como borrador y no está fusionado.
+
+**Separación de evidencias:** el entrenamiento externo Tatoeba/Wikisource corresponde a la ejecución anterior [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005). No se atribuye corpus externo al smoke DATA-77 ni se afirma que la corrección EOS haya mejorado métricas hasta ejecutar una evaluación externa posterior con los mismos splits y presupuesto.

@@ -236,3 +236,15 @@ Los dos candidatos registran ahora:
 El selector automático compara no solo el total de muestras y el total por fuente, sino la distribución exacta de muestras por cada par idioma/variante × fuente. La ejecución smoke [48464044852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464044852) confirmó `sameSampleBudgetVerified=true`, 1.466 muestras comunes y 97 combinaciones de variante/fuente. Esto evita que una arquitectura parezca mejor por recibir más ejemplos de un idioma o corpus que la otra.
 
 La prueba de unidad también comprueba que la suma de las muestras atribuidas por locale/fuente coincide exactamente con el total de muestras entrenadas.
+
+
+## Validación de la iteración actual
+
+En el commit de entrenamiento `0e05211c55a62749b8ea1b4929f5f2987c99b2ca`:
+- [x] Smoke DATA-30-only [48464181057](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464181057): éxito; entrenamiento de ambos candidatos, pérdida descendente, calibración/test y generación en 30 idiomas.
+- [x] Comparación BPE por calibración con muestras comunes y distribución idéntica por variante/fuente: éxito.
+- [x] Suite completa de pruebas de carpeta 2 en integración [48464180880](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464180880): paso de carpeta 2 completado con éxito.
+- [ ] Suite de carpeta 3 y pruebas de integración cruzada: aún en ejecución.
+- [ ] Entrenamiento externo actualizado con Tatoeba/Wikisource y selector BPE: adquisición/entrenamiento en ejecución [48464181027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464181027).
+
+Los resultados externos anteriores siguen siendo válidos para la configuración de tres épocas/contexto cuatro, pero el último entrenamiento externo debe confirmar la selección con muestras idénticas y la trazabilidad por variante/fuente antes de aceptarlo como resultado final.

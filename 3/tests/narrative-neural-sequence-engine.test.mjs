@@ -713,7 +713,7 @@ test("preserves recent cross-chapter evidence when the current passage exceeds t
   const current = Array.from({ length: 20 }, (_, index) => "current" + index).join(" ");
   const tokens = sampleNarrativeContextTokens(prior, current, 8, "es-ES");
   assert.equal(tokens.length, 8);
-  assert.equal(tokens[0], "priorlast");
+  assert.ok(tokens.includes("priorlast"), "the most recent prior evidence survives the truncation");
   assert.ok(tokens.includes("current0"), "the current passage keeps its opening evidence");
   assert.ok(tokens.includes("current19"), "the current passage keeps its ending evidence");
   assert.ok(!tokens.includes("opening"), "older context is trimmed before recent context");

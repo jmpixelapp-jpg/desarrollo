@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarizeConfusionMatrix, summarizeLocaleBalancedF1 } from "../scripts/train-massive-intent-neural-head.mjs";
+import { summarizeConfusionMatrix, summarizeLocaleBalancedF1, sortPosteriorCorrectionCalibration } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("MASSIVE neural head reports macro-F1 over active classes", () => {
   const result = summarizeConfusionMatrix([
@@ -35,4 +35,19 @@ test("MASSIVE locale-balanced metric rejects invalid locale metrics", () => {
   assert.throws(() => summarizeLocaleBalancedF1([]), /métricas por locale inválidas/u);
   assert.throws(() => summarizeLocaleBalancedF1([{ examples: -1, macroF1: 0.5 }]), /métricas por locale inválidas/u);
   assert.throws(() => summarizeLocaleBalancedF1([{ examples: 1, macroF1: 1.1 }]), /métricas por locale inválidas/u);
+});
+
+test("MASSIVE posterior calibration ranks locale-balanced score before global metrics", () => {
+  const result = sortPosteriorCorrectionCalibration([
+    { exponent: 0, macroLocaleF1: 0.50, macroF1: 0.90, accuracy: 0.90, crossEntropy: 0.2 },
+    { exponent: 0.5, macroLocaleF1: 0.60, macroF1: 0.40, accuracy: 0.40, crossEntropy: 1.2 },
+    { exponent: 1, macroLocaleF1: 0.60, macroF1: 0.50, accuracy: 0.50, crossEntropy: 1.0 }
+  ]);
+  assert.deepEqual(result.map(row => row.exponent), [1, 0.5, 0]);
+});
+
+test("MASSIVE posterior calibration rejects missing locale-balanced scores", () => {
+  assert.throws(() => sortPosteriorCorrectionCalibration([
+    { exponent: 0, macroF1: 0.5, accuracy: 0.5, crossEntropy: 1 }
+  ]), /candidatos de calibración inválidos/u);
 });

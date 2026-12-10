@@ -429,4 +429,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - Se añadió un candidato de una capa/una cabeza de autoatención causal, posiciones aprendidas, residual y feed-forward, sin sustituir el RNN.
 - El candidato usa exactamente las mismas muestras por locale/fuente, semilla, particiones y épocas; informa métricas por 30 idiomas/97 variantes y generación por idioma.
-- Microprueba sintética del núcleo: pérdida 1,6943 → 1,1525 en dos épocas; no demuestra mejora DATA-30. La comparación CI y la decisión de conservar el baseline están pendientes. Ficha: [DATA-190](docs/DATA_190_SMALL_CAUSAL_TRANSFORMER_AB_EXPERIMENT.md).
+- Microprueba sintética del núcleo: pérdida 1,5251 → 0,7173 en dos épocas (dimensión 16/FFN 32); no demuestra mejora DATA-30. La comparación CI y la decisión de conservar el baseline están pendientes. Ficha: [DATA-190](docs/DATA_190_SMALL_CAUSAL_TRANSFORMER_AB_EXPERIMENT.md).

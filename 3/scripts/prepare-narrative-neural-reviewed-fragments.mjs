@@ -97,7 +97,8 @@ function validateRecord(record,assignment,manifest) {
     const exactAiReview=review?.status==="approved"&&review.languageTag===record.variant&&
       review.method==="assistant-ai-locale-evidence-review"&&review.reviewerReference==="assistant-ai"&&
       review.confidence==="high"&&date(review.reviewedAt)&&review.evidenceUrl===record.sourceUrl&&
-      typeof review.evidenceReference==="string"&&review.evidenceReference.includes("language: "+record.variant);
+      typeof review.evidenceReference==="string"&&review.evidenceReference.includes("language: "+record.variant)&&
+      typeof review.reviewBasis==="string"&&review.reviewBasis.trim().length>=80&&review.reviewBasis.length<=4000;
     if(!humanReview&&!exactAiReview)fail("variante regional sin revisión humana o evidencia exacta de locale asistida por IA.");
   }
 }

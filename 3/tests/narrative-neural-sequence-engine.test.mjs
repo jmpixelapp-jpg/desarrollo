@@ -564,9 +564,17 @@ test("keeps the current narrative span intact and fills the remaining window wit
   assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
 });
 
-test("uses document-wide sampling only when the current narrative span exceeds the window",()=>{
+test("retains recent prior-chapter context when the current narrative span exceeds the window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);
+  assert.equal(sampled.length,8);
+  assert.deepEqual(sampled.slice(0,2),["old","context"]);
+  assert.deepEqual(sampled.slice(2),["target0","target40","target80","target119","target159","target199"]);
+});
+
+test("uses the complete current span when no prior chapter context exists",()=>{
+  const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
+  const sampled=sampleNarrativeContextTokens("",current,8);
   assert.equal(sampled.length,8);
   assert.equal(sampled[0],"target0");
   assert.equal(sampled.at(-1),"target199");

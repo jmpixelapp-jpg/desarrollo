@@ -39,10 +39,10 @@ const restored = detokenizeMultilingual(tokens);
 El entrenador MASSIVE incorpora una alternativa explícita seleccionable con:
 
 ```bash
-npm run train:massive-intent-neural-head:hierarchical
+npm run train:massive-intent-neural-head
 ```
 
-El modo `hierarchical` asigna igual contribución total a cada idioma base presente y, dentro de cada idioma, reparte esa contribución por igual entre los locales/variantes observados. No inventa soporte para las variantes ausentes. El modo histórico `inverse-sqrt` sigue disponible y permanece como referencia. El informe del entrenamiento registra `localeWeighting` para que las ejecuciones sean comparables. Esta es una hipótesis experimental: solo se conservará como opción preferida si mejora macro-F1 por idioma/locale sin degradar generalización ni pérdida de validación.
+El modo `hierarchical` asigna igual contribución total a cada idioma base presente y, dentro de cada idioma, reparte esa contribución por igual entre los locales/variantes observados. No inventa soporte para las variantes ausentes. El modo `hierarchical` queda como valor predeterminado para el entrenamiento real; el baseline histórico `inverse-sqrt` sigue disponible con `npm run train:massive-intent-neural-head:baseline`. El informe registra `localeWeighting` para que las ejecuciones sean comparables. Esta es una hipótesis experimental: solo se conservará como opción preferida si mejora macro-F1 por idioma/locale sin degradar generalización ni pérdida de validación.
 
 ## Evaluación requerida antes de adopción
 

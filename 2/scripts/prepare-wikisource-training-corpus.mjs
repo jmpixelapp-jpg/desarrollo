@@ -168,15 +168,33 @@ export function resolveWikisourcePrivateOutputRoot(value, repoRoot = resolve(HER
   return candidate;
 }
 
+function retryAfterMilliseconds(response, now = Date.now()) {
+  const value = response?.headers?.get?.("retry-after");
+  if (typeof value !== "string" || !value.trim()) return null;
+  const seconds = Number(value.trim());
+  if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1_000;
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - now) : null;
+}
+
 export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
-  maxAttempts = 4,
+  maxAttempts = 5,
   retryDelayMs = 2_000,
-  maxRedirects = 4
+  maxRetryDelayMs = 60_000,
+  maxRedirects = 4,
+  sleepImpl = ms => new Promise(resolvePromise => setTimeout(resolvePromise, ms)),
+  randomImpl = Math.random
 } = {}) {
   const transientCodes = new Set([
     "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",
     "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT"
   ]);
+  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1 ||
+      !Number.isFinite(retryDelayMs) || retryDelayMs < 0 ||
+      !Number.isFinite(maxRetryDelayMs) || maxRetryDelayMs < retryDelayMs ||
+      typeof sleepImpl !== "function" || typeof randomImpl !== "function") {
+    throw new TypeError("Wikisource retry configuration is invalid.");
+  }
   const source = new URL(url);
   if (source.protocol !== "https:") throw new Error("Wikisource source URL must use HTTPS.");
   let lastError;
@@ -200,8 +218,11 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
         current = next;
       }
       if ([429, 500, 502, 503, 504].includes(response?.status) && attempt < maxAttempts) {
+        const serverDelay = retryAfterMilliseconds(response);
         await response.body?.cancel?.();
-        await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
+        const exponential = Math.min(maxRetryDelayMs, retryDelayMs * (2 ** (attempt - 1)));
+        const jittered = Math.round(exponential * (0.75 + Math.max(0, Math.min(1, randomImpl())) * 0.5));
+        await sleepImpl(Math.min(maxRetryDelayMs, serverDelay ?? jittered));
         continue;
       }
       return response;
@@ -219,7 +240,9 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
           { cause: error }
         );
       }
-      await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
+      const exponential = Math.min(maxRetryDelayMs, retryDelayMs * (2 ** (attempt - 1)));
+      const jittered = Math.round(exponential * (0.75 + Math.max(0, Math.min(1, randomImpl())) * 0.5));
+      await sleepImpl(jittered);
     }
   }
   throw lastError;

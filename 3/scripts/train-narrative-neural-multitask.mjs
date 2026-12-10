@@ -141,20 +141,19 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on a small, calibration-selected sweep.
-// Each candidate gets two complete passes; the lower exponents test whether the
-// previous positive-class overprediction came from overly aggressive weighting.
-// Only calibration selects the candidate; the held-out test is never consulted.
-// External examples increase training support, but one global weighting
-// exponent trades recall between common and rare narrative heads. Keep the
-// 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
-// Calibration alone chooses between the two equal-compute candidates.
-const candidateEpochs=[2,2];
+// Controlled ablation after the first v0.6 run regressed on the held-out
+// positive F2. Hold task-specific class weights constant and isolate whether
+// hard-example mining or the stratified order caused the regression.
+// Only calibration selects the candidate; test remains untouched.
+const candidateEpochs=[2,2,2];
+const rareHeadProfile={character:2,memory:2,causal:2,coherence:2};
 const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}}
+  {name:"stratified-rare-heads-hard-0.5",samplingStrategy:"task-label-stratified-round-robin",
+    hardExampleMiningRate:0.5,classLossWeightExponent:0.5,classLossWeightExponentByTask:rareHeadProfile},
+  {name:"stratified-rare-heads-hard-0.0",samplingStrategy:"task-label-stratified-round-robin",
+    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:rareHeadProfile},
+  {name:"global-shuffle-rare-heads-hard-0.0",samplingStrategy:"global-shuffle",
+    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:rareHeadProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -168,7 +167,8 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 });
 const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,hardExampleMiningRate:0.5,classLossWeightExponent:profile.classLossWeightExponent,
+  seed:3012026,hardExampleMiningRate:profile.hardExampleMiningRate,
+  samplingStrategy:profile.samplingStrategy,classLossWeightExponent:profile.classLossWeightExponent,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));

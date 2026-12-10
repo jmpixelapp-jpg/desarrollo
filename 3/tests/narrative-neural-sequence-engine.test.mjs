@@ -724,3 +724,17 @@ test("keeps the complete current passage when it fits and fills only the remaini
   const tokens = sampleNarrativeContextTokens("older evidence recent evidence", "current opening current ending", 8, "es-ES");
   assert.deepEqual(tokens, ["older", "evidence", "recent", "evidence", "current", "opening", "current", "ending"]);
 });
+
+
+test("reweights persistently difficult examples with bounded per-task loss EMA",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:4,seed:44117
+  });
+  const mining=model.exportArtifact().training.hardExampleMining;
+  assert.equal(mining.enabled,true);
+  assert.equal(mining.strategy,"bounded-per-task-loss-ema-v1");
+  assert.ok(mining.reweightedExamples>=0&&mining.reweightedExamples<=train.length);
+  assert.ok(mining.minimumWeight>=0.75&&mining.minimumWeight<=1.5);
+  assert.ok(mining.maximumWeight>=0.75&&mining.maximumWeight<=1.5);
+  assert.ok(mining.meanWeight>=0.75&&mining.meanWeight<=1.5);
+});

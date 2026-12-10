@@ -4,7 +4,7 @@
 
 La ejecución `DATA-30 autoregressive neural LM smoke training` del commit `d2b6534` falló en el paso de verificación del informe, no en el entrenamiento: el workflow de carpeta 2 exige exactamente dos candidatos y se había añadido un tercero experimental. La tercera configuración había quedado rechazada por la compuerta de robustez (72/97 variantes con regresión), por lo que se retiró en lugar de ampliar el contrato de CI sin necesidad.
 
-El entrenador conserva dos candidatos: la referencia y el candidato de vocabulario/contexto ampliados. La selección sigue aplicando la compuerta de no regresión por variante y mantiene la referencia si el alternativo no es elegible.
+El entrenador conserva dos candidatos: la referencia y `lower-rate-third-epoch-v0.4`, que mantiene vocabulario 2048 y contexto 8, reduce la tasa de aprendizaje a 0,025 y añade una tercera época. Así se prueba una mejora de optimización sin aumentar el modelo ni cambiar la representación. La selección sigue aplicando la compuerta de no regresión por variante y mantiene la referencia si el alternativo no es elegible.
 
 ## Corrección del equilibrio del tokenizador
 
@@ -20,7 +20,8 @@ Se añadió una prueba que comprueba igualdad de presupuesto entre idiomas y rep
 ## Ejecuciones
 
 - El run fallido anterior fue `48447524951`; su error era el contrato de conteo de candidatos.
-- El smoke de la versión con dos candidatos y tokenizador jerárquico se lanzó en el run `48447896860`.
+- El smoke de la versión con dos candidatos y tokenizador jerárquico se lanzó en el run `48447896860` y terminó correctamente. El informe registró cross-entropy de test 4,41637, perplejidad 82,7954 y precisión 12,28% para la referencia; el candidato alternativo anterior fue rechazado por la compuerta.
+- El nuevo experimento de menor tasa y tercera época quedó en el commit `d2f24def666f0e57b49c3c0fec6e3604d9ef2982`; requiere su nueva ejecución para aceptar o rechazar.
 - El pipeline externo Tatoeba CC0 + Wikisource se lanzó en el run `48447896896`.
 - La integración general de carpeta 2 se lanzó en el run `48447916122`.
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, deriveHierarchicalLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -86,4 +86,24 @@ test("locale balancing gives greater contribution to underrepresented locales", 
 test("locale balancing rejects missing and zero locale support", () => {
   assert.throws(() => deriveLocaleSampleWeights([]), /conteos por locale/u);
   assert.throws(() => deriveLocaleSampleWeights([20, 0]), /conteos por locale/u);
+});
+
+
+test("hierarchical balancing equalizes language totals and observed variants", () => {
+  const locales = ["en-US", "en-GB", "es-ES", "hi-IN"];
+  const mapping = {
+    "en-US": ["en"], "en-GB": ["en"], "es-ES": ["es"], "hi-IN": ["hi"]
+  };
+  const weights = deriveHierarchicalLocaleSampleWeights(locales, [900, 100, 1000, 10], mapping);
+  assert.equal(weights.length, 4);
+  assert.ok(weights.every(value => Number.isFinite(value) && value > 0));
+  const contribution = weights.map((weight, index) => weight * [900, 100, 1000, 10][index]);
+  assert.ok(Math.abs(contribution[0] - contribution[1]) < 1e-9);
+  assert.ok(Math.abs(contribution[0] + contribution[1] - contribution[2]) < 1e-9);
+  assert.ok(Math.abs(contribution[2] - contribution[3]) < 1e-9);
+});
+
+test("hierarchical balancing rejects unknown locales and invalid counts", () => {
+  assert.throws(() => deriveHierarchicalLocaleSampleWeights(["xx-XX"], [10], {}), /idioma base desconocido/u);
+  assert.throws(() => deriveHierarchicalLocaleSampleWeights(["en-US"], [0], { "en-US": ["en"] }), /inválidos/u);
 });

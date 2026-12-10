@@ -62,3 +62,5 @@ En el holdout de calibration había solo 8 positivos de memoria, 5 de causalidad
 ## Optimización del paso de aprendizaje (10-12-2026)
 
 La ejecución con minería 0,25 elevó el recall positivo macro a 33,04%, pero redujo exactitud y balanced accuracy. Para comprobar si la brecha procede de actualizaciones demasiado agresivas, el siguiente barrido mantiene fija la ponderación de clases (exponente 1,0), la fuerza de minería (0,25), semilla, número de épocas y ventana de 96 tokens, y compara learning rate 0,025 frente a 0,0125. La selección sigue siendo exclusivamente por calibration; el test no participa.
+
+La comparación 0,025 vs 0,0125 mostró el trade-off esperado: 0,0125 elevó exactitud a 74,86% y balanced accuracy macro a 52,24%, pero el recall positivo macro cayó a 24,55%; 0,025 obtuvo recall 33,04%, con exactitud 64,36% y balanced accuracy 50,58%. Se añade 0,01875 como punto intermedio en el siguiente barrido; el test sigue siendo solo diagnóstico, no criterio de selección.

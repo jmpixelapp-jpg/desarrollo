@@ -293,3 +293,298 @@ export function serializeNeuralSubwordLanguageModel(model) {
     outputBias: Array.from(model.outputBias)
   });
 }
+
+function transformerForward(model, context) {
+  const { embeddingSize: d, contextLength: t, hiddenSize: ff, vocabularySize: v } = model;
+  const x = new Float64Array(t * d);
+  const q = new Float64Array(d), k = new Float64Array(t * d), value = new Float64Array(t * d);
+  for (let p = 0; p < t; p += 1) {
+    const tokenOffset = context[p] * d;
+    for (let j = 0; j < d; j += 1) {
+      x[p * d + j] = model.embeddings[tokenOffset + j] + model.positionEmbeddings[p * d + j];
+    }
+  }
+  const qOffset = (t - 1) * d;
+  for (let out = 0; out < d; out += 1) {
+    let qSum = 0;
+    for (let input = 0; input < d; input += 1) {
+      qSum += x[qOffset + input] * model.queryWeights[input * d + out];
+    }
+    q[out] = qSum;
+  }
+  for (let p = 0; p < t; p += 1) {
+    for (let out = 0; out < d; out += 1) {
+      let kSum = 0, vSum = 0;
+      for (let input = 0; input < d; input += 1) {
+        const source = x[p * d + input];
+        kSum += source * model.keyWeights[input * d + out];
+        vSum += source * model.valueWeights[input * d + out];
+      }
+      k[p * d + out] = kSum;
+      value[p * d + out] = vSum;
+    }
+  }
+  const scores = new Float64Array(t);
+  const scale = 1 / Math.sqrt(d);
+  for (let p = 0; p < t; p += 1) {
+    let dot = 0;
+    for (let j = 0; j < d; j += 1) dot += q[j] * k[p * d + j];
+    scores[p] = dot * scale;
+  }
+  let maxScore = -Infinity;
+  for (const score of scores) maxScore = Math.max(maxScore, score);
+  const attention = new Float64Array(t);
+  let attentionTotal = 0;
+  for (let p = 0; p < t; p += 1) {
+    attention[p] = Math.exp(Math.max(-40, scores[p] - maxScore));
+    attentionTotal += attention[p];
+  }
+  for (let p = 0; p < t; p += 1) attention[p] /= attentionTotal;
+  const attended = new Float64Array(d);
+  for (let p = 0; p < t; p += 1) {
+    for (let j = 0; j < d; j += 1) attended[j] += attention[p] * value[p * d + j];
+  }
+  const residual = new Float64Array(d);
+  for (let j = 0; j < d; j += 1) residual[j] = x[qOffset + j] + attended[j];
+  const ffHidden = new Float64Array(ff);
+  for (let h = 0; h < ff; h += 1) {
+    let sum = model.feedForwardBias[h];
+    for (let j = 0; j < d; j += 1) sum += residual[j] * model.feedForwardIn[j * ff + h];
+    ffHidden[h] = Math.tanh(sum);
+  }
+  const ffOutput = new Float64Array(d);
+  for (let j = 0; j < d; j += 1) {
+    let sum = model.feedForwardOutBias[j];
+    for (let h = 0; h < ff; h += 1) sum += ffHidden[h] * model.feedForwardOut[h * d + j];
+    ffOutput[j] = sum;
+  }
+  const state = new Float64Array(d);
+  for (let j = 0; j < d; j += 1) state[j] = residual[j] + ffOutput[j];
+  const logits = new Float64Array(v);
+  for (let token = 0; token < v; token += 1) {
+    let sum = model.outputBias[token];
+    for (let j = 0; j < d; j += 1) sum += state[j] * model.outputWeights[token * d + j];
+    logits[token] = sum;
+  }
+  return { x, q, k, value, attention, attended, residual, ffHidden, ffOutput, state, probabilities: softmax(logits) };
+}
+function transformerTrainStep(model, sample, learningRate) {
+  const { context, target } = sample;
+  const cache = transformerForward(model, context);
+  const d = model.embeddingSize, t = model.contextLength, ff = model.hiddenSize, v = model.vocabularySize;
+  const dLogits = cache.probabilities;
+  const loss = -Math.log(Math.max(1e-12, dLogits[target]));
+  dLogits[target] -= 1;
+  const dState = new Float64Array(d);
+  const dOutputWeights = new Float64Array(model.outputWeights.length);
+  for (let token = 0; token < v; token += 1) {
+    for (let j = 0; j < d; j += 1) {
+      dOutputWeights[token * d + j] = dLogits[token] * cache.state[j];
+      dState[j] += model.outputWeights[token * d + j] * dLogits[token];
+    }
+  }
+  const dFeedForwardOut = new Float64Array(model.feedForwardOut.length);
+  const dFeedForwardOutBias = new Float64Array(d);
+  const dFeedForwardHidden = new Float64Array(ff);
+  const dResidual = new Float64Array(d);
+  for (let j = 0; j < d; j += 1) {
+    dFeedForwardOutBias[j] = dState[j];
+    dResidual[j] = dState[j];
+    for (let h = 0; h < ff; h += 1) {
+      dFeedForwardOut[h * d + j] = cache.ffHidden[h] * dState[j];
+      dFeedForwardHidden[h] += model.feedForwardOut[h * d + j] * dState[j];
+    }
+  }
+  const dFeedForwardIn = new Float64Array(model.feedForwardIn.length);
+  const dFeedForwardBias = new Float64Array(ff);
+  for (let h = 0; h < ff; h += 1) {
+    const dz = dFeedForwardHidden[h] * (1 - cache.ffHidden[h] ** 2);
+    dFeedForwardBias[h] = dz;
+    for (let j = 0; j < d; j += 1) {
+      dFeedForwardIn[j * ff + h] = cache.residual[j] * dz;
+      dResidual[j] += model.feedForwardIn[j * ff + h] * dz;
+    }
+  }
+  const dAttention = new Float64Array(d);
+  const dAttentionWeights = new Float64Array(t);
+  for (let p = 0; p < t; p += 1) {
+    for (let j = 0; j < d; j += 1) dAttentionWeights[p] += dResidual[j] * cache.value[p * d + j];
+  }
+  let weightedAttentionGradient = 0;
+  for (let p = 0; p < t; p += 1) weightedAttentionGradient += cache.attention[p] * dAttentionWeights[p];
+  const dScores = new Float64Array(t);
+  for (let p = 0; p < t; p += 1) dScores[p] = cache.attention[p] * (dAttentionWeights[p] - weightedAttentionGradient);
+  const dQuery = new Float64Array(d);
+  const dKey = new Float64Array(t * d);
+  const dValue = new Float64Array(t * d);
+  const scale = 1 / Math.sqrt(d);
+  for (let p = 0; p < t; p += 1) {
+    for (let j = 0; j < d; j += 1) {
+      dQuery[j] += dScores[p] * cache.k[p * d + j] * scale;
+      dKey[p * d + j] = dScores[p] * cache.q[j] * scale;
+      dValue[p * d + j] = cache.attention[p] * dResidual[j];
+    }
+  }
+  const dQueryWeights = new Float64Array(model.queryWeights.length);
+  const dKeyWeights = new Float64Array(model.keyWeights.length);
+  const dValueWeights = new Float64Array(model.valueWeights.length);
+  const dX = new Float64Array(t * d);
+  const lastOffset = (t - 1) * d;
+  for (let j = 0; j < d; j += 1) dX[lastOffset + j] += dResidual[j];
+  for (let input = 0; input < d; input += 1) {
+    for (let output = 0; output < d; output += 1) {
+      dQueryWeights[input * d + output] = cache.x[lastOffset + input] * dQuery[output];
+      dX[lastOffset + input] += model.queryWeights[input * d + output] * dQuery[output];
+    }
+  }
+  for (let p = 0; p < t; p += 1) {
+    for (let input = 0; input < d; input += 1) {
+      for (let output = 0; output < d; output += 1) {
+        dKeyWeights[input * d + output] += cache.x[p * d + input] * dKey[p * d + output];
+        dValueWeights[input * d + output] += cache.x[p * d + input] * dValue[p * d + output];
+        dX[p * d + input] += model.keyWeights[input * d + output] * dKey[p * d + output] +
+          model.valueWeights[input * d + output] * dValue[p * d + output];
+      }
+    }
+  }
+  for (let p = 0; p < t; p += 1) {
+    const tokenOffset = context[p] * d;
+    for (let j = 0; j < d; j += 1) {
+      model.embeddings[tokenOffset + j] -= learningRate * dX[p * d + j];
+      model.positionEmbeddings[p * d + j] -= learningRate * dX[p * d + j];
+    }
+  }
+  for (let i = 0; i < model.outputWeights.length; i += 1) model.outputWeights[i] -= learningRate * dOutputWeights[i];
+  for (let i = 0; i < model.outputBias.length; i += 1) model.outputBias[i] -= learningRate * dLogits[i];
+  for (let i = 0; i < model.feedForwardOut.length; i += 1) model.feedForwardOut[i] -= learningRate * dFeedForwardOut[i];
+  for (let i = 0; i < d; i += 1) model.feedForwardOutBias[i] -= learningRate * dFeedForwardOutBias[i];
+  for (let i = 0; i < model.feedForwardIn.length; i += 1) model.feedForwardIn[i] -= learningRate * dFeedForwardIn[i];
+  for (let i = 0; i < ff; i += 1) model.feedForwardBias[i] -= learningRate * dFeedForwardBias[i];
+  for (let i = 0; i < model.queryWeights.length; i += 1) model.queryWeights[i] -= learningRate * dQueryWeights[i];
+  for (let i = 0; i < model.keyWeights.length; i += 1) model.keyWeights[i] -= learningRate * dKeyWeights[i];
+  for (let i = 0; i < model.valueWeights.length; i += 1) model.valueWeights[i] -= learningRate * dValueWeights[i];
+  return loss;
+}
+export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, options = {}) {
+  assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback", "Tokenizador BPE DATA-30 inválido.");
+  assert(Array.isArray(trainingDocuments) && trainingDocuments.length > 0 &&
+    trainingDocuments.every(item => item.split === "train" && typeof item.text === "string" &&
+      typeof item.language === "string" && typeof item.variant === "string"),
+  "El Transformer solo admite documentos train con idioma y variante.");
+  const config = {
+    embeddingSize: options.embeddingSize ?? 8, hiddenSize: options.hiddenSize ?? 16,
+    contextLength: options.contextLength ?? 4, epochs: options.epochs ?? 1,
+    learningRate: options.learningRate ?? 0.015, maxSamples: options.maxSamples ?? 3000,
+    perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
+    seed: options.seed ?? 30121027
+  };
+  assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
+  assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
+  assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 8, "contextLength inválido.");
+  assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 4, "epochs inválidos.");
+  const samples = makeSamples(encodeDocuments(tokenizer, trainingDocuments), config.contextLength,
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit);
+  assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
+  const random = randomGenerator(config.seed);
+  const d = config.embeddingSize, v = tokenizer.vocabulary.length;
+  const model = {
+    format: "data30-neural-subword-transformer",
+    version: "0.1.0-experimental",
+    architecture: "one-block-one-head-causal-self-attention-residual-tanh-feedforward-bpe-autoregressive",
+    tokenizerVersion: tokenizer.version, vocabularySize: v, contextLength: config.contextLength,
+    embeddingSize: d, hiddenSize: config.hiddenSize,
+    embeddings: matrix(v, d, random, 0.08),
+    positionEmbeddings: matrix(config.contextLength, d, random, 0.02),
+    queryWeights: matrix(d, d, random, 1 / Math.sqrt(d)),
+    keyWeights: matrix(d, d, random, 1 / Math.sqrt(d)),
+    valueWeights: matrix(d, d, random, 1 / Math.sqrt(d)),
+    feedForwardIn: matrix(d, config.hiddenSize, random, 1 / Math.sqrt(d)),
+    feedForwardBias: new Float64Array(config.hiddenSize),
+    feedForwardOut: matrix(config.hiddenSize, d, random, 1 / Math.sqrt(config.hiddenSize)),
+    feedForwardOutBias: new Float64Array(d),
+    outputWeights: matrix(v, d, random, 0.04),
+    outputBias: new Float64Array(v),
+    config, training: { documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs, lossByEpoch: [] }
+  };
+  for (let epoch = 0; epoch < config.epochs; epoch += 1) {
+    const order = samples.map((_, index) => index);
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    let loss = 0;
+    for (const index of order) loss += transformerTrainStep(model, samples[index], config.learningRate);
+    model.training.lossByEpoch.push(loss / samples.length);
+  }
+  model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
+  model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
+  model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-transformer-v1";
+  return model;
+}
+export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, options = {}) {
+  assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
+    "Transformer o versión de tokenizador incompatible.");
+  const samples = samplesForDocuments(tokenizer, model, documents, options);
+  let loss = 0, correct = 0;
+  for (const sample of samples) {
+    const probabilities = transformerForward(model, sample.context).probabilities;
+    let best = 0;
+    for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
+    if (best === sample.target) correct += 1;
+    loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+  }
+  const crossEntropy = samples.length ? loss / samples.length : 0;
+  return { samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets: 0 };
+}
+export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documents, keyFor, options = {}) {
+  const groups = new Map();
+  for (const document of documents) {
+    const key = keyFor(document);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(document);
+  }
+  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, rows]) =>
+    [key, evaluateNeuralSubwordTransformer(tokenizer, model, rows, {
+      ...options, maxSamples: options.maxSamplesPerGroup ?? 128
+    })]));
+}
+export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, options = {}) {
+  assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
+    "Transformer o tokenizador incompatible.");
+  const maxTokens = options.maxTokens ?? 48, temperature = options.temperature ?? 0.85;
+  const encoded = encodeMultilingualSubwordText(tokenizer, prompt, { addSpecialTokens: false });
+  let context = Array.from({ length: model.contextLength }, (_, i) =>
+    encoded[encoded.length - model.contextLength + i] ?? BOS);
+  const random = randomGenerator(options.seed ?? 30121027);
+  const generated = [];
+  for (let step = 0; step < maxTokens; step += 1) {
+    const probabilities = transformerForward(model, context).probabilities;
+    const scaled = new Float64Array(probabilities.length);
+    let total = 0;
+    for (let i = 0; i < probabilities.length; i += 1) {
+      scaled[i] = i === BOS || i === 1 ? 0 : Math.pow(probabilities[i], 1 / temperature);
+      total += scaled[i];
+    }
+    assert(total > 0 && Number.isFinite(total), "Distribución del Transformer inválida.");
+    let sample = random() * total, selected = EOS;
+    for (let i = 0; i < scaled.length; i += 1) {
+      sample -= scaled[i];
+      if (sample <= 0) { selected = i; break; }
+    }
+    if (selected === EOS) break;
+    generated.push(selected);
+    context = [...context.slice(1), selected];
+  }
+  return prompt + decodeMultilingualSubwordTokens(tokenizer, generated);
+}
+export function serializeNeuralSubwordTransformer(model) {
+  assert(model?.format === "data30-neural-subword-transformer", "Checkpoint Transformer inválido.");
+  const typed = ["embeddings", "positionEmbeddings", "queryWeights", "keyWeights", "valueWeights",
+    "feedForwardIn", "feedForwardBias", "feedForwardOut", "feedForwardOutBias", "outputWeights", "outputBias"];
+  return JSON.stringify(Object.fromEntries(Object.entries(model).map(([key, value]) =>
+    [key, typed.includes(key) ? Array.from(value) : value])));
+}

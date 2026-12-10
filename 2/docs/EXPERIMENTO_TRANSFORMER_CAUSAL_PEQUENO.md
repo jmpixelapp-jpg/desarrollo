@@ -22,7 +22,7 @@ Registrar por idioma y variante: entropía cruzada, perplejidad, precisión de s
 
 - El modelo de referencia permanece intacto.
 - No evaluar con datos de entrenamiento ni seleccionar usando el conjunto de prueba.
-- No interpretar métricas de siguiente carácter como prueba de comprensión semántica.
+- No interpretar métricas de siguiente token como prueba de comprensión semántica.
 - Los datos externos requieren recibo de licencia, procedencia, versión, hash e integridad antes de entrar en entrenamiento.
 - El prototipo es CPU/local y no requiere secretos ni servicios externos.
 - La serialización de checkpoints debe mantenerse fuera del repositorio público si contiene pesos entrenados sobre corpus de uso restringido.
@@ -33,7 +33,7 @@ La versión 0.2.0 usa ahora el tokenizador BPE multilingüe ya existente, con 25
 
 El entrenador `scripts/train-neural-character-language-model.mjs` entrena el candidato experimental con **los mismos documentos train-only** que recibe el modelo autoregresivo, reutiliza el mismo tokenizador BPE ya entrenado y evalúa por separado en calibración y test. Si Tatoeba o Wikisource se admiten pero no aportan muestras efectivas a los gradientes, el proceso falla. El informe y el checkpoint se escriben únicamente en el directorio privado de artefactos.
 
-El informe separa las métricas por 30 idiomas y 97 variantes. La entropía/perplejidad BPE por token no es directamente comparable con la pérdida por carácter del modelo de referencia; no se declara ganador sin normalizar ambas por puntos de código Unicode o comparar modelos con la misma tokenización y particiones.
+El informe separa las métricas por 30 idiomas y 97 variantes. La entropía/perplejidad BPE por token no es directamente comparable con la pérdida por carácter del modelo de referencia. Se añade NLL estimada por punto de código Unicode: cada pérdida de token muestreado se pondera por la fracción de secuencia representada y se divide por los puntos de código del documento. Es una estimación estratificada cuando el límite por documento no cubre todos los tokens; la comparación conserva la macro de 97 variantes y debe acompañarse de la peor decila. No se selecciona usando el conjunto de test.
 
 ## Primera ejecución reproducible — DATA-77 smoke (2026-12-10)
 
@@ -71,7 +71,7 @@ El entrenador ya integra el candidato Transformer y recibe las mismas particione
 
 1. Repetir el entrenamiento con Tatoeba CC0 y Wikisource train-only en el workflow de adquisición externa.
 2. Verificar en el recibo que ambas fuentes aportan muestras a los gradientes del Transformer.
-3. Añadir normalización de pérdida por punto de código Unicode para comparaciones justas entre tokenizadores.
+3. Contrastar la NLL estimada por punto de código con una pasada exhaustiva o un presupuesto emparejado; mantener la comparación como diagnóstico, no como selección basada en test.
 4. Evaluar macro métricas y peor decila por idioma/variante; no promover el modelo si empeora los mínimos.
 5. Solo después experimentar con normalización y feed-forward, conservando este candidato y la referencia como baselines.
 

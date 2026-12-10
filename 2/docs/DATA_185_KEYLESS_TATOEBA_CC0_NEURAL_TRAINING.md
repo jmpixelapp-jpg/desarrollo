@@ -103,3 +103,8 @@ La evidencia de este pipeline debe mostrar por separado: documentos CC0 Tatoeba,
 ## Resultado de validación de código
 
 CI completó correctamente el smoke training del modelo autoregresivo DATA-77 y su verificación de 30 idiomas/97 tags. La suite de carpeta 2 identificó y permitió corregir un recibo de fixture desbalanceado en una prueba negativa de Tatoeba; el validador se mantuvo estricto. Las pruebas añadidas para la validación de obras Wikisource están pendientes de la siguiente ejecución integral. El entrenamiento externo con una descarga nueva Tatoeba+Wikisource todavía debe ejecutarse en un runner con acceso a Internet; esta sesión no declara que los textos nuevos ya hayan sido descargados ni entrenados.
+
+
+### Corrección de regresión Wikisource en fixture
+
+La suite de Área 2 detectó que la prueba positiva asignaba el mismo texto a dos páginas del mismo idioma base (una etiquetada `en` y otra `en-US`). El validador bloqueó correctamente ese duplicado intralingüístico antes de validar la variante. Se corrigió el fixture usando texto distinto para la edición regional; no se modificó la regla anti-duplicados ni se rebajó la revisión regional exacta. Commit: `5e60d2f7204b7ffbe4c0ebc6c9a65037e6eb22d1`. Resultado pendiente de la siguiente CI.

@@ -504,73 +504,151 @@ const transformerContext8TrainingEvidence = {
   selectedForProduction: false
 };
 
-const transformerMacroCalibrationByLanguage = subwordMacro(transformerCalibrationByLanguage);
-const transformerMacroCalibrationByVariant = subwordMacro(transformerCalibrationByVariant);
 const subwordMlpMacroCalibrationByLanguage = subwordMacro(subwordCalibrationByLanguage);
 const subwordMlpMacroCalibrationByVariant = subwordMacro(subwordCalibrationByVariant);
-const transformerVariantDeltas = Object.entries(transformerCalibrationByVariant).map(([variant, metric]) =>
-  metric.crossEntropy - subwordCalibrationByVariant[variant].crossEntropy);
-const transformerRegressions = transformerVariantDeltas.filter(delta => delta > 0.02);
-const transformerWorstCount = Math.max(1, Math.ceil(transformerVariantDeltas.length * 0.1));
-const transformerWorstDecile = Object.values(transformerCalibrationByVariant)
-  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, transformerWorstCount)
-  .reduce((sum, value) => sum + value, 0) / transformerWorstCount;
-const mlpWorstDecile = Object.values(subwordCalibrationByVariant)
-  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, transformerWorstCount)
-  .reduce((sum, value) => sum + value, 0) / transformerWorstCount;
-const transformerRegressionRate = transformerRegressions.length / Math.max(1, transformerVariantDeltas.length);
-const transformerMaxRegression = Math.max(0, ...transformerVariantDeltas);
-const transformerRobustEligible = transformerRegressionRate <= 0.2 &&
-  transformerMaxRegression <= 0.25 && transformerWorstDecile <= mlpWorstDecile + 0.1;
-const mlpCalibrationScore = (subwordMlpMacroCalibrationByLanguage.meanCrossEntropy +
-  subwordMlpMacroCalibrationByVariant.meanCrossEntropy) / 2;
-const transformerCalibrationScore = (transformerMacroCalibrationByLanguage.meanCrossEntropy +
-  transformerMacroCalibrationByVariant.meanCrossEntropy) / 2;
-const selectedBpeCandidateId = transformerRobustEligible && transformerCalibrationScore < mlpCalibrationScore
-  ? "bpe-transformer" : "bpe-mlp";
+const transformerMacroCalibrationByLanguage = subwordMacro(transformerCalibrationByLanguage);
+const transformerMacroCalibrationByVariant = subwordMacro(transformerCalibrationByVariant);
+const subwordMlpContext8MacroCalibrationByLanguage = subwordMacro(subwordContext8Evaluation.calibrationByLanguage);
+const subwordMlpContext8MacroCalibrationByVariant = subwordMacro(subwordContext8Evaluation.calibrationByVariant);
+const transformerContext8MacroCalibrationByLanguage = subwordMacro(transformerContext8Evaluation.calibrationByLanguage);
+const transformerContext8MacroCalibrationByVariant = subwordMacro(transformerContext8Evaluation.calibrationByVariant);
+
+const candidateDefinitions = [
+  {
+    candidateId: "bpe-mlp-context4", kind: "mlp", contextLength: 4,
+    model: subwordModel, calibrationByLanguage: subwordCalibrationByLanguage,
+    calibrationByVariant: subwordCalibrationByVariant
+  },
+  {
+    candidateId: "bpe-transformer-context4", kind: "transformer", contextLength: 4,
+    model: transformerModel, calibrationByLanguage: transformerCalibrationByLanguage,
+    calibrationByVariant: transformerCalibrationByVariant
+  },
+  {
+    candidateId: "bpe-mlp-context8", kind: "mlp", contextLength: 8,
+    model: subwordContext8Model,
+    calibrationByLanguage: subwordContext8Evaluation.calibrationByLanguage,
+    calibrationByVariant: subwordContext8Evaluation.calibrationByVariant
+  },
+  {
+    candidateId: "bpe-transformer-context8", kind: "transformer", contextLength: 8,
+    model: transformerContext8Model,
+    calibrationByLanguage: transformerContext8Evaluation.calibrationByLanguage,
+    calibrationByVariant: transformerContext8Evaluation.calibrationByVariant
+  }
+];
+const baselineCandidate = candidateDefinitions[0];
+const baselineVariantLoss = baselineCandidate.calibrationByVariant;
+const baselineWorstCount = Math.max(1, Math.ceil(Object.keys(baselineVariantLoss).length * 0.1));
+const baselineWorstDecile = Object.values(baselineVariantLoss)
+  .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, baselineWorstCount)
+  .reduce((sum, value) => sum + value, 0) / baselineWorstCount;
+const candidateResults = candidateDefinitions.map(candidate => {
+  const languageMacro = subwordMacro(candidate.calibrationByLanguage);
+  const variantMacro = subwordMacro(candidate.calibrationByVariant);
+  const deltas = Object.entries(candidate.calibrationByVariant).map(([variant, metric]) =>
+    metric.crossEntropy - baselineVariantLoss[variant].crossEntropy);
+  const regressions = deltas.filter(delta => delta > 0.02);
+  const worstDecile = Object.values(candidate.calibrationByVariant)
+    .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, baselineWorstCount)
+    .reduce((sum, value) => sum + value, 0) / baselineWorstCount;
+  const regressionRate = regressions.length / Math.max(1, deltas.length);
+  const maxRegression = Math.max(0, ...deltas);
+  const robustEligible = candidate.candidateId === baselineCandidate.candidateId ||
+    (regressionRate <= 0.2 && maxRegression <= 0.25 && worstDecile <= baselineWorstDecile + 0.1);
+  return {
+    candidateId: candidate.candidateId,
+    kind: candidate.kind,
+    contextLength: candidate.contextLength,
+    calibrationScore: (languageMacro.meanCrossEntropy + variantMacro.meanCrossEntropy) / 2,
+    macroByLanguage: languageMacro,
+    macroByVariant: variantMacro,
+    variantRegressionCountVsBaseline: regressions.length,
+    variantRegressionRateVsBaseline: regressionRate,
+    maxVariantRegressionVsBaseline: maxRegression,
+    worstDecileCrossEntropy: worstDecile,
+    baselineWorstDecileCrossEntropy: baselineWorstDecile,
+    robustEligible
+  };
+});
+const commonSampleModels = candidateDefinitions.map(item => item.model);
+const referenceSamples = commonSampleModels[0].training;
+const sameSampleBudgetVerified = commonSampleModels.every(model =>
+  model.training.samples === referenceSamples.samples &&
+  JSON.stringify(model.training.samplesBySource) === JSON.stringify(referenceSamples.samplesBySource) &&
+  JSON.stringify(model.training.samplesByLocale) === JSON.stringify(referenceSamples.samplesByLocale) &&
+  JSON.stringify(model.training.samplesByLocaleAndSource) === JSON.stringify(referenceSamples.samplesByLocaleAndSource)
+);
+const completeLocaleTrainingCoverage = commonSampleModels.every(model =>
+  Object.keys(model.training.samplesByLocale).length === 97 &&
+  Object.values(model.training.samplesByLocale).every(count => count > 0) &&
+  model.training.languages.length === 30 &&
+  model.training.variants.length === 97
+);
+const selectedCandidateResult = candidateResults
+  .filter(item => item.robustEligible)
+  .sort((left, right) =>
+    left.calibrationScore - right.calibrationScore ||
+    left.macroByLanguage.meanUnknownTargetRate - right.macroByLanguage.meanUnknownTargetRate ||
+    right.macroByLanguage.meanNextTokenAccuracy - left.macroByLanguage.meanNextTokenAccuracy ||
+    left.candidateId.localeCompare(right.candidateId)
+  )[0];
+if (!selectedCandidateResult) throw new Error("No hay un candidato BPE que supere el gate robusto.");
+const selectedBpeCandidateId = selectedCandidateResult.candidateId;
 const subwordCandidateSelection = {
-  objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 variants, with a per-variant regression gate against BPE-MLP; held-out test is never used for selection",
-  commonTrainingSamples: subwordModel.training.samples,
-  commonSourceSamples: subwordModel.training.samplesBySource,
-  commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
-  sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
-    JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
-    JSON.stringify(subwordModel.training.samplesByLocale) === JSON.stringify(transformerModel.training.samplesByLocale) &&
-    JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
-  completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
-    Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
-    Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
-    Object.values(transformerModel.training.samplesByLocale).every(count => count > 0),
+  objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 exact variants among BPE-MLP/Transformer candidates at context lengths 4 and 8; candidate must pass a per-variant regression gate against BPE-MLP context 4; held-out test is never used for selection",
+  commonTrainingSamples: referenceSamples.samples,
+  commonSourceSamples: referenceSamples.samplesBySource,
+  commonLocaleSourceSamples: referenceSamples.samplesByLocaleAndSource,
+  sameSampleBudgetVerified,
+  completeLocaleTrainingCoverage,
+  gates: {
+    maxAllowedVariantRegressionRate: 0.2,
+    maxAllowedSingleVariantRegression: 0.25,
+    maxAllowedWorstDecileRegression: 0.1
+  },
   bpeMlp: {
-    calibrationScore: mlpCalibrationScore,
+    candidateId: "bpe-mlp-context4",
+    calibrationScore: candidateResults.find(item => item.candidateId === "bpe-mlp-context4").calibrationScore,
     macroByLanguage: subwordMlpMacroCalibrationByLanguage,
     macroByVariant: subwordMlpMacroCalibrationByVariant
   },
   transformer: {
-    calibrationScore: transformerCalibrationScore,
+    candidateId: "bpe-transformer-context4",
+    calibrationScore: candidateResults.find(item => item.candidateId === "bpe-transformer-context4").calibrationScore,
     macroByLanguage: transformerMacroCalibrationByLanguage,
-    macroByVariant: transformerMacroCalibrationByVariant,
-    variantRegressionCount: transformerRegressions.length,
-    variantRegressionRate: transformerRegressionRate,
-    maxVariantRegression: transformerMaxRegression,
-    worstDecileCrossEntropy: transformerWorstDecile,
-    baselineWorstDecileCrossEntropy: mlpWorstDecile,
-    robustEligible: transformerRobustEligible
+    macroByVariant: transformerMacroCalibrationByVariant
   },
+  bpeMlpContext8: {
+    candidateId: "bpe-mlp-context8",
+    calibrationScore: candidateResults.find(item => item.candidateId === "bpe-mlp-context8").calibrationScore,
+    macroByLanguage: subwordMlpContext8MacroCalibrationByLanguage,
+    macroByVariant: subwordMlpContext8MacroCalibrationByVariant
+  },
+  transformerContext8: {
+    candidateId: "bpe-transformer-context8",
+    calibrationScore: candidateResults.find(item => item.candidateId === "bpe-transformer-context8").calibrationScore,
+    macroByLanguage: transformerContext8MacroCalibrationByLanguage,
+    macroByVariant: transformerContext8MacroCalibrationByVariant
+  },
+  candidates: candidateResults,
   selectedCandidateId: selectedBpeCandidateId,
+  selectedCandidateCalibrationScore: selectedCandidateResult.calibrationScore,
   selectedForProduction: false
 };
-if (!subwordCandidateSelection.sameSampleBudgetVerified ||
-    !subwordCandidateSelection.completeLocaleTrainingCoverage ||
-    Object.keys(subwordCalibrationByLanguage).length !== 30 ||
-    Object.keys(subwordCalibrationByVariant).length !== 97 ||
-    Object.keys(transformerCalibrationByLanguage).length !== 30 ||
-    Object.keys(transformerCalibrationByVariant).length !== 97) {
-  throw new Error("La comparación BPE-MLP/Transformer requiere muestras comunes y calibración completa en 30 idiomas y 97 variantes.");
+if (!sameSampleBudgetVerified || !completeLocaleTrainingCoverage ||
+    candidateResults.some(item =>
+      !Number.isFinite(item.calibrationScore) ||
+      !Number.isFinite(item.variantRegressionRateVsBaseline) ||
+      candidateDefinitions.find(candidate => candidate.candidateId === item.candidateId)?.calibrationByLanguage &&
+        Object.keys(candidateDefinitions.find(candidate => candidate.candidateId === item.candidateId).calibrationByLanguage).length !== 30
+    )) {
+  throw new Error("La comparación 4/8 de BPE-MLP y Transformer requiere muestras comunes y cobertura de calibración 30/97.");
 }
-const selectedBpeCheckpoint = selectedBpeCandidateId === "bpe-transformer"
-  ? serializeNeuralSubwordTransformer(transformerModel)
-  : serializeNeuralSubwordLanguageModel(subwordModel);
+const selectedCandidateModel = candidateDefinitions.find(item => item.candidateId === selectedBpeCandidateId);
+const selectedBpeCheckpoint = selectedCandidateModel.kind === "transformer"
+  ? serializeNeuralSubwordTransformer(selectedCandidateModel.model)
+  : serializeNeuralSubwordLanguageModel(selectedCandidateModel.model);
 
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();

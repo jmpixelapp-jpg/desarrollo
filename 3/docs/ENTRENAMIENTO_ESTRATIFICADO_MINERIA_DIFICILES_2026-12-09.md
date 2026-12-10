@@ -37,6 +37,8 @@ Dos ejecuciones completadas con los mismos 1.940 documentos, 3.686 ejemplos trai
 
 El candidato inicial empeoró ambas métricas; por tanto, el equilibrado y la minería por sí solos **no demostraron mejora**. La ejecución candidata también reveló un error de signo exclusivamente en el acumulador informativo de `trainingLoss` (la fórmula de gradiente no dependía de ese acumulador); se corrigió y se añadió una aserción de pérdida no negativa.
 
+Una tercera ejecución con selección F2-first y la tasa de minería explícita `0.5` obtuvo recall positivo macro **0.2348**, precisión positiva macro **0.1786** y F2 positivo macro **0.1643**. Frente al baseline, la precisión sube, pero recall y F2 siguen por debajo; por tanto, tampoco se acepta como mejora. La suite completa de COMPRENSIÓN-30 y typecheck/build de Área 3 sí pasan en ese commit.
+
 La comparación justifica cambiar la selección de hiperparámetros a F2 positivo primero. La ejecución final de ese cambio sigue pendiente y deberá compararse con el baseline usando exactamente el mismo split. Las métricas anteriores son concordancia con weak labels, no gold humano.
 
 ## Selección de checkpoints orientada a recuperar positivos
@@ -44,6 +46,15 @@ La comparación justifica cambiar la selección de hiperparámetros a F2 positiv
 La evaluación diagnóstica DATA-77 mostró que el criterio anterior priorizaba el F1 balanceado antes que el F2 positivo. En un escenario donde las etiquetas positivas son escasas y la red tiene poca separación, ese orden puede seleccionar un checkpoint que predice casi todo como negativo. Se invierte el orden de selección: F2 positivo macro y recall positivo macro son primarios; F1 balanceado y exactitud balanceada son salvaguardas secundarias. La calibración conserva sus límites de precisión positiva ajustada por prevalencia y recall negativo mínimo del 50 %, de modo que no se autoriza una predicción indiscriminada de positivos.
 
 Esta modificación cambia la selección de candidato, no las etiquetas ni los umbrales de evaluación. Debe volver a entrenarse y evaluarse con el mismo split por obra antes de declarar cualquier mejora.
+
+## Siguiente experimento: ablación controlada de muestreo/minería
+
+Se añade una tercera configuración de entrenamiento para comparar, con los mismos pesos por clase y semilla:
+- estratificado + minería 0.5;
+- estratificado + minería 0.0;
+- barajado global + minería 0.0 (control comparable al régimen anterior).
+
+Los tres candidatos reciben dos épocas y el mismo presupuesto de contexto; la calibración selecciona por F2 positivo macro y el test queda fuera de la selección. Este experimento separa el efecto de la minería difícil del efecto del orden estratificado. No se dará por buena la nueva estrategia si no recupera al menos el F2/recall del baseline sin degradar precisión y balanced accuracy de forma inaceptable.
 
 ## Corrección de continuidad de memoria entre capítulos
 

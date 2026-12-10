@@ -370,7 +370,7 @@ const report={
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro positive-class F2 and positive recall first; macro balanced F1 and balanced accuracy are safeguards against positive overprediction; macro F1, macro-task accuracy and micro accuracy are tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   hardExampleMining:{strength:model.training.hardExampleMiningStrength,meanWeight:model.training.meanHardExampleWeight,upweightRate:model.training.hardExampleUpweightRate,scope:"training updates only; confidence corrected for class prior"},
   selectedCalibrationScore:selected.calibrationScore,

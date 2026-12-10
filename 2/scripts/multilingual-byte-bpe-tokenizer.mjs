@@ -106,8 +106,12 @@ export function trainMultilingualByteBpeTokenizer(documents, options = {}) {
     config.maxBytesPerDocument <= config.maxBytesPerLocale, "maxBytesPerDocument fuera de rango.");
 
   const selected = selectBalancedDocuments(documents, config);
-  let sequences = selected.sequences.map(bytes => Array.from(bytes, value =>
-    value.toString(16).padStart(2, "0")));
+  const characterTokens = new Set();
+  let sequences = selected.sequences.map(bytes => Array.from(decoder.decode(bytes), character => {
+    const token = Array.from(encoder.encode(character), value => value.toString(16).padStart(2, "0")).join("");
+    characterTokens.add(token);
+    return token;
+  }));
   const merges = [];
   for (let step = 0; step < config.maxMerges; step += 1) {
     const counts = countPairs(sequences);
@@ -128,15 +132,17 @@ export function trainMultilingualByteBpeTokenizer(documents, options = {}) {
     sequences = sequences.map(sequence => mergePair(sequence, left, right, merged));
   }
 
-  const vocabulary = [...new Set([...BYTE_VOCABULARY, ...merges.map(item => item.token)])];
-  const ids = new Map(vocabulary.map((token, index) => [token, index]));
+  const sortedCharacterTokens = [...characterTokens].sort();
+  const vocabulary = [...new Set([...BYTE_VOCABULARY, ...sortedCharacterTokens, ...merges.map(item => item.token)])];
   return {
     schemaVersion: "1.0.0",
     tokenizerId: "DATA30-MULTILINGUAL-BYTE-BPE",
-    algorithm: "byte-level-bpe",
-    normalization: "Unicode NFC; UTF-8 byte fallback",
+    algorithm: "unicode-character-initialization-with-byte-fallback-and-bpe-merges",
+    normalization: "Unicode NFC; trained code-point tokens; UTF-8 byte fallback for unseen code points",
     byteFallback: true,
     baseByteTokenCount: 256,
+    baseCharacterTokenCount: sortedCharacterTokens.length,
+    characterTokens: sortedCharacterTokens,
     merges,
     vocabulary,
     vocabularySize: vocabulary.length,
@@ -157,21 +163,38 @@ export function trainMultilingualByteBpeTokenizer(documents, options = {}) {
   };
 }
 
-export function encodeMultilingualByteBpe(text, tokenizer) {
+function tokenizeToStrings(text, tokenizer) {
   invariant(tokenizer?.tokenizerId === "DATA30-MULTILINGUAL-BYTE-BPE" &&
-    tokenizer.byteFallback === true && Array.isArray(tokenizer.merges) && Array.isArray(tokenizer.vocabulary),
+    tokenizer.byteFallback === true && Array.isArray(tokenizer.merges) &&
+    Array.isArray(tokenizer.vocabulary) && Array.isArray(tokenizer.characterTokens),
     "tokenizer byte-BPE inválido.");
   const normalized = normalizeText(text);
-  let sequence = Array.from(encoder.encode(normalized), value => value.toString(16).padStart(2, "0"));
+  const characterTokens = new Set(tokenizer.characterTokens);
+  let byteFallbackCodePoints = 0;
+  let sequence = [];
+  for (const character of Array.from(normalized)) {
+    const bytes = encoder.encode(character);
+    const characterToken = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    if (characterTokens.has(characterToken)) {
+      sequence.push(characterToken);
+    } else {
+      byteFallbackCodePoints += 1;
+      for (const value of bytes) sequence.push(value.toString(16).padStart(2, "0"));
+    }
+  }
   for (const merge of tokenizer.merges) sequence = mergePair(sequence, merge.left, merge.right, merge.token);
+  return { tokens: sequence, byteFallbackCodePoints, codePoints: Array.from(normalized).length };
+}
+
+export function encodeMultilingualByteBpe(text, tokenizer) {
+  const encoded = tokenizeToStrings(text, tokenizer);
   const ids = new Map(tokenizer.vocabulary.map((token, index) => [token, index]));
-  return sequence.map(token => {
+  return encoded.tokens.map(token => {
     const id = ids.get(token);
     invariant(id !== undefined, "token fuera del vocabulario sin respaldo de bytes.");
     return id;
   });
 }
-
 export function decodeMultilingualByteBpe(tokenIds, tokenizer) {
   invariant(tokenizer?.tokenizerId === "DATA30-MULTILINGUAL-BYTE-BPE" &&
     Array.isArray(tokenizer.vocabulary) && Array.isArray(tokenIds), "entrada de decodificación byte-BPE inválida.");
@@ -194,15 +217,16 @@ export function evaluateMultilingualByteBpeCoverage(tokenizer, documents) {
       typeof document.language === "string" && typeof document.variant === "string",
       "documento de evaluación inválido.");
     const locale = document.language + "/" + document.variant;
-    const encoded = encodeMultilingualByteBpe(document.text, tokenizer);
+    const encoded = tokenizeToStrings(document.text, tokenizer);
     const byteLength = encoder.encode(normalizeText(document.text)).length;
-    const byteFallbackTokens = encoded.filter(id => tokenizer.vocabulary[id].length === 2).length;
-    const state = groups.get(locale) ?? { documents: 0, utf8Bytes: 0, codePoints: 0, tokens: 0, byteFallbackTokens: 0 };
+    const state = groups.get(locale) ?? {
+      documents: 0, utf8Bytes: 0, codePoints: 0, tokens: 0, byteFallbackCodePoints: 0
+    };
     state.documents += 1;
     state.utf8Bytes += byteLength;
-    state.codePoints += Array.from(normalizeText(document.text)).length;
-    state.tokens += encoded.length;
-    state.byteFallbackTokens += byteFallbackTokens;
+    state.codePoints += encoded.codePoints;
+    state.tokens += encoded.tokens.length;
+    state.byteFallbackCodePoints += encoded.byteFallbackCodePoints;
     groups.set(locale, state);
   }
   return Object.fromEntries([...groups].sort(([a], [b]) => a.localeCompare(b)).map(([locale, state]) => [
@@ -210,7 +234,7 @@ export function evaluateMultilingualByteBpeCoverage(tokenizer, documents) {
       ...state,
       bytesPerToken: state.tokens ? state.utf8Bytes / state.tokens : 0,
       tokensPerCodePoint: state.codePoints ? state.tokens / state.codePoints : 0,
-      byteFallbackRate: state.tokens ? state.byteFallbackTokens / state.tokens : 0
+      byteFallbackRate: state.codePoints ? state.byteFallbackCodePoints / state.codePoints : 0
     }
   ]));
 }

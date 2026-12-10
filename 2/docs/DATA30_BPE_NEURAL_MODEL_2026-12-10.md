@@ -261,3 +261,17 @@ La ejecución [48464180880](https://github.com/jmpixelapp-jpg/desarrollo/actions
 - pruebas reales de integración entre carpeta 2 y carpeta 3.
 
 La ejecución de smoke [48464181057](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464181057) también terminó con `success`, con el modelo BPE y el Transformer evaluados y el selector automático ejecutado. El entrenamiento externo más reciente [48464181027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464181027) sigue en ejecución durante la adquisición de Wikisource; sus métricas no se anticipan ni se cuentan todavía como resultado.
+
+
+## Ampliación de muestras y cobertura efectiva por variante
+
+Se detectó que el presupuesto BPE anterior dejaba muestras sin aprovechar: 96 documentos máximos por idioma, 8 posiciones por documento y 40 muestras por variante producían solo 1.466 muestras en la comparación anterior. Se elevó el presupuesto de forma idéntica para ambos candidatos:
+- máximo de 160 documentos por idioma base;
+- máximo de 12 posiciones por documento;
+- máximo de 64 muestras por variante;
+- máximo global de 5.000 muestras;
+- tres épocas, contexto de cuatro tokens y la misma semilla para BPE-MLP y Transformer.
+
+La selección de documentos sigue alternando variantes y fuentes dentro de cada idioma. No se relaja la separación train/calibration/test: el tokenizador y ambos modelos se ajustan solo con train; la selección de arquitectura usa calibration; test queda retenido.
+
+Además, el pipeline ahora exige explícitamente muestras de entrenamiento no nulas en **las 97 variantes** para ambos candidatos, y compara la distribución exacta por variante y fuente antes de aceptar la comparación. La ejecución smoke de esta ampliación está en curso; no se publican cifras de mejora hasta que termine.

@@ -47,6 +47,20 @@ La evaluación diagnóstica DATA-77 mostró que el criterio anterior priorizaba 
 
 Esta modificación cambia la selección de candidato, no las etiquetas ni los umbrales de evaluación. Debe volver a entrenarse y evaluarse con el mismo split por obra antes de declarar cualquier mejora.
 
+## Resultado de la ablación controlada DATA-77
+
+La ejecución de tres candidatos con los mismos 1.940 documentos, 3.686 ejemplos, semilla, pesos de clase, 96 tokens y dos épocas seleccionó:
+
+| Muestreo | Minería difícil | F2 positivo macro en calibración |
+|---|---:|---:|
+| Estratificado round-robin | 0.5 | 0.2518 |
+| Estratificado round-robin | 0.0 | 0.2363 |
+| Barajado global | 0.0 | **0.3244** |
+
+El candidato elegido fue barajado global sin minería. En el test aislado reprodujo exactamente el baseline v0.5.0: recall positivo macro 0.3328, precisión positiva macro 0.1506 y F2 positivo macro 0.2288. La coincidencia de métricas indica que las dos opciones nuevas no justifican sustituir todavía el régimen anterior.
+
+Por ello, el motor mantiene **barajado global y minería desactivada como valores predeterminados seguros**. El muestreo estratificado y la minería difícil permanecen disponibles como opciones explícitas de experimento; solo se promoverán si superan el baseline en test sin usarlo para seleccionar.
+
 ## Siguiente experimento: ablación controlada de muestreo/minería
 
 Se añade una tercera configuración de entrenamiento para comparar, con los mismos pesos por clase y semilla:

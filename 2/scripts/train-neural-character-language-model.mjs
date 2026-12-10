@@ -15,7 +15,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  summarizeNeuralCharacterEvaluationGroups
 } from "./neural-character-language-model.mjs";
 import {
   trainNeuralSubwordLanguageModel,
@@ -418,16 +419,6 @@ function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) =>
     [key, evaluateNeuralCharacterLanguageModel(modelToEvaluate, group, { maxSamples, perDocumentLimit: 64 })]));
 }
-function macroEvaluation(groups) {
-  const values = Object.values(groups);
-  return {
-    groups: values.length,
-    meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
-    meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
-    meanNextCharacterAccuracy: values.reduce((sum, item) => sum + item.nextCharacterAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
-  };
-}
 const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
@@ -452,8 +443,8 @@ for (const config of candidateConfigs) {
         !Number.isFinite(item.nextCharacterAccuracy))) {
     throw new Error("La calibración autoregresiva debe cubrir 30 idiomas y 97 variantes con métricas finitas y muestras positivas.");
   }
-  const languageMacro = macroEvaluation(calibrationByLanguage);
-  const variantMacro = macroEvaluation(calibrationByVariant);
+  const languageMacro = summarizeNeuralCharacterEvaluationGroups(calibrationByLanguage);
+  const variantMacro = summarizeNeuralCharacterEvaluationGroups(calibrationByVariant);
   const score = {
     macroCrossEntropy: (languageMacro.meanCrossEntropy + variantMacro.meanCrossEntropy) / 2,
     macroUnknownTargetRate: (languageMacro.meanUnknownTargetRate + variantMacro.meanUnknownTargetRate) / 2,
@@ -523,8 +514,8 @@ const heldOutCandidateResults = candidateResults.map(candidate => {
     overall,
     byLanguage,
     byVariant,
-    macroByLanguage: macroEvaluation(byLanguage),
-    macroByVariant: macroEvaluation(byVariant)
+    macroByLanguage: summarizeNeuralCharacterEvaluationGroups(byLanguage),
+    macroByVariant: summarizeNeuralCharacterEvaluationGroups(byVariant)
   };
 });
 const selectedHeldOut = heldOutCandidateResults.find(item => item.candidateId === selectedCandidate.candidateId);
@@ -626,8 +617,8 @@ const report = {
   vocabularyCoverageByLanguage,
   vocabularyCoverageByVariant,
   evaluationLocalePairs,
-  macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
-  macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
+  macroEvaluationByLanguage: summarizeNeuralCharacterEvaluationGroups(evaluationByLanguage),
+  macroEvaluationByVariant: summarizeNeuralCharacterEvaluationGroups(evaluationByVariant),
   generationChecks,
   dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
   humanGold: false,

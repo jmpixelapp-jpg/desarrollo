@@ -24,6 +24,8 @@ export const HIDDEN_DIM = 48;
 export const MAX_CLASSES = 128;
 export const SOURCE_LICENSE = "CC-BY-4.0";
 export const SOURCE_ATTRIBUTION = "FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
+export const DEFAULT_LOCALE_WEIGHTING = "hierarchical-shrinkage";
+export const DEFAULT_LOCALE_VARIANT_EXPONENT = 0.25;
 
 function invariant(value, message) { if (!value) throw new Error("MASSIVE neural intent head: " + message); }
 const within = (root, path) => {
@@ -97,6 +99,37 @@ export function deriveLocaleSampleWeights(localeCounts, exponent = 0.5, maxWeigh
     localeCounts.every(count => Number.isSafeInteger(count) && count > 0),
     "los conteos por locale deben ser enteros positivos.");
   return deriveClassWeights(localeCounts, exponent, maxWeight);
+}
+
+/**
+ * Equalizes total contribution by base language, then by observed locale
+ * variant within that language. Missing variants are not fabricated.
+ */
+export function deriveHierarchicalLocaleSampleWeights(locales, localeCounts, localeToTarget = LOCALE_TO_TARGET, { variantExponent = 1 } = {}) {
+  invariant(Array.isArray(locales) && Array.isArray(localeCounts) &&
+    locales.length > 0 && locales.length === localeCounts.length &&
+    new Set(locales).size === locales.length &&
+    locales.every((locale, index) => typeof locale === "string" && locale.length > 0 &&
+      Number.isSafeInteger(localeCounts[index]) && localeCounts[index] > 0),
+    "locales y conteos jerárquicos inválidos.");
+  invariant(Number.isFinite(variantExponent) && variantExponent >= 0 && variantExponent <= 1,
+    "variantExponent debe estar entre 0 y 1.");
+  const groups = new Map();
+  for (let index = 0; index < locales.length; index += 1) {
+    const baseLanguage = localeToTarget[locales[index]]?.[0];
+    invariant(typeof baseLanguage === "string" && baseLanguage.length > 0,
+      "idioma base desconocido para locale: " + locales[index]);
+    const group = groups.get(baseLanguage) || { total: 0, variants: 0 };
+    group.total += localeCounts[index];
+    group.variants += 1;
+    groups.set(baseLanguage, group);
+  }
+  const raw = locales.map((locale, index) => {
+    const group = groups.get(localeToTarget[locale][0]);
+    return 1 / (Math.pow(group.variants, variantExponent) * localeCounts[index]);
+  });
+  const mean = raw.reduce((sum, value) => sum + value, 0) / raw.length;
+  return raw.map(value => value / mean);
 }
 
 function initializeModel(classCount, seed = 30082026) {
@@ -423,9 +456,14 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
 }
 
 export async function trainMassiveIntentHead({
-  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=10, seed=30082026
+  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=10, seed=30082026,
+  localeWeighting=DEFAULT_LOCALE_WEIGHTING, localeVariantExponent=DEFAULT_LOCALE_VARIANT_EXPONENT
 }={}) {
   invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2,"learningRate fuera de rango.");
+  invariant(["inverse-sqrt","hierarchical","hierarchical-shrinkage"].includes(localeWeighting),
+    "localeWeighting debe ser inverse-sqrt, hierarchical o hierarchical-shrinkage.");
+  invariant(Number.isFinite(localeVariantExponent) && localeVariantExponent >= 0 && localeVariantExponent <= 1,
+    "localeVariantExponent debe estar entre 0 y 1.");
   invariant(Number.isInteger(epochs)&&epochs>=1&&epochs<=10,"epochs debe estar entre 1 y 10.");
   const meta=await scanDataset(inputPath);
   const data=await loadTypedDataset(inputPath,meta);
@@ -441,7 +479,12 @@ export async function trainMassiveIntentHead({
     trainLocaleCounts[data.locales[i]]+=1;
   }
   const classWeights=deriveClassWeights(trainClassCounts,0.5,4);
-  const localeSampleWeights=deriveLocaleSampleWeights(trainLocaleCounts,0.5,4);
+  const effectiveVariantExponent = localeWeighting === "hierarchical" ? 1
+    : localeWeighting === "hierarchical-shrinkage" ? localeVariantExponent : 0;
+  const localeSampleWeights = effectiveVariantExponent > 0
+    ? deriveHierarchicalLocaleSampleWeights(meta.locales, trainLocaleCounts, LOCALE_TO_TARGET,
+      { variantExponent: effectiveVariantExponent })
+    : deriveLocaleSampleWeights(trainLocaleCounts, 0.5, 4);
   const localeSampleWeightsByTag=Object.fromEntries(meta.locales.map((locale,index)=>[locale,localeSampleWeights[index]]));
   const classWeightsByLabel=Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]]));
   let bestModel=null, bestValidation=null, bestEpoch=0, staleEpochs=0;
@@ -510,7 +553,7 @@ export async function trainMassiveIntentHead({
     trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
     localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:new Set(meta.locales.map(locale => LOCALE_TO_TARGET[locale]?.[0]).filter(Boolean)).size,
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
-    testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
+    testSetUsedForOptimization:false,localeWeighting,localeVariantExponent:effectiveVariantExponent,learningRate,seed,modelSha256:sha256(modelBytes),
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
     limitations:["auxiliary intent classification only","not a narrative comprehension model","experimental one-hidden-layer baseline","no slot head trained in this run"]
   };
@@ -527,7 +570,13 @@ async function hashFileFromReport(root) {
 }
 
 async function main(){
-  const result=await trainMassiveIntentHead();
+  const weightingArgument = process.argv.find(argument => argument.startsWith("--locale-weighting="));
+  const localeWeighting = weightingArgument ? weightingArgument.slice("--locale-weighting=".length) : DEFAULT_LOCALE_WEIGHTING;
+  const exponentArgument = process.argv.find(argument => argument.startsWith("--locale-variant-exponent="));
+  const localeVariantExponent = exponentArgument
+    ? Number(exponentArgument.slice("--locale-variant-exponent=".length))
+    : DEFAULT_LOCALE_VARIANT_EXPONENT;
+  const result=await trainMassiveIntentHead({localeWeighting, localeVariantExponent});
   process.stdout.write(JSON.stringify({reportPath:result.reportPath,modelPath:result.modelPath,report:result.report},null,2)+"\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) await main();

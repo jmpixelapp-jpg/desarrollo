@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
-  mapExternalLanguage, findCommonVoiceValidatedSentencesTsvFiles, validateCommonVoiceLicenseManifest, classifyExternalLicense, normalizeCommonCorpusRows,
+  mapExternalLanguage, collectBoundedResponseBody, findCommonVoiceValidatedSentencesTsvFiles, validateCommonVoiceLicenseManifest, classifyExternalLicense, normalizeCommonCorpusRows,
   parseCommonVoiceValidatedSentencesTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
@@ -380,4 +380,21 @@ test("does not claim trained status or validation accuracy for insufficient data
   assert.equal(model.languages.en.status, "pilot-insufficient-volume");
   assert.equal(model.holdoutEvaluation.status, "insufficient-trained-language-profiles");
   assert.equal(model.holdoutEvaluation.overall.top1Accuracy, null);
+});
+
+
+test("bounded HTTP collector caps the response while streaming", async () => {
+  async function* chunks() {
+    yield Buffer.from("CC0 sentence ");
+    yield Buffer.from("export");
+  }
+  const result = await collectBoundedResponseBody(chunks(), 64);
+  assert.equal(result.toString("utf8"), "CC0 sentence export");
+  async function* oversized() {
+    yield Buffer.alloc(8, 65);
+    yield Buffer.alloc(8, 66);
+  }
+  await assert.rejects(collectBoundedResponseBody(oversized(), 12), /supera el límite de 12 bytes/u);
+  await assert.rejects(collectBoundedResponseBody((async function* () {})(), 12), /respuesta HTTP está vacía/u);
+  await assert.rejects(collectBoundedResponseBody(null, 12), /Cuerpo HTTP/u);
 });

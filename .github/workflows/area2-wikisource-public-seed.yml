@@ -1,6 +1,16 @@
 name: DATA-148 — assistant-reviewed multilingual public Wikisource seed
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/area2-wikisource-public-seed.yml"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/train-wikisource-neural-subword-seed.mjs"
+      - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
+      - "2/tests/train-wikisource-neural-subword-seed.test.mjs"
   workflow_dispatch:
 
 permissions:
@@ -28,12 +38,43 @@ jobs:
         run: |
           mkdir -p .private-training-corpus
           chmod 700 .private-training-corpus
-      - name: Test multi-page pinning and privacy safeguards
-        run: node --test tests/run-wikisource-pinned-public-seed.test.mjs
+      - name: Test multi-page pinning, privacy and neural subword training safeguards
+        run: node --test tests/run-wikisource-pinned-public-seed.test.mjs tests/train-wikisource-neural-subword-seed.test.mjs
       - name: Download and prepare only exact AI-reviewed revisions
         run: |
           node scripts/run-wikisource-pinned-public-seed.mjs \
             --report .private-training-corpus/wikisource-report.json
+      - name: Train the experimental causal subword Transformer on the 30-language seed
+        run: node scripts/train-wikisource-neural-subword-seed.mjs
+      - name: Verify real subword training receipt and no unsupported claims
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, stat } from "node:fs/promises";
+          const manifest = JSON.parse(await readFile("data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", "utf8"));
+          const reportPath = ".private-training-corpus/wikimedia-wikisource/" + manifest.datasetVersion + "/neural-subword-training-report.json";
+          const report = JSON.parse(await readFile(reportPath, "utf8"));
+          const checkpointPath = ".private-training-corpus/wikimedia-wikisource/" + manifest.datasetVersion + "/neural-subword-transformer.json";
+          const checkpoint = await stat(checkpointPath);
+          if (report.status !== "trained-from-real-public-domain-wikisource-seed-experimental" ||
+              report.trainingDocuments !== manifest.pages.length || report.baseLanguageCount !== 30 ||
+              report.baseLanguages.length !== 30 || report.model.trainingSamples < 100 ||
+              !report.model.lossByEpoch.every(Number.isFinite) || checkpoint.size <= 0 ||
+              !/^[a-f0-9]{64}$/u.test(report.checkpoint.sha256) || report.checkpoint.bytes !== checkpoint.size) {
+            throw new Error("The real 30-language subword training receipt or private checkpoint is incomplete.");
+          }
+          if (report.evaluation.heldOutEvaluation !== false || report.comprehensionClaim !== false ||
+              report.productionEligible !== false || report.rawTextPublished !== false ||
+              report.checkpointPublished !== false || report.generationChecks.length !== 30) {
+            throw new Error("The train-only experiment claims unsupported evaluation, comprehension, production or publication.");
+          }
+          console.log(JSON.stringify({
+            status: report.status, trainingDocuments: report.trainingDocuments,
+            baseLanguages: report.baseLanguageCount, tokenizerVocabulary: report.tokenizer.vocabularySize,
+            transformerSamples: report.model.trainingSamples, lossByEpoch: report.model.lossByEpoch,
+            checkpointBytes: checkpoint.size, checkpointSha256: report.checkpoint.sha256,
+            generationChecks: report.generationChecks.length, heldOutEvaluation: false
+          }, null, 2));
+          NODE
       - name: Verify every pinned page, language and privacy boundary
         run: |
           node --input-type=module <<'NODE'
@@ -70,6 +111,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: data148-wikisource-multilingual-aggregate
-          path: 2/.private-training-corpus/wikisource-report.json
+          path: |
+            2/.private-training-corpus/wikisource-report.json
+            2/.private-training-corpus/wikimedia-wikisource/*/neural-subword-training-report.json
           if-no-files-found: error
           retention-days: 30
+      - name: Remove private Wikisource source text and checkpoint
+        if: always()
+        run: rm -rf .private-training-corpus/wikimedia-wikisource .private-training-corpus/wikisource-report.json

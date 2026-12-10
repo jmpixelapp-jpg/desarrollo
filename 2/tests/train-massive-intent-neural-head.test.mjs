@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { DEFAULT_LOCALE_WEIGHTING, DEFAULT_LOCALE_VARIANT_EXPONENT, applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, deriveHierarchicalLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -86,4 +86,61 @@ test("locale balancing gives greater contribution to underrepresented locales", 
 test("locale balancing rejects missing and zero locale support", () => {
   assert.throws(() => deriveLocaleSampleWeights([]), /conteos por locale/u);
   assert.throws(() => deriveLocaleSampleWeights([20, 0]), /conteos por locale/u);
+});
+
+
+test("hierarchical balancing equalizes language totals and observed variants", () => {
+  const locales = ["en-US", "en-GB", "es-ES", "hi-IN"];
+  const mapping = {
+    "en-US": ["en"], "en-GB": ["en"], "es-ES": ["es"], "hi-IN": ["hi"]
+  };
+  const weights = deriveHierarchicalLocaleSampleWeights(locales, [900, 100, 1000, 10], mapping);
+  assert.equal(weights.length, 4);
+  assert.ok(weights.every(value => Number.isFinite(value) && value > 0));
+  const contribution = weights.map((weight, index) => weight * [900, 100, 1000, 10][index]);
+  assert.ok(Math.abs(contribution[0] - contribution[1]) < 1e-9);
+  assert.ok(Math.abs(contribution[0] + contribution[1] - contribution[2]) < 1e-9);
+  assert.ok(Math.abs(contribution[2] - contribution[3]) < 1e-9);
+});
+
+test("hierarchical balancing rejects unknown locales and invalid counts", () => {
+  assert.throws(() => deriveHierarchicalLocaleSampleWeights(["xx-XX"], [10], {}), /idioma base desconocido/u);
+  assert.throws(() => deriveHierarchicalLocaleSampleWeights(["en-US"], [0], { "en-US": ["en"] }), /inválidos/u);
+});
+
+
+test("hierarchical locale balancing is the default for real MASSIVE training", () => {
+  assert.equal(DEFAULT_LOCALE_WEIGHTING, "hierarchical-shrinkage");
+  assert.equal(DEFAULT_LOCALE_VARIANT_EXPONENT, 0.25);
+  const locales = ["ar-SA", "bn-BD", "zh-CN", "zh-TW", "da-DK", "de-DE", "el-GR", "en-US",
+    "es-ES", "fa-IR", "fr-FR", "he-IL", "hi-IN", "id-ID", "it-IT", "ja-JP",
+    "ko-KR", "nb-NO", "nl-NL", "pl-PL", "pt-PT", "ro-RO", "ru-RU", "sv-SE",
+    "ta-IN", "th-TH", "tr-TR", "ur-PK", "vi-VN"];
+  const counts = locales.map(() => 16521);
+  const weights = deriveHierarchicalLocaleSampleWeights(locales, counts);
+  assert.equal(weights.length, 29);
+  const zhIndex = locales.indexOf("zh-CN");
+  const enIndex = locales.indexOf("en-US");
+  assert.ok(weights[zhIndex] < weights[enIndex], "Chinese has two observed locales and must split its language budget");
+  assert.ok(Math.abs(weights.reduce((sum, value) => sum + value, 0) / weights.length - 1) < 1e-10);
+});
+
+
+test("hierarchical shrinkage softens the multi-variant language penalty", () => {
+  const locales = ["en-US", "en-GB", "es-ES"];
+  const mapping = {
+    "en-US": ["en"], "en-GB": ["en"], "es-ES": ["es"]
+  };
+  const counts = [1000, 1000, 1000];
+  const strict = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: 1 });
+  const soft = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: DEFAULT_LOCALE_VARIANT_EXPONENT });
+  const baseline = deriveHierarchicalLocaleSampleWeights(locales, counts, mapping, { variantExponent: 0 });
+  const strictContribution = strict.map((weight, index) => weight * counts[index]);
+  const softContribution = soft.map((weight, index) => weight * counts[index]);
+  const baselineContribution = baseline.map((weight, index) => weight * counts[index]);
+  assert.ok(strictContribution[0] + strictContribution[1] - strictContribution[2] < 1e-9);
+  assert.ok(Math.abs((softContribution[0] + softContribution[1]) / softContribution[2] - Math.pow(2, 0.75)) < 1e-9);
+  assert.ok(Math.abs(baselineContribution[0] + baselineContribution[1] - 2 * baselineContribution[2]) < 1e-9);
+  assert.ok(soft[0] > strict[0] && soft[0] < baseline[0]);
+  assert.ok(soft.every(value => Number.isFinite(value) && value > 0));
 });

@@ -153,11 +153,15 @@ function makeSubwordSamples(documents, tokenizer, config) {
   }
 
   const byLocale = new Map();
-  for (const [locale, sourceBuckets] of buckets) {
+  const locales = [...buckets.keys()].sort();
+  const quota = Math.min(config.perLocaleSampleLimit,
+    Math.ceil(config.maxSamples / Math.max(1, locales.length)));
+  for (const locale of locales) {
+    const sourceBuckets = buckets.get(locale);
     const sources = [...sourceBuckets.keys()].sort();
     const sourceCursors = new Map(sources.map(source => [source, 0]));
     const merged = [];
-    while (true) {
+    while (merged.length < quota) {
       let added = false;
       for (const source of sources) {
         const documentsForSource = sourceBuckets.get(source);
@@ -181,8 +185,6 @@ function makeSubwordSamples(documents, tokenizer, config) {
     }
     byLocale.set(locale, merged);
   }
-  const locales = [...byLocale.keys()].sort();
-  const quota = Math.min(config.perLocaleSampleLimit, Math.ceil(config.maxSamples / Math.max(1, locales.length)));
   const samples = [];
   for (let cursor = 0; samples.length < config.maxSamples; cursor++) {
     let added = false;

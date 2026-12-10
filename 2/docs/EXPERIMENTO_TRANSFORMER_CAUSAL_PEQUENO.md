@@ -35,9 +35,37 @@ El entrenador `scripts/train-neural-character-language-model.mjs` entrena el can
 
 El informe separa las métricas por 30 idiomas y 97 variantes. La entropía/perplejidad BPE por token no es directamente comparable con la pérdida por carácter del modelo de referencia; no se declara ganador sin normalizar ambas por puntos de código Unicode o comparar modelos con la misma tokenización y particiones.
 
-## Validación pendiente
+## Primera ejecución reproducible — DATA-77 smoke (2026-12-10)
 
-La integración y las pruebas se han añadido al branch/PR, pero todavía no hay ejecución de CI asociada al último commit. El entorno local de esta sesión tampoco puede resolver `github.com`, por lo que no se atribuyen resultados de ejecución. El PR permanece sin fusionar y el modelo de referencia no se modifica.
+Workflow [48453378887](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378887): **success**. El pipeline ejecutó el LM de referencia y el candidato subléxico. El conjunto de esta ejecución fue DATA-77 original, sin Tatoeba ni Wikisource.
+
+- Train: 457 documentos originales.
+- Calibración: 187 documentos.
+- Tokenizador BPE: 2.048 tokens, 256 fusiones, 256 símbolos de respaldo byte.
+- Muestras del Transformer: 7.995; 30 idiomas y 97 tags presentes.
+- Fuentes que llegaron a gradientes: solo `AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS` (7.995 muestras).
+- Pérdida de entrenamiento: 7,0698 → 6,4234 en dos épocas.
+- Calibración BPE: 11.967 muestras; entropía 6,4027; perplejidad 603,46; precisión de token 1,06%.
+- Test reservado BPE: 82.940 muestras; entropía 6,4503; perplejidad 632,87; precisión de token 1,15%.
+- El test cubrió 30 idiomas y 97 variantes con métricas finitas.
+
+La referencia de caracteres obtuvo en la misma ejecución test de 5.000 muestras, entropía 4,4164, perplejidad 82,7954 y precisión 12,28%. **No es una comparación válida de superioridad** porque las unidades objetivo difieren (carácter vs token BPE), y el candidato BPE no ha pasado una compuerta de selección normalizada. Por tanto permanece `experimental-trained-and-evaluated-not-selected`; no reemplaza al modelo de referencia.
+
+## CI de regresión
+
+Workflow [48453378898](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378898): **success**.
+- Type-check/build de Área 2: success.
+- Auditoría de unión de corpus externos (30 idiomas base): success.
+- Type-check/build de Área 3: success.
+- Suite Área 2: 3.060 pruebas, 3.060 pass, 0 fail.
+- Suite Área 3: 1.439 pruebas, 1.439 pass, 0 fail.
+- Integración Área 2→3: 19 pruebas, 19 pass, 0 fail.
+
+El entrenamiento narrativo DATA-77 separado [48453378914](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48453378914) también terminó success. La ejecución de contrato transversal duplicada fue cancelada y no se cuenta como validación.
+
+## Pendiente para corpus externos
+
+El entrenador ya integra el candidato Transformer y recibe las mismas particiones train/calibration/test. Cuando Tatoeba o Wikisource se incorporen a `trainingDocuments`, exige que cada fuente admitida contribuya realmente a las muestras de gradiente del Transformer y registra el reparto. Sin embargo, **esta primera ejecución del Transformer no incluyó corpus externos**: fue deliberadamente DATA-77-only. La ejecución externa anterior (Tatoeba CC0 + Wikisource) validó el LM de referencia, no este nuevo candidato. Falta repetir el entrenamiento externo con esta versión después de integrar el PR en el flujo que adquiere esos paquetes.
 
 ## Validación inicial
 

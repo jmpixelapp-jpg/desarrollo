@@ -213,9 +213,10 @@ function score(model, documents, options = {}) {
 export function trainTinyCausalTransformer(trainingDocuments, options = {}) {
   invariant(Array.isArray(trainingDocuments) && trainingDocuments.length, "Se requieren documentos train.");
   invariant(trainingDocuments.every(doc => doc.split === "train"), "El Transformer solo admite la partición train.");
+  const { tokenizer: suppliedTokenizer, ...overrides } = options;
   const config = { tokenizerMaxVocabulary: 512, tokenizerMaxMergeOperations: 128, dimension: 16,
     contextLength: 12, epochs: 3, learningRate: 0.025, maxSamples: 8000,
-    perDocumentLimit: 64, perLocaleSampleLimit: 128, seed: 30120926, ...options };
+    perDocumentLimit: 64, perLocaleSampleLimit: 128, seed: 30120926, ...overrides };
   invariant(Number.isSafeInteger(config.dimension) && config.dimension >= 4 && config.dimension <= 64, "dimension fuera de rango.");
   invariant(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
   invariant(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 10, "epochs fuera de rango.");
@@ -223,11 +224,14 @@ export function trainTinyCausalTransformer(trainingDocuments, options = {}) {
   invariant(Number.isSafeInteger(config.tokenizerMaxVocabulary) && config.tokenizerMaxVocabulary >= 300 && config.tokenizerMaxVocabulary <= 8192,
     "tokenizerMaxVocabulary fuera de rango.");
   const tokenizerDocuments = selectBalancedTokenizerDocuments(trainingDocuments, { maxPerLanguage: 48 });
-  const tokenizer = trainMultilingualSubwordTokenizer(tokenizerDocuments, {
+  const tokenizer = suppliedTokenizer ?? trainMultilingualSubwordTokenizer(tokenizerDocuments, {
     maxVocabulary: config.tokenizerMaxVocabulary,
     maxMergeOperations: config.tokenizerMaxMergeOperations,
     minPairFrequency: 2
   });
+  invariant(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback" &&
+    tokenizer.vocabulary?.length >= 300 && Array.isArray(tokenizer.merges),
+    "Tokenizer subléxico suministrado inválido.");
   const vocabulary = tokenizer.vocabulary;
   const samples = makeSubwordSamples(trainingDocuments, tokenizer, config);
   invariant(samples.length >= 100, "No hay suficientes muestras subléxicas para el Transformer.");

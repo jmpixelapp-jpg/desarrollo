@@ -21,6 +21,8 @@ export interface NarrativeNeuralCalibrationScore {
   readonly macroTaskPositiveRecall: number;
   /** Mean positive recall on the four historically weakest narrative heads. */
   readonly macroRareTaskPositiveRecall?: number;
+  /** Mean positive precision on character, memory, causal and coherence. */
+  readonly macroRareTaskPositivePrecision?: number;
   /** Lowest positive recall among character, memory, causal and coherence. */
   readonly minimumRareTaskPositiveRecall?: number;
   readonly macroTaskBalancedAccuracy: number;
@@ -60,6 +62,7 @@ export function scoreNarrativeNeuralCalibration(
   let positiveF2Sum = 0;
   let positiveRecallSum = 0;
   let rarePositiveRecallSum = 0;
+  let rarePositivePrecisionSum = 0;
   const rareTaskPositiveRecalls: number[] = [];
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
     const item = metrics.byTask[task];
@@ -93,6 +96,7 @@ export function scoreNarrativeNeuralCalibration(
     positiveRecallSum += positiveRecall;
     if (task === "character" || task === "memory" || task === "causal" || task === "coherence") {
       rarePositiveRecallSum += positiveRecall;
+      rarePositivePrecisionSum += positivePrecision;
       rareTaskPositiveRecalls.push(positiveRecall);
     }
   }
@@ -101,6 +105,7 @@ export function scoreNarrativeNeuralCalibration(
     macroTaskPositiveF2: positiveF2Sum / taskCount,
     macroTaskPositiveRecall: positiveRecallSum / taskCount,
     macroRareTaskPositiveRecall: rarePositiveRecallSum / 4,
+    macroRareTaskPositivePrecision: rarePositivePrecisionSum / 4,
     minimumRareTaskPositiveRecall: Math.min(...rareTaskPositiveRecalls),
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,
     macroTaskBalancedF1: (balancedAccuracySum + macroF1Sum) === 0 ? 0 :
@@ -129,6 +134,11 @@ export function compareNarrativeNeuralCalibrationScores(
   if (Number.isFinite(left.macroRareTaskPositiveRecall) && Number.isFinite(right.macroRareTaskPositiveRecall) &&
       left.macroRareTaskPositiveRecall !== right.macroRareTaskPositiveRecall) {
     return left.macroRareTaskPositiveRecall! > right.macroRareTaskPositiveRecall! ? 1 : -1;
+  }
+  if (Number.isFinite(left.macroRareTaskPositivePrecision) &&
+      Number.isFinite(right.macroRareTaskPositivePrecision) &&
+      left.macroRareTaskPositivePrecision !== right.macroRareTaskPositivePrecision) {
+    return left.macroRareTaskPositivePrecision! > right.macroRareTaskPositivePrecision! ? 1 : -1;
   }
   for (const key of ["macroTaskPositiveF2", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskPositiveRecall", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;

@@ -31,7 +31,7 @@ permissions:
 
 concurrency:
   group: comprension30-mcm-cc0-narrative-training
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   acquire-prepare-train-evaluate:

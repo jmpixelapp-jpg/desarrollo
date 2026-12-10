@@ -103,3 +103,19 @@ La adquisición pública y el entrenamiento de la cabeza neuronal auxiliar MASSI
 Se entrenaron 333.906 ejemplos reales. La accuracy de validación fue 0,42575; la accuracy de test, 0,43439; y el macro-F1 de test, 0,39302. Se comprobaron métricas por clase y por cada uno de los 28 idiomas base, pesos positivos de balance para los 29 locales y separación del conjunto de test. El modelo auxiliar resultante ocupa 4.068.506 bytes. El staging privado se eliminó tras publicar el reporte agregado y el modelo derivado.
 
 Este resultado corresponde a clasificación de intención, no a comprensión de documentos, razonamiento narrativo ni dominio de los 30 idiomas/97 variantes DATA-30. No se incorporó como corpus original DATA-30 ni como evidencia de comprensión semántica.
+
+## Integración del snapshot Wikisource al entrenamiento autoregresivo — 2026-12-10
+
+Se conectó al flujo de entrenamiento autoregresivo el snapshot privado de Wikisource que ya tenía pins y revisión por obra. El manifiesto fijado contiene **35 páginas, 33 obras y los 30 idiomas base**: incluye bengalí, tamil, griego, persa, indonesio, coreano, rumano, tailandés, turco, urdu y vietnamita, además del resto del catálogo. Cada página conserva pageId/revisionId exactos, idioma base explícito, licencia de transcripción separada de los derechos de la obra, atribución y evidencia de revisión. El snapshot declara 34 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0; no se rebajan sus obligaciones de atribución/compartir-igual.
+
+Se añadió `scripts/wikisource-neural-training-adapter.mjs` para verificar recibo agregado, conteos por idioma, integridad SHA-256, pins exactos, dominio público de la obra subyacente, licencia de la transcripción, atribución y revisión asistida por IA. El adaptador solo emite filas `train`; rechaza licencias no permitidas, variantes regionales inferidas, IDs/páginas/textos duplicados y discrepancias de recibo. La revisión se identifica expresamente como asistida por IA; no es revisión humana ni certificación legal.
+
+El workflow autoregresivo ahora descarga esas 35 revisiones exactas a staging privado, ejecuta pruebas del adaptador, las integra como fuente `wikimedia-wikisource` en el entrenamiento y exige conciliación de 35 páginas/30 idiomas/licencias en el reporte. El conjunto de calibración y el test retenido DATA-77 permanecen intactos. El staging de Wikisource se elimina al terminar. El código y las pruebas ya están en esta rama; la ejecución CI que verifica adquisición y entrenamiento está en curso, por lo que aún no se cuentan estas 35 páginas como entrenamiento completado hasta que el workflow finalice.
+
+Archivos nuevos/modificados:
+- `scripts/wikisource-neural-training-adapter.mjs`
+- `tests/wikisource-neural-training-adapter.test.mjs`
+- `scripts/train-neural-character-language-model.mjs`
+- `.github/workflows/area2-autoregressive-neural-lm-smoke.yml`
+
+La incorporación mejora la presencia de documentos largos en los 30 idiomas base, pero no acredita cobertura equilibrada de las 97 variantes ni comprensión semántica. Los textos de Wikisource son capítulos/páginas heterogéneos y siguen siendo una fuente externa auxiliar.

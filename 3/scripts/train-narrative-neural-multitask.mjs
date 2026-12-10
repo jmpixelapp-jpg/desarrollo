@@ -153,6 +153,7 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Allocate the full bounded BPTT budget evenly across every candidate profile,
 // retaining the full 96-token context where the shared budget allows it.
 const candidateClassLossProfiles=[
+  {name:"uniform-mild-0.5-no-mining",classLossWeightExponent:0.5,hardExampleMining:false},
   {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
   {name:"rare-heads-1.25",classLossWeightExponent:0.5,
     classLossWeightExponentByTask:{character:1.25,memory:1.25,causal:1.25,coherence:1.25}},
@@ -181,6 +182,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
+  hardExampleMining:profile.hardExampleMining!==false,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));

@@ -13,6 +13,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 import { validateMultilingualClassicsTrainingRecords } from "./prepare-multilingual-classics-training-corpus.mjs";
 import { validateRoDraCorTrainingRecords } from "./prepare-rodracor-training-corpus.mjs";
 import { validateLibriVoxIndonesiaRecords } from "./prepare-librivox-indonesia-training-corpus.mjs";
+import { validateWikisourceNeuralTrainingRecords, WIKISOURCE_TRAINING_DATASET_VERSION } from "./wikisource-neural-training-adapter.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -89,6 +90,8 @@ const rodracorPreparedPath = process.env.COMPRENSION30_RODRACOR_PREPARED;
 const rodracorReportPath = process.env.COMPRENSION30_RODRACOR_REPORT;
 const libriVoxIndonesiaPreparedPath = process.env.COMPRENSION30_LIBRIVOX_INDONESIA_PREPARED;
 const libriVoxIndonesiaReportPath = process.env.COMPRENSION30_LIBRIVOX_INDONESIA_REPORT;
+const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
+const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -252,13 +255,36 @@ if (libriVoxIndonesiaPreparedPath || libriVoxIndonesiaReportPath) {
       split: "train", documentId: item.documentId, sourceId: item.datasetId });
   }
 }
+// Exact Wikisource revisions are an additional train-only document source; rights and transcription licenses are validated separately.
+let wikisourceRows = [];
+let wikisourceReceipt = null;
+let wikisourceDocuments = [];
+if (wikisourcePreparedPath || wikisourceReportPath) {
+  if (!wikisourcePreparedPath || !wikisourceReportPath) throw new Error("Wikisource requiere el corpus preparado y su recibo agregado.");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikisourceReportPath, root);
+  wikisourceReceipt = JSON.parse(await readFile(reportPath, "utf8"));
+  wikisourceRows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikisource revisado y fijado");
+  wikisourceDocuments = [...validateWikisourceNeuralTrainingRecords(wikisourceRows, wikisourceReceipt, exactTargetCatalog)];
+  const existingTrainingTextKeys = new Set([
+    ...ownedTraining, ...tatoebaDocuments, ...externalDocuments,
+    ...multilingualClassicsDocuments, ...rodracorDocuments, ...libriVoxIndonesiaDocuments
+  ].map(document => document.language + "|" + sha256(document.text.normalize("NFC"))));
+  wikisourceDocuments = wikisourceDocuments.filter(document => {
+    const key = document.language + "|" + sha256(document.text.normalize("NFC"));
+    if (existingTrainingTextKeys.has(key)) return false;
+    existingTrainingTextKeys.add(key);
+    return true;
+  });
+}
 const trainingDocuments = [
   ...ownedTraining,
   ...tatoebaDocuments,
   ...externalDocuments,
   ...multilingualClassicsDocuments,
   ...rodracorDocuments,
-  ...libriVoxIndonesiaDocuments
+  ...libriVoxIndonesiaDocuments,
+  ...wikisourceDocuments
 ];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
@@ -400,21 +426,29 @@ const report = {
   libriVoxIndonesiaContentLicense: libriVoxIndonesiaRows.length > 0 ? "CC0-1.0" : null,
   libriVoxIndonesiaRepresentedBaseLanguageCount: libriVoxIndonesiaReceipt?.representedBaseLanguageCount ?? 0,
   libriVoxIndonesiaRepresentedExactTagCount: libriVoxIndonesiaReceipt?.representedExactTagCount ?? 0,
-  externalUniqueTextDocuments: externalDocuments.length + multilingualClassicsDocuments.length + rodracorDocuments.length + libriVoxIndonesiaDocuments.length,
+  wikisourceTrainingDocuments: wikisourceDocuments.length,
+  wikisourcePreparedPages: wikisourceRows.length,
+  wikisourceDatasetVersion: wikisourceReceipt?.datasetVersion ?? null,
+  wikisourceLanguageCount: wikisourceReceipt?.languageCount ?? 0,
+  wikisourceLicenseCounts: wikisourceReceipt?.licenseCounts ?? {},
+  wikisourceRightsAssurance: wikisourceRows.length > 0 ? "assistant-ai-reviewed-not-human-or-legal-certification" : null,
+  externalUniqueTextDocuments: externalDocuments.length + multilingualClassicsDocuments.length + rodracorDocuments.length + libriVoxIndonesiaDocuments.length + wikisourceDocuments.length,
   wikisourceExternalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
     ...(multilingualClassicsDocuments.length > 0 ? ["multilingual-classics-markdown"] : []),
     ...(rodracorDocuments.length > 0 ? ["rodracor"] : []),
-    ...(libriVoxIndonesiaDocuments.length > 0 ? ["librivox-indonesia"] : [])
+    ...(libriVoxIndonesiaDocuments.length > 0 ? ["librivox-indonesia"] : []),
+    ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : [])
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
     ...(multilingualClassicsDocuments.length > 0 ? ["multilingual-classics-markdown"] : []),
     ...(rodracorDocuments.length > 0 ? ["rodracor"] : []),
-    ...(libriVoxIndonesiaDocuments.length > 0 ? ["librivox-indonesia"] : [])
+    ...(libriVoxIndonesiaDocuments.length > 0 ? ["librivox-indonesia"] : []),
+    ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : [])
   ]).size,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,

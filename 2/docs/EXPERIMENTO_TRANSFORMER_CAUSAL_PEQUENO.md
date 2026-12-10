@@ -4,7 +4,7 @@ Estado: **prototipo experimental; no sustituye al modelo de referencia ni está 
 
 ## Propósito
 
-Proporcionar una arquitectura neuronal alternativa pequeña, entrenable localmente con Node.js y sin dependencias externas ni claves API. Implementa una capa de autoatención causal de una cabeza, conexión residual y proyección softmax de caracteres Unicode. Reutiliza el vocabulario y el muestreo por locale/procedencia del modelo de referencia para que la comparación sea controlada.
+Proporcionar una arquitectura neuronal alternativa pequeña, entrenable localmente con Node.js y sin dependencias externas ni claves API. Implementa una capa de autoatención causal de una cabeza, conexión residual y proyección softmax sobre tokens BPE con respaldo UTF-8 de bytes. Reutiliza el vocabulario y el muestreo por locale/procedencia del modelo de referencia para que la comparación sea controlada.
 
 **Límite arquitectónico conocido:** esta primera versión es un bloque mínimo de autoatención causal; todavía no incorpora normalización de capa ni una red feed-forward por posición. Por tanto, no debe presentarse como un Transformer completo ni como una mejora demostrada. Es una base de comparación que permite medir si la atención aporta valor antes de ampliar el bloque.
 
@@ -16,7 +16,7 @@ La prueba `tests/tiny-causal-transformer.test.mjs` queda incluida en la recolecc
 
 ## Métricas obligatorias
 
-Registrar por idioma y variante: entropía cruzada, perplejidad, precisión de siguiente carácter y tasa de objetivos desconocidos; además, pérdida por época, muestras, tamaño del vocabulario, contexto, parámetros y tiempo de ejecución. La comparación debe usar macro-promedios de 30 idiomas y 97 variantes y reportar regresiones de la peor decila. No elegir un checkpoint por la pérdida de entrenamiento.
+Registrar por idioma y variante: entropía cruzada, perplejidad, precisión de siguiente token, tasa de objetivos desconocidos y NLL estimada por punto de código Unicode; además, pérdida por época, muestras, tamaño del vocabulario, contexto, parámetros y tiempo de ejecución. La comparación debe usar macro-promedios de 30 idiomas y 97 variantes y reportar regresiones de la peor decila. No elegir un checkpoint por la pérdida de entrenamiento.
 
 ## Salvaguardas
 

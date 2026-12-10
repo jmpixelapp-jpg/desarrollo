@@ -369,6 +369,17 @@ const transformerMacro = rows => {
       .reduce((sum, value, index, rows) => sum + value / rows.length, 0)
   };
 };
+const characterReferenceByVariantForBpe = evaluateGroups(
+  model, heldOut, item => item.variant, 100000
+);
+const characterReferenceValues = Object.values(characterReferenceByVariantForBpe);
+const characterReferenceMacroByVariant =
+  characterReferenceValues.reduce((sum, row) => sum + row.crossEntropy, 0) /
+  Math.max(1, characterReferenceValues.length);
+const characterReferenceWorstDecileByVariant = characterReferenceValues
+  .map(row => row.crossEntropy).sort((a, b) => b - a)
+  .slice(0, Math.max(1, Math.ceil(characterReferenceValues.length * 0.1)))
+  .reduce((sum, value, index, rows) => sum + value / rows.length, 0);
 const subwordTransformerReport = {
   status: "experimental-trained-and-evaluated-not-selected",
   modelVersion: subwordTransformer.version,
@@ -405,9 +416,17 @@ const subwordTransformerReport = {
   comparisonNote: "BPE-token cross-entropy/perplexity is not directly comparable to character-level cross-entropy. estimatedNllPerCodepoint weights sampled token losses by represented sequence length and divides by Unicode code points; it is a stratified estimate when perDocumentLimit is below the full token count. Use paired 97-variant macro and worst-decile reporting; never select on held-out test.",
   referenceComparison: {
     unit: "estimated negative log-likelihood per Unicode code point",
-    referenceCharacterMacroByVariant: Object.values(evaluationByVariant).reduce((sum, row) => sum + row.crossEntropy, 0) / Object.keys(evaluationByVariant).length,
+    status: "diagnostic-only-same-heldout-documents-and-per-document-cap",
+    heldOutDocuments: heldOut.length,
+    variantCount: Object.keys(transformerHeldOut.byVariant).length,
+    perDocumentTargetCap: 64,
+    referenceCharacterSamples: characterReferenceValues.reduce((sum, row) => sum + row.samples, 0),
+    transformerBpeSamples: transformerHeldOut.samples,
+    referenceCharacterMacroByVariant: characterReferenceMacroByVariant,
     transformerBpeMacroByVariant: transformerMacro(transformerHeldOut.byVariant).estimatedNllPerCodepoint,
-    variantCount: Object.keys(transformerHeldOut.byVariant).length
+    referenceCharacterWorstDecileByVariant: characterReferenceWorstDecileByVariant,
+    transformerBpeWorstDecileByVariant: transformerMacro(transformerHeldOut.byVariant).worstDecileEstimatedNllPerCodepoint,
+    selectionUsesHeldOut: false
   },
   humanGold: false,
   productionEligible: false

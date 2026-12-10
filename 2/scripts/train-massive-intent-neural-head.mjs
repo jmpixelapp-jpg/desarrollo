@@ -501,7 +501,7 @@ export async function trainMassiveIntentHead({
   const calibrationCandidates=[0,0.25,0.5,0.75,1];
   const posteriorCorrectionCalibration=calibrationCandidates.map(exponent=>{
     const metrics=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,exponent);
-    return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,crossEntropy:metrics.crossEntropy};
+    return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,macroLocaleF1:metrics.macroLocaleF1,evaluatedLocales:metrics.evaluatedLocales,crossEntropy:metrics.crossEntropy};
   });
   posteriorCorrectionCalibration.sort((a,b)=>b.macroLocaleF1-a.macroLocaleF1||b.macroF1-a.macroF1||
     b.accuracy-a.accuracy||a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);

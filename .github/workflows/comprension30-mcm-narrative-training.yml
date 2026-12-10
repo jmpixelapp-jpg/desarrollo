@@ -1,0 +1,160 @@
+name: COMPRENSIÓN-30 — MCM CC0 narrative training pilot
+
+on:
+  pull_request:
+    paths:
+      - "2/data/source-corpus-intake/mcm-cc0-narrative-manifest-2026-12-10.json"
+      - "2/scripts/acquire-mcm-cc0-narrative-training.mjs"
+      - "2/tests/acquire-mcm-cc0-narrative-training.test.mjs"
+      - "3/scripts/prepare-narrative-neural-reviewed-fragments.mjs"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/tests/narrative-neural-reviewed-fragments-adapter.test.mjs"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - ".github/workflows/comprension30-mcm-narrative-training.yml"
+  push:
+    branches: [main]
+    paths:
+      - "2/data/source-corpus-intake/mcm-cc0-narrative-manifest-2026-12-10.json"
+      - "2/scripts/acquire-mcm-cc0-narrative-training.mjs"
+      - "2/tests/acquire-mcm-cc0-narrative-training.test.mjs"
+      - "3/scripts/prepare-narrative-neural-reviewed-fragments.mjs"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/tests/narrative-neural-reviewed-fragments-adapter.test.mjs"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - ".github/workflows/comprension30-mcm-narrative-training.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprension30-mcm-cc0-narrative-training
+  cancel-in-progress: true
+
+jobs:
+  acquire-prepare-train-evaluate:
+    name: Acquire CC0/PD narrative works and evaluate independent work holdout
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install project dependencies
+        run: |
+          npm install --prefix 2 --no-audit --no-fund
+          npm install --prefix 3 --no-audit --no-fund
+
+      - name: Build Area 2 and run source adapter tests
+        run: |
+          npm run build --prefix 2
+          node --test 2/tests/acquire-mcm-cc0-narrative-training.test.mjs
+
+      - name: Build Area 3 and run complete tests
+        run: npm test --prefix 3
+
+      - name: Acquire exact CC0 source files into private ephemeral staging
+        id: acquire
+        env:
+          MCM_NARRATIVE_PRIVATE_ROOT: ${{ runner.temp }}/mcm-cc0-narrative-private
+        run: |
+          node 2/scripts/acquire-mcm-cc0-narrative-training.mjs --output-dir "$MCM_NARRATIVE_PRIVATE_ROOT"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.MCM_NARRATIVE_PRIVATE_ROOT + "/acquisition-report.json", "utf8"));
+          if (report.status !== "mcm-cc0-narrative-acquired-and-prepared-private" ||
+              report.sourceWorks !== 2 || report.trainWorks !== 1 || report.testWorks !== 1 ||
+              report.rawTextInReport !== false || report.directContactPatternsDetected !== 0 ||
+              report.languages.length !== 1 || report.variants.length !== 1 || report.variants[0] !== "en-CA") {
+            throw new Error("MCM source admission or privacy checks failed");
+          }
+          console.log(JSON.stringify({status:report.status,sourceWorks:report.sourceWorks,
+            sourceRecords:report.sourceRecords,trainWorks:report.trainWorks,testWorks:report.testWorks,
+            sectionsBySplit:report.sectionsBySplit,languages:report.languages,variants:report.variants,
+            rawTextInReport:report.rawTextInReport}));
+          NODE
+
+      - name: Prepare rights-reviewed examples for all eight narrative tasks
+        env:
+          MCM_NARRATIVE_PRIVATE_ROOT: ${{ runner.temp }}/mcm-cc0-narrative-private
+        run: |
+          node 3/scripts/prepare-narrative-neural-reviewed-fragments.mjs \
+            "$MCM_NARRATIVE_PRIVATE_ROOT/fragments.jsonl" \
+            "$MCM_NARRATIVE_PRIVATE_ROOT/sequence-manifest.json" \
+            "$MCM_NARRATIVE_PRIVATE_ROOT/external-examples.jsonl" \
+            "$MCM_NARRATIVE_PRIVATE_ROOT/adapter-report.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.MCM_NARRATIVE_PRIVATE_ROOT + "/adapter-report.json", "utf8"));
+          const tasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+          if (report.works !== 2 || report.sourceRecords < 4 || tasks.some(task => !(report.tasks[task] > 0)) ||
+              report.privacy?.rawTextInReport !== false) {
+            throw new Error("Eight-task narrative adapter did not preserve both work partitions");
+          }
+          console.log(JSON.stringify({status:"eight-task-weak-label-package-ready",works:report.works,
+            sourceRecords:report.sourceRecords,examples:report.examples,tasks:report.tasks,
+            languages:report.languages,variants:report.variants,annotationQuality:report.annotationQuality}));
+          NODE
+
+      - name: Train, calibrate and evaluate on project data plus independent external work
+        id: train
+        env:
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/mcm-cc0-narrative-private/external-examples.jsonl
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/mcm-cc0-narrative-private/model
+        run: |
+          node 3/scripts/train-narrative-neural-multitask.mjs
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const path = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR + "/comprension30-neural-training-report.json";
+          const report = JSON.parse(await readFile(path, "utf8"));
+          const splits = report.externalExamplesBySplit ?? {};
+          const tasks = report.externalExamplesByTask ?? {};
+          const required = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+          if (report.externalSourceCount !== 1 || report.externalWorkCount !== 2 ||
+              !(splits.train > 0) || !(splits.test > 0) || !(report.externalEvaluationExamples > 0) ||
+              required.some(task => !(tasks[task] > 0)) ||
+              report.externalCoverage?.representedBaseLanguages !== 1 ||
+              report.externalCoverage?.representedExactVariantTags !== 1 ||
+              Object.keys(report.externalEvaluationByTaskWeakLabels ?? {}).length !== 8) {
+            throw new Error("Independent external train/test work coverage was not preserved");
+          }
+          if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97 ||
+              report.goldEvaluation !== false || report.productionEligible !== false) {
+            throw new Error("The model must preserve DATA-77 coverage and disclose weak-label limitations");
+          }
+          console.log(JSON.stringify({
+            status:"trained-calibrated-and-evaluated-with-external-work-holdout",
+            modelVersion:report.modelVersion,externalExamples:report.externalExamples,
+            externalWorkCount:report.externalWorkCount,externalExamplesBySplit:splits,
+            externalEvaluationExamples:report.externalEvaluationExamples,
+            externalEvaluationAccuracyWeakLabels:report.externalEvaluationAccuracyWeakLabels,
+            externalEvaluationByTaskWeakLabels:report.externalEvaluationByTaskWeakLabels,
+            externalEvaluationScope:report.externalEvaluationScope,
+            selectedHyperparameters:report.selectedHyperparameters,
+            trainingLoss:report.trainingLoss,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
+            trainingCoverage:report.trainingCoverage,externalCoverage:report.externalCoverage,
+            goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible
+          }));
+          NODE
+
+      - name: Publish aggregate report only
+        if: ${{ steps.train.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-mcm-cc0-narrative-training-report
+          path: ${{ runner.temp }}/mcm-cc0-narrative-private/model/comprension30-neural-training-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove private source text, weak-label package and model checkpoint
+        if: always()
+        run: rm -rf "${{ runner.temp }}/mcm-cc0-narrative-private"

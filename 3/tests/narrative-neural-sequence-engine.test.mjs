@@ -77,6 +77,19 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
+test("bounds accumulated whole-story context while preserving the current evidence and newest history",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:452});
+  const longStoryHoldout=holdout.map((item,index)=>({...item,
+    text:"narrative-token ".repeat(1024).trimEnd(),
+    provenance:{...item.provenance,workId:"one-complete-story"},
+    continuity:{continuityId:"one-complete-story",sequenceIndex:index,sequenceOffset:0}
+  }));
+  const metrics=model.evaluate(longStoryHoldout);
+  assert.equal(metrics.examples,longStoryHoldout.length);
+  assert.equal(metrics.byTask.event.examples,2);
+  assert.ok(Number.isFinite(metrics.accuracy));
+});
+
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();
@@ -705,4 +718,72 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   const calibrated=model.calibrateDecisionThresholds(calibration,reference);
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+});
+
+
+test("interleaves every task/class stratum and applies bounded hard-example reweighting",()=>{
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    example(task+"-a-easy",task,"class-a"),
+    example(task+"-a-hard",task,"class-a"),
+    example(task+"-b-easy",task,"class-b"),
+    example(task+"-b-hard",task,"class-b")
+  ]);
+  examples.forEach((item,index)=>{
+    item.text=index%2===0
+      ?"Mara abrió la puerta."
+      :"Contexto irrelevante ".repeat(45)+"Mara abrió la puerta y recordó la promesa.";
+  });
+  const model=NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:60312,
+    hardExampleMiningRate:0.6,samplingStrategy:"task-label-stratified-round-robin"
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.samplingStrategy,"task-label-stratified-round-robin");
+  assert.equal(report.hardExampleMiningRate,0.6);
+  assert.ok(report.finalTrainingLoss>=0,"La entropía cruzada ponderada debe ser no negativa.");
+  assert.ok(report.hardExampleMiningReweightedExamples>=0);
+  assert.ok(Math.abs(report.meanHardExampleWeight-1)<1e-9);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,hardExampleMiningRate:1.01
+  }),/hardExampleMiningRate/u);
+});
+
+
+test("supports a deterministic global-shuffle control for sampler/mining ablations",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:60313,
+    hardExampleMiningRate:0,samplingStrategy:"global-shuffle"
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.samplingStrategy,"global-shuffle");
+  assert.equal(report.hardExampleMiningRate,0);
+  assert.equal(report.hardExampleMiningReweightedExamples,0);
+  assert.equal(report.meanHardExampleWeight,1);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,samplingStrategy:"unknown"
+  }),/samplingStrategy no admitida/u);
+});
+
+
+test("keeps measured global-shuffle/no-mining behavior as the safe default",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:60314
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.samplingStrategy,"global-shuffle");
+  assert.equal(report.hardExampleMiningRate,0);
+  assert.equal(report.hardExampleMiningReweightedExamples,0);
+  assert.equal(report.meanHardExampleWeight,1);
+});
+
+
+test("stores collision-resistant SHA-256 work fingerprints for split isolation",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:60315};
+  const first=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();
+  const second=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();
+  assert.equal(first.version,"0.6.1");
+  assert.equal(first.trainingWorkHashAlgorithm,"sha256");
+  assert.equal(first.trainingWorkHashes.length,train.length);
+  assert.ok(first.trainingWorkHashes.every(value=>/^[a-f0-9]{64}$/u.test(value)));
+  assert.deepEqual(first.trainingWorkHashes,second.trainingWorkHashes);
 });

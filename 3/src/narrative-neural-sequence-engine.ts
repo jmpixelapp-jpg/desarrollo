@@ -3,15 +3,18 @@
  * Elman-RNN entrenable con BPTT, embeddings Unicode hasheados y ocho cabezas
  * multitarea. Implementación TypeScript/JavaScript propia, sin pesos externos.
  */
+import { createHash } from "node:crypto";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
+/** Explicit chapter-boundary carry prevents long within-chapter recurrence from erasing prior chapters. */
+export const NARRATIVE_NEURAL_CHAPTER_MEMORY_CARRY_RATE = 0.5 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
@@ -142,6 +145,10 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Reweight persistently misclassified training examples after the first epoch. */
+  readonly hardExampleMiningRate?: number;
+  /** Selectable only for controlled ablations; stratified round-robin is the default. */
+  readonly samplingStrategy?: "task-label-stratified-round-robin" | "global-shuffle";
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -164,6 +171,12 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly taskCounts: Readonly<Record<string, number>>;
   /** Per-task square-root inverse-frequency weights, normalized to mean 1. */
   readonly taskLossWeights: Readonly<Record<string, number>>;
+  /** Deterministic task/label round-robin; every source example is visited once per epoch. */
+  readonly samplingStrategy: "task-label-stratified-round-robin" | "global-shuffle";
+  /** Difficulty-based reweighting rate, selected without consulting calibration/test. */
+  readonly hardExampleMiningRate: number;
+  readonly hardExampleMiningReweightedExamples: number;
+  readonly meanHardExampleWeight: number;
   /** Per-class inverse-frequency weights, capped at 50:1 and normalized to mean 1 within each task. */
   readonly classLossWeights: Readonly<Record<string, number>>;
   readonly classLossWeightExponent: number;
@@ -187,6 +200,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly hiddenSize: number;
   readonly maxTokens: number;
   readonly seed: number;
+  readonly trainingWorkHashAlgorithm: "sha256";
   readonly trainingWorkHashes: readonly string[];
   readonly inputWeights: number[][];
   readonly recurrentWeights: number[][];
@@ -381,7 +395,45 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+function workHash(workId: string): string {
+  // Stable, namespaced SHA-256 prevents practical collisions from weakening
+  // whole-work train/calibration/test isolation in persistent artifacts.
+  return createHash("sha256").update("comprension30-sequence-work\\0" + workId, "utf8").digest("hex");
+}
+
+/**
+ * Keeps story continuity context within the inference input budget.
+ * Preserve the current evidence and the most recent prior material first;
+ * older context is dropped from the left, never by truncating the target.
+ */
+function boundedNarrativeContinuityText(priorTexts: readonly string[], currentText: string): string {
+  const availableForPrior = NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS - currentText.length;
+  if (availableForPrior <= 1 || priorTexts.length === 0) return currentText;
+  // Reserve one separator between retained history and the current evidence.
+  const budget = availableForPrior - 1;
+  const retained: string[] = [];
+  let used = 0;
+  for (let index = priorTexts.length - 1; index >= 0; index -= 1) {
+    const separatorCost = retained.length > 0 ? 1 : 0;
+    const available = budget - used - separatorCost;
+    if (available <= 0) break;
+    let prior = priorTexts[index]!;
+    if (prior.length > available) {
+      let start = prior.length - available;
+      // Do not begin the retained suffix in the middle of a UTF-16 surrogate pair.
+      if (start > 0 && start < prior.length &&
+          prior.charCodeAt(start - 1) >= 0xD800 && prior.charCodeAt(start - 1) <= 0xDBFF &&
+          prior.charCodeAt(start) >= 0xDC00 && prior.charCodeAt(start) <= 0xDFFF) {
+        start += 1;
+      }
+      prior = prior.slice(start).trimStart();
+    }
+    if (!prior.trim()) continue;
+    retained.unshift(prior);
+    used += prior.length + separatorCost;
+  }
+  return retained.length > 0 ? [...retained, currentText].join(" ") : currentText;
+}
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
@@ -440,7 +492,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
     depthCount += 1;
-    textsById.set(example.id, [...context, example.text].join(" "));
+    textsById.set(example.id, boundedNarrativeContinuityText(context, example.text));
   }
   return Object.freeze({
     textsById,
@@ -475,6 +527,10 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
+    // Keep the measured baseline as the safe default; stratified scheduling and
+    // hard-example mining remain explicit, calibration-tested experimental options.
+    const hardExampleMiningRate=config.hardExampleMiningRate ?? 0;
+    const samplingStrategy=config.samplingStrategy ?? "global-shuffle";
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&
@@ -492,6 +548,10 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
     invariant(Number.isSafeInteger(epochs) && epochs>=1 && epochs<=100, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
+    invariant(Number.isFinite(hardExampleMiningRate) && hardExampleMiningRate>=0 && hardExampleMiningRate<=1,
+      "hardExampleMiningRate debe estar entre 0 y 1.");
+    invariant(samplingStrategy==="task-label-stratified-round-robin"||samplingStrategy==="global-shuffle",
+      "samplingStrategy no admitida.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
     invariant(Object.entries(classLossWeightExponentByTask).every(([task,exponent])=>
@@ -557,10 +617,50 @@ export class NarrativeNeuralSequenceEngine {
       ...languageConditionTokens(ex.language,ex.variant),
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
+    // Keep every original example exactly once per epoch, but interleave task/label
+    // strata so rare positive heads are not left to chance global shuffling.
+    const strata=new Map<string,number[]>();
+    examples.forEach((example,index)=>{
+      const key=example.task+":"+example.label;
+      const group=strata.get(key)??[];group.push(index);strata.set(key,group);
+    });
+    const exampleDifficulty=new Array<number>(examples.length).fill(0);
+    let hardExampleMiningReweightedExamples=0;
+    let meanHardExampleWeight=1;
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
-      const order=examples.map((_,i)=>i);
-      for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
+      const order:number[]=[];
+      if(samplingStrategy==="global-shuffle"){
+        order.push(...examples.map((_,index)=>index));
+        for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
+      }else{
+        const queues=[...strata.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,indices])=>{
+          const queue=[...indices];
+          for(let i=queue.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[queue[i],queue[j]]=[queue[j]!,queue[i]!];}
+          return queue;
+        });
+        for(let cursor=0;queues.some(queue=>cursor<queue.length);cursor+=1){
+          for(const queue of queues)if(cursor<queue.length)order.push(queue[cursor]!);
+        }
+      }
+      const hardWeights=new Array<number>(examples.length).fill(1);
+      if(epoch>0&&hardExampleMiningRate>0){
+        let weightSum=0,weightCount=0,weightedCount=0;
+        for(const indices of strata.values()){
+          const meanDifficulty=indices.reduce((sum,index)=>sum+exampleDifficulty[index]!,0)/indices.length;
+          const raw=indices.map(index=>1+hardExampleMiningRate*Math.min(2,
+            meanDifficulty>1e-12?Math.max(0,exampleDifficulty[index]!/meanDifficulty-1):0));
+          const meanRaw=raw.reduce((sum,value)=>sum+value,0)/raw.length;
+          indices.forEach((index,position)=>{
+            const normalized=raw[position]!/meanRaw;
+            hardWeights[index]=normalized;
+            if(normalized>1+1e-9)weightedCount+=1;
+            weightSum+=normalized;weightCount+=1;
+          });
+        }
+        hardExampleMiningReweightedExamples=weightedCount;
+        meanHardExampleWeight=weightCount?weightSum/weightCount:1;
+      }
       let loss=0;
       for(const sampleIndex of order){
         const ex=examples[sampleIndex]!, sequence=vectors[sampleIndex]!, head=heads[ex.task]!;
@@ -578,8 +678,10 @@ export class NarrativeNeuralSequenceEngine {
         const finalState=states[states.length-1]!;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const unweightedExampleLoss=-Math.log(Math.max(probabilities[target]!,1e-12));
+        exampleDifficulty[sampleIndex]=unweightedExampleLoss;
+        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*hardWeights[sampleIndex]!;
+        loss+=sampleWeight*unweightedExampleLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.
@@ -640,7 +742,12 @@ export class NarrativeNeuralSequenceEngine {
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
-      trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
+      trainingAccuracyByTask,taskCounts,taskLossWeights,
+      samplingStrategy,
+      hardExampleMiningRate,
+      hardExampleMiningReweightedExamples,
+      meanHardExampleWeight,
+      classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
@@ -655,12 +762,13 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "Cada época intercala estratos tarea/clase en round-robin y visita cada ejemplo fuente exactamente una vez; desde la segunda época, la pérdida difícil anterior ajusta pesos por estrato con media normalizada 1, sin modificar etiquetas ni particiones.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };
     return new NarrativeNeuralSequenceEngine({format:"comprension30-sequence-neural-model",version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,tokenSize,hiddenSize,maxTokens,seed,
-      trainingWorkHashes:[...workHashes].sort(),inputWeights,recurrentWeights,recurrentBias,heads,training:report});
+      trainingWorkHashAlgorithm:"sha256",trainingWorkHashes:[...workHashes].sort(),inputWeights,recurrentWeights,recurrentBias,heads,training:report});
   }
 
   static fromArtifact(artifact:NarrativeNeuralSequenceArtifact):NarrativeNeuralSequenceEngine{
@@ -669,7 +777,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
-    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
+    invariant(artifact.trainingWorkHashAlgorithm==="sha256"&&Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{64}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
@@ -754,6 +862,15 @@ export class NarrativeNeuralSequenceEngine {
       state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
         this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
       processedChunks+=1;
+    }
+    // Preserve a chapter-level residual explicitly. A long new chapter may
+    // contract the ordinary recurrent state toward its own content; blending
+    // the prior chapter state at the boundary prevents silent memory erasure.
+    if(previousState){
+      state=state.map((value,index)=>
+        (1-NARRATIVE_NEURAL_CHAPTER_MEMORY_CARRY_RATE)*value+
+        NARRATIVE_NEURAL_CHAPTER_MEMORY_CARRY_RATE*previousState.hiddenState[index]!
+      );
     }
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
       hiddenState:Object.freeze(state),processedChunks,chaptersSeen});

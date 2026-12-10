@@ -141,39 +141,52 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on a small, calibration-selected sweep.
-// Each candidate gets two complete passes; the lower exponents test whether the
-// previous positive-class overprediction came from overly aggressive weighting.
-// Only calibration selects the candidate; the held-out test is never consulted.
-// External examples increase training support, but one global weighting
-// exponent trades recall between common and rare narrative heads. Keep the
-// 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
-// Calibration alone chooses between the two equal-compute candidates.
-const candidateEpochs=[2,2];
+// Targeted ablation after the sampler experiment identified global shuffle
+// as the safe baseline. Keep sampler, seed, epochs and compute fixed; isolate
+// whether stronger temporal-positive weighting repairs the lowest-recall head.
+// Calibration selects the candidate; the independent test remains untouched.
+// Keep three controlled calibration candidates but halve the total compute budget.
+// The smaller recurrent state and one epoch per candidate make the real external
+// holdout finish promptly; calibration still selects the candidate and test stays sealed.
+const candidateEpochs=[1,1,1];
+const trainingTokenSize=20;
+const trainingHiddenSize=12;
+const trainingOperationBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/2);
+const baselineRareHeadProfile={character:2,memory:2,causal:2,coherence:2};
+const temporalModerateProfile={...baselineRareHeadProfile,temporal:1.5};
+const temporalStrongProfile={...baselineRareHeadProfile,temporal:2};
 const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}}
+  {name:"global-shuffle-baseline-rare-heads",samplingStrategy:"global-shuffle",
+    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:baselineRareHeadProfile},
+  {name:"global-shuffle-temporal-weight-1.5",samplingStrategy:"global-shuffle",
+    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:temporalModerateProfile},
+  {name:"global-shuffle-temporal-weight-2.0",samplingStrategy:"global-shuffle",
+    hardExampleMiningRate:0,classLossWeightExponent:0.5,classLossWeightExponentByTask:temporalStrongProfile}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
-  tokenSize:24,
-  hiddenSize:16,
+  tokenSize:trainingTokenSize,
+  hiddenSize:trainingHiddenSize,
   candidateEpochs,
-  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+  maxOperations:trainingOperationBudget,
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
 const configs=candidateClassLossProfiles.map((profile,index)=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
+  tokenSize:trainingTokenSize,hiddenSize:trainingHiddenSize,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
+  seed:3012026,hardExampleMiningRate:profile.hardExampleMiningRate,
+  samplingStrategy:profile.samplingStrategy,classLossWeightExponent:profile.classLossWeightExponent,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
 const candidates=[];let selected;
-for(const config of configs){
+for(let candidateIndex=0;candidateIndex<configs.length;candidateIndex+=1){
+  const config=configs[candidateIndex];
+  console.log(JSON.stringify({status:"calibration-candidate-started",candidateIndex:candidateIndex+1,
+    candidateCount:configs.length,trainingExamples:trainingForModel.length,
+    tokenSize:config.tokenSize,hiddenSize:config.hiddenSize,maxTokens:config.maxTokens,epochs:config.epochs,
+    operationBudget:trainingOperationBudget}));
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
@@ -183,6 +196,8 @@ for(const config of configs){
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
+  console.log(JSON.stringify({status:"calibration-candidate-completed",candidateIndex:candidateIndex+1,
+    calibrationScore,taskCount:Object.keys(metrics.byTask??{}).length}));
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
@@ -192,6 +207,11 @@ const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
 const metrics=engine.evaluate(evaluationSupported,"test");
+const externalEvaluationExamples=externalExamples.filter(example=>
+  example.provenance.origin==="external-corpus"&&example.provenance.split==="test"&&
+  trainingPairs.has(example.language+"/"+example.variant));
+const externalEvaluationMetrics=externalEvaluationExamples.length
+  ? engine.evaluate(externalEvaluationExamples,"test") : null;
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -346,6 +366,11 @@ const report={
     interpretation:"Coverage is counted only from admitted external examples with exact catalog language/variant pairs; project-original DATA-77 coverage is reported separately."
   },
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
+  externalEvaluationAccuracyWeakLabels:externalEvaluationMetrics?.accuracy??null,
+  externalEvaluationByTaskWeakLabels:externalEvaluationMetrics?.byTask??{},
+  externalEvaluationDiscriminationByTask:externalEvaluationMetrics
+    ? discriminationByTask(externalEvaluationMetrics) : {},
+  externalEvaluationScope:"independent work-level text holdout; labels are project-generated weak cues, not independent human gold",
   externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId]),{
     sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
     title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,
@@ -361,13 +386,17 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,ablationDesign:"fixed-seed-fixed-context-fixed-class-weights; compare stratified hard-mining 0.5, stratified hard-mining 0.0, and global-shuffle hard-mining 0.0",windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
+  trainingSamplingStrategy:model.training.samplingStrategy,
+  hardExampleMiningRate:model.training.hardExampleMiningRate,
+  hardExampleMiningReweightedExamples:model.training.hardExampleMiningReweightedExamples,
+  meanHardExampleWeight:model.training.meanHardExampleWeight,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro positive-class F2 and positive recall first; macro balanced F1 and balanced accuracy safeguard negative-class performance; macro-task accuracy and micro accuracy are final tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,

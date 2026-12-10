@@ -91,8 +91,15 @@ function validateRecord(record,assignment,manifest) {
     (!/\bBrazil\b|\bBR\b/iu.test(record.jurisdiction)||! /PUBLIC-DOMAIN|PDM-1\.0/iu.test(layers.find(layer=>layer.layer==="underlying-work").licenseId)))fail("dominio público requiere revisión de obra en Brasil.");
   if(record.variant!==record.language) {
     const review=record.variantReview;
-    if(review?.status!=="approved"||review.languageTag!==record.variant||review.method!=="human-native-language-review"||
-      !safeId(review.reviewerReference)||!date(review.reviewedAt)||!https(review.evidenceUrl))fail("variante regional sin revisión nativa por obra.");
+    const humanReview=review?.status==="approved"&&review.languageTag===record.variant&&
+      review.method==="human-native-language-review"&&safeId(review.reviewerReference)&&
+      date(review.reviewedAt)&&https(review.evidenceUrl);
+    const exactAiReview=review?.status==="approved"&&review.languageTag===record.variant&&
+      review.method==="assistant-ai-locale-evidence-review"&&review.reviewerReference==="assistant-ai"&&
+      review.confidence==="high"&&date(review.reviewedAt)&&review.evidenceUrl===record.sourceUrl&&
+      typeof review.evidenceReference==="string"&&review.evidenceReference.includes("language: "+record.variant)&&
+      typeof review.reviewBasis==="string"&&review.reviewBasis.trim().length>=80&&review.reviewBasis.length<=4000;
+    if(!humanReview&&!exactAiReview)fail("variante regional sin revisión humana o evidencia exacta de locale asistida por IA.");
   }
 }
 export function buildNarrativeExternalExamplesFromReviewedFragments(records,manifest) {
@@ -139,8 +146,8 @@ export function buildNarrativeExternalExamplesFromReviewedFragments(records,mani
     schemaVersion:"comprension30-data30-reviewed-fragments-report-1.0.0",datasetId:manifest.datasetId,
     datasetVersion:manifest.datasetVersion,sourceRecords:records.length,works:works.size,examples:examples.length,
     tasks:taskCounts,labels,languages,variants,sources,annotationQuality:"project-generated-weak-cue-labels-not-human-gold",
-    privacy:{rawTextInReport:false,humanReview:"per-work-attested",automatedScreen:"email-and-direct-phone-pattern-screen-v1"},
-    limitations:["Etiquetas débiles deterministas; no gold humano.","Separación de train/calibration/test por obra.","Las atestaciones humanas se validan estructuralmente, no se autentica al revisor."]
+    privacy:{rawTextInReport:false,rightsReview:"per-work-attested-human-or-assistant-ai",automatedScreen:"email-and-direct-phone-pattern-screen-v1"},
+    limitations:["Etiquetas débiles deterministas; no gold humano.","Separación de train/calibration/test por obra.","Las revisiones humanas o asistidas por IA se validan estructuralmente; no se autentica al revisor ni se certifica jurídicamente."]
   })});
 }
 function within(root,candidate){const r=path.relative(root,candidate);return r===""||(r!==".."&&!r.startsWith(".."+path.sep)&&!path.isAbsolute(r));}

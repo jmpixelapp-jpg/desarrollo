@@ -107,3 +107,21 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
   delete missingPositive.byTask.causal.byLabel["signal-present"];
   assert.throws(() => scoreNarrativeNeuralCalibration(missingPositive), /causal/u);
 });
+
+
+test("positive F2 outranks higher balanced accuracy when positive recovery is materially better",()=>{
+  const highSpecificityMetrics=metrics(
+    Array(8).fill(0.9),0.9,Array(8).fill(0.85),Array(8).fill(0.9)
+  );
+  for(const item of Object.values(highSpecificityMetrics.byTask)){
+    item.byLabel["signal-present"].precision=0.9;
+    item.byLabel["signal-present"].recall=0.1;
+  }
+  const highSpecificity=scoreNarrativeNeuralCalibration(highSpecificityMetrics);
+  const positiveRecovery=scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.55),0.55,Array(8).fill(0.55),Array(8).fill(0.45)
+  ));
+  assert.ok(highSpecificity.macroTaskBalancedAccuracy>positiveRecovery.macroTaskBalancedAccuracy);
+  assert.ok(positiveRecovery.macroTaskPositiveF2>highSpecificity.macroTaskPositiveF2);
+  assert.ok(compareNarrativeNeuralCalibrationScores(positiveRecovery,highSpecificity)>0);
+});

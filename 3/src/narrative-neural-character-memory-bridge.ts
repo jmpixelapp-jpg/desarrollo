@@ -125,13 +125,16 @@ const characterKey = (characterId: string, language: string, variant: string): s
   JSON.stringify([characterId, language, variant]);
 const trackKey = (domain: string, itemId: string, timelineId: string): string =>
   JSON.stringify([domain, itemId, timelineId]);
-const entryFingerprint = (entry: NarrativeKnowledgeEvolutionEntry): string => sha256(JSON.stringify({
+const entryFingerprint = (entry: NarrativeKnowledgeEvolutionEntry, track: NarrativeKnowledgeEvolutionTrack): string => sha256(JSON.stringify({
+  trackStatus: track.status,
   entryId: entry.entryId, domain: entry.domain, continuityGroupId: entry.continuityGroupId,
   scopedCharacterId: entry.scopedCharacterId, itemId: entry.itemId, timelineId: entry.timelineId,
   documentId: entry.documentId, revision: entry.revision, documentOrder: entry.documentOrder,
   chronologyOrder: entry.chronologyOrder, eventKind: entry.eventKind,
   epistemicOrOriginKind: entry.epistemicOrOriginKind, sourceStatus: entry.sourceStatus,
-  sequenceStatus: entry.sequenceStatus, evidenceStart: entry.evidence.start,
+  sequenceStatus: entry.sequenceStatus, sourceRelation: entry.sourceRelation ?? null,
+  sourceEventId: entry.sourceEventId ?? null, sourceChain: entry.sourceChain ?? [],
+  useMode: entry.useMode ?? null, evidenceStart: entry.evidence.start,
   evidenceEnd: entry.evidence.end, evidenceSha256: sha256(entry.evidence.excerpt)
 }));
 function validateSnapshotShape(state: NarrativeNeuralCharacterMemorySnapshot): void {
@@ -152,7 +155,13 @@ function validateSnapshotShape(state: NarrativeNeuralCharacterMemorySnapshot): v
         !Number.isSafeInteger(record.evidenceEntriesSeen) || record.evidenceEntriesSeen < 1 ||
         !safeId(record.lastDocumentId) || !Number.isSafeInteger(record.lastRevision) ||
         record.lastRevision < 0 || !Number.isSafeInteger(record.lastDocumentOrder) ||
-        record.lastDocumentOrder < 0 || !Array.isArray(record.tracks)) {
+        record.lastDocumentOrder < 0 || !Array.isArray(record.tracks) ||
+        !safeId(record.neuralState.modelVersion) ||
+        !Array.isArray(record.neuralState.hiddenState) || record.neuralState.hiddenState.length === 0 ||
+        record.neuralState.hiddenState.some(value => !Number.isFinite(value) || value < -1 || value > 1) ||
+        !Number.isSafeInteger(record.neuralState.processedChunks) ||
+        !Number.isSafeInteger(record.neuralState.chaptersSeen) ||
+        record.neuralState.chaptersSeen < 1 || record.neuralState.processedChunks < record.neuralState.chaptersSeen) {
       fail("registro de personaje inválido.");
     }
     const key = characterKey(record.characterId, record.language, record.variant);
@@ -161,7 +170,9 @@ function validateSnapshotShape(state: NarrativeNeuralCharacterMemorySnapshot): v
     const trackKeys = new Set<string>();
     for (const track of record.tracks) {
       if (!["knowledge", "memory"].includes(track.domain) || !safeId(track.itemId) ||
-          !safeId(track.timelineId) || !Number.isSafeInteger(track.entryCount) || track.entryCount < 1 ||
+          !safeId(track.timelineId) ||
+          !["ordered-observations", "contains-ambiguity", "contains-order-ties"].includes(track.status) ||
+          !Number.isSafeInteger(track.entryCount) || track.entryCount < 1 ||
           !safeId(track.latestDocumentId) || !Number.isSafeInteger(track.latestRevision) ||
           !Number.isSafeInteger(track.latestDocumentOrder) || !Number.isSafeInteger(track.latestChronologyOrder) ||
           !safeId(track.latestEventKind) || !safeId(track.latestEpistemicOrOriginKind) ||
@@ -247,6 +258,14 @@ export function advanceNarrativeNeuralCharacterMemory(
   if (previous.projectId !== report.projectId || previous.modelVersion !== modelVersion) {
     fail("el snapshot pertenece a otro proyecto o checkpoint neuronal.");
   }
+  for (const record of previous.characters) {
+    if (!model.supportsLanguageVariant(record.language, record.variant)) fail("locale persistido no cubierto por el checkpoint.");
+    const initial = model.createInitialMemoryState(record.language, record.variant);
+    if (record.neuralState.modelVersion !== initial.modelVersion ||
+        record.neuralState.hiddenState.length !== initial.hiddenState.length) {
+      fail("estado neuronal previo incompatible; reconstruye la memoria con el checkpoint actual.");
+    }
+  }
   if (input.expectedGeneration !== undefined &&
       (!Number.isSafeInteger(input.expectedGeneration) || input.expectedGeneration !== previous.generation)) {
     throw new RangeError("Conflicto CAS: la generación de memoria cambió.");
@@ -320,7 +339,7 @@ export function advanceNarrativeNeuralCharacterMemory(
   let duplicateQuarantinedEntries = 0;
   for (const item of flattened) {
     const { entry, track } = item;
-    const fingerprint = entryFingerprint(entry);
+    const fingerprint = entryFingerprint(entry, track);
     const existing = previousProcessed.get(entry.entryId);
     if (existing) {
       if (existing !== fingerprint) fail("entryId reutilizado con evidencia o contenido diferente.");

@@ -105,28 +105,41 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
   const scriptGroup = character => {
     const point = character.codePointAt(0);
     if ((point >= 0x0041 && point <= 0x024f) || (point >= 0x1e00 && point <= 0x1eff)) return "latin";
-    if (point <= 0x0040 || (point >= 0x2000 && point <= 0x206f) || (point >= 0x3000 && point <= 0x303f)) return "common-inherited";
+    if ((point >= 0x3400 && point <= 0x9fff) || (point >= 0xf900 && point <= 0xfaff) ||
+        (point >= 0x20000 && point <= 0x2fa1f)) return "han";
+    if ((point >= 0x3040 && point <= 0x30ff) || (point >= 0x31f0 && point <= 0x31ff) ||
+        (point >= 0xff65 && point <= 0xff9f)) return "kana";
+    if ((point >= 0x1100 && point <= 0x11ff) || (point >= 0x3130 && point <= 0x318f) ||
+        (point >= 0xac00 && point <= 0xd7af)) return "hangul";
+    if (point <= 0x0040 || (point >= 0x2000 && point <= 0x206f) ||
+        (point >= 0x3000 && point <= 0x303f)) return "common-inherited";
     return "other-script";
   };
-  const scriptShares = { "other-script": 0.55, latin: 0.35, "common-inherited": 0.10 };
-  const scriptGroups = new Map(Object.keys(scriptShares).map(group => [group, []]));
+  const scriptShares = {
+    han: 0.16, kana: 0.06, hangul: 0.10,
+    "other-script": 0.30, latin: 0.28, "common-inherited": 0.10
+  };
+  const allocationOrder = ["han", "kana", "hangul", "other-script", "latin", "common-inherited"];
+  const scriptGroups = new Map(allocationOrder.map(group => [group, []]));
   for (const character of rankedCharacters) scriptGroups.get(scriptGroup(character)).push(character);
   const quotas = Object.fromEntries(Object.entries(scriptShares).map(([group, share]) =>
     [group, Math.floor(charBudget * share)]));
   let unallocated = charBudget - Object.values(quotas).reduce((sum, quota) => sum + quota, 0);
-  for (const group of ["other-script", "latin", "common-inherited"]) {
+  for (const group of allocationOrder) {
     if (unallocated <= 0) break;
     quotas[group] += 1;
     unallocated -= 1;
   }
   const selectedCharacterSet = new Set();
-  for (const group of ["other-script", "latin", "common-inherited"]) {
+  for (const group of allocationOrder) {
     for (const character of scriptGroups.get(group).slice(0, quotas[group])) selectedCharacterSet.add(character);
   }
   for (const character of rankedCharacters) {
     if (selectedCharacterSet.size >= charBudget) break;
     selectedCharacterSet.add(character);
   }
+  const selectedByScript = Object.fromEntries(allocationOrder.map(group =>
+    [group, [...selectedCharacterSet].filter(character => scriptGroup(character) === group).length]));
   const selectedCharacters = [...selectedCharacterSet].sort((a, b) =>
     (characterScores.get(b) ?? 0) - (characterScores.get(a) ?? 0) || a.localeCompare(b));
   const selectedByScript = Object.fromEntries(["other-script", "latin", "common-inherited"].map(group =>
@@ -203,7 +216,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       mergeOperations: merges.length,
       maxVocabulary,
       mergeCapacity,
-      balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v2",
+      balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3",
       characterAllocationByScript: selectedByScript,
       characterAllocationShares: scriptShares,
       observedLanguages: [...new Set(documents.map(item => item.language).filter(Boolean))].sort(),

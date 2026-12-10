@@ -93,9 +93,33 @@ test("DATA-30 reserves shared vocabulary capacity for low-resource scripts under
     "El idioma con menos caracteres no debe perder todo su alfabeto por la longitud del corpus dominante.");
   assert.equal(
     tokenizer.training.balancingStrategy,
-    "equal-normalized-vote-per-base-language-for-characters-and-bpe-pairs-v1"
+    "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v2"
   );
   const sample = "ภาษาไทยและ English 🧪";
+  assert.equal(
+    decodeMultilingualSubwordTokens(tokenizer, encodeMultilingualSubwordText(tokenizer, sample)),
+    sample
+  );
+});
+
+
+test("DATA-30 allocates direct character tokens across Latin, non-Latin and common Unicode groups", () => {
+  const latin = "abcdefghijklmnopqrstuvwxyz".repeat(20);
+  const nonLatin = "ภาษาไทย中文日本語한국어العربيةБългарскиहिन्दीதமிழ்".repeat(20);
+  const common = "  .,!?—()0123456789".repeat(20);
+  const tokenizer = trainMultilingualSubwordTokenizer([
+    { text: latin + common, language: "en", variant: "en" },
+    { text: nonLatin + common, language: "th", variant: "th" }
+  ], { maxVocabulary: 512, maxMergeOperations: 40, minPairFrequency: 2 });
+  const allocation = tokenizer.training.characterAllocationByScript;
+  assert.ok(allocation.latin > 0);
+  assert.ok(allocation["other-script"] > 0);
+  assert.ok(allocation["common-inherited"] > 0);
+  assert.equal(
+    allocation.latin + allocation["other-script"] + allocation["common-inherited"],
+    tokenizer.training.characterTokens
+  );
+  const sample = "English ภาษาไทย 中文 日本語 한국어 العربية हिन्दी தமிழ் — 2026!";
   assert.equal(
     decodeMultilingualSubwordTokens(tokenizer, encodeMultilingualSubwordText(tokenizer, sample)),
     sample

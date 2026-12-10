@@ -68,7 +68,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
 test("bounds accumulated whole-story context while preserving the current evidence and newest history",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:452});
   const longStoryHoldout=holdout.map((item,index)=>({...item,
-    text:"narrative-token ".repeat(1024),
+    text:"narrative-token ".repeat(1024).trimEnd(),
     continuity:{continuityId:"one-complete-story",sequenceIndex:index,sequenceOffset:0}
   }));
   const metrics=model.evaluate(longStoryHoldout);

@@ -131,8 +131,8 @@ test("DATA-30 compares context length 8 BPE-MLP and Transformer on the same bala
   assert.equal(mlp.contextLength, 8);
   assert.equal(transformer.contextLength, 8);
   assert.match(transformer.architecture, /causal-self-attention/u);
-  assert.equal(mlp.training.config.contextLength, 8);
-  assert.equal(transformer.training.config.contextLength, 8);
+  assert.equal(mlp.config.contextLength, 8);
+  assert.equal(transformer.config.contextLength, 8);
   assert.equal(mlp.training.samples, transformer.training.samples);
   assert.deepEqual(mlp.training.samplesByLocale, transformer.training.samplesByLocale);
   assert.deepEqual(mlp.training.samplesBySource, transformer.training.samplesBySource);

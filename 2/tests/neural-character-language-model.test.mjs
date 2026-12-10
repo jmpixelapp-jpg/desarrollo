@@ -270,3 +270,27 @@ test("keeps exact locale sample budgets equal when only some locales have a seco
   assert.equal(model.training.samplesBySource["project-original"], 180);
   assert.equal(model.training.samplesBySource["tatoeba-cc0"], 60);
 });
+
+test("project-original samples span the complete short document and include EOS", () => {
+  const documents = [{
+    text: "abcd", language: "en", variant: "en-US", split: "train",
+    sourceId: "project-original"
+  }];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 32);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 5, perDocumentLimit: 160, contextLength: 2
+  });
+  assert.deepEqual(samples.map(sample => vocabulary[sample[1]]), ["a", "b", "c", "d", "<EOS>"]);
+});
+
+test("explicit short-sentence sample limits take distributed interior positions", () => {
+  const documents = [{
+    text: "abcdefghij", language: "en", variant: "en", split: "train",
+    sourceId: "tatoeba-cc0", sampleLimit: 2
+  }];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 32);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 2, perDocumentLimit: 160, contextLength: 2
+  });
+  assert.deepEqual(samples.map(sample => vocabulary[sample[1]]), ["c", "h"]);
+});

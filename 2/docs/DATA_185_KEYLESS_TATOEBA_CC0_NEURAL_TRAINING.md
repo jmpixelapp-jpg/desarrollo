@@ -108,3 +108,8 @@ CI completó correctamente el smoke training del modelo autoregresivo DATA-77 y 
 ### Corrección de regresión Wikisource en fixture
 
 La suite de Área 2 detectó que la prueba positiva asignaba el mismo texto a dos páginas del mismo idioma base (una etiquetada `en` y otra `en-US`). El validador bloqueó correctamente ese duplicado intralingüístico antes de validar la variante. Se corrigió el fixture usando texto distinto para la edición regional; no se modificó la regla anti-duplicados ni se rebajó la revisión regional exacta. Commit: `5e60d2f7204b7ffbe4c0ebc6c9a65037e6eb22d1`. Resultado pendiente de la siguiente CI.
+
+
+### Precisión de garantías de revisión Wikisource
+
+Se corrigió la serialización de la atestación regional para conservar el assurance devuelto por el validador de revisión (separando revisión asistida por IA de atestación humana). El validador previo al entrenamiento ahora compara la garantía almacenada con la garantía recalculada para derechos y, cuando corresponda, para el tag regional exacto. Esto evita presentar una revisión asistida por IA como revisión humana. Cambios en carpeta 2; commit de tests/validación: `a71686ef3a9f93a13d2dbb3f99b881b9cad7095e`.

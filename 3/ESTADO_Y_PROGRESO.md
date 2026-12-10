@@ -877,3 +877,33 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-10 — balanceo de gradiente por idioma y variante (v0.9.0)
+
+- Diagnóstico: la RNN v0.8.0 ya ponderaba tarea, clase y dificultad, pero no corregía la dominación por pares idioma/variante de alta frecuencia dentro de la misma tarea/clase.
+- Implementación en `src/narrative-neural-sequence-engine.ts`: ponderación de raíz inversa por grupo tarea/clase/idioma/variante, normalización a media ponderada 1 y límite 8:1; el peso entra directamente en el gradiente. Se versiona como v0.9.0 / arquitectura v7.
+- El checkpoint informa pesos y diagnóstico de balanceo. No se generan ejemplos para pares ausentes ni se atribuye cobertura por mera presencia de etiquetas.
+- Se añade prueba determinista de desbalance 8:1 español/inglés para las ocho tareas y ambas clases.
+- Evidencia de la prueba: fixture sintético propio; no equivale a gold, no demuestra recall ni comprensión. Entrenamiento privado DATA-195 y comparación v0.8.0/v0.9.0 aún pendientes.
+- Cambios exclusivamente dentro de `3/`. Typecheck/build/suite completa pendientes de CI.
+- Diseño detallado: `docs/MEJORA_BALANCEO_IDIOMA_VARIANTE_2026-12-10.md`.
+
+
+### Validación CI de la candidata v0.9.0 — 2026-12-10
+
+- Área 3 CI #48502306146: typecheck/build y **3.071/3.071 pruebas aprobadas**.
+- Área 2→3 #48502306099: suite Área 3 **3.071/3.071** e integración **19/19** aprobadas. El workflow global queda en failure por una única prueba de Área 2: `2/tests/neural-subword-language-model.test.mjs`, aserción `generated.length > "The author".length` (test 764).
+- Integración transversal #48502306101: suite Área 3 **3.071/3.071** e integración **34/34** aprobadas; workflow global también queda en failure por la misma prueba de Área 2. No se modificó Área 2.
+- Entrenamiento DATA-195 privado y comparación de métricas v0.8.0/v0.9.0 no ejecutados; no se declara mejora de modelo.
+
+
+## 2026-12-10 — ampliación de supervisión débil y entrenamiento externo
+
+- Se amplió `narrative-neural-corpus-supervision.ts` para detectar señales de memoria y causalidad en neerlandés, polaco, sueco, rumano, danés, noruego y urdu; se añadieron pruebas directas para los siete idiomas.
+- CI de Área 3: **3.071/3.071 pruebas aprobadas**, 0 fallos, 0 omitidas.
+- Entrenamiento DATA-77 v0.8.0 completado con 3.686 ejemplos train, 1.496 calibration y 10.368 test; el artefacto de informe confirma 30 idiomas/97 tags presentes, pero recall positivo sigue bajo y es supervisión débil.
+- Informe externo de referencia v0.8.0: 2.465 ejemplos externos, 33 obras, train-only; recall memoria 0%, causalidad 3,81%, coherencia 0%. No es gold.
+- La adquisición autorizada de Tatoeba CC0 y Wikisource con revisión por obra ya superó las puertas de derechos, secuenciación, privacidad y preparación del paquete; la ejecución de entrenamiento RNN externo continúa en Actions.
+- La candidata v0.9.0 de balanceo por tarea/clase/idioma/variante se integra ahora en esta rama para que la próxima ejecución mida su efecto con los mismos controles de partición.
+- No se declara mejora de comprensión ni elegibilidad de producción. Los corpus externos y etiquetas débiles se mantienen diferenciados de gold humano.

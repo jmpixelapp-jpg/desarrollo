@@ -1,0 +1,55 @@
+# COMPRENSIÓN-30 — balanceo de entrenamiento por idioma y variante
+
+**Fecha:** 2026-12-10  
+**Área:** exclusivamente `3/`  
+**Rama de trabajo:** `work/comprension30-locale-balanced-rnn-20261210`  
+**Arquitectura anterior:** RNN Elman multitarea v0.8.0 / v6  
+**Arquitectura candidata:** RNN Elman multitarea v0.9.0 / v7
+
+## Diagnóstico
+
+El entrenamiento anterior equilibraba tareas y clases, pero no la contribución de cada par exacto idioma/variante dentro de una misma tarea y clase. Un idioma o variante con muchos más ejemplos podía seguir dominando el gradiente aunque la lista de idiomas/variantes apareciera completa en el informe. La presencia de 30 idiomas y 97 variantes no equivale a contribución equilibrada ni a competencia validada.
+
+## Cambio funcional
+
+Se añadió ponderación por frecuencia de grupo `tarea:clase:idioma/variante`:
+
+1. Cuenta ejemplos por par exacto para cada tarea y clase.
+2. Calcula un peso de raíz inversa de frecuencia: `sqrt(total / (número_de_pares * cuenta_del_par))`.
+3. Limita la razón máxima/mínima a 8:1 para evitar amplificar en exceso grupos pequeños y ruidosos.
+4. Normaliza la media ponderada por número de ejemplos a 1 dentro de cada tarea/clase.
+5. Multiplica este peso por los pesos existentes de tarea, clase y dificultad antes de aplicar el gradiente.
+
+El algoritmo no inventa datos, no rellena pares ausentes y no modifica etiquetas. Los grupos sin ejemplos siguen siendo brechas de cobertura. La arquitectura se versiona a v0.9.0/v7 para impedir cargar silenciosamente checkpoints incompatibles.
+
+## Diagnósticos reproducibles
+
+El reporte del checkpoint ahora conserva:
+- `localeLossWeights`: peso calculado para cada grupo tarea/clase/idioma/variante presente;
+- `localeBalance.strategy`: identificador estable del método;
+- cantidad de grupos, límite de razón, mínimo, máximo y media global por ejemplo.
+
+Se añadió una prueba determinista con ocho ejemplos españoles y uno inglés por tarea/clase. La prueba verifica que el grupo menos representado recibe mayor peso por ejemplo, que la media ponderada por ejemplo permanece en 1 y que el límite declarado se respeta.
+
+## Evidencia y límites
+
+- Prueba nueva: `tests/narrative-neural-sequence-engine.test.mjs`, balanceo por par exacto idioma/variante.
+- El fixture es sintético y solo demuestra el cálculo y su integración en el paso de pérdida.
+- No es corpus humano, no es gold, no demuestra una mejora de recall ni comprensión narrativa.
+- No se ejecutó entrenamiento privado con el feed DATA-195 en este cambio.
+- Se mantiene el modelo de referencia y no se promueve la candidata a producción.
+- CI Área 3 #48502306146: typecheck/build y **3.071/3.071 pruebas aprobadas**. Integración Área 2→3 #48502306099: suite de Área 3 **3.071/3.071** e integración **19/19** aprobadas. Integración transversal #48502306101: suite de Área 3 **3.071/3.071** e integración **34/34** aprobadas.
+- Ambos workflows integrados terminan globalmente en failure por una prueba de Área 2 ajena a esta carpeta: `2/tests/neural-subword-language-model.test.mjs`, aserción `generated.length > "The author".length` (test 764). No se modifica Área 2 por el alcance exclusivo de este trabajo.
+- No se ejecutó entrenamiento privado DATA-195 en esta validación. La evidencia de CI demuestra integridad del código y el fixture de ponderación, no mejora de recall ni comprensión.
+- No se modificó ningún archivo fuera de `3/`.
+
+## Próximo paso
+
+Ejecutar CI completa y entrenamiento reproducible con paquetes DATA-195 de Área 2 que tengan derechos y procedencia revisados; comparar v0.9.0 contra v0.8.0 con la misma partición, semilla y presupuesto, informando precisión, recall, F1, lift y cobertura por cada idioma/variante. Mantener separadas las anotaciones de origen, las weak labels y el gold humano adjudicado.
+
+
+## Addendum 2026-12-10 — señales de memoria/causalidad y entrenamiento integrado
+
+Se amplió el detector de supervisión débil de memoria y causalidad con formas y construcciones de neerlandés, polaco, sueco, rumano, danés, noruego y urdu. La ampliación se limita a señales lingüísticas explícitas; no pretende resolver correferencia, causalidad implícita ni interpretación pragmática. Se añadió una prueba por idioma y capacidad.
+
+La CI de Área 3 sobre el commit de esta ampliación aprobó **3.071/3.071 pruebas**, sin fallos ni omisiones. La ejecución DATA-77 v0.8.0 volvió a completar entrenamiento y evaluación, pero sus métricas permanecieron iguales; por tanto, no se atribuye mejora de modelo a la ampliación de señales. El informe de referencia externo v0.8.0 (2.465 ejemplos externos, 33 obras) mantiene recall débil de memoria 0%, causalidad 3,81% y coherencia 0%. La siguiente ejecución de corpus externo está en cola para comparar la versión con cambios integrados. Las métricas weak-label no equivalen a gold.

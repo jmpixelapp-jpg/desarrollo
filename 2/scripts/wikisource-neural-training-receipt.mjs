@@ -115,16 +115,19 @@ export function validateWikisourceNeuralTrainingRows(rows, report, targetLanguag
       fail("la obra " + number + " no concilia URL, edición, pageId, revisionId e identidad.");
     }
 
-    validateRightsReview(ws.rightsReview, number);
+    const rightsAttestation = validateRightsReview(ws.rightsReview, number);
+    if (ws.rightsReview.assurance !== rightsAttestation.assurance) {
+      fail("la obra " + number + " no conserva la garantía de su revisión de derechos.");
+    }
     if (row.languageTag === row.baseLanguage) {
       if (ws.variantReview !== null || ws.variantReviewAssurance !== "not-applicable-base-tag") {
         fail("la obra " + number + " declara una revisión regional para un tag base o mezcla sus garantías.");
       }
     } else {
-      validateVariantReview(ws.variantReview, row.languageTag, number);
-      if (ws.variantReviewAssurance !== "assistant-ai-locale-reviewed-not-human-native-speaker-certification" &&
-          ws.variantReviewAssurance !== "operator-attested-not-authenticated") {
-        fail("la obra " + number + " no conserva la garantía limitada de la revisión regional.");
+      const variantAttestation = validateVariantReview(ws.variantReview, row.languageTag, number);
+      if (ws.variantReview.assurance !== variantAttestation.assurance ||
+          ws.variantReviewAssurance !== variantAttestation.assurance) {
+        fail("la obra " + number + " no conserva la garantía exacta de la revisión regional.");
       }
     }
 

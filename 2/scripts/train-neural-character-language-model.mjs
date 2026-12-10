@@ -17,6 +17,13 @@ import {
   serializeNeuralCharacterLanguageModel,
   summarizeNeuralCharacterVocabularyCoverage
 } from "./neural-character-language-model.mjs";
+import {
+  trainNeuralSubwordLanguageModel,
+  evaluateNeuralSubwordLanguageModel,
+  evaluateNeuralSubwordLanguageModelGroups,
+  generateNeuralSubwordText,
+  serializeNeuralSubwordLanguageModel
+} from "./neural-subword-language-model.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const dataDirectory = join(root, "2/data/original-written-corpus-30");
@@ -165,6 +172,91 @@ const tokenizerCalibrationByLanguage = evaluateTokenizerGroups(subwordTokenizer,
 const tokenizerCalibrationByVariant = evaluateTokenizerGroups(subwordTokenizer, calibrationDocuments, item => item.variant);
 const tokenizerHeldOutByLanguage = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.language);
 const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.variant);
+
+const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, { maxPerLanguage: 96 });
+const subwordTrainingLanguages = new Set(subwordTrainingDocuments.map(item => item.language));
+const subwordTrainingVariants = new Set(subwordTrainingDocuments.map(item => item.variant));
+if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97) {
+  throw new Error("El entrenamiento subléxico debe conservar cobertura de 30 idiomas y 97 variantes.");
+}
+const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
+  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 1,
+  learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 64, seed: 30121026
+});
+const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
+  subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
+  { maxSamplesPerGroup: 256, perDocumentLimit: 12 }
+);
+const subwordCalibrationByVariant = evaluateNeuralSubwordLanguageModelGroups(
+  subwordTokenizer, subwordModel, calibrationDocuments, item => item.variant,
+  { maxSamplesPerGroup: 128, perDocumentLimit: 12 }
+);
+const subwordHeldOutByLanguage = evaluateNeuralSubwordLanguageModelGroups(
+  subwordTokenizer, subwordModel, heldOut, item => item.language,
+  { maxSamplesPerGroup: 256, perDocumentLimit: 12 }
+);
+const subwordHeldOutByVariant = evaluateNeuralSubwordLanguageModelGroups(
+  subwordTokenizer, subwordModel, heldOut, item => item.variant,
+  { maxSamplesPerGroup: 128, perDocumentLimit: 12 }
+);
+const subwordEvaluation = evaluateNeuralSubwordLanguageModel(subwordTokenizer, subwordModel, heldOut, {
+  maxSamples: 5000, perDocumentLimit: 12, perLocaleSampleLimit: 64
+});
+const subwordGenerationChecks = expectedLanguages.map(language => {
+  const source = subwordTrainingDocuments.find(item => item.language === language);
+  const prefix = source ? Array.from(source.text).slice(0, 32).join("") : "";
+  const generated = source ? generateNeuralSubwordText(subwordTokenizer, subwordModel, prefix, {
+    maxTokens: 24, temperature: 0.85, seed: 30121026
+  }) : "";
+  return {
+    language, trained: Boolean(source),
+    generatedTokens: source ? Math.max(0, encodeMultilingualSubwordText(subwordTokenizer, generated.slice(prefix.length), { addSpecialTokens: false }).length) : 0
+  };
+});
+if (Object.keys(subwordCalibrationByLanguage).length !== 30 ||
+    Object.keys(subwordCalibrationByVariant).length !== 97 ||
+    Object.keys(subwordHeldOutByLanguage).length !== 30 ||
+    Object.keys(subwordHeldOutByVariant).length !== 97 ||
+    subwordGenerationChecks.length !== 30 ||
+    subwordGenerationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
+    subwordEvaluation.samples <= 0 || !Number.isFinite(subwordEvaluation.perplexity)) {
+  throw new Error("El modelo neuronal BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
+}
+function subwordMacro(groups) {
+  const values = Object.values(groups);
+  return {
+    groups: values.length,
+    meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
+    meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
+    meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+  };
+}
+const subwordTrainingEvidence = {
+  status: "trained-and-evaluated-experimental-bpe-neural-model",
+  modelVersion: subwordModel.version,
+  architecture: subwordModel.architecture,
+  tokenizerVersion: subwordModel.tokenizerVersion,
+  trainingDocuments: subwordModel.training.documents,
+  trainingSamples: subwordModel.training.samples,
+  trainingSamplesBySource: subwordModel.training.samplesBySource,
+  trainingLanguages: subwordModel.training.languages.length,
+  trainingVariants: subwordModel.training.variants.length,
+  config: subwordModel.config,
+  lossByEpoch: subwordModel.training.lossByEpoch,
+  evaluation: subwordEvaluation,
+  calibrationByLanguage: subwordCalibrationByLanguage,
+  calibrationByVariant: subwordCalibrationByVariant,
+  heldOutByLanguage: subwordHeldOutByLanguage,
+  heldOutByVariant: subwordHeldOutByVariant,
+  macroCalibrationByLanguage: subwordMacro(subwordCalibrationByLanguage),
+  macroCalibrationByVariant: subwordMacro(subwordCalibrationByVariant),
+  macroHeldOutByLanguage: subwordMacro(subwordHeldOutByLanguage),
+  macroHeldOutByVariant: subwordMacro(subwordHeldOutByVariant),
+  generationChecks: subwordGenerationChecks,
+  selectedForProduction: false
+};
 
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -331,6 +423,7 @@ const report = {
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
   tokenizerVersion: subwordTokenizer.version,
+  subwordNeuralModel: subwordTrainingEvidence,
   subwordTokenizer: {
     format: subwordTokenizer.format,
     version: subwordTokenizer.version,
@@ -389,6 +482,8 @@ const report = {
 };
 await writeFile(join(outputDirectory, "data30-multilingual-subword-tokenizer.json"),
   JSON.stringify(subwordTokenizer), { mode: 0o600 });
+await writeFile(join(outputDirectory, "data30-neural-subword-language-model.json"),
+  serializeNeuralSubwordLanguageModel(subwordModel), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm.json"),
   serializeNeuralCharacterLanguageModel(model), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm-report.json"),

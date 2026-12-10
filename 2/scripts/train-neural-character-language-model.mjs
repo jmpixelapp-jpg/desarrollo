@@ -22,7 +22,12 @@ import {
   evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
   generateNeuralSubwordText,
-  serializeNeuralSubwordLanguageModel
+  serializeNeuralSubwordLanguageModel,
+  trainNeuralSubwordTransformer,
+  evaluateNeuralSubwordTransformer,
+  evaluateNeuralSubwordTransformerGroups,
+  generateNeuralSubwordTransformerText,
+  serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -233,6 +238,72 @@ function subwordMacro(groups) {
     meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
   };
 }
+const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
+  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 1,
+  learningRate: 0.015, maxSamples: 3000, perDocumentLimit: 8,
+  perLocaleSampleLimit: 40, seed: 30121027
+});
+const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
+  subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
+  { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+);
+const transformerCalibrationByVariant = evaluateNeuralSubwordTransformerGroups(
+  subwordTokenizer, transformerModel, calibrationDocuments, item => item.variant,
+  { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+);
+const transformerHeldOutByLanguage = evaluateNeuralSubwordTransformerGroups(
+  subwordTokenizer, transformerModel, heldOut, item => item.language,
+  { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+);
+const transformerHeldOutByVariant = evaluateNeuralSubwordTransformerGroups(
+  subwordTokenizer, transformerModel, heldOut, item => item.variant,
+  { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+);
+const transformerEvaluation = evaluateNeuralSubwordTransformer(subwordTokenizer, transformerModel, heldOut, {
+  maxSamples: 5000, perDocumentLimit: 8, perLocaleSampleLimit: 64
+});
+const transformerGenerationChecks = expectedLanguages.map(language => {
+  const source = subwordTrainingDocuments.find(item => item.language === language);
+  const prefix = source ? Array.from(source.text).slice(0, 32).join("") : "";
+  const generated = source ? generateNeuralSubwordTransformerText(subwordTokenizer, transformerModel, prefix, {
+    maxTokens: 24, temperature: 0.85, seed: 30121027
+  }) : "";
+  return {
+    language, trained: Boolean(source),
+    generatedTokens: source ? encodeMultilingualSubwordText(subwordTokenizer, generated.slice(prefix.length), {
+      addSpecialTokens: false
+    }).length : 0
+  };
+});
+if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
+    Object.keys(transformerCalibrationByVariant).length !== 97 ||
+    Object.keys(transformerHeldOutByLanguage).length !== 30 ||
+    Object.keys(transformerHeldOutByVariant).length !== 97 ||
+    transformerGenerationChecks.length !== 30 ||
+    transformerGenerationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
+    transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
+  throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
+}
+const transformerTrainingEvidence = {
+  status: "trained-and-evaluated-experimental-bpe-transformer",
+  modelVersion: transformerModel.version,
+  architecture: transformerModel.architecture,
+  tokenizerVersion: transformerModel.tokenizerVersion,
+  trainingDocuments: transformerModel.training.documents,
+  trainingSamples: transformerModel.training.samples,
+  trainingSamplesBySource: transformerModel.training.samplesBySource,
+  trainingLanguages: transformerModel.training.languages.length,
+  trainingVariants: transformerModel.training.variants.length,
+  config: transformerModel.config,
+  lossByEpoch: transformerModel.training.lossByEpoch,
+  evaluation: transformerEvaluation,
+  calibrationByLanguage: transformerCalibrationByLanguage,
+  calibrationByVariant: transformerCalibrationByVariant,
+  heldOutByLanguage: transformerHeldOutByLanguage,
+  heldOutByVariant: transformerHeldOutByVariant,
+  generationChecks: transformerGenerationChecks,
+  selectedForProduction: false
+};
 const subwordTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-neural-model",
   modelVersion: subwordModel.version,
@@ -424,6 +495,7 @@ const report = {
   selectedHyperparameters: selectedCandidate.config,
   tokenizerVersion: subwordTokenizer.version,
   subwordNeuralModel: subwordTrainingEvidence,
+  subwordTransformer: transformerTrainingEvidence,
   subwordTokenizer: {
     format: subwordTokenizer.format,
     version: subwordTokenizer.version,
@@ -484,6 +556,8 @@ await writeFile(join(outputDirectory, "data30-multilingual-subword-tokenizer.jso
   JSON.stringify(subwordTokenizer), { mode: 0o600 });
 await writeFile(join(outputDirectory, "data30-neural-subword-language-model.json"),
   serializeNeuralSubwordLanguageModel(subwordModel), { mode: 0o600 });
+await writeFile(join(outputDirectory, "data30-neural-subword-transformer.json"),
+  serializeNeuralSubwordTransformer(transformerModel), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm.json"),
   serializeNeuralCharacterLanguageModel(model), { mode: 0o600 });
 await writeFile(join(outputDirectory, "comprension30-neural-char-lm-report.json"),

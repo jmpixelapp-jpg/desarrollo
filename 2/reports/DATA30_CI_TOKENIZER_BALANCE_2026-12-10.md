@@ -21,7 +21,7 @@ Se añadió una prueba que comprueba igualdad de presupuesto entre idiomas y rep
 
 - El run fallido anterior fue `48447524951`; su error era el contrato de conteo de candidatos.
 - El smoke de la versión con dos candidatos y tokenizador jerárquico se lanzó en el run `48447896860` y terminó correctamente. El informe registró cross-entropy de test 4,41637, perplejidad 82,7954 y precisión 12,28% para la referencia; el candidato alternativo anterior fue rechazado por la compuerta.
-- El nuevo experimento de menor tasa y tercera época quedó en el commit `d2f24def666f0e57b49c3c0fec6e3604d9ef2982`; requiere su nueva ejecución para aceptar o rechazar.
+- El nuevo experimento de menor tasa y tercera época quedó validado en [run 48448141482](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48448141482): el candidato fue rechazado. En calibración, 41/97 variantes empeoraron más de 0,02 y la regresión máxima fue 0,3951; la referencia permaneció seleccionada. En test, el candidato mejoró la macro cross-entropy por variante (4,37588 frente a 4,38579) y precisión macro por variante (17,27% frente a 12,37%), pero empeoró la cross-entropy global (4,43861 frente a 4,41637). Este contraste confirma que el criterio por variante debe mantenerse y que aún falta calibrar mejor los candidatos sin usar test para seleccionar.
 - El pipeline externo Tatoeba CC0 + Wikisource se lanzó en el run `48447896896`.
 - La integración general de carpeta 2 se lanzó en el run `48447916122`.
 

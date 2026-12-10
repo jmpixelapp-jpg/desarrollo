@@ -92,7 +92,7 @@ const privateArtifacts=outputDir!==artifactDir;
  // and round-robins across independent works. Calibration/test remain untouched;
  // weak labels are never promoted to human gold.
 const externalWeakCap=capExternalNarrativeWeakExamplesToProjectSupport(
-  externalExamples,projectExamples,{allowWeakLabels:true}
+  externalExamples,projectExamples,{allowWeakLabels:false}
 );
 const classifierExternalExamples=externalWeakCap.examples;
 const examples=[...projectExamples,...classifierExternalExamples,...humanGoldExamples];

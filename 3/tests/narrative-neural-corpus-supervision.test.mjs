@@ -191,9 +191,9 @@ test("preserves eight training positives for memory and causal heads when the so
   const calibration=split.filter(x=>x.partition==="validation");
   const training=split.filter(x=>x.partition==="development");
   const count=(rows,task)=>rows.filter(x=>hasNarrativeWeakSignal(task,x.text)).length;
-  assert.equal(count(calibration,"memory"),5);
+  assert.equal(count(calibration,"memory"),7);
   assert.equal(count(calibration,"causal"),5);
-  assert.equal(count(training,"memory"),10);
+  assert.equal(count(training,"memory"),8);
   assert.equal(count(training,"causal"),8);
 });
 

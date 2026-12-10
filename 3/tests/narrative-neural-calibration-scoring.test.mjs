@@ -186,15 +186,15 @@ test("does not abandon one rare narrative head to inflate the other three", () =
   assert.ok(compareNarrativeNeuralCalibrationScores(distributed, concentrated) > 0);
 });
 
-test("protects recall on historically weak character, memory, causal and coherence heads", () => {
+test("protects positive recovery across character, memory, event, causal and coherence heads", () => {
   const broad = scoreNarrativeNeuralCalibration(metrics(
-    [0.2558, 0.1667, 0.6522, 0.7476, 0.8596, 0.8684, 0.2857, 0.2692],
+    [0.2558, 0.1667, 0.30, 0.7476, 0.8596, 0.8684, 0.2857, 0.2692],
     0.65,
     [0.2558, 0.1667, 0.6522, 0.7476, 0.8596, 0.8684, 0.2857, 0.2692],
     Array(8).fill(0.6)
   ));
   const rareRecovery = scoreNarrativeNeuralCalibration(metrics(
-    [0.2558, 0.1667, 0.2609, 0.7573, 0.8070, 0.5789, 0.5714, 0.1923],
+    [0.2558, 0.1667, 0.30, 0.7573, 0.8070, 0.5789, 0.5714, 0.1923],
     0.60,
     [0.2558, 0.1667, 0.2609, 0.7573, 0.8070, 0.5789, 0.5714, 0.1923],
     Array(8).fill(0.6)

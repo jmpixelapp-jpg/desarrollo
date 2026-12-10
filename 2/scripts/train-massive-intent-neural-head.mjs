@@ -24,6 +24,7 @@ export const HIDDEN_DIM = 48;
 export const MAX_CLASSES = 128;
 export const SOURCE_LICENSE = "CC-BY-4.0";
 export const SOURCE_ATTRIBUTION = "FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
+export const DEFAULT_LOCALE_WEIGHTING = "hierarchical";
 
 function invariant(value, message) { if (!value) throw new Error("MASSIVE neural intent head: " + message); }
 const within = (root, path) => {
@@ -453,7 +454,7 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
 
 export async function trainMassiveIntentHead({
   inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=10, seed=30082026,
-  localeWeighting="inverse-sqrt"
+  localeWeighting=DEFAULT_LOCALE_WEIGHTING
 }={}) {
   invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2,"learningRate fuera de rango.");
   invariant(localeWeighting==="inverse-sqrt"||localeWeighting==="hierarchical",
@@ -561,7 +562,8 @@ async function hashFileFromReport(root) {
 }
 
 async function main(){
-  const localeWeighting=process.argv.includes("--locale-weighting=hierarchical")?"hierarchical":"inverse-sqrt";
+  const weightingArgument = process.argv.find(argument => argument.startsWith("--locale-weighting="));
+  const localeWeighting = weightingArgument ? weightingArgument.slice("--locale-weighting=".length) : DEFAULT_LOCALE_WEIGHTING;
   const result=await trainMassiveIntentHead({localeWeighting});
   process.stdout.write(JSON.stringify({reportPath:result.reportPath,modelPath:result.modelPath,report:result.report},null,2)+"\n");
 }

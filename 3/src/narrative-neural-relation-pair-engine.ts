@@ -31,6 +31,7 @@ export interface NarrativeNeuralRelationModelConfig {
   readonly learningRate?: number;
   readonly seed?: number;
   readonly maximumClassWeight?: number;
+  readonly earlyStoppingPatience?: number;
 }
 export interface NarrativeNeuralRelationClassMetrics {
   readonly support: number;
@@ -271,16 +272,33 @@ export class NarrativeNeuralRelationPairEngine {
 
   static train(
     input: readonly PairInputWithRights[],
-    config: NarrativeNeuralRelationModelConfig = {}
+    config: NarrativeNeuralRelationModelConfig = {},
+    calibration: readonly PairInputWithRights[] = []
   ): NarrativeNeuralRelationPairEngine {
     validatePairs(input, "training");
+    if (calibration.length > 0) {
+      validatePairs(calibration, "calibration");
+      const trainingWorks = new Set(input.map(pair => workHash(pair.provenance.workId)));
+      invariant(calibration.every(pair => !trainingWorks.has(workHash(pair.provenance.workId))),
+        "Fuga de obra: calibración y entrenamiento deben contener obras independientes.");
+      invariant(calibration.every(pair => input.some(training => training.task === pair.task)),
+        "Calibración contiene una tarea ausente del entrenamiento.");
+      for (const task of NARRATIVE_NEURAL_RELATION_TASKS) {
+        const trainLabels = [...new Set(input.filter(pair => pair.task === task).map(pair => pair.relationLabel))].sort();
+        const calibrationLabels = [...new Set(calibration.filter(pair => pair.task === task).map(pair => pair.relationLabel))].sort();
+        if (calibrationLabels.length > 0) invariant(JSON.stringify(calibrationLabels) === JSON.stringify(trainLabels),
+          "Calibración debe cubrir las mismas clases que entrenamiento en " + task + ".");
+      }
+    }
     const featureSize = config.featureSize ?? 64;
     const hiddenSize = config.hiddenSize ?? 48;
     const epochs = config.epochs ?? 24;
     const learningRate = config.learningRate ?? 0.025;
     const seed = config.seed ?? 3042026;
     const maximumClassWeight = config.maximumClassWeight ?? 4;
-    invariant(Number.isSafeInteger(featureSize) && featureSize >= 16 && featureSize <= 512 &&
+    const earlyStoppingPatience = config.earlyStoppingPatience ?? 5;
+    invariant(Number.isSafeInteger(earlyStoppingPatience) && earlyStoppingPatience >= 1 &&
+      earlyStoppingPatience <= 50 && Number.isSafeInteger(featureSize) && featureSize >= 16 && featureSize <= 512 &&
       Number.isSafeInteger(hiddenSize) && hiddenSize >= 8 && hiddenSize <= 256 &&
       Number.isSafeInteger(epochs) && epochs >= 1 && epochs <= 500 &&
       Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 1 &&
@@ -314,6 +332,13 @@ export class NarrativeNeuralRelationPairEngine {
       features: pairVector(pair.sourceEventText, pair.targetEventText,
         pairLocale(pair.language, pair.variant), featureSize, seed)
     }));
+    let selectedEpochs = epochs;
+    let bestCalibrationScore = Number.NEGATIVE_INFINITY;
+    let bestCalibrationMacroF1 = Number.NEGATIVE_INFINITY;
+    let epochsWithoutImprovement = 0;
+    let bestWeights: number[][] | undefined;
+    let bestBias: number[] | undefined;
+    let bestHeads: Record<string, { weights: number[][]; bias: number[] }> | undefined;
     for (let epoch = 0; epoch < epochs; epoch += 1) {
       const order = Array.from({ length: prepared.length }, (_, index) => index);
       for (let index = order.length - 1; index > 0; index -= 1) {
@@ -347,6 +372,47 @@ export class NarrativeNeuralRelationPairEngine {
           inputBias[column] = inputBias[column]! - learningRate * delta;
         }
       }
+      if (calibration.length > 0) {
+        const validationRows: Record<string, { expected: string; predicted: string }[]> = {};
+        for (const pair of calibration) {
+          const features = pairVector(pair.sourceEventText, pair.targetEventText,
+            pairLocale(pair.language, pair.variant), featureSize, seed);
+          const hidden = forward(features, inputWeights, inputBias);
+          const head = heads[pair.task]!;
+          const logits = head.weights.map((values, index) =>
+            values.reduce((sum, value, column) => sum + value * hidden[column]!, head.bias[index]!));
+          const probabilities = softmax(logits);
+          const predicted = head.labels[probabilities.indexOf(Math.max(...probabilities))]!;
+          (validationRows[pair.task] ??= []).push({ expected: pair.relationLabel, predicted });
+        }
+        const validationMetrics = Object.values(validationRows).map(taskMetrics);
+        const score = validationMetrics.reduce((sum, value) => sum + value.macroF2, 0) /
+          Math.max(1, validationMetrics.length);
+        const macroF1 = validationMetrics.reduce((sum, value) => sum + value.macroF1, 0) /
+          Math.max(1, validationMetrics.length);
+        if (score > bestCalibrationScore || (score === bestCalibrationScore && macroF1 > bestCalibrationMacroF1)) {
+          bestCalibrationScore = score;
+          bestCalibrationMacroF1 = macroF1;
+          selectedEpochs = epoch + 1;
+          epochsWithoutImprovement = 0;
+          bestWeights = inputWeights.map(row => [...row]);
+          bestBias = [...inputBias];
+          bestHeads = Object.fromEntries(Object.entries(heads).map(([task, head]) => [task, {
+            weights: head.weights.map(row => [...row]), bias: [...head.bias]
+          }]));
+        } else {
+          epochsWithoutImprovement += 1;
+          if (epochsWithoutImprovement >= earlyStoppingPatience) break;
+        }
+      }
+    }
+    if (bestWeights && bestBias && bestHeads) {
+      for (let row = 0; row < inputWeights.length; row += 1) inputWeights[row] = bestWeights[row]!;
+      for (let index = 0; index < inputBias.length; index += 1) inputBias[index] = bestBias[index]!;
+      for (const [task, best] of Object.entries(bestHeads)) {
+        heads[task]!.weights = best.weights;
+        heads[task]!.bias = best.bias;
+      }
     }
     const languageVariants = [...new Set(input.map(pair => pair.language + "/" + pair.variant))].sort();
     const artifact: NarrativeNeuralRelationArtifact = {
@@ -357,9 +423,10 @@ export class NarrativeNeuralRelationPairEngine {
       trainingWorkHashes: [...new Set(input.map(workKey))].map(workHash).sort(),
       trainingExamples: input.length,
       trainingWorkCount: new Set(input.map(workKey)).size,
-      epochs, learningRate,
+      epochs: selectedEpochs, learningRate,
       limitations: [
         "El modelo aprende relaciones explícitas entre pares anotados; no sustituye la interpretación de una narración completa.",
+        "Cuando se proporciona calibración aislada por obra, el checkpoint se selecciona por macro-F2 medio entre tareas con desempate por macro-F1 y parada temprana; calibración no actualiza gradientes.",
         "La competencia solo se acredita para pares idioma/variante con evaluación independiente suficiente.",
         "El entrenamiento con etiquetas débiles no constituye validación gold humana."
       ]

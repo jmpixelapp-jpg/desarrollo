@@ -459,7 +459,11 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       }
     }
   }
-  const capPerWorkTask = 24;
+  const configuredCap = process.env.COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK;
+  const capPerWorkTask = configuredCap === undefined ? 24 : Number(configuredCap);
+  if (!Number.isSafeInteger(capPerWorkTask) || capPerWorkTask < 1 || capPerWorkTask > 256) {
+    fail("COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK debe ser un entero entre 1 y 256.");
+  }
   const cappedExamples = capExternalExamplesByWorkTask(examples, capPerWorkTask);
   const cappedTaskCounts = Object.fromEntries(TASKS.map(task => [task, 0]));
   const cappedLabelCounts = Object.fromEntries(TASKS.map(task => [task, { present: 0, absent: 0 }]));

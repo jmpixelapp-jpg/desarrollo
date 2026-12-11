@@ -1,3 +1,13 @@
+## 2026-12-11 — COMPRENSIÓN-30: recuperar contexto histórico en ventanas de entrenamiento
+
+- Se revisó el camino real de construcción de secuencias del RNN multitarea y se encontró que sampleNarrativeContextTokens descartaba priorContext si el capítulo actual alcanzaba el límite de tokens.
+- Se corrigió la asignación de la ventana: hasta un tercio para el tramo más reciente de capítulos previos; resto para el capítulo actual con muestreo ordenado; presupuesto libre reasignado al historial si el capítulo actual es corto. Se mantiene el límite de tokens.
+- Se añadió tests/narrative-neural-context-preservation.test.mjs con cuatro regresiones, incluyendo capítulos largos y el límite mínimo.
+- Se documentó el experimento en docs/EXPERIMENTO_PRESERVACION_CONTEXTO_ENTRE_CAPITULOS_2026-12-11.md y se actualizó ESTADO_Y_PROGRESO.md.
+- Hipótesis: recuperar contexto que antes se perdía puede mejorar memoria y tareas dependientes de continuidad. No está demostrado hasta ejecutar CI y comparar un reentrenamiento con el mismo split/test y baseline.
+- Baseline previo: run 48248767687 en SHA 886fe180bacf03f2de078045fe63187a84294bb9; DATA-77-only, externalExamples=0, informe agregado publicado y checkpoint privado eliminado. No se atribuye ese run a esta corrección.
+- Rama: comprehension-30/context-memory-preservation-20261211.
+
 ## 2026-12-05 — mandato funcional explícito COMPRENSIÓN-30 y alineación documental transversal
 
 - Se estableció como objetivo obligatorio que COMPRENSIÓN-30 interprete y razone sobre escritos completos y capítulos, no solo que ejecute detectores aislados o validadores.

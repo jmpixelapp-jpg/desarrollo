@@ -366,7 +366,7 @@ jobs:
               report.modelFormat !== "comprension30-task-routed-sequence-neural-model" ||
               JSON.stringify(report.taskRouter?.expertTasks) !== JSON.stringify(["causal"]) ||
               !report.baselineEvaluationByTaskWeakLabels || !report.specialistEvaluationByTaskWeakLabels ||
-              !report.causalPrecisionCalibration?.recallFloorSatisfied ||
+              !report.causalPrecisionCalibration?.falsePositiveRateFloorSatisfied ||
               report.causalPrecisionCalibration.selectedThreshold !== report.decisionThresholdCalibration?.thresholds?.causal) {
             throw new Error("Expected full-BPTT causal specialist plus project-original baseline task-router");
           }
@@ -378,6 +378,14 @@ jobs:
             if (!routed || JSON.stringify(routed)!==JSON.stringify(expected)) {
               throw new Error("Task-router changed an unselected task or failed to route the causal specialist: "+task);
             }
+          }
+          const baselineCausalPositive=report.baselineEvaluationByTaskWeakLabels.causal.byLabel["signal-present"];
+          const routedCausalPositive=report.evaluationByTaskWeakLabels.causal.byLabel["signal-present"];
+          const baselineCausalFalsePositives=baselineCausalPositive.predicted-baselineCausalPositive.truePositive;
+          const routedCausalFalsePositives=routedCausalPositive.predicted-routedCausalPositive.truePositive;
+          if (routedCausalFalsePositives>baselineCausalFalsePositives ||
+              routedCausalPositive.truePositive<baselineCausalPositive.truePositive) {
+            throw new Error("Causal specialist failed independent-test acceptance: false positives must not increase and true positives must not decrease");
           }
           console.log("Task-router causal precision calibration v2");
           console.log(JSON.stringify({causalPrecisionCalibration:report.causalPrecisionCalibration,

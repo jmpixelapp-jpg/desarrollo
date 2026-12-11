@@ -134,7 +134,7 @@ function words(text: string, locale: string): string[] {
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
     const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
-    return normalized.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
 export function encodeNarrativeRelationEventFeatures(

@@ -119,8 +119,6 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
-  /** Focal-loss gamma; 0 preserves weighted cross-entropy. */
-  readonly focalGamma?: number;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -147,8 +145,6 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly classLossWeights: Readonly<Record<string, number>>;
   readonly classLossWeightExponent: number;
   readonly classLossWeightExponentByTask: Readonly<Record<string, number>>;
-  /** 0 = weighted cross-entropy; positive values focus learning on hard examples. */
-  readonly focalGamma?: number;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
@@ -456,7 +452,6 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
-    const focalGamma=config.focalGamma ?? 0;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&
@@ -476,8 +471,6 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
-    invariant(Number.isFinite(focalGamma) && focalGamma>=0 && focalGamma<=5,
-      "focalGamma debe estar entre 0 y 5.");
     invariant(Object.entries(classLossWeightExponentByTask).every(([task,exponent])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
       Number.isFinite(exponent) && exponent>=0 && exponent<=2),
@@ -563,14 +556,8 @@ export class NarrativeNeuralSequenceEngine {
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
         const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        const targetProbability=Math.max(probabilities[target]!,1e-12);
-        const oneMinusTarget=Math.max(0,1-targetProbability);
-        const focalLossScale=focalGamma===0?1:
-          oneMinusTarget<=1e-12?0:
-          Math.pow(oneMinusTarget,focalGamma)-
-            focalGamma*targetProbability*Math.pow(oneMinusTarget,focalGamma-1)*Math.log(targetProbability);
-        loss-=sampleWeight*Math.pow(oneMinusTarget,focalGamma)*Math.log(targetProbability);
-        const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight*focalLossScale);
+        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.
         // Updating each row before accumulating the next hidden gradient mixes
@@ -632,7 +619,7 @@ export class NarrativeNeuralSequenceEngine {
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
-      classLossWeightExponentByTask,focalGamma,
+      classLossWeightExponentByTask,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
@@ -664,6 +651,9 @@ export class NarrativeNeuralSequenceEngine {
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
       "Umbrales de decisión del checkpoint inválidos.");
+    invariant(artifact.training?.focalGamma===undefined||
+      (Number.isFinite(artifact.training.focalGamma)&&artifact.training.focalGamma>=0&&artifact.training.focalGamma<=5),
+      "focalGamma del checkpoint inválido.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&
         (index===0||array[index-1]!<pair)), "Pares de idioma/variante del checkpoint inválidos.");

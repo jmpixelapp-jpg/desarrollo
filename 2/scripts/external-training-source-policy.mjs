@@ -83,7 +83,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
   }
   if (datasetId === INDICCORP_V2_SOURCE_ID) {
     const expectedFiles = Object.entries(INDICCORP_V2_LANGUAGES).map(([language, file]) => ({
-      language, path: file.path, blobSha1: file.blobSha1, sizeBytes: file.sizeBytes
+      language, path: file.path, blobSha1: file.blobSha1, sizeBytes: file.sizeBytes, expectedNonemptyLines: 5000
     }));
     if (source.status !== "approved-pinned-cc0-subset-train-only" ||
         source.pinnedRevision !== INDICCORP_V2_COMMIT ||

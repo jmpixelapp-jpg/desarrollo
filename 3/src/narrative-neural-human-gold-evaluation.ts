@@ -100,8 +100,8 @@ function canonical(value: unknown): value is string {
 }
 
 function secureHttps(value: unknown): value is string {
-  try { return typeof value === "string" && new URL(value).protocol === "https:"; }
-  catch { return false; }
+  return typeof value === "string" &&
+    /^https:\/\/[^\s/]+(?:[/?#][^\s]*)?$/iu.test(value);
 }
 
 function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgreement {

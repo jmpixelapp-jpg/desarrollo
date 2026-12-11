@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-11.json"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/neural-character-language-model.mjs"
@@ -28,7 +28,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-11.json"
       - "3/scripts/create-wikisource-sequence-manifest.mjs"
       - "3/scripts/prepare-narrative-neural-external-package.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
@@ -71,11 +71,11 @@ jobs:
 
       - name: Enforce per-work public-domain/CC0 rights evidence and explicit AI-review assurance before network access
         id: policy_gate
-        if: ${{ hashFiles('2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
+        if: ${{ hashFiles('2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-11.json') != '' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, appendFile } from "node:fs/promises";
-          const path = "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json";
+          const path = "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-11.json";
           const manifest = JSON.parse(await readFile(path, "utf8"));
           const pages = Array.isArray(manifest.pages) ? manifest.pages : [];
           const eligible = pages.length > 0 && pages.every(page => {
@@ -144,15 +144,15 @@ jobs:
 
       - name: Acquire exact pinned Wikisource works after per-work assistant-AI evidence review
         id: acquire
-        if: ${{ always() && steps.policy_gate.outputs.admitted == 'true' && hashFiles('2/scripts/prepare-wikisource-training-corpus.mjs', '2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
+        if: ${{ always() && steps.policy_gate.outputs.admitted == 'true' && hashFiles('2/scripts/prepare-wikisource-training-corpus.mjs', '2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-11.json') != '' }}
         env:
           DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
         run: |
           for attempt in 1 2 3; do
             if node 2/scripts/prepare-wikisource-training-corpus.mjs \
-              --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
-              --dataset-version 2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works \
-              --min-code-points 120 --delay-ms 3000 --max-pages 35 \
+              --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-11.json \
+              --dataset-version 2026-12-11-multilingual-wikisource-41-pages-30-languages-33-works \
+              --min-code-points 120 --delay-ms 3000 --max-pages 41 \
               > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"; then
               exit 0
             fi
@@ -172,11 +172,11 @@ jobs:
           import { readFile, stat } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
-          if (report.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" || report.pagesPrepared !== 35 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned page fragments in 30 base languages");
+          if (report.datasetVersion !== "2026-12-11-multilingual-wikisource-41-pages-30-languages-33-works" || report.pagesPrepared !== 41 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned page fragments in 30 base languages");
           const licenseCounts = report.licenseCounts ?? {};
-          if (licenseCounts["cc-by-sa-4.0"] !== 34 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
+          if (licenseCounts["cc-by-sa-4.0"] !== 40 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
               Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
-            throw new Error("Expected 34 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
+            throw new Error("Expected 40 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
           }
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false ||
               report.privacy?.individualHashesIncluded !== false || report.privacy?.directContactDetailsRetained !== false ||
@@ -203,7 +203,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
-          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 35 || report.works !== 33 || report.assignmentsBySplit.train !== 35 || report.worksBySplit.train !== 33 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 41 || report.works !== 33 || report.assignmentsBySplit.train !== 41 || report.worksBySplit.train !== 33 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
           console.log(JSON.stringify(report));
           NODE
 
@@ -219,7 +219,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
-          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 35 || report.works !== 33 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
+          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 41 || report.works !== 33 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" ||
               report.sampling?.capPerWorkTask !== 24 || report.sampling?.maxAbsentPerPresent !== 3 ||

@@ -8,13 +8,15 @@ El problema afecta a la distribución del presupuesto de optimización; no demue
 
 ## Corrección aplicada en esta rama
 
-Los tres entrenadores —modelo autoregresivo de caracteres, BPE-MLP y Transformer BPE— usan ahora una jerarquía determinista:
+Los tres entrenadores —modelo autoregresivo de caracteres, BPE-MLP y Transformer BPE— usan ahora muestreo templado y determinista:
 
-1. **Idioma base:** cuota máxima igual, derivada de `ceil(maxSamples / número de idiomas presentes)`. Una lengua con datos insuficientes no transfiere automáticamente su cuota a una lengua sobrerrepresentada.
-2. **Variante exacta:** round-robin entre variantes del mismo idioma; no se infiere una variante desde la etiqueta base.
+1. **Idioma base:** se reserva como mínimo la mitad de la cuota uniforme para cada idioma; el presupuesto restante se asigna según la raíz cuadrada de la capacidad disponible.
+2. **Variante exacta:** se aplica el mismo principio dentro de cada idioma, de modo que las variantes minoritarias conservan una cuota mínima sin forzar igualdad total cuando las capacidades son distintas.
 3. **Fuente:** round-robin dentro de cada variante, conservando `sourceId`.
 4. **Documento:** round-robin dentro de cada fuente para evitar que una obra larga consuma por adelantado el presupuesto.
 5. **Límite de variante:** se mantiene `perLocaleSampleLimit` como techo; el presupuesto total no supera `maxSamples`.
+
+Esta política sustituye los primeros experimentos de igualdad estricta, que redujeron demasiado el peso de lenguas con múltiples variantes. La selección de modelos mantiene la compuerta de regresión en cada variante y conserva el baseline cuando el candidato no es robusto.
 
 La selección y el orden son deterministas. Los objetivos EOS, las particiones train/calibration/test y los validadores de licencia/procedencia no se alteran.
 
@@ -26,9 +28,9 @@ En ese mismo smoke, el candidato de tercera época fue rechazado por su calibrac
 
 ## Cambios incluidos
 
-- `scripts/neural-character-language-model.mjs`: muestreo jerárquico y estadísticas `samplesByLanguage` / `perLanguageSampleQuota`.
-- `scripts/neural-subword-language-model.mjs`: la misma jerarquía compartida por BPE-MLP y Transformer; estadísticas por idioma base.
-- `scripts/train-neural-character-language-model.mjs`: informa cuotas por idioma y exige que ambas variantes BPE/Transformer tengan la misma distribución lingüística, cobertura positiva en 30 idiomas y cumplimiento de la cuota.
+- `scripts/neural-character-language-model.mjs`: muestreo templado por capacidad (raíz cuadrada), con cuota mínima de idioma/variante, y estadísticas `samplesByLanguage`, mínimos y políticas de asignación.
+- `scripts/neural-subword-language-model.mjs`: la misma asignación templada compartida por BPE-MLP y Transformer; estadísticas por idioma base y variante.
+- `scripts/train-neural-character-language-model.mjs`: compara el modelo de referencia con el candidato templado a igual presupuesto; exige cobertura positiva en 30 idiomas/97 variantes, presupuesto común entre BPE-MLP y Transformer y límites de desigualdad de muestreo.
 - Pruebas adversariales con dos idiomas y número muy diferente de variantes, fuentes y documentos; verifican igualdad del presupuesto por idioma, reparto por variante, fuente y documento.
 - El baseline de caracteres no se elimina; no se promueve ningún checkpoint por esta modificación.
 
@@ -101,3 +103,48 @@ Se añadió un control explícito para evitar que el muestreador nuevo desplace 
 
 La prueba adversarial confirma el motivo de la corrección: con un idioma que tiene una variante y otro que tiene cuatro, el muestreador histórico asigna 60/240 bajo un presupuesto de 300; el nuevo reparte 150/150 (y cuando el presupuesto no es divisible, asigna el resto de forma determinista, con diferencia máxima de una muestra). El CI de esta comparación está en [run 48729136577](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48729136577). Sus métricas finales se añadirán cuando el job complete y no se infieren a partir de la prueba sintética.
 
+## Iteración templada v2 — resultados verificables (run 48730685533)
+
+La CI de entrenamiento DATA-30-only terminó correctamente con dos candidatos de caracteres y sin fallos de ejecución:
+
+| Indicador | Referencia histórica | Candidato templado |
+|---|---:|---:|
+| Muestras de entrenamiento | 13.623 | 13.623 |
+| Mínimo de muestras por idioma | 319 | 434 |
+| Máximo de muestras por idioma | 823 | 502 |
+| Cross-entropy de calibración compuesta | 4,1334 | 4,1486 |
+| Regresiones de variante en calibración (>0,02) | 0 | 54/97 |
+| Regresión máxima de variante | 0 | 0,6922 |
+| Elegible por compuerta robusta | Sí | No |
+
+La distribución templada redujo el rango entre idiomas y conservó la misma cantidad total de muestras. El candidato obtuvo una mejora en el test retenido:
+
+| Métrica de test | Referencia | Candidato templado |
+|---|---:|---:|
+| Cross-entropy | 5,0746 | **4,6755** |
+| Perplejidad | 159,90 | **107,28** |
+| Precisión siguiente carácter | 13,18 % | **13,56 %** |
+| Bits por byte UTF-8 | 4,3923 | **4,0468** |
+
+Aun con la mejora agregada de test, el candidato fue rechazado por la compuerta de calibración: 54 de 97 variantes empeoraron más de 0,02 y la peor regresión fue 0,6922. **El modelo histórico se conserva como checkpoint seleccionado.** El test no participa en la elección del candidato.
+
+El diagnóstico de regresiones muestra concentración en las variantes chinas y en algunas variantes de italiano, indonesio, tamil y árabe; otras lenguas, entre ellas hindi, vietnamita, coreano, tailandés, polaco y griego, mejoraron. El siguiente experimento debe mantener la cuota mínima, revisar las cuotas por escritura y evitar que la igualdad o la raíz cuadrada de capacidad perjudiquen a familias lingüísticas con mucha diversidad gráfica.
+
+### BPE-MLP y Transformer en la misma ejecución
+
+Los dos modelos subléxicos recibieron el mismo presupuesto de 4.980 muestras, con cobertura positiva en 30 idiomas y 97 variantes. El reparto por idioma osciló entre 162 y 181 muestras y se mantuvo la misma distribución por fuente/locale. En test retenido:
+
+| Métrica | BPE-MLP | Transformer causal |
+|---|---:|---:|
+| Cross-entropy por token | 6,6019 | 6,0936 |
+| Perplejidad por token | 736,47 | 443,02 |
+| Precisión siguiente token | 3,30 % | 4,06 % |
+| Bits por byte UTF-8 | 4,8778 | 4,5023 |
+
+El Transformer mejoró estas métricas agregadas, pero falló la compuerta robusta de variantes (4/97 con regresión superior al umbral y regresión máxima 0,6856). Se conserva BPE-MLP como candidato de la familia subléxica y ninguno se promociona a producción.
+
+Los valores de pérdida/perplejidad por token de BPE no se comparan directamente con los de caracteres. Bits por byte sí permite una comparación normalizada, pero no sustituye la evaluación por variante ni la revisión de errores Unicode y de generación.
+
+### Alcance de los datos de esta CI
+
+La ejecución 48730685533 fue un smoke DATA-77-only: 457 escritos originales; externalTrainingExamples=0. **No es una nueva ejecución de entrenamiento externo.** La evidencia histórica de Tatoeba CC0 y Wikisource sigue siendo la de los runs documentados arriba. La siguiente validación externa requiere ejecutar el flujo de corpus autorizado sobre un head aprobado con las correcciones de adquisición; no se fusiona la PR desde esta tarea.

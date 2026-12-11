@@ -12,7 +12,8 @@ import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpus
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
-  resolveMotTrainingPolicy
+  resolveMotTrainingPolicy,
+  classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
 import {
   prepareMotV111TrainingCorpus,
@@ -475,7 +476,7 @@ motMetadata = {
   motDocuments = [];
   if (motTrainingPolicy.required) throw error;
   motMetadata.status = "skipped-optional-source-gate";
-  motMetadata.failureClass = error?.name === "AbortError" ? "download-timeout" : "source-validation-or-acquisition-failed";
+  motMetadata.failureClass = classifyMotTrainingFailure(error);
   process.stderr.write(
     "MOT opcional no superó sus controles de adquisición; el entrenamiento continúa con las demás fuentes autorizadas.\n"
   );
@@ -810,11 +811,11 @@ const candidateConfigs = [
 ];
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
   candidateConfigs.push({
-    // Apply the lower-rate stability probe only when external text is actually
-    // available. The DATA-77-only smoke contract intentionally remains two-way.
-    candidateId: "expanded-external-feed-lower-lr-v0.6",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.02, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
+    // Architectural capacity probe paired with v0.5: same documents, tokenizer,
+    // sample limits, seed, epochs and learning rate; only network width changes.
+    candidateId: "expanded-external-feed-capacity-v0.7",
+    maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
   });
 }
 const candidateResults = [];
@@ -843,6 +844,25 @@ for (const config of candidateConfigs) {
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "expanded-sample-budget-v0.3");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
+const capacityCandidate = candidateResults.find(item =>
+  item.candidateId === "expanded-external-feed-capacity-v0.7");
+if (capacityCandidate) {
+  const sampleMap = value => JSON.stringify(Object.fromEntries(
+    Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
+  ));
+  const standardCandidate = candidateResults.find(item =>
+    item.candidateId === "expanded-external-feed-v0.5");
+  const pairedDistributionVerified = Boolean(standardCandidate) &&
+    capacityCandidate.model.training.samples === standardCandidate.model.training.samples &&
+    sampleMap(capacityCandidate.model.training.samplesBySource) === sampleMap(standardCandidate.model.training.samplesBySource) &&
+    sampleMap(capacityCandidate.model.training.samplesByLocale) === sampleMap(standardCandidate.model.training.samplesByLocale) &&
+    sampleMap(capacityCandidate.model.training.samplesByLocaleAndSource) ===
+      sampleMap(standardCandidate.model.training.samplesByLocaleAndSource);
+  capacityCandidate.pairedTrainingDistributionVerified = pairedDistributionVerified;
+  if (!pairedDistributionVerified) {
+    throw new Error("La prueba de capacidad requiere muestras y distribución exactas iguales a expanded-external-feed-v0.5.");
+  }
+}
 const baselineVariantLoss = baselineCandidate.calibrationByVariant;
 for (const candidate of candidateResults) {
   const deltas = Object.entries(candidate.calibrationByVariant).map(([variant, metric]) =>
@@ -1044,6 +1064,7 @@ const report = {
     calibrationMacroByLanguage:item.languageMacro,
     calibrationMacroByVariant:item.variantMacro,
     robustCalibration:item.robustCalibration,
+    pairedTrainingDistributionVerified:item.pairedTrainingDistributionVerified ?? null,
     calibrationByVariant:item.calibrationByVariant
   })),
   heldOutCandidateResults,

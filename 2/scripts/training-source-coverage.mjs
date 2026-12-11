@@ -3,6 +3,31 @@
  * supplied. Operators may explicitly disable it; explicit opt-in makes a
  * MOT failure fatal, while automatic inclusion is fail-open for other sources.
  */
+/**
+ * Convert private MOT acquisition exceptions into aggregate, non-sensitive
+ * diagnostics. Never copy raw errors, URLs, paths or source records to reports.
+ */
+export function classifyMotTrainingFailure(error) {
+  const name = typeof error?.name === "string" ? error.name : "";
+  const code = typeof error?.code === "string" ? error.code : "";
+  const message = typeof error?.message === "string" ? error.message : String(error ?? "");
+  const signal = (name + " " + code + " " + message).toLowerCase();
+
+  if (/aborterror|timeouterror|timed?\s*out|timeout|etimedout/u.test(signal)) return "download-timeout";
+  if (/http\s+[45]\d\d|mdc api http/u.test(signal)) return "release-api-unavailable";
+  if (/fetch failed|econnreset|econnrefused|enotfound|eai_again|network|socket/u.test(signal)) return "network-download-failed";
+  if (/sha-?256|digest|integrity|pin inmutable|hash.*no coincide|no coincide.*hash/u.test(signal)) return "archive-integrity-mismatch";
+  if (/release|tag_name|fecha de publicaci[oó]n|metadatos p[uú]blicos/u.test(signal)) return "release-metadata-mismatch";
+  if (/tar|archivo comprimido|miembro|traversal|symlink|descompres|archive/u.test(signal)) return "unsafe-archive-or-layout";
+  if (/site_language|idioma de sitio|language mismatch|idioma.*no coincide/u.test(signal)) return "site-language-gate-failed";
+  if (/https|source.url|url de origen|url.*inv[aá]lida|url.*faltante/u.test(signal)) return "source-url-gate-failed";
+  if (/licen|attribution|atribuci[oó]n|cc by/u.test(signal)) return "license-attribution-gate-failed";
+  if (/article|art[ií]culo|paragraph|p[aá]rrafo|utf-?8|json.*inv[aá]lido/u.test(signal)) return "article-content-gate-failed";
+  if (/staging|workspace|directorio privado|ruta.*privad/u.test(signal)) return "private-staging-boundary-failed";
+  if (/duplic|overlap|holdout|calibration|train.only|32 documentos|nueve idiomas|9 idiomas|muestras/u.test(signal)) return "train-only-dedup-or-volume-gate-failed";
+  return "unclassified-source-error";
+}
+
 export function resolveMotTrainingPolicy({ requestedValue, externalCorpusPresent = false } = {}) {
   if (requestedValue !== undefined && requestedValue !== null &&
       requestedValue !== "" && requestedValue !== "true" && requestedValue !== "false") {

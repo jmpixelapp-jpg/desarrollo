@@ -221,3 +221,30 @@ El snapshot inspeccionado tiene **1.136 documentos** en 18 conjuntos: 1.065 marc
 
 
 La conciliación de suplementos contabiliza duplicados excluidos por partición. Si una fila de validación/test es equivalente en NFC a un texto ya presente en DATA-77 u otro suplemento, queda fuera también de su partición retenida y se registra; no se fuerza una cuota de evaluación a costa de reintroducir duplicados. La evaluación de los 67 textos suplementarios marcados test se publica como conjunto independiente y no interviene en la selección del candidato.
+
+
+## Resultados medidos DATA-30 — suplementos al optimizador (11 de diciembre de 2026)
+
+**Ejecución smoke:** [48777046177](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48777046177), commit `b8901a4553d45541d56a7af10499f055bd08db5e`, éxito. El recibo del entrenador confirma 1.522 documentos de entrenamiento (457 DATA-77 + 1.065 suplementos originales), 4 suplementos de validación añadidos a calibración, 67 escritos suplementarios reservados para evaluación separada y 0 textos suplementarios duplicados excluidos. Los 1.065 suplementos fueron efectivamente muestreados por el optimizador; el total seleccionado consumió **94.175 muestras**.
+
+| Comparación sobre el mismo test DATA-77 (5.000 objetivos) | Presupuesto 48k | Presupuesto 96k |
+|---|---:|---:|
+| Muestras realmente consumidas | 48.000 | 94.175 |
+| Entropía cruzada | 3,6890 | **3,5772** |
+| Perplejidad | 40,0059 | **35,7718** |
+| Exactitud siguiente carácter | 16,78 % | **17,08 %** |
+| Bits por byte UTF-8 | 3,1996 | **3,1025** |
+
+El candidato de 96k fue elegido por calibración macro (CE 3,4611 frente a 3,6970) y superó el gate robusto: 8/97 variantes con regresión CE >0,02; tasa 8,25 %; máximo 0,2238 (límite 0,25); peor decil 6,2571 frente a 6,4852; exactitud macro de calibración +0,87 puntos. Las cifras del test no participaron en la selección.
+
+Evaluación independiente adicional de los **67 textos suplementarios** retenidos: 5.000 objetivos, CE 3,5311, perplejidad 34,1622, exactitud 17,10 % y 3,0356 bits/byte; 30 idiomas base y 67 tags evaluados. Son escritos del proyecto asistidos por IA, no test humano/gold ni certificación de calidad nativa. El modelo continúa experimental (`humanGold=false`, `productionEligible=false`).
+
+Los contadores de muestras por dataset de origen están en el recibo `projectSupplementTrainingSamplesByDataset`; no se infiere volumen de gradientes a partir del inventario documental.
+
+## Decisiones experimentales y siguiente prueba de capacidad
+
+La ejecución externa [48775745529](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48775745529) entrenó 35.883 muestras reales: 19.735 DATA-77, 4.595 Tatoeba CC0 y 11.553 Wikisource. En el mismo test de 5.000 posiciones obtuvo CE 3,9182, perplejidad 50,3089, exactitud 16,40 % y 3,3983 bits/byte. Los 86.954 registros Tatoeba y 1.436 documentos Wikisource no se cuentan como muestras: solo se contabilizan los 4.595 y 11.553 consumidos. MOT fue intentado automáticamente, pero su gate opcional falló; el recibo marca `skipped-optional-source-gate`, 0 documentos MOT y 0 muestras MOT. Por tanto, MOT no se considera aprendido.
+
+En esa ejecución se rechazó el candidato con tasa de aprendizaje 0,02: macro CE de calibración 4,0781 frente a 3,7546 del candidato estándar, 42/97 variantes con regresión >0,02 y regresión máxima 0,4933; no es una estrategia que debamos volver a entrenar sin una hipótesis nueva. Se sustituye por una prueba de capacidad de red con embedding 16 / hidden 32, manteniendo los mismos documentos, muestras, repartos por locale/fuente, épocas, semilla y tasa de aprendizaje del candidato estándar. El trainer verifica la igualdad de distribuciones antes de comparar. La selección seguirá usando solo calibración y el test se mantendrá retenido.
+
+Se añadió `classifyMotTrainingFailure()`: los recibos agregados mostrarán una clase diagnóstica (timeout, red, integridad SHA, release, tar/layout, idioma, URL, licencia/atribución, contenido, staging o volumen/deduplicación) sin publicar el mensaje crudo, rutas, URL o texto fuente. La fuente seguirá opcional cuando se auto-intenta; la clasificación debe permitir corregir el bloqueo en la siguiente ejecución sin impedir Tatoeba/Wikisource.

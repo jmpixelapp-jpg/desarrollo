@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
-  resolveMotTrainingPolicy
+  resolveMotTrainingPolicy,
+  classifyMotTrainingFailure
 } from "../scripts/training-source-coverage.mjs";
 
 const rows = [
@@ -121,6 +122,22 @@ test("rejects optimizer receipts that add an unselected regional locale", () => 
     }),
     /fuente\/locale no presente en el lote/u
   );
+});
+
+test("MOT failure receipts expose a stable diagnostic class without raw source details", () => {
+  const cases = [
+    [{name:"TimeoutError",message:"The operation was aborted due to timeout"}, "download-timeout"],
+    [new Error("MDC API HTTP 503 para /api/releases/tag/v1.11"), "release-api-unavailable"],
+    [new Error("SHA-256 del asset no coincide con el pin inmutable"), "archive-integrity-mismatch"],
+    [new Error("tar: el archivo comprimido contiene traversal"), "unsafe-archive-or-layout"],
+    [new Error("site_language no coincide con el idioma esperado"), "site-language-gate-failed"],
+    [new Error("la URL de origen no es HTTPS"), "source-url-gate-failed"],
+    [new Error("licencia CC BY 4.0 y atribución incompletas"), "license-attribution-gate-failed"],
+    [new Error("artículo JSON inválido o UTF-8 incorrecto"), "article-content-gate-failed"],
+    [new Error("MOT no aportó al menos 32 documentos únicos"), "train-only-dedup-or-volume-gate-failed"],
+    [new Error("unexpected upstream state"), "unclassified-source-error"]
+  ];
+  for (const [error, expected] of cases) assert.equal(classifyMotTrainingFailure(error), expected);
 });
 
 test("MOT is automatically attempted for real external training and fails open unless explicitly required", () => {

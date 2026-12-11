@@ -553,7 +553,9 @@ export class NarrativeNeuralSequenceEngine {
     const heads:Record<string,SequenceHead>={};
     for (const [task,set] of labels) {
       const sorted=[...set].sort();
-      heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
+      // Each task sees the final recurrent state and strongest activation observed
+      // anywhere in the sequence. The pooled readout does not replace recurrence.
+      heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize*2},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
     const vectors=examples.map(ex=>[
@@ -568,6 +570,7 @@ export class NarrativeNeuralSequenceEngine {
       for(const sampleIndex of order){
         const ex=examples[sampleIndex]!, sequence=vectors[sampleIndex]!, head=heads[ex.task]!;
         const states:number[][]=[]; let previous=new Array<number>(hiddenSize).fill(0);
+        const maxIndices=new Array<number>(hiddenSize).fill(0);
         for(const x of sequence){
           const state=new Array<number>(hiddenSize);
           for(let h=0;h<hiddenSize;h+=1){
@@ -576,21 +579,32 @@ export class NarrativeNeuralSequenceEngine {
             for(let j=0;j<hiddenSize;j+=1) z+=recurrentWeights[h]![j]!*previous[j]!;
             state[h]=Math.tanh(z);
           }
-          states.push(state); previous=state;
+          states.push(state);
+          if(states.length>1){
+            for(let h=0;h<hiddenSize;h+=1){
+              if(state[h]!>states[maxIndices[h]!]![h]!) maxIndices[h]=states.length-1;
+            }
+          }
+          previous=state;
         }
         const finalState=states[states.length-1]!;
-        const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
+        const maxState=maxIndices.map((index,h)=>states[index]![h]!);
+        const readout=[...finalState,...maxState];
+        const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
         const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
         loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
-        const hiddenDelta=new Array<number>(hiddenSize).fill(0);
-        // Backpropagate through the output layer with the pre-update weights.
-        // Updating each row before accumulating the next hidden gradient mixes
-        // parameter versions and is not the gradient of the forward pass.
+        // Backpropagate both readout paths from the same pre-update parameters.
+        // The final-state path starts at the last token; max-pool gradients flow
+        // to the timestep that produced each neuron's maximum activation.
+        const hiddenDeltas=states.map(()=>new Array<number>(hiddenSize).fill(0));
         for(let o=0;o<head.labels.length;o+=1){
           for(let h=0;h<hiddenSize;h+=1){
-            hiddenDelta[h]=hiddenDelta[h]!+outputDelta[o]!*head.weights[o]![h]!;
+            hiddenDeltas[states.length-1]![h]=hiddenDeltas[states.length-1]![h]!+
+              outputDelta[o]!*head.weights[o]![h]!;
+            hiddenDeltas[maxIndices[h]!]![h]=hiddenDeltas[maxIndices[h]!]![h]!+
+              outputDelta[o]!*head.weights[o]![hiddenSize+h]!;
           }
         }
         // Apply the output-layer update only after the complete hidden gradient
@@ -598,6 +612,7 @@ export class NarrativeNeuralSequenceEngine {
         for(let o=0;o<head.labels.length;o+=1){
           for(let h=0;h<hiddenSize;h+=1){
             head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!;
+            head.weights[o]![hiddenSize+h]=head.weights[o]![hiddenSize+h]!-learningRate*outputDelta[o]!*maxState[h]!;
           }
           head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!;
         }
@@ -606,15 +621,17 @@ export class NarrativeNeuralSequenceEngine {
         const gradBias=new Array<number>(hiddenSize).fill(0);
         for(let t=states.length-1;t>=0;t-=1){
           const state=states[t]!, prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!, x=sequence[t]!;
-          const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
+          const delta=hiddenDeltas[t]!.map((value,h)=>value*(1-state[h]!*state[h]!));
           for(let h=0;h<hiddenSize;h+=1){
             gradBias[h]=gradBias[h]!+delta[h]!;
             for(let i=0;i<tokenSize;i+=1) gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
             for(let j=0;j<hiddenSize;j+=1) gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
           }
-          const priorDelta=new Array<number>(hiddenSize).fill(0);
-          for(let j=0;j<hiddenSize;j+=1) for(let h=0;h<hiddenSize;h+=1) priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
-          for(let j=0;j<hiddenSize;j+=1) hiddenDelta[j]=priorDelta[j]!;
+          if(t>0){
+            const priorDelta=new Array<number>(hiddenSize).fill(0);
+            for(let j=0;j<hiddenSize;j+=1) for(let h=0;h<hiddenSize;h+=1) priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
+            for(let j=0;j<hiddenSize;j+=1) hiddenDeltas[t-1]![j]=hiddenDeltas[t-1]![j]!+priorDelta[j]!;
+          }
         }
         for(let h=0;h<hiddenSize;h+=1){
           recurrentBias[h]=recurrentBias[h]!-learningRate*gradBias[h]!;
@@ -628,9 +645,10 @@ export class NarrativeNeuralSequenceEngine {
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
     for(let i=0;i<examples.length;i+=1){
       const ex=examples[i]!, head=heads[ex.task]!;
-      const states=thisForward(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
+      const states=thisForwardWithMax(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
+      const readout=[...states.finalState,...states.maxState];
       const probs=correctClassWeightedProbabilities(head.labels,
-        head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)),ex.task,classLossWeights);
+        head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[k]!)),ex.task,classLossWeights);
       const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
       if(matched) correct+=1;
       const stats=trainingAccuracyByTask[ex.task]??{examples:0,correct:0,accuracy:0};
@@ -642,7 +660,7 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
+      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,readoutStrategy:"final-state+temporal-max",trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
@@ -652,7 +670,8 @@ export class NarrativeNeuralSequenceEngine {
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
-        "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
+        "Codificador recurrente Elman entrenado con BPTT; cada cabeza combina el estado final y el máximo temporal por neurona para conservar señales dispersas en el documento.",
+        "El máximo temporal se acumula a través de fragmentos y capítulos; el estado recurrente final permanece separado y alimenta la transición al siguiente fragmento.",
         "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
@@ -713,7 +732,7 @@ export class NarrativeNeuralSequenceEngine {
         head.labels.every((label,index,array)=>typeof label==="string"&&label.length>0&&label.trim()===label&&
           (index===0||array[index-1]!<label))&&
         new Set(head.labels).size===head.labels.length&&Array.isArray(head.weights)&&head.weights.length===head.labels.length&&
-        head.weights.every(r=>r.length===h&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
+        head.weights.every(r=>r.length===h*2&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
         "Cabeza neuronal secuencial inválida.");
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);

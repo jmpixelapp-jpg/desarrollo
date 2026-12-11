@@ -459,6 +459,13 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();
   const priorTextsById = new Map<string, readonly string[]>();
+  const chapterOrdinalByWork = new Map<string, Map<number, number>>();
+  for (const [workId, chapters] of groups) {
+    const orderedChapterIndices = [...chapters.keys()].sort((a, b) => a - b);
+    chapterOrdinalByWork.set(workId, new Map(
+      orderedChapterIndices.map((sequenceIndex, ordinal) => [sequenceIndex, ordinal + 1])
+    ));
+  }
   let maximumDepth = 0;
   let depthSum = 0;
   let depthCount = 0;
@@ -493,7 +500,8 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
     depthCount += 1;
-    const chapterDepth = example.continuity.sequenceIndex + 1;
+    const chapterDepth = chapterOrdinalByWork.get(example.continuity.continuityId)
+      ?.get(example.continuity.sequenceIndex) ?? 1;
     maximumChapterDepth = Math.max(maximumChapterDepth, chapterDepth);
     chapterDepthSum += chapterDepth;
     textsById.set(example.id, [...context, example.text].join(" "));

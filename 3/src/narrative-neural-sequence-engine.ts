@@ -948,8 +948,10 @@ export class NarrativeNeuralSequenceEngine {
       const positiveLabel = head.labels[positiveIndex]!;
       const memoryText = context.textsById.get(example.id) ?? example.text;
       const state = this.advanceMemory(memoryText, example.language, example.variant);
+      const readout = this.#artifact.training.readoutStrategy === "final-state+temporal-max"
+        ? [...state.hiddenState, ...state.maxReadoutState] : state.hiddenState;
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
-        row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
+        row.reduce((sum, weight, hiddenIndex) => sum + weight * readout[hiddenIndex]!, head.bias[index]!)),
         example.task,this.#artifact.training.classLossWeights);
       const taskScores = scores.get(example.task) ?? [];
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });

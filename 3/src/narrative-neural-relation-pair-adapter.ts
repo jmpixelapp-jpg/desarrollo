@@ -15,6 +15,7 @@ export interface NarrativeNeuralRelationPairInput {
   readonly targetEventText: string;
   /** Source annotation label; e.g. cause, enable, prevent, before, after. */
   readonly relationLabel: string;
+  readonly templateFamily?: string;
   readonly language: string;
   readonly variant: string;
   readonly provenance: NarrativeNeuralProvenance;

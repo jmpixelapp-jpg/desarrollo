@@ -33,6 +33,13 @@ Esta corrección protege la identidad de la memoria durante inferencia; no modif
 
 El baseline DATA-77 del 11 de diciembre sigue siendo el último entrenamiento medido: RNN v0.5.0, 3.686 ejemplos train, 1.496 calibration y 10.368 test. Sus resultados son weak-label y no gold. La ejecución del workflow externo asociada al PR anterior terminó CANCELLED antes de producir evidencia de entrenamiento; no se atribuye ningún resultado a ese intento.
 
+## Evidencia CI (2026-12-11)
+
+- Área 3 workflow #8601 (run 48835837227): TypeScript PASS y suite completa PASS, 3.066/3.066 pruebas; incluye los dos tests nuevos de ámbito de memoria y las regresiones actualizadas.
+- DATA-77 baseline workflow #2442 (run 48835837048): suite completa PASS; entrenamiento neuronal en curso. Aún no se ha publicado checkpoint ni informe de métricas.
+- Workflow externo #624 (run 48835837224): build/test de Áreas 2 y 3 en curso; el gate de derechos, adquisición y entrenamiento train-only aún no se han ejecutado.
+- La primera ejecución sobre el commit anterior falló en tres pruebas que aún continuaban estados sin ámbito; se actualizaron los fixtures para pasar continuidad explícita. La reejecución actual ya pasó la suite completa.
+
 ## Aceptación pendiente
 
 - CI de Área 3 debe aprobar type-check, build y suite completa.

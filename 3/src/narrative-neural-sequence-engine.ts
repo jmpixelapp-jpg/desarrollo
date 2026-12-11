@@ -307,10 +307,22 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
-  const availablePrior = maxTokens - current.length;
-  return Object.freeze([...prior.slice(-availablePrior), ...current]);
+  if (prior.length === 0) {
+    return Object.freeze(current.length > maxTokens
+      ? tokenize(currentText, maxTokens, locale)
+      : current);
+  }
+  // Reserve one quarter of the bounded training window for recent prior
+  // narrative whenever continuity exists. The old long-span branch discarded
+  // all previous-chapter evidence as soon as the current span filled the
+  // window, so the model was never trained to use memory on long chapters.
+  const currentBudget = Math.max(1, Math.ceil(maxTokens * 0.75));
+  const currentTokens = current.length > currentBudget
+    ? tokenize(currentText, currentBudget, locale)
+    : current;
+  const availablePrior = maxTokens - currentTokens.length;
+  return Object.freeze([...prior.slice(-availablePrior), ...currentTokens]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);

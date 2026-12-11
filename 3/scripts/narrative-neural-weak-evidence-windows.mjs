@@ -7,11 +7,18 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   const windowChars = options.windowChars ?? 480;
   const stride = options.stride ?? 240;
   const maxWindowsPerExample = options.maxWindowsPerExample ?? 2;
+  const windowCharsByTask = options.windowCharsByTask ?? {};
+  const strideByTask = options.strideByTask ?? {};
+  const maxWindowsPerExampleByTask = options.maxWindowsPerExampleByTask ?? {};
   const signalDetector = options.signalDetector;
   if (!Number.isSafeInteger(windowChars) || windowChars < 64 ||
       !Number.isSafeInteger(stride) || stride < 1 || stride > windowChars ||
       !Number.isSafeInteger(maxWindowsPerExample) || maxWindowsPerExample < 1 || maxWindowsPerExample > 8 ||
+      !windowCharsByTask || typeof windowCharsByTask !== "object" || Array.isArray(windowCharsByTask) ||
+      !strideByTask || typeof strideByTask !== "object" || Array.isArray(strideByTask) ||
+      !maxWindowsPerExampleByTask || typeof maxWindowsPerExampleByTask !== "object" || Array.isArray(maxWindowsPerExampleByTask) ||
       typeof signalDetector !== "function") throw new RangeError("Configuración de ventanas de evidencia inválida.");
+
   const ids = new Set();
   for (const example of examples) {
     if (!example || typeof example.id !== "string" || !example.id || ids.has(example.id)) {
@@ -30,14 +37,22 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
         typeof example.text !== "string" ||
         example.text.length <= windowChars) continue;
     const text = example.text;
-    const maxStart = text.length - windowChars;
+    const taskWindowChars = windowCharsByTask[example.task] ?? windowChars;
+    const taskStride = strideByTask[example.task] ?? stride;
+    const taskMaxWindows = maxWindowsPerExampleByTask[example.task] ?? maxWindowsPerExample;
+    if (!Number.isSafeInteger(taskWindowChars) || taskWindowChars < 64 ||
+        !Number.isSafeInteger(taskStride) || taskStride < 1 || taskStride > taskWindowChars ||
+        !Number.isSafeInteger(taskMaxWindows) || taskMaxWindows < 1 || taskMaxWindows > 8) {
+      throw new RangeError("Configuración de ventanas específica de tarea inválida: " + example.task);
+    }
+    const maxStart = text.length - taskWindowChars;
     const starts = [];
-    for (let start = 0; start <= maxStart; start += stride) starts.push(start);
+    for (let start = 0; start <= maxStart; start += taskStride) starts.push(start);
     if (starts.at(-1) !== maxStart) starts.push(maxStart);
     const candidates = [];
     const seen = new Set();
     for (const start of starts) {
-      let end = start + windowChars;
+      let end = start + taskWindowChars;
       let safeStart = start;
       if (safeStart > 0 && safeStart < text.length) {
         const code = text.charCodeAt(safeStart);
@@ -55,10 +70,10 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       candidates.push(windowText);
     }
     if (!candidates.length) continue;
-    const selected = candidates.length <= maxWindowsPerExample
+    const selected = candidates.length <= taskMaxWindows
       ? candidates
-      : Array.from({ length: maxWindowsPerExample }, (_, index) =>
-          candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, maxWindowsPerExample - 1))]
+      : Array.from({ length: taskMaxWindows }, (_, index) =>
+          candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, taskMaxWindows - 1))]
         ).filter((value, index, all) => all.indexOf(value) === index);
     let ordinal = 0;
     for (const windowText of selected) {
@@ -76,6 +91,9 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     byTask: Object.freeze({ ...byTask }),
     policy: Object.freeze({
       windowChars, stride, maxWindowsPerExample,
+      windowCharsByTask: Object.freeze({ ...windowCharsByTask }),
+      strideByTask: Object.freeze({ ...strideByTask }),
+      maxWindowsPerExampleByTask: Object.freeze({ ...maxWindowsPerExampleByTask }),
       scope: "project-original-positive-train-only",
       normalization: "NFC",
       calibrationAndTestModified: false,

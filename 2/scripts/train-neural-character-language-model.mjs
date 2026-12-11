@@ -973,30 +973,33 @@ function macroEvaluation(groups) {
 }
 const candidateConfigs = [
   {
+    // Legacy exact-locale sampler: retained as a same-budget reference.
     candidateId: "expanded-sample-budget-v0.3",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
   {
-    candidateId: "expanded-external-feed-v0.5",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
-  },
-  {
-    // Controlled alternative to exact-tag ceilings: keep the 48k total budget,
-    // allocate 1.6k updates to each base language, then distribute by its tags.
+    // Controlled alternative to exact-tag ceilings: keep the same 48k budget,
+    // allocate 1.6k updates to each base language, then distribute by exact tags.
     candidateId: "equal-base-language-sample-budget-v0.8",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96,
     perLocaleSampleLimit: 1024, perLanguageSampleLimit: 1600,
     samplingStrategy: "round-robin-by-base-language-exact-locale-and-source-v3",
     seed: 30120826
-  },
+  }
 ];
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
+  // Retain the prior 96k external-feed comparator only for actual external runs.
+  // The DATA-77 smoke therefore still trains exactly two candidates.
+  candidateConfigs.push({
+    candidateId: "expanded-external-feed-v0.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
+  });
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
-    // sample limits, seed, epochs and learning rate; only network width changes.
+    // exact sample limits, seed, epochs, learning rate and sampling strategy.
     candidateId: "expanded-external-feed-capacity-v0.7",
     maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826

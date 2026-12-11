@@ -119,3 +119,24 @@ test("rejects an evaluation work that was already used for training",()=>{
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
 });
+
+test("uses event word order to distinguish temporal direction when token bags are identical",()=>{
+  const rows=[];
+  for(let index=0;index<24;index+=1) {
+    rows.push(pair("ordered-before-"+index,"temporal",
+      "Mara arrived before Luis left","Luis left","before","ordered-before-work-"+index));
+    rows.push(pair("ordered-after-"+index,"temporal",
+      "Luis left before Mara arrived","Luis left","after","ordered-after-work-"+index));
+  }
+  const engine=NarrativeNeuralRelationPairEngine.train(rows,{
+    featureSize:64,hiddenSize:32,epochs:80,learningRate:0.02,seed:20261211
+  });
+  const heldout=[
+    pair("ordered-held-before","temporal",
+      "Mara arrived before Luis left","Luis left","before","ordered-held-before","test"),
+    pair("ordered-held-after","temporal",
+      "Luis left before Mara arrived","Luis left","after","ordered-held-after","test")
+  ];
+  const metrics=engine.evaluate(heldout,"evaluation");
+  assert.equal(metrics.temporal.accuracy,1);
+});

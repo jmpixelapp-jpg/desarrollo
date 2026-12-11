@@ -788,11 +788,17 @@ const tokenizerInputDiagnostics = tokenizerTrainingDocuments.reduce((summary, do
   summary.maxDocumentCodePoints = Math.max(summary.maxDocumentCodePoints, codePoints);
   return summary;
 }, { documents: 0, totalCodePoints: 0, maxDocumentCodePoints: 0 });
+const tokenizerTrainingDocumentsBySource = Object.fromEntries([...tokenizerTrainingDocuments.reduce((counts, item) => {
+  const source = item.sourceId ?? "unspecified";
+  counts.set(source, (counts.get(source) ?? 0) + 1);
+  return counts;
+}, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
   // Keep merge capacity fixed so the added budget primarily buys character IDs,
   // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
-  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
+  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
 function evaluateTokenizerGroups(tokenizer, documents, keyFor) {
   const groups = new Map();
@@ -827,6 +833,11 @@ const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocume
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage,
   sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
+const subwordTrainingDocumentsBySource = Object.fromEntries([...subwordTrainingDocuments.reduce((counts, item) => {
+  const source = item.sourceId ?? "unspecified";
+  counts.set(source, (counts.get(source) ?? 0) + 1);
+  return counts;
+}, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
 const wikisourceTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === WIKISOURCE_DATASET_ID);
 const wikisourceSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === WIKISOURCE_DATASET_ID);
 const wikisourceTokenizerDocumentsByLanguage = Object.fromEntries(expectedLanguages.map(language => [
@@ -1630,6 +1641,9 @@ const report = {
     format: subwordTokenizer.format,
     version: subwordTokenizer.version,
     tokenizerBudgetPolicy: subwordTokenizer.training.balancingStrategy,
+    sourceDocumentWeights: subwordTokenizer.training.sourceDocumentWeights,
+    documentsBySource: tokenizerTrainingDocumentsBySource,
+    subwordTrainingDocumentsBySource,
     mergeApplication: subwordTokenizer.training.mergeApplication,
     characterAllocationByScript: subwordTokenizer.training.characterAllocationByScript,
     characterAllocationShares: subwordTokenizer.training.characterAllocationShares,

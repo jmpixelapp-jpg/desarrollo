@@ -175,6 +175,18 @@ En `32a2086b2e170392e4482ba80d2b3f7aa02863d4` el corpus MOT dejó de cargarse au
 
 Tatoeba CC0 y Wikisource revisado continúan entrando como train-only, con sus recibos, atribución y controles propios. El reporte ahora emite `trainOnlyExternalSources` y construye `dataSplit` a partir de las fuentes realmente admitidas, en lugar de declarar MOT como train-only cuando no se cargó.
 
-- [Smoke #672, versión con MOT opcional](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48767868606): en ejecución al registrar esta actualización.
+- [Smoke #672, versión con MOT opcional](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48767868606): `completed / success`; 457 documentos propios, 13.623 muestras de entrenamiento, 5.000 posiciones held-out, 30 idiomas y 97 etiquetas exactas.
 - [Entrenamiento externo #466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48767868500): pendiente de iniciar tras finalizar una ejecución anterior del mismo grupo de concurrencia.
 - La descarga y la preparación de Tatoeba/Wikisource ya pasaron sus gates en la ejecución anterior; todavía falta el recibo del modelo DATA-30 para contabilizarlas como muestras efectivamente entrenadas.
+
+
+## Validación final de integración de la compuerta exacta
+
+La revisión `17c5f15cc4628383e041c2c83bcd1b6de5df5e0d` completó el workflow [Área 2–3, run #13491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48767744390) con:
+- Área 2: 1.457 pruebas aprobadas, 0 fallos.
+- Área 3: 3.060 pruebas aprobadas, 0 fallos.
+- Integración real 2→3: 19 pruebas aprobadas, 0 fallos.
+
+El smoke #672 sobre la revisión `32a2086b2e170392e4482ba80d2b3f7aa02863d4` también terminó en éxito. Su recibo confirma 457 documentos originales, 13.623 muestras de entrenamiento, 5.000 objetivos held-out y 30/30 idiomas y 97/97 etiquetas. Como el workflow es el smoke de corpus propio, `trainOnlyExternalSources` está vacío: no se atribuye a Tatoeba ni Wikisource entrenamiento que no se realizó en esa ejecución.
+
+La ejecución externa #460 adquirió y preparó los datos autorizados, pero la etapa de entrenamiento autoregresivo DATA-30 concluyó en fallo. La ejecución externa #466 está pendiente detrás de la anterior en el mismo grupo de concurrencia; utiliza la nueva puerta MOT opt-in. Hasta que exista su recibo exitoso de muestras por fuente, los 86.954 registros Tatoeba y los 35 fragmentos Wikisource siguen clasificados como adquiridos/preparados, no como datos consumidos por el optimizador DATA-30.

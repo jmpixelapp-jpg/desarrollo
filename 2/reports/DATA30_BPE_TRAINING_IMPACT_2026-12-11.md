@@ -58,7 +58,49 @@ Aumentar la diversidad y el volumen de fuentes en idiomas con menor cobertura do
 **Conclusión:** este ciclo no solo elevó el inventario declarado. Aumentó de 2.364 a 8.120 las muestras que BPE realmente utilizó, confirmó gradientes procedentes de Tatoeba y Wikisource y mejoró sus métricas retenidas comparables. El candidato sigue siendo experimental y requiere más datos y controles antes de cualquier uso de producción.
 
 
-## Fuente adicional investigada, aún no incorporada
+## MOT: estado inicial de investigación (histórico)
 Se identificó Multilingual Open Text (MOT), release pública `v1.11` del 2025-05-08, distribuida en archivos comprimidos por sitio y código ISO 639-3. El README del proyecto declara 43 idiomas, material fuente de Voice of America en dominio público y colección bajo CC BY 4.0. Hay archivos candidatos para bengalí (`ben_voabangla.tgz`, 106.095.407 bytes), griego (`ell_gr_voanews.tgz`, 43.205.160 bytes), persa (`fas_ir_voanews.tgz`, 384.135.156 bytes), portugués (`por_voaportugues.tgz`, 90.729.276 bytes), tailandés (`tha_voathai.tgz`, 60.610.755 bytes), urdu (`urd_urduvoa.tgz`, 267.439.194 bytes), vietnamita (`vie_voatiengviet.tgz`, 356.287.673 bytes), coreano (`kor_voakorea.tgz`, 343.095.260 bytes) y chino mandarín (`cmn_voachinese.tgz`, 757.528.067 bytes).
 
-**No se incorporó todavía al entrenamiento.** El release API no publica SHA-256 por asset y no se pudo obtener el binario desde el entorno de ejecución para fijar su hash. Antes de admitir MOT se requiere descarga controlada, hash calculado y fijado, validación del contenido JSON, extracción exclusiva del tipo `article`, deduplicación, límites por idioma y una prueba retenida sin contaminación. Referencias: [repositorio/README oficial de MOT](https://github.com/bltlab/mot) y [release v1.11](https://github.com/bltlab/mot/releases/tag/v1.11).
+**Estado al preparar esta sección:** MOT todavía no se había incorporado al entrenamiento. Posteriormente se fijó la release y los nueve assets, y se implementaron controles de integridad, extracción segura y admisión train-only. La ejecución externa actual sigue pendiente de recibo y se describe más abajo; esta sección conserva el estado histórico de la investigación inicial. Referencias: [repositorio/README oficial de MOT](https://github.com/bltlab/mot) y [release v1.11](https://github.com/bltlab/mot/releases/tag/v1.11).
+
+
+## Validación BPE/LM en el HEAD actual — smoke #48803965117 (11-12-2026)
+
+**Commit probado:** `716c4f11e04e0b14fccca0e208abb52edca9568a`  
+**Ejecución:** [DATA-30 autoregressive neural LM smoke #48803965117](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48803965117) — `completed / success`.  
+**Job:** `150049153268`. El recibo agregado se obtuvo de la salida del job; los artefactos privados se eliminaron al terminar.
+
+### BPE: muestras reales y comparación retenida
+
+La ejecución entrenó BPE-MLP y BPE-Transformer con **las mismas 43.200 muestras del optimizador**, tomadas de **1.522 documentos originales del proyecto** (457 documentos DATA-77 y 1.065 suplementos admitidos). Cada uno de los 30 idiomas base aportó exactamente **1.440 muestras**; las 97 variantes exactas tuvieron muestras positivas. No se utilizaron Tatoeba, Wikisource ni MOT en este smoke.
+
+La calibración y el test retenido puntuaron 64 objetivos por cada variante (97/97); las agrupaciones por idioma tuvieron entre 128 y 256 objetivos. Ambos candidatos usaron la misma distribución de entrenamiento y los mismos datos retenidos.
+
+| Test retenido, media macro | BPE-MLP | BPE-Transformer |
+|---|---:|---:|
+| Cross-entropy, 30 idiomas | 4,9861 | **4,5974** |
+| Perplejidad, 30 idiomas | 182,7173 | **122,4237** |
+| Acierto del siguiente token, 30 idiomas | 4,64 % | **6,50 %** |
+| Bits/byte UTF-8, 30 idiomas | 3,6452 | **3,4095** |
+| Cross-entropy, 97 variantes | 5,0662 | **4,6876** |
+| Perplejidad, 97 variantes | 217,1393 | **143,3629** |
+| Acierto del siguiente token, 97 variantes | 4,72 % | **6,39 %** |
+| Bits/byte UTF-8, 97 variantes | 3,7632 | **3,5251** |
+
+La comparación retenida favorece al Transformer: cross-entropy −7,80 % en macro por idioma y −7,47 % por variante; bits/byte −6,47 % y −6,33 %, respectivamente. El acierto siguiente-token también mejora 1,86 y 1,68 puntos porcentuales. Son promedios macro de grupos, no medias ponderadas por volumen.
+
+La selección se hizo exclusivamente con calibración, no con el test. El Transformer quedó dentro de la compuerta: 11/97 variantes con regresión CE superior a 0,02 (11,34 %), regresión máxima 0,1594 (límite 0,25) y peor decil CE 6,2823 frente a 6,7782 del MLP. Resultado: `selectedCandidateId=bpe-transformer`, `robustEligible=true`, `selectedForProduction=false`. Se conserva como candidato experimental.
+
+### LM autoregresivo de caracteres: confirmación de suplementos en el optimizador
+
+El mismo smoke confirmó **94.175 muestras realmente consumidas** por el candidato seleccionado de caracteres, desde los mismos 1.522 documentos propios. En los 5.000 objetivos del test retenido obtuvo CE 3,5772, perplejidad 35,7718, acierto del siguiente carácter 17,08 % y 3,1025 bits/byte.
+
+En la comparación emparejada ya registrada para el mismo test DATA-77, el presupuesto de 48.000 muestras había obtenido CE 3,6890, perplejidad 40,0059, acierto 16,78 % y 3,1996 bits/byte; el candidato de 94.175 muestras reduce CE un 3,03 % y bits/byte un 3,04 %, reduce perplejidad un 10,58 % y eleva el acierto 0,30 puntos. El recibo actual vuelve a confirmar la configuración de 96.000 como máximo y el consumo efectivo de 94.175; no se cuenta el límite configurado como si fueran muestras consumidas.
+
+### Fuentes externas y MOT: no atribuir aprendizaje antes del recibo
+
+La ejecución paralela [COMPRENSIÓN-30 external training #48803964793](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48803964793) superó adquisición y preparación de Tatoeba CC0 y las 35 páginas Wikisource revisadas, y llegó a la etapa de entrenamiento autoregresivo. **Al cerrar este informe, el job seguía en esa etapa**; no hay todavía recibo final de muestras por fuente ni evaluación retenida. Por tanto, los documentos externos adquiridos/preparados no se suman a las 43.200 muestras BPE ni a las 94.175 muestras de caracteres de este smoke.
+
+En este smoke sin corpus externo, el recibo MOT indica `not-requested`, cero documentos y política `no-external-corpus`. El intento automático de MOT pertenece a la ejecución externa paralela; solo se contabilizará si su recibo final confirma documentos admitidos y muestras positivas consumidas por el optimizador. No se atribuye a MOT aprendizaje en este resultado.
+
+**Límite:** la selección del Transformer mejora métricas retenidas del modelo experimental bajo el corpus propio disponible, pero no demuestra comprensión humana ni calidad nativa certificada. Ningún candidato es elegible para producción.

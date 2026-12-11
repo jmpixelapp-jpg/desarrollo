@@ -1,11 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   MOT_V111_ASSETS,
   validateMotReleaseMetadata,
   validateSafeMotTarMember,
   validateMotTarListing,
   parseMotTarVerboseListingLine,
+  validateMotTarArchiveListing,
   validateMotArticleMetadata,
   validateMotDeclaredContentLength,
   summarizeMotParagraphs,
@@ -86,6 +91,29 @@ test("MOT verbose tar lines expose and validate the exact member path, type and 
   assert.throws(() => parseMotTarVerboseListingLine(
     "-rw-r--r-- owner/group 10 2025-05-08 site/a.json"
   ), /no se pudo verificar/u);
+});
+
+test("MOT streams a real gzip tar listing and accepts only its safe root directory entry", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-mot-streaming-tar-"));
+  const input = join(root, "source");
+  const articleDir = join(input, "site", "article");
+  const archive = join(root, "fixture.tgz");
+  try {
+    await mkdir(articleDir, { recursive: true });
+    await writeFile(join(articleDir, "first article.json"), "first", "utf8");
+    await writeFile(join(articleDir, "second.json"), "second", "utf8");
+    const created = spawnSync("tar", ["-czf", archive, "-C", input, "."], { encoding: "utf8" });
+    assert.equal(created.status, 0, created.stderr);
+    const summary = await validateMotTarArchiveListing(archive);
+    assert.deepEqual(summary, {
+      archiveEntries: 5,
+      regularFiles: 2,
+      directories: 3,
+      uncompressedBytes: 11
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("MOT tar listing accepts only regular files and directories with reconciled size metadata", () => {

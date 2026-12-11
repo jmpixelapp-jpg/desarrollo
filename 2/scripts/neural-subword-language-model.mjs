@@ -89,6 +89,7 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   }
 
   const languageQueues = new Map();
+  const perLanguageQuota = Math.ceil(maxSamples / Math.max(1, byLanguage.size));
   for (const [language, locales] of byLanguage) {
     const localeQueues = [];
     for (const locale of [...locales.keys()].sort()) {
@@ -101,7 +102,7 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
     // Rotate exact variants inside each base language before moving to the next
     // sample from any one variant.
-    languageQueues.set(language, interleaveSampleQueues(localeQueues));
+    languageQueues.set(language, interleaveSampleQueues(localeQueues).slice(0, perLanguageQuota));
   }
   const languages = [...languageQueues.keys()].sort();
   return interleaveSampleQueues(languages.map(language => languageQueues.get(language)), maxSamples);

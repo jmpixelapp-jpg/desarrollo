@@ -121,14 +121,14 @@ export function extractNarrativeSpans(text) {
   // catches collisions across paragraph boundaries and repeated CJK text,
   // while retaining exact UTF-16 offsets and occurrence order.
   const located = [];
-  let sourceCursor = 0;
+  let reconciliationCursor = 0;
   for (const span of spans) {
-    const offset = text.indexOf(span.text, sourceCursor);
-    if (offset < sourceCursor || text.slice(offset, offset + span.text.length) !== span.text) {
+    const offset = text.indexOf(span.text, reconciliationCursor);
+    if (offset < reconciliationCursor || text.slice(offset, offset + span.text.length) !== span.text) {
       fail("no se pudo reconciliar un fragmento con una ocurrencia única del texto de origen.");
     }
     located.push({ text: span.text, offset });
-    sourceCursor = offset + span.text.length;
+    reconciliationCursor = offset + span.text.length;
   }
   return located;
 }

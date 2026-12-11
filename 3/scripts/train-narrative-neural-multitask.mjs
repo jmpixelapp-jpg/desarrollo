@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
-import { annotateArea2OriginalWriting, createMemoryContinuityExamples, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
@@ -59,9 +59,7 @@ for(const shard of shards){
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
-const memoryContinuityExamples=splitDocs.filter(document=>document.partition==="development")
-  .flatMap(createMemoryContinuityExamples);
-const projectExamples=[...splitDocs.flatMap(annotateArea2OriginalWriting),...memoryContinuityExamples];
+const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
@@ -361,7 +359,7 @@ const report={
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
-  trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,memoryContinuityExamplesAdded:memoryContinuityExamples.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
@@ -397,7 +395,6 @@ const report={
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
-  memoryContinuityTraining:{examples:memoryContinuityExamples.length,groups:new Set(memoryContinuityExamples.map(example=>example.continuity.continuityId)).size,paragraphRange:"1-12",labelPolicy:"cumulative weak memory signal; once positive, remains positive",labels:memoryContinuityExamples.reduce((counts,example)=>{counts[example.label]=(counts[example.label]??0)+1;return counts;},{})},
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
@@ -408,7 +405,6 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
-    "La tarea memory incorpora ejemplos de párrafo con etiquetas débiles acumulativas para entrenar retención intra-documento; no son recuerdos gold ni continuidad entre obras.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",

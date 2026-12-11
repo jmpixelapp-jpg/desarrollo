@@ -331,3 +331,33 @@ test("excludes ambiguous and unresolved evidence even when annotators agree on t
   assert.equal(report.engineMetrics.examples, 1);
   assert.equal(report.agreementByTask.event.examples, 1);
 });
+
+
+test("counts ambiguous and unresolved records as submitted but not accepted narrative coverage", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-submitted-vs-accepted",
+    example: example("gold-submitted-event", "event", "class-a", "test", "gold-submitted-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const ambiguous = {
+    ...base,
+    annotations: base.annotations.map(annotation => ({ ...annotation, evidenceStatus: "ambiguous" }))
+  };
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [
+    ambiguous,
+    {
+      ...base,
+      documentId: "gold-submitted-accepted",
+      example: example("gold-accepted-memory", "memory", "class-a", "test", "gold-accepted-work"),
+      annotations: annotationPair("class-a", "class-a")
+    }
+  ]);
+  assert.equal(report.submittedRecords, 2);
+  assert.equal(report.acceptedRecords, 1);
+  assert.deepEqual(report.narrativeCoverage.byDocument["gold-submitted-vs-accepted"].submittedTasks, ["event"]);
+  assert.deepEqual(report.narrativeCoverage.byDocument["gold-submitted-vs-accepted"].acceptedTasks, []);
+  assert.deepEqual(report.narrativeCoverage.byDocument["gold-submitted-vs-accepted"].missingTasks, NARRATIVE_NEURAL_SEQUENCE_TASKS);
+  assert.equal(report.narrativeCoverage.byDocument["gold-submitted-vs-accepted"].complete, false);
+  assert.equal(report.narrativeCoverage.incompleteDocuments, 2);
+});

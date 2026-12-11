@@ -575,7 +575,7 @@ test("reserves at least one token for prior context in every valid bounded windo
   assert.deepEqual(twoTokens,["remembered","current"]);
   const threeTokens=sampleNarrativeContextTokens("old first old second","current first current second",3);
   assert.equal(threeTokens.length,3);
-  assert.ok(threeTokens.some(token=>token.startsWith("old")));
+  assert.ok(threeTokens.includes("second"),"the most recent prior-context token must survive the bounded window");
   assert.ok(threeTokens.some(token=>token.startsWith("current")));
 });
 

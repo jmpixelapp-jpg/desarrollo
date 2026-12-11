@@ -99,3 +99,10 @@ Tres pruebas unitarias cubren: fuentes múltiples con aporte real; bloqueo de un
 Validación de rama: [Área 2–3 run 48733085530](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48733085530), suite de carpeta 2 completada con **1.450/1.450 pruebas aprobadas, 0 fallos, 0 omitidas**. Las pruebas nuevas aparecen como 772–774. El build de carpeta 2 y las auditorías previas del job terminaron correctamente. La suite de carpeta 3 y la integración final se encontraban todavía en ejecución al registrar esta actualización.
 
 El smoke [48733085562](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48733085562) terminó `success`. Es original-only: el recibo declaró `admittedExternalSourceIds=[]`, `externalSamplesBySource={}`, y `allAdmittedExternalSourcesUsed=true`. No se presenta como nuevo entrenamiento externo.
+
+
+### Cierre de integración Área 2–3 — 11 de diciembre de 2026
+
+La ejecución [48733085530](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48733085530) terminó con **success**. Confirmó build independiente de carpetas 2 y 3, auditoría de corpus y solapamiento, suite de carpeta 2 (**1.450/1.450 pruebas, 0 fallos**), suite de carpeta 3 y pruebas reales de integración Folder 2 → Folder 3. Esta conclusión sustituye la nota provisional anterior que indicaba que las tareas posteriores seguían en ejecución.
+
+La ejecución transversal [48733085694](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48733085694) fue cancelada al entrar una actualización de rama posterior; no se cuenta como validación global de las tres áreas.

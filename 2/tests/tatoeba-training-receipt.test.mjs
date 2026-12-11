@@ -1,9 +1,11 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   DEFAULT_TATOEBA_RECEIPT_MAX_AGE_MS,
   TATOEBA_CC0_EXPORT_URL,
-  validateTatoebaTrainingReceipt
+  validateTatoebaTrainingReceipt,
+  validateTatoebaPreparedRecords
 } from "../scripts/tatoeba-training-receipt.mjs";
 
 const makeReceipt = overrides => ({
@@ -98,4 +100,93 @@ test("uses a bounded freshness window rather than allowing historical receipts f
     now: Date.parse("2026-12-11T00:00:00.000Z"),
     maxAgeMs: 60 * 60 * 1000
   }), /ventana de frescura/u);
+});
+
+
+const preparedRows = () => ["hello world", "bonjour tout le monde"].map((text, index) => {
+  const sourceRecordId = String(7001 + index);
+  const baseLanguage = index === 0 ? "en" : "fr";
+  const datasetVersion = "2026-12-11";
+  return {
+    schemaVersion: "1.0.0",
+    documentId: "tatoeba-cc0-" + datasetVersion + "-" + sourceRecordId,
+    datasetId: "tatoeba-cc0",
+    datasetVersion,
+    textType: "sentence",
+    baseLanguage,
+    languageTag: baseLanguage,
+    languageTagWasExplicit: false,
+    sourceRecordId,
+    sourceUrl: "https://tatoeba.org/en/sentences/show/" + sourceRecordId,
+    license: "cc0-1.0",
+    textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
+    audioIncluded: false,
+    speakerMetadataIncluded: false,
+    text
+  };
+});
+
+
+const trainingReceipt = {
+  datasetId: "tatoeba-cc0",
+  datasetVersion: "2026-12-11",
+  acceptedDocuments: 2
+};
+const languageTags = { en: ["en", "en-US"], fr: ["fr", "fr-FR"] };
+
+test("accepts Tatoeba prepared rows with exact sentence ID, URL, locale and text hash provenance", () => {
+  assert.equal(validateTatoebaPreparedRecords(preparedRows(), trainingReceipt, languageTags), true);
+});
+
+test("rejects Tatoeba sentences whose source URL, ID, or document identity do not reconcile", () => {
+  const cases = [
+    row => ({ ...row, sourceUrl: "https://example.org/sentences/show/" + row.sourceRecordId }),
+    row => ({ ...row, sourceUrl: "https://tatoeba.org/en/sentences/show/9999" }),
+    row => ({ ...row, sourceRecordId: "not-numeric" }),
+    row => ({ ...row, documentId: "another-corpus-123" }),
+    row => ({ ...row, sourceUrl: "http://tatoeba.org/en/sentences/show/" + row.sourceRecordId })
+  ];
+  for (const mutate of cases) {
+    const rows = preparedRows();
+    rows[0] = mutate(rows[0]);
+    assert.throws(() => validateTatoebaPreparedRecords(rows, trainingReceipt, languageTags),
+      /procedencia CC0/u);
+  }
+});
+
+test("rejects changed sentence text, a false SHA-256, and duplicate sentence IDs", () => {
+  const changedText = preparedRows();
+  changedText[0] = { ...changedText[0], text: "tampered text" };
+  assert.throws(() => validateTatoebaPreparedRecords(changedText, trainingReceipt, languageTags),
+    /integridad SHA-256/u);
+
+  const falseHash = preparedRows();
+  falseHash[0] = { ...falseHash[0], textSha256: "0".repeat(64) };
+  assert.throws(() => validateTatoebaPreparedRecords(falseHash, trainingReceipt, languageTags),
+    /integridad SHA-256/u);
+
+  const duplicate = preparedRows();
+  duplicate[1] = { ...duplicate[1], documentId: duplicate[0].documentId };
+  assert.throws(() => validateTatoebaPreparedRecords(duplicate, trainingReceipt, languageTags),
+    /IDs de frase Tatoeba duplicados/u);
+});
+
+test("rejects region inference, unapproved locale, and rows outside CC0 text-only scope", () => {
+  const wrongLocale = preparedRows();
+  wrongLocale[0] = { ...wrongLocale[0], languageTag: "en-US", languageTagWasExplicit: true };
+  assert.throws(() => validateTatoebaPreparedRecords(wrongLocale, trainingReceipt, languageTags),
+    /procedencia CC0/u);
+
+  const wrongLanguage = preparedRows();
+  wrongLanguage[0] = { ...wrongLanguage[0], baseLanguage: "cs", languageTag: "cs" };
+  assert.throws(() => validateTatoebaPreparedRecords(wrongLanguage, trainingReceipt, languageTags),
+    /procedencia CC0/u);
+
+  const withAudio = preparedRows();
+  withAudio[0] = { ...withAudio[0], audioIncluded: true };
+  assert.throws(() => validateTatoebaPreparedRecords(withAudio, trainingReceipt, languageTags),
+    /procedencia CC0/u);
+
+  assert.throws(() => validateTatoebaPreparedRecords(preparedRows().slice(0, 1), trainingReceipt, languageTags),
+    /recibo o catálogo objetivo/u);
 });

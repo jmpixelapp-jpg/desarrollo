@@ -46,3 +46,23 @@ test("rejects invalid losses and unsafe bounds", () => {
     {task:"memory",label:"signal-present",loss:0}
   ],{minWeight:0,maxWeight:2}),/Límites/u);
 });
+
+test("balances hard-example feedback across exact language-variant cells within each task and label", () => {
+  const rows = [
+    ...Array.from({length:16},(_,index)=>({task:"character",label:"signal-present",loss:0.5,language:"en",variant:"en-US"})),
+    {task:"character",label:"signal-present",loss:0.5,language:"pt",variant:"pt-BR"},
+    {task:"character",label:"signal-present",loss:0.5,language:"ja",variant:"ja"}
+  ];
+  const weights = calculateNarrativeNeuralHardExampleWeights(rows);
+  const mean = weights.reduce((sum,value)=>sum+value,0)/weights.length;
+  assert.ok(Math.abs(mean-1)<1e-12);
+  assert.ok(weights[16]>weights[0]);
+  assert.ok(weights[17]>weights[0]);
+  assert.ok(weights.every(weight=>weight>=0.5&&weight<=2));
+});
+
+test("rejects partial exact-locale metadata rather than silently merging variants", () => {
+  assert.throws(()=>calculateNarrativeNeuralHardExampleWeights([
+    {task:"memory",label:"signal-present",loss:0.2,language:"es"}
+  ]),/idioma y variante exactos/u);
+});

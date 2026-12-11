@@ -640,7 +640,7 @@ if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
 if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
   throw new Error("Wikisource fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
-if (!(model.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
+if (motDocuments.length > 0 && !(model.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al modelo autoregresivo de caracteres.");
 }
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;

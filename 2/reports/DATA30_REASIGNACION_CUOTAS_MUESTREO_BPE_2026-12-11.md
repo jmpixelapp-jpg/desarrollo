@@ -52,3 +52,8 @@ Este cambio mejora el aprovechamiento del presupuesto de entrenamiento y la efic
 - [Cross-area contract integration, run 48731357249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731357249): builds independientes de carpetas 1, 2 y 3, verificación de recursos originales e interpretación de borradores completados con `success`; en la última consulta estaba ejecutando la suite de carpeta 1.
 - No se registra todavía conclusión global de ambos workflows ni una nueva comparación de entrenamiento/evaluación BPE. El smoke de entrenamiento DATA-77 no se cuenta como ejecutado por esta PR.
 - La PR permanece abierta y sin fusionar. No se ha modificado `main` ni ninguna ruta fuera de `2/`.
+
+
+### Cierre de la integración Área 2–3
+
+La ejecución [48731357343](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731357343) terminó con **success**. Además del build y la suite de carpeta 2, también finalizaron correctamente la suite de carpeta 3 y las pruebas reales de integración Folder 2 → Folder 3. El commit de código probado fue `a7c82951419dc1efe33ca130e739f3df022bd374`; el cambio posterior en el informe solo documenta los resultados y no altera código ni pruebas.

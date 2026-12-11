@@ -42,6 +42,11 @@ export const MOT_V111_ASSETS = Object.freeze([
   { asset: "vie_voatiengviet.tgz", siteLanguageCode: "vie", baseLanguage: "vi", languageTag: "vi", sizeBytes: 356287673, sha256: "eb8f634d387b9659a0a7771881d11f5b29f8c13703729a225cae8dfc1cb75054" },
 ]);
 
+export function sha256MotValue(value) {
+  if (typeof value !== "string") throw new TypeError("MOT SHA-256 requiere una cadena UTF-8.");
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
 function invariant(value, message) {
   if (!value) throw new Error("MOT v1.11 audit: " + message);
 }
@@ -320,7 +325,7 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
 
 function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, maxDocumentsPerLanguage) {
   const language = spec.baseLanguage;
-  const selectionKey = sha256(data.url);
+  const selectionKey = sha256MotValue(data.url);
   const state = selectedByLanguage.get(language) ?? { documents: [], keys: new Set() };
   const selected = state.documents;
   if (state.keys.has(selectionKey)) return;
@@ -328,7 +333,7 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
       selectionKey >= selected[selected.length - 1].selectionKey) return;
   const text = extractMotTrainingText(data.paragraphs);
   if (!text) return;
-  const textSha256 = sha256(text);
+  const textSha256 = sha256MotValue(text);
   const authors = Array.isArray(data.authors)
     ? data.authors.filter(item => typeof item === "string" && item.trim()).slice(0, 10).map(item => item.slice(0, 200))
     : [];
@@ -341,7 +346,7 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
     sourceUrl: data.url,
     sourceArchiveSha256: spec.sha256,
     sourceAsset: spec.asset,
-    sourceRecordId: sha256(SOURCE_ID + "|" + data.url),
+    sourceRecordId: sha256MotValue(SOURCE_ID + "|" + data.url),
     title: typeof data.title === "string" ? data.title.slice(0, 500) : "",
     authors,
     timePublished: typeof data.time_published === "string" ? data.time_published : null,
@@ -349,7 +354,7 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
     variant: spec.languageTag,
     split: "train",
     sourceId: SOURCE_ID,
-    documentId: sha256(SOURCE_ID + "|" + data.url),
+    documentId: sha256MotValue(SOURCE_ID + "|" + data.url),
     sampleLimit: 24,
     text,
     textSha256
@@ -497,7 +502,7 @@ async function executeMotV111({
       for (const document of documents) {
         invariant(document.split === "train" && document.sourceId === SOURCE_ID &&
           document.datasetVersion === "v1.11" && document.license === "CC-BY-4.0" &&
-          document.textSha256 === sha256(document.text) &&
+          document.textSha256 === sha256MotValue(document.text) &&
           document.language === document.variant &&
           typeof document.sourceUrl === "string" && document.sourceUrl.startsWith("https://"),
           "un documento MOT preparado no cumple train-only, licencia, locale o integridad.");

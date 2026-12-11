@@ -356,7 +356,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     for (const [text, offsets] of spans) {
       for (const offset of offsets) {
         if (offset === undefined) {
-          throw new TypeError("Los spans distintos del mismo capítulo requieren offsets de origen válidos: " + chapterKey + ".");
+          throw new TypeError("Los spans distintos del mismo capítulo requieren offsets de origen únicos: " + chapterKey + ".");
         }
         const texts = textsByOffset.get(offset) ?? new Set<string>();
         texts.add(text);

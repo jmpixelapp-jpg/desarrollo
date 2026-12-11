@@ -7,8 +7,36 @@ import {
   validateMotTarListing,
   validateMotArticleMetadata,
   summarizeMotParagraphs,
-  extractMotTrainingText
+  extractMotTrainingText,
+  sha256,
+  indexMotAssetArchiveHashes
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
+
+test("MOT SHA-256 is available for deterministic source IDs and archive integrity", () => {
+  assert.equal(
+    sha256("abc"),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  );
+  assert.throws(() => sha256(null), /SHA-256 requiere una cadena UTF-8/u);
+});
+
+test("MOT training archive hash index validates each pinned asset before record admission", () => {
+  const hashes = indexMotAssetArchiveHashes([
+    { asset: "ben_voabangla.tgz", archiveSha256: "a".repeat(64) },
+    { asset: "fas_ir_voanews.tgz", archiveSha256: "b".repeat(64) }
+  ]);
+  assert.deepEqual(hashes, {
+    "ben_voabangla.tgz": "a".repeat(64),
+    "fas_ir_voanews.tgz": "b".repeat(64)
+  });
+  assert.throws(() => indexMotAssetArchiveHashes([
+    { asset: "bad.tgz", archiveSha256: "not-a-hash" }
+  ]), /SHA-256 de archivo válido/u);
+  assert.throws(() => indexMotAssetArchiveHashes([
+    { asset: "same.tgz", archiveSha256: "a".repeat(64) },
+    { asset: "same.tgz", archiveSha256: "b".repeat(64) }
+  ]), /asset MOT duplicado/u);
+});
 
 test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {
   assert.equal(MOT_V111_ASSETS.length, 9);

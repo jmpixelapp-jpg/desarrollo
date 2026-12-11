@@ -52,36 +52,36 @@ test("MOT directory audit excludes non-article records and fails closed on inval
     const validText = "A substantial article paragraph containing enough source text for a training sample. ".repeat(3);
     const valid = {
       content_type: "article",
-      site_language: "tam",
-      url: "https://www.voatamil.com/a/example/123.html",
+      site_language: "ben",
+      url: "http://www.voabangla.com/a/example/123.html",
       paragraphs: [validText],
       time_published: "2025-05-01T12:00:00Z"
     };
     await writeFile(join(articleDir, "valid.json"), JSON.stringify(valid));
     await writeFile(join(articleDir, "video.json"), JSON.stringify({
       content_type: "video",
-      site_language: "tam",
-      url: "https://www.voatamil.com/a/video/123.html"
+      site_language: "ben",
+      url: "http://www.voabangla.com/a/video/123.html"
     }));
     const accepted = [];
-    const counts = await auditMotArticleDirectory(articleDir, "tam", row => accepted.push(row));
+    const counts = await auditMotArticleDirectory(articleDir, "ben", row => accepted.push(row));
     assert.equal(counts.articleFiles, 2);
     assert.equal(counts.nonArticleDocumentsExcluded, 1);
     assert.equal(counts.validArticleDocuments, 1);
     assert.equal(counts.invalidArticleDocuments, 0);
     assert.equal(counts.validSourceUrls, 1);
-    assert.equal(counts.httpSourceUrls, 0);
-    assert.equal(counts.httpsSourceUrls, 1);
+    assert.equal(counts.httpSourceUrls, 1);
+    assert.equal(counts.httpsSourceUrls, 0);
     assert.equal(accepted.length, 1);
 
     await writeFile(join(articleDir, "invalid-article.json"), JSON.stringify({
       content_type: "article",
-      site_language: "tam",
+      site_language: "ben",
       url: "https://example.org/a/example/456.html",
       paragraphs: [validText]
     }));
     await assert.rejects(
-      auditMotArticleDirectory(articleDir, "tam"),
+      auditMotArticleDirectory(articleDir, "ben"),
       /se rechazaron artículos MOT por formato, idioma o procedencia/u
     );
   } finally {

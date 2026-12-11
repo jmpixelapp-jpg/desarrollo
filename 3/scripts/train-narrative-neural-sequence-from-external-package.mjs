@@ -229,7 +229,7 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   })).sort((a, b) => a.provider < b.provider ? -1 : a.provider > b.provider ? 1 : a.title < b.title ? -1 : 1);
 
   const report = Object.freeze({
-    schemaVersion: "comprension30-external-sequence-training-report-0.1.0",
+    schemaVersion: "comprension30-external-sequence-training-report-0.1.1",
     architecture: model.exportArtifact().architecture,
     modelVersion: model.exportArtifact().version,
     examples: { total: accepted.length, train: training.length, calibration: calibration.length, test: holdout.length },
@@ -267,6 +267,7 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
     limitations: [
       "Los textos se leen en memoria; el script no copia ni imprime corpus bruto.",
       "Las etiquetas weak/source-annotation no son gold adjudicado del proyecto.",
+      "Los umbrales signal-present/signal-absent se ajustan solo con calibración; sus métricas son in-sample y no son evidencia gold.",
       "Las métricas describen exclusivamente las obras y anotaciones del paquete validado.",
       "La cobertura reportada no certifica competencia lingüística de todas las variantes objetivo.",
       "El checkpoint permanece privado y no es elegible para producción sin auditoría adicional."

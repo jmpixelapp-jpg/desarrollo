@@ -135,6 +135,7 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
       "Se evalúan ambas direcciones entre cada par; el orden textual no se interpreta como cronología.",
       "Las relaciones son hipótesis experimentales, no hechos narrativos ni cambios de canon.",
       "La falta de cabeza o de cobertura exacta idioma/variante produce abstención.",
+      "Las cabezas cerradas no rechazan pares no relacionados si no se entrenan con una clase no-relation; cada etiqueta sigue siendo una hipótesis.",
       "La capa de señales puede omitir eventos y confundir predicados; su cobertura no equivale a comprensión semántica."
     ])
   });

@@ -304,7 +304,7 @@ export function summarizeConfusionMatrix(confusion) {
     confusion.every(row => (Array.isArray(row) || row instanceof Uint32Array) && row.length === confusion.length &&
       [...row].every(value => Number.isSafeInteger(value) && value >= 0)),
     "matriz de confusión inválida.");
-  let macroF1 = 0, activeClasses = 0;
+  let macroF1 = 0, macroPrecision = 0, macroRecall = 0, activeClasses = 0;
   const perClass = confusion.map((row, c) => {
     const tp = row[c];
     let fp = 0, fn = 0, support = 0;
@@ -314,13 +314,24 @@ export function summarizeConfusionMatrix(confusion) {
     }
     const precision = tp / (tp + fp || 1), recall = tp / (support || 1);
     const f1 = precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
-    if (support > 0) { macroF1 += f1; activeClasses += 1; }
-    return { support, precision, recall, f1 };
+    if (support > 0) {
+      macroF1 += f1;
+      macroPrecision += precision;
+      macroRecall += recall;
+      activeClasses += 1;
+    }
+    return { support, predicted: tp + fp, truePositive: tp, precision, recall, f1 };
   });
-  return { macroF1: activeClasses ? macroF1 / activeClasses : 0, activeClasses, perClass };
+  return {
+    macroF1: activeClasses ? macroF1 / activeClasses : 0,
+    macroPrecision: activeClasses ? macroPrecision / activeClasses : 0,
+    macroRecall: activeClasses ? macroRecall / activeClasses : 0,
+    balancedAccuracy: activeClasses ? macroRecall / activeClasses : 0,
+    activeClasses, perClass
+  };
 }
 
-export function aggregateLocaleConfusionsByBaseLanguage(localeConfusions, locales, localeToTarget = LOCALE_TO_TARGET) {
+export function aggregateLocaleConfusionsByBaseLanguage(localeConfusions, locales, localeToTarget = LOCALE_TO_TARGET, intentLabels = null) {
   invariant(Array.isArray(localeConfusions) && Array.isArray(locales) &&
     localeConfusions.length === locales.length && locales.length > 0,
     "confusiones y locales deben tener la misma longitud no vacía.");
@@ -363,8 +374,14 @@ export function aggregateLocaleConfusionsByBaseLanguage(localeConfusions, locale
       examples,
       accuracy: examples ? correct / examples : 0,
       macroF1: metrics.macroF1,
+      macroPrecision: metrics.macroPrecision,
+      macroRecall: metrics.macroRecall,
+      balancedAccuracy: metrics.balancedAccuracy,
       evaluatedClasses: metrics.activeClasses,
-      localeTags: value.localeTags.sort()
+      localeTags: value.localeTags.sort(),
+      perClass: metrics.perClass.map((item, classIndex) => ({
+        classIndex, label: Array.isArray(intentLabels) ? intentLabels[classIndex] ?? null : null, ...item
+      }))
     }];
   }));
 }
@@ -406,19 +423,37 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
     if(support>0){macroF1+=f1;activeClasses+=1;}
     return {label,support,predicted,truePositive:tp,precision,recall,f1};
   });
+  const byLocale = Object.fromEntries(model.locales.map((locale,index)=>{
+    const metrics = summarizeConfusionMatrix(localeConfusions[index]);
+    return [locale,{
+      examples:localeStats[index].total,
+      accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0,
+      macroF1:metrics.macroF1,
+      macroPrecision:metrics.macroPrecision,
+      macroRecall:metrics.macroRecall,
+      balancedAccuracy:metrics.balancedAccuracy,
+      evaluatedClasses:metrics.activeClasses,
+      perClass:metrics.perClass.map((item,classIndex)=>({
+        classIndex,label:model.intentLabels[classIndex],...item
+      }))
+    }];
+  }));
+  const byBaseLanguage = aggregateLocaleConfusionsByBaseLanguage(
+    localeConfusions, model.locales, LOCALE_TO_TARGET, model.intentLabels
+  );
+  const localeValues = Object.values(byLocale).filter(item => item.examples > 0);
+  const languageValues = Object.values(byBaseLanguage).filter(item => item.examples > 0);
+  const macroF1ByLocale = localeValues.length
+    ? localeValues.reduce((sum,item)=>sum+item.macroF1,0)/localeValues.length : 0;
+  const macroF1ByBaseLanguage = languageValues.length
+    ? languageValues.reduce((sum,item)=>sum+item.macroF1,0)/languageValues.length : 0;
+  // Give exact variants and base languages equal influence. A language with
+  // multiple tags or a larger split cannot dominate checkpoint selection.
+  const balancedMacroF1 = (macroF1ByLocale + macroF1ByBaseLanguage) / 2;
   return {
     examples:total, accuracy:total?correct/total:0, macroF1:activeClasses?macroF1/activeClasses:0,
-    crossEntropy:total?loss/total:0, perClass,
-    byLocale:Object.fromEntries(model.locales.map((locale,index)=>{
-      const metrics = summarizeConfusionMatrix(localeConfusions[index]);
-      return [locale,{
-        examples:localeStats[index].total,
-        accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0,
-        macroF1:metrics.macroF1,
-        evaluatedClasses:metrics.activeClasses
-      }];
-    })),
-    byBaseLanguage: aggregateLocaleConfusionsByBaseLanguage(localeConfusions, model.locales)
+    macroF1ByLocale, macroF1ByBaseLanguage, balancedMacroF1,
+    crossEntropy:total?loss/total:0, perClass, byLocale, byBaseLanguage
   };
 }
 
@@ -459,9 +494,16 @@ export async function trainMassiveIntentHead({
     }
     epochsCompleted=epoch+1;
     const validationAtEpoch=evaluate(data,model,1,meta.locales.length);
-    validationHistory.push({epoch:epoch+1,accuracy:validationAtEpoch.accuracy,macroF1:validationAtEpoch.macroF1,crossEntropy:validationAtEpoch.crossEntropy});
-    const improved=!bestValidation || validationAtEpoch.macroF1>bestValidation.macroF1 ||
-      (validationAtEpoch.macroF1===bestValidation.macroF1 && validationAtEpoch.crossEntropy<bestValidation.crossEntropy);
+    validationHistory.push({
+      epoch:epoch+1, accuracy:validationAtEpoch.accuracy, macroF1:validationAtEpoch.macroF1,
+      macroF1ByLocale:validationAtEpoch.macroF1ByLocale,
+      macroF1ByBaseLanguage:validationAtEpoch.macroF1ByBaseLanguage,
+      balancedMacroF1:validationAtEpoch.balancedMacroF1, crossEntropy:validationAtEpoch.crossEntropy
+    });
+    const improved=!bestValidation ||
+      validationAtEpoch.balancedMacroF1>bestValidation.balancedMacroF1 ||
+      (validationAtEpoch.balancedMacroF1===bestValidation.balancedMacroF1 &&
+        validationAtEpoch.crossEntropy<bestValidation.crossEntropy);
     if(improved){
       bestValidation=validationAtEpoch;
       bestEpoch=epoch+1;
@@ -479,7 +521,9 @@ export async function trainMassiveIntentHead({
     const metrics=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,exponent);
     return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,crossEntropy:metrics.crossEntropy};
   });
-  posteriorCorrectionCalibration.sort((a,b)=>b.macroF1-a.macroF1||b.accuracy-a.accuracy||a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
+  posteriorCorrectionCalibration.sort((a,b)=>
+    b.balancedMacroF1-a.balancedMacroF1||b.macroF1-a.macroF1||
+    b.accuracy-a.accuracy||a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
   const posteriorCorrectionExponent=posteriorCorrectionCalibration[0].exponent;
   const validation=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
   const test=evaluate(data,model,2,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
@@ -507,7 +551,8 @@ export async function trainMassiveIntentHead({
     status:"trained-from-real-public-supervised-data",
     sourceDataset:"amazon-massive",sourceVersion:"1.1",sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
-    trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
+    trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationSelectionObjective:"equal-weight mean of macro-F1 across exact locale tags and base-language aggregates; tie-break by validation cross-entropy; test never used",
+    validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
     localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:new Set(meta.locales.map(locale => LOCALE_TO_TARGET[locale]?.[0]).filter(Boolean)).size,
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),

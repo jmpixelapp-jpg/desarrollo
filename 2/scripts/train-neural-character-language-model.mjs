@@ -562,12 +562,12 @@ const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
+    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
   },
   {
-    candidateId: "lower-rate-third-epoch-v0.4",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
+    candidateId: "expanded-sample-budget-v0.3",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
 ];
 const candidateResults = [];
@@ -608,6 +608,8 @@ for (const candidate of candidateResults) {
   const baselineWorstDecileCrossEntropy = Object.values(baselineVariantLoss)
     .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, worstCount)
     .reduce((sum, value) => sum + value, 0) / worstCount;
+  const macroNextCharacterAccuracyDelta =
+    candidate.score.macroNextCharacterAccuracy - baselineCandidate.score.macroNextCharacterAccuracy;
   candidate.robustCalibration = {
     variantsCompared: deltas.length,
     variantRegressionCountVsBaseline: regressed.length,
@@ -615,13 +617,16 @@ for (const candidate of candidateResults) {
     maxVariantRegressionVsBaseline: Math.max(0, ...deltas),
     worstDecileCrossEntropy,
     baselineWorstDecileCrossEntropy,
+    macroNextCharacterAccuracyDelta,
     maxAllowedVariantRegressionRate: 0.2,
     maxAllowedSingleVariantRegression: 0.25,
     maxAllowedWorstDecileRegression: 0.1,
+    maxAllowedMacroNextCharacterAccuracyRegression: 0.01,
     robustEligible: candidate.candidateId === "baseline-v0.2" ||
       (regressed.length / Math.max(1, deltas.length) <= 0.2 &&
        Math.max(0, ...deltas) <= 0.25 &&
-       worstDecileCrossEntropy <= baselineWorstDecileCrossEntropy + 0.1)
+       worstDecileCrossEntropy <= baselineWorstDecileCrossEntropy + 0.1 &&
+       macroNextCharacterAccuracyDelta >= -0.01)
   };
 }
 candidateResults.sort((left, right) =>
@@ -732,13 +737,24 @@ const report = {
     heldOutByVariant: tokenizerHeldOutByVariant,
     heldOutRoundTripFailures: Object.values(tokenizerHeldOutByLanguage).reduce((sum, item) => sum + item.roundTripFailures, 0)
   },
-  calibrationSelectionObjective: "lowest mean next-character cross-entropy averaged equally across 30 base languages and 97 exact variants among candidates passing a calibration-only locale-regression gate (<=20% variants regress by >0.02, no single regression >0.25, worst-decile mean regression <=0.1); unknown-target rate and accuracy are tie-breakers; held-out test is never used for selection",
+  calibrationSelectionObjective: "lowest mean next-character cross-entropy averaged equally across 30 base languages and 97 exact variants among candidates passing a calibration-only locale-regression gate (<=20% variants regress by >0.02, no single regression >0.25, worst-decile mean regression <=0.1, macro next-character accuracy regression <=0.01); unknown-target rate and accuracy are tie-breakers; held-out test is never used for selection",
   calibrationScore: selectedCandidate.score,
   calibrationByLanguage: selectedCandidate.calibrationByLanguage,
   calibrationByVariant: selectedCandidate.calibrationByVariant,
   calibrationMacroByLanguage: selectedCandidate.languageMacro,
   calibrationMacroByVariant: selectedCandidate.variantMacro,
-  candidateModels: candidateResults.map(item => ({candidateId:item.candidateId,config:item.config,calibrationScore:item.score,calibrationMacroByLanguage:item.languageMacro,calibrationMacroByVariant:item.variantMacro,robustCalibration:item.robustCalibration,calibrationByVariant:item.calibrationByVariant})),
+  candidateModels: candidateResults.map(item => ({
+    candidateId:item.candidateId,
+    config:item.config,
+    trainingSamples:item.model.training.samples,
+    trainingSamplesBySource:item.model.training.samplesBySource,
+    trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
+    calibrationScore:item.score,
+    calibrationMacroByLanguage:item.languageMacro,
+    calibrationMacroByVariant:item.variantMacro,
+    robustCalibration:item.robustCalibration,
+    calibrationByVariant:item.calibrationByVariant
+  })),
   heldOutCandidateResults,
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,

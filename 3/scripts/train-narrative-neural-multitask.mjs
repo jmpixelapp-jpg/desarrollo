@@ -197,13 +197,36 @@ for(const config of configs){
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
-const engine=selected.engine;
-const thresholdFitCalibrationMetrics=selected.metrics;
-const metrics=engine.evaluate(evaluationSupported,"test");
+const specialistEngine=selected.engine;
+const specialistCalibrationMetrics=selected.metrics;
+const baselineRaw=NarrativeNeuralSequenceEngine.train(projectTrainingForModel,{
+  ...selected.config,externalHeadOnlyEpochs:0
+});
+const baselineEngine=baselineRaw.calibrateDecisionThresholds(
+  calibrationSupported,
+  training.filter(example=>example.provenance.origin==="project-original")
+);
+const baselineCalibrationMetrics=baselineEngine.evaluate(calibrationSupported,"calibration");
+const baselineEvaluation=baselineEngine.evaluate(evaluationSupported,"test");
+const specialistEvaluation=specialistEngine.evaluate(evaluationSupported,"test");
+const taskRouter=new NarrativeNeuralSequenceTaskRouter(baselineEngine,{causal:specialistEngine});
+const thresholdFitCalibrationMetrics=taskRouter.evaluate(calibrationSupported,"calibration");
+const selectedCalibrationScore=scoreNarrativeNeuralCalibration(thresholdFitCalibrationMetrics);
+const metrics=taskRouter.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
-for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
+for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([baselineEngine],language,variant)!==undefined)throw new Error("El motor base no se abstiene ante la variante no entrenada "+pair);}
+const engine=specialistEngine;
+const baselineModel=baselineEngine.exportArtifact();
+const specialistModel=engine.exportArtifact();
+const taskRouterArtifact=taskRouter.exportArtifact();
+for(const task of tasks){
+  const expected=task==="causal"?specialistEvaluation.byTask[task]:baselineEvaluation.byTask[task];
+  if(JSON.stringify(metrics.byTask[task])!==JSON.stringify(expected)){
+    throw new Error("El task-router no conserva el motor previsto para "+task);
+  }
+}
 const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => {
   const item=evaluation.byTask[task];
   const positive=item.byLabel["signal-present"];
@@ -223,6 +246,13 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const model=engine.exportArtifact();
+const baselineTrainingOperations=projectTrainingForModel.length*selected.config.epochs*
+  selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize);
+const specialistTrainingOperations=candidateTrainingOperations(selected.config);
+const combinedTrainingOperations=baselineTrainingOperations+specialistTrainingOperations;
+if(combinedTrainingOperations>NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS){
+  throw new Error("El entrenamiento base + especialista excede el presupuesto computacional conjunto.");
+}
 // Reconcile source-level train labels with the labels actually consumed by the
 // neural engine. External weak labels must never disappear silently between
 // rights admission, split selection, and model fitting.

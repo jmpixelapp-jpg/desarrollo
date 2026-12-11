@@ -47,7 +47,7 @@ function encodeDocuments(tokenizer, documents) {
     return { ...document, tokenIds, tokenByteLengths };
   });
 }
-function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit) {
+function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit) {
   const byLocale = new Map();
   for (const document of encoded) {
     if (!document.tokenIds.length) continue;
@@ -69,6 +69,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       bucket.push({ context, target, locale, source, targetUtf8Bytes });
     }
   }
+
+  // First interleave sources inside every exact language-variant pair.
   const localeSamples = new Map();
   for (const [locale, sources] of byLocale) {
     const names = [...sources.keys()].sort();
@@ -81,16 +83,42 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       }
       if (!added) break;
     }
-    localeSamples.set(locale, interleaved);
+    const localeQuota = Math.min(perLocaleLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, byLocale.size))));
+    localeSamples.set(locale, interleaved.slice(0, localeQuota));
   }
-  const locales = [...localeSamples.keys()].sort();
-  const quota = Math.min(perLocaleLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, locales.length))));
+
+  // Then interleave exact variants within each base language. A language with
+  // more registered variants must not receive a larger aggregate gradient budget.
+  const localesByLanguage = new Map();
+  for (const [locale, samples] of localeSamples) {
+    const language = locale.split("/", 1)[0];
+    if (!localesByLanguage.has(language)) localesByLanguage.set(language, new Map());
+    localesByLanguage.get(language).set(locale, samples);
+  }
+  const languageSamples = new Map();
+  for (const [language, localeMap] of localesByLanguage) {
+    const locales = [...localeMap.keys()].sort();
+    const interleaved = [];
+    for (let cursor = 0; ; cursor += 1) {
+      let added = false;
+      for (const locale of locales) {
+        const sample = localeMap.get(locale)[cursor];
+        if (sample) { interleaved.push(sample); added = true; }
+      }
+      if (!added) break;
+    }
+    languageSamples.set(language, interleaved);
+  }
+
+  // Finally allocate the same maximum number of samples to every base language.
+  const languages = [...languageSamples.keys()].sort();
+  const quota = Math.min(perLanguageLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, languages.length))));
   const selected = [];
   for (let cursor = 0; selected.length < maxSamples; cursor += 1) {
     let added = false;
-    for (const locale of locales) {
+    for (const language of languages) {
       if (cursor >= quota) continue;
-      const sample = localeSamples.get(locale)[cursor];
+      const sample = languageSamples.get(language)[cursor];
       if (!sample) continue;
       selected.push(sample);
       added = true;
@@ -179,8 +207,9 @@ function score(model, samples) {
 }
 function samplesForDocuments(tokenizer, model, documents, options = {}) {
   const encoded = encodeDocuments(tokenizer, documents);
+  const maxSamples = options.maxSamples ?? 5000;
   return makeSamples(encoded, model.contextLength, options.perDocumentLimit ?? 12,
-    options.maxSamples ?? 5000, options.perLocaleSampleLimit ?? 64);
+    maxSamples, options.perLocaleSampleLimit ?? 64, options.perLanguageSampleLimit ?? maxSamples);
 }
 export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, options = {}) {
   assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback", "Tokenizador BPE DATA-30 inválido.");
@@ -197,6 +226,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     maxSamples: options.maxSamples ?? 5000,
     perDocumentLimit: options.perDocumentLimit ?? 12,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
+    perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 5000,
     seed: options.seed ?? 30121026
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
@@ -204,8 +234,10 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 8, "contextLength inválido.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 4, "epochs inválidos.");
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate inválido.");
+  assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
+    config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const samples = makeSamples(encodeDocuments(tokenizer, trainingDocuments), config.contextLength,
-    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit);
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
   assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
   const random = randomGenerator(config.seed);
   const model = {
@@ -240,6 +272,10 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const language = sample.locale.split("/", 1)[0];
+    counts.set(language, (counts.get(language) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.locale, (counts.get(sample.locale) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
@@ -247,7 +283,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-v1";
+  model.training.samplingStrategy = "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-v2";
   return model;
 }
 export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {
@@ -494,14 +530,17 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     contextLength: options.contextLength ?? 4, epochs: options.epochs ?? 1,
     learningRate: options.learningRate ?? 0.015, maxSamples: options.maxSamples ?? 3000,
     perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
+    perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 3000,
     seed: options.seed ?? 30121027
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 8, "contextLength inválido.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 4, "epochs inválidos.");
+  assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
+    config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const samples = makeSamples(encodeDocuments(tokenizer, trainingDocuments), config.contextLength,
-    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit);
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
   assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
   const random = randomGenerator(config.seed);
   const d = config.embeddingSize, v = tokenizer.vocabulary.length;
@@ -546,7 +585,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-transformer-v1";
+  model.training.samplingStrategy = "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-transformer-v2";
   return model;
 }
 export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, options = {}) {

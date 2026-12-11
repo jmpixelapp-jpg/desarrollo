@@ -293,8 +293,16 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
+  if (current.length >= maxTokens) {
+    if (prior.length === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
+    // Long current chapters must not erase every earlier chapter from the
+    // training window. Reserve up to 25% for the most recent prior context,
+    // then uniformly sample the current chapter across the remaining budget.
+    const priorBudget = Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 4)));
+    const currentBudget = maxTokens - priorBudget;
+    return Object.freeze([...prior.slice(-priorBudget), ...tokenize(currentText, currentBudget, locale)]);
+  }
   const availablePrior = maxTokens - current.length;
   return Object.freeze([...prior.slice(-availablePrior), ...current]);
 }

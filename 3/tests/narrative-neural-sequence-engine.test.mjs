@@ -87,6 +87,23 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("focal gamma zero exactly preserves weighted cross-entropy and gamma two changes training",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:4409,classLossWeightExponent:0.5};
+  const baseline=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();
+  const gammaZero=NarrativeNeuralSequenceEngine.train(train,{...config,focalGamma:0}).exportArtifact();
+  assert.equal(baseline.training.focalGamma,0);
+  assert.equal(gammaZero.training.focalGamma,0);
+  assert.deepEqual(gammaZero.inputWeights,baseline.inputWeights);
+  assert.deepEqual(gammaZero.recurrentWeights,baseline.recurrentWeights);
+  assert.deepEqual(gammaZero.heads,baseline.heads);
+  const focal=NarrativeNeuralSequenceEngine.train(train,{...config,focalGamma:2}).exportArtifact();
+  assert.equal(focal.training.focalGamma,2);
+  assert.notDeepEqual(focal.heads,baseline.heads);
+  assert.ok(Number.isFinite(focal.training.finalTrainingLoss));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,focalGamma:-1}),/focalGamma/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,focalGamma:6}),/focalGamma/u);
+});
+
 test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
   const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:7},(_,index)=>example(task+"-absent-"+index,task,"signal-absent")),

@@ -489,6 +489,27 @@ test("isolates same-offset continuity windows across narrative tasks",()=>{
   assert.equal(report.maximumContinuityDepth,2);
 });
 
+test("merges distinct same-task spans sharing one source offset without breaking chronology",()=>{
+  const colliding=train.map((row,index)=>({
+    ...row,
+    text:"Distinct source span "+index+" for "+row.task+" label "+row.label,
+    provenance:{...row.provenance,workId:"one-colliding-narrative-work"},
+    continuity:{
+      continuityId:"one-colliding-narrative-work",
+      sequenceIndex:0,
+      sequenceOffset:index<8?10:20
+    }
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(colliding,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:301214
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,1);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,2);
+  assert.equal(report.meanContinuityDepth,1.5);
+});
+
 test("rejects continuity metadata that attempts to join a different source work",()=>{
   const malformed=train.map((row,index)=>index===0?{
     ...row,continuity:{continuityId:"different-story",sequenceIndex:0}

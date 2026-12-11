@@ -270,7 +270,7 @@ test("carries recurrent memory state across chapters and rejects incompatible st
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
   assert.equal(second.maxReadoutState.length,first.maxReadoutState.length);
   assert.ok(second.maxReadoutState.every((value,index)=>
-    value>=first.maxReadoutState[index]!-1e-12),
+    value>=first.maxReadoutState[index]-1e-12),
     "El máximo temporal debe conservar activaciones relevantes del capítulo anterior.");
   assert.ok(second.maxReadoutState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1));
   assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);

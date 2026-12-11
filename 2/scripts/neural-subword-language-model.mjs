@@ -304,6 +304,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      sourceSampleWeights: sampleSelection.sourceSampleWeights,
       epochs: config.epochs,
       lossByEpoch: []
     }
@@ -334,7 +335,9 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-v2";
+  model.training.samplingStrategy = Object.values(sampleSelection.sourceSampleWeights).some(weight => weight > 1)
+    ? "round-robin-by-base-language-exact-locale-and-source-weighted-tokenized-bpe-v3"
+    : "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-v2";
   return model;
 }
 export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {
@@ -634,6 +637,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      sourceSampleWeights: sampleSelection.sourceSampleWeights,
       epochs: config.epochs,
       lossByEpoch: []
     }
@@ -664,7 +668,9 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-transformer-v2";
+  model.training.samplingStrategy = Object.values(sampleSelection.sourceSampleWeights).some(weight => weight > 1)
+    ? "round-robin-by-base-language-exact-locale-and-source-weighted-tokenized-bpe-transformer-v3"
+    : "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-transformer-v2";
   return model;
 }
 export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, options = {}) {

@@ -30,6 +30,7 @@ import {
   assertArea2ExternalDatasetAllowed,
   assertArea2IndicCorpV2PreparedRecords
 } from "./external-training-source-policy.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { validateTatoebaCc0TrainingReceipt } from "./tatoeba-cc0-training-guard.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
@@ -384,11 +385,13 @@ if (tatoebaPreparedPath) {
   const rawExportPath = await resolvePrivateNarrativeCorpusFile(receipt.rawExportPath, root);
   const rawBytes = await readFile(rawExportPath);
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
+  const sourceCatalog = await loadArea2SourceCorpusTargetCatalog();
   tatoebaTrainingReceipt = validateTatoebaCc0TrainingReceipt({
     receipt,
     rawBytes,
     rows,
-    targetVariantTagsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+    targetVariantTagsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE,
+    catalog: sourceCatalog
   });
   for (const item of rows) {
     tatoebaDocuments.push({

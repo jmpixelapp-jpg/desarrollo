@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   gitBlobSha1,
+  isOutsideRepositoryRoot,
   parseBookFrontmatter,
   validateClassicsBook,
   prepareClassicsDocument
@@ -99,4 +100,12 @@ test("document preparation verifies source metadata and exact writing system", (
 test("corrupt UTF-8 and malformed frontmatter are rejected", () => {
   assert.throws(() => parseBookFrontmatter("plain text"), /frontmatter YAML ausente/u);
   assert.throws(() => parseBookFrontmatter("---\ntitle: Missing close\n"), /incompleto/u);
+});
+
+test("private corpus staging rejects paths inside the checkout", () => {
+  const root = "/workspace/desarrollo";
+  assert.equal(isOutsideRepositoryRoot(root, "/workspace/desarrollo/2/.private-training-corpus"), false);
+  assert.equal(isOutsideRepositoryRoot(root, "/workspace/desarrollo"), false);
+  assert.equal(isOutsideRepositoryRoot(root, "/tmp/data30-private"), true);
+  assert.equal(isOutsideRepositoryRoot(root, "/workspace/private-data"), true);
 });

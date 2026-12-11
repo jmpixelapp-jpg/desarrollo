@@ -2,6 +2,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 import {
   validateNarrativeNeuralRightsReviewedExternalPackage,
   TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
@@ -144,11 +145,8 @@ const motAcquisition = await prepareMotV111TrainingCorpus({
   maxDocumentsPerLanguage: 512
 });
 const motReport = motAcquisition.report;
-const motPrivateRoot = resolve(
-  process.env.RUNNER_TEMP || process.env.TMPDIR || process.env.TEMP || ".",
-  "area2-wikisource-private",
-  "mot-v1.11"
-);
+const motPrivateRoot = resolve(process.env.DATA30_MOT_PRIVATE_ROOT ||
+  join(process.env.RUNNER_TEMP || tmpdir(), "area2-wikisource-private", "mot-v1.11"));
 const motPreparedRelativePath = relative(motPrivateRoot, motAcquisition.preparedTrainingPath ?? "");
 if (!motAcquisition.preparedTrainingPath ||
     motPreparedRelativePath === ".." || motPreparedRelativePath.startsWith(".." + sep) ||

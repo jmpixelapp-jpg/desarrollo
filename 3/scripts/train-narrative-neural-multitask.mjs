@@ -166,8 +166,10 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
-const trainingForModel=weakEvidenceAugmentation.examples;
+const baseTraining=training.filter(example=>example.freezeEncoder!==true);
+const frozenSupplementalTraining=training.filter(example=>example.freezeEncoder===true);
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(baseTraining,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const trainingForModel=[...weakEvidenceAugmentation.examples,...frozenSupplementalTraining];
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
   throw new Error("El total de ejemplos fuente + ventanas de evidencia no coincide con el paquete de entrenamiento.");
@@ -448,7 +450,7 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,supplementalDocumentsRead:data105.documents.length,supplementalTraining:{...data105.report,trainingTasks:["memory","causal"],encoderFrozen:true,fineTuningEpochs:1,fineTuningLearningRate:0.01,fineTuningClassLossWeightExponent:0.5,examplesAdded:data105TaskExamples.length,examplesByTask:{memory:data105TaskExamples.filter(example=>example.task==="memory").length,causal:data105TaskExamples.filter(example=>example.task==="causal").length}},originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,supplementalDocumentsRead:data105.documents.length,supplementalTraining:{...data105.report,trainingTasks:["memory","causal"],encoderFrozen:true,fineTuningEpochs:1,fineTuningLearningRate:0.01,fineTuningClassLossWeightExponent:0.5,weakEvidenceWindowsApplied:false,examplesAdded:data105TaskExamples.length,examplesByTask:{memory:data105TaskExamples.filter(example=>example.task==="memory").length,causal:data105TaskExamples.filter(example=>example.task==="causal").length}},originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,

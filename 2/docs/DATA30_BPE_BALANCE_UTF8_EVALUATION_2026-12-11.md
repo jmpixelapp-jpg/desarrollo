@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-11  
 **Ámbito:** exclusivamente `2/`  
-**Estado:** implementación añadida; validación CI pendiente.
+**Estado:** suite de Área 2 y entrenamiento smoke validados; integración contractual global y entrenamiento externo completo pendientes.
 
 ## Problema
 
@@ -46,3 +46,16 @@ Estas pruebas verifican contabilidad y distribución; no prueban por sí solas u
 El CI debe confirmar compilación, suite de Área 2, cobertura de 30 idiomas y 97 variantes, conciliación de las muestras por fuente/locale y entrenamiento smoke. En la siguiente ejecución externa autorizada se deben registrar las muestras realmente consumidas por fuente e idioma, los bits por byte retenidos y las regresiones por variante.
 
 No se modifica el registro de licencias ni se añade un corpus nuevo. Los candidatos siguen siendo experimentales y no se promueven a producción por incorporar estas métricas.
+
+
+## Evidencia CI tras implementar el cambio
+
+**Rama:** `area2/data30-balanced-base-language-bpe-utf8-20261211`  
+**PR:** [#712](https://github.com/jmpixelapp-jpg/desarrollo/pull/712)
+
+- Workflow de integración Área 2–3: **1.467/1.467 pruebas de Área 2**, **3.060/3.060 de Área 3** y **19/19 de integración**, sin fallos. Las nuevas pruebas BPE de bytes UTF-8 y presupuesto igual por idioma también pasaron.
+- Smoke de entrenamiento autoregresivo DATA-30: success. Usó **1.522 documentos propios/suplementarios** y evaluó **5.000 objetivos retenidos**; reportó cross-entropy 3,577159, perplejidad 35,771776, acierto del siguiente carácter 0,1708 y 3,102531 bits por byte UTF-8; generación verificada para 30 idiomas. Este smoke es de corpus propio, **no** es una nueva adquisición externa ni una medición del efecto de este cambio de muestreo BPE. El informe mantiene `productionEligible: false`.
+- Workflow de contrato entre las tres áreas: seguía ejecutándose al registrar esta actualización; no se considera aprobado todavía.
+- Entrenamiento externo completo de `main` (Tatoeba CC0 + Wikisource) había superado adquisición, derechos, aislamiento privado y preparación train-only, pero la fase neuronal continuaba en ejecución. No se atribuye ninguna muestra a MOT v1.11 hasta que el informe final confirme documentos admitidos y muestras consumidas.
+
+Los resultados smoke corroboran el baseline anterior; no se declaran como una mejora nueva de calidad. La validación de esta rama demuestra que el cambio de muestreo/contabilidad pasa las pruebas, no que por sí solo aumente la calidad generativa.

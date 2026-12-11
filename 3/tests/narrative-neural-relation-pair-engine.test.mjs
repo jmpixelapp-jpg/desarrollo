@@ -218,6 +218,27 @@ test("encodes participant permutations differently despite identical token bags"
   assert.equal(secondFeatures.length,128);
   assert.notDeepEqual(firstFeatures,secondFeatures);
 });
+test("abstains when a locale was trained for another task but not this task",()=>{
+  const causalRows=trainingRows().filter(row=>row.task==="causal").map(row=>({...row,variant:"es-MX"}));
+  const engine=NarrativeNeuralRelationPairEngine.train(causalRows,{
+    featureSize:24,hiddenSize:16,epochs:2,seed:7414
+  });
+  const artifact=engine.exportArtifact();
+  assert.deepEqual(artifact.taskLanguageVariants.causal,["es/es-MX"]);
+  assert.equal(artifact.taskLanguageVariants.temporal,undefined);
+  const unsupported=engine.predict("temporal","Mara salió de casa.","Después llegó al puerto.","es","es-MX");
+  assert.equal(unsupported.abstained,true);
+  assert.equal(unsupported.relationPresent,null);
+  assert.equal(unsupported.label,"");
+  const supported=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es-MX");
+  assert.equal(supported.abstained,false);
+});
+test("rejects checkpoints with inconsistent per-task locale coverage",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{epochs:1,seed:7415});
+  const malformed=engine.exportArtifact();
+  malformed.taskLanguageVariants.temporal=["fr/fr-FR"];
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformed),/Cobertura idioma\\/variante/u);
+});
 test("rejects checkpoints produced by the previous order-insensitive encoder",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
     featureSize:24,hiddenSize:16,epochs:1,seed:7411

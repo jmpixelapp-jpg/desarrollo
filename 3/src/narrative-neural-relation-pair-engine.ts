@@ -1,10 +1,11 @@
 /**
  * COMPRENSIÓN-30 — modelo neuronal propio para relaciones entre pares de eventos.
  *
- * Codifica por separado el evento origen y destino con un encoder compartido,
- * aprende una representación dirigida [origen, destino, destino-origen,
- * origen*destino] y optimiza cabezas softmax por tarea con BPTT-free SGD.
- * No colapsa las relaciones a una señal léxica de presencia.
+ * Codifica por separado el evento origen y destino con un encoder compartido.
+ * Combina rasgos léxicos con n-gramas secuenciales, posición relativa y
+ * marcadores de inicio/final para preservar el orden interno de participantes.
+ * Aprende [origen, destino, destino-origen, origen*destino] con cabezas softmax.
+ * No confunde presencia de palabras con equivalencia de estructura argumental.
  */
 import { createHash } from "node:crypto";
 import type {
@@ -20,7 +21,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.2" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -130,18 +131,32 @@ function words(text: string, locale: string): string[] {
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
-  for (const token of tokens) {
-    const add = (feature: string, weight: number) => {
-      const value = hash(seed.toString(36) + ":" + feature);
-      const index = value % size;
+  const add = (feature: string, weight: number) => {
+    const value = hash(seed.toString(36) + ":" + feature);
+    const index = value % size;
     output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
-    };
+  };
+
+  // Unigrams and character n-grams preserve lexical coverage for rare forms.
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]!;
     add("w:" + token, 1);
+    const positionBucket = Math.min(7, Math.floor(index * 8 / Math.max(1, tokens.length)));
+    add("p:" + positionBucket + ":w:" + token, 0.35);
+    if (index === 0) add("first:" + token, 0.5);
+    if (index === tokens.length - 1) add("last:" + token, 0.5);
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {
-      for (let index = 0; index + width <= chars.length; index += 1) {
-        add("c:" + chars.slice(index, index + width).join(""), 0.25);
+      for (let offset = 0; offset + width <= chars.length; offset += 1) {
+        add("c:" + chars.slice(offset, offset + width).join(""), 0.25);
       }
+    }
+    // Adjacent and skip-one token order distinguishes participant/predicate swaps.
+    if (index + 1 < tokens.length) {
+      add("b:" + token + ">" + tokens[index + 1]!, 0.75);
+    }
+    if (index + 2 < tokens.length) {
+      add("t:" + token + ">" + tokens[index + 1] + ">" + tokens[index + 2], 0.4);
     }
   }
   const norm = Math.sqrt(output.reduce((sum, value) => sum + value * value, 0)) || 1;
@@ -335,6 +350,7 @@ export class NarrativeNeuralRelationPairEngine {
       trainingWorkCount: new Set(input.map(workKey)).size,
       epochs, learningRate,
       limitations: [
+        "El encoder conserva rasgos léxicos y orden local de tokens, pero no modela sintaxis profunda ni correferencia.",
         "El modelo aprende relaciones explícitas entre pares anotados; no sustituye la interpretación de una narración completa.",
         "La competencia solo se acredita para pares idioma/variante con evaluación independiente suficiente.",
         "El entrenamiento con etiquetas débiles no constituye validación gold humana."

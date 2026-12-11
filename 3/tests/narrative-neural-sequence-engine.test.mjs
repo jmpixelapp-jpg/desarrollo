@@ -327,6 +327,10 @@ test("fine-tunes external task heads without changing the project-trained shared
   assert.equal(candidate.training.externalHeadOnlyExamples,1);
   assert.equal(candidate.training.sharedEncoderTrainingExamples,train.length);
   assert.equal(candidate.training.lossWeightingSourceExamples,train.length);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,externalHeadOnlyEpochs:1}),
+    /requiere ejemplos externos train-only/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([...train,external],{...config,externalHeadOnlyEpochs:11}),
+    /entero entre 0 y 10/u);
 });
 
 test("rejects work-level leakage across train and test",()=>{

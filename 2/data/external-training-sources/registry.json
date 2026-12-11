@@ -1280,7 +1280,7 @@
       "trainingAdmissionPolicy": [
         "all nine immutable v1.11 archive SHA-256 pins must match before extraction",
         "each article JSON must declare exact content_type article and the exact ISO-639-3 site_language mapped by its release asset",
-        "each article JSON must declare exact content_type article and exact ISO-639-3 site_language mapped by its release asset; its original source URL must use HTTP or HTTPS, have no credentials, and match the exact official VOA host pinned for that asset; the original URL is preserved as provenance and is never dereferenced during admission",
+        "each article original source URL must use HTTP or HTTPS, contain no credentials, and match the exact official VOA host pinned for that asset; preserve the original URL as provenance and never dereference it during admission",
         "the per-asset archive path/type/size and UTF-8 JSON/paragraph checks must pass",
         "training documents sampled deterministically from the audited article pool are train-only and may never populate calibration or held-out evaluation",
         "retain title, byline, original URL, publication date when present, dataset release, and CC BY 4.0 attribution in private training records",

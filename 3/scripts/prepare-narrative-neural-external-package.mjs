@@ -129,6 +129,34 @@ function deterministicSample(items, limit) {
   );
 }
 
+export function selectChapterAwareExternalExamples(examples, sequenceRecords, multiChapterOnlyTasks = ["memory", "temporal", "causal", "coherence"]) {
+  if (!Array.isArray(examples) || !Array.isArray(sequenceRecords) ||
+      !Array.isArray(multiChapterOnlyTasks) ||
+      multiChapterOnlyTasks.some(task => !TASKS.includes(task))) {
+    throw new TypeError("Se requieren ejemplos, registros de secuencia y tareas multicapítulo válidas.");
+  }
+  const maxSequenceIndexByWork = new Map();
+  for (const record of sequenceRecords) {
+    if (typeof record?.workId !== "string" || !Number.isSafeInteger(record.sequenceIndex) ||
+        record.sequenceIndex < 0) throw new TypeError("Registro de secuencia inválido.");
+    const previous = maxSequenceIndexByWork.get(record.workId) ?? -1;
+    maxSequenceIndexByWork.set(record.workId, Math.max(previous, record.sequenceIndex));
+  }
+  const multiChapterWorkIds = [...maxSequenceIndexByWork.entries()]
+    .filter(([, maximumSequenceIndex]) => maximumSequenceIndex >= 2)
+    .map(([workId]) => workId).sort();
+  const multiChapterSet = new Set(multiChapterWorkIds);
+  const selected = examples.filter(example =>
+    !multiChapterOnlyTasks.includes(example.task) ||
+    multiChapterSet.has(example?.continuity?.continuityId));
+  return Object.freeze({
+    examples: Object.freeze(selected),
+    multiChapterWorkIds: Object.freeze(multiChapterWorkIds),
+    excludedExamples: examples.length - selected.length,
+    multiChapterOnlyTasks: Object.freeze([...multiChapterOnlyTasks])
+  });
+}
+
 export function capExternalExamplesByWorkTask(examples, capPerWorkTask = 24) {
   if (!Array.isArray(examples) || !Number.isSafeInteger(capPerWorkTask) ||
       capPerWorkTask < 1 || capPerWorkTask > 256) {
@@ -469,17 +497,10 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
   if (multiChapterOnlyTasks.some(task => !TASKS.includes(task))) {
     fail("COMPRENSION30_MULTICHAPTER_ONLY_TASKS contiene una tarea desconocida.");
   }
-  const maxSequenceIndexByWork = new Map();
-  for (const record of sequenceManifest.records) {
-    const previous = maxSequenceIndexByWork.get(record.workId) ?? -1;
-    maxSequenceIndexByWork.set(record.workId, Math.max(previous, record.sequenceIndex));
-  }
-  const multiChapterWorkIds = new Set([...maxSequenceIndexByWork.entries()]
-    .filter(([, maximumSequenceIndex]) => maximumSequenceIndex >= 2)
-    .map(([workId]) => workId));
-  const eligibleExamples = examples.filter(example =>
-    !multiChapterOnlyTasks.includes(example.task) ||
-    multiChapterWorkIds.has(example.continuity.continuityId));
+  const chapterSelection = selectChapterAwareExternalExamples(
+    examples, sequenceManifest.records, multiChapterOnlyTasks);
+  const multiChapterWorkIds = new Set(chapterSelection.multiChapterWorkIds);
+  const eligibleExamples = chapterSelection.examples;
   const cappedExamples = capExternalExamplesByWorkTask(eligibleExamples, capPerWorkTask);
   const cappedTaskCounts = Object.fromEntries(TASKS.map(task => [task, 0]));
   const cappedLabelCounts = Object.fromEntries(TASKS.map(task => [task, { present: 0, absent: 0 }]));
@@ -507,7 +528,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     multichapterWorkCount: multiChapterWorkIds.size,
     multiChapterOnlyTasks,
     sourceExamplesBeforeChapterPolicy: examples.length,
-    examplesExcludedByChapterPolicy: examples.length - eligibleExamples.length,
+    examplesExcludedByChapterPolicy: chapterSelection.excludedExamples,
     examplesBeforeCap: eligibleExamples.length,
     examples: cappedExamples.length,
     sampling: {

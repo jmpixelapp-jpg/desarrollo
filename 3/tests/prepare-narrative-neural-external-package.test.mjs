@@ -194,3 +194,17 @@ test("limits negative-only external work/task groups so weak absence cues cannot
   assert.equal(negativeCount,9);
   assert.ok(negativeCount <= positiveCount * 3);
 });
+
+test("keeps unique ordered UTF-16 offsets for repeated Japanese and CJK sentence boundaries", () => {
+  const source = "😀 はじめに、登場人物は約束を思い出した。次に、彼女は友人へ手紙を書いた。\n\n" +
+    "その後、友人は手紙を読み、約束の意味を理解した。彼女は返事を書いた。\n\n" +
+    "最後に、二人は再会し、以前の出来事について話し合った。";
+  const spans = extractNarrativeSpans(source);
+  assert.ok(spans.length >= 2);
+  const offsets = spans.map(span => span.offset);
+  assert.equal(new Set(offsets).size, offsets.length);
+  assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b));
+  for (const span of spans) {
+    assert.equal(source.slice(span.offset, span.offset + span.text.length), span.text);
+  }
+});

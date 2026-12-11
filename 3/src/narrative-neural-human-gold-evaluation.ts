@@ -99,6 +99,11 @@ function canonical(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
 }
 
+function secureHttps(value: unknown): value is string {
+  try { return typeof value === "string" && new URL(value).protocol === "https:"; }
+  catch { return false; }
+}
+
 function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgreement {
   const first = new Map<string, number>();
   const second = new Map<string, number>();
@@ -195,8 +200,11 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const provenance = record.example.provenance;
     invariant(canonical(record.example.language) && canonical(record.example.variant) &&
       canonical(provenance.sourceId) && canonical(provenance.workId) &&
-      canonical(provenance.release),
-      "Cada documento gold requiere idioma, variante, fuente, obra y release verificables.");
+      canonical(provenance.release) && canonical(provenance.licenseId) &&
+      provenance.rightsVerified === true &&
+      (provenance.origin !== "external-corpus" ||
+        (secureHttps(provenance.rightsEvidenceUrl) && canonical(provenance.jurisdiction))),
+      "Cada documento gold requiere idioma, variante, fuente, obra, release y derechos verificados; las fuentes externas requieren evidencia HTTPS y jurisdicción.");
     // A caller-supplied documentId must not stitch task labels from different
     // works, sources, releases or exact language variants into a fake story.
     const documentIdentity = JSON.stringify([

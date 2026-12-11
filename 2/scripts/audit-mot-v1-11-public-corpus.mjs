@@ -384,7 +384,7 @@ export async function auditMotArticleDirectory(articleDirectory, expectedSiteLan
     "se rechazaron artículos MOT por formato, idioma o procedencia: " + JSON.stringify(rejectedArticles));
   invariant(counts.validSourceUrls === counts.articleFiles -
     counts.nonArticleDocumentsExcluded - counts.malformedJsonDocuments - counts.invalidArticleDocuments,
-    "el recuento de URL HTTPS no concilia con los registros inspeccionados.");
+    "el recuento de URL oficiales válidas no concilia con los registros inspeccionados.");
   return counts;
 }
 
@@ -480,7 +480,7 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     "el asset no aporta textos article útiles.");
   invariant(aggregate.validSourceUrls === aggregate.articleFiles -
     aggregate.nonArticleDocumentsExcluded - aggregate.malformedJsonDocuments - aggregate.invalidArticleDocuments,
-    "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
+    "el recuento de URL oficiales válidas no concilia con los artículos inspeccionados.");
   await rm(archivePath, { force: true });
   await rm(extractionPath, { recursive: true, force: true });
   return {
@@ -541,6 +541,8 @@ async function executeMotV111({
       missingSourceUrls: sum.missingSourceUrls + item.missingSourceUrls,
       invalidSourceUrls: sum.invalidSourceUrls + item.invalidSourceUrls,
       validSourceUrls: sum.validSourceUrls + item.validSourceUrls,
+      httpSourceUrls: sum.httpSourceUrls + item.httpSourceUrls,
+      httpsSourceUrls: sum.httpsSourceUrls + item.httpsSourceUrls,
       publishedDatesPresent: sum.publishedDatesPresent + item.publishedDatesPresent,
       paragraphs: sum.paragraphs + item.paragraphs,
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
@@ -549,7 +551,8 @@ async function executeMotV111({
       malformedJsonDocuments:0,validArticleDocuments:0,invalidArticleDocuments:0,
       shortOrEmptyArticles:0,siteLanguageMismatches:0,
       missingSourceUrls:0,invalidSourceUrls:0,validSourceUrls:0,
-      publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
+      httpSourceUrls:0,httpsSourceUrls:0,publishedDatesPresent:0,
+      paragraphs:0,unicodeCodePoints:0
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
     invariant(languages.length === 9 &&

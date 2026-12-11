@@ -88,7 +88,7 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
     tag_name: "v1.10",
     published_at: "2025-05-08T22:28:36Z",
     assets
-  }, source), /release v1.11/u);
+  }, source), /release fijada v1.11/u);
   assert.throws(() => validateMotReleaseMetadata({
     tag_name: "v1.11",
     published_at: "2025-05-08T22:28:36Z",

@@ -235,6 +235,7 @@ if (Object.keys(subwordCalibrationByLanguage).length !== 30 ||
 }
 function subwordMacro(groups) {
   const values = Object.values(groups);
+  const byteMetrics = values.filter(item => Number.isFinite(item.bitsPerByte));
   return {
     groups: values.length,
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
@@ -242,8 +243,8 @@ function subwordMacro(groups) {
     meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
     meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
     meanTargetUtf8Bytes: values.reduce((sum, item) => sum + (item.targetUtf8Bytes ?? 0), 0) / Math.max(1, values.length),
-    meanBitsPerByte: values.length
-      ? values.reduce((sum, item) => sum + (item.bitsPerByte ?? 0), 0) / values.filter(item => item.bitsPerByte !== null).length
+    meanBitsPerByte: byteMetrics.length
+      ? byteMetrics.reduce((sum, item) => sum + item.bitsPerByte, 0) / byteMetrics.length
       : null
   };
 }

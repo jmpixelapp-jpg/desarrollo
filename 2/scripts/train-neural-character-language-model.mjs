@@ -444,12 +444,12 @@ const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 13500, perDocumentLimit: 96, perLocaleSampleLimit: 400, seed: 30120826
+    learningRate: 0.035, maxSamples: 18000, perDocumentLimit: 96, perLocaleSampleLimit: 600, seed: 30120826
   },
   {
     candidateId: "lower-rate-third-epoch-v0.4",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 13500, perDocumentLimit: 96, perLocaleSampleLimit: 400, seed: 30120826
+    learningRate: 0.025, maxSamples: 18000, perDocumentLimit: 96, perLocaleSampleLimit: 600, seed: 30120826
   },
 ];
 const candidateResults = [];

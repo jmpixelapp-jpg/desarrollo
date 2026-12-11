@@ -57,15 +57,32 @@ test("prefers class-balanced recall and macro-F1 over deceptively high accuracy"
   assert.ok(compareNarrativeNeuralCalibrationScores(improved, collapsed) > 0);
 });
 
-test("uses balanced accuracy, macro-F1, macro accuracy and micro accuracy as deterministic tie-breakers", () => {
-  const highBalanced = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.8), Array(8).fill(0.6)));
-  const highF1 = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.6), Array(8).fill(0.8)));
-  assert.equal(highBalanced.macroTaskBalancedF1, highF1.macroTaskBalancedF1);
-  assert.ok(compareNarrativeNeuralCalibrationScores(highBalanced, highF1) > 0);
-  const accuracyHigher = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.8), 0.7, Array(8).fill(0.8), Array(8).fill(0.6)));
-  assert.ok(compareNarrativeNeuralCalibrationScores(accuracyHigher, highBalanced) > 0);
-  const microHigher = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.8, Array(8).fill(0.8), Array(8).fill(0.6)));
-  assert.ok(compareNarrativeNeuralCalibrationScores(microHigher, highBalanced) > 0);
+test("prioritizes macro positive F2 before tiny balanced-F1 differences",()=>{
+  const base=scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.5)));
+  const positiveF2Leader={...base,macroTaskPositiveF2:0.3826,macroTaskBalancedF1:0.5599,macroTaskBalancedAccuracy:0.6011};
+  const balancedF1Leader={...base,macroTaskPositiveF2:0.2441,macroTaskBalancedF1:0.5620,macroTaskBalancedAccuracy:0.5743};
+  assert.ok(compareNarrativeNeuralCalibrationScores(positiveF2Leader,balancedF1Leader)>0);
+});
+test("uses balanced F1, balanced accuracy, macro-F1, positive recall, macro accuracy and micro accuracy as deterministic tie-breakers",()=>{
+  const base=scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.5)));
+  const make=overrides=>({...base,macroTaskPositiveF2:0.5,...overrides});
+  const f1High=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.7,macroTaskF1:0.6,macroTaskPositiveRecall:0.5,macroTaskAccuracy:0.7,microAccuracy:0.7});
+  const f1Low=make({macroTaskBalancedF1:0.7,macroTaskBalancedAccuracy:0.9,macroTaskF1:0.9,macroTaskPositiveRecall:0.9,macroTaskAccuracy:0.9,microAccuracy:0.9});
+  assert.ok(compareNarrativeNeuralCalibrationScores(f1High,f1Low)>0);
+  const balancedHigh=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.8,macroTaskF1:0.6,macroTaskPositiveRecall:0.5,macroTaskAccuracy:0.7,microAccuracy:0.7});
+  const balancedLow=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.7,macroTaskF1:0.9,macroTaskPositiveRecall:0.9,macroTaskAccuracy:0.9,microAccuracy:0.9});
+  assert.ok(compareNarrativeNeuralCalibrationScores(balancedHigh,balancedLow)>0);
+  const macroF1High=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.8,macroTaskF1:0.8,macroTaskPositiveRecall:0.5,macroTaskAccuracy:0.7,microAccuracy:0.7});
+  const macroF1Low=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.8,macroTaskF1:0.7,macroTaskPositiveRecall:0.9,macroTaskAccuracy:0.9,microAccuracy:0.9});
+  assert.ok(compareNarrativeNeuralCalibrationScores(macroF1High,macroF1Low)>0);
+  const recallHigh=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.8,macroTaskF1:0.8,macroTaskPositiveRecall:0.8,macroTaskAccuracy:0.7,microAccuracy:0.7});
+  const recallLow=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.8,macroTaskF1:0.8,macroTaskPositiveRecall:0.7,macroTaskAccuracy:0.9,microAccuracy:0.9});
+  assert.ok(compareNarrativeNeuralCalibrationScores(recallHigh,recallLow)>0);
+  const accuracyHigh=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.8,macroTaskF1:0.8,macroTaskPositiveRecall:0.8,macroTaskAccuracy:0.8,microAccuracy:0.7});
+  const accuracyLow=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.8,macroTaskF1:0.8,macroTaskPositiveRecall:0.8,macroTaskAccuracy:0.7,microAccuracy:0.9});
+  assert.ok(compareNarrativeNeuralCalibrationScores(accuracyHigh,accuracyLow)>0);
+  const microHigh=make({macroTaskBalancedF1:0.8,macroTaskBalancedAccuracy:0.8,macroTaskF1:0.8,macroTaskPositiveRecall:0.8,macroTaskAccuracy:0.8,microAccuracy:0.8});
+  assert.ok(compareNarrativeNeuralCalibrationScores(microHigh,accuracyHigh)>0);
 });
 
 test("uses the harmonic mean so a small balanced-accuracy gain cannot hide a large macro-F1 loss", () => {

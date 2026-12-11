@@ -202,7 +202,8 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       languageBalancedScore: best[1].score };
     merges.push(merge);
     tokenText[merged] = (tokenText[merge.left] ?? "") + (tokenText[merge.right] ?? "");
-    for (const sequence of sequences) {
+    for (let documentIndex = 0; documentIndex < sequences.length; documentIndex += 1) {
+      const sequence = sequences[documentIndex];
       const updated = [];
       for (let index = 0; index < sequence.length; index += 1) {
         if (index + 1 < sequence.length && sequence[index] === merge.left && sequence[index + 1] === merge.right) {
@@ -210,7 +211,10 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
           index += 1;
         } else updated.push(sequence[index]);
       }
-      sequence.splice(0, sequence.length, ...updated);
+      // Do not spread the full token sequence into splice(): real external
+      // documents can exceed the engine's argument-count limit. Replacing the
+      // array entry is equivalent and remains safe for long Unicode texts.
+      sequences[documentIndex] = updated;
     }
   }
 

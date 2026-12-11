@@ -194,6 +194,7 @@ test("DATA-30 raises usable BPE samples when per-document token positions increa
   assert.deepEqual(high.training.availableSamplesByLanguage, { en: 384, es: 384 });
   assert.equal(low.training.samples, 144);
   assert.equal(high.training.samples, 768);
+  assert.deepEqual(high.training.perLocaleSampleQuotasByLanguage, { en: 512, es: 512 });
   assert.deepEqual(high.training.samplesByLanguage, { en: 384, es: 384 });
 });
 
@@ -227,6 +228,7 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
   assert.ok(model.training.availableSamplesByLanguage.en >= 50);
   assert.ok(model.training.availableSamplesByLanguage.es >= 50);
   assert.deepEqual(model.training.documentsByLanguage, { en: 16, es: 8 });
+  assert.deepEqual(model.training.perLocaleSampleQuotasByLanguage, { en: 13, es: 25 });
   assert.equal(Object.keys(model.training.samplesByLocale).length, 6);
   for (const count of Object.values(model.training.samplesByLocale)) assert.ok(count > 0);
   for (const locale of Object.keys(model.training.samplesByLocale)) {

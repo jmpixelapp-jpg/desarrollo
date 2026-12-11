@@ -458,8 +458,8 @@ const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256,
-    samplingStrategy: "legacy-locale-v2", seed: 30120826
+    learningRate: 0.035, maxSamples: 17928, perDocumentLimit: 96, perLocaleSampleLimit: 256,
+    samplingStrategy: "legacy-locale-v2", legacyLocaleQuotaBudget: 24000, seed: 30120826
   },
   {
     candidateId: "balanced-language-v1",
@@ -514,7 +514,8 @@ for (const config of candidateConfigs) {
   });
 }
 if (new Set(candidateResults.map(item => item.trainingSamples)).size !== 1) {
-  throw new Error("La referencia histórica y el candidato equilibrado deben consumir el mismo número real de muestras.");
+  throw new Error("La referencia histórica y el candidato equilibrado deben consumir el mismo número real de muestras: " +
+    candidateResults.map(item => item.candidateId + "=" + item.trainingSamples).join(", "));
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "baseline-v0.2");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");

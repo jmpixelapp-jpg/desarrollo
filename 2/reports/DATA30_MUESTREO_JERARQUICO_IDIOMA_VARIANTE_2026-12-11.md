@@ -56,12 +56,12 @@ La primera ejecución de la rama (run [48727565894](https://github.com/jmpixelap
 
 No se acepta esa primera configuración como mejora. Su informe mostró muestras máximas desiguales por idioma, porque el presupuesto por variante no permitía que todas las lenguas alcanzaran la cuota. La política se corrigió para el siguiente intento:
 
-- Caracteres: presupuesto total 13.500 = 30 × 450; el entrenador exige exactamente 450 muestras por cada idioma base.
+- Caracteres: presupuesto total 18.000 = 30 × 600; el entrenador exige exactamente 600 muestras por cada idioma base. Este presupuesto iguala el orden de magnitud de la referencia anterior (17.928 muestras reales), sin aumentar el tamaño del modelo.
 - BPE-MLP y Transformer: presupuesto común 4.980 = 30 × 166; límite 256 por variante para que los idiomas con menos variantes puedan alcanzar su cuota.
 - La selección de candidato falla cerrada si un idioma no alcanza la cuota completa o si los dos modelos subléxicos no reciben exactamente la misma distribución.
 - Se conserva la misma arquitectura pequeña, semilla, vocabulario, longitud de contexto y número de épocas; no se escala el modelo para ocultar el problema.
 
-La validación de esta segunda iteración corre en [48727953181](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48727953181). A la hora de escribir este informe, el job estaba en curso; sus métricas retenidas todavía no están disponibles. No se afirma que el cambio haya mejorado la generalización hasta revisar ese informe.
+La primera CI con 13.500 muestras completó el smoke pero obtuvo CE 4,6089, perplejidad 100,37 y precisión 13,92 % en test; por eso no se conserva ese presupuesto reducido. La tercera iteración de 18.000 muestras está en CI tras corregir tres pruebas de regresión: dos fixtures con cuota de locale insuficiente y una expectativa de cadena de versión antigua. Sus métricas retenidas quedan pendientes; no se afirma que el cambio haya mejorado la generalización hasta revisar el nuevo informe.
 
 ## Uso externo comprobado y límites de adquisición
 

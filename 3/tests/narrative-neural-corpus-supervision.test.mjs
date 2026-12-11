@@ -232,5 +232,5 @@ test("scores hard negatives from other task cues without reusing the target weak
   assert.ok(scoreNarrativeCrossTaskHardNegative("character",text)>=3);
   assert.equal(scoreNarrativeCrossTaskHardNegative("memory",text)>=0,true);
   assert.throws(()=>scoreNarrativeCrossTaskHardNegative("character","Mara said hello."),/solo admite ejemplos sin señal/u);
-  assert.throws(()=>scoreNarrativeCrossTaskHardNegative("unknown",text),/tarea válida/u);
+  assert.throws(()=>scoreNarrativeCrossTaskHardNegative("unknown",text),/tarea y texto válidos/u);
 });

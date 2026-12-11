@@ -50,11 +50,14 @@ test("reports source-language pairs that contributed actual optimizer samples", 
     }
   };
   const report=summarizeTrainingSampleSourceCoverage(trainingDocuments,trainingReceipt);
-  assert.equal(report.status,"all-selected-source-language-pairs-reached-optimizer");
+  assert.equal(report.status,"all-selected-source-locale-pairs-reached-optimizer");
   assert.equal(report.sourceCount,2);
   assert.equal(report.sourceLanguagePairs,3);
+  assert.equal(report.sourceLocalePairs,3);
   assert.deepEqual(report.bySource["corpus-a"].sampledLanguages,["en","es"]);
   assert.deepEqual(report.bySource["corpus-b"].samplesByLanguage,{es:4});
+  assert.deepEqual(report.bySource["corpus-b"].inputLocales,["es/es-MX"]);
+  assert.deepEqual(report.bySource["corpus-b"].samplesByLocale,{"es/es-MX":4});
   assert.equal(report.samples,12);
 });
 
@@ -85,5 +88,36 @@ test("rejects optimizer sample receipts with inconsistent aggregate totals", () 
       samplesByLocaleAndSource:{"es/es|corpus-a":4}
     }),
     /no coincide con training.samples/u
+  );
+});
+
+test("fails closed when one selected exact variant has no optimizer samples", () => {
+  const trainingDocuments = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"regional-corpus"},
+    {text:"Buenas",language:"es",variant:"es-MX",split:"train",sourceId:"regional-corpus"},
+    {text:"Qué tal",language:"es",variant:"es-AR",split:"train",sourceId:"regional-corpus"}
+  ];
+  const trainingReceipt = {
+    samples:8,
+    samplesBySource:{"regional-corpus":8},
+    samplesByLocaleAndSource:{"es/es|regional-corpus":8}
+  };
+  assert.throws(
+    () => summarizeTrainingSampleSourceCoverage(trainingDocuments,trainingReceipt),
+    /no aportó muestras al optimizador para las etiquetas: es\/es-AR, es\/es-MX/u
+  );
+});
+
+test("rejects optimizer receipts that add an unselected regional locale", () => {
+  const trainingDocuments = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"regional-corpus"}
+  ];
+  assert.throws(
+    () => summarizeTrainingSampleSourceCoverage(trainingDocuments,{
+      samples:8,
+      samplesBySource:{"regional-corpus":8},
+      samplesByLocaleAndSource:{"es/es-MX|regional-corpus":8}
+    }),
+    /fuente\/locale no presente en el lote/u
   );
 });

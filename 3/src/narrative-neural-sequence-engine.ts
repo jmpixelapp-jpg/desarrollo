@@ -106,6 +106,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
 export interface NarrativeNeuralPrecisionThresholdOptions {
   readonly minimumRecall?: number;
   readonly minimumPrecision?: number;
+  readonly maximumFalsePositiveRate?: number;
 }
 
 /**
@@ -121,9 +122,12 @@ export function selectNarrativeNeuralPrecisionConstrainedThreshold(
   invariant(Array.isArray(rows) && rows.length > 0,"Calibración de umbral de precisión vacía.");
   const minimumRecall=options.minimumRecall??0;
   const minimumPrecision=options.minimumPrecision??0;
+  const maximumFalsePositiveRate=options.maximumFalsePositiveRate;
   invariant(Number.isFinite(minimumRecall)&&minimumRecall>=0&&minimumRecall<=1&&
-    Number.isFinite(minimumPrecision)&&minimumPrecision>=0&&minimumPrecision<=1,
-    "Restricciones de precisión/recall inválidas.");
+    Number.isFinite(minimumPrecision)&&minimumPrecision>=0&&minimumPrecision<=1&&
+    (maximumFalsePositiveRate===undefined||(Number.isFinite(maximumFalsePositiveRate)&&
+      maximumFalsePositiveRate>=0&&maximumFalsePositiveRate<=1)),
+    "Restricciones de precisión/recall/FPR inválidas.");
   for(const row of rows){
     invariant(row!==null&&typeof row==="object"&&Number.isFinite(row.probability)&&
       row.probability>=0&&row.probability<=1&&typeof row.positive==="boolean"&&
@@ -146,10 +150,11 @@ export function selectNarrativeNeuralPrecisionConstrainedThreshold(
     const precision=tp+fp?tp/(tp+fp):0;
     const recall=tp+fn?tp/(tp+fn):0;
     const negativeRecall=tn+fp?tn/(tn+fp):0;
+    const falsePositiveRate=tn+fp?fp/(tn+fp):0;
     const f05=0.25*precision+recall
       ? 1.25*precision*recall/(0.25*precision+recall):0;
     const balancedAccuracy=(recall+negativeRecall)/2;
-    return {threshold,precision,recall,f05,balancedAccuracy};
+    return {threshold,precision,recall,falsePositiveRate,f05,balancedAccuracy};
   });
   const choose=(eligible:typeof candidates)=>{
     let best=eligible[0]!;
@@ -165,11 +170,17 @@ export function selectNarrativeNeuralPrecisionConstrainedThreshold(
     }
     return best.threshold;
   };
-  const preserveBoth=candidates.filter(row=>row.recall+1e-12>=minimumRecall&&
+  const withinFalsePositiveBudget=maximumFalsePositiveRate===undefined
+    ? candidates
+    : candidates.filter(row=>row.falsePositiveRate<=maximumFalsePositiveRate+1e-12);
+  const preserveBoth=withinFalsePositiveBudget.filter(row=>row.recall+1e-12>=minimumRecall&&
     row.precision+1e-12>=minimumPrecision);
   if(preserveBoth.length)return choose(preserveBoth);
-  const preserveRecall=candidates.filter(row=>row.recall+1e-12>=minimumRecall);
+  const preserveRecall=withinFalsePositiveBudget.filter(row=>row.recall+1e-12>=minimumRecall);
   if(preserveRecall.length)return choose(preserveRecall);
+  if(maximumFalsePositiveRate!==undefined&&withinFalsePositiveBudget.length){
+    return choose(withinFalsePositiveBudget);
+  }
   return selectNarrativeNeuralRecallAwareThreshold(rows);
 }
 

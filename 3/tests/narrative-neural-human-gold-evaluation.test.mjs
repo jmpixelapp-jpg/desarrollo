@@ -401,3 +401,32 @@ test("requires third-person adjudication for implicit causal evidence even when 
   assert.equal(adjudicated.adjudicatedImplicitCausalRecords, 1);
   assert.equal(adjudicated.unresolvedImplicitCausalRecords, 0);
 });
+
+
+test("rejects human-gold records without verified source rights provenance", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-rights-check",
+    example: example("gold-rights-check", "event", "class-a", "test", "gold-rights-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    example: {
+      ...base.example,
+      provenance: { ...base.example.provenance, rightsVerified: false }
+    }
+  }]), /derechos verificados/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    example: {
+      ...base.example,
+      provenance: {
+        ...base.example.provenance,
+        origin: "external-corpus",
+        rightsEvidenceUrl: "http://example.org/rights",
+        jurisdiction: "BR"
+      }
+    }
+  }]), /evidencia HTTPS y jurisdicción/u);
+});

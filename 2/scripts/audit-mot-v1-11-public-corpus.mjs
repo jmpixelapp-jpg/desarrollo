@@ -1,0 +1,378 @@
+#!/usr/bin/env node
+/**
+ * DATA-30: audit-only public acquisition probe for Multilingual Open Text v1.11.
+ * This first stage downloads exact release assets to private temporary storage,
+ * verifies archive integrity/paths and article JSON shape, then emits aggregate
+ * receipts only. It cannot train a model until per-asset SHA-256 pins are
+ * reviewed and committed in the source registry.
+ */
+import { createHash } from "node:crypto";
+import { createWriteStream } from "node:fs";
+import { lstat, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const HERE = new URL(".", import.meta.url);
+const ROOT = resolve(fileURLToPath(new URL("../..", HERE)));
+const REGISTRY_PATH = join(ROOT, "2/data/external-training-sources/registry.json");
+const API_RELEASE_URL = "https://api.github.com/repos/bltlab/mot/releases/tags/v1.11";
+const EXPECTED_RELEASE_DATE = "2025-05-08T22:28:36Z";
+const SOURCE_ID = "multilingual-open-text-mot";
+const MAX_TOTAL_UNCOMPRESSED_BYTES = 10_000_000_000;
+const MAX_JSON_BYTES = 32 * 1024 * 1024;
+const MAX_ARCHIVE_BYTES = 1_000_000_000;
+const ALLOWED_DOWNLOAD_HOSTS = new Set([
+  "github.com",
+  "release-assets.githubusercontent.com",
+  "objects.githubusercontent.com"
+]);
+
+export const MOT_V111_ASSETS = Object.freeze([
+  { asset: "ben_voabangla.tgz", baseLanguage: "bn", languageTag: "bn", sizeBytes: 106095407 },
+  { asset: "cmn_voachinese.tgz", baseLanguage: "zh", languageTag: "zh", sizeBytes: 757528067 },
+  { asset: "ell_gr_voanews.tgz", baseLanguage: "el", languageTag: "el", sizeBytes: 43205160 },
+  { asset: "fas_ir_voanews.tgz", baseLanguage: "fa", languageTag: "fa", sizeBytes: 384135156 },
+  { asset: "kor_voakorea.tgz", baseLanguage: "ko", languageTag: "ko", sizeBytes: 343095260 },
+  { asset: "por_voaportugues.tgz", baseLanguage: "pt", languageTag: "pt", sizeBytes: 90729276 },
+  { asset: "tha_voathai.tgz", baseLanguage: "th", languageTag: "th", sizeBytes: 60610755 },
+  { asset: "urd_urduvoa.tgz", baseLanguage: "ur", languageTag: "ur", sizeBytes: 267439194 },
+  { asset: "vie_voatiengviet.tgz", baseLanguage: "vi", languageTag: "vi", sizeBytes: 356287673 }
+]);
+
+function invariant(value, message) {
+  if (!value) throw new Error("MOT v1.11 audit: " + message);
+}
+
+export function validateMotReleaseMetadata(release, source) {
+  invariant(release && release.tag_name === "v1.11" &&
+    release.published_at === EXPECTED_RELEASE_DATE,
+    "el tag o fecha de publicación no coincide con la release fijada v1.11.");
+  invariant(source?.datasetId === SOURCE_ID &&
+    source.pinnedRelease === "v1.11" &&
+    source.status === "approved-public-source-audit-only-sha256-pending" &&
+    source.license === "CC-BY-4.0" &&
+    source.trainingEligibility === false,
+    "la fuente no está registrada con la política audit-only y CC BY 4.0.");
+  invariant(Array.isArray(source.expectedAssets) &&
+    source.expectedAssets.length === MOT_V111_ASSETS.length,
+    "el manifiesto de assets no coincide con el inventario fijado.");
+  const listed = new Map((release.assets ?? []).map(asset => [asset.name, asset]));
+  for (const expected of MOT_V111_ASSETS) {
+    const registered = source.expectedAssets.find(item => item.asset === expected.asset);
+    const actual = listed.get(expected.asset);
+    invariant(registered &&
+      registered.baseLanguage === expected.baseLanguage &&
+      registered.languageTag === expected.languageTag &&
+      registered.sizeBytes === expected.sizeBytes,
+      "el registro local no coincide con el mapeo de idioma/tamaño de " + expected.asset + ".");
+    invariant(actual &&
+      actual.size === expected.sizeBytes &&
+      actual.browser_download_url ===
+        "https://github.com/bltlab/mot/releases/download/v1.11/" + expected.asset,
+      "los metadatos públicos de release no coinciden para " + expected.asset + ".");
+  }
+  return true;
+}
+
+export function validateSafeMotTarMember(name) {
+  if (typeof name !== "string" || name.length === 0 || name.includes("\0") ||
+      name.includes("\\") || name.startsWith("/") || /^[a-z]:/iu.test(name)) return false;
+  const normalized = name.replace(/^\.\//u, "");
+  const segments = normalized.split("/").filter(Boolean);
+  return segments.length > 0 && segments.every(segment =>
+    segment !== "." && segment !== ".." && !segment.includes(":"));
+}
+
+export function validateMotTarListing(names, verboseLines) {
+  invariant(Array.isArray(names) && names.length > 0 &&
+    Array.isArray(verboseLines) && verboseLines.length === names.length,
+    "la lista tar vacía o sus listados simple/verbose no concilian.");
+  let uncompressedBytes = 0;
+  let regularFiles = 0;
+  let directories = 0;
+  for (let index = 0; index < names.length; index += 1) {
+    const name = names[index];
+    const line = verboseLines[index];
+    invariant(validateSafeMotTarMember(name),
+      "el archivo comprimido contiene una ruta absoluta o traversal.");
+    invariant(typeof line === "string" && (line.startsWith("-") || line.startsWith("d")),
+      "el archivo comprimido contiene un tipo de miembro no permitido (symlink, hardlink, device u otro).");
+    const match = line.match(/^\S+\s+\S+\s+(\d+)\s/u);
+    invariant(match, "no se pudo verificar el tamaño del miembro tar.");
+    if (line.startsWith("-")) {
+      regularFiles += 1;
+      uncompressedBytes += Number(match[1]);
+    } else {
+      directories += 1;
+    }
+    invariant(Number.isSafeInteger(uncompressedBytes) &&
+      uncompressedBytes <= MAX_TOTAL_UNCOMPRESSED_BYTES,
+      "el contenido descomprimido supera el límite de seguridad.");
+  }
+  return { archiveEntries: names.length, regularFiles, directories, uncompressedBytes };
+}
+
+export function summarizeMotParagraphs(value) {
+  if (!Array.isArray(value)) return null;
+  const flat = value.flat(Infinity);
+  if (flat.length === 0 || flat.some(item => typeof item !== "string")) return null;
+  const paragraphs = flat.map(item => item.normalize("NFC")
+    .replace(/\u0000/gu, "")
+    .replace(/[ \t]+/gu, " ")
+    .trim())
+    .filter(Boolean);
+  if (paragraphs.length === 0) return null;
+  const text = paragraphs.join("\n\n");
+  const unicodeCodePoints = Array.from(text).length;
+  if (unicodeCodePoints < 100) return null;
+  return { paragraphs: paragraphs.length, unicodeCodePoints };
+}
+
+function runTar(args, label) {
+  const result = spawnSync("tar", args, {
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+    timeout: 10 * 60 * 1000
+  });
+  invariant(!result.error && result.status === 0,
+    label + ": tar falló: " + String(result.stderr ?? result.error?.message ?? result.status).slice(0, 1500));
+  return result.stdout;
+}
+
+async function requestJson(url) {
+  const response = await fetch(url, {
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "DATA-30-MOT-v1.11-Audit/1.0" },
+    signal: AbortSignal.timeout(60_000)
+  });
+  invariant(response.ok, "API pública de GitHub respondió HTTP " + response.status + ".");
+  return response.json();
+}
+
+async function downloadAsset(asset, targetPath) {
+  const response = await fetch(asset.browser_download_url, {
+    redirect: "follow",
+    headers: { "User-Agent": "DATA-30-MOT-v1.11-Audit/1.0", Accept: "application/gzip" },
+    signal: AbortSignal.timeout(20 * 60_000)
+  });
+  invariant(response.ok && response.body,
+    "descarga de " + asset.name + " falló con HTTP " + response.status + ".");
+  const finalUrl = new URL(response.url || asset.browser_download_url);
+  invariant(finalUrl.protocol === "https:" && ALLOWED_DOWNLOAD_HOSTS.has(finalUrl.hostname) &&
+    !finalUrl.username && !finalUrl.password,
+    "la descarga de " + asset.name + " redirigió a un host no admitido.");
+  const declaredLength = Number(response.headers.get("content-length"));
+  invariant(!Number.isFinite(declaredLength) || declaredLength === asset.size,
+    "Content-Length no coincide con el tamaño de release para " + asset.name + ".");
+  const hash = createHash("sha256");
+  let bytes = 0;
+  const meter = new Transform({
+    transform(chunk, encoding, callback) {
+      bytes += chunk.length;
+      if (bytes > asset.size || bytes > MAX_ARCHIVE_BYTES) {
+        callback(new Error("el asset superó el tamaño fijado"));
+        return;
+      }
+      hash.update(chunk);
+      callback(null, chunk);
+    }
+  });
+  await pipeline(Readable.fromWeb(response.body), meter,
+    (await import("node:fs")).createWriteStream(targetPath, { flags: "wx", mode: 0o600 }));
+  invariant(bytes === asset.size, "el número de bytes descargados no coincide para " + asset.name + ".");
+  return { bytes, sha256: hash.digest("hex"), finalHost: finalUrl.hostname };
+}
+
+async function walkArticleDirectories(root) {
+  const found = [];
+  async function visit(directory) {
+    const entries = await readdir(directory, { withFileTypes: true });
+    for (const entry of entries) {
+      const path = join(directory, entry.name);
+      const info = await lstat(path);
+      invariant(!info.isSymbolicLink(), "se detectó un symlink en el staging descomprimido.");
+      if (info.isDirectory()) {
+        if (entry.name.toLowerCase() === "article") found.push(path);
+        await visit(path);
+      } else {
+        invariant(info.isFile(), "se detectó un miembro que no es un archivo regular.");
+      }
+    }
+  }
+  await visit(root);
+  return found;
+}
+
+async function auditArticleDirectory(articleDirectory) {
+  const counts = {
+    articleFiles: 0,
+    validArticleDocuments: 0,
+    invalidArticleDocuments: 0,
+    shortOrEmptyArticles: 0,
+    paragraphs: 0,
+    unicodeCodePoints: 0
+  };
+  async function visit(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      const info = await lstat(path);
+      invariant(!info.isSymbolicLink(), "se detectó symlink durante el recorrido de artículos.");
+      if (info.isDirectory()) {
+        await visit(path);
+      } else if (info.isFile() && entry.name.toLowerCase().endsWith(".json")) {
+        counts.articleFiles += 1;
+        invariant(info.size > 0 && info.size <= MAX_JSON_BYTES,
+          "JSON de artículo vacío o superior a 32 MiB.");
+        try {
+          const data = JSON.parse(new TextDecoder("utf-8", { fatal: true })
+            .decode(await readFile(path)));
+          if (data.content_type && data.content_type !== "article") {
+            counts.invalidArticleDocuments += 1;
+            continue;
+          }
+          const summary = summarizeMotParagraphs(data.paragraphs);
+          if (!summary) {
+            counts.shortOrEmptyArticles += 1;
+            continue;
+          }
+          counts.validArticleDocuments += 1;
+          counts.paragraphs += summary.paragraphs;
+          counts.unicodeCodePoints += summary.unicodeCodePoints;
+        } catch {
+          counts.invalidArticleDocuments += 1;
+        }
+      }
+    }
+  }
+  await visit(articleDirectory);
+  invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
+    "el directorio article no contiene artículos JSON válidos.");
+  invariant(counts.invalidArticleDocuments <= Math.max(10, Math.floor(counts.articleFiles * 0.01)),
+    "más del 1 % de los JSON de artículo tiene estructura/UTF-8 inválida.");
+  return counts;
+}
+
+async function auditAsset(spec, releaseAsset, privateRoot) {
+  const archivePath = join(privateRoot, spec.asset);
+  const extractionPath = join(privateRoot, spec.asset.replace(/\.tgz$/u, ""));
+  await mkdir(extractionPath, { recursive: true, mode: 0o700 });
+  const receipt = await downloadAsset(releaseAsset, archivePath);
+  const names = runTar(["-tzf", archivePath], "listado de " + spec.asset)
+    .split(/\r?\n/u).filter(Boolean);
+  const verbose = runTar(["-tvzf", archivePath], "listado verbose de " + spec.asset)
+    .split(/\r?\n/u).filter(Boolean);
+  const tar = validateMotTarListing(names, verbose);
+  invariant(tar.uncompressedBytes <= MAX_TOTAL_UNCOMPRESSED_BYTES,
+    "asset excede límite de descompresión.");
+  runTar([
+    "-xzf", archivePath, "-C", extractionPath,
+    "--no-same-owner", "--no-same-permissions", "--no-overwrite-dir"
+  ], "extracción de " + spec.asset);
+  const articleDirectories = await walkArticleDirectories(extractionPath);
+  invariant(articleDirectories.length > 0,
+    "no se encontró directorio article en " + spec.asset + ".");
+  const aggregate = {
+    articleFiles: 0,
+    validArticleDocuments: 0,
+    invalidArticleDocuments: 0,
+    shortOrEmptyArticles: 0,
+    paragraphs: 0,
+    unicodeCodePoints: 0
+  };
+  for (const directory of articleDirectories) {
+    const result = await auditArticleDirectory(directory);
+    for (const key of Object.keys(aggregate)) aggregate[key] += result[key];
+  }
+  invariant(aggregate.validArticleDocuments > 0,
+    "el asset no aporta textos article útiles.");
+  await rm(archivePath, { force: true });
+  await rm(extractionPath, { recursive: true, force: true });
+  return {
+    asset: spec.asset,
+    baseLanguage: spec.baseLanguage,
+    languageTag: spec.languageTag,
+    license: "CC-BY-4.0",
+    compressedBytes: receipt.bytes,
+    archiveSha256: receipt.sha256,
+    downloadHost: receipt.finalHost,
+    ...tar,
+    ...aggregate
+  };
+}
+
+export async function auditMotV111({ fetchJson = requestJson } = {}) {
+  const registry = JSON.parse(await readFile(REGISTRY_PATH, "utf8"));
+  const source = registry.sources.find(item => item.datasetId === SOURCE_ID);
+  const release = await fetchJson(API_RELEASE_URL);
+  validateMotReleaseMetadata(release, source);
+  const apiAssets = new Map(release.assets.map(asset => [asset.name, asset]));
+  const basePrivate = resolve(process.env.DATA30_MOT_PRIVATE_ROOT || join(tmpdir(), "data30-mot-v111"));
+  await mkdir(basePrivate, { recursive: true, mode: 0o700 });
+  const privateRoot = await mkdtemp(join(basePrivate, "audit-"));
+  try {
+    const results = [];
+    for (const spec of MOT_V111_ASSETS) {
+      results.push(await auditAsset(spec, apiAssets.get(spec.asset), privateRoot));
+    }
+    const total = results.reduce((sum, item) => ({
+      compressedBytes: sum.compressedBytes + item.compressedBytes,
+      uncompressedBytes: sum.uncompressedBytes + item.uncompressedBytes,
+      articleFiles: sum.articleFiles + item.articleFiles,
+      validArticleDocuments: sum.validArticleDocuments + item.validArticleDocuments,
+      invalidArticleDocuments: sum.invalidArticleDocuments + item.invalidArticleDocuments,
+      shortOrEmptyArticles: sum.shortOrEmptyArticles + item.shortOrEmptyArticles,
+      paragraphs: sum.paragraphs + item.paragraphs,
+      unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
+    }), {
+      compressedBytes:0,uncompressedBytes:0,articleFiles:0,validArticleDocuments:0,
+      invalidArticleDocuments:0,shortOrEmptyArticles:0,paragraphs:0,unicodeCodePoints:0
+    });
+    const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
+    invariant(languages.length === 9 && results.every(item => item.validArticleDocuments > 0),
+      "la cobertura documental de la auditoría MOT está incompleta.");
+    return {
+      status: "acquired-and-audited-private-metadata-only-sha256-pin-pending",
+      datasetId: SOURCE_ID,
+      datasetVersion: "v1.11",
+      releasePublishedAt: release.published_at,
+      license: "CC-BY-4.0",
+      attribution: source.attribution,
+      rightsEvidence: source.rightsEvidence,
+      contentTypesIncluded: ["article"],
+      contentTypesExcluded: ["audio","photo","video"],
+      targetLanguages: languages,
+      targetLanguageTags: results.map(item => item.languageTag),
+      assets: results,
+      totals: total,
+      trainingPerformed: false,
+      trainingEligibility: false,
+      sourceTextIncluded: false,
+      sourceUrlsIncluded: false,
+      individualDocumentIdsIncluded: false,
+      individualTextHashesIncluded: false,
+      sha256PinsRequiredBeforeTraining: true
+    };
+  } finally {
+    await rm(privateRoot, { recursive: true, force: true });
+  }
+}
+
+async function main() {
+  const report = await auditMotV111();
+  const outputPath = process.env.DATA30_MOT_AUDIT_REPORT ||
+    join(tmpdir(), "data30-mot-v111-audit-report.json");
+  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n",
+    { encoding: "utf8", mode: 0o600 });
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+  process.stdout.write("Reporte agregado: " + outputPath + "\n");
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => {
+    process.stderr.write(String(error?.stack ?? error) + "\n");
+    process.exitCode = 1;
+  });
+}

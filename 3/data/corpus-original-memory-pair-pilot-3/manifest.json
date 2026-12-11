@@ -1,0 +1,110 @@
+{
+  "datasetId": "DATA106-MEMORY-PAIR-PILOT-3",
+  "sourceId": "DATA106-memory-pair-pilot-3",
+  "release": "1",
+  "corpusPath": "3/data/corpus-original-memory-pair-pilot-3/memory-pairs.jsonl",
+  "corpusGitBlobSha": "07604bee0095929bf64a47f2599fef8e415e74cd",
+  "task": "memory",
+  "relationLabels": [
+    "recalls",
+    "misattributes",
+    "contradicts",
+    "unrelated",
+    "current-fact",
+    "future-intention"
+  ],
+  "labelSemantics": {
+    "recalls": "La persona recuerda correctamente el hecho previo y su participante.",
+    "misattributes": "El contenido coincide, pero la persona atribuye la acción al participante equivocado.",
+    "contradicts": "La persona recuerda el mismo hecho con una ubicación incompatible.",
+    "unrelated": "El recuerdo alude a un hecho distinto del evento origen.",
+    "current-fact": "La persona observa o conoce el estado presente sin recordar el evento anterior.",
+    "future-intention": "La expresión de memoria refiere a una obligación o acción futura, no a la recuperación del hecho pasado."
+  },
+  "authoring": {
+    "method": "Plantillas narrativas originales con sustitución determinista de personajes, objetos y ubicaciones.",
+    "humanAuthored": false,
+    "humanReviewed": false,
+    "thirdPartyContentUsed": false,
+    "externalCorpusUsed": false,
+    "syntheticControlled": true,
+    "gold": false
+  },
+  "rights": {
+    "status": "project-owned-original",
+    "licenseId": "project-owned-original",
+    "rightsVerified": true,
+    "privacyReview": "Personajes y situaciones ficticios; no se incluyen datos personales ni material de terceros."
+  },
+  "split": {
+    "strategy": "held-out-template-family",
+    "trainTemplateFamilies": {
+      "en": [
+        "hid-under",
+        "placed-inside",
+        "buried-beneath",
+        "stored-behind",
+        "left-beside",
+        "locked-in"
+      ],
+      "es": [
+        "escondio-debajo",
+        "coloco-dentro",
+        "enterró-bajo",
+        "guardo-detras",
+        "dejo-junto",
+        "cerro-en"
+      ],
+      "pt": [
+        "escondeu-debaixo",
+        "colocou-dentro",
+        "enterrou-sob",
+        "guardou-atras",
+        "deixou-ao-lado",
+        "trancou-em"
+      ]
+    },
+    "testTemplateFamilies": {
+      "en": [
+        "tucked-under",
+        "sealed-within"
+      ],
+      "es": [
+        "metio-bajo",
+        "sello-dentro"
+      ],
+      "pt": [
+        "guardou-sob",
+        "selou-dentro"
+      ]
+    },
+    "calibrationPairs": 0,
+    "trainingPairs": 540,
+    "testPairs": 180
+  },
+  "counts": {
+    "totalPairs": 720,
+    "byLanguage": {
+      "en": 240,
+      "es": 240,
+      "pt": 240
+    },
+    "bySplit": {
+      "train": 540,
+      "test": 180
+    },
+    "byLabel": {
+      "recalls": 120,
+      "misattributes": 120,
+      "contradicts": 120,
+      "unrelated": 120,
+      "current-fact": 120,
+      "future-intention": 120
+    }
+  },
+  "limitations": [
+    "Benchmark sintético controlado; no representa anotación humana ni comprensión narrativa general.",
+    "Solo cubre inglés, español y portugués en esta versión piloto.",
+    "La evaluación held-out mide generalización entre familias de plantillas, no entre autores humanos."
+  ]
+}

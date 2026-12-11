@@ -119,3 +119,26 @@ test("rejects an evaluation work that was already used for training",()=>{
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
 });
+
+test("restores an exported checkpoint and preserves exact inference",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:2,seed:7401
+  });
+  const restored=NarrativeNeuralRelationPairEngine.fromArtifact(engine.exportArtifact());
+  const before=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
+  const after=restored.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
+  assert.deepEqual(after,before);
+});
+
+test("rejects malformed locale catalogs and non-finite checkpoint weights",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:1,seed:7402
+  });
+  const malformedLocale=engine.exportArtifact();
+  malformedLocale.languageVariants=["not-a-valid-locale"];
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformedLocale),TypeError);
+
+  const malformedWeights=engine.exportArtifact();
+  malformedWeights.inputWeights[0][0]=Number.NaN;
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformedWeights),TypeError);
+});

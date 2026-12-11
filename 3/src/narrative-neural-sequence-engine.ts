@@ -120,7 +120,7 @@ export interface NarrativeNeuralSequenceConfig {
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   /** Readout over recurrent token states; final preserves the legacy checkpoint behavior. */
-  readonly readoutMode?: "final" | "mean" | "hybrid-25";
+  readonly readoutMode?: "final" | "max";
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -131,7 +131,7 @@ interface SequenceHead {
 export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
-  readonly readoutMode?: "final" | "mean" | "hybrid-25";
+  readonly readoutMode?: "final" | "max";
   readonly continuityGroups: number;
   readonly continuityExamples: number;
   readonly maximumContinuityDepth: number;
@@ -169,7 +169,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly seed: number;
   readonly trainingWorkHashes: readonly string[];
   /** Absent on legacy checkpoints; interpreted as final-state readout. */
-  readonly readoutMode?: "final" | "mean" | "hybrid-25";
+  readonly readoutMode?: "final" | "max";
   readonly inputWeights: number[][];
   readonly recurrentWeights: number[][];
   readonly recurrentBias: number[];
@@ -461,8 +461,8 @@ export class NarrativeNeuralSequenceEngine {
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const readoutMode=config.readoutMode ?? "final";
-    invariant(readoutMode === "final" || readoutMode === "mean" || readoutMode === "hybrid-25",
-      "readoutMode debe ser final, mean o hybrid-25.");
+    invariant(readoutMode === "final" || readoutMode === "max",
+      "readoutMode debe ser final o max.");
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&
@@ -564,9 +564,14 @@ export class NarrativeNeuralSequenceEngine {
           states.push(state); previous=state;
         }
         const finalState=states[states.length-1]!;
-        const meanState=Array.from({length:hiddenSize},(_,h)=>states.reduce((sum,state)=>sum+state[h]!,0)/states.length);
-        const readoutState=readoutMode==="mean"?meanState:
-          readoutMode==="hybrid-25"?finalState.map((value,h)=>0.75*value+0.25*meanState[h]!):finalState;
+        const maxIndices=new Array<number>(hiddenSize).fill(0);
+        const maxState=new Array<number>(hiddenSize).fill(Number.NEGATIVE_INFINITY);
+        if(readoutMode==="max"){
+          for(let t=0;t<states.length;t+=1)for(let h=0;h<hiddenSize;h+=1){
+            if(states[t]![h]!>maxState[h]!){maxState[h]=states[t]![h]!;maxIndices[h]=t;}
+          }
+        }
+        const readoutState=readoutMode==="max"?maxState:finalState;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*readoutState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
         const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
@@ -585,10 +590,10 @@ export class NarrativeNeuralSequenceEngine {
         let recurrentDelta=new Array<number>(hiddenSize).fill(0);
         for(let t=states.length-1;t>=0;t-=1){
           const state=states[t]!, prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!, x=sequence[t]!;
-          const directScale=readoutMode==="mean"?1/states.length:
-            readoutMode==="hybrid-25"?0.25/states.length+(t===states.length-1?0.75:0):
-            (t===states.length-1?1:0);
-          const delta=directHiddenDelta.map((value,h)=>(value*directScale+recurrentDelta[h]!)*(1-state[h]!*state[h]!));
+          const delta=directHiddenDelta.map((value,h)=>{
+            const directScale=readoutMode==="max"?(maxIndices[h]===t?1:0):(t===states.length-1?1:0);
+            return (value*directScale+recurrentDelta[h]!)*(1-state[h]!*state[h]!);
+          });
           for(let h=0;h<hiddenSize;h+=1){
             gradBias[h]=gradBias[h]!+delta[h]!;
             for(let i=0;i<tokenSize;i+=1) gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
@@ -661,7 +666,7 @@ export class NarrativeNeuralSequenceEngine {
   static fromArtifact(artifact:NarrativeNeuralSequenceArtifact):NarrativeNeuralSequenceEngine{
     invariant(artifact?.format==="comprension30-sequence-neural-model" && artifact.version===NARRATIVE_NEURAL_SEQUENCE_VERSION &&
       artifact.architecture===NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,"Checkpoint secuencial incompatible.");
-    invariant(artifact.readoutMode===undefined||artifact.readoutMode==="final"||artifact.readoutMode==="mean"||artifact.readoutMode==="hybrid-25",
+    invariant(artifact.readoutMode===undefined||artifact.readoutMode==="final"||artifact.readoutMode==="max",
       "Modo de lectura del checkpoint inválido.");
     invariant(artifact.training?.readoutMode===undefined||artifact.training.readoutMode===(artifact.readoutMode??"final"),
       "El modo de lectura del reporte no coincide con el checkpoint.");
@@ -748,8 +753,7 @@ export class NarrativeNeuralSequenceEngine {
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");
-    const readoutSum=new Array<number>(this.#artifact.hiddenSize).fill(0);
-    let readoutCount=0;
+    const readoutMax=new Array<number>(this.#artifact.hiddenSize).fill(Number.NEGATIVE_INFINITY);
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
       const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
@@ -757,15 +761,12 @@ export class NarrativeNeuralSequenceEngine {
         this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
       state=states[states.length-1]!;
       for(const hidden of states){
-        for(let h=0;h<this.#artifact.hiddenSize;h+=1)readoutSum[h]=readoutSum[h]!+hidden[h]!;
-        readoutCount+=1;
+        for(let h=0;h<this.#artifact.hiddenSize;h+=1)readoutMax[h]=Math.max(readoutMax[h]!,hidden[h]!);
       }
       processedChunks+=1;
     }
-    const meanState=readoutSum.map(value=>value/readoutCount);
     const mode=this.#artifact.readoutMode??"final";
-    const readoutState=mode==="mean"?meanState:
-      mode==="hybrid-25"?state.map((value,h)=>0.75*value+0.25*meanState[h]!):state;
+    const readoutState=mode==="max"?readoutMax:state;
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
       hiddenState:Object.freeze(state),readoutState:Object.freeze(readoutState),processedChunks,chaptersSeen});
   }
@@ -857,10 +858,9 @@ export class NarrativeNeuralSequenceEngine {
     const vectors=tokenize(text,this.#artifact.maxTokens).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
     const states=thisForwardStates(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
     const finalState=states[states.length-1]!;
-    const meanState=Array.from({length:this.#artifact.hiddenSize},(_,h)=>states.reduce((sum,state)=>sum+state[h]!,0)/states.length);
+    const maxState=Array.from({length:this.#artifact.hiddenSize},(_,h)=>Math.max(...states.map(state=>state[h]!)));
     const mode=this.#artifact.readoutMode??"final";
-    const readout=mode==="mean"?meanState:
-      mode==="hybrid-25"?finalState.map((value,h)=>0.75*value+0.25*meanState[h]!):finalState;
+    const readout=mode==="max"?maxState:finalState;
     const probabilities=correctClassWeightedProbabilities(head.labels,
       head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[i]!)),
       task,this.#artifact.training.classLossWeights);

@@ -557,22 +557,22 @@ if (motDocuments.length > 0 && !(subwordModel.training.samplesBySource["multilin
 }
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
-  { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+  { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
 );
 const subwordCalibrationByVariant = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.variant,
-  { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+  { maxSamplesPerGroup: 128, perDocumentLimit: 64 }
 );
 const subwordHeldOutByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, heldOut, item => item.language,
-  { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+  { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
 );
 const subwordHeldOutByVariant = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, heldOut, item => item.variant,
-  { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+  { maxSamplesPerGroup: 128, perDocumentLimit: 64 }
 );
 const subwordEvaluation = evaluateNeuralSubwordLanguageModel(subwordTokenizer, subwordModel, heldOut, {
-  maxSamples: 5000, perDocumentLimit: 8, perLocaleSampleLimit: 64
+  maxSamples: 5000, perDocumentLimit: 64, perLocaleSampleLimit: 64
 });
 const subwordGenerationChecks = expectedLanguages.map(language => {
   const source = subwordTrainingDocuments.find(item => item.language === language);
@@ -618,22 +618,22 @@ const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
 );
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
-  { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+  { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
 );
 const transformerCalibrationByVariant = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.variant,
-  { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+  { maxSamplesPerGroup: 128, perDocumentLimit: 64 }
 );
 const transformerHeldOutByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, heldOut, item => item.language,
-  { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
+  { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
 );
 const transformerHeldOutByVariant = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, heldOut, item => item.variant,
-  { maxSamplesPerGroup: 128, perDocumentLimit: 8 }
+  { maxSamplesPerGroup: 128, perDocumentLimit: 64 }
 );
 const transformerEvaluation = evaluateNeuralSubwordTransformer(subwordTokenizer, transformerModel, heldOut, {
-  maxSamples: 5000, perDocumentLimit: 8, perLocaleSampleLimit: 64
+  maxSamples: 5000, perDocumentLimit: 64, perLocaleSampleLimit: 64
 });
 const transformerGenerationChecks = expectedLanguages.map(language => {
   const source = subwordTrainingDocuments.find(item => item.language === language);
@@ -682,6 +682,8 @@ const transformerTrainingEvidence = {
   calibrationByVariant: transformerCalibrationByVariant,
   heldOutByLanguage: transformerHeldOutByLanguage,
   heldOutByVariant: transformerHeldOutByVariant,
+  calibrationVariantEvaluationDepth: transformerCalibrationVariantDepth,
+  heldOutVariantEvaluationDepth: transformerHeldOutVariantDepth,
   generationChecks: transformerGenerationChecks,
   selectedForProduction: false
 };
@@ -707,6 +709,8 @@ const subwordTrainingEvidence = {
   calibrationByVariant: subwordCalibrationByVariant,
   heldOutByLanguage: subwordHeldOutByLanguage,
   heldOutByVariant: subwordHeldOutByVariant,
+  calibrationVariantEvaluationDepth: mlpCalibrationVariantDepth,
+  heldOutVariantEvaluationDepth: mlpHeldOutVariantDepth,
   macroCalibrationByLanguage: subwordMacro(subwordCalibrationByLanguage),
   macroCalibrationByVariant: subwordMacro(subwordCalibrationByVariant),
   macroHeldOutByLanguage: subwordMacro(subwordHeldOutByLanguage),
@@ -714,6 +718,24 @@ const subwordTrainingEvidence = {
   generationChecks: subwordGenerationChecks,
   selectedForProduction: false
 };
+
+function summarizeVariantEvaluationDepth(groups, minimumSamples = 32) {
+  const values = Object.values(groups);
+  const counts = values.map(item => item.samples).sort((a, b) => a - b);
+  return {
+    groups: values.length,
+    minimumSamples: counts[0] ?? 0,
+    medianSamples: counts.length ? counts[Math.floor(counts.length / 2)] : 0,
+    maximumSamples: counts.at(-1) ?? 0,
+    groupsAtOrAboveMinimum: counts.filter(count => count >= minimumSamples).length,
+    requiredMinimumSamples: minimumSamples,
+    adequate: values.length === 97 && counts.every(count => count >= minimumSamples)
+  };
+}
+const mlpCalibrationVariantDepth = summarizeVariantEvaluationDepth(subwordCalibrationByVariant);
+const transformerCalibrationVariantDepth = summarizeVariantEvaluationDepth(transformerCalibrationByVariant);
+const mlpHeldOutVariantDepth = summarizeVariantEvaluationDepth(subwordHeldOutByVariant);
+const transformerHeldOutVariantDepth = summarizeVariantEvaluationDepth(transformerHeldOutByVariant);
 
 const transformerMacroCalibrationByLanguage = subwordMacro(transformerCalibrationByLanguage);
 const transformerMacroCalibrationByVariant = subwordMacro(transformerCalibrationByVariant);
@@ -731,8 +753,9 @@ const mlpWorstDecile = Object.values(subwordCalibrationByVariant)
   .reduce((sum, value) => sum + value, 0) / transformerWorstCount;
 const transformerRegressionRate = transformerRegressions.length / Math.max(1, transformerVariantDeltas.length);
 const transformerMaxRegression = Math.max(0, ...transformerVariantDeltas);
-const transformerRobustEligible = transformerRegressionRate <= 0.2 &&
-  transformerMaxRegression <= 0.25 && transformerWorstDecile <= mlpWorstDecile + 0.1;
+const transformerRobustEligible = transformerCalibrationVariantDepth.adequate &&
+  transformerRegressionRate <= 0.2 && transformerMaxRegression <= 0.25 &&
+  transformerWorstDecile <= mlpWorstDecile + 0.1;
 const mlpCalibrationScore = (subwordMlpMacroCalibrationByLanguage.meanCrossEntropy +
   subwordMlpMacroCalibrationByVariant.meanCrossEntropy) / 2;
 const transformerCalibrationScore = (transformerMacroCalibrationByLanguage.meanCrossEntropy +
@@ -745,6 +768,8 @@ const subwordCandidateSelection = {
   commonBaseLanguageSamples: subwordModel.training.samplesByLanguage,
   commonSourceSamples: subwordModel.training.samplesBySource,
   commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
+  calibrationVariantEvaluationDepth: transformerCalibrationVariantDepth,
+  minimumVariantEvaluationSamples: 32,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
     JSON.stringify(subwordModel.training.samplesByLanguage) === JSON.stringify(transformerModel.training.samplesByLanguage) &&
     JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
@@ -765,6 +790,7 @@ const subwordCandidateSelection = {
   },
   transformer: {
     calibrationScore: transformerCalibrationScore,
+    calibrationVariantEvaluationDepth: transformerCalibrationVariantDepth,
     macroByLanguage: transformerMacroCalibrationByLanguage,
     macroByVariant: transformerMacroCalibrationByVariant,
     variantRegressionCount: transformerRegressions.length,

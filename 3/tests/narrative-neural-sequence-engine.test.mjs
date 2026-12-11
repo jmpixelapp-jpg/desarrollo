@@ -84,6 +84,10 @@ test("frozen supplemental examples fine-tune task heads without changing shared 
   assert.equal(first.training.encoderFrozenExamples,supplemental.length);
   assert.equal(first.training.encoderFrozenExamplesByTask.memory,2);
   assert.equal(first.training.headFineTuningEpochs,1);
+  assert.equal(first.training.headFineTuningLearningRate,0.01);
+  assert.equal(first.training.headFineTuningClassLossWeightExponent,0.5);
+  assert.equal(first.training.headFineTuningClassLossWeights["memory:class-a"],1);
+  assert.equal(first.training.headFineTuningClassLossWeights["memory:class-b"],1);
 });
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});

@@ -132,3 +132,55 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
 });
+
+
+test("BPE-MLP and Transformer honor per-document caps and preserve source balance", () => {
+  const training = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "external sentence text repeated for a stable tokenizer sample " + index,
+      language: "en", variant: "en-US", split: "train",
+      sourceId: "tatoeba-cc0", sampleLimit: 2
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "original narrative text repeated for a stable tokenizer sample " + index,
+      language: "en", variant: "en-US", split: "train",
+      sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS", sampleLimit: 2
+    }))
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(training, {
+    maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2
+  });
+  const config = {
+    embeddingSize: 8, hiddenSize: 12, contextLength: 4, epochs: 1,
+    learningRate: 0.02, maxSamples: 100, perDocumentLimit: 12,
+    perLocaleSampleLimit: 128, seed: 20261211
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, training, config);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, training, {
+    ...config, learningRate: 0.015
+  });
+  assert.equal(mlp.training.samples, 80);
+  assert.equal(transformer.training.samples, 80);
+  assert.deepEqual(mlp.training.samplesBySource, {
+    "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS": 40,
+    "tatoeba-cc0": 40
+  });
+  assert.deepEqual(transformer.training.samplesBySource, mlp.training.samplesBySource);
+});
+
+test("BPE samplers reject malformed per-document sample limits", () => {
+  const training = [{
+    text: "this source sample has enough text to tokenize",
+    language: "en", variant: "en-US", split: "train",
+    sourceId: "tatoeba-cc0", sampleLimit: 0
+  }];
+  const tokenizer = trainMultilingualSubwordTokenizer(training, {
+    maxVocabulary: 512, maxMergeOperations: 32, minPairFrequency: 2
+  });
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, training, {
+    epochs: 1, maxSamples: 16, perDocumentLimit: 12
+  }), /límite de muestreo documental/u);
+  assert.throws(() => trainNeuralSubwordTransformer(tokenizer, training, {
+    epochs: 1, maxSamples: 16, perDocumentLimit: 12
+  }), /límite de muestreo documental/u);
+});

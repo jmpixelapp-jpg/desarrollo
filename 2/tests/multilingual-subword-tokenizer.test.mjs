@@ -153,3 +153,43 @@ test("balanced tokenizer sampling interleaves original and licensed external sou
       "project-original", "tatoeba-cc0", "wikimedia-wikisource"]
   );
 });
+
+
+test("DATA-30 expanded 4096-token BPE vocabulary reduces UTF-8 byte fallback for CJK scripts", () => {
+  const han = Array.from({ length: 1800 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+  const kana = Array.from({ length: 420 }, (_, index) => String.fromCodePoint(0x3041 + index)).join("");
+  const hangul = Array.from({ length: 720 }, (_, index) => String.fromCodePoint(0xAC00 + index)).join("");
+  const training = [
+    { text: (han + " ").repeat(3), language: "zh", variant: "zh" },
+    { text: (kana + " ").repeat(3), language: "ja", variant: "ja" },
+    { text: (hangul + " ").repeat(3), language: "ko", variant: "ko" },
+    { text: ("common latin vocabulary and punctuation ").repeat(80), language: "en", variant: "en" }
+  ];
+  const baseline = trainMultilingualSubwordTokenizer(training, {
+    maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 2
+  });
+  const expanded = trainMultilingualSubwordTokenizer(training, {
+    maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
+  });
+  const probes = [
+    { text: han, language: "zh", variant: "zh" },
+    { text: kana, language: "ja", variant: "ja" },
+    { text: hangul, language: "ko", variant: "ko" }
+  ];
+  const fallbackTokens = (tokenizer, text) =>
+    encodeMultilingualSubwordText(tokenizer, text, { addSpecialTokens: false })
+      .filter(id => tokenizer.vocabulary[id]?.startsWith("b:")).length;
+  const baselineFallback = probes.reduce((sum, item) => sum + fallbackTokens(baseline, item.text), 0);
+  const expandedFallback = probes.reduce((sum, item) => sum + fallbackTokens(expanded, item.text), 0);
+
+  assert.equal(baseline.training.mergeCapacity, 256);
+  assert.equal(expanded.training.mergeCapacity, 256);
+  assert.equal(expanded.training.maxVocabulary, 4096);
+  assert.ok(expanded.training.characterTokens > baseline.training.characterTokens);
+  assert.ok(expandedFallback < baselineFallback,
+    "additional direct character IDs should reduce byte fallback on the same CJK probes");
+  for (const item of probes) {
+    const ids = encodeMultilingualSubwordText(expanded, item.text, { addSpecialTokens: false });
+    assert.equal(decodeMultilingualSubwordTokens(expanded, ids), item.text);
+  }
+});

@@ -306,8 +306,13 @@ for (const item of classicsRows) {
   }
   classicsSeenHashes.add(textHash);
   classicsDocuments.push({
-    text: item.text, language: item.language, variant: item.variant, split: "train",
-    documentId: item.documentId, sourceId: "multilingual-classics-markdown"
+    ...item,
+    text: item.text,
+    language: item.language,
+    variant: item.variant,
+    split: "train",
+    documentId: item.documentId,
+    sourceId: "multilingual-classics-markdown"
   });
 }
 const classicsTrainingLanguages = new Set(classicsDocuments.map(item => item.language));

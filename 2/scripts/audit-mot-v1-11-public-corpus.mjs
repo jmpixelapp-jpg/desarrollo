@@ -32,15 +32,15 @@ const ALLOWED_DOWNLOAD_HOSTS = new Set([
 ]);
 
 export const MOT_V111_ASSETS = Object.freeze([
-  { asset: "ben_voabangla.tgz", baseLanguage: "bn", languageTag: "bn", sizeBytes: 106095407 },
-  { asset: "cmn_voachinese.tgz", baseLanguage: "zh", languageTag: "zh", sizeBytes: 757528067 },
-  { asset: "ell_gr_voanews.tgz", baseLanguage: "el", languageTag: "el", sizeBytes: 43205160 },
-  { asset: "fas_ir_voanews.tgz", baseLanguage: "fa", languageTag: "fa", sizeBytes: 384135156 },
-  { asset: "kor_voakorea.tgz", baseLanguage: "ko", languageTag: "ko", sizeBytes: 343095260 },
-  { asset: "por_voaportugues.tgz", baseLanguage: "pt", languageTag: "pt", sizeBytes: 90729276 },
-  { asset: "tha_voathai.tgz", baseLanguage: "th", languageTag: "th", sizeBytes: 60610755 },
-  { asset: "urd_urduvoa.tgz", baseLanguage: "ur", languageTag: "ur", sizeBytes: 267439194 },
-  { asset: "vie_voatiengviet.tgz", baseLanguage: "vi", languageTag: "vi", sizeBytes: 356287673 }
+  { asset: "ben_voabangla.tgz", siteLanguageCode: "ben", baseLanguage: "bn", languageTag: "bn", sizeBytes: 106095407 },
+  { asset: "cmn_voachinese.tgz", siteLanguageCode: "cmn", baseLanguage: "zh", languageTag: "zh", sizeBytes: 757528067 },
+  { asset: "ell_gr_voanews.tgz", siteLanguageCode: "ell", baseLanguage: "el", languageTag: "el", sizeBytes: 43205160 },
+  { asset: "fas_ir_voanews.tgz", siteLanguageCode: "fas", baseLanguage: "fa", languageTag: "fa", sizeBytes: 384135156 },
+  { asset: "kor_voakorea.tgz", siteLanguageCode: "kor", baseLanguage: "ko", languageTag: "ko", sizeBytes: 343095260 },
+  { asset: "por_voaportugues.tgz", siteLanguageCode: "por", baseLanguage: "pt", languageTag: "pt", sizeBytes: 90729276 },
+  { asset: "tha_voathai.tgz", siteLanguageCode: "tha", baseLanguage: "th", languageTag: "th", sizeBytes: 60610755 },
+  { asset: "urd_urduvoa.tgz", siteLanguageCode: "urd", baseLanguage: "ur", languageTag: "ur", sizeBytes: 267439194 },
+  { asset: "vie_voatiengviet.tgz", siteLanguageCode: "vie", baseLanguage: "vi", languageTag: "vi", sizeBytes: 356287673 }
 ]);
 
 function invariant(value, message) {
@@ -65,6 +65,7 @@ export function validateMotReleaseMetadata(release, source) {
     const registered = source.expectedAssets.find(item => item.asset === expected.asset);
     const actual = listed.get(expected.asset);
     invariant(registered &&
+      registered.siteLanguageCode === expected.siteLanguageCode &&
       registered.baseLanguage === expected.baseLanguage &&
       registered.languageTag === expected.languageTag &&
       registered.sizeBytes === expected.sizeBytes,
@@ -206,12 +207,16 @@ async function walkArticleDirectories(root) {
   return found;
 }
 
-async function auditArticleDirectory(articleDirectory) {
+async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode) {
   const counts = {
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
     shortOrEmptyArticles: 0,
+    siteLanguageMismatches: 0,
+    missingSourceUrls: 0,
+    validHttpsSourceUrls: 0,
+    publishedDatesPresent: 0,
     paragraphs: 0,
     unicodeCodePoints: 0
   };
@@ -232,6 +237,26 @@ async function auditArticleDirectory(articleDirectory) {
           if (data.content_type && data.content_type !== "article") {
             counts.invalidArticleDocuments += 1;
             continue;
+          }
+          if (data.site_language !== expectedSiteLanguageCode) {
+            counts.siteLanguageMismatches += 1;
+            counts.invalidArticleDocuments += 1;
+            continue;
+          }
+          if (typeof data.url === "string" && data.url.trim()) {
+            try {
+              const sourceUrl = new URL(data.url);
+              if (sourceUrl.protocol === "https:" && !sourceUrl.username && !sourceUrl.password) {
+                counts.validHttpsSourceUrls += 1;
+              }
+            } catch {
+              // The aggregate receipt counts only URLs that pass HTTPS parsing.
+            }
+          } else {
+            counts.missingSourceUrls += 1;
+          }
+          if (typeof data.time_published === "string" && data.time_published.trim()) {
+            counts.publishedDatesPresent += 1;
           }
           const summary = summarizeMotParagraphs(data.paragraphs);
           if (!summary) {
@@ -279,11 +304,15 @@ async function auditAsset(spec, releaseAsset, privateRoot) {
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
     shortOrEmptyArticles: 0,
+    siteLanguageMismatches: 0,
+    missingSourceUrls: 0,
+    validHttpsSourceUrls: 0,
+    publishedDatesPresent: 0,
     paragraphs: 0,
     unicodeCodePoints: 0
   };
   for (const directory of articleDirectories) {
-    const result = await auditArticleDirectory(directory);
+    const result = await auditArticleDirectory(directory, spec.siteLanguageCode);
     for (const key of Object.keys(aggregate)) aggregate[key] += result[key];
   }
   invariant(aggregate.validArticleDocuments > 0,
@@ -292,6 +321,7 @@ async function auditAsset(spec, releaseAsset, privateRoot) {
   await rm(extractionPath, { recursive: true, force: true });
   return {
     asset: spec.asset,
+    siteLanguageCode: spec.siteLanguageCode,
     baseLanguage: spec.baseLanguage,
     languageTag: spec.languageTag,
     license: "CC-BY-4.0",

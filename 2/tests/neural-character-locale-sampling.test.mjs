@@ -34,7 +34,7 @@ test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global
   assert.equal(counts.length, 10);
   assert.deepEqual(counts, Array(10).fill(12));
   assert.equal(model.training.samples, 120);
-  assert.equal(model.training.samplingStrategy, "round-robin-by-language-variant-source-document-with-per-locale-ceiling-v3");
+  assert.equal(model.training.samplingStrategy, "tempered-sqrt-capacity-language-variant-source-document-with-half-share-minimum-v2");
   assert.equal(model.training.perLocaleSampleLimit, 12);
 });
 
@@ -69,27 +69,29 @@ test("compares the retained legacy sampler with language-balanced sampling at a 
     ...common, perLocaleSampleLimit: 60, samplingStrategy: "legacy-locale-v2"
   });
   const balanced = trainNeuralCharacterLanguageModel(documents, {
-    ...common, perLocaleSampleLimit: 150, samplingStrategy: "hierarchical-language-v3"
+    ...common, perLocaleSampleLimit: 20000, samplingStrategy: "tempered-language-v2"
   });
   assert.equal(legacy.training.samples, balanced.training.samples);
   assert.equal(legacy.training.samples, 300);
   assert.equal(legacy.training.samplingStrategy,
     "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2");
   assert.equal(balanced.training.samplingStrategy,
-    "round-robin-by-language-variant-source-document-with-per-locale-ceiling-v3");
+    "tempered-sqrt-capacity-language-variant-source-document-with-half-share-minimum-v2");
   assert.equal(legacy.training.samplesByLanguage.es, 60);
   assert.equal(legacy.training.samplesByLanguage.en, 240);
   assert.equal(balanced.training.samplesByLanguage.es, 150);
   assert.equal(balanced.training.samplesByLanguage.en, 150);
-  assert.equal(balanced.training.perLanguageSampleQuota, 150);
+  assert.equal(balanced.training.minimumPerLanguageSampleQuota, 75);
+  assert.equal(balanced.training.languageSampleAllocationPolicy,
+    "sqrt-capacity-with-half-language-share-minimum-v2");
 
   const remainder = trainNeuralCharacterLanguageModel(documents, {
-    ...common, maxSamples: 301, perLocaleSampleLimit: 151,
-    samplingStrategy: "hierarchical-language-v3"
+    ...common, maxSamples: 301, perLocaleSampleLimit: 20000,
+    samplingStrategy: "tempered-language-v2"
   });
   assert.equal(remainder.training.samples, 301);
-  assert.equal(remainder.training.perLanguageSampleQuota, 150);
-  assert.equal(remainder.training.perLanguageSampleRemainder, 1);
+  assert.equal(remainder.training.minimumPerLanguageSampleQuota, 75);
   assert.equal(remainder.training.samplesByLanguage.en, 151);
   assert.equal(remainder.training.samplesByLanguage.es, 150);
+  assert.equal(remainder.training.samplesByLanguage.en + remainder.training.samplesByLanguage.es, 301);
 });

@@ -1,3 +1,10 @@
+## 2026-12-11 — rechazo de la ablation de ventanas cortas para memoria/causalidad
+
+- Se ejecutó el candidato DATA-77 #2314 con ventanas de 240 caracteres/stride 120/máximo 3 para memoria y causalidad. Añadió 18 ventanas a esas tareas (13 memoria, 5 causalidad) y elevó el total de 3.686 a 3.704 ejemplos train.
+- En el mismo test estable que baseline #2307, memoria permaneció F2=0. Causalidad mejoró solo 0,0709→0,0939, mientras temporalidad cayó 0,3781→0,1367, coherencia 0,2935→0,0714 y acontecimientos 0,2750→0,1891. La precisión de personajes cayó 0,625→0,133.
+- Se revirtió la configuración de ventanas específicas y se registró el experimento completo con métricas y decisión en docs/EXPERIMENTO_VENTANAS_MEMORIA_CAUSAL_2026-12-11.md.
+- Próxima hipótesis: corregir la supervisión estructurada y la evaluación de recuperación de hechos/relaciones, no seguir duplicando señales léxicas débiles.
+
 ## 2026-12-11 — evitar que el capítulo más reciente borre toda la memoria de entrenamiento
 
 - El análisis de `buildContinuityContexts` y `sampleNarrativeContextTokens` encontró que los capítulos anteriores se concatenaban y se truncaban por cola. Una obra con varios capítulos podía perder por completo el comienzo de la secuencia durante el entrenamiento, aunque la inferencia mantuviera un estado recurrente.

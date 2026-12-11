@@ -75,15 +75,19 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     localeSamples.set(locale, interleaved);
   }
   const locales = [...localeSamples.keys()].sort();
-  const quota = Math.min(perLocaleLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, locales.length))));
+  // Reassign quota left unused by sparse locales. Each round still gives one
+  // sample to every locale with remaining data, and no locale exceeds its cap.
+  const nextIndexByLocale = new Map(locales.map(locale => [locale, 0]));
   const selected = [];
-  for (let cursor = 0; selected.length < maxSamples; cursor += 1) {
+  while (selected.length < maxSamples) {
     let added = false;
     for (const locale of locales) {
-      if (cursor >= quota) continue;
+      const cursor = nextIndexByLocale.get(locale);
+      if (cursor >= perLocaleLimit) continue;
       const sample = localeSamples.get(locale)[cursor];
       if (!sample) continue;
       selected.push(sample);
+      nextIndexByLocale.set(locale, cursor + 1);
       added = true;
       if (selected.length >= maxSamples) break;
     }
@@ -233,7 +237,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-v1";
+  model.training.samplingStrategy = "round-robin-by-locale-with-underfilled-quota-reallocation-and-source-interleave-bpe-v2";
   return model;
 }
 export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {

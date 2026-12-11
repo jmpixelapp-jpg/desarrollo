@@ -81,7 +81,12 @@ const trainingSource=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const trainingNegativeCap=capNarrativeNeuralTrainingWeakNegatives(trainingSource,3);
+const trainingNegativeCap=capNarrativeNeuralTrainingWeakNegatives(trainingSource,3,{
+  // Preserve confusing negative contexts that contain a task cue. They teach
+  // the model to distinguish a cue mention from a true narrative relation;
+  // selection remains deterministic, train-only and locale/work balanced.
+  hardNegativeScore:example=>hasNarrativeWeakSignal(example.task,example.text)?1:0
+});
 const training=trainingNegativeCap.examples;
 const weakEvidenceWindowPolicy={
   // Shorter windows isolate the actual weak cue instead of diluting it inside

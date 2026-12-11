@@ -8,7 +8,8 @@ import {
   validateMotArticleMetadata,
   summarizeMotParagraphs,
   extractMotTrainingText,
-  sha256MotValue
+  sha256MotValue,
+  buildMotAssetSha256Index
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT SHA-256 helper produces deterministic UTF-8 digests for article selection and integrity", () => {
@@ -20,6 +21,33 @@ test("MOT SHA-256 helper produces deterministic UTF-8 digests for article select
   assert.equal(sha256MotValue("https://example.org/article"),
     sha256MotValue("https://example.org/article"));
   assert.throws(() => sha256MotValue(null), /cadena UTF-8/u);
+});
+
+test("MOT optimizer admission receives a complete verified asset-hash index", () => {
+  const receipt = {
+    assets: MOT_V111_ASSETS.map(item => ({
+      asset: item.asset,
+      siteLanguageCode: item.siteLanguageCode,
+      baseLanguage: item.baseLanguage,
+      languageTag: item.languageTag,
+      compressedBytes: item.sizeBytes,
+      archiveSha256: item.sha256,
+      license: "CC-BY-4.0"
+    }))
+  };
+  const index = buildMotAssetSha256Index(receipt);
+  assert.equal(Object.keys(index).length, 9);
+  for (const item of MOT_V111_ASSETS) assert.equal(index[item.asset], item.sha256);
+  assert.throws(() => buildMotAssetSha256Index({ assets: receipt.assets.slice(1) }), /nueve assets/u);
+  const wrongHash = structuredClone(receipt);
+  wrongHash.assets[0].archiveSha256 = "0".repeat(64);
+  assert.throws(() => buildMotAssetSha256Index(wrongHash), /pin de integridad/u);
+  const wrongSize = structuredClone(receipt);
+  wrongSize.assets[0].compressedBytes += 1;
+  assert.throws(() => buildMotAssetSha256Index(wrongSize), /pin de integridad/u);
+  const duplicate = structuredClone(receipt);
+  duplicate.assets[1].asset = duplicate.assets[0].asset;
+  assert.throws(() => buildMotAssetSha256Index(duplicate), /duplicado/u);
 });
 
 test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {

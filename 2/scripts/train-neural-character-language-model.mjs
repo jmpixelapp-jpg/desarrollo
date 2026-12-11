@@ -13,7 +13,10 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage
 } from "./training-source-coverage.mjs";
-import { prepareMotV111TrainingCorpus } from "./audit-mot-v1-11-public-corpus.mjs";
+import {
+  prepareMotV111TrainingCorpus,
+  buildMotAssetSha256Index
+} from "./audit-mot-v1-11-public-corpus.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -165,6 +168,10 @@ const motAcquisition = await prepareMotV111TrainingCorpus({
   maxDocumentsPerLanguage: 512
 });
 const motReport = motAcquisition.report;
+// Build the verified asset index before checking any prepared row. The old
+// ordering consulted motMetadata.assetSha256 while it was still an empty
+// placeholder and therefore rejected every otherwise-valid MOT article.
+const motAssetSha256 = buildMotAssetSha256Index(motReport);
 const motPrivateRoot = resolve(process.env.DATA30_MOT_PRIVATE_ROOT ||
   join(process.env.RUNNER_TEMP || tmpdir(), "area2-wikisource-private", "mot-v1.11"));
 const motPreparedRelativePath = relative(motPrivateRoot, motAcquisition.preparedTrainingPath ?? "");
@@ -207,8 +214,8 @@ for (const item of motRows) {
       item.variant !== item.language ||
       !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
       typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
-      !motMetadata.assetSha256[item.sourceAsset] ||
-      item.sourceArchiveSha256 !== motMetadata.assetSha256[item.sourceAsset] ||
+      !motAssetSha256[item.sourceAsset] ||
+      item.sourceArchiveSha256 !== motAssetSha256[item.sourceAsset] ||
       item.textSha256 !== sha256(item.text) ||
       typeof item.attribution !== "string" || !item.attribution.includes("CC BY 4.0")) {
     throw new Error("Un artículo MOT no conserva licencia, procedencia HTTPS, hash o separación train-only.");
@@ -241,7 +248,7 @@ motMetadata = {
   validArticleDocuments: motReport.totals.validArticleDocuments,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
-  assetSha256: Object.fromEntries(motReport.assets.map(item => [item.asset, item.archiveSha256])),
+  assetSha256: motAssetSha256,
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };
@@ -569,6 +576,14 @@ const candidateConfigs = [
     candidateId: "expanded-external-feed-v0.5",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
+  },
+  {
+    // Keep the higher-data candidate, but reduce update magnitude to test
+    // whether its observed single-locale calibration regression (>0.25) is
+    // optimization instability rather than a data-volume ceiling.
+    candidateId: "expanded-external-feed-lower-lr-v0.6",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.02, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
   },
 ];
 const candidateResults = [];

@@ -47,6 +47,36 @@ export function sha256MotValue(value) {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
 
+/**
+ * Build a trusted asset-name -> SHA-256 index from the current audited run.
+ * Refuse missing, duplicated, substituted or size-mismatched archive receipts.
+ */
+export function buildMotAssetSha256Index(report) {
+  invariant(report && Array.isArray(report.assets) &&
+    report.assets.length === MOT_V111_ASSETS.length,
+    "el recibo MOT no contiene exactamente los nueve assets auditados.");
+  const byAsset = new Map();
+  for (const item of report.assets) {
+    invariant(item && typeof item.asset === "string" && !byAsset.has(item.asset),
+      "el recibo MOT contiene un asset ausente o duplicado.");
+    byAsset.set(item.asset, item);
+  }
+  const hashes = {};
+  for (const expected of MOT_V111_ASSETS) {
+    const item = byAsset.get(expected.asset);
+    invariant(item &&
+      item.archiveSha256 === expected.sha256 &&
+      item.compressedBytes === expected.sizeBytes &&
+      item.siteLanguageCode === expected.siteLanguageCode &&
+      item.baseLanguage === expected.baseLanguage &&
+      item.languageTag === expected.languageTag &&
+      item.license === "CC-BY-4.0",
+      "el recibo del asset MOT no coincide con el pin de integridad/licencia de " + expected.asset + ".");
+    hashes[expected.asset] = item.archiveSha256;
+  }
+  return hashes;
+}
+
 function invariant(value, message) {
   if (!value) throw new Error("MOT v1.11 audit: " + message);
 }

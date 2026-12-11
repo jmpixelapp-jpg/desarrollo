@@ -128,14 +128,20 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   const totalPositive = Object.fromEntries(TASKS.map(task => [
     task, pool.filter(document => typeof document.text === "string" && hasSignal(task, document.text)).length
   ])) as Record<NarrativeNeuralTask, number>;
+  const minimumTrainingPositive = Object.fromEntries(TASKS.map(task => {
+    const total = totalPositive[task];
+    return [task, total < 7 ? total : Math.min(8, Math.max(5, Math.ceil(total * 0.6)))];
+  })) as Record<NarrativeNeuralTask, number>;
   const targetPositive = Object.fromEntries(TASKS.map(task => {
     const total = totalPositive[task];
     if (total < 7) return [task, 0]; // Keep very sparse signals in training.
     const proportional = Math.round(total * totalCalibration / pool.length);
-    // Rare tasks with 7–11 positives get four calibration cases; all supported
-    // tasks retain at least five positive training works where the pool allows.
-    const calibrationTarget = Math.min(10, total - 5);
-    const minimumCalibrationSupport = Math.min(calibrationTarget, total >= 15 ? 10 : 4);
+    // Increase calibration support for sparse heads so thresholds are not
+    // chosen from only five to eight positives. External weak labels remain
+    // train-only; this quota uses only project-original development/validation
+    // documents and preserves the minimum positive training support above.
+    const calibrationTarget = Math.min(20, total - minimumTrainingPositive[task]);
+    const minimumCalibrationSupport = Math.min(calibrationTarget, 10);
     return [task, Math.min(calibrationTarget, Math.max(minimumCalibrationSupport, proportional))];
   })) as Record<NarrativeNeuralTask, number>;
   const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
@@ -161,7 +167,8 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
           // tasks with fewer than seven positives stay train-only; supported
           // tasks retain at least five positive training works.
           const wouldStarveTraining = TASKS.some(task => hasSignal(task, text) &&
-            (totalPositive[task] < 7 || totalPositive[task] - selectedPositive[task] - 1 < 5));
+            (totalPositive[task] < 7 ||
+              totalPositive[task] - selectedPositive[task] - 1 < minimumTrainingPositive[task]));
           if (wouldStarveTraining) continue;
           for (const task of TASKS) {
             const target = targetPositive[task];

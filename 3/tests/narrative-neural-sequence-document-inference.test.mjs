@@ -22,7 +22,9 @@ function model() {
     example(task+"-a",task,"class-a"), example(task+"-b",task,"class-b")
   ]);
   return NarrativeNeuralSequenceEngine.train(rows,{
-    allowSyntheticTestData:true, tokenSize:24, hiddenSize:12, maxTokens:8, epochs:2, seed:9031
+    allowSyntheticTestData:true, tokenSize:24, hiddenSize:12, maxTokens:8, epochs:2, seed:9031,
+    // Isolate the memory-carry contract from the separate hard-example optimizer.
+    hardExampleMiningStrength:0
   });
 }
 function snapshot(documentId, text, revision=0) {

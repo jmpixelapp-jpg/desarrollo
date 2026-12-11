@@ -20,7 +20,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.2.0" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -130,22 +130,55 @@ function words(text: string, locale: string): string[] {
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
-  for (const token of tokens) {
-    const add = (feature: string, weight: number) => {
-      const value = hash(seed.toString(36) + ":" + feature);
-      const index = value % size;
+  const add = (feature: string, weight: number) => {
+    const value = hash(seed.toString(36) + ":" + feature);
+    const index = value % size;
     output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
-    };
+  };
+  const negation = new Set([
+    "no","not","never","neither","without","non","ne","pas","jamais","nicht","nie",
+    "kein","keine","não","nunca","sem","sin","ningún","ninguna","нет","не","никогда",
+    "لا","لم","لن","بدون","नहीं","न","না","না","いいえ","ない","아니","않","不","没","無"
+  ]);
+  const negatedPositions = new Set<number>();
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]!;
     add("w:" + token, 1);
+    // Four coarse positional bands and ordered local n-grams preserve event
+    // word order; a bag-of-words vector cannot distinguish the two opposite
+    // event orders, a critical failure for temporal and causal relations.
+    const positionBand = Math.min(3, Math.floor(index * 4 / Math.max(1, tokens.length)));
+    add("p" + positionBand + ":w:" + token, 0.45);
+    if (index > 0) add("b:" + tokens[index - 1] + ">" + token, 0.5);
+    if (index > 1) add("s:" + tokens[index - 2] + ">" + token, 0.2);
+    if (negation.has(token)) {
+      add("neg:" + token, 0.8);
+      for (let distance = 1; distance <= 2; distance += 1) {
+        if (index - distance >= 0) negatedPositions.add(index - distance);
+        if (index + distance < tokens.length) negatedPositions.add(index + distance);
+      }
+    }
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {
-      for (let index = 0; index + width <= chars.length; index += 1) {
-        add("c:" + chars.slice(index, index + width).join(""), 0.25);
+      for (let offset = 0; offset + width <= chars.length; offset += 1) {
+        add("c:" + chars.slice(offset, offset + width).join(""), 0.25);
       }
     }
   }
+  for (const index of negatedPositions) add("negated-context:" + tokens[index], 0.3);
   const norm = Math.sqrt(output.reduce((sum, value) => sum + value * value, 0)) || 1;
   return output.map(value => value / norm);
+}
+
+export function encodeNarrativeNeuralRelationEventFeatures(
+  text: string, locale: string, size = 64, seed = 3042026
+): readonly number[] {
+  invariant(typeof text === "string" && text.trim().length > 0 &&
+    typeof locale === "string" && locale.trim().length > 0 &&
+    Number.isSafeInteger(size) && size >= 16 && size <= 512 &&
+    Number.isSafeInteger(seed),
+    "Texto, locale o dimensión de características de relación inválidos.");
+  return Object.freeze(encodeEvent(text, locale, size, seed));
 }
 function pairVector(
   source: string, target: string, locale: string, size: number, seed: number

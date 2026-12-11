@@ -1,4 +1,5 @@
 import test from "node:test";
+import { selectNarrativeNeuralRecallAwareThreshold } from "../dist/index.js";
 import assert from "node:assert/strict";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
@@ -60,6 +61,29 @@ test("undoes weighted-cross-entropy class-prior bias at inference", () => {
     ["signal-absent","signal-present"],[0,0],"memory",
     {"memory:signal-absent":1}
   ),/Peso de clase ausente/u);
+});
+
+test("uses weighted prevalence when rejecting an all-positive calibration threshold", () => {
+  const rows = [
+    { probability: 0.1, positive: true, weight: 90 },
+    ...Array.from({ length: 9 }, () => ({ probability: 0.9, positive: false, weight: 1 }))
+  ];
+  const threshold = selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.ok(threshold > 0.1);
+});
+
+test("threshold calibration favors positive evidence recovery while retaining balanced safeguards",()=>{
+  const rows=[
+    ...Array.from({length:8},()=>({probability:0.20,positive:true})),
+    ...Array.from({length:92},()=>({probability:0.19,positive:false}))
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.ok(threshold<=0.20);
+  const allNegative=selectNarrativeNeuralRecallAwareThreshold([
+    ...Array.from({length:8},()=>({probability:0.01,positive:true})),
+    ...Array.from({length:92},()=>({probability:0.99,positive:false}))
+  ]);
+  assert.ok(allNegative>0.01);
 });
 
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
@@ -540,9 +564,17 @@ test("keeps the current narrative span intact and fills the remaining window wit
   assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
 });
 
-test("uses document-wide sampling only when the current narrative span exceeds the window",()=>{
+test("retains recent prior-chapter context when the current narrative span exceeds the window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);
+  assert.equal(sampled.length,8);
+  assert.deepEqual(sampled.slice(0,2),["old","context"]);
+  assert.deepEqual(sampled.slice(2),["target0","target40","target80","target119","target159","target199"]);
+});
+
+test("uses the complete current span when no prior chapter context exists",()=>{
+  const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
+  const sampled=sampleNarrativeContextTokens("",current,8);
   assert.equal(sampled.length,8);
   assert.equal(sampled[0],"target0");
   assert.equal(sampled.at(-1),"target199");
@@ -705,4 +737,22 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   const calibrated=model.calibrateDecisionThresholds(calibration,reference);
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+});
+
+test("applies deterministic online hard-example mining using prior-corrected confidence",()=>{
+  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:90210};
+  const disabled=NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:0}).exportArtifact();
+  const mined=NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:2}).exportArtifact();
+  const repeated=NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:2}).exportArtifact();
+  assert.equal(disabled.training.hardExampleMiningStrength,0);
+  assert.equal(disabled.training.meanHardExampleWeight,1);
+  assert.equal(mined.training.hardExampleMiningStrength,2);
+  assert.ok(mined.training.meanHardExampleWeight>1);
+  assert.ok(mined.training.meanHardExampleWeight<=3);
+  assert.ok(mined.training.hardExampleUpweightRate>=0&&mined.training.hardExampleUpweightRate<=1);
+  assert.deepEqual(mined,repeated,"same seed and inputs must produce identical weights and reports");
+  assert.notDeepEqual(mined.inputWeights,disabled.inputWeights,
+    "hard-example weighting must change the learned parameters, not only the report");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...base,hardExampleMiningStrength:4.1}),
+    /hardExampleMiningStrength/u);
 });

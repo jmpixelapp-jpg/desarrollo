@@ -68,6 +68,18 @@ test("uses balanced accuracy, macro-F1, macro accuracy and micro accuracy as det
   assert.ok(compareNarrativeNeuralCalibrationScores(microHigher, highBalanced) > 0);
 });
 
+test("does not let positive F2 override balanced discrimination when precision collapses", () => {
+  const precisionBalanced = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.8), 0.8, Array(8).fill(0.8), Array(8).fill(0.8)
+  ));
+  const recallFocused = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.55), 0.75, Array(8).fill(1), Array(8).fill(0.55)
+  ));
+  assert.ok(precisionBalanced.macroTaskBalancedF1 > recallFocused.macroTaskBalancedF1);
+  assert.ok(recallFocused.macroTaskPositiveF2 > precisionBalanced.macroTaskPositiveF2);
+  assert.ok(compareNarrativeNeuralCalibrationScores(recallFocused, precisionBalanced) < 0);
+});
+
 test("uses the harmonic mean so a small balanced-accuracy gain cannot hide a large macro-F1 loss", () => {
   const higherRecallCollapsed = scoreNarrativeNeuralCalibration(metrics(
     Array(8).fill(0.85), 0.85, Array(8).fill(0.56), Array(8).fill(0.35)
@@ -91,6 +103,24 @@ test("prioritizes positive-class F2 and recall over raw accuracy when selecting 
   assert.ok(positiveRecovery.macroTaskPositiveF2 > highAccuracyCollapsed.macroTaskPositiveF2);
   assert.ok(positiveRecovery.macroTaskBalancedF1 > highAccuracyCollapsed.macroTaskBalancedF1);
   assert.ok(compareNarrativeNeuralCalibrationScores(positiveRecovery, highAccuracyCollapsed) > 0);
+});
+
+test("balances rare-head positive recovery against calibration discrimination", () => {
+  const balancedCheckpoint = {
+    ...scoreNarrativeNeuralCalibration(metrics(
+      Array(8).fill(0.7), 0.7, Array(8).fill(0.578415), Array(8).fill(0.55862)
+    )),
+    macroTaskPositiveRecall: 0.383875
+  };
+  const recallCheckpoint = {
+    ...scoreNarrativeNeuralCalibration(metrics(
+      Array(8).fill(0.7), 0.7, Array(8).fill(0.5655), Array(8).fill(0.525)
+    )),
+    macroTaskPositiveRecall: 0.4551
+  };
+  assert.ok(balancedCheckpoint.macroTaskBalancedF1 > recallCheckpoint.macroTaskBalancedF1);
+  assert.ok(recallCheckpoint.macroTaskPositiveRecall > balancedCheckpoint.macroTaskPositiveRecall);
+  assert.ok(compareNarrativeNeuralCalibrationScores(recallCheckpoint, balancedCheckpoint) > 0);
 });
 
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {

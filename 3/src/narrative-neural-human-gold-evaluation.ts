@@ -227,6 +227,12 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     locale.submittedRecords += 1;
     locale.submittedTasks.add(record.example.task);
     localeCoverage.set(goldLocaleKey, locale);
+    // Submitted coverage is independent of whether evidence is later accepted:
+    // ambiguous, unresolved and adjudication-pending records still count as
+    // submitted, but must not count as accepted coverage.
+    const submittedTasks = submittedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
+    submittedTasks.add(record.example.task);
+    submittedTasksByDocument.set(record.documentId, submittedTasks);
     // A complete narrative must be allowed to contribute multiple task/span
     // records. Example identity, not document identity, is the duplicate key.
     invariant(!exampleIds.has(record.example.id), "Ejemplo gold duplicado.");
@@ -281,10 +287,6 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const modelLabels = trainedLabels[record.example.task]?.labels ?? [];
     invariant(modelLabels.includes(left.label) && modelLabels.includes(right.label),
       "El gold contiene una clase que no existe en la cabeza entrenada de la tarea.");
-    const submittedTasks = submittedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
-    submittedTasks.add(record.example.task);
-    submittedTasksByDocument.set(record.documentId, submittedTasks);
-
     const taskRecords = agreementInputs.get(record.example.task) ?? [];
     taskRecords.push(record);
     agreementInputs.set(record.example.task, taskRecords);

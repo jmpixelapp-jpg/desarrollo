@@ -6,6 +6,7 @@ import {
   validateSafeMotTarMember,
   validateMotTarListing,
   validateMotArticleMetadata,
+  deduplicateMotTrainingDocuments,
   sha256,
   summarizeMotParagraphs,
   extractMotTrainingText
@@ -134,4 +135,25 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
 test("MOT SHA-256 helper matches a known UTF-8 vector", () => {
   assert.equal(sha256("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
   assert.throws(() => sha256(null), /cadena UTF-8/u);
+});
+
+test("MOT exact duplicates are removed deterministically across locales while underrepresented locales win", () => {
+  const make = (language, variant, documentId, text) => ({
+    language, variant, documentId, text, textSha256:sha256(text),
+    sourceId:"multilingual-open-text-mot", datasetVersion:"v1.11",
+    license:"CC-BY-4.0", split:"train", sourceUrl:"https://example.org/" + documentId
+  });
+  const input = [
+    make("bn","bn","bn-1","the same syndicated article"),
+    make("bn","bn","bn-2","unique bengali article text"),
+    make("el","el","el-1","the same syndicated article"),
+    make("el","el","el-2","unique greek article text"),
+    make("el","el","el-3","another unique greek article")
+  ];
+  const result = deduplicateMotTrainingDocuments(input);
+  assert.equal(result.duplicatesRejected, 1);
+  assert.equal(result.documents.length, 4);
+  assert.equal(result.documents.some(item => item.documentId === "bn-1"), false);
+  assert.equal(result.documents.some(item => item.documentId === "el-1"), true);
+  assert.deepEqual(result, deduplicateMotTrainingDocuments(input));
 });

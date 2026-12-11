@@ -9,7 +9,8 @@ import {
   trainNeuralSubwordTransformer,
   evaluateNeuralSubwordTransformer,
   evaluateNeuralSubwordTransformerGroups,
-  generateNeuralSubwordTransformerText
+  generateNeuralSubwordTransformerText,
+  assertSubwordExternalSourcesUsed
 } from "../scripts/neural-subword-language-model.mjs";
 
 test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-out text", () => {
@@ -188,4 +189,42 @@ test("DATA-30 reports exact UTF-8 target bytes for BPE and Transformer, includin
     (mlpMetrics.crossEntropy * mlpMetrics.samples / Math.LN2 / expectedBytes)) < 1e-12);
   assert.ok(Math.abs(transformerMetrics.bitsPerByte -
     (transformerMetrics.crossEntropy * transformerMetrics.samples / Math.LN2 / expectedBytes)) < 1e-12);
+});
+
+
+test("DATA-30 external source gate requires every admitted dataset to contribute training samples", () => {
+  const result = assertSubwordExternalSourcesUsed(
+    ["tatoeba-cc0", "wikimedia-wikisource", "tatoeba-cc0"],
+    {
+      "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS": 100,
+      "tatoeba-cc0": 23,
+      "wikimedia-wikisource": 41
+    }
+  );
+  assert.deepEqual(result, {
+    admittedExternalSourceIds: ["tatoeba-cc0", "wikimedia-wikisource"],
+    externalSamplesBySource: {
+      "tatoeba-cc0": 23,
+      "wikimedia-wikisource": 41
+    },
+    allAdmittedExternalSourcesUsed: true
+  });
+});
+
+test("DATA-30 external source gate blocks an admitted corpus with zero gradient samples", () => {
+  assert.throws(() => assertSubwordExternalSourcesUsed(
+    ["tatoeba-cc0", "wikimedia-wikisource"],
+    { "tatoeba-cc0": 23, "wikimedia-wikisource": 0 }
+  ), /wikimedia-wikisource/u);
+  assert.throws(() => assertSubwordExternalSourcesUsed(
+    ["tatoeba-cc0"],
+    { "tatoeba-cc0": -1 }
+  ), /entero no negativo/u);
+});
+
+test("DATA-30 external source gate treats an explicit original-only smoke as an empty valid set", () => {
+  assert.deepEqual(
+    assertSubwordExternalSourcesUsed([], { "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS": 500 }),
+    { admittedExternalSourceIds: [], externalSamplesBySource: {}, allAdmittedExternalSourcesUsed: true }
+  );
 });

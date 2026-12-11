@@ -220,6 +220,10 @@ jobs:
       - name: Build the rights-reviewed COMPRENSIÓN-30 weak-label package outside the repository
         id: external_package
         if: ${{ steps.sequence_manifest.outcome == 'success' }}
+        env:
+          # Lower the external weak-label contribution after the 24-example cap
+          # degraded calibration; this candidate limits domain-shift exposure.
+          COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK: "8"
         run: |
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$COMPRENSION30_AREA2_RAW" \
@@ -232,8 +236,8 @@ jobs:
           if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 41 || report.works !== 33 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" ||
-              report.sampling?.capPerWorkTask !== 24 || report.sampling?.maxAbsentPerPresent !== 3 ||
-              report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 24 ||
+              report.sampling?.capPerWorkTask !== 8 || report.sampling?.maxAbsentPerPresent !== 3 ||
+              report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 8 ||
               !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
             throw new Error("External package sampling/compute budget or contact-redaction accounting is invalid");
           }

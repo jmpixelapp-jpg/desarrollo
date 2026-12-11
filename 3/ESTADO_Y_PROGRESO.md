@@ -1,3 +1,30 @@
+## 2026-12-11 — baseline reproducible tras la corrección de contexto; candidato aún no validado
+
+- CI Área 3: workflow 48784275212 (#8464) SUCCESS; TypeScript, build y 3.064/3.064 pruebas aprobadas, incluidas las cuatro regresiones nuevas y la expectativa heredada corregida.
+- Entrenamiento real DATA-77: workflow 48784275288 (#2281), SHA 266456992edf3e94de9b5020ccec3504f2883f40, SUCCESS. RNN v0.5.0; 1.940 documentos, 3.686 ejemplos train (3.656 originales + 30 ventanas), 1.496 calibration, 10.368 test; 30 idiomas/97 tags. Informe agregado artifact 16522855017 (SHA-256 del ZIP: e2308f910a4dc088e456537377f3ec01da8456ef07271162ec29d718d8425c66). El checkpoint privado se eliminó al finalizar.
+- Importante: este run DATA-77-only tuvo externalExamples=0 y no aporta ejemplos con continuidad entre capítulos. Es un baseline reproducible y confirma que el entrenador corre; **no valida el efecto de la corrección de contexto**.
+- Weak-label test por tarea (P/R/F1/F2; FP/FN): character 62,5/8,8/15,4/10,6 (3/52); memory 0/0/0/0 (0/73); event 11,6/41,8/18,2/27,5 (426/78); dialogue 13,0/45,2/20,1/30,2 (504/91); reference 45,2/60,7/51,8/56,8 (355/190); temporal 16,2/56,8/25,2/37,8 (627/92); causal 9,5/6,7/7,8/7,1 (67/98); coherence 13,4/41,8/20,3/29,4 (382/82). Los falsos positivos siguen siendo muy altos en event, dialogue, temporal y coherence; memory no recupera ningún positivo; causal es muy débil.
+- Los resultados son concordancia con etiquetas débiles, no gold humano. El informe conserva goldEvaluation=false y productionEligible=false. La cobertura 30/97 no equivale a rendimiento por variante.
+- Se añadió pull_request al workflow de entrenamiento externo para poder ejecutar el mismo gate de derechos y el entrenamiento train-only antes de integrar. Run externo #482 (48784275196) pendiente; deberá aportar continuidad y comparar sobre el mismo test DATA-77 antes de atribuir efecto al cambio.
+- Integración Área 2–3 (#13577) y contrato transversal (#18712) siguen en ejecución/cola; no se integra el PR hasta resolver los checks.
+
+## 2026-12-11 — regresión heredada alineada con el contrato de memoria
+
+- La primera CI de la rama confirmó type-check PASS, pero la suite detectó una prueba antigua que exigía descartar el contexto previo cuando el capítulo actual excedía la ventana. Esa expectativa codificaba exactamente el defecto corregido.
+- Se actualizó esa prueba para exigir el nuevo comportamiento: preservar el historial disponible y muestrear el capítulo actual dentro del mismo presupuesto.
+- El workflow neuronal detuvo correctamente el entrenamiento al fallar la suite; no se entrenó ningún checkpoint en ese run.
+- Commit de alineación de prueba: 8b9860e197b1094cbdcfeb4af3faa287b0e1c922. Reejecución CI pendiente.
+
+## 2026-12-11 — corrección experimental de pérdida de contexto previo en ventanas largas
+
+- Diagnóstico de código: sampleNarrativeContextTokens descartaba por completo los capítulos anteriores cuando el capítulo actual llenaba o superaba la ventana de entrenamiento. En esos ejemplos, los grupos de continuidad estaban contabilizados pero la secuencia neuronal no recibía el contexto histórico.
+- Corrección en src/narrative-neural-sequence-engine.ts: reservar hasta un tercio de la ventana para el tramo histórico más reciente y muestrear el capítulo actual con el presupuesto restante; reasignar al historial el espacio no usado por capítulos cortos.
+- Nueva regresión tests/narrative-neural-context-preservation.test.mjs: capítulo actual largo, ausencia de historial, reasignación de presupuesto y ventana mínima.
+- Es un cambio funcional justificado que repara una ruta de aprendizaje de memoria entre capítulos. CI y reentrenamiento comparativo aún pendientes; no se declara mejora neuronal medida.
+- Baseline de entrenamiento verificable más reciente inspeccionado: run 48248767687, commit 886fe180bacf03f2de078045fe63187a84294bb9; entrenó DATA-77 sin ejemplos externos (externalExamples=0), publicó informe agregado y eliminó el checkpoint privado al terminar. No se reutiliza ese run como evidencia del cambio actual.
+- Documento experimental: docs/EXPERIMENTO_PRESERVACION_CONTEXTO_ENTRE_CAPITULOS_2026-12-11.md.
+- Rama de trabajo: comprehension-30/context-memory-preservation-20261211.
+
 ## 2026-12-08 — primera ejecución RNN con corpus externo autorizado
 
 - El run `48072353859` validó y adquirió en staging privado 29 páginas de Wikisource, 27 obras y 27 idiomas. Las obras subyacentes se verificaron como PD/CC0 en Brasil; las transcripciones son CC BY-SA 3.0/4.0, con atribución y share-alike registrados. La revisión es de evidencia asistida por IA, no una certificación legal o gold humana.

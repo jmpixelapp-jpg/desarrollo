@@ -23,6 +23,19 @@ on:
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/**"
       - ".github/workflows/comprension30-external-narrative-training.yml"
+  # Run the same rights gate and real train-only RNN experiment on relevant PRs
+  # so model changes are measured before merge, not only after reaching main.
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/tests/**"
+      - ".github/workflows/comprension30-external-narrative-training.yml"
   workflow_dispatch:
 
 permissions:

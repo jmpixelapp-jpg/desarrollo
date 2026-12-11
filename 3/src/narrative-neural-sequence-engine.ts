@@ -293,10 +293,33 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
-  const availablePrior = maxTokens - current.length;
-  return Object.freeze([...prior.slice(-availablePrior), ...current]);
+  if (prior.length === 0) {
+    return Object.freeze(current.length <= maxTokens
+      ? current
+      : tokenize(currentText, maxTokens, locale));
+  }
+
+  // Reserve up to one third of the window for the most recent prior context.
+  // Previously, prior chapters were discarded whenever the current chapter
+  // alone filled the window, silently removing continuity from long examples.
+  const priorBudget = Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 3)));
+  const currentBudget = maxTokens - priorBudget;
+  let selectedCurrent: string[];
+  if (current.length <= currentBudget) {
+    selectedCurrent = current;
+  } else if (currentBudget === 1) {
+    selectedCurrent = [current[current.length - 1]!];
+  } else {
+    selectedCurrent = [];
+    for (let index = 0; index < currentBudget; index += 1) {
+      const sourceIndex = Math.round(index * (current.length - 1) / (currentBudget - 1));
+      selectedCurrent.push(current[sourceIndex]!);
+    }
+  }
+  // If the current chapter is short, let its unused budget carry more history.
+  const remainingPriorBudget = maxTokens - selectedCurrent.length;
+  return Object.freeze([...prior.slice(-remainingPriorBudget), ...selectedCurrent]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);

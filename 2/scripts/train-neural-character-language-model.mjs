@@ -759,16 +759,14 @@ const report = {
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
-    ...externalDocuments.map(item => item.sourceId),
-    "multilingual-open-text-mot",
-    "ai4bharat-indiccorp-v2-5k"
+    ...externalDocuments.map(item => item.sourceId)
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
-    ...externalDocuments.map(item => item.sourceId),
-    "multilingual-open-text-mot",
-    "ai4bharat-indiccorp-v2-5k"
+    ...externalDocuments.map(item => item.sourceId)
   ]).size,
+  languageModelSources: [...new Set(trainingDocuments.map(item => item.sourceId))].sort(),
+  languageModelSourceCount: new Set(trainingDocuments.map(item => item.sourceId)).size,
   motDatasetVersion: motMetadata.datasetVersion,
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,

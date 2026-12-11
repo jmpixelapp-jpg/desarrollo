@@ -49,6 +49,25 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
 
+test("uses locale-aware case folding for Turkish dotted and dotless I",()=>{
+  const turkishTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("tr-"+task+"-a",task,"class-a"),language:"tr",variant:"tr-TR"},
+    {...example("tr-"+task+"-b",task,"class-b"),language:"tr",variant:"tr-TR"}
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train(turkishTrain,{allowSyntheticTestData:true,
+    tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:441});
+  const dotted=model.advanceMemory("I","tr","tr-TR");
+  const dotless=model.advanceMemory("ı","tr","tr-TR");
+  assert.deepEqual(dotted.hiddenState,dotless.hiddenState,
+    "Turkish uppercase I must normalize to dotless ı under tr-TR");
+  assert.notDeepEqual(model.advanceMemory("I","tr","tr-TR").hiddenState,
+    model.advanceMemory("i","tr","tr-TR").hiddenState,
+    "Turkish uppercase I must not collapse to dotted lowercase i");
+  assert.deepEqual(model.advanceMemory("İ","tr","tr-TR").hiddenState,
+    model.advanceMemory("i","tr","tr-TR").hiddenState,
+    "Turkish uppercase dotted İ must normalize to dotted lowercase i");
+});
+
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(
     ["signal-absent","signal-present"],[0,0],"memory",
@@ -86,6 +105,10 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
+  assert.deepEqual(
+    model.predict("event","La reina abrió la puerta y salió.",0),
+    model.predictForDocument("event","La reina abrió la puerta y salió.","es","es-ES",0)
+  );
 });
 test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
   const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
@@ -290,12 +313,17 @@ test("routes external English specialist and project multilingual model by exact
   ]);
   const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES"},
-    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES"}
+    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES"},
+    {...example("project-pt-"+task+"-a",task,"class-a"),language:"pt",variant:"pt-BR"},
+    {...example("project-pt-"+task+"-b",task,"class-b"),language:"pt",variant:"pt-BR"}
   ])];
   const external=NarrativeNeuralSequenceEngine.train(externalExamples,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:53});
   const project=NarrativeNeuralSequenceEngine.train(projectExamples,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"en","en"),external);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-ES"),project);
+  assert.equal(project.predict("event","La reina abrió la puerta.",0).abstained,true,
+    "La API sin idioma/variante debe abstenerse si el checkpoint cubre varias variantes.");
+  assert.equal(project.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-MX"),undefined);
 });
 
@@ -540,13 +568,35 @@ test("keeps the current narrative span intact and fills the remaining window wit
   assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
 });
 
-test("uses document-wide sampling only when the current narrative span exceeds the window",()=>{
+test("keeps every current-span token when it exactly fits the window",()=>{
+  const current=Array.from({length:8},(_,index)=>"current"+index).join(" ");
+  assert.deepEqual(sampleNarrativeContextTokens("older history",current,8),
+    Array.from({length:8},(_,index)=>"current"+index));
+});
+
+test("preserves recent prior narrative context when the current span exceeds the token window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);
   assert.equal(sampled.length,8);
+  assert.deepEqual(sampled.slice(0,2),["old","context"]);
+  assert.equal(sampled[2],"target0");
+  assert.equal(sampled.at(-1),"target199");
+  assert.ok(sampled.slice(2).every(token=>token.startsWith("target")));
+});
+
+test("uses the entire window for the current span when no prior narrative context exists",()=>{
+  const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
+  const sampled=sampleNarrativeContextTokens("",current,8);
+  assert.equal(sampled.length,8);
   assert.equal(sampled[0],"target0");
   assert.equal(sampled.at(-1),"target199");
-  assert.ok(sampled.every(token=>token.startsWith("target")));
+});
+
+test("reserves at least one history token at the minimum supported context window",()=>{
+  const sampled=sampleNarrativeContextTokens("earlier memory","current ".repeat(20),2);
+  assert.equal(sampled.length,2);
+  assert.equal(sampled[0],"memory");
+  assert.equal(sampled[1],"current");
 });
 
 test("rejects empty current spans and invalid context windows",()=>{
@@ -705,4 +755,29 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   const calibrated=model.calibrateDecisionThresholds(calibration,reference);
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+});
+
+
+test("clips the joint output-and-BPTT gradient and validates its norm cap",()=>{
+  const configured=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:8801,
+    gradientClipNorm:0.75
+  });
+  const artifact=configured.exportArtifact();
+  assert.equal(artifact.version,"0.5.4");
+  assert.equal(artifact.training.gradientClipNorm,0.75);
+  for(const matrix of [artifact.inputWeights,artifact.recurrentWeights,
+    ...Object.values(artifact.heads).map(head=>head.weights)]){
+    for(const row of matrix) for(const value of row) assert.ok(Number.isFinite(value));
+  }
+  const defaults=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8802
+  });
+  assert.equal(defaults.exportArtifact().training.gradientClipNorm,5);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,gradientClipNorm:0
+  }),/gradientClipNorm/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,gradientClipNorm:101
+  }),/gradientClipNorm/u);
 });

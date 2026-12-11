@@ -135,6 +135,9 @@ test("trains and evaluates the recurrent model from a rights-verified external p
   assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 64);
   assert.equal(result.report.calibration.examples, 32);
   assert.equal(result.report.evaluation.examples, 32);
+  assert.equal(result.report.decisionThresholdCalibration.applied, false);
+  assert.match(result.report.decisionThresholdCalibration.limitation, /signal-present/u);
+  assert.equal(result.report.preThresholdCalibration.examples, 32);
   assert.equal(result.report.privacy.rawTextWritten, false);
   assert.doesNotMatch(JSON.stringify(result.report), /Fixture externo no publicable/u);
 });
@@ -231,4 +234,27 @@ test("requires each training class to span multiple works and every evaluation s
     row.provenance.split==="test"&&row.task==="causal"&&row.label==="class-b"
   ));
   assert.throws(()=>trainNarrativeSequenceFromExternalPackage(missingHoldoutClass),/no cubre exactamente las clases de causal/u);
+});
+
+
+test("fits positive/negative decision thresholds on calibration only before independent evaluation",()=>{
+  const signalRows=packageRows.map(row=>({
+    ...row,label:row.label==="class-a"?"signal-absent":"signal-present"
+  }));
+  const result=trainNarrativeSequenceFromExternalPackage(signalRows,{
+    tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301210
+  });
+  const calibration=result.report.decisionThresholdCalibration;
+  assert.equal(calibration.applied,true);
+  assert.equal(calibration.split,"calibration-only");
+  assert.equal(calibration.metricsAreInSample,true);
+  assert.equal(Object.keys(calibration.thresholds).length,8);
+  for(const threshold of Object.values(calibration.thresholds)){
+    assert.ok(Number.isFinite(threshold)&&threshold>=0&&threshold<=1);
+  }
+  assert.equal(result.report.preThresholdCalibration.examples,32);
+  assert.equal(result.report.calibration.examples,32);
+  assert.equal(result.report.evaluation.examples,32);
+  assert.equal(result.model.exportArtifact().decisionThresholds.causal,
+    calibration.thresholds.causal);
 });

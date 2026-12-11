@@ -20,7 +20,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.4" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -31,20 +31,25 @@ export interface NarrativeNeuralRelationModelConfig {
   readonly learningRate?: number;
   readonly seed?: number;
   readonly maximumClassWeight?: number;
+  readonly earlyStoppingPatience?: number;
 }
 export interface NarrativeNeuralRelationClassMetrics {
   readonly support: number;
   readonly predicted: number;
   readonly truePositive: number;
+  readonly falsePositive: number;
+  readonly falseNegative: number;
   readonly precision: number;
   readonly recall: number;
   readonly f1: number;
+  readonly f2: number;
 }
 export interface NarrativeNeuralRelationTaskMetrics {
   readonly examples: number;
   readonly correct: number;
   readonly accuracy: number;
   readonly macroF1: number;
+  readonly macroF2: number;
   readonly byLabel: Readonly<Record<string, NarrativeNeuralRelationClassMetrics>>;
 }
 export interface NarrativeNeuralRelationPrediction {
@@ -121,21 +126,28 @@ function words(text: string, locale: string): string[] {
       segmenter = new Intl.Segmenter(locale, { granularity: "word" });
       segmenters.set(locale, segmenter);
     }
-    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
+    // Locale-aware case folding is required for Turkish/Azeri dotted and
+    // dotless I; language-neutral "und" collapses distinct letters and
+    // silently corrupts event-pair features for those variants.
+    const normalized = text.normalize("NFKC").toLocaleLowerCase(locale);
+    return Array.from(segmenter.segment(normalized),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
-function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
+export function encodeNarrativeRelationEventFeatures(
+  text: string, locale: string, size: number, seed: number
+): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
-  for (const token of tokens) {
-    const add = (feature: string, weight: number) => {
-      const value = hash(seed.toString(36) + ":" + feature);
-      const index = value % size;
+  const add = (feature: string, weight: number) => {
+    const value = hash(seed.toString(36) + ":" + feature);
+    const index = value % size;
     output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
-    };
+  };
+  for (const token of tokens) {
     add("w:" + token, 1);
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {
@@ -144,14 +156,28 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
       }
     }
   }
+  // Directional local n-grams preserve predicate/argument order.
+  for (let index = 0; index + 1 < tokens.length; index += 1) {
+    add("b:" + tokens[index] + "\u241f" + tokens[index + 1], 0.75);
+  }
+  for (let index = 0; index + 2 < tokens.length; index += 1) {
+    add("t:" + tokens[index] + "\u241f" + tokens[index + 1] +
+      "\u241f" + tokens[index + 2], 0.4);
+  }
+  // Four coarse position buckets retain relative evidence location.
+  const denominator = Math.max(1, tokens.length);
+  for (let index = 0; index < tokens.length; index += 1) {
+    const bucket = Math.min(3, Math.floor(index * 4 / denominator));
+    add("p" + bucket + ":" + tokens[index], 0.3);
+  }
   const norm = Math.sqrt(output.reduce((sum, value) => sum + value * value, 0)) || 1;
   return output.map(value => value / norm);
 }
 function pairVector(
   source: string, target: string, locale: string, size: number, seed: number
 ): number[] {
-  const left = encodeEvent(source, locale, size, seed);
-  const right = encodeEvent(target, locale, size, seed);
+  const left = encodeNarrativeRelationEventFeatures(source, locale, size, seed);
+  const right = encodeNarrativeRelationEventFeatures(target, locale, size, seed);
   return [...left, ...right, ...right.map((value, index) => value - left[index]!),
     ...left.map((value, index) => value * right[index]!)];
 }
@@ -226,17 +252,21 @@ function taskMetrics(rows: readonly { expected: string; predicted: string }[]): 
     const support = rows.filter(row => row.expected === label).length;
     const predicted = rows.filter(row => row.predicted === label).length;
     const truePositive = rows.filter(row => row.expected === label && row.predicted === label).length;
+    const falsePositive = predicted - truePositive;
+    const falseNegative = support - truePositive;
     const precision = predicted ? truePositive / predicted : 0;
     const recall = support ? truePositive / support : 0;
+    const f1 = precision + recall ? 2 * precision * recall / (precision + recall) : 0;
+    const f2 = 4 * precision + recall ? 5 * precision * recall / (4 * precision + recall) : 0;
     byLabel[label] = Object.freeze({
-      support, predicted, truePositive, precision, recall,
-      f1: precision + recall ? 2 * precision * recall / (precision + recall) : 0
+      support, predicted, truePositive, falsePositive, falseNegative, precision, recall, f1, f2
     });
   }
   const correct = rows.filter(row => row.expected === row.predicted).length;
   return Object.freeze({
     examples: rows.length, correct, accuracy: rows.length ? correct / rows.length : 0,
     macroF1: labels.length ? labels.reduce((sum, label) => sum + byLabel[label]!.f1, 0) / labels.length : 0,
+    macroF2: labels.length ? labels.reduce((sum, label) => sum + byLabel[label]!.f2, 0) / labels.length : 0,
     byLabel: Object.freeze(byLabel)
   });
 }
@@ -247,16 +277,33 @@ export class NarrativeNeuralRelationPairEngine {
 
   static train(
     input: readonly PairInputWithRights[],
-    config: NarrativeNeuralRelationModelConfig = {}
+    config: NarrativeNeuralRelationModelConfig = {},
+    calibration: readonly PairInputWithRights[] = []
   ): NarrativeNeuralRelationPairEngine {
     validatePairs(input, "training");
+    if (calibration.length > 0) {
+      validatePairs(calibration, "calibration");
+      const trainingWorks = new Set(input.map(pair => workHash(pair.provenance.workId)));
+      invariant(calibration.every(pair => !trainingWorks.has(workHash(pair.provenance.workId))),
+        "Fuga de obra: calibración y entrenamiento deben contener obras independientes.");
+      invariant(calibration.every(pair => input.some(training => training.task === pair.task)),
+        "Calibración contiene una tarea ausente del entrenamiento.");
+      for (const task of NARRATIVE_NEURAL_RELATION_TASKS) {
+        const trainLabels = [...new Set(input.filter(pair => pair.task === task).map(pair => pair.relationLabel))].sort();
+        const calibrationLabels = [...new Set(calibration.filter(pair => pair.task === task).map(pair => pair.relationLabel))].sort();
+        if (calibrationLabels.length > 0) invariant(JSON.stringify(calibrationLabels) === JSON.stringify(trainLabels),
+          "Calibración debe cubrir las mismas clases que entrenamiento en " + task + ".");
+      }
+    }
     const featureSize = config.featureSize ?? 64;
     const hiddenSize = config.hiddenSize ?? 48;
     const epochs = config.epochs ?? 24;
     const learningRate = config.learningRate ?? 0.025;
     const seed = config.seed ?? 3042026;
     const maximumClassWeight = config.maximumClassWeight ?? 4;
-    invariant(Number.isSafeInteger(featureSize) && featureSize >= 16 && featureSize <= 512 &&
+    const earlyStoppingPatience = config.earlyStoppingPatience ?? 5;
+    invariant(Number.isSafeInteger(earlyStoppingPatience) && earlyStoppingPatience >= 1 &&
+      earlyStoppingPatience <= 50 && Number.isSafeInteger(featureSize) && featureSize >= 16 && featureSize <= 512 &&
       Number.isSafeInteger(hiddenSize) && hiddenSize >= 8 && hiddenSize <= 256 &&
       Number.isSafeInteger(epochs) && epochs >= 1 && epochs <= 500 &&
       Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 1 &&
@@ -290,6 +337,13 @@ export class NarrativeNeuralRelationPairEngine {
       features: pairVector(pair.sourceEventText, pair.targetEventText,
         pairLocale(pair.language, pair.variant), featureSize, seed)
     }));
+    let selectedEpochs = epochs;
+    let bestCalibrationScore = Number.NEGATIVE_INFINITY;
+    let bestCalibrationMacroF1 = Number.NEGATIVE_INFINITY;
+    let epochsWithoutImprovement = 0;
+    let bestWeights: number[][] | undefined;
+    let bestBias: number[] | undefined;
+    let bestHeads: Record<string, { weights: number[][]; bias: number[] }> | undefined;
     for (let epoch = 0; epoch < epochs; epoch += 1) {
       const order = Array.from({ length: prepared.length }, (_, index) => index);
       for (let index = order.length - 1; index > 0; index -= 1) {
@@ -323,6 +377,46 @@ export class NarrativeNeuralRelationPairEngine {
           inputBias[column] = inputBias[column]! - learningRate * delta;
         }
       }
+      if (calibration.length > 0) {
+        const validationRows: Record<string, { expected: string; predicted: string }[]> = {};
+        for (const pair of calibration) {
+          const features = pairVector(pair.sourceEventText, pair.targetEventText,
+            pairLocale(pair.language, pair.variant), featureSize, seed);
+          const hidden = forward(features, inputWeights, inputBias);
+          const head = heads[pair.task]!;
+          const logits = head.weights.map((values, index) =>
+            values.reduce((sum, value, column) => sum + value * hidden[column]!, head.bias[index]!));
+          const probabilities = softmax(logits);
+          const predicted = head.labels[probabilities.indexOf(Math.max(...probabilities))]!;
+          (validationRows[pair.task] ??= []).push({ expected: pair.relationLabel, predicted });
+        }
+        const validationMetrics = Object.values(validationRows).map(taskMetrics);
+        const score = validationMetrics.reduce((sum, value) => sum + value.macroF2, 0) /
+          Math.max(1, validationMetrics.length);
+        const macroF1 = validationMetrics.reduce((sum, value) => sum + value.macroF1, 0) /
+          Math.max(1, validationMetrics.length);
+        if (score > bestCalibrationScore || (score === bestCalibrationScore && macroF1 > bestCalibrationMacroF1)) {
+          bestCalibrationScore = score;
+          bestCalibrationMacroF1 = macroF1;
+          selectedEpochs = epoch + 1;
+          epochsWithoutImprovement = 0;
+          bestWeights = inputWeights.map(row => [...row]);
+          bestBias = [...inputBias];
+          bestHeads = Object.fromEntries(Object.entries(heads).map(([task, head]) => [task, {
+            weights: head.weights.map(row => [...row]), bias: [...head.bias]
+          }]));
+        } else {
+          epochsWithoutImprovement += 1;
+          if (epochsWithoutImprovement >= earlyStoppingPatience) break;
+        }
+      }
+    }
+    if (bestWeights && bestBias && bestHeads) {
+      for (let row = 0; row < inputWeights.length; row += 1) inputWeights[row] = bestWeights[row]!;
+      for (let index = 0; index < inputBias.length; index += 1) inputBias[index] = bestBias[index]!;
+      for (const [task, best] of Object.entries(bestHeads)) {
+        heads[task] = { ...heads[task]!, weights: best.weights, bias: best.bias };
+      }
     }
     const languageVariants = [...new Set(input.map(pair => pair.language + "/" + pair.variant))].sort();
     const artifact: NarrativeNeuralRelationArtifact = {
@@ -333,9 +427,10 @@ export class NarrativeNeuralRelationPairEngine {
       trainingWorkHashes: [...new Set(input.map(workKey))].map(workHash).sort(),
       trainingExamples: input.length,
       trainingWorkCount: new Set(input.map(workKey)).size,
-      epochs, learningRate,
+      epochs: selectedEpochs, learningRate,
       limitations: [
         "El modelo aprende relaciones explícitas entre pares anotados; no sustituye la interpretación de una narración completa.",
+        "Cuando se proporciona calibración aislada por obra, el checkpoint se selecciona por macro-F2 medio entre tareas con desempate por macro-F1 y parada temprana; calibración no actualiza gradientes.",
         "La competencia solo se acredita para pares idioma/variante con evaluación independiente suficiente.",
         "El entrenamiento con etiquetas débiles no constituye validación gold humana."
       ]

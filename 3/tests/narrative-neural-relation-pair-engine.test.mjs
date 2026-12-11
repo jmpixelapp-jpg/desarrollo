@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NarrativeNeuralRelationPairEngine,
-  NARRATIVE_NEURAL_RELATION_MODEL_VERSION
+  NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+  encodeNarrativeRelationEventFeatures
 } from "../dist/narrative-neural-relation-pair-engine.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
@@ -78,6 +79,14 @@ test("evaluates only held-out works and reports minority-class recall",()=>{
   assert.equal(metrics.causal.examples,2);
   assert.equal(metrics.causal.byLabel["cause-before"].support,1);
   assert.ok(Number.isFinite(metrics.causal.byLabel.prevent.recall));
+  // The tiny held-out fixture exposes a real confusion: the model predicts
+  // cause-before for the prevent example. Preserve that false positive in the test.
+  assert.equal(metrics.causal.byLabel["cause-before"].falsePositive,1);
+  assert.equal(metrics.causal.byLabel["cause-before"].falseNegative,0);
+  assert.equal(metrics.causal.byLabel.prevent.falsePositive,0);
+  assert.equal(metrics.causal.byLabel.prevent.falseNegative,1);
+  assert.ok(Number.isFinite(metrics.causal.byLabel["cause-before"].f2));
+  assert.ok(Number.isFinite(metrics.causal.macroF2));
 });
 test("does not cancel minority-class loss weighting during inference",()=>{
   const rows=[];
@@ -118,4 +127,30 @@ test("rejects an evaluation work that was already used for training",()=>{
   const leaked=[pair("leak-test","causal","La lluvia empezó.","El camino se mojó.","cause-before",
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
+});
+
+test("event features preserve Turkish dotted and dotless I under locale-aware casing",()=>{
+  const dotless=encodeNarrativeRelationEventFeatures("I","tr-TR",128,901);
+  const dotlessLower=encodeNarrativeRelationEventFeatures("ı","tr-TR",128,901);
+  const dotted=encodeNarrativeRelationEventFeatures("İ","tr-TR",128,901);
+  const dottedLower=encodeNarrativeRelationEventFeatures("i","tr-TR",128,901);
+  const wrongCollapse=encodeNarrativeRelationEventFeatures("i","tr-TR",128,901);
+  assert.deepEqual(dotless,dotlessLower);
+  assert.deepEqual(dotted,dottedLower);
+  assert.notDeepEqual(dotless,wrongCollapse);
+});
+
+test("invalid-locale fallback retains Unicode words and punctuation",()=>{
+  const text="Mara recordó a İpek: volvió después.";
+  const fallback=encodeNarrativeRelationEventFeatures(text,"not_a_locale",128,902);
+  const neutral=encodeNarrativeRelationEventFeatures(text,"und",128,902);
+  assert.deepEqual(fallback,neutral);
+});
+
+test("event features preserve token order and relative position",()=>{
+  const left=encodeNarrativeRelationEventFeatures("Mara rescató a Ana junto al río.","es",128,901);
+  const reversed=encodeNarrativeRelationEventFeatures("Ana rescató a Mara junto al río.","es",128,901);
+  const reordered=encodeNarrativeRelationEventFeatures("Mara junto al río rescató a Ana.","es",128,901);
+  assert.notDeepEqual(left,reversed);
+  assert.notDeepEqual(left,reordered);
 });

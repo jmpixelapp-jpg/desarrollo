@@ -132,10 +132,15 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     const total = totalPositive[task];
     if (total < 7) return [task, 0]; // Keep very sparse signals in training.
     const proportional = Math.round(total * totalCalibration / pool.length);
-    // Rare tasks with 7–11 positives get four calibration cases; all supported
-    // tasks retain at least five positive training works where the pool allows.
-    const calibrationTarget = Math.min(10, total - 5);
-    const minimumCalibrationSupport = Math.min(calibrationTarget, total >= 15 ? 10 : 4);
+    // Memory and causal supervision are exceptionally sparse in DATA-77.
+    // Keep the minimum five positive works for threshold fitting in those heads
+    // and return the remaining admissible positives to training. This is a
+    // deliberate train-support tradeoff for the two sparsest narrative tasks.
+    const calibrationCap = task === "memory" || task === "causal" ? 5 : 10;
+    const calibrationTarget = Math.min(calibrationCap, total - 5);
+    // Very sparse tasks keep at least four calibration cases where possible;
+    // the five-positive training floor always takes precedence.
+    const minimumCalibrationSupport = Math.min(calibrationTarget, total >= 12 ? calibrationCap : 4);
     return [task, Math.min(calibrationTarget, Math.max(minimumCalibrationSupport, proportional))];
   })) as Record<NarrativeNeuralTask, number>;
   const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;

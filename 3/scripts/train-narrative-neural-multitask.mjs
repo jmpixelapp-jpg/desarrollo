@@ -147,9 +147,9 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Only calibration selects the candidate; the held-out test is never consulted.
 // External examples increase training support, but one global weighting
 // exponent trades recall between common and rare narrative heads. Keep the
-// 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
-// Calibration alone chooses between the two equal-compute candidates.
+// 96-token context and compare uniform mild weighting with the stronger
+// rare-head profile. Calibration alone chooses between equal-compute
+// candidates; the held-out test is never consulted.
 const candidateEpochs=[2,2];
 const candidateClassLossProfiles=[
   {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
@@ -356,7 +356,7 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v5; five calibration positives for sparse memory/causal heads where supported; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
@@ -367,12 +367,13 @@ const report={
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionObjective:"calibration-only composite utility: 0.40 macroTaskBalancedF1 + 0.30 macroTaskBalancedAccuracy + 0.30 macroTaskPositiveF2; deterministic tie-breakers: positive recall, macro F1, macro-task accuracy, micro accuracy",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
     calibrationMacroTaskBalancedF1:x.calibrationScore.macroTaskBalancedF1,
+    calibrationMacroTaskSelectionUtility:x.calibrationScore.macroTaskSelectionUtility,
     calibrationMacroTaskBalancedAccuracy:x.calibrationScore.macroTaskBalancedAccuracy,
     calibrationMacroTaskPositiveF2:x.calibrationScore.macroTaskPositiveF2,
     calibrationMacroTaskPositiveRecall:x.calibrationScore.macroTaskPositiveRecall,

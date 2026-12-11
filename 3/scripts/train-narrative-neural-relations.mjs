@@ -78,15 +78,31 @@ function assertMatchingClasses(training, rows, split) {
       "La partición " + split + " no cubre exactamente las clases de " + task + ".");
   }
 }
+function majorityBaseline(result) {
+  const supports = Object.values(result.byLabel).map(value => value.support);
+  const labelCount = Math.max(1, supports.length);
+  const majorityPrecision = Math.max(0, ...supports) / Math.max(1, result.examples);
+  // A majority-only classifier has recall 1 for its majority label and 0 for all others.
+  return Object.freeze({
+    accuracy: majorityPrecision,
+    macroF1: (2 * majorityPrecision / (1 + majorityPrecision)) / labelCount,
+    macroF2: (5 * majorityPrecision / (4 * majorityPrecision + 1)) / labelCount
+  });
+}
 function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant) {
   const failures = [];
+  const baselines = {};
   const scopes = [["global", metrics, workSupportByLanguageVariant.global ?? {}],
     ...Object.entries(byLanguageVariant).map(([scope, value]) =>
       [scope, value, workSupportByLanguageVariant[scope] ?? {}])];
   for (const [scope, taskMetrics, workSupport] of scopes) for (const [task, result] of Object.entries(taskMetrics)) {
-    const majority = Math.max(...Object.values(result.byLabel).map(value => value.support)) /
-      Math.max(1, result.examples);
-    if (result.accuracy <= majority) failures.push(scope + "/" + task + ": no supera baseline de clase mayoritaria");
+    const baseline = majorityBaseline(result);
+    baselines[scope + "/" + task] = baseline;
+    if (result.accuracy <= baseline.accuracy) failures.push(scope + "/" + task + ": no supera baseline de accuracy mayoritaria");
+    // Accuracy alone can reward majority-class collapse. Require both macro scores to
+    // beat the same explicit majority-only predictor on every evaluated scope.
+    if (result.macroF1 <= baseline.macroF1) failures.push(scope + "/" + task + ": macro-F1 no supera baseline mayoritario");
+    if (result.macroF2 <= baseline.macroF2) failures.push(scope + "/" + task + ": macro-F2 no supera baseline mayoritario");
     for (const [label, value] of Object.entries(result.byLabel)) {
       const independentWorks = workSupport[task]?.[label] ?? 0;
       if (value.support < 2 || independentWorks < 2) {
@@ -97,7 +113,11 @@ function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant) {
       }
     }
   }
-  return Object.freeze({ passed: failures.length === 0, failures: Object.freeze(failures) });
+  return Object.freeze({
+    passed: failures.length === 0,
+    failures: Object.freeze(failures),
+    majorityBaselines: Object.freeze(baselines)
+  });
 }
 
 /**
@@ -138,7 +158,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   assertMatchingClasses(training, calibration, "calibration");
   assertMatchingClasses(training, evaluation, "test");
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
-  const engine = NarrativeNeuralRelationPairEngine.train(training, config);
+  const engine = NarrativeNeuralRelationPairEngine.train(training, config, calibration);
   const calibrationMetrics = engine.evaluate(calibration, "calibration");
   const evaluationMetrics = engine.evaluate(evaluation, "evaluation");
   const calibrationByLanguageVariant = engine.evaluateByLanguageVariant(calibration, "calibration");

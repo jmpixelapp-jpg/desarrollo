@@ -540,6 +540,9 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
+  model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample.language, (counts.get(sample.language) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));

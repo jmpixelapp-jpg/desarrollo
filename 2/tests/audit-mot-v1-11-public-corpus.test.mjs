@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  MOT_V111_ASSETS,
+  validateMotReleaseMetadata,
+  validateSafeMotTarMember,
+  validateMotTarListing,
+  summarizeMotParagraphs
+} from "../scripts/audit-mot-v1-11-public-corpus.mjs";
+
+test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {
+  assert.equal(MOT_V111_ASSETS.length, 9);
+  assert.deepEqual(
+    MOT_V111_ASSETS.map(item => item.baseLanguage).sort(),
+    ["bn","el","fa","ko","pt","th","ur","vi","zh"]
+  );
+  assert.ok(MOT_V111_ASSETS.every(item => item.languageTag === item.baseLanguage));
+});
+
+test("MOT archive member validation rejects traversal, absolute and Windows paths", () => {
+  for (const unsafe of ["../outside.json", "a/../../outside", "/etc/passwd", "C:/temp/a.json", "folder\\evil.json", ""]) {
+    assert.equal(validateSafeMotTarMember(unsafe), false, unsafe);
+  }
+  for (const safe of ["site/article/0001.json", "./site/article/0002.json", "site/article/"]) {
+    assert.equal(validateSafeMotTarMember(safe), true, safe);
+  }
+});
+
+test("MOT tar listing accepts only regular files and directories with reconciled size metadata", () => {
+  const result = validateMotTarListing(
+    ["site/", "site/article/", "site/article/a.json"],
+    [
+      "drwxr-xr-x owner/group 0 2025-05-08 10:00 site/",
+      "drwxr-xr-x owner/group 0 2025-05-08 10:00 site/article/",
+      "-rw-r--r-- owner/group 120 2025-05-08 10:00 site/article/a.json"
+    ]
+  );
+  assert.deepEqual(result, {
+    archiveEntries: 3,
+    regularFiles: 1,
+    directories: 2,
+    uncompressedBytes: 120
+  });
+  assert.throws(() => validateMotTarListing(
+    ["site/link"], ["lrwxrwxrwx owner/group 0 2025-05-08 10:00 site/link -> /etc/passwd"]
+  ), /tipo de miembro no permitido/u);
+  assert.throws(() => validateMotTarListing(
+    ["../escape"], ["-rw-r--r-- owner/group 10 2025-05-08 10:00 ../escape"]
+  ), /ruta absoluta o traversal/u);
+});
+
+test("MOT paragraph extraction accepts UTF-8 strings and rejects malformed/short payloads", () => {
+  const valid = summarizeMotParagraphs(["A longer paragraph with meaningful article text. ".repeat(4), "第二段落。".repeat(30)]);
+  assert.ok(valid);
+  assert.equal(valid.paragraphs, 2);
+  assert.ok(valid.unicodeCodePoints >= 100);
+  assert.equal(summarizeMotParagraphs(["short"]), null);
+  assert.equal(summarizeMotParagraphs("not-an-array"), null);
+  assert.equal(summarizeMotParagraphs([["ok"], 5]), null);
+  assert.equal(summarizeMotParagraphs(["", "   "]), null);
+});
+
+test("MOT release gate requires exact v1.11 publication and registry asset pins", () => {
+  const assets = MOT_V111_ASSETS.map(item => ({
+    name: item.asset,
+    size: item.sizeBytes,
+    browser_download_url: "https://github.com/bltlab/mot/releases/download/v1.11/" + item.asset
+  }));
+  const source = {
+    datasetId: "multilingual-open-text-mot",
+    pinnedRelease: "v1.11",
+    status: "approved-public-source-audit-only-sha256-pending",
+    license: "CC-BY-4.0",
+    trainingEligibility: false,
+    expectedAssets: MOT_V111_ASSETS.map(item => ({
+      asset: item.asset,
+      baseLanguage: item.baseLanguage,
+      languageTag: item.languageTag,
+      sizeBytes: item.sizeBytes
+    }))
+  };
+  assert.equal(validateMotReleaseMetadata({
+    tag_name: "v1.11",
+    published_at: "2025-05-08T22:28:36Z",
+    assets
+  }, source), true);
+  assert.throws(() => validateMotReleaseMetadata({
+    tag_name: "v1.10",
+    published_at: "2025-05-08T22:28:36Z",
+    assets
+  }, source), /release v1.11/u);
+  assert.throws(() => validateMotReleaseMetadata({
+    tag_name: "v1.11",
+    published_at: "2025-05-08T22:28:36Z",
+    assets: assets.slice(1)
+  }, source), /metadatos públicos/u);
+});

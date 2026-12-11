@@ -347,7 +347,8 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.2.0",model:model.architecture,modelVersion:model.version,
+  modelFormat:"comprension30-task-routed-sequence-neural-model",taskRouterVersion:"0.1.0",taskRouterExperts:["causal"],
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
@@ -401,25 +402,30 @@ const report={
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
-  trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  trainingExamples:trainingForModel.length,baselineTrainingExamples:projectTrainingForModel.length,
+  trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,
+  modelConsumedTrainingExamples:model.training.examplesSeen,baselineModelConsumedTrainingExamples:baselineModel.training.examplesSeen,
+  augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-    selectedModelOperations:candidateTrainingOperations(selected.config),
-    hyperparameterSelectionOperations:configs.reduce((sum,config)=>sum+candidateTrainingOperations(config),0),
+    selectedModelOperations:combinedTrainingOperations,
+    hyperparameterSelectionOperations:combinedTrainingOperations,
+    baselineTrainingOperations,specialistTrainingOperations,
     maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,
-    sharedEncoderTrainingExamples:model.training.sharedEncoderTrainingExamples,
-    externalHeadOnlyTrainingExamples:model.training.externalHeadOnlyExamples,
-    windowPolicy:externalHeadOnlyEpochs>0
-      ?"project-original full-BPTT followed by external task-head-only fine-tuning; shared encoder frozen during external passes"
-      :"preserve-96-token-context-and-task-specific-rare-head-weights"},
+    baselineTrainingExamples:projectTrainingForModel.length,specialistTrainingExamples:trainingForModel.length,
+    windowPolicy:"project-original baseline + full-BPTT causal specialist; inference routes causal only"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
+  baselineTrainingAccuracyWeakLabels:baselineModel.training.trainingAccuracy,
+  baselineTrainingAccuracyByTaskWeakLabels:baselineModel.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
-  selectedCalibrationScore:selected.calibrationScore,
+  selectedCalibrationScore,
+  specialistCalibrationScore:selected.calibrationScore,
+  baselineCalibrationScore:scoreNarrativeNeuralCalibration(baselineCalibrationMetrics),
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
     calibrationMacroTaskBalancedF1:x.calibrationScore.macroTaskBalancedF1,
@@ -428,13 +434,18 @@ const report={
     calibrationMacroTaskPositiveRecall:x.calibrationScore.macroTaskPositiveRecall,
     calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,
     calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),
-  calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
-  calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
-  calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
-    thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+  calibrationAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+  calibrationByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,
+  calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
+  baselineCalibrationByTaskWeakLabels:baselineCalibrationMetrics.byTask,
+  specialistCalibrationByTaskWeakLabels:specialistCalibrationMetrics.byTask,
+  decisionThresholdCalibration:{method:"baseline per-task thresholds plus causal-specialist threshold; calibration split only",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+    thresholds:{...baselineModel.decisionThresholds,causal:model.decisionThresholds.causal},
+    fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
+  baselineEvaluationByTaskWeakLabels:baselineEvaluation.byTask,
+  specialistEvaluationByTaskWeakLabels:specialistEvaluation.byTask,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
@@ -457,6 +468,9 @@ const report={
     meanChapterDepth:model.training.meanChapterDepth,
     trainingOnly:true
   },
+  taskRouter:{strategy:"baseline-plus-causal-specialist",expertTasks:["causal"],
+    baseModelVersion:baselineModel.version,specialistModelVersion:model.version,
+    recurrentMemory:"independent base and specialist states; task outputs routed by task"},
   provenance:externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":
     "project-created AI-assisted original writing; weak labels generated by versioned lexical rules",
   humanAuthored:externalExamples.length?null:false,
@@ -477,7 +491,7 @@ const report={
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
-await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
+await writeFile(modelPath,JSON.stringify(taskRouterArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
 await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({

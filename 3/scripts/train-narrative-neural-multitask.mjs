@@ -112,8 +112,8 @@ async function loadData105TrainingDocuments(coreDocs){
     .flatMap(([,tags])=>tags);
   const trainingDocs=rows.filter(document=>!excludedLanguages.has(document.baseLanguage));
   const actualTags=trainingDocs.map(document=>document.variantTag);
-  if(trainingDocs.length!==85 || rows.length-trainingDocs.length!==12 ||
-     new Set(actualTags).size!==85 || expectedTags.length!==85 ||
+  if(trainingDocs.length!==84 || rows.length-trainingDocs.length!==13 ||
+     new Set(actualTags).size!==84 || expectedTags.length!==84 ||
      expectedTags.some(tag=>!actualTags.includes(tag)) || actualTags.some(tag=>!expectedTags.includes(tag))){
     throw new Error("DATA-105 no acredita cobertura exacta de los 85 tags no-CJK admitidos.");
   }
@@ -401,7 +401,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
 ]));
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
-  sourceDataset:externalExamples.length?"DATA-77 + DATA-105 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"DATA-77 + DATA-105 (85 non-CJK training-only documents)",
+  sourceDataset:externalExamples.length?"DATA-77 + DATA-105 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"DATA-77 + DATA-105 (84 non-CJK training-only documents)",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
@@ -496,7 +496,7 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
-    "DATA-105 aporta 85 escritos originales asistidos por IA en 27 idiomas/85 tags solo al entrenamiento; se excluyen zh/ja/th por señales de grafemas sin resolver y no se usa como calibration/test/gold.",
+    "DATA-105 aporta 84 escritos originales asistidos por IA en 27 idiomas/84 tags solo al entrenamiento; se excluyen zh/ja/th por señales de grafemas sin resolver y no se usa como calibration/test/gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",

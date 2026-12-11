@@ -230,7 +230,11 @@ if (Object.keys(subwordCalibrationByLanguage).length !== 30 ||
     Object.keys(subwordHeldOutByVariant).length !== 97 ||
     subwordGenerationChecks.length !== 30 ||
     subwordGenerationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
-    subwordEvaluation.samples <= 0 || !Number.isFinite(subwordEvaluation.perplexity)) {
+    subwordEvaluation.samples <= 0 || !Number.isFinite(subwordEvaluation.perplexity) ||
+    !(subwordEvaluation.targetUtf8Bytes > 0) || !Number.isFinite(subwordEvaluation.bitsPerByte) ||
+    [...Object.values(subwordCalibrationByLanguage), ...Object.values(subwordCalibrationByVariant),
+      ...Object.values(subwordHeldOutByLanguage), ...Object.values(subwordHeldOutByVariant)]
+      .some(item => !(item.targetUtf8Bytes > 0) || !Number.isFinite(item.bitsPerByte))) {
   throw new Error("El modelo neuronal BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
 }
 function subwordMacro(groups) {
@@ -293,7 +297,11 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
     Object.keys(transformerHeldOutByVariant).length !== 97 ||
     transformerGenerationChecks.length !== 30 ||
     transformerGenerationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
-    transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
+    transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity) ||
+    !(transformerEvaluation.targetUtf8Bytes > 0) || !Number.isFinite(transformerEvaluation.bitsPerByte) ||
+    [...Object.values(transformerCalibrationByLanguage), ...Object.values(transformerCalibrationByVariant),
+      ...Object.values(transformerHeldOutByLanguage), ...Object.values(transformerHeldOutByVariant)]
+      .some(item => !(item.targetUtf8Bytes > 0) || !Number.isFinite(item.bitsPerByte))) {
   throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
 }
 const transformerTrainingEvidence = {

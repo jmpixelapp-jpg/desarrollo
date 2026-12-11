@@ -661,7 +661,7 @@ export class NarrativeNeuralSequenceEngine {
       finalLoss=loss/examples.length;
       if(hardExampleMiningEnabled&&epoch+1<epochs){
         hardExampleWeights=calculateNarrativeNeuralHardExampleWeights(examples.map((example,index)=>({
-          task:example.task,label:example.label,loss:epochLosses[index]!
+          task:example.task,label:example.label,loss:epochLosses[index]!,language:example.language,variant:example.variant
         })),{minWeight:0.5,maxWeight:2});
       }
     }
@@ -684,7 +684,7 @@ export class NarrativeNeuralSequenceEngine {
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
-      hardExampleMining:{method:hardExampleMiningEnabled?"per-task-label-loss-ratio-sqrt-v1":"disabled",
+      hardExampleMining:{method:hardExampleMiningEnabled?"per-task-label-locale-loss-ratio-sqrt-v2":"disabled",
         enabled:hardExampleMiningEnabled,minWeight:0.5,maxWeight:2,
         feedbackEpochs:hardExampleMiningEnabled?Math.max(0,epochs-1):0,scope:"train-only"},
       trainingAccuracy:correct/examples.length,

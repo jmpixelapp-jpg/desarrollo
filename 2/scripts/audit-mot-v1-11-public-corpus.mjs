@@ -46,6 +46,26 @@ function invariant(value, message) {
   if (!value) throw new Error("MOT v1.11 audit: " + message);
 }
 
+export function sha256(value) {
+  invariant(typeof value === "string", "SHA-256 requiere una cadena UTF-8.");
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+export function indexMotAssetArchiveHashes(assets) {
+  invariant(Array.isArray(assets), "el índice de assets requiere una lista.");
+  const index = {};
+  for (const item of assets) {
+    invariant(item && typeof item.asset === "string" &&
+      /^[a-z0-9][a-z0-9._-]{0,127}$/u.test(item.asset) &&
+      typeof item.archiveSha256 === "string" &&
+      /^[a-f0-9]{64}$/u.test(item.archiveSha256),
+      "asset MOT sin nombre seguro o SHA-256 de archivo válido.");
+    invariant(!Object.hasOwn(index, item.asset), "asset MOT duplicado en el recibo.");
+    index[item.asset] = item.archiveSha256;
+  }
+  return Object.freeze(index);
+}
+
 export function validateMotReleaseMetadata(release, source) {
   invariant(release && release.tag_name === "v1.11" &&
     release.published_at === EXPECTED_RELEASE_DATE,

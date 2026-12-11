@@ -1135,6 +1135,97 @@ if (supplementHeldOutEvaluation &&
 const evaluation = selectedHeldOut.overall;
 const evaluationByLanguage = selectedHeldOut.byLanguage;
 const evaluationByVariant = selectedHeldOut.byVariant;
+let indicSourceAblation = null;
+if (indicRequested) {
+  // Controlled source ablation: identical selected hyperparameters and held-out
+  // DATA-77 set; only the IndicCorpV2 training documents are removed.
+  // The held-out test is used for measurement only, never for model selection.
+  const controlTrainingDocuments = trainingDocuments.filter(item =>
+    item.sourceId !== INDICCORP_V2_SOURCE_ID
+  );
+  const controlLanguages = new Set(controlTrainingDocuments.map(item => item.language));
+  const controlVariants = new Set(controlTrainingDocuments.map(item => item.variant));
+  if (controlLanguages.size !== 30 || controlVariants.size !== 97) {
+    throw new Error("IndicCorp ablation control no conserva cobertura base de 30 idiomas y 97 variantes.");
+  }
+  const controlModel = trainNeuralCharacterLanguageModel(
+    controlTrainingDocuments, selectedCandidate.config
+  );
+  const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {
+    maxSamples: 5000, perDocumentLimit: 96
+  });
+  const controlByLanguage = evaluateGroups(controlModel, heldOut, item => item.language, 128);
+  const controlByVariant = evaluateGroups(controlModel, heldOut, item => item.variant, 64);
+  const fullLanguageMacro = macroEvaluation(evaluationByLanguage);
+  const controlLanguageMacro = macroEvaluation(controlByLanguage);
+  const targetLanguages = ["bn", "hi", "ta", "ur"];
+  const targetLanguageDeltas = Object.fromEntries(targetLanguages.map(language => {
+    const withIndic = evaluationByLanguage[language];
+    const withoutIndic = controlByLanguage[language];
+    return [language, {
+      withIndic: {
+        samples: withIndic.samples,
+        crossEntropy: withIndic.crossEntropy,
+        bitsPerByte: withIndic.bitsPerByte,
+        nextCharacterAccuracy: withIndic.nextCharacterAccuracy
+      },
+      withoutIndic: {
+        samples: withoutIndic.samples,
+        crossEntropy: withoutIndic.crossEntropy,
+        bitsPerByte: withoutIndic.bitsPerByte,
+        nextCharacterAccuracy: withoutIndic.nextCharacterAccuracy
+      },
+      crossEntropyImprovement: withoutIndic.crossEntropy - withIndic.crossEntropy
+    }];
+  }));
+  const targetLanguageMacroImprovement = targetLanguages.reduce((sum, language) =>
+    sum + targetLanguageDeltas[language].crossEntropyImprovement, 0
+  ) / targetLanguages.length;
+  const variantImprovements = Object.entries(evaluationByVariant).map(([variant, withIndic]) => ({
+    variant,
+    crossEntropyImprovement: controlByVariant[variant].crossEntropy - withIndic.crossEntropy
+  }));
+  indicSourceAblation = {
+    status: "same-selected-hyperparameters-same-held-out-test-source-ablation",
+    sourceId: INDICCORP_V2_SOURCE_ID,
+    excludedTrainingDocuments: indicDocuments.length,
+    withIndicTrainingDocuments: model.training.documents,
+    withoutIndicTrainingDocuments: controlModel.training.documents,
+    withIndicTrainingSamples: model.training.samples,
+    withoutIndicTrainingSamples: controlModel.training.samples,
+    selectedHyperparameters: selectedCandidate.config,
+    heldOutSamples: evaluation.samples,
+    withIndicHeldOut: evaluation,
+    withoutIndicHeldOut: controlEvaluation,
+    globalCrossEntropyImprovement: controlEvaluation.crossEntropy - evaluation.crossEntropy,
+    globalBitsPerByteImprovement: controlEvaluation.bitsPerByte - evaluation.bitsPerByte,
+    macroLanguageCrossEntropyImprovement: controlLanguageMacro.meanCrossEntropy - fullLanguageMacro.meanCrossEntropy,
+    targetLanguages,
+    targetLanguageDeltas,
+    targetLanguageMacroCrossEntropyImprovement: targetLanguageMacroImprovement,
+    targetLanguagesImproved: targetLanguages.filter(language =>
+      targetLanguageDeltas[language].crossEntropyImprovement > 0
+    ),
+    targetLanguagesRegressed: targetLanguages.filter(language =>
+      targetLanguageDeltas[language].crossEntropyImprovement < 0
+    ),
+    variantsEvaluated: variantImprovements.length,
+    variantsImproved: variantImprovements.filter(item => item.crossEntropyImprovement > 0).length,
+    variantsRegressed: variantImprovements.filter(item => item.crossEntropyImprovement < 0).length,
+    perVariantCrossEntropyImprovement: Object.fromEntries(variantImprovements.map(item => [
+      item.variant, item.crossEntropyImprovement
+    ])),
+    testUsedForHyperparameterSelection: false,
+    selectedForProduction: false
+  };
+  if (controlEvaluation.samples !== evaluation.samples ||
+      Object.keys(controlByLanguage).length !== 30 ||
+      Object.keys(controlByVariant).length !== 97 ||
+      !Number.isFinite(controlEvaluation.crossEntropy) ||
+      !Number.isFinite(controlEvaluation.bitsPerByte)) {
+    throw new Error("La ablación IndicCorpV2 no produjo una comparación válida sobre el mismo test 30/97.");
+  }
+}
 const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(model, heldOut);
 const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabularyCoverageByLanguage).filter(([key]) => key.includes("/")));
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
@@ -1234,6 +1325,7 @@ const report = {
     subwordMlp: indicMlpSamples.byLanguage[language],
     transformer: indicTransformerSamples.byLanguage[language]
   }])),
+  indicSourceAblation,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

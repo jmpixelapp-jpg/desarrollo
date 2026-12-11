@@ -44,10 +44,21 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
+  assert.ok(Math.abs(evaluation.bitsPerByte -
+    (evaluation.crossEntropy * evaluation.samples / Math.LN2 / evaluation.targetUtf8Bytes)) < 1e-12);
   const byLanguage = evaluateNeuralSubwordLanguageModelGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byLanguage).length, 4);
+  assert.ok(Object.values(byLanguage).every(item => item.targetUtf8Bytes > 0 &&
+    Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
+  const byVariant = evaluateNeuralSubwordLanguageModelGroups(
+    tokenizer, model, heldOut, item => item.variant, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
+  );
+  assert.equal(Object.keys(byVariant).length, 4);
+  assert.ok(Object.values(byVariant).every(item => Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
   const generated = generateNeuralSubwordText(tokenizer, model, "The author", {
     maxTokens: 16, temperature: 0.85, seed: 30121026
   });
@@ -88,10 +99,21 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
+  assert.ok(Math.abs(evaluation.bitsPerByte -
+    (evaluation.crossEntropy * evaluation.samples / Math.LN2 / evaluation.targetUtf8Bytes)) < 1e-12);
   const byLanguage = evaluateNeuralSubwordTransformerGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byLanguage).length, 4);
+  assert.ok(Object.values(byLanguage).every(item => item.targetUtf8Bytes > 0 &&
+    Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
+  const byVariant = evaluateNeuralSubwordTransformerGroups(
+    tokenizer, model, heldOut, item => item.variant, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
+  );
+  assert.equal(Object.keys(byVariant).length, 4);
+  assert.ok(Object.values(byVariant).every(item => Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
   const generated = generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
     maxTokens: 16, temperature: 0.85, seed: 30121027
   });

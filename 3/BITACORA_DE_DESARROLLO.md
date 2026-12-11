@@ -1,3 +1,9 @@
+## 2026-12-11 — profundidad ordinal de capítulo y límites de secuencia
+
+- Se detectó un desfase de +1 en la métrica de profundidad: los numerales Wikisource ya son 1-based. Se reemplazó por rango ordinal de capítulos distintos por obra.
+- Profundidades verificadas: Babička 4, Микола Джеря 4, Η Φόνισса 3. El filtro de tareas multicapítulo exige tres capítulos distintos, no `max(sequenceIndex) >= 2`.
+- El muestreador recibe un bloque por capítulo completo; el informe separa profundidad por capítulos de cantidad de segmentos de contexto.
+
 ## 2026-12-11 — ablation externa: más páginas y secuencias no equivalen a comprensión
 
 - Se comparó DATA-77 baseline #2307 con Wikisource cap24 #515 y cap8 #524 en el mismo test fijo de 1.296 documentos/10.368 ejemplos. No se alteraron calibración ni prueba.

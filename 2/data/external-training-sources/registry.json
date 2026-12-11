@@ -1286,6 +1286,82 @@
         "retain title, byline, original URL, publication date when present, dataset release, and CC BY 4.0 attribution in private training records",
         "publish aggregate receipts only; delete private archives, extracted JSON and prepared training text at workflow completion"
       ]
+    },
+    {
+      "datasetId": "ai4bharat-indiccorp-v2-5k",
+      "datasetUrl": "https://github.com/rony0000013/indiccorpV2-5k",
+      "upstreamDatasetUrl": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2",
+      "sourceSubsetDescription": "First 5,000 non-empty stripped UTF-8 lines per language from IndicCorpV2, as documented by the pinned mirror README.",
+      "pinnedRevision": "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb",
+      "status": "approved-pinned-cc0-subset-train-only",
+      "license": "CC0-1.0",
+      "use": "train-only auxiliary multilingual language-model pretraining for Bengali, Hindi, Tamil and Urdu; not original DATA-30 corpus, not regional-variant evidence, not evaluation data, not product runtime",
+      "rightsEvidence": [
+        "https://github.com/rony0000013/indiccorpV2-5k/blob/cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb/README.md",
+        "https://huggingface.co/datasets/ai4bharat/IndicCorpV2"
+      ],
+      "citation": "Doddapaneni et al. (2023), Towards Leaving No Indic Language Behind, ACL 2023, https://aclanthology.org/2023.acl-long.693/",
+      "targetLanguages": [
+        "bn",
+        "hi",
+        "ta",
+        "ur"
+      ],
+      "targetLanguageTags": [
+        "bn",
+        "hi",
+        "ta",
+        "ur"
+      ],
+      "variantPolicy": "base-language exact tags only; do not infer bn-BD, hi-IN, ta-IN, ta-LK, ta-SG, ur-IN or ur-PK from this source",
+      "expectedFiles": [
+        {
+          "language": "bn",
+          "path": "data/bn.txt",
+          "blobSha1": "44453952ab9d852e0b77c58cacc80743e0ca9f0a",
+          "sizeBytes": 4058137,
+          "expectedNonemptyLines": 5000
+        },
+        {
+          "language": "hi",
+          "path": "data/hi.txt",
+          "blobSha1": "193ef6527a1e585bb97737669551f7f12be06cee",
+          "sizeBytes": 3728240,
+          "expectedNonemptyLines": 5000
+        },
+        {
+          "language": "ta",
+          "path": "data/ta.txt",
+          "blobSha1": "add451e20840163999367063fdb89d5ddeca0128",
+          "sizeBytes": 4196409,
+          "expectedNonemptyLines": 5000
+        },
+        {
+          "language": "ur",
+          "path": "data/ur.txt",
+          "blobSha1": "735e700cfd5e6dc9f3bdb98427d2a4ae9ab15273",
+          "sizeBytes": 3033775,
+          "expectedNonemptyLines": 5000
+        }
+      ],
+      "acquisitionMode": "download-only-four-approved-text-files-from-immutable-github-commit; verify canonical-git-blob-sha1-and-compute-file-sha256-before-parsing",
+      "recordAdmission": "strict UTF-8; exactly 5,000 non-empty lines; unique SHA-256; minimum 80 Unicode code points; script-specific character ratio and minimum script letter count; obvious direct-contact PII screening; deterministic train-only sampling",
+      "restrictions": [
+        "only the four exact pinned files bn, hi, ta and ur may be downloaded",
+        "source Git commit, tree path, Git blob SHA-1 and file size must match the immutable registry pins before parsing",
+        "compute and retain SHA-256 of complete source bytes and per-document text",
+        "only exact base language tags bn, hi, ta and ur; never infer any regional variants",
+        "train-only; never use for calibration, validation or held-out evaluation",
+        "deduplicate against project-owned, Tatoeba, Wikisource, MOT, calibration and test texts before neural training",
+        "do not count records as DATA-30 original writing, human-authored project text or gold labels",
+        "raw source text, record IDs, source-line numbers and per-document hashes must remain private and must not appear in public artifacts",
+        "exclude the subset from product/runtime corpus and model eligibility claims"
+      ],
+      "privacy": "text-only; no speaker, contributor, account or demographic metadata imported",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "evaluationUse": false,
+      "trainingEligibility": "train-only-after-commit-tree-blob-and-record-gates"
     }
   ],
   "storage": {

@@ -339,6 +339,7 @@ export function deduplicateMotTrainingDocuments(documents) {
   invariant(Array.isArray(documents), "se esperaba una lista de documentos MOT.");
   const byLocaleAndHash = new Map();
   const localeUniqueCounts = new Map();
+  let duplicatesWithinLocale = 0;
   for (const document of documents) {
     invariant(document && typeof document.text === "string" &&
       typeof document.language === "string" && typeof document.variant === "string" &&
@@ -347,8 +348,12 @@ export function deduplicateMotTrainingDocuments(documents) {
       "documento MOT inválido para deduplicación.");
     const locale = document.language + "/" + document.variant;
     const key = locale + "|" + document.textSha256;
-    if (!byLocaleAndHash.has(key)) byLocaleAndHash.set(key, document);
-    localeUniqueCounts.set(locale, (localeUniqueCounts.get(locale) ?? 0) + 1);
+    if (!byLocaleAndHash.has(key)) {
+      byLocaleAndHash.set(key, document);
+      localeUniqueCounts.set(locale, (localeUniqueCounts.get(locale) ?? 0) + 1);
+    } else {
+      duplicatesWithinLocale += 1;
+    }
   }
   const candidatesByHash = new Map();
   for (const document of byLocaleAndHash.values()) {
@@ -356,7 +361,7 @@ export function deduplicateMotTrainingDocuments(documents) {
     candidatesByHash.get(document.textSha256).push(document);
   }
   const unique = [];
-  let duplicatesRejected = 0;
+  let duplicatesRejected = duplicatesWithinLocale;
   for (const [hash, candidates] of candidatesByHash) {
     candidates.sort((left, right) => {
       const leftLocale = left.language + "/" + left.variant;

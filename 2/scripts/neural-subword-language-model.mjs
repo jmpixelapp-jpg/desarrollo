@@ -578,6 +578,10 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const language = sample.locale.split("/", 1)[0];
+    counts.set(language, (counts.get(language) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.locale, (counts.get(sample.locale) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));

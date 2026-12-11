@@ -130,7 +130,17 @@ export function extractNarrativeSpans(text) {
     located.push({ text: span.text, offset });
     reconciliationCursor = offset + span.text.length;
   }
-  return located;
+  // CJK punctuation and nested sentence splitting can occasionally yield
+  // multiple candidate windows beginning at the same source code unit. A
+  // chapter offset identifies one position, so retain the widest exact source
+  // window at that position instead of emitting conflicting spans that make
+  // continuity validation fail or overweight the same passage.
+  const uniqueByOffset = new Map();
+  for (const span of located) {
+    const prior = uniqueByOffset.get(span.offset);
+    if (!prior || span.text.length > prior.text.length) uniqueByOffset.set(span.offset, span);
+  }
+  return [...uniqueByOffset.values()].sort((left, right) => left.offset - right.offset);
 }
 
 function deterministicSample(items, limit) {

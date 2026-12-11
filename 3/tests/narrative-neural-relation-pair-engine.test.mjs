@@ -140,6 +140,13 @@ test("event features preserve Turkish dotted and dotless I under locale-aware ca
   assert.notDeepEqual(dotless,wrongCollapse);
 });
 
+test("invalid-locale fallback retains Unicode words and punctuation",()=>{
+  const text="Mara recordó a İpek: volvió después.";
+  const fallback=encodeNarrativeRelationEventFeatures(text,"not-a-valid-locale",128,902);
+  const neutral=encodeNarrativeRelationEventFeatures(text,"und",128,902);
+  assert.deepEqual(fallback,neutral);
+});
+
 test("event features preserve token order and relative position",()=>{
   const left=encodeNarrativeRelationEventFeatures("Mara rescató a Ana junto al río.","es",128,901);
   const reversed=encodeNarrativeRelationEventFeatures("Ana rescató a Mara junto al río.","es",128,901);

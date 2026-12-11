@@ -458,7 +458,7 @@ const report={
     method:"maximize prior-weighted F0.5 on calibration; first preserve baseline calibration precision and recall, then relax precision only",
     minimumPrecision:causalBaselineCalibration.precision,
     minimumRecall:causalBaselineCalibration.recall,
-    selectedThreshold:specialistEngine.decisionThresholds.causal,
+    selectedThreshold:model.decisionThresholds.causal,
     baselineCalibration:causalBaselineCalibration,
     specialistCalibration:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"],
     precisionFloorSatisfied:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"].precision+1e-12>=causalBaselineCalibration.precision,

@@ -15,7 +15,7 @@ Ese rechazo era opcional y no interrumpía Tatoeba/Wikisource, pero impedía apr
 - Sustituye la doble captura de listados en memoria por un único `tar -tvzf` procesado línea a línea.
 - Conserva solamente contadores agregados; no guarda nombres de archivos, texto ni metadatos de artículos en el informe público.
 - Valida el tipo de miembro, tamaño y ruta segura de cada entrada durante el flujo.
-- Sigue rechazando enlaces simbólicos, hardlinks, dispositivos, rutas absolutas, traversal y archivos que superen el límite de 10 GB descomprimidos.
+- Sigue rechazando enlaces simbólicos, hardlinks, dispositivos, rutas absolutas, traversal y archivos que superen el límite de 10 GB descomprimidos. Permite la entrada raíz convencional `./` únicamente cuando `tar` la declara directorio; una entrada raíz como archivo sigue prohibida.
 - Añade una comparación explícita entre la ruta del listado simple y la ruta extraída del listado verbose en la función de validación reutilizable. El flujo en producción usa la ruta del listado verbose validada directamente.
 - Mantiene intactos los nueve pins de tamaño/SHA-256, el staging privado, el filtrado de artículos, el idioma ISO-639-3 exacto, URLs HTTPS, la atribución CC BY 4.0 y la separación train-only.
 
@@ -27,7 +27,7 @@ No se rebaja ninguna compuerta de derechos o integridad para conseguir más dato
 
 ## Validación requerida
 
-- Pruebas unitarias: parseo de línea verbose, tipos permitidos, rechazo de enlaces/rutas inseguras y conciliación de la ruta con el listado.
+- Pruebas unitarias: parseo de línea verbose, tipos permitidos, rechazo de enlaces/rutas inseguras y conciliación de la ruta con el listado. Una prueba de integración crea un `.tgz` real con `tar` y comprueba el listado en flujo, incluidos el directorio raíz y nombres con espacios.
 - Suite de Área 2 e integración aprobadas.
 - Ejecución del workflow externo en main: los nueve archivos deben pasar los pins y controles, producir artículos elegibles en los nueve idiomas, al menos 32 documentos únicos por idioma y recibir muestras reales del optimizador BPE y del modelo de caracteres.
 - Hasta que esa ejecución termine, el número de documentos MOT admitidos y consumidos sigue siendo **cero**.

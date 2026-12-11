@@ -1155,7 +1155,7 @@
       "pinnedRelease": "v1.11",
       "releasePublishedAt": "2025-05-08T22:28:36Z",
       "use": "train-only auxiliary text corpus for language-model pretraining; never original DATA-30 owned corpus",
-      "status": "approved-public-source-audit-only-sha256-pending",
+      "status": "approved-public-source-sha256-pinned-article-validation-pending",
       "license": "CC-BY-4.0",
       "underlyingSourceMaterial": "public-domain Voice of America news content as documented by MOT authors",
       "attribution": "Palen-Michel, Chester; Kim, June; Lignos, Constantine (2022). Multilingual Open Text Release 1: Public Domain News in 44 Languages. LREC 2022. MOT release v1.11. Collection licensed CC BY 4.0; underlying VOA source material is public domain.",
@@ -1169,63 +1169,72 @@
           "baseLanguage": "bn",
           "languageTag": "bn",
           "sizeBytes": 106095407,
-          "siteLanguageCode": "ben"
+          "siteLanguageCode": "ben",
+          "sha256": "e2d65f9552b3d77a415ad05f8051c4bd10033102629885216fab772edb40d956"
         },
         {
           "asset": "cmn_voachinese.tgz",
           "baseLanguage": "zh",
           "languageTag": "zh",
           "sizeBytes": 757528067,
-          "siteLanguageCode": "cmn"
+          "siteLanguageCode": "cmn",
+          "sha256": "c60b30efa873c022ea16956670b1a6f6f059ad1f9267a673cc785d6406c95f6d"
         },
         {
           "asset": "ell_gr_voanews.tgz",
           "baseLanguage": "el",
           "languageTag": "el",
           "sizeBytes": 43205160,
-          "siteLanguageCode": "ell"
+          "siteLanguageCode": "ell",
+          "sha256": "df4347b532756c4671de4a866eeaa704793ef58e508c1d6cf49af0f816c3e50b"
         },
         {
           "asset": "fas_ir_voanews.tgz",
           "baseLanguage": "fa",
           "languageTag": "fa",
           "sizeBytes": 384135156,
-          "siteLanguageCode": "fas"
+          "siteLanguageCode": "fas",
+          "sha256": "49550cbb367b3ad0c44742aefdd0638ce133dc58b3d15e6ad5930efbc2ee4779"
         },
         {
           "asset": "kor_voakorea.tgz",
           "baseLanguage": "ko",
           "languageTag": "ko",
           "sizeBytes": 343095260,
-          "siteLanguageCode": "kor"
+          "siteLanguageCode": "kor",
+          "sha256": "4b1ba8d20a46e491dbc21daee8951b6868391994c16d4cee2a5f4d6fe0d569a0"
         },
         {
           "asset": "por_voaportugues.tgz",
           "baseLanguage": "pt",
           "languageTag": "pt",
           "sizeBytes": 90729276,
-          "siteLanguageCode": "por"
+          "siteLanguageCode": "por",
+          "sha256": "d50ec95631366b6e57f25e2ec438f19685b0cebab29d62f2fe0e2d6cd568d2ec"
         },
         {
           "asset": "tha_voathai.tgz",
           "baseLanguage": "th",
           "languageTag": "th",
           "sizeBytes": 60610755,
-          "siteLanguageCode": "tha"
+          "siteLanguageCode": "tha",
+          "sha256": "69c26f7e4e3d2ed33e193a4e41f021bd3ecfba21a89d1080fcb4960c66a1f4ef"
         },
         {
           "asset": "urd_urduvoa.tgz",
           "baseLanguage": "ur",
           "languageTag": "ur",
           "sizeBytes": 267439194,
-          "siteLanguageCode": "urd"
+          "siteLanguageCode": "urd",
+          "sha256": "58c268195acf04f656095b2a9df2b1c846fafa719512b00477216744754f5752"
         },
         {
           "asset": "vie_voatiengviet.tgz",
           "baseLanguage": "vi",
           "languageTag": "vi",
           "sizeBytes": 356287673,
-          "siteLanguageCode": "vie"
+          "siteLanguageCode": "vie",
+          "sha256": "eb8f634d387b9659a0a7771881d11f5b29f8c13703729a225cae8dfc1cb75054"
         }
       ],
       "requiredContentType": "article",
@@ -1252,10 +1261,10 @@
         "vi"
       ],
       "variantPolicy": "map only to base language tags; do not infer DATA-30 regional variants from site domains or language names",
-      "trainingEligibility": false,
+      "trainingEligibility": "conditional-train-only-after-runtime-gates",
       "blockers": [
-        "asset SHA-256 receipts must be acquired from the exact v1.11 release and committed as immutable pins before any training use",
-        "audit must confirm archive member safety, article JSON structure, UTF-8 paragraphs and positive per-language article counts"
+        "latest SHA-pinned runtime audit must complete all exact site_language, HTTPS source URL, article-type and UTF-8 gates",
+        "MOT article records are base-language-only; no 97-tag regional mapping may be inferred"
       ],
       "restrictions": [
         "article content only; exclude audio, video and photo records",
@@ -1267,7 +1276,16 @@
         "AI evidence review of published rights information is not legal certification"
       ],
       "data30InventoryEffect": "none",
-      "productRuntimeIntake": false
+      "productRuntimeIntake": false,
+      "trainingAdmissionPolicy": [
+        "all nine immutable v1.11 archive SHA-256 pins must match before extraction",
+        "each article JSON must declare exact content_type article and the exact ISO-639-3 site_language mapped by its release asset",
+        "every admitted article must contain a syntactically valid HTTPS source URL without credentials",
+        "the per-asset archive path/type/size and UTF-8 JSON/paragraph checks must pass",
+        "training documents sampled deterministically from the audited article pool are train-only and may never populate calibration or held-out evaluation",
+        "retain title, byline, original URL, publication date when present, dataset release, and CC BY 4.0 attribution in private training records",
+        "publish aggregate receipts only; delete private archives, extracted JSON and prepared training text at workflow completion"
+      ]
     }
   ],
   "storage": {

@@ -761,9 +761,9 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
 });
 
 
-test("uses a recall-prioritized 15/15/70 threshold objective and breaks score ties toward positive recall",()=>{
+test("uses a balanced 25/25/50 threshold objective and breaks score ties toward positive recall",()=>{
   assert.deepEqual(NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS,{
-    macroF1:0.15,balancedAccuracy:0.15,positiveF2:0.70
+    macroF1:0.25,balancedAccuracy:0.25,positiveF2:0.50
   });
   // One weak positive and four negatives share the same low score. The
   // recall-prioritized objective must not silently keep an all-negative

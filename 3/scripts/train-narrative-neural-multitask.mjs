@@ -401,8 +401,10 @@ const report={
   continuity:{
     groups:model.training.continuityGroups,
     examples:model.training.continuityExamples,
-    maximumDepth:model.training.maximumContinuityDepth,
-    meanDepth:model.training.meanContinuityDepth,
+    maximumContextSegments:model.training.maximumContinuityDepth,
+    meanContextSegments:model.training.meanContinuityDepth,
+    maximumChapterDepth:model.training.maximumChapterDepth,
+    meanChapterDepth:model.training.meanChapterDepth,
     trainingOnly:true
   },
   provenance:externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":

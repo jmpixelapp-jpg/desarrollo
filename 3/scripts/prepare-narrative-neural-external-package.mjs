@@ -493,8 +493,9 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
   if (!Number.isSafeInteger(capPerWorkTask) || capPerWorkTask < 1 || capPerWorkTask > 256) {
     fail("COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK debe ser un entero entre 1 y 256.");
   }
-  const configuredMultiChapterTasks = process.env.COMPRENSION30_MULTICHAPTER_ONLY_TASKS ?? "memory,temporal,causal,coherence";
-  const multiChapterOnlyTasks = [...new Set(configuredMultiChapterTasks.split(",").map(value => value.trim()).filter(Boolean))];
+  const configuredMultiChapterTasks = process.env.COMPRENSION30_MULTICHAPTER_ONLY_TASKS;
+  const multiChapterOnlyTasks = configuredMultiChapterTasks === undefined ? [] :
+    [...new Set(configuredMultiChapterTasks.split(",").map(value => value.trim()).filter(Boolean))];
   if (multiChapterOnlyTasks.some(task => !TASKS.includes(task))) {
     fail("COMPRENSION30_MULTICHAPTER_ONLY_TASKS contiene una tarea desconocida.");
   }

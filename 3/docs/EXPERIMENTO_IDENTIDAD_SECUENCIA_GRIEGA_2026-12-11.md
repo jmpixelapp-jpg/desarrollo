@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-11  
 **Área:** 3 — secuencias de corpus narrativo  
-**Estado:** corrección implementada en rama experimental; CI, integración y entrenamiento pendientes.
+**Estado:** parser corregido; CI de Área 3 superada (3.068/3.068); gate de derechos y adquisición en ejecución en CI externa #500; entrenamiento y evaluación independiente pendientes.
 
 ## Hallazgo
 
@@ -25,6 +25,6 @@ El test wikisource-greek-chapter-sequence.test.mjs comprueba que:
 
 ## Límite de la evidencia
 
-Esta corrección mejora la identificación de secuencias para títulos griegos, pero no demuestra mejora neuronal. El manifiesto actual contiene un único capítulo griego; para entrenar memoria con evidencia griega se necesitan capítulos adicionales del mismo trabajo, con revisión de derechos y pins exactos. El paquete multilingüe actual tiene 35 páginas y 33 obras, por lo que solo dos obras aportan más de un capítulo.
+Esta corrección mejora la identificación de secuencias para títulos griegos, pero no demuestra mejora neuronal. El manifiesto ampliado contiene Η Φόνισσα, capítulos Β y Γ, con pins exactos 1570/164922 y 1571/164920 y transcripción CC BY-SA 4.0; la obra subyacente se revisó como dominio público en Brasil. El paquete contiene ahora 41 páginas, 33 obras y 30 idiomas. Tres obras aportan secuencias de varios capítulos (profundidades 4, 4 y 3). La CI #500 ha pasado build y gate de derechos y continúa con la adquisición privada. Todavía no hay checkpoint entrenado con esta ampliación.
 
-La validación de comprensión sigue requiriendo entrenamiento y evaluación comparables; no se declara mejora de memoria ni de coherencia por esta corrección de metadatos.
+La suite completa de Área 3 aprobó 3.068 pruebas. Además, se corrigió el muestreo de contexto de entrenamiento para distribuir la ventana entre capítulos anteriores y no descartar por completo la historia antigua. La validación de comprensión sigue requiriendo entrenamiento real y evaluación independiente comparable; no se declara mejora de memoria ni de coherencia por estas correcciones.

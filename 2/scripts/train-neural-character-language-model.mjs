@@ -526,7 +526,7 @@ const tokenizerCalibrationByVariant = evaluateTokenizerGroups(subwordTokenizer, 
 const tokenizerHeldOutByLanguage = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.language);
 const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.variant);
 
-const subwordTrainingDocumentCapPerLanguage = 192;
+const subwordTrainingDocumentCapPerLanguage = 512;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });

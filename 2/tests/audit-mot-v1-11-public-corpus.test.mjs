@@ -1,3 +1,6 @@
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -9,7 +12,8 @@ import {
   summarizeMotParagraphs,
   extractMotTrainingText,
   sha256,
-  indexMotAssetArchiveHashes
+  indexMotAssetArchiveHashes,
+  auditMotArticleDirectory
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT SHA-256 is available for deterministic source IDs and archive integrity", () => {
@@ -36,6 +40,49 @@ test("MOT training archive hash index validates each pinned asset before record 
     { asset: "same.tgz", archiveSha256: "a".repeat(64) },
     { asset: "same.tgz", archiveSha256: "b".repeat(64) }
   ]), /asset MOT duplicado/u);
+});
+
+test("MOT directory audit excludes non-article records and fails closed on invalid article metadata", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-mot-article-audit-"));
+  try {
+    const articleDir = join(root, "article");
+    await mkdir(articleDir, { recursive: true });
+    const validText = "A substantial article paragraph containing enough source text for a training sample. ".repeat(3);
+    const valid = {
+      content_type: "article",
+      site_language: "tam",
+      url: "https://www.voatamil.com/a/example/123.html",
+      paragraphs: [validText],
+      time_published: "2025-05-01T12:00:00Z"
+    };
+    await writeFile(join(articleDir, "valid.json"), JSON.stringify(valid));
+    await writeFile(join(articleDir, "video.json"), JSON.stringify({
+      content_type: "video",
+      site_language: "tam",
+      url: "https://www.voatamil.com/a/video/123.html"
+    }));
+    const accepted = [];
+    const counts = await auditMotArticleDirectory(articleDir, "tam", row => accepted.push(row));
+    assert.equal(counts.articleFiles, 2);
+    assert.equal(counts.nonArticleDocumentsExcluded, 1);
+    assert.equal(counts.validArticleDocuments, 1);
+    assert.equal(counts.invalidArticleDocuments, 0);
+    assert.equal(counts.validHttpsSourceUrls, 1);
+    assert.equal(accepted.length, 1);
+
+    await writeFile(join(articleDir, "invalid-article.json"), JSON.stringify({
+      content_type: "article",
+      site_language: "tam",
+      url: "http://www.voatamil.com/a/example/456.html",
+      paragraphs: [validText]
+    }));
+    await assert.rejects(
+      auditMotArticleDirectory(articleDir, "tam"),
+      /se rechazaron artículos MOT por formato, idioma o procedencia/u
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {

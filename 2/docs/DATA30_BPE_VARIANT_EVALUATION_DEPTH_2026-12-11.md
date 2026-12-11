@@ -20,7 +20,7 @@ Además, se amplió el máximo de documentos BPE seleccionables de **192 a 512 p
 
 ## Pruebas
 
-Las pruebas BPE-MLP y Transformer comprueban que las evaluaciones agrupadas por idioma y por variante consumen 32 muestras cuando el fixture ofrece longitud suficiente. Esto evita regresar al límite accidental de ocho muestras. La CI de smoke DATA-77 verificó las 97 variantes con 64 objetivos por grupo y seleccionó el Transformer como candidato experimental: no hubo regresiones frente al MLP en calibración; el MLP obtuvo 5,967 de entropía macro de calibración frente a 5,353 del Transformer en la evaluación agregada retenida. La comparación de test no intervino en la selección. No es una prueba de calidad de producción ni sustituye la ejecución externa completa.
+Las pruebas BPE-MLP y Transformer comprueban que las evaluaciones agrupadas por idioma y por variante consumen 32 muestras cuando el fixture ofrece longitud suficiente. Esto evita regresar al límite accidental de ocho muestras. La CI de smoke DATA-77 verificó las 97 variantes con 64 objetivos por grupo y seleccionó el Transformer como candidato experimental. En calibración, el Transformer obtuvo entropía cruzada macro de 5,379 por idioma y 5,431 por variante, frente a 5,919 y 5,967 del MLP; ninguna variante superó al MLP en regresión. En el test retenido agregado (3.120 objetivos, 6.479 bytes UTF-8), el Transformer obtuvo entropía cruzada 5,352 y 3,719 bits/byte, frente a 5,941 y 4,127 bits/byte del MLP. El test no intervino en la selección. Son resultados del smoke DATA-77, no prueba de calidad de producción ni sustituyen la ejecución externa completa.
 
 ## Criterios de aceptación
 

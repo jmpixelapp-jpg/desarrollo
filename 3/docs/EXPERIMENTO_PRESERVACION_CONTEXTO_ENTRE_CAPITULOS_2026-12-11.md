@@ -39,3 +39,12 @@ Al devolver al entrenamiento las señales previas que se descartaban, deberían 
 - Rechazar el cambio si alguna capacidad sufre una regresión material o si solo mejora la métrica agregada.
 
 **Límite:** los tests nuevos demuestran que el historial llega al muestreador; no prueban por sí solos que el RNN aprenda dependencias de largo alcance ni que mejore la comprensión. No se incorporan datos externos nuevos ni se altera ninguna partición.
+
+
+## Evidencia CI y baseline actual (2026-12-11)
+
+- Área 3 CI #8464 (run 48784275212): type-check/build PASS; 3.064/3.064 tests PASS.
+- Entrenamiento DATA-77 #2281 (run 48784275288), SHA 266456992edf3e94de9b5020ccec3504f2883f40: SUCCESS. 1.940 documentos; 3.686 train; 1.496 calibration; 10.368 test; 30 idiomas/97 tags; RNN v0.5.0. Artifact agregado 16522855017; checkpoint privado eliminado.
+- Este run fue DATA-77-only (externalExamples=0) y no contiene ejemplos con continuidad entre capítulos. No es una prueba del efecto de este cambio.
+- Weak-label test P/R/F1/F2 por tarea: character 62,5/8,8/15,4/10,6; memory 0/0/0/0; event 11,6/41,8/18,2/27,5; dialogue 13,0/45,2/20,1/30,2; reference 45,2/60,7/51,8/56,8; temporal 16,2/56,8/25,2/37,8; causal 9,5/6,7/7,8/7,1; coherence 13,4/41,8/20,3/29,4. Memory no recupera positivos; causalidad y precisión de varias cabezas siguen siendo débiles.
+- Se habilitó el workflow de entrenamiento externo para pull requests relevantes. La ejecución #482 debe confirmar la admisión del paquete train-only con continuidad y permitir la comparación del candidato. Hasta entonces, la hipótesis no está validada.

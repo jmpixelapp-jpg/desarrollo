@@ -86,6 +86,10 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
+  assert.deepEqual(
+    model.predict("event","La reina abrió la puerta y salió.",0),
+    model.predictForDocument("event","La reina abrió la puerta y salió.","es","es-ES",0)
+  );
 });
 test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
   const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
@@ -296,6 +300,9 @@ test("routes external English specialist and project multilingual model by exact
   const project=NarrativeNeuralSequenceEngine.train(projectExamples,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"en","en"),external);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-ES"),project);
+  assert.equal(project.predict("event","La reina abrió la puerta.",0).abstained,true,
+    "La API sin idioma/variante debe abstenerse si el checkpoint cubre varias variantes.");
+  assert.equal(project.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-MX"),undefined);
 });
 
@@ -736,7 +743,7 @@ test("clips the joint output-and-BPTT gradient and validates its norm cap",()=>{
     gradientClipNorm:0.75
   });
   const artifact=configured.exportArtifact();
-  assert.equal(artifact.version,"0.5.2");
+  assert.equal(artifact.version,"0.5.3");
   assert.equal(artifact.training.gradientClipNorm,0.75);
   for(const matrix of [artifact.inputWeights,artifact.recurrentWeights,
     ...Object.values(artifact.heads).map(head=>head.weights)]){

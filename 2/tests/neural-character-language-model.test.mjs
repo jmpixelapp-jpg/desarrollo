@@ -114,13 +114,13 @@ test("reports exact Unicode vocabulary coverage by base language and target vari
   assert.throws(() => summarizeNeuralCharacterVocabularyCoverage(model, []), /documentos/u);
 });
 
-test("supports configurable context windows and rejects unsafe sizes", () => {
+test("supports 16-codepoint context capacity and rejects unsafe sizes", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
     maxVocabulary: 96, embeddingSize: 8, hiddenSize: 8, epochs: 1,
-    maxSamples: 500, contextLength: 12, seed: 95
+    maxSamples: 500, contextLength: 16, seed: 95
   });
-  assert.equal(model.contextLength, 12);
-  assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * 12);
+  assert.equal(model.contextLength, 16);
+  assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * 16);
   const generated = generateNeuralCharacterText(model, "La niña recordó", { maxCharacters: 12, seed: 96 });
   assert.ok(generated.startsWith("La niña recordó"));
   assert.throws(() => trainNeuralCharacterLanguageModel(training, { contextLength: 17 }), /contextLength/u);

@@ -491,7 +491,12 @@ motMetadata = {
   );
 }
 }
-const indicRequested = Boolean(tatoebaPreparedPath || externalPackagePath);
+// The pinned CC0 IndicCorpV2 subset is already explicitly approved for train-only use.
+ // Enable it in GitHub Actions by default, without credentials; local runs may opt in
+ // with DATA30_INCLUDE_INDICCORP_V2=1 or opt out in CI with DATA30_DISABLE_INDICCORP_V2=1.
+const indicRequested = Boolean(tatoebaPreparedPath || externalPackagePath ||
+  process.env.DATA30_INCLUDE_INDICCORP_V2 === "1" ||
+  (process.env.GITHUB_ACTIONS === "true" && process.env.DATA30_DISABLE_INDICCORP_V2 !== "1"));
 const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, 0]));
 let indicDocuments = [];
 let indicMetadata = {
@@ -821,6 +826,10 @@ const transformerTrainingEvidence = {
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: transformerModel.training.samples,
   trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
+  availableSamplesByLanguage: transformerModel.training.availableSamplesByLanguage,
+  commonLanguageSampleQuota: transformerModel.training.commonLanguageSampleQuota,
+  globalLanguageSampleBudget: transformerModel.training.globalLanguageSampleBudget,
+  perLocaleSampleQuotasByLanguage: transformerModel.training.perLocaleSampleQuotasByLanguage,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
@@ -848,6 +857,10 @@ const subwordTrainingEvidence = {
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: subwordModel.training.samples,
   trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
+  availableSamplesByLanguage: subwordModel.training.availableSamplesByLanguage,
+  commonLanguageSampleQuota: subwordModel.training.commonLanguageSampleQuota,
+  globalLanguageSampleBudget: subwordModel.training.globalLanguageSampleBudget,
+  perLocaleSampleQuotasByLanguage: subwordModel.training.perLocaleSampleQuotasByLanguage,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,

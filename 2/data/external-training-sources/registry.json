@@ -1147,6 +1147,118 @@
         "workerIdentifiersRetained": false,
         "judgmentsRetained": false
       }
+    },
+    {
+      "datasetId": "multilingual-open-text-mot",
+      "datasetUrl": "https://github.com/bltlab/mot",
+      "releaseUrl": "https://github.com/bltlab/mot/releases/tag/v1.11",
+      "pinnedRelease": "v1.11",
+      "releasePublishedAt": "2025-05-08T22:28:36Z",
+      "use": "train-only auxiliary text corpus for language-model pretraining; never original DATA-30 owned corpus",
+      "status": "approved-public-source-audit-only-sha256-pending",
+      "license": "CC-BY-4.0",
+      "underlyingSourceMaterial": "public-domain Voice of America news content as documented by MOT authors",
+      "attribution": "Palen-Michel, Chester; Kim, June; Lignos, Constantine (2022). Multilingual Open Text Release 1: Public Domain News in 44 Languages. LREC 2022. MOT release v1.11. Collection licensed CC BY 4.0; underlying VOA source material is public domain.",
+      "rightsEvidence": [
+        "https://github.com/bltlab/mot",
+        "https://aclanthology.org/2022.lrec-1.224/"
+      ],
+      "expectedAssets": [
+        {
+          "asset": "ben_voabangla.tgz",
+          "baseLanguage": "bn",
+          "languageTag": "bn",
+          "sizeBytes": 106095407
+        },
+        {
+          "asset": "cmn_voachinese.tgz",
+          "baseLanguage": "zh",
+          "languageTag": "zh",
+          "sizeBytes": 757528067
+        },
+        {
+          "asset": "ell_gr_voanews.tgz",
+          "baseLanguage": "el",
+          "languageTag": "el",
+          "sizeBytes": 43205160
+        },
+        {
+          "asset": "fas_ir_voanews.tgz",
+          "baseLanguage": "fa",
+          "languageTag": "fa",
+          "sizeBytes": 384135156
+        },
+        {
+          "asset": "kor_voakorea.tgz",
+          "baseLanguage": "ko",
+          "languageTag": "ko",
+          "sizeBytes": 343095260
+        },
+        {
+          "asset": "por_voaportugues.tgz",
+          "baseLanguage": "pt",
+          "languageTag": "pt",
+          "sizeBytes": 90729276
+        },
+        {
+          "asset": "tha_voathai.tgz",
+          "baseLanguage": "th",
+          "languageTag": "th",
+          "sizeBytes": 60610755
+        },
+        {
+          "asset": "urd_urduvoa.tgz",
+          "baseLanguage": "ur",
+          "languageTag": "ur",
+          "sizeBytes": 267439194
+        },
+        {
+          "asset": "vie_voatiengviet.tgz",
+          "baseLanguage": "vi",
+          "languageTag": "vi",
+          "sizeBytes": 356287673
+        }
+      ],
+      "requiredContentType": "article",
+      "targetLanguages": [
+        "bn",
+        "zh",
+        "el",
+        "fa",
+        "ko",
+        "pt",
+        "th",
+        "ur",
+        "vi"
+      ],
+      "targetLanguageTags": [
+        "bn",
+        "zh",
+        "el",
+        "fa",
+        "ko",
+        "pt",
+        "th",
+        "ur",
+        "vi"
+      ],
+      "variantPolicy": "map only to base language tags; do not infer DATA-30 regional variants from site domains or language names",
+      "trainingEligibility": false,
+      "blockers": [
+        "asset SHA-256 receipts must be acquired from the exact v1.11 release and committed as immutable pins before any training use",
+        "audit must confirm archive member safety, article JSON structure, UTF-8 paragraphs and positive per-language article counts"
+      ],
+      "restrictions": [
+        "article content only; exclude audio, video and photo records",
+        "preserve collection attribution and CC BY 4.0 provenance in every prepared training record",
+        "do not publish source text, source URLs, document identifiers or per-document hashes in CI artifacts",
+        "train split only; never use MOT to populate calibration or held-out test",
+        "exact duplicate and holdout-overlap screening before admission",
+        "never count MOT records as original project writing or regional-variant-specific corpora",
+        "AI evidence review of published rights information is not legal certification"
+      ],
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
     }
   ],
   "storage": {

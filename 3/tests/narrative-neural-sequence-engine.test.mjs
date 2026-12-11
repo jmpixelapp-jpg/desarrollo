@@ -86,7 +86,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.examplesSeen,16);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
   assert.ok(artifact.training.finalTrainingLoss >= 0, "Cross-entropy training loss must be non-negative.");
-  assert.equal(artifact.training.hardExampleMining.method,"per-task-label-loss-ratio-sqrt-v1");
+  assert.equal(artifact.training.hardExampleMining.method,"per-task-label-locale-loss-ratio-sqrt-v2");
   assert.equal(artifact.training.hardExampleMining.enabled,true);
   assert.equal(artifact.training.hardExampleMining.scope,"train-only");
   assert.equal(artifact.training.hardExampleMining.feedbackEpochs,artifact.training.epochs-1);

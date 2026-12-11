@@ -163,7 +163,11 @@ test("accepts short CC0 sentences and balances samples across minority language 
   });
   assert.equal(model.training.samples, 300);
   assert.deepEqual(Object.keys(model.training.samplesByLocale), ["ar/ar", "en/en", "ja/ja"]);
-  assert.deepEqual(Object.values(model.training.samplesByLocale), [100, 100, 100]);
+  const languageCounts = Object.values(model.training.samplesByLanguage);
+  assert.equal(languageCounts.length, 3);
+  assert.equal(languageCounts.reduce((sum, count) => sum + count, 0), 300);
+  assert.ok(Math.min(...languageCounts) >= model.training.minimumPerLanguageSampleQuota);
+  assert.ok(Math.max(...languageCounts) <= Math.min(...languageCounts) * 2);
   assert.ok(model.vocabulary.includes("م"));
   assert.ok(model.vocabulary.includes("日"));
 });

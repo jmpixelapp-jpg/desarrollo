@@ -1592,6 +1592,7 @@ const report = {
     format: subwordTokenizer.format,
     version: subwordTokenizer.version,
     tokenizerBudgetPolicy: subwordTokenizer.training.balancingStrategy,
+    mergeApplication: subwordTokenizer.training.mergeApplication,
     characterAllocationByScript: subwordTokenizer.training.characterAllocationByScript,
     characterAllocationShares: subwordTokenizer.training.characterAllocationShares,
     inputDiagnostics: tokenizerInputDiagnostics,

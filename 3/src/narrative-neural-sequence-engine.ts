@@ -131,8 +131,12 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly continuityGroups: number;
   readonly continuityExamples: number;
+  /** Number of prior text segments seen by the context sampler (not chapter count). */
   readonly maximumContinuityDepth: number;
   readonly meanContinuityDepth: number;
+  /** Actual chapter position derived from sequenceIndex, independent of span count. */
+  readonly maximumChapterDepth: number;
+  readonly meanChapterDepth: number;
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
@@ -426,6 +430,8 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly examples: number;
   readonly maximumDepth: number;
   readonly meanDepth: number;
+  readonly maximumChapterDepth: number;
+  readonly meanChapterDepth: number;
 } {
   type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
@@ -456,6 +462,8 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   let maximumDepth = 0;
   let depthSum = 0;
   let depthCount = 0;
+  let maximumChapterDepth = 0;
+  let chapterDepthSum = 0;
   for (const example of examples) {
     if (!example.continuity) {
       textsById.set(example.id, example.text);
@@ -463,19 +471,31 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       continue;
     }
     const chapters = groups.get(example.continuity.continuityId)!;
-    const priorChapters = [...chapters.entries()]
+    const priorChapterEntries = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
-      .sort(([a], [b]) => a - b)
-      .flatMap(([, chunks]) => ordered(chunks));
+      .sort(([a], [b]) => a - b);
+    const priorChapterChunks = priorChapterEntries.flatMap(([, chunks]) => ordered(chunks));
+    const priorChapterTexts = priorChapterEntries.map(([, chunks]) =>
+      ordered(chunks).map(chunk => chunk.text).join(" "));
     const currentChapterPrior = ordered(chapters.get(example.continuity.sequenceIndex)!)
       .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
         chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
-    const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
-    priorTextsById.set(example.id, Object.freeze(context));
+    const context = [...priorChapterChunks, ...currentChapterPrior].map(chunk => chunk.text);
+    // The sampler receives one string per complete prior chapter, not one per
+    // span. This prevents long chapters from receiving several independent
+    // quotas and preserves the actual narrative chapter boundaries.
+    const samplingContext = [
+      ...priorChapterTexts,
+      ...(currentChapterPrior.length > 0 ? [currentChapterPrior.map(chunk => chunk.text).join(" ")] : [])
+    ];
+    priorTextsById.set(example.id, Object.freeze(samplingContext));
     const depth = context.length + 1;
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
     depthCount += 1;
+    const chapterDepth = example.continuity.sequenceIndex + 1;
+    maximumChapterDepth = Math.max(maximumChapterDepth, chapterDepth);
+    chapterDepthSum += chapterDepth;
     textsById.set(example.id, [...context, example.text].join(" "));
   }
   return Object.freeze({
@@ -484,7 +504,9 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     groups: groups.size,
     examples: examples.filter(example => example.continuity !== undefined).length,
     maximumDepth,
-    meanDepth: depthCount ? depthSum / depthCount : 0
+    meanDepth: depthCount ? depthSum / depthCount : 0,
+    maximumChapterDepth,
+    meanChapterDepth: depthCount ? chapterDepthSum / depthCount : 0
   });
 }
 
@@ -675,6 +697,8 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
+      maximumChapterDepth:continuityContext.maximumChapterDepth,
+      meanChapterDepth:continuityContext.meanChapterDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,

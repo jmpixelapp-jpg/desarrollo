@@ -1,3 +1,11 @@
+## 2026-12-11 — COMPRENSIÓN-30: numerales griegos en identidad de capítulo
+
+- Se identificó que el parser de secuencias no interpretaba Κεφάλαιο Α porque la expresión numérica solo aceptaba dígitos o romanos latinos. Esto podía impedir agrupar capítulos de una misma obra.
+- Se añadió conversión de numerales griegos aditivos y normalización de diacríticos, manteniendo workId por idioma/autor/título sin marcador.
+- Se añadieron pruebas para Α/Β y ΙΑ/ΙΒ. El cambio afecta metadatos de secuencia, no el texto de las obras ni el corpus de entrenamiento.
+- El paquete actual tiene 35 páginas y 33 obras; solo dos obras incluyen más de un capítulo. La continuidad multi-capítulo sigue siendo insuficiente para validar memoria a escala.
+- CI y entrenamiento comparativo pendientes; no se declara mejora neuronal.
+
 ## 2026-12-11 — baseline DATA-77 posterior a la corrección de muestreo
 
 - Workflow Área 3 #8464 (run 48784275212): type-check/build y 3.064/3.064 pruebas PASS.

@@ -284,3 +284,35 @@ test("DATA-30 scales the BPE window budget evenly across all 30 languages and 97
   assert.equal(model.training.configuredPerDocumentSampleLimit, 96);
   assert.equal(model.training.configuredPerLanguageSampleLimit, 20);
 });
+
+
+test("DATA-30 BPE sampler enforces source-provided per-document sampleLimit", () => {
+  const train = [];
+  for (const language of ["bn", "hi"]) {
+    for (let documentIndex = 0; documentIndex < 20; documentIndex += 1) {
+      train.push({
+        language,
+        variant: language,
+        split: "train",
+        sourceId: "licensed-cc0",
+        sampleLimit: 8,
+        text: ("A long source passage for language " + language +
+          " describes a public event, its sequence, the people involved, its cause and outcome. ")
+          .repeat(30) + documentIndex
+      });
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 400, perDocumentLimit: 96,
+    perLocaleSampleLimit: 256, perLanguageSampleLimit: 200, seed: 30121212
+  });
+  assert.equal(model.training.configuredPerDocumentSampleLimit, 96);
+  assert.deepEqual(model.training.availableSamplesByLanguage, { bn: 160, hi: 160 });
+  assert.deepEqual(model.training.samplesByLanguage, { bn: 160, hi: 160 });
+  assert.equal(model.training.samples, 320);
+  assert.deepEqual(model.training.samplesBySource, { "licensed-cc0": 320 });
+});

@@ -136,7 +136,7 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
     const index = value % size;
     // Keep the sign bit independent from the bucket index; otherwise even-sized
     // feature spaces force every collision in a bucket to share one sign.
-    output[index] = output[index]! + ((signHash & 1) === 0 ? weight : -weight);
+    output[index] = output[index]! + ((signHash >>> 31) === 0 ? weight : -weight);
   };
   for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex += 1) {
     const token = tokens[tokenIndex]!;

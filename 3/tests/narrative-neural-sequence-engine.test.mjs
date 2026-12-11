@@ -294,7 +294,9 @@ test("routes external English specialist and project multilingual model by exact
   ]);
   const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES"},
-    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES"}
+    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES"},
+    {...example("project-pt-"+task+"-a",task,"class-a"),language:"pt",variant:"pt-BR"},
+    {...example("project-pt-"+task+"-b",task,"class-b"),language:"pt",variant:"pt-BR"}
   ])];
   const external=NarrativeNeuralSequenceEngine.train(externalExamples,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:53});
   const project=NarrativeNeuralSequenceEngine.train(projectExamples,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});

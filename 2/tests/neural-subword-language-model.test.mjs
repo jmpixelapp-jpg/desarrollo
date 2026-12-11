@@ -154,6 +154,14 @@ test("balances BPE MLP and Transformer samples by language, exact variant, sourc
   const expectedLanguages = { en: 100, es: 100 };
   assert.deepEqual(mlp.training.samplesByLanguage, expectedLanguages);
   assert.deepEqual(transformer.training.samplesByLanguage, expectedLanguages);
+  assert.deepEqual(mlp.training.documentsByLanguage, { en: 50, es: 50 });
+  assert.deepEqual(transformer.training.documentsByLanguage, { en: 50, es: 50 });
+  assert.equal(mlp.training.documentsByLocale["en/en-US"], 50);
+  assert.equal(transformer.training.documentsByLocale["en/en-US"], 50);
+  for (const variant of spanishVariants) {
+    assert.equal(mlp.training.documentsByLocale["es/" + variant], 10);
+    assert.equal(transformer.training.documentsByLocale["es/" + variant], 10);
+  }
   assert.equal(mlp.training.minimumPerLanguageSampleQuota, 50);
   assert.equal(transformer.training.minimumPerLanguageSampleQuota, 50);
   assert.equal(mlp.training.languageSampleAllocationPolicy,

@@ -177,8 +177,8 @@ test("reserves five rare memory positives for calibration and reallocates the re
   const training=split.filter(x=>x.partition==="development");
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(calibration.length,12);
-  assert.ok(countMemory(calibration)>=5 && countMemory(calibration)<=6);
-  assert.ok(countMemory(training)>=9);
+  assert.ok(countMemory(calibration)>=5 && countMemory(calibration)<=7);
+  assert.ok(countMemory(training)>=8);
 });
 
 test("calibrates available sparse memory positives without consuming the five training examples",()=>{

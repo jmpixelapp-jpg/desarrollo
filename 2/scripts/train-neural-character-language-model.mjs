@@ -660,6 +660,25 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
 if (motDocuments.length > 0 && !(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
 }
+function summarizeVariantEvaluationDepth(groups, minimumSamples = 32) {
+  const values = Object.values(groups);
+  const counts = values.map(item => item.samples).sort((a, b) => a - b);
+  return {
+    groups: values.length,
+    minimumSamples: counts[0] ?? 0,
+    medianSamples: counts.length ? counts[Math.floor(counts.length / 2)] : 0,
+    maximumSamples: counts.at(-1) ?? 0,
+    groupsAtOrAboveMinimum: counts.filter(count => count >= minimumSamples).length,
+    requiredMinimumSamples: minimumSamples,
+    adequate: values.length === 97 && counts.every(count => count >= minimumSamples)
+  };
+}
+const mlpCalibrationVariantDepth = summarizeVariantEvaluationDepth(subwordCalibrationByVariant);
+const transformerCalibrationVariantDepth = summarizeVariantEvaluationDepth(transformerCalibrationByVariant);
+const mlpHeldOutVariantDepth = summarizeVariantEvaluationDepth(subwordHeldOutByVariant);
+const transformerHeldOutVariantDepth = summarizeVariantEvaluationDepth(transformerHeldOutByVariant);
+
+
 const transformerTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-transformer",
   modelVersion: transformerModel.version,
@@ -719,23 +738,6 @@ const subwordTrainingEvidence = {
   selectedForProduction: false
 };
 
-function summarizeVariantEvaluationDepth(groups, minimumSamples = 32) {
-  const values = Object.values(groups);
-  const counts = values.map(item => item.samples).sort((a, b) => a - b);
-  return {
-    groups: values.length,
-    minimumSamples: counts[0] ?? 0,
-    medianSamples: counts.length ? counts[Math.floor(counts.length / 2)] : 0,
-    maximumSamples: counts.at(-1) ?? 0,
-    groupsAtOrAboveMinimum: counts.filter(count => count >= minimumSamples).length,
-    requiredMinimumSamples: minimumSamples,
-    adequate: values.length === 97 && counts.every(count => count >= minimumSamples)
-  };
-}
-const mlpCalibrationVariantDepth = summarizeVariantEvaluationDepth(subwordCalibrationByVariant);
-const transformerCalibrationVariantDepth = summarizeVariantEvaluationDepth(transformerCalibrationByVariant);
-const mlpHeldOutVariantDepth = summarizeVariantEvaluationDepth(subwordHeldOutByVariant);
-const transformerHeldOutVariantDepth = summarizeVariantEvaluationDepth(transformerHeldOutByVariant);
 
 const transformerMacroCalibrationByLanguage = subwordMacro(transformerCalibrationByLanguage);
 const transformerMacroCalibrationByVariant = subwordMacro(transformerCalibrationByVariant);

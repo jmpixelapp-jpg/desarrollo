@@ -98,3 +98,53 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
 });
+
+test("balances BPE MLP and Transformer samples by language, exact variant, source and document", () => {
+  const documents = [];
+  const spanishVariants = ["es-ES", "es-MX", "es-AR", "es-419", "es-US"];
+  for (const variant of spanishVariants) {
+    for (let index = 0; index < 10; index += 1) {
+      documents.push({
+        text: "La viajera encontró una llave cerca del río y abrió la puerta número " + index + ".",
+        language: "es", variant, split: "train",
+        sourceId: index % 2 === 0 ? "project-original" : "licensed-external",
+        documentId: variant + "-" + index
+      });
+    }
+  }
+  for (let index = 0; index < 50; index += 1) {
+    documents.push({
+      text: "The traveller found a silver key beside the river and opened the old door number " + index + ".",
+      language: "en", variant: "en-US", split: "train",
+      sourceId: "licensed-external", documentId: "en-" + index
+    });
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(documents, {
+    maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2
+  });
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 200, perDocumentLimit: 2,
+    perLocaleSampleLimit: 64, seed: 301211
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, documents, options);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, documents, options);
+  const expectedLanguages = { en: 100, es: 100 };
+  assert.deepEqual(mlp.training.samplesByLanguage, expectedLanguages);
+  assert.deepEqual(transformer.training.samplesByLanguage, expectedLanguages);
+  const expectedLocales = {
+    "en/en-US": 100,
+    ...Object.fromEntries(spanishVariants.map(variant => ["es/" + variant, 20]))
+  };
+  assert.deepEqual(mlp.training.samplesByLocale, expectedLocales);
+  assert.deepEqual(transformer.training.samplesByLocale, expectedLocales);
+  assert.deepEqual(mlp.training.samplesByLocaleAndSource, transformer.training.samplesByLocaleAndSource);
+  for (const variant of spanishVariants) {
+    assert.equal(mlp.training.samplesByLocaleAndSource["es/" + variant + "|licensed-external"], 10);
+    assert.equal(mlp.training.samplesByLocaleAndSource["es/" + variant + "|project-original"], 10);
+  }
+  assert.equal(mlp.training.samples, 200);
+  assert.equal(transformer.training.samples, 200);
+  assert.match(mlp.training.samplingStrategy, /language-variant-source-document/u);
+  assert.match(transformer.training.samplingStrategy, /language-variant-source-document/u);
+});

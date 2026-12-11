@@ -616,9 +616,9 @@ export class NarrativeNeuralSequenceEngine {
       }
       finalLoss=loss/examples.length;
       if(epoch+1<epochs){
-        hardExampleWeights=calculateNarrativeNeuralHardExampleWeights(examples.map((example,index)=>({
+        hardExampleWeights=[...calculateNarrativeNeuralHardExampleWeights(examples.map((example,index)=>({
           task:example.task,label:example.label,loss:epochLosses[index]!
-        })),{minWeight:0.5,maxWeight:2});
+        })),{minWeight:0.5,maxWeight:2})];
       }
     }
     let correct=0;

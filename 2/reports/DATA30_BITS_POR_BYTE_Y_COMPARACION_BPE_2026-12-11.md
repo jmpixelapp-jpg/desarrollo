@@ -73,3 +73,18 @@ El workflow externo `COMPRENSIÓN-30 Wikisource rights gate and neural training`
 ## Seguridad y alcance
 
 No se modifican el modelo de referencia, las particiones de test ni los criterios de selección por test. Los checkpoints y textos permanecen en staging privado del workflow. Los cambios de código y pruebas pertenecen exclusivamente a `2/`.
+
+
+## Revalidación de la versión actual de la rama — 11 de diciembre de 2026
+
+La ejecución [DATA-30 smoke run 48732312199](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48732312199) terminó con **success** sobre el commit de código `699d3f025e94c9a3f673c5fa38bc752a2b056d59`. El workflow compiló, entrenó ambos candidatos, evaluó calibración/test y verificó generación en 30 idiomas.
+
+- BPE-MLP: 5.000 objetivos, CE 5,9721, PPL 392,31, precisión 12,24 %, 8.865 bytes objetivo y 4,8595 bits/byte.
+- Transformer BPE: 5.000 objetivos, CE 5,7284, PPL 307,48, precisión 13,06 %, 8.865 bytes objetivo y 4,6612 bits/byte.
+- Se conservaron 30 idiomas y 97 variantes de entrenamiento/evaluación.
+- El selector de calibración mantuvo `bpe-transformer`, con `selectedForProduction=false`.
+- Esta ejecución fue DATA-77-only: `admittedExternalSourceIds=[]` y `externalSamplesBySource={}`. La nueva compuerta de uso de fuentes quedó probada sin corpus externo en este smoke, pero **no prueba aún el reentrenamiento externo de esta versión**.
+
+La suite de carpeta 2 pasó en [integración Área 2–3 run 48732312118](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48732312118): **1.447 pruebas, 1.447 aprobadas, cero fallos, cero omitidas**. En esa misma ejecución completaron correctamente la suite de carpeta 3 y la integración real carpeta 2 → carpeta 3.
+
+La integración contractual transversal [run 48732312293](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48732312293) seguía en curso en la última lectura. No se atribuye éxito global hasta que GitHub cierre esa ejecución.

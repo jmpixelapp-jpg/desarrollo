@@ -284,3 +284,8 @@ El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activa
 ## DATA-30 — evaluación comparable de candidatos subléxicos (2026-12-11)
 
 BPE-MLP y Transformer ahora reportan pérdida normalizada por bytes UTF-8 para permitir la comparación con el modelo de caracteres sin confundir perplejidad por token con perplejidad por carácter. Se añadieron pruebas de fallback Unicode y resumen macro por idioma/variante. **La validación CI y la nueva ejecución con corpus externos autorizados quedan pendientes.** Ficha: [evaluación en bits por byte UTF-8](docs/DATA30_UTF8_BITS_PER_BYTE_BPE_EVALUATION_2026-12-11.md).
+
+
+## DATA-30 — presupuesto subléxico equilibrado por idioma (2026-12-11)
+
+El muestreo de BPE-MLP y Transformer ahora limita el presupuesto agregado por idioma base y reparte ese presupuesto entre las variantes disponibles, después de intercalar las fuentes dentro de cada tag. El informe conserva métricas por idioma, variante y fuente, y el selector exige que ambos candidatos reciban muestras idénticas. La nueva prueba cubre el caso de idiomas con distinto número de variantes. **CI de esta corrección de equilibrio pendiente.** Véase [evaluación BPE y presupuesto equilibrado](docs/DATA30_UTF8_BITS_PER_BYTE_BPE_EVALUATION_2026-12-11.md).

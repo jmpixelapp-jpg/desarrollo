@@ -1082,7 +1082,7 @@ export class NarrativeNeuralSequenceEngine {
     const engines=[this,...Object.values(taskExperts??{}).filter((engine):engine is NarrativeNeuralSequenceEngine=>engine instanceof NarrativeNeuralSequenceEngine)];
     for(const [task,engine] of Object.entries(taskExperts??{})){
       invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&engine instanceof NarrativeNeuralSequenceEngine&&
-        engine.exportArtifact().heads[task], "Experto de tarea inválido: "+task);
+        engine.exportArtifact().heads[task as NarrativeNeuralTask], "Experto de tarea inválido: "+task);
     }
     const trainWorks=new Set(engines.flatMap(engine=>engine.#artifact.trainingWorkHashes)),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
@@ -1162,7 +1162,7 @@ export class NarrativeNeuralSequenceTaskRouter {
     invariant(experts&&typeof experts==="object"&&!Array.isArray(experts),"Mapa de expertos inválido.");
     for(const [task,engine] of Object.entries(experts)){
       invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&
-        engine instanceof NarrativeNeuralSequenceEngine&&engine.exportArtifact().heads[task],
+        engine instanceof NarrativeNeuralSequenceEngine&&engine.exportArtifact().heads[task as NarrativeNeuralTask],
         "Experto de tarea inválido: "+task);
     }
     this.#base=base;

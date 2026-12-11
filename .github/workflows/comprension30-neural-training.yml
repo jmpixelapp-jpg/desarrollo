@@ -74,6 +74,11 @@ jobs:
               ablation?.testPartitionUsedForSelection !== false ||
               ablation?.candidates?.length !== 2 ||
               JSON.stringify(tokenSizes) !== JSON.stringify([24,48]) ||
+              new Set(ablation.candidates.map(candidate => candidate.maxTokens)).size !== 1 ||
+              ablation.candidates.some(candidate => !Number.isSafeInteger(candidate.trainingOperations) ||
+                candidate.trainingOperations <= 0) ||
+              ablation.candidates.reduce((sum,candidate) => sum + candidate.trainingOperations,0) >
+                report.trainingComputeBudget.maxOperations ||
               ![24,48].includes(ablation.selectedTokenSize)) {
             throw new Error("The 24d/48d token-feature ablation must preserve both candidates and calibration-only selection.");
           }

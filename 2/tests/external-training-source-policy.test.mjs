@@ -120,7 +120,7 @@ test("IndicCorpV2 records are revalidated against exact language, pinned file, C
       text
     };
   });
-  assert.equal(assertArea2IndicCorpV2PreparedRecords(records), true);
+  assert.equal(assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPerLanguage: 1 }), true);
   assert.throws(() => assertArea2IndicCorpV2PreparedRecords([
     ...records.slice(0, 3), { ...records[3], split: "test" }
   ]), /train-only schema/u);

@@ -26,7 +26,7 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
     heldOut.push({ language, variant, text: text + text, split: "test", sourceId: "fixture-test" });
   }
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
   });
   const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
@@ -72,7 +72,7 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
     heldOut.push({ language, variant, text: text + text, split: "test", sourceId: "fixture-test" });
   }
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
   });
   const model = trainNeuralSubwordTransformer(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,

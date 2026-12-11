@@ -22,6 +22,7 @@ import {
 } from "./narrative-neural-external-package.js";
 
 export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.2" as const;
+export const NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL = "no-relation" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -54,6 +55,8 @@ export interface NarrativeNeuralRelationPrediction {
   readonly confidence: number;
   readonly alternatives: readonly { readonly label: string; readonly probability: number }[];
   readonly abstained: boolean;
+  /** true for a predicted relation, false for the explicit no-relation class, null when unsupported. */
+  readonly relationPresent: boolean | null;
   readonly modelVersion: typeof NARRATIVE_NEURAL_RELATION_MODEL_VERSION;
 }
 interface RelationHead {
@@ -377,7 +380,7 @@ export class NarrativeNeuralRelationPairEngine {
     if (!head || !this.#artifact.languageVariants.includes(language + "/" + variant)) {
       return Object.freeze({
         task, label: "", confidence: 0, alternatives: Object.freeze([]),
-        abstained: true, modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
+        abstained: true, relationPresent: null, modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
       });
     }
     const features = pairVector(sourceEventText, targetEventText,
@@ -392,6 +395,7 @@ export class NarrativeNeuralRelationPairEngine {
     return Object.freeze({
       task, label: alternatives[0]!.label, confidence: alternatives[0]!.probability,
       alternatives: Object.freeze(alternatives), abstained: false,
+      relationPresent: alternatives[0]!.label === NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL ? false : true,
       modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
     });
   }

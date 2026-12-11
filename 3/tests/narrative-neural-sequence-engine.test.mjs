@@ -85,7 +85,13 @@ test("mean-state readout pools chapter evidence while preserving final recurrent
   assert.equal(meanModel.exportArtifact().readoutMode,"mean");
   const firstText="Mara llegó al puerto. Elena recordó la promesa. La carta permaneció bajo la mesa. Después el barco partió.";
   const secondText="Al día siguiente Elena regresó. Mara encontró la carta y comprendió la decisión.";
+  const hybridModel=NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"hybrid-25"});
+  assert.equal(hybridModel.exportArtifact().readoutMode,"hybrid-25");
   const first=meanModel.advanceMemory(firstText,"es","es-ES");
+  const firstHybrid=hybridModel.advanceMemory(firstText,"es","es-ES");
+  assert.equal(firstHybrid.readoutState.length,config.hiddenSize);
+  assert.ok(firstHybrid.readoutState.every(Number.isFinite));
+  assert.notDeepEqual(firstHybrid.readoutState,firstHybrid.hiddenState);
   assert.equal(first.readoutState.length,config.hiddenSize);
   assert.ok(first.readoutState.every(Number.isFinite));
   assert.notDeepEqual(first.readoutState,first.hiddenState);
@@ -98,6 +104,9 @@ test("mean-state readout pools chapter evidence while preserving final recurrent
   const restored=NarrativeNeuralSequenceEngine.fromArtifact(meanModel.exportArtifact());
   assert.equal(restored.exportArtifact().readoutMode,"mean");
   assert.deepEqual(restored.advanceMemory(firstText,"es","es-ES").readoutState,first.readoutState);
+  const restoredHybrid=NarrativeNeuralSequenceEngine.fromArtifact(hybridModel.exportArtifact());
+  assert.equal(restoredHybrid.exportArtifact().readoutMode,"hybrid-25");
+  assert.deepEqual(restoredHybrid.advanceMemory(firstText,"es","es-ES").readoutState,firstHybrid.readoutState);
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"attention"}),/readoutMode/u);
 });
 

@@ -192,7 +192,7 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, seed: 30121026
+  perLocaleSampleLimit: 64, perLanguageSampleLimit: 256, seed: 30121026
 });
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -240,13 +240,15 @@ function subwordMacro(groups) {
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
+    meanBitsPerByte: values.reduce((sum, item) => sum + (item.bitsPerByte ?? 0), 0) / Math.max(1, values.length),
+    groupsWithByteMetrics: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length,
     meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
   };
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, seed: 30121026
+  perLocaleSampleLimit: 64, perLanguageSampleLimit: 64, seed: 30121026
 });
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
@@ -298,6 +300,7 @@ const transformerTrainingEvidence = {
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: transformerModel.training.samples,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
+  trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
   trainingLanguages: transformerModel.training.languages.length,
@@ -321,6 +324,7 @@ const subwordTrainingEvidence = {
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: subwordModel.training.samples,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
+  trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
   trainingLanguages: subwordModel.training.languages.length,
@@ -371,10 +375,15 @@ const subwordCandidateSelection = {
   commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
     JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
+    JSON.stringify(subwordModel.training.samplesByLanguage) === JSON.stringify(transformerModel.training.samplesByLanguage) &&
     JSON.stringify(subwordModel.training.samplesByLocale) === JSON.stringify(transformerModel.training.samplesByLocale) &&
     JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
   completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
     Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
+    Object.keys(subwordModel.training.samplesByLanguage).length === 30 &&
+    Object.keys(transformerModel.training.samplesByLanguage).length === 30 &&
+    new Set(Object.values(subwordModel.training.samplesByLanguage)).size === 1 &&
+    new Set(Object.values(transformerModel.training.samplesByLanguage)).size === 1 &&
     Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
     Object.values(transformerModel.training.samplesByLocale).every(count => count > 0),
   bpeMlp: {

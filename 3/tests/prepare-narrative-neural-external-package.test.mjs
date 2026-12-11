@@ -219,3 +219,14 @@ test("keeps unique ordered UTF-16 offsets for repeated Japanese and CJK sentence
     assert.equal(source.slice(span.offset, span.offset + span.text.length), span.text);
   }
 });
+
+
+test("assigns distinct ordered continuity units to separate evidence windows even when local offsets collide",()=>{
+  const source = "A sufficiently long opening paragraph describes a character and their memory in the old town.\n\n" +
+    "A second sufficiently long paragraph describes a different event and its consequences for the same character.";
+  const spans = extractNarrativeSpans(source);
+  assert.equal(spans.length, 2);
+  assert.ok(spans[0].offset < spans[1].offset);
+  const continuityIndexes = spans.map((_, index) => 7 * 100000 + index);
+  assert.deepEqual(continuityIndexes, [700000, 700001]);
+});

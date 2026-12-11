@@ -2,11 +2,23 @@ import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-ne
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS, NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
+export interface HumanNarrativeEvidenceSpan {
+  /** UTF-16 offsets into the exact approved example.text source version; end is exclusive. */
+  readonly start: number;
+  readonly end: number;
+  /** Exact source substring at [start, end), checked by the validator. */
+  readonly quote: string;
+}
+
+export type HumanNarrativeEvidenceStatus = "explicit" | "implicit" | "ambiguous" | "unresolved";
+
 export interface IndependentHumanNarrativeAnnotation {
   readonly annotatorId: string;
   readonly annotatorType: "human";
   readonly independent: true;
   readonly label: string;
+  readonly evidenceSpans: readonly HumanNarrativeEvidenceSpan[];
+  readonly evidenceStatus: HumanNarrativeEvidenceStatus;
 }
 
 export interface HumanNarrativeAdjudication {
@@ -225,6 +237,22 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       left.independent === true && right.independent === true &&
       canonical(left.label) && canonical(right.label),
       "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
+    for (const annotation of [left, right]) {
+      invariant(
+        ["explicit", "implicit", "ambiguous", "unresolved"].includes(annotation.evidenceStatus) &&
+        Array.isArray(annotation.evidenceSpans) &&
+        annotation.evidenceSpans.length > 0 &&
+        annotation.evidenceSpans.length <= 32,
+        "Cada anotación humana requiere estado y al menos una evidencia textual acotada.");
+      for (const span of annotation.evidenceSpans) {
+        invariant(span && Number.isSafeInteger(span.start) && Number.isSafeInteger(span.end) &&
+          span.start >= 0 && span.end > span.start &&
+          span.end <= record.example.text.length &&
+          canonical(span.quote) &&
+          record.example.text.slice(span.start, span.end) === span.quote,
+          "Cada evidencia debe coincidir exactamente con offsets de la versión de texto anotada.");
+      }
+    }
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
     const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;

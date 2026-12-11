@@ -1,3 +1,13 @@
+## 2026-12-11 — evitar que el capítulo más reciente borre toda la memoria de entrenamiento
+
+- El análisis de `buildContinuityContexts` y `sampleNarrativeContextTokens` encontró que los capítulos anteriores se concatenaban y se truncaban por cola. Una obra con varios capítulos podía perder por completo el comienzo de la secuencia durante el entrenamiento, aunque la inferencia mantuviera un estado recurrente.
+- Se cambió el mapa de contexto para conservar los límites de capítulo y el sampler secuencial ahora reparte el presupuesto de historial entre capítulos previos. Los tokens se seleccionan uniformemente dentro de cada capítulo; el orden cronológico se conserva.
+- Se mantuvo intacta la semántica anterior para llamadas del API que pasan un string plano, evitando cambiar consumidores existentes.
+- Se añadió una prueba que exige evidencia de tres capítulos previos en una ventana reducida.
+- Primera CI: detectó un tipo incorrecto en el mapa y luego tres regresiones en expectativas del API plano. Se corrigieron ambas causas, no se rebajaron las pruebas.
+- CI #8483: 3.068/3.068 pruebas aprobadas; typecheck correcto.
+- CI #500: build y gate de derechos aprobados; adquisición externa aún en curso. No se declara mejora neuronal hasta que se entrene y evalúe el checkpoint del candidato.
+
 ## 2026-12-11 — expansión de profundidad narrativa multicapítulo
 
 - Se amplió el release train-only de 35 a 41 páginas, manteniendo 33 obras y 30 idiomas.

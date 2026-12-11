@@ -292,6 +292,14 @@ test("allocates the global character-LM sample budget equally by base language b
   }
   assert.ok([...byDocument.values()].every(count => count === 2),
     "each eligible source document must contribute the same per-document sample cap");
+
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 256, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 200, perDocumentLimit: 2, perLocaleSampleLimit: 64,
+    contextLength: 4, seed: 301211
+  });
+  assert.deepEqual(model.training.samplesByLanguage, { en: 100, es: 100 });
+  assert.equal(model.training.perLanguageSampleQuota, 100);
 });
 
 test("reports UTF-8 bits per byte using the actual Unicode target-byte denominator", () => {

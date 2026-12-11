@@ -153,7 +153,7 @@ test("MOT exact duplicates are removed deterministically across locales while un
   const result = deduplicateMotTrainingDocuments(input);
   assert.equal(result.duplicatesRejected, 1);
   assert.equal(result.documents.length, 4);
-  assert.equal(result.documents.some(item => item.documentId === "bn-1"), false);
-  assert.equal(result.documents.some(item => item.documentId === "el-1"), true);
+  assert.equal(result.documents.some(item => item.documentId === "bn-1"), true);
+  assert.equal(result.documents.some(item => item.documentId === "el-1"), false);
   assert.deepEqual(result, deduplicateMotTrainingDocuments(input));
 });

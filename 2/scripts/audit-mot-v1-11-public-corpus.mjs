@@ -10,7 +10,8 @@ import { createWriteStream } from "node:fs";
 import { lstat, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -165,6 +166,24 @@ export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   }
 }
 
+export function parseMotTarVerboseListingLine(line) {
+  invariant(typeof line === "string", "el listado verbose contiene una línea inválida.");
+  const match = line.match(/^(\S+)\s+\S+\s+(\d+)\s+\S+\s+\S+\s+(.+)$/u);
+  invariant(match, "no se pudo verificar el tipo, tamaño y ruta del miembro tar.");
+  const mode = match[1];
+  const size = Number(match[2]);
+  const name = match[3];
+  invariant(mode.startsWith("-") || mode.startsWith("d"),
+    "el archivo comprimido contiene un tipo de miembro no permitido (symlink, hardlink, device u otro).");
+  const type = mode.startsWith("-") ? "file" : "directory";
+  const rootDirectoryEntry = type === "directory" && (name === "." || name === "./");
+  invariant(rootDirectoryEntry || validateSafeMotTarMember(name),
+    "el archivo comprimido contiene una ruta absoluta o traversal.");
+  invariant(Number.isSafeInteger(size) && size >= 0,
+    "el tamaño del miembro tar no es un entero válido.");
+  return { name, size, type };
+}
+
 export function validateMotTarListing(names, verboseLines) {
   invariant(Array.isArray(names) && names.length > 0 &&
     Array.isArray(verboseLines) && verboseLines.length === names.length,
@@ -173,17 +192,12 @@ export function validateMotTarListing(names, verboseLines) {
   let regularFiles = 0;
   let directories = 0;
   for (let index = 0; index < names.length; index += 1) {
-    const name = names[index];
-    const line = verboseLines[index];
-    invariant(validateSafeMotTarMember(name),
-      "el archivo comprimido contiene una ruta absoluta o traversal.");
-    invariant(typeof line === "string" && (line.startsWith("-") || line.startsWith("d")),
-      "el archivo comprimido contiene un tipo de miembro no permitido (symlink, hardlink, device u otro).");
-    const match = line.match(/^\S+\s+\S+\s+(\d+)\s/u);
-    invariant(match, "no se pudo verificar el tamaño del miembro tar.");
-    if (line.startsWith("-")) {
+    const entry = parseMotTarVerboseListingLine(verboseLines[index]);
+    invariant(names[index] === entry.name,
+      "los listados simple y verbose no coinciden en la ruta de un miembro.");
+    if (entry.type === "file") {
       regularFiles += 1;
-      uncompressedBytes += Number(match[1]);
+      uncompressedBytes += entry.size;
     } else {
       directories += 1;
     }
@@ -223,6 +237,95 @@ export function extractMotTrainingText(value, maxCodePoints = 8000) {
   const joined = paragraphs.join("\n\n");
   const text = Array.from(joined).slice(0, maxCodePoints).join("").trim();
   return Array.from(text).length >= 100 ? text : null;
+}
+
+export async function validateMotTarArchiveListing(archivePath) {
+  const child = spawn("tar", ["-tvzf", archivePath], {
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true
+  });
+  const closed = once(child, "close");
+  let stderr = "";
+  let buffered = "";
+  let validationError = null;
+  let timedOut = false;
+  const summary = { archiveEntries: 0, regularFiles: 0, directories: 0, uncompressedBytes: 0 };
+  child.stderr.setEncoding("utf8");
+  child.stderr.on("data", chunk => {
+    stderr += chunk;
+    if (stderr.length > 8192) stderr = stderr.slice(-8192);
+  });
+
+  const consumeLine = line => {
+    if (!line) return;
+    const entry = parseMotTarVerboseListingLine(line);
+    summary.archiveEntries += 1;
+    if (entry.type === "file") {
+      summary.regularFiles += 1;
+      summary.uncompressedBytes += entry.size;
+    } else {
+      summary.directories += 1;
+    }
+    invariant(Number.isSafeInteger(summary.uncompressedBytes) &&
+      summary.uncompressedBytes <= MAX_TOTAL_UNCOMPRESSED_BYTES,
+      "el contenido descomprimido supera el límite de seguridad.");
+  };
+
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    child.kill("SIGTERM");
+  }, 10 * 60 * 1000);
+  timeout.unref?.();
+  try {
+    child.stdout.setEncoding("utf8");
+    for await (const chunk of child.stdout) {
+      if (validationError) continue;
+      buffered += chunk;
+      if (buffered.length > 64 * 1024 && !buffered.includes("\n")) {
+        validationError = new Error("una ruta de miembro tar excede el límite de longitud.");
+        child.kill("SIGTERM");
+        continue;
+      }
+      const lines = buffered.split(/\r?\n/u);
+      buffered = lines.pop() ?? "";
+      for (const line of lines) {
+        try {
+          consumeLine(line);
+        } catch (error) {
+          validationError = error;
+          child.kill("SIGTERM");
+          break;
+        }
+      }
+    }
+    if (!validationError && buffered) {
+      try {
+        consumeLine(buffered);
+      } catch (error) {
+        validationError = error;
+        child.kill("SIGTERM");
+      }
+    }
+  } catch (error) {
+    validationError ??= error;
+    child.kill("SIGTERM");
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  let exit;
+  try {
+    exit = await closed;
+  } catch (error) {
+    validationError ??= error;
+  }
+  if (validationError) throw validationError;
+  invariant(!timedOut, "el listado tar superó el límite de diez minutos.");
+  invariant(exit && exit[0] === 0,
+    "tar falló al listar el archivo: " + stderr.slice(0, 1000));
+  invariant(summary.archiveEntries > 0,
+    "el archivo tar no contiene miembros.");
+  return summary;
 }
 
 function runTar(args, label) {
@@ -431,11 +534,9 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
   const extractionPath = join(privateRoot, spec.asset.replace(/\.tgz$/u, ""));
   await mkdir(extractionPath, { recursive: true, mode: 0o700 });
   const receipt = await downloadAsset(releaseAsset, archivePath, spec.sha256);
-  const names = runTar(["-tzf", archivePath], "listado de " + spec.asset)
-    .split(/\r?\n/u).filter(Boolean);
-  const verbose = runTar(["-tvzf", archivePath], "listado verbose de " + spec.asset)
-    .split(/\r?\n/u).filter(Boolean);
-  const tar = validateMotTarListing(names, verbose);
+  // Stream the verbose listing: full tar paths for millions of files can exceed
+  // spawnSync's 256 MiB output buffer even when the archive itself is valid.
+  const tar = await validateMotTarArchiveListing(archivePath);
   invariant(tar.uncompressedBytes <= MAX_TOTAL_UNCOMPRESSED_BYTES,
     "asset excede límite de descompresión.");
   runTar([

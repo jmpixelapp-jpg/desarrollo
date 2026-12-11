@@ -43,3 +43,46 @@ El cambio y las pruebas se han preparado en una rama separada. La aprobación de
 ## Siguiente paso
 
 Ejecutar las pruebas completas; después repetir el entrenamiento con el mismo corpus, seed, vocabulario, contexto, épocas y presupuesto global. Comparar distribución efectiva por idioma/variante/fuente/documento, calibración y test retenido, además de cross-entropy, perplejidad, precisión y bits por byte. En paralelo, continuar adquiriendo/preparando corpus autorizados para idiomas de baja cobertura y mantener separadas las evaluaciones de comprensión narrativa.
+
+
+## Iteración de calibración y control de regresión (11-12-2026)
+
+La primera ejecución de la rama (run [48727565894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48727565894), commit inicial de esta PR) pasó el entrenamiento técnico, pero su test retenido empeoró frente al baseline DATA-77-only anterior:
+
+| Ejecución | Muestras test | Cross-entropy | Perplejidad | Precisión siguiente carácter |
+|---|---:|---:|---:|---:|
+| Baseline previo, run [48717559867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48717559867) | 5.000 | 4,2438 | 69,67 | 16,18 % |
+| Primer reparto jerárquico, run [48727565894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48727565894) | 5.000 | 4,4836 | 88,55 | 13,94 % |
+
+No se acepta esa primera configuración como mejora. Su informe mostró muestras máximas desiguales por idioma, porque el presupuesto por variante no permitía que todas las lenguas alcanzaran la cuota. La política se corrigió para el siguiente intento:
+
+- Caracteres: presupuesto total 13.500 = 30 × 450; el entrenador exige exactamente 450 muestras por cada idioma base.
+- BPE-MLP y Transformer: presupuesto común 4.980 = 30 × 166; límite 256 por variante para que los idiomas con menos variantes puedan alcanzar su cuota.
+- La selección de candidato falla cerrada si un idioma no alcanza la cuota completa o si los dos modelos subléxicos no reciben exactamente la misma distribución.
+- Se conserva la misma arquitectura pequeña, semilla, vocabulario, longitud de contexto y número de épocas; no se escala el modelo para ocultar el problema.
+
+La validación de esta segunda iteración corre en [48727953181](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48727953181). A la hora de escribir este informe, el job estaba en curso; sus métricas retenidas todavía no están disponibles. No se afirma que el cambio haya mejorado la generalización hasta revisar ese informe.
+
+## Uso externo comprobado y límites de adquisición
+
+Hay evidencia histórica de entrenamiento real con corpus externos, no solo de descarga:
+
+- El run [48464778005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48464778005) confirmó 10.023 muestras del LM de caracteres, repartidas en 7.795 muestras originales, 659 Tatoeba CC0 y 1.569 Wikisource. Test retenido de aquella configuración: CE 4,1957; perplejidad 66,40; precisión 18,84 %. Es una ejecución histórica y no se compara directamente con el smoke actual porque los presupuestos/configuraciones no son idénticos.
+- El run [48526449121](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48526449121) consumió 88.847 documentos/frases de origen: 457 escritos originales, 86.954 registros Tatoeba CC0 (20 idiomas) y 1.436 documentos Wikisource (30 lenguas base). El LM seleccionó 13.623 contextos de entrenamiento y evaluó 5.000 objetivos retenidos: CE 4,4191; perplejidad 83,02; precisión 14,52 %. Es una evidencia real de uso de las dos fuentes externas, pero el resultado no mejoró el smoke DATA-77-only anterior. Los informes no deben traducir 88.847 documentos de origen en 88.847 muestras de gradiente.
+- La familia BPE externa recibió 2.364 muestras comunes: 1.440 originales, 335 Tatoeba y 589 Wikisource. El Transformer tuvo menor CE media en esa ejecución, pero falló la compuerta de robustez por regresiones en variantes; BPE-MLP quedó como candidato experimental, sin promoción a producción.
+
+Política operativa sin secretos obligatorios:
+
+- **Tatoeba CC0**: exportación oficial fijada por versión y SHA-256; train-only; excluir audio, usuarios y metadatos demográficos.
+- **Wikisource**: descarga pública sin clave, solo páginas/revisiones fijadas y obras con derechos revisados individualmente; registrar por separado los derechos de la obra y la licencia de transcripción; preservar atribución/share-alike cuando aplique; separar train/calibration/test por obra.
+- **MASSIVE 1.1**: descarga pública CC BY 4.0 sin secreto y entrenamiento supervisado auxiliar de intención; conservar atribución y particiones originales. No convertir sus ejemplos de intención en texto literario o evidencia de comprensión narrativa.
+- **Common Voice v27**: el catálogo de metadatos se puede consultar sin clave, pero el workflow separado de adquisición de frases requiere `MDC_API_KEY`. No se usará como fuente obligatoria de la ruta sin secretos ni se intentará eludir el control.
+- **PleIAs Common Corpus**: la adquisición completa sigue bloqueada por el límite de 300 MB del servicio de lectura de grupos Parquet; la inspección de metadatos/footer no equivale a corpus descargado.
+- **FineWeb-2**: en espera de revisión de derechos por documento; no entra al entrenamiento mientras siga en estado hold.
+
+En la ruta sin claves, continuar primero con Tatoeba + Wikisource, ampliar obras individuales especialmente para farsi, tamil, japonés, coreano, chino, vietnamita e hindi, y usar MASSIVE solo en su tarea auxiliar. La cobertura de una lengua base no demuestra corpus regional independiente ni cubre automáticamente los 97 tags.
+
+## Validación del cambio de código y cierre
+
+Los workflows de PR #689 ejecutan en paralelo el smoke DATA-30, las pruebas de integración Área 2–3, los contratos entre áreas y la prueba neuronal DATA-77. La ejecución DATA-77-only valida el cambio de muestreo y el contrato del entrenador, pero no descarga corpus externos. La re-ejecución externa debe realizarse mediante el workflow externo habilitado en la rama por defecto cuando los cambios puedan entrar en el flujo aprobado; no se fusiona esta PR ni se modifican otras carpetas para forzar esa ejecución.
+

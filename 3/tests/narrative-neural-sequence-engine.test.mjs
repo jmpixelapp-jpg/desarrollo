@@ -62,12 +62,33 @@ test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   ),/Peso de clase ausente/u);
 });
 
+test("frozen supplemental examples fine-tune task heads without changing shared encoder weights",()=>{
+  const supplemental=train.map((item,index)=>({
+    ...item,id:"frozen-"+item.id,text:item.text+" supplemental",
+    label:item.label==="class-a"?"class-b":"class-a",
+    provenance:{...item.provenance,sourceId:"frozen-sequence-fixture",workId:"frozen-work-"+index},
+    freezeEncoder:true
+  }));
+  const inverted=supplemental.map(item=>({...item,label:item.label==="class-a"?"class-b":"class-a"}));
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477};
+  const first=NarrativeNeuralSequenceEngine.train([...train,...supplemental],config).exportArtifact();
+  const second=NarrativeNeuralSequenceEngine.train([...train,...inverted],config).exportArtifact();
+  assert.deepEqual(first.inputWeights,second.inputWeights);
+  assert.deepEqual(first.recurrentWeights,second.recurrentWeights);
+  assert.deepEqual(first.recurrentBias,second.recurrentBias);
+  assert.notDeepEqual(first.heads,second.heads);
+  assert.equal(first.training.weightingExamples,train.length);
+  assert.equal(first.training.encoderFrozenExamples,supplemental.length);
+  assert.equal(first.training.encoderFrozenExamplesByTask.memory,2);
+  assert.equal(first.training.headFineTuningEpochs,1);
+});
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"class-a","calibration","calibration-work-"+task+"-absent-"+index)),
     ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"class-b","calibration","calibration-work-"+task+"-present-"+index))
   ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  assert.throws(()=>model.calibrateDecisionThresholds(calibration.map(x=>({...x,freezeEncoder:true}))),/freezeEncoder/u);
   const calibrated=model.calibrateDecisionThresholds(calibration);
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);

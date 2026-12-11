@@ -253,3 +253,8 @@ Se añadió `classifyMotTrainingFailure()`: los recibos agregados mostrarán una
 ## Robustez del descargador MOT — Content-Length opcional (11 de diciembre de 2026)
 
 El adaptador MOT ahora trata `Content-Length` como metadato opcional de la respuesta HTTP: cuando existe debe ser decimal y coincidir con el tamaño fijado de release; cuando falta, se permite continuar porque el descargador verifica obligatoriamente los bytes realmente recibidos contra el tamaño fijado y el SHA-256 del asset antes de extraerlo. Se añadieron pruebas para encabezado ausente, valor correcto, discrepancia y valor inválido. No se reduce ningún control de integridad.
+
+
+## Recibo de política MOT por ejecución
+
+El reporte privado de cada entrenamiento ahora identifica si MOT fue omitido por no haber corpus externo, desactivado por el operador, exigido explícitamente o intentado automáticamente como fuente opcional. Esta política se registra junto con el estado y clase agregada de fallo; no se confunde la mera tentativa con documentos admitidos ni con muestras consumidas.

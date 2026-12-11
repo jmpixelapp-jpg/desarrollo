@@ -1015,6 +1015,7 @@ const report = {
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  motTrainingPolicy: motTrainingPolicy.reason,
   motTrainingStatus: motMetadata.status,
   motTrainingFailureClass: motMetadata.failureClass ?? null,
   motDatasetVersion: motMetadata.datasetVersion,

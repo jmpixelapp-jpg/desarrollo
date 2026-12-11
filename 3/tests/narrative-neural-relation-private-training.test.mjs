@@ -56,6 +56,18 @@ test("trains and evaluates from a private Area 2 package without publishing raw 
     assert.deepEqual(Object.keys(result.report.evaluationByLanguageVariant),["es/es"]);
     assert.equal(result.report.evaluationByLanguageVariant["es/es"].causal.examples,4);
     assert.equal(result.report.evaluationWorkSupportByLanguageVariant["es/es"].causal.cause,2);
+    const globalCausalBaseline=result.report.qualityGate.majorityBaselines["global/causal"];
+    const localeCausalBaseline=result.report.qualityGate.majorityBaselines["es/es/causal"];
+    assert.ok(globalCausalBaseline && localeCausalBaseline);
+    assert.ok(Number.isFinite(globalCausalBaseline.macroF1));
+    assert.ok(Number.isFinite(globalCausalBaseline.macroF2));
+    const globalCausal=result.report.evaluationByTask.causal;
+    if(globalCausal.macroF1<=globalCausalBaseline.macroF1) {
+      assert.ok(result.report.qualityGate.failures.includes("global/causal: macro-F1 no supera baseline mayoritario"));
+    }
+    if(globalCausal.macroF2<=globalCausalBaseline.macroF2) {
+      assert.ok(result.report.qualityGate.failures.includes("global/causal: macro-F2 no supera baseline mayoritario"));
+    }
     assert.equal(result.report.rawTextPublished,false);
     assert.equal(result.report.checkpointPublic,false);
     const checkpoint=JSON.parse(await readFile(result.checkpointPath,"utf8"));

@@ -257,10 +257,15 @@ export async function prepareIndicCorpV2TrainingCorpus({
   fetchImpl = fetch,
   maxDocumentsPerLanguage = 1024
 } = {}) {
+  const pinnedCommit = await fetchJson(fetchImpl,
+    API_BASE + "/commits/" + INDICCORP_V2_COMMIT);
+  invariant(pinnedCommit.sha === INDICCORP_V2_COMMIT &&
+    /^[a-f0-9]{40}$/u.test(pinnedCommit.commit?.tree?.sha ?? ""),
+    "source Git commit metadata does not match the approved immutable commit.");
   const tree = await fetchJson(fetchImpl,
-    API_BASE + "/git/trees/" + INDICCORP_V2_COMMIT + "?recursive=1");
-  invariant(tree.sha === INDICCORP_V2_COMMIT && tree.truncated === false && Array.isArray(tree.tree),
-    "pinned source Git tree is incomplete or does not match the approved commit.");
+    API_BASE + "/git/trees/" + pinnedCommit.commit.tree.sha + "?recursive=1");
+  invariant(tree.truncated === false && Array.isArray(tree.tree),
+    "pinned source Git tree is incomplete.");
 
   const documents = [];
   const files = {};

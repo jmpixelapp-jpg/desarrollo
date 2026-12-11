@@ -258,7 +258,15 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  // Case folding must follow the document locale (not the language-neutral
+  // default): Turkish/Azeri dotted and dotless I are distinct letters.
+  let normalized: string;
+  try {
+    normalized = text.normalize("NFKC").toLocaleLowerCase(locale);
+  } catch {
+    // Preserve deterministic fallback for malformed or unavailable locales.
+    normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  }
   try {
     let segmenter = localeSegmenters.get(locale);
     if (!segmenter) {

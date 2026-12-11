@@ -6,6 +6,7 @@ import {
   validateSafeMotTarMember,
   validateMotTarListing,
   validateMotArticleMetadata,
+  validateMotDeclaredContentLength,
   summarizeMotParagraphs,
   extractMotTrainingText,
   sha256MotValue,
@@ -89,6 +90,17 @@ test("MOT tar listing accepts only regular files and directories with reconciled
   assert.throws(() => validateMotTarListing(
     ["../escape"], ["-rw-r--r-- owner/group 10 2025-05-08 10:00 ../escape"]
   ), /ruta absoluta o traversal/u);
+});
+
+test("MOT accepts absent Content-Length but reconciles a declared size with the pinned asset", () => {
+  const expected = 106095407;
+  assert.equal(validateMotDeclaredContentLength(null, expected), null);
+  assert.equal(validateMotDeclaredContentLength(undefined, expected), null);
+  assert.equal(validateMotDeclaredContentLength("", expected), null);
+  assert.equal(validateMotDeclaredContentLength(String(expected), expected), expected);
+  assert.throws(() => validateMotDeclaredContentLength(String(expected - 1), expected), /Content-Length/u);
+  assert.throws(() => validateMotDeclaredContentLength("chunked", expected), /Content-Length/u);
+  assert.throws(() => validateMotDeclaredContentLength("0", expected), /Content-Length/u);
 });
 
 test("MOT article admission requires exact article type, exact ISO-639-3 and HTTPS provenance", () => {

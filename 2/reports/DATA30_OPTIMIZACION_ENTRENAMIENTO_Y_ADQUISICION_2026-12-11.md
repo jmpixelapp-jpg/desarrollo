@@ -248,3 +248,8 @@ La ejecución externa [48775745529](https://github.com/jmpixelapp-jpg/desarrollo
 En esa ejecución se rechazó el candidato con tasa de aprendizaje 0,02: macro CE de calibración 4,0781 frente a 3,7546 del candidato estándar, 42/97 variantes con regresión >0,02 y regresión máxima 0,4933; no es una estrategia que debamos volver a entrenar sin una hipótesis nueva. Se sustituye por una prueba de capacidad de red con embedding 16 / hidden 32, manteniendo los mismos documentos, muestras, repartos por locale/fuente, épocas, semilla y tasa de aprendizaje del candidato estándar. El trainer verifica la igualdad de distribuciones antes de comparar. La selección seguirá usando solo calibración y el test se mantendrá retenido.
 
 Se añadió `classifyMotTrainingFailure()`: los recibos agregados mostrarán una clase diagnóstica (timeout, red, integridad SHA, release, tar/layout, idioma, URL, licencia/atribución, contenido, staging o volumen/deduplicación) sin publicar el mensaje crudo, rutas, URL o texto fuente. La fuente seguirá opcional cuando se auto-intenta; la clasificación debe permitir corregir el bloqueo en la siguiente ejecución sin impedir Tatoeba/Wikisource.
+
+
+## Robustez del descargador MOT — Content-Length opcional (11 de diciembre de 2026)
+
+El adaptador MOT ahora trata `Content-Length` como metadato opcional de la respuesta HTTP: cuando existe debe ser decimal y coincidir con el tamaño fijado de release; cuando falta, se permite continuar porque el descargador verifica obligatoriamente los bytes realmente recibidos contra el tamaño fijado y el SHA-256 del asset antes de extraerlo. Se añadieron pruebas para encabezado ausente, valor correcto, discrepancia y valor inválido. No se reduce ningún control de integridad.

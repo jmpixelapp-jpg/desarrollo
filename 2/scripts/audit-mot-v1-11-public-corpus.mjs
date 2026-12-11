@@ -124,6 +124,21 @@ export function validateSafeMotTarMember(name) {
     segment !== "." && segment !== ".." && !segment.includes(":"));
 }
 
+/**
+ * Content-Length is advisory: some valid HTTPS responses use chunked transfer.
+ * When present, reconcile it with the pinned release size; actual streamed byte
+ * count and SHA-256 are still mandatory after the download.
+ */
+export function validateMotDeclaredContentLength(headerValue, expectedBytes) {
+  invariant(Number.isSafeInteger(expectedBytes) && expectedBytes > 0,
+    "el tamaño de release esperado no es válido.");
+  if (headerValue === null || headerValue === undefined || headerValue === "") return null;
+  invariant(typeof headerValue === "string" && /^\d+$/u.test(headerValue) &&
+    Number(headerValue) === expectedBytes,
+    "Content-Length no coincide con el tamaño de release.");
+  return Number(headerValue);
+}
+
 export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   if (!data || typeof data !== "object" || Array.isArray(data) ||
       data.content_type !== "article") {
@@ -242,9 +257,7 @@ async function downloadAsset(asset, targetPath, expectedSha256) {
   invariant(finalUrl.protocol === "https:" && ALLOWED_DOWNLOAD_HOSTS.has(finalUrl.hostname) &&
     !finalUrl.username && !finalUrl.password,
     "la descarga de " + asset.name + " redirigió a un host no admitido.");
-  const declaredLength = Number(response.headers.get("content-length"));
-  invariant(!Number.isFinite(declaredLength) || declaredLength === asset.size,
-    "Content-Length no coincide con el tamaño de release para " + asset.name + ".");
+  validateMotDeclaredContentLength(response.headers.get("content-length"), asset.size);
   const hash = createHash("sha256");
   let bytes = 0;
   const meter = new Transform({

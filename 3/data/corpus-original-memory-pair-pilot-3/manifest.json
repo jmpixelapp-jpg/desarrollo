@@ -3,7 +3,7 @@
   "sourceId": "DATA106-memory-pair-pilot-3",
   "release": "1",
   "corpusPath": "3/data/corpus-original-memory-pair-pilot-3/memory-pairs.jsonl",
-  "corpusGitBlobSha": "07604bee0095929bf64a47f2599fef8e415e74cd",
+  "corpusGitBlobSha": "edf2c23e2fc192aaa30ac6366772cdd12a7e8f9e",
   "task": "memory",
   "relationLabels": [
     "recalls",
@@ -100,6 +100,48 @@
       "unrelated": 120,
       "current-fact": 120,
       "future-intention": 120
+    },
+    "byTemplateFamily": {
+      "train": {
+        "en": [
+          "hid-under",
+          "placed-inside",
+          "buried-beneath",
+          "stored-behind",
+          "left-beside",
+          "locked-in"
+        ],
+        "es": [
+          "escondio-debajo",
+          "coloco-dentro",
+          "enterró-bajo",
+          "guardo-detras",
+          "dejo-junto",
+          "cerro-en"
+        ],
+        "pt": [
+          "escondeu-debaixo",
+          "colocou-dentro",
+          "enterrou-sob",
+          "guardou-atras",
+          "deixou-ao-lado",
+          "trancou-em"
+        ]
+      },
+      "test": {
+        "en": [
+          "tucked-under",
+          "sealed-within"
+        ],
+        "es": [
+          "metio-bajo",
+          "sello-dentro"
+        ],
+        "pt": [
+          "guardou-sob",
+          "selou-dentro"
+        ]
+      }
     }
   },
   "limitations": [

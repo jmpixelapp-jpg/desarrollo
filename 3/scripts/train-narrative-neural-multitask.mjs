@@ -80,7 +80,7 @@ const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
 const trainingNegativeCap=capNarrativeNeuralTrainingWeakNegatives(trainingSource,3);
 const training=trainingNegativeCap.examples;
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,maxSentenceWindowsPerExample:2,maxSentenceWindowChars:1600,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (training.length !== trainingSource.length - trainingNegativeCap.report.totalNegativesDropped ||
@@ -390,6 +390,7 @@ const report={
   }])).values()],
   externalAdmissionReport,
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only combined weak-negative 3:1 locale/work-round-robin cap; train-only original-text weak-evidence windows; calibration/test unchanged",
+  weakEvidenceAugmentationPolicy:weakEvidenceAugmentation.policy,
   weakLabelNegativeCap:trainingNegativeCap.report,
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,

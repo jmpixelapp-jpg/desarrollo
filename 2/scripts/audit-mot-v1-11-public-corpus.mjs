@@ -401,6 +401,7 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
     license: "CC-BY-4.0",
     attribution: source.attribution,
     sourceUrl: data.url,
+    sourceAsset: spec.asset,
     sourceArchiveSha256: spec.sha256,
     sourceAsset: spec.asset,
     sourceRecordId: sha256(SOURCE_ID + "|" + data.url),

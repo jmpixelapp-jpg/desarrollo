@@ -88,3 +88,14 @@ La ejecución [DATA-30 smoke run 48732312199](https://github.com/jmpixelapp-jpg/
 La suite de carpeta 2 pasó en [integración Área 2–3 run 48732312118](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48732312118): **1.447 pruebas, 1.447 aprobadas, cero fallos, cero omitidas**. En esa misma ejecución completaron correctamente la suite de carpeta 3 y la integración real carpeta 2 → carpeta 3.
 
 La integración contractual transversal [run 48732312293](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48732312293) seguía en curso en la última lectura. No se atribuye éxito global hasta que GitHub cierre esa ejecución.
+
+
+## Compuerta automática de contribución de fuentes externas — 2026-12-11
+
+La función exportada `assertSubwordExternalSourcesUsed` centraliza la comprobación de procedencia a la entrada del entrenamiento BPE. El entrenador reúne los `sourceId` de todos los documentos Tatoeba y Wikisource admitidos, compara esa lista con `subwordModel.training.samplesBySource` y detiene la ejecución si alguna fuente admitida aporta cero muestras. El recibo publica solo IDs de fuente y conteos agregados; no incluye texto de entrenamiento.
+
+Tres pruebas unitarias cubren: fuentes múltiples con aporte real; bloqueo de una fuente admitida sin muestras; y ejecución DATA-77-only explícitamente vacía en fuentes externas.
+
+Validación de rama: [Área 2–3 run 48733085530](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48733085530), suite de carpeta 2 completada con **1.450/1.450 pruebas aprobadas, 0 fallos, 0 omitidas**. Las pruebas nuevas aparecen como 772–774. El build de carpeta 2 y las auditorías previas del job terminaron correctamente. La suite de carpeta 3 y la integración final se encontraban todavía en ejecución al registrar esta actualización.
+
+El smoke [48733085562](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48733085562) terminó `success`. Es original-only: el recibo declaró `admittedExternalSourceIds=[]`, `externalSamplesBySource={}`, y `allAdmittedExternalSourcesUsed=true`. No se presenta como nuevo entrenamiento externo.

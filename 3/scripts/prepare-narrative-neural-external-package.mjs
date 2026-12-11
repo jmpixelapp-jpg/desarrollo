@@ -158,6 +158,25 @@ export function selectChapterAwareExternalExamples(examples, sequenceRecords, mu
   });
 }
 
+export function selectExternalNarrativeTasks(examples, allowedTasks = TASKS) {
+  if (!Array.isArray(examples) || !Array.isArray(allowedTasks) || allowedTasks.length === 0 ||
+      allowedTasks.some(task => !TASKS.includes(task)) ||
+      new Set(allowedTasks).size !== allowedTasks.length) {
+    throw new TypeError("Se requieren ejemplos y una allowlist no vacía de tareas narrativas únicas y válidas.");
+  }
+  const allowed = new Set(allowedTasks);
+  const selected = examples.filter(example => allowed.has(example?.task));
+  const excludedExamplesByTask = Object.fromEntries(TASKS.filter(task => !allowed.has(task)).map(task => [
+    task, examples.filter(example => example?.task === task).length
+  ]));
+  return Object.freeze({
+    examples: Object.freeze(selected),
+    includedTasks: Object.freeze(TASKS.filter(task => allowed.has(task))),
+    excludedExamples: examples.length - selected.length,
+    excludedExamplesByTask: Object.freeze(excludedExamplesByTask)
+  });
+}
+
 export function capExternalExamplesByWorkTask(examples, capPerWorkTask = 24) {
   if (!Array.isArray(examples) || !Number.isSafeInteger(capPerWorkTask) ||
       capPerWorkTask < 1 || capPerWorkTask > 256) {
@@ -488,6 +507,13 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       }
     }
   }
+  const configuredTasks = process.env.COMPRENSION30_EXTERNAL_TASKS;
+  const externalTasks = configuredTasks === undefined ? [...TASKS] :
+    [...new Set(configuredTasks.split(",").map(value => value.trim()).filter(Boolean))];
+  if (externalTasks.length === 0 || externalTasks.some(task => !TASKS.includes(task))) {
+    fail("COMPRENSION30_EXTERNAL_TASKS debe contener una allowlist no vacía de tareas conocidas.");
+  }
+  const taskSelection = selectExternalNarrativeTasks(examples, externalTasks);
   const configuredCap = process.env.COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK;
   const capPerWorkTask = configuredCap === undefined ? 24 : Number(configuredCap);
   if (!Number.isSafeInteger(capPerWorkTask) || capPerWorkTask < 1 || capPerWorkTask > 256) {
@@ -500,7 +526,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     fail("COMPRENSION30_MULTICHAPTER_ONLY_TASKS contiene una tarea desconocida.");
   }
   const chapterSelection = selectChapterAwareExternalExamples(
-    examples, sequenceManifest.records, multiChapterOnlyTasks);
+    taskSelection.examples, sequenceManifest.records, multiChapterOnlyTasks);
   const multiChapterWorkIds = new Set(chapterSelection.multiChapterWorkIds);
   const eligibleExamples = chapterSelection.examples;
   const cappedExamples = capExternalExamplesByWorkTask(eligibleExamples, capPerWorkTask);
@@ -528,8 +554,12 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     sourceRecords: records.length,
     works: workIds.size,
     multichapterWorkCount: multiChapterWorkIds.size,
+    includedTasks: taskSelection.includedTasks,
+    excludedExamplesByTaskPolicy: taskSelection.excludedExamples,
+    excludedExamplesByTask: taskSelection.excludedExamplesByTask,
     multiChapterOnlyTasks,
-    sourceExamplesBeforeChapterPolicy: examples.length,
+    sourceExamplesBeforeTaskPolicy: examples.length,
+    sourceExamplesBeforeChapterPolicy: taskSelection.examples.length,
     examplesExcludedByChapterPolicy: chapterSelection.excludedExamples,
     examplesBeforeCap: eligibleExamples.length,
     examples: cappedExamples.length,
@@ -537,6 +567,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       method: "deterministic-per-work-task-global-negative-ratio-v3",
       capPerWorkTask,
       maxAbsentPerPresent: MAX_NEGATIVE_EXAMPLES_PER_POSITIVE,
+      includedTasks: taskSelection.includedTasks,
       multiChapterOnlyTasks,
       taskCountsBeforeCap: Object.fromEntries(TASKS.map(task => [task, eligibleExamples.filter(example => example.task === task).length])),
       labelCountsBeforeCap: Object.fromEntries(TASKS.map(task => [task, {

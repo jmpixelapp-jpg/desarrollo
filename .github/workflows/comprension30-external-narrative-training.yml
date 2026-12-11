@@ -115,7 +115,7 @@ jobs:
 
       - name: Acquire pinned Tatoeba CC0 sentences in isolated private staging
         id: tatoeba
-        if: ${{ github.event_name != 'pull_request' }}
+        if: ${{ github.event_name != 'pull_request' && steps.policy_gate.outputs.admitted == 'true' }}
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |

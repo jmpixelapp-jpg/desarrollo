@@ -4,7 +4,7 @@ import type {
   NarrativeNeuralTask
 } from "./narrative-neural-engine.js";
 
-export type NarrativeNeuralRelationTask = Extract<NarrativeNeuralTask, "causal" | "temporal" | "coherence">;
+export type NarrativeNeuralRelationTask = Extract<NarrativeNeuralTask, "memory" | "causal" | "temporal" | "coherence">;
 
 export interface NarrativeNeuralRelationPairInput {
   readonly id: string;

@@ -149,3 +149,57 @@ El run de integración #48808573192 terminó con:
 - Integración real entre áreas: **34 aprobadas, 0 fallos**.
 
 **Decisión:** conservar el presupuesto de vocabulario 4.096 como candidato experimental. La mejora de cobertura Unicode y bits por byte es medible en el test retenido; la regresión de CE por token debe permanecer documentada y el modelo no se promueve a producción. La siguiente comparación externa debe repetir este experimento con Tatoeba, Wikisource e IndicCorpV2 efectivamente consumidos, y confirmar que las ganancias CJK no generan regresiones en los otros idiomas.
+
+
+## Recibo externo completado: Tatoeba CC0 y Wikisource en los optimizadores — run #48803964793
+
+**Commit probado:** `716c4f11e04e0b14fccca0e208abb52edca9568a`  
+**Ejecución:** [COMPRENSIÓN-30 external training #48803964793](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48803964793) — `completed / success`. El job acabó la adquisición, los dos entrenamientos, la evaluación y la limpieza del staging privado.
+
+### Recibos de entrenamiento efectivo
+
+La entrada del entrenador incluyó **89.912 documentos**: 1.522 documentos propios del proyecto, 86.954 documentos Tatoeba CC0 y 1.436 documentos únicos Wikisource. Las cuentas por fuente/optimizador fueron:
+
+| Modelo | Muestras consumidas | Tatoeba CC0 | Wikisource | MOT |
+|---|---:|---:|---:|---:|
+| LM autoregresivo de caracteres | **94.175** | 937 | 1.678 | 0 |
+| BPE-MLP | **43.200** | 569 | 914 | 0 |
+| BPE-Transformer | **43.200** | 569 | 914 | 0 |
+
+Así queda confirmado que Tatoeba y Wikisource no solo se descargaron: sus muestras aparecen en los contadores del optimizador tanto de caracteres como de ambos candidatos BPE. Los presupuestos y límites configurados no se confunden con el número de muestras realmente consumidas.
+
+### Evaluación retenida del LM de caracteres
+
+Con el mismo test DATA-77 de 5.000 objetivos y 8.317 bytes UTF-8, la comparación frente al smoke solo con datos propios fue:
+
+| Métrica | Solo corpus propio | Tatoeba + Wikisource | Cambio |
+|---|---:|---:|---:|
+| Cross-entropy | 3,5772 | **3,5069** | −1,96 % |
+| Perplejidad | 35,7718 | **33,3436** | −6,79 % |
+| Acierto siguiente carácter | 17,08 % | **18,92 %** | +1,84 puntos |
+| Bits/byte UTF-8 | 3,1025 | **3,0416** | −1,96 % |
+
+La evaluación se mantuvo retenida y fuera de la selección de hiperparámetros. Es una mejora medida del LM de caracteres con esa mezcla de entrenamiento; no acredita por sí sola mejoras equivalentes en los 97 tags regionales ni calidad humana/nativa.
+
+### Comparación entre candidatos BPE en el run externo
+
+Sobre la evaluación retenida de 3.840 objetivos del propio run externo:
+
+| Métrica | BPE-MLP | BPE-Transformer |
+|---|---:|---:|
+| Cross-entropy | 4,8631 | **4,5133** |
+| Perplejidad | 129,4294 | **91,2211** |
+| Acierto siguiente token | 6,48 % | **6,90 %** |
+| Bits/byte UTF-8 | 3,4804 | **3,2300** |
+
+El Transformer fue seleccionado por calibración y compuerta de variantes, no por el test retenido. Ambos candidatos consumieron exactamente la misma distribución de muestras BPE por fuente.
+
+### MOT sigue excluido
+
+MOT v1.11 fue intentado automáticamente, pero el recibo marca `skipped-optional-source-gate`, clase `unsafe-archive-or-layout`, cero documentos admitidos y cero muestras del optimizador. No se relajan los pins SHA-256, la validación de miembros tar ni los controles de derechos para forzar su entrada. MOT solo se contará como entrenado después de superar la auditoría de archivo y aparecer con muestras positivas en cada recibo.
+
+### IndicCorpV2: integración validada, efecto de aprendizaje aún no medido
+
+La revisión posterior `7c778bcf86e38bf05597064b31ad5e61470d5acb` añadió el subset CC0 de IndicCorpV2 para bn, hi, ta y ur, con commit, Git blob SHA-1, tamaño, SHA-256, validación de escritura, deduplicación y admisión train-only. Las pruebas de importación y política pasaron en la suite de Área 2 del run #48808573192. **En el momento de esta actualización, la ejecución externa que debe demostrar su consumo y ablación seguía entrenando**; estos registros no se suman todavía a las muestras aprendidas. Tampoco se infieren variantes regionales a partir de las cuatro etiquetas base.
+
+Esta sección corrige la situación pendiente descrita en la sección del smoke #48803965117: el entrenamiento externo finalizó y sus recibos confirman el consumo indicado arriba.

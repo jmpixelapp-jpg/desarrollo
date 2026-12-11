@@ -272,9 +272,11 @@ async function walkArticleDirectories(root) {
   return found;
 }
 
-async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode, onValidArticle) {
+export async function auditMotArticleDirectory(articleDirectory, expectedSiteLanguageCode, onValidArticle) {
   const counts = {
     articleFiles: 0,
+    nonArticleDocumentsExcluded: 0,
+    malformedJsonDocuments: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
     shortOrEmptyArticles: 0,
@@ -303,7 +305,17 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
         try {
           data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path)));
         } catch {
-          counts.invalidArticleDocuments += 1;
+          counts.malformedJsonDocuments += 1;
+          continue;
+        }
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          counts.malformedJsonDocuments += 1;
+          continue;
+        }
+        // The upstream archive groups multiple content types under article/.
+        // Non-article records are explicitly excluded, not treated as corrupt.
+        if (data.content_type !== "article") {
+          counts.nonArticleDocumentsExcluded += 1;
           continue;
         }
         const metadata = validateMotArticleMetadata(data, expectedSiteLanguageCode);
@@ -331,10 +343,18 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
   await visit(articleDirectory);
   invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
     "el directorio article no contiene artículos JSON válidos.");
-  invariant(counts.invalidArticleDocuments === 0 &&
-    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
-    counts.invalidSourceUrls === 0,
-    "se detectaron JSON inválidos, idioma de sitio incorrecto o URL de procedencia no HTTPS.");
+  const rejectedArticles = {
+    malformedJsonDocuments: counts.malformedJsonDocuments,
+    invalidArticleDocuments: counts.invalidArticleDocuments,
+    siteLanguageMismatches: counts.siteLanguageMismatches,
+    missingSourceUrls: counts.missingSourceUrls,
+    invalidSourceUrls: counts.invalidSourceUrls
+  };
+  invariant(Object.values(rejectedArticles).every(value => value === 0),
+    "se rechazaron artículos MOT por formato, idioma o procedencia: " + JSON.stringify(rejectedArticles));
+  invariant(counts.validHttpsSourceUrls === counts.articleFiles -
+    counts.nonArticleDocumentsExcluded - counts.malformedJsonDocuments - counts.invalidArticleDocuments,
+    "el recuento de URL HTTPS no concilia con los registros inspeccionados.");
   return counts;
 }
 
@@ -405,6 +425,8 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     "no se encontró directorio article en " + spec.asset + ".");
   const aggregate = {
     articleFiles: 0,
+    nonArticleDocumentsExcluded: 0,
+    malformedJsonDocuments: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
     shortOrEmptyArticles: 0,
@@ -417,13 +439,14 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     unicodeCodePoints: 0
   };
   for (const directory of articleDirectories) {
-    const result = await auditArticleDirectory(directory, spec.siteLanguageCode,
+    const result = await auditMotArticleDirectory(directory, spec.siteLanguageCode,
       data => onValidArticle?.(spec, data));
     for (const key of Object.keys(aggregate)) aggregate[key] += result[key];
   }
   invariant(aggregate.validArticleDocuments > 0,
     "el asset no aporta textos article útiles.");
-  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles - aggregate.invalidArticleDocuments,
+  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles -
+    aggregate.nonArticleDocumentsExcluded - aggregate.malformedJsonDocuments - aggregate.invalidArticleDocuments,
     "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
   await rm(archivePath, { force: true });
   await rm(extractionPath, { recursive: true, force: true });
@@ -476,6 +499,8 @@ async function executeMotV111({
       compressedBytes: sum.compressedBytes + item.compressedBytes,
       uncompressedBytes: sum.uncompressedBytes + item.uncompressedBytes,
       articleFiles: sum.articleFiles + item.articleFiles,
+      nonArticleDocumentsExcluded: sum.nonArticleDocumentsExcluded + item.nonArticleDocumentsExcluded,
+      malformedJsonDocuments: sum.malformedJsonDocuments + item.malformedJsonDocuments,
       validArticleDocuments: sum.validArticleDocuments + item.validArticleDocuments,
       invalidArticleDocuments: sum.invalidArticleDocuments + item.invalidArticleDocuments,
       shortOrEmptyArticles: sum.shortOrEmptyArticles + item.shortOrEmptyArticles,
@@ -487,8 +512,9 @@ async function executeMotV111({
       paragraphs: sum.paragraphs + item.paragraphs,
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
     }), {
-      compressedBytes:0,uncompressedBytes:0,articleFiles:0,validArticleDocuments:0,
-      invalidArticleDocuments:0,shortOrEmptyArticles:0,siteLanguageMismatches:0,
+      compressedBytes:0,uncompressedBytes:0,articleFiles:0,nonArticleDocumentsExcluded:0,
+      malformedJsonDocuments:0,validArticleDocuments:0,invalidArticleDocuments:0,
+      shortOrEmptyArticles:0,siteLanguageMismatches:0,
       missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });

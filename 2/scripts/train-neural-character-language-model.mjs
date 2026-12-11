@@ -10,7 +10,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
-import { prepareMotV111TrainingCorpus, indexMotAssetArchiveHashes } from "./audit-mot-v1-11-public-corpus.mjs";
+import { prepareMotV111TrainingCorpus, indexMotAssetArchiveHashes, MOT_V111_ASSETS, isAllowedMotSourceUrl } from "./audit-mot-v1-11-public-corpus.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -187,7 +187,10 @@ for (const item of motRows) {
       item.split !== "train" ||
       item.variant !== item.language ||
       !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
-      typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
+      !isAllowedMotSourceUrl(item.sourceUrl, item.siteLanguageCode) ||
+      item.siteLanguageCode !== MOT_V111_ASSETS.find(spec => spec.asset === item.sourceAsset)?.siteLanguageCode ||
+      item.sourceUrlProtocol !== new URL(item.sourceUrl).protocol.slice(0, -1) ||
+      item.sourceHost !== new URL(item.sourceUrl).hostname.toLowerCase() ||
       !motAssetSha256[item.sourceAsset] ||
       item.sourceArchiveSha256 !== motAssetSha256[item.sourceAsset] ||
       item.textSha256 !== sha256(item.text) ||

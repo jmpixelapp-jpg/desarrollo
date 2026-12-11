@@ -266,7 +266,7 @@ test("allocates the global character-LM sample budget equally by base language b
   }
   const vocabulary = buildNeuralCharacterVocabulary(documents, 256);
   const samples = makeNeuralCharacterSamples(documents, vocabulary, {
-    maxSamples: 200, perDocumentLimit: 8, contextLength: 4, perLocaleSampleLimit: 64
+    maxSamples: 200, perDocumentLimit: 8, contextLength: 4, perLocaleSampleLimit: 128
   });
   const byLanguage = new Map();
   const byLocale = new Map();
@@ -295,7 +295,7 @@ test("allocates the global character-LM sample budget equally by base language b
 
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 256, embeddingSize: 8, hiddenSize: 8, epochs: 1,
-    maxSamples: 200, perDocumentLimit: 2, perLocaleSampleLimit: 64,
+    maxSamples: 200, perDocumentLimit: 2, perLocaleSampleLimit: 128,
     contextLength: 4, seed: 301211
   });
   assert.deepEqual(model.training.samplesByLanguage, { en: 100, es: 100 });

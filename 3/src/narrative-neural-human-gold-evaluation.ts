@@ -2,11 +2,23 @@ import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-ne
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS, NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
+export interface HumanNarrativeEvidenceSpan {
+  /** UTF-16 offsets into the exact approved example.text source version; end is exclusive. */
+  readonly start: number;
+  readonly end: number;
+  /** Exact source substring at [start, end), checked by the validator. */
+  readonly quote: string;
+}
+
+export type HumanNarrativeEvidenceStatus = "explicit" | "implicit" | "ambiguous" | "unresolved";
+
 export interface IndependentHumanNarrativeAnnotation {
   readonly annotatorId: string;
   readonly annotatorType: "human";
   readonly independent: true;
   readonly label: string;
+  readonly evidenceSpans: readonly HumanNarrativeEvidenceSpan[];
+  readonly evidenceStatus: HumanNarrativeEvidenceStatus;
 }
 
 export interface HumanNarrativeAdjudication {
@@ -66,6 +78,10 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly acceptedRecords: number;
   readonly unresolvedDisagreements: number;
   readonly adjudicatedDisagreements: number;
+  readonly ambiguousEvidenceRecords: number;
+  readonly unresolvedEvidenceRecords: number;
+  readonly unresolvedImplicitCausalRecords: number;
+  readonly adjudicatedImplicitCausalRecords: number;
   readonly excludedRecords: number;
   readonly agreementByTask: Readonly<Record<string, HumanGoldAgreement>>;
   readonly agreementByTaskLanguageVariant: Readonly<Record<string, HumanGoldAgreement>>;
@@ -81,6 +97,11 @@ function invariant(condition: unknown, message: string): asserts condition {
 
 function canonical(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
+}
+
+function secureHttps(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^https:\/\/[^\s/]+(?:[/?#][^\s]*)?$/iu.test(value);
 }
 
 function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgreement {
@@ -164,6 +185,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const agreementInputsByTaskLocale = new Map<string, IndependentHumanGoldRecord[]>();
   let unresolvedDisagreements = 0;
   let adjudicatedDisagreements = 0;
+  let ambiguousEvidenceRecords = 0;
+  let unresolvedEvidenceRecords = 0;
+  let unresolvedImplicitCausalRecords = 0;
+  let adjudicatedImplicitCausalRecords = 0;
 
   for (const record of records) {
     invariant(record && canonical(record.documentId) && record.example &&
@@ -175,8 +200,11 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const provenance = record.example.provenance;
     invariant(canonical(record.example.language) && canonical(record.example.variant) &&
       canonical(provenance.sourceId) && canonical(provenance.workId) &&
-      canonical(provenance.release),
-      "Cada documento gold requiere idioma, variante, fuente, obra y release verificables.");
+      canonical(provenance.release) && canonical(provenance.licenseId) &&
+      provenance.rightsVerified === true &&
+      (provenance.origin !== "external-corpus" ||
+        (secureHttps(provenance.rightsEvidenceUrl) && canonical(provenance.jurisdiction))),
+      "Cada documento gold requiere idioma, variante, fuente, obra, release y derechos verificados; las fuentes externas requieren evidencia HTTPS y jurisdicción.");
     // A caller-supplied documentId must not stitch task labels from different
     // works, sources, releases or exact language variants into a fake story.
     const documentIdentity = JSON.stringify([
@@ -211,6 +239,12 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     locale.submittedRecords += 1;
     locale.submittedTasks.add(record.example.task);
     localeCoverage.set(goldLocaleKey, locale);
+    // Submitted coverage is independent of whether evidence is later accepted:
+    // ambiguous, unresolved and adjudication-pending records still count as
+    // submitted, but must not count as accepted coverage.
+    const submittedTasks = submittedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
+    submittedTasks.add(record.example.task);
+    submittedTasksByDocument.set(record.documentId, submittedTasks);
     // A complete narrative must be allowed to contribute multiple task/span
     // records. Example identity, not document identity, is the duplicate key.
     invariant(!exampleIds.has(record.example.id), "Ejemplo gold duplicado.");
@@ -225,6 +259,37 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       left.independent === true && right.independent === true &&
       canonical(left.label) && canonical(right.label),
       "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
+    for (const annotation of [left, right]) {
+      invariant(
+        ["explicit", "implicit", "ambiguous", "unresolved"].includes(annotation.evidenceStatus) &&
+        Array.isArray(annotation.evidenceSpans) &&
+        annotation.evidenceSpans.length > 0 &&
+        annotation.evidenceSpans.length <= 32,
+        "Cada anotación humana requiere estado y al menos una evidencia textual acotada.");
+      for (const span of annotation.evidenceSpans) {
+        invariant(span && Number.isSafeInteger(span.start) && Number.isSafeInteger(span.end) &&
+          span.start >= 0 && span.end > span.start &&
+          span.end <= record.example.text.length &&
+          canonical(span.quote) &&
+          record.example.text.slice(span.start, span.end) === span.quote,
+          "Cada evidencia debe coincidir exactamente con offsets de la versión de texto anotada.");
+      }
+    }
+    // Ambiguous or unresolved evidence is not a defensible gold target, even
+    // when both annotators happen to choose the same class. The current
+    // adjudication schema cannot resolve evidence status, so exclude these
+    // records from both model metrics and inter-rater agreement.
+    const statuses = [left.evidenceStatus, right.evidenceStatus];
+    if (statuses.includes("ambiguous") || statuses.includes("unresolved")) {
+      if (statuses.includes("ambiguous")) ambiguousEvidenceRecords += 1;
+      if (statuses.includes("unresolved")) unresolvedEvidenceRecords += 1;
+      continue;
+    }
+    const implicitCausal = record.example.task === "causal" && statuses.includes("implicit");
+    if (implicitCausal && !record.adjudication) {
+      unresolvedImplicitCausalRecords += 1;
+      continue;
+    }
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
     const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
@@ -239,10 +304,6 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const modelLabels = trainedLabels[record.example.task]?.labels ?? [];
     invariant(modelLabels.includes(left.label) && modelLabels.includes(right.label),
       "El gold contiene una clase que no existe en la cabeza entrenada de la tarea.");
-    const submittedTasks = submittedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
-    submittedTasks.add(record.example.task);
-    submittedTasksByDocument.set(record.documentId, submittedTasks);
-
     const taskRecords = agreementInputs.get(record.example.task) ?? [];
     taskRecords.push(record);
     agreementInputs.set(record.example.task, taskRecords);
@@ -250,6 +311,18 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const localeRecords = agreementInputsByTaskLocale.get(localeAgreementKey) ?? [];
     localeRecords.push(record);
     agreementInputsByTaskLocale.set(localeAgreementKey, localeRecords);
+
+    if (implicitCausal && record.adjudication) {
+      const decision = record.adjudication;
+      invariant(canonical(decision.adjudicatorId) && decision.adjudicatorType === "human" &&
+        decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
+        canonical(decision.decision) && canonical(decision.rationale),
+        "Una relación causal implícita requiere adjudicación de una tercera persona con justificación.");
+      invariant(modelLabels.includes(decision.decision) &&
+        (decision.decision === left.label || decision.decision === right.label),
+        "La adjudicación causal implícita debe seleccionar una clase ya anotada.");
+      adjudicatedImplicitCausalRecords += 1;
+    }
 
     if (left.label === right.label) {
       accepted.push(Object.freeze({ ...record.example, label: left.label }));
@@ -373,7 +446,11 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     acceptedRecords: accepted.length,
     unresolvedDisagreements,
     adjudicatedDisagreements,
-    excludedRecords: unresolvedDisagreements,
+    ambiguousEvidenceRecords,
+    unresolvedEvidenceRecords,
+    unresolvedImplicitCausalRecords,
+    adjudicatedImplicitCausalRecords,
+    excludedRecords: unresolvedDisagreements + ambiguousEvidenceRecords + unresolvedEvidenceRecords + unresolvedImplicitCausalRecords,
     agreementByTask: Object.freeze(agreementByTask),
     agreementByTaskLanguageVariant: Object.freeze(agreementByTaskLanguageVariant),
     narrativeCoverage,
@@ -381,6 +458,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
+      "El motor y estas métricas solo evalúan presencia/ausencia por tarea; no miden todavía extracción de entidades, resolución de identidad, argumentos de eventos, estados de personajes ni grafos temporales/causales.",
+      "Las anotaciones con evidencia ambigua o no resuelta se excluyen de métricas y acuerdo entre anotadores; requieren aclaración documentada antes de poder entrar en gold.",
+      "Las relaciones causales implícitas requieren adjudicación humana de tercera persona incluso cuando los dos anotadores coinciden en la clase.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."

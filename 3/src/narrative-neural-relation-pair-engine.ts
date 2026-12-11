@@ -20,7 +20,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.3" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -130,13 +130,25 @@ function words(text: string, locale: string): string[] {
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
-  for (const token of tokens) {
-    const add = (feature: string, weight: number) => {
-      const value = hash(seed.toString(36) + ":" + feature);
-      const index = value % size;
-    output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
-    };
+  const add = (feature: string, weight: number) => {
+    const value = hash(seed.toString(36) + ":" + feature);
+    const signHash = hash("sign:" + seed.toString(36) + ":" + feature);
+    const index = value % size;
+    // Keep the sign bit independent from the bucket index; otherwise even-sized
+    // feature spaces force every collision in a bucket to share one sign.
+    output[index] = output[index]! + ((signHash >>> 31) === 0 ? weight : -weight);
+  };
+  for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex += 1) {
+    const token = tokens[tokenIndex]!;
     add("w:" + token, 1);
+    // Preserve local word order: a bag-of-words representation loses the
+    // ordering of events expressed inside one event description. Position buckets and
+    // adjacent-token features add bounded order information without external vocabularies.
+    const positionBucket = Math.min(7, Math.floor(tokenIndex * 8 / Math.max(1, tokens.length)));
+    add("p:" + positionBucket + ":" + token, 0.35);
+    if (tokenIndex > 0) {
+      add("b:" + tokens[tokenIndex - 1] + "~" + token, 0.5);
+    }
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {
       for (let index = 0; index + width <= chars.length; index += 1) {

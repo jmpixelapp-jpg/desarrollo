@@ -572,7 +572,7 @@ async function executeMotV111({
       preparedTrainingPath = join(basePrivate, "prepared-training.jsonl");
       await writeFile(preparedTrainingPath,
         documents.map(document => JSON.stringify(document)).join("\n") + "\n",
-        { encoding: "utf8", mode: 0o600, flag: "wx" });
+        { encoding: "utf8", mode: 0o600, flag: "w" });
       var duplicatePreparedDocumentsRejected = deduplicated.duplicatesRejected;
     }
     const report = {

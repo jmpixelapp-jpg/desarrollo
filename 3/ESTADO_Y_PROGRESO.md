@@ -1,3 +1,13 @@
+## 2026-12-11 — parser de secuencias: numerales griegos
+
+- Hallazgo: el manifiesto de 35 páginas incluye «Η Φόνισσα, Κεφάλαιο Α (1903)», pero deriveWorkSequence solo aceptaba numerales romanos latinos/dígitos para el marcador griego κεφάλαιο. Los capítulos Α/Β podían recibir workId distintos y perder continuidad.
+- Cambio experimental en scripts/create-wikisource-sequence-manifest.mjs: conversión aditiva de numerales griegos y normalización diacrítica antes de derivar el workId.
+- Regresiones: tests/wikisource-greek-chapter-sequence.test.mjs valida agrupación Α/Β e índices compuestos ΙΑ/ΙΒ.
+- No se incorpora ni almacena corpus externo; solo se procesa metadata de título. No se declara mejora neuronal.
+- El paquete actual tiene 35 páginas/33 obras y solo dos obras con varios capítulos. La ampliación de secuencias multi-capítulo sigue siendo prioritaria para memoria/coherencia.
+- Rama: comprehension-30/greek-chapter-sequence-20261211. CI, workflow externo y entrenamiento aún pendientes.
+- Documento: docs/EXPERIMENTO_IDENTIDAD_SECUENCIA_GRIEGA_2026-12-11.md.
+
 ## 2026-12-11 — baseline reproducible tras la corrección de contexto; candidato aún no validado
 
 - CI Área 3: workflow 48784275212 (#8464) SUCCESS; TypeScript, build y 3.064/3.064 pruebas aprobadas, incluidas las cuatro regresiones nuevas y la expectativa heredada corregida.

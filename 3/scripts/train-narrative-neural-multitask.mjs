@@ -115,7 +115,7 @@ async function loadData105TrainingDocuments(coreDocs){
   if(trainingDocs.length!==84 || rows.length-trainingDocs.length!==13 ||
      new Set(actualTags).size!==84 || expectedTags.length!==84 ||
      expectedTags.some(tag=>!actualTags.includes(tag)) || actualTags.some(tag=>!expectedTags.includes(tag))){
-    throw new Error("DATA-105 no acredita cobertura exacta de los 85 tags no-CJK admitidos.");
+    throw new Error("DATA-105 no acredita cobertura exacta de los 84 tags no-CJK admitidos.");
   }
   const coreIds=new Set(coreDocs.map(document=>document.documentId));
   const coreSources=new Set(coreDocs.map(document=>document.sourceId));
@@ -458,7 +458,7 @@ const report={
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro positive-class F2; macro balanced F1, macro balanced accuracy, macro F1, positive recall, macro-task accuracy and micro accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,

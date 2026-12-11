@@ -9,6 +9,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import { prepareMotV111TrainingCorpus } from "./audit-mot-v1-11-public-corpus.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -139,7 +140,81 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+const motAcquisition = await prepareMotV111TrainingCorpus({
+  maxDocumentsPerLanguage: 512
+});
+const motReport = motAcquisition.report;
+if (motReport.status !== "sha-pinned-article-audit-passed-train-only-sample-prepared" ||
+    motReport.trainingEligibility !== "admitted-train-only-after-current-run-gates" ||
+    motReport.articleLanguageAndHttpsGatesPassed !== true ||
+    motReport.license !== "CC-BY-4.0" ||
+    motReport.targetLanguages.length !== 9 ||
+    !motAcquisition.preparedTrainingPath) {
+  throw new Error("MOT v1.11 no superó los controles de release, hash, licencia, idioma de sitio y URL HTTPS.");
+}
+const motRows = parseJsonl(
+  await readFile(motAcquisition.preparedTrainingPath, "utf8"),
+  "MOT v1.11 train-only preparado"
+);
+if (motRows.length !== motReport.trainingDocumentsPrepared) {
+  throw new Error("El número de artículos MOT preparados no coincide con su recibo agregado.");
+}
+const existingTrainingTextHashes = new Set(
+  [...ownedTraining, ...tatoebaDocuments, ...externalDocuments].map(item => sha256(item.text))
+);
+const heldOutTextHashes = new Set(
+  [...calibrationDocuments, ...heldOut].map(item => sha256(item.text))
+);
+const motDocuments = [];
+const motSeenHashes = new Set();
+let motDuplicateTrainingTextsRejected = 0;
+let motCalibrationOrTestOverlapRejected = 0;
+for (const item of motRows) {
+  if (item.datasetId !== "multilingual-open-text-mot" ||
+      item.datasetVersion !== "v1.11" ||
+      item.license !== "CC-BY-4.0" ||
+      item.sourceId !== "multilingual-open-text-mot" ||
+      item.split !== "train" ||
+      item.variant !== item.language ||
+      !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
+      typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
+      item.textSha256 !== sha256(item.text) ||
+      typeof item.attribution !== "string" || !item.attribution.includes("CC BY 4.0")) {
+    throw new Error("Un artículo MOT no conserva licencia, procedencia HTTPS, hash o separación train-only.");
+  }
+  const textHash = item.textSha256;
+  if (heldOutTextHashes.has(textHash)) {
+    motCalibrationOrTestOverlapRejected += 1;
+    continue;
+  }
+  if (motSeenHashes.has(textHash) || existingTrainingTextHashes.has(textHash)) {
+    motDuplicateTrainingTextsRejected += 1;
+    continue;
+  }
+  motSeenHashes.add(textHash);
+  motDocuments.push(item);
+}
+const motTrainingLanguages = new Set(motDocuments.map(item => item.language));
+if (motTrainingLanguages.size !== 9 ||
+    motReport.targetLanguages.some(language => !motTrainingLanguages.has(language)) ||
+    motReport.targetLanguages.some(language =>
+      motDocuments.filter(item => item.language === language).length < 32)) {
+  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada uno de sus nueve idiomas.");
+}
+const motMetadata = {
+  datasetVersion: motReport.datasetVersion,
+  license: motReport.license,
+  preparedDocuments: motRows.length,
+  admittedDocuments: motDocuments.length,
+  languageCount: motTrainingLanguages.size,
+  validArticleDocuments: motReport.totals.validArticleDocuments,
+  duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
+  calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
+  assetSha256: Object.fromEntries(motReport.assets.map(item => [item.asset, item.archiveSha256])),
+  admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
+    .map(language => [language, motDocuments.filter(item => item.language === language).length]))
+};
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
@@ -147,7 +222,7 @@ const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactD
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   // Reuse the full per-language budget already admitted for BPE training.
   // This improves script/variant representation without letting large languages dominate.
-  maxPerLanguage: 160
+  maxPerLanguage: 192
 });
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 2
@@ -180,7 +255,7 @@ const tokenizerCalibrationByVariant = evaluateTokenizerGroups(subwordTokenizer, 
 const tokenizerHeldOutByLanguage = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.language);
 const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.variant);
 
-const subwordTrainingDocumentCapPerLanguage = 160;
+const subwordTrainingDocumentCapPerLanguage = 192;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
@@ -191,8 +266,8 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 }
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 256, seed: 30121026
+  learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 512, seed: 30121026
 });
 // External BPE training must consume a materially larger sample set and both licensed sources.
 if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
@@ -202,6 +277,9 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
       !(sourceSamples["wikimedia-wikisource"] > 0)) {
     throw new Error("El entrenamiento BPE externo requiere al menos 5.000 muestras reales y contribución de Tatoeba CC0 y Wikisource.");
   }
+}
+if (!(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
+  throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
 }
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -254,8 +332,8 @@ function subwordMacro(groups) {
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.015, maxSamples: 24000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 256, seed: 30121026
+  learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 512, seed: 30121026
 });
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
@@ -297,6 +375,9 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
     transformerGenerationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
     transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
   throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
+}
+if (!(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
+  throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
 }
 const transformerTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-transformer",
@@ -441,12 +522,12 @@ const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
+    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
   {
     candidateId: "lower-rate-third-epoch-v0.4",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
+    learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
 ];
 const candidateResults = [];
@@ -519,6 +600,9 @@ if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
 if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
   throw new Error("Wikisource fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
+if (!(model.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
+  throw new Error("MOT fue admitido pero no aportó muestras reales al modelo autoregresivo de caracteres.");
+}
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
 // Evaluate every calibrated candidate on the held-out test only after selection.
@@ -578,6 +662,16 @@ const report = {
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  motDatasetVersion: motMetadata.datasetVersion,
+  motLicense: motMetadata.license,
+  motTrainingDocuments: motMetadata.admittedDocuments,
+  motPreparedDocuments: motMetadata.preparedDocuments,
+  motValidArticleDocumentsAvailable: motMetadata.validArticleDocuments,
+  motLanguageCount: motMetadata.languageCount,
+  motDuplicateTrainingTextsRejected: motMetadata.duplicateTrainingTextsRejected,
+  motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
+  motAssetSha256: motMetadata.assetSha256,
+  motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
@@ -638,7 +732,7 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
-  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
+  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; Tatoeba, Wikisource and SHA-pinned MOT v1.11 are train-only; exact text overlap with calibration/test is excluded",
   humanGold: false,
   productionEligible: false,
   rawTextPublished: false

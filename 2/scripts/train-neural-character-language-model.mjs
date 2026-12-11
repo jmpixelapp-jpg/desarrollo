@@ -607,7 +607,10 @@ const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocu
   maxPerLanguage: 192
 });
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
-  maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 2
+  // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
+  // Keep merge capacity fixed so the added budget primarily buys character IDs,
+  // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
+  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
 });
 function evaluateTokenizerGroups(tokenizer, documents, keyFor) {
   const groups = new Map();

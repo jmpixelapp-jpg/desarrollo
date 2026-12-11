@@ -317,7 +317,7 @@ export function sampleNarrativeContextTokens(
   // narrative whenever continuity exists. The old long-span branch discarded
   // all previous-chapter evidence as soon as the current span filled the
   // window, so the model was never trained to use memory on long chapters.
-  const currentBudget = Math.max(1, Math.ceil(maxTokens * 0.75));
+  const currentBudget = Math.min(maxTokens - 1, Math.max(1, Math.ceil(maxTokens * 0.75)));
   const currentTokens = current.length > currentBudget
     ? tokenize(currentText, currentBudget, locale)
     : current;

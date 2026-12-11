@@ -140,7 +140,7 @@ test("stratifies rare memory and causal positives into calibration without consu
   const docs=Array.from({length:20},(_,i)=>({
     documentId:"strat-"+i,sourceId:"strat-source-"+i,baseLanguage:"en",variantTag:"en-US",
     partition:"development",
-    text:i<7?"She remembered the promise.":i<14?"Because the bridge collapsed, they turned back.":"The road was quiet."
+    text:i<7?"A recollection persisted.":i<14?"As a consequence, the delay persisted.":"The road was quiet."
   }));
   docs.push({documentId:"strat-test",sourceId:"strat-test-source",baseLanguage:"en",variantTag:"en-US",
     partition:"test",text:"He remembered everything because he was there."});
@@ -170,7 +170,7 @@ test("calibration stratification is deterministic when original text is unavaila
 test("reserves six rare memory positives for calibration and reallocates the rest to training",()=>{
   const docs=Array.from({length:60},(_,i)=>({
     documentId:"memory-cal-"+i,sourceId:"memory-cal-source-"+i,baseLanguage:"en",variantTag:"en-US",
-    partition:"development",text:i<15?"She remembered the promise.":"The road was quiet."
+    partition:"development",text:i<15?"A recollection persisted.":"The road was quiet."
   }));
   const split=rebalanceArea2OriginalWritingSplits(docs);
   const calibration=split.filter(x=>x.partition==="validation");
@@ -184,7 +184,7 @@ test("reserves six rare memory positives for calibration and reallocates the res
 test("calibrates available sparse memory positives without consuming the five training examples",()=>{
   const docs=Array.from({length:60},(_,i)=>({
     documentId:"sparse-memory-cal-"+i,sourceId:"sparse-memory-cal-source-"+i,baseLanguage:"en",variantTag:"en-US",
-    partition:"development",text:i<8?"She remembered the promise.":"The road was quiet."
+    partition:"development",text:i<8?"A recollection persisted.":"The road was quiet."
   }));
   const split=rebalanceArea2OriginalWritingSplits(docs);
   const calibration=split.filter(x=>x.partition==="validation");
@@ -203,9 +203,9 @@ test("increases train support for both rare memory and causal signals without to
     variantTag: "en-US",
     partition: "development",
     text: i < 15
-      ? "She remembered the promise."
+      ? "A recollection persisted."
       : i < 28
-        ? "Because the bridge collapsed, they turned back."
+        ? "As a consequence, the delay persisted."
         : "The road was quiet."
   }));
   docs.push({
@@ -214,7 +214,7 @@ test("increases train support for both rare memory and causal signals without to
     baseLanguage: "en",
     variantTag: "en-US",
     partition: "test",
-    text: "She remembered the bridge because she had crossed it."
+    text: "A recollection followed a consequence."
   });
   const split = rebalanceArea2OriginalWritingSplits(docs);
   const calibration = split.filter(x => x.partition === "validation");

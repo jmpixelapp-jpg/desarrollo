@@ -178,11 +178,18 @@ export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPer
   const byLanguage = new Map();
   const seenRecordIds = new Set();
   const seenTextHashes = new Set();
+  const sourceFileHashes = new Map();
   for (const record of records) {
     const file = INDICCORP_V2_LANGUAGES[record?.language];
     const expectedUrl = file
       ? "https://github.com/" + INDICCORP_V2_REPOSITORY + "/blob/" +
         INDICCORP_V2_COMMIT + "/" + file.path
+      : "";
+    const expectedSourceRecordId = file && typeof record?.sourceLineNumber === "number" &&
+      typeof record?.textSha256 === "string"
+      ? createHash("sha256").update(INDICCORP_V2_SOURCE_ID + "|" +
+        INDICCORP_V2_COMMIT + "|" + record.language + "|" + record.sourceLineNumber + "|" +
+        record.textSha256).digest("hex")
       : "";
     if (!file || record.datasetId !== INDICCORP_V2_SOURCE_ID ||
         record.upstreamDatasetId !== "ai4bharat/IndicCorpV2" ||
@@ -193,19 +200,25 @@ export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPer
         record.sourceBlobSha1 !== file.blobSha1 ||
         !/^[a-f0-9]{64}$/u.test(record.sourceFileSha256 ?? "") ||
         !Number.isSafeInteger(record.sourceLineNumber) || record.sourceLineNumber < 1 ||
-        record.sourceLineNumber > 100000 ||
+        record.sourceLineNumber > 5000 ||
         record.variant !== record.language ||
         record.split !== "train" || record.sampleLimit !== 8 ||
         typeof record.text !== "string" || Array.from(record.text).length < 80 ||
         record.textSha256 !== createHash("sha256").update(record.text, "utf8").digest("hex") ||
         typeof record.documentId !== "string" ||
         record.documentId !== record.sourceRecordId ||
+        record.sourceRecordId !== expectedSourceRecordId ||
         !/^[a-f0-9]{64}$/u.test(record.sourceRecordId ?? "")) {
       throw new Error("IndicCorpV2 prepared record violates its pinned CC0, exact-language, source or train-only schema.");
     }
     if (seenRecordIds.has(record.sourceRecordId) || seenTextHashes.has(record.textSha256)) {
       throw new Error("IndicCorpV2 prepared corpus contains a duplicate record or text.");
     }
+    const priorFileHash = sourceFileHashes.get(record.language);
+    if (priorFileHash && priorFileHash !== record.sourceFileSha256) {
+      throw new Error("IndicCorpV2 records for " + record.language + " disagree on the pinned source file SHA-256.");
+    }
+    sourceFileHashes.set(record.language, record.sourceFileSha256);
     seenRecordIds.add(record.sourceRecordId);
     seenTextHashes.add(record.textSha256);
     byLanguage.set(record.language, (byLanguage.get(record.language) ?? 0) + 1);

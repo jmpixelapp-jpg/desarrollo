@@ -4,6 +4,7 @@ import {
   resolveTranscriptionLicenseEvidence,
   capExternalExamplesByWorkTask,
   selectChapterAwareExternalExamples,
+  selectExternalNarrativeTasks,
   extractNarrativeSpans
 } from "../scripts/prepare-narrative-neural-external-package.mjs";
 
@@ -192,6 +193,27 @@ test("limits memory and relation tasks to works with at least three ordered chap
     .every(item => item.provenance.workId === "multi-a"));
   assert.equal(result.examples.filter(item => item.task === "character").length, 4);
   assert.equal(result.examples.filter(item => item.task === "dialogue").length, 4);
+});
+
+test("selects only empirically supported external tasks and reports every excluded task", () => {
+  const examples = [
+    ...["dialogue", "reference", "causal"].map((task, index) => ({
+      id: "allowed-" + index, task, label: "signal-present"
+    })),
+    ...["character", "memory", "event", "temporal", "coherence"].map((task, index) => ({
+      id: "excluded-" + index, task, label: "signal-absent"
+    }))
+  ];
+  const selected = selectExternalNarrativeTasks(examples, ["dialogue", "reference", "causal"]);
+  assert.deepEqual(selected.includedTasks, ["dialogue", "reference", "causal"]);
+  assert.deepEqual(selected.examples.map(example => example.task), ["dialogue", "reference", "causal"]);
+  assert.equal(selected.excludedExamples, 5);
+  assert.deepEqual(selected.excludedExamplesByTask, {
+    character: 1, memory: 1, event: 1, temporal: 1, coherence: 1
+  });
+  assert.throws(() => selectExternalNarrativeTasks(examples, []), /allowlist no vacía/u);
+  assert.throws(() => selectExternalNarrativeTasks(examples, ["causal", "unknown"]), /allowlist/u);
+  assert.throws(() => selectExternalNarrativeTasks(examples, ["causal", "causal"]), /allowlist/u);
 });
 
 test("supports a stricter eight-example cap per work and task", () => {

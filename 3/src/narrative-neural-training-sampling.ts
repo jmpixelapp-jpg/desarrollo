@@ -16,7 +16,7 @@ export interface NarrativeNeuralTrainingNegativeCapTaskReport {
 }
 
 export interface NarrativeNeuralTrainingNegativeCapReport {
-  readonly method: "deterministic-task-locale-hard-negative-round-robin-3-to-1-v2";
+  readonly method: "deterministic-task-locale-cross-task-hard-negative-round-robin-3-to-1-v3";
   readonly scope: "train-only";
   readonly maxAbsentPerPresent: number;
   readonly totalExamplesBefore: number;
@@ -240,7 +240,7 @@ export function capNarrativeNeuralTrainingWeakNegatives(
   invariant(selected.length === rows.length - totalNegativesDropped,
     "El total seleccionado no coincide con los negativos eliminados.");
   const report: NarrativeNeuralTrainingNegativeCapReport = Object.freeze({
-    method: "deterministic-task-locale-hard-negative-round-robin-3-to-1-v2",
+    method: "deterministic-task-locale-cross-task-hard-negative-round-robin-3-to-1-v3",
     scope: "train-only",
     maxAbsentPerPresent: maximumAbsentPerPresent,
     totalExamplesBefore: rows.length,

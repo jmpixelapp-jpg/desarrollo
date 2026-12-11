@@ -201,3 +201,38 @@ test("runs Spanish event extraction and directed neural relations end to end",()
     snapshot.text.slice(row.targetEvidence.start,row.targetEvidence.end)===row.targetEvidence.excerpt
   ));
 });
+
+test("learns participant order when paired events share the same bag of words",()=>{
+  const rows=[];
+  for(let index=0;index<32;index+=1) {
+    rows.push(pair("ordered-forward-"+index,"causal",
+      "Mara golpeó a Luis.","Luis cayó al suelo.",
+      "cause-before","ordered-forward-work-"+index));
+    rows.push(pair("ordered-reverse-"+index,"causal",
+      "Luis golpeó a Mara.","Mara cayó al suelo.",
+      "prevent","ordered-reverse-work-"+index));
+  }
+  const engine=NarrativeNeuralRelationPairEngine.train(rows,{
+    featureSize:64,hiddenSize:32,epochs:120,learningRate:0.025,seed:20261211
+  });
+  const heldout=[
+    pair("held-forward","causal","Mara golpeó a Luis.","Luis cayó al suelo.",
+      "cause-before","held-forward-work","test"),
+    pair("held-reverse","causal","Luis golpeó a Mara.","Mara cayó al suelo.",
+      "prevent","held-reverse-work","test")
+  ];
+  const metrics=engine.evaluate(heldout,"evaluation");
+  assert.equal(metrics.causal.examples,2);
+  assert.equal(metrics.causal.correct,2);
+  assert.equal(metrics.causal.byLabel["cause-before"].recall,1);
+  assert.equal(metrics.causal.byLabel.prevent.recall,1);
+});
+
+test("rejects checkpoints produced by the previous order-insensitive encoder",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:1,seed:7411
+  });
+  const oldArtifact=engine.exportArtifact();
+  oldArtifact.version="0.1.1";
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(oldArtifact),/versión de checkpoint/u);
+});

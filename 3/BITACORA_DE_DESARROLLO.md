@@ -1,3 +1,12 @@
+## 2026-12-11 — ablation externa: más páginas y secuencias no equivalen a comprensión
+
+- Se comparó DATA-77 baseline #2307 con Wikisource cap24 #515 y cap8 #524 en el mismo test fijo de 1.296 documentos/10.368 ejemplos. No se alteraron calibración ni prueba.
+- Cap24: 2.560 ejemplos externos, 33 obras, calibración macro F2 0,2434 frente a baseline 0,3680. Memoria llegó a F2 0,1104, pero con 328 falsos positivos; seis tareas sufrieron regresión.
+- Cap8: 1.218 ejemplos externos, 33 obras, calibración macro F2 0,2721. Memoria volvió a F2 0; temporalidad F2 0,0886, causalidad 0,0652, coherencia 0,1243. Diálogo mejoró, pero no compensa las pérdidas.
+- #524 reportó continuidad real: 33 grupos, 1.218 ejemplos, profundidad máxima de 5 capítulos y media 1,351; el contexto se muestrea por capítulo.
+- Se rechazan ambos candidatos. La carencia principal es semántica: las etiquetas débiles de presencia de términos no supervisan recuperación de hechos ni causalidad dirigida.
+- Informe completo: docs/ABLACION_SUPERVISION_EXTERNA_WIKISOURCE_2026-12-11.md.
+
 ## 2026-12-11 — rechazo de la ablation de ventanas cortas para memoria/causalidad
 
 - Se ejecutó el candidato DATA-77 #2314 con ventanas de 240 caracteres/stride 120/máximo 3 para memoria y causalidad. Añadió 18 ventanas a esas tareas (13 memoria, 5 causalidad) y elevó el total de 3.686 a 3.704 ejemplos train.

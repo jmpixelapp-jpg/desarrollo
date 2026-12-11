@@ -99,7 +99,7 @@ export function prepareIndicCorpV2LanguageRecords(content, {
   language,
   sourceBlobSha1,
   sourceFileSha256,
-  maxDocumentsPerLanguage = 1024,
+  maxDocumentsPerLanguage = 4096,
   expectedNonemptyLines = EXPECTED_NONEMPTY_LINES
 } = {}) {
   const spec = INDICCORP_V2_LANGUAGES[language];

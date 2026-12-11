@@ -63,6 +63,8 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byLanguage).length, 4);
+  assert.ok(Object.values(byLanguage).every(item =>
+    item.targetUtf8Bytes > 0 && Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
   const generated = generateNeuralSubwordText(tokenizer, model, "The author", {
     maxTokens: 16, temperature: 0.85, seed: 30121026
   });
@@ -122,6 +124,8 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byLanguage).length, 4);
+  assert.ok(Object.values(byLanguage).every(item =>
+    item.targetUtf8Bytes > 0 && Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
   const generated = generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
     maxTokens: 16, temperature: 0.85, seed: 30121027
   });

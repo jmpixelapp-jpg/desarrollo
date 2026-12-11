@@ -49,7 +49,13 @@ test("classifies a complete chapter with all eight heads and one shared recurren
 });
 
 test("carries the shared state into the next chapter without resetting narrative memory",()=>{
-  const engine=model();
+  // Use a deterministic recurrent kernel so this integration test checks the
+  // adapter's state hand-off, not whether a tiny random training fixture happens
+  // to learn a non-zero recurrent transition.
+  const artifact=JSON.parse(JSON.stringify(model().exportArtifact()));
+  artifact.recurrentWeights=Array.from({length:artifact.hiddenSize},(_,row)=>
+    Array.from({length:artifact.hiddenSize},(_,column)=>row===column?0.75:0));
+  const engine=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
   const first=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-1","Mara encuentra la carta y recuerda su promesa."),
     variant:"es-ES",engine,threshold:0

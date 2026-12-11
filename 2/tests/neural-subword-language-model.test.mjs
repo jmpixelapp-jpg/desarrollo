@@ -44,6 +44,8 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
   const byLanguage = evaluateNeuralSubwordLanguageModelGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
@@ -88,6 +90,8 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
   const byLanguage = evaluateNeuralSubwordTransformerGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
@@ -97,4 +101,29 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
+});
+
+
+test("DATA-30 scores BPE and Transformer cross-entropy per actual UTF-8 byte", () => {
+  const trainingText = "旅行者は古い家を開け、隠された手紙を見つけた。".repeat(80);
+  const train = [{ language: "ja", variant: "ja", text: trainingText, split: "train", sourceId: "fixture-train" }];
+  const heldText = "🚀日本語の未知文字も正しく符号化する。";
+  const heldOut = [{ language: "ja", variant: "ja", text: heldText, split: "test", sourceId: "fixture-test" }];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+  });
+  const shared = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    maxSamples: 512, perDocumentLimit: 256, perLocaleSampleLimit: 512, seed: 30121126
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, { ...shared, learningRate: 0.02 });
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, { ...shared, learningRate: 0.01 });
+  const expectedBytes = new TextEncoder().encode(heldText).length;
+  const options = { maxSamples: 10000, perDocumentLimit: 10000, perLocaleSampleLimit: 10000 };
+  const mlpMetrics = evaluateNeuralSubwordLanguageModel(tokenizer, mlp, heldOut, options);
+  const transformerMetrics = evaluateNeuralSubwordTransformer(tokenizer, transformer, heldOut, options);
+  assert.equal(mlpMetrics.targetUtf8Bytes, expectedBytes);
+  assert.equal(transformerMetrics.targetUtf8Bytes, expectedBytes);
+  assert.ok(Number.isFinite(mlpMetrics.bitsPerByte) && mlpMetrics.bitsPerByte > 0);
+  assert.ok(Number.isFinite(transformerMetrics.bitsPerByte) && transformerMetrics.bitsPerByte > 0);
 });

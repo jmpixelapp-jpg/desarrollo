@@ -447,6 +447,8 @@ test("trains BPTT with ordered prior narrative fragments and isolates each work"
   assert.equal(report.continuityGroups,2);
   assert.equal(report.continuityExamples,16);
   assert.equal(report.maximumContinuityDepth,8);
+  assert.equal(report.maximumChapterDepth,8);
+  assert.equal(report.meanChapterDepth,4.5);
   const orderedHoldout=holdout.map((row,index)=>{
     const continuityId=index%2===0?"story-test-a":"story-test-b";
     return {...row,provenance:{...row.provenance,workId:continuityId},
@@ -479,6 +481,8 @@ test("groups multiple evidence spans from one chapter into the same recurrent co
   assert.equal(model.exportArtifact().training.continuityGroups,2);
   assert.equal(model.exportArtifact().training.continuityExamples,16);
   assert.equal(model.exportArtifact().training.maximumContinuityDepth,5);
+  assert.equal(model.exportArtifact().training.maximumChapterDepth,2);
+  assert.equal(model.exportArtifact().training.meanChapterDepth,1.5);
 });
 
 
@@ -501,6 +505,8 @@ test("unfolds same-chapter spans strictly by source offset without future-span l
   assert.equal(report.continuityExamples,16);
   assert.equal(report.maximumContinuityDepth,16);
   assert.equal(report.meanContinuityDepth,8.5);
+  assert.equal(report.maximumChapterDepth,1);
+  assert.equal(report.meanChapterDepth,1);
   assert.equal(model.evaluate(orderedHoldout).examples,16);
 });
 
@@ -517,6 +523,8 @@ test("retains repeated identical quotations at distinct offsets in narrative ord
   const report=model.exportArtifact().training;
   assert.equal(report.maximumContinuityDepth,16);
   assert.equal(report.meanContinuityDepth,8.5);
+  assert.equal(report.maximumChapterDepth,1);
+  assert.equal(report.meanChapterDepth,1);
 });
 
 test("conditions the shared recurrent state on exact language and variant tags",()=>{

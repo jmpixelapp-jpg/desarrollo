@@ -297,6 +297,8 @@ const transformerTrainingEvidence = {
   trainingDocuments: transformerModel.training.documents,
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: transformerModel.training.samples,
+  trainingSampleQuotaPerLanguage: transformerModel.training.perLanguageSampleQuota,
+  trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
@@ -320,6 +322,8 @@ const subwordTrainingEvidence = {
   trainingDocuments: subwordModel.training.documents,
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: subwordModel.training.samples,
+  trainingSampleQuotaPerLanguage: subwordModel.training.perLanguageSampleQuota,
+  trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
@@ -367,12 +371,19 @@ const selectedBpeCandidateId = transformerRobustEligible && transformerCalibrati
 const subwordCandidateSelection = {
   objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 variants, with a per-variant regression gate against BPE-MLP; held-out test is never used for selection",
   commonTrainingSamples: subwordModel.training.samples,
+  commonLanguageSamples: subwordModel.training.samplesByLanguage,
+  perLanguageSampleQuota: subwordModel.training.perLanguageSampleQuota,
   commonSourceSamples: subwordModel.training.samplesBySource,
   commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
+    JSON.stringify(subwordModel.training.samplesByLanguage) === JSON.stringify(transformerModel.training.samplesByLanguage) &&
     JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
     JSON.stringify(subwordModel.training.samplesByLocale) === JSON.stringify(transformerModel.training.samplesByLocale) &&
     JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
+  completeLanguageTrainingCoverage: Object.keys(subwordModel.training.samplesByLanguage).length === 30 &&
+    Object.keys(transformerModel.training.samplesByLanguage).length === 30 &&
+    Object.values(subwordModel.training.samplesByLanguage).every(count => count > 0 && count <= subwordModel.training.perLanguageSampleQuota) &&
+    Object.values(transformerModel.training.samplesByLanguage).every(count => count > 0 && count <= transformerModel.training.perLanguageSampleQuota),
   completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
     Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
     Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
@@ -397,6 +408,7 @@ const subwordCandidateSelection = {
   selectedForProduction: false
 };
 if (!subwordCandidateSelection.sameSampleBudgetVerified ||
+    !subwordCandidateSelection.completeLanguageTrainingCoverage ||
     !subwordCandidateSelection.completeLocaleTrainingCoverage ||
     Object.keys(subwordCalibrationByLanguage).length !== 30 ||
     Object.keys(subwordCalibrationByVariant).length !== 97 ||
@@ -600,6 +612,8 @@ const report = {
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
+  trainingSampleQuotaPerLanguage: model.training.perLanguageSampleQuota,
+  trainingSamplesByLanguage: model.training.samplesByLanguage,
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,

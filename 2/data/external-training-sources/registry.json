@@ -1168,55 +1168,64 @@
           "asset": "ben_voabangla.tgz",
           "baseLanguage": "bn",
           "languageTag": "bn",
-          "sizeBytes": 106095407
+          "sizeBytes": 106095407,
+          "siteLanguageCode": "ben"
         },
         {
           "asset": "cmn_voachinese.tgz",
           "baseLanguage": "zh",
           "languageTag": "zh",
-          "sizeBytes": 757528067
+          "sizeBytes": 757528067,
+          "siteLanguageCode": "cmn"
         },
         {
           "asset": "ell_gr_voanews.tgz",
           "baseLanguage": "el",
           "languageTag": "el",
-          "sizeBytes": 43205160
+          "sizeBytes": 43205160,
+          "siteLanguageCode": "ell"
         },
         {
           "asset": "fas_ir_voanews.tgz",
           "baseLanguage": "fa",
           "languageTag": "fa",
-          "sizeBytes": 384135156
+          "sizeBytes": 384135156,
+          "siteLanguageCode": "fas"
         },
         {
           "asset": "kor_voakorea.tgz",
           "baseLanguage": "ko",
           "languageTag": "ko",
-          "sizeBytes": 343095260
+          "sizeBytes": 343095260,
+          "siteLanguageCode": "kor"
         },
         {
           "asset": "por_voaportugues.tgz",
           "baseLanguage": "pt",
           "languageTag": "pt",
-          "sizeBytes": 90729276
+          "sizeBytes": 90729276,
+          "siteLanguageCode": "por"
         },
         {
           "asset": "tha_voathai.tgz",
           "baseLanguage": "th",
           "languageTag": "th",
-          "sizeBytes": 60610755
+          "sizeBytes": 60610755,
+          "siteLanguageCode": "tha"
         },
         {
           "asset": "urd_urduvoa.tgz",
           "baseLanguage": "ur",
           "languageTag": "ur",
-          "sizeBytes": 267439194
+          "sizeBytes": 267439194,
+          "siteLanguageCode": "urd"
         },
         {
           "asset": "vie_voatiengviet.tgz",
           "baseLanguage": "vi",
           "languageTag": "vi",
-          "sizeBytes": 356287673
+          "sizeBytes": 356287673,
+          "siteLanguageCode": "vie"
         }
       ],
       "requiredContentType": "article",

@@ -147,14 +147,16 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Only calibration selects the candidate; the held-out test is never consulted.
 // External examples increase training support, but one global weighting
 // exponent trades recall between common and rare narrative heads. Keep the
-// 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
-// Calibration alone chooses between the two equal-compute candidates.
-const candidateEpochs=[2,2];
+// Targeted rare-head experiment after global rare-head weighting reduced
+// coherence and still failed to recover memory. Only memory and optionally
+// causality receive stronger weights; character/coherence remain at baseline.
+const candidateEpochs=[2,2,2];
 const candidateClassLossProfiles=[
   {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}}
+  {name:"memory-only-2.0",classLossWeightExponent:0.5,
+    classLossWeightExponentByTask:{memory:2}},
+  {name:"memory-2.0-causal-1.5",classLossWeightExponent:0.5,
+    classLossWeightExponentByTask:{memory:2,causal:1.5}}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({

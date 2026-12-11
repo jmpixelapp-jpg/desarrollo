@@ -136,12 +136,12 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
 
 test("BPE-MLP and Transformer honor per-document caps and preserve source balance", () => {
   const training = [
-    ...Array.from({ length: 20 }, (_, index) => ({
+    ...Array.from({ length: 25 }, (_, index) => ({
       text: "external sentence text repeated for a stable tokenizer sample " + index,
       language: "en", variant: "en-US", split: "train",
       sourceId: "tatoeba-cc0", sampleLimit: 2
     })),
-    ...Array.from({ length: 20 }, (_, index) => ({
+    ...Array.from({ length: 25 }, (_, index) => ({
       text: "original narrative text repeated for a stable tokenizer sample " + index,
       language: "en", variant: "en-US", split: "train",
       sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS", sampleLimit: 2
@@ -159,11 +159,11 @@ test("BPE-MLP and Transformer honor per-document caps and preserve source balanc
   const transformer = trainNeuralSubwordTransformer(tokenizer, training, {
     ...config, learningRate: 0.015
   });
-  assert.equal(mlp.training.samples, 80);
-  assert.equal(transformer.training.samples, 80);
+  assert.equal(mlp.training.samples, 100);
+  assert.equal(transformer.training.samples, 100);
   assert.deepEqual(mlp.training.samplesBySource, {
-    "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS": 40,
-    "tatoeba-cc0": 40
+    "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS": 50,
+    "tatoeba-cc0": 50
   });
   assert.deepEqual(transformer.training.samplesBySource, mlp.training.samplesBySource);
 });

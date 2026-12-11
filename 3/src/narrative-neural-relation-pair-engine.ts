@@ -138,8 +138,8 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
   for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex += 1) {
     const token = tokens[tokenIndex]!;
     add("w:" + token, 1);
-    // Preserve local word order: a bag of words cannot distinguish "A before B"
-    // from "B before A" inside one event description. Position buckets and
+    // Preserve local word order: a bag-of-words representation loses the
+    // ordering of events expressed inside one event description. Position buckets and
     // adjacent-token features add bounded order information without external vocabularies.
     const positionBucket = Math.min(7, Math.floor(tokenIndex * 8 / Math.max(1, tokens.length)));
     add("p:" + positionBucket + ":" + token, 0.35);

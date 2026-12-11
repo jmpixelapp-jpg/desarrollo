@@ -1,3 +1,13 @@
+## 2026-12-11 — baseline DATA-77 posterior a la corrección de muestreo
+
+- Workflow Área 3 #8464 (run 48784275212): type-check/build y 3.064/3.064 pruebas PASS.
+- Workflow neuronal #2281 (run 48784275288) SUCCESS en SHA 266456992edf3e94de9b5020ccec3504f2883f40. Entrenamiento RNN v0.5.0 con 1.940 documentos DATA-77, 3.686 ejemplos train, 1.496 calibration y 10.368 test; 30 idiomas y 97 tags. Artifact agregado 16522855017; el checkpoint privado se eliminó.
+- Este run no incorporó ejemplos externos ni grupos de continuidad (externalExamples=0). Por ello sirve como baseline actual y no demuestra efecto de la corrección de contexto.
+- Weak-label test P/R/F1/F2 y FP/FN: character 62,5/8,8/15,4/10,6 (3/52); memory 0/0/0/0 (0/73); event 11,6/41,8/18,2/27,5 (426/78); dialogue 13,0/45,2/20,1/30,2 (504/91); reference 45,2/60,7/51,8/56,8 (355/190); temporal 16,2/56,8/25,2/37,8 (627/92); causal 9,5/6,7/7,8/7,1 (67/98); coherence 13,4/41,8/20,3/29,4 (382/82).
+- Diagnóstico: memoria predice cero positivos; causalidad tiene recall 6,7%; eventos, diálogo, temporalidad y coherencia conservan una carga muy alta de falsos positivos. No hay gold humano; productionEligible=false.
+- Se habilitó ejecución del workflow externo en PR para que el próximo candidato utilice el paquete train-only de Wikisource y se mida antes de integrar. Run #482 pendiente. La mejora no se declarará hasta esa comparación.
+- Integración Área 2–3 y contrato transversal todavía pendientes.
+
 ## 2026-12-11 — COMPRENSIÓN-30: corregir expectativa de regresión heredada sobre contexto largo
 
 - La primera ejecución de CI confirmó TypeScript PASS, pero el test de Área 3 falló porque una regresión antigua esperaba que los capítulos previos desaparecieran cuando el capítulo actual superaba la ventana.

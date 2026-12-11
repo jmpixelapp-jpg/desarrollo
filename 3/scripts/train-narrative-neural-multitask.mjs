@@ -64,6 +64,12 @@ const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
+const configuredExternalHeadOnlyEpochs=process.env.COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS;
+const externalHeadOnlyEpochs=externalExamples.length===0?0:
+  configuredExternalHeadOnlyEpochs===undefined?0:Number(configuredExternalHeadOnlyEpochs);
+if(!Number.isSafeInteger(externalHeadOnlyEpochs)||externalHeadOnlyEpochs<0||externalHeadOnlyEpochs>10){
+  throw new Error("COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS debe ser un entero entre 0 y 10.");
+}
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
@@ -169,9 +175,16 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
+  ...(externalHeadOnlyEpochs>0?{externalHeadOnlyEpochs}:{}),
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
+const sharedEncoderTrainingExamples=trainingForModel.filter(example=>example.provenance.origin!=="external-corpus").length;
+const externalHeadOnlyTrainingExamples=trainingForModel.length-sharedEncoderTrainingExamples;
+const candidateTrainingOperations=config=>
+  (sharedEncoderTrainingExamples*config.epochs+
+    externalHeadOnlyTrainingExamples*(config.externalHeadOnlyEpochs??0))*
+    config.maxTokens*config.hiddenSize*(config.tokenSize+config.hiddenSize);
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
@@ -313,6 +326,10 @@ const report={
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
+  externalHeadOnlyEpochs:model.training.externalHeadOnlyEpochs,
+  externalHeadOnlyExamples:model.training.externalHeadOnlyExamples,
+  sharedEncoderTrainingExamples:model.training.sharedEncoderTrainingExamples,
+  lossWeightingSourceExamples:model.training.lossWeightingSourceExamples,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
@@ -361,7 +378,14 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+    selectedModelOperations:candidateTrainingOperations(selected.config),
+    hyperparameterSelectionOperations:configs.reduce((sum,config)=>sum+candidateTrainingOperations(config),0),
+    maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,
+    sharedEncoderTrainingExamples,externalHeadOnlyTrainingExamples,
+    windowPolicy:externalHeadOnlyEpochs>0
+      ?"project-original full-BPTT followed by external task-head-only fine-tuning; shared encoder frozen during external passes"
+      :"preserve-96-token-context-and-task-specific-rare-head-weights"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,

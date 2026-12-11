@@ -72,7 +72,6 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     }
     const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
     const recallPositive = tp + fn ? tp / (tp + fn) : 0;
-    if(precisionPositive+1e-12<minimumPositivePrecision)continue;
     const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
     const recallNegative = tn + fp ? tn / (tn + fp) : 0;
     const f1Positive = precisionPositive + recallPositive
@@ -87,6 +86,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
       (Math.abs(precisionPositive-fallbackPrecision)<=1e-12&&f2Positive>fallbackF2))){
       fallbackThreshold=threshold;fallbackPrecision=precisionPositive;fallbackF2=f2Positive;
     }
+    if(precisionPositive+1e-12<minimumPositivePrecision)continue;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
     // Keep class balance and macro-F1 ahead of the recall-oriented F2
     // component. F2 breaks ties and nudges recall, but cannot justify flooding

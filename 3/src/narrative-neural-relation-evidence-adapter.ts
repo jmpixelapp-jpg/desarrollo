@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import type { NarrativeEventCandidate, NarrativeSignalReport } from "./narrative-signal-analysis.js";
+import type { NarrativeSignalReport } from "./narrative-signal-analysis.js";
 import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_TASKS,

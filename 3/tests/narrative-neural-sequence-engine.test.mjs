@@ -79,6 +79,9 @@ test("calibrates per-task decision thresholds from calibration only and stores t
 
 test("clips the joint recurrent and output gradient norm and records optimizer diagnostics",()=>{
   const config={allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:4407};
+  const unclipped=NarrativeNeuralSequenceEngine.train(train,{...config,gradientClipNorm:1000}).exportArtifact();
+  assert.equal(unclipped.training.gradientClipNorm,1000);
+  assert.equal(unclipped.training.clippedGradientSteps,0);
   const clipped=NarrativeNeuralSequenceEngine.train(train,{...config,gradientClipNorm:1e-6}).exportArtifact();
   assert.equal(clipped.training.gradientClipNorm,1e-6);
   assert.equal(clipped.training.clippedGradientSteps,train.length*config.epochs);

@@ -82,6 +82,9 @@ test("clips the joint recurrent and output gradient norm and records optimizer d
   const unclipped=NarrativeNeuralSequenceEngine.train(train,{...config,gradientClipNorm:1000}).exportArtifact();
   assert.equal(unclipped.training.gradientClipNorm,1000);
   assert.equal(unclipped.training.clippedGradientSteps,0);
+  const defaultModel=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();
+  assert.equal(defaultModel.training.gradientClipNorm,1000);
+  assert.equal(defaultModel.training.clippedGradientSteps,0);
   const clipped=NarrativeNeuralSequenceEngine.train(train,{...config,gradientClipNorm:1e-6}).exportArtifact();
   assert.equal(clipped.training.gradientClipNorm,1e-6);
   assert.equal(clipped.training.clippedGradientSteps,train.length*config.epochs);

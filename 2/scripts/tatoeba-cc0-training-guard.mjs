@@ -32,7 +32,7 @@ export function validateTatoebaCc0TrainingReceipt({
   const policy = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
     datasetVersion: receipt.datasetVersion
   });
-  if (policy.license !== "CC0-1.0" || receipt.license !== "CC0-1.0" && receipt.licenses?.["cc0-1.0"] === undefined) {
+  if (policy.license !== "CC0-1.0" || receipt.licenses?.["cc0-1.0"] === undefined) {
     fail("the admitted source is not the official CC0-only export.");
   }
   if (receipt.datasetUrl !== TATOEBA_CC0_EXPORT_URL ||

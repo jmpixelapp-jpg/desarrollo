@@ -42,8 +42,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-wikisource-neural-training
-  cancel-in-progress: false
+  # Private per-run staging/checkpoints are isolated; cancel stale runs on this
+  # same PR while allowing independent branches and main to train concurrently.
+  group: comprension30-wikisource-neural-training-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   acquire-admit-train:

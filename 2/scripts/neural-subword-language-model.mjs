@@ -70,6 +70,20 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
   }
 
+  // Split each base-language budget across that language's exact variants.
+  // Dividing by all 97 locale tags penalizes languages with fewer variants.
+  const localeCountByLanguage = new Map();
+  for (const locale of byLocale.keys()) {
+    const language = locale.split("/", 1)[0];
+    localeCountByLanguage.set(language, (localeCountByLanguage.get(language) ?? 0) + 1);
+  }
+  const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, localeCountByLanguage.size)));
+  const desiredLanguageQuota = Math.min(perLanguageLimit, globalLanguageBudget);
+  const localeSampleQuotasByLanguage = Object.fromEntries([...localeCountByLanguage].sort((a, b) =>
+    a[0].localeCompare(b[0])).map(([language, count]) => [
+      language, Math.min(perLocaleLimit, Math.max(1, Math.ceil(desiredLanguageQuota / count)))
+    ]));
+
   // First interleave sources inside every exact language-variant pair.
   const localeSamples = new Map();
   for (const [locale, sources] of byLocale) {
@@ -83,8 +97,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       }
       if (!added) break;
     }
-    const localeQuota = Math.min(perLocaleLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, byLocale.size))));
-    localeSamples.set(locale, interleaved.slice(0, localeQuota));
+    const language = locale.split("/", 1)[0];
+    localeSamples.set(locale, interleaved.slice(0, localeSampleQuotasByLanguage[language]));
   }
 
   // Then interleave exact variants within each base language. A language with
@@ -112,7 +126,6 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
 
   // Finally allocate the same maximum number of samples to every base language.
   const languages = [...languageSamples.keys()].sort();
-  const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, languages.length)));
   const availableSamplesByLanguage = Object.fromEntries(languages.map(language => [
     language, languageSamples.get(language).length
   ]));
@@ -139,8 +152,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     availableSamplesByLanguage,
     commonLanguageQuota: quota,
     globalLanguageBudget,
-    perLocaleSampleCeiling: Math.min(perLocaleLimit,
-      Math.max(1, Math.ceil(maxSamples / Math.max(1, byLocale.size)))),
+    perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
+    configuredPerLocaleSampleLimit: perLocaleLimit,
     configuredPerLanguageLimit: perLanguageLimit,
     configuredPerDocumentLimit: perDocumentLimit
   };
@@ -288,7 +301,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
-      perLocaleSampleCeiling: sampleSelection.perLocaleSampleCeiling,
+      perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
+      configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       epochs: config.epochs,
@@ -615,7 +629,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
-      perLocaleSampleCeiling: sampleSelection.perLocaleSampleCeiling,
+      perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
+      configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       epochs: config.epochs,

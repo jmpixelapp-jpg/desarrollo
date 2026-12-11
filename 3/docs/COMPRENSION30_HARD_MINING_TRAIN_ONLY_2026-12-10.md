@@ -76,3 +76,20 @@ La precisión es baja y personajes, causalidad y coherencia siguen siendo los l�
 ## Siguiente criterio de aceptación
 
 Ejecutar la suite completa y el entrenamiento DATA-77 con seed fijo. Comparar contra el baseline usando el mismo split sellado, reportando por cada una de las ocho tareas precision, recall, F1, F2, balanced accuracy y soporte positivo. Rechazar cualquier cambio que mejore el recall macro a costa de colapsar precisión o una cabeza individual. Mantener `goldEvaluation=false` y `productionEligible=false` hasta disponer de evaluación humana independiente por obra.
+
+## Iteración adicional — selección de negativos difíciles y entrenamiento externo
+
+Fecha: 2026-12-11.
+
+- El limitador train-only mantiene los positivos y el máximo 3:1 por tarea y pareja exacta idioma/variante, con reparto por obra.
+- Nueva versión `deterministic-task-locale-hard-negative-round-robin-3-to-1-v2`: dentro de cada obra prioriza negativos cuyo texto activa una señal narrativa de la misma tarea. Son contraejemplos difíciles: contienen una pista superficial, pero están etiquetados como ausencia. Se conservan determinismo, cuotas por locale/obra y aislamiento de calibration/test.
+- La puntuación de negativos difíciles se inyecta como callback, se valida como finita/no negativa y puede omitirse para mantener el orden uniforme anterior. Las pruebas nuevas cubren prioridad, determinismo y rechazo de puntuaciones inválidas.
+- El script multitarea activa esta selección usando el detector de señales existente. Esto no convierte las etiquetas débiles en gold; la próxima ejecución debe confirmar si reduce falsos positivos y no perjudica recall.
+- Commit de implementación: `01f9bdb`; pruebas: `079a297`; integración del entrenador: `5f3b6c2`. La ejecución CI específica para estos commits todavía debe completarse.
+
+### Entrenamiento externo más reciente anterior al cambio v2
+
+- Run 48735686749: SUCCESS; 2.469 ejemplos externos, 33 obras, todos en train; DATA-77 test independiente con 10.368 ejemplos; calibration 1.496; 811 ventanas débiles adicionales; 4.057 ejemplos consumidos por el RNN.
+- Configuración seleccionada: 3 épocas; perfil de recuperación dirigido (personajes 1,75; memoria 2,0; acontecimientos 1,75; diálogo 0,65; referencias 0,75; temporalidad 1,5; causalidad 2,0; coherencia 2,0).
+- Resultados de evaluación weak-label: personajes P 19,44% / R 12,28%; memoria 4,60% / 45,21%; acontecimientos 10,09% / 44,03%; diálogo 12,47% / 95,78%; referencias 36,90% / 97,10%; temporalidad 14,95% / 63,85%; causalidad 11,78% / 43,12%; coherencia 8,45% / 34,04%.
+- La recuperación dirigida mejora algunas cabezas pero deja precisión baja y sacrifica mucho recall de personajes. No es producción ni comprensión narrativa certificada. El muestreo v2 debe evaluarse en el siguiente entrenamiento contra el mismo holdout, sin ajustar con test.

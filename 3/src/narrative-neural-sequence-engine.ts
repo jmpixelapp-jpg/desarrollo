@@ -145,6 +145,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly classLossWeights: Readonly<Record<string, number>>;
   readonly classLossWeightExponent: number;
   readonly classLossWeightExponentByTask: Readonly<Record<string, number>>;
+  /** 0 = weighted cross-entropy; positive values focus learning on hard examples. */
+  readonly focalGamma?: number;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];

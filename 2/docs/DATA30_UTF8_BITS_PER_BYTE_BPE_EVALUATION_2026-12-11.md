@@ -62,7 +62,7 @@ El muestreador de BPE-MLP y Transformer ahora ejecuta tres niveles deterministas
 
 1. Intercala fuentes dentro de cada par exacto idioma-variante.
 2. Intercala los pares exactos disponibles dentro de cada idioma base.
-3. Aplica el mismo techo de **64 muestras por idioma base** a ambos candidatos.
+3. Calcula una cuota común como el mínimo entre el límite configurado de **256 muestras por idioma**, el presupuesto global dividido entre 30 idiomas y la disponibilidad real del idioma con menos muestras. Así todos reciben el mismo número sin duplicar ejemplos; cuando se amplíen las fuentes y suba el mínimo disponible, el presupuesto crecerá automáticamente.
 
 No se duplica texto, no se infieren variantes y no se relaja la procedencia de las fuentes. El informe registra `samplesByLanguage`, `samplesByLocale`, `samplesBySource` y `samplesByLocaleAndSource`; la compuerta exige 30 idiomas, 97 tags con muestras y el mismo presupuesto/distribución para MLP y Transformer.
 
@@ -70,7 +70,7 @@ No se duplica texto, no se infieren variantes y no se relaja la procedencia de l
 
 La nueva prueba usa un fixture controlado donde inglés tiene cuatro variantes y español solo dos, con dos fuentes por variante. Exige 50 muestras para cada idioma y diferencia máxima de una muestra entre fuentes dentro de cada locale. Esto verifica que el número de tags no aumente por sí solo el presupuesto agregado del idioma.
 
-**Estado de esta iteración:** código y prueba añadidos; el siguiente CI debe confirmar el presupuesto equilibrado, la cobertura 30/97, la comparación de calibración y la evaluación retenida. No se cambia el modelo de referencia de caracteres.
+**Presupuesto observado anteriormente:** el mínimo disponible era 64 muestras por idioma; el nuevo algoritmo debe producir 64 × 30 = 1.920 muestras en ese snapshot. Es un equilibrio sin reemplazo, no un aumento artificial de datos. **Estado:** implementación y prueba añadidas; CI del nuevo algoritmo pendiente. No se cambia el modelo de referencia de caracteres.
 
 ### Evidencia CI ya completada antes de este ajuste de equilibrio
 

@@ -446,7 +446,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();
-  const priorTextsById = new Map<string, string>();
+  const priorTextsById = new Map<string, readonly string[]>();
   let maximumDepth = 0;
   let depthSum = 0;
   let depthCount = 0;

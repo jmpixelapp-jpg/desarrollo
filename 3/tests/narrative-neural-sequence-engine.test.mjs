@@ -540,6 +540,23 @@ test("keeps the current narrative span intact and fills the remaining window wit
   assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
 });
 
+test("preserves evidence from every prior chapter instead of letting the latest chapter erase older history",()=>{
+  const priorChapters=[
+    "early0 early1 early2 early3",
+    "middle0 middle1 middle2 middle3",
+    "recent0 recent1 recent2 recent3"
+  ];
+  const current=Array.from({length:12},(_,index)=>"target"+index).join(" ");
+  const sampled=sampleNarrativeContextTokens(priorChapters,current,12);
+  assert.deepEqual(sampled,[
+    "early3","middle3","recent0","recent3",
+    "target0","target2","target3","target5","target6","target8","target9","target11"
+  ]);
+  assert.ok(sampled.includes("early3"));
+  assert.ok(sampled.includes("middle3"));
+  assert.ok(sampled.includes("recent0"));
+});
+
 test("preserves recent prior context while sampling a current narrative span larger than the window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);

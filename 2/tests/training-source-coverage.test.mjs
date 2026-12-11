@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarizeTrainingSourceCoverage } from "../scripts/training-source-coverage.mjs";
+import {
+  summarizeTrainingSourceCoverage,
+  summarizeTrainingSampleSourceCoverage
+} from "../scripts/training-source-coverage.mjs";
 
 const rows = [
   {text:"Hola mundo",language:"es",variant:"es-ES",split:"train",sourceId:"project-original"},
@@ -28,4 +31,59 @@ test("rejects invalid provenance, locale tags and non-training partitions",()=>{
   assert.throws(()=>summarizeTrainingSourceCoverage([{...rows[0],sourceId:""}]),/inválido/u);
   assert.throws(()=>summarizeTrainingSourceCoverage([{...rows[0],variant:"en-US"}]),/inválido/u);
   assert.throws(()=>summarizeTrainingSourceCoverage([{...rows[0],split:"test"}]),/inválido/u);
+});
+
+
+test("reports source-language pairs that contributed actual optimizer samples", () => {
+  const trainingDocuments = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"corpus-a"},
+    {text:"Hello",language:"en",variant:"en",split:"train",sourceId:"corpus-a"},
+    {text:"Buenas",language:"es",variant:"es-MX",split:"train",sourceId:"corpus-b"}
+  ];
+  const trainingReceipt = {
+    samples:12,
+    samplesBySource:{"corpus-a":8,"corpus-b":4},
+    samplesByLocaleAndSource:{
+      "en/en|corpus-a":4,
+      "es/es|corpus-a":4,
+      "es/es-MX|corpus-b":4
+    }
+  };
+  const report=summarizeTrainingSampleSourceCoverage(trainingDocuments,trainingReceipt);
+  assert.equal(report.status,"all-selected-source-language-pairs-reached-optimizer");
+  assert.equal(report.sourceCount,2);
+  assert.equal(report.sourceLanguagePairs,3);
+  assert.deepEqual(report.bySource["corpus-a"].sampledLanguages,["en","es"]);
+  assert.deepEqual(report.bySource["corpus-b"].samplesByLanguage,{es:4});
+  assert.equal(report.samples,12);
+});
+
+test("fails closed when a selected source-language pair has no optimizer samples", () => {
+  const trainingDocuments = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"corpus-a"},
+    {text:"Hello",language:"en",variant:"en",split:"train",sourceId:"corpus-a"}
+  ];
+  const trainingReceipt = {
+    samples:4,
+    samplesBySource:{"corpus-a":4},
+    samplesByLocaleAndSource:{"en/en|corpus-a":4}
+  };
+  assert.throws(
+    () => summarizeTrainingSampleSourceCoverage(trainingDocuments,trainingReceipt),
+    /no aportó muestras al optimizador para: es/u
+  );
+});
+
+test("rejects optimizer sample receipts with inconsistent aggregate totals", () => {
+  const trainingDocuments = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"corpus-a"}
+  ];
+  assert.throws(
+    () => summarizeTrainingSampleSourceCoverage(trainingDocuments,{
+      samples:5,
+      samplesBySource:{"corpus-a":5},
+      samplesByLocaleAndSource:{"es/es|corpus-a":4}
+    }),
+    /no coincide con training.samples/u
+  );
 });

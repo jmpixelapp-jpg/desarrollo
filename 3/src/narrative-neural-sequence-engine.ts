@@ -242,6 +242,8 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
   invariant(example.provenance.purpose === expectedPurpose, "Finalidad incorrecta para la operación.");
   invariant(example.freezeEncoder === undefined || (split === "train" && typeof example.freezeEncoder === "boolean"),
     "freezeEncoder solo se admite como booleano en ejemplos de entrenamiento.");
+  invariant(example.freezeEncoder !== true || example.continuity === undefined,
+    "Los ejemplos con encoder congelado no pueden alterar grupos de continuidad compartidos.");
   if (example.continuity !== undefined) {
     invariant(example.continuity && typeof example.continuity.continuityId === "string" &&
       example.continuity.continuityId.trim() === example.continuity.continuityId &&

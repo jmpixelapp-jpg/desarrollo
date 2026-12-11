@@ -439,34 +439,47 @@ function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
 }
 function macroEvaluation(groups) {
   const values = Object.values(groups);
+  const samples = values.reduce((sum, item) => sum + item.samples, 0);
+  const targetUtf8Bytes = values.reduce((sum, item) => sum + (item.targetUtf8Bytes ?? 0), 0);
   return {
     groups: values.length,
+    samples,
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextCharacterAccuracy: values.reduce((sum, item) => sum + item.nextCharacterAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
+    meanTargetUtf8Bytes: samples > 0 ? targetUtf8Bytes / samples : null,
+    meanBitsPerByte: values.every(item => Number.isFinite(item.bitsPerByte))
+      ? values.reduce((sum, item) => sum + item.bitsPerByte, 0) / Math.max(1, values.length)
+      : null
   };
 }
 const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 18000, perDocumentLimit: 96, perLocaleSampleLimit: 600, seed: 30120826
+    learningRate: 0.035, maxSamples: 17910, perDocumentLimit: 96, perLocaleSampleLimit: 256,
+    samplingStrategy: "legacy-locale-v2", seed: 30120826
   },
   {
-    candidateId: "lower-rate-third-epoch-v0.4",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 18000, perDocumentLimit: 96, perLocaleSampleLimit: 600, seed: 30120826
-  },
+    candidateId: "balanced-language-v1",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 17910, perDocumentLimit: 96, perLocaleSampleLimit: 600,
+    samplingStrategy: "hierarchical-language-v3", seed: 30120826
+  }
 ];
 const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  if (candidateModel.training.samples !== trainingConfig.maxSamples) {
+    throw new Error("Los dos candidatos de caracteres deben consumir exactamente el mismo presupuesto total de entrenamiento.");
+  }
   const sampleCountsByLanguage = Object.values(candidateModel.training.samplesByLanguage ?? {});
-  if (sampleCountsByLanguage.length !== 30 ||
-      sampleCountsByLanguage.some(count => count !== candidateModel.training.perLanguageSampleQuota)) {
-    throw new Error("El LM de caracteres debe consumir exactamente la misma cuota de muestras en cada uno de los 30 idiomas.");
+  if (trainingConfig.samplingStrategy === "hierarchical-language-v3" &&
+      (sampleCountsByLanguage.length !== 30 ||
+       sampleCountsByLanguage.some(count => count !== candidateModel.training.perLanguageSampleQuota))) {
+    throw new Error("El candidato equilibrado debe consumir exactamente la misma cuota de muestras en cada uno de los 30 idiomas.");
   }
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
@@ -485,6 +498,9 @@ for (const config of candidateConfigs) {
   };
   candidateResults.push({
     candidateId, config: trainingConfig, model: candidateModel, score,
+    trainingSamples: candidateModel.training.samples,
+    trainingSamplesByLanguage: candidateModel.training.samplesByLanguage,
+    samplingStrategy: candidateModel.training.samplingStrategy,
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
   });
 }
@@ -619,7 +635,17 @@ const report = {
   calibrationByVariant: selectedCandidate.calibrationByVariant,
   calibrationMacroByLanguage: selectedCandidate.languageMacro,
   calibrationMacroByVariant: selectedCandidate.variantMacro,
-  candidateModels: candidateResults.map(item => ({candidateId:item.candidateId,config:item.config,calibrationScore:item.score,calibrationMacroByLanguage:item.languageMacro,calibrationMacroByVariant:item.variantMacro,robustCalibration:item.robustCalibration,calibrationByVariant:item.calibrationByVariant})),
+  candidateModels: candidateResults.map(item => ({
+    candidateId: item.candidateId, config: item.config,
+    trainingSamples: item.trainingSamples,
+    trainingSamplesByLanguage: item.trainingSamplesByLanguage,
+    samplingStrategy: item.samplingStrategy,
+    calibrationScore: item.score,
+    calibrationMacroByLanguage: item.languageMacro,
+    calibrationMacroByVariant: item.variantMacro,
+    robustCalibration: item.robustCalibration,
+    calibrationByVariant: item.calibrationByVariant
+  })),
   heldOutCandidateResults,
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,

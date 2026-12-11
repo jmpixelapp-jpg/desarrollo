@@ -235,7 +235,9 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     }
     // A work may have parallel editions/translations in different locales. Their offsets
     // belong to separate narrative tracks and must not collide merely because both start at zero.
-    const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex, item.language, item.variant]);
+    // Each task head may use a different evidence window at the same source position.
+    // Validate offset collisions within a task; cross-task reuse of a position is valid.
+    const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex, item.language, item.variant, item.task]);
     const spans = chapterSpans.get(chapterKey) ?? new Map<string, Set<number | undefined>>();
     const offsets = spans.get(item.text) ?? new Set<number | undefined>();
     offsets.add(item.continuity.sequenceOffset);

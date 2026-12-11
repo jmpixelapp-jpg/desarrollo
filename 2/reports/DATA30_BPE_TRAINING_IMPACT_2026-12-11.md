@@ -104,3 +104,48 @@ La ejecución paralela [COMPRENSIÓN-30 external training #48803964793](https://
 En este smoke sin corpus externo, el recibo MOT indica `not-requested`, cero documentos y política `no-external-corpus`. El intento automático de MOT pertenece a la ejecución externa paralela; solo se contabilizará si su recibo final confirma documentos admitidos y muestras positivas consumidas por el optimizador. No se atribuye a MOT aprendizaje en este resultado.
 
 **Límite:** la selección del Transformer mejora métricas retenidas del modelo experimental bajo el corpus propio disponible, pero no demuestra comprensión humana ni calidad nativa certificada. Ningún candidato es elegible para producción.
+
+
+## Experimento controlado del vocabulario BPE 4.096 — smoke #48808564428 (11-12-2026)
+
+**Commit de entrenamiento:** `d949ebb2b95aaeeb4a444dcb35dc7f4f5e11a6af`  
+**Prueba unitaria e integración:** [Área 2–3, run #48808573192](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48808573192) — éxito.  
+**Smoke:** [DATA-30 autoregressive neural LM smoke #48808564428](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48808564428) — éxito.
+
+Se amplió `maxVocabulary` de **2.048 a 4.096**, manteniendo fijas las **256 fusiones BPE**. La finalidad es asignar más IDs directos a caracteres Unicode poco representados y reducir la dependencia de byte fallback, especialmente en chino, japonés y coreano.
+
+La comparación usa el mismo corpus propio (1.522 documentos), los mismos repartos, semilla, arquitecturas, entrenamiento y test DATA-77 retenido. BPE-MLP y Transformer consumieron **43.200 muestras cada uno**, 1.440 por idioma base y cobertura positiva de las 97 variantes. No entraron Tatoeba, Wikisource, IndicCorpV2 ni MOT en este smoke.
+
+### Cobertura Unicode observada en el test retenido
+
+| Indicador | Vocabulario 2.048 | Vocabulario 4.096 |
+|---|---:|---:|
+| Tokens de carácter dedicados | 1.533 | **2.809** |
+| Fusiones BPE | 256 | 256 |
+| Byte fallback medio por idioma (30) | 2,5188 % | **0,5275 %** |
+| Round-trip failures | 0 | 0 |
+
+La tasa de byte fallback bajó **79,1 %** en promedio macro por idioma. En las escrituras CJK:
+
+| Idioma | Fallback, 2.048 | Fallback, 4.096 | Bits/byte Transformer, 2.048 | Bits/byte Transformer, 4.096 |
+|---|---:|---:|---:|---:|
+| Japonés | 17,90 % | **3,55 %** | 3,1533 | **3,0578** |
+| Coreano | 19,24 % | **3,73 %** | 3,5728 | **3,3891** |
+| Chino | 37,59 % | **7,72 %** | 4,6053 | **4,3036** |
+
+Los bits por byte retenidos mejoraron **3,03 % en japonés, 5,14 % en coreano y 6,55 % en chino**. En el agregado macro, mejoraron 0,89 % por idioma (3,4095 → 3,3793) y 1,55 % por variante (3,5251 → 3,4706).
+
+La entropía cruzada y la perplejidad **por token** no son comparables directamente entre tokenizadores con distinto tamaño y segmentación. En esta prueba, la CE macro Transformer por idioma aumentó 1,43 % y por variante 3,20 %, mientras los bits por byte mejoraron. Por eso la comparación entre tamaños de vocabulario se interpreta usando bits por byte y cobertura Unicode, no una CE por token aislada.
+
+### Selección BPE y robustez
+
+Con el vocabulario 4.096, el Transformer siguió siendo el candidato seleccionado frente al BPE-MLP mediante calibración. La compuerta de variantes registró **3/97 regresiones superiores a 0,02 (3,09 %)**, regresión máxima **0,1075** (límite 0,25) y peor decil de calibración **7,1452**, frente a 7,8232 del BPE-MLP. Los 97 grupos superaron la profundidad mínima de evaluación (mínimo observado 53, requisito 32). `selectedCandidateId=bpe-transformer`; `selectedForProduction=false`.
+
+### Validación
+
+El run de integración #48808573192 terminó con:
+- Área 2: **1.477 pruebas aprobadas, 0 fallos**. Incluye las nuevas pruebas del importador IndicCorpV2 y la regresión de reducción de byte fallback CJK.
+- Área 3: **3.064 aprobadas, 0 fallos**.
+- Integración real entre áreas: **34 aprobadas, 0 fallos**.
+
+**Decisión:** conservar el presupuesto de vocabulario 4.096 como candidato experimental. La mejora de cobertura Unicode y bits por byte es medible en el test retenido; la regresión de CE por token debe permanecer documentada y el modelo no se promueve a producción. La siguiente comparación externa debe repetir este experimento con Tatoeba, Wikisource e IndicCorpV2 efectivamente consumidos, y confirmar que las ganancias CJK no generan regresiones en los otros idiomas.

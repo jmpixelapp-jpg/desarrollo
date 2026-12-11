@@ -152,11 +152,11 @@ export function encodeNarrativeRelationEventFeatures(
   }
   // Directional local n-grams preserve predicate/argument order.
   for (let index = 0; index + 1 < tokens.length; index += 1) {
-    add("b:" + tokens[index] + "\\u241f" + tokens[index + 1], 0.75);
+    add("b:" + tokens[index] + "\u241f" + tokens[index + 1], 0.75);
   }
   for (let index = 0; index + 2 < tokens.length; index += 1) {
-    add("t:" + tokens[index] + "\\u241f" + tokens[index + 1] +
-      "\\u241f" + tokens[index + 2], 0.4);
+    add("t:" + tokens[index] + "\u241f" + tokens[index + 1] +
+      "\u241f" + tokens[index + 2], 0.4);
   }
   // Four coarse position buckets retain relative evidence location.
   const denominator = Math.max(1, tokens.length);

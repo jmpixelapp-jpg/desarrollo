@@ -1,4 +1,26 @@
 /**
+ * MOT is automatically attempted when a real external training corpus is
+ * supplied. Operators may explicitly disable it; explicit opt-in makes a
+ * MOT failure fatal, while automatic inclusion is fail-open for other sources.
+ */
+export function resolveMotTrainingPolicy({ requestedValue, externalCorpusPresent = false } = {}) {
+  if (requestedValue !== undefined && requestedValue !== null &&
+      requestedValue !== "" && requestedValue !== "true" && requestedValue !== "false") {
+    throw new TypeError("DATA30_INCLUDE_MOT_TRAINING debe ser true o false.");
+  }
+  if (requestedValue === "false") {
+    return { enabled: false, required: false, reason: "disabled-by-operator" };
+  }
+  if (requestedValue === "true") {
+    return { enabled: true, required: true, reason: "explicit-opt-in" };
+  }
+  if (externalCorpusPresent) {
+    return { enabled: true, required: false, reason: "automatic-external-training" };
+  }
+  return { enabled: false, required: false, reason: "no-external-corpus" };
+}
+
+/**
  * Privacy-safe accounting of training material by provenance and exact locale.
  * Counts metadata and Unicode code points only; never emits source text or IDs.
  */

@@ -11,7 +11,8 @@ import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neur
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import {
   summarizeTrainingSourceCoverage,
-  summarizeTrainingSampleSourceCoverage
+  summarizeTrainingSampleSourceCoverage,
+  resolveMotTrainingPolicy
 } from "./training-source-coverage.mjs";
 import {
   prepareMotV111TrainingCorpus,
@@ -147,11 +148,16 @@ if (externalPackagePath) {
     });
   }
 }
-// MOT is a separate optional source: an invalid MOT article must never
-// prevent independently rights-checked Tatoeba/Wikisource data from training.
-const includeMotTraining = process.env.DATA30_INCLUDE_MOT_TRAINING === "true";
+// MOT is attempted automatically for external training runs. It remains optional
+// in that mode so an unavailable MOT release cannot block Tatoeba/Wikisource.
+const motTrainingPolicy = resolveMotTrainingPolicy({
+  requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
+  externalCorpusPresent: Boolean(tatoebaPreparedPath || externalPackagePath)
+});
+const includeMotTraining = motTrainingPolicy.enabled;
 let motDocuments = [];
 let motMetadata = {
+  status: "not-requested",
   datasetVersion: null,
   license: null,
   preparedDocuments: 0,
@@ -164,6 +170,7 @@ let motMetadata = {
   admittedDocumentsByLanguage: {}
 };
 if (includeMotTraining) {
+try {
 const motAcquisition = await prepareMotV111TrainingCorpus({
   maxDocumentsPerLanguage: 512
 });
@@ -240,6 +247,7 @@ if (motTrainingLanguages.size !== 9 ||
   throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada uno de sus nueve idiomas.");
 }
 motMetadata = {
+  status: "admitted-to-training-input",
   datasetVersion: motReport.datasetVersion,
   license: motReport.license,
   preparedDocuments: motRows.length,
@@ -252,7 +260,15 @@ motMetadata = {
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };
-
+} catch (error) {
+  motDocuments = [];
+  if (motTrainingPolicy.required) throw error;
+  motMetadata.status = "skipped-optional-source-gate";
+  motMetadata.failureClass = error?.name === "AbortError" ? "download-timeout" : "source-validation-or-acquisition-failed";
+  process.stderr.write(
+    "MOT opcional no superó sus controles de adquisición; el entrenamiento continúa con las demás fuentes autorizadas.\n"
+  );
+}
 }
 const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments];
 
@@ -732,6 +748,8 @@ const report = {
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  motTrainingStatus: motMetadata.status,
+  motTrainingFailureClass: motMetadata.failureClass ?? null,
   motDatasetVersion: motMetadata.datasetVersion,
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,

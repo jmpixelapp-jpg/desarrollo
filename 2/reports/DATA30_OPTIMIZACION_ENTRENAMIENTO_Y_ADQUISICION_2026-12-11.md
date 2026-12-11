@@ -199,3 +199,10 @@ La inspección del trainer encontró un bloqueo funcional en la ruta opcional MO
 Se añadieron pruebas positivas y negativas para el recibo completo, asset ausente/duplicado, hash y tamaño incorrectos. Además, se agregó un tercer candidato autoregresivo con 96.000 muestras máximas y tasa de aprendizaje 0,02. La ejecución previa había mejorado la pérdida macro de calibración al elevar el presupuesto, pero falló el gate robusto por una regresión máxima de 0,279 en una variante frente al límite 0,25. El nuevo candidato comprueba si una actualización más conservadora conserva la ganancia global sin empeorar variantes concretas. El baseline y el candidato anterior permanecen; la selección usa calibración y el test retenido no participa en la elección.
 
 **Estado al registrar el cambio:** código y pruebas preparados para CI. No se atribuye todavía ningún documento MOT al entrenamiento ni se declara mejora del nuevo candidato hasta que un recibo de entrenamiento y la evaluación retenida lo confirmen.
+
+
+## MOT incorporado al recorrido de entrenamiento externo — política de ejecución (11 de diciembre de 2026)
+
+El entrenador ahora intenta adquirir MOT v1.11 automáticamente cuando recibe Tatoeba o un paquete externo Wikisource. La ruta sigue exigiendo los nueve hashes/tamaños fijados, artículos con idioma de sitio exacto, URL HTTPS, texto UTF-8 válido, atribución CC BY 4.0, deduplicación y separación train-only. Si MOT falla en modo automático, se registra `skipped-optional-source-gate` y continúan las demás fuentes autorizadas; con `DATA30_INCLUDE_MOT_TRAINING=true` se exige la fuente y el error detiene la ejecución, y con `false` se desactiva explícitamente. Esto evita confundir un intento fallido con documentos admitidos o muestras entrenadas.
+
+Se añadieron pruebas a la política automática, obligatoria y desactivada. La primera ejecución de entrenamiento externo con este comportamiento queda pendiente de CI; hasta que el recibo final muestre `motTrainingDocuments > 0` y `trainingSamplesBySource.multilingual-open-text-mot > 0`, MOT no se cuenta como aprendizaje efectivo.

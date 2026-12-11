@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   summarizeTrainingSourceCoverage,
-  summarizeTrainingSampleSourceCoverage
+  summarizeTrainingSampleSourceCoverage,
+  resolveMotTrainingPolicy
 } from "../scripts/training-source-coverage.mjs";
 
 const rows = [
@@ -120,4 +121,20 @@ test("rejects optimizer receipts that add an unselected regional locale", () => 
     }),
     /fuente\/locale no presente en el lote/u
   );
+});
+
+test("MOT is automatically attempted for real external training and fails open unless explicitly required", () => {
+  assert.deepEqual(resolveMotTrainingPolicy({ externalCorpusPresent: true }), {
+    enabled: true, required: false, reason: "automatic-external-training"
+  });
+  assert.deepEqual(resolveMotTrainingPolicy({ externalCorpusPresent: false }), {
+    enabled: false, required: false, reason: "no-external-corpus"
+  });
+  assert.deepEqual(resolveMotTrainingPolicy({ requestedValue: "false", externalCorpusPresent: true }), {
+    enabled: false, required: false, reason: "disabled-by-operator"
+  });
+  assert.deepEqual(resolveMotTrainingPolicy({ requestedValue: "true", externalCorpusPresent: false }), {
+    enabled: true, required: true, reason: "explicit-opt-in"
+  });
+  assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
 });

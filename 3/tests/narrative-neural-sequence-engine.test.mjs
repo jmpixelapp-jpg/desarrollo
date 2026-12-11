@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, weightedFocalSoftmaxLossAndGradient, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -87,6 +87,24 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("weighted focal softmax gradient matches finite differences",()=>{
+  const logits=[0.2,-0.3,1.1],target=2,sampleWeight=1.7,gamma=2,epsilon=1e-6;
+  const softmax=values=>{
+    const max=Math.max(...values),exps=values.map(value=>Math.exp(value-max)),sum=exps.reduce((a,b)=>a+b,0);
+    return exps.map(value=>value/sum);
+  };
+  const result=weightedFocalSoftmaxLossAndGradient(softmax(logits),target,sampleWeight,gamma);
+  const numerical=logits.map((_,index)=>{
+    const plus=[...logits],minus=[...logits];plus[index]+=epsilon;minus[index]-=epsilon;
+    return (weightedFocalSoftmaxLossAndGradient(softmax(plus),target,sampleWeight,gamma).loss-
+      weightedFocalSoftmaxLossAndGradient(softmax(minus),target,sampleWeight,gamma).loss)/(2*epsilon);
+  });
+  for(let i=0;i<result.gradient.length;i+=1)assert.ok(Math.abs(result.gradient[i]-numerical[i]!)<1e-6);
+  const ce=weightedFocalSoftmaxLossAndGradient(softmax(logits),target,sampleWeight,0);
+  assert.ok(Math.abs(ce.loss+sampleWeight*Math.log(softmax(logits)[target]!))<1e-12);
+  assert.throws(()=>weightedFocalSoftmaxLossAndGradient([0.2,0.2],0,1,2),/Probabilidades/u);
+});
+
 test("focal gamma zero exactly preserves weighted cross-entropy and gamma two changes training",()=>{
   const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:4409,classLossWeightExponent:0.5};
   const baseline=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();

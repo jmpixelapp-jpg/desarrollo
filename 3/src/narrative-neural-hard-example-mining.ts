@@ -19,9 +19,10 @@ function invariant(condition: unknown, message: string): asserts condition {
 }
 
 /**
- * Reweights difficult train examples independently inside each task/label.
- * It uses the previous epoch's unweighted per-example loss, so class/task
- * priors remain controlled by the existing sampler and loss weights.
+ * Reweights difficult train examples inside each task/label and balances
+ * their feedback across exact language/variant cells with bounded square-root
+ * inverse-support weights. It uses previous-epoch train loss only; calibration
+ * and test never contribute to these weights.
  */
 export function calculateNarrativeNeuralHardExampleWeights(
   rows: readonly NarrativeNeuralHardExampleLoss[],

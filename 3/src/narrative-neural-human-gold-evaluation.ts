@@ -80,6 +80,8 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly adjudicatedDisagreements: number;
   readonly ambiguousEvidenceRecords: number;
   readonly unresolvedEvidenceRecords: number;
+  readonly unresolvedImplicitCausalRecords: number;
+  readonly adjudicatedImplicitCausalRecords: number;
   readonly excludedRecords: number;
   readonly agreementByTask: Readonly<Record<string, HumanGoldAgreement>>;
   readonly agreementByTaskLanguageVariant: Readonly<Record<string, HumanGoldAgreement>>;
@@ -180,6 +182,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   let adjudicatedDisagreements = 0;
   let ambiguousEvidenceRecords = 0;
   let unresolvedEvidenceRecords = 0;
+  let unresolvedImplicitCausalRecords = 0;
+  let adjudicatedImplicitCausalRecords = 0;
 
   for (const record of records) {
     invariant(record && canonical(record.documentId) && record.example &&
@@ -273,6 +277,11 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       if (statuses.includes("unresolved")) unresolvedEvidenceRecords += 1;
       continue;
     }
+    const implicitCausal = record.example.task === "causal" && statuses.includes("implicit");
+    if (implicitCausal && !record.adjudication) {
+      unresolvedImplicitCausalRecords += 1;
+      continue;
+    }
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
     const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
@@ -294,6 +303,18 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const localeRecords = agreementInputsByTaskLocale.get(localeAgreementKey) ?? [];
     localeRecords.push(record);
     agreementInputsByTaskLocale.set(localeAgreementKey, localeRecords);
+
+    if (implicitCausal && record.adjudication) {
+      const decision = record.adjudication;
+      invariant(canonical(decision.adjudicatorId) && decision.adjudicatorType === "human" &&
+        decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
+        canonical(decision.decision) && canonical(decision.rationale),
+        "Una relación causal implícita requiere adjudicación de una tercera persona con justificación.");
+      invariant(modelLabels.includes(decision.decision) &&
+        (decision.decision === left.label || decision.decision === right.label),
+        "La adjudicación causal implícita debe seleccionar una clase ya anotada.");
+      adjudicatedImplicitCausalRecords += 1;
+    }
 
     if (left.label === right.label) {
       accepted.push(Object.freeze({ ...record.example, label: left.label }));
@@ -419,7 +440,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     adjudicatedDisagreements,
     ambiguousEvidenceRecords,
     unresolvedEvidenceRecords,
-    excludedRecords: unresolvedDisagreements + ambiguousEvidenceRecords + unresolvedEvidenceRecords,
+    unresolvedImplicitCausalRecords,
+    adjudicatedImplicitCausalRecords,
+    excludedRecords: unresolvedDisagreements + ambiguousEvidenceRecords + unresolvedEvidenceRecords + unresolvedImplicitCausalRecords,
     agreementByTask: Object.freeze(agreementByTask),
     agreementByTaskLanguageVariant: Object.freeze(agreementByTaskLanguageVariant),
     narrativeCoverage,
@@ -428,6 +451,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
       "Las anotaciones con evidencia ambigua o no resuelta se excluyen de métricas y acuerdo entre anotadores; requieren aclaración documentada antes de poder entrar en gold.",
+      "Las relaciones causales implícitas requieren adjudicación humana de tercera persona incluso cuando los dos anotadores coinciden en la clase.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."

@@ -1,3 +1,12 @@
+## 2026-12-11 — rechazo de supervisión externa generalista
+
+- DATA-77 baseline #2307: calibración macro positive F2 0,3680; test F2 por tarea: personaje 0,1059, memoria 0, eventos 0,275, diálogo 0,3017, referencias 0,5678, temporalidad 0,3781, causalidad 0,0709, coherencia 0,2935.
+- Wikisource cap24 #515: 2.560 ejemplos externos/33 obras; calibración macro F2 0,2434. Memoria test F2 0,1104 pero con 328 FP; regresiones grandes en personaje, evento, diálogo, temporalidad y coherencia.
+- Wikisource cap8 #524: 1.218 ejemplos externos/33 obras; calibración macro F2 0,2721; memoria test F2 0, temporalidad 0,0886, causalidad 0,0652, coherencia 0,1243. Diálogo mejora, pero el conjunto degrada.
+- #524 confirma integración real: 33 grupos, 1.218 ejemplos train-only, maximumChapterDepth=5 y meanChapterDepth=1,351. El sampler ahora recibe un contexto por capítulo, no por fragmento.
+- Se rechazan ambos candidatos como sustitutos del baseline. La supervisión léxica externa no entrena recuperación de hechos ni causalidad dirigida.
+- Informe: docs/ABLACION_SUPERVISION_EXTERNA_WIKISOURCE_2026-12-11.md.
+
 ## 2026-12-11 — ablation de ventanas cortas rechazada
 
 - Baseline #2307 vs ablation #2314, mismos 457 train docs, 187 calibration, 1.296 test docs y 10.368 ejemplos de test.

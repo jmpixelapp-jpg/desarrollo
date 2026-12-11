@@ -196,7 +196,7 @@ test("limits negative-only external work/task groups so weak absence cues cannot
 });
 
 test("keeps unique ordered UTF-16 offsets for repeated Japanese and CJK sentence boundaries", () => {
-  const source = "😀 はじめに、主人公のアキラは長い旅の途中で、幼いころに友人と交わした大切な約束を突然思い出し、その約束を守るために町へ戻る決意を固めた。次に、彼女は古い手紙を何度も読み返し、そこに記された言葉から友人が今も同じ約束を覚えていることを確かめた。\\n\\n" +
+  const source = "😀 はじめに、主人公のアキラは長い旅の途中で、幼いころに友人と交わした大切な約束を突然思い出し、その約束を守るために町へ戻る決意を固めた。次に、彼女は古い手紙を何度も読み返し、そこに記された言葉から友人が今も同じ約束を覚えていることを確かめた。\n\n" +
     "その後、友人は手紙を受け取り、長い年月のあいだ誤解していた出来事の本当の意味を理解し、すぐに返事を書いて主人公へ送り届けた。最後に、二人は町の広場で再会し、過去の出来事と互いの記憶について落ち着いて話し合った。";
   const spans = extractNarrativeSpans(source);
   assert.ok(spans.length >= 2);

@@ -12,6 +12,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 import { LOCALE_TO_TARGET } from "./acquire-massive-1.1-auxiliary.mjs";
+import { trainMassiveAutoregressiveLanguageModel } from "./train-massive-autoregressive-language-model.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRIVATE_ROOT = resolve(process.env.AREA2_MASSIVE_PRIVATE_ROOT || resolve(HERE, "../.private-training-corpus/massive-1.1"));
@@ -488,6 +489,10 @@ export async function trainMassiveIntentHead({
   const root=resolve(outputRoot);
   await mkdir(root,{recursive:true,mode:0o700});
   const realRoot=await realpath(root);
+  const autoregressiveLanguageModel = await trainMassiveAutoregressiveLanguageModel({
+    inputPath,
+    acquisitionReportPath:resolve(realRoot,"massive-1.1-acquisition-report.json")
+  });
   const modelPath=resolve(realRoot,"massive-1.1-intent-neural-model.json");
   const reportPath=resolve(realRoot,"massive-1.1-intent-neural-training-report.json");
   invariant(within(realRoot,modelPath)&&within(realRoot,reportPath),"salida fuera del workspace privado.");
@@ -498,7 +503,8 @@ export async function trainMassiveIntentHead({
     embeddingDim:EMBEDDING_DIM, hiddenDim:HIDDEN_DIM, intentLabels:meta.intentLabels, locales:meta.locales,
     classWeights:classWeightsByLabel,
     posteriorCorrectionExponent,
-    parameters:{classCount:model.classCount,embed:Array.from(model.embed),w1:Array.from(model.w1),b1:Array.from(model.b1),w2:Array.from(model.w2),b2:Array.from(model.b2)}
+    parameters:{classCount:model.classCount,embed:Array.from(model.embed),w1:Array.from(model.w1),b1:Array.from(model.b1),w2:Array.from(model.w2),b2:Array.from(model.b2)},
+    auxiliaryAutoregressiveLanguageModel:autoregressiveLanguageModel.modelArtifact
   };
   const modelBytes=JSON.stringify(modelArtifact);
   await writeFile(modelPath,modelBytes+"\n",{flag:"wx",mode:0o600});
@@ -507,12 +513,13 @@ export async function trainMassiveIntentHead({
     status:"trained-from-real-public-supervised-data",
     sourceDataset:"amazon-massive",sourceVersion:"1.1",sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
+    autoregressiveLanguageModel:autoregressiveLanguageModel.report,
     trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
     localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:new Set(meta.locales.map(locale => LOCALE_TO_TARGET[locale]?.[0]).filter(Boolean)).size,
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
-    limitations:["auxiliary intent classification only","not a narrative comprehension model","experimental one-hidden-layer baseline","no slot head trained in this run"]
+    limitations:["intent classification remains an auxiliary task head","autoregressive character model is a separate auxiliary text model trained on MASSIVE utterances","not a narrative comprehension model","weak or task-derived supervision is not human gold","no slot head trained in this run"]
   };
   await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{flag:"wx",mode:0o600});
   return {modelPath,reportPath,report};

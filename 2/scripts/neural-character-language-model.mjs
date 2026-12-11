@@ -449,6 +449,15 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
+  model.training.documentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, document) => {
+    counts.set(document.language, (counts.get(document.language) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.documentsByLocale = Object.fromEntries([...trainingDocuments.reduce((counts, document) => {
+    const locale = document.language + "/" + document.variant;
+    counts.set(locale, (counts.get(locale) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.perLanguageSampleQuota = null;
   model.training.perLanguageSampleRemainder = null;
   model.training.minimumPerLanguageSampleQuota = config.samplingStrategy === "legacy-locale-v2"

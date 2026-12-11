@@ -145,3 +145,47 @@ test("DATA-30 reallocates sample budget from sparse locales without breaking rou
     model.training.samples
   );
 });
+
+
+test("DATA-30 reports exact UTF-8 target bytes for BPE and Transformer, including byte fallback", () => {
+  const trainingText = "the multilingual author writes a careful note about language and evidence. ".repeat(24);
+  const train = [{
+    language: "en", variant: "en", text: trainingText,
+    split: "train", sourceId: "project-original"
+  }];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 384, maxMergeOperations: 24, minPairFrequency: 2
+  });
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 180, perDocumentLimit: 180,
+    perLocaleSampleLimit: 180, seed: 301212
+  });
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.01, maxSamples: 180, perDocumentLimit: 180,
+    perLocaleSampleLimit: 180, seed: 301213
+  });
+
+  const probeText = "日本語の鍵🧪é";
+  const heldOut = [{
+    language: "ja", variant: "ja", text: probeText,
+    split: "test", sourceId: "held-out-unseen-script"
+  }];
+  const expectedBytes = new TextEncoder().encode(probeText).length;
+  const options = {
+    maxSamples: 512, perDocumentLimit: 512, perLocaleSampleLimit: 512
+  };
+
+  const mlpMetrics = evaluateNeuralSubwordLanguageModel(tokenizer, mlp, heldOut, options);
+  const transformerMetrics = evaluateNeuralSubwordTransformer(tokenizer, transformer, heldOut, options);
+
+  assert.equal(mlpMetrics.targetUtf8Bytes, expectedBytes);
+  assert.equal(transformerMetrics.targetUtf8Bytes, expectedBytes);
+  assert.ok(Number.isFinite(mlpMetrics.bitsPerByte) && mlpMetrics.bitsPerByte > 0);
+  assert.ok(Number.isFinite(transformerMetrics.bitsPerByte) && transformerMetrics.bitsPerByte > 0);
+  assert.ok(Math.abs(mlpMetrics.bitsPerByte -
+    (mlpMetrics.crossEntropy * mlpMetrics.samples / Math.LN2 / expectedBytes)) < 1e-12);
+  assert.ok(Math.abs(transformerMetrics.bitsPerByte -
+    (transformerMetrics.crossEntropy * transformerMetrics.samples / Math.LN2 / expectedBytes)) < 1e-12);
+});

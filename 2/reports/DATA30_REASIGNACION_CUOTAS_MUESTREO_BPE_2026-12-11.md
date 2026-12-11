@@ -70,3 +70,8 @@ La versión ampliada de esta rama también pasó:
 - La integración transversal de las carpetas 1/2/3 seguía ejecutándose en la última lectura; no se declara éxito global antes de su conclusión.
 
 La revalidación de entrenamiento fue DATA-77-only y, por tanto, no reentrenó BPE con Tatoeba ni Wikisource. La compuerta de aporte externo ya está implementada y exige que cada fuente externa admitida aporte muestras a los gradientes en el próximo flujo de entrenamiento externo.
+
+
+## Cierre final de integración — 2026-12-11
+
+[Área 2–3 run 48733085530](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48733085530) finalizó con `success`: build de carpetas 2 y 3, auditorías de fuentes/integridad y solapamiento, **1.450/1.450 pruebas de carpeta 2**, suite de carpeta 3 e integración Folder 2 → Folder 3. La suite de carpeta 2 incluye las pruebas de reasignación de cuotas, bits/byte UTF-8 y las tres pruebas de la compuerta de procedencia externa. El smoke [48733085562](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48733085562) también concluyó `success`, entrenando ambos candidatos con DATA-77 original. No se hizo un nuevo reentrenamiento externo en esta ejecución.

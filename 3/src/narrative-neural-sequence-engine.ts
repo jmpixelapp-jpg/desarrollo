@@ -414,6 +414,17 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
+  // Several task heads can annotate different evidence at one source offset.
+  // They are parallel views of one narrative position, not successive events.
+  const uniqueSourcePositions = (chunks: readonly Chunk[]): Chunk[] => {
+    const seenOffsets = new Set<number>();
+    return chunks.filter(chunk => {
+      if (chunk.offset === undefined) return true;
+      if (seenOffsets.has(chunk.offset)) return false;
+      seenOffsets.add(chunk.offset);
+      return true;
+    });
+  };
   const textsById = new Map<string, string>();
   const priorTextsById = new Map<string, string>();
   let maximumDepth = 0;
@@ -426,17 +437,18 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       continue;
     }
     const chapters = groups.get(example.continuity.continuityId)!;
-    const priorChapters = [...chapters.entries()]
+    const priorChapters = uniqueSourcePositions([...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
-      .flatMap(([, chunks]) => ordered(chunks));
-    // Within a chapter, only an earlier window from the same task is a valid
-    // predecessor: different task heads may expose distinct evidence windows
-    // at the same source position. Earlier chapters remain shared work context.
-    const currentChapterPrior = ordered(chapters.get(example.continuity.sequenceIndex)!)
-      .filter(chunk => chunk.task === example.task &&
-        example.continuity!.sequenceOffset !== undefined &&
-        chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
+      .flatMap(([, chunks]) => ordered(chunks)));
+    // All tasks share genuinely earlier narrative positions. Distinct task
+    // annotations at the same offset are simultaneous, so count that source
+    // position once and never leak a parallel/future window into the prefix.
+    const currentChapterPrior = uniqueSourcePositions(
+      ordered(chapters.get(example.continuity.sequenceIndex)!)
+        .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
+          chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset)
+    );
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
     priorTextsById.set(example.id, context.join(" "));
     const depth = context.length + 1;

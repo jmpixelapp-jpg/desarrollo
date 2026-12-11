@@ -73,7 +73,7 @@ test("fails closed when a selected source-language pair has no optimizer samples
   };
   assert.throws(
     () => summarizeTrainingSampleSourceCoverage(trainingDocuments,trainingReceipt),
-    /no aportó muestras al optimizador para: es/u
+    /no aportó muestras al optimizador para las etiquetas: es\/es/u
   );
 });
 

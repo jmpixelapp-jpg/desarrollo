@@ -464,12 +464,30 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
   if (!Number.isSafeInteger(capPerWorkTask) || capPerWorkTask < 1 || capPerWorkTask > 256) {
     fail("COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK debe ser un entero entre 1 y 256.");
   }
-  const cappedExamples = capExternalExamplesByWorkTask(examples, capPerWorkTask);
+  const configuredMultiChapterTasks = process.env.COMPRENSION30_MULTICHAPTER_ONLY_TASKS ?? "memory,temporal,causal,coherence";
+  const multiChapterOnlyTasks = [...new Set(configuredMultiChapterTasks.split(",").map(value => value.trim()).filter(Boolean))];
+  if (multiChapterOnlyTasks.some(task => !TASKS.includes(task))) {
+    fail("COMPRENSION30_MULTICHAPTER_ONLY_TASKS contiene una tarea desconocida.");
+  }
+  const maxSequenceIndexByWork = new Map();
+  for (const record of sequenceManifest.records) {
+    const previous = maxSequenceIndexByWork.get(record.workId) ?? -1;
+    maxSequenceIndexByWork.set(record.workId, Math.max(previous, record.sequenceIndex));
+  }
+  const multiChapterWorkIds = new Set([...maxSequenceIndexByWork.entries()]
+    .filter(([, maximumSequenceIndex]) => maximumSequenceIndex >= 2)
+    .map(([workId]) => workId));
+  const eligibleExamples = examples.filter(example =>
+    !multiChapterOnlyTasks.includes(example.task) ||
+    multiChapterWorkIds.has(example.continuity.continuityId));
+  const cappedExamples = capExternalExamplesByWorkTask(eligibleExamples, capPerWorkTask);
   const cappedTaskCounts = Object.fromEntries(TASKS.map(task => [task, 0]));
   const cappedLabelCounts = Object.fromEntries(TASKS.map(task => [task, { present: 0, absent: 0 }]));
+  const taskWorkIds = Object.fromEntries(TASKS.map(task => [task, new Set()]));
   for (const example of cappedExamples) {
     cappedTaskCounts[example.task] += 1;
     cappedLabelCounts[example.task][example.label === "signal-present" ? "present" : "absent"] += 1;
+    taskWorkIds[example.task].add(example.provenance.workId);
   }
   const contactRedactions = records.reduce((summary, record) => {
     const item = record.contactRedactions ?? {};
@@ -486,15 +504,24 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     datasetVersion: sequenceManifest.datasetVersion,
     sourceRecords: records.length,
     works: workIds.size,
-    examplesBeforeCap: examples.length,
+    multichapterWorkCount: multiChapterWorkIds.size,
+    multiChapterOnlyTasks,
+    sourceExamplesBeforeChapterPolicy: examples.length,
+    examplesExcludedByChapterPolicy: examples.length - eligibleExamples.length,
+    examplesBeforeCap: eligibleExamples.length,
     examples: cappedExamples.length,
     sampling: {
-      method: "deterministic-per-work-task-global-negative-ratio-v2",
+      method: "deterministic-per-work-task-global-negative-ratio-v3",
       capPerWorkTask,
       maxAbsentPerPresent: MAX_NEGATIVE_EXAMPLES_PER_POSITIVE,
-      taskCountsBeforeCap: taskCounts,
-      labelCountsBeforeCap: labelCounts
+      multiChapterOnlyTasks,
+      taskCountsBeforeCap: Object.fromEntries(TASKS.map(task => [task, eligibleExamples.filter(example => example.task === task).length])),
+      labelCountsBeforeCap: Object.fromEntries(TASKS.map(task => [task, {
+        present: eligibleExamples.filter(example => example.task === task && example.label === "signal-present").length,
+        absent: eligibleExamples.filter(example => example.task === task && example.label === "signal-absent").length
+      }]))
     },
+    taskWorkCounts: Object.fromEntries(TASKS.map(task => [task, taskWorkIds[task].size])),
     tasks: cappedTaskCounts,
     labels: cappedLabelCounts,
     negativeToPositiveRatioByTask: Object.fromEntries(TASKS.map(task => [

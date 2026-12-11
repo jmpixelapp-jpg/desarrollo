@@ -50,6 +50,14 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byLanguage).length, 4);
+  assert.ok(Object.values(byLanguage).every(metric => metric.samples === 32),
+    "language calibration must consume the configured per-document evaluation depth");
+  const byVariant = evaluateNeuralSubwordLanguageModelGroups(
+    tokenizer, model, heldOut, item => item.variant, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
+  );
+  assert.equal(Object.keys(byVariant).length, 4);
+  assert.ok(Object.values(byVariant).every(metric => metric.samples === 32),
+    "variant calibration must consume more than the previous eight-sample default");
   const generated = generateNeuralSubwordText(tokenizer, model, "The author", {
     maxTokens: 16, temperature: 0.85, seed: 30121026
   });
@@ -96,6 +104,14 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byLanguage).length, 4);
+  assert.ok(Object.values(byLanguage).every(metric => metric.samples === 32),
+    "Transformer language calibration must consume the configured evaluation depth");
+  const byVariant = evaluateNeuralSubwordTransformerGroups(
+    tokenizer, model, heldOut, item => item.variant, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
+  );
+  assert.equal(Object.keys(byVariant).length, 4);
+  assert.ok(Object.values(byVariant).every(metric => metric.samples === 32),
+    "Transformer variant calibration must consume more than the previous eight-sample default");
   const generated = generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
     maxTokens: 16, temperature: 0.85, seed: 30121027
   });

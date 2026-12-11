@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { parseTatoebaCc0Tsv, mapExternalLanguage } from "./prepare-external-training-corpus.mjs";
 import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
 
 export const TATOEBA_CC0_EXPORT_URL = "https://downloads.tatoeba.org/exports/sentences_CC0.csv";
@@ -23,6 +24,7 @@ export function validateTatoebaCc0TrainingReceipt({
   rawBytes,
   rows,
   targetVariantTagsByLanguage,
+  catalog,
   now = Date.now(),
   maxReceiptAgeMs = TATOEBA_MAX_RECEIPT_AGE_MS
 }) {
@@ -61,6 +63,20 @@ export function validateTatoebaCc0TrainingReceipt({
       receipt.demographicMetadataIncluded !== false) {
     fail("the receipt does not confirm text-only, privacy-minimized intake.");
   }
+  if (!isRecord(catalog) || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
+    fail("the canonical source-language catalog is required.");
+  }
+  let sourceRows;
+  try {
+    const rawText = new TextDecoder("utf-8", { fatal: true }).decode(rawBytes);
+    sourceRows = parseTatoebaCc0Tsv(rawText, { datasetVersion: receipt.datasetVersion });
+  } catch {
+    fail("the private raw export is not a valid Tatoeba CC0 TSV snapshot.");
+  }
+  const sourceRowsById = new Map(sourceRows.map(row => [row.sourceRecordId, row]));
+  if (sourceRowsById.size !== sourceRows.length) {
+    fail("the raw export has duplicate sentence IDs.");
+  }
   if (!Array.isArray(rows) || rows.length === 0 ||
       rows.length !== receipt.acceptedDocuments ||
       receipt.licenses?.["cc0-1.0"] !== rows.length ||
@@ -95,6 +111,17 @@ export function validateTatoebaCc0TrainingReceipt({
         row.documentId !== "tatoeba-cc0-" + receipt.datasetVersion + "-" + row.sourceRecordId ||
         row.sourceUrl !== "https://tatoeba.org/en/sentences/show/" + row.sourceRecordId) {
       fail("prepared row " + line + " has invalid Tatoeba source identity or URL.");
+    }
+    const original = sourceRowsById.get(row.sourceRecordId);
+    const mappedLanguage = original ? mapExternalLanguage(original.language, catalog) : null;
+    if (!original || original.text !== row.text ||
+        original.language !== row.sourceLanguageCode ||
+        original.sourceUrl !== row.sourceUrl ||
+        original.sourceDateModified !== row.sourceDateModified ||
+        !mappedLanguage || mappedLanguage.exactTag !== false ||
+        mappedLanguage.baseLanguage !== row.baseLanguage ||
+        mappedLanguage.languageTag !== row.languageTag) {
+      fail("prepared row " + line + " does not reproduce its exact source sentence and base-language mapping.");
     }
     if (ids.has(row.documentId)) fail("duplicate prepared document ID at row " + line + ".");
     ids.add(row.documentId);

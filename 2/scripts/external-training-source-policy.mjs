@@ -38,6 +38,12 @@ function isValidIndicTrainingText(language, text) {
   return scriptLetters >= 30 && scriptLetters / Math.max(1, letters) >= 0.35;
 }
 
+function isIsoCalendarDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 function loadRegistry() {
   const registry = JSON.parse(readFileSync(REGISTRY_PATH, "utf8"));
   if (registry?.schemaVersion !== "1.0.0" ||
@@ -96,8 +102,9 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
       throw new Error("Tatoeba historical artifacts are not currently admitted for training; only a fresh official CC0 text import is allowed.");
     }
     const version = options && options.datasetVersion;
-    if (typeof version !== "string" || !/^2026-12-(0[8-9]|[12][0-9]|3[01])$/u.test(version)) {
-      throw new Error("Tatoeba snapshot is not currently admitted: a newly retrieved CC0 snapshot labeled with a date from 2026-12-08 onward is required.");
+    const today = new Date().toISOString().slice(0, 10);
+    if (!isIsoCalendarDate(version) || version < "2026-12-08" || version > today) {
+      throw new Error("Tatoeba snapshot is not admitted: a calendar-date label from 2026-12-08 through today is required, and the downloaded export must have a fresh retrieval receipt.");
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: version, license: "CC0-1.0", operation, historicalArtifactsReusable: false });
   }

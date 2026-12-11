@@ -304,9 +304,12 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
           const sumCounts = counts => Object.values(counts ?? {}).reduce((sum,count) => sum + count, 0);
           if (!Number.isSafeInteger(report.trainingExamplesOriginal) ||
+              !Number.isSafeInteger(report.trainingExamplesAfterNegativeCap) ||
+              !Number.isSafeInteger(report.weakLabelNegativesDropped) ||
               !Number.isSafeInteger(report.weakEvidenceWindowsAdded) ||
               !Number.isSafeInteger(report.trainingExamples) ||
-              report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
+              report.trainingExamplesOriginal - report.trainingExamplesAfterNegativeCap !== report.weakLabelNegativesDropped ||
+              report.trainingExamples !== report.trainingExamplesAfterNegativeCap + report.weakEvidenceWindowsAdded ||
               report.modelConsumedTrainingExamples !== report.trainingExamples ||
               report.augmentedLabelExampleCount !== report.trainingExamples ||
               sumCounts(report.augmentedTrainingExamplesByTaskAndLabel) !== report.trainingExamples ||

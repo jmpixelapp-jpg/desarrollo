@@ -508,7 +508,7 @@ let indicMetadata = {
 if (indicRequested) {
 assertArea2ExternalDatasetAllowed(INDICCORP_V2_SOURCE_ID, "text-import", { datasetVersion: INDICCORP_V2_COMMIT });
 const indicAcquisition = await prepareIndicCorpV2TrainingCorpus({
-  maxDocumentsPerLanguage: 1024
+  maxDocumentsPerLanguage: 4096
 });
 const indicReport = indicAcquisition.report;
 const indicRows = indicAcquisition.documents;

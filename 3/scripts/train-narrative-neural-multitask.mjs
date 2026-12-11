@@ -141,32 +141,30 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on a small, calibration-selected sweep.
-// Each candidate gets two complete passes; the lower exponents test whether the
-// previous positive-class overprediction came from overly aggressive weighting.
-// Only calibration selects the candidate; the held-out test is never consulted.
-// External examples increase training support, but one global weighting
-// exponent trades recall between common and rare narrative heads. Keep the
-// 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
-// Calibration alone chooses between the two equal-compute candidates.
+// Controlled input-representation ablation. Both models receive identical
+// training examples, partitions, seed, epochs, hidden size, learning rate and
+// a shared 96-token context whenever the existing compute budget permits it.
+// The feature projection alone changes from 24 to 48 dimensions. Calibration
+// alone selects; both candidates are then evaluated on the untouched test.
 const candidateEpochs=[2,2];
 const candidateTokenProfiles=[
   {name:"hashed-word-subword-24",tokenSize:24},
   {name:"hashed-word-subword-48",tokenSize:48}
 ];
 const perCandidateOperationBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/candidateTokenProfiles.length);
-const configs=candidateTokenProfiles.map((profile,index)=>({
-  tokenSize:profile.tokenSize,hiddenSize:16,
-  maxTokens:calculateNarrativeNeuralTrainingMaxTokens({
+const sharedMaxTokens=Math.min(...candidateTokenProfiles.map(profile=>
+  calculateNarrativeNeuralTrainingMaxTokens({
     trainingExamples:trainingForModel.length,
     tokenSize:profile.tokenSize,
     hiddenSize:16,
-    candidateEpochs:[candidateEpochs[index]],
+    candidateEpochs:[2],
     maxOperations:perCandidateOperationBudget,
     targetMaxTokens:96,
     minimumMaxTokens:32
-  }),
+  })
+));
+const configs=candidateTokenProfiles.map((profile,index)=>({
+  tokenSize:profile.tokenSize,hiddenSize:16,maxTokens:sharedMaxTokens,
   epochs:candidateEpochs[index],learningRate:0.025,seed:3012026,classLossWeightExponent:0.5
 }));
 const candidates=[];let selected;
@@ -216,6 +214,8 @@ const tokenFeatureEvaluationByCandidate=candidates.map(candidate=>{
   return {
     tokenSize:candidate.config.tokenSize,
     maxTokens:candidate.config.maxTokens,
+    trainingOperations:trainingForModel.length*candidate.config.maxTokens*candidate.config.hiddenSize*
+      (candidate.config.tokenSize+candidate.config.hiddenSize)*candidate.config.epochs,
     evaluationAccuracyWeakLabels:candidateMetrics.accuracy,
     evaluationByTaskWeakLabels:candidateMetrics.byTask,
     evaluationByTaskLanguageVariantWeakLabels:candidateMetrics.byTaskLanguageVariant,

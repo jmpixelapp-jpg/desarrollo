@@ -290,3 +290,16 @@ test("keeps identical chapter offsets independent across parallel language and v
  spanish.continuity.sequenceOffset=0;
  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([english,spanish]).length,2);
 });
+
+test("accepts nested overlapping spans at the same exact source offset but rejects unrelated spans",()=>{
+ const shorter=item("same-offset-short");
+ const longer=item("same-offset-long");
+ shorter.continuity.sequenceOffset=0;
+ longer.continuity.sequenceOffset=0;
+ longer.text=shorter.text+" The traveller then crossed the bridge.";
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([shorter,longer]).length,2);
+ const unrelated=item("same-offset-unrelated");
+ unrelated.continuity.sequenceOffset=0;
+ unrelated.text="A different witness entered the theatre before dawn.";
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([shorter,unrelated]),/comparten un offset sin relación de prefijo/u);
+});

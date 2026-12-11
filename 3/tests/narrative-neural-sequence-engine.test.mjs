@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, selectNarrativeNeuralRecallAwareThreshold } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -71,7 +71,8 @@ test("precision floor selects a more conservative threshold and falls back to ma
   const unconstrained=selectNarrativeNeuralRecallAwareThreshold(rows);
   const constrained=selectNarrativeNeuralRecallAwareThreshold(rows,{minimumPositivePrecision:0.75});
   assert.ok(constrained>=unconstrained);
-  const impossible=selectNarrativeNeuralRecallAwareThreshold(rows,{minimumPositivePrecision:1});
+  const impossibleRows=[{probability:0.9,positive:true},{probability:0.9,positive:false}];
+  const impossible=selectNarrativeNeuralRecallAwareThreshold(impossibleRows,{minimumPositivePrecision:1});
   assert.equal(impossible,0.9);
 });
 test("frozen supplemental examples fine-tune task heads without changing shared encoder weights",()=>{

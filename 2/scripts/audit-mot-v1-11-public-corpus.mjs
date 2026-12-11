@@ -21,6 +21,13 @@ const REGISTRY_PATH = join(ROOT, "2/data/external-training-sources/registry.json
 const API_RELEASE_URL = "https://api.github.com/repos/bltlab/mot/releases/tags/v1.11";
 const EXPECTED_RELEASE_DATE = "2025-05-08T22:28:36Z";
 const SOURCE_ID = "multilingual-open-text-mot";
+
+export function sha256(value) {
+  if (typeof value !== "string") {
+    throw new TypeError("MOT SHA-256: se requiere una cadena UTF-8.");
+  }
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
 const MAX_TOTAL_UNCOMPRESSED_BYTES = 10_000_000_000;
 const MAX_JSON_BYTES = 32 * 1024 * 1024;
 const MAX_ARCHIVE_BYTES = 1_000_000_000;

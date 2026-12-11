@@ -337,6 +337,7 @@ jobs:
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
+          COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS: "1"
         run: node 3/scripts/train-narrative-neural-multitask.mjs
 
       - name: Verify combined external source rights, train-only split and weak-label metrics

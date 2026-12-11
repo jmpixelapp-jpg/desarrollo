@@ -191,8 +191,8 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 }
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 96, seed: 30121026
+  learningRate: 0.025, maxSamples: 4980, perDocumentLimit: 12,
+  perLocaleSampleLimit: 256, seed: 30121026
 });
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -245,8 +245,8 @@ function subwordMacro(groups) {
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 96, seed: 30121026
+  learningRate: 0.015, maxSamples: 4980, perDocumentLimit: 12,
+  perLocaleSampleLimit: 256, seed: 30121026
 });
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
@@ -382,8 +382,8 @@ const subwordCandidateSelection = {
     JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
   completeLanguageTrainingCoverage: Object.keys(subwordModel.training.samplesByLanguage).length === 30 &&
     Object.keys(transformerModel.training.samplesByLanguage).length === 30 &&
-    Object.values(subwordModel.training.samplesByLanguage).every(count => count > 0 && count <= subwordModel.training.perLanguageSampleQuota) &&
-    Object.values(transformerModel.training.samplesByLanguage).every(count => count > 0 && count <= transformerModel.training.perLanguageSampleQuota),
+    Object.values(subwordModel.training.samplesByLanguage).every(count => count === subwordModel.training.perLanguageSampleQuota) &&
+    Object.values(transformerModel.training.samplesByLanguage).every(count => count === transformerModel.training.perLanguageSampleQuota),
   completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
     Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
     Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
@@ -444,18 +444,23 @@ const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 400, seed: 30120826
+    learningRate: 0.035, maxSamples: 13500, perDocumentLimit: 96, perLocaleSampleLimit: 400, seed: 30120826
   },
   {
     candidateId: "lower-rate-third-epoch-v0.4",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 400, seed: 30120826
+    learningRate: 0.025, maxSamples: 13500, perDocumentLimit: 96, perLocaleSampleLimit: 400, seed: 30120826
   },
 ];
 const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  const sampleCountsByLanguage = Object.values(candidateModel.training.samplesByLanguage ?? {});
+  if (sampleCountsByLanguage.length !== 30 ||
+      sampleCountsByLanguage.some(count => count !== candidateModel.training.perLanguageSampleQuota)) {
+    throw new Error("El LM de caracteres debe consumir exactamente la misma cuota de muestras en cada uno de los 30 idiomas.");
+  }
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
   if (Object.keys(calibrationByLanguage).length !== 30 || Object.keys(calibrationByVariant).length !== 97 ||

@@ -169,10 +169,12 @@ test("limits memory and relation tasks to works with at least three ordered chap
     { workId: "multi-a", sequenceIndex: 2 },
     { workId: "multi-b", sequenceIndex: 0 },
     { workId: "multi-b", sequenceIndex: 1 },
+    { workId: "multi-gap", sequenceIndex: 1 },
+    { workId: "multi-gap", sequenceIndex: 3 },
     { workId: "single-c", sequenceIndex: 0 }
   ];
   const examples = [];
-  for (const workId of ["multi-a", "multi-b", "single-c"]) {
+  for (const workId of ["multi-a", "multi-b", "multi-gap", "single-c"]) {
     for (const task of ["memory", "temporal", "causal", "coherence", "character", "dialogue"]) {
       examples.push({
         id: workId + ":" + task, task,
@@ -185,11 +187,11 @@ test("limits memory and relation tasks to works with at least three ordered chap
     examples, sequenceRecords, ["memory", "temporal", "causal", "coherence"]
   );
   assert.deepEqual(result.multiChapterWorkIds, ["multi-a"]);
-  assert.equal(result.excludedExamples, 8);
+  assert.equal(result.excludedExamples, 12);
   assert.ok(result.examples.filter(item => ["memory", "temporal", "causal", "coherence"].includes(item.task))
     .every(item => item.provenance.workId === "multi-a"));
-  assert.equal(result.examples.filter(item => item.task === "character").length, 3);
-  assert.equal(result.examples.filter(item => item.task === "dialogue").length, 3);
+  assert.equal(result.examples.filter(item => item.task === "character").length, 4);
+  assert.equal(result.examples.filter(item => item.task === "dialogue").length, 4);
 });
 
 test("supports a stricter eight-example cap per work and task", () => {

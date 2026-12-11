@@ -48,8 +48,6 @@ function decodeUtf8(bytes, label) {
 
 export function parseBookFrontmatter(source) {
   invariant(typeof source === "string" && source.startsWith("---\n"), "frontmatter YAML ausente.");
-  const end = source.search(/^---\s*$/mu);
-  invariant(end > 0, "no se encontró el cierre del frontmatter YAML.");
   const separator = source.indexOf("\n---", 4);
   invariant(separator >= 0, "frontmatter YAML incompleto.");
   const header = source.slice(4, separator);

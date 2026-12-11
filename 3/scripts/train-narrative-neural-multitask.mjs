@@ -184,7 +184,7 @@ for(const config of configs){
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
+  candidates.push({config,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
@@ -205,6 +205,12 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
   return [task,{
     examples:item.examples,
     positiveSupport:positive.support,
+    positivePredicted:positive.predicted,
+    truePositive:positive.truePositive,
+    falsePositive:positive.predicted-positive.truePositive,
+    falseNegative:positive.support-positive.truePositive,
+    negativeSupport:item.examples-positive.support,
+    trueNegative:item.examples-positive.support-(positive.predicted-positive.truePositive),
     positivePrevalence:prevalence,
     positivePrecision:positive.precision,
     positiveRecall:positive.recall,
@@ -216,6 +222,18 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
+// Paired held-out candidate comparison; the test split never participates in selection.
+const classWeightAblationTest=candidates.map(candidate=>{
+  const candidateTest=candidate.engine.evaluate(evaluationSupported,"test");
+  return {
+    classLossWeightExponent:candidate.config.classLossWeightExponent,
+    classLossWeightExponentByTask:candidate.config.classLossWeightExponentByTask??{},
+    evaluationAccuracyWeakLabels:candidateTest.accuracy,
+    evaluationByTask:discriminationByTask(candidateTest),
+    evaluationByLanguage:candidateTest.byLanguage,
+    evaluationByVariant:candidateTest.byVariant
+  };
+});
 const model=engine.exportArtifact();
 // Reconcile source-level train labels with the labels actually consumed by the
 // neural engine. External weak labels must never disappear silently between
@@ -363,12 +381,13 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-targeted-memory-causal-weight-ablation"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
+  classWeightAblationTest,
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,

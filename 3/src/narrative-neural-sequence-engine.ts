@@ -115,6 +115,7 @@ export interface NarrativeNeuralSequenceConfig {
   readonly epochs?: number;
   readonly learningRate?: number;
   readonly seed?: number;
+  readonly readoutStrategy?: "final-state" | "final-state+temporal-max";
   /** Tunable inverse-frequency exponent; selected only against calibration data. */
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
@@ -136,7 +137,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
-  readonly readoutStrategy: "final-state+temporal-max";
+  readonly readoutStrategy: "final-state" | "final-state+temporal-max";
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -477,6 +478,10 @@ export class NarrativeNeuralSequenceEngine {
     validateExternalExamples(examples);
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
+    const readoutStrategy=config.readoutStrategy ?? "final-state+temporal-max";
+    invariant(readoutStrategy==="final-state"||readoutStrategy==="final-state+temporal-max",
+      "readoutStrategy debe ser final-state o final-state+temporal-max.");
+    const useTemporalMax=readoutStrategy==="final-state+temporal-max";
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
@@ -555,7 +560,7 @@ export class NarrativeNeuralSequenceEngine {
       const sorted=[...set].sort();
       // Each task sees the final recurrent state and strongest activation observed
       // anywhere in the sequence. The pooled readout does not replace recurrence.
-      heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize*2},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
+      heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize*(useTemporalMax?2:1)},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
     const vectors=examples.map(ex=>[
@@ -589,7 +594,7 @@ export class NarrativeNeuralSequenceEngine {
         }
         const finalState=states[states.length-1]!;
         const maxState=maxIndices.map((index,h)=>states[index]![h]!);
-        const readout=[...finalState,...maxState];
+        const readout=useTemporalMax?[...finalState,...maxState]:finalState;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
         const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
@@ -603,8 +608,10 @@ export class NarrativeNeuralSequenceEngine {
           for(let h=0;h<hiddenSize;h+=1){
             hiddenDeltas[states.length-1]![h]=hiddenDeltas[states.length-1]![h]!+
               outputDelta[o]!*head.weights[o]![h]!;
-            hiddenDeltas[maxIndices[h]!]![h]=hiddenDeltas[maxIndices[h]!]![h]!+
-              outputDelta[o]!*head.weights[o]![hiddenSize+h]!;
+            if(useTemporalMax){
+              hiddenDeltas[maxIndices[h]!]![h]=hiddenDeltas[maxIndices[h]!]![h]!+
+                outputDelta[o]!*head.weights[o]![hiddenSize+h]!;
+            }
           }
         }
         // Apply the output-layer update only after the complete hidden gradient
@@ -612,7 +619,9 @@ export class NarrativeNeuralSequenceEngine {
         for(let o=0;o<head.labels.length;o+=1){
           for(let h=0;h<hiddenSize;h+=1){
             head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!;
-            head.weights[o]![hiddenSize+h]=head.weights[o]![hiddenSize+h]!-learningRate*outputDelta[o]!*maxState[h]!;
+            if(useTemporalMax){
+              head.weights[o]![hiddenSize+h]=head.weights[o]![hiddenSize+h]!-learningRate*outputDelta[o]!*maxState[h]!;
+            }
           }
           head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!;
         }
@@ -646,7 +655,7 @@ export class NarrativeNeuralSequenceEngine {
     for(let i=0;i<examples.length;i+=1){
       const ex=examples[i]!, head=heads[ex.task]!;
       const states=thisForwardWithMax(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
-      const readout=[...states.finalState,...states.maxState];
+      const readout=useTemporalMax?[...states.finalState,...states.maxState]:states.finalState;
       const probs=correctClassWeightedProbabilities(head.labels,
         head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[k]!)),ex.task,classLossWeights);
       const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
@@ -660,7 +669,7 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,readoutStrategy:"final-state+temporal-max",trainingAccuracy:correct/examples.length,
+      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,readoutStrategy,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
@@ -696,6 +705,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
       "Umbrales de decisión del checkpoint inválidos.");
+    invariant(artifact.training?.readoutStrategy==="final-state"||artifact.training?.readoutStrategy==="final-state+temporal-max",
+      "Estrategia de lectura temporal del checkpoint inválida.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&
         (index===0||array[index-1]!<pair)), "Pares de idioma/variante del checkpoint inválidos.");
@@ -732,7 +743,7 @@ export class NarrativeNeuralSequenceEngine {
         head.labels.every((label,index,array)=>typeof label==="string"&&label.length>0&&label.trim()===label&&
           (index===0||array[index-1]!<label))&&
         new Set(head.labels).size===head.labels.length&&Array.isArray(head.weights)&&head.weights.length===head.labels.length&&
-        head.weights.every(r=>r.length===h*2&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
+        head.weights.every(r=>r.length===h*(artifact.training.readoutStrategy==="final-state+temporal-max"?2:1)&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
         "Cabeza neuronal secuencial inválida.");
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
@@ -802,7 +813,8 @@ export class NarrativeNeuralSequenceEngine {
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
-    const readout=[...state.hiddenState,...state.maxReadoutState];
+    const readout=this.#artifact.training.readoutStrategy==="final-state+temporal-max"
+      ? [...state.hiddenState,...state.maxReadoutState] : state.hiddenState;
     const probabilities=correctClassWeightedProbabilities(head.labels,
       head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[i]!)),
       task,this.#artifact.training.classLossWeights);
@@ -875,7 +887,8 @@ export class NarrativeNeuralSequenceEngine {
     const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");
     const vectors=tokenize(text,this.#artifact.maxTokens).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
     const states=thisForwardWithMax(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
-    const readout=[...states.finalState,...states.maxState];
+    const readout=this.#artifact.training.readoutStrategy==="final-state+temporal-max"
+      ? [...states.finalState,...states.maxState] : states.finalState;
     const probabilities=correctClassWeightedProbabilities(head.labels,
       head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[i]!)),
       task,this.#artifact.training.classLossWeights);

@@ -574,10 +574,6 @@ export class NarrativeNeuralSequenceEngine {
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
       Number.isFinite(exponent) && exponent>=0 && exponent<=2),
       "Cada classLossWeightExponentByTask debe estar entre 0 y 2.");
-    const effectiveTrainingPasses=sharedEncoderTrainingIndices.length*epochs+
-      externalTrainingIndices.length*externalHeadOnlyEpochs;
-    invariant(effectiveTrainingPasses*maxTokens*hiddenSize*(tokenSize+hiddenSize)<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-      "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};
@@ -606,6 +602,10 @@ export class NarrativeNeuralSequenceEngine {
       "externalHeadOnlyEpochs requiere ejemplos externos train-only.");
     invariant(externalHeadOnlyEpochs===0 || sharedEncoderTrainingIndices.length>0,
       "externalHeadOnlyEpochs requiere ejemplos originales para entrenar el encoder.");
+    const effectiveTrainingPasses=sharedEncoderTrainingIndices.length*epochs+
+      externalTrainingIndices.length*externalHeadOnlyEpochs;
+    invariant(effectiveTrainingPasses*maxTokens*hiddenSize*(tokenSize+hiddenSize)<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+      "Presupuesto computacional excedido.");
     const weightingIndices=externalHeadOnlyEpochs>0?sharedEncoderTrainingIndices:examples.map((_,index)=>index);
     const weightingTaskCounts:Record<string,number>={}, weightingLabelCounts:Record<string,number>={};
     const weightingLabels=new Map<string,Set<string>>();

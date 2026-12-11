@@ -361,3 +361,38 @@ test("counts ambiguous and unresolved records as submitted but not accepted narr
   assert.equal(report.narrativeCoverage.byDocument["gold-submitted-vs-accepted"].complete, false);
   assert.equal(report.narrativeCoverage.incompleteDocuments, 2);
 });
+
+
+test("requires third-person adjudication for implicit causal evidence even when annotators agree", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-implicit-causal",
+    example: example("gold-implicit-causal", "causal", "class-a", "test", "gold-implicit-causal-work"),
+    annotations: annotationPair("class-a", "class-a").map(annotation => ({
+      ...annotation,
+      evidenceStatus: "implicit"
+    }))
+  };
+  const withoutAdjudication = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [base]);
+  assert.equal(withoutAdjudication.acceptedRecords, 0);
+  assert.equal(withoutAdjudication.unresolvedImplicitCausalRecords, 1);
+  assert.equal(withoutAdjudication.excludedRecords, 1);
+  assert.equal(withoutAdjudication.engineMetrics.examples, 0);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    adjudication: {
+      adjudicatorId: "reviewer-a", adjudicatorType: "human",
+      decision: "class-a", rationale: "Invalid same reviewer."
+    }
+  }]), /tercera persona/u);
+  const adjudicated = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-a", rationale: "The complete narrative supports this implicit causal link."
+    }
+  }]);
+  assert.equal(adjudicated.acceptedRecords, 1);
+  assert.equal(adjudicated.adjudicatedImplicitCausalRecords, 1);
+  assert.equal(adjudicated.unresolvedImplicitCausalRecords, 0);
+});

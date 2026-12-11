@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-11  
 **Ámbito:** exclusivamente `2/`  
-**Estado:** cambio de evaluación añadido; pendiente de CI y de nueva ejecución externa.
+**Estado:** cambio de evaluación y ampliación del inventario BPE por idioma añadidos; smoke DATA-77 de CI superado; nueva ejecución externa pendiente.
 
 ## Problema medido
 
@@ -12,19 +12,19 @@ Con ocho objetivos por grupo, la decisión por variante es sensible a la selecci
 
 ## Cambio
 
-Las evaluaciones BPE-MLP y Transformer usan ahora hasta **64 objetivos por documento** en las comparaciones por idioma, variante, calibración y test retenido, manteniendo los mismos documentos y posiciones deterministas para ambos candidatos.
+Las evaluaciones BPE-MLP y Transformer usan ahora hasta **64 objetivos por documento** en las comparaciones por idioma, variante, calibración y test retenido, manteniendo los mismos documentos y posiciones deterministas para ambos candidatos. El smoke DATA-77 confirmó 64 objetivos mínimos, medianos y máximos por cada una de las 97 variantes tanto en calibración como en test.
 
 La comparación informa, tanto para calibración como para test, el número mínimo, mediano y máximo de muestras por variante. El Transformer solo puede superar la barrera de robustez si las 97 variantes tienen al menos **32 objetivos de calibración**. Si algún grupo no alcanza esa profundidad, la selección conservadora mantiene BPE-MLP y declara insuficiente la evidencia para promover el Transformer.
 
-No cambia el conjunto de entrenamiento, el optimizador, la arquitectura, las licencias ni las particiones. El test sigue reservado para evaluación final y nunca se utiliza para seleccionar hiperparámetros.
+Además, se amplió el máximo de documentos BPE seleccionables de **192 a 512 por idioma base**. No se duplican documentos: el selector conserva el reparto entre las variantes exactas y las fuentes, y el optimizador mantiene los límites existentes de 1.600 muestras por idioma y 48.000 en total. El smoke DATA-77 solo tiene 1.522 documentos disponibles, por lo que no demuestra todavía cuánto aumentará el inventario BPE con las fuentes externas completas. Ese aumento se medirá con el siguiente recibo externo.\n\nNo cambia el optimizador ni las particiones o licencias; el aumento del límite solo permite seleccionar más documentos ya adquiridos y autorizados. El test sigue reservado para evaluación final y nunca se utiliza para seleccionar hiperparámetros.
 
 ## Pruebas
 
-Las pruebas BPE-MLP y Transformer comprueban que las evaluaciones agrupadas por idioma y por variante consumen 32 muestras cuando el fixture ofrece longitud suficiente. Esto evita regresar al límite accidental de ocho muestras.
+Las pruebas BPE-MLP y Transformer comprueban que las evaluaciones agrupadas por idioma y por variante consumen 32 muestras cuando el fixture ofrece longitud suficiente. Esto evita regresar al límite accidental de ocho muestras. La CI de smoke DATA-77 verificó las 97 variantes con 64 objetivos por grupo y seleccionó el Transformer como candidato experimental: no hubo regresiones frente al MLP en calibración; el MLP obtuvo 5,967 de entropía macro de calibración frente a 5,353 del Transformer en la evaluación agregada retenida. La comparación de test no intervino en la selección. No es una prueba de calidad de producción ni sustituye la ejecución externa completa.
 
 ## Criterios de aceptación
 
-- Área 2, integración y smoke de entrenamiento pasan.
+- Área 2, integración y smoke de entrenamiento pasan.\n- La siguiente ejecución externa acredita si la selección ampliada eleva documentos y muestras BPE realmente consumidos.
 - Ambos candidatos puntúan los mismos objetivos por grupo.
 - Las 97 variantes aparecen en calibración y evaluación retenida.
 - El informe acredita al menos 32 objetivos de calibración por variante o impide seleccionar el Transformer.

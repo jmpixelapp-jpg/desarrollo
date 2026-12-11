@@ -3,6 +3,7 @@ import type { NarrativeSignalReport } from "./narrative-signal-analysis.js";
 import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_TASKS,
+  NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
   type NarrativeNeuralRelationPrediction
 } from "./narrative-neural-relation-pair-engine.js";
 import type { NarrativeNeuralRelationTask } from "./narrative-neural-relation-pair-adapter.js";
@@ -123,7 +124,7 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
     revision: snapshot.revision,
     language: snapshot.language,
     variant: input.variant,
-    modelVersion: "relation-" + (results[0]?.prediction.modelVersion ?? "unavailable"),
+    modelVersion: "relation-" + NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
     sourceEventCount: events.length,
     candidateCount: results.length,
     abstainedCount: results.filter(result => result.prediction.abstained).length,

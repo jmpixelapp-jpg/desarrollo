@@ -63,6 +63,12 @@ async function validateRegisteredSource() {
   return source;
 }
 const sha256 = value => createHash("sha256").update(value).digest("hex");
+
+async function sha256File(path) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest("hex");
+}
 const within = (root, path) => {
   const rel = relative(root, path);
   return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
@@ -247,6 +253,9 @@ export async function acquireMassive11({ fetchImpl = fetch, outputRoot = PRIVATE
       await new Promise((resolve, reject) => { writer.once("finish", resolve); writer.once("error", reject); });
     }
     const coverage = validateMassiveCoverage(counts.byLocale);
+    const preparedFile = await stat(outputPath);
+    invariant(preparedFile.size > 0, "el conjunto de entrenamiento preparado está vacío.");
+    const preparedTrainingFileSha256 = await sha256File(outputPath);
     const report = {
       schemaVersion: "1.0.0",
       datasetId: "amazon-massive",
@@ -255,6 +264,8 @@ export async function acquireMassive11({ fetchImpl = fetch, outputRoot = PRIVATE
       sourceRepository: "https://github.com/alexa/massive",
       sourceArchiveSha256: download.sha256,
       sourceArchiveBytes: download.bytes,
+      preparedTrainingFileBytes: preparedFile.size,
+      preparedTrainingFileSha256,
       license: MASSIVE_LICENSE,
       attribution: MASSIVE_ATTRIBUTION,
       acquiredAt: new Date().toISOString(),

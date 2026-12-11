@@ -89,3 +89,26 @@ test("parses additive Greek chapter numerals such as ΙΑ as eleven", () => {
   assert.deepEqual(manifest.records.map(record => record.sequenceIndex), [11, 12]);
   assert.equal(manifest.records[0].workId, manifest.records[1].workId);
 });
+
+test("normalizes Greek stigma and other archaic numeral glyphs", () => {
+  const records = [
+    reviewedRecord({
+      title: "Η Φόνισσα, Κεφάλαιο ϛ (1903)",
+      sourceRecordId: "greek-chapter-stigma",
+      documentId: "greek-document-stigma",
+      pageId: 105,
+      revisionId: 1005
+    }),
+    reviewedRecord({
+      title: "Η Φόνισσα, Κεφάλαιο ζ (1903)",
+      sourceRecordId: "greek-chapter-zeta",
+      documentId: "greek-document-zeta",
+      pageId: 106,
+      revisionId: 1006
+    })
+  ];
+
+  const manifest = createWikisourceSequenceManifest(records, "2026-12-11");
+  assert.deepEqual(manifest.records.map(record => record.sequenceIndex), [6, 7]);
+  assert.equal(manifest.records[0].workId, manifest.records[1].workId);
+});

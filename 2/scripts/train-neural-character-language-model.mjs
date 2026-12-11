@@ -48,6 +48,26 @@ function parseJsonl(source, label) {
   });
 }
 
+const MOT_TRAINING_LANGUAGES = Object.freeze(["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"]);
+function assertMotTrainingSamplesByLanguage(model, label) {
+  const contributions = model?.training?.samplesByLocaleAndSource;
+  if (!contributions || typeof contributions !== "object") {
+    throw new Error(label + " no informa muestras por locale y fuente.");
+  }
+  const result = {};
+  const missing = [];
+  for (const language of MOT_TRAINING_LANGUAGES) {
+    const key = language + "/" + language + "|multilingual-open-text-mot";
+    const count = contributions[key] ?? 0;
+    result[language] = count;
+    if (!Number.isSafeInteger(count) || count <= 0) missing.push(language);
+  }
+  if (missing.length) {
+    throw new Error(label + " no recibió muestras train de MOT para: " + missing.join(", "));
+  }
+  return result;
+}
+
 const shards = (await readdir(dataDirectory)).filter(name =>
   /^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
 if (shards.length !== 15) throw new Error("DATA-77 requiere exactamente 15 shards.");
@@ -280,6 +300,7 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
   learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 12,
   perLocaleSampleLimit: 512, seed: 30121026
 });
+const motBpeSamplesByLanguage = assertMotTrainingSamplesByLanguage(subwordModel, "BPE-MLP");
 // External BPE training must consume a materially larger sample set and both licensed sources.
 if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
   const sourceSamples = subwordModel.training.samplesBySource;
@@ -346,6 +367,7 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 12,
   perLocaleSampleLimit: 512, seed: 30121026
 });
+const motTransformerSamplesByLanguage = assertMotTrainingSamplesByLanguage(transformerModel, "Transformer BPE");
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
@@ -536,15 +558,17 @@ const candidateConfigs = [
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
   {
-    candidateId: "lower-rate-third-epoch-v0.4",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
+    // Single-variable capacity ablation: only context length differs from baseline-v0.2.
+    candidateId: "longer-context-v0.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 16, epochs: 2,
+    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
 ];
 const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  const motCharacterSamplesByLanguage = assertMotTrainingSamplesByLanguage(candidateModel, "LM de caracteres " + candidateId);
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
   if (Object.keys(calibrationByLanguage).length !== 30 || Object.keys(calibrationByVariant).length !== 97 ||
@@ -683,6 +707,12 @@ const report = {
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  motTrainingSamplesByLanguage: {
+    character: Object.fromEntries(candidateResults.map(item => [item.candidateId,
+      assertMotTrainingSamplesByLanguage(item.model, "LM de caracteres " + item.candidateId)])),
+    bpe: motBpeSamplesByLanguage,
+    transformer: motTransformerSamplesByLanguage
+  },
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

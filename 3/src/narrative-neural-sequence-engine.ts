@@ -327,6 +327,12 @@ export function sampleNarrativeContextTokens(
   // evenly. Every earlier chapter therefore remains represented instead of
   // allowing the final chapter to monopolize the entire memory window.
   const remainingPriorBudget = Math.min(totalPriorTokens, maxTokens - selectedCurrent.length);
+  // Preserve the established single-string API semantics (recent tail). The
+  // chapter-array path below is used by sequence training and keeps all
+  // chapter boundaries instead of flattening history.
+  if (typeof priorContext === "string") {
+    return Object.freeze([...priorChapters[0]!.slice(-remainingPriorBudget), ...selectedCurrent]);
+  }
   const allocations = new Array<number>(priorChapters.length).fill(0);
   let remaining = remainingPriorBudget;
   while (remaining > 0) {

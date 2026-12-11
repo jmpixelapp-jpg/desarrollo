@@ -134,6 +134,11 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly maximumContinuityDepth: number;
   readonly meanContinuityDepth: number;
   readonly examplesSeen: number;
+  readonly weightingExamples: number;
+  readonly encoderFrozenExamples: number;
+  readonly encoderFrozenExamplesByTask: Readonly<Record<string, number>>;
+  readonly headFineTuningEpochs: number;
+  readonly headFineTuningLoss: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
   readonly trainingAccuracy: number;
@@ -235,6 +240,8 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
   const expectedPurpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
   invariant(example.provenance.split === expectedSplit, "Partición incorrecta para la operación.");
   invariant(example.provenance.purpose === expectedPurpose, "Finalidad incorrecta para la operación.");
+  invariant(example.freezeEncoder === undefined || (split === "train" && typeof example.freezeEncoder === "boolean"),
+    "freezeEncoder solo se admite como booleano en ejemplos de entrenamiento.");
   if (example.continuity !== undefined) {
     invariant(example.continuity && typeof example.continuity.continuityId === "string" &&
       example.continuity.continuityId.trim() === example.continuity.continuityId &&
@@ -477,9 +484,12 @@ export class NarrativeNeuralSequenceEngine {
       "Cada classLossWeightExponentByTask debe estar entre 0 y 2.");
     invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
+    const weightingLabels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
+    const weightingTaskCounts:Record<string,number>={}, weightingLabelCounts:Record<string,number>={};
+    const encoderFrozenExamplesByTask:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};
-    let sampledExamples=0, totalTokens=0, retainedTokens=0;
+    let encoderFrozenExamples=0, sampledExamples=0, totalTokens=0, retainedTokens=0;
     for (const ex of examples) {
       validate(ex,"train");
       invariant(!ids.has(ex.id),"ID de entrenamiento duplicado: "+ex.id); ids.add(ex.id);
@@ -487,6 +497,14 @@ export class NarrativeNeuralSequenceEngine {
       const set=labels.get(ex.task) ?? new Set<string>(); set.add(ex.label); labels.set(ex.task,set);
       taskCounts[ex.task]=(taskCounts[ex.task] ?? 0)+1;
       labelCounts[ex.task+":"+ex.label]=(labelCounts[ex.task+":"+ex.label] ?? 0)+1;
+      if(ex.freezeEncoder===true){
+        encoderFrozenExamples+=1;
+        encoderFrozenExamplesByTask[ex.task]=(encoderFrozenExamplesByTask[ex.task]??0)+1;
+      }else{
+        const weightSet=weightingLabels.get(ex.task)??new Set<string>();weightSet.add(ex.label);weightingLabels.set(ex.task,weightSet);
+        weightingTaskCounts[ex.task]=(weightingTaskCounts[ex.task]??0)+1;
+        weightingLabelCounts[ex.task+":"+ex.label]=(weightingLabelCounts[ex.task+":"+ex.label]??0)+1;
+      }
       provenanceCounts[ex.provenance.origin]=(provenanceCounts[ex.provenance.origin] ?? 0)+1;
       const tokenCount=tokenize(ex.text,Number.MAX_SAFE_INTEGER,ex.variant).length;
       totalTokens+=tokenCount;
@@ -496,29 +514,34 @@ export class NarrativeNeuralSequenceEngine {
         throw new TypeError("Datos sintéticos solo permitidos con allowSyntheticTestData=true.");
       }
     }
-    const missing=NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>!labels.has(task) || labels.get(task)!.size<2);
-    invariant(missing.length===0,"Faltan tareas o clases para: "+missing.join(", "));
-    const totalTaskExamples=Object.values(taskCounts).reduce((sum,count)=>sum+count,0);
-    const rawTaskWeights=Object.fromEntries(Object.entries(taskCounts).map(([task,count])=>[task,Math.sqrt(totalTaskExamples/(labels.size*count))]));
-    const meanTaskWeight=Object.entries(rawTaskWeights).reduce((sum,[task,weight])=>sum+taskCounts[task]!*weight,0)/totalTaskExamples;
+    const missing=NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>!weightingLabels.has(task) || weightingLabels.get(task)!.size<2);
+    invariant(missing.length===0,"Faltan tareas o clases en el conjunto base para: "+missing.join(", "));
+    const weightingExamples=Object.values(weightingTaskCounts).reduce((sum,count)=>sum+count,0);
+    const weightingTaskCount=Object.keys(weightingTaskCounts).length;
+    const rawTaskWeights=Object.fromEntries(Object.entries(weightingTaskCounts).map(([task,count])=>[task,Math.sqrt(weightingExamples/(weightingTaskCount*count))]));
+    const meanTaskWeight=Object.entries(rawTaskWeights).reduce((sum,[task,weight])=>sum+weightingTaskCounts[task]!*weight,0)/weightingExamples;
     const taskLossWeights=Object.fromEntries(Object.entries(rawTaskWeights).map(([task,weight])=>[task,weight/meanTaskWeight]));
     const classLossWeights:Record<string,number>={};
-    for(const [task,taskLabels] of labels){
+    for(const [task,taskLabels] of weightingLabels){
       const uncappedRaw=Object.fromEntries([...taskLabels].map(label=>{
         const key=task+":"+label;
-        return [key,Math.pow(taskCounts[task]!/(taskLabels.size*labelCounts[key]!),classLossWeightExponentByTask[task as NarrativeNeuralTask])];
+        return [key,Math.pow(weightingTaskCounts[task]!/(taskLabels.size*weightingLabelCounts[key]!),classLossWeightExponentByTask[task as NarrativeNeuralTask])];
       }));
       const maximumRaw=Math.max(...Object.values(uncappedRaw));
       const minimumAllowed=maximumRaw/NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
       const raw=Object.fromEntries(Object.entries(uncappedRaw).map(([key,weight])=>[key,Math.max(weight,minimumAllowed)]));
       const mean=[...taskLabels].reduce((sum,label)=>{
         const key=task+":"+label;
-        return sum+labelCounts[key]!*raw[key]!;
-      },0)/taskCounts[task]!;
+        return sum+weightingLabelCounts[key]!*raw[key]!;
+      },0)/weightingTaskCounts[task]!;
       for(const label of taskLabels){
         const key=task+":"+label;
         classLossWeights[key]=raw[key]!/mean;
       }
+    }
+    for(const ex of examples){
+      invariant(classLossWeights[ex.task+":"+ex.label]!==undefined,
+        "El ejemplo de ajuste de cabeza usa una clase ausente del entrenamiento base: "+ex.task+":"+ex.label);
     }
     const random=rng(seed);
     const inputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
@@ -534,69 +557,78 @@ export class NarrativeNeuralSequenceEngine {
       ...languageConditionTokens(ex.language,ex.variant),
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
-    let finalLoss=0;
-    for(let epoch=0;epoch<epochs;epoch+=1){
-      const order=examples.map((_,i)=>i);
-      for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
-      let loss=0;
-      for(const sampleIndex of order){
-        const ex=examples[sampleIndex]!, sequence=vectors[sampleIndex]!, head=heads[ex.task]!;
-        const states:number[][]=[]; let previous=new Array<number>(hiddenSize).fill(0);
-        for(const x of sequence){
-          const state=new Array<number>(hiddenSize);
-          for(let h=0;h<hiddenSize;h+=1){
-            let z=recurrentBias[h]!;
-            for(let i=0;i<tokenSize;i+=1) z+=inputWeights[h]![i]!*x[i]!;
-            for(let j=0;j<hiddenSize;j+=1) z+=recurrentWeights[h]![j]!*previous[j]!;
-            state[h]=Math.tanh(z);
-          }
-          states.push(state); previous=state;
+    const trainableIndices=examples.map((example,index)=>example.freezeEncoder===true?-1:index).filter(index=>index>=0);
+    const frozenIndices=examples.map((example,index)=>example.freezeEncoder===true?index:-1).filter(index=>index>=0);
+    const shuffle=(indices:number[])=>{
+      for(let i=indices.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[indices[i],indices[j]]=[indices[j]!,indices[i]!];}
+      return indices;
+    };
+    const updateSample=(sampleIndex:number,updateEncoder:boolean):number=>{
+      const ex=examples[sampleIndex]!,sequence=vectors[sampleIndex]!,head=heads[ex.task]!;
+      const states:number[][]=[];let previous=new Array<number>(hiddenSize).fill(0);
+      for(const x of sequence){
+        const state=new Array<number>(hiddenSize);
+        for(let h=0;h<hiddenSize;h+=1){
+          let z=recurrentBias[h]!;
+          for(let i=0;i<tokenSize;i+=1)z+=inputWeights[h]![i]!*x[i]!;
+          for(let j=0;j<hiddenSize;j+=1)z+=recurrentWeights[h]![j]!*previous[j]!;
+          state[h]=Math.tanh(z);
         }
-        const finalState=states[states.length-1]!;
-        const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
-        const target=head.labels.indexOf(ex.label);
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
-        const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
-        const hiddenDelta=new Array<number>(hiddenSize).fill(0);
-        // Backpropagate through the output layer with the pre-update weights.
-        // Updating each row before accumulating the next hidden gradient mixes
-        // parameter versions and is not the gradient of the forward pass.
-        for(let o=0;o<head.labels.length;o+=1){
-          for(let h=0;h<hiddenSize;h+=1){
-            hiddenDelta[h]=hiddenDelta[h]!+outputDelta[o]!*head.weights[o]![h]!;
-          }
+        states.push(state);previous=state;
+      }
+      const finalState=states[states.length-1]!;
+      const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
+      const target=head.labels.indexOf(ex.label);
+      const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
+      const sampleLoss=-sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+      const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
+      const hiddenDelta=updateEncoder?new Array<number>(hiddenSize).fill(0):undefined;
+      if(hiddenDelta){
+        // The hidden gradient uses the output weights before their update.
+        for(let o=0;o<head.labels.length;o+=1)for(let h=0;h<hiddenSize;h+=1){
+          hiddenDelta[h]=hiddenDelta[h]!+outputDelta[o]!*head.weights[o]![h]!;
         }
-        // Apply the output-layer update only after the complete hidden gradient
-        // has been computed from one consistent parameter snapshot.
-        for(let o=0;o<head.labels.length;o+=1){
-          for(let h=0;h<hiddenSize;h+=1){
-            head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!;
-          }
-          head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!;
-        }
+      }
+      // Every example updates its own task head.
+      for(let o=0;o<head.labels.length;o+=1){
+        for(let h=0;h<hiddenSize;h+=1)head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!;
+        head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!;
+      }
+      if(hiddenDelta){
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
         const gradBias=new Array<number>(hiddenSize).fill(0);
         for(let t=states.length-1;t>=0;t-=1){
-          const state=states[t]!, prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!, x=sequence[t]!;
+          const state=states[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,x=sequence[t]!;
           const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
           for(let h=0;h<hiddenSize;h+=1){
             gradBias[h]=gradBias[h]!+delta[h]!;
-            for(let i=0;i<tokenSize;i+=1) gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
-            for(let j=0;j<hiddenSize;j+=1) gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
+            for(let i=0;i<tokenSize;i+=1)gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
+            for(let j=0;j<hiddenSize;j+=1)gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
           }
           const priorDelta=new Array<number>(hiddenSize).fill(0);
-          for(let j=0;j<hiddenSize;j+=1) for(let h=0;h<hiddenSize;h+=1) priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
-          for(let j=0;j<hiddenSize;j+=1) hiddenDelta[j]=priorDelta[j]!;
+          for(let j=0;j<hiddenSize;j+=1)for(let h=0;h<hiddenSize;h+=1)priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
+          for(let j=0;j<hiddenSize;j+=1)hiddenDelta[j]=priorDelta[j]!;
         }
         for(let h=0;h<hiddenSize;h+=1){
           recurrentBias[h]=recurrentBias[h]!-learningRate*gradBias[h]!;
-          for(let i=0;i<tokenSize;i+=1) inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradInput[h]![i]!;
-          for(let j=0;j<hiddenSize;j+=1) recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradRecurrent[h]![j]!;
+          for(let i=0;i<tokenSize;i+=1)inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradInput[h]![i]!;
+          for(let j=0;j<hiddenSize;j+=1)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradRecurrent[h]![j]!;
         }
       }
-      finalLoss=loss/examples.length;
+      return sampleLoss;
+    };
+    let finalLoss=0,headFineTuningLoss=0;
+    for(let epoch=0;epoch<epochs;epoch+=1){
+      let loss=0;
+      for(const sampleIndex of shuffle([...trainableIndices]))loss+=updateSample(sampleIndex,true);
+      finalLoss=loss/Math.max(1,trainableIndices.length);
+    }
+    const headFineTuningEpochs=frozenIndices.length>0?Math.max(1,Math.floor(epochs/2)):0;
+    for(let epoch=0;epoch<headFineTuningEpochs;epoch+=1){
+      let loss=0;
+      for(const sampleIndex of shuffle([...frozenIndices]))loss+=updateSample(sampleIndex,false);
+      headFineTuningLoss=loss/Math.max(1,frozenIndices.length);
     }
     let correct=0;
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
@@ -616,7 +648,9 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
+      examplesSeen:examples.length,weightingExamples,encoderFrozenExamples,
+      encoderFrozenExamplesByTask,headFineTuningEpochs,headFineTuningLoss,
+      epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
@@ -632,6 +666,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "Los ejemplos freezeEncoder se aplican después del entrenamiento base y actualizan solo su cabeza; no alteran el codificador compartido ni los pesos de balance calculados sobre los ejemplos base.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

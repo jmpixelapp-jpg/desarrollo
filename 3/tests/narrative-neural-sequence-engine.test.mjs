@@ -730,7 +730,7 @@ test("clips the joint output-and-BPTT gradient and validates its norm cap",()=>{
     gradientClipNorm:0.75
   });
   const artifact=configured.exportArtifact();
-  assert.equal(artifact.version,"0.5.1");
+  assert.equal(artifact.version,"0.5.2");
   assert.equal(artifact.training.gradientClipNorm,0.75);
   for(const matrix of [artifact.inputWeights,artifact.recurrentWeights,
     ...Object.values(artifact.heads).map(head=>head.weights)]){

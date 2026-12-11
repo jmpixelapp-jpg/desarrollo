@@ -250,7 +250,7 @@ jobs:
               JSON.stringify(report.multiChapterOnlyTasks) !== JSON.stringify(expectedMultiChapterTasks) ||
               report.examplesBeforeCap < report.examples ||
               report.examples > report.works * 8 * expectedExternalTasks.length ||
-              report.examplesExcludedByTaskPolicy !== 0 || report.examplesExcludedByChapterPolicy <= 0 ||
+              report.excludedExamplesByTaskPolicy !== 0 || report.examplesExcludedByChapterPolicy <= 0 ||
               expectedMultiChapterTasks.some(task => report.taskWorkCounts?.[task] <= 0 || report.taskWorkCounts?.[task] > 3) ||
               !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
             throw new Error("External package task-selective/chapter-aware sampling or privacy accounting is invalid");

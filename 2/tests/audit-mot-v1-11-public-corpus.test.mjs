@@ -7,8 +7,20 @@ import {
   validateMotTarListing,
   validateMotArticleMetadata,
   summarizeMotParagraphs,
-  extractMotTrainingText
+  extractMotTrainingText,
+  sha256MotValue
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
+
+test("MOT SHA-256 helper produces deterministic UTF-8 digests for article selection and integrity", () => {
+  assert.equal(
+    sha256MotValue("abc"),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  );
+  assert.match(sha256MotValue("https://example.org/article"), /^[a-f0-9]{64}$/u);
+  assert.equal(sha256MotValue("https://example.org/article"),
+    sha256MotValue("https://example.org/article"));
+  assert.throws(() => sha256MotValue(null), /cadena UTF-8/u);
+});
 
 test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {
   assert.equal(MOT_V111_ASSETS.length, 9);

@@ -305,6 +305,9 @@ const transformerTrainingEvidence = {
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: transformerModel.training.samples,
   trainingSampleQuotaPerLanguage: transformerModel.training.perLanguageSampleQuota,
+  minimumTrainingSamplesPerLanguage: transformerModel.training.minimumPerLanguageSampleQuota,
+  languageSampleAllocationPolicy: transformerModel.training.languageSampleAllocationPolicy,
+  variantSampleAllocationPolicy: transformerModel.training.variantSampleAllocationPolicy,
   trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
@@ -330,6 +333,9 @@ const subwordTrainingEvidence = {
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: subwordModel.training.samples,
   trainingSampleQuotaPerLanguage: subwordModel.training.perLanguageSampleQuota,
+  minimumTrainingSamplesPerLanguage: subwordModel.training.minimumPerLanguageSampleQuota,
+  languageSampleAllocationPolicy: subwordModel.training.languageSampleAllocationPolicy,
+  variantSampleAllocationPolicy: subwordModel.training.variantSampleAllocationPolicy,
   trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
@@ -379,7 +385,9 @@ const subwordCandidateSelection = {
   objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 variants, with a per-variant regression gate against BPE-MLP; held-out test is never used for selection",
   commonTrainingSamples: subwordModel.training.samples,
   commonLanguageSamples: subwordModel.training.samplesByLanguage,
-  perLanguageSampleQuota: subwordModel.training.perLanguageSampleQuota,
+  minimumPerLanguageSampleQuota: subwordModel.training.minimumPerLanguageSampleQuota,
+  languageSampleAllocationPolicy: subwordModel.training.languageSampleAllocationPolicy,
+  variantSampleAllocationPolicy: subwordModel.training.variantSampleAllocationPolicy,
   commonSourceSamples: subwordModel.training.samplesBySource,
   commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
@@ -389,8 +397,12 @@ const subwordCandidateSelection = {
     JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
   completeLanguageTrainingCoverage: Object.keys(subwordModel.training.samplesByLanguage).length === 30 &&
     Object.keys(transformerModel.training.samplesByLanguage).length === 30 &&
-    Object.values(subwordModel.training.samplesByLanguage).every(count => count === subwordModel.training.perLanguageSampleQuota) &&
-    Object.values(transformerModel.training.samplesByLanguage).every(count => count === transformerModel.training.perLanguageSampleQuota),
+    Object.values(subwordModel.training.samplesByLanguage).reduce((sum, count) => sum + count, 0) === subwordModel.training.samples &&
+    Object.values(transformerModel.training.samplesByLanguage).reduce((sum, count) => sum + count, 0) === transformerModel.training.samples &&
+    Math.min(...Object.values(subwordModel.training.samplesByLanguage)) >= subwordModel.training.minimumPerLanguageSampleQuota &&
+    Math.min(...Object.values(transformerModel.training.samplesByLanguage)) >= transformerModel.training.minimumPerLanguageSampleQuota &&
+    Math.max(...Object.values(subwordModel.training.samplesByLanguage)) <= Math.min(...Object.values(subwordModel.training.samplesByLanguage)) * 2 &&
+    Math.max(...Object.values(transformerModel.training.samplesByLanguage)) <= Math.min(...Object.values(transformerModel.training.samplesByLanguage)) * 2,
   completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
     Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
     Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
@@ -462,10 +474,10 @@ const candidateConfigs = [
     samplingStrategy: "legacy-locale-v2", legacyLocaleQuotaBudget: 24000, seed: 30120826
   },
   {
-    candidateId: "balanced-language-v1",
+    candidateId: "balanced-language-v2-tempered",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 13623, perDocumentLimit: 96, perLocaleSampleLimit: 600,
-    samplingStrategy: "hierarchical-language-v3", seed: 30120826
+    samplingStrategy: "tempered-language-v2", seed: 30120826
   }
 ];
 const candidateResults = [];
@@ -476,16 +488,16 @@ for (const config of candidateConfigs) {
     throw new Error("Cada candidato debe consumir al menos 100 contextos de entrenamiento.");
   }
   const languageSampleCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
-  if (trainingConfig.samplingStrategy === "hierarchical-language-v3") {
-    const quota = candidateModel.training.perLanguageSampleQuota;
-    const remainder = candidateModel.training.perLanguageSampleRemainder;
-    const extraLanguageCount = languageSampleCounts.filter(count => count === quota + 1).length;
+  if (trainingConfig.samplingStrategy === "tempered-language-v2") {
+    const minimumQuota = candidateModel.training.minimumPerLanguageSampleQuota;
+    const minimumObserved = Math.min(...languageSampleCounts);
+    const maximumObserved = Math.max(...languageSampleCounts);
     if (languageSampleCounts.length !== 30 ||
-        languageSampleCounts.some(count => count !== quota && count !== quota + 1) ||
         languageSampleCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples ||
-        extraLanguageCount !== remainder ||
+        minimumObserved < minimumQuota ||
+        maximumObserved > minimumObserved * 2 ||
         candidateModel.training.samples !== trainingConfig.maxSamples) {
-      throw new Error("El candidato equilibrado debe repartir el presupuesto completo entre los 30 idiomas con diferencia máxima de una muestra.");
+      throw new Error("El candidato templado debe cubrir 30 idiomas, respetar el mínimo y limitar la relación de muestras entre idiomas a 2:1.");
     }
   }
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
@@ -507,8 +519,9 @@ for (const config of candidateConfigs) {
     candidateId, config: trainingConfig, model: candidateModel, score,
     trainingSamples: candidateModel.training.samples,
     trainingSamplesByLanguage: candidateModel.training.samplesByLanguage,
-    perLanguageSampleQuota: candidateModel.training.perLanguageSampleQuota,
-    perLanguageSampleRemainder: candidateModel.training.perLanguageSampleRemainder,
+    minimumPerLanguageSampleQuota: candidateModel.training.minimumPerLanguageSampleQuota,
+    languageSampleAllocationPolicy: candidateModel.training.languageSampleAllocationPolicy,
+    variantSampleAllocationPolicy: candidateModel.training.variantSampleAllocationPolicy,
     samplingStrategy: candidateModel.training.samplingStrategy,
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
   });
@@ -656,8 +669,9 @@ const report = {
     candidateId: item.candidateId, config: item.config,
     trainingSamples: item.trainingSamples,
     trainingSamplesByLanguage: item.trainingSamplesByLanguage,
-    perLanguageSampleQuota: item.perLanguageSampleQuota,
-    perLanguageSampleRemainder: item.perLanguageSampleRemainder,
+    minimumPerLanguageSampleQuota: item.minimumPerLanguageSampleQuota,
+    languageSampleAllocationPolicy: item.languageSampleAllocationPolicy,
+    variantSampleAllocationPolicy: item.variantSampleAllocationPolicy,
     samplingStrategy: item.samplingStrategy,
     calibrationScore: item.score,
     calibrationMacroByLanguage: item.languageMacro,
@@ -671,6 +685,9 @@ const report = {
   trainingSamples: model.training.samples,
   trainingSampleQuotaPerLanguage: model.training.perLanguageSampleQuota,
   trainingSampleRemainderAcrossLanguages: model.training.perLanguageSampleRemainder,
+  minimumTrainingSamplesPerLanguage: model.training.minimumPerLanguageSampleQuota,
+  languageSampleAllocationPolicy: model.training.languageSampleAllocationPolicy,
+  variantSampleAllocationPolicy: model.training.variantSampleAllocationPolicy,
   trainingSamplesByLanguage: model.training.samplesByLanguage,
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,

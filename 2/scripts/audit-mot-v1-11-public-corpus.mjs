@@ -2,7 +2,7 @@
 /**
  * DATA-30: SHA-pinned private acquisition and article audit for MOT v1.11.
  * Raw source text remains private. Training admission is conditional on the
- * exact release, asset hashes, article type, exact source language and HTTPS
+ * exact release, asset hashes, article type, exact source language and official-host
  * provenance checks passing in the current run. Public output is aggregate-only.
  */
 import { createHash } from "node:crypto";

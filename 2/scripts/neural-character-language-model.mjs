@@ -77,67 +77,82 @@ function buildVocabulary(documents, maximum) {
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
+function interleaveSampleQueues(queues, limit = Number.POSITIVE_INFINITY) {
+  const output = [];
+  for (let cursor = 0; output.length < limit; cursor += 1) {
+    let added = false;
+    for (const queue of queues) {
+      if (cursor >= queue.length) continue;
+      output.push(queue[cursor]);
+      added = true;
+      if (output.length >= limit) break;
+    }
+    if (!added) break;
+  }
+  return output;
+}
+
 function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit) {
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
-  const buckets = new Map();
+  // Four explicit levels prevent languages with more declared variants, or
+  // sources with more/longer documents, from receiving a larger global share.
+  const byLanguage = new Map();
+  let documentSequence = 0;
   for (const document of documents) {
     const chars = codepoints(document.text);
     if (chars.length < 1) continue;
-    const locale = document.language + "/" + document.variant;
-    let sourceBuckets = buckets.get(locale);
-    if (!sourceBuckets) { sourceBuckets = new Map(); buckets.set(locale, sourceBuckets); }
+    const language = document.language;
+    const locale = language + "/" + document.variant;
+    let locales = byLanguage.get(language);
+    if (!locales) { locales = new Map(); byLanguage.set(language, locales); }
+    let sources = locales.get(locale);
+    if (!sources) { sources = new Map(); locales.set(locale, sources); }
     const sourceId = document.sourceId ?? "unspecified";
-    let bucket = sourceBuckets.get(sourceId);
-    if (!bucket) { bucket = []; sourceBuckets.set(sourceId, bucket); }
-    const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
+    let documentsForSource = sources.get(sourceId);
+    if (!documentsForSource) { documentsForSource = []; sources.set(sourceId, documentsForSource); }
+    const documentSamples = [];
+    documentsForSource.push(documentSamples);
+    const documentId = document.documentId ?? document.id ?? "document-" + documentSequence;
+    documentSequence += 1;
+    const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0
+      ? document.sampleLimit : perDocumentLimit;
     const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
-      const position = (count === 1 ? chars.length : Math.round(sample * chars.length / (count - 1)));
+      const position = count === 1 ? chars.length : Math.round(sample * chars.length / (count - 1));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const sourcePosition = position - contextLength + offset;
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([context, target, locale, sourceId, position === chars.length ? 0 : new TextEncoder().encode(chars[position]).length]);
+      documentSamples.push([
+        context, target, locale, sourceId,
+        position === chars.length ? 0 : new TextEncoder().encode(chars[position]).length,
+        documentId
+      ]);
     }
   }
-  // Interleave sources within each exact locale before applying the locale cap.
-  // This prevents the first, largest source from consuming the entire quota.
-  const localeSamples = new Map();
-  for (const [locale, sourceBuckets] of buckets) {
-    const sources = [...sourceBuckets.keys()].sort();
-    const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
-      let added = false;
-      for (const sourceId of sources) {
-        const sample = sourceBuckets.get(sourceId)[cursor];
-        if (!sample) continue;
-        interleaved.push(sample);
-        added = true;
-      }
-      if (!added) break;
+
+  const languageQueues = new Map();
+  for (const [language, locales] of byLanguage) {
+    const localeNames = [...locales.keys()].sort();
+    const localeQueues = [];
+    for (const locale of localeNames) {
+      const sources = locales.get(locale);
+      const sourceNames = [...sources.keys()].sort();
+      const sourceQueues = sourceNames.map(source =>
+        interleaveSampleQueues(sources.get(source))
+      );
+      // A source cannot monopolize a locale; each source contributes in turn.
+      localeQueues.push(interleaveSampleQueues(sourceQueues).slice(0, perLocaleSampleLimit));
     }
-    localeSamples.set(locale, interleaved);
+    // Each exact variant gets one turn before any variant gets its next turn.
+    languageQueues.set(language, interleaveSampleQueues(localeQueues));
   }
-  const locales = [...localeSamples.keys()].sort();
-  // Apply a per-locale ceiling even when the global budget is not exhausted.
-  // Otherwise a large corpus silently reintroduces language/variant dominance.
-  const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
-  const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
-  const selected = [];
-  for (let cursor = 0; selected.length < limit; cursor += 1) {
-    let added = false;
-    for (const locale of locales) {
-      if (cursor >= localeQuota) continue;
-      const sample = localeSamples.get(locale)[cursor];
-      if (!sample) continue;
-      selected.push(sample);
-      added = true;
-      if (selected.length >= limit) break;
-    }
-    if (!added) break;
-  }
-  return selected;
+
+  const languages = [...languageQueues.keys()].sort();
+  // Equal round-robin allocation by base language; exhausted languages release
+  // their remaining budget to languages that still have eligible documents.
+  return interleaveSampleQueues(languages.map(language => languageQueues.get(language)), limit);
 }
 
 /** Public shared vocabulary builder used by both the reference LM and the tiny Transformer. */
@@ -325,7 +340,12 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     counts.set(key, (counts.get(key) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2";
+  model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const language = sample[2].slice(0, sample[2].indexOf("/"));
+    counts.set(language, (counts.get(language) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplingStrategy = "round-robin-by-language-variant-source-document-with-per-locale-ceiling-v3";
   model.training.perLocaleSampleLimit = config.perLocaleSampleLimit;
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
   return model;

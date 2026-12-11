@@ -747,18 +747,22 @@ export class NarrativeNeuralSequenceEngine {
   createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
-      hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
+      hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),
+      maxReadoutState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(-1)),
+      processedChunks:0,chaptersSeen:0});
   }
 
   advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de memoria vacío o demasiado largo.");
     let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
+    let maxReadoutState=previousState?Array.from(previousState.maxReadoutState):new Array<number>(this.#artifact.hiddenSize).fill(-1);
     let processedChunks=previousState?.processedChunks??0;
     const chaptersSeen=(previousState?.chaptersSeen??0)+1;
     if(previousState){
       invariant(previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
         previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
+        maxReadoutState.length===this.#artifact.hiddenSize&&maxReadoutState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&processedChunks<Number.MAX_SAFE_INTEGER&&
         Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0&&
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
@@ -773,12 +777,16 @@ export class NarrativeNeuralSequenceEngine {
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
       const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
-      state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
+      const chunkReadout=thisForwardWithMax(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
         this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
+      state=chunkReadout.finalState;
+      for(let h=0;h<this.#artifact.hiddenSize;h+=1){
+        maxReadoutState[h]=Math.max(maxReadoutState[h]!,chunkReadout.maxState[h]!);
+      }
       processedChunks+=1;
     }
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
-      hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
+      hiddenState:Object.freeze(state),maxReadoutState:Object.freeze(maxReadoutState),processedChunks,chaptersSeen});
   }
 
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
@@ -786,14 +794,17 @@ export class NarrativeNeuralSequenceEngine {
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&
       Array.isArray(state.hiddenState)&&state.hiddenState.length===this.#artifact.hiddenSize&&
       state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
+      Array.isArray(state.maxReadoutState)&&state.maxReadoutState.length===this.#artifact.hiddenSize&&
+      state.maxReadoutState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
       Number.isSafeInteger(state.processedChunks)&&state.processedChunks>=0&&state.processedChunks<Number.MAX_SAFE_INTEGER&&
       Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0&&
       state.chaptersSeen<Number.MAX_SAFE_INTEGER&&state.processedChunks>=state.chaptersSeen,
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
+    const readout=[...state.hiddenState,...state.maxReadoutState];
     const probabilities=correctClassWeightedProbabilities(head.labels,
-      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)),
+      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[i]!)),
       task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
@@ -863,9 +874,10 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");
     const vectors=tokenize(text,this.#artifact.maxTokens).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
-    const state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
+    const states=thisForwardWithMax(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
+    const readout=[...states.finalState,...states.maxState];
     const probabilities=correctClassWeightedProbabilities(head.labels,
-      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)),
+      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[i]!)),
       task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
@@ -1047,8 +1059,9 @@ export function selectNarrativeNeuralSequenceEngineForDocument(
   const candidates=external.length?external:project.length?project:eligible;
   return [...candidates].sort((a,b)=>b.exportArtifact().training.examplesSeen-a.exportArtifact().training.examplesSeen)[0];
 }
-function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):number[]{
+function thisForwardWithMax(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):{finalState:number[];maxState:number[]}{
   let state=initialState?Array.from(initialState):new Array<number>(hiddenSize).fill(0);
+  let maxState:number[]|undefined;
   for(const x of vectors){
     const next=new Array<number>(hiddenSize);
     for(let h=0;h<hiddenSize;h+=1){
@@ -1057,7 +1070,12 @@ function thisForward(vectors:readonly number[][],input:number[][],recurrent:numb
       for(let j=0;j<hiddenSize;j+=1)z+=recurrent[h]![j]!*state[j]!;
       next[h]=Math.tanh(z);
     }
+    if(maxState===undefined) maxState=[...next];
+    else for(let h=0;h<hiddenSize;h+=1) maxState[h]=Math.max(maxState[h]!,next[h]!);
     state=next;
   }
-  return state;
+  return {finalState:state,maxState:maxState??new Array<number>(hiddenSize).fill(-1)};
+}
+function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):number[]{
+  return thisForwardWithMax(vectors,input,recurrent,bias,hiddenSize,initialState).finalState;
 }

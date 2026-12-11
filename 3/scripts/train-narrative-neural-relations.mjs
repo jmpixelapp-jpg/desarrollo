@@ -158,7 +158,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   assertMatchingClasses(training, calibration, "calibration");
   assertMatchingClasses(training, evaluation, "test");
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
-  const engine = NarrativeNeuralRelationPairEngine.train(training, config);
+  const engine = NarrativeNeuralRelationPairEngine.train(training, config, calibration);
   const calibrationMetrics = engine.evaluate(calibration, "calibration");
   const evaluationMetrics = engine.evaluate(evaluation, "evaluation");
   const calibrationByLanguageVariant = engine.evaluateByLanguageVariant(calibration, "calibration");

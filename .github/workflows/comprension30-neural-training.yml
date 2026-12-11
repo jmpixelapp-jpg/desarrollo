@@ -24,8 +24,6 @@ on:
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/scripts/narrative-neural-private-storage.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

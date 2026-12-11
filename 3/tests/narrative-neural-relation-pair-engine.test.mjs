@@ -268,3 +268,19 @@ test("distinguishes explicit no-relation predictions from unsupported abstention
   assert.equal(unsupported.abstained,true);
   assert.equal(unsupported.relationPresent,null);
 });
+
+
+test("uses signed feature hashing independent of bucket parity",()=>{
+  const samples=[
+    "Mara golpeó a Luis durante la tormenta.",
+    "Luis golpeó a Mara durante la tormenta.",
+    "La lluvia comenzó sobre el camino.",
+    "El camino se mojó por la lluvia.",
+    "Aunque nadie esperaba la noticia, Elena regresó."
+  ];
+  const vectors=samples.map(text=>encodeNarrativeRelationEventFeatures(text,"es",128,20261211));
+  const negativeEven=vectors.some(vector=>vector.some((value,index)=>index%2===0&&value < -1e-9));
+  const positiveOdd=vectors.some(vector=>vector.some((value,index)=>index%2===1&&value > 1e-9));
+  assert.equal(negativeEven,true,"an even bucket must be able to carry a negative feature");
+  assert.equal(positiveOdd,true,"an odd bucket must be able to carry a positive feature");
+});

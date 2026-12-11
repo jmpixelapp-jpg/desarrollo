@@ -79,6 +79,10 @@ test("evaluates only held-out works and reports minority-class recall",()=>{
   assert.equal(metrics.causal.examples,2);
   assert.equal(metrics.causal.byLabel["cause-before"].support,1);
   assert.ok(Number.isFinite(metrics.causal.byLabel.prevent.recall));
+  assert.equal(metrics.causal.byLabel["cause-before"].falsePositive,0);
+  assert.equal(metrics.causal.byLabel["cause-before"].falseNegative,1);
+  assert.ok(Number.isFinite(metrics.causal.byLabel["cause-before"].f2));
+  assert.ok(Number.isFinite(metrics.causal.macroF2));
 });
 test("does not cancel minority-class loss weighting during inference",()=>{
   const rows=[];

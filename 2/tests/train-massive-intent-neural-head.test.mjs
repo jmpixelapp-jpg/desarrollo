@@ -117,6 +117,7 @@ test("MASSIVE utterances train the own autoregressive LM with exact locale cover
         languageTagWasExplicit: true
       };
       const localRows = [
+        { ...base, sourceRecordId: locale + "-too-short", split: "train", utterance: "OK" },
         { ...base, sourceRecordId: locale + "-train-unique", split: "train",
           utterance: "training sample for " + locale + " with useful varied characters" },
         { ...base, sourceRecordId: locale + "-train-duplicate", split: "train",
@@ -168,11 +169,12 @@ test("MASSIVE utterances train the own autoregressive LM with exact locale cover
     });
 
     assert.equal(result.report.status, "trained-and-held-out-evaluated-auxiliary-autoregressive-model");
-    assert.equal(result.report.inputRecords, 145);
+    assert.equal(result.report.inputRecords, 174);
     assert.equal(result.report.exactLocaleCount, 29);
     assert.equal(result.report.baseLanguageCount, 28);
     assert.equal(result.report.crossSplitDuplicateConflicts, 29);
     assert.equal(result.report.splitPriorityRowsExcluded, 29);
+    assert.equal(result.report.shortUtteranceRowsExcluded, 29);
     assert.equal(result.report.selectedDocumentsBySplitAndLocale.train && Object.keys(result.report.selectedDocumentsBySplitAndLocale.train).length, 29);
     assert.equal(result.report.trainingSamples, 348);
     assert.equal(Object.keys(result.report.trainingSamplesByLocale).length, 29);

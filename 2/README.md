@@ -279,3 +279,8 @@ DATA-30 continúa con contenido original asistido por IA, claramente identificad
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+
+
+## DATA-30 — evaluación comparable de candidatos subléxicos (2026-12-11)
+
+BPE-MLP y Transformer ahora reportan pérdida normalizada por bytes UTF-8 para permitir la comparación con el modelo de caracteres sin confundir perplejidad por token con perplejidad por carácter. Se añadieron pruebas de fallback Unicode y resumen macro por idioma/variante. **La validación CI y la nueva ejecución con corpus externos autorizados quedan pendientes.** Ficha: [evaluación en bits por byte UTF-8](docs/DATA30_UTF8_BITS_PER_BYTE_BPE_EVALUATION_2026-12-11.md).

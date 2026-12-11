@@ -142,7 +142,7 @@ test("event features preserve Turkish dotted and dotless I under locale-aware ca
 
 test("invalid-locale fallback retains Unicode words and punctuation",()=>{
   const text="Mara recordó a İpek: volvió después.";
-  const fallback=encodeNarrativeRelationEventFeatures(text,"not-a-valid-locale",128,902);
+  const fallback=encodeNarrativeRelationEventFeatures(text,"not_a_locale",128,902);
   const neutral=encodeNarrativeRelationEventFeatures(text,"und",128,902);
   assert.deepEqual(fallback,neutral);
 });

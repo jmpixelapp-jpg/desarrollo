@@ -83,3 +83,10 @@ La ejecución fue **DATA-77-only**: ambos candidatos BPE recibieron 2.364 muestr
 ### Entrenamiento externo autorizado
 
 El registro histórico DATA-30 documenta adquisiciones y entrenamientos anteriores con Tatoeba CC0 y Wikisource con revisión de derechos por obra. Esta iteración todavía no ha repetido la adquisición/actualización externa con el muestreador nuevo. Tras la validación de este cambio debe repetirse el workflow externo en un entorno conectado, verificando muestras reales por fuente, idioma y variante. Los textos y checkpoints privados deben permanecer fuera de Git y eliminarse tras publicar únicamente métricas agregadas.
+
+
+## Corrección de fixtures tras la suite de equilibrio
+
+La primera suite con el algoritmo jerárquico encontró dos tests antiguos que solo aportaban textos cortos de chino/coreano (y repetían muy poco los textos inglés/español). Al distribuir el presupuesto por igual entre cuatro idiomas, cada lengua de esos fixtures aportó menos de las 100 muestras mínimas que requiere el entrenador. La ejecución DATA-77 real, en cambio, sí produjo 64 muestras por cada uno de los 30 idiomas y cobertura positiva en los 97 tags.
+
+La corrección amplía únicamente la longitud de los textos sintéticos de prueba para que cada idioma del fixture disponga de contextos suficientes. No reduce la cuota igualitaria, no duplica muestras y no cambia los corpus ni los parámetros del entrenamiento real. La nueva suite debe confirmar el arreglo.

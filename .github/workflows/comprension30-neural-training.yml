@@ -32,7 +32,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Keep DATA-77 baseline runs isolated per PR/ref so independent candidates
+  # do not queue behind unrelated branches or cancel one another.
+  group: comprension30-neural-training-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:

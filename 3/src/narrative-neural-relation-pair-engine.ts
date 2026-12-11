@@ -125,7 +125,7 @@ function words(text: string, locale: string): string[] {
     return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {

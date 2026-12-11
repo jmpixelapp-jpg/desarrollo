@@ -561,11 +561,6 @@ function macroEvaluation(groups) {
 }
 const candidateConfigs = [
   {
-    candidateId: "baseline-v0.2",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
-  },
-  {
     candidateId: "expanded-sample-budget-v0.3",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
@@ -600,7 +595,7 @@ for (const config of candidateConfigs) {
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
   });
 }
-const baselineCandidate = candidateResults.find(item => item.candidateId === "baseline-v0.2");
+const baselineCandidate = candidateResults.find(item => item.candidateId === "expanded-sample-budget-v0.3");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
 const baselineVariantLoss = baselineCandidate.calibrationByVariant;
 for (const candidate of candidateResults) {
@@ -628,7 +623,7 @@ for (const candidate of candidateResults) {
     maxAllowedSingleVariantRegression: 0.25,
     maxAllowedWorstDecileRegression: 0.1,
     maxAllowedMacroNextCharacterAccuracyRegression: 0.01,
-    robustEligible: candidate.candidateId === "baseline-v0.2" ||
+    robustEligible: candidate.candidateId === "expanded-sample-budget-v0.3" ||
       (regressed.length / Math.max(1, deltas.length) <= 0.2 &&
        Math.max(0, ...deltas) <= 0.25 &&
        worstDecileCrossEntropy <= baselineWorstDecileCrossEntropy + 0.1 &&
@@ -668,7 +663,13 @@ const heldOutCandidateResults = candidateResults.map(candidate => {
     byLanguage,
     byVariant,
     macroByLanguage: macroEvaluation(byLanguage),
-    macroByVariant: macroEvaluation(byVariant)
+    macroByVariant: macroEvaluation(byVariant),
+    vocabularySize: candidate.model.vocabularySize,
+    vocabularyCoverageByLanguage: summarizeNeuralCharacterVocabularyCoverage(candidate.model, heldOut),
+    vocabularyCoverageByVariant: Object.fromEntries(
+      Object.entries(summarizeNeuralCharacterVocabularyCoverage(candidate.model, heldOut))
+        .filter(([key]) => key.includes("/"))
+    )
   };
 });
 const selectedHeldOut = heldOutCandidateResults.find(item => item.candidateId === selectedCandidate.candidateId);
@@ -758,6 +759,7 @@ const report = {
     trainingSamples:item.model.training.samples,
     trainingSamplesBySource:item.model.training.samplesBySource,
     trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
+    actualVocabularySize:item.model.vocabularySize,
     calibrationScore:item.score,
     calibrationMacroByLanguage:item.languageMacro,
     calibrationMacroByVariant:item.variantMacro,

@@ -48,9 +48,8 @@ permissions:
   contents: read
 
 concurrency:
-  # One-time cancellation of the already-running external-corpus workflow.
-  group: comprension30-wikisource-neural-training-48811462995
-  cancel-in-progress: true
+  group: comprension30-wikisource-neural-training-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   acquire-admit-train:

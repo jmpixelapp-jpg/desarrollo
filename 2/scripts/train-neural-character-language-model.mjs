@@ -195,7 +195,7 @@ for (const item of motRows) {
       item.sourceArchiveSha256 !== motAssetSha256[item.sourceAsset] ||
       item.textSha256 !== sha256(item.text) ||
       typeof item.attribution !== "string" || !item.attribution.includes("CC BY 4.0")) {
-    throw new Error("Un artículo MOT no conserva licencia, procedencia HTTPS, hash o separación train-only.");
+    throw new Error("Un artículo MOT no conserva licencia, host oficial de procedencia, hash o separación train-only.");
   }
   const textHash = item.textSha256;
   if (heldOutTextHashes.has(textHash)) {

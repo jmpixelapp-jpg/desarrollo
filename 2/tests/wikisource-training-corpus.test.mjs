@@ -751,3 +751,22 @@ test("DATA-151 admite revisión regional asistida por IA y la marca sin certific
   assert.equal(result.assurance, "assistant-ai-locale-reviewed-not-human-native-speaker-certification");
   assert.equal(result.confidence, "high");
 });
+
+
+test("Wikisource transport retries AbortSignal timeout DOMExceptions", async () => {
+  let attempts = 0;
+  const response = { status: 200, body: null };
+  const result = await fetchWikisourceResponse(async () => {
+    attempts += 1;
+    if (attempts === 1) {
+      throw new TypeError("fetch failed", {
+        cause: new DOMException("The operation was aborted due to timeout", "TimeoutError")
+      });
+    }
+    return response;
+  }, "https://ja.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "HTML", {
+    maxAttempts: 2, retryDelayMs: 0
+  });
+  assert.equal(result, response);
+  assert.equal(attempts, 2);
+});

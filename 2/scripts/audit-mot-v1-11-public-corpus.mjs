@@ -262,6 +262,9 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
+    invalidJsonDocuments: 0,
+    nonArticleJsonDocuments: 0,
+    metadataReasonCounts: {},
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
@@ -289,10 +292,14 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
           data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path)));
         } catch {
           counts.invalidArticleDocuments += 1;
+          counts.invalidJsonDocuments += 1;
           continue;
         }
         const metadata = validateMotArticleMetadata(data, expectedSiteLanguageCode);
         if (!metadata.valid) {
+          counts.metadataReasonCounts[metadata.reason] =
+            (counts.metadataReasonCounts[metadata.reason] ?? 0) + 1;
+          if (metadata.reason === "not-an-article") counts.nonArticleJsonDocuments += 1;
           if (metadata.reason === "site-language-mismatch") counts.siteLanguageMismatches += 1;
           if (metadata.reason === "missing-source-url") counts.missingSourceUrls += 1;
           if (metadata.reason === "invalid-source-url") counts.invalidSourceUrls += 1;
@@ -319,7 +326,14 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
   invariant(counts.invalidArticleDocuments === 0 &&
     counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
     counts.invalidSourceUrls === 0,
-    "se detectaron JSON inválidos, idioma de sitio incorrecto o URL de procedencia no HTTPS.");
+    "se detectaron metadatos MOT no admitidos: " + JSON.stringify({
+      invalidJsonDocuments: counts.invalidJsonDocuments,
+      nonArticleJsonDocuments: counts.nonArticleJsonDocuments,
+      metadataReasonCounts: counts.metadataReasonCounts,
+      siteLanguageMismatches: counts.siteLanguageMismatches,
+      missingSourceUrls: counts.missingSourceUrls,
+      invalidSourceUrls: counts.invalidSourceUrls
+    }));
   return counts;
 }
 

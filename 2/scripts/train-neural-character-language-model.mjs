@@ -346,6 +346,18 @@ const subwordTrainingDocumentCapPerLanguage = 192;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
+const indicTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
+const indicSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
+const indicTokenizerDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
+  language, indicTokenizerDocuments.filter(item => item.language === language).length
+]));
+const indicSubwordTrainingDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
+  language, indicSubwordTrainingDocuments.filter(item => item.language === language).length
+]));
+if (Object.values(indicTokenizerDocumentsByLanguage).some(count => count <= 0) ||
+    Object.values(indicSubwordTrainingDocumentsByLanguage).some(count => count <= 0)) {
+  throw new Error("IndicCorpV2 no llegó al conjunto real del tokenizador y del entrenamiento subléxico en los cuatro idiomas.");
+}
 const subwordTrainingLanguages = new Set(subwordTrainingDocuments.map(item => item.language));
 const subwordTrainingVariants = new Set(subwordTrainingDocuments.map(item => item.variant));
 if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97) {
@@ -786,6 +798,10 @@ const report = {
   indicDuplicateTrainingTextsRejected: indicMetadata.duplicateTrainingTextsRejected,
   indicCalibrationOrTestOverlapRejected: indicMetadata.calibrationOrTestOverlapRejected,
   indicTrainingDocumentsByLanguage: indicMetadata.admittedDocumentsByLanguage,
+  indicTokenizerDocumentsSelected: indicTokenizerDocuments.length,
+  indicTokenizerDocumentsSelectedByLanguage: indicTokenizerDocumentsByLanguage,
+  indicSubwordTrainingDocumentsSelected: indicSubwordTrainingDocuments.length,
+  indicSubwordTrainingDocumentsSelectedByLanguage: indicSubwordTrainingDocumentsByLanguage,
   indicModelSamplesBySource: {
     subwordMlp: subwordModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] ?? 0,
     transformer: transformerModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] ?? 0

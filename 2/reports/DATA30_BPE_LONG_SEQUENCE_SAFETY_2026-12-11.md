@@ -15,7 +15,7 @@ La traza apunta a `sequence.splice(0, sequence.length, ...updated)` en `2/script
 
 ## Corrección
 
-- Reemplazar la secuencia por asignación indexada en el arreglo `sequences`, manteniendo el mismo orden y contenido de tokens sin expandir el documento como argumentos.
+- Compactar cada secuencia directamente en su arreglo mediante dos índices de lectura/escritura. Esto conserva el orden y el contenido, evita expandir el documento como argumentos y elimina el arreglo temporal completo de cada fusión.
 - Añadir una prueba de estrés con un documento de 300.000 caracteres y una operación BPE.
 - Registrar en el recibo de entrenamiento BPE el número de documentos seleccionados, los puntos de código acumulados y la longitud máxima de documento para el tokenizador.
 

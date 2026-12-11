@@ -299,7 +299,11 @@ test("allocates the global character-LM sample budget equally by base language b
     contextLength: 4, seed: 301211
   });
   assert.deepEqual(model.training.samplesByLanguage, { en: 100, es: 100 });
-  assert.equal(model.training.perLanguageSampleQuota, 100);
+  assert.equal(model.training.minimumPerLanguageSampleQuota, 50);
+  assert.equal(model.training.languageSampleAllocationPolicy,
+    "sqrt-capacity-with-half-language-share-minimum-v2");
+  assert.equal(model.training.variantSampleAllocationPolicy,
+    "sqrt-capacity-with-half-variant-share-minimum-v2");
 });
 
 test("reports UTF-8 bits per byte using the actual Unicode target-byte denominator", () => {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NarrativeNeuralSequenceTaskRouter, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NarrativeNeuralSequenceTaskRouter, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, selectNarrativeNeuralPrecisionConstrainedThreshold } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -783,6 +783,27 @@ test("uses Unicode property escapes in the deterministic fallback when Intl.Segm
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
 });
 
+
+test("precision-constrained calibration preserves a recall floor and prefers precision",()=>{
+  const rows=[
+    {probability:0.9,positive:true},
+    {probability:0.8,positive:false},
+    {probability:0.7,positive:true},
+    {probability:0.6,positive:false},
+    {probability:0.4,positive:false}
+  ];
+  const strict=selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:0.5,minimumPrecision:0.5
+  });
+  assert.equal(strict,0.9);
+  const relaxed=selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:0.8,minimumPrecision:0.99
+  });
+  assert.equal(relaxed,0.7);
+  assert.throws(()=>selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:1.2
+  }),/Restricciones/u);
+});
 
 test("restores DATA-77 original class priors when calibrating on enriched positive samples",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{

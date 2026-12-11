@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
+import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText } from "../scripts/multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModel,
@@ -47,8 +47,7 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   assert.ok(evaluation.targetUtf8Bytes > 0);
   assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
   const byteProbeText = "A🙂漢";
-  const byteProbeTokens = (await import("../scripts/multilingual-subword-tokenizer.mjs"))
-    .encodeMultilingualSubwordText(tokenizer, byteProbeText, { addSpecialTokens: false });
+  const byteProbeTokens = encodeMultilingualSubwordText(tokenizer, byteProbeText, { addSpecialTokens: false });
   const byteProbe = evaluateNeuralSubwordLanguageModel(tokenizer, model, [{
     text: byteProbeText, language: "zh", variant: "zh", split: "test", sourceId: "utf8-probe"
   }], {
@@ -107,8 +106,7 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   assert.ok(evaluation.targetUtf8Bytes > 0);
   assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
   const byteProbeText = "A🙂漢";
-  const byteProbeTokens = (await import("../scripts/multilingual-subword-tokenizer.mjs"))
-    .encodeMultilingualSubwordText(tokenizer, byteProbeText, { addSpecialTokens: false });
+  const byteProbeTokens = encodeMultilingualSubwordText(tokenizer, byteProbeText, { addSpecialTokens: false });
   const byteProbe = evaluateNeuralSubwordTransformer(tokenizer, model, [{
     text: byteProbeText, language: "zh", variant: "zh", split: "test", sourceId: "utf8-probe"
   }], {

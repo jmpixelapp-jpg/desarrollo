@@ -23,12 +23,12 @@ function isValidIndicTrainingText(language, text) {
   if (!spec || typeof text !== "string" || text !== text.normalize("NFC").trim()) return false;
   const points = Array.from(text);
   if (points.length < 80 || points.length > 12000) return false;
-  if (/[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}/u.test(text) ||
-      /(?:\\+\\d{1,3}[\\s().-]*)?(?:\\d[\\s().-]*){9,}/u.test(text)) return false;
+  if (/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u.test(text) ||
+      /(?:\+\d{1,3}[\s().-]*)?(?:\d[\s().-]*){9,}/u.test(text)) return false;
   let letters = 0;
   let scriptLetters = 0;
   for (const character of points) {
-    if (!/\\p{L}/u.test(character)) continue;
+    if (!/\p{L}/u.test(character)) continue;
     letters += 1;
     const point = character.codePointAt(0);
     if (spec.ranges.some(([start, end]) => point >= start && point <= end)) {

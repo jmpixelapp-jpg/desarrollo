@@ -1,3 +1,14 @@
+## 2026-12-11 — expansión de secuencias multicapítulo con metadatos revisados
+
+- El paquete anterior contenía 35 páginas/33 obras y solo dos secuencias multicapítulo; la señal histórica era insuficiente para entrenar memoria a escala.
+- Se amplió el manifiesto train-only a 41 páginas/33 obras, manteniendo 30 idiomas. Se añadieron Babička III/IV, Микола Джеря III/IV y Η Φόνισσα Κεφάλαιο Β/Γ.
+- Pins exactos: Babička 3133/284290 y 3134/284291; Микола Джеря 425555/793349 y 425844/793677; Η Φόνισσα 1570/164922 y 1571/164920.
+- Derechos revisados por capa: obras subyacentes PD en Brasil; seis transcripciones CC BY-SA 4.0. Totales del release: 40 CC BY-SA 4.0 y una CC BY-SA 3.0. Solo metadata/licencias/pins en el repositorio; texto se adquiere de forma privada en runner y se elimina.
+- Se actualizó el workflow externo: release 2026-12-11-multilingual-wikisource-41-pages-30-languages-33-works, 41 páginas y 33 obras en train-only.
+- La corrección de numerales griegos permite agrupar Α/Β/Γ en Η Φόνισσα. Las tres secuencias multicapítulo pasan a profundidades 4, 4 y 3.
+- CI, gate de adquisición, entrenamiento y evaluación de este release siguen pendientes; no se declara mejora neuronal.
+- Documento: docs/EXPANSION_SECUENCIAS_MULTICAPITULO_2026-12-11.md.
+
 ## 2026-12-11 — parser de secuencias: numerales griegos
 
 - Hallazgo: el manifiesto de 35 páginas incluye «Η Φόνισσα, Κεφάλαιο Α (1903)», pero deriveWorkSequence solo aceptaba numerales romanos latinos/dígitos para el marcador griego κεφάλαιο. Los capítulos Α/Β podían recibir workId distintos y perder continuidad.

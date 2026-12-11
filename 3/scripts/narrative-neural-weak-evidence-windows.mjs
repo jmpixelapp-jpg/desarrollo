@@ -34,8 +34,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     if (example.provenance?.origin !== "project-original" ||
         example.provenance?.split !== "train" ||
         example.label !== "signal-present" ||
-        typeof example.text !== "string" ||
-        example.text.length <= windowChars) continue;
+        typeof example.text !== "string") continue;
     const text = example.text;
     const taskWindowChars = windowCharsByTask[example.task] ?? windowChars;
     const taskStride = strideByTask[example.task] ?? stride;
@@ -45,6 +44,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
         !Number.isSafeInteger(taskMaxWindows) || taskMaxWindows < 1 || taskMaxWindows > 8) {
       throw new RangeError("Configuración de ventanas específica de tarea inválida: " + example.task);
     }
+    if (text.length <= taskWindowChars) continue;
     const maxStart = text.length - taskWindowChars;
     const starts = [];
     for (let start = 0; start <= maxStart; start += taskStride) starts.push(start);

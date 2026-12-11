@@ -153,8 +153,8 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 const candidateEpochs=[2,2,2];
 const candidateLossProfiles=[
   {name:"weighted-cross-entropy",focalGamma:0},
-  {name:"weighted-focal-gamma-1",focalGamma:1},
-  {name:"weighted-focal-gamma-2",focalGamma:2}
+  {name:"weighted-focal-gamma-0.5",focalGamma:0.5},
+  {name:"weighted-focal-gamma-1",focalGamma:1}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -201,6 +201,12 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
   return [task,{
     examples:item.examples,
     positiveSupport:positive.support,
+    positivePredicted:positive.predicted,
+    truePositive:positive.truePositive,
+    falsePositive:positive.predicted-positive.truePositive,
+    falseNegative:positive.support-positive.truePositive,
+    negativeSupport:item.examples-positive.support,
+    trueNegative:item.examples-positive.support-(positive.predicted-positive.truePositive),
     positivePrevalence:prevalence,
     positivePrecision:positive.precision,
     positiveRecall:positive.recall,

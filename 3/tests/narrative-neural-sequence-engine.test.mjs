@@ -473,6 +473,22 @@ test("trains BPTT with ordered prior narrative fragments and isolates each work"
   assert.equal(metrics.byTask.coherence.examples,2);
 });
 
+test("isolates same-offset continuity windows across narrative tasks",()=>{
+  const taskSeparated=train.map((row,index)=>({
+    ...row,
+    text:"Evidence window for "+row.task+" label "+row.label,
+    provenance:{...row.provenance,workId:"one-shared-narrative-work"},
+    continuity:{continuityId:"one-shared-narrative-work",sequenceIndex:0,sequenceOffset:index%2}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(taskSeparated,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:301213
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,1);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,2);
+});
+
 test("rejects continuity metadata that attempts to join a different source work",()=>{
   const malformed=train.map((row,index)=>index===0?{
     ...row,continuity:{continuityId:"different-story",sequenceIndex:0}

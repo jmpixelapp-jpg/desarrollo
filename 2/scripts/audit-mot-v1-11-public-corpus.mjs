@@ -89,6 +89,32 @@ export function validateSafeMotTarMember(name) {
     segment !== "." && segment !== ".." && !segment.includes(":"));
 }
 
+export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
+  if (!data || typeof data !== "object" || Array.isArray(data) ||
+      data.content_type !== "article") {
+    return { valid: false, reason: "not-an-article" };
+  }
+  if (data.site_language !== expectedSiteLanguageCode) {
+    return { valid: false, reason: "site-language-mismatch" };
+  }
+  if (typeof data.url !== "string" || !data.url.trim()) {
+    return { valid: false, reason: "missing-source-url" };
+  }
+  try {
+    const sourceUrl = new URL(data.url);
+    if (sourceUrl.protocol !== "https:" || sourceUrl.username || sourceUrl.password) {
+      return { valid: false, reason: "invalid-source-url" };
+    }
+    return {
+      valid: true,
+      sourceUrl: sourceUrl.href,
+      publishedDatePresent: typeof data.time_published === "string" && Boolean(data.time_published.trim())
+    };
+  } catch {
+    return { valid: false, reason: "invalid-source-url" };
+  }
+}
+
 export function validateMotTarListing(names, verboseLines) {
   invariant(Array.isArray(names) && names.length > 0 &&
     Array.isArray(verboseLines) && verboseLines.length === names.length,
@@ -260,36 +286,16 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
           counts.invalidArticleDocuments += 1;
           continue;
         }
-        if (data.content_type !== "article") {
-          counts.invalidArticleDocuments += 1;
-          continue;
-        }
-        if (data.site_language !== expectedSiteLanguageCode) {
-          counts.siteLanguageMismatches += 1;
-          counts.invalidArticleDocuments += 1;
-          continue;
-        }
-        let sourceUrlValid = false;
-        if (typeof data.url === "string" && data.url.trim()) {
-          try {
-            const sourceUrl = new URL(data.url);
-            sourceUrlValid = sourceUrl.protocol === "https:" &&
-              !sourceUrl.username && !sourceUrl.password;
-          } catch {
-            sourceUrlValid = false;
-          }
-        } else {
-          counts.missingSourceUrls += 1;
-        }
-        if (!sourceUrlValid) {
-          counts.invalidSourceUrls += 1;
+        const metadata = validateMotArticleMetadata(data, expectedSiteLanguageCode);
+        if (!metadata.valid) {
+          if (metadata.reason === "site-language-mismatch") counts.siteLanguageMismatches += 1;
+          if (metadata.reason === "missing-source-url") counts.missingSourceUrls += 1;
+          if (metadata.reason === "invalid-source-url") counts.invalidSourceUrls += 1;
           counts.invalidArticleDocuments += 1;
           continue;
         }
         counts.validHttpsSourceUrls += 1;
-        if (typeof data.time_published === "string" && data.time_published.trim()) {
-          counts.publishedDatesPresent += 1;
-        }
+        if (metadata.publishedDatePresent) counts.publishedDatesPresent += 1;
         const summary = summarizeMotParagraphs(data.paragraphs);
         if (!summary) {
           counts.shortOrEmptyArticles += 1;
@@ -427,7 +433,7 @@ async function executeMotV111({
   }
   const apiAssets = new Map(release.assets.map(asset => [asset.name, asset]));
   const basePrivate = resolve(process.env.DATA30_MOT_PRIVATE_ROOT ||
-    join(tmpdir(), "area2-wikisource-private", "mot-v1.11"));
+    join(process.env.RUNNER_TEMP || tmpdir(), "area2-wikisource-private", "mot-v1.11"));
   await mkdir(basePrivate, { recursive: true, mode: 0o700 });
   const privateRoot = await mkdtemp(join(basePrivate, "work-"));
   const selectedByLanguage = new Map();

@@ -1,3 +1,10 @@
+## 2026-12-11 — ablation de ventanas cortas rechazada
+
+- Baseline #2307 vs ablation #2314, mismos 457 train docs, 187 calibration, 1.296 test docs y 10.368 ejemplos de test.
+- Las ventanas cortas específicas añadieron 13 ventanas de memoria y 5 de causalidad, pero memoria siguió en F2=0. Causalidad subió de 0,0709 a 0,0939; acontecimientos bajó 0,2750→0,1891, temporalidad 0,3781→0,1367 y coherencia 0,2935→0,0714. Personajes y diálogo también tuvieron regresiones en precisión/recall aunque F2 varió ligeramente.
+- La hipótesis de que más ventanas positivas locales resolverían el desequilibrio no se confirma. Se revirtió el uso de ventanas específicas de tarea; se mantiene solo la infraestructura de sampler genérico.
+- Informe: docs/EXPERIMENTO_VENTANAS_MEMORIA_CAUSAL_2026-12-11.md. No se declara mejora neuronal.
+
 ## 2026-12-11 — conservación de historial por capítulo en entrenamiento recurrente
 
 - Diagnóstico: el entrenamiento construía el historial como un único string y el muestreador retenía solo los últimos tokens. En secuencias largas, los capítulos antiguos podían desaparecer de la ventana de entrenamiento aunque la inferencia sí conservara estado recurrente entre capítulos.

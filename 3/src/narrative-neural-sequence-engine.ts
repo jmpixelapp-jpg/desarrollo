@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -120,6 +120,8 @@ export interface NarrativeNeuralSequenceConfig {
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   readonly allowSyntheticTestData?: boolean;
+  /** Global per-example gradient norm cap across the output head and recurrent encoder. */
+  readonly gradientClipNorm?: number;
 }
 interface SequenceHead {
   readonly labels: string[];
@@ -135,6 +137,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly meanContinuityDepth: number;
   readonly examplesSeen: number;
   readonly epochs: number;
+  readonly gradientClipNorm: number;
   readonly finalTrainingLoss: number;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
@@ -451,6 +454,9 @@ export class NarrativeNeuralSequenceEngine {
     validateExternalExamples(examples);
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
+    const gradientClipNorm=config.gradientClipNorm ?? 5;
+    invariant(Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=100,
+      "gradientClipNorm debe estar entre 0 y 100.");
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
@@ -567,14 +573,9 @@ export class NarrativeNeuralSequenceEngine {
             hiddenDelta[h]=hiddenDelta[h]!+outputDelta[o]!*head.weights[o]![h]!;
           }
         }
-        // Apply the output-layer update only after the complete hidden gradient
-        // has been computed from one consistent parameter snapshot.
-        for(let o=0;o<head.labels.length;o+=1){
-          for(let h=0;h<hiddenSize;h+=1){
-            head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!;
-          }
-          head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!;
-        }
+        // Keep every gradient from the same forward-pass parameter snapshot.
+        const gradHeadWeights=outputDelta.map(delta=>finalState.map(value=>delta*value));
+        const gradHeadBias=[...outputDelta];
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
         const gradBias=new Array<number>(hiddenSize).fill(0);
@@ -590,10 +591,25 @@ export class NarrativeNeuralSequenceEngine {
           for(let j=0;j<hiddenSize;j+=1) for(let h=0;h<hiddenSize;h+=1) priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
           for(let j=0;j<hiddenSize;j+=1) hiddenDelta[j]=priorDelta[j]!;
         }
+        // Clip the joint per-example gradient, not each matrix independently.
+        // This bounds exploding BPTT updates while preserving gradient direction.
+        let squaredNorm=0;
+        for(const matrix of [gradHeadWeights,gradInput,gradRecurrent]) {
+          for(const row of matrix) for(const value of row) squaredNorm+=value*value;
+        }
+        for(const vector of [gradHeadBias,gradBias]) for(const value of vector) squaredNorm+=value*value;
+        const norm=Math.sqrt(squaredNorm);
+        const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;
+        for(let o=0;o<head.labels.length;o+=1){
+          for(let h=0;h<hiddenSize;h+=1){
+            head.weights[o]![h]=head.weights[o]![h]!-learningRate*gradHeadWeights[o]![h]!*scale;
+          }
+          head.bias[o]=head.bias[o]!-learningRate*gradHeadBias[o]!*scale;
+        }
         for(let h=0;h<hiddenSize;h+=1){
-          recurrentBias[h]=recurrentBias[h]!-learningRate*gradBias[h]!;
-          for(let i=0;i<tokenSize;i+=1) inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradInput[h]![i]!;
-          for(let j=0;j<hiddenSize;j+=1) recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradRecurrent[h]![j]!;
+          recurrentBias[h]=recurrentBias[h]!-learningRate*gradBias[h]!*scale;
+          for(let i=0;i<tokenSize;i+=1) inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradInput[h]![i]!*scale;
+          for(let j=0;j<hiddenSize;j+=1) recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradRecurrent[h]![j]!*scale;
         }
       }
       finalLoss=loss/examples.length;
@@ -616,7 +632,7 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
+      examplesSeen:examples.length,epochs,gradientClipNorm,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
@@ -632,6 +648,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "El gradiente conjunto por ejemplo (cabeza y encoder recurrente) aplica clipping L2 global para limitar explosiones durante BPTT.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

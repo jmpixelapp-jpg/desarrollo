@@ -49,6 +49,7 @@ test("runs the actual engine against two independent human annotations and repor
   assert.equal(report.submittedRecords, 1);
   assert.equal(report.acceptedRecords, 1);
   assert.equal(report.engineMetrics.examples, 1);
+  assert.ok(report.limitations.some(item => item.includes("solo evalúan presencia/ausencia")));
   assert.equal(report.agreementByTask.event.observedAgreement, 1);
   assert.equal(report.agreementByTask.event.cohenKappa, null);
   assert.equal(report.localeCoverage.targetLanguageVariantCount, 97);

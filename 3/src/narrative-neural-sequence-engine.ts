@@ -385,11 +385,20 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly meanDepth: number;
 } {
   type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
+  // Continuity is task-specific: weak-evidence windows for different heads can
+  // legitimately cover different text at the same source offset. Sharing one
+  // offset namespace across heads incorrectly treats those windows as a source
+  // corruption. Keep task contexts isolated while preserving work-level counts.
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
+  const workIds = new Set<string>();
+  const groupKey = (example: NarrativeNeuralExample): string =>
+    example.continuity!.continuityId + "\\u0000" + example.task;
   for (const example of examples) {
     if (!example.continuity) continue;
-    let chapters = groups.get(example.continuity.continuityId);
-    if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
+    workIds.add(example.continuity.continuityId);
+    const key = groupKey(example);
+    let chapters = groups.get(key);
+    if (!chapters) { chapters = new Map(); groups.set(key, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
     const chunkKey = example.continuity.sequenceOffset === undefined
@@ -419,7 +428,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       priorTextsById.set(example.id, "");
       continue;
     }
-    const chapters = groups.get(example.continuity.continuityId)!;
+    const chapters = groups.get(groupKey(example))!;
     const priorChapters = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
@@ -438,7 +447,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   return Object.freeze({
     textsById,
     priorTextsById,
-    groups: groups.size,
+    groups: workIds.size,
     examples: examples.filter(example => example.continuity !== undefined).length,
     maximumDepth,
     meanDepth: depthCount ? depthSum / depthCount : 0

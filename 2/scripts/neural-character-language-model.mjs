@@ -95,7 +95,7 @@ function interleaveSampleQueues(queues, limit = Number.POSITIVE_INFINITY) {
 // Retained reference sampler from model v0.2. It is trained only as a control
 // candidate so that hierarchical balancing is compared at the same total
 // sample budget; it is never silently substituted for the balanced sampler.
-function makeLegacyLocaleSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit) {
+function makeLegacyLocaleSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit, localeQuotaBudget = limit) {
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
   const buckets = new Map();
   let documentSequence = 0;
@@ -144,7 +144,7 @@ function makeLegacyLocaleSamples(documents, vocabulary, limit, perDocumentLimit,
     localeSamples.set(locale, interleaved);
   }
   const locales = [...localeSamples.keys()].sort();
-  const localeQuota = Math.min(perLocaleSampleLimit, Math.max(1, Math.ceil(limit / Math.max(1, locales.length))));
+  const localeQuota = Math.min(perLocaleSampleLimit, Math.max(1, Math.ceil(localeQuotaBudget / Math.max(1, locales.length))));
   const selected = [];
   for (let cursor = 0; selected.length < limit; cursor += 1) {
     let added = false;
@@ -356,7 +356,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? options.maxSamples ?? 12000,
     seed: options.seed ?? 30120826,
     contextLength: options.contextLength ?? 8,
-    samplingStrategy: options.samplingStrategy ?? "hierarchical-language-v3"
+    samplingStrategy: options.samplingStrategy ?? "hierarchical-language-v3",
+    legacyLocaleQuotaBudget: options.legacyLocaleQuotaBudget ?? options.maxSamples ?? 12000
   };
   assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 4096, "maxVocabulary fuera de rango.");
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 64, "embeddingSize fuera de rango.");
@@ -368,10 +369,14 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
   assert(["hierarchical-language-v3", "legacy-locale-v2"].includes(config.samplingStrategy),
     "samplingStrategy desconocida.");
+  assert(Number.isSafeInteger(config.legacyLocaleQuotaBudget) && config.legacyLocaleQuotaBudget >= 100 &&
+    config.legacyLocaleQuotaBudget <= 100000, "legacyLocaleQuotaBudget fuera de rango.");
   const vocabulary = buildVocabulary(trainingDocuments, config.maxVocabulary);
-  const sampler = config.samplingStrategy === "legacy-locale-v2" ? makeLegacyLocaleSamples : makeSamples;
-  const samples = sampler(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit,
-    config.contextLength, config.perLocaleSampleLimit);
+  const samples = config.samplingStrategy === "legacy-locale-v2"
+    ? makeLegacyLocaleSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit,
+        config.contextLength, config.perLocaleSampleLimit, config.legacyLocaleQuotaBudget)
+    : makeSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit,
+        config.contextLength, config.perLocaleSampleLimit);
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");
   const random = makeRandom(config.seed);
   const model = {

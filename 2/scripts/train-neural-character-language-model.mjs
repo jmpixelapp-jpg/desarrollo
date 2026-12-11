@@ -9,7 +9,10 @@ import {
 } from "../../3/dist/index.js";
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
-import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import {
+  summarizeTrainingSourceCoverage,
+  summarizeTrainingSampleSourceCoverage
+} from "./training-source-coverage.mjs";
 import { prepareMotV111TrainingCorpus } from "./audit-mot-v1-11-public-corpus.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
@@ -280,6 +283,9 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
   learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 12,
   perLocaleSampleLimit: 512, seed: 30121026
 });
+const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
+  subwordTrainingDocuments, subwordModel.training
+);
 // External BPE training must consume a materially larger sample set and both licensed sources.
 if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
   const sourceSamples = subwordModel.training.samplesBySource;
@@ -346,6 +352,9 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 12,
   perLocaleSampleLimit: 512, seed: 30121026
 });
+const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
+  subwordTrainingDocuments, transformerModel.training
+);
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
@@ -401,6 +410,7 @@ const transformerTrainingEvidence = {
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
+  trainingSourceLanguageCoverage: transformerTrainingSourceCoverage,
   trainingLanguages: transformerModel.training.languages.length,
   trainingVariants: transformerModel.training.variants.length,
   config: transformerModel.config,
@@ -424,6 +434,7 @@ const subwordTrainingEvidence = {
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
+  trainingSourceLanguageCoverage: subwordTrainingSourceCoverage,
   trainingLanguages: subwordModel.training.languages.length,
   trainingVariants: subwordModel.training.variants.length,
   config: subwordModel.config,

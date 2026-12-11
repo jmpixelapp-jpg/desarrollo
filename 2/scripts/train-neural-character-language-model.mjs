@@ -195,6 +195,9 @@ const existingTrainingTextHashes = new Set(
 const heldOutTextHashes = new Set(
   [...calibrationDocuments, ...heldOut].map(item => sha256(item.text))
 );
+const motAssetSha256 = Object.fromEntries(
+  motReport.assets.map(item => [item.asset, item.archiveSha256])
+);
 const motDocuments = [];
 const motSeenHashes = new Set();
 let motDuplicateTrainingTextsRejected = 0;
@@ -208,8 +211,9 @@ for (const item of motRows) {
       item.variant !== item.language ||
       !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
       typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
-      !motMetadata.assetSha256[item.sourceAsset] ||
-      item.sourceArchiveSha256 !== motMetadata.assetSha256[item.sourceAsset] ||
+      typeof item.sourceAsset !== "string" ||
+      !motAssetSha256[item.sourceAsset] ||
+      item.sourceArchiveSha256 !== motAssetSha256[item.sourceAsset] ||
       item.textSha256 !== sha256(item.text) ||
       typeof item.attribution !== "string" || !item.attribution.includes("CC BY 4.0")) {
     throw new Error("Un artículo MOT no conserva licencia, procedencia HTTPS, hash o separación train-only.");
@@ -242,7 +246,7 @@ const motMetadata = {
   validArticleDocuments: motReport.totals.validArticleDocuments,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
-  assetSha256: Object.fromEntries(motReport.assets.map(item => [item.asset, item.archiveSha256])),
+  assetSha256: motAssetSha256,
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };

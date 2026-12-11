@@ -173,6 +173,24 @@ test("keeps validation calibration separate from training and final test",()=>{
   assert.equal(model.evaluate(calibration,"calibration").examples,16);
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(calibration,{allowSyntheticTestData:true}),/Partición incorrecta/u);
 });
+test("adds language and variant conditioning only once across recurrent chapters",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5202});
+  const first="Mara encontró la carta junto al río.";
+  const second="Al día siguiente recordó la promesa y volvió al pueblo.";
+  const sequential=model.advanceMemory(second,"es","es-ES",model.advanceMemory(first,"es","es-ES"));
+  const combined=model.advanceMemory(first+" "+second,"es","es-ES");
+  sequential.hiddenState.forEach((value,index)=>assert.ok(Math.abs(value-combined.hiddenState[index]!)<1e-12));
+  assert.equal(sequential.chaptersSeen,2);
+});
+
+test("adds language conditioning when memory starts from an explicit zero state",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5203});
+  const text="Mara recordó la carta y regresó a casa.";
+  const implicit=model.advanceMemory(text,"es","es-ES");
+  const explicit=model.advanceMemory(text,"es","es-ES",model.createInitialMemoryState("es","es-ES"));
+  explicit.hiddenState.forEach((value,index)=>assert.ok(Math.abs(value-implicit.hiddenState[index]!)<1e-12));
+});
+
 test("processes full narrative text in ordered recurrent chunks rather than truncating at one window",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:52});
   const text=Array.from({length:80},(_,i)=>"Mara recordó la promesa y regresó al pueblo número "+i+".").join(" ");

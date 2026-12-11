@@ -756,6 +756,14 @@ function assertIndicCorpTrainingSamples(training, modelName) {
   return { samples: samplesBySource[sourceId], byLanguage: samplesByLanguage };
 }
 
+// Weight only the two approved sources with large admitted pools that are
+// currently underrepresented by equal per-source interleaving. These weights
+// reallocate fixed locale quotas; they never add optimizer steps or duplicate data.
+const SOURCE_SAMPLE_WEIGHTS = Object.freeze({
+  ...(indicDocuments.length > 0 ? { "ai4bharat-indiccorp-v2-5k": 4 } : {}),
+  ...(tatoebaDocuments.length > 0 ? { "tatoeba-cc0": 4 } : {})
+});
+
 const trainingDocuments = [
   ...ownedTraining, ...supplementTrainingDocuments,
   ...tatoebaDocuments, ...externalDocuments, ...wikisourceDocuments, ...motDocuments, ...indicDocuments
@@ -765,9 +773,10 @@ const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactD
 
 // Train the tokenizer only on training partitions and cap every exact locale equally.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
-  // Reuse the full per-language budget already admitted for BPE training.
-  // This improves script/variant representation without letting large languages dominate.
-  maxPerLanguage: 192
+  // Keep the per-language cap fixed while reserving more tokenizer examples
+  // from the approved low-resource IndicCorpV2 and fresh Tatoeba pools.
+  maxPerLanguage: 192,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
 const tokenizerInputDiagnostics = tokenizerTrainingDocuments.reduce((summary, document) => {
   let codePoints = 0;
@@ -779,11 +788,17 @@ const tokenizerInputDiagnostics = tokenizerTrainingDocuments.reduce((summary, do
   summary.maxDocumentCodePoints = Math.max(summary.maxDocumentCodePoints, codePoints);
   return summary;
 }, { documents: 0, totalCodePoints: 0, maxDocumentCodePoints: 0 });
+const tokenizerTrainingDocumentsBySource = Object.fromEntries([...tokenizerTrainingDocuments.reduce((counts, item) => {
+  const source = item.sourceId ?? "unspecified";
+  counts.set(source, (counts.get(source) ?? 0) + 1);
+  return counts;
+}, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
   // Keep merge capacity fixed so the added budget primarily buys character IDs,
   // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
-  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
+  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
 function evaluateTokenizerGroups(tokenizer, documents, keyFor) {
   const groups = new Map();
@@ -815,8 +830,14 @@ const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, held
 
 const subwordTrainingDocumentCapPerLanguage = 512;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
-  maxPerLanguage: subwordTrainingDocumentCapPerLanguage
+  maxPerLanguage: subwordTrainingDocumentCapPerLanguage,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
+const subwordTrainingDocumentsBySource = Object.fromEntries([...subwordTrainingDocuments.reduce((counts, item) => {
+  const source = item.sourceId ?? "unspecified";
+  counts.set(source, (counts.get(source) ?? 0) + 1);
+  return counts;
+}, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
 const wikisourceTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === WIKISOURCE_DATASET_ID);
 const wikisourceSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === WIKISOURCE_DATASET_ID);
 const wikisourceTokenizerDocumentsByLanguage = Object.fromEntries(expectedLanguages.map(language => [
@@ -851,7 +872,8 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 96000, perDocumentLimit: 96,
-  perLocaleSampleLimit: 3200, perLanguageSampleLimit: 3200, seed: 30121026
+  perLocaleSampleLimit: 3200, perLanguageSampleLimit: 3200,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30121026
 });
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
@@ -930,7 +952,8 @@ function subwordMacro(groups) {
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 96000, perDocumentLimit: 96,
-  perLocaleSampleLimit: 3200, perLanguageSampleLimit: 3200, seed: 30121026
+  perLocaleSampleLimit: 3200, perLanguageSampleLimit: 3200,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30121026
 });
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
@@ -1017,6 +1040,9 @@ const transformerTrainingEvidence = {
   commonLanguageSampleQuota: transformerModel.training.commonLanguageSampleQuota,
   globalLanguageSampleBudget: transformerModel.training.globalLanguageSampleBudget,
   perLocaleSampleQuotasByLanguage: transformerModel.training.perLocaleSampleQuotasByLanguage,
+  sourceSampleWeights: transformerModel.training.sourceSampleWeights,
+  samplingStrategy: transformerModel.training.samplingStrategy,
+  trainingDocumentsBySource: subwordTrainingDocumentsBySource,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
@@ -1048,6 +1074,9 @@ const subwordTrainingEvidence = {
   commonLanguageSampleQuota: subwordModel.training.commonLanguageSampleQuota,
   globalLanguageSampleBudget: subwordModel.training.globalLanguageSampleBudget,
   perLocaleSampleQuotasByLanguage: subwordModel.training.perLocaleSampleQuotasByLanguage,
+  sourceSampleWeights: subwordModel.training.sourceSampleWeights,
+  samplingStrategy: subwordModel.training.samplingStrategy,
+  trainingDocumentsBySource: subwordTrainingDocumentsBySource,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
@@ -1179,13 +1208,22 @@ const candidateConfigs = [
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
   {
-    // The 96k budget is the routine challenger, including DATA-77-only runs:
-    // the measured corpus supplied 94,175 real samples and improved held-out bits/byte.
+    // The 96k unweighted challenger separates budget effects from source-allocation effects.
     candidateId: "expanded-external-feed-v0.5",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
   }
 ];
+if (tatoebaDocuments.length > 0 || indicDocuments.length > 0) {
+  candidateConfigs.push({
+    // Controlled 96k challenger: four passes over only admitted CC0 sources
+    // that are under-sampled. Global, language and locale budgets stay fixed.
+    candidateId: "expanded-external-feed-weighted-v0.6",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024,
+    sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30120826
+  });
+}
 // Keep the equal-base-language sampler available as an explicit research ablation.
 // On the current corpus it failed the exact-variant robustness gate (47/97 regressions),
 // so it must not displace the measured robust candidate in every routine training run.
@@ -1242,12 +1280,28 @@ for (const config of candidateConfigs) {
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "expanded-sample-budget-v0.3");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
+const sampleMap = value => JSON.stringify(Object.fromEntries(
+  Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
+));
+const unweightedFeedCandidate = candidateResults.find(item =>
+  item.candidateId === "expanded-external-feed-v0.5");
+const weightedFeedCandidate = candidateResults.find(item =>
+  item.candidateId === "expanded-external-feed-weighted-v0.6");
+if (weightedFeedCandidate) {
+  const sameFixedBudget = Boolean(unweightedFeedCandidate) &&
+    weightedFeedCandidate.model.training.samples === unweightedFeedCandidate.model.training.samples &&
+    sampleMap(weightedFeedCandidate.model.training.samplesByLanguage) ===
+      sampleMap(unweightedFeedCandidate.model.training.samplesByLanguage) &&
+    sampleMap(weightedFeedCandidate.model.training.samplesByLocale) ===
+      sampleMap(unweightedFeedCandidate.model.training.samplesByLocale);
+  weightedFeedCandidate.pairedBudgetVerified = sameFixedBudget;
+  if (!sameFixedBudget) {
+    throw new Error("La ablación de pesos de fuente debe mantener exactamente las actualizaciones globales, por idioma y por locale.");
+  }
+}
 const capacityCandidate = candidateResults.find(item =>
   item.candidateId === "expanded-external-feed-capacity-v0.7");
 if (capacityCandidate) {
-  const sampleMap = value => JSON.stringify(Object.fromEntries(
-    Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
-  ));
   const standardCandidate = candidateResults.find(item =>
     item.candidateId === "expanded-external-feed-v0.5");
   const pairedDistributionVerified = Boolean(standardCandidate) &&
@@ -1484,6 +1538,7 @@ const trainOnlyExternalSources = [...new Set(
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,
@@ -1592,6 +1647,9 @@ const report = {
     format: subwordTokenizer.format,
     version: subwordTokenizer.version,
     tokenizerBudgetPolicy: subwordTokenizer.training.balancingStrategy,
+    sourceDocumentWeights: subwordTokenizer.training.sourceDocumentWeights,
+    documentsBySource: tokenizerTrainingDocumentsBySource,
+    subwordTrainingDocumentsBySource,
     mergeApplication: subwordTokenizer.training.mergeApplication,
     characterAllocationByScript: subwordTokenizer.training.characterAllocationByScript,
     characterAllocationShares: subwordTokenizer.training.characterAllocationShares,

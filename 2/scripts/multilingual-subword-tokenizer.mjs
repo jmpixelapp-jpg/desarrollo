@@ -1,3 +1,5 @@
+import { interleaveWeightedSourceBuckets, normalizeSourceSampleWeights } from "./weighted-source-sampling.mjs";
+
 const BOS = "<BOS>";
 const UNK = "<UNK>";
 const EOS = "<EOS>";
@@ -16,6 +18,7 @@ function invariant(condition, message) { if (!condition) throw new TypeError(mes
 export function selectBalancedTokenizerDocuments(documents, options = {}) {
   invariant(Array.isArray(documents), "Se requiere una lista de documentos.");
   const maxPerLanguage = options.maxPerLanguage ?? 48;
+  const sourceDocumentWeights = normalizeSourceSampleWeights(options.sourceDocumentWeights);
   invariant(Number.isSafeInteger(maxPerLanguage) && maxPerLanguage > 0 && maxPerLanguage <= 4096,
     "maxPerLanguage debe estar entre 1 y 4096.");
   const byLanguage = new Map();
@@ -39,17 +42,7 @@ export function selectBalancedTokenizerDocuments(documents, options = {}) {
           if (!bySource.has(source)) bySource.set(source, []);
           bySource.get(source).push(row);
         }
-        const sourceIds = [...bySource.keys()].sort();
-        const interleaved = [];
-        for (let cursor = 0; ; cursor += 1) {
-          let added = false;
-          for (const sourceId of sourceIds) {
-            const row = bySource.get(sourceId)[cursor];
-            if (row) { interleaved.push(row); added = true; }
-          }
-          if (!added) break;
-        }
-        return interleaved;
+        return interleaveWeightedSourceBuckets(bySource, sourceDocumentWeights);
       });
     const cursors = variants.map(() => 0);
     let remaining = Math.min(maxPerLanguage, variants.reduce((sum, rows) => sum + rows.length, 0));
@@ -243,6 +236,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       mergeOperations: merges.length,
       maxVocabulary,
       mergeCapacity,
+      sourceDocumentWeights: normalizeSourceSampleWeights(options.sourceDocumentWeights),
       mergeApplication: "in-place-two-pointer-compaction-v1",
       balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3",
       characterAllocationByScript: selectedByScript,

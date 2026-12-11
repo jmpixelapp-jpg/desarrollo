@@ -204,3 +204,24 @@ test("DATA-30 BPE merge application handles a long single-document sequence with
   assert.equal(tokenizer.training.mergeApplication, "in-place-two-pointer-compaction-v1");
   assert.ok(tokenizer.vocabulary.includes(tokenizer.merges[0].token));
 });
+
+test("weighted tokenizer document selection reallocates a fixed base-language budget", () => {
+  const documents = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "Project original English tokenizer document " + index,
+      language: "en", variant: "en", sourceId: "project-original"
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "Tatoeba CC0 English tokenizer document " + index,
+      language: "en", variant: "en", sourceId: "tatoeba-cc0"
+    }))
+  ];
+  const selected = selectBalancedTokenizerDocuments(documents, {
+    maxPerLanguage: 20,
+    sourceDocumentWeights: { "tatoeba-cc0": 4 }
+  });
+  assert.equal(selected.length, 20);
+  assert.equal(selected.filter(item => item.sourceId === "tatoeba-cc0").length, 16);
+  assert.equal(selected.filter(item => item.sourceId === "project-original").length, 4);
+  assert.equal(new Set(selected).size, 20);
+});

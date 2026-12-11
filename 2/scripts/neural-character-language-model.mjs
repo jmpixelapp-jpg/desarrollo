@@ -1,3 +1,5 @@
+import { interleaveWeightedSourceBuckets, normalizeSourceSampleWeights } from "./weighted-source-sampling.mjs";
+
 const BOS = 0;
 const UNK = 1;
 const EOS = 2;
@@ -78,11 +80,16 @@ function buildVocabulary(documents, maximum) {
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
 function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit, options = {}) {
-  const strategy = options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2";
+  const sourceSampleWeights = normalizeSourceSampleWeights(options.sourceSampleWeights);
+  const hasWeightedSources = Object.values(sourceSampleWeights).some(weight => weight > 1);
+  const strategy = options.samplingStrategy ?? (hasWeightedSources
+    ? "round-robin-by-exact-locale-and-source-weighted-v3"
+    : "round-robin-by-exact-locale-and-source-v2");
   const perLanguageSampleLimit = options.perLanguageSampleLimit ?? limit;
   assert([
     "round-robin-by-exact-locale-and-source-v2",
-    "round-robin-by-base-language-exact-locale-and-source-v3"
+    "round-robin-by-base-language-exact-locale-and-source-v3",
+    "round-robin-by-exact-locale-and-source-weighted-v3"
   ].includes(strategy), "samplingStrategy no admitida.");
   assert(Number.isSafeInteger(perLanguageSampleLimit) && perLanguageSampleLimit >= 1 &&
     perLanguageSampleLimit <= 100000, "perLanguageSampleLimit fuera de rango.");
@@ -112,22 +119,10 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
   }
 
-  // Interleave sources inside each exact locale before applying any quota.
+  // Reallocate the fixed locale quota by source weight without cloning samples.
   const localeSamples = new Map();
   for (const [locale, sourceBuckets] of buckets) {
-    const sources = [...sourceBuckets.keys()].sort();
-    const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
-      let added = false;
-      for (const sourceId of sources) {
-        const sample = sourceBuckets.get(sourceId)[cursor];
-        if (!sample) continue;
-        interleaved.push(sample);
-        added = true;
-      }
-      if (!added) break;
-    }
-    localeSamples.set(locale, interleaved);
+    localeSamples.set(locale, interleaveWeightedSourceBuckets(sourceBuckets, sourceSampleWeights));
   }
 
   if (strategy === "round-robin-by-base-language-exact-locale-and-source-v3") {
@@ -188,7 +183,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         commonLanguageSampleQuota,
         availableSamplesByLanguage,
         perLocaleSampleQuotasByLanguage,
-        configuredPerLocaleSampleLimit: perLocaleSampleLimit
+        configuredPerLocaleSampleLimit: perLocaleSampleLimit,
+        sourceSampleWeights
       }
     };
   }
@@ -213,10 +209,13 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   return {
     samples: selected,
     diagnostics: {
-      samplingStrategy: "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
+      samplingStrategy: hasWeightedSources
+        ? "deterministic-round-robin-by-locale-and-source-weighted-with-per-locale-ceiling-v3"
+        : "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
       baseLanguages: new Set(locales.map(locale => locale.slice(0, locale.indexOf("/")))).size,
       globalLocaleBudget,
-      localeQuota
+      localeQuota,
+      sourceSampleWeights
     }
   };
 }
@@ -244,7 +243,8 @@ export function makeNeuralCharacterSamples(documents, vocabulary, options = {}) 
   ]) assert(Number.isSafeInteger(value) && value >= minimum && value <= maximum, name + " fuera de rango.");
   return makeSamples(documents, vocabulary, maxSamples, perDocumentLimit, contextLength, perLocaleSampleLimit, {
     samplingStrategy: options.samplingStrategy,
-    perLanguageSampleLimit: options.perLanguageSampleLimit
+    perLanguageSampleLimit: options.perLanguageSampleLimit,
+    sourceSampleWeights: options.sourceSampleWeights
   }).samples;
 }
 
@@ -353,6 +353,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? options.maxSamples ?? 12000,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 12000,
     samplingStrategy: options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2",
+    sourceSampleWeights: normalizeSourceSampleWeights(options.sourceSampleWeights),
     seed: options.seed ?? 30120826,
     contextLength: options.contextLength ?? 8
   };
@@ -368,7 +369,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   const sampleSelection = makeSamples(trainingDocuments, vocabulary, config.maxSamples,
     config.perDocumentLimit, config.contextLength, config.perLocaleSampleLimit, {
       samplingStrategy: config.samplingStrategy,
-      perLanguageSampleLimit: config.perLanguageSampleLimit
+      perLanguageSampleLimit: config.perLanguageSampleLimit,
+      sourceSampleWeights: config.sourceSampleWeights
     });
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");

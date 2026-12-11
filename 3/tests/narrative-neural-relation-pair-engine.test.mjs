@@ -233,7 +233,28 @@ test("abstains when a locale was trained for another task but not this task",()=
   const supported=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es-MX");
   assert.equal(supported.abstained,false);
 });
-test("restricts locale predictions to observed classes and abstains on single-class locales",()=>{\n  const base=trainingRows().filter(row=>row.task==="causal").map(row=>({...row,variant:"es"}));\n  const mx=base.filter(row=>row.relationLabel==="prevent").map(row=>({...row,\n    id:"mx-"+row.id,relationLabel:"enables",variant:"es-MX",\n    provenance:{...row.provenance,workId:"mx-"+row.provenance.workId}\n  }));\n  const ar=[{...base[0],id:"ar-single",variant:"es-AR",\n    provenance:{...base[0].provenance,workId:"ar-single-work"}}];\n  const engine=NarrativeNeuralRelationPairEngine.train([...base,\n    ...base.filter(row=>row.relationLabel==="prevent").map(row=>({...row,\n      id:"mx-source-"+row.id,variant:"es-MX",\n      provenance:{...row.provenance,workId:"mx-source-"+row.provenance.workId}\n    })),...mx,...ar],{featureSize:24,hiddenSize:16,epochs:2,seed:7416});\n  const es=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");\n  assert.deepEqual(es.alternatives.map(item=>item.label).sort(),["cause-before","prevent"]);\n  const mxPrediction=engine.predict("causal","La compuerta bloqueó el caudal.","El pueblo permaneció seco.","es","es-MX");\n  assert.deepEqual(mxPrediction.alternatives.map(item=>item.label).sort(),["enables","prevent"]);\n  const singleClass=engine.predict("causal","La lluvia empezó.","El camino se mojó.","es","es-AR");\n  assert.equal(singleClass.abstained,true);\n  assert.equal(singleClass.relationPresent,null);\n});\ntest("rejects checkpoints with inconsistent per-task locale coverage",()=>{
+test("restricts locale predictions to observed classes and abstains on single-class locales",()=>{
+  const base=trainingRows().filter(row=>row.task==="causal").map(row=>({...row,variant:"es"}));
+  const mx=base.filter(row=>row.relationLabel==="prevent").map(row=>({...row,
+    id:"mx-"+row.id,relationLabel:"enables",variant:"es-MX",
+    provenance:{...row.provenance,workId:"mx-"+row.provenance.workId}
+  }));
+  const ar=[{...base[0],id:"ar-single",variant:"es-AR",
+    provenance:{...base[0].provenance,workId:"ar-single-work"}}];
+  const engine=NarrativeNeuralRelationPairEngine.train([...base,
+    ...base.filter(row=>row.relationLabel==="prevent").map(row=>({...row,
+      id:"mx-source-"+row.id,variant:"es-MX",
+      provenance:{...row.provenance,workId:"mx-source-"+row.provenance.workId}
+    })),...mx,...ar],{featureSize:24,hiddenSize:16,epochs:2,seed:7416});
+  const es=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
+  assert.deepEqual(es.alternatives.map(item=>item.label).sort(),["cause-before","prevent"]);
+  const mxPrediction=engine.predict("causal","La compuerta bloqueó el caudal.","El pueblo permaneció seco.","es","es-MX");
+  assert.deepEqual(mxPrediction.alternatives.map(item=>item.label).sort(),["enables","prevent"]);
+  const singleClass=engine.predict("causal","La lluvia empezó.","El camino se mojó.","es","es-AR");
+  assert.equal(singleClass.abstained,true);
+  assert.equal(singleClass.relationPresent,null);
+});
+test("rejects checkpoints with inconsistent per-task locale coverage",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{epochs:1,seed:7415});
   const malformed=engine.exportArtifact();
   malformed.taskLanguageVariants.temporal=["fr/fr-FR"];

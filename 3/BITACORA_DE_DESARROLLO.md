@@ -1,3 +1,12 @@
+## 2026-12-11 — expansión de profundidad narrativa multicapítulo
+
+- Se amplió el release train-only de 35 a 41 páginas, manteniendo 33 obras y 30 idiomas.
+- Se incorporaron seis capítulos adicionales de tres obras ya revisadas: Babička III/IV, Микола Джеря III/IV y Η Φόνισσα Β/Γ. Los pageId/revisionId se fijaron en el manifiesto y se verificaron las capas de transcripción CC BY-SA 4.0.
+- Se actualizó el workflow para exigir 41 páginas, 33 obras, 40 licencias CC BY-SA 4.0 y una CC BY-SA 3.0, y para validar 41 asignaciones train-only.
+- El parser de numerales griegos ya puede agrupar Α/Β/Γ como una sola secuencia.
+- No se descargó ni guardó texto externo en el repositorio. El texto se obtiene de forma privada durante el workflow y se elimina al finalizar.
+- El paquete pasa de dos secuencias multicapítulo a tres, con profundidades 4/4/3. Es una mejora de señal de entrenamiento, no evidencia de aprendizaje hasta completar el run y evaluar en test independiente.
+
 ## 2026-12-11 — COMPRENSIÓN-30: numerales griegos en identidad de capítulo
 
 - Se identificó que el parser de secuencias no interpretaba Κεφάλαιο Α porque la expresión numérica solo aceptaba dígitos o romanos latinos. Esto podía impedir agrupar capítulos de una misma obra.

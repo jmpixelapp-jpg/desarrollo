@@ -551,6 +551,15 @@ test("preserves recent prior-chapter evidence when the current narrative span ex
   assert.ok(sampled.slice(2).every(token=>token.startsWith("target")));
 });
 
+test("reserves at least one token for prior context in every valid bounded window",()=>{
+  const twoTokens=sampleNarrativeContextTokens("remembered","current",2);
+  assert.deepEqual(twoTokens,["remembered","current"]);
+  const threeTokens=sampleNarrativeContextTokens("old first old second","current first current second",3);
+  assert.equal(threeTokens.length,3);
+  assert.ok(threeTokens.some(token=>token.startsWith("old")));
+  assert.ok(threeTokens.some(token=>token.startsWith("current")));
+});
+
 test("rejects empty current spans and invalid context windows",()=>{
   assert.throws(()=>sampleNarrativeContextTokens("prior text","   ",8),/Contexto o límite/u);
   assert.throws(()=>sampleNarrativeContextTokens("prior text","current text",1),/Contexto o límite/u);

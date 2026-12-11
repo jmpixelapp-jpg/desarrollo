@@ -128,7 +128,7 @@ function words(text: string, locale: string): string[] {
     return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
-function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
+export function encodeNarrativeRelationEventFeatures(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
   const add = (feature: string, weight: number) => {
@@ -165,8 +165,8 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
 function pairVector(
   source: string, target: string, locale: string, size: number, seed: number
 ): number[] {
-  const left = encodeEvent(source, locale, size, seed);
-  const right = encodeEvent(target, locale, size, seed);
+  const left = encodeNarrativeRelationEventFeatures(source, locale, size, seed);
+  const right = encodeNarrativeRelationEventFeatures(target, locale, size, seed);
   return [...left, ...right, ...right.map((value, index) => value - left[index]!),
     ...left.map((value, index) => value * right[index]!)];
 }

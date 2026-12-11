@@ -355,7 +355,8 @@ if (!tatoebaPreparedPath && autoTatoebaSetting !== "false") {
     const acquisition = JSON.parse(stdout);
     if (acquisition.datasetId !== "tatoeba-cc0" ||
         acquisition.datasetVersion !== datasetVersion ||
-        acquisition.license !== "CC0-1.0" ||
+        acquisition.licenses?.["cc0-1.0"] !== acquisition.acceptedDocuments ||
+        Object.keys(acquisition.licenses ?? {}).length !== 1 ||
         typeof acquisition.preparedPath !== "string" ||
         typeof acquisition.reportPath !== "string") {
       throw new Error("El importador no devolvió un recibo privado Tatoeba CC0 verificable.");

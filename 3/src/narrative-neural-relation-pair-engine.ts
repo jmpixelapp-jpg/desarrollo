@@ -353,6 +353,7 @@ export class NarrativeNeuralRelationPairEngine {
         "El encoder conserva rasgos léxicos y orden local de tokens, pero no modela sintaxis profunda ni correferencia.",
         "El modelo aprende relaciones explícitas entre pares anotados; no sustituye la interpretación de una narración completa.",
         "La competencia solo se acredita para pares idioma/variante con evaluación independiente suficiente.",
+        "Sin una clase no-relation anotada, la cabeza cerrada fuerza una etiqueta aprendida para cada par cubierto; no hay rechazo calibrado de pares no relacionados.",
         "El entrenamiento con etiquetas débiles no constituye validación gold humana."
       ]
     };

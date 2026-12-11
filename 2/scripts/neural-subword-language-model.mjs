@@ -238,6 +238,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
+  model.training.perLanguageSampleQuota = Math.ceil(config.maxSamples / Math.max(1, model.training.languages.length));
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.language, (counts.get(sample.language) ?? 0) + 1); return counts;
@@ -540,6 +541,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
+  model.training.perLanguageSampleQuota = Math.ceil(config.maxSamples / Math.max(1, model.training.languages.length));
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.language, (counts.get(sample.language) ?? 0) + 1); return counts;

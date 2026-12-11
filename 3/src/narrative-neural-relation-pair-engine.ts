@@ -416,6 +416,67 @@ export class NarrativeNeuralRelationPairEngine {
       left.localeCompare(right)).map(([key, rows]) => [key, this.evaluate(rows, purpose)])));
   }
 
+  /**
+   * Restores a previously exported checkpoint for inference without retraining.
+   * Rejects malformed dimensions and non-finite parameters before constructing
+   * the engine; the constructor then freezes an isolated copy of the artifact.
+   */
+  static fromArtifact(input: NarrativeNeuralRelationArtifact): NarrativeNeuralRelationPairEngine {
+    invariant(input !== null && typeof input === "object" &&
+      input.format === "comprension30-directed-relation-model" &&
+      input.version === NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+      "Formato o versión de checkpoint relacional no compatible.");
+    let artifact: NarrativeNeuralRelationArtifact;
+    try {
+      artifact = JSON.parse(JSON.stringify(input)) as NarrativeNeuralRelationArtifact;
+    } catch {
+      throw new TypeError("El checkpoint relacional no se puede serializar.");
+    }
+    const finiteArray = (values: unknown, length: number): values is number[] =>
+      Array.isArray(values) && values.length === length &&
+      values.every(value => typeof value === "number" && Number.isFinite(value));
+    invariant(Number.isSafeInteger(artifact.featureSize) && artifact.featureSize >= 16 &&
+      artifact.featureSize <= 512 && Number.isSafeInteger(artifact.hiddenSize) &&
+      artifact.hiddenSize >= 8 && artifact.hiddenSize <= 256 &&
+      Number.isSafeInteger(artifact.seed) && finiteArray(artifact.inputBias, artifact.hiddenSize) &&
+      Array.isArray(artifact.inputWeights) && artifact.inputWeights.length === artifact.hiddenSize &&
+      artifact.inputWeights.every(row => finiteArray(row, artifact.featureSize * 4)),
+      "Dimensiones o pesos del encoder relacional inválidos.");
+    invariant(Array.isArray(artifact.languageVariants) && artifact.languageVariants.length > 0 &&
+      artifact.languageVariants.every(value => typeof value === "string" &&
+        /^[a-z]{2,3}\\/[A-Za-z0-9-]{2,35}$/u.test(value)) &&
+      new Set(artifact.languageVariants).size === artifact.languageVariants.length,
+      "Catálogo idioma/variante del checkpoint inválido.");
+    invariant(artifact.heads !== null && typeof artifact.heads === "object" &&
+      Object.keys(artifact.heads).length > 0 &&
+      Object.keys(artifact.heads).every(task =>
+        NARRATIVE_NEURAL_RELATION_TASKS.includes(task as NarrativeNeuralRelationTask)),
+      "Cabezas de relación del checkpoint inválidas.");
+    for (const [task, head] of Object.entries(artifact.heads)) {
+      invariant(head !== null && typeof head === "object" && Array.isArray(head.labels) &&
+        head.labels.length >= 2 && head.labels.every(label =>
+          typeof label === "string" && /^[a-z][a-z0-9-]{0,63}$/u.test(label)) &&
+        new Set(head.labels).size === head.labels.length &&
+        Array.isArray(head.weights) && head.weights.length === head.labels.length &&
+        head.weights.every(row => finiteArray(row, artifact.hiddenSize)) &&
+        finiteArray(head.bias, head.labels.length) &&
+        head.classWeights !== null && typeof head.classWeights === "object" &&
+        Object.keys(head.classWeights).length === head.labels.length &&
+        head.labels.every(label => Number.isFinite(head.classWeights[label]) &&
+          head.classWeights[label]! > 0),
+        "Cabeza neuronal inválida para la tarea " + task + ".");
+    }
+    invariant(Array.isArray(artifact.trainingWorkHashes) &&
+      artifact.trainingWorkHashes.every(value => typeof value === "string" && /^[a-f0-9]{64}$/u.test(value)) &&
+      new Set(artifact.trainingWorkHashes).size === artifact.trainingWorkHashes.length &&
+      artifact.trainingWorkCount === artifact.trainingWorkHashes.length &&
+      Number.isSafeInteger(artifact.trainingExamples) && artifact.trainingExamples > 0 &&
+      Number.isSafeInteger(artifact.epochs) && artifact.epochs > 0 &&
+      Number.isFinite(artifact.learningRate) && artifact.learningRate > 0,
+      "Metadatos de entrenamiento del checkpoint inválidos.");
+    return new NarrativeNeuralRelationPairEngine(artifact);
+  }
+
   exportArtifact(): NarrativeNeuralRelationArtifact {
     return JSON.parse(JSON.stringify(this.#artifact)) as NarrativeNeuralRelationArtifact;
   }

@@ -43,3 +43,8 @@ No se cambia el baseline de caracteres, el corpus original, las licencias, las p
 - Repetir adquisición y entrenamiento privado con los corpus externos autorizados.
 - Comparar `bitsPerByte` por idioma y variante contra el modelo de caracteres sobre los mismos textos retenidos.
 - Conservar la referencia como ganadora salvo mejora macro y ausencia de regresiones relevantes por locale.
+
+
+## Corrección tras primera CI — fixture de entrenamiento insuficiente
+
+La primera ejecución de integración confirmó que el smoke DATA-77 y las compilaciones pasaban, pero la suite completa de Área 2 encontró que la prueba nueva generaba menos de 100 muestras: la frase repetida se comprimía demasiado con 40 fusiones BPE. Se limitó el fixture a ocho fusiones, manteniendo subpalabras reales y el fallback de bytes, para no confundir compresión sintética excesiva con un defecto del modelo. La corrección es solo de la prueba; no cambia los límites del tokenizador ni la configuración de entrenamiento real. **La suite debe repetirse antes de aceptar la corrección.**

@@ -9,7 +9,7 @@ function example(id, { split = "train", origin = "project-original", label = "si
   };
 }
 
-test("adds bounded local evidence windows only for positive project-original train examples", () => {
+test("adds bounded local evidence windows for positive project-original and rights-admitted external train examples", () => {
   const text = "neutral ".repeat(25) + "CAUSE first relation. " +
     "neutral ".repeat(35) + "CAUSE second relation. " + "neutral ".repeat(25);
   const inputs = [
@@ -23,15 +23,21 @@ test("adds bounded local evidence windows only for positive project-original tra
     windowChars: 120,
     stride: 60,
     maxWindowsPerExample: 2,
+    maxWindowsPerExampleByOrigin: { "external-corpus": 1 },
     signalDetector: (task, window) => task === "causal" && window.includes("CAUSE")
   });
-  assert.equal(result.examples.length, inputs.length + 2);
-  assert.equal(result.addedExamples, 2);
-  assert.deepEqual(result.byTask, { causal: 2 });
+  assert.equal(result.examples.length, inputs.length + 3);
+  assert.equal(result.addedExamples, 3);
+  assert.deepEqual(result.byTask, { causal: 3 });
   assert.equal(result.policy.calibrationAndTestModified, false);
   assert.equal(result.policy.labelsRemainWeak, true);
-  const windows = result.examples.filter(item => item.id.startsWith("train-positive:weak-window:"));
-  assert.equal(windows.length, 2);
+  assert.equal(result.policy.scope, "rights-admitted-train-positive-only");
+  assert.equal(result.policy.maxWindowsPerExampleByOrigin["external-corpus"], 1);
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  const projectWindows = windows.filter(item => item.id.startsWith("train-positive:"));
+  const externalWindows = windows.filter(item => item.id.startsWith("external-positive:"));
+  assert.equal(projectWindows.length, 2);
+  assert.equal(externalWindows.length, 1);
   assert.ok(windows.every(item => item.text.length > 0 && item.text === item.text.trim() && item.text.includes("CAUSE")));
   assert.ok(windows.every(item => item.provenance.split === "train"));
   assert.equal(new Set(result.examples.map(item => item.id)).size, result.examples.length);
@@ -91,4 +97,72 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   assert.ok(windows.length > 0);
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
+});
+
+
+test("applies larger evidence-window caps only to explicitly targeted rare tasks", () => {
+  const text = "CAUSE " + "neutral ".repeat(80) + "CAUSE " +
+    "neutral ".repeat(80) + "CAUSE " + "neutral ".repeat(80);
+  const inputs = [
+    { ...example("memory-target", { text }), task: "memory" },
+    { ...example("dialogue-control", { text }), task: "dialogue" }
+  ];
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows(inputs, {
+    windowChars: 120,
+    stride: 60,
+    maxWindowsPerExample: 1,
+    maxWindowsPerExampleByTask: { memory: 3 },
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  const memoryWindows = result.examples.filter(item => item.id.startsWith("memory-target:weak-window:"));
+  const dialogueWindows = result.examples.filter(item => item.id.startsWith("dialogue-control:weak-window:"));
+  assert.equal(memoryWindows.length, 3);
+  assert.equal(dialogueWindows.length, 1);
+  assert.equal(result.policy.maxWindowsPerExampleByTask.memory, 3);
+  assert.equal(result.policy.labelsRemainWeak, true);
+});
+
+test("rejects unknown tasks or out-of-range task-specific window caps", () => {
+  const input = [example("task-cap-invalid", { text: "CAUSE " + "neutral ".repeat(100) })];
+  assert.throws(() => augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    maxWindowsPerExampleByTask: { unknown: 2 }, signalDetector: () => true
+  }), /Configuración/u);
+  assert.throws(() => augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    maxWindowsPerExampleByTask: { memory: 9 }, signalDetector: () => true
+  }), /Configuración/u);
+  assert.throws(() => augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    maxWindowsPerExampleByOrigin: { "unreviewed-corpus": 2 }, signalDetector: () => true
+  }), /Configuración/u);
+  assert.throws(() => augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    maxWindowsPerExampleByOrigin: { "external-corpus": 9 }, signalDetector: () => true
+  }), /Configuración/u);
+});
+
+test("updates original UTF-16 offsets for each mined window instead of reusing the paragraph start", () => {
+  const text = "neutral ".repeat(30) + "CAUSE relation. " + "neutral ".repeat(30);
+  const baseOffset = 3726;
+  const input = {
+    ...example("japanese-source-offset", { origin: "external-corpus", text }),
+    provenance: {
+      ...example("japanese-source-offset", { origin: "external-corpus", text }).provenance,
+      sourceRecordId: "source-page-146965"
+    },
+    continuity: { continuityId: "work-ja", sequenceIndex: 5, sequenceOffset: baseOffset }
+  };
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 100,
+    stride: 50,
+    maxWindowsPerExample: 8,
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  assert.ok(windows.length > 0);
+  for (const window of windows) {
+    const relativeOffset = text.indexOf(window.text);
+    assert.ok(relativeOffset > 0);
+    assert.equal(window.continuity.sequenceIndex, 5);
+    assert.equal(window.continuity.sequenceOffset, baseOffset + relativeOffset);
+    assert.equal(text.slice(relativeOffset, relativeOffset + window.text.length), window.text);
+    assert.equal(window.provenance.sourceRecordId, "source-page-146965");
+  }
 });

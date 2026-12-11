@@ -117,7 +117,30 @@ export function extractNarrativeSpans(text) {
       sourceCursor = offset + span.text.length;
     }
   }
-  return spans;
+  // Reconcile every span again against the complete source string. This
+  // catches collisions across paragraph boundaries and repeated CJK text,
+  // while retaining exact UTF-16 offsets and occurrence order.
+  const located = [];
+  let reconciliationCursor = 0;
+  for (const span of spans) {
+    const offset = text.indexOf(span.text, reconciliationCursor);
+    if (offset < reconciliationCursor || text.slice(offset, offset + span.text.length) !== span.text) {
+      fail("no se pudo reconciliar un fragmento con una ocurrencia única del texto de origen.");
+    }
+    located.push({ text: span.text, offset });
+    reconciliationCursor = offset + span.text.length;
+  }
+  // CJK punctuation and nested sentence splitting can occasionally yield
+  // multiple candidate windows beginning at the same source code unit. A
+  // chapter offset identifies one position, so retain the widest exact source
+  // window at that position instead of emitting conflicting spans that make
+  // continuity validation fail or overweight the same passage.
+  const uniqueByOffset = new Map();
+  for (const span of located) {
+    const prior = uniqueByOffset.get(span.offset);
+    if (!prior || span.text.length > prior.text.length) uniqueByOffset.set(span.offset, span);
+  }
+  return [...uniqueByOffset.values()].sort((left, right) => left.offset - right.offset);
 }
 
 function deterministicSample(items, limit) {
@@ -398,7 +421,15 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         permissions: PERMISSIONS, attributionRequired: false
       }
     ];
-    for (const span of spans) {
+    // Model each extracted paragraph/window as an ordered continuity unit inside
+    // its source chapter. This preserves whole-work order while preventing two
+    // distinct evidence windows with a malformed/restarted local offset from
+    // being collapsed into the same recurrent sequence position.
+    if (spans.length >= 100000 || assignment.sequenceIndex > Math.floor((Number.MAX_SAFE_INTEGER - spans.length) / 100000)) {
+      fail("demasiados fragmentos para asignar posiciones de continuidad seguras.");
+    }
+    for (const [spanIndex, span] of spans.entries()) {
+      const continuitySequenceIndex = assignment.sequenceIndex * 100000 + spanIndex;
       for (const task of TASKS) {
         const present = hasNarrativeWeakSignal(task, span.text);
         const example = {
@@ -407,11 +438,12 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
           language: record.baseLanguage, variant: record.languageTag,
           continuity: {
             continuityId: assignment.workId,
-            sequenceIndex: assignment.sequenceIndex,
-            sequenceOffset: assignment.sequenceBaseOffset + span.offset
+            sequenceIndex: continuitySequenceIndex,
+            sequenceOffset: span.offset
           },
           provenance: {
             origin: "external-corpus", sourceId: "wikimedia-wikisource",
+            sourceRecordId: record.sourceRecordId,
             workId: assignment.workId, release: record.datasetVersion,
             licenseId, rightsVerified: true,
             rightsEvidenceUrl: source.workLicenseEvidenceUrl,

@@ -7,10 +7,22 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   const windowChars = options.windowChars ?? 480;
   const stride = options.stride ?? 240;
   const maxWindowsPerExample = options.maxWindowsPerExample ?? 2;
+  const maxWindowsPerExampleByTask = options.maxWindowsPerExampleByTask ?? {};
+  const maxWindowsPerExampleByOrigin = options.maxWindowsPerExampleByOrigin ?? {};
   const signalDetector = options.signalDetector;
   if (!Number.isSafeInteger(windowChars) || windowChars < 64 ||
       !Number.isSafeInteger(stride) || stride < 1 || stride > windowChars ||
       !Number.isSafeInteger(maxWindowsPerExample) || maxWindowsPerExample < 1 || maxWindowsPerExample > 8 ||
+      !maxWindowsPerExampleByTask || typeof maxWindowsPerExampleByTask !== "object" ||
+      Array.isArray(maxWindowsPerExampleByTask) ||
+      Object.entries(maxWindowsPerExampleByTask).some(([task, cap]) =>
+        !["character","memory","event","dialogue","reference","temporal","causal","coherence"].includes(task) ||
+        !Number.isSafeInteger(cap) || cap < 1 || cap > 8) ||
+      !maxWindowsPerExampleByOrigin || typeof maxWindowsPerExampleByOrigin !== "object" ||
+      Array.isArray(maxWindowsPerExampleByOrigin) ||
+      Object.entries(maxWindowsPerExampleByOrigin).some(([origin, cap]) =>
+        !["project-original","external-corpus"].includes(origin) ||
+        !Number.isSafeInteger(cap) || cap < 1 || cap > 8) ||
       typeof signalDetector !== "function") throw new RangeError("Configuración de ventanas de evidencia inválida.");
   const ids = new Set();
   for (const example of examples) {
@@ -24,7 +36,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   let addedExamples = 0;
   for (const example of examples) {
     output.push(example);
-    if (example.provenance?.origin !== "project-original" ||
+    if (!["project-original","external-corpus"].includes(example.provenance?.origin) ||
         example.provenance?.split !== "train" ||
         example.label !== "signal-present" ||
         typeof example.text !== "string" ||
@@ -49,23 +61,37 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       }
       // Slicing can cut across a canonical combining sequence. Normalize
       // each derived training window to NFC before passing it to the engine.
-      const windowText = text.slice(safeStart, end).normalize("NFC").trim();
+      const rawWindow = text.slice(safeStart, end);
+      const leadingTrim = rawWindow.length - rawWindow.trimStart().length;
+      const windowText = rawWindow.normalize("NFC").trim();
       if (seen.has(windowText) || !signalDetector(example.task, windowText)) continue;
       seen.add(windowText);
-      candidates.push(windowText);
+      candidates.push({
+        text: windowText,
+        sourceOffsetDelta: safeStart + leadingTrim
+      });
     }
     if (!candidates.length) continue;
-    const selected = candidates.length <= maxWindowsPerExample
+    const taskWindowCap = maxWindowsPerExampleByTask[example.task] ?? maxWindowsPerExample;
+    const originWindowCap = maxWindowsPerExampleByOrigin[example.provenance.origin] ?? taskWindowCap;
+    const effectiveWindowCap = Math.min(taskWindowCap, originWindowCap);
+    const selected = candidates.length <= effectiveWindowCap
       ? candidates
-      : Array.from({ length: maxWindowsPerExample }, (_, index) =>
-          candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, maxWindowsPerExample - 1))]
-        ).filter((value, index, all) => all.indexOf(value) === index);
+      : Array.from({ length: effectiveWindowCap }, (_, index) =>
+          candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, effectiveWindowCap - 1))]
+        ).filter((value, index, all) => all.findIndex(candidate => candidate.text === value.text) === index);
     let ordinal = 0;
-    for (const windowText of selected) {
+    for (const candidate of selected) {
       const id = example.id + ":weak-window:" + (++ordinal);
       if (ids.has(id)) throw new TypeError("ID de ventana duplicado: " + id);
       ids.add(id);
-      output.push(Object.freeze({ ...example, id, text: windowText }));
+      const continuity = example.continuity?.sequenceOffset === undefined
+        ? example.continuity
+        : Object.freeze({
+            ...example.continuity,
+            sequenceOffset: example.continuity.sequenceOffset + candidate.sourceOffsetDelta
+          });
+      output.push(Object.freeze({ ...example, id, text: candidate.text, ...(continuity ? { continuity } : {}) }));
       addedExamples += 1;
       byTask[example.task] = (byTask[example.task] ?? 0) + 1;
     }
@@ -76,7 +102,9 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     byTask: Object.freeze({ ...byTask }),
     policy: Object.freeze({
       windowChars, stride, maxWindowsPerExample,
-      scope: "project-original-positive-train-only",
+      maxWindowsPerExampleByTask: Object.freeze({ ...maxWindowsPerExampleByTask }),
+      maxWindowsPerExampleByOrigin: Object.freeze({ ...maxWindowsPerExampleByOrigin }),
+      scope: "rights-admitted-train-positive-only",
       normalization: "NFC",
       calibrationAndTestModified: false,
       labelsRemainWeak: true

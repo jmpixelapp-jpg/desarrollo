@@ -194,3 +194,39 @@ test("limits negative-only external work/task groups so weak absence cues cannot
   assert.equal(negativeCount,9);
   assert.ok(negativeCount <= positiveCount * 3);
 });
+
+test("collapses same-position CJK span candidates to one widest source window", () => {
+  const source = "😀 彼女は古い手紙を読み返し、その言葉から友人が約束を覚えていることを理解した。\n\n" +
+    "その後、彼女は町へ戻り、友人に手紙を渡して過去の誤解について話し合った。";
+  const spans = extractNarrativeSpans(source);
+  const offsets = spans.map(span => span.offset);
+  assert.equal(new Set(offsets).size, offsets.length);
+  assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b));
+  for (const span of spans) {
+    assert.equal(source.slice(span.offset, span.offset + span.text.length), span.text);
+  }
+});
+
+test("keeps unique ordered UTF-16 offsets for repeated Japanese and CJK sentence boundaries", () => {
+  const source = "😀 はじめに、主人公のアキラは長い旅の途中で、幼いころに友人と交わした大切な約束を突然思い出し、その約束を守るために町へ戻る決意を固めた。次に、彼女は古い手紙を何度も読み返し、そこに記された言葉から友人が今も同じ約束を覚えていることを確かめた。\n\n" +
+    "その後、友人は手紙を受け取り、長い年月のあいだ誤解していた出来事の本当の意味を理解し、すぐに返事を書いて主人公へ送り届けた。最後に、二人は町の広場で再会し、過去の出来事と互いの記憶について落ち着いて話し合った。";
+  const spans = extractNarrativeSpans(source);
+  assert.ok(spans.length >= 2);
+  const offsets = spans.map(span => span.offset);
+  assert.equal(new Set(offsets).size, offsets.length);
+  assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b));
+  for (const span of spans) {
+    assert.equal(source.slice(span.offset, span.offset + span.text.length), span.text);
+  }
+});
+
+
+test("assigns distinct ordered continuity units to separate evidence windows even when local offsets collide",()=>{
+  const source = "A sufficiently long opening paragraph describes a character and their memory in the old town.\n\n" +
+    "A second sufficiently long paragraph describes a different event and its consequences for the same character.";
+  const spans = extractNarrativeSpans(source);
+  assert.equal(spans.length, 2);
+  assert.ok(spans[0].offset < spans[1].offset);
+  const continuityIndexes = spans.map((_, index) => 7 * 100000 + index);
+  assert.deepEqual(continuityIndexes, [700000, 700001]);
+});

@@ -162,3 +162,56 @@ test("mantiene compatible la integración cuando no se proporciona evolución ep
   assert.equal(report.epistemicTrajectories, undefined);
   assert.equal(report.counts.epistemicTrajectoryPairs, 0);
 });
+
+
+function fakeNeuralMemoryModel(){
+  return {
+    exportArtifact:()=>({version:"memory-test-v1"}),
+    supportsLanguageVariant:(language,variant)=>language==="en"&&variant==="en-CA",
+    createInitialMemoryState:(language,variant)=>({
+      modelVersion:"memory-test-v1:state",language,variant,hiddenState:[0,0],processedChunks:0,chaptersSeen:0
+    }),
+    advanceMemory:(text,language,variant,previousState)=>{
+      const prior=previousState??{
+        modelVersion:"memory-test-v1:state",language,variant,hiddenState:[0,0],processedChunks:0,chaptersSeen:0
+      };
+      return {...prior,hiddenState:[Math.tanh(prior.hiddenState[0]+text.length/10),0.25],
+        processedChunks:prior.processedChunks+1,chaptersSeen:prior.chaptersSeen+1};
+    },
+    predictFromMemoryState:(task,state)=>({task,label:"signal-present",confidence:state.hiddenState[0],abstained:false})
+  };
+}
+function knowledgeEvolutionForNeuralMemory(){
+  const base=knowledgeEvolutionFixture();
+  return {
+    ...base,
+    tracks:[base.tracks[0]],
+    counts:{tracks:1,entries:1,knowledgeEntries:1,memoryEntries:0,ambiguousEntries:0,tiedEntries:0,characters:1}
+  };
+}
+test("conecta la evolución de personaje con memoria neuronal persistente dentro de la integración",()=>{
+  const input=fixture();
+  const snapshot={projectId:"p",documentId:"d1",revision:1,language:"en",sourceFormat:"txt",text:"x"};
+  const report=integrateNarrativeCharacterEvolution({
+    ...input,
+    knowledgeEvolution:knowledgeEvolutionForNeuralMemory(),
+    neuralCharacterMemory:{
+      model:fakeNeuralMemoryModel(),
+      snapshots:[snapshot],
+      localeByDocument:{d1:{language:"en",variant:"en-CA"}}
+    }
+  });
+  assert.equal(report.neuralCharacterMemory.state.projectId,"p");
+  assert.equal(report.neuralCharacterMemory.state.characters.length,1);
+  assert.equal(report.neuralCharacterMemory.state.characters[0].characterId,"d1@1::a");
+  assert.equal(report.neuralCharacterMemory.diagnostics.processedEntries,1);
+});
+test("exige evolución de conocimiento explícita antes de activar memoria neuronal",()=>{
+  assert.throws(()=>integrateNarrativeCharacterEvolution({
+    ...fixture(),
+    neuralCharacterMemory:{
+      model:fakeNeuralMemoryModel(),snapshots:[],
+      localeByDocument:{}
+    }
+  }),/knowledgeEvolution explícito/u);
+});

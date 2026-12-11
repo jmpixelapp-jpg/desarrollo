@@ -20,7 +20,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.2.0" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -130,22 +130,55 @@ function words(text: string, locale: string): string[] {
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
-  for (const token of tokens) {
-    const add = (feature: string, weight: number) => {
-      const value = hash(seed.toString(36) + ":" + feature);
-      const index = value % size;
+  const add = (feature: string, weight: number) => {
+    const value = hash(seed.toString(36) + ":" + feature);
+    const index = value % size;
     output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
-    };
+  };
+  const negation = new Set([
+    "no","not","never","neither","without","non","ne","pas","jamais","nicht","nie",
+    "kein","keine","não","nunca","sem","sin","ningún","ninguna","нет","не","никогда",
+    "لا","لم","لن","بدون","नहीं","न","না","না","いいえ","ない","아니","않","不","没","無"
+  ]);
+  const negatedPositions = new Set<number>();
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]!;
     add("w:" + token, 1);
+    // Four coarse positional bands and ordered local n-grams preserve event
+    // word order; a bag-of-words vector cannot distinguish the two opposite
+    // event orders, a critical failure for temporal and causal relations.
+    const positionBand = Math.min(3, Math.floor(index * 4 / Math.max(1, tokens.length)));
+    add("p" + positionBand + ":w:" + token, 0.45);
+    if (index > 0) add("b:" + tokens[index - 1] + ">" + token, 0.5);
+    if (index > 1) add("s:" + tokens[index - 2] + ">" + token, 0.2);
+    if (negation.has(token)) {
+      add("neg:" + token, 0.8);
+      for (let distance = 1; distance <= 2; distance += 1) {
+        if (index - distance >= 0) negatedPositions.add(index - distance);
+        if (index + distance < tokens.length) negatedPositions.add(index + distance);
+      }
+    }
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {
-      for (let index = 0; index + width <= chars.length; index += 1) {
-        add("c:" + chars.slice(index, index + width).join(""), 0.25);
+      for (let offset = 0; offset + width <= chars.length; offset += 1) {
+        add("c:" + chars.slice(offset, offset + width).join(""), 0.25);
       }
     }
   }
+  for (const index of negatedPositions) add("negated-context:" + tokens[index], 0.3);
   const norm = Math.sqrt(output.reduce((sum, value) => sum + value * value, 0)) || 1;
   return output.map(value => value / norm);
+}
+
+export function encodeNarrativeNeuralRelationEventFeatures(
+  text: string, locale: string, size = 64, seed = 3042026
+): readonly number[] {
+  invariant(typeof text === "string" && text.trim().length > 0 &&
+    typeof locale === "string" && locale.trim().length > 0 &&
+    Number.isSafeInteger(size) && size >= 16 && size <= 512 &&
+    Number.isSafeInteger(seed),
+    "Texto, locale o dimensión de características de relación inválidos.");
+  return Object.freeze(encodeEvent(text, locale, size, seed));
 }
 function pairVector(
   source: string, target: string, locale: string, size: number, seed: number
@@ -341,6 +374,69 @@ export class NarrativeNeuralRelationPairEngine {
       ]
     };
     return new NarrativeNeuralRelationPairEngine(artifact);
+  }
+
+  /** Rehidrata un checkpoint serializado sin confiar en su forma ni en sus dimensiones. */
+  static fromArtifact(input: NarrativeNeuralRelationArtifact): NarrativeNeuralRelationPairEngine {
+    invariant(input && typeof input === "object" &&
+      input.format === "comprension30-directed-relation-model" &&
+      input.version === NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+      "Formato o versión del checkpoint relacional incompatibles.");
+    invariant(Number.isSafeInteger(input.featureSize) && input.featureSize >= 16 && input.featureSize <= 512 &&
+      Number.isSafeInteger(input.hiddenSize) && input.hiddenSize >= 8 && input.hiddenSize <= 256 &&
+      Number.isSafeInteger(input.seed) && Number.isSafeInteger(input.epochs) && input.epochs >= 1 &&
+      Number.isFinite(input.learningRate) && input.learningRate > 0 && input.learningRate <= 1,
+      "Dimensiones o configuración del checkpoint relacional inválidas.");
+    const finiteMatrix = (value: unknown, rows: number, columns: number): value is number[][] =>
+      Array.isArray(value) && value.length === rows &&
+      value.every(row => Array.isArray(row) && row.length === columns &&
+        row.every(item => typeof item === "number" && Number.isFinite(item)));
+    invariant(finiteMatrix(input.inputWeights, input.hiddenSize, input.featureSize * 4) &&
+      Array.isArray(input.inputBias) && input.inputBias.length === input.hiddenSize &&
+      input.inputBias.every(value => Number.isFinite(value)),
+      "Pesos del encoder relacional corruptos.");
+    invariant(Array.isArray(input.languageVariants) && input.languageVariants.length > 0 &&
+      new Set(input.languageVariants).size === input.languageVariants.length &&
+      input.languageVariants.every(value => {
+        if (typeof value !== "string") return false;
+        const separator = value.indexOf("/");
+        if (separator <= 0 || separator === value.length - 1) return false;
+        const language = value.slice(0, separator);
+        const variant = value.slice(separator + 1);
+        const tags = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
+        return Array.isArray(tags) && tags.includes(variant);
+      }),
+      "Catálogo de idiomas/variantes del checkpoint relacional inválido.");
+    invariant(Array.isArray(input.trainingWorkHashes) && input.trainingWorkHashes.length > 0 &&
+      input.trainingWorkHashes.every(value => typeof value === "string" && /^[a-f0-9]{64}$/u.test(value)) &&
+      new Set(input.trainingWorkHashes).size === input.trainingWorkHashes.length &&
+      Number.isSafeInteger(input.trainingWorkCount) && input.trainingWorkCount === input.trainingWorkHashes.length &&
+      Number.isSafeInteger(input.trainingExamples) && input.trainingExamples >= input.trainingWorkCount,
+      "Procedencia de entrenamiento del checkpoint relacional inválida.");
+    invariant(input.heads && typeof input.heads === "object" && !Array.isArray(input.heads),
+      "Cabezas del checkpoint relacional ausentes.");
+    const taskNames = Object.keys(input.heads);
+    invariant(taskNames.length > 0 && taskNames.every(task =>
+      (NARRATIVE_NEURAL_RELATION_TASKS as readonly string[]).includes(task)),
+      "El checkpoint contiene tareas relacionales desconocidas.");
+    for (const task of taskNames) {
+      const head = input.heads[task]!;
+      invariant(Array.isArray(head.labels) && head.labels.length >= 2 &&
+        head.labels.every(label => typeof label === "string" && /^[a-z][a-z0-9-]{0,63}$/u.test(label)) &&
+        new Set(head.labels).size === head.labels.length &&
+        finiteMatrix(head.weights, head.labels.length, input.hiddenSize) &&
+        Array.isArray(head.bias) && head.bias.length === head.labels.length &&
+        head.bias.every(value => Number.isFinite(value)) &&
+        head.classWeights && typeof head.classWeights === "object" &&
+        Object.keys(head.classWeights).length === head.labels.length &&
+        head.labels.every(label => Number.isFinite(head.classWeights[label]) && head.classWeights[label]! > 0),
+        "La cabeza relacional " + task + " está corrupta o incompleta.");
+    }
+    invariant(Array.isArray(input.limitations) && input.limitations.every(value => typeof value === "string"),
+      "Limitaciones del checkpoint relacional inválidas.");
+    return new NarrativeNeuralRelationPairEngine(
+      JSON.parse(JSON.stringify(input)) as NarrativeNeuralRelationArtifact
+    );
   }
 
   predict(

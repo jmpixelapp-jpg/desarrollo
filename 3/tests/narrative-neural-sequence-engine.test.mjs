@@ -1,4 +1,5 @@
 import test from "node:test";
+import { selectNarrativeNeuralRecallAwareThreshold, NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS } from "../dist/narrative-neural-sequence-engine.js";
 import assert from "node:assert/strict";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
@@ -84,6 +85,11 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(Object.keys(artifact.heads).length,8);
   assert.equal(artifact.training.examplesSeen,16);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
+  assert.ok(artifact.training.finalTrainingLoss >= 0, "Cross-entropy training loss must be non-negative.");
+  assert.equal(artifact.training.hardExampleMining.method,"per-task-label-locale-loss-ratio-sqrt-v2");
+  assert.equal(artifact.training.hardExampleMining.enabled,true);
+  assert.equal(artifact.training.hardExampleMining.scope,"train-only");
+  assert.equal(artifact.training.hardExampleMining.feedbackEpochs,artifact.training.epochs-1);
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
@@ -99,7 +105,7 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
   const taskSpecific=NarrativeNeuralSequenceEngine.train(imbalanced,{
     ...base,
     classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}
+    classLossWeightExponentByTask:{character:2,memory:2,event:1.5,dialogue:0.5,reference:0.5,temporal:1.5,causal:2,coherence:2}
   }).exportArtifact();
   assert.equal(mild.training.classLossWeightExponent,0.5);
   assert.equal(strong.training.classLossWeightExponent,1);
@@ -108,14 +114,24 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
     mild.training.classLossWeights["event:signal-present"]);
   assert.ok(maximum.training.classLossWeights["event:signal-present"]>
     strong.training.classLossWeights["event:signal-present"]);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.character,2);
   assert.equal(taskSpecific.training.classLossWeightExponentByTask.memory,2);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.event,1.5);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.temporal,1.5);
   assert.equal(taskSpecific.training.classLossWeightExponentByTask.causal,2);
   assert.equal(taskSpecific.training.classLossWeightExponentByTask.coherence,2);
   assert.equal(taskSpecific.training.classLossWeightExponentByTask.dialogue,0.5);
+  assert.equal(taskSpecific.training.classLossWeightExponentByTask.reference,0.5);
   assert.ok(taskSpecific.training.classLossWeights["memory:signal-present"]>
     mild.training.classLossWeights["memory:signal-present"]);
+  assert.ok(taskSpecific.training.classLossWeights["event:signal-present"]>
+    mild.training.classLossWeights["event:signal-present"]);
+  assert.ok(taskSpecific.training.classLossWeights["temporal:signal-present"]>
+    mild.training.classLossWeights["temporal:signal-present"]);
   assert.equal(taskSpecific.training.classLossWeights["dialogue:signal-present"],
     mild.training.classLossWeights["dialogue:signal-present"]);
+  assert.equal(taskSpecific.training.classLossWeights["reference:signal-present"],
+    mild.training.classLossWeights["reference:signal-present"]);
   const majorityWeight=maximum.training.classLossWeights["event:signal-absent"];
   const minorityWeight=maximum.training.classLossWeights["event:signal-present"];
   assert.ok(minorityWeight/majorityWeight<=50+1e-9,
@@ -457,6 +473,43 @@ test("trains BPTT with ordered prior narrative fragments and isolates each work"
   assert.equal(metrics.byTask.coherence.examples,2);
 });
 
+test("isolates same-offset continuity windows across narrative tasks",()=>{
+  const taskSeparated=train.map((row,index)=>({
+    ...row,
+    text:"Evidence window for "+row.task+" label "+row.label,
+    provenance:{...row.provenance,workId:"one-shared-narrative-work"},
+    continuity:{continuityId:"one-shared-narrative-work",sequenceIndex:0,sequenceOffset:index%2}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(taskSeparated,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:301213
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,1);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,2);
+});
+
+test("merges distinct same-task spans sharing one source offset without breaking chronology",()=>{
+  const colliding=train.map((row,index)=>({
+    ...row,
+    text:"Distinct source span "+index+" for "+row.task+" label "+row.label,
+    provenance:{...row.provenance,workId:"one-colliding-narrative-work"},
+    continuity:{
+      continuityId:"one-colliding-narrative-work",
+      sequenceIndex:0,
+      sequenceOffset:index<8?10:20
+    }
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(colliding,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:301214
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,1);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,2);
+  assert.equal(report.meanContinuityDepth,1.5);
+});
+
 test("rejects continuity metadata that attempts to join a different source work",()=>{
   const malformed=train.map((row,index)=>index===0?{
     ...row,continuity:{continuityId:"different-story",sequenceIndex:0}
@@ -705,4 +758,34 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   const calibrated=model.calibrateDecisionThresholds(calibration,reference);
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+});
+
+
+test("uses a recall-prioritized 15/15/70 threshold objective and breaks score ties toward positive recall",()=>{
+  assert.deepEqual(NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS,{
+    macroF1:0.15,balancedAccuracy:0.15,positiveF2:0.70
+  });
+  // One weak positive and four negatives share the same low score. The
+  // recall-prioritized objective must not silently keep an all-negative
+  // decision when a positive calibration example is available.
+  const threshold=selectNarrativeNeuralRecallAwareThreshold([
+    {probability:0.05,positive:false},
+    {probability:0.05,positive:false},
+    {probability:0.05,positive:false},
+    {probability:0.05,positive:false},
+    {probability:0.05,positive:true}
+  ]);
+  assert.equal(threshold,0.05);
+});
+
+
+test("supports a no-mining ablation with explicit report metadata",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:4482,
+    hardExampleMining:false
+  });
+  const report=model.exportArtifact().training.hardExampleMining;
+  assert.equal(report.enabled,false);
+  assert.equal(report.method,"disabled");
+  assert.equal(report.feedbackEpochs,0);
 });

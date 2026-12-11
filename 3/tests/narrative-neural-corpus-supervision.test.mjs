@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits, scoreNarrativeCrossTaskHardNegative } from "../dist/narrative-neural-corpus-supervision.js";
 const valid = {
   documentId: "A2-DATA77-en-NOTICE-001", sourceId: "A2-DATA77-en-SOURCE-NOTICE-001",
   baseLanguage: "en", variantTag: "en", partition: "development", genre: "original-public-notice",
@@ -43,6 +43,38 @@ test("does not leak genre metadata into character or dialogue weak labels", () =
   const cjkExchange = "「你听见楼上有脚步声了吗？」林问。\\n「听见了。」阿青回答。";
   assert.equal(hasNarrativeWeakSignal("dialogue", cjkExchange), true);
   assert.equal(hasNarrativeWeakSignal("character", cjkExchange), true);
+});
+
+test("recognizes explicit causal verbs in addition to connective phrases", () => {
+  for (const text of [
+    "The storm caused the bridge to collapse.",
+    "A sudden noise led to the evacuation.",
+    "La tormenta provocó el cierre del camino.",
+    "O acidente causou o atraso.",
+    "La panne a entraîné une interruption.",
+    "Der Sturm verursachte große Schäden.",
+    "La caduta provocò il crollo del ponte.",
+    "Дождь вызвал наводнение."
+  ]) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+});
+
+test("recognizes causal mechanisms expressed as verbs across supported languages", () => {
+  for (const text of [
+    "The alarm triggered a rapid evacuation.",
+    "The new evidence forced the judge to reconsider.",
+    "La noticia desencadenó una discusión.",
+    "El ruido hizo que todos despertaran.",
+    "A descoberta fez com que mudassem de rota.",
+    "La panne a déclenché une alerte.",
+    "Der Fehler löste eine Warnung aus.",
+    "La paura costrinse il gruppo a fuggire.",
+    "Сильный ветер заставил их вернуться.",
+    "Рішення спричинило затримку."
+  ]) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
 });
 
 test("recognizes non-Latin narrative cues without ASCII word-boundary failures", () => {
@@ -192,4 +224,13 @@ test("calibrates available sparse memory positives without consuming the five tr
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
+});
+
+test("scores hard negatives from other task cues without reusing the target weak-label rule",()=>{
+  const text="Yesterday Mara arrived because the letter was late. She explained the delay.";
+  assert.equal(hasNarrativeWeakSignal("character",text),false);
+  assert.ok(scoreNarrativeCrossTaskHardNegative("character",text)>=3);
+  assert.equal(scoreNarrativeCrossTaskHardNegative("memory",text)>=0,true);
+  assert.throws(()=>scoreNarrativeCrossTaskHardNegative("character","Mara said hello."),/solo admite ejemplos sin señal/u);
+  assert.throws(()=>scoreNarrativeCrossTaskHardNegative("unknown",text),/tarea y texto válidos/u);
 });

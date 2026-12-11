@@ -233,7 +233,13 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
           (!Number.isSafeInteger(item.continuity.sequenceOffset) || item.continuity.sequenceOffset < 0))) {
       throw new TypeError("Falta continuidad narrativa por obra, índice y offset secuencial válido en línea " + (index + 1) + ".");
     }
-    const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex]);
+    // A work may have parallel editions/translations in different locales. Their offsets
+    // belong to separate narrative tracks and must not collide merely because both start at zero.
+    // Each task head may use a different evidence window at the same source position.
+    // Offsets are local to a source document: separate page/document fragments can
+    // legitimately restart at zero within the same work/chapter. Keep collision checks
+    // strict inside each document and task, while allowing cross-document continuity.
+    const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex, item.language, item.variant, item.task, item.provenance.sourceRecordId ?? item.provenance.sourceId]);
     const spans = chapterSpans.get(chapterKey) ?? new Map<string, Set<number | undefined>>();
     const offsets = spans.get(item.text) ?? new Set<number | undefined>();
     offsets.add(item.continuity.sequenceOffset);
@@ -348,11 +354,32 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     }
   }
   for (const [chapterKey, spans] of chapterSpans) {
-    const offsets = [...spans.values()].flatMap(values => [...values]);
-    if (offsets.length > 1 &&
-        (offsets.some(offset => offset === undefined) ||
-          new Set(offsets).size !== offsets.length)) {
-      throw new TypeError("Los spans distintos del mismo capítulo requieren offsets de origen únicos: " + chapterKey + ".");
+    const offsetCount = [...spans.values()].reduce((total, offsets) => total + offsets.size, 0);
+    if (offsetCount <= 1) continue;
+    const textsByOffset = new Map<number, Set<string>>();
+    for (const [text, offsets] of spans) {
+      for (const offset of offsets) {
+        if (offset === undefined) {
+          throw new TypeError("Los spans distintos del mismo capítulo requieren offsets de origen únicos: " + chapterKey + ".");
+        }
+        const texts = textsByOffset.get(offset) ?? new Set<string>();
+        texts.add(text);
+        textsByOffset.set(offset, texts);
+      }
+    }
+    // Overlapping windows may legitimately share a start offset when one
+    // exact source span is a prefix of the other. Reject unrelated text at
+    // the same position; this preserves source identity without fabricating offsets.
+    for (const [offset, texts] of textsByOffset) {
+      const values = [...texts];
+      for (let left = 0; left < values.length; left += 1) {
+        for (let right = left + 1; right < values.length; right += 1) {
+          if (!values[left]!.startsWith(values[right]!) &&
+              !values[right]!.startsWith(values[left]!)) {
+            throw new TypeError("Los spans del mismo capítulo comparten un offset sin relación de prefijo: " + chapterKey + "@" + offset + ".");
+          }
+        }
+      }
     }
   }
   return accepted;

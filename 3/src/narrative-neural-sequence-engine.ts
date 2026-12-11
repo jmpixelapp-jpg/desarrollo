@@ -4,6 +4,7 @@
  * multitarea. Implementación TypeScript/JavaScript propia, sin pesos externos.
  */
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
+import { calculateNarrativeNeuralHardExampleWeights } from "./narrative-neural-hard-example-mining.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
@@ -15,6 +16,11 @@ export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
+export const NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS = Object.freeze({
+  macroF1: 0.15,
+  balancedAccuracy: 0.15,
+  positiveF2: 0.70
+} as const);
 
 export interface NarrativeNeuralThresholdCalibrationRow {
   readonly probability: number;
@@ -50,7 +56,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   // all-negative classifier despite available positive calibration evidence.
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
-  let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestRecall = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
@@ -74,27 +80,34 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Keep class balance and macro-F1 ahead of the recall-oriented F2
-    // component. F2 breaks ties and nudges recall, but cannot justify flooding
-    // the model with positives when precision collapses to base prevalence.
-    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
+    // Keep the implemented objective identical to the trainer report:
+    // 15% macro-F1, 15% balanced accuracy and 70% positive-class F2.
+    // This gives recall a material influence without discarding negative-class
+    // performance. Calibration remains the only source of threshold selection.
+    const score = NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.macroF1 * macroF1 +
+      NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.balancedAccuracy * balancedAccuracy +
+      NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.positiveF2 * f2Positive;
     if (score > bestScore + 1e-12 ||
-        (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+        (Math.abs(score - bestScore) <= 1e-12 && recallPositive > bestRecall + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          f2Positive > bestF2 + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
           balancedAccuracy > bestBalanced + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && f2Positive > bestF2 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(f2Positive - bestF2) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
           Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 &&
           Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
           Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
       bestThreshold = threshold;
       bestScore = score;
       bestF2 = f2Positive;
+      bestRecall = recallPositive;
       bestBalanced = balancedAccuracy;
       bestMacroF1 = macroF1;
       bestPrecision = precisionPositive;
@@ -119,6 +132,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Disable only for calibration-selected ablation candidates. */
+  readonly hardExampleMining?: boolean;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -136,6 +151,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
+  readonly hardExampleMining: Readonly<{ method: "per-task-label-locale-loss-ratio-sqrt-v2" | "disabled"; enabled: boolean; minWeight: 0.5; maxWeight: 2; feedbackEpochs: number; scope: "train-only" }>;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -368,30 +384,66 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly maximumDepth: number;
   readonly meanDepth: number;
 } {
-  type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
+  type Chunk = { readonly text: string; readonly task: NarrativeNeuralTask; readonly offset?: number; readonly order: number };
+  // Multiple evidence windows can legitimately share a source start offset:
+  // overlapping weak-label windows may have different end positions, and
+  // separate task heads may annotate different spans at the same narrative
+  // position. Keep each distinct span, then merge parallel spans by position
+  // when building context; never reinterpret them as successive events.
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
   for (const example of examples) {
     if (!example.continuity) continue;
-    let chapters = groups.get(example.continuity.continuityId);
-    if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
+    const key = example.continuity.continuityId;
+    let chapters = groups.get(key);
+    if (!chapters) { chapters = new Map(); groups.set(key, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
     const chunkKey = example.continuity.sequenceOffset === undefined
-      ? "text:" + example.text
-      : "offset:" + example.continuity.sequenceOffset;
-    const prior = chunks.get(chunkKey);
-    if (!prior) {
+      ? "text:" + example.task + ":" + example.text
+      : "offset:" + example.task + ":" + example.continuity.sequenceOffset + ":" + example.text;
+    if (!chunks.has(chunkKey)) {
       chunks.set(chunkKey, {
         text: example.text,
+        task: example.task,
         ...(example.continuity.sequenceOffset === undefined ? {} : { offset: example.continuity.sequenceOffset }),
         order: chunks.size
       });
-    } else if (prior.text !== example.text || prior.offset !== example.continuity.sequenceOffset) {
-      throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
     }
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
-    a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
+    a.offset !== undefined && b.offset !== undefined
+      ? a.offset - b.offset || a.task.localeCompare(b.task) || a.text.localeCompare(b.text)
+      : a.order - b.order);
+  // Parallel spans at one offset form one context position. If one span
+  // contains another, retain the longer span; otherwise concatenate unique
+  // spans in a deterministic order. This preserves all evidence without
+  // inflating chronology depth or leaking same-position annotations forward.
+  const uniqueSourcePositions = (chunks: readonly Chunk[]): Chunk[] => {
+    const unpositioned: Chunk[] = [];
+    const byOffset = new Map<number, Chunk[]>();
+    for (const chunk of chunks) {
+      if (chunk.offset === undefined) {
+        unpositioned.push(chunk);
+        continue;
+      }
+      const group = byOffset.get(chunk.offset) ?? [];
+      group.push(chunk);
+      byOffset.set(chunk.offset, group);
+    }
+    const positioned = [...byOffset.entries()].sort(([a], [b]) => a - b).map(([offset, group]) => {
+      const uniqueTexts = [...new Set(group.map(chunk => chunk.text))]
+        .sort((a, b) => b.length - a.length || a.localeCompare(b));
+      const maximalTexts = uniqueTexts.filter((text, index) =>
+        !uniqueTexts.slice(0, index).some(longer => longer.includes(text)));
+      const first = [...group].sort((a, b) =>
+        a.task.localeCompare(b.task) || a.text.localeCompare(b.text))[0]!;
+      return { ...first, offset, text: maximalTexts.sort((a, b) => a.localeCompare(b)).join("\n") };
+    });
+    return [...unpositioned, ...positioned].sort((a, b) =>
+      a.offset !== undefined && b.offset !== undefined
+        ? a.offset - b.offset || a.order - b.order
+        : a.order - b.order);
+  };
   const textsById = new Map<string, string>();
   const priorTextsById = new Map<string, string>();
   let maximumDepth = 0;
@@ -404,13 +456,18 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       continue;
     }
     const chapters = groups.get(example.continuity.continuityId)!;
-    const priorChapters = [...chapters.entries()]
+    const priorChapters = uniqueSourcePositions([...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
-      .flatMap(([, chunks]) => ordered(chunks));
-    const currentChapterPrior = ordered(chapters.get(example.continuity.sequenceIndex)!)
-      .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
-        chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
+      .flatMap(([, chunks]) => ordered(chunks)));
+    // All tasks share genuinely earlier narrative positions. Distinct task
+    // annotations at the same offset are simultaneous, so count that source
+    // position once and never leak a parallel/future window into the prefix.
+    const currentChapterPrior = uniqueSourcePositions(
+      ordered(chapters.get(example.continuity.sequenceIndex)!)
+        .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
+          chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset)
+    );
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
     priorTextsById.set(example.id, context.join(" "));
     const depth = context.length + 1;
@@ -535,7 +592,10 @@ export class NarrativeNeuralSequenceEngine {
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
+    const hardExampleMiningEnabled=config.hardExampleMining!==false;
+    let hardExampleWeights: readonly number[]=new Array<number>(examples.length).fill(1);
     for(let epoch=0;epoch<epochs;epoch+=1){
+      const epochLosses=new Array<number>(examples.length).fill(0);
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
       let loss=0;
@@ -555,8 +615,10 @@ export class NarrativeNeuralSequenceEngine {
         const finalState=states[states.length-1]!;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
-        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const unweightedLoss=-Math.log(Math.max(probabilities[target]!,1e-12));
+        epochLosses[sampleIndex]=unweightedLoss;
+        const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!*hardExampleWeights[sampleIndex]!;
+        loss+=sampleWeight*unweightedLoss;
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.
@@ -597,6 +659,11 @@ export class NarrativeNeuralSequenceEngine {
         }
       }
       finalLoss=loss/examples.length;
+      if(hardExampleMiningEnabled&&epoch+1<epochs){
+        hardExampleWeights=calculateNarrativeNeuralHardExampleWeights(examples.map((example,index)=>({
+          task:example.task,label:example.label,loss:epochLosses[index]!,language:example.language,variant:example.variant
+        })),{minWeight:0.5,maxWeight:2});
+      }
     }
     let correct=0;
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
@@ -616,7 +683,11 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
+      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
+      hardExampleMining:{method:hardExampleMiningEnabled?"per-task-label-locale-loss-ratio-sqrt-v2":"disabled",
+        enabled:hardExampleMiningEnabled,minWeight:0.5,maxWeight:2,
+        feedbackEpochs:hardExampleMiningEnabled?Math.max(0,epochs-1):0,scope:"train-only"},
+      trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
@@ -632,6 +703,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "Los pesos de dificultad se recalculan entre épocas desde pérdidas individuales train-only, dentro de cada tarea y clase; el factor queda acotado entre 0,5 y 2 y no consulta calibration/test.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

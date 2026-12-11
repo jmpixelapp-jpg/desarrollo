@@ -278,3 +278,62 @@ test("requires explicit share-alike tracking for CC BY-SA text layers",()=>{
  delete missing.rightsManifest.rightsLayers[0].shareAlikeRequired;
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missing]),/Derechos por capa incompletos/u);
 });
+
+
+test("keeps identical chapter offsets independent across parallel language and variant tracks",()=>{
+ const english=item("parallel-en");
+ const spanish=item("parallel-es");
+ spanish.language="es";
+ spanish.variant="es";
+ spanish.text="La viajera abrió la puerta y entró en la ciudad.";
+ english.continuity.sequenceOffset=0;
+ spanish.continuity.sequenceOffset=0;
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([english,spanish]).length,2);
+});
+
+test("allows task-specific evidence windows to reuse a source offset while validating collisions within each task",()=>{
+ const character=item("same-position-character");
+ character.task="character";
+ character.text="The traveller entered the city."; 
+ character.continuity.sequenceOffset=3726;
+ const memory=item("same-position-memory");
+ memory.task="memory";
+ memory.text="Years earlier, the traveller had lived by the sea."; 
+ memory.continuity.sequenceOffset=3726;
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([character,memory]).length,2);
+ const conflicting=item("same-position-character-conflict");
+ conflicting.task="character";
+ conflicting.text="A different witness entered the theatre before dawn.";
+ conflicting.continuity.sequenceOffset=3726;
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([character,conflicting]),/comparten un offset sin relación de prefijo/u);
+});
+
+test("accepts nested overlapping spans at the same exact source offset but rejects unrelated spans",()=>{
+ const shorter=item("same-offset-short");
+ const longer=item("same-offset-long");
+ shorter.continuity.sequenceOffset=0;
+ longer.continuity.sequenceOffset=0;
+ longer.text=shorter.text+" The traveller then crossed the bridge.";
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([shorter,longer]).length,2);
+ const unrelated=item("same-offset-unrelated");
+ unrelated.continuity.sequenceOffset=0;
+ unrelated.text="A different witness entered the theatre before dawn.";
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([shorter,unrelated]),/comparten un offset sin relación de prefijo/u);
+});
+
+
+test("treats sequence offsets as document-local while still rejecting collisions inside one source document",()=>{
+ const first=item("document-a-first");
+ first.provenance.sourceRecordId="wikisource-page-a";
+ first.continuity.sequenceOffset=3726;
+ const second=item("document-b-second");
+ second.provenance.sourceRecordId="wikisource-page-b";
+ second.continuity.sequenceOffset=3726;
+ second.text="A different evidence window from a separate source page in the same chapter.";
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([first,second]).length,2);
+ const collision=item("document-a-collision");
+ collision.provenance.sourceRecordId="wikisource-page-a";
+ collision.continuity.sequenceOffset=3726;
+ collision.text="An unrelated window cannot reuse this exact offset in the same source page.";
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([first,collision]),/comparten un offset sin relación de prefijo/u);
+});

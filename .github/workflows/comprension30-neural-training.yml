@@ -26,6 +26,20 @@ on:
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "2/data/original-written-corpus-30/**"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/training-source-coverage.mjs"
+      - "2/tests/training-source-coverage.test.mjs"
+      - "2/tests/neural-character-language-model.test.mjs"
+      - "2/tests/wikisource-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "3/**"
+      - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
 
 permissions:
@@ -105,3 +119,236 @@ jobs:
       - name: Remove private model checkpoint and report
         if: ${{ always() }}
         run: rm -rf -- "$RUNNER_TEMP/comprension30-private"
+
+  train-authorized-wikisource:
+    name: Train narrative heads with reviewed full-text Wikisource works
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Area 2 and Area 3 dependencies
+        run: |
+          npm install --prefix 2 --no-audit --no-fund
+          npm install --prefix 3 --no-audit --no-fund
+      - name: Build Area 2 and run Area 3 regression suite
+        run: |
+          npm run build --prefix 2
+          npm test --prefix 3
+      - name: Test Wikisource rights gate, pinned acquisition and privacy safeguards
+        run: |
+          node --test 2/tests/wikisource-training-corpus.test.mjs
+          node --test 2/tests/run-wikisource-pinned-public-seed.test.mjs
+      - name: Verify per-work rights and exact regional evidence before acquisition
+        id: policy_gate
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, appendFile } from "node:fs/promises";
+          const path = "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json";
+          const manifest = JSON.parse(await readFile(path, "utf8"));
+          const pages = Array.isArray(manifest.pages) ? manifest.pages : [];
+          const eligible = pages.length === 35 && new Set(pages.map(page => page.baseLanguage)).size === 30 &&
+            pages.every(page => {
+              const workLicense = String(page.workLicense ?? "").toLowerCase();
+              const transcriptionLicense = String(page.expectedTranscriptionLicenseId ?? "").toLowerCase();
+              const rights = page.rightsReview ?? {};
+              const rightsReview = rights.status === "approved" &&
+                rights.reviewMethod === "assistant-ai-evidence-review" &&
+                rights.reviewerReference === "assistant-ai" && rights.confidence === "high" &&
+                typeof rights.jurisdiction === "string" && rights.jurisdiction.trim().length > 0 &&
+                typeof rights.evidenceUrl === "string" && rights.evidenceUrl.startsWith("https://") &&
+                typeof rights.evidenceReference === "string" && rights.evidenceReference.trim().length >= 80 &&
+                typeof rights.reviewBasis === "string" && rights.reviewBasis.trim().length >= 80 &&
+                typeof rights.reviewedAt === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u.test(rights.reviewedAt);
+              const regional = page.languageTag !== page.baseLanguage;
+              const variantReview = !regional || (
+                page.variantReview?.status === "approved" &&
+                page.variantReview?.method === "assistant-ai-locale-evidence-review" &&
+                page.variantReview?.reviewerReference === "assistant-ai" &&
+                page.variantReview?.confidence === "high" &&
+                page.variantReview?.languageTag === page.languageTag &&
+                typeof page.variantReview?.evidenceUrl === "string" &&
+                page.variantReview.evidenceUrl.startsWith("https://")
+              );
+              return ["public-domain", "cc0-1.0"].includes(workLicense) &&
+                ["cc0-1.0", "public-domain", "public-domain-mark-1.0", "pdm-1.0", "cc-by-sa-3.0", "cc-by-sa-4.0"].includes(transcriptionLicense) &&
+                rightsReview && variantReview;
+            });
+          if (!eligible) throw new Error("Wikisource manifest failed the per-work/variant rights gate; no download permitted.");
+          await appendFile(process.env.GITHUB_OUTPUT, "admitted=true\n");
+          console.log(JSON.stringify({
+            status: "per-work-rights-gate-passed",
+            pages: pages.length,
+            baseLanguages: new Set(pages.map(page => page.baseLanguage)).size,
+            transcriptionLicenses: pages.reduce((counts, page) => {
+              const key = String(page.expectedTranscriptionLicenseId).toLowerCase();
+              counts[key] = (counts[key] ?? 0) + 1;
+              return counts;
+            }, {}),
+            assurance: "assistant-ai-evidence-review-not-human-or-legal-certification"
+          }));
+          NODE
+      - name: Create isolated private staging outside the repository
+        if: ${{ steps.policy_gate.outputs.admitted == 'true' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/area2-wikisource-private"
+          chmod 700 "$RUNNER_TEMP/area2-wikisource-private"
+      - name: Acquire exact pinned Wikisource works after rights review
+        id: acquire
+        env:
+          DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
+        run: |
+          node 2/scripts/prepare-wikisource-training-corpus.mjs \
+            --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
+            --dataset-version 2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works \
+            --min-code-points 120 --delay-ms 3000 --max-pages 35 \
+            > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"
+      - name: Verify acquisition receipt and keep raw text private
+        id: verify_acquisition
+        if: ${{ steps.acquire.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, stat, appendFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
+          if (report.status !== "prepared-external-candidates-not-independent-rights-certification" ||
+              report.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" ||
+              report.pagesPrepared !== 35 || report.languageCount !== 30 ||
+              report.licenseCounts?.["cc-by-sa-4.0"] !== 34 ||
+              report.licenseCounts?.["cc-by-sa-3.0"] !== 1 ||
+              Object.keys(report.licenseCounts ?? {}).some(key => !["cc-by-sa-3.0", "cc-by-sa-4.0"].includes(key)) ||
+              report.privacy?.sourceTextIncluded !== false ||
+              report.privacy?.individualDocumentIdsIncluded !== false ||
+              report.privacy?.individualHashesIncluded !== false ||
+              report.privacy?.directContactDetailsRetained !== false) {
+            throw new Error("Wikisource acquisition receipt failed exact release, rights or privacy verification.");
+          }
+          const rawPath = process.env.RUNNER_TEMP + "/area2-wikisource-private/" + report.output;
+          if ((await stat(rawPath)).size <= 0) throw new Error("Private Wikisource text is empty.");
+          await appendFile(process.env.GITHUB_ENV, "COMPRENSION30_AREA2_RAW=" + rawPath + "\n");
+          console.log(JSON.stringify({
+            status: report.status, pagesPrepared: report.pagesPrepared,
+            languageCount: report.languageCount, byLanguage: report.byLanguage,
+            licenseCounts: report.licenseCounts,
+            contactRedactions: report.privacy.contactRedactions,
+            rawTextIncludedInReport: false
+          }));
+          NODE
+      - name: Build private sequence manifest preserving whole-work continuity
+        if: ${{ steps.verify_acquisition.outcome == 'success' }}
+        env:
+          DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
+        run: |
+          node 3/scripts/create-wikisource-sequence-manifest.mjs \
+            "$COMPRENSION30_AREA2_RAW" \
+            "$RUNNER_TEMP/area2-wikisource-private/comprension30-wikisource-sequence-manifest.json" \
+            "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" ||
+              report.sourceRecords !== 35 || report.works !== 33 ||
+              report.assignmentsBySplit?.train !== 35 ||
+              report.worksBySplit?.train !== 33 ||
+              report.rawTextIncluded !== false ||
+              report.privacyScreen?.directIdentifiersDetected !== 0) {
+            throw new Error("Sequence manifest failed whole-work grouping or privacy checks.");
+          }
+          console.log(JSON.stringify({
+            status: report.status, sourceRecords: report.sourceRecords,
+            works: report.works, languages: report.languages,
+            assignmentsBySplit: report.assignmentsBySplit,
+            worksBySplit: report.worksBySplit,
+            rawTextIncluded: false
+          }));
+          NODE
+      - name: Prepare strict eight-task external narrative package
+        if: ${{ steps.verify_acquisition.outcome == 'success' }}
+        env:
+          DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
+        run: |
+          node 3/scripts/prepare-narrative-neural-external-package.mjs \
+            "$COMPRENSION30_AREA2_RAW" \
+            "$RUNNER_TEMP/area2-wikisource-private/comprension30-wikisource-sequence-manifest.json" \
+            "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl" \
+            "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
+          if (report.status !== "area2-wikisource-narrative-package-prepared" ||
+              report.sourceRecords !== 35 || report.works !== 33 || report.examples <= 0 ||
+              report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" ||
+              report.privacy?.directIdentifiersDetected !== 0 ||
+              report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" ||
+              report.sampling?.capPerWorkTask !== 24 || report.sampling?.maxAbsentPerPresent !== 3 ||
+              report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 24 ||
+              !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
+            throw new Error("External narrative package failed rights, privacy, annotation or sampling checks.");
+          }
+          for (const task of ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"]) {
+            const counts = report.labels?.[task];
+            if (!report.tasks?.[task] || !counts || counts.present <= 0 || counts.absent <= 0 ||
+                counts.present + counts.absent !== report.tasks[task] ||
+                counts.absent > counts.present * report.sampling.maxAbsentPerPresent) {
+              throw new Error("External weak-label support is incomplete for task " + task);
+            }
+          }
+          const taskTotal = Object.values(report.tasks).reduce((sum, count) => sum + count, 0);
+          if (taskTotal !== report.examples) throw new Error("External task counts do not reconcile.");
+          console.log(JSON.stringify({
+            status: report.status, works: report.works,
+            examples: report.examples, tasks: report.tasks, labels: report.labels,
+            sampling: report.sampling, annotationQuality: report.annotationQuality,
+            rawTextInReport: report.privacy?.rawTextInReport
+          }));
+          NODE
+      - name: Train all eight narrative heads with original DATA-77 plus licensed external works
+        env:
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-wikisource-private-artifacts
+        run: node 3/scripts/train-narrative-neural-multitask.mjs
+      - name: Verify real external training, independent DATA-77 holdout and publish aggregate metrics
+        shell: bash
+        run: |
+          node --input-type=module - "$RUNNER_TEMP/comprension30-wikisource-private-artifacts/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const train = report.externalExamplesBySplit?.train ?? 0;
+          const externalTest = report.externalExamplesBySplit?.test ?? 0;
+          const externalEvaluation = report.externalEvaluationExamples ?? 0;
+          if (!(report.externalExamples > 0 && report.externalSourceCount > 0 &&
+                report.externalWorkCount >= 2 && train > 0 &&
+                externalTest === 0 && externalEvaluation === 0 &&
+                report.evaluationExamples > 0 && report.evaluationScoredExamples > 0 &&
+                report.goldEvaluation === false && report.productionEligible === false)) {
+            throw new Error("External training not proven or train-only source leaked into evaluation; DATA-77 must remain the independent holdout.");
+          }
+          const tasks = Object.values(report.evaluationDiscriminationByTask ?? {});
+          const mean = key => tasks.length ? tasks.reduce((sum, item) => sum + item[key], 0) / tasks.length : 0;
+          console.log("## COMPRENSIÓN-30 — entrenamiento con Wikisource CC BY-SA / obras de dominio público");
+          console.log("");
+          console.log("| Indicador | Resultado |");
+          console.log("|---|---:|");
+          console.log("| Ejemplos externos de entrenamiento | " + train + " |");
+          console.log("| Fuentes / obras externas | " + report.externalSourceCount + " / " + report.externalWorkCount + " |");
+          console.log("| Ejemplos externos en test | " + externalTest + " (fuente train-only) |");
+          console.log("| Ejemplos de evaluación DATA-77 | " + report.evaluationScoredExamples + " |");
+          console.log("| Recall positivo macro DATA-77 | " + (100 * mean("positiveRecall")).toFixed(2) + "% |");
+          console.log("| Precisión positiva macro DATA-77 | " + (100 * mean("positivePrecision")).toFixed(2) + "% |");
+          console.log("| F2 positivo macro DATA-77 | " + (100 * mean("positiveF2")).toFixed(2) + "% |");
+          console.log("");
+          console.log("Las anotaciones externas son señales débiles generadas por reglas propias, no gold. Wikisource se usa solo en train; DATA-77 conserva su holdout independiente.");
+          NODE
+      - name: Remove private source text, package, checkpoints and reports
+        if: always()
+        run: |
+          rm -rf -- "$RUNNER_TEMP/area2-wikisource-private"
+          rm -f -- "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"
+          rm -f -- "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
+          rm -f -- "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"
+          rm -f -- "$RUNNER_TEMP/comprension30-wikisource-sequence-manifest.json"
+          rm -f -- "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl"
+          rm -rf -- "$RUNNER_TEMP/comprension30-wikisource-private-artifacts"

@@ -17,6 +17,14 @@ import type { NarrativeEventCharacterStateBridgeReport } from "./narrative-event
 import type { NarrativeIdentityContinuityReport } from "./narrative-identity-continuity.js";
 import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
 import type { NarrativeCharacterKnowledgeEvolutionReport } from "./narrative-character-knowledge-evolution.js";
+import type { DocumentSnapshot } from "./contracts.js";
+import {
+  advanceNarrativeNeuralCharacterMemory,
+  type NarrativeNeuralCharacterMemoryModel,
+  type NarrativeNeuralCharacterMemorySnapshot,
+  type NarrativeNeuralCharacterMemoryLocale,
+  type NarrativeNeuralCharacterMemoryDiagnostics
+} from "./narrative-neural-character-memory-bridge.js";
 import {
   auditNarrativeEpistemicTrajectories,
   type NarrativeEpistemicTrajectoryReport
@@ -31,6 +39,14 @@ export interface NarrativeCharacterEvolutionIntegrationInput {
   readonly documentOrders: readonly CharacterEvolutionDocumentOrder[];
   /** Informe opcional de conocimiento/memoria ya consolidado. */
   readonly knowledgeEvolution?: NarrativeCharacterKnowledgeEvolutionReport;
+  /** Conecta la evolución estructurada a memoria neuronal persistente por personaje. */
+  readonly neuralCharacterMemory?: {
+    readonly model: NarrativeNeuralCharacterMemoryModel;
+    readonly snapshots: readonly DocumentSnapshot[];
+    readonly localeByDocument: Readonly<Record<string, NarrativeNeuralCharacterMemoryLocale>>;
+    readonly previousState?: NarrativeNeuralCharacterMemorySnapshot;
+    readonly expectedGeneration?: number;
+  };
 }
 
 export interface NarrativeCharacterEvolutionDocumentCoverage {
@@ -52,6 +68,10 @@ export interface NarrativeCharacterEvolutionIntegrationReport {
   readonly timelineComparison: NarrativeCharacterTimelineComparisonReport;
   readonly stateSynthesis: NarrativeCharacterStateSynthesisReport;
   readonly epistemicTrajectories?: NarrativeEpistemicTrajectoryReport;
+  readonly neuralCharacterMemory?: Readonly<{
+    state: NarrativeNeuralCharacterMemorySnapshot;
+    diagnostics: NarrativeNeuralCharacterMemoryDiagnostics;
+  }>;
   readonly documentCoverage: readonly NarrativeCharacterEvolutionDocumentCoverage[];
   readonly counts: Readonly<{
     continuityGroups: number;
@@ -91,10 +111,25 @@ export function integrateNarrativeCharacterEvolution(
   const epistemicTrajectories = input.knowledgeEvolution
     ? auditNarrativeEpistemicTrajectories({ evolution: input.knowledgeEvolution, continuity: input.continuity })
     : undefined;
+  if (input.neuralCharacterMemory && !input.knowledgeEvolution) {
+    throw new TypeError("La memoria neuronal por personaje requiere knowledgeEvolution explícito.");
+  }
+  const neuralCharacterMemory = input.neuralCharacterMemory
+    ? advanceNarrativeNeuralCharacterMemory(input.neuralCharacterMemory.model, {
+        report: input.knowledgeEvolution!,
+        snapshots: input.neuralCharacterMemory.snapshots,
+        localeByDocument: input.neuralCharacterMemory.localeByDocument,
+        ...(input.neuralCharacterMemory.previousState
+          ? { previousState: input.neuralCharacterMemory.previousState } : {}),
+        ...(input.neuralCharacterMemory.expectedGeneration !== undefined
+          ? { expectedGeneration: input.neuralCharacterMemory.expectedGeneration } : {})
+      })
+    : undefined;
 
   if (evolution.projectId !== timelineComparison.projectId ||
       evolution.projectId !== stateSynthesis.projectId ||
-      (epistemicTrajectories !== undefined && evolution.projectId !== epistemicTrajectories.projectId)) {
+      (epistemicTrajectories !== undefined && evolution.projectId !== epistemicTrajectories.projectId) ||
+      (neuralCharacterMemory !== undefined && neuralCharacterMemory.state.projectId !== evolution.projectId)) {
     throw new Error("Los informes integrados deben pertenecer al mismo proyecto.");
   }
 
@@ -152,6 +187,7 @@ export function integrateNarrativeCharacterEvolution(
     timelineComparison,
     stateSynthesis,
     ...(epistemicTrajectories ? { epistemicTrajectories } : {}),
+    ...(neuralCharacterMemory ? { neuralCharacterMemory } : {}),
     documentCoverage: Object.freeze(documentCoverage),
     counts: Object.freeze({
       continuityGroups: evolution.groups.length,

@@ -79,8 +79,12 @@ test("evaluates only held-out works and reports minority-class recall",()=>{
   assert.equal(metrics.causal.examples,2);
   assert.equal(metrics.causal.byLabel["cause-before"].support,1);
   assert.ok(Number.isFinite(metrics.causal.byLabel.prevent.recall));
-  assert.equal(metrics.causal.byLabel["cause-before"].falsePositive,0);
-  assert.equal(metrics.causal.byLabel["cause-before"].falseNegative,1);
+  // The tiny held-out fixture exposes a real confusion: the model predicts
+  // cause-before for the prevent example. Preserve that false positive in the test.
+  assert.equal(metrics.causal.byLabel["cause-before"].falsePositive,1);
+  assert.equal(metrics.causal.byLabel["cause-before"].falseNegative,0);
+  assert.equal(metrics.causal.byLabel.prevent.falsePositive,0);
+  assert.equal(metrics.causal.byLabel.prevent.falseNegative,1);
   assert.ok(Number.isFinite(metrics.causal.byLabel["cause-before"].f2));
   assert.ok(Number.isFinite(metrics.causal.macroF2));
 });

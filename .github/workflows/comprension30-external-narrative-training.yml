@@ -227,6 +227,7 @@ jobs:
           COMPRENSION30_EXTERNAL_TASKS: "dialogue,reference,causal"
           COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK: "8"
           COMPRENSION30_MULTICHAPTER_ONLY_TASKS: "causal"
+          COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS: "1"
         run: |
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$COMPRENSION30_AREA2_RAW" \
@@ -357,6 +358,7 @@ jobs:
           }
           if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
           if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
+          if (report.externalHeadOnlyEpochs !== 1 || report.externalHeadOnlyExamples !== report.externalExamples || report.sharedEncoderTrainingExamples + report.externalHeadOnlyExamples !== report.trainingExamples || report.lossWeightingSourceExamples !== report.sharedEncoderTrainingExamples || report.selectedHyperparameters?.externalHeadOnlyEpochs !== 1) throw new Error("External head-only fine-tuning did not preserve the project-trained shared encoder");
           const continuity = report.continuity ?? {};
           if (continuity.trainingOnly !== true || continuity.groups !== report.externalWorkCount ||
               continuity.examples !== report.externalExamples || continuity.maximumChapterDepth < 3 ||

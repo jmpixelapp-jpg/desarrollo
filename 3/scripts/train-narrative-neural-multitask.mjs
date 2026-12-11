@@ -156,8 +156,6 @@ const candidateClassLossProfiles=[
   {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
   {name:"rare-heads-1.25",classLossWeightExponent:0.5,
     classLossWeightExponentByTask:{character:1.25,memory:1.25,causal:1.25,coherence:1.25}},
-  {name:"memory-causal-coherence-1.5",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{memory:1.5,causal:1.5,coherence:1.5}},
   {name:"memory-causal-focused-2.0",classLossWeightExponent:0.5,
     classLossWeightExponentByTask:{memory:2.0,causal:1.5}},
   {name:"positive-recovery-all-heads-1.5",classLossWeightExponent:1.5}
@@ -166,7 +164,7 @@ const maxTotalEpochsAtFullContext=Math.floor(
   NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS /
   (trainingForModel.length * 96 * 16 * (24 + 16))
 );
-const epochsPerCandidate=Math.max(1,Math.floor(maxTotalEpochsAtFullContext/candidateClassLossProfiles.length));
+const epochsPerCandidate=Math.max(1,Math.floor(maxTotalEpochsAtFullContext/(candidateClassLossProfiles.length+1)));
 const candidateEpochs=candidateClassLossProfiles.map(()=>epochsPerCandidate);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -200,9 +198,19 @@ for(const config of configs){
   }
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
-const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
-const engine=selected.engine;
-const thresholdFitCalibrationMetrics=selected.metrics;
+// Refit the selected profile from scratch for the remaining budget. Candidate
+// checkpoints are calibration-only probes; the final model receives its own
+// full fit and a fresh threshold calibration before the single test evaluation.
+const finalEpochs=maxTotalEpochsAtFullContext-totalCandidateEpochs;
+if(finalEpochs<epochsPerCandidate)throw new Error("El presupuesto no reserva épocas suficientes para el ajuste final.");
+const finalConfig={...selected.config,epochs:finalEpochs};
+const finalUncalibratedEngine=NarrativeNeuralSequenceEngine.train(trainingForModel,finalConfig);
+const preThresholdCalibrationMetrics=finalUncalibratedEngine.evaluate(calibrationSupported,"calibration");
+const engine=finalUncalibratedEngine.calibrateDecisionThresholds(
+  calibrationSupported,
+  trainingSource.filter(example=>example.provenance.origin==="project-original")
+);
+const thresholdFitCalibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
@@ -399,12 +407,13 @@ const report={
   weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,
   augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*finalConfig.maxTokens*finalConfig.hiddenSize*(finalConfig.tokenSize+finalConfig.hiddenSize)*finalConfig.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,totalTrainingEpochs:totalCandidateEpochs+finalConfig.epochs,maxTotalEpochsAtFullContext,candidateEpochs,finalEpochs,maxTokens:finalConfig.maxTokens,candidateCount:candidateEpochs.length,candidateClassLossProfiles,windowPolicy:"reserve-final-refit-within-bounded-96-token-context-and-task-specific-rare-head-weights"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
-  selectedHyperparameters:selected.config,
+  selectedHyperparameters:finalConfig,
+  selectedCandidateHyperparameters:selected.config,
   hyperparameterSelectionObjective:"minimum positive recall across character, memory, causal and coherence primary; macro rare-head positive recall, macro positive-class F2, macro balanced F1, macro balanced accuracy, overall positive recall, macro F1, macro-task accuracy and micro accuracy tie-breakers; calibration-only",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,

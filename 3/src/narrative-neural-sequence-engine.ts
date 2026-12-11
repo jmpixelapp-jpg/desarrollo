@@ -623,8 +623,8 @@ export class NarrativeNeuralSequenceEngine {
     for(let i=0;i<examples.length;i+=1){
       const ex=examples[i]!, head=heads[ex.task]!;
       const states=thisForwardStates(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
-      const readout=readoutMode==="mean"
-        ? Array.from({length:hiddenSize},(_,h)=>states.reduce((sum,state)=>sum+state[h]!,0)/states.length)
+      const readout=readoutMode==="max"
+        ? Array.from({length:hiddenSize},(_,h)=>Math.max(...states.map(state=>state[h]!)))
         : states[states.length-1]!;
       const probs=correctClassWeightedProbabilities(head.labels,
         head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*readout[h]!,head.bias[k]!)),ex.task,classLossWeights);

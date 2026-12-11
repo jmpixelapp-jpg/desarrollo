@@ -57,6 +57,42 @@ test("trains three directed relation heads and exposes class-level metrics",()=>
   assert.ok(prediction.confidence>=0&&prediction.confidence<=1);
   assert.equal(prediction.abstained,false);
 });
+test("trains a memory relation head for recall, misattribution, contradiction, current fact and future intention",()=>{
+  const labels=["recalls","misattributes","contradicts","unrelated","current-fact","future-intention"];
+  const training=[];
+  for(let repeat=0;repeat<8;repeat+=1)for(const label of labels){
+    training.push(pair("memory-train-"+repeat+"-"+label,"memory",
+      "Ivo hid the brass key beneath the cedar box.",
+      label==="recalls"?"Mara remembered that Ivo had hidden the brass key beneath the cedar box.":
+      label==="misattributes"?"Mara remembered that Mara had hidden the brass key beneath the cedar box.":
+      label==="contradicts"?"Mara remembered that Ivo had hidden the brass key inside the red drawer.":
+      label==="unrelated"?"Mara remembered the sound of the small bell near the garden bench.":
+      label==="current-fact"?"Mara saw that the brass key was in the cedar box now.":
+      "Mara remembered to put the brass key in the cedar box the next morning.",
+      label,"memory-train-"+repeat+"-"+label));
+  }
+  const engine=NarrativeNeuralRelationPairEngine.train(training,{
+    featureSize:32,hiddenSize:24,epochs:16,learningRate:0.02,seed:20261211
+  });
+  const artifact=engine.exportArtifact();
+  assert.ok(artifact.heads.memory);
+  assert.equal(artifact.version,"0.2.0");
+  const heldout=labels.map(label=>pair("memory-test-"+label,"memory",
+    "Lena placed the silver coin inside the stone jar.",
+    label==="recalls"?"Nia recalled that Lena had placed the silver coin inside the stone jar.":
+    label==="misattributes"?"Nia recalled that Nia had placed the silver coin inside the stone jar.":
+    label==="contradicts"?"Nia recalled that Lena had placed the silver coin beneath the green basket.":
+    label==="unrelated"?"Nia recalled the scent of the wool scarf near the north window.":
+    label==="current-fact"?"Nia saw that the silver coin was inside the stone jar now.":
+    "Nia remembered to place the silver coin inside the stone jar the following morning.",
+    label,"memory-test-"+label,"test"));
+  const metrics=engine.evaluate(heldout,"evaluation").memory;
+  assert.equal(metrics.examples,6);
+  assert.ok(Number.isFinite(metrics.macroF2));
+  assert.ok(Number.isFinite(metrics.byLabel.recalls.f2));
+  assert.ok(metrics.byLabel.recalls.falsePositive>=0);
+  assert.ok(metrics.byLabel.recalls.falseNegative>=0);
+});
 test("abstains on an exact language-variant pair absent from training",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
     featureSize:24,hiddenSize:16,epochs:2,seed:71

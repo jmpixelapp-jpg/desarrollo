@@ -126,7 +126,7 @@ function greekNumeralToInteger(value) {
     Ι: 10, Κ: 20, Λ: 30, Μ: 40, Ν: 50, Ξ: 60, Ο: 70, Π: 80, Ϟ: 90,
     Ρ: 100, Σ: 200, Τ: 300, Υ: 400, Φ: 500, Χ: 600, Ψ: 700, Ω: 800, Ϡ: 900
   };
-  const normalized = String(value).normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("el");
+  const normalized = String(value).normalize("NFD").replace(/\p{M}/gu, "").replace(/ς/gu, "ϛ").toLocaleUpperCase("el");
   let total = 0;
   for (const letter of normalized) {
     const amount = values[letter];
@@ -139,7 +139,7 @@ function greekNumeralToInteger(value) {
 function deriveWorkSequence(record) {
   const title = record.title.normalize("NFC");
   const chapterPattern = /[,،]\s*(?:cap[ií]tulo|chapter|chapitre|capitolo|kapitola|kapitel|hoofdstuk|luku|κεφάλαιο|अध्याय|bab|bölüm|розділ|глава|rozdział|capitol|الفصل|فصل|باب)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
-  const greekChapterPattern = /[,،]\s*κεφάλαιο\s+([α-ωΑ-Ωϛϟϡς]+)/iu;
+  const greekChapterPattern = /[,،]\s*κεφάλαιο\s+([\p{Script=Greek}]+)/iu;
   const cjkChapterPattern = /(?:第|제)\s*([0-9]+)\s*(?:章|장)/u;
   const volumePattern = /[,،]\s*(?:tomo|volume|volumen|band|том)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
   const greekMarker = title.match(greekChapterPattern);

@@ -1,7 +1,7 @@
 import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
 export interface Area2OriginalWriting {
-  readonly documentId: string; readonly sourceId: string; readonly baseLanguage: string;
+  readonly documentId: string; readonly sourceId: string; readonly datasetId?: string; readonly baseLanguage: string;
   readonly variantTag: string; readonly partition: string; readonly genre: string; readonly text: string;
   readonly authorshipClass: string; readonly origin: string; readonly humanAuthored: boolean;
   readonly thirdPartyContentUsed: boolean; readonly goldStatus: string;
@@ -215,8 +215,8 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
     label: hasSignal(task, document.text) ? "signal-present" : "signal-absent",
     language: document.baseLanguage, variant: document.variantTag,
     provenance: Object.freeze({
-      origin: "project-original" as const, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
-      workId: document.documentId, release: "DATA-77-1940", licenseId: "project-created-internal",
+      origin: "project-original" as const, sourceId: document.sourceId,
+      workId: document.documentId, release: document.datasetId ?? "DATA-77-1940", licenseId: "project-created-internal",
       rightsVerified: true, purpose: split === "test" ? "evaluation" as const : split === "calibration" ? "calibration" as const : "training" as const, split
     })
   })));

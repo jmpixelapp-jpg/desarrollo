@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +103,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-temporal-max-readout-v3" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -136,6 +136,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
+  readonly readoutStrategy: "final-state+temporal-max";
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -177,6 +178,8 @@ export interface NarrativeNeuralSequenceMemoryState {
   readonly language: string;
   readonly variant: string;
   readonly hiddenState: readonly number[];
+  /** Per-neuron temporal maximum, retained across chunks and chapters for document-level readout. */
+  readonly maxReadoutState: readonly number[];
   readonly processedChunks: number;
   readonly chaptersSeen: number;
   /** Generación CAS del repositorio durable; no interviene en el cálculo neuronal. */

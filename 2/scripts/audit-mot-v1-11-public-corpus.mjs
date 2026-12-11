@@ -321,8 +321,9 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
 function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, maxDocumentsPerLanguage) {
   const language = spec.baseLanguage;
   const selectionKey = sha256(data.url);
-  const selected = selectedByLanguage.get(language) ?? [];
-  if (selected.some(item => item.selectionKey === selectionKey)) return;
+  const state = selectedByLanguage.get(language) ?? { documents: [], keys: new Set() };
+  const selected = state.documents;
+  if (state.keys.has(selectionKey)) return;
   if (selected.length >= maxDocumentsPerLanguage &&
       selectionKey >= selected[selected.length - 1].selectionKey) return;
   const text = extractMotTrainingText(data.paragraphs);
@@ -353,9 +354,13 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
     textSha256
   };
   selected.push({ selectionKey, document });
+  state.keys.add(selectionKey);
   selected.sort((left, right) => left.selectionKey.localeCompare(right.selectionKey));
-  if (selected.length > maxDocumentsPerLanguage) selected.pop();
-  selectedByLanguage.set(language, selected);
+  if (selected.length > maxDocumentsPerLanguage) {
+    const removed = selected.pop();
+    state.keys.delete(removed.selectionKey);
+  }
+  selectedByLanguage.set(language, state);
 }
 
 async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
@@ -480,7 +485,7 @@ async function executeMotV111({
     if (prepareTraining) {
       const languageRows = Object.fromEntries([...selectedByLanguage.entries()]
         .sort(([left], [right]) => left.localeCompare(right))
-        .map(([language, rows]) => [language, rows.map(item => item.document)]));
+        .map(([language, state]) => [language, state.documents.map(item => item.document)]));
       preparedByLanguage = Object.fromEntries(Object.entries(languageRows)
         .map(([language, documents]) => [language, documents.length]));
       invariant(Object.keys(languageRows).length === 9 &&

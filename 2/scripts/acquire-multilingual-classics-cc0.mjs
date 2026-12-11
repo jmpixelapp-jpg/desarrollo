@@ -96,7 +96,9 @@ export function validateClassicsBook(book, rightsByAuthor, targetTags, options =
   if (Object.hasOwn(book, "text_quality")) reasons.push("source-text-quality-flagged");
   if (book.translator) reasons.push("translator-rights-not-screened");
   if (book.sacred_text) reasons.push("sacred-text-exception-not-admitted");
-  if (book.yearNumeric < 1800 || book.yearNumeric > 1928) reasons.push("cited-edition-year-outside-1800-1928");
+  if (!Number.isSafeInteger(book.yearNumeric) || book.yearNumeric < 1800 || book.yearNumeric > 1928) {
+    reasons.push("cited-edition-year-outside-1800-1928");
+  }
   if (typeof book.author !== "string" || !book.author.trim()) reasons.push("author-not-identified");
   const rights = rightsByAuthor?.get(book.author);
   if (!rights) reasons.push("author-not-in-per-work-rights-manifest");
@@ -187,7 +189,9 @@ export function prepareClassicsDocument(book, rawText, rights, baseLanguage) {
   return {
     schemaVersion: "1.0.0",
     datasetId: SOURCE_ID,
+    sourceId: SOURCE_ID,
     datasetVersion: SOURCE_COMMIT,
+    sourceManifestGitBlobSha1: MANIFEST_BLOB_SHA1,
     collectionLicense: SOURCE_COLLECTION_LICENSE,
     license: "PUBLIC-DOMAIN-BR",
     underlyingWorkLicense: "Public domain in Brazil by per-author term screen",
@@ -199,6 +203,8 @@ export function prepareClassicsDocument(book, rawText, rights, baseLanguage) {
     title: book.title,
     sourceUrl: book.source_url,
     sourcePath: book.path,
+    sourceNote: book.source_note ?? "",
+    editionNote: book.year_note ?? "",
     sourceGitBlobSha1: null,
     textSha256,
     documentId,

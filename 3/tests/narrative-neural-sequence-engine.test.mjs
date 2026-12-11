@@ -101,7 +101,7 @@ test("weighted focal softmax gradient matches finite differences",()=>{
   });
   for(let i=0;i<result.gradient.length;i+=1)assert.ok(Math.abs(result.gradient[i]-numerical[i])<1e-6);
   const ce=weightedFocalSoftmaxLossAndGradient(softmax(logits),target,sampleWeight,0);
-  assert.ok(Math.abs(ce.loss+sampleWeight*Math.log(softmax(logits)[target]!))<1e-12);
+  assert.ok(Math.abs(ce.loss+sampleWeight*Math.log(softmax(logits)[target]))<1e-12);
   assert.throws(()=>weightedFocalSoftmaxLossAndGradient([0.2,0.2],0,1,2),/Probabilidades/u);
 });
 

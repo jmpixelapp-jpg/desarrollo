@@ -72,6 +72,9 @@ test("trains and evaluates from a private Area 2 package without publishing raw 
     assert.equal(result.report.checkpointPublic,false);
     const checkpoint=JSON.parse(await readFile(result.checkpointPath,"utf8"));
     assert.equal(checkpoint.format,"comprension30-directed-relation-model");
+    assert.ok(checkpoint.epochs >= 1 && checkpoint.epochs <= 2,
+      "El checkpoint debe registrar la época seleccionada mediante calibración aislada.");
+    assert.ok(checkpoint.limitations.some(value=>value.includes("parada temprana")));
     const reportText=await readFile(result.reportPath,"utf8");
     assert.ok(!reportText.includes("La lluvia empezó."));
     assert.ok(!reportText.includes("train-causal-0"));

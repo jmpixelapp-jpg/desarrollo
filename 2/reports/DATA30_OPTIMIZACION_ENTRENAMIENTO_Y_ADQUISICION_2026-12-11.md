@@ -152,3 +152,29 @@ La evaluación held-out del candidato ampliado se conserva para análisis, pero 
 En la revisión `6174e3c51854703fde90911063831b3e9b0ad168` se amplió `summarizeTrainingSampleSourceCoverage()`: ya no basta con que una fuente contribuya alguna muestra a cada idioma base. Ahora exige al menos una muestra del optimizador para **cada pareja exacta fuente/locale** presente en el lote seleccionado, rechaza locales no seleccionados y concilia los totales por locale, fuente y entrenamiento.
 
 Se añadieron pruebas negativas para: una variante regional seleccionada sin muestras, un locale extra no incluido en el lote, y la conciliación de totales. La ejecución #663 anterior a este último refuerzo ya mostraba 97/97 locales positivos en ambos candidatos; las nuevas pruebas de la compuerta exacta están en CI bajo la revisión siguiente y todavía requieren su resultado final.
+
+
+## Validación ejecutada del recibo por locale exacto — smoke #669
+
+**Ejecución:** [DATA-30 smoke #669](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48767667944)  
+**Commit:** `c83f62932fe1b0cace5289756d77456c2958e900`  
+**Estado:** `completed / success`.
+
+El informe privado leído directamente del job mostró, para BPE-MLP y BPE-Transformer:
+- `sourceLocalePairs = 97`;
+- `inputLocales = 97` y `sampledLocales = 97`;
+- todas las 97 etiquetas exactas con recuento positivo;
+- suma por locale = total del optimizador = 5.484 muestras;
+- estado `all-selected-source-locale-pairs-reached-optimizer`.
+
+La cuenta por etiquetas no es uniforme: 30 etiquetas base reciben 156 muestras cada una y 67 etiquetas regionales reciben 12 cada una. La compuerta contrasta etiquetas de entrada reales; no inventa una distribución regional para fuentes que solo declaran el idioma base.
+
+## Desacoplamiento de MOT para habilitar fuentes externas independientes
+
+En `32a2086b2e170392e4482ba80d2b3f7aa02863d4` el corpus MOT dejó de cargarse automáticamente por el mero hecho de que Tatoeba o Wikisource estén presentes. MOT ahora requiere la opción explícita `DATA30_INCLUDE_MOT_TRAINING=true`. Esto evita que un fallo de metadatos en MOT bloquee dos fuentes independientes con derechos y particiones ya verificadas.
+
+Tatoeba CC0 y Wikisource revisado continúan entrando como train-only, con sus recibos, atribución y controles propios. El reporte ahora emite `trainOnlyExternalSources` y construye `dataSplit` a partir de las fuentes realmente admitidas, en lugar de declarar MOT como train-only cuando no se cargó.
+
+- [Smoke #672, versión con MOT opcional](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48767868606): en ejecución al registrar esta actualización.
+- [Entrenamiento externo #466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48767868500): pendiente de iniciar tras finalizar una ejecución anterior del mismo grupo de concurrencia.
+- La descarga y la preparación de Tatoeba/Wikisource ya pasaron sus gates en la ejecución anterior; todavía falta el recibo del modelo DATA-30 para contabilizarlas como muestras efectivamente entrenadas.

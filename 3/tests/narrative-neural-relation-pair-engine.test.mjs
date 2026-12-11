@@ -240,3 +240,25 @@ test("rejects checkpoints produced by the previous order-insensitive encoder",()
   oldArtifact.version="0.1.1";
   assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(oldArtifact),/versión de checkpoint/u);
 });
+
+test("uses Unicode-aware tokenization when Intl.Segmenter is unavailable",()=>{
+  const original=Intl.Segmenter;
+  try {
+    Intl.Segmenter=class { constructor(){ throw new RangeError("segmenter unavailable"); } };
+    const rows=[
+      pair("fr-cause","causal","Élise déclenche l'alarme.","L'alarme retentit ensuite.","cause-before",
+        "fr-cause","train","fr","fr-BE"),
+      pair("fr-prevent","causal","Élise bloque la porte.","Le voleur reste dehors.","prevent",
+        "fr-prevent","train","fr","fr-BE")
+    ];
+    const engine=NarrativeNeuralRelationPairEngine.train(rows,{
+      featureSize:24,hiddenSize:16,epochs:2,seed:7412
+    });
+    const prediction=engine.predict("causal","Élise déclenche l'alarme.",
+      "L'alarme retentit ensuite.","fr","fr-BE");
+    assert.equal(prediction.abstained,false);
+    assert.equal(prediction.alternatives.length,2);
+  } finally {
+    Intl.Segmenter=original;
+  }
+});

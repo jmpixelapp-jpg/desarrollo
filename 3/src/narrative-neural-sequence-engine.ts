@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.1" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.2" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -296,10 +296,29 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
-  const availablePrior = maxTokens - current.length;
-  return Object.freeze([...prior.slice(-availablePrior), ...current]);
+  if (prior.length === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
+
+  // Reserve up to 25% of the fixed window for recent narrative history even
+  // when the current chapter is longer than the whole window. Previously the
+  // long-current branch discarded all prior context, making long chapters
+  // erase the very information the recurrent model is meant to retain.
+  const preferredCurrentBudget = Math.max(1, Math.floor(maxTokens * 0.75));
+  const currentBudget = Math.min(current.length, preferredCurrentBudget);
+  const priorBudget = Math.min(prior.length, maxTokens - currentBudget);
+  const extraCurrentBudget = Math.min(
+    current.length - currentBudget,
+    maxTokens - currentBudget - priorBudget
+  );
+  const finalCurrentBudget = currentBudget + extraCurrentBudget;
+  const currentSample = finalCurrentBudget === 1
+    ? [current[current.length - 1]!]
+    : current.length <= finalCurrentBudget
+      ? current
+      : Array.from({ length: finalCurrentBudget }, (_, index) =>
+          current[Math.round(index * (current.length - 1) / (finalCurrentBudget - 1))]!
+        );
+  return Object.freeze([...prior.slice(-priorBudget), ...currentSample]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);

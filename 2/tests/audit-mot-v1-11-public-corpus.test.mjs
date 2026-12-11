@@ -6,6 +6,7 @@ import {
   validateSafeMotTarMember,
   validateMotTarListing,
   validateMotArticleMetadata,
+  sha256,
   summarizeMotParagraphs,
   extractMotTrainingText
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
@@ -128,4 +129,21 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
     published_at: "2025-05-08T22:28:36Z",
     assets
   }, wrongPin), /mapeo de idioma\/tamaño/u);
+});
+
+test("MOT SHA-256 helper hashes UTF-8 inputs deterministically", () => {
+  assert.equal(
+    sha256("abc"),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  );
+  assert.throws(() => sha256(null), /cadena UTF-8/u);
+});
+
+test("MOT non-article rows are classified separately from article admission failures", () => {
+  const nonArticle = { content_type:"photo", site_language:"cmn", url:"https://example.org/photo/1" };
+  const admitted = validateMotArticleMetadata({...nonArticle,content_type:"article"}, "cmn");
+  assert.equal(validateMotArticleMetadata(nonArticle, "cmn").reason, "not-an-article");
+  assert.equal(admitted.valid, true);
+  assert.equal(validateMotArticleMetadata({...nonArticle,content_type:"article",site_language:"kor"},"cmn").reason,
+    "site-language-mismatch");
 });

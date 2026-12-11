@@ -242,15 +242,19 @@ test("rejects corrupted recurrent memory counters before prediction",()=>{
 });
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
-  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");
-  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first);
+  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES",undefined,"novel-1");
+  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first,"novel-1");
   const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
   assert.equal(first.chaptersSeen,1);
   assert.equal(second.chaptersSeen,2);
   assert.ok(second.processedChunks>first.processedChunks);
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
-  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
-  assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
+  assert.equal(second.continuityId,"novel-1");
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-ES",first,"novel-2"),/otra continuidad/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-ES",first),/otra continuidad/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first,"novel-1"),/no cubre/u);
+  assert.throws(()=>model.predictFromMemoryState("event",second,0.55,"novel-2"),/otra continuidad/u);
+  assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"},0.55,"novel-1"),/incompatible/u);
 });
 test("does not infer cross-language coverage from independent language and variant sets",()=>{
   const portuguese=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[

@@ -601,7 +601,11 @@ function subwordMacro(groups) {
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
+    meanBitsPerByte: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0)
+      .reduce((sum, item) => sum + item.bitsPerByte, 0) /
+      Math.max(1, values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length),
+    groupsWithByteMetrics: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length
   };
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
@@ -664,6 +668,7 @@ const transformerTrainingEvidence = {
   trainingDocuments: transformerModel.training.documents,
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: transformerModel.training.samples,
+  trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
@@ -688,6 +693,7 @@ const subwordTrainingEvidence = {
   trainingDocuments: subwordModel.training.documents,
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: subwordModel.training.samples,
+  trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
@@ -736,12 +742,18 @@ const selectedBpeCandidateId = transformerRobustEligible && transformerCalibrati
 const subwordCandidateSelection = {
   objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 variants, with a per-variant regression gate against BPE-MLP; held-out test is never used for selection",
   commonTrainingSamples: subwordModel.training.samples,
+  commonBaseLanguageSamples: subwordModel.training.samplesByLanguage,
   commonSourceSamples: subwordModel.training.samplesBySource,
   commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
+    JSON.stringify(subwordModel.training.samplesByLanguage) === JSON.stringify(transformerModel.training.samplesByLanguage) &&
     JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
     JSON.stringify(subwordModel.training.samplesByLocale) === JSON.stringify(transformerModel.training.samplesByLocale) &&
     JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
+  equalBaseLanguageTrainingBudget: Object.keys(subwordModel.training.samplesByLanguage).length === 30 &&
+    Object.keys(transformerModel.training.samplesByLanguage).length === 30 &&
+    new Set(Object.values(subwordModel.training.samplesByLanguage)).size === 1 &&
+    new Set(Object.values(transformerModel.training.samplesByLanguage)).size === 1,
   completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
     Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
     Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
@@ -766,6 +778,7 @@ const subwordCandidateSelection = {
   selectedForProduction: false
 };
 if (!subwordCandidateSelection.sameSampleBudgetVerified ||
+    !subwordCandidateSelection.equalBaseLanguageTrainingBudget ||
     !subwordCandidateSelection.completeLocaleTrainingCoverage ||
     Object.keys(subwordCalibrationByLanguage).length !== 30 ||
     Object.keys(subwordCalibrationByVariant).length !== 97 ||

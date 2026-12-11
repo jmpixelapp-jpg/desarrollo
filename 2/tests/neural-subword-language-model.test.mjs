@@ -16,17 +16,17 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   const train = [];
   const heldOut = [];
   const texts = [
-    ["en", "en", "The author opened the old door and found a letter inside. ".repeat(3)],
-    ["es", "es", "La autora abrió la puerta antigua y encontró una carta dentro. ".repeat(3)],
-    ["zh", "zh", "作者打开了旧门，发现里面有一封信。".repeat(12)],
-    ["ko", "ko", "작가는 오래된 문을 열고 안에서 편지를 발견했다. ".repeat(5)]
+    ["en", "en", "The author opened the old door and found a letter inside. ".repeat(80)],
+    ["es", "es", "La autora abrió la puerta antigua y encontró una carta dentro. ".repeat(80)],
+    ["zh", "zh", "作者打开了旧门，发现里面有一封信。".repeat(80)],
+    ["ko", "ko", "작가는 오래된 문을 열고 안에서 편지를 발견했다. ".repeat(80)]
   ];
   for (const [language, variant, text] of texts) {
     train.push({ language, variant, text, split: "train", sourceId: "fixture" });
     heldOut.push({ language, variant, text: text + text, split: "test", sourceId: "fixture-test" });
   }
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
   });
   const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
@@ -44,6 +44,8 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
   const byLanguage = evaluateNeuralSubwordLanguageModelGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
@@ -60,17 +62,17 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   const train = [];
   const heldOut = [];
   const texts = [
-    ["en", "en", "A traveller entered the house and discovered a hidden letter. ".repeat(3)],
-    ["es", "es", "Una viajera entró en la casa y descubrió una carta escondida. ".repeat(3)],
-    ["zh", "zh", "旅人走进房子，发现了一封隐藏的信。".repeat(12)],
-    ["ko", "ko", "여행자는 집에 들어가 숨겨진 편지를 발견했다. ".repeat(5)]
+    ["en", "en", "A traveller entered the house and discovered a hidden letter. ".repeat(80)],
+    ["es", "es", "Una viajera entró en la casa y descubrió una carta escondida. ".repeat(80)],
+    ["zh", "zh", "旅人走进房子，发现了一封隐藏的信。".repeat(80)],
+    ["ko", "ko", "여행자는 집에 들어가 숨겨진 편지를 발견했다. ".repeat(80)]
   ];
   for (const [language, variant, text] of texts) {
     train.push({ language, variant, text, split: "train", sourceId: "fixture" });
     heldOut.push({ language, variant, text: text + text, split: "test", sourceId: "fixture-test" });
   }
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
   });
   const model = trainNeuralSubwordTransformer(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
@@ -88,6 +90,8 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
   const byLanguage = evaluateNeuralSubwordTransformerGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
@@ -97,4 +101,70 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
+});
+
+
+test("DATA-30 scores BPE and Transformer cross-entropy per actual UTF-8 byte", () => {
+  const trainingText = "旅行者は古い家を開け、隠された手紙を見つけた。".repeat(80);
+  const train = [{ language: "ja", variant: "ja", text: trainingText, split: "train", sourceId: "fixture-train" }];
+  const heldText = "🚀日本語の未知文字も正しく符号化する。";
+  const heldOut = [{ language: "ja", variant: "ja", text: heldText, split: "test", sourceId: "fixture-test" }];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    // Keep several real BPE merges while preserving enough independent contexts
+    // for the tiny test model's minimum 100-sample training gate.
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const shared = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    maxSamples: 512, perDocumentLimit: 256, perLocaleSampleLimit: 512, seed: 30121126
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, { ...shared, learningRate: 0.02 });
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, { ...shared, learningRate: 0.01 });
+  const expectedBytes = new TextEncoder().encode(heldText).length;
+  const options = { maxSamples: 10000, perDocumentLimit: 10000, perLocaleSampleLimit: 10000 };
+  const mlpMetrics = evaluateNeuralSubwordLanguageModel(tokenizer, mlp, heldOut, options);
+  const transformerMetrics = evaluateNeuralSubwordTransformer(tokenizer, transformer, heldOut, options);
+  assert.equal(mlpMetrics.targetUtf8Bytes, expectedBytes);
+  assert.equal(transformerMetrics.targetUtf8Bytes, expectedBytes);
+  assert.ok(Number.isFinite(mlpMetrics.bitsPerByte) && mlpMetrics.bitsPerByte > 0);
+  assert.ok(Number.isFinite(transformerMetrics.bitsPerByte) && transformerMetrics.bitsPerByte > 0);
+});
+
+
+test("DATA-30 limits the BPE training budget equally by base language and distributes it across exact variants", () => {
+  const train = [];
+  const text = "A writer opens an archive, reads a letter, and records the discovery. ".repeat(6);
+  const variants = {
+    en: ["en", "en-US", "en-GB", "en-AU"],
+    es: ["es", "es-ES"]
+  };
+  for (const [language, locales] of Object.entries(variants)) {
+    for (const locale of locales) {
+      for (const sourceId of ["owned-original", "external-cc0"]) {
+        for (let copy = 0; copy < 2; copy += 1) {
+          train.push({ language, variant: locale, text: text + copy, split: "train", sourceId });
+        }
+      }
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+  });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1, learningRate: 0.02,
+    maxSamples: 200, perDocumentLimit: 24, perLocaleSampleLimit: 64,
+    perLanguageSampleLimit: 50, seed: 30121127
+  });
+  assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
+  assert.equal(model.training.samples, 100);
+  assert.equal(Object.keys(model.training.samplesByLocale).length, 6);
+  for (const count of Object.values(model.training.samplesByLocale)) assert.ok(count > 0);
+  for (const locale of Object.keys(model.training.samplesByLocale)) {
+    const sourceCounts = Object.entries(model.training.samplesByLocaleAndSource)
+      .filter(([key]) => key.startsWith(locale + "|"))
+      .map(([, count]) => count);
+    assert.equal(sourceCounts.length, 2);
+    assert.ok(Math.abs(sourceCounts[0] - sourceCounts[1]) <= 1,
+      "sources should stay interleaved within each exact locale");
+  }
 });

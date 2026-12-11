@@ -298,6 +298,7 @@ test("distinguishes explicit no-relation predictions from unsupported abstention
   const artifact=engine.exportArtifact();
   const head=artifact.heads.causal;
   head.labels.push(NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL);
+  artifact.taskLocaleLabels.causal["es/es"].push(NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL);
   head.weights.push(new Array(artifact.hiddenSize).fill(0));
   head.bias.push(100);
   head.classWeights[NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL]=1;

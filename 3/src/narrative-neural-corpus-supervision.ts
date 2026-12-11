@@ -230,7 +230,7 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
  */
 export function createMemoryContinuityExamples(document: Area2OriginalWriting): readonly NarrativeNeuralExample[] {
   const base = annotateArea2OriginalWriting(document).find(example => example.task === "memory")!;
-  const paragraphs = [...document.text.matchAll(/\\S[\\s\\S]*?(?=\\n\\s*\\n|$)/gu)]
+  const paragraphs = [...document.text.matchAll(/\S[\s\S]*?(?=\n\s*\n|$)/gu)]
     .map(match => ({ text: match[0]!.trim(), offset: match.index ?? 0 }))
     .filter(item => item.text.length > 0);
   if (paragraphs.length < 2 || paragraphs.length > 12) {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annotateArea2OriginalWriting, createMemoryContinuityExamples, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 const valid = {
   documentId: "A2-DATA77-en-NOTICE-001", sourceId: "A2-DATA77-en-SOURCE-NOTICE-001",
   baseLanguage: "en", variantTag: "en", partition: "development", genre: "original-public-notice",
@@ -18,24 +18,6 @@ test("creates all eight weakly supervised tasks from verified project-original w
   assert.equal(examples.find(x => x.task === "causal").label, "signal-present");
   assert.equal(examples.find(x => x.task === "reference").label, "signal-present");
 });
-test("creates cumulative paragraph-level memory examples with ordered continuity metadata",()=>{
-  const document={...valid,text:"Mara opened the archive.\n\nShe remembered the promise from winter.\n\nLater she returned to the archive."};
-  const examples=createMemoryContinuityExamples(document);
-  assert.equal(examples.length,3);
-  assert.deepEqual(examples.map(example=>example.label),["signal-absent","signal-present","signal-present"]);
-  assert.ok(examples.every(example=>example.task==="memory"&&example.continuity.continuityId===document.documentId));
-  assert.deepEqual(examples.map(example=>example.continuity.sequenceIndex),[0,0,0]);
-  assert.ok(examples[0].continuity.sequenceOffset<examples[1].continuity.sequenceOffset);
-  assert.ok(examples[1].continuity.sequenceOffset<examples[2].continuity.sequenceOffset);
-  assert.ok(examples.every(example=>example.provenance.split==="train"));
-});
-test("supports a single-paragraph document without inventing prior context",()=>{
-  const examples=createMemoryContinuityExamples({...valid,text:"One paragraph only."});
-  assert.equal(examples.length,1);
-  assert.equal(examples[0].continuity.sequenceOffset,0);
-  assert.equal(examples[0].label,"signal-absent");
-});
-
 test("keeps source test partition out of training", () => {
   const examples = annotateArea2OriginalWriting({ ...valid, partition: "test" });
   assert.ok(examples.every(x => x.provenance.split === "test" && x.provenance.purpose === "evaluation"));

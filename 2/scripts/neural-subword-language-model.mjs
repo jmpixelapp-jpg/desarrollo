@@ -39,57 +39,72 @@ function encodeDocuments(tokenizer, documents) {
     tokenIds: encodeMultilingualSubwordText(tokenizer, document.text, { addSpecialTokens: false })
   }));
 }
+function interleaveSampleQueues(queues, limit = Number.POSITIVE_INFINITY) {
+  const output = [];
+  for (let cursor = 0; output.length < limit; cursor += 1) {
+    let added = false;
+    for (const queue of queues) {
+      if (cursor >= queue.length) continue;
+      output.push(queue[cursor]);
+      added = true;
+      if (output.length >= limit) break;
+    }
+    if (!added) break;
+  }
+  return output;
+}
+
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit) {
-  const byLocale = new Map();
+  // Hierarchy: base language -> exact variant -> source -> document -> token target.
+  // This prevents extra variants or a large source/document from inflating one
+  // language's share of a fixed global training budget.
+  const byLanguage = new Map();
+  let documentSequence = 0;
   for (const document of encoded) {
     if (!document.tokenIds.length) continue;
-    const locale = document.language + "/" + document.variant;
-    if (!byLocale.has(locale)) byLocale.set(locale, new Map());
-    const sources = byLocale.get(locale);
+    const language = document.language;
+    const locale = language + "/" + document.variant;
+    if (!byLanguage.has(language)) byLanguage.set(language, new Map());
+    const locales = byLanguage.get(language);
+    if (!locales.has(locale)) locales.set(locale, new Map());
+    const sources = locales.get(locale);
     const source = document.sourceId ?? "unspecified";
     if (!sources.has(source)) sources.set(source, []);
-    const bucket = sources.get(source);
+    const documentSamples = [];
+    sources.get(source).push(documentSamples);
+    const documentId = document.documentId ?? document.id ?? "document-" + documentSequence;
+    documentSequence += 1;
     const count = Math.min(perDocumentLimit, document.tokenIds.length + 1);
     for (let i = 0; i < count; i += 1) {
-      const position = (count === 1 ? document.tokenIds.length : Math.round(i * document.tokenIds.length / (count - 1)));
+      const position = count === 1
+        ? document.tokenIds.length
+        : Math.round(i * document.tokenIds.length / (count - 1));
       const context = Array.from({ length: contextLength }, (_, offset) => {
         const index = position - contextLength + offset;
         return index < 0 ? BOS : document.tokenIds[index];
       });
       const target = position === document.tokenIds.length ? EOS : document.tokenIds[position];
-      bucket.push({ context, target, locale, source });
+      documentSamples.push({ context, target, language, locale, source, documentId });
     }
   }
-  const localeSamples = new Map();
-  for (const [locale, sources] of byLocale) {
-    const names = [...sources.keys()].sort();
-    const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
-      let added = false;
-      for (const source of names) {
-        const sample = sources.get(source)[cursor];
-        if (sample) { interleaved.push(sample); added = true; }
-      }
-      if (!added) break;
+
+  const languageQueues = new Map();
+  for (const [language, locales] of byLanguage) {
+    const localeQueues = [];
+    for (const locale of [...locales.keys()].sort()) {
+      const sources = locales.get(locale);
+      const sourceQueues = [...sources.keys()].sort().map(source =>
+        interleaveSampleQueues(sources.get(source))
+      );
+      // Rotate by source, then keep a strict ceiling for each exact locale.
+      localeQueues.push(interleaveSampleQueues(sourceQueues).slice(0, perLocaleLimit));
     }
-    localeSamples.set(locale, interleaved);
+    // Rotate exact variants inside each base language before moving to the next
+    // sample from any one variant.
+    languageQueues.set(language, interleaveSampleQueues(localeQueues));
   }
-  const locales = [...localeSamples.keys()].sort();
-  const quota = Math.min(perLocaleLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, locales.length))));
-  const selected = [];
-  for (let cursor = 0; selected.length < maxSamples; cursor += 1) {
-    let added = false;
-    for (const locale of locales) {
-      if (cursor >= quota) continue;
-      const sample = localeSamples.get(locale)[cursor];
-      if (!sample) continue;
-      selected.push(sample);
-      added = true;
-      if (selected.length >= maxSamples) break;
-    }
-    if (!added) break;
-  }
-  return selected;
+  const languages = [...languageQueues.keys()].sort();
+  return interleaveSampleQueues(languages.map(language => languageQueues.get(language)), maxSamples);
 }
 function forward(model, context) {
   const features = new Float64Array(model.contextLength * model.embeddingSize);
@@ -223,6 +238,9 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
+  model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
+    counts.set(sample.language, (counts.get(sample.language) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
@@ -233,7 +251,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-v1";
+  model.training.samplingStrategy = "round-robin-by-language-variant-source-document-tokenized-bpe-v2";
   return model;
 }
 export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {
@@ -532,7 +550,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-locale-and-source-tokenized-bpe-transformer-v1";
+  model.training.samplingStrategy = "round-robin-by-language-variant-source-document-tokenized-bpe-transformer-v2";
   return model;
 }
 export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, options = {}) {

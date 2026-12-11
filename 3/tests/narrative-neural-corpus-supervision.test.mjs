@@ -167,7 +167,7 @@ test("calibration stratification is deterministic when original text is unavaila
 });
 
 
-test("reserves up to ten rare memory positives for calibration while retaining five for training",()=>{
+test("reserves six rare memory positives for calibration and reallocates the rest to training",()=>{
   const docs=Array.from({length:60},(_,i)=>({
     documentId:"memory-cal-"+i,sourceId:"memory-cal-source-"+i,baseLanguage:"en",variantTag:"en-US",
     partition:"development",text:i<15?"She remembered the promise.":"The road was quiet."
@@ -177,8 +177,8 @@ test("reserves up to ten rare memory positives for calibration while retaining f
   const training=split.filter(x=>x.partition==="development");
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(calibration.length,12);
-  assert.equal(countMemory(calibration),10);
-  assert.equal(countMemory(training),5);
+  assert.equal(countMemory(calibration),6);
+  assert.equal(countMemory(training),9);
 });
 
 test("calibrates available sparse memory positives without consuming the five training examples",()=>{
@@ -192,4 +192,38 @@ test("calibrates available sparse memory positives without consuming the five tr
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
+});
+
+
+test("increases train support for both rare memory and causal signals without touching held-out works", () => {
+  const docs = Array.from({ length: 60 }, (_, i) => ({
+    documentId: "rare-head-" + i,
+    sourceId: "rare-head-source-" + i,
+    baseLanguage: "en",
+    variantTag: "en-US",
+    partition: "development",
+    text: i < 15
+      ? "She remembered the promise."
+      : i < 28
+        ? "Because the bridge collapsed, they turned back."
+        : "The road was quiet."
+  }));
+  docs.push({
+    documentId: "rare-head-test",
+    sourceId: "rare-head-test-source",
+    baseLanguage: "en",
+    variantTag: "en-US",
+    partition: "test",
+    text: "She remembered the bridge because she had crossed it."
+  });
+  const split = rebalanceArea2OriginalWritingSplits(docs);
+  const calibration = split.filter(x => x.partition === "validation");
+  const training = split.filter(x => x.partition === "development");
+  const holdout = split.filter(x => x.partition === "test");
+  const count = (rows, task) => rows.filter(x => hasNarrativeWeakSignal(task, x.text)).length;
+  assert.equal(count(calibration, "memory"), 6);
+  assert.equal(count(calibration, "causal"), 6);
+  assert.equal(count(training, "memory"), 9);
+  assert.equal(count(training, "causal"), 7);
+  assert.deepEqual(holdout.map(x => x.documentId), ["rare-head-test"]);
 });

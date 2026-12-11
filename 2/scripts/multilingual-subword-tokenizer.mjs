@@ -203,14 +203,25 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     merges.push(merge);
     tokenText[merged] = (tokenText[merge.left] ?? "") + (tokenText[merge.right] ?? "");
     for (const sequence of sequences) {
-      const updated = [];
-      for (let index = 0; index < sequence.length; index += 1) {
-        if (index + 1 < sequence.length && sequence[index] === merge.left && sequence[index + 1] === merge.right) {
-          updated.push(merged);
-          index += 1;
-        } else updated.push(sequence[index]);
+      // Compact in place. writeIndex never gets ahead of readIndex, so unread
+      // tokens are not overwritten; pair merges reduce the sequence by one.
+      // This avoids both argument spreading and a full temporary array per merge.
+      let readIndex = 0;
+      let writeIndex = 0;
+      while (readIndex < sequence.length) {
+        if (readIndex + 1 < sequence.length &&
+            sequence[readIndex] === merge.left &&
+            sequence[readIndex + 1] === merge.right) {
+          sequence[writeIndex] = merged;
+          writeIndex += 1;
+          readIndex += 2;
+        } else {
+          sequence[writeIndex] = sequence[readIndex];
+          writeIndex += 1;
+          readIndex += 1;
+        }
       }
-      sequence.splice(0, sequence.length, ...updated);
+      sequence.length = writeIndex;
     }
   }
 
@@ -232,6 +243,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       mergeOperations: merges.length,
       maxVocabulary,
       mergeCapacity,
+      mergeApplication: "in-place-two-pointer-compaction-v1",
       balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3",
       characterAllocationByScript: selectedByScript,
       characterAllocationShares: scriptShares,

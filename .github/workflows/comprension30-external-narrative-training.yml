@@ -23,14 +23,6 @@ on:
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/**"
       - ".github/workflows/comprension30-external-narrative-training.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "3/scripts/train-narrative-neural-multitask.mjs"
-      - "3/src/narrative-neural-sequence-engine.ts"
-      - "3/src/narrative-neural-external-package.ts"
-      - "3/tests/**"
-      - ".github/workflows/comprension30-external-narrative-training.yml"
   workflow_dispatch:
 
 permissions:
@@ -117,7 +109,6 @@ jobs:
 
       - name: Acquire pinned Tatoeba CC0 sentences in isolated private staging
         id: tatoeba
-        if: ${{ github.event_name != 'pull_request' }}
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
@@ -238,7 +229,7 @@ jobs:
 
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
-        if: ${{ github.event_name != 'pull_request' && always() && steps.tatoeba.outcome == 'success' }}
+        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl

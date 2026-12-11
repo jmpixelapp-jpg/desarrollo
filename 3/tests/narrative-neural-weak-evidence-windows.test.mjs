@@ -94,7 +94,7 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
 });
 
 test("adds sentence-local evidence windows with adjacent context for short original training documents", () => {
-  const text = "Mara entered the room. She remembered the promise because her brother had saved the letter. The rain stopped.";
+  const text = "The door was open. Mara entered the room. She remembered the promise because her brother had saved the letter. The rain stopped. A clock chimed.";
   const input = example("sentence-context", { text });
   const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
     windowChars: 480,

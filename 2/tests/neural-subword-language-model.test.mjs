@@ -147,6 +147,57 @@ test("DATA-30 scores BPE and Transformer cross-entropy per actual UTF-8 byte", (
 });
 
 
+test("DATA-30 raises usable BPE samples when per-document token positions increase", () => {
+  const train = [];
+  const subjects = ["archivist", "traveller", "researcher", "student", "engineer", "farmer",
+    "navigator", "teacher", "gardener", "writer", "cartographer", "physician"];
+  const verbs = ["examined", "recorded", "discovered", "compared", "described", "measured",
+    "repaired", "collected", "translated", "organized", "investigated", "mapped"];
+  const objects = ["the coastal archive", "an ancient bridge", "a mountain village",
+    "the public library", "a railway station", "the river crossing", "a local workshop",
+    "the market square", "a scientific notebook", "the northern harbour", "a stone garden",
+    "the community museum"];
+  const text = Array.from({ length: 160 }, (_, index) =>
+    "At record " + index + ", the " + subjects[index % subjects.length] + " " +
+    verbs[(index * 5) % verbs.length] + " " + objects[(index * 7) % objects.length] +
+    " and wrote a detailed account for the next generation."
+  ).join(" ");
+  const variants = {
+    en: ["en", "en-US", "en-GB"],
+    es: ["es", "es-ES", "es-MX"]
+  };
+  for (const [language, locales] of Object.entries(variants)) {
+    for (const locale of locales) {
+      for (const sourceId of ["owned-original", "licensed-cc0"]) {
+        train.push({ language, variant: locale, text, split: "train", sourceId });
+      }
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const shared = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1, learningRate: 0.02,
+    maxSamples: 6000, perLocaleSampleLimit: 512, perLanguageSampleLimit: 3000, seed: 30121128
+  };
+  const low = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, perDocumentLimit: 12, seed: 30121129
+  });
+  const high = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, perDocumentLimit: 64, seed: 30121129
+  });
+  assert.deepEqual(low.training.documentsByLanguage, { en: 6, es: 6 });
+  assert.deepEqual(high.training.documentsByLanguage, { en: 6, es: 6 });
+  assert.equal(low.training.commonLanguageSampleQuota, 72);
+  assert.equal(high.training.commonLanguageSampleQuota, 384);
+  assert.deepEqual(low.training.availableSamplesByLanguage, { en: 72, es: 72 });
+  assert.deepEqual(high.training.availableSamplesByLanguage, { en: 384, es: 384 });
+  assert.equal(low.training.samples, 144);
+  assert.equal(high.training.samples, 768);
+  assert.deepEqual(high.training.perLocaleSampleQuotasByLanguage, { en: 512, es: 512 });
+  assert.deepEqual(high.training.samplesByLanguage, { en: 384, es: 384 });
+});
+
 test("DATA-30 limits the BPE training budget equally by base language and distributes it across exact variants", () => {
   const train = [];
   const text = "A writer opens an archive, reads a letter, and records the discovery. ".repeat(6);
@@ -173,6 +224,11 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
   });
   assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
   assert.equal(model.training.samples, 100);
+  assert.equal(model.training.commonLanguageSampleQuota, 50);
+  assert.ok(model.training.availableSamplesByLanguage.en >= 50);
+  assert.ok(model.training.availableSamplesByLanguage.es >= 50);
+  assert.deepEqual(model.training.documentsByLanguage, { en: 16, es: 8 });
+  assert.deepEqual(model.training.perLocaleSampleQuotasByLanguage, { en: 13, es: 25 });
   assert.equal(Object.keys(model.training.samplesByLocale).length, 6);
   for (const count of Object.values(model.training.samplesByLocale)) assert.ok(count > 0);
   for (const locale of Object.keys(model.training.samplesByLocale)) {

@@ -70,6 +70,20 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
   }
 
+  // Split each base-language budget across that language's exact variants.
+  // Dividing by all 97 locale tags penalizes languages with fewer variants.
+  const localeCountByLanguage = new Map();
+  for (const locale of byLocale.keys()) {
+    const language = locale.split("/", 1)[0];
+    localeCountByLanguage.set(language, (localeCountByLanguage.get(language) ?? 0) + 1);
+  }
+  const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, localeCountByLanguage.size)));
+  const desiredLanguageQuota = Math.min(perLanguageLimit, globalLanguageBudget);
+  const localeSampleQuotasByLanguage = Object.fromEntries([...localeCountByLanguage].sort((a, b) =>
+    a[0].localeCompare(b[0])).map(([language, count]) => [
+      language, Math.min(perLocaleLimit, Math.max(1, Math.ceil(desiredLanguageQuota / count)))
+    ]));
+
   // First interleave sources inside every exact language-variant pair.
   const localeSamples = new Map();
   for (const [locale, sources] of byLocale) {
@@ -83,8 +97,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       }
       if (!added) break;
     }
-    const localeQuota = Math.min(perLocaleLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, byLocale.size))));
-    localeSamples.set(locale, interleaved.slice(0, localeQuota));
+    const language = locale.split("/", 1)[0];
+    localeSamples.set(locale, interleaved.slice(0, localeSampleQuotasByLanguage[language]));
   }
 
   // Then interleave exact variants within each base language. A language with
@@ -112,11 +126,13 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
 
   // Finally allocate the same maximum number of samples to every base language.
   const languages = [...languageSamples.keys()].sort();
-  const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, languages.length)));
-  const minimumAvailableByLanguage = Math.min(...languages.map(language => languageSamples.get(language).length));
-  // Never oversample a low-resource language. As new approved corpora increase
-  // the minimum available count, the balanced quota grows automatically up to
-  // the configured per-language ceiling and the global sample budget.
+  const availableSamplesByLanguage = Object.fromEntries(languages.map(language => [
+    language, languageSamples.get(language).length
+  ]));
+  const minimumAvailableByLanguage = Math.min(...Object.values(availableSamplesByLanguage));
+  // Never oversample a low-resource language. The availability receipt shows
+  // whether a corpus gap, rather than the configured optimizer budget, is the
+  // actual limiter. New approved data should raise the weakest language first.
   const quota = Math.min(perLanguageLimit, globalLanguageBudget, minimumAvailableByLanguage);
   const selected = [];
   for (let cursor = 0; selected.length < maxSamples; cursor += 1) {
@@ -131,7 +147,16 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
     if (!added) break;
   }
-  return selected;
+  return {
+    samples: selected,
+    availableSamplesByLanguage,
+    commonLanguageQuota: quota,
+    globalLanguageBudget,
+    perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
+    configuredPerLocaleSampleLimit: perLocaleLimit,
+    configuredPerLanguageLimit: perLanguageLimit,
+    configuredPerDocumentLimit: perDocumentLimit
+  };
 }
 function forward(model, context) {
   const features = new Float64Array(model.contextLength * model.embeddingSize);
@@ -214,7 +239,7 @@ function samplesForDocuments(tokenizer, model, documents, options = {}) {
   const encoded = encodeDocuments(tokenizer, documents);
   const maxSamples = options.maxSamples ?? 5000;
   return makeSamples(encoded, model.contextLength, options.perDocumentLimit ?? 12,
-    maxSamples, options.perLocaleSampleLimit ?? 64, options.perLanguageSampleLimit ?? maxSamples);
+    maxSamples, options.perLocaleSampleLimit ?? 64, options.perLanguageSampleLimit ?? maxSamples).samples;
 }
 export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, options = {}) {
   assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback", "Tokenizador BPE DATA-30 inválido.");
@@ -241,9 +266,17 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate inválido.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
-  const samples = makeSamples(encodeDocuments(tokenizer, trainingDocuments), config.contextLength,
+  const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
+  const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
+  const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
+  const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
+    counts.set(item.language, (counts.get(item.language) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  const tokenizedTokensByLanguage = Object.fromEntries([...encodedDocuments.reduce((counts, item) => {
+    counts.set(item.language, (counts.get(item.language) ?? 0) + item.tokenIds.length); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   const random = randomGenerator(config.seed);
   const model = {
     format: "data30-neural-subword-language-model",
@@ -260,7 +293,21 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     outputWeights: matrix(tokenizer.vocabulary.length, config.hiddenSize, random, 0.04),
     outputBias: new Float64Array(tokenizer.vocabulary.length),
     config,
-    training: { documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs, lossByEpoch: [] }
+    training: {
+      documents: trainingDocuments.length,
+      documentsByLanguage: inputDocumentsByLanguage,
+      tokenizedTokensByLanguage,
+      samples: samples.length,
+      availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
+      commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
+      globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
+      perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
+      configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
+      configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
+      configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      epochs: config.epochs,
+      lossByEpoch: []
+    }
   };
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     const order = samples.map((_, index) => index);
@@ -544,9 +591,17 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 4, "epochs inválidos.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
-  const samples = makeSamples(encodeDocuments(tokenizer, trainingDocuments), config.contextLength,
+  const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
+  const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
+  const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
+  const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
+    counts.set(item.language, (counts.get(item.language) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  const tokenizedTokensByLanguage = Object.fromEntries([...encodedDocuments.reduce((counts, item) => {
+    counts.set(item.language, (counts.get(item.language) ?? 0) + item.tokenIds.length); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   const random = randomGenerator(config.seed);
   const d = config.embeddingSize, v = tokenizer.vocabulary.length;
   const model = {
@@ -566,7 +621,21 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     feedForwardOutBias: new Float64Array(d),
     outputWeights: matrix(v, d, random, 0.04),
     outputBias: new Float64Array(v),
-    config, training: { documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs, lossByEpoch: [] }
+    config, training: {
+      documents: trainingDocuments.length,
+      documentsByLanguage: inputDocumentsByLanguage,
+      tokenizedTokensByLanguage,
+      samples: samples.length,
+      availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
+      commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
+      globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
+      perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
+      configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
+      configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
+      configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      epochs: config.epochs,
+      lossByEpoch: []
+    }
   };
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     const order = samples.map((_, index) => index);

@@ -129,3 +129,42 @@ test("DATA-30 scores BPE and Transformer cross-entropy per actual UTF-8 byte", (
   assert.ok(Number.isFinite(mlpMetrics.bitsPerByte) && mlpMetrics.bitsPerByte > 0);
   assert.ok(Number.isFinite(transformerMetrics.bitsPerByte) && transformerMetrics.bitsPerByte > 0);
 });
+
+
+test("DATA-30 limits the BPE training budget equally by base language and distributes it across exact variants", () => {
+  const train = [];
+  const text = "A writer opens an archive, reads a letter, and records the discovery. ".repeat(6);
+  const variants = {
+    en: ["en", "en-US", "en-GB", "en-AU"],
+    es: ["es", "es-ES"]
+  };
+  for (const [language, locales] of Object.entries(variants)) {
+    for (const locale of locales) {
+      for (const sourceId of ["owned-original", "external-cc0"]) {
+        for (let copy = 0; copy < 2; copy += 1) {
+          train.push({ language, variant: locale, text: text + copy, split: "train", sourceId });
+        }
+      }
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+  });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1, learningRate: 0.02,
+    maxSamples: 200, perDocumentLimit: 24, perLocaleSampleLimit: 64,
+    perLanguageSampleLimit: 50, seed: 30121127
+  });
+  assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
+  assert.equal(model.training.samples, 100);
+  assert.equal(Object.keys(model.training.samplesByLocale).length, 6);
+  for (const count of Object.values(model.training.samplesByLocale)) assert.ok(count > 0);
+  for (const locale of Object.keys(model.training.samplesByLocale)) {
+    const sourceCounts = Object.entries(model.training.samplesByLocaleAndSource)
+      .filter(([key]) => key.startsWith(locale + "|"))
+      .map(([, count]) => count);
+    assert.equal(sourceCounts.length, 2);
+    assert.ok(Math.abs(sourceCounts[0] - sourceCounts[1]) <= 1,
+      "sources should stay interleaved within each exact locale");
+  }
+});

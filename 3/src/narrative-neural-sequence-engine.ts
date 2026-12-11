@@ -327,6 +327,34 @@ function softmax(logits: readonly number[]): number[] {
   const sum = exps.reduce((a,b)=>a+b,0) || 1;
   return exps.map(x=>x/sum);
 }
+export interface WeightedFocalSoftmaxLossGradient {
+  readonly loss: number;
+  readonly gradient: readonly number[];
+}
+/** Exact derivative of weighted multiclass focal loss with respect to softmax logits. */
+export function weightedFocalSoftmaxLossAndGradient(
+  probabilities: readonly number[], targetIndex: number, sampleWeight: number, gamma: number
+): WeightedFocalSoftmaxLossGradient {
+  invariant(Array.isArray(probabilities)&&probabilities.length>=2&&
+    probabilities.every(value=>Number.isFinite(value)&&value>=0&&value<=1)&&
+    Math.abs(probabilities.reduce((sum,value)=>sum+value,0)-1)<=1e-6,
+    "Probabilidades softmax inválidas para focal loss.");
+  invariant(Number.isSafeInteger(targetIndex)&&targetIndex>=0&&targetIndex<probabilities.length,
+    "Índice objetivo focal inválido.");
+  invariant(Number.isFinite(sampleWeight)&&sampleWeight>0,"Peso focal inválido.");
+  invariant(Number.isFinite(gamma)&&gamma>=0&&gamma<=5,"focalGamma debe estar entre 0 y 5.");
+  const targetProbability=Math.max(probabilities[targetIndex]!,1e-12);
+  const oneMinusTarget=Math.max(0,1-targetProbability);
+  const focalScale=gamma===0?1:
+    oneMinusTarget<=1e-12?0:
+    Math.pow(oneMinusTarget,gamma)-
+      gamma*targetProbability*Math.pow(oneMinusTarget,gamma-1)*Math.log(targetProbability);
+  const loss=-sampleWeight*Math.pow(oneMinusTarget,gamma)*Math.log(targetProbability);
+  const gradient=probabilities.map((probability,index)=>
+    (probability-(index===targetIndex?1:0))*sampleWeight*focalScale);
+  return Object.freeze({loss,gradient:Object.freeze(gradient)});
+}
+
 /**
  * Removes the class-prior distortion introduced by weighted cross-entropy.
  * Training keeps weighted loss; inference and calibration recover the
@@ -561,8 +589,9 @@ export class NarrativeNeuralSequenceEngine {
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
         const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
-        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
-        const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
+        const focal=weightedFocalSoftmaxLossAndGradient(probabilities,target,sampleWeight,focalGamma);
+        loss+=focal.loss;
+        const outputDelta=Array.from(focal.gradient);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         // Backpropagate through the output layer with the pre-update weights.
         // Updating each row before accumulating the next hidden gradient mixes

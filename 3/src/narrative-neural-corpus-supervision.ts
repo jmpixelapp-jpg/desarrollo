@@ -233,8 +233,8 @@ export function createMemoryContinuityExamples(document: Area2OriginalWriting): 
   const paragraphs = [...document.text.matchAll(/\S[\s\S]*?(?=\n\s*\n|$)/gu)]
     .map(match => ({ text: match[0]!.trim(), offset: match.index ?? 0 }))
     .filter(item => item.text.length > 0);
-  if (paragraphs.length < 2 || paragraphs.length > 12) {
-    throw new RangeError("La continuidad de memoria requiere entre 2 y 12 párrafos no vacíos.");
+  if (paragraphs.length === 0 || paragraphs.length > 12) {
+    throw new RangeError("La continuidad de memoria requiere entre 1 y 12 párrafos no vacíos.");
   }
   const accumulated: string[] = [];
   return Object.freeze(paragraphs.map((paragraph, index) => {

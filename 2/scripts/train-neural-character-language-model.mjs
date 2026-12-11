@@ -192,7 +192,7 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, seed: 30121026
+  perLocaleSampleLimit: 96, seed: 30121026
 });
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -246,7 +246,7 @@ function subwordMacro(groups) {
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, seed: 30121026
+  perLocaleSampleLimit: 96, seed: 30121026
 });
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
@@ -444,12 +444,12 @@ const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
+    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 400, seed: 30120826
   },
   {
     candidateId: "lower-rate-third-epoch-v0.4",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
+    learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 400, seed: 30120826
   },
 ];
 const candidateResults = [];

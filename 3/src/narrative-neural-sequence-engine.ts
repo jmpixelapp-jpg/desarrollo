@@ -103,6 +103,76 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
+export interface NarrativeNeuralPrecisionThresholdOptions {
+  readonly minimumRecall?: number;
+  readonly minimumPrecision?: number;
+}
+
+/**
+ * Calibration-only precision-first threshold. It first preserves both baseline
+ * precision and recall where feasible, then relaxes only the precision floor
+ * while keeping the recall floor. If recall cannot be preserved, it falls back
+ * to the established recall-aware objective rather than silently abstaining.
+ */
+export function selectNarrativeNeuralPrecisionConstrainedThreshold(
+  rows: readonly NarrativeNeuralThresholdCalibrationRow[],
+  options: NarrativeNeuralPrecisionThresholdOptions = {}
+): number {
+  invariant(Array.isArray(rows) && rows.length > 0,"Calibración de umbral de precisión vacía.");
+  const minimumRecall=options.minimumRecall??0;
+  const minimumPrecision=options.minimumPrecision??0;
+  invariant(Number.isFinite(minimumRecall)&&minimumRecall>=0&&minimumRecall<=1&&
+    Number.isFinite(minimumPrecision)&&minimumPrecision>=0&&minimumPrecision<=1,
+    "Restricciones de precisión/recall inválidas.");
+  for(const row of rows){
+    invariant(row!==null&&typeof row==="object"&&Number.isFinite(row.probability)&&
+      row.probability>=0&&row.probability<=1&&typeof row.positive==="boolean"&&
+      (row.weight===undefined||(Number.isFinite(row.weight)&&row.weight>0)),
+      "Puntuación de calibración inválida.");
+  }
+  if(!rows.some(row=>row.positive)||!rows.some(row=>!row.positive)){
+    return selectNarrativeNeuralRecallAwareThreshold(rows);
+  }
+  const thresholds=[...new Set([0,0.5,1,...rows.map(row=>row.probability)])].sort((a,b)=>a-b);
+  const candidates=thresholds.map(threshold=>{
+    let tp=0,fp=0,tn=0,fn=0;
+    for(const row of rows){
+      const predicted=row.probability>=threshold,weight=row.weight??1;
+      if(row.positive&&predicted)tp+=weight;
+      else if(row.positive)fn+=weight;
+      else if(predicted)fp+=weight;
+      else tn+=weight;
+    }
+    const precision=tp+fp?tp/(tp+fp):0;
+    const recall=tp+fn?tp/(tp+fn):0;
+    const negativeRecall=tn+fp?tn/(tn+fp):0;
+    const f05=0.25*precision+recall
+      ? 1.25*precision*recall/(0.25*precision+recall):0;
+    const balancedAccuracy=(recall+negativeRecall)/2;
+    return {threshold,precision,recall,f05,balancedAccuracy};
+  });
+  const choose=(eligible:typeof candidates)=>{
+    let best=eligible[0]!;
+    for(const candidate of eligible.slice(1)){
+      if(candidate.f05>best.f05+1e-12||
+        (Math.abs(candidate.f05-best.f05)<=1e-12&&candidate.precision>best.precision+1e-12)||
+        (Math.abs(candidate.f05-best.f05)<=1e-12&&Math.abs(candidate.precision-best.precision)<=1e-12&&
+          candidate.balancedAccuracy>best.balancedAccuracy+1e-12)||
+        (Math.abs(candidate.f05-best.f05)<=1e-12&&Math.abs(candidate.precision-best.precision)<=1e-12&&
+          Math.abs(candidate.balancedAccuracy-best.balancedAccuracy)<=1e-12&&candidate.threshold>best.threshold)){
+        best=candidate;
+      }
+    }
+    return best.threshold;
+  };
+  const preserveBoth=candidates.filter(row=>row.recall+1e-12>=minimumRecall&&
+    row.precision+1e-12>=minimumPrecision);
+  if(preserveBoth.length)return choose(preserveBoth);
+  const preserveRecall=candidates.filter(row=>row.recall+1e-12>=minimumRecall);
+  if(preserveRecall.length)return choose(preserveRecall);
+  return selectNarrativeNeuralRecallAwareThreshold(rows);
+}
+
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
@@ -991,7 +1061,8 @@ export class NarrativeNeuralSequenceEngine {
 
   calibrateDecisionThresholds(
     examples: readonly NarrativeNeuralExample[],
-    referenceExamples?: readonly NarrativeNeuralExample[]
+    referenceExamples?: readonly NarrativeNeuralExample[],
+    options: Readonly<{precisionFirstTasks?:Readonly<Partial<Record<NarrativeNeuralTask,NarrativeNeuralPrecisionThresholdOptions>>>}> = {}
   ): NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
     validateExternalExamples(examples);
@@ -1060,7 +1131,10 @@ export class NarrativeNeuralSequenceEngine {
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
       const rows = scores.get(task) ?? [];
-      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
+      const precisionPolicy=options.precisionFirstTasks?.[task];
+      thresholds[task] = precisionPolicy
+        ? selectNarrativeNeuralPrecisionConstrainedThreshold(rows,precisionPolicy)
+        : selectNarrativeNeuralRecallAwareThreshold(rows);
 
     }
     return new NarrativeNeuralSequenceEngine({

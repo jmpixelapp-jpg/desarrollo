@@ -11,6 +11,7 @@ import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neur
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
 import { prepareMotV111TrainingCorpus } from "./audit-mot-v1-11-public-corpus.mjs";
+import { acquireMultilingualClassicsCorpus } from "./acquire-multilingual-classics-cc0.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -46,6 +47,26 @@ function parseJsonl(source, label) {
     try { return JSON.parse(line); }
     catch { throw new SyntaxError(label + " tiene JSON inválido en la línea " + (index + 1) + "."); }
   });
+}
+
+const MOT_TRAINING_LANGUAGES = Object.freeze(["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"]);
+function assertSourceSamplesByLocale(model, sourceId, expectedLocales, label) {
+  const counts = model?.training?.samplesByLocaleAndSource;
+  if (!counts || typeof counts !== "object") throw new Error(label + " no informa muestras por locale y fuente.");
+  const result = {};
+  const missing = [];
+  for (const locale of expectedLocales) {
+    const key = locale + "|" + sourceId;
+    const count = counts[key] ?? 0;
+    result[locale] = count;
+    if (!Number.isSafeInteger(count) || count <= 0) missing.push(locale);
+  }
+  if (missing.length) throw new Error(label + " no recibió muestras de " + sourceId + " en: " + missing.join(", "));
+  return result;
+}
+function assertMotSamples(model, label) {
+  return assertSourceSamplesByLocale(model, "multilingual-open-text-mot",
+    MOT_TRAINING_LANGUAGES.map(language => language + "/" + language), label);
 }
 
 const shards = (await readdir(dataDirectory)).filter(name =>
@@ -225,7 +246,90 @@ const motMetadata = {
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments];
+
+const classicsAcquisition = await acquireMultilingualClassicsCorpus({
+  outputRoot: artifactDirectory ? join(artifactDirectory, "classic-corpus-intake") : undefined
+});
+const classicsReport = classicsAcquisition.report;
+if (classicsReport.status !== "pinned-cc0-collection-acquired-private-train-only-documents" ||
+    classicsReport.trainingOnly !== true ||
+    classicsReport.collectionLicense !== "CC0-1.0" ||
+    classicsReport.rightsJurisdiction !== "BR" ||
+    classicsReport.data30InventoryEffect !== "none" ||
+    classicsReport.productRuntimeIntake !== false ||
+    classicsReport.sourceTextIncludedInReport !== false ||
+    !classicsAcquisition.preparedTrainingPath) {
+  throw new Error("El corpus clásico no superó sus controles CC0, derechos Brasil y staging train-only.");
+}
+const classicsRows = parseJsonl(
+  await readFile(classicsAcquisition.preparedTrainingPath, "utf8"),
+  "multilingual classics CC0 preparado"
+);
+if (classicsRows.length !== classicsReport.totals.acceptedDocuments ||
+    classicsRows.length < 12 ||
+    classicsReport.coverage.baseLanguageCount < 8) {
+  throw new Error("La cantidad o cobertura del corpus clásico no coincide con su recibo.");
+}
+const existingTrainingTextHashesForClassics = new Set(
+  [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments].map(item => sha256(item.text))
+);
+const heldOutTextHashesForClassics = new Set(
+  [...calibrationDocuments, ...heldOut].map(item => sha256(item.text))
+);
+const classicsDocuments = [];
+const classicsSeenHashes = new Set();
+let classicsDuplicateTrainingTextsRejected = 0;
+let classicsCalibrationOrTestOverlapRejected = 0;
+for (const item of classicsRows) {
+  if (item.datasetId !== "multilingual-classics-markdown" ||
+      item.datasetVersion !== "9b46e42725b2a7409d057eed93498682a3801099" ||
+      item.collectionLicense !== "CC0-1.0" ||
+      item.license !== "PUBLIC-DOMAIN-BR" ||
+      item.underlyingWorkLicense !== "Public domain in Brazil by per-author term screen" ||
+      item.split !== "train" ||
+      item.authorDeathYear + 71 > 2026 ||
+      !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
+      typeof item.authorRightsEvidenceUrl !== "string" || !item.authorRightsEvidenceUrl.startsWith("https://") ||
+      typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
+      !/^[a-f0-9]{40}$/u.test(item.sourceGitBlobSha1 ?? "") ||
+      item.textSha256 !== sha256(item.text)) {
+    throw new Error("Una obra clásica no conserva licencia, autoridad de derechos, locale, SHA o split train-only.");
+  }
+  const textHash = item.textSha256;
+  if (heldOutTextHashesForClassics.has(textHash)) {
+    classicsCalibrationOrTestOverlapRejected += 1;
+    continue;
+  }
+  if (classicsSeenHashes.has(textHash) || existingTrainingTextHashesForClassics.has(textHash)) {
+    classicsDuplicateTrainingTextsRejected += 1;
+    continue;
+  }
+  classicsSeenHashes.add(textHash);
+  classicsDocuments.push({
+    text: item.text, language: item.language, variant: item.variant, split: "train",
+    documentId: item.documentId, sourceId: "multilingual-classics-markdown"
+  });
+}
+const classicsTrainingLanguages = new Set(classicsDocuments.map(item => item.language));
+if (classicsDocuments.length < 12 || classicsTrainingLanguages.size < 8) {
+  throw new Error("La admisión final del corpus clásico dejó menos de 12 textos o 8 idiomas base.");
+}
+const classicsMetadata = {
+  datasetVersion: classicsReport.datasetVersion,
+  collectionLicense: classicsReport.collectionLicense,
+  underlyingRights: "PUBLIC-DOMAIN-BR per-work author/edition gate",
+  preparedDocuments: classicsRows.length,
+  admittedDocuments: classicsDocuments.length,
+  baseLanguageCount: classicsTrainingLanguages.size,
+  exactLocaleCount: new Set(classicsDocuments.map(item => item.variant)).size,
+  duplicateTrainingTextsRejected: classicsDuplicateTrainingTextsRejected,
+  calibrationOrTestOverlapRejected: classicsCalibrationOrTestOverlapRejected,
+  admittedDocumentsByLocale: Object.fromEntries([...new Set(classicsDocuments.map(item => item.variant))].sort()
+    .map(locale => [locale, classicsDocuments.filter(item => item.variant === locale).length])),
+  admittedLanguages: [...classicsTrainingLanguages].sort(),
+  acceptedCodePoints: classicsDocuments.reduce((sum, item) => sum + Array.from(item.text).length, 0)
+};
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...classicsDocuments];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
@@ -292,6 +396,9 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
 if (!(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
 }
+const motBpeSamplesByLanguage = assertMotSamples(subwordModel, "BPE-MLP");
+const classicsBpeSamplesByLocale = assertSourceSamplesByLocale(subwordModel, "multilingual-classics-markdown",
+  [...new Set(classicsDocuments.map(item => item.language + "/" + item.variant))], "BPE-MLP");
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
@@ -390,6 +497,9 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
 if (!(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
 }
+const motTransformerSamplesByLanguage = assertMotSamples(transformerModel, "Transformer BPE");
+const classicsTransformerSamplesByLocale = assertSourceSamplesByLocale(transformerModel, "multilingual-classics-markdown",
+  [...new Set(classicsDocuments.map(item => item.language + "/" + item.variant))], "Transformer BPE");
 const transformerTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-transformer",
   modelVersion: transformerModel.version,
@@ -536,15 +646,19 @@ const candidateConfigs = [
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
   {
-    candidateId: "lower-rate-third-epoch-v0.4",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
+    // Controlled capacity ablation: only context length changes vs baseline-v0.2.
+    candidateId: "longer-context-v0.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 16, epochs: 2,
+    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
 ];
 const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  const motCharacterSamplesByLanguage = assertMotSamples(candidateModel, "LM de caracteres " + candidateId);
+  const classicsCharacterSamplesByLocale = assertSourceSamplesByLocale(candidateModel, "multilingual-classics-markdown",
+    [...new Set(classicsDocuments.map(item => item.language + "/" + item.variant))], "LM de caracteres " + candidateId);
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
   if (Object.keys(calibrationByLanguage).length !== 30 || Object.keys(calibrationByVariant).length !== 97 ||
@@ -683,6 +797,29 @@ const report = {
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  motTrainingSamplesByLanguage: Object.fromEntries(candidateResults.map(item => [item.candidateId,
+    assertMotSamples(item.model, "LM de caracteres " + item.candidateId)])),
+  classicsDatasetVersion: classicsMetadata.datasetVersion,
+  classicsCollectionLicense: classicsMetadata.collectionLicense,
+  classicsUnderlyingRights: classicsMetadata.underlyingRights,
+  classicsTrainingDocuments: classicsMetadata.admittedDocuments,
+  classicsPreparedDocuments: classicsMetadata.preparedDocuments,
+  classicsBaseLanguageCount: classicsMetadata.baseLanguageCount,
+  classicsExactLocaleCount: classicsMetadata.exactLocaleCount,
+  classicsLanguages: classicsMetadata.admittedLanguages,
+  classicsTrainingDocumentsByLocale: classicsMetadata.admittedDocumentsByLocale,
+  classicsAcceptedCodePoints: classicsMetadata.acceptedCodePoints,
+  classicsDuplicateTrainingTextsRejected: classicsMetadata.duplicateTrainingTextsRejected,
+  classicsCalibrationOrTestOverlapRejected: classicsMetadata.calibrationOrTestOverlapRejected,
+  classicsTrainingSamplesByLocale: {
+    character: Object.fromEntries(candidateResults.map(item => [item.candidateId,
+      assertSourceSamplesByLocale(item.model, "multilingual-classics-markdown",
+        [...new Set(classicsDocuments.map(doc => doc.language + "/" + doc.variant))], item.candidateId)])),
+    bpe: classicsBpeSamplesByLocale,
+    transformer: classicsTransformerSamplesByLocale
+  },
+  motBpeSamplesByLanguage,
+  motTransformerSamplesByLanguage,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

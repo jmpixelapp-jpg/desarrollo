@@ -706,3 +706,28 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
 });
+
+
+test("clips the joint output-and-BPTT gradient and validates its norm cap",()=>{
+  const configured=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:8801,
+    gradientClipNorm:0.75
+  });
+  const artifact=configured.exportArtifact();
+  assert.equal(artifact.version,"0.5.1");
+  assert.equal(artifact.training.gradientClipNorm,0.75);
+  for(const matrix of [artifact.inputWeights,artifact.recurrentWeights,
+    ...Object.values(artifact.heads).map(head=>head.weights)]){
+    for(const row of matrix) for(const value of row) assert.ok(Number.isFinite(value));
+  }
+  const defaults=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8802
+  });
+  assert.equal(defaults.exportArtifact().training.gradientClipNorm,5);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,gradientClipNorm:0
+  }),/gradientClipNorm/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,gradientClipNorm:101
+  }),/gradientClipNorm/u);
+});

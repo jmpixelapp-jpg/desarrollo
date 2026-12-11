@@ -618,7 +618,7 @@ async function executeMotV111({
       individualDocumentIdsIncluded: false,
       individualTextHashesIncluded: false,
       sha256PinsRequiredBeforeTraining: false,
-      articleLanguageAndHttpsGatesPassed: true
+      articleLanguageAndOfficialSourceUrlGatesPassed: true
     };
     return { report, preparedTrainingPath };
   } finally {

@@ -284,7 +284,7 @@ function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
 }
 
 export function sampleNarrativeContextTokens(
-  priorContext: string,
+  priorContext: string | readonly string[],
   currentText: string,
   maxTokens: number,
   locale = "und"
@@ -293,17 +293,19 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  const prior = tokenizeComplete(priorContext, locale);
-  if (prior.length === 0) {
+  const priorChapters = (typeof priorContext === "string" ? [priorContext] : [...priorContext])
+    .map(chapter => tokenizeComplete(chapter, locale)).filter(chapter => chapter.length > 0);
+  const totalPriorTokens = priorChapters.reduce((sum, chapter) => sum + chapter.length, 0);
+  if (totalPriorTokens === 0) {
     return Object.freeze(current.length <= maxTokens
       ? current
       : tokenize(currentText, maxTokens, locale));
   }
 
-  // Reserve up to one third of the window for the most recent prior context.
-  // Previously, prior chapters were discarded whenever the current chapter
-  // alone filled the window, silently removing continuity from long examples.
-  const priorBudget = Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 3)));
+  // Reserve up to one third of the window for prior narrative. Crucially, keep
+  // chapter boundaries: taking the last N tokens of a concatenated history
+  // silently erases every older chapter once a later chapter is long enough.
+  const priorBudget = Math.min(totalPriorTokens, Math.max(1, Math.floor(maxTokens / 3)));
   const currentBudget = maxTokens - priorBudget;
   let selectedCurrent: string[];
   if (current.length <= currentBudget) {
@@ -317,9 +319,35 @@ export function sampleNarrativeContextTokens(
       selectedCurrent.push(current[sourceIndex]!);
     }
   }
+
   // If the current chapter is short, let its unused budget carry more history.
-  const remainingPriorBudget = maxTokens - selectedCurrent.length;
-  return Object.freeze([...prior.slice(-remainingPriorBudget), ...selectedCurrent]);
+  // Allocate history round-robin across chapters, then sample each chapter
+  // evenly. Every earlier chapter therefore remains represented instead of
+  // allowing the final chapter to monopolize the entire memory window.
+  const remainingPriorBudget = Math.min(totalPriorTokens, maxTokens - selectedCurrent.length);
+  const allocations = new Array<number>(priorChapters.length).fill(0);
+  let remaining = remainingPriorBudget;
+  while (remaining > 0) {
+    let progressed = false;
+    for (let chapterIndex = priorChapters.length - 1; chapterIndex >= 0 && remaining > 0; chapterIndex -= 1) {
+      if (allocations[chapterIndex]! >= priorChapters[chapterIndex]!.length) continue;
+      allocations[chapterIndex] = allocations[chapterIndex]! + 1;
+      remaining -= 1;
+      progressed = true;
+    }
+    if (!progressed) break;
+  }
+  const selectedPrior: string[] = [];
+  for (let chapterIndex = 0; chapterIndex < priorChapters.length; chapterIndex += 1) {
+    const chapter = priorChapters[chapterIndex]!;
+    const count = allocations[chapterIndex]!;
+    for (let index = 0; index < count; index += 1) {
+      const sourceIndex = count === 1 ? chapter.length - 1
+        : Math.round(index * (chapter.length - 1) / (count - 1));
+      selectedPrior.push(chapter[sourceIndex]!);
+    }
+  }
+  return Object.freeze([...selectedPrior, ...selectedCurrent]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
@@ -385,7 +413,7 @@ function workHash(workId: string): string { return hash(workId).toString(16).pad
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
-  readonly priorTextsById: ReadonlyMap<string, string>;
+  readonly priorTextsById: ReadonlyMap<string, readonly string[]>;
   readonly groups: number;
   readonly examples: number;
   readonly maximumDepth: number;
@@ -423,7 +451,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   for (const example of examples) {
     if (!example.continuity) {
       textsById.set(example.id, example.text);
-      priorTextsById.set(example.id, "");
+      priorTextsById.set(example.id, Object.freeze([]));
       continue;
     }
     const chapters = groups.get(example.continuity.continuityId)!;
@@ -435,7 +463,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
         chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
-    priorTextsById.set(example.id, context.join(" "));
+    priorTextsById.set(example.id, Object.freeze(context));
     const depth = context.length + 1;
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
@@ -555,7 +583,7 @@ export class NarrativeNeuralSequenceEngine {
     const continuityContext=buildContinuityContexts(examples);
     const vectors=examples.map(ex=>[
       ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
+      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? [],ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){

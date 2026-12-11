@@ -44,6 +44,23 @@ export function hasNarrativeWeakSignal(task: NarrativeNeuralTask, text: string, 
   return hasSignal(task, text);
 }
 
+/**
+ * Scores train-only negative examples that contain cues for other narrative
+ * tasks. This selects contextually confusing negatives without reusing the
+ * target-task weak-label detector (which would be identically false for every
+ * signal-absent row). It is a deterministic heuristic, not a gold label.
+ */
+export function scoreNarrativeCrossTaskHardNegative(task: NarrativeNeuralTask, text: string): number {
+  if (!TASKS.includes(task) || typeof text !== "string") {
+    throw new TypeError("La puntuación de negativos difíciles requiere tarea y texto válidos.");
+  }
+  if (hasSignal(task, text)) {
+    throw new RangeError("La puntuación de negativos difíciles solo admite ejemplos sin señal de la tarea objetivo.");
+  }
+  return TASKS.reduce((score, otherTask) =>
+    otherTask !== task && hasSignal(otherTask, text) ? score + 1 : score, 0);
+}
+
 export interface Area2SplitDocument {
   readonly documentId: string;
   readonly sourceId: string;

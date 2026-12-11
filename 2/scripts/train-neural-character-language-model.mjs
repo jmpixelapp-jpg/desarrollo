@@ -1,6 +1,6 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   validateNarrativeNeuralRightsReviewedExternalPackage,
@@ -144,6 +144,17 @@ const motAcquisition = await prepareMotV111TrainingCorpus({
   maxDocumentsPerLanguage: 512
 });
 const motReport = motAcquisition.report;
+const motPrivateRoot = resolve(
+  process.env.RUNNER_TEMP || process.env.TMPDIR || process.env.TEMP || ".",
+  "area2-wikisource-private",
+  "mot-v1.11"
+);
+const motPreparedRelativePath = relative(motPrivateRoot, motAcquisition.preparedTrainingPath ?? "");
+if (!motAcquisition.preparedTrainingPath ||
+    motPreparedRelativePath === ".." || motPreparedRelativePath.startsWith(".." + sep) ||
+    isAbsolute(motPreparedRelativePath)) {
+  throw new Error("El texto MOT preparado debe permanecer dentro del staging privado que elimina CI.");
+}
 if (motReport.status !== "sha-pinned-article-audit-passed-train-only-sample-prepared" ||
     motReport.trainingEligibility !== "admitted-train-only-after-current-run-gates" ||
     motReport.articleLanguageAndHttpsGatesPassed !== true ||
@@ -178,6 +189,8 @@ for (const item of motRows) {
       item.variant !== item.language ||
       !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
       typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
+      !motMetadata.assetSha256[item.sourceAsset] ||
+      item.sourceArchiveSha256 !== motMetadata.assetSha256[item.sourceAsset] ||
       item.textSha256 !== sha256(item.text) ||
       typeof item.attribution !== "string" || !item.attribution.includes("CC BY 4.0")) {
     throw new Error("Un artículo MOT no conserva licencia, procedencia HTTPS, hash o separación train-only.");

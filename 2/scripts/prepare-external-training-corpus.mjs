@@ -842,7 +842,9 @@ export async function main(argv = process.argv.slice(2)) {
       model.trainingOnly = true;
     }
     const modelPath = model ? resolve(target, "character-ngram-profiles.json") : null;
-    await writePrivate(rawPath, text);
+    // Retain the exact downloaded bytes privately so the neural trainer can
+    // re-hash the source snapshot at the actual training boundary.
+    await writePrivate(rawPath, bytes);
     await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
     if (model) await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
@@ -850,7 +852,8 @@ export async function main(argv = process.argv.slice(2)) {
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
       sourceBytes: bytes.byteLength,
-      sourceSha256: sha256(text),
+      sourceSha256: createHash("sha256").update(bytes).digest("hex"),
+      retrievedAt: new Date().toISOString(),
       rawExportPath: rawPath,
       preparedPath,
       modelPath,

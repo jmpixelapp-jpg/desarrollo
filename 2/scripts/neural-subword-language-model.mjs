@@ -2,6 +2,7 @@ import {
   encodeMultilingualSubwordText,
   decodeMultilingualSubwordTokens
 } from "./multilingual-subword-tokenizer.mjs";
+import { interleaveWeightedSourceBuckets, normalizeSourceSampleWeights } from "./weighted-source-sampling.mjs";
 
 const BOS = 0;
 const EOS = 2;
@@ -47,7 +48,8 @@ function encodeDocuments(tokenizer, documents) {
     return { ...document, tokenIds, tokenByteLengths };
   });
 }
-function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit) {
+function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, sourceSampleWeights = {}) {
+  const normalizedSourceSampleWeights = normalizeSourceSampleWeights(sourceSampleWeights);
   const byLocale = new Map();
   for (const document of encoded) {
     if (!document.tokenIds.length) continue;
@@ -84,20 +86,11 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       language, Math.min(perLocaleLimit, Math.max(1, Math.ceil(desiredLanguageQuota / count)))
     ]));
 
-  // First interleave sources inside every exact language-variant pair.
+  // Weighted source interleave reallocates only each exact locale's fixed ceiling.
   const localeSamples = new Map();
   for (const [locale, sources] of byLocale) {
-    const names = [...sources.keys()].sort();
-    const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
-      let added = false;
-      for (const source of names) {
-        const sample = sources.get(source)[cursor];
-        if (sample) { interleaved.push(sample); added = true; }
-      }
-      if (!added) break;
-    }
     const language = locale.split("/", 1)[0];
+    const interleaved = interleaveWeightedSourceBuckets(sources, normalizedSourceSampleWeights);
     localeSamples.set(locale, interleaved.slice(0, localeSampleQuotasByLanguage[language]));
   }
 
@@ -155,7 +148,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
     configuredPerLocaleSampleLimit: perLocaleLimit,
     configuredPerLanguageLimit: perLanguageLimit,
-    configuredPerDocumentLimit: perDocumentLimit
+    configuredPerDocumentLimit: perDocumentLimit,
+    sourceSampleWeights: normalizedSourceSampleWeights
   };
 }
 function forward(model, context) {
@@ -257,6 +251,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     perDocumentLimit: options.perDocumentLimit ?? 12,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 5000,
+    sourceSampleWeights: normalizeSourceSampleWeights(options.sourceSampleWeights),
     seed: options.seed ?? 30121026
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
@@ -268,7 +263,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
-    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
+    config.sourceSampleWeights);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
   const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
@@ -593,7 +589,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
-    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
+    config.sourceSampleWeights);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
   const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {

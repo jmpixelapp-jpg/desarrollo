@@ -70,6 +70,20 @@ function agreement(records: readonly IndependentHumanRelationGoldRecord[]): Huma
   });
 }
 
+function agreementAcrossReviewerPairs(records: readonly IndependentHumanRelationGoldRecord[]): HumanRelationAgreement {
+  return Object.freeze({
+    examples: records.length,
+    observedAgreement: null,
+    expectedAgreement: null,
+    cohenKappa: null
+  });
+}
+function hasSingleReviewerPair(records: readonly IndependentHumanRelationGoldRecord[]): boolean {
+  const pairs = new Set(records.map(record =>
+    [...record.annotations].map(annotation => annotation.annotatorId).sort().join("\\u0000")));
+  return pairs.size === 1;
+}
+
 /**
  * Evaluates the directed relation-pair model against independently annotated,
  * project-original human gold. Consensus is accepted; disagreement requires a
@@ -170,7 +184,7 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     adjudicatedDisagreements,
     excludedRecords: unresolvedDisagreements,
     agreementByTask: Object.freeze(Object.fromEntries([...agreementByTask].map(([task, rows]) =>
-      [task, agreement(rows)]))),
+      [task, hasSingleReviewerPair(rows) ? agreement(rows) : agreementAcrossReviewerPairs(rows)]))),
     agreementByTaskLanguageVariant: Object.freeze(Object.fromEntries([...agreementByLocale].map(([key, rows]) =>
       [key, agreement(rows)]))),
     engineMetrics: metrics,

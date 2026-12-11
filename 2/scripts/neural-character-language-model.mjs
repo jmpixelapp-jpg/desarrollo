@@ -77,7 +77,16 @@ function buildVocabulary(documents, maximum) {
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
-function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit) {
+function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit, options = {}) {
+  const strategy = options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2";
+  const perLanguageSampleLimit = options.perLanguageSampleLimit ?? limit;
+  assert([
+    "round-robin-by-exact-locale-and-source-v2",
+    "round-robin-by-base-language-exact-locale-and-source-v3"
+  ].includes(strategy), "samplingStrategy no admitida.");
+  assert(Number.isSafeInteger(perLanguageSampleLimit) && perLanguageSampleLimit >= 1 &&
+    perLanguageSampleLimit <= 100000, "perLanguageSampleLimit fuera de rango.");
+
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
   const buckets = new Map();
   for (const document of documents) {
@@ -98,11 +107,12 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         return sourcePosition < 0 ? BOS : (ids.get(chars[sourcePosition]) ?? UNK);
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
-      bucket.push([context, target, locale, sourceId, position === chars.length ? 0 : new TextEncoder().encode(chars[position]).length]);
+      bucket.push([context, target, locale, sourceId,
+        position === chars.length ? 0 : new TextEncoder().encode(chars[position]).length]);
     }
   }
-  // Interleave sources within each exact locale before applying the locale cap.
-  // This prevents the first, largest source from consuming the entire quota.
+
+  // Interleave sources inside each exact locale before applying any quota.
   const localeSamples = new Map();
   for (const [locale, sourceBuckets] of buckets) {
     const sources = [...sourceBuckets.keys()].sort();
@@ -119,9 +129,72 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
     localeSamples.set(locale, interleaved);
   }
+
+  if (strategy === "round-robin-by-base-language-exact-locale-and-source-v3") {
+    // A locale-level ceiling alone gives languages with many registered variants
+    // more optimizer updates. Split one shared base-language budget over that
+    // language's exact variants, then interleave the variants before moving on.
+    const localesByLanguage = new Map();
+    for (const locale of localeSamples.keys()) {
+      const language = locale.slice(0, locale.indexOf("/"));
+      if (!localesByLanguage.has(language)) localesByLanguage.set(language, []);
+      localesByLanguage.get(language).push(locale);
+    }
+    const languages = [...localesByLanguage.keys()].sort();
+    const globalLanguageBudget = Math.max(1, Math.floor(limit / Math.max(1, languages.length)));
+    const desiredLanguageQuota = Math.min(globalLanguageBudget, perLanguageSampleLimit);
+    const perLocaleSampleQuotasByLanguage = {};
+    const languageSamples = new Map();
+    for (const language of languages) {
+      const locales = localesByLanguage.get(language).sort();
+      const localeQuota = Math.min(perLocaleSampleLimit,
+        Math.max(1, Math.ceil(desiredLanguageQuota / locales.length)));
+      perLocaleSampleQuotasByLanguage[language] = localeQuota;
+      const interleaved = [];
+      for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
+        let added = false;
+        for (const locale of locales) {
+          if (cursor >= localeQuota) continue;
+          const sample = localeSamples.get(locale)[cursor];
+          if (!sample) continue;
+          interleaved.push(sample);
+          added = true;
+          if (interleaved.length >= desiredLanguageQuota) break;
+        }
+        if (!added) break;
+      }
+      languageSamples.set(language, interleaved);
+    }
+    const availableSamplesByLanguage = Object.fromEntries(languages.map(language => [
+      language, languageSamples.get(language).length
+    ]));
+    const minimumAvailableByLanguage = Math.min(...Object.values(availableSamplesByLanguage));
+    const commonLanguageSampleQuota = Math.min(desiredLanguageQuota, minimumAvailableByLanguage);
+    const selected = [];
+    for (let cursor = 0; cursor < commonLanguageSampleQuota && selected.length < limit; cursor += 1) {
+      for (const language of languages) {
+        if (selected.length >= limit) break;
+        const sample = languageSamples.get(language)[cursor];
+        if (sample) selected.push(sample);
+      }
+    }
+    return {
+      samples: selected,
+      diagnostics: {
+        samplingStrategy: strategy,
+        baseLanguages: languages.length,
+        globalLanguageSampleBudget: globalLanguageBudget,
+        configuredPerLanguageSampleLimit: perLanguageSampleLimit,
+        commonLanguageSampleQuota,
+        availableSamplesByLanguage,
+        perLocaleSampleQuotasByLanguage,
+        configuredPerLocaleSampleLimit: perLocaleSampleLimit
+      }
+    };
+  }
+
+  // Legacy comparator: same cap per exact locale, retained for controlled ablation.
   const locales = [...localeSamples.keys()].sort();
-  // Apply a per-locale ceiling even when the global budget is not exhausted.
-  // Otherwise a large corpus silently reintroduces language/variant dominance.
   const globalLocaleBudget = Math.max(1, Math.ceil(limit / Math.max(1, locales.length)));
   const localeQuota = Math.min(perLocaleSampleLimit, globalLocaleBudget);
   const selected = [];
@@ -137,7 +210,15 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
     if (!added) break;
   }
-  return selected;
+  return {
+    samples: selected,
+    diagnostics: {
+      samplingStrategy: strategy,
+      baseLanguages: new Set(locales.map(locale => locale.slice(0, locale.indexOf("/")))).size,
+      globalLocaleBudget,
+      localeQuota
+    }
+  };
 }
 
 /** Public shared vocabulary builder used by both the reference LM and the tiny Transformer. */
@@ -161,7 +242,10 @@ export function makeNeuralCharacterSamples(documents, vocabulary, options = {}) 
     ["contextLength", contextLength, 2, 16],
     ["perLocaleSampleLimit", perLocaleSampleLimit, 1, 100000]
   ]) assert(Number.isSafeInteger(value) && value >= minimum && value <= maximum, name + " fuera de rango.");
-  return makeSamples(documents, vocabulary, maxSamples, perDocumentLimit, contextLength, perLocaleSampleLimit);
+  return makeSamples(documents, vocabulary, maxSamples, perDocumentLimit, contextLength, perLocaleSampleLimit, {
+    samplingStrategy: options.samplingStrategy,
+    perLanguageSampleLimit: options.perLanguageSampleLimit
+  }).samples;
 }
 
 function initMatrix(rows, columns, random, scale) {
@@ -267,6 +351,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     maxSamples: options.maxSamples ?? 12000,
     perDocumentLimit: options.perDocumentLimit ?? 96,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? options.maxSamples ?? 12000,
+    perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 12000,
+    samplingStrategy: options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2",
     seed: options.seed ?? 30120826,
     contextLength: options.contextLength ?? 8
   };
@@ -279,7 +365,12 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   assert(Number.isSafeInteger(config.perLocaleSampleLimit) && config.perLocaleSampleLimit >= 1 && config.perLocaleSampleLimit <= 100000, "perLocaleSampleLimit fuera de rango.");
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
   const vocabulary = buildVocabulary(trainingDocuments, config.maxVocabulary);
-  const samples = makeSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit, config.contextLength, config.perLocaleSampleLimit);
+  const sampleSelection = makeSamples(trainingDocuments, vocabulary, config.maxSamples,
+    config.perDocumentLimit, config.contextLength, config.perLocaleSampleLimit, {
+      samplingStrategy: config.samplingStrategy,
+      perLanguageSampleLimit: config.perLanguageSampleLimit
+    });
+  const samples = sampleSelection.samples;
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");
   const random = makeRandom(config.seed);
   const model = {
@@ -297,7 +388,12 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     outputWeights: initMatrix(vocabulary.length, config.hiddenSize, random, 0.04),
     outputBias: new Float64Array(vocabulary.length),
     config,
-    training: { documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs, lossByEpoch: [] }
+    training: {
+      documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs,
+      samplingStrategy: sampleSelection.diagnostics.samplingStrategy,
+      samplingDiagnostics: sampleSelection.diagnostics,
+      lossByEpoch: []
+    }
   };
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     // Deterministic Fisher-Yates shuffle keeps runs reproducible.
@@ -312,6 +408,10 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
+  model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const language = sample[2].slice(0, sample[2].indexOf("/"));
+    counts.set(language, (counts.get(language) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);
     return counts;
@@ -379,7 +479,7 @@ export function summarizeNeuralCharacterVocabularyCoverage(model, documents) {
 export function evaluateNeuralCharacterLanguageModel(model, documents, options = {}) {
   assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
   validateDocuments(documents);
-  const samples = makeSamples(documents, model.vocabulary, options.maxSamples ?? 5000, options.perDocumentLimit ?? 96, model.contextLength ?? 2);
+  const samples = makeSamples(documents, model.vocabulary, options.maxSamples ?? 5000, options.perDocumentLimit ?? 96, model.contextLength ?? 2, options.perLocaleSampleLimit ?? options.maxSamples ?? 5000).samples;
   return scoreSamples(model, samples);
 }
 

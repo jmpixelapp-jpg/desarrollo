@@ -112,7 +112,12 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
 
   // Finally allocate the same maximum number of samples to every base language.
   const languages = [...languageSamples.keys()].sort();
-  const quota = Math.min(perLanguageLimit, Math.max(1, Math.ceil(maxSamples / Math.max(1, languages.length))));
+  const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, languages.length)));
+  const minimumAvailableByLanguage = Math.min(...languages.map(language => languageSamples.get(language).length));
+  // Never oversample a low-resource language. As new approved corpora increase
+  // the minimum available count, the balanced quota grows automatically up to
+  // the configured per-language ceiling and the global sample budget.
+  const quota = Math.min(perLanguageLimit, globalLanguageBudget, minimumAvailableByLanguage);
   const selected = [];
   for (let cursor = 0; selected.length < maxSamples; cursor += 1) {
     let added = false;

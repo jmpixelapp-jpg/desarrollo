@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,6 +50,94 @@ async function loadRightsReviewedExternalPackage(filename){
   };
 }
 
+
+const DATA105_DIR=join(root,"2/data/original-written-oral-history-supplement-30");
+const DATA105_REGISTRY_GIT_BLOB_SHA="7a242f342a3fda2a0f33147b64e3423a954cff44";
+const DATA105_JSONL_GIT_BLOB_SHA="788a76c99930307c817ae880ab66ad1609250075";
+function gitBlobSha(source){
+  const bytes=Buffer.from(source,"utf8");
+  return createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
+}
+async function loadData105TrainingDocuments(coreDocs){
+  const registryRaw=await readFile(join(DATA105_DIR,"registry.json"),"utf8");
+  const sourceRaw=await readFile(join(DATA105_DIR,"written-oral-history-supplement-data105.jsonl"),"utf8");
+  if(gitBlobSha(registryRaw)!==DATA105_REGISTRY_GIT_BLOB_SHA ||
+     gitBlobSha(sourceRaw)!==DATA105_JSONL_GIT_BLOB_SHA){
+    throw new Error("DATA-105 registry o JSONL no coincide con los pins Git blob revisados.");
+  }
+  const registry=JSON.parse(registryRaw);
+  const ci=registry.validation?.ciValidation;
+  if(registry.datasetId!=="AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97" ||
+     registry.documentCount!==97 || registry.languageCount!==30 || registry.targetTagCount!==97 ||
+     registry.provenance?.authorshipClass!=="assistant-generated-original-project-writing" ||
+     registry.provenance?.humanAuthored!==false || registry.provenance?.thirdPartyContentUsed!==false ||
+     registry.provenance?.goldStatus!=="not-gold" || registry.provenance?.productIntakeEligible!==false ||
+     registry.gateEffect!=="none" || registry.interpretation!=="not-started" ||
+     ci?.status!=="success" || ci.completeDocuments!==97 || ci.partialDocuments!==0 ||
+     ci.scriptMismatches!==0 || ci.directionMismatches!==0){
+    throw new Error("DATA-105 no supera el registro de procedencia, adquisición y estado de derechos esperado.");
+  }
+  const lines=sourceRaw.split(/\r?\n/u);
+  if(lines.at(-1)==="")lines.pop();
+  if(lines.length!==97 || lines.some(line=>!line.trim())) throw new Error("DATA-105 debe contener 97 filas JSONL completas.");
+  const rows=lines.map((line,index)=>{
+    try{return JSON.parse(line);}catch{throw new SyntaxError("DATA-105 JSON inválido en línea "+(index+1)+".");}
+  });
+  const ids=new Set(),sources=new Set(),texts=new Set();
+  for(const document of rows){
+    const tags=TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[document.baseLanguage];
+    if(document.datasetId!==registry.datasetId ||
+       document.authorshipClass!=="assistant-generated-original-project-writing" ||
+       document.creatorReference!=="assistant:openai-gpt-6" ||
+       document.origin!=="project-created" || document.humanAuthored!==false ||
+       document.thirdPartyContentUsed!==false || document.goldStatus!=="not-gold" ||
+       document.productIntakeEligible!==false || document.translationSource!==null ||
+       document.sharedSeedReference!==null || document.partition!=="development" ||
+       !Array.isArray(tags) || !tags.includes(document.variantTag) ||
+       typeof document.text!=="string" || !document.text.trim() ||
+       document.text.split(/\r?\n\s*\r?\n/u).filter(value=>value.trim()).length!==3 ||
+       ids.has(document.documentId) || sources.has(document.sourceId) || texts.has(document.text)){
+      throw new Error("DATA-105 contiene un documento con metadatos, partición, estructura o unicidad inválidos.");
+    }
+    ids.add(document.documentId);sources.add(document.sourceId);texts.add(document.text);
+  }
+  const unresolved=Object.entries(registry.acquisitionSignals?.unresolvedByLanguage??{})
+    .filter(([,count])=>count>0).map(([language])=>language).sort();
+  if(JSON.stringify(unresolved)!==JSON.stringify(["ja","th","zh"])){
+    throw new Error("DATA-105 presenta idiomas con señales de escritura sin resolver distintas de zh/ja/th; se bloquea la ingesta.");
+  }
+  const excludedLanguages=new Set(unresolved);
+  const expectedTags=Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+    .filter(([language])=>!excludedLanguages.has(language))
+    .flatMap(([,tags])=>tags);
+  const trainingDocs=rows.filter(document=>!excludedLanguages.has(document.baseLanguage));
+  const actualTags=trainingDocs.map(document=>document.variantTag);
+  if(trainingDocs.length!==84 || rows.length-trainingDocs.length!==13 ||
+     new Set(actualTags).size!==84 || expectedTags.length!==84 ||
+     expectedTags.some(tag=>!actualTags.includes(tag)) || actualTags.some(tag=>!expectedTags.includes(tag))){
+    throw new Error("DATA-105 no acredita cobertura exacta de los 84 tags no-CJK admitidos.");
+  }
+  const coreIds=new Set(coreDocs.map(document=>document.documentId));
+  const coreSources=new Set(coreDocs.map(document=>document.sourceId));
+  const coreTexts=new Set(coreDocs.map(document=>document.text));
+  for(const document of trainingDocs){
+    if(coreIds.has(document.documentId)||coreSources.has(document.sourceId)||coreTexts.has(document.text)){
+      throw new Error("Fuga o duplicado entre DATA-77 y DATA-105: "+document.documentId);
+    }
+  }
+  return Object.freeze({
+    documents:Object.freeze(trainingDocs),
+    report:Object.freeze({
+      datasetId:registry.datasetId,registryGitBlobSha:DATA105_REGISTRY_GIT_BLOB_SHA,
+      corpusGitBlobSha:DATA105_JSONL_GIT_BLOB_SHA,documents:trainingDocs.length,
+      targetTags:new Set(actualTags).size,languages:new Set(trainingDocs.map(document=>document.baseLanguage)).size,
+      excludedDocuments:rows.length-trainingDocs.length,excludedLanguages:[...excludedLanguages],
+      trainingOnly:true,humanAuthored:false,gold:false,thirdPartyContentUsed:false,
+      calibrationAndTestModified:false
+    })
+  });
+}
+
 const shards=(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
 if(shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
 const docs=[];
@@ -59,7 +148,10 @@ for(const shard of shards){
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
-const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
+const data105=await loadData105TrainingDocuments(docs);
+const data105Examples=data105.documents.flatMap(annotateArea2OriginalWriting);
+const data105TaskExamples=data105Examples.filter(example=>example.task==="memory"||example.task==="causal").map(example=>({...example,freezeEncoder:true}));
+const projectExamples=[...splitDocs.flatMap(annotateArea2OriginalWriting),...data105TaskExamples];
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
@@ -74,8 +166,10 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
-const trainingForModel=weakEvidenceAugmentation.examples;
+const baseTraining=training.filter(example=>example.freezeEncoder!==true);
+const frozenSupplementalTraining=training.filter(example=>example.freezeEncoder===true);
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(baseTraining,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const trainingForModel=[...weakEvidenceAugmentation.examples,...frozenSupplementalTraining];
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
   throw new Error("El total de ejemplos fuente + ventanas de evidencia no coincide con el paquete de entrenamiento.");
@@ -310,7 +404,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
 ]));
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
-  sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+  sourceDataset:externalExamples.length?"DATA-77 + DATA-105 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"DATA-77 + DATA-105 (84 non-CJK training-only documents)",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
@@ -356,18 +450,18 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,supplementalDocumentsRead:data105.documents.length,supplementalTraining:{...data105.report,trainingTasks:["memory","causal"],encoderFrozen:true,fineTuningEpochs:1,fineTuningLearningRate:0.01,fineTuningClassLossWeightExponent:0.5,weakEvidenceWindowsApplied:false,examplesAdded:data105TaskExamples.length,examplesByTask:{memory:data105TaskExamples.filter(example=>example.task==="memory").length,causal:data105TaskExamples.filter(example=>example.task==="causal").length}},originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; weak-evidence windows on base training only; DATA-105 head-only fine-tuning; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"weak-evidence-windows-on-base-training-only; DATA-105 head-only fine-tuning without windows"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
-  calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
+  calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,headFineTuning:{encoderFrozen:true,examples:model.training.encoderFrozenExamples,examplesByTask:model.training.encoderFrozenExamplesByTask,epochs:model.training.headFineTuningEpochs,loss:model.training.headFineTuningLoss,learningRate:model.training.headFineTuningLearningRate,classLossWeightExponent:model.training.headFineTuningClassLossWeightExponent,taskCounts:model.training.headFineTuningTaskCounts,labelCounts:model.training.headFineTuningLabelCounts,taskLossWeights:model.training.headFineTuningTaskLossWeights,classLossWeights:model.training.headFineTuningClassLossWeights,baseWeightingExamples:model.training.weightingExamples},
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro positive-class F2; macro balanced F1, macro balanced accuracy, macro F1, positive recall, macro-task accuracy and micro accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
@@ -381,7 +475,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; calibration precision floors memory=0.20/causal=0.15 with max-precision fallback",minimumPositivePrecisionByTask:{memory:0.20,causal:0.15},precisionFloorMetByTask:{memory:thresholdFitCalibrationMetrics.byTask.memory.byLabel["signal-present"].precision>=0.20,causal:thresholdFitCalibrationMetrics.byTask.causal.byLabel["signal-present"].precision>=0.15},positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
@@ -405,6 +499,7 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
+    "DATA-105 aporta 84 escritos originales asistidos por IA en 27 idiomas/84 tags solo al ajuste de cabezas memory/causal con encoder compartido congelado; se excluyen zh/ja/th por señales de grafemas sin resolver y no se usa como calibration/test/gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",

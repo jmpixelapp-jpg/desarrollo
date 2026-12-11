@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, selectNarrativeNeuralRecallAwareThreshold } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -62,12 +62,53 @@ test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   ),/Peso de clase ausente/u);
 });
 
+test("precision floor selects a more conservative threshold and falls back to maximum precision when unmet",()=>{
+  const rows=[
+    {probability:0.9,positive:true},{probability:0.8,positive:false},
+    {probability:0.7,positive:true},{probability:0.6,positive:false},
+    {probability:0.5,positive:false},{probability:0.4,positive:false}
+  ];
+  const unconstrained=selectNarrativeNeuralRecallAwareThreshold(rows);
+  const constrained=selectNarrativeNeuralRecallAwareThreshold(rows,{minimumPositivePrecision:0.75});
+  assert.ok(constrained>=unconstrained);
+  const impossibleRows=[{probability:0.9,positive:true},{probability:0.9,positive:false}];
+  const impossible=selectNarrativeNeuralRecallAwareThreshold(impossibleRows,{minimumPositivePrecision:1});
+  assert.equal(impossible,0.9);
+});
+test("frozen supplemental examples fine-tune task heads without changing shared encoder weights",()=>{
+  const supplemental=train.map((item,index)=>({
+    ...item,id:"frozen-"+item.id,text:item.text+" supplemental",
+    label:item.label==="class-a"?"class-b":"class-a",
+    provenance:{...item.provenance,sourceId:"frozen-sequence-fixture",workId:"frozen-work-"+index},
+    freezeEncoder:true
+  }));
+  const inverted=supplemental.map(item=>({...item,label:item.label==="class-a"?"class-b":"class-a"}));
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477};
+  const first=NarrativeNeuralSequenceEngine.train([...train,...supplemental],config).exportArtifact();
+  const second=NarrativeNeuralSequenceEngine.train([...train,...inverted],config).exportArtifact();
+  assert.deepEqual(first.inputWeights,second.inputWeights);
+  assert.deepEqual(first.recurrentWeights,second.recurrentWeights);
+  assert.deepEqual(first.recurrentBias,second.recurrentBias);
+  assert.notDeepEqual(first.heads,second.heads);
+  assert.equal(first.training.weightingExamples,train.length);
+  assert.equal(first.training.weightingTaskCounts.memory,2);
+  assert.equal(first.training.weightingLabelCounts["memory:class-a"],1);
+  assert.equal(first.training.weightingLabelCounts["memory:class-b"],1);
+  assert.equal(first.training.encoderFrozenExamples,supplemental.length);
+  assert.equal(first.training.encoderFrozenExamplesByTask.memory,2);
+  assert.equal(first.training.headFineTuningEpochs,1);
+  assert.equal(first.training.headFineTuningLearningRate,0.01);
+  assert.equal(first.training.headFineTuningClassLossWeightExponent,0.5);
+  assert.equal(first.training.headFineTuningClassLossWeights["memory:class-a"],1);
+  assert.equal(first.training.headFineTuningClassLossWeights["memory:class-b"],1);
+});
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"class-a","calibration","calibration-work-"+task+"-absent-"+index)),
     ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"class-b","calibration","calibration-work-"+task+"-present-"+index))
   ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  assert.throws(()=>model.calibrateDecisionThresholds(calibration.map(x=>({...x,freezeEncoder:true}))),/freezeEncoder/u);
   const calibrated=model.calibrateDecisionThresholds(calibration);
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);

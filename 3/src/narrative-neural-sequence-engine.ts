@@ -602,7 +602,9 @@ export class NarrativeNeuralSequenceEngine {
       "externalHeadOnlyEpochs requiere ejemplos externos train-only.");
     invariant(externalHeadOnlyEpochs===0 || sharedEncoderTrainingIndices.length>0,
       "externalHeadOnlyEpochs requiere ejemplos originales para entrenar el encoder.");
-    const effectiveTrainingPasses=sharedEncoderTrainingIndices.length*epochs+
+    const effectiveSharedEncoderTrainingIndices=externalHeadOnlyEpochs>0
+      ? sharedEncoderTrainingIndices : examples.map((_,index)=>index);
+    const effectiveTrainingPasses=effectiveSharedEncoderTrainingIndices.length*epochs+
       externalTrainingIndices.length*externalHeadOnlyEpochs;
     invariant(effectiveTrainingPasses*maxTokens*hiddenSize*(tokenSize+hiddenSize)<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "Presupuesto computacional excedido.");
@@ -734,7 +736,7 @@ export class NarrativeNeuralSequenceEngine {
       maximumChapterDepth:continuityContext.maximumChapterDepth,
       meanChapterDepth:continuityContext.meanChapterDepth,
       examplesSeen:examples.length,epochs,externalHeadOnlyEpochs,
-      externalHeadOnlyExamples:externalTrainingIndices.length,
+      externalHeadOnlyExamples:externalHeadOnlyEpochs>0?externalTrainingIndices.length:0,
       sharedEncoderTrainingExamples:externalHeadOnlyEpochs>0?sharedEncoderTrainingIndices.length:examples.length,
       lossWeightingSourceExamples:weightingIndices.length,
       finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,

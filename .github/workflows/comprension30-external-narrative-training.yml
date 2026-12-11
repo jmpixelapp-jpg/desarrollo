@@ -238,7 +238,6 @@ jobs:
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
         if: ${{ github.event_name != 'pull_request' && always() && steps.tatoeba.outcome == 'success' }}
-        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl

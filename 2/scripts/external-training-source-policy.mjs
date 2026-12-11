@@ -7,6 +7,13 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  INDICCORP_V2_COMMIT,
+  INDICCORP_V2_LANGUAGES,
+  INDICCORP_V2_REPOSITORY,
+  INDICCORP_V2_SOURCE_ID,
+  INDICCORP_V2_LICENSE
+} from "./prepare-indiccorp-v2-training-corpus.mjs";
 
 export const AREA2_EXTERNAL_DATA_POLICY_ID = "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04";
 const REGISTRY_PATH = resolve(dirname(fileURLToPath(import.meta.url)), "../data/external-training-sources/registry.json");
@@ -74,6 +81,38 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: version, license: "CC0-1.0", operation, historicalArtifactsReusable: false });
   }
+  if (datasetId === INDICCORP_V2_SOURCE_ID) {
+    const expectedFiles = Object.entries(INDICCORP_V2_LANGUAGES).map(([language, file]) => ({
+      language, path: file.path, blobSha1: file.blobSha1, sizeBytes: file.sizeBytes
+    }));
+    if (source.status !== "approved-pinned-cc0-subset-train-only" ||
+        source.pinnedRevision !== INDICCORP_V2_COMMIT ||
+        source.license !== "CC0-1.0" ||
+        source.datasetUrl !== "https://github.com/" + INDICCORP_V2_REPOSITORY ||
+        source.upstreamDatasetUrl !== "https://huggingface.co/datasets/ai4bharat/IndicCorpV2" ||
+        source.trainingEligibility !== "train-only-after-commit-tree-blob-and-record-gates" ||
+        source.evaluationUse !== false ||
+        source.productRuntimeIntake !== false ||
+        JSON.stringify(source.expectedFiles) !== JSON.stringify(expectedFiles)) {
+      throw new Error("IndicCorpV2 source-specific pinned CC0 approval is incomplete or has changed.");
+    }
+    if (!["metadata-review", "text-import", "training"].includes(operation)) {
+      throw new Error("IndicCorpV2 subset is train-only and does not allow this operation.");
+    }
+    const version = options && options.datasetVersion;
+    if (version !== INDICCORP_V2_COMMIT) {
+      throw new Error("IndicCorpV2 requires the exact immutable subset commit.");
+    }
+    return Object.freeze({
+      policyId: AREA2_EXTERNAL_DATA_POLICY_ID,
+      datasetId,
+      release: INDICCORP_V2_COMMIT,
+      license: INDICCORP_V2_LICENSE,
+      operation,
+      trainingOnly: true,
+      evaluationAllowed: false
+    });
+  }
   // PleIAs full-text access remains blocked by the verified row-group limit.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
 }
@@ -119,6 +158,65 @@ export function assertArea2CommonVoiceLocaleAttestation({ languageTag, datasetUr
   if (url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
       !/^\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(url.pathname) || url.search || url.hash) {
     throw new Error("Common Voice locale evidence must be an exact official Mozilla Data Collective dataset page.");
+  }
+  return true;
+}
+
+
+/** Revalidate all private IndicCorpV2 records at the actual neural-training boundary. */
+export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPerLanguage = 32 } = {}) {
+  assertArea2ExternalDatasetAllowed(INDICCORP_V2_SOURCE_ID, "training", {
+    datasetVersion: INDICCORP_V2_COMMIT
+  });
+  if (!Array.isArray(records) || records.length === 0) {
+    throw new Error("IndicCorpV2 training requires a non-empty private prepared-record set.");
+  }
+  if (!Number.isSafeInteger(minDocumentsPerLanguage) || minDocumentsPerLanguage < 1 ||
+      minDocumentsPerLanguage > 5000) {
+    throw new RangeError("IndicCorpV2 minimum per-language document count is invalid.");
+  }
+  const byLanguage = new Map();
+  const seenRecordIds = new Set();
+  const seenTextHashes = new Set();
+  for (const record of records) {
+    const file = INDICCORP_V2_LANGUAGES[record?.language];
+    const expectedUrl = file
+      ? "https://github.com/" + INDICCORP_V2_REPOSITORY + "/blob/" +
+        INDICCORP_V2_COMMIT + "/" + file.path
+      : "";
+    if (!file || record.datasetId !== INDICCORP_V2_SOURCE_ID ||
+        record.upstreamDatasetId !== "ai4bharat/IndicCorpV2" ||
+        record.datasetVersion !== INDICCORP_V2_COMMIT ||
+        record.sourceCommitSha !== INDICCORP_V2_COMMIT ||
+        record.license !== "cc0-1.0" || record.sourceId !== INDICCORP_V2_SOURCE_ID ||
+        record.sourcePath !== file.path || record.sourceUrl !== expectedUrl ||
+        record.sourceBlobSha1 !== file.blobSha1 ||
+        !/^[a-f0-9]{64}$/u.test(record.sourceFileSha256 ?? "") ||
+        !Number.isSafeInteger(record.sourceLineNumber) || record.sourceLineNumber < 1 ||
+        record.sourceLineNumber > 100000 ||
+        record.variant !== record.language ||
+        record.split !== "train" || record.sampleLimit !== 8 ||
+        typeof record.text !== "string" || Array.from(record.text).length < 80 ||
+        record.textSha256 !== createHash("sha256").update(record.text, "utf8").digest("hex") ||
+        typeof record.documentId !== "string" ||
+        record.documentId !== record.sourceRecordId ||
+        !/^[a-f0-9]{64}$/u.test(record.sourceRecordId ?? "")) {
+      throw new Error("IndicCorpV2 prepared record violates its pinned CC0, exact-language, source or train-only schema.");
+    }
+    if (seenRecordIds.has(record.sourceRecordId) || seenTextHashes.has(record.textSha256)) {
+      throw new Error("IndicCorpV2 prepared corpus contains a duplicate record or text.");
+    }
+    seenRecordIds.add(record.sourceRecordId);
+    seenTextHashes.add(record.textSha256);
+    byLanguage.set(record.language, (byLanguage.get(record.language) ?? 0) + 1);
+  }
+  for (const language of Object.keys(INDICCORP_V2_LANGUAGES)) {
+    if ((byLanguage.get(language) ?? 0) < minDocumentsPerLanguage) {
+      throw new Error("IndicCorpV2 has insufficient train-only documents for " + language + ".");
+    }
+  }
+  if (byLanguage.size !== 4) {
+    throw new Error("IndicCorpV2 must contribute exactly bn, hi, ta and ur, with no inferred regional tags.");
   }
   return true;
 }

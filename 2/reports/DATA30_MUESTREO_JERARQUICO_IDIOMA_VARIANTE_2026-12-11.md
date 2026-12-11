@@ -148,3 +148,45 @@ Los valores de pérdida/perplejidad por token de BPE no se comparan directamente
 ### Alcance de los datos de esta CI
 
 La ejecución 48730685533 fue un smoke DATA-77-only: 457 escritos originales; externalTrainingExamples=0. **No es una nueva ejecución de entrenamiento externo.** La evidencia histórica de Tatoeba CC0 y Wikisource sigue siendo la de los runs documentados arriba. La siguiente validación externa requiere ejecutar el flujo de corpus autorizado sobre un head aprobado con las correcciones de adquisición; no se fusiona la PR desde esta tarea.
+
+## Auditoría de diversidad documental por variante exacta (run 48731993553)
+
+Se añadieron los contadores independientes de documentos por idioma y por etiqueta exacta, separados de los contadores de ventanas de gradiente. La nueva ejecución de smoke terminó correctamente; los resultados muestran:
+
+| Indicador del corpus original DATA-77 | Resultado |
+|---|---:|
+| Idiomas base representados | 30/30 |
+| Etiquetas exactas representadas | 97/97 |
+| Etiquetas exactas con al menos 2 documentos | 30/97 |
+| Etiquetas exactas con un único documento | 67/97 |
+| Documentos originales de entrenamiento | 457 |
+
+Esto revela una limitación más importante que el conteo de muestras: varias variantes regionales no tienen diversidad documental independiente. Repetir o extraer más ventanas de ese único documento aumenta los gradientes, pero no la variedad de autores, obras, situaciones o vocabulario regional.
+
+### Caracteres frente a BPE/Transformer
+
+- El candidato de caracteres recibe ventanas por variante que, en las 67 etiquetas de un solo documento, rondan entre 47 y 96 según la longitud y el límite efectivo del documento. El contador documental sigue siendo uno; no debe interpretarse como 47–96 documentos regionales.
+- En BPE-MLP y Transformer, 67 de las 97 variantes reciben exactamente 12 ventanas, todas procedentes de una sola obra/documento. En la auditoría del run, las 67 etiquetas regionales de un documento quedaron por debajo de 32 muestras de gradiente.
+- Las 30 etiquetas con más de un documento coinciden con las etiquetas base del catálogo de entrenamiento. El catálogo tiene 97 tags, pero esa cifra no equivale a 97 corpus regionales independientes.
+
+### Decisión de adquisición derivada
+
+Priorizar la obtención de obras/frases adicionales, etiquetadas regionalmente solo cuando la procedencia respalde esa variante, para las 67 etiquetas con un documento. No se copiará ni se relabelará automáticamente material de la etiqueta base a una variante regional. La adquisición externa debe aumentar el número de documentos/obras independientes, no únicamente el número de ventanas.
+
+Los informes siguientes deben publicar siempre por idioma y variante: documentos únicos, fuentes/obras independientes, muestras de entrenamiento, muestras de calibración/test, CE/perplejidad, exactitud y bits por byte UTF-8. La etiqueta y sus muestras positivas son cobertura técnica; la diversidad documental es otra métrica y no implica comprensión.
+
+## Estado de la validación más reciente
+
+- Smoke DATA-30 DATA-77-only: [run 48731993553](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731993553), success; 13.623 muestras en ambos candidatos, salida de calibración/test y contadores por idioma/variante/fuente/documento.
+- Entrenamiento multitarea DATA-77: [run 48731993498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731993498), success. Es una prueba del corpus original para cabezas narrativas, no evidencia de nueva adquisición externa.
+- Integración Área 2–3 de la revisión previa: [run 48731935733](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731935733), success; 3.060 pruebas de carpeta 2 y 19 pruebas de integración sin fallos.
+- Integración de contratos entre áreas de la revisión previa: [run 48731931694](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731931694), success. La ejecución más reciente del mismo contrato sigue en marcha y debe confirmarse al cierre.
+
+Importante: el smoke actual usa 457 escritos originales y `externalTrainingExamples=0`. El entrenamiento externo real sí está acreditado en los runs históricos Tatoeba CC0/Wikisource descritos en la sección anterior, pero la repetición de ese entrenamiento con el último muestreador sigue pendiente.
+
+## Bloqueos de la ruta de entrenamiento externo
+
+- La ejecución Wikisource [48599207611](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48599207611) registró respuestas HTTP 429 repetidas y luego `Maximum call stack size exceeded` en el entrenador de semilla. Las correcciones independientes están propuestas en [PR #683](https://github.com/jmpixelapp-jpg/desarrollo/pull/683) (expansión segura de secuencias largas) y [PR #686](https://github.com/jmpixelapp-jpg/desarrollo/pull/686) (Retry-After y backoff con límites). Ambas permanecen en ramas separadas y no se han fusionado desde esta tarea.
+- Tatoeba CC0 y Wikisource siguen siendo rutas viables sin claves API obligatorias, sujetas al recibo fijado por versión/hash y a la revisión de derechos por obra. MASSIVE 1.1 se mantiene limitado a clasificación auxiliar con licencia CC BY 4.0.
+- Common Voice v27 no se convierte en dependencia sin secretos: la descarga de corpus requiere `MDC_API_KEY`. PleIAs sigue bloqueado por el límite de lectura de archivos Parquet y FineWeb-2 continúa en revisión de derechos por documento.
+- El smoke de esta PR no puede sustituir el entrenamiento externo. La nueva ejecución externa con el muestreador templado requiere autorización para incorporar el cambio a la rama/base que ejecuta el workflow externo; no se ha fusionado esta PR ni modificado otras carpetas.

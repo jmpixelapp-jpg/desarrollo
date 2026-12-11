@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.3" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -856,24 +856,20 @@ export class NarrativeNeuralSequenceEngine {
   predict(task:NarrativeNeuralTask,text:string,threshold=0.55):NarrativeNeuralSequencePrediction{
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
-    const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");
-    const vectors=tokenize(text,this.#artifact.maxTokens).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
-    const state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
-    const probabilities=correctClassWeightedProbabilities(head.labels,
-      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)),
-      task,this.#artifact.training.classLossWeights);
-    const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
-    const best=alternatives[0]!;
-    const decisionThreshold=this.#artifact.decisionThresholds?.[task] ?? 0.5;
-    const positiveIndex=head.labels.indexOf("signal-present");
-    const negativeIndex=head.labels.indexOf("signal-absent");
-    const selected=positiveIndex>=0&&negativeIndex>=0
-      ? (probabilities[positiveIndex]!>=decisionThreshold
-          ? alternatives.find(item=>item.label==="signal-present")!
-          : alternatives.find(item=>item.label==="signal-absent")!)
-      : best;
-    return Object.freeze({task,label:selected.label,confidence:selected.probability,alternatives:Object.freeze(alternatives),
-      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:selected.probability<threshold});
+    invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task),"Tarea secuencial no admitida.");
+    // Training always prepends language/variant condition tokens and segments
+    // with the locale. Reuse the exact memory inference path when the checkpoint
+    // has one unambiguous pair; never silently infer with an unconditioned input.
+    const trainedPairs=this.#artifact.training.languageVariants;
+    if(trainedPairs.length!==1){
+      return Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),
+        modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
+    }
+    const separator=trainedPairs[0]!.indexOf("/");
+    const language=trainedPairs[0]!.slice(0,separator);
+    const variant=trainedPairs[0]!.slice(separator+1);
+    const memoryState=this.advanceMemory(text,language,variant);
+    return this.predictFromMemoryState(task,memoryState,threshold);
   }
 
   calibrateDecisionThresholds(

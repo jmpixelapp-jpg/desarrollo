@@ -385,25 +385,21 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly meanDepth: number;
 } {
   type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
-  // Continuity is task-specific: weak-evidence windows for different heads can
-  // legitimately cover different text at the same source offset. Sharing one
-  // offset namespace across heads incorrectly treats those windows as a source
-  // corruption. Keep task contexts isolated while preserving work-level counts.
+  // Evidence windows from different task heads may legitimately start at the
+  // same source offset while containing different spans. Keep one work-level
+  // context, but namespace each offset by task so same-task collisions remain
+  // strict and cross-task evidence can still contribute recurrent context.
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
-  const workIds = new Set<string>();
-  const groupKey = (example: NarrativeNeuralExample): string =>
-    example.continuity!.continuityId + "\\u0000" + example.task;
   for (const example of examples) {
     if (!example.continuity) continue;
-    workIds.add(example.continuity.continuityId);
-    const key = groupKey(example);
+    const key = example.continuity.continuityId;
     let chapters = groups.get(key);
     if (!chapters) { chapters = new Map(); groups.set(key, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
     const chunkKey = example.continuity.sequenceOffset === undefined
-      ? "text:" + example.text
-      : "offset:" + example.continuity.sequenceOffset;
+      ? "text:" + example.task + ":" + example.text
+      : "offset:" + example.task + ":" + example.continuity.sequenceOffset;
     const prior = chunks.get(chunkKey);
     if (!prior) {
       chunks.set(chunkKey, {
@@ -428,7 +424,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       priorTextsById.set(example.id, "");
       continue;
     }
-    const chapters = groups.get(groupKey(example))!;
+    const chapters = groups.get(example.continuity.continuityId)!;
     const priorChapters = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)

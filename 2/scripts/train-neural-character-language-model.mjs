@@ -10,7 +10,9 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
-import { prepareMotV111TrainingCorpus } from "./audit-mot-v1-11-public-corpus.mjs";
+import { prepareMotV111TrainingCorpus, indexMotAssetArchiveHashes, MOT_V111_ASSETS, isAllowedMotSourceUrl } from "./audit-mot-v1-11-public-corpus.mjs";
+import { prepareIndicCorpV2TrainingCorpus } from "./prepare-indiccorp-v2-training-corpus.mjs";
+import { assertArea2IndicCorpV2PreparedRecords } from "./external-training-source-policy.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -155,12 +157,13 @@ if (!motAcquisition.preparedTrainingPath ||
 }
 if (motReport.status !== "sha-pinned-article-audit-passed-train-only-sample-prepared" ||
     motReport.trainingEligibility !== "admitted-train-only-after-current-run-gates" ||
-    motReport.articleLanguageAndHttpsGatesPassed !== true ||
+    motReport.articleLanguageAndOfficialSourceUrlGatesPassed !== true ||
     motReport.license !== "CC-BY-4.0" ||
     motReport.targetLanguages.length !== 9 ||
     !motAcquisition.preparedTrainingPath) {
-  throw new Error("MOT v1.11 no superó los controles de release, hash, licencia, idioma de sitio y URL HTTPS.");
+  throw new Error("MOT v1.11 no superó los controles de release, hash, licencia, idioma de sitio y host oficial de procedencia.");
 }
+const motAssetSha256 = indexMotAssetArchiveHashes(motReport.assets);
 const motRows = parseJsonl(
   await readFile(motAcquisition.preparedTrainingPath, "utf8"),
   "MOT v1.11 train-only preparado"
@@ -186,12 +189,15 @@ for (const item of motRows) {
       item.split !== "train" ||
       item.variant !== item.language ||
       !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
-      typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
-      !motMetadata.assetSha256[item.sourceAsset] ||
-      item.sourceArchiveSha256 !== motMetadata.assetSha256[item.sourceAsset] ||
+      !isAllowedMotSourceUrl(item.sourceUrl, item.siteLanguageCode) ||
+      item.siteLanguageCode !== MOT_V111_ASSETS.find(spec => spec.asset === item.sourceAsset)?.siteLanguageCode ||
+      item.sourceUrlProtocol !== new URL(item.sourceUrl).protocol.slice(0, -1) ||
+      item.sourceHost !== new URL(item.sourceUrl).hostname.toLowerCase() ||
+      !motAssetSha256[item.sourceAsset] ||
+      item.sourceArchiveSha256 !== motAssetSha256[item.sourceAsset] ||
       item.textSha256 !== sha256(item.text) ||
       typeof item.attribution !== "string" || !item.attribution.includes("CC BY 4.0")) {
-    throw new Error("Un artículo MOT no conserva licencia, procedencia HTTPS, hash o separación train-only.");
+    throw new Error("Un artículo MOT no conserva licencia, host oficial de procedencia, hash o separación train-only.");
   }
   const textHash = item.textSha256;
   if (heldOutTextHashes.has(textHash)) {
@@ -221,11 +227,81 @@ const motMetadata = {
   validArticleDocuments: motReport.totals.validArticleDocuments,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
-  assetSha256: Object.fromEntries(motReport.assets.map(item => [item.asset, item.archiveSha256])),
+  assetSha256: motAssetSha256,
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments];
+const indicAcquisition = await prepareIndicCorpV2TrainingCorpus({
+  maxDocumentsPerLanguage: 1024
+});
+const indicReport = indicAcquisition.report;
+const indicRows = indicAcquisition.documents;
+assertArea2IndicCorpV2PreparedRecords(indicRows, { minDocumentsPerLanguage: 128 });
+const preIndicTrainingTextHashes = new Set(
+  [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments]
+    .map(item => sha256(item.text))
+);
+const indicHeldOutTextHashes = new Set(
+  [...calibrationDocuments, ...heldOut].map(item => sha256(item.text))
+);
+const indicDocuments = [];
+const indicSeenHashes = new Set();
+let indicDuplicateTrainingTextsRejected = 0;
+let indicCalibrationOrTestOverlapRejected = 0;
+for (const item of indicRows) {
+  if (item.datasetId !== "ai4bharat-indiccorp-v2-5k" ||
+      item.datasetVersion !== indicReport.datasetVersion ||
+      item.license !== "cc0-1.0" ||
+      item.sourceId !== "ai4bharat-indiccorp-v2-5k" ||
+      item.split !== "train" ||
+      item.variant !== item.language ||
+      !["bn", "hi", "ta", "ur"].includes(item.language) ||
+      !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
+      item.textSha256 !== sha256(item.text) ||
+      item.sourceCommitSha !== indicReport.datasetVersion) {
+    throw new Error("Un documento IndicCorpV2 no conserva CC0, commit, hash, idioma exacto o train-only.");
+  }
+  const textHash = item.textSha256;
+  if (indicHeldOutTextHashes.has(textHash)) {
+    indicCalibrationOrTestOverlapRejected += 1;
+    continue;
+  }
+  if (indicSeenHashes.has(textHash) || preIndicTrainingTextHashes.has(textHash)) {
+    indicDuplicateTrainingTextsRejected += 1;
+    continue;
+  }
+  indicSeenHashes.add(textHash);
+  indicDocuments.push({
+    ...item
+  });
+}
+const indicTrainingLanguages = new Set(indicDocuments.map(item => item.language));
+if (indicTrainingLanguages.size !== 4 ||
+    ["bn", "hi", "ta", "ur"].some(language =>
+      indicDocuments.filter(item => item.language === language).length < 128)) {
+  throw new Error("IndicCorpV2 no aportó al menos 128 documentos train-only únicos a cada uno de sus cuatro idiomas.");
+}
+const indicMetadata = {
+  datasetVersion: indicReport.datasetVersion,
+  license: indicReport.license,
+  preparedDocuments: indicRows.length,
+  admittedDocuments: indicDocuments.length,
+  languageCount: indicTrainingLanguages.size,
+  files: Object.fromEntries(Object.entries(indicReport.files).map(([language, file]) => [language, {
+    sourceBlobSha1: file.sourceBlobSha1,
+    sourceFileSha256: file.sourceFileSha256,
+    sourceFileBytes: file.sourceFileBytes,
+    sourceNonemptyLines: file.sourceNonemptyLines,
+    candidateDocumentsAfterQuality: file.candidateDocumentsAfterQuality,
+    preparedDocuments: file.preparedDocuments,
+    rejected: file.rejected
+  }])),
+  duplicateTrainingTextsRejected: indicDuplicateTrainingTextsRejected,
+  calibrationOrTestOverlapRejected: indicCalibrationOrTestOverlapRejected,
+  admittedDocumentsByLanguage: Object.fromEntries([...indicTrainingLanguages].sort()
+    .map(language => [language, indicDocuments.filter(item => item.language === language).length]))
+};
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
@@ -270,6 +346,18 @@ const subwordTrainingDocumentCapPerLanguage = 192;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
+const indicTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
+const indicSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
+const indicTokenizerDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
+  language, indicTokenizerDocuments.filter(item => item.language === language).length
+]));
+const indicSubwordTrainingDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
+  language, indicSubwordTrainingDocuments.filter(item => item.language === language).length
+]));
+if (Object.values(indicTokenizerDocumentsByLanguage).some(count => count <= 0) ||
+    Object.values(indicSubwordTrainingDocumentsByLanguage).some(count => count <= 0)) {
+  throw new Error("IndicCorpV2 no llegó al conjunto real del tokenizador y del entrenamiento subléxico en los cuatro idiomas.");
+}
 const subwordTrainingLanguages = new Set(subwordTrainingDocuments.map(item => item.language));
 const subwordTrainingVariants = new Set(subwordTrainingDocuments.map(item => item.variant));
 if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97) {
@@ -291,6 +379,11 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
 }
 if (!(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
+}
+if (!(subwordModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] > 0) ||
+    ["bn", "hi", "ta", "ur"].some(language =>
+      !(subwordModel.training.samplesByLocaleAndSource[language + "/" + language + "|ai4bharat-indiccorp-v2-5k"] > 0))) {
+  throw new Error("IndicCorpV2 fue preparado pero no aportó muestras reales de sus cuatro idiomas al BPE-MLP.");
 }
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -389,6 +482,11 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
 }
 if (!(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
+}
+if (!(transformerModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] > 0) ||
+    ["bn", "hi", "ta", "ur"].some(language =>
+      !(transformerModel.training.samplesByLocaleAndSource[language + "/" + language + "|ai4bharat-indiccorp-v2-5k"] > 0))) {
+  throw new Error("IndicCorpV2 fue preparado pero no aportó muestras reales de sus cuatro idiomas al Transformer BPE.");
 }
 const transformerTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-transformer",
@@ -671,8 +769,16 @@ const report = {
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  externalSources: [...new Set([
+    ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...externalDocuments.map(item => item.sourceId)
+  ])].sort(),
+  externalSourceCount: new Set([
+    ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...externalDocuments.map(item => item.sourceId)
+  ]).size,
+  languageModelSources: [...new Set(trainingDocuments.map(item => item.sourceId))].sort(),
+  languageModelSourceCount: new Set(trainingDocuments.map(item => item.sourceId)).size,
   motDatasetVersion: motMetadata.datasetVersion,
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,
@@ -683,6 +789,27 @@ const report = {
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  indicDatasetVersion: indicMetadata.datasetVersion,
+  indicLicense: indicMetadata.license,
+  indicTrainingDocuments: indicMetadata.admittedDocuments,
+  indicPreparedDocuments: indicMetadata.preparedDocuments,
+  indicLanguageCount: indicMetadata.languageCount,
+  indicFileIntegrity: indicMetadata.files,
+  indicDuplicateTrainingTextsRejected: indicMetadata.duplicateTrainingTextsRejected,
+  indicCalibrationOrTestOverlapRejected: indicMetadata.calibrationOrTestOverlapRejected,
+  indicTrainingDocumentsByLanguage: indicMetadata.admittedDocumentsByLanguage,
+  indicTokenizerDocumentsSelected: indicTokenizerDocuments.length,
+  indicTokenizerDocumentsSelectedByLanguage: indicTokenizerDocumentsByLanguage,
+  indicSubwordTrainingDocumentsSelected: indicSubwordTrainingDocuments.length,
+  indicSubwordTrainingDocumentsSelectedByLanguage: indicSubwordTrainingDocumentsByLanguage,
+  indicModelSamplesBySource: {
+    subwordMlp: subwordModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] ?? 0,
+    transformer: transformerModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] ?? 0
+  },
+  indicModelSamplesByLanguage: Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, {
+    subwordMlp: subwordModel.training.samplesByLocaleAndSource[language + "/" + language + "|ai4bharat-indiccorp-v2-5k"] ?? 0,
+    transformer: transformerModel.training.samplesByLocaleAndSource[language + "/" + language + "|ai4bharat-indiccorp-v2-5k"] ?? 0
+  }])),
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
@@ -743,7 +870,7 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
-  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; Tatoeba, Wikisource and SHA-pinned MOT v1.11 are train-only; exact text overlap with calibration/test is excluded",
+  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; Tatoeba, Wikisource, SHA-pinned MOT v1.11 and pinned CC0 IndicCorpV2-5K are train-only; exact text overlap with calibration/test is excluded",
   humanGold: false,
   productionEligible: false,
   rawTextPublished: false

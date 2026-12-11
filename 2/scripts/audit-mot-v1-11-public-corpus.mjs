@@ -51,6 +51,26 @@ function invariant(value, message) {
   if (!value) throw new Error("MOT v1.11 audit: " + message);
 }
 
+export function sha256(value) {
+  invariant(typeof value === "string", "SHA-256 requiere una cadena UTF-8.");
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+export function indexMotAssetArchiveHashes(assets) {
+  invariant(Array.isArray(assets), "el índice de assets requiere una lista.");
+  const index = {};
+  for (const item of assets) {
+    invariant(item && typeof item.asset === "string" &&
+      /^[a-z0-9][a-z0-9._-]{0,127}$/u.test(item.asset) &&
+      typeof item.archiveSha256 === "string" &&
+      /^[a-f0-9]{64}$/u.test(item.archiveSha256),
+      "asset MOT sin nombre seguro o SHA-256 de archivo válido.");
+    invariant(!Object.hasOwn(index, item.asset), "asset MOT duplicado en el recibo.");
+    index[item.asset] = item.archiveSha256;
+  }
+  return Object.freeze(index);
+}
+
 export function validateMotReleaseMetadata(release, source) {
   invariant(release && release.tag_name === "v1.11" &&
     release.published_at === EXPECTED_RELEASE_DATE,
@@ -94,6 +114,34 @@ export function validateSafeMotTarMember(name) {
     segment !== "." && segment !== ".." && !segment.includes(":"));
 }
 
+export const MOT_V111_SITE_HOSTS = Object.freeze({
+  "ben": "voabangla.com",
+  "cmn": "voachinese.com",
+  "ell": "gr.voanews.com",
+  "fas": "ir.voanews.com",
+  "kor": "voakorea.com",
+  "por": "voaportugues.com",
+  "tha": "voathai.com",
+  "urd": "urduvoa.com",
+  "vie": "voatiengviet.com"
+});
+
+export function isAllowedMotSourceUrl(value, expectedSiteLanguageCode) {
+  if (typeof value !== "string" || !value.trim()) return false;
+  const expectedHost = MOT_V111_SITE_HOSTS[expectedSiteLanguageCode];
+  if (!expectedHost) return false;
+  try {
+    const parsed = new URL(value);
+    if (!["http:", "https:"].includes(parsed.protocol) ||
+        parsed.username || parsed.password ||
+        parsed.port && !["80", "443"].includes(parsed.port)) return false;
+    const hostname = parsed.hostname.toLowerCase();
+    return hostname === expectedHost || hostname === "www." + expectedHost;
+  } catch {
+    return false;
+  }
+}
+
 export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   if (!data || typeof data !== "object" || Array.isArray(data) ||
       data.content_type !== "article") {
@@ -105,19 +153,17 @@ export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   if (typeof data.url !== "string" || !data.url.trim()) {
     return { valid: false, reason: "missing-source-url" };
   }
-  try {
-    const sourceUrl = new URL(data.url);
-    if (sourceUrl.protocol !== "https:" || sourceUrl.username || sourceUrl.password) {
-      return { valid: false, reason: "invalid-source-url" };
-    }
-    return {
-      valid: true,
-      sourceUrl: sourceUrl.href,
-      publishedDatePresent: typeof data.time_published === "string" && Boolean(data.time_published.trim())
-    };
-  } catch {
+  if (!isAllowedMotSourceUrl(data.url, expectedSiteLanguageCode)) {
     return { valid: false, reason: "invalid-source-url" };
   }
+  const sourceUrl = new URL(data.url);
+  return {
+    valid: true,
+    sourceUrl: data.url,
+    sourceUrlProtocol: sourceUrl.protocol.slice(0, -1),
+    sourceHost: sourceUrl.hostname.toLowerCase(),
+    publishedDatePresent: typeof data.time_published === "string" && Boolean(data.time_published.trim())
+  };
 }
 
 export function validateMotTarListing(names, verboseLines) {
@@ -257,16 +303,20 @@ async function walkArticleDirectories(root) {
   return found;
 }
 
-async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode, onValidArticle) {
+export async function auditMotArticleDirectory(articleDirectory, expectedSiteLanguageCode, onValidArticle) {
   const counts = {
     articleFiles: 0,
+    nonArticleDocumentsExcluded: 0,
+    malformedJsonDocuments: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
     invalidSourceUrls: 0,
-    validHttpsSourceUrls: 0,
+    validSourceUrls: 0,
+    httpSourceUrls: 0,
+    httpsSourceUrls: 0,
     publishedDatesPresent: 0,
     paragraphs: 0,
     unicodeCodePoints: 0
@@ -288,7 +338,17 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
         try {
           data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path)));
         } catch {
-          counts.invalidArticleDocuments += 1;
+          counts.malformedJsonDocuments += 1;
+          continue;
+        }
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          counts.malformedJsonDocuments += 1;
+          continue;
+        }
+        // The upstream archive groups multiple content types under article/.
+        // Non-article records are explicitly excluded, not treated as corrupt.
+        if (data.content_type !== "article") {
+          counts.nonArticleDocumentsExcluded += 1;
           continue;
         }
         const metadata = validateMotArticleMetadata(data, expectedSiteLanguageCode);
@@ -299,7 +359,9 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
           counts.invalidArticleDocuments += 1;
           continue;
         }
-        counts.validHttpsSourceUrls += 1;
+        counts.validSourceUrls += 1;
+        if (metadata.sourceUrlProtocol === "https") counts.httpsSourceUrls += 1;
+        else if (metadata.sourceUrlProtocol === "http") counts.httpSourceUrls += 1;
         if (metadata.publishedDatePresent) counts.publishedDatesPresent += 1;
         const summary = summarizeMotParagraphs(data.paragraphs);
         if (!summary) {
@@ -316,10 +378,18 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
   await visit(articleDirectory);
   invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
     "el directorio article no contiene artículos JSON válidos.");
-  invariant(counts.invalidArticleDocuments === 0 &&
-    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
-    counts.invalidSourceUrls === 0,
-    "se detectaron JSON inválidos, idioma de sitio incorrecto o URL de procedencia no HTTPS.");
+  const rejectedArticles = {
+    malformedJsonDocuments: counts.malformedJsonDocuments,
+    invalidArticleDocuments: counts.invalidArticleDocuments,
+    siteLanguageMismatches: counts.siteLanguageMismatches,
+    missingSourceUrls: counts.missingSourceUrls,
+    invalidSourceUrls: counts.invalidSourceUrls
+  };
+  invariant(Object.values(rejectedArticles).every(value => value === 0),
+    "se rechazaron artículos MOT por formato, idioma o procedencia: " + JSON.stringify(rejectedArticles));
+  invariant(counts.validSourceUrls === counts.articleFiles -
+    counts.nonArticleDocumentsExcluded - counts.malformedJsonDocuments - counts.invalidArticleDocuments,
+    "el recuento de URL oficiales válidas no concilia con los registros inspeccionados.");
   return counts;
 }
 
@@ -344,6 +414,9 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
     license: "CC-BY-4.0",
     attribution: source.attribution,
     sourceUrl: data.url,
+    sourceUrlProtocol: new URL(data.url).protocol.slice(0, -1),
+    sourceHost: new URL(data.url).hostname.toLowerCase(),
+    siteLanguageCode: spec.siteLanguageCode,
     sourceArchiveSha256: spec.sha256,
     sourceAsset: spec.asset,
     sourceRecordId: sha256MotValue(SOURCE_ID + "|" + data.url),
@@ -390,26 +463,29 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     "no se encontró directorio article en " + spec.asset + ".");
   const aggregate = {
     articleFiles: 0,
+    nonArticleDocumentsExcluded: 0,
+    malformedJsonDocuments: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
     invalidSourceUrls: 0,
-    validHttpsSourceUrls: 0,
+    validSourceUrls: 0,
     publishedDatesPresent: 0,
     paragraphs: 0,
     unicodeCodePoints: 0
   };
   for (const directory of articleDirectories) {
-    const result = await auditArticleDirectory(directory, spec.siteLanguageCode,
+    const result = await auditMotArticleDirectory(directory, spec.siteLanguageCode,
       data => onValidArticle?.(spec, data));
     for (const key of Object.keys(aggregate)) aggregate[key] += result[key];
   }
   invariant(aggregate.validArticleDocuments > 0,
     "el asset no aporta textos article útiles.");
-  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles - aggregate.invalidArticleDocuments,
-    "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
+  invariant(aggregate.validSourceUrls === aggregate.articleFiles -
+    aggregate.nonArticleDocumentsExcluded - aggregate.malformedJsonDocuments - aggregate.invalidArticleDocuments,
+    "el recuento de URL oficiales válidas no concilia con los artículos inspeccionados.");
   await rm(archivePath, { force: true });
   await rm(extractionPath, { recursive: true, force: true });
   return {
@@ -461,21 +537,27 @@ async function executeMotV111({
       compressedBytes: sum.compressedBytes + item.compressedBytes,
       uncompressedBytes: sum.uncompressedBytes + item.uncompressedBytes,
       articleFiles: sum.articleFiles + item.articleFiles,
+      nonArticleDocumentsExcluded: sum.nonArticleDocumentsExcluded + item.nonArticleDocumentsExcluded,
+      malformedJsonDocuments: sum.malformedJsonDocuments + item.malformedJsonDocuments,
       validArticleDocuments: sum.validArticleDocuments + item.validArticleDocuments,
       invalidArticleDocuments: sum.invalidArticleDocuments + item.invalidArticleDocuments,
       shortOrEmptyArticles: sum.shortOrEmptyArticles + item.shortOrEmptyArticles,
       siteLanguageMismatches: sum.siteLanguageMismatches + item.siteLanguageMismatches,
       missingSourceUrls: sum.missingSourceUrls + item.missingSourceUrls,
       invalidSourceUrls: sum.invalidSourceUrls + item.invalidSourceUrls,
-      validHttpsSourceUrls: sum.validHttpsSourceUrls + item.validHttpsSourceUrls,
+      validSourceUrls: sum.validSourceUrls + item.validSourceUrls,
+      httpSourceUrls: sum.httpSourceUrls + item.httpSourceUrls,
+      httpsSourceUrls: sum.httpsSourceUrls + item.httpsSourceUrls,
       publishedDatesPresent: sum.publishedDatesPresent + item.publishedDatesPresent,
       paragraphs: sum.paragraphs + item.paragraphs,
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
     }), {
-      compressedBytes:0,uncompressedBytes:0,articleFiles:0,validArticleDocuments:0,
-      invalidArticleDocuments:0,shortOrEmptyArticles:0,siteLanguageMismatches:0,
-      missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
-      publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
+      compressedBytes:0,uncompressedBytes:0,articleFiles:0,nonArticleDocumentsExcluded:0,
+      malformedJsonDocuments:0,validArticleDocuments:0,invalidArticleDocuments:0,
+      shortOrEmptyArticles:0,siteLanguageMismatches:0,
+      missingSourceUrls:0,invalidSourceUrls:0,validSourceUrls:0,
+      httpSourceUrls:0,httpsSourceUrls:0,publishedDatesPresent:0,
+      paragraphs:0,unicodeCodePoints:0
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
     invariant(languages.length === 9 &&
@@ -541,7 +623,7 @@ async function executeMotV111({
       individualDocumentIdsIncluded: false,
       individualTextHashesIncluded: false,
       sha256PinsRequiredBeforeTraining: false,
-      articleLanguageAndHttpsGatesPassed: true
+      articleLanguageAndOfficialSourceUrlGatesPassed: true
     };
     return { report, preparedTrainingPath };
   } finally {

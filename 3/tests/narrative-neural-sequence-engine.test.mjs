@@ -49,6 +49,20 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
 
+test("uses locale-aware case folding for Turkish dotted and dotless I",()=>{
+  const turkishTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("tr-"+task+"-a",task,"class-a"),language:"tr",variant:"tr-TR"},
+    {...example("tr-"+task+"-b",task,"class-b"),language:"tr",variant:"tr-TR"}
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train(turkishTrain,{allowSyntheticTestData:true,
+    tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:441});
+  const dotted=model.advanceMemory("I","tr","tr-TR");
+  const dotless=model.advanceMemory("ı","tr","tr-TR");
+  assert.deepEqual(dotted.hiddenState,dotless.hiddenState,
+    "Turkish uppercase I must normalize to dotless ı under tr-TR");
+  assert.notDeepEqual(model.advanceMemory("I","en","tr-TR").hiddenState,dotted.hiddenState);
+});
+
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(
     ["signal-absent","signal-present"],[0,0],"memory",

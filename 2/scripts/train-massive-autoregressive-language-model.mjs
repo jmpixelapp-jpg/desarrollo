@@ -80,7 +80,7 @@ function validateRow(row, lineNumber) {
   "procedencia, licencia o locale exacto no admitido en línea " + lineNumber + ".");
   invariant(typeof row.sourceRecordId === "string" && row.sourceRecordId.length > 0 &&
     typeof row.sourceUrl === "string" && row.sourceUrl.startsWith("https://") &&
-    typeof row.utterance === "string" && Array.from(row.utterance.trim()).length >= 4 &&
+    typeof row.utterance === "string" && row.utterance.trim().length > 0 &&
     Object.hasOwn(SPLIT_PRIORITY, row.split),
   "ID, URL, texto o partición inválidos en línea " + lineNumber + ".");
   return row;
@@ -250,11 +250,16 @@ export async function trainMassiveAutoregressiveLanguageModel({
   const buckets = new Map();
   let splitPriorityRowsExcluded = 0;
   let duplicateRowsExcludedWithinSplit = 0;
+  let shortUtteranceRowsExcluded = 0;
   await forEachJsonl(inputPath, row => {
     const fingerprint = sha256(normalizeTextKey(row.utterance));
     const key = row.locale + ":" + fingerprint;
     if (highestSplitByText.get(key) !== row.split) {
       splitPriorityRowsExcluded += 1;
+      return;
+    }
+    if (Array.from(row.utterance.trim()).length < 4) {
+      shortUtteranceRowsExcluded += 1;
       return;
     }
     const bucketKey = row.split + "|" + row.locale;
@@ -402,6 +407,7 @@ export async function trainMassiveAutoregressiveLanguageModel({
     crossSplitDuplicateConflicts: crossSplitConflicts,
     splitPriorityRowsExcluded,
     duplicateRowsExcludedWithinSplit,
+    shortUtteranceRowsExcluded,
     documentCapsPerLocale: documentCaps,
     sampleLimitPerDocument: sampleLimit,
     selectedDocumentsBySplitAndLocale: selectedCountsByLocale,

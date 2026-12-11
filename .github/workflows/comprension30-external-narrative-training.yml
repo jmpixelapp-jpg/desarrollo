@@ -339,9 +339,10 @@ jobs:
           if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
           const continuity = report.continuity ?? {};
           if (continuity.trainingOnly !== true || continuity.groups !== report.externalWorkCount ||
-              continuity.examples !== report.externalExamples || continuity.maximumDepth < 2 ||
-              !Number.isFinite(continuity.meanDepth) || continuity.meanDepth <= 1) {
-            throw new Error("Admitted multichapter examples did not reach the recurrent training context with verified sequence depth");
+              continuity.examples !== report.externalExamples || continuity.maximumChapterDepth < 3 ||
+              !Number.isFinite(continuity.meanChapterDepth) || continuity.meanChapterDepth <= 1 ||
+              continuity.maximumContextSegments < continuity.maximumChapterDepth) {
+            throw new Error("Admitted multichapter examples did not reach the recurrent training context with verified chapter depth");
           }
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
           const sources = report.externalSourceManifests ?? [];

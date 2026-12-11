@@ -5,6 +5,7 @@ import {
   validateMotReleaseMetadata,
   validateSafeMotTarMember,
   validateMotTarListing,
+  validateMotArticleMetadata,
   summarizeMotParagraphs,
   extractMotTrainingText
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
@@ -48,6 +49,25 @@ test("MOT tar listing accepts only regular files and directories with reconciled
   assert.throws(() => validateMotTarListing(
     ["../escape"], ["-rw-r--r-- owner/group 10 2025-05-08 10:00 ../escape"]
   ), /ruta absoluta o traversal/u);
+});
+
+test("MOT article admission requires exact article type, exact ISO-639-3 and HTTPS provenance", () => {
+  const valid = {
+    content_type: "article",
+    site_language: "cmn",
+    url: "https://www.voachinese.com/a/example/123.html",
+    time_published: "2025-05-01T12:00:00Z"
+  };
+  assert.deepEqual(validateMotArticleMetadata(valid, "cmn"), {
+    valid: true,
+    sourceUrl: valid.url,
+    publishedDatePresent: true
+  });
+  assert.equal(validateMotArticleMetadata(valid, "kor").reason, "site-language-mismatch");
+  assert.equal(validateMotArticleMetadata({ ...valid, content_type: "video" }, "cmn").reason, "not-an-article");
+  assert.equal(validateMotArticleMetadata({ ...valid, url: "http://www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
+  assert.equal(validateMotArticleMetadata({ ...valid, url: "https://user:pass@www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
+  assert.equal(validateMotArticleMetadata({ ...valid, url: "" }, "cmn").reason, "missing-source-url");
 });
 
 test("MOT paragraph extraction accepts UTF-8 strings and rejects malformed/short payloads", () => {

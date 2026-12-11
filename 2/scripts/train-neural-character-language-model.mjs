@@ -369,11 +369,9 @@ if (!(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) 
   throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
 }
 if (!(subwordModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] > 0) ||
-    !(transformerModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] > 0) ||
     ["bn", "hi", "ta", "ur"].some(language =>
-      !(subwordModel.training.samplesByLocaleAndSource[language + "|" + language + "|ai4bharat-indiccorp-v2-5k"] > 0) ||
-      !(transformerModel.training.samplesByLocaleAndSource[language + "|" + language + "|ai4bharat-indiccorp-v2-5k"] > 0))) {
-  throw new Error("IndicCorpV2 fue preparado pero no aportó muestras reales de sus cuatro idiomas a ambos modelos neuronales BPE.");
+      !(subwordModel.training.samplesByLocaleAndSource[language + "/" + language + "|ai4bharat-indiccorp-v2-5k"] > 0))) {
+  throw new Error("IndicCorpV2 fue preparado pero no aportó muestras reales de sus cuatro idiomas al BPE-MLP.");
 }
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -472,6 +470,11 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
 }
 if (!(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
+}
+if (!(transformerModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] > 0) ||
+    ["bn", "hi", "ta", "ur"].some(language =>
+      !(transformerModel.training.samplesByLocaleAndSource[language + "/" + language + "|ai4bharat-indiccorp-v2-5k"] > 0))) {
+  throw new Error("IndicCorpV2 fue preparado pero no aportó muestras reales de sus cuatro idiomas al Transformer BPE.");
 }
 const transformerTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-transformer",
@@ -790,8 +793,8 @@ const report = {
     transformer: transformerModel.training.samplesBySource["ai4bharat-indiccorp-v2-5k"] ?? 0
   },
   indicModelSamplesByLanguage: Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, {
-    subwordMlp: subwordModel.training.samplesByLocaleAndSource[language + "|" + language + "|ai4bharat-indiccorp-v2-5k"] ?? 0,
-    transformer: transformerModel.training.samplesByLocaleAndSource[language + "|" + language + "|ai4bharat-indiccorp-v2-5k"] ?? 0
+    subwordMlp: subwordModel.training.samplesByLocaleAndSource[language + "/" + language + "|ai4bharat-indiccorp-v2-5k"] ?? 0,
+    transformer: transformerModel.training.samplesByLocaleAndSource[language + "/" + language + "|ai4bharat-indiccorp-v2-5k"] ?? 0
   }])),
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,

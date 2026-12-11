@@ -617,6 +617,13 @@ export class NarrativeNeuralSequenceEngine {
       weightingLabelCounts[ex.task+":"+ex.label]=(weightingLabelCounts[ex.task+":"+ex.label]??0)+1;
       const set=weightingLabels.get(ex.task)??new Set<string>();set.add(ex.label);weightingLabels.set(ex.task,set);
     }
+    if(externalHeadOnlyEpochs>0){
+      for(const index of externalTrainingIndices){
+        const ex=examples[index]!;
+        invariant(weightingLabels.get(ex.task)?.has(ex.label)===true,
+          "La etiqueta externa head-only debe existir en el vocabulario project-original de su tarea.");
+      }
+    }
     const totalWeightingExamples=Object.values(weightingTaskCounts).reduce((sum,count)=>sum+count,0);
     const rawTaskWeights=Object.fromEntries(Object.entries(weightingTaskCounts).map(([task,count])=>[task,Math.sqrt(totalWeightingExamples/(weightingLabels.size*count))]));
     const meanTaskWeight=Object.entries(rawTaskWeights).reduce((sum,[task,weight])=>sum+weightingTaskCounts[task]!*weight,0)/totalWeightingExamples;

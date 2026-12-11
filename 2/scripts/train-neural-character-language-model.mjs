@@ -760,8 +760,8 @@ function assertIndicCorpTrainingSamples(training, modelName) {
 // currently underrepresented by equal per-source interleaving. These weights
 // reallocate fixed locale quotas; they never add optimizer steps or duplicate data.
 const SOURCE_SAMPLE_WEIGHTS = Object.freeze({
-  "ai4bharat-indiccorp-v2-5k": 4,
-  "tatoeba-cc0": 4
+  ...(indicDocuments.length > 0 ? { "ai4bharat-indiccorp-v2-5k": 4 } : {}),
+  ...(tatoebaDocuments.length > 0 ? { "tatoeba-cc0": 4 } : {})
 });
 
 const trainingDocuments = [
@@ -1263,12 +1263,28 @@ for (const config of candidateConfigs) {
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "expanded-sample-budget-v0.3");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
+const sampleMap = value => JSON.stringify(Object.fromEntries(
+  Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
+));
+const unweightedFeedCandidate = candidateResults.find(item =>
+  item.candidateId === "expanded-external-feed-v0.5");
+const weightedFeedCandidate = candidateResults.find(item =>
+  item.candidateId === "expanded-external-feed-weighted-v0.6");
+if (weightedFeedCandidate) {
+  const sameFixedBudget = Boolean(unweightedFeedCandidate) &&
+    weightedFeedCandidate.model.training.samples === unweightedFeedCandidate.model.training.samples &&
+    sampleMap(weightedFeedCandidate.model.training.samplesByLanguage) ===
+      sampleMap(unweightedFeedCandidate.model.training.samplesByLanguage) &&
+    sampleMap(weightedFeedCandidate.model.training.samplesByLocale) ===
+      sampleMap(unweightedFeedCandidate.model.training.samplesByLocale);
+  weightedFeedCandidate.pairedBudgetVerified = sameFixedBudget;
+  if (!sameFixedBudget) {
+    throw new Error("La ablación de pesos de fuente debe mantener exactamente las actualizaciones globales, por idioma y por locale.");
+  }
+}
 const capacityCandidate = candidateResults.find(item =>
   item.candidateId === "expanded-external-feed-capacity-v0.7");
 if (capacityCandidate) {
-  const sampleMap = value => JSON.stringify(Object.fromEntries(
-    Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
-  ));
   const standardCandidate = candidateResults.find(item =>
     item.candidateId === "expanded-external-feed-v0.5");
   const pairedDistributionVerified = Boolean(standardCandidate) &&

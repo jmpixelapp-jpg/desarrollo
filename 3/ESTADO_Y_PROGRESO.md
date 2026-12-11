@@ -1,3 +1,10 @@
+## 2026-12-11 — corrección del cálculo de profundidad de capítulo
+
+- El informe #524 había sumado uno a `sequenceIndex`, pero los numerales de los capítulos externos ya son 1-based. El máximo comunicado (5) estaba sobreestimado.
+- Se corrigió la métrica para usar el rango ordinal de capítulos distintos presentes por obra, sin asumir numeración continua. Profundidades reales verificadas en el manifiesto: Babička=4, Микола Джеря=4, Η Φόνισσα=3.
+- El filtro multicapítulo también exige tres capítulos distintos; un índice alto con huecos ya no cuenta como secuencia profunda.
+- La agrupación de contexto entrega un texto por capítulo anterior, no uno por fragmento.
+
 ## 2026-12-11 — rechazo de supervisión externa generalista
 
 - DATA-77 baseline #2307: calibración macro positive F2 0,3680; test F2 por tarea: personaje 0,1059, memoria 0, eventos 0,275, diálogo 0,3017, referencias 0,5678, temporalidad 0,3781, causalidad 0,0709, coherencia 0,2935.

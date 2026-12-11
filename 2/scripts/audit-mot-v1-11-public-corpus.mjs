@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * DATA-30: audit-only public acquisition probe for Multilingual Open Text v1.11.
- * This first stage downloads exact release assets to private temporary storage,
- * verifies archive integrity/paths and article JSON shape, then emits aggregate
- * receipts only. It cannot train a model until per-asset SHA-256 pins are
- * reviewed and committed in the source registry.
+ * DATA-30: SHA-pinned private acquisition and article audit for MOT v1.11.
+ * Raw source text remains private. Training admission is conditional on the
+ * exact release, asset hashes, article type, exact source language and HTTPS
+ * provenance checks passing in the current run. Public output is aggregate-only.
  */
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
@@ -32,15 +31,15 @@ const ALLOWED_DOWNLOAD_HOSTS = new Set([
 ]);
 
 export const MOT_V111_ASSETS = Object.freeze([
-  { asset: "ben_voabangla.tgz", siteLanguageCode: "ben", baseLanguage: "bn", languageTag: "bn", sizeBytes: 106095407 },
-  { asset: "cmn_voachinese.tgz", siteLanguageCode: "cmn", baseLanguage: "zh", languageTag: "zh", sizeBytes: 757528067 },
-  { asset: "ell_gr_voanews.tgz", siteLanguageCode: "ell", baseLanguage: "el", languageTag: "el", sizeBytes: 43205160 },
-  { asset: "fas_ir_voanews.tgz", siteLanguageCode: "fas", baseLanguage: "fa", languageTag: "fa", sizeBytes: 384135156 },
-  { asset: "kor_voakorea.tgz", siteLanguageCode: "kor", baseLanguage: "ko", languageTag: "ko", sizeBytes: 343095260 },
-  { asset: "por_voaportugues.tgz", siteLanguageCode: "por", baseLanguage: "pt", languageTag: "pt", sizeBytes: 90729276 },
-  { asset: "tha_voathai.tgz", siteLanguageCode: "tha", baseLanguage: "th", languageTag: "th", sizeBytes: 60610755 },
-  { asset: "urd_urduvoa.tgz", siteLanguageCode: "urd", baseLanguage: "ur", languageTag: "ur", sizeBytes: 267439194 },
-  { asset: "vie_voatiengviet.tgz", siteLanguageCode: "vie", baseLanguage: "vi", languageTag: "vi", sizeBytes: 356287673 }
+  { asset: "ben_voabangla.tgz", siteLanguageCode: "ben", baseLanguage: "bn", languageTag: "bn", sizeBytes: 106095407, sha256: "e2d65f9552b3d77a415ad05f8051c4bd10033102629885216fab772edb40d956" },
+  { asset: "cmn_voachinese.tgz", siteLanguageCode: "cmn", baseLanguage: "zh", languageTag: "zh", sizeBytes: 757528067, sha256: "c60b30efa873c022ea16956670b1a6f6f059ad1f9267a673cc785d6406c95f6d" },
+  { asset: "ell_gr_voanews.tgz", siteLanguageCode: "ell", baseLanguage: "el", languageTag: "el", sizeBytes: 43205160, sha256: "df4347b532756c4671de4a866eeaa704793ef58e508c1d6cf49af0f816c3e50b" },
+  { asset: "fas_ir_voanews.tgz", siteLanguageCode: "fas", baseLanguage: "fa", languageTag: "fa", sizeBytes: 384135156, sha256: "49550cbb367b3ad0c44742aefdd0638ce133dc58b3d15e6ad5930efbc2ee4779" },
+  { asset: "kor_voakorea.tgz", siteLanguageCode: "kor", baseLanguage: "ko", languageTag: "ko", sizeBytes: 343095260, sha256: "4b1ba8d20a46e491dbc21daee8951b6868391994c16d4cee2a5f4d6fe0d569a0" },
+  { asset: "por_voaportugues.tgz", siteLanguageCode: "por", baseLanguage: "pt", languageTag: "pt", sizeBytes: 90729276, sha256: "d50ec95631366b6e57f25e2ec438f19685b0cebab29d62f2fe0e2d6cd568d2ec" },
+  { asset: "tha_voathai.tgz", siteLanguageCode: "tha", baseLanguage: "th", languageTag: "th", sizeBytes: 60610755, sha256: "69c26f7e4e3d2ed33e193a4e41f021bd3ecfba21a89d1080fcb4960c66a1f4ef" },
+  { asset: "urd_urduvoa.tgz", siteLanguageCode: "urd", baseLanguage: "ur", languageTag: "ur", sizeBytes: 267439194, sha256: "58c268195acf04f656095b2a9df2b1c846fafa719512b00477216744754f5752" },
+  { asset: "vie_voatiengviet.tgz", siteLanguageCode: "vie", baseLanguage: "vi", languageTag: "vi", sizeBytes: 356287673, sha256: "eb8f634d387b9659a0a7771881d11f5b29f8c13703729a225cae8dfc1cb75054" },
 ]);
 
 function invariant(value, message) {
@@ -53,9 +52,9 @@ export function validateMotReleaseMetadata(release, source) {
     "el tag o fecha de publicación no coincide con la release fijada v1.11.");
   invariant(source?.datasetId === SOURCE_ID &&
     source.pinnedRelease === "v1.11" &&
-    source.status === "approved-public-source-audit-only-sha256-pending" &&
+    source.status === "approved-public-source-sha256-pinned-article-validation-pending" &&
     source.license === "CC-BY-4.0" &&
-    source.trainingEligibility === false,
+    source.trainingEligibility === "conditional-train-only-after-runtime-gates",
     "la fuente no está registrada con la política audit-only y CC BY 4.0.");
   invariant(Array.isArray(source.expectedAssets) &&
     source.expectedAssets.length === MOT_V111_ASSETS.length,
@@ -68,7 +67,9 @@ export function validateMotReleaseMetadata(release, source) {
       registered.siteLanguageCode === expected.siteLanguageCode &&
       registered.baseLanguage === expected.baseLanguage &&
       registered.languageTag === expected.languageTag &&
-      registered.sizeBytes === expected.sizeBytes,
+      registered.sizeBytes === expected.sizeBytes &&
+      registered.sha256 === expected.sha256 &&
+      /^[a-f0-9]{64}$/u.test(registered.sha256),
       "el registro local no coincide con el mapeo de idioma/tamaño de " + expected.asset + ".");
     invariant(actual &&
       actual.size === expected.sizeBytes &&
@@ -153,7 +154,7 @@ async function requestJson(url) {
   return response.json();
 }
 
-async function downloadAsset(asset, targetPath) {
+async function downloadAsset(asset, targetPath, expectedSha256) {
   const response = await fetch(asset.browser_download_url, {
     redirect: "follow",
     headers: { "User-Agent": "DATA-30-MOT-v1.11-Audit/1.0", Accept: "application/gzip" },
@@ -184,7 +185,10 @@ async function downloadAsset(asset, targetPath) {
   await pipeline(Readable.fromWeb(response.body), meter,
     (await import("node:fs")).createWriteStream(targetPath, { flags: "wx", mode: 0o600 }));
   invariant(bytes === asset.size, "el número de bytes descargados no coincide para " + asset.name + ".");
-  return { bytes, sha256: hash.digest("hex"), finalHost: finalUrl.hostname };
+  const actualSha256 = hash.digest("hex");
+  invariant(actualSha256 === expectedSha256,
+    "SHA-256 del asset no coincide con el pin inmutable para " + asset.name + ".");
+  return { bytes, sha256: actualSha256, finalHost: finalUrl.hostname };
 }
 
 async function walkArticleDirectories(root) {
@@ -284,7 +288,7 @@ async function auditAsset(spec, releaseAsset, privateRoot) {
   const archivePath = join(privateRoot, spec.asset);
   const extractionPath = join(privateRoot, spec.asset.replace(/\.tgz$/u, ""));
   await mkdir(extractionPath, { recursive: true, mode: 0o700 });
-  const receipt = await downloadAsset(releaseAsset, archivePath);
+  const receipt = await downloadAsset(releaseAsset, archivePath, spec.sha256);
   const names = runTar(["-tzf", archivePath], "listado de " + spec.asset)
     .split(/\r?\n/u).filter(Boolean);
   const verbose = runTar(["-tvzf", archivePath], "listado verbose de " + spec.asset)

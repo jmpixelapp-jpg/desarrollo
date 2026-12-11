@@ -60,7 +60,9 @@ test("uses locale-aware case folding for Turkish dotted and dotless I",()=>{
   const dotless=model.advanceMemory("ı","tr","tr-TR");
   assert.deepEqual(dotted.hiddenState,dotless.hiddenState,
     "Turkish uppercase I must normalize to dotless ı under tr-TR");
-  assert.notDeepEqual(model.advanceMemory("I","en","tr-TR").hiddenState,dotted.hiddenState);
+  assert.notDeepEqual(model.advanceMemory("I","tr","tr-TR").hiddenState,
+    model.advanceMemory("i","tr","tr-TR").hiddenState,
+    "Turkish uppercase I must not collapse to dotted lowercase i");
 });
 
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {

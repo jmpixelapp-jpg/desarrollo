@@ -93,3 +93,14 @@ Fecha: 2026-12-11.
 - Configuración seleccionada: 3 épocas; perfil de recuperación dirigido (personajes 1,75; memoria 2,0; acontecimientos 1,75; diálogo 0,65; referencias 0,75; temporalidad 1,5; causalidad 2,0; coherencia 2,0).
 - Resultados de evaluación weak-label: personajes P 19,44% / R 12,28%; memoria 4,60% / 45,21%; acontecimientos 10,09% / 44,03%; diálogo 12,47% / 95,78%; referencias 36,90% / 97,10%; temporalidad 14,95% / 63,85%; causalidad 11,78% / 43,12%; coherencia 8,45% / 34,04%.
 - La recuperación dirigida mejora algunas cabezas pero deja precisión baja y sacrifica mucho recall de personajes. No es producción ni comprensión narrativa certificada. El muestreo v2 debe evaluarse en el siguiente entrenamiento contra el mismo holdout, sin ajustar con test.
+## Corrección de la puntuación de negativos difíciles — v3
+
+Durante la revisión del primer callback v2 se detectó que reutilizaba el detector exacto de etiqueta débil de la tarea objetivo. Como los ejemplos negativos se definen precisamente por no activar ese detector, la puntuación resultaba cero para todos y no priorizaba realmente ningún negativo. Esa versión no debe considerarse una mejora efectiva.
+
+La versión v3 corrige el problema: puntúa cada negativo por la presencia de señales de las otras siete tareas, excluyendo la tarea objetivo. Así selecciona contextos narrativos con señales cercanas o competidoras (por ejemplo, tiempo, eventos y referencias en un negativo de memoria) sin convertirlos en positivos ni cambiar sus etiquetas. La función rechaza ejemplos que sí contienen la señal de la tarea objetivo y está cubierta por pruebas específicas. Se mantiene el cap 3:1, el balance idioma/variante/obra y el aislamiento train-only.
+
+- Implementación del score: `6d2ad88`.
+- Integración del score en el entrenador: `5e253f4`.
+- Prueba del score cruzado: `2fc92ec`.
+- Versión del muestreador: `deterministic-task-locale-cross-task-hard-negative-round-robin-3-to-1-v3`.
+- Los workflows iniciados antes de estos commits no validan v3. Se necesita CI y un nuevo entrenamiento sobre el HEAD actualizado.

@@ -1,3 +1,13 @@
+## 2026-12-11 — corrección experimental de pérdida de contexto previo en ventanas largas
+
+- Diagnóstico de código: sampleNarrativeContextTokens descartaba por completo los capítulos anteriores cuando el capítulo actual llenaba o superaba la ventana de entrenamiento. En esos ejemplos, los grupos de continuidad estaban contabilizados pero la secuencia neuronal no recibía el contexto histórico.
+- Corrección en src/narrative-neural-sequence-engine.ts: reservar hasta un tercio de la ventana para el tramo histórico más reciente y muestrear el capítulo actual con el presupuesto restante; reasignar al historial el espacio no usado por capítulos cortos.
+- Nueva regresión tests/narrative-neural-context-preservation.test.mjs: capítulo actual largo, ausencia de historial, reasignación de presupuesto y ventana mínima.
+- Es un cambio funcional justificado que repara una ruta de aprendizaje de memoria entre capítulos. CI y reentrenamiento comparativo aún pendientes; no se declara mejora neuronal medida.
+- Baseline de entrenamiento verificable más reciente inspeccionado: run 48248767687, commit 886fe180bacf03f2de078045fe63187a84294bb9; entrenó DATA-77 sin ejemplos externos (externalExamples=0), publicó informe agregado y eliminó el checkpoint privado al terminar. No se reutiliza ese run como evidencia del cambio actual.
+- Documento experimental: docs/EXPERIMENTO_PRESERVACION_CONTEXTO_ENTRE_CAPITULOS_2026-12-11.md.
+- Rama de trabajo: comprehension-30/context-memory-preservation-20261211.
+
 ## 2026-12-08 — primera ejecución RNN con corpus externo autorizado
 
 - El run `48072353859` validó y adquirió en staging privado 29 páginas de Wikisource, 27 obras y 27 idiomas. Las obras subyacentes se verificaron como PD/CC0 en Brasil; las transcripciones son CC BY-SA 3.0/4.0, con atribución y share-alike registrados. La revisión es de evidencia asistida por IA, no una certificación legal o gold humana.

@@ -769,6 +769,16 @@ const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocu
   // This improves script/variant representation without letting large languages dominate.
   maxPerLanguage: 192
 });
+const tokenizerInputDiagnostics = tokenizerTrainingDocuments.reduce((summary, document) => {
+  let codePoints = 0;
+  for (const character of document.text) {
+    if (character.length) codePoints += 1;
+  }
+  summary.documents += 1;
+  summary.totalCodePoints += codePoints;
+  summary.maxDocumentCodePoints = Math.max(summary.maxDocumentCodePoints, codePoints);
+  return summary;
+}, { documents: 0, totalCodePoints: 0, maxDocumentCodePoints: 0 });
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
   // Keep merge capacity fixed so the added budget primarily buys character IDs,
@@ -1584,6 +1594,7 @@ const report = {
     tokenizerBudgetPolicy: subwordTokenizer.training.balancingStrategy,
     characterAllocationByScript: subwordTokenizer.training.characterAllocationByScript,
     characterAllocationShares: subwordTokenizer.training.characterAllocationShares,
+    inputDiagnostics: tokenizerInputDiagnostics,
     training: subwordTokenizer.training,
     calibrationByLanguage: tokenizerCalibrationByLanguage,
     calibrationByVariant: tokenizerCalibrationByVariant,

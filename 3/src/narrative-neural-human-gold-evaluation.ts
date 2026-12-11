@@ -458,6 +458,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
+      "El motor y estas métricas solo evalúan presencia/ausencia por tarea; no miden todavía extracción de entidades, resolución de identidad, argumentos de eventos, estados de personajes ni grafos temporales/causales.",
       "Las anotaciones con evidencia ambigua o no resuelta se excluyen de métricas y acuerdo entre anotadores; requieren aclaración documentada antes de poder entrar en gold.",
       "Las relaciones causales implícitas requieren adjudicación humana de tercera persona incluso cuando los dos anotadores coinciden en la clase.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",

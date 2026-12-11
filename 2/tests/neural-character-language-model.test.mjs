@@ -301,3 +301,33 @@ test("equal-base-language sampling gives each language the same budget across it
   assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
   assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
 });
+
+test("weighted source sampling increases CC0 share without changing the locale sample budget", () => {
+  const documents = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "A project-authored training sentence number " + index + " for the locale.",
+      language: "en", variant: "en", split: "train",
+      sourceId: "project-original", sampleLimit: 10
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "A Tatoeba CC0 training sentence number " + index + " for the locale.",
+      language: "en", variant: "en", split: "train",
+      sourceId: "tatoeba-cc0", sampleLimit: 10
+    }))
+  ];
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 128);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 100,
+    perDocumentLimit: 10,
+    perLocaleSampleLimit: 100,
+    contextLength: 8,
+    sourceSampleWeights: { "tatoeba-cc0": 4 }
+  });
+  const counts = samples.reduce((result, sample) => {
+    result[sample[3]] = (result[sample[3]] ?? 0) + 1;
+    return result;
+  }, {});
+  assert.equal(samples.length, 100);
+  assert.deepEqual(counts, { "project-original": 20, "tatoeba-cc0": 80 });
+  assert.equal(new Set(samples.map(sample => sample[2])).size, 1);
+});

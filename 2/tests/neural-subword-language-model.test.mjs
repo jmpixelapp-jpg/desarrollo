@@ -132,6 +132,8 @@ test("balances BPE MLP and Transformer samples by language, exact variant, sourc
   const expectedLanguages = { en: 100, es: 100 };
   assert.deepEqual(mlp.training.samplesByLanguage, expectedLanguages);
   assert.deepEqual(transformer.training.samplesByLanguage, expectedLanguages);
+  assert.equal(mlp.training.perLanguageSampleQuota, 100);
+  assert.equal(transformer.training.perLanguageSampleQuota, 100);
   const expectedLocales = {
     "en/en-US": 100,
     ...Object.fromEntries(spanishVariants.map(variant => ["es/" + variant, 20]))

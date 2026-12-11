@@ -17,8 +17,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Disabled by project data policy: external corpora are not authorized for COMPRENSIÓN-30 training or evaluation.
   train-private-external:
-    if: ${{ inputs.run_external_training == true && vars.COMPRENSION30_PRIVATE_TRAINING_ENABLED == 'true' }}
+    if: false
+    name:    if: ${{ inputs.run_external_training == true && vars.COMPRENSION30_PRIVATE_TRAINING_ENABLED == 'true' }}
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:

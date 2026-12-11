@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
-import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits, scoreNarrativeCrossTaskHardNegative } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
@@ -85,7 +85,7 @@ const trainingNegativeCap=capNarrativeNeuralTrainingWeakNegatives(trainingSource
   // Preserve confusing negative contexts that contain a task cue. They teach
   // the model to distinguish a cue mention from a true narrative relation;
   // selection remains deterministic, train-only and locale/work balanced.
-  hardNegativeScore:example=>hasNarrativeWeakSignal(example.task,example.text)?1:0
+  hardNegativeScore:example=>scoreNarrativeCrossTaskHardNegative(example.task,example.text)
 });
 const training=trainingNegativeCap.examples;
 const weakEvidenceWindowPolicy={

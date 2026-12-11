@@ -161,6 +161,23 @@ test("preserves repeated punctuation and exact Unicode source offsets", () => {
 });
 
 
+test("supports a stricter eight-example cap per work and task", () => {
+  const examples = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      id: "cap8-positive-" + index, task: "memory", label: "signal-present",
+      provenance: { workId: "cap8-work" }
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      id: "cap8-negative-" + index, task: "memory", label: "signal-absent",
+      provenance: { workId: "cap8-work" }
+    }))
+  ];
+  const selected = capExternalExamplesByWorkTask(examples, 8);
+  assert.equal(selected.length, 8);
+  assert.equal(selected.filter(item => item.label === "signal-present").length, 4);
+  assert.equal(selected.filter(item => item.label === "signal-absent").length, 4);
+});
+
 test("limits negative-only external work/task groups so weak absence cues cannot swamp positives",()=>{
   const examples=[];
   for(let index=0;index<40;index++){

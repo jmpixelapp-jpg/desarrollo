@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import type { NarrativeSignalReport } from "./narrative-signal-analysis.js";
+import { analyzeNarrativeSignals, type NarrativeSignalReport } from "./narrative-signal-analysis.js";
 import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_TASKS,
@@ -137,5 +137,29 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
       "La falta de cabeza o de cobertura exacta idioma/variante produce abstención.",
       "La capa de señales puede omitir eventos y confundir predicados; su cobertura no equivale a comprensión semántica."
     ])
+  });
+}
+
+/** Runs signal extraction and neural relation inference as one explicit document-level operation. */
+export function analyzeNarrativeDocumentRelationsWithNeuralEngine(input: {
+  readonly requestId: string;
+  readonly snapshot: DocumentSnapshot;
+  readonly variant: string;
+  readonly engine: NarrativeNeuralRelationPairEngine;
+  readonly maximumEvents?: number;
+}): NarrativeNeuralRelationEvidenceReport {
+  if (!input || typeof input.requestId !== "string" || !input.requestId.trim()) {
+    throw new TypeError("requestId canónico obligatorio.");
+  }
+  const signalReport = analyzeNarrativeSignals({
+    requestId: input.requestId,
+    snapshot: input.snapshot
+  });
+  return classifyNarrativeEventRelationsWithNeuralEngine({
+    snapshot: input.snapshot,
+    signalReport,
+    variant: input.variant,
+    engine: input.engine,
+    ...(input.maximumEvents === undefined ? {} : { maximumEvents: input.maximumEvents })
   });
 }

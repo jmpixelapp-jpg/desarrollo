@@ -458,13 +458,13 @@ const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 17910, perDocumentLimit: 96, perLocaleSampleLimit: 256,
+    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256,
     samplingStrategy: "legacy-locale-v2", seed: 30120826
   },
   {
     candidateId: "balanced-language-v1",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 17910, perDocumentLimit: 96, perLocaleSampleLimit: 600,
+    learningRate: 0.035, maxSamples: 17928, perDocumentLimit: 96, perLocaleSampleLimit: 600,
     samplingStrategy: "hierarchical-language-v3", seed: 30120826
   }
 ];
@@ -472,14 +472,21 @@ const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
-  if (candidateModel.training.samples !== trainingConfig.maxSamples) {
-    throw new Error("Los dos candidatos de caracteres deben consumir exactamente el mismo presupuesto total de entrenamiento.");
+  if (candidateModel.training.samples < 100) {
+    throw new Error("Cada candidato debe consumir al menos 100 contextos de entrenamiento.");
   }
-  const sampleCountsByLanguage = Object.values(candidateModel.training.samplesByLanguage ?? {});
-  if (trainingConfig.samplingStrategy === "hierarchical-language-v3" &&
-      (sampleCountsByLanguage.length !== 30 ||
-       sampleCountsByLanguage.some(count => count !== candidateModel.training.perLanguageSampleQuota))) {
-    throw new Error("El candidato equilibrado debe consumir exactamente la misma cuota de muestras en cada uno de los 30 idiomas.");
+  const languageSampleCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
+  if (trainingConfig.samplingStrategy === "hierarchical-language-v3") {
+    const quota = candidateModel.training.perLanguageSampleQuota;
+    const remainder = candidateModel.training.perLanguageSampleRemainder;
+    const extraLanguageCount = languageSampleCounts.filter(count => count === quota + 1).length;
+    if (languageSampleCounts.length !== 30 ||
+        languageSampleCounts.some(count => count !== quota && count !== quota + 1) ||
+        languageSampleCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples ||
+        extraLanguageCount !== remainder ||
+        candidateModel.training.samples !== trainingConfig.maxSamples) {
+      throw new Error("El candidato equilibrado debe repartir el presupuesto completo entre los 30 idiomas con diferencia máxima de una muestra.");
+    }
   }
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
@@ -500,9 +507,14 @@ for (const config of candidateConfigs) {
     candidateId, config: trainingConfig, model: candidateModel, score,
     trainingSamples: candidateModel.training.samples,
     trainingSamplesByLanguage: candidateModel.training.samplesByLanguage,
+    perLanguageSampleQuota: candidateModel.training.perLanguageSampleQuota,
+    perLanguageSampleRemainder: candidateModel.training.perLanguageSampleRemainder,
     samplingStrategy: candidateModel.training.samplingStrategy,
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
   });
+}
+if (new Set(candidateResults.map(item => item.trainingSamples)).size !== 1) {
+  throw new Error("La referencia histórica y el candidato equilibrado deben consumir el mismo número real de muestras.");
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "baseline-v0.2");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
@@ -639,6 +651,8 @@ const report = {
     candidateId: item.candidateId, config: item.config,
     trainingSamples: item.trainingSamples,
     trainingSamplesByLanguage: item.trainingSamplesByLanguage,
+    perLanguageSampleQuota: item.perLanguageSampleQuota,
+    perLanguageSampleRemainder: item.perLanguageSampleRemainder,
     samplingStrategy: item.samplingStrategy,
     calibrationScore: item.score,
     calibrationMacroByLanguage: item.languageMacro,
@@ -651,6 +665,7 @@ const report = {
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
   trainingSampleQuotaPerLanguage: model.training.perLanguageSampleQuota,
+  trainingSampleRemainderAcrossLanguages: model.training.perLanguageSampleRemainder,
   trainingSamplesByLanguage: model.training.samplesByLanguage,
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,

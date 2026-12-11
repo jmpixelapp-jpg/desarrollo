@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_MODEL_VERSION
-} from "../dist/narrative-neural-relation-pair-engine.js";
+} from "../dist/narrative-neural-relation-pair-engine.js";\nimport { classifyNarrativeEventRelationsWithNeuralEngine } from "../dist/narrative-neural-relation-evidence-adapter.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
@@ -141,4 +141,41 @@ test("rejects malformed locale catalogs and non-finite checkpoint weights",()=>{
   const malformedWeights=engine.exportArtifact();
   malformedWeights.inputWeights[0][0]=Number.NaN;
   assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformedWeights),TypeError);
+});
+
+test("connects exact document event evidence to directed relation hypotheses",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:2,seed:7403
+  });
+  const snapshot={
+    projectId:"project-1",documentId:"chapter-1",revision:3,language:"es",
+    text:"La lluvia comenzó. El camino se mojó."
+  };
+  const evidence=(start,end)=>({
+    projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
+    start,end,excerpt:snapshot.text.slice(start,end)
+  });
+  const signalReport={
+    projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
+    language:"es",eventCandidateCount:2,
+    eventCandidates:[
+      {id:"ne-1",sentenceIndex:0,evidence:evidence(0,19),kind:"action",status:"candidate",
+       predicateSignals:[],temporalSignals:[],negationSignals:[],modalitySignals:[],
+       participantReferenceSignals:[],dialogueSignals:[]},
+      {id:"ne-2",sentenceIndex:1,evidence:evidence(20,snapshot.text.length),kind:"action",status:"candidate",
+       predicateSignals:[],temporalSignals:[],negationSignals:[],modalitySignals:[],
+       participantReferenceSignals:[],dialogueSignals:[]}
+    ]
+  };
+  const result=classifyNarrativeEventRelationsWithNeuralEngine({
+    snapshot,signalReport,variant:"es",engine
+  });
+  assert.equal(result.productionEligible,false);
+  assert.equal(result.sourceEventCount,2);
+  assert.equal(result.candidateCount,6);
+  assert.ok(result.results.every(row=>row.sourceEvidence.excerpt!==row.targetEvidence.excerpt));
+  assert.ok(result.results.every(row=>row.sourceEvidence.revision===3&&row.targetEvidence.revision===3));
+  assert.throws(()=>classifyNarrativeEventRelationsWithNeuralEngine({
+    snapshot,signalReport:{...signalReport,revision:2},variant:"es",engine
+  }),/snapshot documental exacto/u);
 });

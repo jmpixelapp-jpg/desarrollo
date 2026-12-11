@@ -507,7 +507,6 @@ export class NarrativeNeuralRelationPairEngine {
       Object.keys(artifact.taskLanguageVariants).every(task =>
         Object.prototype.hasOwnProperty.call(artifact.heads, task) &&
         Array.isArray(artifact.taskLanguageVariants[task]) &&
-        artifact.taskLanguageVariants[task]!.length > 0 &&
         artifact.taskLanguageVariants[task]!.every(value => artifact.languageVariants.includes(value)) &&
         new Set(artifact.taskLanguageVariants[task]).size === artifact.taskLanguageVariants[task]!.length),
       "Cobertura idioma/variante por tarea inválida.");

@@ -222,10 +222,11 @@ jobs:
         id: external_package
         if: ${{ steps.sequence_manifest.outcome == 'success' }}
         env:
-          # Lower the external weak-label contribution after the 24-example cap
-          # degraded calibration; this candidate limits domain-shift exposure.
+          # Keep only tasks whose previous same-test ablation improved F2:
+          # dialogue, reference and causal. Other heads remain DATA-77-only.
+          COMPRENSION30_EXTERNAL_TASKS: "dialogue,reference,causal"
           COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK: "8"
-          COMPRENSION30_MULTICHAPTER_ONLY_TASKS: "memory,causal,coherence"
+          COMPRENSION30_MULTICHAPTER_ONLY_TASKS: "causal"
         run: |
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$COMPRENSION30_AREA2_RAW" \
@@ -237,23 +238,35 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
           if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 41 || report.works !== 33 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
-          const expectedMultiChapterTasks = ["memory","causal","coherence"];
+          const expectedExternalTasks = ["dialogue","reference","causal"];
+          const expectedMultiChapterTasks = ["causal"];
+          const allTasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
           if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v3" ||
               report.sampling?.capPerWorkTask !== 8 || report.sampling?.maxAbsentPerPresent !== 3 ||
+              JSON.stringify(report.includedTasks) !== JSON.stringify(expectedExternalTasks) ||
+              JSON.stringify(report.sampling?.includedTasks) !== JSON.stringify(expectedExternalTasks) ||
               report.multichapterWorkCount !== 3 ||
               JSON.stringify(report.multiChapterOnlyTasks) !== JSON.stringify(expectedMultiChapterTasks) ||
-              report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 8 ||
-              report.examplesExcludedByChapterPolicy <= 0 ||
+              report.examplesBeforeCap < report.examples ||
+              report.examples > report.works * 8 * expectedExternalTasks.length ||
+              report.examplesExcludedByTaskPolicy <= 0 || report.examplesExcludedByChapterPolicy <= 0 ||
               expectedMultiChapterTasks.some(task => report.taskWorkCounts?.[task] <= 0 || report.taskWorkCounts?.[task] > 3) ||
               !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
-            throw new Error("External package chapter-aware sampling/compute budget or contact-redaction accounting is invalid");
+            throw new Error("External package task-selective/chapter-aware sampling or privacy accounting is invalid");
           }
-          for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
+          for (const task of allTasks) {
             const counts = report.labels?.[task];
-            if (!report.tasks?.[task] || !counts || counts.present <= 0 || counts.absent <= 0 ||
-                counts.present + counts.absent !== report.tasks[task] ||
-                counts.absent > counts.present * report.sampling.maxAbsentPerPresent) {
-              throw new Error("External package missing balanced labels for task " + task);
+            if (!Object.prototype.hasOwnProperty.call(report.tasks ?? {}, task) || !counts ||
+                counts.present + counts.absent !== report.tasks[task]) {
+              throw new Error("External task counts do not reconcile for " + task);
+            }
+            if (expectedExternalTasks.includes(task)) {
+              if (counts.present <= 0 || counts.absent <= 0 ||
+                  counts.absent > counts.present * report.sampling.maxAbsentPerPresent) {
+                throw new Error("External package missing balanced labels for included task " + task);
+              }
+            } else if (report.tasks[task] !== 0 || counts.present !== 0 || counts.absent !== 0) {
+              throw new Error("External task allowlist leaked examples into excluded task " + task);
             }
           }
           const taskExampleTotal = Object.values(report.tasks).reduce((sum,count) => sum + count, 0);

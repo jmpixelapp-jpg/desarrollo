@@ -37,6 +37,27 @@ test("adds bounded local evidence windows only for positive project-original tra
   assert.equal(new Set(result.examples.map(item => item.id)).size, result.examples.length);
 });
 
+test("uses task-specific shorter windows for sparse memory and causal positives", () => {
+  const text = "neutral ".repeat(12) + "CAUSE relation. " + "neutral ".repeat(12);
+  assert.ok(text.length > 120 && text.length < 480);
+  const input = [example("sparse-causal", { text })];
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    windowChars: 480,
+    stride: 240,
+    maxWindowsPerExample: 2,
+    windowCharsByTask: { causal: 120 },
+    strideByTask: { causal: 60 },
+    maxWindowsPerExampleByTask: { causal: 2 },
+    signalDetector: (task, window) => task === "causal" && window.includes("CAUSE")
+  });
+  assert.equal(result.addedExamples, 2);
+  assert.deepEqual(result.byTask, { causal: 2 });
+  assert.equal(result.policy.windowCharsByTask.causal, 120);
+  assert.equal(result.policy.strideByTask.causal, 60);
+  assert.ok(result.examples.filter(item => item.id.includes(":weak-window:"))
+    .every(item => item.text.includes("CAUSE")));
+});
+
 test("does not duplicate short examples or invent windows without a local weak signal", () => {
   const inputs = [
     example("short", { text: "CAUSE short." }),

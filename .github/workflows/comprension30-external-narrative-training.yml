@@ -224,10 +224,10 @@ jobs:
         env:
           # Keep only tasks whose previous same-test ablation improved F2:
           # dialogue, reference and causal. Other heads remain DATA-77-only.
-          COMPRENSION30_EXTERNAL_TASKS: "dialogue,reference,causal"
+          COMPRENSION30_EXTERNAL_TASKS: "character,memory,event,dialogue,reference,temporal,causal,coherence"
           COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK: "8"
-          COMPRENSION30_MULTICHAPTER_ONLY_TASKS: "causal"
-          COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS: "1"
+          COMPRENSION30_MULTICHAPTER_ONLY_TASKS: "memory,causal,coherence"
+          COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS: "0"
         run: |
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$COMPRENSION30_AREA2_RAW" \
@@ -239,9 +239,9 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
           if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 41 || report.works !== 33 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
-          const expectedExternalTasks = ["dialogue","reference","causal"];
-          const expectedMultiChapterTasks = ["causal"];
           const allTasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+          const expectedExternalTasks = allTasks;
+          const expectedMultiChapterTasks = ["memory","causal","coherence"];
           if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v3" ||
               report.sampling?.capPerWorkTask !== 8 || report.sampling?.maxAbsentPerPresent !== 3 ||
               JSON.stringify(report.includedTasks) !== JSON.stringify(expectedExternalTasks) ||
@@ -250,7 +250,7 @@ jobs:
               JSON.stringify(report.multiChapterOnlyTasks) !== JSON.stringify(expectedMultiChapterTasks) ||
               report.examplesBeforeCap < report.examples ||
               report.examples > report.works * 8 * expectedExternalTasks.length ||
-              report.examplesExcludedByTaskPolicy <= 0 || report.examplesExcludedByChapterPolicy <= 0 ||
+              report.examplesExcludedByTaskPolicy !== 0 || report.examplesExcludedByChapterPolicy <= 0 ||
               expectedMultiChapterTasks.some(task => report.taskWorkCounts?.[task] <= 0 || report.taskWorkCounts?.[task] > 3) ||
               !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
             throw new Error("External package task-selective/chapter-aware sampling or privacy accounting is invalid");
@@ -337,7 +337,7 @@ jobs:
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
-          COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS: "1"
+          COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS: "0"
         run: node 3/scripts/train-narrative-neural-multitask.mjs
 
       - name: Verify combined external source rights, train-only split and weak-label metrics
@@ -359,7 +359,23 @@ jobs:
           }
           if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
           if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
-          if (report.externalHeadOnlyEpochs !== 1 || report.externalHeadOnlyExamples !== report.externalExamples || report.sharedEncoderTrainingExamples + report.externalHeadOnlyExamples !== report.trainingExamples || report.lossWeightingSourceExamples !== report.sharedEncoderTrainingExamples || report.selectedHyperparameters?.externalHeadOnlyEpochs !== 1) throw new Error("External head-only fine-tuning did not preserve the project-trained shared encoder");
+          if (report.externalHeadOnlyEpochs !== 0 || report.externalHeadOnlyExamples !== 0 ||
+              report.sharedEncoderTrainingExamples !== report.trainingExamples ||
+              report.lossWeightingSourceExamples !== report.trainingExamples ||
+              report.modelFormat !== "comprension30-task-routed-sequence-neural-model" ||
+              JSON.stringify(report.taskRouter?.expertTasks) !== JSON.stringify(["causal"]) ||
+              !report.baselineEvaluationByTaskWeakLabels || !report.specialistEvaluationByTaskWeakLabels) {
+            throw new Error("Expected full-BPTT causal specialist plus project-original baseline task-router");
+          }
+          for (const task of allTasks) {
+            const routed=report.evaluationByTaskWeakLabels?.[task];
+            const expected=task==="causal"
+              ? report.specialistEvaluationByTaskWeakLabels?.[task]
+              : report.baselineEvaluationByTaskWeakLabels?.[task];
+            if (!routed || JSON.stringify(routed)!==JSON.stringify(expected)) {
+              throw new Error("Task-router changed an unselected task or failed to route the causal specialist: "+task);
+            }
+          }
           const continuity = report.continuity ?? {};
           if (continuity.trainingOnly !== true || continuity.groups !== report.externalWorkCount ||
               continuity.examples !== report.externalExamples || continuity.maximumChapterDepth < 3 ||

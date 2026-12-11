@@ -361,12 +361,16 @@ if (!tatoebaPreparedPath && autoTatoebaSetting !== "false") {
         acquisition.datasetVersion !== datasetVersion ||
         acquisition.licenses?.["cc0-1.0"] !== acquisition.acceptedDocuments ||
         Object.keys(acquisition.licenses ?? {}).length !== 1 ||
-        typeof acquisition.preparedPath !== "string" ||
-        typeof acquisition.reportPath !== "string") {
+        typeof acquisition.preparedPath !== "string") {
       throw new Error("El importador no devolvió un recibo privado Tatoeba CC0 verificable.");
     }
+    const expectedTrainingDirectory = resolve(privateRoot, "tatoeba-cc0", datasetVersion);
+    if (resolve(dirname(acquisition.preparedPath)) !== expectedTrainingDirectory ||
+        resolve(acquisition.preparedPath) !== resolve(expectedTrainingDirectory, "prepared-training.jsonl")) {
+      throw new Error("El importador devolvió una ruta preparada fuera del staging privado esperado.");
+    }
     tatoebaPreparedPath = acquisition.preparedPath;
-    tatoebaReportPath = acquisition.reportPath;
+    tatoebaReportPath = join(expectedTrainingDirectory, "preparation-report.json");
     tatoebaAcquisitionMode = "fresh-official-download";
   } catch (error) {
     rmSync(privateRoot, { recursive: true, force: true });

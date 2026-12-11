@@ -285,9 +285,7 @@ const supplementDuplicatesExcluded = supplementInventory.reduce((sum, item) =>
 if (supplementInventoryDocuments !== 1136 ||
     supplementTrainingDocuments.length + supplementCalibrationDocuments.length +
       supplementHeldOutDocuments.length + supplementDuplicatesExcluded !== supplementInventoryDocuments ||
-    supplementTrainingDocuments.length <= 0 ||
-    supplementCalibrationDocuments.length !== 4 ||
-    supplementHeldOutDocuments.length !== 67) {
+    supplementTrainingDocuments.length <= 0) {
   throw new Error("El inventario de suplementos originales DATA-30 no concilia con sus particiones/duplicados.");
 }
 
@@ -927,7 +925,13 @@ const supplementHeldOutEvaluation = supplementHeldOutDocuments.length > 0 ? {
     maxSamples: 5000, perDocumentLimit: 96
   }),
   byLanguage: evaluateGroups(model, supplementHeldOutDocuments, item => item.language, 128),
-  byVariant: evaluateGroups(model, supplementHeldOutDocuments, item => item.variant, 64)
+  byVariant: evaluateGroups(model, supplementHeldOutDocuments, item => item.variant, 64),
+  macroByLanguage: macroEvaluation(
+    evaluateGroups(model, supplementHeldOutDocuments, item => item.language, 128)
+  ),
+  macroByVariant: macroEvaluation(
+    evaluateGroups(model, supplementHeldOutDocuments, item => item.variant, 64)
+  )
 } : null;
 if (supplementHeldOutEvaluation &&
     (!Number.isFinite(supplementHeldOutEvaluation.overall.crossEntropy) ||

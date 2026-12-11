@@ -42,6 +42,7 @@ export function admitOwnedOriginalSupplement(records, {
   const calibrationDocuments = [];
   const heldOutDocuments = [];
   let duplicateTextRecordsExcluded = 0;
+  const duplicateTextRecordsExcludedByPartition = { development: 0, validation: 0, test: 0 };
 
   for (let index = 0; index < records.length; index += 1) {
     const item = records[index];
@@ -79,6 +80,7 @@ export function admitOwnedOriginalSupplement(records, {
     const textHash = normalizedTextHash(item.text);
     if (seenTextHashes.has(textHash)) {
       duplicateTextRecordsExcluded += 1;
+      duplicateTextRecordsExcludedByPartition[item.partition] += 1;
       continue;
     }
     seenTextHashes.add(textHash);
@@ -120,7 +122,8 @@ export function admitOwnedOriginalSupplement(records, {
       trainingDocuments: trainingDocuments.length,
       calibrationDocuments: calibrationDocuments.length,
       heldOutDocuments: heldOutDocuments.length,
-      duplicateTextRecordsExcluded
+      duplicateTextRecordsExcluded,
+      duplicateTextRecordsExcludedByPartition
     }
   };
 }

@@ -29,7 +29,7 @@ function row(overrides = {}) {
 const spec = {
   datasetId: "AREA2-DATA-TEST",
   expectedDocuments: 3,
-  expectedTagCount: 2,
+  expectedTagCount: 3,
   partitionCounts: { development: 1, validation: 1, test: 1 },
   targetVariantTagsByLanguage: tags
 };

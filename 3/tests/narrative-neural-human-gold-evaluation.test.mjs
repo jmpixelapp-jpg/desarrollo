@@ -295,3 +295,34 @@ test("requires exact source-grounded evidence spans for each independent human a
     ...base, annotations: invalidOffsets
   }]), /coincidir exactamente con offsets/u);
 });
+
+
+test("excludes ambiguous and unresolved evidence even when annotators agree on the class", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-evidence-status",
+    example: example("gold-evidence-status", "event", "class-a", "test", "gold-evidence-status-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const ambiguous = {
+    ...base,
+    annotations: base.annotations.map(annotation => ({ ...annotation, evidenceStatus: "ambiguous" })),
+    adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-a", rationale: "Class agreement cannot resolve ambiguous source evidence."
+    }
+  };
+  const unresolved = {
+    ...base,
+    documentId: "gold-evidence-unresolved",
+    example: example("gold-evidence-unresolved", "event", "class-a", "test", "gold-evidence-unresolved-work"),
+    annotations: base.annotations.map(annotation => ({ ...annotation, evidenceStatus: "unresolved" }))
+  };
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [ambiguous, unresolved]);
+  assert.equal(report.acceptedRecords, 0);
+  assert.equal(report.ambiguousEvidenceRecords, 1);
+  assert.equal(report.unresolvedEvidenceRecords, 1);
+  assert.equal(report.excludedRecords, 2);
+  assert.equal(report.engineMetrics.examples, 0);
+  assert.equal(report.agreementByTask.event.examples, 0);
+});

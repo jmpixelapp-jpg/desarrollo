@@ -144,7 +144,7 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
     const positionBucket = Math.min(7, Math.floor(tokenIndex * 8 / Math.max(1, tokens.length)));
     add("p:" + positionBucket + ":" + token, 0.35);
     if (tokenIndex > 0) {
-      add("b:" + tokens[tokenIndex - 1] + ">" + token, 0.5);
+      add("b:" + tokens[tokenIndex - 1] + "~" + token, 0.5);
     }
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {

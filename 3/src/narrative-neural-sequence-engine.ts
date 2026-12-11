@@ -298,7 +298,8 @@ export function sampleNarrativeContextTokens(
   const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
   if (current.length <= maxTokens) {
-    return Object.freeze([...prior.slice(-(maxTokens - current.length)), ...current]);
+    const availablePrior = maxTokens - current.length;
+    return Object.freeze([...(availablePrior > 0 ? prior.slice(-availablePrior) : []), ...current]);
   }
   if (prior.length === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
 

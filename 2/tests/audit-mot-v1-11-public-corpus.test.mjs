@@ -7,6 +7,7 @@ import {
   validateMotTarListing,
   summarizeMotParagraphs,
   extractMotTrainingText,
+  classifyMotArticleDocument,
   sha256
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
@@ -117,4 +118,22 @@ test("MOT SHA-256 helper hashes UTF-8 inputs deterministically", () => {
     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
   );
   assert.throws(() => sha256(null), /cadena UTF-8/u);
+});
+
+test("MOT excludes invalid article rows individually without discarding clean documents", () => {
+  const paragraphs = ["Verified source text. ".repeat(8), "第二段落。".repeat(24)];
+  const valid = {
+    content_type: "article",
+    site_language: "por",
+    url: "https://example.org/article/1",
+    paragraphs
+  };
+  assert.equal(classifyMotArticleDocument(valid, "por").status, "accepted");
+  assert.equal(classifyMotArticleDocument({...valid, content_type:"photo"}, "por").status, "non-article");
+  assert.equal(classifyMotArticleDocument({...valid, site_language:"spa"}, "por").status, "site-language-mismatch");
+  assert.equal(classifyMotArticleDocument({...valid, url:""}, "por").status, "missing-source-url");
+  assert.equal(classifyMotArticleDocument({...valid, url:"http://example.org/a"}, "por").status, "invalid-source-url");
+  assert.equal(classifyMotArticleDocument({...valid, url:"https://user:pass@example.org/a"}, "por").status, "invalid-source-url");
+  assert.equal(classifyMotArticleDocument({...valid, paragraphs:["too short"]}, "por").status, "short-or-empty");
+  assert.equal(classifyMotArticleDocument(null, "por").status, "invalid-record");
 });

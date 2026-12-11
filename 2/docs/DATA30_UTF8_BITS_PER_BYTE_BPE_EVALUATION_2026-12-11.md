@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-11  
 **Ámbito:** exclusivamente `2/`  
-**Estado:** implementación y pruebas añadidas; validación CI pendiente.
+**Estado:** métricas UTF-8 validadas por CI; nueva corrección de equilibrio por idioma añadida y pendiente de CI.
 
 ## Problema corregido
 
@@ -48,3 +48,38 @@ No se cambia el baseline de caracteres, el corpus original, las licencias, las p
 ## Corrección tras primera CI — fixture de entrenamiento insuficiente
 
 La primera ejecución de integración confirmó que el smoke DATA-77 y las compilaciones pasaban, pero la suite completa de Área 2 encontró que la prueba nueva generaba menos de 100 muestras: la frase repetida se comprimía demasiado con 40 fusiones BPE. Se limitó el fixture a ocho fusiones, manteniendo subpalabras reales y el fallback de bytes, para no confundir compresión sintética excesiva con un defecto del modelo. La corrección es solo de la prueba; no cambia los límites del tokenizador ni la configuración de entrenamiento real. **La suite debe repetirse antes de aceptar la corrección.**
+
+
+## Corrección de equilibrio del presupuesto neuronal por idioma
+
+### Problema medido antes del cambio
+
+La distribución real del smoke DATA-77-only anterior asignaba entre **64 y 148 muestras por idioma base**, una relación de **2,31×**. La cuota independiente por variante protegía cada tag de una dominancia global, pero sumaba más gradientes a los idiomas que tienen más tags regionales.
+
+### Nueva política de selección
+
+El muestreador de BPE-MLP y Transformer ahora ejecuta tres niveles deterministas:
+
+1. Intercala fuentes dentro de cada par exacto idioma-variante.
+2. Intercala los pares exactos disponibles dentro de cada idioma base.
+3. Aplica el mismo techo de **64 muestras por idioma base** a ambos candidatos.
+
+No se duplica texto, no se infieren variantes y no se relaja la procedencia de las fuentes. El informe registra `samplesByLanguage`, `samplesByLocale`, `samplesBySource` y `samplesByLocaleAndSource`; la compuerta exige 30 idiomas, 97 tags con muestras y el mismo presupuesto/distribución para MLP y Transformer.
+
+### Prueba de regresión
+
+La nueva prueba usa un fixture controlado donde inglés tiene cuatro variantes y español solo dos, con dos fuentes por variante. Exige 50 muestras para cada idioma y diferencia máxima de una muestra entre fuentes dentro de cada locale. Esto verifica que el número de tags no aumente por sí solo el presupuesto agregado del idioma.
+
+**Estado de esta iteración:** código y prueba añadidos; el siguiente CI debe confirmar el presupuesto equilibrado, la cobertura 30/97, la comparación de calibración y la evaluación retenida. No se cambia el modelo de referencia de caracteres.
+
+### Evidencia CI ya completada antes de este ajuste de equilibrio
+
+- Smoke DATA-30 #48740604326: success para entrenamiento de referencia, BPE-MLP y Transformer; la generación de la referencia se verificó en 30 idiomas.
+- Área 2→3 #48740604443: Área 2 1.446/1.446, Área 3 3.060/3.060 e integración real 19/19, todo success.
+- COMPRENSIÓN-30 neural multitask #48740604363: success.
+
+La ejecución fue **DATA-77-only**: ambos candidatos BPE recibieron 2.364 muestras originales de los 457 documentos disponibles; no recibió Tatoeba ni Wikisource. Las métricas UTF-8 calculadas en esa ejecución son válidas para aquella distribución anterior, pero no deben atribuirse al nuevo techo de 64 muestras/idioma.
+
+### Entrenamiento externo autorizado
+
+El registro histórico DATA-30 documenta adquisiciones y entrenamientos anteriores con Tatoeba CC0 y Wikisource con revisión de derechos por obra. Esta iteración todavía no ha repetido la adquisición/actualización externa con el muestreador nuevo. Tras la validación de este cambio debe repetirse el workflow externo en un entorno conectado, verificando muestras reales por fuente, idioma y variante. Los textos y checkpoints privados deben permanecer fuera de Git y eliminarse tras publicar únicamente métricas agregadas.

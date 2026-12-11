@@ -1,3 +1,12 @@
+## 2026-12-11 — conservación de historial por capítulo en entrenamiento recurrente
+
+- Diagnóstico: el entrenamiento construía el historial como un único string y el muestreador retenía solo los últimos tokens. En secuencias largas, los capítulos antiguos podían desaparecer de la ventana de entrenamiento aunque la inferencia sí conservara estado recurrente entre capítulos.
+- Cambio: el contexto de continuidad conserva los capítulos como unidades separadas. Para secuencias, el presupuesto de historial se distribuye de forma round-robin entre capítulos anteriores y se muestrea cada capítulo de forma uniforme, manteniendo el orden narrativo. El API legado de string conserva su selección de cola reciente.
+- Prueba nueva: tres capítulos anteriores siguen aportando evidencia cuando la ventana de 12 tokens se comparte con un capítulo actual largo.
+- CI #8483: typecheck y suite completa correctos; 3.068 pruebas aprobadas, 0 fallos.
+- CI externo #500: build y gate de derechos correctos; adquisición Tatoeba CC0 completada; adquisición Wikisource aún en curso al registrar esta nota. No hay todavía checkpoint ni resultado de entrenamiento con el release de 41 páginas.
+- Esta modificación es una corrección de cobertura contextual, no una mejora de comprensión demostrada. La aceptación requiere comparación independiente y sin regresión.
+
 ## 2026-12-11 — expansión de secuencias multicapítulo con metadatos revisados
 
 - El paquete anterior contenía 35 páginas/33 obras y solo dos secuencias multicapítulo; la señal histórica era insuficiente para entrenar memoria a escala.

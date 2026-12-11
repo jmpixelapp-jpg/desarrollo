@@ -117,3 +117,38 @@ El código de la revisión `7bea771b40d1e44021f652db0d633737473eb5bd` restaura e
 - [Validación contractual transversal de la corrección de metadatos](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48766492314): terminó en éxito.
 
 La auditoría MOT ahora informa únicamente recuentos agregados de JSON inválidos, tipo de contenido, idioma declarado y causa de rechazo de URL; no expone nombres de archivos, URLs originales ni texto. El flujo externo debe completar la próxima ejecución para revelar qué control está rechazando los registros MOT. Hasta entonces, MOT sigue sin contarse como fuente consumida por el entrenador DATA-30.
+
+
+## Resultado de la comparación controlada #663
+
+**Ejecución:** [DATA-30 smoke #663](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48767085009)  
+**Commit probado:** `7bea771b40d1e44021f652db0d633737473eb5bd`  
+**Estado:** `completed / success`.
+
+Esta ejecución comparó dos candidatos sobre el mismo corpus, calibración, partición held-out, arquitectura, tasa de aprendizaje, épocas y semilla. Solo cambió el presupuesto de muestras:
+
+| Candidato | Muestras realmente consumidas | Límite total | Límite por locale | Resultado |
+|---|---:|---:|---:|---|
+| `baseline-v0.2` | 13.623 | 24.000 | 256 | **Seleccionado** |
+| `expanded-sample-budget-v0.3` | 21.033 | 48.000 | 512 | Rechazado por gate robusto |
+
+Ambos recibos contienen 97/97 parejas exactas de idioma/variante con muestras positivas, atribuibles únicamente al corpus original del proyecto. El informe guarda las cantidades por candidato, fuente y locale.
+
+### Comparación held-out, mismas 5.000 posiciones
+
+| Métrica | Baseline | Presupuesto ampliado | Diferencia |
+|---|---:|---:|---:|
+| Cross-entropy | 4,24383 | 4,08777 | −3,68 % |
+| Perplejidad | 69,674 | 59,607 | −14,45 % |
+| Bits por byte UTF-8 | 3,68075 | 3,54540 | −3,68 % |
+| Exactitud siguiente carácter | 16,18 % | 13,18 % | −3,00 puntos |
+
+El candidato ampliado mejora CE, perplejidad y bits por byte, pero pierde acierto exacto. En calibración, su macro de exactitud siguiente carácter fue 15,79 %, frente a 17,72 % del baseline: caída de 1,93 puntos. También tuvo 16/97 variantes con una regresión de CE superior a 0,02 (16,49 %); la regresión máxima fue 0,2369 y el peor decil mejoró. Aunque superó los límites de regresión por locale, **falló el nuevo límite de caída de exactitud macro (máximo 1 punto)** y por eso no fue seleccionado.
+
+La evaluación held-out del candidato ampliado se conserva para análisis, pero no cambia el modelo elegido: el seleccionado es `baseline-v0.2`, con CE 4,24383, perplejidad 69,674, 16,18 % de exactitud y 3,68075 bits por byte. No se declara que el candidato ampliado sea una mejora global ni se promociona a producción.
+
+## Auditoría reforzada por locale exacto
+
+En la revisión `6174e3c51854703fde90911063831b3e9b0ad168` se amplió `summarizeTrainingSampleSourceCoverage()`: ya no basta con que una fuente contribuya alguna muestra a cada idioma base. Ahora exige al menos una muestra del optimizador para **cada pareja exacta fuente/locale** presente en el lote seleccionado, rechaza locales no seleccionados y concilia los totales por locale, fuente y entrenamiento.
+
+Se añadieron pruebas negativas para: una variante regional seleccionada sin muestras, un locale extra no incluido en el lote, y la conciliación de totales. La ejecución #663 anterior a este último refuerzo ya mostraba 97/97 locales positivos en ambos candidatos; las nuevas pruebas de la compuerta exacta están en CI bajo la revisión siguiente y todavía requieren su resultado final.

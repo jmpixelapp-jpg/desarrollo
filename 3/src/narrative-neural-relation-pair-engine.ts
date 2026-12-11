@@ -444,7 +444,7 @@ export class NarrativeNeuralRelationPairEngine {
       "Dimensiones o pesos del encoder relacional inválidos.");
     invariant(Array.isArray(artifact.languageVariants) && artifact.languageVariants.length > 0 &&
       artifact.languageVariants.every(value => typeof value === "string" &&
-        /^[a-z]{2,3}\\/[A-Za-z0-9-]{2,35}$/u.test(value)) &&
+        /^[a-z]{2,3}\/[A-Za-z0-9-]{2,35}$/u.test(value)) &&
       new Set(artifact.languageVariants).size === artifact.languageVariants.length,
       "Catálogo idioma/variante del checkpoint inválido.");
     invariant(artifact.heads !== null && typeof artifact.heads === "object" &&

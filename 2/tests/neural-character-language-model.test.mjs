@@ -256,3 +256,48 @@ test("reports UTF-8 bits per byte using the actual Unicode target-byte denominat
   assert.ok(Math.abs(metrics.bitsPerByte -
     (metrics.crossEntropy * metrics.samples / Math.LN2 / 15)) < 1e-12);
 });
+
+
+test("equal-base-language sampling gives each language the same budget across its exact variants", () => {
+  const documents = [];
+  const variants = {
+    en: ["en", "en-GB", "en-US"],
+    es: ["es", "es-ES"]
+  };
+  for (const [language, tags] of Object.entries(variants)) {
+    for (const variant of tags) {
+      for (const sourceId of ["project-original", "licensed-cc0"]) {
+        for (let index = 0; index < 12; index += 1) {
+          documents.push({
+            text: (language + " " + variant + " " + sourceId +
+              " documents contain useful context and enough characters. ").repeat(12) + index,
+            language, variant, split: "train", sourceId, sampleLimit: 64
+          });
+        }
+      }
+    }
+  }
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 128);
+  const options = {
+    maxSamples: 100, perDocumentLimit: 96, perLocaleSampleLimit: 32,
+    perLanguageSampleLimit: 50, contextLength: 4,
+    samplingStrategy: "round-robin-by-base-language-exact-locale-and-source-v3"
+  };
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, options);
+  assert.equal(samples.length, 100);
+  const counts = new Map();
+  for (const sample of samples) {
+    const language = sample[2].slice(0, sample[2].indexOf("/"));
+    counts.set(language, (counts.get(language) ?? 0) + 1);
+  }
+  assert.deepEqual([...counts.entries()].sort(), [["en", 50], ["es", 50]]);
+
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, contextLength: 4,
+    epochs: 1, learningRate: 0.02, seed: 30121130, ...options
+  });
+  assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
+  assert.equal(model.training.samplingStrategy, options.samplingStrategy);
+  assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
+  assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
+});

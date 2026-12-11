@@ -158,6 +158,7 @@ jobs:
               --dataset-version 2026-12-11-multilingual-wikisource-41-pages-30-languages-33-works \
               --min-code-points 120 --delay-ms 3000 --max-pages 41 \
               > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"; then
+              echo "acquired=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -170,7 +171,7 @@ jobs:
 
       - name: Verify acquisition counts, exact release, and private raw-text boundary
         id: verify_acquisition
-        if: ${{ steps.acquire.outcome == 'success' }}
+        if: ${{ always() && steps.acquire.outputs.acquired == 'true' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, stat } from "node:fs/promises";

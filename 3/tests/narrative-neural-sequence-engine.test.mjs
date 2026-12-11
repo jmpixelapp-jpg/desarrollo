@@ -414,10 +414,10 @@ test("balances shared recurrent gradients across unevenly represented narrative 
 test("binds persistent narrative memory to the exact trained checkpoint, not only its semantic version",()=>{
   const first=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6101});
   const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6102});
-  const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES");
+  const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES",undefined,"checkpoint-scope");
   assert.notEqual(first.memoryModelVersion,second.memoryModelVersion);
-  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state),/no corresponde a este modelo/u);
-  assert.throws(()=>second.predictFromMemoryState("memory",state),/incompatible con el checkpoint/u);
+  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state,"checkpoint-scope"),/no corresponde a este modelo/u);
+  assert.throws(()=>second.predictFromMemoryState("memory",state,0.55,"checkpoint-scope"),/incompatible con el checkpoint/u);
 });
 
 
@@ -425,16 +425,16 @@ test("rejects forged or numerically impossible persistent recurrent memory state
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6103
   });
-  const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES");
+  const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES",undefined,"integrity-scope");
   const outOfRange={...state,hiddenState:state.hiddenState.map((value,index)=>index===0?1.001:value)};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange,"integrity-scope"),
     /no corresponde a este modelo/u);
-  assert.throws(()=>model.predictFromMemoryState("memory",outOfRange),
+  assert.throws(()=>model.predictFromMemoryState("memory",outOfRange,0.55,"integrity-scope"),
     /incompatible con el checkpoint/u);
   const inconsistentCounters={...state,processedChunks:0,chaptersSeen:2};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters,"integrity-scope"),
     /no corresponde a este modelo/u);
-  assert.throws(()=>model.predictFromMemoryState("unknown-task",state),
+  assert.throws(()=>model.predictFromMemoryState("unknown-task",state,0.55,"integrity-scope"),
     /incompatible con el checkpoint/u);
 });
 

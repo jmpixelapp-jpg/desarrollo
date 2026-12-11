@@ -514,8 +514,12 @@ for (const config of candidateConfigs) {
   });
 }
 if (new Set(candidateResults.map(item => item.trainingSamples)).size !== 1) {
-  throw new Error("La referencia histórica y el candidato equilibrado deben consumir el mismo número real de muestras: " +
-    candidateResults.map(item => item.candidateId + "=" + item.trainingSamples).join(", "));
+  throw new Error("Presupuesto de entrenamiento no emparejado: " +
+    JSON.stringify(candidateResults.map(item => ({
+      candidateId: item.candidateId,
+      samples: item.trainingSamples,
+      perLanguage: item.trainingSamplesByLanguage
+    }))));
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "baseline-v0.2");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");

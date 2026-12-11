@@ -4,7 +4,7 @@ import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_MODEL_VERSION
 } from "../dist/narrative-neural-relation-pair-engine.js";
-import { classifyNarrativeEventRelationsWithNeuralEngine } from "../dist/narrative-neural-relation-evidence-adapter.js";
+import { classifyNarrativeEventRelationsWithNeuralEngine, analyzeNarrativeDocumentRelationsWithNeuralEngine } from "../dist/narrative-neural-relation-evidence-adapter.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
@@ -180,4 +180,24 @@ test("connects exact document event evidence to directed relation hypotheses",()
   assert.throws(()=>classifyNarrativeEventRelationsWithNeuralEngine({
     snapshot,signalReport:{...signalReport,revision:2},variant:"es",engine
   }),/snapshot documental exacto/u);
+});
+
+test("runs Spanish event extraction and directed neural relations end to end",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:2,seed:7404
+  });
+  const snapshot={
+    projectId:"project-2",documentId:"chapter-2",revision:1,language:"es",
+    text:"Mara salió. Luego corrió."
+  };
+  const result=analyzeNarrativeDocumentRelationsWithNeuralEngine({
+    requestId:"request-2",snapshot,variant:"es",engine
+  });
+  assert.equal(result.productionEligible,false);
+  assert.equal(result.sourceEventCount,2);
+  assert.equal(result.candidateCount,6);
+  assert.ok(result.results.every(row=>
+    snapshot.text.slice(row.sourceEvidence.start,row.sourceEvidence.end)===row.sourceEvidence.excerpt &&
+    snapshot.text.slice(row.targetEvidence.start,row.targetEvidence.end)===row.targetEvidence.excerpt
+  ));
 });

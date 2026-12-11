@@ -327,6 +327,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
+  model.training.perLanguageSampleQuota = Math.ceil(config.maxSamples / Math.max(1, model.training.languages.length));
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);

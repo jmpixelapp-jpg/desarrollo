@@ -191,9 +191,18 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 }
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, seed: 30121026
+  learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 256, seed: 30121026
 });
+// External BPE training must consume a materially larger sample set and both licensed sources.
+if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
+  const sourceSamples = subwordModel.training.samplesBySource;
+  if (subwordModel.training.samples < 5000 ||
+      !(sourceSamples["tatoeba-cc0"] > 0) ||
+      !(sourceSamples["wikimedia-wikisource"] > 0)) {
+    throw new Error("El entrenamiento BPE externo requiere al menos 5.000 muestras reales y contribución de Tatoeba CC0 y Wikisource.");
+  }
+}
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
@@ -245,8 +254,8 @@ function subwordMacro(groups) {
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, seed: 30121026
+  learningRate: 0.015, maxSamples: 24000, perDocumentLimit: 12,
+  perLocaleSampleLimit: 256, seed: 30121026
 });
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,

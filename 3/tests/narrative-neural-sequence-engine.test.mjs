@@ -63,6 +63,9 @@ test("uses locale-aware case folding for Turkish dotted and dotless I",()=>{
   assert.notDeepEqual(model.advanceMemory("I","tr","tr-TR").hiddenState,
     model.advanceMemory("i","tr","tr-TR").hiddenState,
     "Turkish uppercase I must not collapse to dotted lowercase i");
+  assert.deepEqual(model.advanceMemory("İ","tr","tr-TR").hiddenState,
+    model.advanceMemory("i","tr","tr-TR").hiddenState,
+    "Turkish uppercase dotted İ must normalize to dotted lowercase i");
 });
 
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
@@ -761,7 +764,7 @@ test("clips the joint output-and-BPTT gradient and validates its norm cap",()=>{
     gradientClipNorm:0.75
   });
   const artifact=configured.exportArtifact();
-  assert.equal(artifact.version,"0.5.3");
+  assert.equal(artifact.version,"0.5.4");
   assert.equal(artifact.training.gradientClipNorm,0.75);
   for(const matrix of [artifact.inputWeights,artifact.recurrentWeights,
     ...Object.values(artifact.heads).map(head=>head.weights)]){

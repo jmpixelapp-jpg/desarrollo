@@ -410,8 +410,7 @@ export class NarrativeNeuralRelationPairEngine {
       for (let row = 0; row < inputWeights.length; row += 1) inputWeights[row] = bestWeights[row]!;
       for (let index = 0; index < inputBias.length; index += 1) inputBias[index] = bestBias[index]!;
       for (const [task, best] of Object.entries(bestHeads)) {
-        heads[task]!.weights = best.weights;
-        heads[task]!.bias = best.bias;
+        heads[task] = { ...heads[task]!, weights: best.weights, bias: best.bias };
       }
     }
     const languageVariants = [...new Set(input.map(pair => pair.language + "/" + pair.variant))].sort();

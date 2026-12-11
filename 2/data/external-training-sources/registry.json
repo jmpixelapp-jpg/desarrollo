@@ -1286,6 +1286,49 @@
         "retain title, byline, original URL, publication date when present, dataset release, and CC BY 4.0 attribution in private training records",
         "publish aggregate receipts only; delete private archives, extracted JSON and prepared training text at workflow completion"
       ]
+    },
+    {
+      "datasetId": "multilingual-classics-markdown",
+      "datasetUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestGitBlobSha1": "0b9990527dbcce9a55ca2a84542506c7fc6aece5",
+      "license": "CC0-1.0",
+      "underlyingWorkLicense": "Public domain in Brazil only after explicit per-author/per-edition admission",
+      "use": "train-only multilingual long-form language-model pretraining; not original DATA-30 corpus, not human gold, not evaluation or product runtime",
+      "status": "approved-train-only-per-work-brazil-pd-screen",
+      "rightsJurisdiction": "BR",
+      "rightsPolicy": "Brazilian Lei 9.610/1998 Art. 41: 70 years from 1 January after author death; require documented named single author, verified death year whose public-domain start is not after 2026, exact source edition year 1800-1928, and no translator/co-author/anonymous/modern edited layer.",
+      "requiredFilters": [
+        "exact book.locale must be a member of 2/data/source-corpus-intake/target-registry.json targetVariantTags",
+        "book.license must exactly equal Public domain in the United States; collection CC0 is recorded separately and never substitutes for underlying author rights",
+        "author must match the pinned per-author rights manifest and have an HTTPS biographical authority URL",
+        "death year plus 71 must be no later than the current rights cutoff year",
+        "cited edition year must be 1800-1928; translator, sacred-text exception, text_quality flags, anonymous and co-authored works are excluded",
+        "verify upstream manifest and documentation Git blob SHA-1 pins; verify each book against its Git tree blob SHA-1",
+        "parse frontmatter and require exact agreement with manifest for title, author, BCP-47 locale, source URL, edition year and license",
+        "UTF-8 fatal decoding, NFC, no NUL/replacement characters, minimum 500 code points, and exact locale-script coverage gate",
+        "admitted records are train-only; exclude duplicate text hashes and exact overlap with DATA-77 calibration/test before any model sampling",
+        "private staging only; retain source and rights evidence; no text or per-document identifiers in public artifacts"
+      ],
+      "restrictions": [
+        "CC0 covers the source collection's contributed curation/Markdown, not underlying works unless their own rights have expired",
+        "US public-domain label is not sufficient by itself for Brazilian use",
+        "never infer a regional locale from the base language; only exact tags present in the target registry are admitted",
+        "no anonymous, pseudonymous, collective/co-authored, translated or editorially modernized works without separate evidence",
+        "no data from files flagged text_quality or the source repository's two declared modern-transcription exceptions",
+        "never add this material to original-written DATA-30 inventory; it remains third-party auxiliary train-only data",
+        "AI-assisted source-corpus cleanup is not human/native-speaker verification or gold data"
+      ],
+      "sourceDocumentationPins": {
+        "LICENSE-CONTENT.md": "cefc7453da8b50fa89b0cd82074373aa694f5f64",
+        "CITATION.cff": "aa05c1b8e65c9e4238bc1e7eca924c3cc848206d",
+        "FRONTMATTER.md": "5794dd9d718bf05fbbb8530424e1c5d25f60d7cd",
+        "QUALITY.md": "1d24f134107cfd3c9ac00fcd85b61e584ba549c5"
+      },
+      "rightsManifest": "data/external-training-sources/multilingual-classics-brazil-rights-v1.json",
+      "privateOutput": ".private-training-corpus/multilingual-classics-cc0/",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
     }
   ],
   "storage": {

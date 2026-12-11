@@ -21,6 +21,11 @@ const REGISTRY_PATH = join(ROOT, "2/data/external-training-sources/registry.json
 const API_RELEASE_URL = "https://api.github.com/repos/bltlab/mot/releases/tags/v1.11";
 const EXPECTED_RELEASE_DATE = "2025-05-08T22:28:36Z";
 const SOURCE_ID = "multilingual-open-text-mot";
+
+export function sha256(value) {
+  if (typeof value !== "string") throw new TypeError("MOT SHA-256 requiere una cadena UTF-8.");
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
 const MAX_TOTAL_UNCOMPRESSED_BYTES = 10_000_000_000;
 const MAX_JSON_BYTES = 32 * 1024 * 1024;
 const MAX_ARCHIVE_BYTES = 1_000_000_000;
@@ -257,6 +262,8 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
+    invalidJsonDocuments: 0,
+    nonArticleDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
@@ -283,11 +290,16 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
         try {
           data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path)));
         } catch {
+          counts.invalidJsonDocuments += 1;
           counts.invalidArticleDocuments += 1;
           continue;
         }
         const metadata = validateMotArticleMetadata(data, expectedSiteLanguageCode);
         if (!metadata.valid) {
+          if (metadata.reason === "not-an-article") {
+            counts.nonArticleDocuments += 1;
+            continue;
+          }
           if (metadata.reason === "site-language-mismatch") counts.siteLanguageMismatches += 1;
           if (metadata.reason === "missing-source-url") counts.missingSourceUrls += 1;
           if (metadata.reason === "invalid-source-url") counts.invalidSourceUrls += 1;
@@ -311,11 +323,61 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
   await visit(articleDirectory);
   invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
     "el directorio article no contiene artículos JSON válidos.");
-  invariant(counts.invalidArticleDocuments === 0 &&
-    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
-    counts.invalidSourceUrls === 0,
-    "se detectaron JSON inválidos, idioma de sitio incorrecto o URL de procedencia no HTTPS.");
+  // Reject and count bad rows individually; valid articles from this same
+  // SHA-pinned asset remain eligible after their own metadata/content gates.
   return counts;
+}
+
+/**
+ * Deterministically collapse exact duplicate article text across locales.
+ * A cross-locale duplicate is assigned to the locale with the smallest raw
+ * unique-text supply, so duplicate syndication does not waste the scarce
+ * language's training quota. Same-locale duplicates keep the first pinned
+ * deterministic candidate.
+ */
+export function deduplicateMotTrainingDocuments(documents) {
+  invariant(Array.isArray(documents), "se esperaba una lista de documentos MOT.");
+  const byLocaleAndHash = new Map();
+  const localeUniqueCounts = new Map();
+  let duplicatesWithinLocale = 0;
+  for (const document of documents) {
+    invariant(document && typeof document.text === "string" &&
+      typeof document.language === "string" && typeof document.variant === "string" &&
+      typeof document.textSha256 === "string" &&
+      document.textSha256 === sha256(document.text),
+      "documento MOT inválido para deduplicación.");
+    const locale = document.language + "/" + document.variant;
+    const key = locale + "|" + document.textSha256;
+    if (!byLocaleAndHash.has(key)) {
+      byLocaleAndHash.set(key, document);
+      localeUniqueCounts.set(locale, (localeUniqueCounts.get(locale) ?? 0) + 1);
+    } else {
+      duplicatesWithinLocale += 1;
+    }
+  }
+  const candidatesByHash = new Map();
+  for (const document of byLocaleAndHash.values()) {
+    if (!candidatesByHash.has(document.textSha256)) candidatesByHash.set(document.textSha256, []);
+    candidatesByHash.get(document.textSha256).push(document);
+  }
+  const unique = [];
+  let duplicatesRejected = duplicatesWithinLocale;
+  for (const [hash, candidates] of candidatesByHash) {
+    candidates.sort((left, right) => {
+      const leftLocale = left.language + "/" + left.variant;
+      const rightLocale = right.language + "/" + right.variant;
+      return (localeUniqueCounts.get(leftLocale) - localeUniqueCounts.get(rightLocale)) ||
+        leftLocale.localeCompare(rightLocale) ||
+        String(left.documentId).localeCompare(String(right.documentId));
+    });
+    unique.push(candidates[0]);
+    duplicatesRejected += candidates.length - 1;
+  }
+  unique.sort((left, right) =>
+    (left.language + "/" + left.variant).localeCompare(right.language + "/" + right.variant) ||
+    String(left.documentId).localeCompare(String(right.documentId))
+  );
+  return { documents: unique, duplicatesRejected };
 }
 
 function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, maxDocumentsPerLanguage) {
@@ -339,8 +401,8 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
     license: "CC-BY-4.0",
     attribution: source.attribution,
     sourceUrl: data.url,
-    sourceArchiveSha256: spec.sha256,
     sourceAsset: spec.asset,
+    sourceArchiveSha256: spec.sha256,
     sourceRecordId: sha256(SOURCE_ID + "|" + data.url),
     title: typeof data.title === "string" ? data.title.slice(0, 500) : "",
     authors,
@@ -387,6 +449,8 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
+    invalidJsonDocuments: 0,
+    nonArticleDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
@@ -403,8 +467,9 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
   }
   invariant(aggregate.validArticleDocuments > 0,
     "el asset no aporta textos article útiles.");
-  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles - aggregate.invalidArticleDocuments,
-    "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
+  invariant(aggregate.validHttpsSourceUrls ===
+    aggregate.articleFiles - aggregate.invalidArticleDocuments - aggregate.nonArticleDocuments,
+    "el recuento de URL HTTPS no concilia con los registros inspeccionados.");
   await rm(archivePath, { force: true });
   await rm(extractionPath, { recursive: true, force: true });
   return {
@@ -458,6 +523,8 @@ async function executeMotV111({
       articleFiles: sum.articleFiles + item.articleFiles,
       validArticleDocuments: sum.validArticleDocuments + item.validArticleDocuments,
       invalidArticleDocuments: sum.invalidArticleDocuments + item.invalidArticleDocuments,
+      invalidJsonDocuments: sum.invalidJsonDocuments + item.invalidJsonDocuments,
+      nonArticleDocuments: sum.nonArticleDocuments + item.nonArticleDocuments,
       shortOrEmptyArticles: sum.shortOrEmptyArticles + item.shortOrEmptyArticles,
       siteLanguageMismatches: sum.siteLanguageMismatches + item.siteLanguageMismatches,
       missingSourceUrls: sum.missingSourceUrls + item.missingSourceUrls,
@@ -468,18 +535,16 @@ async function executeMotV111({
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
     }), {
       compressedBytes:0,uncompressedBytes:0,articleFiles:0,validArticleDocuments:0,
-      invalidArticleDocuments:0,shortOrEmptyArticles:0,siteLanguageMismatches:0,
+      invalidArticleDocuments:0,invalidJsonDocuments:0,nonArticleDocuments:0,
+      shortOrEmptyArticles:0,siteLanguageMismatches:0,
       missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
     invariant(languages.length === 9 &&
-      results.every(item => item.validArticleDocuments > 0 &&
-        item.invalidArticleDocuments === 0 &&
-        item.siteLanguageMismatches === 0 &&
-        item.invalidSourceUrls === 0 &&
+      results.every(item => item.validArticleDocuments >= 32 &&
         item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
-      "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
+      "algún asset MOT no aporta al menos 32 artículos train elegibles o falla su SHA-256 fijado.");
     let preparedTrainingPath = null;
     let preparedDocuments = 0;
     let preparedByLanguage = {};
@@ -492,24 +557,28 @@ async function executeMotV111({
       invariant(Object.keys(languageRows).length === 9 &&
         Object.values(languageRows).every(documents => documents.length >= 32),
         "el muestreo train-only no produjo al menos 32 artículos verificables por idioma.");
-      const documents = Object.values(languageRows).flat();
-      const seenTextHashes = new Set();
-      for (const document of documents) {
+      const allDocuments = Object.values(languageRows).flat();
+      for (const document of allDocuments) {
         invariant(document.split === "train" && document.sourceId === SOURCE_ID &&
           document.datasetVersion === "v1.11" && document.license === "CC-BY-4.0" &&
           document.textSha256 === sha256(document.text) &&
           document.language === document.variant &&
           typeof document.sourceUrl === "string" && document.sourceUrl.startsWith("https://"),
           "un documento MOT preparado no cumple train-only, licencia, locale o integridad.");
-        invariant(!seenTextHashes.has(document.textSha256),
-          "el muestreo MOT contiene documentos de texto duplicados.");
-        seenTextHashes.add(document.textSha256);
       }
+      const deduplicated = deduplicateMotTrainingDocuments(allDocuments);
+      const documents = deduplicated.documents;
+      preparedByLanguage = Object.fromEntries(languages.map(language => [
+        language, documents.filter(item => item.language === language).length
+      ]));
+      invariant(languages.every(language => preparedByLanguage[language] >= 32),
+        "la deduplicación dejó menos de 32 artículos únicos train en uno o más idiomas MOT.");
+      preparedDocuments = documents.length;
       preparedTrainingPath = join(basePrivate, "prepared-training.jsonl");
       await writeFile(preparedTrainingPath,
         documents.map(document => JSON.stringify(document)).join("\n") + "\n",
         { encoding: "utf8", mode: 0o600, flag: "w" });
-      preparedDocuments = documents.length;
+      var duplicatePreparedDocumentsRejected = deduplicated.duplicatesRejected;
     }
     const report = {
       status: prepareTraining
@@ -529,6 +598,7 @@ async function executeMotV111({
       totals: total,
       trainingDocumentsPrepared: preparedDocuments,
       trainingDocumentsPreparedByLanguage: preparedByLanguage,
+      duplicatePreparedDocumentsRejected: prepareTraining ? duplicatePreparedDocumentsRejected : 0,
       trainingPerformed: false,
       trainingEligibility: prepareTraining ? "admitted-train-only-after-current-run-gates" : "not-requested",
       sourceTextIncluded: false,

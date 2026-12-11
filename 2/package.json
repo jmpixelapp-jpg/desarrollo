@@ -79,7 +79,8 @@
     "validate:neural-feed": "node scripts/validate-neural-training-feed.mjs",
     "report:neural-training-gaps": "node scripts/report-neural-training-gaps.mjs",
     "audit:neural-run-evidence": "node scripts/audit-neural-run-evidence.mjs",
-    "audit:mot-v1-11": "node scripts/audit-mot-v1-11-public-corpus.mjs"
+    "audit:mot-v1-11": "node scripts/audit-mot-v1-11-public-corpus.mjs",
+    "acquire:multilingual-classics-cc0": "node scripts/acquire-multilingual-classics-cc0.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

@@ -50,9 +50,9 @@ export function summarizeTrainingSourceCoverage(documents) {
 
 
 /**
- * Reconciles selected training documents with the samples that actually
- * reached the optimizer, requiring every admitted source/base-language pair
- * in the selected batch to contribute at least one sample.
+ * Reconciles the exact source/locale documents selected for training with
+ * optimizer counters. Every selected source/base-language/variant pair must
+ * contribute at least one sample; all aggregate counters must reconcile.
  */
 export function summarizeTrainingSampleSourceCoverage(documents, training) {
   if (!Array.isArray(documents) || documents.length === 0) {
@@ -66,36 +66,42 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     throw new TypeError("El recibo de muestras del optimizador está incompleto.");
   }
 
-  const expected = new Map();
+  const expectedLocales = new Map();
+  const expectedLanguages = new Map();
   for (const item of documents) {
     if (item.sourceId.includes("|")) throw new TypeError("sourceId no puede contener el separador del recibo.");
-    if (!expected.has(item.sourceId)) expected.set(item.sourceId, new Set());
-    expected.get(item.sourceId).add(item.language);
+    const locale = item.language + "/" + item.variant;
+    if (!expectedLocales.has(item.sourceId)) expectedLocales.set(item.sourceId, new Set());
+    if (!expectedLanguages.has(item.sourceId)) expectedLanguages.set(item.sourceId, new Set());
+    expectedLocales.get(item.sourceId).add(locale);
+    expectedLanguages.get(item.sourceId).add(item.language);
   }
 
-  const observed = new Map();
+  const observedLocales = new Map();
   const sampleTotals = new Map();
   let totalSamples = 0;
   for (const [key, count] of Object.entries(training.samplesByLocaleAndSource)) {
     const separator = key.lastIndexOf("|");
     const slash = key.indexOf("/");
     if (separator <= 0 || slash <= 0 || slash >= separator ||
-        !Number.isSafeInteger(count) || count < 0) {
+        slash === separator - 1 || !Number.isSafeInteger(count) || count < 0) {
       throw new TypeError("Clave o recuento inválido en samplesByLocaleAndSource.");
     }
     const locale = key.slice(0, separator);
     const language = locale.slice(0, slash);
+    const variant = locale.slice(slash + 1);
     const sourceId = key.slice(separator + 1);
-    if (!/^[a-z]{2,3}$/u.test(language) || !sourceId) {
-      throw new TypeError("Idioma o fuente inválidos en el recibo de muestras.");
+    if (!/^[a-z]{2,3}$/u.test(language) || !variant || !sourceId) {
+      throw new TypeError("Idioma, variante o fuente inválidos en el recibo de muestras.");
     }
     if (count === 0) continue;
-    if (!expected.get(sourceId)?.has(language)) {
-      throw new Error("El recibo contiene muestras de una fuente/idioma no presente en el lote: " +
-        sourceId + "/" + language + ".");
+    if (!expectedLocales.get(sourceId)?.has(locale)) {
+      throw new Error("El recibo contiene muestras de una fuente/locale no presente en el lote: " +
+        sourceId + "/" + locale + ".");
     }
-    if (!observed.has(sourceId)) observed.set(sourceId, new Map());
-    observed.get(sourceId).set(language, (observed.get(sourceId).get(language) ?? 0) + count);
+    if (!observedLocales.has(sourceId)) observedLocales.set(sourceId, new Map());
+    observedLocales.get(sourceId).set(locale,
+      (observedLocales.get(sourceId).get(locale) ?? 0) + count);
     sampleTotals.set(sourceId, (sampleTotals.get(sourceId) ?? 0) + count);
     totalSamples += count;
   }
@@ -104,7 +110,7 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     throw new Error("El total de muestras por fuente/locale no coincide con training.samples.");
   }
   const recordedSources = training.samplesBySource;
-  for (const sourceId of new Set([...expected.keys(), ...Object.keys(recordedSources)])) {
+  for (const sourceId of new Set([...expectedLocales.keys(), ...Object.keys(recordedSources)])) {
     const actual = sampleTotals.get(sourceId) ?? 0;
     if (!Number.isSafeInteger(recordedSources[sourceId]) || recordedSources[sourceId] !== actual) {
       throw new Error("El total de muestras no concilia para la fuente " + sourceId + ".");
@@ -113,27 +119,41 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
 
   const bySource = {};
   let sourceLanguagePairs = 0;
-  for (const [sourceId, languages] of [...expected].sort(([a], [b]) => a.localeCompare(b))) {
-    const byLanguage = observed.get(sourceId) ?? new Map();
-    const inputLanguages = [...languages].sort();
-    const sampledLanguages = [...byLanguage.keys()].sort();
-    const missingLanguages = inputLanguages.filter(language => !byLanguage.has(language));
-    if (missingLanguages.length) {
-      throw new Error("La fuente " + sourceId + " no aportó muestras al optimizador para: " +
-        missingLanguages.join(", ") + ".");
+  let sourceLocalePairs = 0;
+  for (const [sourceId, locales] of [...expectedLocales].sort(([a], [b]) => a.localeCompare(b))) {
+    const byLocale = observedLocales.get(sourceId) ?? new Map();
+    const inputLocales = [...locales].sort();
+    const sampledLocales = [...byLocale.keys()].sort();
+    const missingLocales = inputLocales.filter(locale => !byLocale.has(locale));
+    if (missingLocales.length) {
+      throw new Error("La fuente " + sourceId + " no aportó muestras al optimizador para las etiquetas: " +
+        missingLocales.join(", ") + ".");
     }
+
+    const inputLanguages = [...expectedLanguages.get(sourceId)].sort();
+    const samplesByLanguage = {};
+    for (const [locale, count] of byLocale) {
+      const language = locale.slice(0, locale.indexOf("/"));
+      samplesByLanguage[language] = (samplesByLanguage[language] ?? 0) + count;
+    }
+    const sampledLanguages = Object.keys(samplesByLanguage).sort();
     sourceLanguagePairs += inputLanguages.length;
+    sourceLocalePairs += inputLocales.length;
     bySource[sourceId] = {
       inputLanguages,
       sampledLanguages,
+      inputLocales,
+      sampledLocales,
       samples: sampleTotals.get(sourceId) ?? 0,
-      samplesByLanguage: Object.fromEntries([...byLanguage].sort(([a], [b]) => a.localeCompare(b)))
+      samplesByLanguage: Object.fromEntries(Object.entries(samplesByLanguage).sort(([a], [b]) => a.localeCompare(b))),
+      samplesByLocale: Object.fromEntries([...byLocale].sort(([a], [b]) => a.localeCompare(b)))
     };
   }
   return {
-    status: "all-selected-source-language-pairs-reached-optimizer",
-    sourceCount: expected.size,
+    status: "all-selected-source-locale-pairs-reached-optimizer",
+    sourceCount: expectedLocales.size,
     sourceLanguagePairs,
+    sourceLocalePairs,
     samples: totalSamples,
     bySource
   };

@@ -29,8 +29,11 @@ test("creates cumulative paragraph-level memory examples with ordered continuity
   assert.ok(examples[1].continuity.sequenceOffset<examples[2].continuity.sequenceOffset);
   assert.ok(examples.every(example=>example.provenance.split==="train"));
 });
-test("rejects memory continuity documents without a valid paragraph sequence",()=>{
-  assert.throws(()=>createMemoryContinuityExamples({...valid,text:"One paragraph only."}),/entre 2 y 12 párrafos/u);
+test("supports a single-paragraph document without inventing prior context",()=>{
+  const examples=createMemoryContinuityExamples({...valid,text:"One paragraph only."});
+  assert.equal(examples.length,1);
+  assert.equal(examples[0].continuity.sequenceOffset,0);
+  assert.equal(examples[0].label,"signal-absent");
 });
 
 test("keeps source test partition out of training", () => {

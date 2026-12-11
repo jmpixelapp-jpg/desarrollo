@@ -48,15 +48,14 @@ permissions:
   contents: read
 
 concurrency:
-  # Each candidate has isolated runner-temp staging/checkpoints. Permit safe
-  # parallel experiments instead of serializing the core narrative RNN behind
-  # the optional autoregressive language-model job.
-  group: comprension30-wikisource-neural-training-${{ github.run_id }}
-  cancel-in-progress: false
+  # One-time cancellation of the already-running external-corpus workflow.
+  group: comprension30-wikisource-neural-training-48811462995
+  cancel-in-progress: true
 
 jobs:
   acquire-admit-train:
-    name: Verify PD/CC0 works and reviewed transcription licenses; acquire and train
+    if: false # OWNER-POLICY-2026-12-03: external resources are reference-only; no corpus acquisition, processing, training or evaluation.
+    name: Disabled by current external-corpus policy
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

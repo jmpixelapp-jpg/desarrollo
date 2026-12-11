@@ -12,6 +12,7 @@ Cambios:
 - El entrenador valida el identificador del dataset, versión con fecha admitida desde `2026-12-08`, URL y host oficiales, edad del recibo (máximo 14 días), tamaño, SHA-256, conteos de documentos y licencia CC0, junto con los límites de privacidad.
 - La versión, cantidad de filas, hash y tamaño se leen del recibo realmente adquirido. Ya no están fijados a la descarga histórica de 86.954 filas.
 - Cada fila preparada debe coincidir con la versión del recibo, ser CC0, tener hash de texto válido y mapear únicamente al idioma base exacto; no se inventan variantes regionales.
+- La validación por fila reconcilia `sourceRecordId`, `documentId` y la URL oficial `https://tatoeba.org/en/sentences/show/{id}`; rechaza IDs no numéricos, URLs ajenas o IDs duplicados, además de texto alterado respecto de su SHA-256.
 
 Los recibos históricos sin `acquiredAt` no pasan la nueva puerta. La importación debe repetirse desde el export oficial.
 

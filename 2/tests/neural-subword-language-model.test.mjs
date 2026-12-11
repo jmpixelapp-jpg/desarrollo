@@ -16,10 +16,10 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   const train = [];
   const heldOut = [];
   const texts = [
-    ["en", "en", "The author opened the old door and found a letter inside. ".repeat(3)],
-    ["es", "es", "La autora abrió la puerta antigua y encontró una carta dentro. ".repeat(3)],
-    ["zh", "zh", "作者打开了旧门，发现里面有一封信。".repeat(12)],
-    ["ko", "ko", "작가는 오래된 문을 열고 안에서 편지를 발견했다. ".repeat(5)]
+    ["en", "en", "The author opened the old door and found a letter inside. ".repeat(80)],
+    ["es", "es", "La autora abrió la puerta antigua y encontró una carta dentro. ".repeat(80)],
+    ["zh", "zh", "作者打开了旧门，发现里面有一封信。".repeat(80)],
+    ["ko", "ko", "작가는 오래된 문을 열고 안에서 편지를 발견했다. ".repeat(80)]
   ];
   for (const [language, variant, text] of texts) {
     train.push({ language, variant, text, split: "train", sourceId: "fixture" });
@@ -62,10 +62,10 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   const train = [];
   const heldOut = [];
   const texts = [
-    ["en", "en", "A traveller entered the house and discovered a hidden letter. ".repeat(3)],
-    ["es", "es", "Una viajera entró en la casa y descubrió una carta escondida. ".repeat(3)],
-    ["zh", "zh", "旅人走进房子，发现了一封隐藏的信。".repeat(12)],
-    ["ko", "ko", "여행자는 집에 들어가 숨겨진 편지를 발견했다. ".repeat(5)]
+    ["en", "en", "A traveller entered the house and discovered a hidden letter. ".repeat(80)],
+    ["es", "es", "Una viajera entró en la casa y descubrió una carta escondida. ".repeat(80)],
+    ["zh", "zh", "旅人走进房子，发现了一封隐藏的信。".repeat(80)],
+    ["ko", "ko", "여행자는 집에 들어가 숨겨진 편지를 발견했다. ".repeat(80)]
   ];
   for (const [language, variant, text] of texts) {
     train.push({ language, variant, text, split: "train", sourceId: "fixture" });

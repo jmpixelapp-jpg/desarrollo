@@ -151,7 +151,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
-  readonly hardExampleMining: Readonly<{ method: "per-task-label-loss-ratio-sqrt-v1" | "disabled"; enabled: boolean; minWeight: 0.5; maxWeight: 2; feedbackEpochs: number; scope: "train-only" }>;
+  readonly hardExampleMining: Readonly<{ method: "per-task-label-locale-loss-ratio-sqrt-v2" | "disabled"; enabled: boolean; minWeight: 0.5; maxWeight: 2; feedbackEpochs: number; scope: "train-only" }>;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;

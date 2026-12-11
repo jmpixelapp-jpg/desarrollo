@@ -142,3 +142,34 @@ test("does not alter the caller's examples or their original order",()=>{
   assert.deepEqual(result.examples.map(row=>row.id),["p1","n1","p2","n2"].filter(id=>
     result.examples.some(row=>row.id===id)));
 });
+
+test("prioritizes cue-conflicting hard negatives while preserving locale and work round-robin",()=>{
+  const rows=[
+    example({id:"positive",label:"signal-present",workId:"positive-work"}),
+    ...["a","b"].flatMap(work=>[
+      example({id:work+"-easy-1",label:"signal-absent",workId:work+"-work"}),
+      example({id:work+"-hard",label:"signal-absent",workId:work+"-work"}),
+      example({id:work+"-easy-2",label:"signal-absent",workId:work+"-work"})
+    ])
+  ];
+  const score=row=>row.id.endsWith("-hard")?10:0;
+  const first=capNarrativeNeuralTrainingWeakNegatives(rows,3,{hardNegativeScore:score});
+  const selected=first.examples.filter(row=>row.label==="signal-absent");
+  assert.ok(selected.some(row=>row.id==="a-hard"));
+  assert.ok(selected.some(row=>row.id==="b-hard"));
+  assert.equal(selected.length,3);
+  assert.deepEqual(
+    capNarrativeNeuralTrainingWeakNegatives(rows,3,{hardNegativeScore:score}).examples.map(row=>row.id),
+    first.examples.map(row=>row.id)
+  );
+});
+
+test("rejects invalid hard-negative scores",()=>{
+  const rows=[
+    example({id:"positive-score",label:"signal-present"}),
+    example({id:"negative-score",label:"signal-absent"})
+  ];
+  assert.throws(()=>capNarrativeNeuralTrainingWeakNegatives(rows,3,{
+    hardNegativeScore:()=>Number.NaN
+  }),/finita y no negativa/u);
+});

@@ -167,11 +167,13 @@ const maxTotalEpochsAtFullContext=Math.floor(
 const epochsPerCandidate=Math.max(1,Math.floor(maxTotalEpochsAtFullContext/(candidateClassLossProfiles.length+1)));
 const candidateEpochs=candidateClassLossProfiles.map(()=>epochsPerCandidate);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
+const finalEpochs=maxTotalEpochsAtFullContext-totalCandidateEpochs;
+if(finalEpochs<epochsPerCandidate)throw new Error("El presupuesto no reserva épocas suficientes para el ajuste final.");
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
   tokenSize:24,
   hiddenSize:16,
-  candidateEpochs,
+  candidateEpochs:[...candidateEpochs,finalEpochs],
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
   targetMaxTokens:96,
   minimumMaxTokens:32
@@ -201,8 +203,6 @@ if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partici�
 // Refit the selected profile from scratch for the remaining budget. Candidate
 // checkpoints are calibration-only probes; the final model receives its own
 // full fit and a fresh threshold calibration before the single test evaluation.
-const finalEpochs=maxTotalEpochsAtFullContext-totalCandidateEpochs;
-if(finalEpochs<epochsPerCandidate)throw new Error("El presupuesto no reserva épocas suficientes para el ajuste final.");
 const finalConfig={...selected.config,epochs:finalEpochs};
 const finalUncalibratedEngine=NarrativeNeuralSequenceEngine.train(trainingForModel,finalConfig);
 const preThresholdCalibrationMetrics=finalUncalibratedEngine.evaluate(calibrationSupported,"calibration");
@@ -417,6 +417,7 @@ const report={
   hyperparameterSelectionObjective:"minimum positive recall across character, memory, causal and coherence primary; macro rare-head positive recall, macro positive-class F2, macro balanced F1, macro balanced accuracy, overall positive recall, macro F1, macro-task accuracy and micro accuracy tie-breakers; calibration-only",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
+  finalCalibrationScore:scoreNarrativeNeuralCalibration(thresholdFitCalibrationMetrics),
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
     calibrationMacroTaskBalancedF1:x.calibrationScore.macroTaskBalancedF1,

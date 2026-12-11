@@ -540,13 +540,29 @@ test("keeps the current narrative span intact and fills the remaining window wit
   assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
 });
 
-test("uses document-wide sampling only when the current narrative span exceeds the window",()=>{
+test("preserves recent prior narrative context when the current span exceeds the token window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);
   assert.equal(sampled.length,8);
+  assert.deepEqual(sampled.slice(0,2),["old","context"]);
+  assert.equal(sampled[2],"target0");
+  assert.equal(sampled.at(-1),"target199");
+  assert.ok(sampled.slice(2).every(token=>token.startsWith("target")));
+});
+
+test("uses the entire window for the current span when no prior narrative context exists",()=>{
+  const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
+  const sampled=sampleNarrativeContextTokens("",current,8);
+  assert.equal(sampled.length,8);
   assert.equal(sampled[0],"target0");
   assert.equal(sampled.at(-1),"target199");
-  assert.ok(sampled.every(token=>token.startsWith("target")));
+});
+
+test("reserves at least one history token at the minimum supported context window",()=>{
+  const sampled=sampleNarrativeContextTokens("earlier memory","current ".repeat(20),2);
+  assert.equal(sampled.length,2);
+  assert.equal(sampled[0],"memory");
+  assert.equal(sampled[1],"current");
 });
 
 test("rejects empty current spans and invalid context windows",()=>{

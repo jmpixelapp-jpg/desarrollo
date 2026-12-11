@@ -22,6 +22,10 @@ export interface NarrativeNeuralThresholdCalibrationRow {
   /** Importance weight restoring the original project-training class prior. */
   readonly weight?: number;
 }
+export interface NarrativeNeuralThresholdSelectionOptions {
+  /** Minimum weighted positive precision; unmet floors fall back to the highest-precision boundary. */
+  readonly minimumPositivePrecision?: number;
+}
 
 /**
  * Select a binary threshold using calibration data only. F2 prioritizes
@@ -29,9 +33,13 @@ export interface NarrativeNeuralThresholdCalibrationRow {
  * performance in the objective. Ties prefer recall, then balance, then 0.5.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
-  rows: readonly NarrativeNeuralThresholdCalibrationRow[]
+  rows: readonly NarrativeNeuralThresholdCalibrationRow[],
+  options: NarrativeNeuralThresholdSelectionOptions = {}
 ): number {
   invariant(Array.isArray(rows) && rows.length > 0, "Calibración de umbral vacía.");
+  const minimumPositivePrecision=options.minimumPositivePrecision??0;
+  invariant(Number.isFinite(minimumPositivePrecision)&&minimumPositivePrecision>=0&&minimumPositivePrecision<=1,
+    "El mínimo de precisión positiva debe estar entre 0 y 1.");
   for (const row of rows) {
     invariant(row !== null && typeof row === "object" &&
       Number.isFinite(row.probability) && row.probability >= 0 &&
@@ -51,6 +59,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
   let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let fallbackThreshold=1, fallbackPrecision=-1, fallbackF2=-1;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
@@ -63,6 +72,11 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     }
     const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
     const recallPositive = tp + fn ? tp / (tp + fn) : 0;
+    if(recallPositive>0&&(precisionPositive>fallbackPrecision+1e-12||
+      (Math.abs(precisionPositive-fallbackPrecision)<=1e-12&&f2Positive>fallbackF2))){
+      fallbackThreshold=threshold;fallbackPrecision=precisionPositive;fallbackF2=f2Positive;
+    }
+    if(precisionPositive+1e-12<minimumPositivePrecision)continue;
     const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
     const recallNegative = tn + fp ? tn / (tn + fp) : 0;
     const f1Positive = precisionPositive + recallPositive
@@ -100,7 +114,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
       bestPrecision = precisionPositive;
     }
   }
-  return bestThreshold;
+  return bestScore>=0?bestThreshold:fallbackThreshold;
 }
 
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
@@ -981,7 +995,8 @@ export class NarrativeNeuralSequenceEngine {
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
       const rows = scores.get(task) ?? [];
-      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
+      const precisionFloor=task==="memory"?0.20:task==="causal"?0.15:0;
+      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows,{minimumPositivePrecision:precisionFloor});
 
     }
     return new NarrativeNeuralSequenceEngine({

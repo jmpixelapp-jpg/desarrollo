@@ -21,7 +21,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.4" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.5" as const;
 export const NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL = "no-relation" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
@@ -77,6 +77,8 @@ export interface NarrativeNeuralRelationArtifact {
   readonly languageVariants: readonly string[];
   /** Exact locale coverage for each task; global coverage is insufficient. */
   readonly taskLanguageVariants: Readonly<Record<string, readonly string[]>>;
+  /** Labels actually observed for each task and locale; prevents cross-locale class leakage. */
+  readonly taskLocaleLabels: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
   readonly trainingWorkHashes: readonly string[];
   readonly trainingExamples: number;
   readonly trainingWorkCount: number;
@@ -349,14 +351,27 @@ export class NarrativeNeuralRelationPairEngine {
     }
     const languageVariants = [...new Set(input.map(pair => pair.language + "/" + pair.variant))].sort();
     const taskLanguageVariants: Record<string, string[]> = {};
+    const taskLocaleLabels: Record<string, Record<string, string[]>> = {};
     for (const task of Object.keys(heads)) {
-      taskLanguageVariants[task] = [...new Set(input.filter(pair => pair.task === task).map(pair => pair.language + "/" + pair.variant))].sort();
+      const rows = input.filter(pair => pair.task === task);
+      const byLocale = new Map<string, Set<string>>();
+      for (const row of rows) {
+        const locale = row.language + "/" + row.variant;
+        const labels = byLocale.get(locale) ?? new Set<string>();
+        labels.add(row.relationLabel);
+        byLocale.set(locale, labels);
+      }
+      taskLocaleLabels[task] = Object.fromEntries([...byLocale].map(([locale, labels]) =>
+        [locale, [...labels].sort()]));
+      // A locale with fewer than two observed classes cannot support a classifier.
+      taskLanguageVariants[task] = [...byLocale]
+        .filter(([, labels]) => labels.size >= 2).map(([locale]) => locale).sort();
     }
     const artifact: NarrativeNeuralRelationArtifact = {
       format: "comprension30-directed-relation-model",
       version: NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
       featureSize, hiddenSize, seed, inputWeights, inputBias, heads,
-      languageVariants, taskLanguageVariants,
+      languageVariants, taskLanguageVariants, taskLocaleLabels,
       trainingWorkHashes: [...new Set(input.map(workKey))].map(workHash).sort(),
       trainingExamples: input.length,
       trainingWorkCount: new Set(input.map(workKey)).size,
@@ -386,7 +401,10 @@ export class NarrativeNeuralRelationPairEngine {
       typeof variant === "string" && variant.length > 0,
       "Entrada de inferencia relacional inválida.");
     const head = this.#artifact.heads[task];
-    if (!head || !this.#artifact.taskLanguageVariants[task]?.includes(language + "/" + variant)) {
+    const localeKey = language + "/" + variant;
+    const localeLabels = this.#artifact.taskLocaleLabels[task]?.[localeKey] ?? [];
+    if (!head || localeLabels.length < 2 ||
+        !this.#artifact.taskLanguageVariants[task]?.includes(localeKey)) {
       return Object.freeze({
         task, label: "", confidence: 0, alternatives: Object.freeze([]),
         abstained: true, relationPresent: null, modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
@@ -395,10 +413,12 @@ export class NarrativeNeuralRelationPairEngine {
     const features = pairVector(sourceEventText, targetEventText,
       pairLocale(language, variant), this.#artifact.featureSize, this.#artifact.seed);
     const hidden = forward(features, this.#artifact.inputWeights, this.#artifact.inputBias);
-    const logits = head.weights.map((values, index) =>
-      values.reduce((sum, value, column) => sum + value * hidden[column]!, head.bias[index]!));
+    const supported = head.labels.map((label, index) => ({ label, index }))
+      .filter(item => localeLabels.includes(item.label));
+    const logits = supported.map(({ index }) =>
+      head.weights[index]!.reduce((sum, value, column) => sum + value * hidden[column]!, head.bias[index]!));
     const probabilities = softmax(logits);
-    const alternatives = head.labels.map((label, index) => ({
+    const alternatives = supported.map(({ label }, index) => ({
       label, probability: probabilities[index]!
     })).sort((left, right) => right.probability - left.probability || left.label.localeCompare(right.label));
     return Object.freeze({
@@ -491,6 +511,22 @@ export class NarrativeNeuralRelationPairEngine {
         artifact.taskLanguageVariants[task]!.every(value => artifact.languageVariants.includes(value)) &&
         new Set(artifact.taskLanguageVariants[task]).size === artifact.taskLanguageVariants[task]!.length),
       "Cobertura idioma/variante por tarea inválida.");
+    invariant(artifact.taskLocaleLabels !== null && typeof artifact.taskLocaleLabels === "object" &&
+      Object.keys(artifact.taskLocaleLabels).length === Object.keys(artifact.heads).length &&
+      Object.keys(artifact.taskLocaleLabels).every(task => {
+        const localeMap = artifact.taskLocaleLabels[task];
+        const supportedLocales = artifact.taskLanguageVariants[task]!;
+        return Object.prototype.hasOwnProperty.call(artifact.heads, task) &&
+          localeMap !== null && typeof localeMap === "object" &&
+          Object.keys(localeMap).length > 0 &&
+          Object.entries(localeMap).every(([locale, labels]) =>
+            artifact.languageVariants.includes(locale) && Array.isArray(labels) &&
+            labels.length > 0 && new Set(labels).size === labels.length &&
+            labels.every(label => artifact.heads[task]!.labels.includes(label)) &&
+            (labels.length >= 2) === supportedLocales.includes(locale)) &&
+          supportedLocales.every(locale => Object.prototype.hasOwnProperty.call(localeMap, locale));
+      }),
+      "Clases y cobertura idioma/variante por tarea inconsistentes.");
     for (const [task, head] of Object.entries(artifact.heads)) {
       invariant(head !== null && typeof head === "object" && Array.isArray(head.labels) &&
         head.labels.length >= 2 && head.labels.every(label =>

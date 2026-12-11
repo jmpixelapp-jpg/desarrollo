@@ -90,6 +90,19 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("supports the final-state control readout for a matched temporal-max ablation",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4478};
+  const control=NarrativeNeuralSequenceEngine.train(train,{...config,readoutStrategy:"final-state"});
+  const artifact=control.exportArtifact();
+  assert.equal(artifact.training.readoutStrategy,"final-state");
+  assert.ok(Object.values(artifact.heads).every(head=>head.weights.every(row=>row.length===artifact.hiddenSize)));
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(JSON.parse(JSON.stringify(artifact)));
+  assert.deepEqual(restored.predict("memory","Mara recordó la promesa.",0),
+    control.predict("memory","Mara recordó la promesa.",0));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,readoutStrategy:"unsupported"}),
+    /readoutStrategy/u);
+});
+
 test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
   const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:7},(_,index)=>example(task+"-absent-"+index,task,"signal-absent")),

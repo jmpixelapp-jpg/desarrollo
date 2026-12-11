@@ -82,4 +82,14 @@ test("compares the retained legacy sampler with language-balanced sampling at a 
   assert.equal(balanced.training.samplesByLanguage.es, 150);
   assert.equal(balanced.training.samplesByLanguage.en, 150);
   assert.equal(balanced.training.perLanguageSampleQuota, 150);
+
+  const remainder = trainNeuralCharacterLanguageModel(documents, {
+    ...common, maxSamples: 301, perLocaleSampleLimit: 151,
+    samplingStrategy: "hierarchical-language-v3"
+  });
+  assert.equal(remainder.training.samples, 301);
+  assert.equal(remainder.training.perLanguageSampleQuota, 150);
+  assert.equal(remainder.training.perLanguageSampleRemainder, 1);
+  assert.equal(remainder.training.samplesByLanguage.en, 151);
+  assert.equal(remainder.training.samplesByLanguage.es, 150);
 });

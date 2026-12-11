@@ -58,6 +58,7 @@ test("trains three directed relation heads and exposes class-level metrics",()=>
   assert.ok(prediction.alternatives.length===2);
   assert.ok(prediction.confidence>=0&&prediction.confidence<=1);
   assert.equal(prediction.abstained,false);
+  assert.equal(prediction.relationPresent,true);
 });
 test("abstains on an exact language-variant pair absent from training",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{

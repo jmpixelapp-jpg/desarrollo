@@ -1096,7 +1096,8 @@ export class NarrativeNeuralSequenceEngine {
     };
     for(const ex of examples){
       validate(ex,split==="calibration"?"calibration":"evaluation");
-      const taskEngine=taskExperts?.[ex.task]??this;
+      const configuredExpert=taskExperts?.[ex.task as NarrativeNeuralTask];
+      const taskEngine=configuredExpert?.supportsLanguageVariant(ex.language,ex.variant)?configuredExpert:this;
       invariant(taskEngine.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);

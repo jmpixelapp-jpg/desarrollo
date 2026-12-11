@@ -84,7 +84,7 @@ test("MOT verbose tar lines expose and validate the exact member path, type and 
     "-rw-r--r-- owner/group 10 2025-05-08 10:00 ../escape"
   ), /ruta absoluta o traversal/u);
   assert.throws(() => parseMotTarVerboseListingLine(
-    "-rw-r--r-- owner/group 10 2025-05-08 10:00 site/a.json"
+    "-rw-r--r-- owner/group 10 2025-05-08 site/a.json"
   ), /no se pudo verificar/u);
 });
 

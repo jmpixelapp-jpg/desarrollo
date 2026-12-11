@@ -144,6 +144,22 @@ if (externalPackagePath) {
     });
   }
 }
+const includeMotTraining = process.env.DATA30_INCLUDE_MOT_TRAINING === "true" ||
+  Boolean(tatoebaPreparedPath || externalPackagePath);
+let motDocuments = [];
+let motMetadata = {
+  datasetVersion: null,
+  license: null,
+  preparedDocuments: 0,
+  admittedDocuments: 0,
+  languageCount: 0,
+  validArticleDocuments: 0,
+  duplicateTrainingTextsRejected: 0,
+  calibrationOrTestOverlapRejected: 0,
+  assetSha256: {},
+  admittedDocumentsByLanguage: {}
+};
+if (includeMotTraining) {
 const motAcquisition = await prepareMotV111TrainingCorpus({
   maxDocumentsPerLanguage: 512
 });
@@ -177,7 +193,7 @@ const existingTrainingTextHashes = new Set(
 const heldOutTextHashes = new Set(
   [...calibrationDocuments, ...heldOut].map(item => sha256(item.text))
 );
-const motDocuments = [];
+motDocuments = [];
 const motSeenHashes = new Set();
 let motDuplicateTrainingTextsRejected = 0;
 let motCalibrationOrTestOverlapRejected = 0;
@@ -215,7 +231,7 @@ if (motTrainingLanguages.size !== 9 ||
       motDocuments.filter(item => item.language === language).length < 32)) {
   throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada uno de sus nueve idiomas.");
 }
-const motMetadata = {
+motMetadata = {
   datasetVersion: motReport.datasetVersion,
   license: motReport.license,
   preparedDocuments: motRows.length,
@@ -228,6 +244,8 @@ const motMetadata = {
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };
+
+}
 const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
@@ -295,7 +313,7 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
     throw new Error("El entrenamiento BPE externo requiere al menos 5.000 muestras reales y contribución de Tatoeba CC0 y Wikisource.");
   }
 }
-if (!(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
+if (motDocuments.length > 0 && !(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
 }
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
@@ -396,7 +414,7 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
     transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
   throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
 }
-if (!(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
+if (motDocuments.length > 0 && !(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
 }
 const transformerTrainingEvidence = {

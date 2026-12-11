@@ -800,8 +800,19 @@ test("precision-constrained calibration preserves a recall floor and prefers pre
     minimumRecall:0.8,minimumPrecision:0.99
   });
   assert.equal(relaxed,0.7);
+  const fprCapped=selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:0.5,minimumPrecision:0.5,maximumFalsePositiveRate:0
+  });
+  assert.equal(fprCapped,0.9);
+  const fprWinsWhenRecallIsInfeasible=selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:1,maximumFalsePositiveRate:0
+  });
+  assert.equal(fprWinsWhenRecallIsInfeasible,0.9);
   assert.throws(()=>selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
     minimumRecall:1.2
+  }),/Restricciones/u);
+  assert.throws(()=>selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    maximumFalsePositiveRate:1.2
   }),/Restricciones/u);
 });
 

@@ -213,7 +213,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   return {
     samples: selected,
     diagnostics: {
-      samplingStrategy: strategy,
+      samplingStrategy: "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
       baseLanguages: new Set(locales.map(locale => locale.slice(0, locale.indexOf("/")))).size,
       globalLocaleBudget,
       localeQuota

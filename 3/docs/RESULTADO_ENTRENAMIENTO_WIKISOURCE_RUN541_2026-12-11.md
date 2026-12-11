@@ -62,7 +62,7 @@ El informe de ablación previo registra el baseline DATA-77 #2307 en el mismo te
 | Causalidad | 0,0709 | 0,0775 | +0,0066 |
 | Coherencia | 0,2935 | 0,0746 | -0,2189 |
 
-La media macro descriptiva de las seis capacidades baja de 0,1882 a 0,1326. No se acepta el candidato: mejora ligeramente personajes y causalidad, no aprende positivos de memoria y presenta regresiones graves en acontecimientos, temporalidad y coherencia. La comparación no autoriza a atribuir causalmente las diferencias a una sola modificación.
+La media macro descriptiva de las seis capacidades baja de 0,1872 a 0,1322. No se acepta el candidato: mejora ligeramente personajes y causalidad, no aprende positivos de memoria y presenta regresiones graves en acontecimientos, temporalidad y coherencia. La comparación no autoriza a atribuir causalmente las diferencias a una sola modificación.
 
 ## 4. Idiomas y variantes
 

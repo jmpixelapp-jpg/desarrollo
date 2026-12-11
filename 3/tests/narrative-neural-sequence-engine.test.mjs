@@ -78,6 +78,9 @@ test("frozen supplemental examples fine-tune task heads without changing shared 
   assert.deepEqual(first.recurrentBias,second.recurrentBias);
   assert.notDeepEqual(first.heads,second.heads);
   assert.equal(first.training.weightingExamples,train.length);
+  assert.equal(first.training.weightingTaskCounts.memory,2);
+  assert.equal(first.training.weightingLabelCounts["memory:class-a"],1);
+  assert.equal(first.training.weightingLabelCounts["memory:class-b"],1);
   assert.equal(first.training.encoderFrozenExamples,supplemental.length);
   assert.equal(first.training.encoderFrozenExamplesByTask.memory,2);
   assert.equal(first.training.headFineTuningEpochs,1);

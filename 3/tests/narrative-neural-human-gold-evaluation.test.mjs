@@ -31,8 +31,8 @@ function trainedEngine() {
 
 function annotationPair(a, b) {
   return [
-    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: a },
-    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: b }
+    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: a, evidenceSpans: [{ start: 0, end: 1, quote: "A" }], evidenceStatus: "explicit" },
+    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: b, evidenceSpans: [{ start: 0, end: 1, quote: "A" }], evidenceStatus: "explicit" }
   ];
 }
 
@@ -129,8 +129,8 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
     documentId: "same-complete-narrative",
     example: example("gold-story-event-second-span", "event", "class-a", "test", "gold-story-work"),
     annotations: [
-      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a" },
-      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a" }
+      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a", evidenceSpans: [{ start: 0, end: 1, quote: "A" }], evidenceStatus: "explicit" },
+      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a", evidenceSpans: [{ start: 0, end: 1, quote: "A" }], evidenceStatus: "explicit" }
     ]
   });
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
@@ -156,8 +156,8 @@ test("rejects mixed annotator pairs within a task before pooling Cohen kappa", (
       documentId: "gold-rater-pair-b",
       example: example("gold-rater-pair-b", "memory", "class-a", "test", "gold-rater-work-b"),
       annotations: [
-        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a" },
-        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a" }
+        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a", evidenceSpans: [{ start: 0, end: 1, quote: "A" }], evidenceStatus: "explicit" },
+        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a", evidenceSpans: [{ start: 0, end: 1, quote: "A" }], evidenceStatus: "explicit" }
       ]
     }
   ];
@@ -187,7 +187,7 @@ test("calculates independent Cohen kappa per exact language variant without pool
         documentId:"gold-"+prefix+"-"+index,
         example:{...base,language,variant},
         annotations:[
-          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,label},
+          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,label,evidenceSpans:[{start:0,end:1,quote:"A"}],evidenceStatus:"explicit"},
           {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,label}
         ]
       });
@@ -269,4 +269,29 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
       decision: "class-c", rationale: "Unsupported third label."
     }
   }]), /no presente/u);
+});
+
+test("requires exact source-grounded evidence spans for each independent human annotation", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-evidence-required",
+    example: example("gold-evidence-required", "event", "class-a", "test", "gold-evidence-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const missing = base.annotations.map(({ evidenceSpans, ...annotation }) => annotation);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: missing
+  }]), /estado y al menos una evidencia/u);
+  const mismatched = base.annotations.map((annotation, index) => index === 0
+    ? { ...annotation, evidenceSpans: [{ start: 0, end: 1, quote: "B" }] }
+    : annotation);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: mismatched
+  }]), /coincidir exactamente con offsets/u);
+  const invalidOffsets = base.annotations.map((annotation, index) => index === 0
+    ? { ...annotation, evidenceSpans: [{ start: 0, end: 9999, quote: "A" }] }
+    : annotation);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: invalidOffsets
+  }]), /coincidir exactamente con offsets/u);
 });

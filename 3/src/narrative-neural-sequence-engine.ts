@@ -119,8 +119,6 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
-  /** Global L2 norm cap across output and recurrent BPTT gradients; default 1.0. */
-  readonly gradientClipNorm?: number;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -156,10 +154,6 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly provenanceCounts: Readonly<Record<string, number>>;
   readonly sampledExamples: number;
   readonly averageTokenCoverage: number;
-  /** Optimizer diagnostics; optional to preserve compatibility with legacy artifacts. */
-  readonly gradientClipNorm?: number;
-  readonly clippedGradientSteps?: number;
-  readonly maximumObservedGradientNorm?: number;
   readonly limitations: readonly string[];
 }
 export interface NarrativeNeuralSequenceArtifact {
@@ -458,7 +452,6 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
-    const gradientClipNorm=config.gradientClipNorm ?? 1000;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&
@@ -476,8 +469,6 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
     invariant(Number.isSafeInteger(epochs) && epochs>=1 && epochs<=100, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
-    invariant(Number.isFinite(gradientClipNorm) && gradientClipNorm>0 && gradientClipNorm<=1000,
-      "gradientClipNorm debe ser finito, mayor que 0 y como máximo 1000.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
     invariant(Object.entries(classLossWeightExponentByTask).every(([task,exponent])=>
@@ -543,7 +534,7 @@ export class NarrativeNeuralSequenceEngine {
       ...languageConditionTokens(ex.language,ex.variant),
       ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
-    let finalLoss=0, clippedGradientSteps=0, maximumObservedGradientNorm=0;
+    let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
@@ -576,6 +567,14 @@ export class NarrativeNeuralSequenceEngine {
             hiddenDelta[h]=hiddenDelta[h]!+outputDelta[o]!*head.weights[o]![h]!;
           }
         }
+        // Apply the output-layer update only after the complete hidden gradient
+        // has been computed from one consistent parameter snapshot.
+        for(let o=0;o<head.labels.length;o+=1){
+          for(let h=0;h<hiddenSize;h+=1){
+            head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!;
+          }
+          head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!;
+        }
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
         const gradBias=new Array<number>(hiddenSize).fill(0);
@@ -591,33 +590,10 @@ export class NarrativeNeuralSequenceEngine {
           for(let j=0;j<hiddenSize;j+=1) for(let h=0;h<hiddenSize;h+=1) priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
           for(let j=0;j<hiddenSize;j+=1) hiddenDelta[j]=priorDelta[j]!;
         }
-        // Clip one joint L2 norm across output, input, recurrent and bias gradients.
-        let gradientSquaredNorm=0;
-        for(let o=0;o<head.labels.length;o+=1){
-          let outputWeightNorm=1; // output bias gradient contributes delta^2
-          for(let h=0;h<hiddenSize;h+=1) outputWeightNorm+=finalState[h]!*finalState[h]!;
-          gradientSquaredNorm+=outputDelta[o]!*outputDelta[o]!*outputWeightNorm;
-        }
         for(let h=0;h<hiddenSize;h+=1){
-          gradientSquaredNorm+=gradBias[h]!*gradBias[h]!;
-          for(let i=0;i<tokenSize;i+=1) gradientSquaredNorm+=gradInput[h]![i]!*gradInput[h]![i]!;
-          for(let j=0;j<hiddenSize;j+=1) gradientSquaredNorm+=gradRecurrent[h]![j]!*gradRecurrent[h]![j]!;
-        }
-        const gradientNorm=Math.sqrt(gradientSquaredNorm);
-        if(!Number.isFinite(gradientNorm)) throw new RangeError("Norma de gradiente no finita; se aborta el entrenamiento.");
-        maximumObservedGradientNorm=Math.max(maximumObservedGradientNorm,gradientNorm);
-        const gradientScale=gradientNorm>gradientClipNorm?gradientClipNorm/gradientNorm:1;
-        if(gradientScale<1) clippedGradientSteps+=1;
-        for(let o=0;o<head.labels.length;o+=1){
-          for(let h=0;h<hiddenSize;h+=1){
-            head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!*gradientScale;
-          }
-          head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!*gradientScale;
-        }
-        for(let h=0;h<hiddenSize;h+=1){
-          recurrentBias[h]=recurrentBias[h]!-learningRate*gradBias[h]!*gradientScale;
-          for(let i=0;i<tokenSize;i+=1) inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradInput[h]![i]!*gradientScale;
-          for(let j=0;j<hiddenSize;j+=1) recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradRecurrent[h]![j]!*gradientScale;
+          recurrentBias[h]=recurrentBias[h]!-learningRate*gradBias[h]!;
+          for(let i=0;i<tokenSize;i+=1) inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradInput[h]![i]!;
+          for(let j=0;j<hiddenSize;j+=1) recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradRecurrent[h]![j]!;
         }
       }
       finalLoss=loss/examples.length;
@@ -649,7 +625,6 @@ export class NarrativeNeuralSequenceEngine {
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
-      gradientClipNorm,clippedGradientSteps,maximumObservedGradientNorm,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
         "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",

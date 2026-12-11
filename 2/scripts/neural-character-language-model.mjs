@@ -203,8 +203,11 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   }
 
   const languageQueues = new Map();
-  const perLanguageQuota = Math.ceil(limit / Math.max(1, byLanguage.size));
-  for (const [language, locales] of byLanguage) {
+  const languages = [...byLanguage.keys()].sort();
+  const perLanguageQuota = Math.floor(limit / Math.max(1, languages.length));
+  const perLanguageRemainder = limit % Math.max(1, languages.length);
+  for (const [languageIndex, language] of languages.entries()) {
+    const locales = byLanguage.get(language);
     const localeNames = [...locales.keys()].sort();
     const localeQueues = [];
     for (const locale of localeNames) {
@@ -216,13 +219,11 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       // A source cannot monopolize a locale; each source contributes in turn.
       localeQueues.push(interleaveSampleQueues(sourceQueues).slice(0, perLocaleSampleLimit));
     }
-    // Each exact variant gets one turn before any variant gets its next turn.
-    languageQueues.set(language, interleaveSampleQueues(localeQueues).slice(0, perLanguageQuota));
+    // Give the remainder to the first languages in deterministic lexical order.
+    // Thus all base languages receive either floor(N/L) or ceil(N/L) samples.
+    const quota = perLanguageQuota + (languageIndex < perLanguageRemainder ? 1 : 0);
+    languageQueues.set(language, interleaveSampleQueues(localeQueues).slice(0, quota));
   }
-
-  const languages = [...languageQueues.keys()].sort();
-  // Equal round-robin allocation by base language; exhausted languages release
-  // their remaining budget to languages that still have eligible documents.
   return interleaveSampleQueues(languages.map(language => languageQueues.get(language)), limit);
 }
 
@@ -404,7 +405,10 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.perLanguageSampleQuota = config.samplingStrategy === "legacy-locale-v2"
     ? null
-    : Math.ceil(config.maxSamples / Math.max(1, model.training.languages.length));
+    : Math.floor(config.maxSamples / Math.max(1, model.training.languages.length));
+  model.training.perLanguageSampleRemainder = config.samplingStrategy === "legacy-locale-v2"
+    ? null
+    : config.maxSamples % Math.max(1, model.training.languages.length);
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);

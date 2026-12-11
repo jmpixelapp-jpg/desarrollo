@@ -1,3 +1,10 @@
+## 2026-12-11 — COMPRENSIÓN-30: corregir expectativa de regresión heredada sobre contexto largo
+
+- La primera ejecución de CI confirmó TypeScript PASS, pero el test de Área 3 falló porque una regresión antigua esperaba que los capítulos previos desaparecieran cuando el capítulo actual superaba la ventana.
+- Se actualizó el contrato probado para que la prueba heredada exija conservar el contexto histórico disponible y muestrear el capítulo actual con el presupuesto restante.
+- El workflow de entrenamiento detuvo la ejecución antes de entrenar, por la suite fallida; no produjo checkpoint ni métricas de candidato.
+- Commit de corrección de prueba: 8b9860e197b1094cbdcfeb4af3faa287b0e1c922. Se espera una nueva ejecución completa.
+
 ## 2026-12-11 — COMPRENSIÓN-30: recuperar contexto histórico en ventanas de entrenamiento
 
 - Se revisó el camino real de construcción de secuencias del RNN multitarea y se encontró que sampleNarrativeContextTokens descartaba priorContext si el capítulo actual alcanzaba el límite de tokens.

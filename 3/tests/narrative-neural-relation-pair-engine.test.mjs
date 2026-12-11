@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+  NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL,
   encodeNarrativeRelationEventFeatures
 } from "../dist/narrative-neural-relation-pair-engine.js";
 import { classifyNarrativeEventRelationsWithNeuralEngine, analyzeNarrativeDocumentRelationsWithNeuralEngine } from "../dist/narrative-neural-relation-evidence-adapter.js";
@@ -243,4 +244,24 @@ test("uses Unicode-aware tokenization when Intl.Segmenter is unavailable",()=>{
   } finally {
     Intl.Segmenter=original;
   }
+});
+
+test("distinguishes explicit no-relation predictions from unsupported abstentions",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:1,seed:7413
+  });
+  const artifact=engine.exportArtifact();
+  const head=artifact.heads.causal;
+  head.labels.push(NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL);
+  head.weights.push(new Array(artifact.hiddenSize).fill(0));
+  head.bias.push(100);
+  head.classWeights[NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL]=1;
+  const restored=NarrativeNeuralRelationPairEngine.fromArtifact(artifact);
+  const negative=restored.predict("causal","Mara abrió la ventana.","El barco cruzó el océano.","es","es");
+  assert.equal(negative.label,NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL);
+  assert.equal(negative.relationPresent,false);
+  assert.equal(negative.abstained,false);
+  const unsupported=restored.predict("causal","Mara abrió la ventana.","El barco cruzó el océano.","es","es-MX");
+  assert.equal(unsupported.abstained,true);
+  assert.equal(unsupported.relationPresent,null);
 });

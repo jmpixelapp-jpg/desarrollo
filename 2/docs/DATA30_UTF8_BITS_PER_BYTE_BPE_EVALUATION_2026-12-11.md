@@ -90,3 +90,8 @@ El registro histórico DATA-30 documenta adquisiciones y entrenamientos anterior
 La primera suite con el algoritmo jerárquico encontró dos tests antiguos que solo aportaban textos cortos de chino/coreano (y repetían muy poco los textos inglés/español). Al distribuir el presupuesto por igual entre cuatro idiomas, cada lengua de esos fixtures aportó menos de las 100 muestras mínimas que requiere el entrenador. La ejecución DATA-77 real, en cambio, sí produjo 64 muestras por cada uno de los 30 idiomas y cobertura positiva en los 97 tags.
 
 La corrección amplía únicamente la longitud de los textos sintéticos de prueba para que cada idioma del fixture disponga de contextos suficientes. No reduce la cuota igualitaria, no duplica muestras y no cambia los corpus ni los parámetros del entrenamiento real. La nueva suite debe confirmar el arreglo.
+
+
+### Segunda corrección de fixture — límite de fusiones subléxicas
+
+El segundo CI mostró que alargar los textos no bastaba: el tokenizador del fixture con 40 operaciones BPE podía fusionar repeticiones enteras y volver a dejar menos de 100 contextos. La solución es bajar a ocho fusiones en las dos pruebas pequeñas de BPE/Transformer, siguiendo el mismo límite utilizado por la prueba Unicode. La producción conserva su vocabulario/merge budget habitual; solo se evita que los fixtures artificiales compriman la señal de prueba hasta hacerla insuficiente. La prueba de muestreo equilibrado, que contiene varias obras/fuentes por variante, conserva su presupuesto de 40 fusiones. Esta iteración debe repetirse en CI.

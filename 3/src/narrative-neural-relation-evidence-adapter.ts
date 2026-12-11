@@ -3,9 +3,9 @@ import type { NarrativeSignalReport } from "./narrative-signal-analysis.js";
 import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_TASKS,
-  type NarrativeNeuralRelationPrediction,
-  type NarrativeNeuralRelationTask
+  type NarrativeNeuralRelationPrediction
 } from "./narrative-neural-relation-pair-engine.js";
+import type { NarrativeNeuralRelationTask } from "./narrative-neural-relation-pair-adapter.js";
 
 export interface NarrativeNeuralRelationEvidenceResult {
   readonly id: string;

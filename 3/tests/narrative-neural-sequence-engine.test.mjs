@@ -77,6 +77,17 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
+test("clips the joint recurrent and output gradient norm and records optimizer diagnostics",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:4407};
+  const clipped=NarrativeNeuralSequenceEngine.train(train,{...config,gradientClipNorm:1e-6}).exportArtifact();
+  assert.equal(clipped.training.gradientClipNorm,1e-6);
+  assert.equal(clipped.training.clippedGradientSteps,train.length*config.epochs);
+  assert.ok(clipped.training.maximumObservedGradientNorm>1e-6);
+  assert.ok(Number.isFinite(clipped.training.finalTrainingLoss));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,gradientClipNorm:0}),/gradientClipNorm/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,gradientClipNorm:Infinity}),/gradientClipNorm/u);
+});
+
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();

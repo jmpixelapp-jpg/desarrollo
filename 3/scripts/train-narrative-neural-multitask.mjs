@@ -150,7 +150,7 @@ const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const data105=await loadData105TrainingDocuments(docs);
 const data105Examples=data105.documents.flatMap(annotateArea2OriginalWriting);
-const data105TaskExamples=data105Examples.filter(example=>example.task==="memory"||example.task==="causal");
+const data105TaskExamples=data105Examples.filter(example=>example.task==="memory"||example.task==="causal").map(example=>({...example,freezeEncoder:true}));
 const projectExamples=[...splitDocs.flatMap(annotateArea2OriginalWriting),...data105TaskExamples];
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
@@ -448,7 +448,7 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,supplementalDocumentsRead:data105.documents.length,supplementalTraining:{...data105.report,trainingTasks:["memory","causal"],examplesAdded:data105TaskExamples.length,examplesByTask:{memory:data105TaskExamples.filter(example=>example.task==="memory").length,causal:data105TaskExamples.filter(example=>example.task==="causal").length}},originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,supplementalDocumentsRead:data105.documents.length,supplementalTraining:{...data105.report,trainingTasks:["memory","causal"],encoderFrozen:true,fineTuningEpochs:1,examplesAdded:data105TaskExamples.length,examplesByTask:{memory:data105TaskExamples.filter(example=>example.task==="memory").length,causal:data105TaskExamples.filter(example=>example.task==="causal").length}},originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
@@ -497,7 +497,7 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
-    "DATA-105 aporta 84 escritos originales asistidos por IA en 27 idiomas/84 tags solo a las cabezas memory/causal; se excluyen zh/ja/th por señales de grafemas sin resolver y no se usa como calibration/test/gold.",
+    "DATA-105 aporta 84 escritos originales asistidos por IA en 27 idiomas/84 tags solo al ajuste de cabezas memory/causal con encoder compartido congelado; se excluyen zh/ja/th por señales de grafemas sin resolver y no se usa como calibration/test/gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",

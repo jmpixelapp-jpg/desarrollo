@@ -397,7 +397,7 @@ const report={
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
-  memoryContinuityTraining:{examples:memoryContinuityExamples.length,groups:new Set(memoryContinuityExamples.map(example=>example.continuity.continuityId)).size,labels:memoryContinuityExamples.reduce((counts,example)=>{counts[example.label]=(counts[example.label]??0)+1;return counts;},{})},
+  memoryContinuityTraining:{examples:memoryContinuityExamples.length,groups:new Set(memoryContinuityExamples.map(example=>example.continuity.continuityId)).size,paragraphRange:"1-12",labelPolicy:"cumulative weak memory signal; once positive, remains positive",labels:memoryContinuityExamples.reduce((counts,example)=>{counts[example.label]=(counts[example.label]??0)+1;return counts;},{})},
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},

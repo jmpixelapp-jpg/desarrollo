@@ -813,6 +813,7 @@ export async function main(argv = process.argv.slice(2)) {
   }
   if (args.mode === "download-tatoeba-cc0") {
     const sourceUrl = DATASET_URLS["tatoeba-cc0"];
+    const acquiredAt = new Date().toISOString();
     const response = await fetch(sourceUrl, { redirect: "follow", headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0", "Accept": "text/tab-separated-values,text/plain;q=0.9,*/*;q=0.1" }, signal: AbortSignal.timeout(180_000) });
     if (!response.ok) throw new Error("Tatoeba export devolvió HTTP " + response.status + ".");
     const declaredBytes = Number(response.headers.get("content-length"));
@@ -849,6 +850,7 @@ export async function main(argv = process.argv.slice(2)) {
       ...result.report,
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
+      acquiredAt,
       sourceBytes: bytes.byteLength,
       sourceSha256: sha256(text),
       rawExportPath: rawPath,

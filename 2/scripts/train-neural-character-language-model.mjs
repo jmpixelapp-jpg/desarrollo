@@ -9,6 +9,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
+import { validateTatoebaTrainingReceipt, validateTatoebaPreparedRecords } from "./tatoeba-training-receipt.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -89,32 +90,19 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
   const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
-  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== "2026-12-08" || receipt.licenses?.["cc0-1.0"] !== 86954 ||
-      receipt.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
-      receipt.acceptedDocuments !== 86954 || receipt.sourceTextIncludedInReport !== false) {
-    throw new Error("El recibo Tatoeba no coincide con la exportación CC0 aprobada y fijada del 2026-12-08.");
-  }
+  const tatoebaReceipt = validateTatoebaTrainingReceipt(receipt);
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
-  if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
-  const seenTatoeba = new Set();
+  validateTatoebaPreparedRecords(rows, tatoebaReceipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
   for (const item of rows) {
-    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== "2026-12-08" ||
-        item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
-        item.languageTagWasExplicit !== false || !/^https:\/\//u.test(item.sourceUrl) ||
-        typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
-        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
-      throw new Error("Registro Tatoeba no cumple CC0, integridad, procedencia o mapeo base exacto.");
-    }
-    if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
-    seenTatoeba.add(item.documentId);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
     });
   }
   tatoebaMetadata = {
-    datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
-    sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
+    datasetVersion: tatoebaReceipt.datasetVersion, acquiredAt: tatoebaReceipt.acquiredAt,
+    license: "CC0-1.0", sourceSha256: tatoebaReceipt.sourceSha256,
+    acceptedDocuments: rows.length, sourceBytes: tatoebaReceipt.sourceBytes,
     languageCount: new Set(rows.map(item => item.baseLanguage)).size
   };
 }
@@ -149,6 +137,15 @@ const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocu
   // This improves script/variant representation without letting large languages dominate.
   maxPerLanguage: 160
 });
+const expectedTrainingSourceIds = [...new Set(trainingDocuments.map(item => item.sourceId))].sort();
+function assertAllSourcesSelected(documents, label) {
+  const selected = new Set(documents.map(item => item.sourceId));
+  const missing = expectedTrainingSourceIds.filter(sourceId => !selected.has(sourceId));
+  if (missing.length) {
+    throw new Error(label + " omitió fuentes autorizadas que sí aportaron documentos train: " + missing.join(", "));
+  }
+}
+assertAllSourcesSelected(tokenizerTrainingDocuments, "El entrenamiento del tokenizador");
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   maxVocabulary: 2048, maxMergeOperations: 256, minPairFrequency: 2
 });
@@ -184,6 +181,7 @@ const subwordTrainingDocumentCapPerLanguage = 160;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
+assertAllSourcesSelected(subwordTrainingDocuments, "El entrenamiento neuronal subléxico");
 const subwordTrainingLanguages = new Set(subwordTrainingDocuments.map(item => item.language));
 const subwordTrainingVariants = new Set(subwordTrainingDocuments.map(item => item.variant));
 if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97) {
@@ -235,12 +233,17 @@ if (Object.keys(subwordCalibrationByLanguage).length !== 30 ||
 }
 function subwordMacro(groups) {
   const values = Object.values(groups);
+  const byteMetrics = values.filter(item => Number.isFinite(item.bitsPerByte));
   return {
     groups: values.length,
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
+    meanTargetUtf8Bytes: values.reduce((sum, item) => sum + (item.targetUtf8Bytes ?? 0), 0) / Math.max(1, values.length),
+    meanBitsPerByte: byteMetrics.length
+      ? byteMetrics.reduce((sum, item) => sum + item.bitsPerByte, 0) / byteMetrics.length
+      : null
   };
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
@@ -248,6 +251,17 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
   learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
   perLocaleSampleLimit: 64, seed: 30121026
 });
+function assertModelConsumedEverySource(model, label) {
+  const missing = expectedTrainingSourceIds.filter(sourceId =>
+    !Number.isSafeInteger(model.training.samplesBySource?.[sourceId]) ||
+    model.training.samplesBySource[sourceId] <= 0
+  );
+  if (missing.length) {
+    throw new Error(label + " no optimizó muestras de todas las fuentes autorizadas: " + missing.join(", "));
+  }
+}
+assertModelConsumedEverySource(subwordModel, "BPE-MLP");
+assertModelConsumedEverySource(transformerModel, "Transformer BPE");
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 8 }

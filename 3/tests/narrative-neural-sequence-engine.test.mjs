@@ -179,7 +179,7 @@ test("adds language and variant conditioning only once across recurrent chapters
   const second="Al día siguiente recordó la promesa y volvió al pueblo.";
   const sequential=model.advanceMemory(second,"es","es-ES",model.advanceMemory(first,"es","es-ES"));
   const combined=model.advanceMemory(first+" "+second,"es","es-ES");
-  sequential.hiddenState.forEach((value,index)=>assert.ok(Math.abs(value-combined.hiddenState[index]!)<1e-12));
+  sequential.hiddenState.forEach((value,index)=>assert.ok(Math.abs(value-combined.hiddenState[index])<1e-12));
   assert.equal(sequential.chaptersSeen,2);
 });
 

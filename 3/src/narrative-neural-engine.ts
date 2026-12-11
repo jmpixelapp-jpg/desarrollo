@@ -49,6 +49,8 @@ export interface NarrativeNeuralExample {
   readonly variant: string;
   /** Ordered chapter/span identity for cross-document recurrent training. */
   readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
+  /** Training-only: update the task head without changing the shared encoder. */
+  readonly freezeEncoder?: boolean;
   readonly provenance: NarrativeNeuralProvenance;
 }
 

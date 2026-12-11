@@ -301,6 +301,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      sourceSampleWeights: sampleSelection.sourceSampleWeights,
       epochs: config.epochs,
       lossByEpoch: []
     }
@@ -579,6 +580,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     learningRate: options.learningRate ?? 0.015, maxSamples: options.maxSamples ?? 3000,
     perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 3000,
+    sourceSampleWeights: normalizeSourceSampleWeights(options.sourceSampleWeights),
     seed: options.seed ?? 30121027
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");

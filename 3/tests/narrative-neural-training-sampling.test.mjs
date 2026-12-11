@@ -32,7 +32,7 @@ test("retains every positive and caps combined weak negatives at 3:1 per task",(
   assert.equal(result.report.totalNegativesDropped,31);
   assert.equal(result.report.byTask.memory.negativeToPositiveRatioAfter,3);
   assert.equal(result.report.scope,"train-only");
-  assert.equal(result.report.method,"deterministic-task-locale-hard-negative-round-robin-3-to-1-v2");
+  assert.equal(result.report.method,"deterministic-task-locale-cross-task-hard-negative-round-robin-3-to-1-v3");
 });
 
 test("round-robins negatives over locale pairs and works before taking second rows",()=>{

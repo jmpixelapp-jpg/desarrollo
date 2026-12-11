@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NarrativeNeuralSequenceTaskRouter, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -331,6 +331,38 @@ test("fine-tunes external task heads without changing the project-trained shared
     /requiere ejemplos externos train-only/u);
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([...train,external],{...config,externalHeadOnlyEpochs:11}),
     /entero entre 0 y 10/u);
+});
+
+test("routes only the selected task to its specialist and keeps separate recurrent states",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2};
+  const base=NarrativeNeuralSequenceEngine.train(train,{...config,seed:5511});
+  const specialist=NarrativeNeuralSequenceEngine.train(train,{...config,seed:9911});
+  const baseMetrics=base.evaluate(holdout);
+  const specialistMetrics=specialist.evaluate(holdout);
+  const router=new NarrativeNeuralSequenceTaskRouter(base,{causal:specialist});
+  const routedMetrics=router.evaluate(holdout);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    assert.deepEqual(routedMetrics.byTask[task],
+      task==="causal"?specialistMetrics.byTask[task]:baseMetrics.byTask[task]);
+  }
+  const text1="La viajera llegó al puerto y encontró la carta.";
+  const text2="Al día siguiente respondió porque había entendido la advertencia.";
+  const basePredictions=base.predictAllForDocument(text1,"es","es-ES");
+  const specialistCausal=specialist.predictForDocument("causal",text1,"es","es-ES");
+  const routed=router.predictAllForDocument(text1,"es","es-ES");
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    assert.deepEqual(routed.predictions[task],
+      task==="causal"?specialistCausal:basePredictions.predictions[task]);
+  }
+  assert.ok(routed.memoryState?.base);
+  assert.ok(routed.memoryState?.taskExperts.causal);
+  const continued=router.predictAllForDocument(text2,"es","es-ES",0.55,routed.memoryState);
+  assert.equal(continued.memoryState?.base?.chaptersSeen,2);
+  assert.equal(continued.memoryState?.taskExperts.causal?.chaptersSeen,2);
+  const restored=NarrativeNeuralSequenceTaskRouter.fromArtifact(router.exportArtifact());
+  assert.deepEqual(restored.predictAllForDocument(text1,"es","es-ES").predictions,routed.predictions);
+  assert.throws(()=>router.predictAllForDocument(text2,"es","es-ES",0.55,
+    {...routed.memoryState,routerVersion:"stale"}),/task-router/u);
 });
 
 test("rejects work-level leakage across train and test",()=>{

@@ -110,3 +110,29 @@ test("IndicCorpV2 rejects unsupported tags, bad hashes and non-5000-line snapsho
   }), /expected 5000 non-empty source lines/u);
   assert.deepEqual(Object.keys(INDICCORP_V2_LANGUAGES).sort(), ["bn", "hi", "ta", "ur"]);
 });
+
+
+test("IndicCorpV2 can admit the full 4096-document per-language training cap deterministically", () => {
+  for (const language of ["bn", "hi", "ta", "ur"]) {
+    const content = corpusFor(language);
+    const hashes = hashesFor(content);
+    const first = prepareIndicCorpV2LanguageRecords(content, {
+      language, ...hashes, maxDocumentsPerLanguage: 4096
+    });
+    const second = prepareIndicCorpV2LanguageRecords(content, {
+      language, ...hashes, maxDocumentsPerLanguage: 4096
+    });
+    assert.equal(first.documents.length, 4096, language);
+    assert.deepEqual(
+      first.documents.map(item => item.sourceRecordId),
+      second.documents.map(item => item.sourceRecordId),
+      language + " deterministic 4096-document sample"
+    );
+    assert.ok(first.documents.every(item =>
+      item.license === "cc0-1.0" &&
+      item.datasetVersion === INDICCORP_V2_COMMIT &&
+      item.variant === language &&
+      item.split === "train"
+    ), language + " remains pinned CC0 train-only");
+  }
+});

@@ -1,0 +1,51 @@
+name: DATA-30 — MOT v1.11 public corpus audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2/data/external-training-sources/registry.json"
+      - "2/scripts/audit-mot-v1-11-public-corpus.mjs"
+      - "2/tests/audit-mot-v1-11-public-corpus.test.mjs"
+      - ".github/workflows/area2-mot-v1-11-source-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-mot-v1-11-audit
+  cancel-in-progress: false
+
+jobs:
+  audit-public-text-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Test archive safety, release policy and UTF-8 article parsing
+        run: node --test 2/tests/audit-mot-v1-11-public-corpus.test.mjs
+
+      - name: Download exact MOT v1.11 text assets and audit privately
+        env:
+          DATA30_MOT_PRIVATE_ROOT: ${{ runner.temp }}/data30-mot-private
+          DATA30_MOT_AUDIT_REPORT: ${{ runner.temp }}/data30-mot-v111-audit-report.json
+        run: node 2/scripts/audit-mot-v1-11-public-corpus.mjs
+
+      - name: Publish aggregate-only asset and article receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-mot-v1-11-aggregate-audit
+          path: ${{ runner.temp }}/data30-mot-v111-audit-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Delete private source archives and extracted article text
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/data30-mot-private"

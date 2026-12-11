@@ -9,8 +9,8 @@ function pair(id, task, label, split, workId) {
   const purpose = split === "train" ? "training" : "evaluation";
   return {
     id, task,
-    sourceEventText: "La lluvia comenzó sobre el camino.",
-    targetEventText: "El camino se mojó por la lluvia.",
+    sourceEventText: label === "no-relation" ? "Mara compró una lámpara." : "La lluvia comenzó sobre el camino.",
+    targetEventText: label === "no-relation" ? "El barco cruzó el océano." : "El camino se mojó por la lluvia.",
     relationLabel: label, language: "es", variant: "es",
     provenance: {
       origin: "project-original", sourceId: "project-authored-gold-fixture",
@@ -28,6 +28,9 @@ function trainingRows() {
     rows.push(pair("train-after-" + index, "temporal", "after", "train", "train-after-" + index));
     rows.push(pair("train-support-" + index, "coherence", "supports", "train", "train-support-" + index));
     rows.push(pair("train-contradict-" + index, "coherence", "contradicts", "train", "train-contradict-" + index));
+    rows.push(pair("train-none-causal-" + index, "causal", "no-relation", "train", "train-none-causal-" + index));
+    rows.push(pair("train-none-temporal-" + index, "temporal", "no-relation", "train", "train-none-temporal-" + index));
+    rows.push(pair("train-none-coherence-" + index, "coherence", "no-relation", "train", "train-none-coherence-" + index));
   }
   return rows;
 }
@@ -48,15 +51,20 @@ test("evaluates relation predictions against two independent human annotations",
     documentId: "gold-document-1",
     pair: pair("gold-causal-1", "causal", "cause-before", "test", "gold-work-1"),
     annotations: annotations("cause-before", "cause-before")
+  },{
+    documentId: "gold-document-2",
+    pair: pair("gold-none-1", "causal", "no-relation", "test", "gold-work-2"),
+    annotations: annotations("no-relation", "no-relation")
   }];
   const report = evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, records);
   assert.equal(report.goldEvaluation, true);
   assert.equal(report.productionEligible, false);
-  assert.equal(report.submittedRecords, 1);
-  assert.equal(report.acceptedRecords, 1);
-  assert.equal(report.engineMetrics.causal.examples, 1);
+  assert.equal(report.submittedRecords, 2);
+  assert.equal(report.acceptedRecords, 2);
+  assert.equal(report.engineMetrics.causal.examples, 2);
+  assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 1);
   assert.equal(report.agreementByTask.causal.observedAgreement, 1);
-  assert.equal(report.agreementByTaskLanguageVariant["causal/es/es"].examples, 1);
+  assert.equal(report.agreementByTaskLanguageVariant["causal/es/es"].examples, 2);
 });
 test("excludes unresolved disagreements and requires a third-person adjudication", () => {
   const model = engine();
@@ -79,15 +87,21 @@ test("excludes unresolved disagreements and requires a third-person adjudication
       documentId: "gold-unresolved",
       pair: pair("gold-unresolved", "causal", "cause-before", "test", "gold-work-unresolved"),
       annotations: annotations("cause-before", "prevent")
+    },
+    {
+      documentId: "gold-none",
+      pair: pair("gold-none", "causal", "no-relation", "test", "gold-work-none"),
+      annotations: annotations("no-relation", "no-relation")
     }
   ];
   const report = evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, records);
-  assert.equal(report.acceptedRecords, 2);
+  assert.equal(report.acceptedRecords, 3);
   assert.equal(report.adjudicatedDisagreements, 1);
   assert.equal(report.unresolvedDisagreements, 1);
   assert.equal(report.excludedRecords, 1);
-  assert.equal(report.engineMetrics.causal.examples, 2);
-  assert.equal(report.agreementByTask.causal.examples, 3);
+  assert.equal(report.engineMetrics.causal.examples, 3);
+  assert.equal(report.agreementByTask.causal.examples, 4);
+  assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 1);
 });
 test("rejects non-original, synthetic, duplicate and training-leaked gold records", () => {
   const model = engine();
@@ -125,4 +139,15 @@ test("does not combine distinct work identities under one gold document id", () 
   };
   assert.throws(() => evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, [first, second]),
     /no puede combinar obras/u);
+});
+
+test("rejects a gold set without explicit no-relation negatives",()=>{
+  const model=engine();
+  const record={
+    documentId:"positive-only",
+    pair:pair("positive-only","causal","cause-before","test","positive-only-work"),
+    annotations:annotations("cause-before","cause-before")
+  };
+  assert.throws(()=>evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model,[record]),
+    /pares positivos y no-relation/u);
 });

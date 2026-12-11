@@ -39,7 +39,16 @@ Este cambio mejora el aprovechamiento del presupuesto de entrenamiento y la efic
 
 ## Validación pendiente
 
-- [ ] Prueba unitaria de reasignación de cuotas.
-- [ ] Smoke de entrenamiento DATA-77 en GitHub Actions.
-- [ ] Suite de integración de carpeta 2.
-- [ ] Revisar métricas macro y mínimos por idioma/variante; no promover automáticamente BPE ni Transformer.
+- [x] Prueba unitaria de reasignación de cuotas: incluida en `tests/neural-subword-language-model.test.mjs` y ejecutada por la suite de carpeta 2.
+- [x] Build/type-check de carpeta 2 en GitHub Actions.
+- [x] Suite de pruebas de carpeta 2 en la ejecución Área 2–3.
+- [ ] Smoke de entrenamiento DATA-77 que ejercite el candidato BPE actualizado (no se ha confirmado en esta PR).
+- [ ] Revisar nuevas métricas macro y mínimos por idioma/variante; no promover automáticamente BPE ni Transformer.
+
+## Resultado de validación CI — 2026-12-11
+
+- Pull request: [#690](https://github.com/jmpixelapp-jpg/desarrollo/pull/690).
+- [Área 2–3 narrative integration, run 48731357343](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731357343): build de carpeta 2 y carpeta 3 completados con `success`; auditoría de unión del corpus externo, preparación/auditoría de intake, calidad del corpus original, solapamiento externo y suite de pruebas de carpeta 2 completadas con `success`. La auditoría de QA original 30/97 también terminó correctamente. En la última consulta, la suite de carpeta 3 estaba en ejecución.
+- [Cross-area contract integration, run 48731357249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731357249): builds independientes de carpetas 1, 2 y 3, verificación de recursos originales e interpretación de borradores completados con `success`; en la última consulta estaba ejecutando la suite de carpeta 1.
+- No se registra todavía conclusión global de ambos workflows ni una nueva comparación de entrenamiento/evaluación BPE. El smoke de entrenamiento DATA-77 no se cuenta como ejecutado por esta PR.
+- La PR permanece abierta y sin fusionar. No se ha modificado `main` ni ninguna ruta fuera de `2/`.

@@ -4,6 +4,9 @@ export interface NarrativeNeuralHardExampleLoss {
   readonly task: NarrativeNeuralTask;
   readonly label: string;
   readonly loss: number;
+  /** Exact locale tags; omitted only by legacy callers and isolated unit fixtures. */
+  readonly language?: string;
+  readonly variant?: string;
 }
 
 export interface NarrativeNeuralHardExampleOptions {
@@ -47,8 +50,26 @@ export function calculateNarrativeNeuralHardExampleWeights(
   for (const indexes of groups.values()) {
     const meanLoss = indexes.reduce((sum, index) => sum + rows[index]!.loss, 0) / indexes.length;
     const scale = Math.max(meanLoss, 1e-8);
-    const raw = indexes.map(index => Math.max(minWeight, Math.min(maxWeight,
-      Math.sqrt((rows[index]!.loss + 1e-8) / scale))));
+    const localeCounts = new Map<string, number>();
+    for (const index of indexes) {
+      const row = rows[index]!;
+      invariant((row.language === undefined) === (row.variant === undefined) &&
+        (row.language === undefined || (row.language.length > 0 && row.variant!.length > 0)),
+        "El balanceo por locale requiere idioma y variante exactos.");
+      if (row.language !== undefined) {
+        const locale = row.language + "/" + row.variant;
+        localeCounts.set(locale, (localeCounts.get(locale) ?? 0) + 1);
+      }
+    }
+    const meanLocaleCount = indexes.length / Math.max(1, localeCounts.size);
+    const raw = indexes.map(index => {
+      const row = rows[index]!;
+      const difficulty = Math.sqrt((row.loss + 1e-8) / scale);
+      const locale = row.language === undefined ? undefined : row.language + "/" + row.variant;
+      const localeCount = locale === undefined ? meanLocaleCount : localeCounts.get(locale)!;
+      const localeBalance = locale === undefined ? 1 : Math.sqrt(meanLocaleCount / localeCount);
+      return Math.max(minWeight, Math.min(maxWeight, difficulty * localeBalance));
+    });
     const meanWeight = raw.reduce((sum, value) => sum + value, 0) / raw.length;
     for (let offset = 0; offset < indexes.length; offset += 1) {
       weights[indexes[offset]!] = Math.max(minWeight, Math.min(maxWeight, raw[offset]! / meanWeight));

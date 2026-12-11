@@ -147,8 +147,8 @@ test("Tatoeba training rejects duplicate identifiers and duplicate text within a
     sourceUrl: "https://tatoeba.org/en/sentences/show/1002"
   });
   duplicateText.rawBytes = Buffer.from(
-    "1001\teng\tA fresh CC0 sentence.\t2026-12-11\\n" +
-    "1002\teng\tA fresh CC0 sentence.\t2026-12-11\\n", "utf8"
+    "1001\teng\tA fresh CC0 sentence.\t2026-12-11\n" +
+    "1002\teng\tA fresh CC0 sentence.\t2026-12-11\n", "utf8"
   );
   duplicateText.receipt.sourceBytes = duplicateText.rawBytes.byteLength;
   duplicateText.receipt.sourceSha256 = sha256(duplicateText.rawBytes);

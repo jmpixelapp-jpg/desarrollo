@@ -303,6 +303,12 @@ test("allocates the global character-LM sample budget equally by base language b
     contextLength: 4, seed: 301211
   });
   assert.deepEqual(model.training.samplesByLanguage, { en: 100, es: 100 });
+  assert.equal(model.training.documentsByLanguage.en, 50);
+  assert.equal(model.training.documentsByLanguage.es, 50);
+  assert.equal(model.training.documentsByLocale["en/en-US"], 50);
+  for (const variant of spanishVariants) {
+    assert.equal(model.training.documentsByLocale["es/" + variant], 10);
+  }
   assert.equal(model.training.minimumPerLanguageSampleQuota, 50);
   assert.equal(model.training.languageSampleAllocationPolicy,
     "sqrt-capacity-with-half-language-share-minimum-v2");

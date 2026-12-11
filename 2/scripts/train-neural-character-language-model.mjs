@@ -240,7 +240,11 @@ function subwordMacro(groups) {
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
+    meanTargetUtf8Bytes: values.reduce((sum, item) => sum + (item.targetUtf8Bytes ?? 0), 0) / Math.max(1, values.length),
+    meanBitsPerByte: values.length
+      ? values.reduce((sum, item) => sum + (item.bitsPerByte ?? 0), 0) / values.filter(item => item.bitsPerByte !== null).length
+      : null
   };
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {

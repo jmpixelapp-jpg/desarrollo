@@ -299,6 +299,36 @@ test("routes external English specialist and project multilingual model by exact
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-MX"),undefined);
 });
 
+test("fine-tunes external task heads without changing the project-trained shared encoder or unrelated heads",()=>{
+  const external={
+    ...example("external-causal-head-only","causal","class-a"),
+    language:"en",variant:"en",
+    provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"external-causal-work",
+      release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
+      rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",
+      purpose:"training",split:"train"},
+    continuity:{continuityId:"external-causal-work",sequenceIndex:0},
+    rightsManifest:externalRightsFixture(),
+    annotationProvenance:externalAnnotationFixture()
+  };
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:8842};
+  const baseline=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();
+  const candidate=NarrativeNeuralSequenceEngine.train(
+    [...train,external],{...config,externalHeadOnlyEpochs:1}
+  ).exportArtifact();
+  assert.deepEqual(candidate.inputWeights,baseline.inputWeights);
+  assert.deepEqual(candidate.recurrentWeights,baseline.recurrentWeights);
+  assert.deepEqual(candidate.recurrentBias,baseline.recurrentBias);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    if(task==="causal")assert.notDeepEqual(candidate.heads[task],baseline.heads[task]);
+    else assert.deepEqual(candidate.heads[task],baseline.heads[task]);
+  }
+  assert.equal(candidate.training.externalHeadOnlyEpochs,1);
+  assert.equal(candidate.training.externalHeadOnlyExamples,1);
+  assert.equal(candidate.training.sharedEncoderTrainingExamples,train.length);
+  assert.equal(candidate.training.lossWeightingSourceExamples,train.length);
+});
+
 test("rejects work-level leakage across train and test",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:46});
   const leaked=example("leaked","event","class-a","test",train[0].provenance.workId);

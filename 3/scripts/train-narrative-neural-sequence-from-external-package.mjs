@@ -167,7 +167,18 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertNarrativeSequences(calibration, "calibration");
   assertNarrativeSequences(holdout, "test");
 
-  const model = NarrativeNeuralSequenceEngine.train(training, config);
+  const trainedModel = NarrativeNeuralSequenceEngine.train(training, config);
+  const preThresholdCalibrationMetrics = trainedModel.evaluate(calibration, "calibration");
+  // Thresholds are meaningful only for the project's explicit signal-present /
+  // signal-absent label contract. Generic binary labels must not silently be
+  // reinterpreted as positive/negative decisions.
+  const supportsSignalThresholdCalibration = NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task => {
+    const labels = trainedModel.exportArtifact().heads[task]?.labels ?? [];
+    return labels.length === 2 && labels.includes("signal-present") && labels.includes("signal-absent");
+  });
+  const model = supportsSignalThresholdCalibration
+    ? trainedModel.calibrateDecisionThresholds(calibration)
+    : trainedModel;
   const calibrationMetrics = model.evaluate(calibration, "calibration");
   const evaluation = model.evaluate(holdout, "test");
   const sourceSummaries = new Map();
@@ -233,6 +244,17 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
     sources,
     training: model.exportArtifact().training,
     calibration: calibrationMetrics,
+    preThresholdCalibration: preThresholdCalibrationMetrics,
+    decisionThresholdCalibration: {
+      applied: supportsSignalThresholdCalibration,
+      split: "calibration-only",
+      objective: "macro-F1 + balanced accuracy + positive-class F2",
+      thresholds: model.exportArtifact().decisionThresholds ?? null,
+      metricsAreInSample: true,
+      limitation: supportsSignalThresholdCalibration
+        ? "El umbral se ajustó con calibración weak/source-annotation; no equivale a gold humano."
+        : "No aplicado: las etiquetas no cumplen el contrato signal-present/signal-absent."
+    },
     evaluation,
     labelQuality: "external-weak-or-source-annotation-not-project-gold",
     productionEligible: false,

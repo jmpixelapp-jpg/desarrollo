@@ -982,6 +982,16 @@ const candidateConfigs = [
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
   },
+  {
+    // Controlled alternative to exact-tag ceilings: keep the 48k total budget,
+    // allocate 1.6k updates to each base language, then distribute by its tags.
+    candidateId: "equal-base-language-sample-budget-v0.8",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 1600,
+    samplingStrategy: "round-robin-by-base-language-exact-locale-and-source-v3",
+    seed: 30120826
+  },
 ];
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
   candidateConfigs.push({
@@ -996,6 +1006,14 @@ const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3") {
+    const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
+    if (Object.keys(candidateModel.training.samplesByLanguage ?? {}).length !== 30 ||
+        new Set(languageCounts).size !== 1 ||
+        languageCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples) {
+      throw new Error("El candidato equilibrado debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
+    }
+  }
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
   if (Object.keys(calibrationByLanguage).length !== 30 || Object.keys(calibrationByVariant).length !== 97 ||
@@ -1373,7 +1391,9 @@ const report = {
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
+  trainingSamplesByLanguage: model.training.samplesByLanguage,
   trainingSamplesByLocale: model.training.samplesByLocale,
+  trainingSamplingDiagnostics: model.training.samplingDiagnostics,
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,
   samplingStrategy: model.training.samplingStrategy,

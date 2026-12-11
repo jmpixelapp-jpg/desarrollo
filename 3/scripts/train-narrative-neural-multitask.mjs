@@ -1,7 +1,7 @@
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NarrativeNeuralSequenceTaskRouter, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
@@ -82,6 +82,7 @@ const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
 const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
+const projectTrainingForModel=trainingForModel.filter(example=>example.provenance.origin!=="external-corpus");
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
   throw new Error("El total de ejemplos fuente + ventanas de evidencia no coincide con el paquete de entrenamiento.");
@@ -147,24 +148,16 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on a small, calibration-selected sweep.
-// Each candidate gets two complete passes; the lower exponents test whether the
-// previous positive-class overprediction came from overly aggressive weighting.
-// Only calibration selects the candidate; the held-out test is never consulted.
-// External examples increase training support, but one global weighting
-// exponent trades recall between common and rare narrative heads. Keep the
-// 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
-// Calibration alone chooses between the two equal-compute candidates.
-const candidateEpochs=[2,2];
+// Train one project-original baseline and one full-BPTT specialist. Route only
+// the causal task to the specialist so negative transfer cannot degrade the
+// other seven task outputs. The prior calibration-selected profile was 0.5.
+const candidateEpochs=[2];
 const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}}
+  {name:"uniform-mild-0.5",classLossWeightExponent:0.5}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
-  trainingExamples:trainingForModel.length,
+  trainingExamples:trainingForModel.length+projectTrainingForModel.length,
   tokenSize:24,
   hiddenSize:16,
   candidateEpochs,
@@ -175,7 +168,6 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 const configs=candidateClassLossProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
-  ...(externalHeadOnlyEpochs>0?{externalHeadOnlyEpochs}:{}),
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));

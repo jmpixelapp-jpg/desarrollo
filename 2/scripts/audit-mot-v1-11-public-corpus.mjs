@@ -340,6 +340,7 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
     attribution: source.attribution,
     sourceUrl: data.url,
     sourceArchiveSha256: spec.sha256,
+    sourceAsset: spec.asset,
     sourceRecordId: sha256(SOURCE_ID + "|" + data.url),
     title: typeof data.title === "string" ? data.title.slice(0, 500) : "",
     authors,

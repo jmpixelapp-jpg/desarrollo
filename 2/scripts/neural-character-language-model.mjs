@@ -162,10 +162,45 @@ function makeLegacyLocaleSamples(documents, vocabulary, limit, perDocumentLimit,
 }
 
 
+function allocateCapacityWeightedQuotas(capacities, requestedTotal, minimumShare = 0.5) {
+  if (!Array.isArray(capacities) || !capacities.length) return [];
+  const totalCapacity = capacities.reduce((sum, value) => sum + value, 0);
+  const target = Math.min(requestedTotal, totalCapacity);
+  const minimum = Math.floor(target * minimumShare / capacities.length);
+  const allocated = capacities.map(value => Math.min(value, minimum));
+  let remaining = target - allocated.reduce((sum, value) => sum + value, 0);
+
+  while (remaining > 0) {
+    const active = capacities.map((capacity, index) => ({ capacity, index, left: capacity - allocated[index] }))
+      .filter(item => item.left > 0);
+    if (!active.length) break;
+    const totalWeight = active.reduce((sum, item) => sum + Math.sqrt(item.capacity), 0);
+    const proposals = active.map(item => {
+      const exact = remaining * Math.sqrt(item.capacity) / Math.max(1, totalWeight);
+      return { ...item, exact, whole: Math.min(item.left, Math.floor(exact)), fraction: exact - Math.floor(exact) };
+    });
+    const wholeAllocated = proposals.reduce((sum, item) => sum + item.whole, 0);
+    if (wholeAllocated > 0) {
+      for (const item of proposals) allocated[item.index] += item.whole;
+      remaining -= wholeAllocated;
+      continue;
+    }
+    proposals.sort((a, b) => b.fraction - a.fraction ||
+      Math.sqrt(b.capacity) - Math.sqrt(a.capacity) || a.index - b.index);
+    for (const item of proposals) {
+      if (remaining <= 0) break;
+      if (allocated[item.index] >= capacities[item.index]) continue;
+      allocated[item.index] += 1;
+      remaining -= 1;
+    }
+  }
+  return allocated;
+}
+
 function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit) {
   const ids = new Map(vocabulary.map((character, index) => [character, index]));
-  // Four explicit levels prevent languages with more declared variants, or
-  // sources with more/longer documents, from receiving a larger global share.
+  // Preserve a minimum share for every base language and exact locale, then
+  // distribute the remaining fixed budget by square-root sample capacity.
   const byLanguage = new Map();
   let documentSequence = 0;
   for (const document of documents) {
@@ -173,15 +208,14 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     if (chars.length < 1) continue;
     const language = document.language;
     const locale = language + "/" + document.variant;
-    let locales = byLanguage.get(language);
-    if (!locales) { locales = new Map(); byLanguage.set(language, locales); }
-    let sources = locales.get(locale);
-    if (!sources) { sources = new Map(); locales.set(locale, sources); }
+    if (!byLanguage.has(language)) byLanguage.set(language, new Map());
+    const locales = byLanguage.get(language);
+    if (!locales.has(locale)) locales.set(locale, new Map());
+    const sources = locales.get(locale);
     const sourceId = document.sourceId ?? "unspecified";
-    let documentsForSource = sources.get(sourceId);
-    if (!documentsForSource) { documentsForSource = []; sources.set(sourceId, documentsForSource); }
+    if (!sources.has(sourceId)) sources.set(sourceId, []);
     const documentSamples = [];
-    documentsForSource.push(documentSamples);
+    sources.get(sourceId).push(documentSamples);
     const documentId = document.documentId ?? document.id ?? "document-" + documentSequence;
     documentSequence += 1;
     const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0
@@ -202,29 +236,36 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
   }
 
-  const languageQueues = new Map();
-  const languages = [...byLanguage.keys()].sort();
-  const perLanguageQuota = Math.floor(limit / Math.max(1, languages.length));
-  const perLanguageRemainder = limit % Math.max(1, languages.length);
-  for (const [languageIndex, language] of languages.entries()) {
+  const languageNames = [...byLanguage.keys()].sort();
+  const localeQueuesByLanguage = new Map();
+  const languageCapacities = [];
+  for (const language of languageNames) {
     const locales = byLanguage.get(language);
-    const localeNames = [...locales.keys()].sort();
     const localeQueues = [];
-    for (const locale of localeNames) {
+    for (const locale of [...locales.keys()].sort()) {
       const sources = locales.get(locale);
-      const sourceNames = [...sources.keys()].sort();
-      const sourceQueues = sourceNames.map(source =>
+      const sourceQueues = [...sources.keys()].sort().map(source =>
         interleaveSampleQueues(sources.get(source))
       );
-      // A source cannot monopolize a locale; each source contributes in turn.
       localeQueues.push(interleaveSampleQueues(sourceQueues).slice(0, perLocaleSampleLimit));
     }
-    // Give the remainder to the first languages in deterministic lexical order.
-    // Thus all base languages receive either floor(N/L) or ceil(N/L) samples.
-    const quota = perLanguageQuota + (languageIndex < perLanguageRemainder ? 1 : 0);
-    languageQueues.set(language, interleaveSampleQueues(localeQueues).slice(0, quota));
+    localeQueuesByLanguage.set(language, localeQueues);
+    languageCapacities.push(localeQueues.reduce((sum, queue) => sum + queue.length, 0));
   }
-  return interleaveSampleQueues(languages.map(language => languageQueues.get(language)), limit);
+
+  const languageQuotas = allocateCapacityWeightedQuotas(languageCapacities, limit, 0.5);
+  const languageQueues = new Map();
+  for (let languageIndex = 0; languageIndex < languageNames.length; languageIndex += 1) {
+    const language = languageNames[languageIndex];
+    const localeQueues = localeQueuesByLanguage.get(language);
+    const quota = languageQuotas[languageIndex];
+    const localeQuotas = allocateCapacityWeightedQuotas(
+      localeQueues.map(queue => queue.length), quota, 0.5
+    );
+    const selectedLocaleQueues = localeQueues.map((queue, index) => queue.slice(0, localeQuotas[index]));
+    languageQueues.set(language, interleaveSampleQueues(selectedLocaleQueues, quota));
+  }
+  return interleaveSampleQueues(languageNames.map(language => languageQueues.get(language)), limit);
 }
 
 /** Public shared vocabulary builder used by both the reference LM and the tiny Transformer. */
@@ -356,7 +397,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? options.maxSamples ?? 12000,
     seed: options.seed ?? 30120826,
     contextLength: options.contextLength ?? 8,
-    samplingStrategy: options.samplingStrategy ?? "hierarchical-language-v3",
+    samplingStrategy: options.samplingStrategy ?? "tempered-language-v2",
     legacyLocaleQuotaBudget: options.legacyLocaleQuotaBudget ?? options.maxSamples ?? 12000
   };
   assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 4096, "maxVocabulary fuera de rango.");
@@ -367,7 +408,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   assert(Number.isSafeInteger(config.maxSamples) && config.maxSamples >= 100 && config.maxSamples <= 100000, "maxSamples fuera de rango.");
   assert(Number.isSafeInteger(config.perLocaleSampleLimit) && config.perLocaleSampleLimit >= 1 && config.perLocaleSampleLimit <= 100000, "perLocaleSampleLimit fuera de rango.");
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
-  assert(["hierarchical-language-v3", "legacy-locale-v2"].includes(config.samplingStrategy),
+  assert(["tempered-language-v2", "legacy-locale-v2"].includes(config.samplingStrategy),
     "samplingStrategy desconocida.");
   assert(Number.isSafeInteger(config.legacyLocaleQuotaBudget) && config.legacyLocaleQuotaBudget >= 100 &&
     config.legacyLocaleQuotaBudget <= 100000, "legacyLocaleQuotaBudget fuera de rango.");
@@ -408,12 +449,14 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
-  model.training.perLanguageSampleQuota = config.samplingStrategy === "legacy-locale-v2"
-    ? null
-    : Math.floor(config.maxSamples / Math.max(1, model.training.languages.length));
-  model.training.perLanguageSampleRemainder = config.samplingStrategy === "legacy-locale-v2"
-    ? null
-    : config.maxSamples % Math.max(1, model.training.languages.length);
+  model.training.perLanguageSampleQuota = null;
+  model.training.perLanguageSampleRemainder = null;
+  model.training.minimumPerLanguageSampleQuota = config.samplingStrategy === "legacy-locale-v2"
+    ? null : Math.floor(config.maxSamples * 0.5 / Math.max(1, model.training.languages.length));
+  model.training.languageSampleAllocationPolicy = config.samplingStrategy === "legacy-locale-v2"
+    ? "legacy-locale-round-robin-v2" : "sqrt-capacity-with-half-language-share-minimum-v2";
+  model.training.variantSampleAllocationPolicy = config.samplingStrategy === "legacy-locale-v2"
+    ? "legacy-locale-round-robin-v2" : "sqrt-capacity-with-half-variant-share-minimum-v2";
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLocale = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample[2], (counts.get(sample[2]) ?? 0) + 1);
@@ -435,7 +478,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplingStrategy = config.samplingStrategy === "legacy-locale-v2"
     ? "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2"
-    : "round-robin-by-language-variant-source-document-with-per-locale-ceiling-v3";
+    : "tempered-sqrt-capacity-language-variant-source-document-with-half-share-minimum-v2";
   model.training.perLocaleSampleLimit = config.perLocaleSampleLimit;
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
   return model;

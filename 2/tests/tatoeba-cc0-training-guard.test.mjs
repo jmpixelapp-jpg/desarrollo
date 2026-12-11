@@ -22,6 +22,7 @@ function fixture({ now = Date.parse("2026-12-11T12:00:00.000Z") } = {}) {
     languageTag: "en",
     languageTagWasExplicit: false,
     sourceLanguageCode: "eng",
+    sourceDateModified: "2026-12-11",
     textType: "sentence",
     collection: "cc0-original-sentence",
     sourceRecordId: "1001",
@@ -51,7 +52,12 @@ function fixture({ now = Date.parse("2026-12-11T12:00:00.000Z") } = {}) {
     speakerIdentifiersIncluded: false,
     demographicMetadataIncluded: false
   };
-  return { receipt, rawBytes, rows: [row], targetVariantTagsByLanguage: { en: ["en"] }, now };
+  return {
+    receipt, rawBytes, rows: [row],
+    targetVariantTagsByLanguage: { en: ["en"] },
+    catalog: { targets: [{ baseLanguage: "en", languageTag: "en" }], packages: new Map([["en", {}]]) },
+    now
+  };
 }
 
 test("fresh Tatoeba CC0 receipt admits exact base-language sentences with pinned raw bytes", () => {
@@ -133,6 +139,12 @@ test("Tatoeba training rejects duplicate identifiers and duplicate text within a
     sourceRecordId: "1002",
     sourceUrl: "https://tatoeba.org/en/sentences/show/1002"
   });
+  duplicateText.rawBytes = Buffer.from(
+    "1001\\teng\\tA fresh CC0 sentence.\\t2026-12-11\\n" +
+    "1002\\teng\\tA fresh CC0 sentence.\\t2026-12-11\\n", "utf8"
+  );
+  duplicateText.receipt.sourceBytes = duplicateText.rawBytes.byteLength;
+  duplicateText.receipt.sourceSha256 = sha256(duplicateText.rawBytes);
   duplicateText.receipt.acceptedDocuments = 2;
   duplicateText.receipt.licenses["cc0-1.0"] = 2;
   assert.throws(() => validateTatoebaCc0TrainingReceipt(duplicateText), /duplicate language\/text content/u);

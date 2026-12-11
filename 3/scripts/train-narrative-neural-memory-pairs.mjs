@@ -53,6 +53,7 @@ if(test.some(x=>trainWorkIds.has(x.provenance.workId)))fail("fuga de obras entre
 
 const seeds=[20261211,20261212,20261213];
 const config={featureSize:64,hiddenSize:48,epochs:40,learningRate:0.025,maximumClassWeight:4};
+let modelVersion="";
 const runs=[];
 for(const seed of seeds){
  const model=NarrativeNeuralRelationPairEngine.train(train,{...config,seed});
@@ -61,6 +62,7 @@ for(const seed of seeds){
  const trainingPredictions=train.map(pair=>model.predict(pair.task,pair.sourceEventText,pair.targetEventText,pair.language,pair.variant));
  const trainingAccuracy=trainingPredictions.filter((prediction,index)=>prediction.label===train[index].relationLabel).length/train.length;
  const artifact=model.exportArtifact();
+ modelVersion=artifact.version;
  const checkpointSha256=createHash("sha256").update(JSON.stringify(artifact)).digest("hex");
  const recalls=metrics.byLabel.recalls;
  runs.push({
@@ -84,7 +86,7 @@ const avg={
 };
 const report={
  reportVersion:"1",
- modelVersion:runs[0]&&"0.2.0",
+ modelVersion,
  datasetId:manifest.datasetId,
  corpusGitBlobSha:gitBlobSha,
  evaluationIndependent:true,

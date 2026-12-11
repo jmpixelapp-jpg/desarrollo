@@ -5,6 +5,7 @@ import {
   validateMotReleaseMetadata,
   validateSafeMotTarMember,
   validateMotTarListing,
+  parseMotTarVerboseListingLine,
   validateMotArticleMetadata,
   validateMotDeclaredContentLength,
   summarizeMotParagraphs,
@@ -69,6 +70,24 @@ test("MOT archive member validation rejects traversal, absolute and Windows path
   }
 });
 
+test("MOT verbose tar lines expose and validate the exact member path, type and size", () => {
+  assert.deepEqual(parseMotTarVerboseListingLine(
+    "-rw-r--r-- owner/group 120 2025-05-08 10:00 site/article/a file.json"
+  ), { name: "site/article/a file.json", size: 120, type: "file" });
+  assert.deepEqual(parseMotTarVerboseListingLine(
+    "drwxr-xr-x owner/group 0 2025-05-08 10:00 site/article/"
+  ), { name: "site/article/", size: 0, type: "directory" });
+  assert.throws(() => parseMotTarVerboseListingLine(
+    "lrwxrwxrwx owner/group 0 2025-05-08 10:00 site/link -> /etc/passwd"
+  ), /tipo de miembro no permitido/u);
+  assert.throws(() => parseMotTarVerboseListingLine(
+    "-rw-r--r-- owner/group 10 2025-05-08 10:00 ../escape"
+  ), /ruta absoluta o traversal/u);
+  assert.throws(() => parseMotTarVerboseListingLine(
+    "-rw-r--r-- owner/group 10 2025-05-08 10:00 site/a.json"
+  ), /no se pudo verificar/u);
+});
+
 test("MOT tar listing accepts only regular files and directories with reconciled size metadata", () => {
   const result = validateMotTarListing(
     ["site/", "site/article/", "site/article/a.json"],
@@ -90,6 +109,9 @@ test("MOT tar listing accepts only regular files and directories with reconciled
   assert.throws(() => validateMotTarListing(
     ["../escape"], ["-rw-r--r-- owner/group 10 2025-05-08 10:00 ../escape"]
   ), /ruta absoluta o traversal/u);
+  assert.throws(() => validateMotTarListing(
+    ["site/a.json"], ["-rw-r--r-- owner/group 10 2025-05-08 10:00 site/b.json"]
+  ), /no coinciden en la ruta/u);
 });
 
 test("MOT accepts absent Content-Length but reconciles a declared size with the pinned asset", () => {

@@ -109,6 +109,34 @@ export function validateSafeMotTarMember(name) {
     segment !== "." && segment !== ".." && !segment.includes(":"));
 }
 
+export const MOT_V111_SITE_HOSTS = Object.freeze({
+  "ben": "voabangla.com",
+  "cmn": "voachinese.com",
+  "ell": "gr.voanews.com",
+  "fas": "ir.voanews.com",
+  "kor": "voakorea.com",
+  "por": "voaportugues.com",
+  "tha": "voathai.com",
+  "urd": "urduvoa.com",
+  "vie": "voatiengviet.com"
+});
+
+export function isAllowedMotSourceUrl(value, expectedSiteLanguageCode) {
+  if (typeof value !== "string" || !value.trim()) return false;
+  const expectedHost = MOT_V111_SITE_HOSTS[expectedSiteLanguageCode];
+  if (!expectedHost) return false;
+  try {
+    const parsed = new URL(value);
+    if (!["http:", "https:"].includes(parsed.protocol) ||
+        parsed.username || parsed.password ||
+        parsed.port && !["80", "443"].includes(parsed.port)) return false;
+    const hostname = parsed.hostname.toLowerCase();
+    return hostname === expectedHost || hostname === "www." + expectedHost;
+  } catch {
+    return false;
+  }
+}
+
 export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   if (!data || typeof data !== "object" || Array.isArray(data) ||
       data.content_type !== "article") {
@@ -120,19 +148,17 @@ export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   if (typeof data.url !== "string" || !data.url.trim()) {
     return { valid: false, reason: "missing-source-url" };
   }
-  try {
-    const sourceUrl = new URL(data.url);
-    if (sourceUrl.protocol !== "https:" || sourceUrl.username || sourceUrl.password) {
-      return { valid: false, reason: "invalid-source-url" };
-    }
-    return {
-      valid: true,
-      sourceUrl: sourceUrl.href,
-      publishedDatePresent: typeof data.time_published === "string" && Boolean(data.time_published.trim())
-    };
-  } catch {
+  if (!isAllowedMotSourceUrl(data.url, expectedSiteLanguageCode)) {
     return { valid: false, reason: "invalid-source-url" };
   }
+  const sourceUrl = new URL(data.url);
+  return {
+    valid: true,
+    sourceUrl: data.url,
+    sourceUrlProtocol: sourceUrl.protocol.slice(0, -1),
+    sourceHost: sourceUrl.hostname.toLowerCase(),
+    publishedDatePresent: typeof data.time_published === "string" && Boolean(data.time_published.trim())
+  };
 }
 
 export function validateMotTarListing(names, verboseLines) {
@@ -283,7 +309,9 @@ export async function auditMotArticleDirectory(articleDirectory, expectedSiteLan
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
     invalidSourceUrls: 0,
-    validHttpsSourceUrls: 0,
+    validSourceUrls: 0,
+    httpSourceUrls: 0,
+    httpsSourceUrls: 0,
     publishedDatesPresent: 0,
     paragraphs: 0,
     unicodeCodePoints: 0
@@ -326,7 +354,9 @@ export async function auditMotArticleDirectory(articleDirectory, expectedSiteLan
           counts.invalidArticleDocuments += 1;
           continue;
         }
-        counts.validHttpsSourceUrls += 1;
+        counts.validSourceUrls += 1;
+        if (metadata.sourceUrlProtocol === "https") counts.httpsSourceUrls += 1;
+        else if (metadata.sourceUrlProtocol === "http") counts.httpSourceUrls += 1;
         if (metadata.publishedDatePresent) counts.publishedDatesPresent += 1;
         const summary = summarizeMotParagraphs(data.paragraphs);
         if (!summary) {
@@ -352,7 +382,7 @@ export async function auditMotArticleDirectory(articleDirectory, expectedSiteLan
   };
   invariant(Object.values(rejectedArticles).every(value => value === 0),
     "se rechazaron artículos MOT por formato, idioma o procedencia: " + JSON.stringify(rejectedArticles));
-  invariant(counts.validHttpsSourceUrls === counts.articleFiles -
+  invariant(counts.validSourceUrls === counts.articleFiles -
     counts.nonArticleDocumentsExcluded - counts.malformedJsonDocuments - counts.invalidArticleDocuments,
     "el recuento de URL HTTPS no concilia con los registros inspeccionados.");
   return counts;
@@ -379,6 +409,9 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
     license: "CC-BY-4.0",
     attribution: source.attribution,
     sourceUrl: data.url,
+    sourceUrlProtocol: new URL(data.url).protocol.slice(0, -1),
+    sourceHost: new URL(data.url).hostname.toLowerCase(),
+    siteLanguageCode: spec.siteLanguageCode,
     sourceArchiveSha256: spec.sha256,
     sourceAsset: spec.asset,
     sourceRecordId: sha256(SOURCE_ID + "|" + data.url),
@@ -433,7 +466,7 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
     invalidSourceUrls: 0,
-    validHttpsSourceUrls: 0,
+    validSourceUrls: 0,
     publishedDatesPresent: 0,
     paragraphs: 0,
     unicodeCodePoints: 0
@@ -445,7 +478,7 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
   }
   invariant(aggregate.validArticleDocuments > 0,
     "el asset no aporta textos article útiles.");
-  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles -
+  invariant(aggregate.validSourceUrls === aggregate.articleFiles -
     aggregate.nonArticleDocumentsExcluded - aggregate.malformedJsonDocuments - aggregate.invalidArticleDocuments,
     "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
   await rm(archivePath, { force: true });
@@ -507,7 +540,7 @@ async function executeMotV111({
       siteLanguageMismatches: sum.siteLanguageMismatches + item.siteLanguageMismatches,
       missingSourceUrls: sum.missingSourceUrls + item.missingSourceUrls,
       invalidSourceUrls: sum.invalidSourceUrls + item.invalidSourceUrls,
-      validHttpsSourceUrls: sum.validHttpsSourceUrls + item.validHttpsSourceUrls,
+      validSourceUrls: sum.validSourceUrls + item.validSourceUrls,
       publishedDatesPresent: sum.publishedDatesPresent + item.publishedDatesPresent,
       paragraphs: sum.paragraphs + item.paragraphs,
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
@@ -515,7 +548,7 @@ async function executeMotV111({
       compressedBytes:0,uncompressedBytes:0,articleFiles:0,nonArticleDocumentsExcluded:0,
       malformedJsonDocuments:0,validArticleDocuments:0,invalidArticleDocuments:0,
       shortOrEmptyArticles:0,siteLanguageMismatches:0,
-      missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
+      missingSourceUrls:0,invalidSourceUrls:0,validSourceUrls:0,
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();

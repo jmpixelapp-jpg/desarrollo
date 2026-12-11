@@ -21,7 +21,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.3" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.4" as const;
 export const NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL = "no-relation" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
@@ -75,6 +75,8 @@ export interface NarrativeNeuralRelationArtifact {
   readonly inputBias: number[];
   readonly heads: Readonly<Record<string, RelationHead>>;
   readonly languageVariants: readonly string[];
+  /** Exact locale coverage for each task; global coverage is insufficient. */
+  readonly taskLanguageVariants: Readonly<Record<string, readonly string[]>>;
   readonly trainingWorkHashes: readonly string[];
   readonly trainingExamples: number;
   readonly trainingWorkCount: number;
@@ -346,11 +348,15 @@ export class NarrativeNeuralRelationPairEngine {
       }
     }
     const languageVariants = [...new Set(input.map(pair => pair.language + "/" + pair.variant))].sort();
+    const taskLanguageVariants: Record<string, string[]> = {};
+    for (const task of Object.keys(heads)) {
+      taskLanguageVariants[task] = [...new Set(input.filter(pair => pair.task === task).map(pair => pair.language + "/" + pair.variant))].sort();
+    }
     const artifact: NarrativeNeuralRelationArtifact = {
       format: "comprension30-directed-relation-model",
       version: NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
       featureSize, hiddenSize, seed, inputWeights, inputBias, heads,
-      languageVariants,
+      languageVariants, taskLanguageVariants,
       trainingWorkHashes: [...new Set(input.map(workKey))].map(workHash).sort(),
       trainingExamples: input.length,
       trainingWorkCount: new Set(input.map(workKey)).size,
@@ -380,7 +386,7 @@ export class NarrativeNeuralRelationPairEngine {
       typeof variant === "string" && variant.length > 0,
       "Entrada de inferencia relacional inválida.");
     const head = this.#artifact.heads[task];
-    if (!head || !this.#artifact.languageVariants.includes(language + "/" + variant)) {
+    if (!head || !this.#artifact.taskLanguageVariants[task]?.includes(language + "/" + variant)) {
       return Object.freeze({
         task, label: "", confidence: 0, alternatives: Object.freeze([]),
         abstained: true, relationPresent: null, modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
@@ -476,6 +482,15 @@ export class NarrativeNeuralRelationPairEngine {
       Object.keys(artifact.heads).every(task =>
         NARRATIVE_NEURAL_RELATION_TASKS.includes(task as NarrativeNeuralRelationTask)),
       "Cabezas de relación del checkpoint inválidas.");
+    invariant(artifact.taskLanguageVariants !== null && typeof artifact.taskLanguageVariants === "object" &&
+      Object.keys(artifact.taskLanguageVariants).length === Object.keys(artifact.heads).length &&
+      Object.keys(artifact.taskLanguageVariants).every(task =>
+        Object.prototype.hasOwnProperty.call(artifact.heads, task) &&
+        Array.isArray(artifact.taskLanguageVariants[task]) &&
+        artifact.taskLanguageVariants[task]!.length > 0 &&
+        artifact.taskLanguageVariants[task]!.every(value => artifact.languageVariants.includes(value)) &&
+        new Set(artifact.taskLanguageVariants[task]).size === artifact.taskLanguageVariants[task]!.length),
+      "Cobertura idioma/variante por tarea inválida.");
     for (const [task, head] of Object.entries(artifact.heads)) {
       invariant(head !== null && typeof head === "object" && Array.isArray(head.labels) &&
         head.labels.length >= 2 && head.labels.every(label =>

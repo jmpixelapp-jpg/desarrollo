@@ -226,7 +226,9 @@ const lossAblationTest=candidates.map(candidate=>{
     focalGamma:candidate.config.focalGamma,
     trainingLoss:artifact.training.finalTrainingLoss,
     evaluationAccuracyWeakLabels:candidateTest.accuracy,
-    evaluationByTask:discriminationByTask(candidateTest)
+    evaluationByTask:discriminationByTask(candidateTest),
+    evaluationByLanguage:candidateTest.byLanguage,
+    evaluationByVariant:candidateTest.byVariant
   };
 });
 const model=engine.exportArtifact();

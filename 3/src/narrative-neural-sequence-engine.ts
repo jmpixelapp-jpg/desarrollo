@@ -461,7 +461,8 @@ export class NarrativeNeuralSequenceEngine {
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const readoutMode=config.readoutMode ?? "final";
-    invariant(readoutMode === "final" || readoutMode === "mean", "readoutMode debe ser final o mean.");
+    invariant(readoutMode === "final" || readoutMode === "mean" || readoutMode === "hybrid-25",
+      "readoutMode debe ser final, mean o hybrid-25.");
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&

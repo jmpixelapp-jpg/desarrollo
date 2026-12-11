@@ -384,7 +384,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly maximumDepth: number;
   readonly meanDepth: number;
 } {
-  type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
+  type Chunk = { readonly text: string; readonly task: NarrativeNeuralTask; readonly offset?: number; readonly order: number };
   // Evidence windows from different task heads may legitimately start at the
   // same source offset while containing different spans. Keep one work-level
   // context, but namespace each offset by task so same-task collisions remain
@@ -404,6 +404,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     if (!prior) {
       chunks.set(chunkKey, {
         text: example.text,
+        task: example.task,
         ...(example.continuity.sequenceOffset === undefined ? {} : { offset: example.continuity.sequenceOffset }),
         order: chunks.size
       });
@@ -429,8 +430,12 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
       .flatMap(([, chunks]) => ordered(chunks));
+    // Within a chapter, only an earlier window from the same task is a valid
+    // predecessor: different task heads may expose distinct evidence windows
+    // at the same source position. Earlier chapters remain shared work context.
     const currentChapterPrior = ordered(chapters.get(example.continuity.sequenceIndex)!)
-      .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
+      .filter(chunk => chunk.task === example.task &&
+        example.continuity!.sequenceOffset !== undefined &&
         chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
     priorTextsById.set(example.id, context.join(" "));

@@ -39,6 +39,16 @@ function encodeDocuments(tokenizer, documents) {
     tokenIds: encodeMultilingualSubwordText(tokenizer, document.text, { addSpecialTokens: false })
   }));
 }
+
+function tokenUtf8ByteLength(tokenizer, tokenId) {
+  const token = tokenizer.vocabulary[tokenId];
+  if (token === BOS || token === EOS || token === 1) return 0;
+  // The byte fallback vocabulary contains exactly one UTF-8 byte per token.
+  if (typeof token === "string" && token.startsWith("b:")) return 1;
+  // Character and merged BPE tokens retain their exact decoded surface.
+  const surface = typeof token === "string" ? tokenizer.tokenText?.[token] : null;
+  return typeof surface === "string" ? new TextEncoder().encode(surface).length : 0;
+}
 function interleaveSampleQueues(queues, limit = Number.POSITIVE_INFINITY) {
   const output = [];
   for (let cursor = 0; output.length < limit; cursor += 1) {
@@ -166,23 +176,32 @@ function trainStep(model, sample, learningRate) {
   return loss;
 }
 function score(model, samples) {
-  let loss = 0, correct = 0, unknownTargets = 0;
+  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = forward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === sample.target) correct += 1;
     if (sample.target === 1) unknownTargets += 1;
+    targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
     loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
   }
   const crossEntropy = samples.length ? loss / samples.length : 0;
-  return { samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets };
+  return {
+    samples: samples.length, crossEntropy,
+    perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0,
+    unknownTargets, targetUtf8Bytes,
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+  };
 }
 function samplesForDocuments(tokenizer, model, documents, options = {}) {
   const encoded = encodeDocuments(tokenizer, documents);
   return makeSamples(encoded, model.contextLength, options.perDocumentLimit ?? 12,
-    options.maxSamples ?? 5000, options.perLocaleSampleLimit ?? 64);
+    options.maxSamples ?? 5000, options.perLocaleSampleLimit ?? 64).map(sample => ({
+      ...sample,
+      targetUtf8Bytes: tokenUtf8ByteLength(tokenizer, sample.target)
+    }));
 }
 export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, options = {}) {
   assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback", "Tokenizador BPE DATA-30 inválido.");
@@ -563,17 +582,23 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
     "Transformer o versión de tokenizador incompatible.");
   const samples = samplesForDocuments(tokenizer, model, documents, options);
-  let loss = 0, correct = 0;
+  let loss = 0, correct = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = transformerForward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === sample.target) correct += 1;
+    targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
     loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
   }
   const crossEntropy = samples.length ? loss / samples.length : 0;
-  return { samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets: 0 };
+  return {
+    samples: samples.length, crossEntropy,
+    perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0,
+    unknownTargets: 0, targetUtf8Bytes,
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+  };
 }
 export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documents, keyFor, options = {}) {
   const groups = new Map();

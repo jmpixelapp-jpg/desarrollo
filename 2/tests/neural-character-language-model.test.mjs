@@ -256,3 +256,15 @@ test("reports UTF-8 bits per byte using the actual Unicode target-byte denominat
   assert.ok(Math.abs(metrics.bitsPerByte -
     (metrics.crossEntropy * metrics.samples / Math.LN2 / 15)) < 1e-12);
 });
+
+test("supports a 16-codepoint context window for controlled capacity experiments", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 500, contextLength: 16, seed: 95
+  });
+  assert.equal(model.contextLength, 16);
+  assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * 16);
+  const generated = generateNeuralCharacterText(model, "La niña recordó", { maxCharacters: 12, seed: 96 });
+  assert.ok(generated.startsWith("La niña recordó"));
+  assert.throws(() => trainNeuralCharacterLanguageModel(training, { contextLength: 17 }), /contextLength/u);
+});

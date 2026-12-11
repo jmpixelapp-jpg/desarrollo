@@ -74,6 +74,7 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
     trainingEligibility: false,
     expectedAssets: MOT_V111_ASSETS.map(item => ({
       asset: item.asset,
+      siteLanguageCode: item.siteLanguageCode,
       baseLanguage: item.baseLanguage,
       languageTag: item.languageTag,
       sizeBytes: item.sizeBytes

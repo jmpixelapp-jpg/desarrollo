@@ -166,7 +166,11 @@ test("rejects changed sentence text, a false SHA-256, and duplicate sentence IDs
     /integridad SHA-256/u);
 
   const duplicate = preparedRows();
-  duplicate[1] = { ...duplicate[1], documentId: duplicate[0].documentId };
+  duplicate[1] = {
+    ...duplicate[0],
+    text: duplicate[1].text,
+    textSha256: duplicate[1].textSha256
+  };
   assert.throws(() => validateTatoebaPreparedRecords(duplicate, trainingReceipt, languageTags),
     /IDs de frase Tatoeba duplicados/u);
 });

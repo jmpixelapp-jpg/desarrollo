@@ -1,4 +1,4 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +28,8 @@ import {
   assertArea2ExternalDatasetAllowed,
   assertArea2IndicCorpV2PreparedRecords
 } from "./external-training-source-policy.mjs";
+import { prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
@@ -367,11 +369,148 @@ if (externalPackagePath) {
     });
   }
 }
+// Only the exact page/revision/work/transcription licenses reviewed in the pinned
+// manifest are imported. Raw text remains in ephemeral private staging, never in git.
+const WIKISOURCE_DATASET_ID = "wikimedia-wikisource";
+const WIKISOURCE_MANIFEST_PATH = join(
+  root, "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+);
+const WIKISOURCE_DATASET_VERSION =
+  "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works";
+const wikisourceRequested = Boolean(
+  process.env.DATA30_INCLUDE_WIKISOURCE_TRAINING === "1" ||
+  (process.env.GITHUB_ACTIONS === "true" &&
+   process.env.DATA30_DISABLE_WIKISOURCE_TRAINING !== "1")
+);
+let wikisourceDocuments = [];
+let wikisourceMetadata = {
+  datasetVersion: null, preparedPages: 0, preparedLanguageCount: 0,
+  admittedDocuments: 0, languageCount: 0, documentsByLanguage: {},
+  licenseCounts: {}, duplicateTrainingTextsRejected: 0,
+  calibrationOrTestOverlapRejected: 0
+};
+if (wikisourceRequested) {
+  assertArea2ExternalDatasetAllowed(WIKISOURCE_DATASET_ID, "training");
+  const manifest = JSON.parse(await readFile(WIKISOURCE_MANIFEST_PATH, "utf8"));
+  if (manifest.schemaVersion !== "1.0.0" ||
+      manifest.datasetId !== WIKISOURCE_DATASET_ID ||
+      manifest.datasetVersion !== WIKISOURCE_DATASET_VERSION ||
+      manifest.reviewPolicy !== "assistant-ai-evidence-review" ||
+      manifest.reviewAssurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
+      !Array.isArray(manifest.pages) || manifest.pages.length !== 35 ||
+      new Set(manifest.pages.map(page => page.baseLanguage)).size !== 30 ||
+      manifest.pages.some(page => page.workLicense !== "public-domain" ||
+        page.rightsReview?.status !== "approved" ||
+        page.rightsReview?.reviewMethod !== "assistant-ai-evidence-review" ||
+        !Number.isSafeInteger(page.expectedPageId) || page.expectedPageId <= 0 ||
+        !Number.isSafeInteger(page.expectedRevisionId) || page.expectedRevisionId <= 0 ||
+        !["cc-by-sa-3.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-4.0", "cc0-1.0"]
+          .includes(page.expectedTranscriptionLicenseId))) {
+    throw new Error("El manifiesto Wikisource no coincide con los 35 pins aprobados para 30 idiomas.");
+  }
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const stagingRoot = await mkdtemp(join(tmpdir(), "data30-wikisource-private-"));
+  try {
+    const acquisition = await prepareWikisourceTrainingCorpus({
+      manifestPath: WIKISOURCE_MANIFEST_PATH,
+      datasetVersion: manifest.datasetVersion,
+      outputRoot: stagingRoot, catalog, delayMs: 3000, minCodePoints: 120, maxPages: 35
+    });
+    if (acquisition.status !== "prepared-external-candidates-not-independent-rights-certification" ||
+        acquisition.pagesPrepared !== manifest.pages.length ||
+        acquisition.languageCount !== 30 ||
+        acquisition.completeBaseLanguageCoverage !== true ||
+        acquisition.missingBaseLanguages.length !== 0 ||
+        acquisition.privacy?.sourceTextIncluded !== false ||
+        acquisition.privacy?.individualDocumentIdsIncluded !== false ||
+        acquisition.privacy?.individualHashesIncluded !== false ||
+        acquisition.gates?.data30InventoryEffect !== "none" ||
+        acquisition.sourceAuthorization?.productRuntimeIntake !== false) {
+      throw new Error("Wikisource no superó los gates de derechos, cobertura y privacidad.");
+    }
+    const preparedPath = join(stagingRoot, WIKISOURCE_DATASET_ID, manifest.datasetVersion, "prepared-training.jsonl");
+    const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikisource train-only");
+    if (rows.length !== manifest.pages.length) throw new Error("El recuento de páginas Wikisource no coincide con el manifiesto.");
+    const pins = new Map(manifest.pages.map(page => [
+      page.sourceEdition + ":" + page.expectedPageId + ":" + page.expectedRevisionId, page
+    ]));
+    const existing = new Set([...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments]
+      .map(item => sha256(item.text.normalize("NFC"))));
+    const heldOutHashes = new Set([...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments]
+      .map(item => sha256(item.text.normalize("NFC"))));
+    const seen = new Set();
+    for (const item of rows) {
+      const source = item.wikisource;
+      const pin = source && pins.get(source.sourceEdition + ":" + source.pageId + ":" + source.revisionId);
+      const attributionRequired = ["cc-by-sa-3.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-4.0"].includes(item.license);
+      if (!pin || item.datasetId !== WIKISOURCE_DATASET_ID ||
+          item.datasetVersion !== manifest.datasetVersion ||
+          item.baseLanguage !== pin.baseLanguage || item.languageTag !== pin.languageTag ||
+          item.languageTag !== item.baseLanguage ||
+          !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag) ||
+          item.languageTagWasExplicit !== true || item.textType !== "document" ||
+          typeof item.text !== "string" || Array.from(item.text).length < 120 ||
+          item.textSha256 !== sha256(item.text) ||
+          typeof item.sourceUrl !== "string" ||
+          !item.sourceUrl.startsWith("https://" + pin.sourceEdition + ".wikisource.org/") ||
+          item.license !== pin.expectedTranscriptionLicenseId ||
+          source.transcriptionLicense !== item.license || source.workLicense !== pin.workLicense ||
+          source.reviewedSourcePin?.status !== "exact-match" ||
+          source.reviewedSourcePin?.expectedPageId !== pin.expectedPageId ||
+          source.reviewedSourcePin?.expectedRevisionId !== pin.expectedRevisionId ||
+          source.reviewedSourcePin?.expectedTranscriptionLicenseId !== pin.expectedTranscriptionLicenseId ||
+          source.rightsReview?.status !== "approved" ||
+          source.rightsReview?.reviewMethod !== "assistant-ai-evidence-review" ||
+          source.rightsReview?.assurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
+          source.rightsReview?.jurisdiction !== "Brazil" ||
+          item.audioIncluded !== false || item.speakerMetadataIncluded !== false ||
+          item.attributionRequired !== attributionRequired ||
+          (attributionRequired && (
+            item.attribution?.creator !== item.creator || item.attribution?.title !== item.title ||
+            item.attribution?.sourceUrl !== item.sourceUrl || item.attribution?.license !== item.license
+          ))) {
+        throw new Error("Documento Wikisource inválido: pin, tag, derechos, licencia, atribución o integridad.");
+      }
+      const hash = sha256(item.text.normalize("NFC"));
+      if (heldOutHashes.has(hash)) { wikisourceMetadata.calibrationOrTestOverlapRejected += 1; continue; }
+      if (existing.has(hash) || seen.has(hash)) { wikisourceMetadata.duplicateTrainingTextsRejected += 1; continue; }
+      seen.add(hash);
+      wikisourceDocuments.push({
+        text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
+        documentId: item.documentId, sourceId: WIKISOURCE_DATASET_ID, sampleLimit: 96,
+        sourceUrl: item.sourceUrl, sourceRecordId: item.sourceRecordId,
+        license: item.license, attributionRequired: item.attributionRequired,
+        attribution: item.attribution, datasetVersion: item.datasetVersion
+      });
+    }
+    const langs = new Set(wikisourceDocuments.map(item => item.language));
+    if (langs.size !== 30 || expectedLanguages.some(language => !langs.has(language)) ||
+        wikisourceDocuments.length < 30) {
+      throw new Error("Wikisource no aportó textos únicos train-only en los 30 idiomas base.");
+    }
+    wikisourceMetadata = {
+      datasetVersion: manifest.datasetVersion, preparedPages: acquisition.pagesPrepared,
+      preparedLanguageCount: acquisition.languageCount, admittedDocuments: wikisourceDocuments.length,
+      languageCount: langs.size,
+      documentsByLanguage: Object.fromEntries([...langs].sort().map(language => [
+        language, wikisourceDocuments.filter(item => item.language === language).length
+      ])),
+      licenseCounts: wikisourceDocuments.reduce((counts, item) => {
+        counts[item.license] = (counts[item.license] ?? 0) + 1; return counts;
+      }, {}),
+      duplicateTrainingTextsRejected: wikisourceMetadata.duplicateTrainingTextsRejected,
+      calibrationOrTestOverlapRejected: wikisourceMetadata.calibrationOrTestOverlapRejected
+    };
+  } finally {
+    await rm(stagingRoot, { recursive: true, force: true });
+  }
+}
+
 // MOT is attempted automatically for external training runs. It remains optional
 // in that mode so an unavailable MOT release cannot block Tatoeba/Wikisource.
 const motTrainingPolicy = resolveMotTrainingPolicy({
   requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
-  externalCorpusPresent: Boolean(tatoebaPreparedPath || externalPackagePath)
+  externalCorpusPresent: Boolean(tatoebaPreparedPath || externalPackagePath || wikisourceDocuments.length > 0)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
 let motDocuments = [];
@@ -422,7 +561,7 @@ if (motRows.length !== motReport.trainingDocumentsPrepared) {
   throw new Error("El número de artículos MOT preparados no coincide con su recibo agregado.");
 }
 const existingTrainingTextHashes = new Set(
-  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments]
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments, ...wikisourceDocuments]
     .map(item => sha256(item.text.normalize("NFC")))
 );
 const heldOutTextHashes = new Set(
@@ -491,7 +630,12 @@ motMetadata = {
   );
 }
 }
-const indicRequested = Boolean(tatoebaPreparedPath || externalPackagePath);
+// The pinned CC0 IndicCorpV2 subset is already explicitly approved for train-only use.
+ // Enable it in GitHub Actions by default, without credentials; local runs may opt in
+ // with DATA30_INCLUDE_INDICCORP_V2=1 or opt out in CI with DATA30_DISABLE_INDICCORP_V2=1.
+const indicRequested = Boolean(tatoebaPreparedPath || externalPackagePath ||
+  process.env.DATA30_INCLUDE_INDICCORP_V2 === "1" ||
+  (process.env.GITHUB_ACTIONS === "true" && process.env.DATA30_DISABLE_INDICCORP_V2 !== "1"));
 const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, 0]));
 let indicDocuments = [];
 let indicMetadata = {
@@ -514,7 +658,7 @@ const indicReport = indicAcquisition.report;
 const indicRows = indicAcquisition.documents;
 assertArea2IndicCorpV2PreparedRecords(indicRows, { minDocumentsPerLanguage: 128 });
 const preIndicTrainingTextHashes = new Set(
-  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments, ...motDocuments]
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments, ...wikisourceDocuments, ...motDocuments]
     .map(item => sha256(item.text.normalize("NFC")))
 );
 const indicHeldOutTextHashes = new Set(
@@ -578,6 +722,25 @@ indicMetadata = {
 };
 }
 
+function assertWikisourceTrainingSamples(training, modelName) {
+  const sourceId = WIKISOURCE_DATASET_ID;
+  const samplesBySource = training?.samplesBySource ?? {};
+  const samplesByLocaleAndSource = training?.samplesByLocaleAndSource ?? {};
+  const samplesByLanguage = Object.fromEntries(expectedLanguages.map(language => {
+    const prefix = language + "/";
+    const suffix = "|" + sourceId;
+    return [language, Object.entries(samplesByLocaleAndSource)
+      .filter(([key]) => key.startsWith(prefix) && key.endsWith(suffix))
+      .reduce((sum, [, count]) => sum + count, 0)];
+  }));
+  const missing = Object.entries(samplesByLanguage)
+    .filter(([, count]) => !(count > 0)).map(([language]) => language);
+  if (!(samplesBySource[sourceId] > 0) || missing.length > 0) {
+    throw new Error(modelName + " no consumió muestras Wikisource en los 30 idiomas: " + missing.join(", "));
+  }
+  return { samples: samplesBySource[sourceId], byLanguage: samplesByLanguage };
+}
+
 function assertIndicCorpTrainingSamples(training, modelName) {
   const sourceId = INDICCORP_V2_SOURCE_ID;
   const samplesBySource = training?.samplesBySource ?? {};
@@ -593,24 +756,49 @@ function assertIndicCorpTrainingSamples(training, modelName) {
   return { samples: samplesBySource[sourceId], byLanguage: samplesByLanguage };
 }
 
+// Weight only the two approved sources with large admitted pools that are
+// currently underrepresented by equal per-source interleaving. These weights
+// reallocate fixed locale quotas; they never add optimizer steps or duplicate data.
+const SOURCE_SAMPLE_WEIGHTS = Object.freeze({
+  ...(indicDocuments.length > 0 ? { "ai4bharat-indiccorp-v2-5k": 4 } : {}),
+  ...(tatoebaDocuments.length > 0 ? { "tatoeba-cc0": 4 } : {})
+});
+
 const trainingDocuments = [
   ...ownedTraining, ...supplementTrainingDocuments,
-  ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+  ...tatoebaDocuments, ...externalDocuments, ...wikisourceDocuments, ...motDocuments, ...indicDocuments
 ];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
 // Train the tokenizer only on training partitions and cap every exact locale equally.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
-  // Reuse the full per-language budget already admitted for BPE training.
-  // This improves script/variant representation without letting large languages dominate.
-  maxPerLanguage: 192
+  // Keep the per-language cap fixed while reserving more tokenizer examples
+  // from the approved low-resource IndicCorpV2 and fresh Tatoeba pools.
+  maxPerLanguage: 192,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
+const tokenizerInputDiagnostics = tokenizerTrainingDocuments.reduce((summary, document) => {
+  let codePoints = 0;
+  for (const character of document.text) {
+    if (character.length) codePoints += 1;
+  }
+  summary.documents += 1;
+  summary.totalCodePoints += codePoints;
+  summary.maxDocumentCodePoints = Math.max(summary.maxDocumentCodePoints, codePoints);
+  return summary;
+}, { documents: 0, totalCodePoints: 0, maxDocumentCodePoints: 0 });
+const tokenizerTrainingDocumentsBySource = Object.fromEntries([...tokenizerTrainingDocuments.reduce((counts, item) => {
+  const source = item.sourceId ?? "unspecified";
+  counts.set(source, (counts.get(source) ?? 0) + 1);
+  return counts;
+}, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
   // Keep merge capacity fixed so the added budget primarily buys character IDs,
   // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
-  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
+  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
 function evaluateTokenizerGroups(tokenizer, documents, keyFor) {
   const groups = new Map();
@@ -642,8 +830,27 @@ const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, held
 
 const subwordTrainingDocumentCapPerLanguage = 512;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
-  maxPerLanguage: subwordTrainingDocumentCapPerLanguage
+  maxPerLanguage: subwordTrainingDocumentCapPerLanguage,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
+const subwordTrainingDocumentsBySource = Object.fromEntries([...subwordTrainingDocuments.reduce((counts, item) => {
+  const source = item.sourceId ?? "unspecified";
+  counts.set(source, (counts.get(source) ?? 0) + 1);
+  return counts;
+}, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+const wikisourceTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === WIKISOURCE_DATASET_ID);
+const wikisourceSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === WIKISOURCE_DATASET_ID);
+const wikisourceTokenizerDocumentsByLanguage = Object.fromEntries(expectedLanguages.map(language => [
+  language, wikisourceTokenizerDocuments.filter(item => item.language === language).length
+]));
+const wikisourceSubwordTrainingDocumentsByLanguage = Object.fromEntries(expectedLanguages.map(language => [
+  language, wikisourceSubwordTrainingDocuments.filter(item => item.language === language).length
+]));
+if (wikisourceRequested && (
+    Object.values(wikisourceTokenizerDocumentsByLanguage).some(count => count <= 0) ||
+    Object.values(wikisourceSubwordTrainingDocumentsByLanguage).some(count => count <= 0))) {
+  throw new Error("Wikisource no llegó al tokenizador y entrenamiento subléxico en los 30 idiomas.");
+}
 const indicTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
 const indicSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
 const indicTokenizerDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
@@ -664,17 +871,21 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 }
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 64,
-  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026
+  learningRate: 0.025, maxSamples: 96000, perDocumentLimit: 96,
+  perLocaleSampleLimit: 3200, perLanguageSampleLimit: 3200,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30121026
 });
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
 );
+const wikisourceMlpSamples = wikisourceRequested
+  ? assertWikisourceTrainingSamples(subwordModel.training, "BPE-MLP")
+  : { samples: 0, byLanguage: Object.fromEntries(expectedLanguages.map(language => [language, 0])) };
 const indicMlpSamples = indicRequested
   ? assertIndicCorpTrainingSamples(subwordModel.training, "BPE-MLP")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 // External BPE training must consume a materially larger sample set and both licensed sources.
-if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
+if (tatoebaDocuments.length > 0 && (externalDocuments.length > 0 || wikisourceDocuments.length > 0)) {
   const sourceSamples = subwordModel.training.samplesBySource;
   if (subwordModel.training.samples < 5000 ||
       !(sourceSamples["tatoeba-cc0"] > 0) ||
@@ -740,12 +951,16 @@ function subwordMacro(groups) {
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
-  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026
+  learningRate: 0.015, maxSamples: 96000, perDocumentLimit: 96,
+  perLocaleSampleLimit: 3200, perLanguageSampleLimit: 3200,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30121026
 });
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
 );
+const wikisourceTransformerSamples = wikisourceRequested
+  ? assertWikisourceTrainingSamples(transformerModel.training, "BPE Transformer")
+  : { samples: 0, byLanguage: Object.fromEntries(expectedLanguages.map(language => [language, 0])) };
 const indicTransformerSamples = indicRequested
   ? assertIndicCorpTrainingSamples(transformerModel.training, "BPE Transformer")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
@@ -821,6 +1036,13 @@ const transformerTrainingEvidence = {
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: transformerModel.training.samples,
   trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
+  availableSamplesByLanguage: transformerModel.training.availableSamplesByLanguage,
+  commonLanguageSampleQuota: transformerModel.training.commonLanguageSampleQuota,
+  globalLanguageSampleBudget: transformerModel.training.globalLanguageSampleBudget,
+  perLocaleSampleQuotasByLanguage: transformerModel.training.perLocaleSampleQuotasByLanguage,
+  sourceSampleWeights: transformerModel.training.sourceSampleWeights,
+  samplingStrategy: transformerModel.training.samplingStrategy,
+  trainingDocumentsBySource: subwordTrainingDocumentsBySource,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
@@ -848,6 +1070,13 @@ const subwordTrainingEvidence = {
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: subwordModel.training.samples,
   trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
+  availableSamplesByLanguage: subwordModel.training.availableSamplesByLanguage,
+  commonLanguageSampleQuota: subwordModel.training.commonLanguageSampleQuota,
+  globalLanguageSampleBudget: subwordModel.training.globalLanguageSampleBudget,
+  perLocaleSampleQuotasByLanguage: subwordModel.training.perLocaleSampleQuotasByLanguage,
+  sourceSampleWeights: subwordModel.training.sourceSampleWeights,
+  samplingStrategy: subwordModel.training.samplingStrategy,
+  trainingDocumentsBySource: subwordTrainingDocumentsBySource,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
@@ -979,13 +1208,22 @@ const candidateConfigs = [
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
   {
-    // The 96k budget is the routine challenger, including DATA-77-only runs:
-    // the measured corpus supplied 94,175 real samples and improved held-out bits/byte.
+    // The 96k unweighted challenger separates budget effects from source-allocation effects.
     candidateId: "expanded-external-feed-v0.5",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
   }
 ];
+if (tatoebaDocuments.length > 0 || indicDocuments.length > 0) {
+  candidateConfigs.push({
+    // Controlled 96k challenger: four passes over only admitted CC0 sources
+    // that are under-sampled. Global, language and locale budgets stay fixed.
+    candidateId: "expanded-external-feed-weighted-v0.6",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024,
+    sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30120826
+  });
+}
 // Keep the equal-base-language sampler available as an explicit research ablation.
 // On the current corpus it failed the exact-variant robustness gate (47/97 regressions),
 // so it must not displace the measured robust candidate in every routine training run.
@@ -1042,12 +1280,28 @@ for (const config of candidateConfigs) {
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "expanded-sample-budget-v0.3");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
+const sampleMap = value => JSON.stringify(Object.fromEntries(
+  Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
+));
+const unweightedFeedCandidate = candidateResults.find(item =>
+  item.candidateId === "expanded-external-feed-v0.5");
+const weightedFeedCandidate = candidateResults.find(item =>
+  item.candidateId === "expanded-external-feed-weighted-v0.6");
+if (weightedFeedCandidate) {
+  const sameFixedBudget = Boolean(unweightedFeedCandidate) &&
+    weightedFeedCandidate.model.training.samples === unweightedFeedCandidate.model.training.samples &&
+    sampleMap(weightedFeedCandidate.model.training.samplesByLanguage) ===
+      sampleMap(unweightedFeedCandidate.model.training.samplesByLanguage) &&
+    sampleMap(weightedFeedCandidate.model.training.samplesByLocale) ===
+      sampleMap(unweightedFeedCandidate.model.training.samplesByLocale);
+  weightedFeedCandidate.pairedBudgetVerified = sameFixedBudget;
+  if (!sameFixedBudget) {
+    throw new Error("La ablación de pesos de fuente debe mantener exactamente las actualizaciones globales, por idioma y por locale.");
+  }
+}
 const capacityCandidate = candidateResults.find(item =>
   item.candidateId === "expanded-external-feed-capacity-v0.7");
 if (capacityCandidate) {
-  const sampleMap = value => JSON.stringify(Object.fromEntries(
-    Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
-  ));
   const standardCandidate = candidateResults.find(item =>
     item.candidateId === "expanded-external-feed-v0.5");
   const pairedDistributionVerified = Boolean(standardCandidate) &&
@@ -1103,6 +1357,9 @@ candidateResults.sort((left, right) =>
 );
 const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
+const wikisourceCharacterSamples = wikisourceRequested
+  ? assertWikisourceTrainingSamples(model.training, "autoregressive character LM")
+  : { samples: 0, byLanguage: Object.fromEntries(expectedLanguages.map(language => [language, 0])) };
 const indicCharacterSamples = indicRequested
   ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
@@ -1110,7 +1367,7 @@ const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
-if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
+if ((externalDocuments.length > 0 || wikisourceDocuments.length > 0) && !sampledSourceIds.has(WIKISOURCE_DATASET_ID)) {
   throw new Error("Wikisource fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
 if (motDocuments.length > 0 && !(model.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
@@ -1276,11 +1533,12 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
 const trainOnlyExternalSources = [...new Set(
-  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
+  [...tatoebaDocuments, ...externalDocuments, ...wikisourceDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
 )].sort();
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,
@@ -1305,14 +1563,39 @@ const report = {
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
+  wikisourceDatasetVersion: wikisourceMetadata.datasetVersion,
+  wikisourcePreparedPages: wikisourceMetadata.preparedPages,
+  wikisourcePreparedLanguageCount: wikisourceMetadata.preparedLanguageCount,
+  wikisourceTrainingDocuments: wikisourceMetadata.admittedDocuments,
+  wikisourceTrainingLanguageCount: wikisourceMetadata.languageCount,
+  wikisourceTrainingDocumentsByLanguage: wikisourceMetadata.documentsByLanguage,
+  wikisourceLicenseCounts: wikisourceMetadata.licenseCounts,
+  wikisourceDuplicateTrainingTextsRejected: wikisourceMetadata.duplicateTrainingTextsRejected,
+  wikisourceCalibrationOrTestOverlapRejected: wikisourceMetadata.calibrationOrTestOverlapRejected,
+  wikisourceTokenizerDocumentsSelected: wikisourceTokenizerDocuments.length,
+  wikisourceTokenizerDocumentsSelectedByLanguage: wikisourceTokenizerDocumentsByLanguage,
+  wikisourceSubwordTrainingDocumentsSelected: wikisourceSubwordTrainingDocuments.length,
+  wikisourceSubwordTrainingDocumentsSelectedByLanguage: wikisourceSubwordTrainingDocumentsByLanguage,
+  wikisourceModelSamplesBySource: {
+    characterLm: wikisourceCharacterSamples.samples,
+    subwordMlp: wikisourceMlpSamples.samples,
+    transformer: wikisourceTransformerSamples.samples
+  },
+  wikisourceModelSamplesByLanguage: Object.fromEntries(expectedLanguages.map(language => [language, {
+    characterLm: wikisourceCharacterSamples.byLanguage[language],
+    subwordMlp: wikisourceMlpSamples.byLanguage[language],
+    transformer: wikisourceTransformerSamples.byLanguage[language]
+  }])) ,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
+    ...wikisourceDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
+    ...wikisourceDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ]).size,
   motTrainingPolicy: motTrainingPolicy.reason,
@@ -1364,8 +1647,13 @@ const report = {
     format: subwordTokenizer.format,
     version: subwordTokenizer.version,
     tokenizerBudgetPolicy: subwordTokenizer.training.balancingStrategy,
+    sourceDocumentWeights: subwordTokenizer.training.sourceDocumentWeights,
+    documentsBySource: tokenizerTrainingDocumentsBySource,
+    subwordTrainingDocumentsBySource,
+    mergeApplication: subwordTokenizer.training.mergeApplication,
     characterAllocationByScript: subwordTokenizer.training.characterAllocationByScript,
     characterAllocationShares: subwordTokenizer.training.characterAllocationShares,
+    inputDiagnostics: tokenizerInputDiagnostics,
     training: subwordTokenizer.training,
     calibrationByLanguage: tokenizerCalibrationByLanguage,
     calibrationByVariant: tokenizerCalibrationByVariant,

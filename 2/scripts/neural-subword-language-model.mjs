@@ -2,6 +2,7 @@ import {
   encodeMultilingualSubwordText,
   decodeMultilingualSubwordTokens
 } from "./multilingual-subword-tokenizer.mjs";
+import { interleaveWeightedSourceBuckets, normalizeSourceSampleWeights } from "./weighted-source-sampling.mjs";
 
 const BOS = 0;
 const EOS = 2;
@@ -47,7 +48,8 @@ function encodeDocuments(tokenizer, documents) {
     return { ...document, tokenIds, tokenByteLengths };
   });
 }
-function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit) {
+function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, sourceSampleWeights = {}) {
+  const normalizedSourceSampleWeights = normalizeSourceSampleWeights(sourceSampleWeights);
   const byLocale = new Map();
   for (const document of encoded) {
     if (!document.tokenIds.length) continue;
@@ -57,7 +59,10 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     const source = document.sourceId ?? "unspecified";
     if (!sources.has(source)) sources.set(source, []);
     const bucket = sources.get(source);
-    const count = Math.min(perDocumentLimit, document.tokenIds.length + 1);
+    const documentSampleLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0
+      ? document.sampleLimit
+      : perDocumentLimit;
+    const count = Math.min(perDocumentLimit, documentSampleLimit, document.tokenIds.length + 1);
     for (let i = 0; i < count; i += 1) {
       const position = (count === 1 ? document.tokenIds.length : Math.round(i * document.tokenIds.length / (count - 1)));
       const context = Array.from({ length: contextLength }, (_, offset) => {
@@ -84,20 +89,11 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       language, Math.min(perLocaleLimit, Math.max(1, Math.ceil(desiredLanguageQuota / count)))
     ]));
 
-  // First interleave sources inside every exact language-variant pair.
+  // Source weights reallocate the fixed exact-locale ceiling without cloning samples.
   const localeSamples = new Map();
   for (const [locale, sources] of byLocale) {
-    const names = [...sources.keys()].sort();
-    const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
-      let added = false;
-      for (const source of names) {
-        const sample = sources.get(source)[cursor];
-        if (sample) { interleaved.push(sample); added = true; }
-      }
-      if (!added) break;
-    }
     const language = locale.split("/", 1)[0];
+    const interleaved = interleaveWeightedSourceBuckets(sources, normalizedSourceSampleWeights);
     localeSamples.set(locale, interleaved.slice(0, localeSampleQuotasByLanguage[language]));
   }
 
@@ -155,7 +151,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
     configuredPerLocaleSampleLimit: perLocaleLimit,
     configuredPerLanguageLimit: perLanguageLimit,
-    configuredPerDocumentLimit: perDocumentLimit
+    configuredPerDocumentLimit: perDocumentLimit,
+    sourceSampleWeights: normalizedSourceSampleWeights
   };
 }
 function forward(model, context) {
@@ -257,6 +254,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     perDocumentLimit: options.perDocumentLimit ?? 12,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 5000,
+    sourceSampleWeights: normalizeSourceSampleWeights(options.sourceSampleWeights),
     seed: options.seed ?? 30121026
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
@@ -268,7 +266,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
-    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
+    config.sourceSampleWeights);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
   const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
@@ -305,6 +304,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      sourceSampleWeights: sampleSelection.sourceSampleWeights,
       epochs: config.epochs,
       lossByEpoch: []
     }
@@ -335,7 +335,9 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-v2";
+  model.training.samplingStrategy = Object.values(sampleSelection.sourceSampleWeights).some(weight => weight > 1)
+    ? "round-robin-by-base-language-exact-locale-and-source-weighted-tokenized-bpe-v3"
+    : "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-v2";
   return model;
 }
 export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {
@@ -583,6 +585,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     learningRate: options.learningRate ?? 0.015, maxSamples: options.maxSamples ?? 3000,
     perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 3000,
+    sourceSampleWeights: normalizeSourceSampleWeights(options.sourceSampleWeights),
     seed: options.seed ?? 30121027
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
@@ -593,7 +596,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
-    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
+    config.sourceSampleWeights);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
   const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
@@ -633,6 +637,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      sourceSampleWeights: sampleSelection.sourceSampleWeights,
       epochs: config.epochs,
       lossByEpoch: []
     }
@@ -663,7 +668,9 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-transformer-v2";
+  model.training.samplingStrategy = Object.values(sampleSelection.sourceSampleWeights).some(weight => weight > 1)
+    ? "round-robin-by-base-language-exact-locale-and-source-weighted-tokenized-bpe-transformer-v3"
+    : "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-transformer-v2";
   return model;
 }
 export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, options = {}) {

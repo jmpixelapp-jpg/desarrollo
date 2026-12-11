@@ -177,6 +177,7 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
     "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",
     "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT"
   ]);
+  const transientNames = new Set(["AbortError", "TimeoutError"]);
   const source = new URL(url);
   if (source.protocol !== "https:") throw new Error("Wikisource source URL must use HTTPS.");
   let lastError;
@@ -199,7 +200,7 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
         }
         current = next;
       }
-      if ([429, 500, 502, 503, 504].includes(response?.status) && attempt < maxAttempts) {
+      if ([408, 425, 429, 500, 502, 503, 504].includes(response?.status) && attempt < maxAttempts) {
         await response.body?.cancel?.();
         await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
         continue;
@@ -209,7 +210,10 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
       lastError = error;
       const cause = error?.cause;
       const code = cause?.code ?? error?.code;
-      const retryable = !code || transientCodes.has(code);
+      // Node's AbortSignal.timeout() raises a DOMException TimeoutError whose
+      // legacy numeric code is 23; it is transient even though it is not a socket code.
+      const retryable = !code || transientCodes.has(code) ||
+        transientNames.has(error?.name) || transientNames.has(cause?.name) || code === 23;
       if (!retryable || attempt === maxAttempts) {
         const host = source.hostname;
         const detail = [code, cause?.message].filter(Boolean).join(": ");

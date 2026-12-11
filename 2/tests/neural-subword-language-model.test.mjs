@@ -240,3 +240,123 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
       "sources should stay interleaved within each exact locale");
   }
 });
+
+
+test("DATA-30 scales the BPE window budget evenly across all 30 languages and 97 exact variants", () => {
+  const languages = [
+    "ar", "bn", "cs", "da", "de", "el", "en", "es", "fa", "fr",
+    "he", "hi", "id", "it", "ja", "ko", "nl", "no", "pl", "pt",
+    "ro", "ru", "sv", "ta", "th", "tr", "uk", "ur", "vi", "zh"
+  ];
+  const train = [];
+  for (const [languageIndex, language] of languages.entries()) {
+    const variantCount = languageIndex < 7 ? 4 : 3;
+    for (let variantIndex = 0; variantIndex < variantCount; variantIndex += 1) {
+      const variant = variantIndex === 0 ? language : language + "-x-" + (variantIndex + 1);
+      for (let documentIndex = 0; documentIndex < 2; documentIndex += 1) {
+        train.push({
+          language,
+          variant,
+          split: "train",
+          sourceId: "DATA30-OWNED-ORIGINAL",
+          text: ("A project-authored multilingual training passage for locale " +
+            variant + " records an event, its cause, the people involved and the result. ")
+            .repeat(20) + documentIndex
+        });
+      }
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 600, perDocumentLimit: 96,
+    perLocaleSampleLimit: 20, perLanguageSampleLimit: 20, seed: 30121211
+  });
+  assert.equal(model.training.samples, 600);
+  assert.equal(model.training.languages.length, 30);
+  assert.equal(model.training.variants.length, 97);
+  assert.equal(Object.keys(model.training.samplesByLanguage).length, 30);
+  assert.equal(Object.keys(model.training.samplesByLocale).length, 97);
+  assert.deepEqual(new Set(Object.values(model.training.samplesByLanguage)), new Set([20]));
+  assert.ok(Object.values(model.training.samplesByLocale).every(count => count > 0));
+  assert.equal(model.training.configuredPerDocumentSampleLimit, 96);
+  assert.equal(model.training.configuredPerLanguageSampleLimit, 20);
+});
+
+
+test("DATA-30 BPE sampler enforces source-provided per-document sampleLimit", () => {
+  const train = [];
+  for (const language of ["bn", "hi"]) {
+    for (let documentIndex = 0; documentIndex < 20; documentIndex += 1) {
+      train.push({
+        language,
+        variant: language,
+        split: "train",
+        sourceId: "licensed-cc0",
+        sampleLimit: 8,
+        text: ("A long source passage for language " + language +
+          " describes a public event, its sequence, the people involved, its cause and outcome. ")
+          .repeat(30) + documentIndex
+      });
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 400, perDocumentLimit: 96,
+    perLocaleSampleLimit: 256, perLanguageSampleLimit: 200, seed: 30121212
+  });
+  assert.equal(model.training.configuredPerDocumentSampleLimit, 96);
+  assert.deepEqual(model.training.availableSamplesByLanguage, { bn: 160, hi: 160 });
+  assert.deepEqual(model.training.samplesByLanguage, { bn: 160, hi: 160 });
+  assert.equal(model.training.samples, 320);
+  assert.deepEqual(model.training.samplesBySource, { "licensed-cc0": 320 });
+});
+
+test("weighted BPE-MLP and Transformer allocate more CC0 windows within the same fixed locale budget", () => {
+  const train = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: ("Project original sentence " + index + " contains stable character contexts. ").repeat(8),
+      language: "en", variant: "en", split: "train",
+      sourceId: "project-original", sampleLimit: 10
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: ("Tatoeba CC0 sentence " + index + " contains stable character contexts. ").repeat(8),
+      language: "en", variant: "en", split: "train",
+      sourceId: "tatoeba-cc0", sampleLimit: 10
+    }))
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const common = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    maxSamples: 100, perDocumentLimit: 10, perLocaleSampleLimit: 100,
+    perLanguageSampleLimit: 100, seed: 30121131,
+    sourceSampleWeights: { "tatoeba-cc0": 4 }
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...common, learningRate: 0.02
+  });
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+    ...common, learningRate: 0.01
+  });
+  for (const model of [mlp, transformer]) {
+    assert.equal(model.training.samples, 100);
+    assert.deepEqual(model.training.samplesBySource, {
+      "project-original": 20, "tatoeba-cc0": 80
+    });
+    assert.equal(model.training.samplesByLocale["en/en"], 100);
+    assert.equal(model.training.sourceSampleWeights["tatoeba-cc0"], 4);
+    assert.equal(new Set([
+      ...train.filter(row => row.sourceId === "project-original"),
+      ...train.filter(row => row.sourceId === "tatoeba-cc0")
+    ]).size, 40);
+    assert.ok(model.training.lossByEpoch.every(Number.isFinite));
+  }
+  assert.deepEqual(mlp.training.samplesByLocaleAndSource, transformer.training.samplesByLocaleAndSource);
+});

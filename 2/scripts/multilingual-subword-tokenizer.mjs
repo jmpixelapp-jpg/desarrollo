@@ -1,3 +1,5 @@
+import { interleaveWeightedSourceBuckets, normalizeSourceSampleWeights } from "./weighted-source-sampling.mjs";
+
 const BOS = "<BOS>";
 const UNK = "<UNK>";
 const EOS = "<EOS>";
@@ -16,6 +18,7 @@ function invariant(condition, message) { if (!condition) throw new TypeError(mes
 export function selectBalancedTokenizerDocuments(documents, options = {}) {
   invariant(Array.isArray(documents), "Se requiere una lista de documentos.");
   const maxPerLanguage = options.maxPerLanguage ?? 48;
+  const sourceDocumentWeights = normalizeSourceSampleWeights(options.sourceDocumentWeights);
   invariant(Number.isSafeInteger(maxPerLanguage) && maxPerLanguage > 0 && maxPerLanguage <= 4096,
     "maxPerLanguage debe estar entre 1 y 4096.");
   const byLanguage = new Map();
@@ -39,17 +42,7 @@ export function selectBalancedTokenizerDocuments(documents, options = {}) {
           if (!bySource.has(source)) bySource.set(source, []);
           bySource.get(source).push(row);
         }
-        const sourceIds = [...bySource.keys()].sort();
-        const interleaved = [];
-        for (let cursor = 0; ; cursor += 1) {
-          let added = false;
-          for (const sourceId of sourceIds) {
-            const row = bySource.get(sourceId)[cursor];
-            if (row) { interleaved.push(row); added = true; }
-          }
-          if (!added) break;
-        }
-        return interleaved;
+        return interleaveWeightedSourceBuckets(bySource, sourceDocumentWeights);
       });
     const cursors = variants.map(() => 0);
     let remaining = Math.min(maxPerLanguage, variants.reduce((sum, rows) => sum + rows.length, 0));
@@ -203,14 +196,25 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     merges.push(merge);
     tokenText[merged] = (tokenText[merge.left] ?? "") + (tokenText[merge.right] ?? "");
     for (const sequence of sequences) {
-      const updated = [];
-      for (let index = 0; index < sequence.length; index += 1) {
-        if (index + 1 < sequence.length && sequence[index] === merge.left && sequence[index + 1] === merge.right) {
-          updated.push(merged);
-          index += 1;
-        } else updated.push(sequence[index]);
+      // Compact in place. writeIndex never gets ahead of readIndex, so unread
+      // tokens are not overwritten; pair merges reduce the sequence by one.
+      // This avoids both argument spreading and a full temporary array per merge.
+      let readIndex = 0;
+      let writeIndex = 0;
+      while (readIndex < sequence.length) {
+        if (readIndex + 1 < sequence.length &&
+            sequence[readIndex] === merge.left &&
+            sequence[readIndex + 1] === merge.right) {
+          sequence[writeIndex] = merged;
+          writeIndex += 1;
+          readIndex += 2;
+        } else {
+          sequence[writeIndex] = sequence[readIndex];
+          writeIndex += 1;
+          readIndex += 1;
+        }
       }
-      sequence.splice(0, sequence.length, ...updated);
+      sequence.length = writeIndex;
     }
   }
 
@@ -232,6 +236,8 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       mergeOperations: merges.length,
       maxVocabulary,
       mergeCapacity,
+      sourceDocumentWeights: normalizeSourceSampleWeights(options.sourceDocumentWeights),
+      mergeApplication: "in-place-two-pointer-compaction-v1",
       balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3",
       characterAllocationByScript: selectedByScript,
       characterAllocationShares: scriptShares,

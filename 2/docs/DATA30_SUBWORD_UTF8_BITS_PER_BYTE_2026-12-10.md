@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-10  
 **Ámbito:** exclusivamente carpeta `2/`  
-**Estado inicial de esta iteración:** implementación y pruebas añadidas; validación CI pendiente.
+**Estado:** implementación y pruebas añadidas; smoke y suite de Área 2 completados en verde. Resultados completos: `../reports/DATA30_SUBWORD_UTF8_EVALUATION_2026-12-10.md`.
 
 ## Problema
 
@@ -38,11 +38,12 @@ Los tests de BPE-MLP y Transformer usan el mismo texto de sondeo multibyte (`A�
 - La selección ya existente entre BPE-MLP y Transformer permanece basada en calibración y compuertas de regresión por variante; el test retenido no participa en la selección.
 - El modelo de caracteres sigue siendo la referencia. Ningún candidato se promueve automáticamente a producción por añadir esta métrica.
 
-## Validación pendiente
+## Validación ejecutada
 
-El PR debe completar:
-- build y suite de carpeta 2;
-- smoke autoregresivo de 30 idiomas/97 variantes;
-- comparación de los resultados BPE-MLP y Transformer con los mismos objetivos de test, usando `bitsPerByte` junto a sus métricas nativas.
+- Smoke DATA-77-only [48709304823](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48709304823): **success**; generación comprobada en 30 idiomas, calibración y test por 30 idiomas/97 variantes.
+- Integración Área 2–3 [48709304784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48709304784): **success**; build, auditorías y suite de Área 2 en verde.
+- La comparación BPE-MLP/Transformer usó 2.364 muestras de entrenamiento comunes y 4.204 objetivos/7.513 bytes UTF-8 en test. Ambos candidatos publican bits por byte y métricas nativas.
+- El Transformer fue rechazado por la compuerta de no regresión: su peor regresión en calibración fue 0,5149, superior al máximo admitido de 0,25. Se conserva BPE-MLP como candidato subléxico experimental.
+- Esta ejecución fue DATA-77-only: 457 documentos originales y cero muestras externas. No se le atribuye entrenamiento con Tatoeba/Wikisource ni mejora de comprensión.
 
-Los resultados de CI y las cifras observadas se anexarán después de que GitHub Actions confirme los workflows. No se afirma todavía una mejora de aprendizaje.
+Las cifras detalladas, el diagnóstico de fallback y las limitaciones están en el reporte enlazado arriba.

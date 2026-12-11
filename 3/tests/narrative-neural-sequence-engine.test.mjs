@@ -77,6 +77,30 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
+test("mean-state readout pools chapter evidence while preserving final recurrent carry",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:7311};
+  const finalModel=NarrativeNeuralSequenceEngine.train(train,config);
+  const meanModel=NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"mean"});
+  assert.equal(finalModel.exportArtifact().readoutMode,"final");
+  assert.equal(meanModel.exportArtifact().readoutMode,"mean");
+  const firstText="Mara llegó al puerto. Elena recordó la promesa. La carta permaneció bajo la mesa. Después el barco partió.";
+  const secondText="Al día siguiente Elena regresó. Mara encontró la carta y comprendió la decisión.";
+  const first=meanModel.advanceMemory(firstText,"es","es-ES");
+  assert.equal(first.readoutState.length,config.hiddenSize);
+  assert.ok(first.readoutState.every(Number.isFinite));
+  assert.notDeepEqual(first.readoutState,first.hiddenState);
+  const second=meanModel.advanceMemory(secondText,"es","es-ES",first);
+  assert.equal(second.chaptersSeen,2);
+  assert.ok(second.processedChunks>first.processedChunks);
+  assert.notDeepEqual(second.hiddenState,first.hiddenState);
+  assert.ok(NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>
+    meanModel.predictFromMemoryState(task,first,0).alternatives.length>=2));
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(meanModel.exportArtifact());
+  assert.equal(restored.exportArtifact().readoutMode,"mean");
+  assert.deepEqual(restored.advanceMemory(firstText,"es","es-ES").readoutState,first.readoutState);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"attention"}),/readoutMode/u);
+});
+
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();

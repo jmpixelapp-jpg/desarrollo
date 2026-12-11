@@ -56,12 +56,12 @@ La primera ejecución de la rama (run [48727565894](https://github.com/jmpixelap
 
 No se acepta esa primera configuración como mejora. Su informe mostró muestras máximas desiguales por idioma, porque el presupuesto por variante no permitía que todas las lenguas alcanzaran la cuota. La política se corrigió para el siguiente intento:
 
-- Caracteres: el candidato equilibrado usa un presupuesto real de 17.928 muestras: 597 por idioma y una muestra adicional para 18 idiomas. La diferencia máxima entre idiomas es una muestra. La referencia histórica también debe consumir exactamente 17.928 muestras reales; su `legacyLocaleQuotaBudget=24000` conserva el techo anterior sin cambiar el número de gradientes del candidato.
+- Caracteres: el baseline histórico DATA-77-only consumió 13.623 muestras reales. El candidato equilibrado se fija en el mismo total: 454 muestras por cada idioma y una muestra adicional para tres idiomas. La diferencia máxima entre idiomas es una muestra. El muestreador de referencia mantiene `legacyLocaleQuotaBudget=24000`, que reproduce el techo histórico; su presupuesto efectivo sigue siendo 13.623 muestras.
 - BPE-MLP y Transformer: presupuesto común 4.980 = 30 × 166; límite 256 por variante para que los idiomas con menos variantes puedan alcanzar su cuota.
 - La selección de candidato falla cerrada si un idioma no alcanza la cuota completa o si los dos modelos subléxicos no reciben exactamente la misma distribución.
 - Se conserva la misma arquitectura pequeña, semilla, vocabulario, longitud de contexto y número de épocas; no se escala el modelo para ocultar el problema.
 
-La primera CI con 13.500 muestras completó el smoke pero obtuvo CE 4,6089, perplejidad 100,37 y precisión 13,92 % en test; por eso no se conserva ese presupuesto reducido. La tercera iteración de 18.000 muestras está en CI tras corregir tres pruebas de regresión: dos fixtures con cuota de locale insuficiente y una expectativa de cadena de versión antigua. Sus métricas retenidas quedan pendientes; no se afirma que el cambio haya mejorado la generalización hasta revisar el nuevo informe.
+La primera CI con 13.500 muestras completó el smoke pero obtuvo CE 4,6089, perplejidad 100,37 y precisión 13,92 % en test; por eso no se conserva ese presupuesto reducido. La iteración de 18.000 muestras exactas por idioma completó smoke, pero obtuvo CE 4,6334, perplejidad 102,86 y precisión 13,74 %, peor que el baseline anterior. No se acepta como mejora. La comparación actual vuelve al mismo presupuesto histórico de 13.623 muestras, con un candidato legacy y otro equilibrado; el último run está pendiente de confirmar ambos resultados.
 
 ## Uso externo comprobado y límites de adquisición
 
@@ -93,8 +93,8 @@ Se añadió un control explícito para evitar que el muestreador nuevo desplace 
 
 - `baseline-v0.2` ejecuta el muestreador histórico locale→fuente, conservado solo como referencia comparativa.
 - `balanced-language-v1` ejecuta idioma base→variante exacta→fuente→documento.
-- Ambos consumen exactamente 17.928 objetivos reales: la referencia ejecuta el muestreador histórico con límite de salida 17.928 y conserva el techo de locale calculado con el presupuesto histórico de 24.000; el candidato equilibrado también consume 17.928, distribuido como 597/598 por idioma. Mantienen la misma semilla, vocabulario 4.096, embedding 8, hidden 16, contexto 8, dos épocas y learning rate 0,035.
-- La referencia usa límite histórico 256 por locale; el candidato equilibrado usa hasta 600 por locale y debe aportar 597 muestras exactas en cada uno de los 30 idiomas.
+- Ambos deben consumir exactamente 13.623 objetivos reales: la referencia ejecuta el muestreador histórico con límite de salida 24.000 y reproduce 13.623 muestras disponibles; el candidato equilibrado se limita a 13.623, distribuido como 454/455 por idioma. Mantienen la misma semilla, vocabulario 4.096, embedding 8, hidden 16, contexto 8, dos épocas y learning rate 0,035.
+- La referencia usa límite histórico 256 por locale; el candidato equilibrado usa hasta 600 por locale y debe aportar 454/455 muestras en cada uno de los 30 idiomas.
 - Los dos candidatos se calibran en los mismos 30 idiomas/97 variantes. La selección se hace exclusivamente con calibración y la compuerta de regresión por variante. El test se calcula después y no participa en la selección.
 - El modelo histórico permanece elegible como referencia; el candidato equilibrado solo puede desplazarlo si supera la compuerta y consigue un mejor score de calibración.
 - El informe publica muestras por idioma y estrategia de muestreo de ambos candidatos, además de bits por byte UTF-8 para comparar unidades de tokenización diferentes.

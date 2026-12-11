@@ -193,3 +193,23 @@ test("DATA-30 expanded 4096-token BPE vocabulary reduces UTF-8 byte fallback for
     assert.equal(decodeMultilingualSubwordTokens(expanded, ids), item.text);
   }
 });
+
+test("tokenizer document sampling weights CC0 within the unchanged base-language cap", () => {
+  const documents = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "Project-authored English tokenizer sample " + index,
+      language: "en", variant: "en", sourceId: "project-original"
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "Tatoeba CC0 English tokenizer sample " + index,
+      language: "en", variant: "en", sourceId: "tatoeba-cc0"
+    }))
+  ];
+  const selected = selectBalancedTokenizerDocuments(documents, {
+    maxPerLanguage: 20,
+    sourceDocumentWeights: { "tatoeba-cc0": 4 }
+  });
+  assert.equal(selected.length, 20);
+  assert.equal(selected.filter(item => item.sourceId === "tatoeba-cc0").length, 16);
+  assert.equal(selected.filter(item => item.sourceId === "project-original").length, 4);
+});

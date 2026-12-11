@@ -240,3 +240,40 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
       "sources should stay interleaved within each exact locale");
   }
 });
+
+test("BPE MLP and Transformer apply weighted CC0 source shares within an unchanged locale budget", () => {
+  const train = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      language: "en", variant: "en", split: "train", sourceId: "project-original",
+      text: ("A project-authored training sentence number " + index + ". ").repeat(8)
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0",
+      text: ("A Tatoeba CC0 training sentence number " + index + ". ").repeat(8)
+    }))
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const sourceWeights = { "tatoeba-cc0": 4 };
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 100, perDocumentLimit: 8,
+    perLocaleSampleLimit: 100, perLanguageSampleLimit: 100,
+    sourceSampleWeights: sourceWeights, seed: 311
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, options);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+    ...options, learningRate: 0.01, seed: 312
+  });
+  for (const model of [mlp, transformer]) {
+    assert.equal(model.training.samples, 100);
+    assert.deepEqual(model.training.samplesBySource, {
+      "project-original": 20,
+      "tatoeba-cc0": 80
+    });
+    assert.deepEqual(model.training.sourceSampleWeights, sourceWeights);
+    assert.equal(Object.keys(model.training.samplesByLocale).length, 1);
+    assert.equal(model.training.samplesByLocale["en/en"], 100);
+  }
+});

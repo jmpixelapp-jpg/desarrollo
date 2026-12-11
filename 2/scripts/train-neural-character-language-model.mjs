@@ -692,13 +692,19 @@ const trainingDocuments = [
   ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
 ];
 
+// Reallocate only within existing exact-locale budgets: Tatoeba is four times
+// as likely as each individual project source to contribute a next-token update.
+// No language, locale or global optimizer budget is increased; no row is cloned.
+const SOURCE_SAMPLE_WEIGHTS = Object.freeze({ "tatoeba-cc0": 4 });
+
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
 // Train the tokenizer only on training partitions and cap every exact locale equally.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   // Reuse the full per-language budget already admitted for BPE training.
   // This improves script/variant representation without letting large languages dominate.
-  maxPerLanguage: 192
+  maxPerLanguage: 192,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
@@ -736,7 +742,8 @@ const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, held
 
 const subwordTrainingDocumentCapPerLanguage = 512;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
-  maxPerLanguage: subwordTrainingDocumentCapPerLanguage
+  maxPerLanguage: subwordTrainingDocumentCapPerLanguage,
+  sourceDocumentWeights: SOURCE_SAMPLE_WEIGHTS
 });
 const indicTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
 const indicSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
@@ -759,7 +766,8 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 64,
-  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026
+  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30121026
 });
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
@@ -838,7 +846,8 @@ function subwordMacro(groups) {
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
-  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026
+  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30121026
 });
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
@@ -1079,11 +1088,12 @@ const candidateConfigs = [
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
   {
-    // The 96k budget is the routine challenger, including DATA-77-only runs:
-    // the measured corpus supplied 94,175 real samples and improved held-out bits/byte.
-    candidateId: "expanded-external-feed-v0.5",
+    // v0.6 keeps the proven 96k budget and additionally gives fresh Tatoeba
+    // CC0 a 4:1 source share within each locale's fixed budget.
+    candidateId: "expanded-external-feed-weighted-v0.6",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024,
+    sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30120826
   }
 ];
 // Keep the equal-base-language sampler available as an explicit research ablation.
@@ -1101,11 +1111,12 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
 }
 if (externalDocuments.length > 0 || motDocuments.length > 0) {
   candidateConfigs.push({
-    // Architectural capacity probe paired with v0.5: same documents, tokenizer,
-    // exact sample limits, seed, epochs, learning rate and sampling strategy.
+    // Architectural capacity probe paired with weighted v0.6: same documents,
+    // tokenizer, source weights, exact sample limits, seed and training schedule.
     candidateId: "expanded-external-feed-capacity-v0.7",
     maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024,
+    sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS, seed: 30120826
   });
 }
 const candidateResults = [];
@@ -1158,7 +1169,7 @@ if (capacityCandidate) {
       sampleMap(standardCandidate.model.training.samplesByLocaleAndSource);
   capacityCandidate.pairedTrainingDistributionVerified = pairedDistributionVerified;
   if (!pairedDistributionVerified) {
-    throw new Error("La prueba de capacidad requiere muestras y distribución exactas iguales a expanded-external-feed-v0.5.");
+    throw new Error("La prueba de capacidad requiere muestras y distribución exactas iguales a expanded-external-feed-weighted-v0.6.");
   }
 }
 const baselineVariantLoss = baselineCandidate.calibrationByVariant;
@@ -1381,6 +1392,7 @@ const trainOnlyExternalSources = [...new Set(
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
+  sourceSampleWeights: SOURCE_SAMPLE_WEIGHTS,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,

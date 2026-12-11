@@ -62,6 +62,18 @@ test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   ),/Peso de clase ausente/u);
 });
 
+test("precision floor selects a more conservative threshold and falls back to maximum precision when unmet",()=>{
+  const rows=[
+    {probability:0.9,positive:true},{probability:0.8,positive:false},
+    {probability:0.7,positive:true},{probability:0.6,positive:false},
+    {probability:0.5,positive:false},{probability:0.4,positive:false}
+  ];
+  const unconstrained=selectNarrativeNeuralRecallAwareThreshold(rows);
+  const constrained=selectNarrativeNeuralRecallAwareThreshold(rows,{minimumPositivePrecision:0.75});
+  assert.ok(constrained>=unconstrained);
+  const impossible=selectNarrativeNeuralRecallAwareThreshold(rows,{minimumPositivePrecision:1});
+  assert.equal(impossible,0.9);
+});
 test("frozen supplemental examples fine-tune task heads without changing shared encoder weights",()=>{
   const supplemental=train.map((item,index)=>({
     ...item,id:"frozen-"+item.id,text:item.text+" supplemental",

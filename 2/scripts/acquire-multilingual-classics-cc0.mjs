@@ -5,9 +5,9 @@
  * Raw text and prepared train rows stay in private staging.
  */
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { chmod, lstat, mkdir, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -154,6 +154,11 @@ function hashText(text) {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
+export function isOutsideRepositoryRoot(repositoryRoot, outputRoot) {
+  const relativePath = relative(resolve(repositoryRoot), resolve(outputRoot));
+  return relativePath === ".." || relativePath.startsWith(".." + sep) || isAbsolute(relativePath);
+}
+
 function languageScriptCoverage(text, baseLanguage) {
   const pattern = SCRIPT_PATTERNS[baseLanguage];
   if (!pattern) return { valid: false, ratio: 0, matchingCodePoints: 0 };
@@ -227,6 +232,17 @@ export async function acquireMultilingualClassicsCorpus(options = {}) {
   const outputRoot = resolve(options.outputRoot ??
     process.env.DATA30_CLASSICS_PRIVATE_ROOT ??
     join(tmpdir(), "data30-multilingual-classics-private"));
+  invariant(isOutsideRepositoryRoot(ROOT, outputRoot),
+    "el staging privado no puede quedar dentro del árbol del repositorio.");
+  const existingOutput = await lstat(outputRoot).catch(error =>
+    error?.code === "ENOENT" ? null : Promise.reject(error));
+  invariant(!existingOutput || (!existingOutput.isSymbolicLink() && existingOutput.isDirectory()),
+    "la raíz de staging existe pero no es un directorio privado regular.");
+  if (!existingOutput) await mkdir(outputRoot, { recursive: true, mode: 0o700 });
+  const resolvedOutputRoot = await realpath(outputRoot);
+  invariant(isOutsideRepositoryRoot(ROOT, resolvedOutputRoot),
+    "el staging resuelve mediante una ruta dentro del repositorio.");
+  await chmod(resolvedOutputRoot, 0o700);
   const targetRegistry = JSON.parse(await readFile(targetRegistryPath, "utf8"));
   const rightsManifest = JSON.parse(await readFile(rightsPath, "utf8"));
   invariant(targetRegistry.requiredLanguageCount === 30 && targetRegistry.requiredVariantCount === 97,
@@ -326,7 +342,7 @@ export async function acquireMultilingualClassicsCorpus(options = {}) {
   invariant(prepared.length >= 12, "menos de 12 obras superaron todos los controles; no se admite una fuente de volumen insuficiente.");
   counters.exactLocales = Object.keys(counters.eligibleByLocale).sort();
   counters.baseLanguages = [...new Set(prepared.map(item => item.language))].sort();
-  const staging = join(outputRoot, "multilingual-classics-cc0");
+  const staging = join(resolvedOutputRoot, "multilingual-classics-cc0");
   await mkdir(staging, { recursive: true, mode: 0o700 });
   const preparedTrainingPath = join(staging, "prepared-training.jsonl");
   const reportPath = join(staging, "acquisition-report.json");

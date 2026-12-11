@@ -21,6 +21,8 @@ export interface NarrativeNeuralCalibrationScore {
   readonly macroTaskPositiveRecall: number;
   readonly macroTaskBalancedAccuracy: number;
   readonly macroTaskBalancedF1: number;
+  /** Composite calibration utility: 40% balanced F1, 30% balanced accuracy, 30% positive F2. */
+  readonly macroTaskSelectionUtility: number;
   readonly macroTaskF1: number;
   readonly macroTaskAccuracy: number;
   readonly microAccuracy: number;
@@ -33,9 +35,11 @@ export interface NarrativeNeuralCalibrationScore {
 
 /**
  * Select checkpoints by class-balanced performance, not raw accuracy.
- * The harmonic mean of macro-F1 and balanced accuracy is primary. Positive F2
- * and recall remain important secondary signals, but cannot justify predicting
- * every example as positive when that destroys precision and negative recall.
+ * A composite objective balances class discrimination and positive recovery:
+ * 40% harmonic balanced F1, 30% balanced accuracy, 30% positive-class F2.
+ * This prevents a small gain in majority/negative-class balance from dominating
+ * a substantial loss in recall on rare narrative signals. Balanced F1 and
+ * precision remain explicit safeguards against predicting everything positive.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics
@@ -94,6 +98,10 @@ export function scoreNarrativeNeuralCalibration(
     macroTaskBalancedF1: (balancedAccuracySum + macroF1Sum) === 0 ? 0 :
       (2 * (balancedAccuracySum / taskCount) * (macroF1Sum / taskCount)) /
       ((balancedAccuracySum / taskCount) + (macroF1Sum / taskCount)),
+    macroTaskSelectionUtility: 0.4 * ((balancedAccuracySum + macroF1Sum) === 0 ? 0 :
+      (2 * (balancedAccuracySum / taskCount) * (macroF1Sum / taskCount)) /
+      ((balancedAccuracySum / taskCount) + (macroF1Sum / taskCount))) +
+      0.3 * (balancedAccuracySum / taskCount) + 0.3 * (positiveF2Sum / taskCount),
     macroTaskF1: macroF1Sum / taskCount,
     macroTaskAccuracy: accuracySum / taskCount,
     microAccuracy: metrics.accuracy,
@@ -110,7 +118,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["macroTaskSelectionUtility", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

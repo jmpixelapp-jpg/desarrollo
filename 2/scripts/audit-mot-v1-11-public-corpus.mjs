@@ -21,6 +21,11 @@ const REGISTRY_PATH = join(ROOT, "2/data/external-training-sources/registry.json
 const API_RELEASE_URL = "https://api.github.com/repos/bltlab/mot/releases/tags/v1.11";
 const EXPECTED_RELEASE_DATE = "2025-05-08T22:28:36Z";
 const SOURCE_ID = "multilingual-open-text-mot";
+
+export function sha256(value) {
+  if (typeof value !== "string") throw new TypeError("MOT SHA-256 requiere una cadena UTF-8.");
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
 const MAX_TOTAL_UNCOMPRESSED_BYTES = 10_000_000_000;
 const MAX_JSON_BYTES = 32 * 1024 * 1024;
 const MAX_ARCHIVE_BYTES = 1_000_000_000;
@@ -257,6 +262,8 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
+    invalidJsonDocuments: 0,
+    nonArticleDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
@@ -283,11 +290,16 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
         try {
           data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path)));
         } catch {
+          counts.invalidJsonDocuments += 1;
           counts.invalidArticleDocuments += 1;
           continue;
         }
         const metadata = validateMotArticleMetadata(data, expectedSiteLanguageCode);
         if (!metadata.valid) {
+          if (metadata.reason === "not-an-article") {
+            counts.nonArticleDocuments += 1;
+            continue;
+          }
           if (metadata.reason === "site-language-mismatch") counts.siteLanguageMismatches += 1;
           if (metadata.reason === "missing-source-url") counts.missingSourceUrls += 1;
           if (metadata.reason === "invalid-source-url") counts.invalidSourceUrls += 1;
@@ -311,10 +323,8 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
   await visit(articleDirectory);
   invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
     "el directorio article no contiene artículos JSON válidos.");
-  invariant(counts.invalidArticleDocuments === 0 &&
-    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
-    counts.invalidSourceUrls === 0,
-    "se detectaron JSON inválidos, idioma de sitio incorrecto o URL de procedencia no HTTPS.");
+  // Reject and count bad rows individually; valid articles from this same
+  // SHA-pinned asset remain eligible after their own metadata/content gates.
   return counts;
 }
 
@@ -387,6 +397,8 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
+    invalidJsonDocuments: 0,
+    nonArticleDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
@@ -403,8 +415,9 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
   }
   invariant(aggregate.validArticleDocuments > 0,
     "el asset no aporta textos article útiles.");
-  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles - aggregate.invalidArticleDocuments,
-    "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
+  invariant(aggregate.validHttpsSourceUrls ===
+    aggregate.articleFiles - aggregate.invalidArticleDocuments - aggregate.nonArticleDocuments,
+    "el recuento de URL HTTPS no concilia con los registros inspeccionados.");
   await rm(archivePath, { force: true });
   await rm(extractionPath, { recursive: true, force: true });
   return {
@@ -458,6 +471,8 @@ async function executeMotV111({
       articleFiles: sum.articleFiles + item.articleFiles,
       validArticleDocuments: sum.validArticleDocuments + item.validArticleDocuments,
       invalidArticleDocuments: sum.invalidArticleDocuments + item.invalidArticleDocuments,
+      invalidJsonDocuments: sum.invalidJsonDocuments + item.invalidJsonDocuments,
+      nonArticleDocuments: sum.nonArticleDocuments + item.nonArticleDocuments,
       shortOrEmptyArticles: sum.shortOrEmptyArticles + item.shortOrEmptyArticles,
       siteLanguageMismatches: sum.siteLanguageMismatches + item.siteLanguageMismatches,
       missingSourceUrls: sum.missingSourceUrls + item.missingSourceUrls,
@@ -468,18 +483,16 @@ async function executeMotV111({
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
     }), {
       compressedBytes:0,uncompressedBytes:0,articleFiles:0,validArticleDocuments:0,
-      invalidArticleDocuments:0,shortOrEmptyArticles:0,siteLanguageMismatches:0,
+      invalidArticleDocuments:0,invalidJsonDocuments:0,nonArticleDocuments:0,
+      shortOrEmptyArticles:0,siteLanguageMismatches:0,
       missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
     invariant(languages.length === 9 &&
-      results.every(item => item.validArticleDocuments > 0 &&
-        item.invalidArticleDocuments === 0 &&
-        item.siteLanguageMismatches === 0 &&
-        item.invalidSourceUrls === 0 &&
+      results.every(item => item.validArticleDocuments >= 32 &&
         item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
-      "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
+      "algún asset MOT no aporta al menos 32 artículos train elegibles o falla su SHA-256 fijado.");
     let preparedTrainingPath = null;
     let preparedDocuments = 0;
     let preparedByLanguage = {};

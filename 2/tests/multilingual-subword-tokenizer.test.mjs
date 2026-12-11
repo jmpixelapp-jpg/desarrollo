@@ -201,5 +201,6 @@ test("DATA-30 BPE merge application handles a long single-document sequence with
   ], { maxVocabulary: 300, maxMergeOperations: 1, minPairFrequency: 2 });
 
   assert.equal(tokenizer.training.mergeOperations, 1);
+  assert.equal(tokenizer.training.mergeApplication, "in-place-two-pointer-compaction-v1");
   assert.ok(tokenizer.vocabulary.includes(tokenizer.merges[0].token));
 });

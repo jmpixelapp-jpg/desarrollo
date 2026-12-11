@@ -83,7 +83,9 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     if(recallPositive>0&&(precisionPositive>fallbackPrecision+1e-12||
-      (Math.abs(precisionPositive-fallbackPrecision)<=1e-12&&f2Positive>fallbackF2))){
+      (Math.abs(precisionPositive-fallbackPrecision)<=1e-12&&
+        (f2Positive>fallbackF2+1e-12||
+          (Math.abs(f2Positive-fallbackF2)<=1e-12&&threshold>fallbackThreshold)))){
       fallbackThreshold=threshold;fallbackPrecision=precisionPositive;fallbackF2=f2Positive;
     }
     if(precisionPositive+1e-12<minimumPositivePrecision)continue;

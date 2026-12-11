@@ -82,6 +82,9 @@ test("trains one original recurrent neural model with eight simultaneous task he
   const artifact=model.exportArtifact();
   assert.equal(artifact.architecture,NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE);
   assert.equal(Object.keys(artifact.heads).length,8);
+  assert.equal(artifact.training.readoutStrategy,"final-state+temporal-max");
+  assert.ok(Object.values(artifact.heads).every(head=>
+    head.weights.every(row=>row.length===artifact.hiddenSize*2)));
   assert.equal(artifact.training.examplesSeen,16);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
@@ -239,6 +242,9 @@ test("rejects corrupted recurrent memory counters before prediction",()=>{
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:-1}),/Estado de memoria incompatible/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:0.5}),/Estado de memoria incompatible/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,chaptersSeen:-1}),/Estado de memoria incompatible/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",{
+    ...state,maxReadoutState:state.maxReadoutState.map((value,index)=>index===0?1.01:value)
+  }),/Estado de memoria incompatible/u);
 });
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
@@ -249,6 +255,11 @@ test("carries recurrent memory state across chapters and rejects incompatible st
   assert.equal(second.chaptersSeen,2);
   assert.ok(second.processedChunks>first.processedChunks);
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
+  assert.equal(second.maxReadoutState.length,first.maxReadoutState.length);
+  assert.ok(second.maxReadoutState.every((value,index)=>
+    value>=first.maxReadoutState[index]!-1e-12),
+    "El máximo temporal debe conservar activaciones relevantes del capítulo anterior.");
+  assert.ok(second.maxReadoutState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1));
   assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
 });

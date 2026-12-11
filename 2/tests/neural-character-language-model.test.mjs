@@ -329,8 +329,9 @@ test("weighted CC0 source sampling changes provenance share without increasing c
   assert.deepEqual(weighted.training.samplesBySource, {
     "project-original": 20, "tatoeba-cc0": 80
   });
-  assert.equal(new Set(Object.values(weighted.training.samplesByLocaleAndSource)).size, 1);
-  assert.equal(new Set(Object.values(weighted.training.samplesByLocale)).size, 1);
+  assert.equal(weighted.training.samplesByLocale["en/en"], 100);
+  assert.equal(weighted.training.samplesByLocaleAndSource["en/en|project-original"], 20);
+  assert.equal(weighted.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 80);
   assert.equal(weighted.training.samplingDiagnostics.sourceSampleWeights["tatoeba-cc0"], 4);
   assert.equal(weighted.training.lossByEpoch.length, 2);
   assert.ok(weighted.training.lossByEpoch.every(Number.isFinite));

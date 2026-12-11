@@ -34,10 +34,18 @@ function matrix(rows, columns, random, scale) {
   return values;
 }
 function encodeDocuments(tokenizer, documents) {
-  return documents.map(document => ({
-    ...document,
-    tokenIds: encodeMultilingualSubwordText(tokenizer, document.text, { addSpecialTokens: false })
-  }));
+  return documents.map(document => {
+    const tokenIds = encodeMultilingualSubwordText(tokenizer, document.text, { addSpecialTokens: false });
+    const tokenByteLengths = tokenIds.map(id => {
+      const symbol = tokenizer.vocabulary[id];
+      if (symbol?.startsWith("b:")) return 1;
+      if (symbol === "<BOS>" || symbol === "<UNK>" || symbol === "<EOS>") return 0;
+      const rendered = tokenizer.tokenText?.[symbol];
+      assert(typeof rendered === "string", "El token BPE carece de representación UTF-8 verificable.");
+      return new TextEncoder().encode(rendered).length;
+    });
+    return { ...document, tokenIds, tokenByteLengths };
+  });
 }
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit) {
   const byLocale = new Map();
@@ -57,7 +65,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
         return index < 0 ? BOS : document.tokenIds[index];
       });
       const target = position === document.tokenIds.length ? EOS : document.tokenIds[position];
-      bucket.push({ context, target, locale, source });
+      const targetUtf8Bytes = position === document.tokenIds.length ? 0 : document.tokenByteLengths[position];
+      bucket.push({ context, target, locale, source, targetUtf8Bytes });
     }
   }
   const localeSamples = new Map();
@@ -150,7 +159,7 @@ function trainStep(model, sample, learningRate) {
   return loss;
 }
 function score(model, samples) {
-  let loss = 0, correct = 0, unknownTargets = 0;
+  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = forward(model, sample.context).probabilities;
     let best = 0;
@@ -158,10 +167,15 @@ function score(model, samples) {
     if (best === sample.target) correct += 1;
     if (sample.target === 1) unknownTargets += 1;
     loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+    targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
   }
   const crossEntropy = samples.length ? loss / samples.length : 0;
-  return { samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets };
+  return {
+    samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
+    targetUtf8Bytes,
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+  };
 }
 function samplesForDocuments(tokenizer, model, documents, options = {}) {
   const encoded = encodeDocuments(tokenizer, documents);
@@ -539,17 +553,22 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
     "Transformer o versión de tokenizador incompatible.");
   const samples = samplesForDocuments(tokenizer, model, documents, options);
-  let loss = 0, correct = 0;
+  let loss = 0, correct = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = transformerForward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === sample.target) correct += 1;
     loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+    targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
   }
   const crossEntropy = samples.length ? loss / samples.length : 0;
-  return { samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets: 0 };
+  return {
+    samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets: 0,
+    targetUtf8Bytes,
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+  };
 }
 export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documents, keyFor, options = {}) {
   const groups = new Map();

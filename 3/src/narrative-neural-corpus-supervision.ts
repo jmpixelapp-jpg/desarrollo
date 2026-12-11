@@ -133,10 +133,10 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     if (total < 7) return [task, 0]; // Keep very sparse signals in training.
     const proportional = Math.round(total * totalCalibration / pool.length);
     // Memory and causal supervision are exceptionally sparse in DATA-77.
-    // Keep only six positive works for threshold fitting in those heads and
-    // return the remaining admissible positives to training. Calibration still
-    // retains at least five positives whenever the pool allows.
-    const calibrationCap = task === "memory" || task === "causal" ? 6 : 10;
+    // Keep the minimum five positive works for threshold fitting in those heads
+    // and return the remaining admissible positives to training. This is a
+    // deliberate train-support tradeoff for the two sparsest narrative tasks.
+    const calibrationCap = task === "memory" || task === "causal" ? 5 : 10;
     const calibrationTarget = Math.min(calibrationCap, total - 5);
     // Very sparse tasks keep at least four calibration cases where possible;
     // the five-positive training floor always takes precedence.

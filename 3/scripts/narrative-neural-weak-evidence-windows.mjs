@@ -61,10 +61,15 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       }
       // Slicing can cut across a canonical combining sequence. Normalize
       // each derived training window to NFC before passing it to the engine.
-      const windowText = text.slice(safeStart, end).normalize("NFC").trim();
+      const rawWindow = text.slice(safeStart, end);
+      const leadingTrim = rawWindow.length - rawWindow.trimStart().length;
+      const windowText = rawWindow.normalize("NFC").trim();
       if (seen.has(windowText) || !signalDetector(example.task, windowText)) continue;
       seen.add(windowText);
-      candidates.push(windowText);
+      candidates.push({
+        text: windowText,
+        sourceOffsetDelta: safeStart + leadingTrim
+      });
     }
     if (!candidates.length) continue;
     const taskWindowCap = maxWindowsPerExampleByTask[example.task] ?? maxWindowsPerExample;
@@ -74,13 +79,19 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       ? candidates
       : Array.from({ length: effectiveWindowCap }, (_, index) =>
           candidates[Math.floor(index * (candidates.length - 1) / Math.max(1, effectiveWindowCap - 1))]
-        ).filter((value, index, all) => all.indexOf(value) === index);
+        ).filter((value, index, all) => all.findIndex(candidate => candidate.text === value.text) === index);
     let ordinal = 0;
-    for (const windowText of selected) {
+    for (const candidate of selected) {
       const id = example.id + ":weak-window:" + (++ordinal);
       if (ids.has(id)) throw new TypeError("ID de ventana duplicado: " + id);
       ids.add(id);
-      output.push(Object.freeze({ ...example, id, text: windowText }));
+      const continuity = example.continuity?.sequenceOffset === undefined
+        ? example.continuity
+        : Object.freeze({
+            ...example.continuity,
+            sequenceOffset: example.continuity.sequenceOffset + candidate.sourceOffsetDelta
+          });
+      output.push(Object.freeze({ ...example, id, text: candidate.text, ...(continuity ? { continuity } : {}) }));
       addedExamples += 1;
       byTask[example.task] = (byTask[example.task] ?? 0) + 1;
     }

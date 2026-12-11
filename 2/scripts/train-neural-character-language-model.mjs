@@ -282,15 +282,19 @@ let classicsDuplicateTrainingTextsRejected = 0;
 let classicsCalibrationOrTestOverlapRejected = 0;
 for (const item of classicsRows) {
   if (item.datasetId !== "multilingual-classics-markdown" ||
+      item.sourceId !== "multilingual-classics-markdown" ||
       item.datasetVersion !== "9b46e42725b2a7409d057eed93498682a3801099" ||
+      item.sourceManifestGitBlobSha1 !== "0b9990527dbcce9a55ca2a84542506c7fc6aece5" ||
       item.collectionLicense !== "CC0-1.0" ||
       item.license !== "PUBLIC-DOMAIN-BR" ||
       item.underlyingWorkLicense !== "Public domain in Brazil by per-author term screen" ||
       item.split !== "train" ||
-      item.authorDeathYear + 71 > 2026 ||
+      !Number.isSafeInteger(item.publicationYear) || item.publicationYear < 1800 || item.publicationYear > 1928 ||
+      !Number.isSafeInteger(item.authorDeathYear) || item.authorDeathYear + 71 > 2026 ||
       !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
       typeof item.authorRightsEvidenceUrl !== "string" || !item.authorRightsEvidenceUrl.startsWith("https://") ||
       typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
+      typeof item.attribution !== "string" || !item.attribution.includes("CC0") ||
       !/^[a-f0-9]{40}$/u.test(item.sourceGitBlobSha1 ?? "") ||
       item.textSha256 !== sha256(item.text)) {
     throw new Error("Una obra clásica no conserva licencia, autoridad de derechos, locale, SHA o split train-only.");
@@ -321,6 +325,7 @@ if (classicsDocuments.length < 12 || classicsTrainingLanguages.size < 8) {
 }
 const classicsMetadata = {
   datasetVersion: classicsReport.datasetVersion,
+  sourceManifestGitBlobSha1: classicsReport.manifestGitBlobSha1,
   collectionLicense: classicsReport.collectionLicense,
   underlyingRights: "PUBLIC-DOMAIN-BR per-work author/edition gate",
   preparedDocuments: classicsRows.length,

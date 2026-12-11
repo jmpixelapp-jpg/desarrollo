@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_MODEL_VERSION
-} from "../dist/narrative-neural-relation-pair-engine.js";\nimport { classifyNarrativeEventRelationsWithNeuralEngine } from "../dist/narrative-neural-relation-evidence-adapter.js";
+} from "../dist/narrative-neural-relation-pair-engine.js";
+import { classifyNarrativeEventRelationsWithNeuralEngine } from "../dist/narrative-neural-relation-evidence-adapter.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
@@ -151,6 +152,7 @@ test("connects exact document event evidence to directed relation hypotheses",()
     projectId:"project-1",documentId:"chapter-1",revision:3,language:"es",
     text:"La lluvia comenzó. El camino se mojó."
   };
+  const secondStart=snapshot.text.indexOf("El camino");
   const evidence=(start,end)=>({
     projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
     start,end,excerpt:snapshot.text.slice(start,end)
@@ -159,10 +161,10 @@ test("connects exact document event evidence to directed relation hypotheses",()
     projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
     language:"es",eventCandidateCount:2,
     eventCandidates:[
-      {id:"ne-1",sentenceIndex:0,evidence:evidence(0,19),kind:"action",status:"candidate",
+      {id:"ne-1",sentenceIndex:0,evidence:evidence(0,18),kind:"action",status:"candidate",
        predicateSignals:[],temporalSignals:[],negationSignals:[],modalitySignals:[],
        participantReferenceSignals:[],dialogueSignals:[]},
-      {id:"ne-2",sentenceIndex:1,evidence:evidence(20,snapshot.text.length),kind:"action",status:"candidate",
+      {id:"ne-2",sentenceIndex:1,evidence:evidence(secondStart,snapshot.text.length),kind:"action",status:"candidate",
        predicateSignals:[],temporalSignals:[],negationSignals:[],modalitySignals:[],
        participantReferenceSignals:[],dialogueSignals:[]}
     ]

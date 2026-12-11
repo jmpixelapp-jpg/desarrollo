@@ -64,10 +64,44 @@ function interleaveSampleQueues(queues, limit = Number.POSITIVE_INFINITY) {
   return output;
 }
 
+function allocateCapacityWeightedQuotas(capacities, requestedTotal, minimumShare = 0.5) {
+  if (!Array.isArray(capacities) || !capacities.length) return [];
+  const totalCapacity = capacities.reduce((sum, value) => sum + value, 0);
+  const target = Math.min(requestedTotal, totalCapacity);
+  const minimum = Math.floor(target * minimumShare / capacities.length);
+  const allocated = capacities.map(value => Math.min(value, minimum));
+  let remaining = target - allocated.reduce((sum, value) => sum + value, 0);
+
+  while (remaining > 0) {
+    const active = capacities.map((capacity, index) => ({ capacity, index, left: capacity - allocated[index] }))
+      .filter(item => item.left > 0);
+    if (!active.length) break;
+    const totalWeight = active.reduce((sum, item) => sum + Math.sqrt(item.capacity), 0);
+    const proposals = active.map(item => {
+      const exact = remaining * Math.sqrt(item.capacity) / Math.max(1, totalWeight);
+      return { ...item, whole: Math.min(item.left, Math.floor(exact)), fraction: exact - Math.floor(exact) };
+    });
+    const wholeAllocated = proposals.reduce((sum, item) => sum + item.whole, 0);
+    if (wholeAllocated > 0) {
+      for (const item of proposals) allocated[item.index] += item.whole;
+      remaining -= wholeAllocated;
+      continue;
+    }
+    proposals.sort((a, b) => b.fraction - a.fraction ||
+      Math.sqrt(b.capacity) - Math.sqrt(a.capacity) || a.index - b.index);
+    for (const item of proposals) {
+      if (remaining <= 0) break;
+      if (allocated[item.index] >= capacities[item.index]) continue;
+      allocated[item.index] += 1;
+      remaining -= 1;
+    }
+  }
+  return allocated;
+}
+
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit) {
-  // Hierarchy: base language -> exact variant -> source -> document -> token target.
-  // This prevents extra variants or a large source/document from inflating one
-  // language's share of a fixed global training budget.
+  // Preserve at least half of an equal share for each base language and exact
+  // locale, then temper the remainder by square-root sample capacity.
   const byLanguage = new Map();
   let documentSequence = 0;
   for (const document of encoded) {
@@ -98,23 +132,34 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
   }
 
-  const languageQueues = new Map();
-  const perLanguageQuota = Math.ceil(maxSamples / Math.max(1, byLanguage.size));
-  for (const [language, locales] of byLanguage) {
+  const languages = [...byLanguage.keys()].sort();
+  const localeQueuesByLanguage = new Map();
+  const languageCapacities = [];
+  for (const language of languages) {
+    const locales = byLanguage.get(language);
     const localeQueues = [];
     for (const locale of [...locales.keys()].sort()) {
       const sources = locales.get(locale);
       const sourceQueues = [...sources.keys()].sort().map(source =>
         interleaveSampleQueues(sources.get(source))
       );
-      // Rotate by source, then keep a strict ceiling for each exact locale.
       localeQueues.push(interleaveSampleQueues(sourceQueues).slice(0, perLocaleLimit));
     }
-    // Rotate exact variants inside each base language before moving to the next
-    // sample from any one variant.
-    languageQueues.set(language, interleaveSampleQueues(localeQueues).slice(0, perLanguageQuota));
+    localeQueuesByLanguage.set(language, localeQueues);
+    languageCapacities.push(localeQueues.reduce((sum, queue) => sum + queue.length, 0));
   }
-  const languages = [...languageQueues.keys()].sort();
+
+  const languageQuotas = allocateCapacityWeightedQuotas(languageCapacities, maxSamples, 0.5);
+  const languageQueues = new Map();
+  for (let languageIndex = 0; languageIndex < languages.length; languageIndex += 1) {
+    const language = languages[languageIndex];
+    const localeQueues = localeQueuesByLanguage.get(language);
+    const localeQuotas = allocateCapacityWeightedQuotas(
+      localeQueues.map(queue => queue.length), languageQuotas[languageIndex], 0.5
+    );
+    const selectedLocaleQueues = localeQueues.map((queue, index) => queue.slice(0, localeQuotas[index]));
+    languageQueues.set(language, interleaveSampleQueues(selectedLocaleQueues, languageQuotas[languageIndex]));
+  }
   return interleaveSampleQueues(languages.map(language => languageQueues.get(language)), maxSamples);
 }
 function forward(model, context) {
@@ -257,7 +302,10 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
-  model.training.perLanguageSampleQuota = Math.ceil(config.maxSamples / Math.max(1, model.training.languages.length));
+  model.training.perLanguageSampleQuota = null;
+  model.training.minimumPerLanguageSampleQuota = Math.floor(config.maxSamples * 0.5 / Math.max(1, model.training.languages.length));
+  model.training.languageSampleAllocationPolicy = "sqrt-capacity-with-half-language-share-minimum-v2";
+  model.training.variantSampleAllocationPolicy = "sqrt-capacity-with-half-variant-share-minimum-v2";
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.language, (counts.get(sample.language) ?? 0) + 1); return counts;
@@ -272,7 +320,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-language-variant-source-document-tokenized-bpe-v2";
+  model.training.samplingStrategy = "tempered-sqrt-capacity-language-variant-source-document-tokenized-bpe-v2";
   return model;
 }
 export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {
@@ -560,7 +608,10 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
-  model.training.perLanguageSampleQuota = Math.ceil(config.maxSamples / Math.max(1, model.training.languages.length));
+  model.training.perLanguageSampleQuota = null;
+  model.training.minimumPerLanguageSampleQuota = Math.floor(config.maxSamples * 0.5 / Math.max(1, model.training.languages.length));
+  model.training.languageSampleAllocationPolicy = "sqrt-capacity-with-half-language-share-minimum-v2";
+  model.training.variantSampleAllocationPolicy = "sqrt-capacity-with-half-variant-share-minimum-v2";
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.language, (counts.get(sample.language) ?? 0) + 1); return counts;
@@ -575,7 +626,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-language-variant-source-document-tokenized-bpe-transformer-v2";
+  model.training.samplingStrategy = "tempered-sqrt-capacity-language-variant-source-document-tokenized-bpe-transformer-v2";
   return model;
 }
 export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, options = {}) {

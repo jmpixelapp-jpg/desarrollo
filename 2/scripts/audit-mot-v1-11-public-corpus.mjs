@@ -328,6 +328,53 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
   return counts;
 }
 
+/**
+ * Deterministically collapse exact duplicate article text across locales.
+ * A cross-locale duplicate is assigned to the locale with the smallest raw
+ * unique-text supply, so duplicate syndication does not waste the scarce
+ * language's training quota. Same-locale duplicates keep the first pinned
+ * deterministic candidate.
+ */
+export function deduplicateMotTrainingDocuments(documents) {
+  invariant(Array.isArray(documents), "se esperaba una lista de documentos MOT.");
+  const byLocaleAndHash = new Map();
+  const localeUniqueCounts = new Map();
+  for (const document of documents) {
+    invariant(document && typeof document.text === "string" &&
+      typeof document.language === "string" && typeof document.variant === "string" &&
+      typeof document.textSha256 === "string" &&
+      document.textSha256 === sha256(document.text),
+      "documento MOT inválido para deduplicación.");
+    const locale = document.language + "/" + document.variant;
+    const key = locale + "|" + document.textSha256;
+    if (!byLocaleAndHash.has(key)) byLocaleAndHash.set(key, document);
+    localeUniqueCounts.set(locale, (localeUniqueCounts.get(locale) ?? 0) + 1);
+  }
+  const candidatesByHash = new Map();
+  for (const document of byLocaleAndHash.values()) {
+    if (!candidatesByHash.has(document.textSha256)) candidatesByHash.set(document.textSha256, []);
+    candidatesByHash.get(document.textSha256).push(document);
+  }
+  const unique = [];
+  let duplicatesRejected = 0;
+  for (const [hash, candidates] of candidatesByHash) {
+    candidates.sort((left, right) => {
+      const leftLocale = left.language + "/" + left.variant;
+      const rightLocale = right.language + "/" + right.variant;
+      return (localeUniqueCounts.get(leftLocale) - localeUniqueCounts.get(rightLocale)) ||
+        leftLocale.localeCompare(rightLocale) ||
+        String(left.documentId).localeCompare(String(right.documentId));
+    });
+    unique.push(candidates[0]);
+    duplicatesRejected += candidates.length - 1;
+  }
+  unique.sort((left, right) =>
+    (left.language + "/" + left.variant).localeCompare(right.language + "/" + right.variant) ||
+    String(left.documentId).localeCompare(String(right.documentId))
+  );
+  return { documents: unique, duplicatesRejected };
+}
+
 function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, maxDocumentsPerLanguage) {
   const language = spec.baseLanguage;
   const selectionKey = sha256(data.url);
@@ -505,24 +552,28 @@ async function executeMotV111({
       invariant(Object.keys(languageRows).length === 9 &&
         Object.values(languageRows).every(documents => documents.length >= 32),
         "el muestreo train-only no produjo al menos 32 artículos verificables por idioma.");
-      const documents = Object.values(languageRows).flat();
-      const seenTextHashes = new Set();
-      for (const document of documents) {
+      const allDocuments = Object.values(languageRows).flat();
+      for (const document of allDocuments) {
         invariant(document.split === "train" && document.sourceId === SOURCE_ID &&
           document.datasetVersion === "v1.11" && document.license === "CC-BY-4.0" &&
           document.textSha256 === sha256(document.text) &&
           document.language === document.variant &&
           typeof document.sourceUrl === "string" && document.sourceUrl.startsWith("https://"),
           "un documento MOT preparado no cumple train-only, licencia, locale o integridad.");
-        invariant(!seenTextHashes.has(document.textSha256),
-          "el muestreo MOT contiene documentos de texto duplicados.");
-        seenTextHashes.add(document.textSha256);
       }
+      const deduplicated = deduplicateMotTrainingDocuments(allDocuments);
+      const documents = deduplicated.documents;
+      preparedByLanguage = Object.fromEntries(languages.map(language => [
+        language, documents.filter(item => item.language === language).length
+      ]));
+      invariant(languages.every(language => preparedByLanguage[language] >= 32),
+        "la deduplicación dejó menos de 32 artículos únicos train en uno o más idiomas MOT.");
+      preparedDocuments = documents.length;
       preparedTrainingPath = join(basePrivate, "prepared-training.jsonl");
       await writeFile(preparedTrainingPath,
         documents.map(document => JSON.stringify(document)).join("\n") + "\n",
-        { encoding: "utf8", mode: 0o600, flag: "w" });
-      preparedDocuments = documents.length;
+        { encoding: "utf8", mode: 0o600, flag: "wx" });
+      var duplicatePreparedDocumentsRejected = deduplicated.duplicatesRejected;
     }
     const report = {
       status: prepareTraining
@@ -542,6 +593,7 @@ async function executeMotV111({
       totals: total,
       trainingDocumentsPrepared: preparedDocuments,
       trainingDocumentsPreparedByLanguage: preparedByLanguage,
+      duplicatePreparedDocumentsRejected: prepareTraining ? duplicatePreparedDocumentsRejected : 0,
       trainingPerformed: false,
       trainingEligibility: prepareTraining ? "admitted-train-only-after-current-run-gates" : "not-requested",
       sourceTextIncluded: false,

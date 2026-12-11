@@ -1,5 +1,8 @@
 import type { NarrativeNeuralRelationPairInput, NarrativeNeuralRelationTask } from "./narrative-neural-relation-pair-adapter.js";
-import { NarrativeNeuralRelationPairEngine } from "./narrative-neural-relation-pair-engine.js";
+import {
+  NarrativeNeuralRelationPairEngine,
+  NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL
+} from "./narrative-neural-relation-pair-engine.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export interface IndependentHumanRelationAnnotation {
@@ -175,7 +178,7 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     adjudicatedDisagreements += 1;
   }
   invariant(accepted.length > 0, "No hay relaciones gold aceptadas; adjudique los desacuerdos antes de evaluar.");
-  const noRelationLabel = "no-relation";
+  const noRelationLabel = NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL;
   const acceptedByLocale = new Map<string, NarrativeNeuralRelationPairInput[]>();
   for (const pair of accepted) {
     const key = pair.task + "/" + pair.language + "/" + pair.variant;

@@ -383,9 +383,16 @@ export class NarrativeNeuralEngine {
         loss -= Math.log(Math.max(probabilities[target]!, 1e-12));
         const outputDelta = probabilities.map((value, index) => value - (index === target ? 1 : 0));
         const hiddenDelta = new Array<number>(hiddenSize).fill(0);
+        // Accumulate the hidden gradient from the pre-update output weights.
+        // Updating each output row inside this loop mixes parameter versions.
         for (let out = 0; out < head.labels.length; out += 1) {
           for (let h = 0; h < hiddenSize; h += 1) {
             hiddenDelta[h] = hiddenDelta[h]! + outputDelta[out]! * head.outputWeights[out]![h]!;
+          }
+        }
+        // Apply output-layer updates only after the full hidden gradient exists.
+        for (let out = 0; out < head.labels.length; out += 1) {
+          for (let h = 0; h < hiddenSize; h += 1) {
             head.outputWeights[out]![h] = head.outputWeights[out]![h]! - learningRate * outputDelta[out]! * hidden[h]!;
           }
           head.outputBias[out] = head.outputBias[out]! - learningRate * outputDelta[out]!;

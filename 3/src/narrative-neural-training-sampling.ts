@@ -16,7 +16,7 @@ export interface NarrativeNeuralTrainingNegativeCapTaskReport {
 }
 
 export interface NarrativeNeuralTrainingNegativeCapReport {
-  readonly method: "deterministic-task-locale-work-round-robin-3-to-1-v1";
+  readonly method: "deterministic-task-locale-hard-negative-round-robin-3-to-1-v2";
   readonly scope: "train-only";
   readonly maxAbsentPerPresent: number;
   readonly totalExamplesBefore: number;
@@ -74,7 +74,8 @@ interface LocaleQueue {
 function createLocaleQueue(
   task: NarrativeNeuralTask,
   locale: string,
-  rows: readonly NarrativeNeuralExample[]
+  rows: readonly NarrativeNeuralExample[],
+  scoreHardness?: (row: NarrativeNeuralExample) => number
 ): LocaleQueue {
   const byWork = new Map<string, NarrativeNeuralExample[]>();
   for (const row of rows) {
@@ -87,7 +88,11 @@ function createLocaleQueue(
     .sort(([a], [b]) => stableOrder(a, b, task + ":" + locale + ":work"))
     .map(([workId, workRows]) => ({
       workId,
-      rows: [...workRows].sort((a, b) => stableOrder(a.id, b.id, task + ":" + locale + ":" + workId)),
+      rows: [...workRows].sort((a, b) => {
+        const scoreA = scoreHardness ? scoreHardness(a) : 0;
+        const scoreB = scoreHardness ? scoreHardness(b) : 0;
+        return scoreB - scoreA || stableOrder(a.id, b.id, task + ":" + locale + ":" + workId);
+      }),
       cursor: 0
     }));
   return {
@@ -118,13 +123,17 @@ function createLocaleQueue(
  */
 export function capNarrativeNeuralTrainingWeakNegatives(
   rows: readonly NarrativeNeuralExample[],
-  maximumAbsentPerPresent = NARRATIVE_NEURAL_MAX_TRAIN_NEGATIVES_PER_POSITIVE
+  maximumAbsentPerPresent = NARRATIVE_NEURAL_MAX_TRAIN_NEGATIVES_PER_POSITIVE,
+  options: { readonly hardNegativeScore?: (row: NarrativeNeuralExample) => number } = {}
 ): NarrativeNeuralTrainingNegativeCapResult {
   invariant(Array.isArray(rows) && rows.length > 0 && rows.length <= 100_000,
     "Se requiere un conjunto train no vacío y acotado.");
   invariant(Number.isSafeInteger(maximumAbsentPerPresent) &&
     maximumAbsentPerPresent >= 1 && maximumAbsentPerPresent <= 20,
     "El límite de negativos por positivo debe estar entre 1 y 20.");
+  invariant(options && typeof options === "object" &&
+    (options.hardNegativeScore === undefined || typeof options.hardNegativeScore === "function"),
+    "La puntuación opcional de negativos difíciles debe ser una función.");
 
   const ids = new Set<string>();
   const byTask = new Map<NarrativeNeuralTask, NarrativeNeuralExample[]>();
@@ -143,6 +152,11 @@ export function capNarrativeNeuralTrainingWeakNegatives(
       "Cada ejemplo train requiere idioma, variante y obra.");
     invariant(!ids.has(row.id), "ID train duplicado: " + row.id);
     ids.add(row.id);
+    if (row.label === "signal-absent" && options.hardNegativeScore) {
+      const score = options.hardNegativeScore(row);
+      invariant(typeof score === "number" && Number.isFinite(score) && score >= 0,
+        "La puntuación de negativo difícil debe ser finita y no negativa.");
+    }
     const taskRows = byTask.get(row.task) ?? [];
     taskRows.push(row);
     byTask.set(row.task, taskRows);
@@ -181,7 +195,7 @@ export function capNarrativeNeuralTrainingWeakNegatives(
       // own positive support, then round-robin only among supported locales.
       const localeQueues = [...negativesByLocale.entries()]
         .map(([locale, localeRows]) => ({
-          queue: createLocaleQueue(task, locale, localeRows),
+          queue: createLocaleQueue(task, locale, localeRows, options.hardNegativeScore),
           quota: Math.min(localeRows.length,
             (positiveByLocale.get(locale) ?? 0) * maximumAbsentPerPresent),
           selected: 0
@@ -226,7 +240,7 @@ export function capNarrativeNeuralTrainingWeakNegatives(
   invariant(selected.length === rows.length - totalNegativesDropped,
     "El total seleccionado no coincide con los negativos eliminados.");
   const report: NarrativeNeuralTrainingNegativeCapReport = Object.freeze({
-    method: "deterministic-task-locale-work-round-robin-3-to-1-v1",
+    method: "deterministic-task-locale-hard-negative-round-robin-3-to-1-v2",
     scope: "train-only",
     maxAbsentPerPresent: maximumAbsentPerPresent,
     totalExamplesBefore: rows.length,

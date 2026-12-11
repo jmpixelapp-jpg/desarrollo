@@ -491,6 +491,21 @@ motMetadata = {
   );
 }
 }
+const indicRequested = Boolean(tatoebaPreparedPath || externalPackagePath);
+const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, 0]));
+let indicDocuments = [];
+let indicMetadata = {
+  datasetVersion: null,
+  license: null,
+  preparedDocuments: 0,
+  admittedDocuments: 0,
+  languageCount: 0,
+  files: {},
+  duplicateTrainingTextsRejected: 0,
+  calibrationOrTestOverlapRejected: 0,
+  admittedDocumentsByLanguage: {}
+};
+if (indicRequested) {
 assertArea2ExternalDatasetAllowed(INDICCORP_V2_SOURCE_ID, "text-import", { datasetVersion: INDICCORP_V2_COMMIT });
 const indicAcquisition = await prepareIndicCorpV2TrainingCorpus({
   maxDocumentsPerLanguage: 1024
@@ -505,7 +520,6 @@ const preIndicTrainingTextHashes = new Set(
 const indicHeldOutTextHashes = new Set(
   [...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments].map(item => sha256(item.text.normalize("NFC")))
 );
-const indicDocuments = [];
 const indicSeenHashes = new Set();
 let indicDuplicateTrainingTextsRejected = 0;
 let indicCalibrationOrTestOverlapRejected = 0;
@@ -542,7 +556,7 @@ if (indicTrainingLanguages.size !== 4 ||
       indicDocuments.filter(item => item.language === language).length < 128)) {
   throw new Error("IndicCorpV2 no aportó al menos 128 documentos train-only únicos a cada uno de sus cuatro idiomas.");
 }
-const indicMetadata = {
+indicMetadata = {
   datasetVersion: indicReport.datasetVersion,
   license: indicReport.license,
   preparedDocuments: indicRows.length,
@@ -562,6 +576,7 @@ const indicMetadata = {
   admittedDocumentsByLanguage: Object.fromEntries([...indicTrainingLanguages].sort()
     .map(language => [language, indicDocuments.filter(item => item.language === language).length]))
 };
+}
 
 function assertIndicCorpTrainingSamples(training, modelName) {
   const sourceId = INDICCORP_V2_SOURCE_ID;
@@ -634,8 +649,8 @@ const indicTokenizerDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", 
 const indicSubwordTrainingDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
   language, indicSubwordTrainingDocuments.filter(item => item.language === language).length
 ]));
-if (Object.values(indicTokenizerDocumentsByLanguage).some(count => count <= 0) ||
-    Object.values(indicSubwordTrainingDocumentsByLanguage).some(count => count <= 0)) {
+if (indicRequested && (Object.values(indicTokenizerDocumentsByLanguage).some(count => count <= 0) ||
+    Object.values(indicSubwordTrainingDocumentsByLanguage).some(count => count <= 0))) {
   throw new Error("IndicCorpV2 no llegó al conjunto real del tokenizador y del entrenamiento subléxico en los cuatro idiomas.");
 }
 
@@ -652,7 +667,9 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
 );
-const indicMlpSamples = assertIndicCorpTrainingSamples(subwordModel.training, "BPE-MLP");
+const indicMlpSamples = indicRequested
+  ? assertIndicCorpTrainingSamples(subwordModel.training, "BPE-MLP")
+  : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 // External BPE training must consume a materially larger sample set and both licensed sources.
 if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
   const sourceSamples = subwordModel.training.samplesBySource;
@@ -726,7 +743,9 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
 );
-const indicTransformerSamples = assertIndicCorpTrainingSamples(transformerModel.training, "BPE Transformer");
+const indicTransformerSamples = indicRequested
+  ? assertIndicCorpTrainingSamples(transformerModel.training, "BPE Transformer")
+  : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
@@ -1057,7 +1076,9 @@ candidateResults.sort((left, right) =>
 );
 const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
-const indicCharacterSamples = assertIndicCorpTrainingSamples(model.training, "autoregressive character LM");
+const indicCharacterSamples = indicRequested
+  ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
+  : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {}));
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");

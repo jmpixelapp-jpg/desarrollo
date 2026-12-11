@@ -37,3 +37,49 @@ test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global
   assert.equal(model.training.samplingStrategy, "round-robin-by-language-variant-source-document-with-per-locale-ceiling-v3");
   assert.equal(model.training.perLocaleSampleLimit, 12);
 });
+
+
+test("compares the retained legacy sampler with language-balanced sampling at a matched sample budget", () => {
+  const documents = [];
+  for (let index = 0; index < 100; index += 1) {
+    documents.push({
+      text: ("La viajera encontró una llave junto al río y abrió la puerta. " + index + " ").repeat(3),
+      language: "es", variant: "es-ES", split: "train",
+      sourceId: index % 2 === 0 ? "project-original" : "licensed-external",
+      documentId: "es-" + index
+    });
+  }
+  const englishVariants = ["en-US", "en-GB", "en-AU", "en-CA"];
+  for (const variant of englishVariants) {
+    for (let index = 0; index < 25; index += 1) {
+      documents.push({
+        text: ("The traveller found a key beside the river and opened the door. " + index + " ").repeat(3),
+        language: "en", variant, split: "train",
+        sourceId: index % 2 === 0 ? "project-original" : "licensed-external",
+        documentId: variant + "-" + index
+      });
+    }
+  }
+  const common = {
+    maxVocabulary: 256, embeddingSize: 8, hiddenSize: 8,
+    contextLength: 8, epochs: 1, learningRate: 0.02,
+    maxSamples: 300, perDocumentLimit: 100, seed: 301211
+  };
+  const legacy = trainNeuralCharacterLanguageModel(documents, {
+    ...common, perLocaleSampleLimit: 60, samplingStrategy: "legacy-locale-v2"
+  });
+  const balanced = trainNeuralCharacterLanguageModel(documents, {
+    ...common, perLocaleSampleLimit: 150, samplingStrategy: "hierarchical-language-v3"
+  });
+  assert.equal(legacy.training.samples, balanced.training.samples);
+  assert.equal(legacy.training.samples, 300);
+  assert.equal(legacy.training.samplingStrategy,
+    "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2");
+  assert.equal(balanced.training.samplingStrategy,
+    "round-robin-by-language-variant-source-document-with-per-locale-ceiling-v3");
+  assert.equal(legacy.training.samplesByLanguage.es, 60);
+  assert.equal(legacy.training.samplesByLanguage.en, 240);
+  assert.equal(balanced.training.samplesByLanguage.es, 150);
+  assert.equal(balanced.training.samplesByLanguage.en, 150);
+  assert.equal(balanced.training.perLanguageSampleQuota, 150);
+});

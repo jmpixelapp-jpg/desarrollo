@@ -18,6 +18,7 @@ import {
   prepareMotV111TrainingCorpus,
   buildMotAssetSha256Index
 } from "./audit-mot-v1-11-public-corpus.mjs";
+import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -80,6 +81,216 @@ const heldOut = splitDocuments.filter(item => item.partition === "test").map(ite
 }));
 const expectedLanguages = Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const expectedVariants = [...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())];
+const OWNED_ORIGINAL_SUPPLEMENT_SOURCES = [
+  {
+    "path": "2/data/original-written-argumentative-essay-supplement-30/written-argumentative-essay-supplement-30-data97.jsonl",
+    "datasetId": "AREA2-DATA97-ORIGINAL-ARGUMENTATIVE-ESSAY-SUPPLEMENT",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 97
+    }
+  },
+  {
+    "path": "2/data/original-written-base-supplement-30/written-base-supplement-30-data100.jsonl",
+    "datasetId": "AREA2-DATA100-ORIGINAL-WRITTEN-BASE-SUPPLEMENT",
+    "expectedDocuments": 30,
+    "expectedTagCount": 30,
+    "partitionCounts": {
+      "development": 30
+    }
+  },
+  {
+    "path": "2/data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl",
+    "datasetId": "AREA2-DATA102-ORIGINAL-CJK-REGIONAL-VARIANT-SUPPLEMENT",
+    "expectedDocuments": 10,
+    "expectedTagCount": 10,
+    "partitionCounts": {
+      "development": 8,
+      "validation": 2
+    }
+  },
+  {
+    "path": "2/data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl",
+    "datasetId": "AREA2-DATA101-ORIGINAL-CJK-RESIDUAL-SUPPLEMENT",
+    "expectedDocuments": 9,
+    "expectedTagCount": 3,
+    "partitionCounts": {
+      "development": 7,
+      "validation": 2
+    }
+  },
+  {
+    "path": "2/data/original-written-community-archive-notes-30/community-archive-notes-data115.jsonl",
+    "datasetId": "AREA2-DATA115-ORIGINAL-COMMUNITY-ARCHIVE-NOTES-30",
+    "expectedDocuments": 27,
+    "expectedTagCount": 27,
+    "partitionCounts": {
+      "development": 27
+    }
+  },
+  {
+    "path": "2/data/original-written-community-archive-restoration-notes-30/community-archive-restoration-notes-data136.jsonl",
+    "datasetId": "AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30",
+    "expectedDocuments": 30,
+    "expectedTagCount": 30,
+    "partitionCounts": {
+      "development": 30
+    }
+  },
+  {
+    "path": "2/data/original-written-community-service-stories-30/community-service-stories-data110.jsonl",
+    "datasetId": "AREA2-DATA110-ORIGINAL-COMMUNITY-SERVICE-STORIES-30",
+    "expectedDocuments": 30,
+    "expectedTagCount": 30,
+    "partitionCounts": {
+      "development": 30
+    }
+  },
+  {
+    "path": "2/data/original-written-dialogue-supplement-30/written-dialogue-supplement-30-data93.jsonl",
+    "datasetId": "AREA2-DATA93-ORIGINAL-DIALOGUE-SUPPLEMENT",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 97
+    }
+  },
+  {
+    "path": "2/data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl",
+    "datasetId": "AREA2-DATA103-ORIGINAL-FIELD-INVESTIGATION-SUPPLEMENT-30",
+    "expectedDocuments": 30,
+    "expectedTagCount": 30,
+    "partitionCounts": {
+      "development": 30
+    }
+  },
+  {
+    "path": "2/data/original-written-interview-supplement-30/written-interview-supplement-30-data98.jsonl",
+    "datasetId": "AREA2-DATA98-ORIGINAL-INTERVIEW-SUPPLEMENT",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 97
+    }
+  },
+  {
+    "path": "2/data/original-written-letter-supplement-30/written-letter-supplement-30-data96.jsonl",
+    "datasetId": "AREA2-DATA96-ORIGINAL-LETTER-SUPPLEMENT",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 97
+    }
+  },
+  {
+    "path": "2/data/original-written-memoir-supplement-30/written-memoir-supplement-30-data99.jsonl",
+    "datasetId": "AREA2-DATA99-ORIGINAL-OBSERVATIONAL-MEMOIR-SUPPLEMENT",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 97
+    }
+  },
+  {
+    "path": "2/data/original-written-microstory-supplement-30/written-microstory-supplement-30-data95.jsonl",
+    "datasetId": "AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 97
+    }
+  },
+  {
+    "path": "2/data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",
+    "datasetId": "AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 97
+    }
+  },
+  {
+    "path": "2/data/original-written-procedure-supplement-30/written-procedure-supplement-30-data94.jsonl",
+    "datasetId": "AREA2-DATA94-ORIGINAL-PROCEDURE-SUPPLEMENT",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 97
+    }
+  },
+  {
+    "path": "2/data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl",
+    "datasetId": "AREA2-DATA104-ORIGINAL-REGIONAL-FIELD-WRITINGS-67",
+    "expectedDocuments": 67,
+    "expectedTagCount": 67,
+    "partitionCounts": {
+      "development": 67
+    }
+  },
+  {
+    "path": "2/data/original-written-supplement-30/written-diary-supplement-30-data92.jsonl",
+    "datasetId": "AREA2-DATA92-ORIGINAL-DIARY-SUPPLEMENT",
+    "expectedDocuments": 97,
+    "expectedTagCount": 97,
+    "partitionCounts": {
+      "development": 30,
+      "test": 67
+    }
+  },
+  {
+    "path": "2/data/original-written-water-infrastructure-fieldnotes-30/water-infrastructure-fieldnotes-data107.jsonl",
+    "datasetId": "AREA2-DATA107-ORIGINAL-WATER-INFRASTRUCTURE-FIELDNOTES-30",
+    "expectedDocuments": 30,
+    "expectedTagCount": 30,
+    "partitionCounts": {
+      "development": 30
+    }
+  }
+];
+
+const supplementTrainingDocuments = [];
+const supplementCalibrationDocuments = [];
+const supplementHeldOutDocuments = [];
+const supplementInventory = [];
+const seenSupplementDocumentIds = new Set(ownedDocuments.map(item => item.documentId));
+const seenSupplementSourceIds = new Set(ownedDocuments.map(item => item.sourceId));
+const seenSupplementTextHashes = new Set(
+  ownedDocuments.map(item => sha256(String(item.text).normalize("NFC")))
+);
+for (const source of OWNED_ORIGINAL_SUPPLEMENT_SOURCES) {
+  const rows = parseJsonl(
+    await readFile(join(root, source.path), "utf8"),
+    source.datasetId
+  );
+  const admitted = admitOwnedOriginalSupplement(rows, {
+    datasetId: source.datasetId,
+    expectedDocuments: source.expectedDocuments,
+    expectedTagCount: source.expectedTagCount,
+    partitionCounts: source.partitionCounts,
+    targetVariantTagsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE,
+    seenDocumentIds: seenSupplementDocumentIds,
+    seenSourceIds: seenSupplementSourceIds,
+    seenTextHashes: seenSupplementTextHashes
+  });
+  supplementTrainingDocuments.push(...admitted.trainingDocuments);
+  supplementCalibrationDocuments.push(...admitted.calibrationDocuments);
+  supplementHeldOutDocuments.push(...admitted.heldOutDocuments);
+  supplementInventory.push(admitted.inventory);
+}
+calibrationDocuments.push(...supplementCalibrationDocuments);
+const supplementInventoryDocuments = supplementInventory.reduce((sum, item) => sum + item.documents, 0);
+const supplementDuplicatesExcluded = supplementInventory.reduce((sum, item) =>
+  sum + item.duplicateTextRecordsExcluded, 0);
+if (supplementInventoryDocuments !== 1136 ||
+    supplementTrainingDocuments.length + supplementCalibrationDocuments.length +
+      supplementHeldOutDocuments.length + supplementDuplicatesExcluded !== supplementInventoryDocuments ||
+    supplementTrainingDocuments.length <= 0 ||
+    supplementCalibrationDocuments.length !== 4 ||
+    supplementHeldOutDocuments.length !== 67) {
+  throw new Error("El inventario de suplementos originales DATA-30 no concilia con sus particiones/duplicados.");
+}
+
 for (const [label, documents] of [["train", ownedTraining], ["calibration", calibrationDocuments], ["test", heldOut]]) {
   const languages = new Set(documents.map(item => item.language));
   const variants = new Set(documents.map(item => item.variant));
@@ -203,10 +414,12 @@ if (motRows.length !== motReport.trainingDocumentsPrepared) {
   throw new Error("El número de artículos MOT preparados no coincide con su recibo agregado.");
 }
 const existingTrainingTextHashes = new Set(
-  [...ownedTraining, ...tatoebaDocuments, ...externalDocuments].map(item => sha256(item.text))
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments]
+    .map(item => sha256(item.text.normalize("NFC")))
 );
 const heldOutTextHashes = new Set(
-  [...calibrationDocuments, ...heldOut].map(item => sha256(item.text))
+  [...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments]
+    .map(item => sha256(item.text.normalize("NFC")))
 );
 motDocuments = [];
 const motSeenHashes = new Set();
@@ -270,7 +483,10 @@ motMetadata = {
   );
 }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments, ...motDocuments];
+const trainingDocuments = [
+  ...ownedTraining, ...supplementTrainingDocuments,
+  ...tatoebaDocuments, ...externalDocuments, ...motDocuments
+];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
@@ -705,6 +921,19 @@ const heldOutCandidateResults = candidateResults.map(candidate => {
   };
 });
 const selectedHeldOut = heldOutCandidateResults.find(item => item.candidateId === selectedCandidate.candidateId);
+const supplementHeldOutEvaluation = supplementHeldOutDocuments.length > 0 ? {
+  documents: supplementHeldOutDocuments.length,
+  overall: evaluateNeuralCharacterLanguageModel(model, supplementHeldOutDocuments, {
+    maxSamples: 5000, perDocumentLimit: 96
+  }),
+  byLanguage: evaluateGroups(model, supplementHeldOutDocuments, item => item.language, 128),
+  byVariant: evaluateGroups(model, supplementHeldOutDocuments, item => item.variant, 64)
+} : null;
+if (supplementHeldOutEvaluation &&
+    (!Number.isFinite(supplementHeldOutEvaluation.overall.crossEntropy) ||
+      supplementHeldOutEvaluation.overall.samples <= 0)) {
+  throw new Error("La evaluación supplement held-out no produjo métricas válidas.");
+}
 const evaluation = selectedHeldOut.overall;
 const evaluationByLanguage = selectedHeldOut.byLanguage;
 const evaluationByVariant = selectedHeldOut.byVariant;
@@ -740,6 +969,19 @@ const report = {
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,
   projectOriginalTrainingDocuments: ownedTraining.length,
+  projectSupplementInventoryDocuments: supplementInventoryDocuments,
+  projectSupplementTrainingDocuments: supplementTrainingDocuments.length,
+  projectSupplementCalibrationDocuments: supplementCalibrationDocuments.length,
+  projectSupplementHeldOutDocuments: supplementHeldOutDocuments.length,
+  projectSupplementDuplicateTextsExcluded: supplementDuplicatesExcluded,
+  projectSupplementInventory: supplementInventory,
+  projectSupplementTrainingSamplesByDataset: Object.fromEntries(
+    Object.entries(model.training.samplesBySource ?? {})
+      .filter(([sourceId]) => sourceId.startsWith("AREA2-DATA"))
+      .filter(([sourceId]) => sourceId !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS")
+      .sort(([left], [right]) => left.localeCompare(right))
+  ),
+  supplementHeldOutEvaluation,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,

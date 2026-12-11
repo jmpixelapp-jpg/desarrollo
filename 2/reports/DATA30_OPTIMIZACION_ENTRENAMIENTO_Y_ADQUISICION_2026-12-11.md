@@ -209,3 +209,12 @@ Se añadieron pruebas a la política automática, obligatoria y desactivada. La 
 
 
 La prueba de menor tasa de aprendizaje se ejecuta solo cuando existen documentos externos efectivamente admitidos (Tatoeba, Wikisource o MOT). El smoke DATA-77-only conserva sus dos candidatos originales para mantener intacto su contrato de CI; no se usa esa ejecución como sustituto de la comparación externa.
+
+
+## DATA-30 — integración efectiva de suplementos originales 92–107 (11 de diciembre de 2026)
+
+Se añadió ingestión directa del conjunto de 18 suplementos originales disponibles en `2/data/original-written-*`. El entrenador valida en ejecución el datasetId, recuento fijado, IDs de documento/fuente, mapeo exacto idioma/variante, partición y procedencia por fila: escritura original del proyecto asistida por IA, sin terceros, sin traducción/fuente compartida, no humana y no-gold. El recibo preserva el datasetId de origen, con contadores por conjunto; no incorpora estos textos al inventario humano ni a corpus gold.
+
+**Política de particiones:** solo filas `development` pasan al optimizador; las cuatro filas `validation` entran en calibración; las 67 filas `test` se reservan para una evaluación held-out separada y no participan en selección ni entrenamiento. Las comparaciones canónicas continúan usando el test DATA-77 existente, para mantener continuidad con las métricas anteriores. El intake deduplica contra todo DATA-77 y entre suplementos por SHA-256 de texto NFC; los duplicados se excluyen y se contabilizan. La admisión falla cerrada ante cambios de recuento, partición, procedencia o tags.
+
+El snapshot inspeccionado tiene **1.136 documentos** en 18 conjuntos: 1.065 marcados development, 4 validation y 67 test. El entrenamiento real y sus muestras por dataset quedan pendientes del recibo CI; el inventario no se suma a muestras del optimizador hasta que el reporte de candidato lo confirme.

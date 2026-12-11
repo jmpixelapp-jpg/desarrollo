@@ -320,3 +320,20 @@ test("accepts nested overlapping spans at the same exact source offset but rejec
  unrelated.text="A different witness entered the theatre before dawn.";
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([shorter,unrelated]),/comparten un offset sin relación de prefijo/u);
 });
+
+
+test("treats sequence offsets as document-local while still rejecting collisions inside one source document",()=>{
+ const first=item("document-a-first");
+ first.provenance.sourceRecordId="wikisource-page-a";
+ first.continuity.sequenceOffset=3726;
+ const second=item("document-b-second");
+ second.provenance.sourceRecordId="wikisource-page-b";
+ second.continuity.sequenceOffset=3726;
+ second.text="A different evidence window from a separate source page in the same chapter.";
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([first,second]).length,2);
+ const collision=item("document-a-collision");
+ collision.provenance.sourceRecordId="wikisource-page-a";
+ collision.continuity.sequenceOffset=3726;
+ collision.text="An unrelated window cannot reuse this exact offset in the same source page.";
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([first,collision]),/comparten un offset sin relación de prefijo/u);
+});

@@ -29,6 +29,8 @@ export type NarrativeDataOrigin = "external-corpus" | "project-original" | "synt
 export interface NarrativeNeuralProvenance {
   readonly origin: NarrativeDataOrigin;
   readonly sourceId: string;
+  /** Source document identity; offsets are local to this document within a work/chapter track. */
+  readonly sourceRecordId?: string;
   /** Stable work-level identity used to keep chapters/segments in one split. */
   readonly workId: string;
   readonly release: string;

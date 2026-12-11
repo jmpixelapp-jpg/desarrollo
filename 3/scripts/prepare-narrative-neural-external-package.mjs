@@ -435,6 +435,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
           },
           provenance: {
             origin: "external-corpus", sourceId: "wikimedia-wikisource",
+            sourceRecordId: record.sourceRecordId,
             workId: assignment.workId, release: record.datasetVersion,
             licenseId, rightsVerified: true,
             rightsEvidenceUrl: source.workLicenseEvidenceUrl,

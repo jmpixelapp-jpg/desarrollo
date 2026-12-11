@@ -156,7 +156,7 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // other seven task outputs. The prior calibration-selected profile was 0.5.
 const candidateEpochs=[2];
 const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5}
+  {name:"causal-positive-weight-2.0",classLossWeightExponent:0.5,classLossWeightExponentByTask:{causal:2}}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -202,8 +202,10 @@ if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partici√
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const defaultSpecialistEngine=selected.engine;
 const defaultSpecialistCalibrationMetrics=selected.metrics;
+const baselineConfig={...selected.config};
+delete baselineConfig.classLossWeightExponentByTask;
 const baselineRaw=NarrativeNeuralSequenceEngine.train(projectTrainingForModel,{
-  ...selected.config,externalHeadOnlyEpochs:0
+  ...baselineConfig,externalHeadOnlyEpochs:0
 });
 const baselineEngine=baselineRaw.calibrateDecisionThresholds(
   calibrationSupported,
@@ -437,7 +439,7 @@ const report={
   baselineTrainingAccuracyWeakLabels:baselineModel.training.trainingAccuracy,
   baselineTrainingAccuracyByTaskWeakLabels:baselineModel.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"single previously selected uniform-mild-0.5 profile; calibration split fits baseline and causal-specialist thresholds; test never selects a model",
+  hyperparameterSelectionObjective:"single causal-only positive-class weight exponent 2.0 specialist; uniform-mild-0.5 DATA-77 baseline; calibration-only threshold fitting; test never selects a model",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore,
   defaultSpecialistCalibrationScore:selected.calibrationScore,

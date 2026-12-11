@@ -9,7 +9,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
-import { validateTatoebaTrainingReceipt } from "./tatoeba-training-receipt.mjs";
+import { validateTatoebaTrainingReceipt, validateTatoebaPreparedRecords } from "./tatoeba-training-receipt.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -92,18 +92,8 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
   const tatoebaReceipt = validateTatoebaTrainingReceipt(receipt);
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
-  if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
-  const seenTatoeba = new Set();
+  validateTatoebaPreparedRecords(rows, tatoebaReceipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
   for (const item of rows) {
-    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== tatoebaReceipt.datasetVersion ||
-        item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
-        item.languageTagWasExplicit !== false || !/^https:\/\//u.test(item.sourceUrl) ||
-        typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
-        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
-      throw new Error("Registro Tatoeba no cumple CC0, integridad, procedencia o mapeo base exacto.");
-    }
-    if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
-    seenTatoeba.add(item.documentId);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8

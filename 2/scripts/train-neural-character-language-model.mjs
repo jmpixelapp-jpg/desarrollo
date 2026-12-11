@@ -309,6 +309,11 @@ const transformerTrainingEvidence = {
   languageSampleAllocationPolicy: transformerModel.training.languageSampleAllocationPolicy,
   variantSampleAllocationPolicy: transformerModel.training.variantSampleAllocationPolicy,
   trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
+  trainingDocumentsByLanguage: transformerModel.training.documentsByLanguage,
+  trainingDocumentsByLocale: transformerModel.training.documentsByLocale,
+  trainingLocaleAdequacy: summarizeTrainingLocaleAdequacy(
+    transformerModel.training.documentsByLocale, transformerModel.training.samplesByLocale
+  ),
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
@@ -337,6 +342,11 @@ const subwordTrainingEvidence = {
   languageSampleAllocationPolicy: subwordModel.training.languageSampleAllocationPolicy,
   variantSampleAllocationPolicy: subwordModel.training.variantSampleAllocationPolicy,
   trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
+  trainingDocumentsByLanguage: subwordModel.training.documentsByLanguage,
+  trainingDocumentsByLocale: subwordModel.training.documentsByLocale,
+  trainingLocaleAdequacy: summarizeTrainingLocaleAdequacy(
+    subwordModel.training.documentsByLocale, subwordModel.training.samplesByLocale
+  ),
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
@@ -449,6 +459,28 @@ function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) =>
     [key, evaluateNeuralCharacterLanguageModel(modelToEvaluate, group, { maxSamples, perDocumentLimit: 64 })]));
 }
+function summarizeTrainingLocaleAdequacy(documentsByLocale, samplesByLocale) {
+  const locales = [...new Set([
+    ...Object.keys(documentsByLocale ?? {}),
+    ...Object.keys(samplesByLocale ?? {})
+  ])].sort();
+  const byLocale = Object.fromEntries(locales.map(locale => [locale, {
+    documents: documentsByLocale?.[locale] ?? 0,
+    samples: samplesByLocale?.[locale] ?? 0
+  }]));
+  const underSupportedLocales = Object.entries(byLocale)
+    .filter(([, value]) => value.documents < 2 || value.samples < 32)
+    .map(([locale, value]) => ({ locale, ...value }));
+  return {
+    localeCount: locales.length,
+    localesWithAtLeastTwoDocuments: Object.values(byLocale).filter(item => item.documents >= 2).length,
+    singleDocumentLocales: Object.values(byLocale).filter(item => item.documents === 1).length,
+    localesWithFewerThan32Samples: Object.values(byLocale).filter(item => item.samples < 32).length,
+    underSupportedLocales,
+    byLocale
+  };
+}
+
 function macroEvaluation(groups) {
   const values = Object.values(groups);
   const samples = values.reduce((sum, item) => sum + item.samples, 0);
@@ -519,6 +551,11 @@ for (const config of candidateConfigs) {
     candidateId, config: trainingConfig, model: candidateModel, score,
     trainingSamples: candidateModel.training.samples,
     trainingSamplesByLanguage: candidateModel.training.samplesByLanguage,
+    trainingDocumentsByLanguage: candidateModel.training.documentsByLanguage,
+    trainingDocumentsByLocale: candidateModel.training.documentsByLocale,
+    trainingLocaleAdequacy: summarizeTrainingLocaleAdequacy(
+      candidateModel.training.documentsByLocale, candidateModel.training.samplesByLocale
+    ),
     trainingSamplesByLocale: candidateModel.training.samplesByLocale,
     trainingSamplesBySource: candidateModel.training.samplesBySource,
     trainingSamplesByLocaleAndSource: candidateModel.training.samplesByLocaleAndSource,
@@ -672,6 +709,9 @@ const report = {
     candidateId: item.candidateId, config: item.config,
     trainingSamples: item.trainingSamples,
     trainingSamplesByLanguage: item.trainingSamplesByLanguage,
+    trainingDocumentsByLanguage: item.trainingDocumentsByLanguage,
+    trainingDocumentsByLocale: item.trainingDocumentsByLocale,
+    trainingLocaleAdequacy: item.trainingLocaleAdequacy,
     trainingSamplesByLocale: item.trainingSamplesByLocale,
     trainingSamplesBySource: item.trainingSamplesBySource,
     trainingSamplesByLocaleAndSource: item.trainingSamplesByLocaleAndSource,
@@ -695,6 +735,11 @@ const report = {
   languageSampleAllocationPolicy: model.training.languageSampleAllocationPolicy,
   variantSampleAllocationPolicy: model.training.variantSampleAllocationPolicy,
   trainingSamplesByLanguage: model.training.samplesByLanguage,
+  trainingDocumentsByLanguage: model.training.documentsByLanguage,
+  trainingDocumentsByLocale: model.training.documentsByLocale,
+  trainingLocaleAdequacy: summarizeTrainingLocaleAdequacy(
+    model.training.documentsByLocale, model.training.samplesByLocale
+  ),
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,

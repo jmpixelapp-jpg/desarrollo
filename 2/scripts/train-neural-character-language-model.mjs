@@ -144,8 +144,9 @@ if (externalPackagePath) {
     });
   }
 }
-const includeMotTraining = process.env.DATA30_INCLUDE_MOT_TRAINING === "true" ||
-  Boolean(tatoebaPreparedPath || externalPackagePath);
+// MOT is a separate optional source: an invalid MOT article must never
+// prevent independently rights-checked Tatoeba/Wikisource data from training.
+const includeMotTraining = process.env.DATA30_INCLUDE_MOT_TRAINING === "true";
 let motDocuments = [];
 let motMetadata = {
   datasetVersion: null,
@@ -691,6 +692,9 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
+const trainOnlyExternalSources = [...new Set(
+  [...tatoebaDocuments, ...externalDocuments, ...motDocuments].map(item => item.sourceId)
+)].sort();
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
@@ -788,7 +792,9 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
-  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; Tatoeba, Wikisource and SHA-pinned MOT v1.11 are train-only; exact text overlap with calibration/test is excluded",
+  trainOnlyExternalSources,
+  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; " +
+    trainOnlyExternalSources.join(", ") + " train-only; exact text overlap with calibration/test is excluded",
   humanGold: false,
   productionEligible: false,
   rawTextPublished: false

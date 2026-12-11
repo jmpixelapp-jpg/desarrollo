@@ -149,8 +149,20 @@ function trainStep(model, sample, learningRate) {
   }
   return loss;
 }
-function score(model, samples) {
-  let loss = 0, correct = 0, unknownTargets = 0;
+function targetUtf8ByteLength(tokenizer, target) {
+  const token = tokenizer.vocabulary[target];
+  if (typeof token !== "string") return 0;
+  if (token.startsWith("b:")) return 1;
+  if (token.startsWith("c:") || token.startsWith("m:")) {
+    const decoded = tokenizer.tokenText[token];
+    return typeof decoded === "string" ? new TextEncoder().encode(decoded).length : 0;
+  }
+  // BOS, EOS and UNK are structural tokens and carry no source-text bytes.
+  return 0;
+}
+
+function score(tokenizer, model, samples) {
+  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = forward(model, sample.context).probabilities;
     let best = 0;
@@ -158,10 +170,15 @@ function score(model, samples) {
     if (best === sample.target) correct += 1;
     if (sample.target === 1) unknownTargets += 1;
     loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+    targetUtf8Bytes += targetUtf8ByteLength(tokenizer, sample.target);
   }
   const crossEntropy = samples.length ? loss / samples.length : 0;
-  return { samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets };
+  return {
+    samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
+    targetUtf8Bytes,
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+  };
 }
 function samplesForDocuments(tokenizer, model, documents, options = {}) {
   const encoded = encodeDocuments(tokenizer, documents);
@@ -240,7 +257,7 @@ export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, 
   assert(model?.format === "data30-neural-subword-language-model" && model.tokenizerVersion === tokenizer.version,
     "Modelo subléxico o versión de tokenizador incompatible.");
   assert(Array.isArray(documents) && documents.every(item => typeof item.text === "string"), "Documentos de evaluación inválidos.");
-  return score(model, samplesForDocuments(tokenizer, model, documents, options));
+  return score(tokenizer, model, samplesForDocuments(tokenizer, model, documents, options));
 }
 export function evaluateNeuralSubwordLanguageModelGroups(tokenizer, model, documents, keyFor, options = {}) {
   const groups = new Map();
@@ -539,17 +556,22 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
     "Transformer o versión de tokenizador incompatible.");
   const samples = samplesForDocuments(tokenizer, model, documents, options);
-  let loss = 0, correct = 0;
+  let loss = 0, correct = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = transformerForward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === sample.target) correct += 1;
     loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+    targetUtf8Bytes += targetUtf8ByteLength(tokenizer, sample.target);
   }
   const crossEntropy = samples.length ? loss / samples.length : 0;
-  return { samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets: 0 };
+  return {
+    samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets: 0,
+    targetUtf8Bytes,
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+  };
 }
 export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documents, keyFor, options = {}) {
   const groups = new Map();

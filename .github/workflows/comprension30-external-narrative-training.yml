@@ -42,8 +42,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-wikisource-neural-training
-  cancel-in-progress: false
+  # Serialize only superseded runs of the same PR/ref; independent candidates
+  # can proceed without a stale global lock blocking rights review and training.
+  group: comprension30-wikisource-neural-training-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   acquire-admit-train:

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "DATA30-MULTILINGUAL-CLASSICS-BRAZIL-RIGHTS",
+  "datasetId": "multilingual-classics-markdown",
+  "sourceCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+  "collectionLicense": "CC0-1.0",
+  "underlyingWorkRule": {
+    "jurisdiction": "BR",
+    "statute": "Lei 9.610/1998",
+    "article": 41,
+    "termYears": 70,
+    "publicDomainStartFormula": "January 1 of death year + 71",
+    "cutoffYear": 2026,
+    "conservativeScope": "Only a named single author, source edition published 1800-1928, no translator or separately protected modern editorial layer; omit anonymous/pseudonymous/co-authored/collective works.",
+    "disclaimer": "Automated research admission record, not a legal opinion or independent rights certification."
+  },
+  "authors": [
+    {
+      "author": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+      "deathYear": 1894,
+      "evidenceUrl": "https://academic.oup.com/reference/62357/reference-article-abstract/554514050",
+      "evidenceTitle": "Oxford Bibliographies in Hinduism — Bankim Chandra Chattopadhyaya (1838–1894)"
+    },
+    {
+      "author": "রবীন্দ্রনাথ ঠাকুর",
+      "deathYear": 1941,
+      "evidenceUrl": "https://tagoreprize.com/rabindranath-tagore-bio/",
+      "evidenceTitle": "Rabindranath Tagore Literary Prize — biography"
+    },
+    {
+      "author": "Αλέξανδρος Παπαδιαμάντης",
+      "deathYear": 1911,
+      "evidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb11918546p",
+      "evidenceTitle": "Bibliothèque nationale de France authority record — 1851–1911"
+    },
+    {
+      "author": "A. B. \"Banjo\" Paterson",
+      "deathYear": 1941,
+      "evidenceUrl": "https://adbonline.anu.edu.au/biography/paterson-andrew-barton-banjo-7972",
+      "evidenceTitle": "Australian Dictionary of Biography — Andrew Barton (Banjo) Paterson (1864–1941)"
+    },
+    {
+      "author": "Henry Lawson",
+      "deathYear": 1922,
+      "evidenceUrl": "https://adbonline.anu.edu.au/biography/lawson-henry-7118",
+      "evidenceTitle": "Australian Dictionary of Biography — Henry Lawson (1867–1922)"
+    },
+    {
+      "author": "L. M. Montgomery",
+      "deathYear": 1942,
+      "evidenceUrl": "https://www.canada.ca/en/women-gender-equality/commemorations-celebrations/women-impact/arts/lucy-maud-montgomery.html",
+      "evidenceTitle": "Government of Canada — Lucy Maud Montgomery"
+    },
+    {
+      "author": "Stephen Leacock",
+      "deathYear": 1944,
+      "evidenceUrl": "https://www.pc.gc.ca/apps/dfhd/page_nhs_eng.aspx?id=1244",
+      "evidenceTitle": "Parks Canada — Stephen Leacock National Historic Person (1869–1944)"
+    },
+    {
+      "author": "חיים נחמן ביאליק",
+      "deathYear": 1934,
+      "evidenceUrl": "https://www.nli.org.il/en/discover/literature-and-poetry/poets/hayim-nahman-bialik",
+      "evidenceTitle": "National Library of Israel — Hayim Nahman Bialik (1873–1934)"
+    },
+    {
+      "author": "יוסף חיים ברנר",
+      "deathYear": 1921,
+      "evidenceUrl": "https://encyclopedia.yivo.org/article.aspx/Brenner_Yosef_Hayim",
+      "evidenceTitle": "YIVO Encyclopedia — Yosef Ḥayim Brenner (1881–1921)"
+    },
+    {
+      "author": "שלום עליכם",
+      "deathYear": 1916,
+      "evidenceUrl": "https://encyclopedia.yivo.org/article.aspx/Sholem_Aleichem",
+      "evidenceTitle": "YIVO Encyclopedia — Sholem Aleichem"
+    },
+    {
+      "author": "प्रेमचंद",
+      "deathYear": 1936,
+      "evidenceUrl": "https://www.ignca.gov.in/coilnet/prem001.htm",
+      "evidenceTitle": "Indira Gandhi National Centre for the Arts — Premchand"
+    },
+    {
+      "author": "भारतेन्दु हरिश्चंद्र",
+      "deathYear": 1885,
+      "evidenceUrl": "https://academic.oup.com/oxford-dictionary-of-national-biography/reference/63486/reference-article-abstract/580551623",
+      "evidenceTitle": "Oxford Dictionary of National Biography — Bharatendu Harishchandra (1850–1885)"
+    },
+    {
+      "author": "夏目漱石",
+      "deathYear": 1916,
+      "evidenceUrl": "https://www.ndl.go.jp/portrait/e/datas/307/index.html",
+      "evidenceTitle": "National Diet Library Japan — Natsume Soseki"
+    },
+    {
+      "author": "芥川龍之介",
+      "deathYear": 1927,
+      "evidenceUrl": "https://www.ndl.go.jp/portrait/e/datas/224",
+      "evidenceTitle": "National Diet Library Japan — Akutagawa Ryunosuke (1892–1927)"
+    },
+    {
+      "author": "Knut Hamsun",
+      "deathYear": 1952,
+      "evidenceUrl": "https://snl.no/Knut_Hamsun",
+      "evidenceTitle": "Store norske leksikon — Knut Hamsun (1859–1952)"
+    },
+    {
+      "author": "Bernardo Guimarães",
+      "deathYear": 1884,
+      "evidenceUrl": "https://www.academia.org.br/academicos/bernardo-guimaraes/biografia",
+      "evidenceTitle": "Academia Brasileira de Letras — Bernardo Guimarães (1825–1884)"
+    },
+    {
+      "author": "José de Alencar",
+      "deathYear": 1877,
+      "evidenceUrl": "https://www.academia.org.br/academicos/jose-de-alencar/biografia",
+      "evidenceTitle": "Academia Brasileira de Letras — José de Alencar (1829–1877)"
+    },
+    {
+      "author": "Machado de Assis",
+      "deathYear": 1908,
+      "evidenceUrl": "https://www.academia.org.br/academicos/machado-de-assis/biografia",
+      "evidenceTitle": "Academia Brasileira de Letras — Machado de Assis (1839–1908)"
+    }
+  ]
+}

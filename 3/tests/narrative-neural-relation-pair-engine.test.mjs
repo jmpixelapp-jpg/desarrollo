@@ -129,6 +129,17 @@ test("rejects an evaluation work that was already used for training",()=>{
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
 });
 
+test("event features preserve Turkish dotted and dotless I under locale-aware casing",()=>{
+  const dotless=encodeNarrativeRelationEventFeatures("I","tr-TR",128,901);
+  const dotlessLower=encodeNarrativeRelationEventFeatures("ı","tr-TR",128,901);
+  const dotted=encodeNarrativeRelationEventFeatures("İ","tr-TR",128,901);
+  const dottedLower=encodeNarrativeRelationEventFeatures("i","tr-TR",128,901);
+  const wrongCollapse=encodeNarrativeRelationEventFeatures("i","tr-TR",128,901);
+  assert.deepEqual(dotless,dotlessLower);
+  assert.deepEqual(dotted,dottedLower);
+  assert.notDeepEqual(dotless,wrongCollapse);
+});
+
 test("event features preserve token order and relative position",()=>{
   const left=encodeNarrativeRelationEventFeatures("Mara rescató a Ana junto al río.","es",128,901);
   const reversed=encodeNarrativeRelationEventFeatures("Ana rescató a Mara junto al río.","es",128,901);

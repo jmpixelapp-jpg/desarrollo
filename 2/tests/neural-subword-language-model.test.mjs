@@ -44,10 +44,21 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
+  assert.ok(Math.abs(evaluation.bitsPerByte -
+    (evaluation.crossEntropy * evaluation.samples / Math.LN2 / evaluation.targetUtf8Bytes)) < 1e-12);
   const byLanguage = evaluateNeuralSubwordLanguageModelGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byLanguage).length, 4);
+  assert.ok(Object.values(byLanguage).every(item => item.targetUtf8Bytes > 0 &&
+    Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
+  const byVariant = evaluateNeuralSubwordLanguageModelGroups(
+    tokenizer, model, heldOut, item => item.variant, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
+  );
+  assert.equal(Object.keys(byVariant).length, 4);
+  assert.ok(Object.values(byVariant).every(item => Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
   const generated = generateNeuralSubwordText(tokenizer, model, "The author", {
     maxTokens: 16, temperature: 0.85, seed: 30121026
   });
@@ -88,13 +99,88 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
+  assert.ok(Math.abs(evaluation.bitsPerByte -
+    (evaluation.crossEntropy * evaluation.samples / Math.LN2 / evaluation.targetUtf8Bytes)) < 1e-12);
   const byLanguage = evaluateNeuralSubwordTransformerGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byLanguage).length, 4);
+  assert.ok(Object.values(byLanguage).every(item => item.targetUtf8Bytes > 0 &&
+    Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
+  const byVariant = evaluateNeuralSubwordTransformerGroups(
+    tokenizer, model, heldOut, item => item.variant, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
+  );
+  assert.equal(Object.keys(byVariant).length, 4);
+  assert.ok(Object.values(byVariant).every(item => Number.isFinite(item.bitsPerByte) && item.bitsPerByte > 0));
   const generated = generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
     maxTokens: 16, temperature: 0.85, seed: 30121027
   });
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
+});
+
+test("balances BPE MLP and Transformer samples by language, exact variant, source and document", () => {
+  const documents = [];
+  const spanishVariants = ["es-ES", "es-MX", "es-AR", "es-419", "es-US"];
+  for (const variant of spanishVariants) {
+    for (let index = 0; index < 10; index += 1) {
+      documents.push({
+        text: "La viajera encontró una llave cerca del río y abrió la puerta número " + index + ".",
+        language: "es", variant, split: "train",
+        sourceId: index % 2 === 0 ? "project-original" : "licensed-external",
+        documentId: variant + "-" + index
+      });
+    }
+  }
+  for (let index = 0; index < 50; index += 1) {
+    documents.push({
+      text: "The traveller found a silver key beside the river and opened the old door number " + index + ".",
+      language: "en", variant: "en-US", split: "train",
+      sourceId: "licensed-external", documentId: "en-" + index
+    });
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(documents, {
+    maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2
+  });
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 200, perDocumentLimit: 2,
+    perLocaleSampleLimit: 128, seed: 301211
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, documents, options);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, documents, options);
+  const expectedLanguages = { en: 100, es: 100 };
+  assert.deepEqual(mlp.training.samplesByLanguage, expectedLanguages);
+  assert.deepEqual(transformer.training.samplesByLanguage, expectedLanguages);
+  assert.deepEqual(mlp.training.documentsByLanguage, { en: 50, es: 50 });
+  assert.deepEqual(transformer.training.documentsByLanguage, { en: 50, es: 50 });
+  assert.equal(mlp.training.documentsByLocale["en/en-US"], 50);
+  assert.equal(transformer.training.documentsByLocale["en/en-US"], 50);
+  for (const variant of spanishVariants) {
+    assert.equal(mlp.training.documentsByLocale["es/" + variant], 10);
+    assert.equal(transformer.training.documentsByLocale["es/" + variant], 10);
+  }
+  assert.equal(mlp.training.minimumPerLanguageSampleQuota, 50);
+  assert.equal(transformer.training.minimumPerLanguageSampleQuota, 50);
+  assert.equal(mlp.training.languageSampleAllocationPolicy,
+    "sqrt-capacity-with-half-language-share-minimum-v2");
+  assert.equal(transformer.training.languageSampleAllocationPolicy,
+    "sqrt-capacity-with-half-language-share-minimum-v2");
+  const expectedLocales = {
+    "en/en-US": 100,
+    ...Object.fromEntries(spanishVariants.map(variant => ["es/" + variant, 20]))
+  };
+  assert.deepEqual(mlp.training.samplesByLocale, expectedLocales);
+  assert.deepEqual(transformer.training.samplesByLocale, expectedLocales);
+  assert.deepEqual(mlp.training.samplesByLocaleAndSource, transformer.training.samplesByLocaleAndSource);
+  for (const variant of spanishVariants) {
+    assert.equal(mlp.training.samplesByLocaleAndSource["es/" + variant + "|licensed-external"], 10);
+    assert.equal(mlp.training.samplesByLocaleAndSource["es/" + variant + "|project-original"], 10);
+  }
+  assert.equal(mlp.training.samples, 200);
+  assert.equal(transformer.training.samples, 200);
+  assert.match(mlp.training.samplingStrategy, /language-variant-source-document/u);
+  assert.match(transformer.training.samplingStrategy, /language-variant-source-document/u);
 });

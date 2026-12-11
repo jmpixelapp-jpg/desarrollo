@@ -191,8 +191,8 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 }
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, seed: 30121026
+  learningRate: 0.025, maxSamples: 4980, perDocumentLimit: 12,
+  perLocaleSampleLimit: 256, seed: 30121026
 });
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -235,18 +235,25 @@ if (Object.keys(subwordCalibrationByLanguage).length !== 30 ||
 }
 function subwordMacro(groups) {
   const values = Object.values(groups);
+  const sampleCount = values.reduce((sum, item) => sum + item.samples, 0);
+  const targetUtf8Bytes = values.reduce((sum, item) => sum + (item.targetUtf8Bytes ?? 0), 0);
   return {
     groups: values.length,
+    samples: sampleCount,
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
+    meanTargetUtf8Bytes: sampleCount > 0 ? targetUtf8Bytes / sampleCount : null,
+    meanBitsPerByte: values.every(item => Number.isFinite(item.bitsPerByte))
+      ? values.reduce((sum, item) => sum + item.bitsPerByte, 0) / Math.max(1, values.length)
+      : null
   };
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.015, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, seed: 30121026
+  learningRate: 0.015, maxSamples: 4980, perDocumentLimit: 12,
+  perLocaleSampleLimit: 256, seed: 30121026
 });
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
@@ -297,6 +304,16 @@ const transformerTrainingEvidence = {
   trainingDocuments: transformerModel.training.documents,
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: transformerModel.training.samples,
+  trainingSampleQuotaPerLanguage: transformerModel.training.perLanguageSampleQuota,
+  minimumTrainingSamplesPerLanguage: transformerModel.training.minimumPerLanguageSampleQuota,
+  languageSampleAllocationPolicy: transformerModel.training.languageSampleAllocationPolicy,
+  variantSampleAllocationPolicy: transformerModel.training.variantSampleAllocationPolicy,
+  trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
+  trainingDocumentsByLanguage: transformerModel.training.documentsByLanguage,
+  trainingDocumentsByLocale: transformerModel.training.documentsByLocale,
+  trainingLocaleAdequacy: summarizeTrainingLocaleAdequacy(
+    transformerModel.training.documentsByLocale, transformerModel.training.samplesByLocale
+  ),
   trainingSamplesBySource: transformerModel.training.samplesBySource,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,
@@ -320,6 +337,16 @@ const subwordTrainingEvidence = {
   trainingDocuments: subwordModel.training.documents,
   trainingDocumentCapPerLanguage: subwordTrainingDocumentCapPerLanguage,
   trainingSamples: subwordModel.training.samples,
+  trainingSampleQuotaPerLanguage: subwordModel.training.perLanguageSampleQuota,
+  minimumTrainingSamplesPerLanguage: subwordModel.training.minimumPerLanguageSampleQuota,
+  languageSampleAllocationPolicy: subwordModel.training.languageSampleAllocationPolicy,
+  variantSampleAllocationPolicy: subwordModel.training.variantSampleAllocationPolicy,
+  trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
+  trainingDocumentsByLanguage: subwordModel.training.documentsByLanguage,
+  trainingDocumentsByLocale: subwordModel.training.documentsByLocale,
+  trainingLocaleAdequacy: summarizeTrainingLocaleAdequacy(
+    subwordModel.training.documentsByLocale, subwordModel.training.samplesByLocale
+  ),
   trainingSamplesBySource: subwordModel.training.samplesBySource,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
@@ -367,12 +394,25 @@ const selectedBpeCandidateId = transformerRobustEligible && transformerCalibrati
 const subwordCandidateSelection = {
   objective: "lowest equal-weight mean calibration cross-entropy over 30 languages and 97 variants, with a per-variant regression gate against BPE-MLP; held-out test is never used for selection",
   commonTrainingSamples: subwordModel.training.samples,
+  commonLanguageSamples: subwordModel.training.samplesByLanguage,
+  minimumPerLanguageSampleQuota: subwordModel.training.minimumPerLanguageSampleQuota,
+  languageSampleAllocationPolicy: subwordModel.training.languageSampleAllocationPolicy,
+  variantSampleAllocationPolicy: subwordModel.training.variantSampleAllocationPolicy,
   commonSourceSamples: subwordModel.training.samplesBySource,
   commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
+    JSON.stringify(subwordModel.training.samplesByLanguage) === JSON.stringify(transformerModel.training.samplesByLanguage) &&
     JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
     JSON.stringify(subwordModel.training.samplesByLocale) === JSON.stringify(transformerModel.training.samplesByLocale) &&
     JSON.stringify(subwordModel.training.samplesByLocaleAndSource) === JSON.stringify(transformerModel.training.samplesByLocaleAndSource),
+  completeLanguageTrainingCoverage: Object.keys(subwordModel.training.samplesByLanguage).length === 30 &&
+    Object.keys(transformerModel.training.samplesByLanguage).length === 30 &&
+    Object.values(subwordModel.training.samplesByLanguage).reduce((sum, count) => sum + count, 0) === subwordModel.training.samples &&
+    Object.values(transformerModel.training.samplesByLanguage).reduce((sum, count) => sum + count, 0) === transformerModel.training.samples &&
+    Math.min(...Object.values(subwordModel.training.samplesByLanguage)) >= subwordModel.training.minimumPerLanguageSampleQuota &&
+    Math.min(...Object.values(transformerModel.training.samplesByLanguage)) >= transformerModel.training.minimumPerLanguageSampleQuota &&
+    Math.max(...Object.values(subwordModel.training.samplesByLanguage)) <= Math.min(...Object.values(subwordModel.training.samplesByLanguage)) * 2 &&
+    Math.max(...Object.values(transformerModel.training.samplesByLanguage)) <= Math.min(...Object.values(transformerModel.training.samplesByLanguage)) * 2,
   completeLocaleTrainingCoverage: Object.keys(subwordModel.training.samplesByLocale).length === 97 &&
     Object.keys(transformerModel.training.samplesByLocale).length === 97 &&
     Object.values(subwordModel.training.samplesByLocale).every(count => count > 0) &&
@@ -397,6 +437,7 @@ const subwordCandidateSelection = {
   selectedForProduction: false
 };
 if (!subwordCandidateSelection.sameSampleBudgetVerified ||
+    !subwordCandidateSelection.completeLanguageTrainingCoverage ||
     !subwordCandidateSelection.completeLocaleTrainingCoverage ||
     Object.keys(subwordCalibrationByLanguage).length !== 30 ||
     Object.keys(subwordCalibrationByVariant).length !== 97 ||
@@ -418,32 +459,79 @@ function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) =>
     [key, evaluateNeuralCharacterLanguageModel(modelToEvaluate, group, { maxSamples, perDocumentLimit: 64 })]));
 }
+function summarizeTrainingLocaleAdequacy(documentsByLocale, samplesByLocale) {
+  const locales = [...new Set([
+    ...Object.keys(documentsByLocale ?? {}),
+    ...Object.keys(samplesByLocale ?? {})
+  ])].sort();
+  const byLocale = Object.fromEntries(locales.map(locale => [locale, {
+    documents: documentsByLocale?.[locale] ?? 0,
+    samples: samplesByLocale?.[locale] ?? 0
+  }]));
+  const underSupportedLocales = Object.entries(byLocale)
+    .filter(([, value]) => value.documents < 2 || value.samples < 32)
+    .map(([locale, value]) => ({ locale, ...value }));
+  return {
+    localeCount: locales.length,
+    localesWithAtLeastTwoDocuments: Object.values(byLocale).filter(item => item.documents >= 2).length,
+    singleDocumentLocales: Object.values(byLocale).filter(item => item.documents === 1).length,
+    localesWithFewerThan32Samples: Object.values(byLocale).filter(item => item.samples < 32).length,
+    underSupportedLocales,
+    byLocale
+  };
+}
+
 function macroEvaluation(groups) {
   const values = Object.values(groups);
+  const samples = values.reduce((sum, item) => sum + item.samples, 0);
+  const targetUtf8Bytes = values.reduce((sum, item) => sum + (item.targetUtf8Bytes ?? 0), 0);
   return {
     groups: values.length,
+    samples,
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextCharacterAccuracy: values.reduce((sum, item) => sum + item.nextCharacterAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
+    meanTargetUtf8Bytes: samples > 0 ? targetUtf8Bytes / samples : null,
+    meanBitsPerByte: values.every(item => Number.isFinite(item.bitsPerByte))
+      ? values.reduce((sum, item) => sum + item.bitsPerByte, 0) / Math.max(1, values.length)
+      : null
   };
 }
 const candidateConfigs = [
   {
     candidateId: "baseline-v0.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
+    learningRate: 0.035, maxSamples: 17928, perDocumentLimit: 96, perLocaleSampleLimit: 256,
+    samplingStrategy: "legacy-locale-v2", legacyLocaleQuotaBudget: 24000, seed: 30120826
   },
   {
-    candidateId: "lower-rate-third-epoch-v0.4",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 24000, perDocumentLimit: 96, perLocaleSampleLimit: 256, seed: 30120826
-  },
+    candidateId: "balanced-language-v2-tempered",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 13623, perDocumentLimit: 96, perLocaleSampleLimit: 600,
+    samplingStrategy: "tempered-language-v2", seed: 30120826
+  }
 ];
 const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  if (candidateModel.training.samples < 100) {
+    throw new Error("Cada candidato debe consumir al menos 100 contextos de entrenamiento.");
+  }
+  const languageSampleCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
+  if (trainingConfig.samplingStrategy === "tempered-language-v2") {
+    const minimumQuota = candidateModel.training.minimumPerLanguageSampleQuota;
+    const minimumObserved = Math.min(...languageSampleCounts);
+    const maximumObserved = Math.max(...languageSampleCounts);
+    if (languageSampleCounts.length !== 30 ||
+        languageSampleCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples ||
+        minimumObserved < minimumQuota ||
+        maximumObserved > minimumObserved * 2 ||
+        candidateModel.training.samples !== trainingConfig.maxSamples) {
+      throw new Error("El candidato templado debe cubrir 30 idiomas, respetar el mínimo y limitar la relación de muestras entre idiomas a 2:1.");
+    }
+  }
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
   if (Object.keys(calibrationByLanguage).length !== 30 || Object.keys(calibrationByVariant).length !== 97 ||
@@ -461,8 +549,30 @@ for (const config of candidateConfigs) {
   };
   candidateResults.push({
     candidateId, config: trainingConfig, model: candidateModel, score,
+    trainingSamples: candidateModel.training.samples,
+    trainingSamplesByLanguage: candidateModel.training.samplesByLanguage,
+    trainingDocumentsByLanguage: candidateModel.training.documentsByLanguage,
+    trainingDocumentsByLocale: candidateModel.training.documentsByLocale,
+    trainingLocaleAdequacy: summarizeTrainingLocaleAdequacy(
+      candidateModel.training.documentsByLocale, candidateModel.training.samplesByLocale
+    ),
+    trainingSamplesByLocale: candidateModel.training.samplesByLocale,
+    trainingSamplesBySource: candidateModel.training.samplesBySource,
+    trainingSamplesByLocaleAndSource: candidateModel.training.samplesByLocaleAndSource,
+    minimumPerLanguageSampleQuota: candidateModel.training.minimumPerLanguageSampleQuota,
+    languageSampleAllocationPolicy: candidateModel.training.languageSampleAllocationPolicy,
+    variantSampleAllocationPolicy: candidateModel.training.variantSampleAllocationPolicy,
+    samplingStrategy: candidateModel.training.samplingStrategy,
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
   });
+}
+if (new Set(candidateResults.map(item => item.trainingSamples)).size !== 1) {
+  throw new Error("Presupuesto de entrenamiento no emparejado: " +
+    JSON.stringify(candidateResults.map(item => ({
+      candidateId: item.candidateId,
+      samples: item.trainingSamples,
+      perLanguage: item.trainingSamplesByLanguage
+    }))));
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "baseline-v0.2");
 if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
@@ -595,11 +705,41 @@ const report = {
   calibrationByVariant: selectedCandidate.calibrationByVariant,
   calibrationMacroByLanguage: selectedCandidate.languageMacro,
   calibrationMacroByVariant: selectedCandidate.variantMacro,
-  candidateModels: candidateResults.map(item => ({candidateId:item.candidateId,config:item.config,calibrationScore:item.score,calibrationMacroByLanguage:item.languageMacro,calibrationMacroByVariant:item.variantMacro,robustCalibration:item.robustCalibration,calibrationByVariant:item.calibrationByVariant})),
+  candidateModels: candidateResults.map(item => ({
+    candidateId: item.candidateId, config: item.config,
+    trainingSamples: item.trainingSamples,
+    trainingSamplesByLanguage: item.trainingSamplesByLanguage,
+    trainingDocumentsByLanguage: item.trainingDocumentsByLanguage,
+    trainingDocumentsByLocale: item.trainingDocumentsByLocale,
+    trainingLocaleAdequacy: item.trainingLocaleAdequacy,
+    trainingSamplesByLocale: item.trainingSamplesByLocale,
+    trainingSamplesBySource: item.trainingSamplesBySource,
+    trainingSamplesByLocaleAndSource: item.trainingSamplesByLocaleAndSource,
+    minimumPerLanguageSampleQuota: item.minimumPerLanguageSampleQuota,
+    languageSampleAllocationPolicy: item.languageSampleAllocationPolicy,
+    variantSampleAllocationPolicy: item.variantSampleAllocationPolicy,
+    samplingStrategy: item.samplingStrategy,
+    calibrationScore: item.score,
+    calibrationMacroByLanguage: item.languageMacro,
+    calibrationMacroByVariant: item.variantMacro,
+    robustCalibration: item.robustCalibration,
+    calibrationByVariant: item.calibrationByVariant
+  })),
   heldOutCandidateResults,
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
+  trainingSampleQuotaPerLanguage: model.training.perLanguageSampleQuota,
+  trainingSampleRemainderAcrossLanguages: model.training.perLanguageSampleRemainder,
+  minimumTrainingSamplesPerLanguage: model.training.minimumPerLanguageSampleQuota,
+  languageSampleAllocationPolicy: model.training.languageSampleAllocationPolicy,
+  variantSampleAllocationPolicy: model.training.variantSampleAllocationPolicy,
+  trainingSamplesByLanguage: model.training.samplesByLanguage,
+  trainingDocumentsByLanguage: model.training.documentsByLanguage,
+  trainingDocumentsByLocale: model.training.documentsByLocale,
+  trainingLocaleAdequacy: summarizeTrainingLocaleAdequacy(
+    model.training.documentsByLocale, model.training.samplesByLocale
+  ),
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,

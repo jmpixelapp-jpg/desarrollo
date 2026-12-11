@@ -75,9 +75,6 @@ test("evaluates only held-out works and reports minority-class recall",()=>{
     pair("held-cause","causal","La tormenta empezó.","La calle se inundó.","cause-before","held-cause","test"),
     pair("held-prevent","causal","La compuerta detuvo el río.","El valle quedó seco.","prevent","held-prevent","test")
   ];
-  const bag = text => (text.toLocaleLowerCase("es").match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).sort();
-  assert.deepEqual(bag(heldout[0].sourceEventText),bag(heldout[1].sourceEventText));
-  assert.deepEqual(bag(heldout[0].targetEventText),bag(heldout[1].targetEventText));
   const metrics=engine.evaluate(heldout,"evaluation");
   assert.equal(metrics.causal.examples,2);
   assert.equal(metrics.causal.byLabel["cause-before"].support,1);
@@ -226,6 +223,9 @@ test("learns participant order when paired events share word bags but not held-o
     pair("held-reverse","causal","Luis golpeó a Mara durante la tormenta.",
       "Mara cayó al suelo al amanecer.","prevent","held-reverse-work","test")
   ];
+  const bag = text => (text.toLocaleLowerCase("es").match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).sort();
+  assert.deepEqual(bag(heldout[0].sourceEventText),bag(heldout[1].sourceEventText));
+  assert.deepEqual(bag(heldout[0].targetEventText),bag(heldout[1].targetEventText));
   const metrics=engine.evaluate(heldout,"evaluation");
   assert.equal(metrics.causal.examples,2);
   assert.equal(metrics.causal.correct,2);

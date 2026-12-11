@@ -235,12 +235,19 @@ if (Object.keys(subwordCalibrationByLanguage).length !== 30 ||
 }
 function subwordMacro(groups) {
   const values = Object.values(groups);
+  const sampleCount = values.reduce((sum, item) => sum + item.samples, 0);
+  const targetUtf8Bytes = values.reduce((sum, item) => sum + (item.targetUtf8Bytes ?? 0), 0);
   return {
     groups: values.length,
+    samples: sampleCount,
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
+    meanTargetUtf8Bytes: sampleCount > 0 ? targetUtf8Bytes / sampleCount : null,
+    meanBitsPerByte: values.every(item => Number.isFinite(item.bitsPerByte))
+      ? values.reduce((sum, item) => sum + item.bitsPerByte, 0) / Math.max(1, values.length)
+      : null
   };
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {

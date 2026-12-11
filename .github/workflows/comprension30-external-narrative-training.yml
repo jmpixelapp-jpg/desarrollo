@@ -224,6 +224,7 @@ jobs:
           # Lower the external weak-label contribution after the 24-example cap
           # degraded calibration; this candidate limits domain-shift exposure.
           COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK: "8"
+          COMPRENSION30_MULTICHAPTER_ONLY_TASKS: "memory,temporal,causal,coherence"
         run: |
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$COMPRENSION30_AREA2_RAW" \

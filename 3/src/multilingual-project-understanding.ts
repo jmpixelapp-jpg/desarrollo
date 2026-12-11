@@ -26,6 +26,7 @@ import { auditNarrativeRetrospectiveReframing, type NarrativeInterpretationRevis
 import { auditNarrativeClaimsByPerspective, type NarrativeClaimPerspectiveInput, type NarrativeClaimPerspectiveAuditReport } from "./narrative-claim-perspective-audit.js";
 import { synthesizeNarrativeEventInterpretation, type NarrativeEventInterpretationSynthesisReport } from "./narrative-event-interpretation-synthesis.js";
 import { synthesizeNarrativeCharacterArcs, type NarrativeCharacterArcAnnotation, type NarrativeCharacterArcSynthesisReport } from "./narrative-character-arc-synthesis.js";
+import { NarrativeNeuralSequenceEngine, type NarrativeNeuralSequenceMemoryState } from "./narrative-neural-sequence-engine.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -45,6 +46,14 @@ export interface MultilingualProjectDocumentInput {
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
   readonly semanticAnnotations?: MultilingualDocumentUnderstandingOptions["semanticAnnotations"];
   readonly comprehensionDrafts?: Omit<MultilingualComprehensionCandidatePipelineInput, "snapshot" | "baseUnderstanding">;
+  /** Optional trained RNN inference. continuityId + sequenceIndex explicitly define chapter order. */
+  readonly neuralSequence?: Readonly<{
+    engine: NarrativeNeuralSequenceEngine;
+    variant: string;
+    continuityId?: string;
+    sequenceIndex?: number;
+    threshold?: number;
+  }>;
 }
 export type MultilingualProjectComprehensionReviewItem =
   | Readonly<{documentId:string;revision:number;module:"morphosyntax";task:MultilingualComprehensionCandidatePipelineReport["humanReviewQueue"]["morphosyntax"][number]}>
@@ -230,6 +239,99 @@ export function understandMultilingualProject(input: {
     snapshot: DocumentSnapshot;
     entityMentions: Array<{entityId:string;entityKind:string;status:"supported"|"ambiguous";evidence:TextEvidence}>;
   }> = [];
+
+  // Neural chapter state is built only from explicit continuity IDs and sequence indices.
+  // Input array order is never treated as narrative chronology.
+  const neuralReportsByDocument = new Map<string, MultilingualDocumentUnderstandingReport>();
+  const neuralAssignmentDocumentIds = new Set<string>();
+  const neuralContinuityGroups = new Map<string, Array<{
+    item: MultilingualProjectDocumentInput;
+    sequenceIndex: number;
+  }>>();
+  for (const [index, item] of input.documents.entries()) {
+    const assignment = item.neuralSequence;
+    if (assignment === undefined) continue;
+    const snapshot = item.snapshot;
+    if (!(assignment.engine instanceof NarrativeNeuralSequenceEngine)) {
+      throw new TypeError("neuralSequence requiere una instancia entrenada de NarrativeNeuralSequenceEngine.");
+    }
+    if (typeof assignment.variant !== "string" || !assignment.variant.trim() ||
+        assignment.variant !== assignment.variant.trim()) {
+      throw new TypeError("neuralSequence.variant debe ser una variante BCP-47 exacta.");
+    }
+    if (neuralAssignmentDocumentIds.has(snapshot.documentId)) {
+      throw new RangeError("Un documento solo puede recibir una asignación neural.");
+    }
+    neuralAssignmentDocumentIds.add(snapshot.documentId);
+    if (assignment.continuityId === undefined) {
+      if (assignment.sequenceIndex !== undefined) {
+        throw new TypeError("sequenceIndex requiere continuityId explícito.");
+      }
+      const importedReferences = importedReferencesByDocument.get(snapshot.documentId) ?? [];
+      const candidateReferences = importedCandidateReferencesByDocument.get(snapshot.documentId) ?? [];
+      const report = understandMultilingualDocument(snapshot, {
+        entityMentions: item.entityMentions ?? [],
+        pronounAntecedents: [...(item.pronounAntecedents ?? []), ...importedReferences, ...candidateReferences],
+        semanticAnnotations: item.semanticAnnotations,
+        neuralSequence: {
+          engine: assignment.engine,
+          variant: assignment.variant,
+          threshold: assignment.threshold
+        }
+      });
+      neuralReportsByDocument.set(snapshot.documentId, report);
+      continue;
+    }
+    canonicalId(assignment.continuityId, "neuralSequence.continuityId");
+    if (!Number.isSafeInteger(assignment.sequenceIndex) || assignment.sequenceIndex! < 0) {
+      throw new TypeError("La continuidad entre capítulos requiere sequenceIndex entero, explícito y no negativo.");
+    }
+    const group = neuralContinuityGroups.get(assignment.continuityId) ?? [];
+    group.push({ item, sequenceIndex: assignment.sequenceIndex! });
+    neuralContinuityGroups.set(assignment.continuityId, group);
+  }
+
+  for (const [continuityId, group] of neuralContinuityGroups) {
+    group.sort((left, right) => left.sequenceIndex - right.sequenceIndex);
+    const first = group[0]!;
+    const firstAssignment = first.item.neuralSequence!;
+    const firstLanguage = first.item.snapshot.language;
+    for (let index = 1; index < group.length; index += 1) {
+      if (group[index]!.sequenceIndex === group[index - 1]!.sequenceIndex) {
+        throw new RangeError("sequenceIndex duplicado dentro de una continuidad narrativa.");
+      }
+    }
+    let previousState: NarrativeNeuralSequenceMemoryState | undefined;
+    for (let index = 0; index < group.length; index += 1) {
+      const entry = group[index]!;
+      const assignment = entry.item.neuralSequence!;
+      const snapshot = entry.item.snapshot;
+      if (assignment.engine !== firstAssignment.engine || assignment.variant !== firstAssignment.variant ||
+          snapshot.language !== firstLanguage) {
+        throw new RangeError("Una continuidad neuronal debe conservar motor, idioma y variante entre capítulos.");
+      }
+      const importedReferences = importedReferencesByDocument.get(snapshot.documentId) ?? [];
+      const candidateReferences = importedCandidateReferencesByDocument.get(snapshot.documentId) ?? [];
+      const report = understandMultilingualDocument(snapshot, {
+        entityMentions: entry.item.entityMentions ?? [],
+        pronounAntecedents: [...(entry.item.pronounAntecedents ?? []), ...importedReferences, ...candidateReferences],
+        semanticAnnotations: entry.item.semanticAnnotations,
+        neuralSequence: {
+          engine: assignment.engine,
+          variant: assignment.variant,
+          continuityId,
+          previousState,
+          threshold: assignment.threshold
+        }
+      });
+      neuralReportsByDocument.set(snapshot.documentId, report);
+      previousState = report.neuralSequence?.memoryState;
+      if (index < group.length - 1 && previousState === undefined) {
+        throw new RangeError("El modelo no produjo estado recurrente; no se puede continuar esta secuencia de capítulos.");
+      }
+    }
+  }
+
   for (let index = 0; index < input.documents.length; index += 1) {
     const item = input.documents[index];
     if (!item || !item.snapshot || typeof item.snapshot !== "object") {
@@ -265,7 +367,7 @@ export function understandMultilingualProject(input: {
       if (pronounSpans.has(key)) throw new RangeError("Una referencia pronominal aparece tanto en la entrada directa como en el envelope de Área 2.");
       pronounSpans.add(key);
     }
-    const report = understandMultilingualDocument(snapshot, {
+    const report = neuralReportsByDocument.get(snapshot.documentId) ?? understandMultilingualDocument(snapshot, {
       entityMentions: mentions,
       pronounAntecedents: explicitReferences,
       semanticAnnotations: item.semanticAnnotations

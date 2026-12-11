@@ -373,26 +373,31 @@ test("requires third-person adjudication for implicit causal evidence even when 
       evidenceStatus: "implicit"
     }))
   };
-  const withoutAdjudication = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [base]);
-  assert.equal(withoutAdjudication.acceptedRecords, 0);
+  const control = {
+    documentId: "gold-explicit-causal-control",
+    example: example("gold-explicit-causal-control", "causal", "class-a", "test", "gold-explicit-causal-control-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const withoutAdjudication = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [base, control]);
+  assert.equal(withoutAdjudication.acceptedRecords, 1);
   assert.equal(withoutAdjudication.unresolvedImplicitCausalRecords, 1);
   assert.equal(withoutAdjudication.excludedRecords, 1);
-  assert.equal(withoutAdjudication.engineMetrics.examples, 0);
+  assert.equal(withoutAdjudication.engineMetrics.examples, 1);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base,
     adjudication: {
       adjudicatorId: "reviewer-a", adjudicatorType: "human",
       decision: "class-a", rationale: "Invalid same reviewer."
     }
-  }]), /tercera persona/u);
+  }, control]), /tercera persona/u);
   const adjudicated = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base,
     adjudication: {
       adjudicatorId: "reviewer-c", adjudicatorType: "human",
       decision: "class-a", rationale: "The complete narrative supports this implicit causal link."
     }
-  }]);
-  assert.equal(adjudicated.acceptedRecords, 1);
+  }, control]);
+  assert.equal(adjudicated.acceptedRecords, 2);
   assert.equal(adjudicated.adjudicatedImplicitCausalRecords, 1);
   assert.equal(adjudicated.unresolvedImplicitCausalRecords, 0);
 });

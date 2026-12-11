@@ -37,16 +37,21 @@ on:
       - "3/tests/**"
       - ".github/workflows/comprension30-external-narrative-training.yml"
   workflow_dispatch:
+    inputs:
+      run_auxiliary_language_models:
+        description: "Run optional character/subword language models after narrative RNN training"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 concurrency:
-  # Serialize only superseded runs of the same PR/ref; independent candidates
-  # can proceed without a stale global lock blocking rights review and training.
-  group: comprension30-wikisource-neural-training-${{ github.event.pull_request.number || github.ref }}
-  # Do not interrupt a rights-reviewed corpus acquisition or model training run
-  # merely because documentation or a follow-up commit updates the same PR.
+  # Each candidate has isolated runner-temp staging/checkpoints. Permit safe
+  # parallel experiments instead of serializing the core narrative RNN behind
+  # the optional autoregressive language-model job.
+  group: comprension30-wikisource-neural-training-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -247,7 +252,7 @@ jobs:
 
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
-        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
+        if: ${{ always() && steps.tatoeba.outcome == 'success' && inputs.run_auxiliary_language_models == true }}
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl

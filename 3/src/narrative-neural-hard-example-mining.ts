@@ -70,9 +70,20 @@ export function calculateNarrativeNeuralHardExampleWeights(
       const localeBalance = locale === undefined ? 1 : Math.sqrt(meanLocaleCount / localeCount);
       return Math.max(minWeight, Math.min(maxWeight, difficulty * localeBalance));
     });
-    const meanWeight = raw.reduce((sum, value) => sum + value, 0) / raw.length;
+    // Bounded mean-one normalization by monotone bisection. Dividing by
+    // the mean and clipping afterward changes the task/label loss scale.
+    let lowerScale = 0;
+    let upperScale = maxWeight / Math.max(1e-12, Math.min(...raw));
+    for (let iteration = 0; iteration < 80; iteration += 1) {
+      const scaleFactor = (lowerScale + upperScale) / 2;
+      const mean = raw.reduce((sum, value) =>
+        sum + Math.max(minWeight, Math.min(maxWeight, value * scaleFactor)), 0) / raw.length;
+      if (mean < 1) lowerScale = scaleFactor;
+      else upperScale = scaleFactor;
+    }
+    const normalizationScale = (lowerScale + upperScale) / 2;
     for (let offset = 0; offset < indexes.length; offset += 1) {
-      weights[indexes[offset]!] = Math.max(minWeight, Math.min(maxWeight, raw[offset]! / meanWeight));
+      weights[indexes[offset]!] = Math.max(minWeight, Math.min(maxWeight, raw[offset]! * normalizationScale));
     }
   }
   return Object.freeze(weights);

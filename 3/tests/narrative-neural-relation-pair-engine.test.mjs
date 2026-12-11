@@ -237,7 +237,7 @@ test("rejects checkpoints with inconsistent per-task locale coverage",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{epochs:1,seed:7415});
   const malformed=engine.exportArtifact();
   malformed.taskLanguageVariants.temporal=["fr/fr-FR"];
-  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformed),/Cobertura idioma\\/variante/u);
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformed),/Cobertura idioma\/variante/u);
 });
 test("rejects checkpoints produced by the previous order-insensitive encoder",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{

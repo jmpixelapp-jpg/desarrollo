@@ -19,7 +19,7 @@ test("creates all eight weakly supervised tasks from verified project-original w
   assert.equal(examples.find(x => x.task === "reference").label, "signal-present");
 });
 test("creates cumulative paragraph-level memory examples with ordered continuity metadata",()=>{
-  const document={...valid,text:"Mara opened the archive.\\n\\nShe remembered the promise from winter.\\n\\nLater she returned to the archive."};
+  const document={...valid,text:"Mara opened the archive.\n\nShe remembered the promise from winter.\n\nLater she returned to the archive."};
   const examples=createMemoryContinuityExamples(document);
   assert.equal(examples.length,3);
   assert.deepEqual(examples.map(example=>example.label),["signal-absent","signal-present","signal-present"]);

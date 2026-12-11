@@ -17,9 +17,9 @@ export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 export const NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS = Object.freeze({
-  macroF1: 0.15,
-  balancedAccuracy: 0.15,
-  positiveF2: 0.70
+  macroF1: 0.25,
+  balancedAccuracy: 0.25,
+  positiveF2: 0.50
 } as const);
 
 export interface NarrativeNeuralThresholdCalibrationRow {
@@ -81,8 +81,8 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
     // Keep the implemented objective identical to the trainer report:
-    // 15% macro-F1, 15% balanced accuracy and 70% positive-class F2.
-    // This gives recall a material influence without discarding negative-class
+    // 25% macro-F1, 25% balanced accuracy and 50% positive-class F2.
+    // This balances positive recall with precision and negative-class
     // performance. Calibration remains the only source of threshold selection.
     const score = NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.macroF1 * macroF1 +
       NARRATIVE_NEURAL_THRESHOLD_SCORE_WEIGHTS.balancedAccuracy * balancedAccuracy +

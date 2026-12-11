@@ -315,6 +315,9 @@ for (const [label, documents] of [["train", ownedTraining], ["calibration", cali
 let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 let tatoebaTrainingReceipt = null;
+let tatoebaPreparedDocuments = 0;
+let tatoebaDuplicateTrainingTextsRejected = 0;
+let tatoebaCalibrationOrTestOverlapRejected = 0;
 let tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 let tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
 let tatoebaAcquisitionMode = "not-requested";
@@ -393,15 +396,41 @@ if (tatoebaPreparedPath) {
     targetVariantTagsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE,
     catalog: sourceCatalog
   });
+  tatoebaPreparedDocuments = rows.length;
+  const existingTrainingTextHashes = new Set(
+    [...ownedTraining, ...supplementTrainingDocuments].map(item => sha256(item.text.normalize("NFC")))
+  );
+  const heldOutTextHashes = new Set(
+    [...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const seenTatoebaTextHashes = new Set();
+  const admittedTatoebaDocumentsByLanguage = {};
   for (const item of rows) {
+    const textHash = sha256(item.text.normalize("NFC"));
+    if (heldOutTextHashes.has(textHash)) {
+      tatoebaCalibrationOrTestOverlapRejected += 1;
+      continue;
+    }
+    if (seenTatoebaTextHashes.has(textHash) || existingTrainingTextHashes.has(textHash)) {
+      tatoebaDuplicateTrainingTextsRejected += 1;
+      continue;
+    }
+    seenTatoebaTextHashes.add(textHash);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
     });
+    admittedTatoebaDocumentsByLanguage[item.baseLanguage] =
+      (admittedTatoebaDocumentsByLanguage[item.baseLanguage] ?? 0) + 1;
   }
   tatoebaMetadata = {
     datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
     sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
+    trainingDocuments: tatoebaDocuments.length,
+    duplicateTrainingTextsRejected: tatoebaDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: tatoebaCalibrationOrTestOverlapRejected,
+    admittedDocumentsByLanguage: admittedTatoebaDocumentsByLanguage,
     languageCount: tatoebaTrainingReceipt.languageCount,
     retrievedAt: receipt.retrievedAt,
     acquisitionMode: tatoebaAcquisitionMode
@@ -1367,6 +1396,10 @@ const report = {
   supplementHeldOutEvaluation,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
+  tatoebaPreparedDocuments,
+  tatoebaDuplicateTrainingTextsRejected,
+  tatoebaCalibrationOrTestOverlapRejected,
+  tatoebaTrainingDocumentsByLanguage: tatoebaMetadata?.admittedDocumentsByLanguage ?? {},
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,

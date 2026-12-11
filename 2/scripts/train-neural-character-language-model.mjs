@@ -192,7 +192,7 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 5000, perDocumentLimit: 12,
-  perLocaleSampleLimit: 64, perLanguageSampleLimit: 64, seed: 30121026
+  perLocaleSampleLimit: 64, perLanguageSampleLimit: 256, seed: 30121026
 });
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,

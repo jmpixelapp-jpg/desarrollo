@@ -24,6 +24,24 @@ test("DATA-30 admits Wikisource only through per-work and jurisdiction review", 
 test("DATA-30 does not reactivate PleIAs full-text acquisition or historical Tatoeba imports", () => {
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
   assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
+    datasetVersion: "2026-12-07"
+  }), /not admitted/u);
+});
+
+test("Tatoeba admits only real calendar dates since the approval floor and not future labels", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const approval = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
+    datasetVersion: today
+  });
+  assert.equal(approval.release, today);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
+    datasetVersion: "2026-02-31"
+  }), /not admitted/u);
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
+    datasetVersion: tomorrow
+  }), /not admitted/u);
 });
 
 test("Common Voice requires an exact official per-locale CC0 v27.0 attestation", () => {

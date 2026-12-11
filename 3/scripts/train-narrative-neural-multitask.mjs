@@ -475,7 +475,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; calibration precision floors memory=0.20/causal=0.15 with max-precision fallback",minimumPositivePrecisionByTask:{memory:0.20,causal:0.15},precisionFloorMetByTask:{memory:calibrationByTaskWeakLabels.memory.byLabel["signal-present"].precision>=0.20,causal:calibrationByTaskWeakLabels.causal.byLabel["signal-present"].precision>=0.15},positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; calibration precision floors memory=0.20/causal=0.15 with max-precision fallback",minimumPositivePrecisionByTask:{memory:0.20,causal:0.15},precisionFloorMetByTask:{memory:thresholdFitCalibrationMetrics.byTask.memory.byLabel["signal-present"].precision>=0.20,causal:thresholdFitCalibrationMetrics.byTask.causal.byLabel["signal-present"].precision>=0.15},positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,

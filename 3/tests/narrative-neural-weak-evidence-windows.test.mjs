@@ -92,3 +92,36 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
 });
+
+test("adds sentence-local evidence windows with adjacent context for short original training documents", () => {
+  const text = "Mara entered the room. She remembered the promise because her brother had saved the letter. The rain stopped.";
+  const input = example("sentence-context", { text });
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 480,
+    signalDetector: (task, window) => task === "causal" && /because/u.test(window)
+  });
+  assert.equal(result.addedExamples, 1);
+  const local = result.examples.find(item => item.id.includes(":weak-window:sentence:"));
+  assert.ok(local);
+  assert.match(local.text, /Mara entered/u);
+  assert.match(local.text, /because/u);
+  assert.match(local.text, /rain stopped/u);
+  assert.equal(result.policy.calibrationAndTestModified, false);
+  assert.equal(result.policy.labelsRemainWeak, true);
+});
+
+test("sentence evidence windows remain deterministic, bounded and train-only", () => {
+  const text = "A arrived. Because B called, C left. D returned. Because E waited, F stayed.";
+  const inputs = [
+    example("train", { text }),
+    example("calibration", { split: "calibration", text }),
+    example("test", { split: "test", text })
+  ];
+  const options = { windowChars: 480, maxSentenceWindowsPerExample: 1,
+    signalDetector: (_task, window) => /Because/u.test(window) };
+  const first = augmentTrainingExamplesWithWeakEvidenceWindows(inputs, options);
+  const second = augmentTrainingExamplesWithWeakEvidenceWindows(inputs, options);
+  assert.deepEqual(first.examples, second.examples);
+  assert.equal(first.addedExamples, 1);
+  assert.ok(first.examples.filter(item => item.id.includes(":weak-window:")).every(item => item.provenance.split === "train"));
+});

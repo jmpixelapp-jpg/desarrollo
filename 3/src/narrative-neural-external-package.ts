@@ -350,6 +350,8 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     }
   }
   for (const [chapterKey, spans] of chapterSpans) {
+    const offsetCount = [...spans.values()].reduce((total, offsets) => total + offsets.size, 0);
+    if (offsetCount <= 1) continue;
     const textsByOffset = new Map<number, Set<string>>();
     for (const [text, offsets] of spans) {
       for (const offset of offsets) {

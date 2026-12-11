@@ -206,3 +206,6 @@ Se añadieron pruebas positivas y negativas para el recibo completo, asset ausen
 El entrenador ahora intenta adquirir MOT v1.11 automáticamente cuando recibe Tatoeba o un paquete externo Wikisource. La ruta sigue exigiendo los nueve hashes/tamaños fijados, artículos con idioma de sitio exacto, URL HTTPS, texto UTF-8 válido, atribución CC BY 4.0, deduplicación y separación train-only. Si MOT falla en modo automático, se registra `skipped-optional-source-gate` y continúan las demás fuentes autorizadas; con `DATA30_INCLUDE_MOT_TRAINING=true` se exige la fuente y el error detiene la ejecución, y con `false` se desactiva explícitamente. Esto evita confundir un intento fallido con documentos admitidos o muestras entrenadas.
 
 Se añadieron pruebas a la política automática, obligatoria y desactivada. La primera ejecución de entrenamiento externo con este comportamiento queda pendiente de CI; hasta que el recibo final muestre `motTrainingDocuments > 0` y `trainingSamplesBySource.multilingual-open-text-mot > 0`, MOT no se cuenta como aprendizaje efectivo.
+
+
+La prueba de menor tasa de aprendizaje se ejecuta solo cuando existen documentos externos efectivamente admitidos (Tatoeba, Wikisource o MOT). El smoke DATA-77-only conserva sus dos candidatos originales para mantener intacto su contrato de CI; no se usa esa ejecución como sustituto de la comparación externa.

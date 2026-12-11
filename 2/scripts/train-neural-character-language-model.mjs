@@ -593,15 +593,16 @@ const candidateConfigs = [
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
   },
-  {
-    // Keep the higher-data candidate, but reduce update magnitude to test
-    // whether its observed single-locale calibration regression (>0.25) is
-    // optimization instability rather than a data-volume ceiling.
+];
+if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
+  candidateConfigs.push({
+    // Apply the lower-rate stability probe only when external text is actually
+    // available. The DATA-77-only smoke contract intentionally remains two-way.
     candidateId: "expanded-external-feed-lower-lr-v0.6",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.02, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
-  },
-];
+  });
+}
 const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;

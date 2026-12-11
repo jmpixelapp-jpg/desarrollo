@@ -540,6 +540,12 @@ test("keeps the current narrative span intact and fills the remaining window wit
   assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
 });
 
+test("keeps every current-span token when it exactly fits the window",()=>{
+  const current=Array.from({length:8},(_,index)=>"current"+index).join(" ");
+  assert.deepEqual(sampleNarrativeContextTokens("older history",current,8),
+    Array.from({length:8},(_,index)=>"current"+index));
+});
+
 test("preserves recent prior narrative context when the current span exceeds the token window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);

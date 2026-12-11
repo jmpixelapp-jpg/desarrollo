@@ -119,6 +119,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  readonly headFineTuningLearningRate?: number;
+  readonly headFineTuningClassLossWeightExponent?: number;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -141,6 +143,12 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly encoderFrozenExamplesByTask: Readonly<Record<string, number>>;
   readonly headFineTuningEpochs: number;
   readonly headFineTuningLoss: number;
+  readonly headFineTuningLearningRate: number;
+  readonly headFineTuningClassLossWeightExponent: number;
+  readonly headFineTuningTaskCounts: Readonly<Record<string, number>>;
+  readonly headFineTuningLabelCounts: Readonly<Record<string, number>>;
+  readonly headFineTuningTaskLossWeights: Readonly<Record<string, number>>;
+  readonly headFineTuningClassLossWeights: Readonly<Record<string, number>>;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
   readonly trainingAccuracy: number;
@@ -463,6 +471,8 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
+    const headFineTuningLearningRate=config.headFineTuningLearningRate ?? Math.min(0.01,learningRate*0.4);
+    const headFineTuningClassLossWeightExponent=config.headFineTuningClassLossWeightExponent ?? 0.5;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
       !Array.isArray(suppliedTaskExponents) &&
@@ -480,6 +490,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
     invariant(Number.isSafeInteger(epochs) && epochs>=1 && epochs<=100, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
+    invariant(Number.isFinite(headFineTuningLearningRate) && headFineTuningLearningRate>0 && headFineTuningLearningRate<=0.5, "headFineTuningLearningRate fuera de rango.");
+    invariant(Number.isFinite(headFineTuningClassLossWeightExponent) && headFineTuningClassLossWeightExponent>=0 && headFineTuningClassLossWeightExponent<=2, "headFineTuningClassLossWeightExponent fuera de rango.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
     invariant(Object.entries(classLossWeightExponentByTask).every(([task,exponent])=>
@@ -488,9 +500,10 @@ export class NarrativeNeuralSequenceEngine {
       "Cada classLossWeightExponentByTask debe estar entre 0 y 2.");
     invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
-    const weightingLabels=new Map<string,Set<string>>();
+    const weightingLabels=new Map<string,Set<string>>(), headFineTuningLabels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const weightingTaskCounts:Record<string,number>={}, weightingLabelCounts:Record<string,number>={};
+    const headFineTuningTaskCounts:Record<string,number>={}, headFineTuningLabelCounts:Record<string,number>={};
     const encoderFrozenExamplesByTask:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};
     let encoderFrozenExamples=0, sampledExamples=0, totalTokens=0, retainedTokens=0;
@@ -504,6 +517,9 @@ export class NarrativeNeuralSequenceEngine {
       if(ex.freezeEncoder===true){
         encoderFrozenExamples+=1;
         encoderFrozenExamplesByTask[ex.task]=(encoderFrozenExamplesByTask[ex.task]??0)+1;
+        const fineSet=headFineTuningLabels.get(ex.task)??new Set<string>();fineSet.add(ex.label);headFineTuningLabels.set(ex.task,fineSet);
+        headFineTuningTaskCounts[ex.task]=(headFineTuningTaskCounts[ex.task]??0)+1;
+        headFineTuningLabelCounts[ex.task+":"+ex.label]=(headFineTuningLabelCounts[ex.task+":"+ex.label]??0)+1;
       }else{
         const weightSet=weightingLabels.get(ex.task)??new Set<string>();weightSet.add(ex.label);weightingLabels.set(ex.task,weightSet);
         weightingTaskCounts[ex.task]=(weightingTaskCounts[ex.task]??0)+1;
@@ -547,6 +563,25 @@ export class NarrativeNeuralSequenceEngine {
       invariant(classLossWeights[ex.task+":"+ex.label]!==undefined,
         "El ejemplo de ajuste de cabeza usa una clase ausente del entrenamiento base: "+ex.task+":"+ex.label);
     }
+    const headFineTuningTaskLossWeights:Record<string,number>={},headFineTuningClassLossWeights:Record<string,number>={};
+    if(encoderFrozenExamples>0){
+      const fineTasks=Object.keys(headFineTuningTaskCounts),fineTotal=encoderFrozenExamples;
+      const fineMissing=fineTasks.filter(task=>!headFineTuningLabels.has(task)||headFineTuningLabels.get(task)!.size<2);
+      invariant(fineMissing.length===0,"El ajuste de cabezas requiere ambas clases para: "+fineMissing.join(", "));
+      const rawFineTask=Object.fromEntries(fineTasks.map(task=>[task,Math.sqrt(fineTotal/(fineTasks.length*headFineTuningTaskCounts[task]!))]));
+      const meanFineTask=Object.entries(rawFineTask).reduce((sum,[task,weight])=>sum+headFineTuningTaskCounts[task]!*weight,0)/fineTotal;
+      for(const [task,weight] of Object.entries(rawFineTask))headFineTuningTaskLossWeights[task]=weight/meanFineTask;
+      for(const [task,taskLabels] of headFineTuningLabels){
+        const raw=Object.fromEntries([...taskLabels].map(label=>{
+          const key=task+":"+label;
+          return [key,Math.pow(headFineTuningTaskCounts[task]!/(taskLabels.size*headFineTuningLabelCounts[key]!),headFineTuningClassLossWeightExponent)];
+        }));
+        const maximum=Math.max(...Object.values(raw)),minimum=maximum/NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+        const capped=Object.fromEntries(Object.entries(raw).map(([key,value])=>[key,Math.max(value,minimum)]));
+        const mean=[...taskLabels].reduce((sum,label)=>sum+headFineTuningLabelCounts[task+":"+label]!*capped[task+":"+label]!,0)/headFineTuningTaskCounts[task]!;
+        for(const label of taskLabels){const key=task+":"+label;headFineTuningClassLossWeights[key]=capped[key]!/mean;}
+      }
+    }
     const random=rng(seed);
     const inputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
     const recurrentWeights=Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.025));
@@ -567,7 +602,7 @@ export class NarrativeNeuralSequenceEngine {
       for(let i=indices.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[indices[i],indices[j]]=[indices[j]!,indices[i]!];}
       return indices;
     };
-    const updateSample=(sampleIndex:number,updateEncoder:boolean):number=>{
+    const updateSample=(sampleIndex:number,updateEncoder:boolean,taskWeights:Readonly<Record<string,number>>,classWeights:Readonly<Record<string,number>>,sampleLearningRate:number):number=>{
       const ex=examples[sampleIndex]!,sequence=vectors[sampleIndex]!,head=heads[ex.task]!;
       const states:number[][]=[];let previous=new Array<number>(hiddenSize).fill(0);
       for(const x of sequence){
@@ -583,7 +618,7 @@ export class NarrativeNeuralSequenceEngine {
       const finalState=states[states.length-1]!;
       const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
       const target=head.labels.indexOf(ex.label);
-      const sampleWeight=taskLossWeights[ex.task]!*classLossWeights[ex.task+":"+ex.label]!;
+      const sampleWeight=taskWeights[ex.task]!*classWeights[ex.task+":"+ex.label]!;
       const sampleLoss=-sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
       const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
       const hiddenDelta=updateEncoder?new Array<number>(hiddenSize).fill(0):undefined;
@@ -595,8 +630,8 @@ export class NarrativeNeuralSequenceEngine {
       }
       // Every example updates its own task head.
       for(let o=0;o<head.labels.length;o+=1){
-        for(let h=0;h<hiddenSize;h+=1)head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!;
-        head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!;
+        for(let h=0;h<hiddenSize;h+=1)head.weights[o]![h]=head.weights[o]![h]!-sampleLearningRate*outputDelta[o]!*finalState[h]!;
+        head.bias[o]=head.bias[o]!-sampleLearningRate*outputDelta[o]!;
       }
       if(hiddenDelta){
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
@@ -615,9 +650,9 @@ export class NarrativeNeuralSequenceEngine {
           for(let j=0;j<hiddenSize;j+=1)hiddenDelta[j]=priorDelta[j]!;
         }
         for(let h=0;h<hiddenSize;h+=1){
-          recurrentBias[h]=recurrentBias[h]!-learningRate*gradBias[h]!;
-          for(let i=0;i<tokenSize;i+=1)inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradInput[h]![i]!;
-          for(let j=0;j<hiddenSize;j+=1)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradRecurrent[h]![j]!;
+          recurrentBias[h]=recurrentBias[h]!-sampleLearningRate*gradBias[h]!;
+          for(let i=0;i<tokenSize;i+=1)inputWeights[h]![i]=inputWeights[h]![i]!-sampleLearningRate*gradInput[h]![i]!;
+          for(let j=0;j<hiddenSize;j+=1)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-sampleLearningRate*gradRecurrent[h]![j]!;
         }
       }
       return sampleLoss;
@@ -625,13 +660,13 @@ export class NarrativeNeuralSequenceEngine {
     let finalLoss=0,headFineTuningLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       let loss=0;
-      for(const sampleIndex of shuffle([...trainableIndices]))loss+=updateSample(sampleIndex,true);
+      for(const sampleIndex of shuffle([...trainableIndices]))loss+=updateSample(sampleIndex,true,taskLossWeights,classLossWeights,learningRate);
       finalLoss=loss/Math.max(1,trainableIndices.length);
     }
     const headFineTuningEpochs=frozenIndices.length>0?Math.max(1,Math.floor(epochs/2)):0;
     for(let epoch=0;epoch<headFineTuningEpochs;epoch+=1){
       let loss=0;
-      for(const sampleIndex of shuffle([...frozenIndices]))loss+=updateSample(sampleIndex,false);
+      for(const sampleIndex of shuffle([...frozenIndices]))loss+=updateSample(sampleIndex,false,headFineTuningTaskLossWeights,headFineTuningClassLossWeights,headFineTuningLearningRate);
       headFineTuningLoss=loss/Math.max(1,frozenIndices.length);
     }
     let correct=0;
@@ -653,7 +688,7 @@ export class NarrativeNeuralSequenceEngine {
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,weightingExamples,weightingTaskCounts,weightingLabelCounts,encoderFrozenExamples,
-      encoderFrozenExamplesByTask,headFineTuningEpochs,headFineTuningLoss,
+      encoderFrozenExamplesByTask,headFineTuningEpochs,headFineTuningLoss,headFineTuningLearningRate,headFineTuningClassLossWeightExponent,headFineTuningTaskCounts,headFineTuningLabelCounts,headFineTuningTaskLossWeights,headFineTuningClassLossWeights,
       epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
@@ -670,7 +705,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
-        "Los ejemplos freezeEncoder se aplican después del entrenamiento base y actualizan solo su cabeza; no alteran el codificador compartido ni los pesos de balance calculados sobre los ejemplos base.",
+        "Los ejemplos freezeEncoder se aplican después del entrenamiento base y actualizan solo su cabeza; no alteran el codificador compartido ni los pesos de balance calculados sobre los ejemplos base. Sus pesos de tarea/clase se calculan por separado sobre el suplemento para evitar que la escasez histórica del conjunto base sobrerrecompense positivos suplementarios.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

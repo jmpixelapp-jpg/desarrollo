@@ -358,13 +358,16 @@ jobs:
             throw new Error("Training examples, added weak-evidence windows, label totals and RNN-consumed examples do not reconcile");
           }
           if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
+          const allTasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
           if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
           if (report.externalHeadOnlyEpochs !== 0 || report.externalHeadOnlyExamples !== 0 ||
               report.sharedEncoderTrainingExamples !== report.trainingExamples ||
               report.lossWeightingSourceExamples !== report.trainingExamples ||
               report.modelFormat !== "comprension30-task-routed-sequence-neural-model" ||
               JSON.stringify(report.taskRouter?.expertTasks) !== JSON.stringify(["causal"]) ||
-              !report.baselineEvaluationByTaskWeakLabels || !report.specialistEvaluationByTaskWeakLabels) {
+              !report.baselineEvaluationByTaskWeakLabels || !report.specialistEvaluationByTaskWeakLabels ||
+              !report.causalPrecisionCalibration?.recallFloorSatisfied ||
+              report.causalPrecisionCalibration.selectedThreshold !== report.decisionThresholdCalibration?.thresholds?.causal) {
             throw new Error("Expected full-BPTT causal specialist plus project-original baseline task-router");
           }
           for (const task of allTasks) {

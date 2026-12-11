@@ -20,7 +20,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.3" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.4" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -126,10 +126,15 @@ function words(text: string, locale: string): string[] {
       segmenter = new Intl.Segmenter(locale, { granularity: "word" });
       segmenters.set(locale, segmenter);
     }
-    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
+    // Locale-aware case folding is required for Turkish/Azeri dotted and
+    // dotless I; language-neutral "und" collapses distinct letters and
+    // silently corrupts event-pair features for those variants.
+    const normalized = text.normalize("NFKC").toLocaleLowerCase(locale);
+    return Array.from(segmenter.segment(normalized),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+    return normalized.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
   }
 }
 export function encodeNarrativeRelationEventFeatures(

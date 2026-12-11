@@ -10,7 +10,7 @@ import {
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
 import { summarizeTrainingSourceCoverage } from "./training-source-coverage.mjs";
-import { prepareMotV111TrainingCorpus } from "./audit-mot-v1-11-public-corpus.mjs";
+import { prepareMotV111TrainingCorpus, indexMotAssetArchiveHashes, MOT_V111_ASSETS, isAllowedMotSourceUrl } from "./audit-mot-v1-11-public-corpus.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -161,6 +161,7 @@ if (motReport.status !== "sha-pinned-article-audit-passed-train-only-sample-prep
     !motAcquisition.preparedTrainingPath) {
   throw new Error("MOT v1.11 no superó los controles de release, hash, licencia, idioma de sitio y URL HTTPS.");
 }
+const motAssetSha256 = indexMotAssetArchiveHashes(motReport.assets);
 const motRows = parseJsonl(
   await readFile(motAcquisition.preparedTrainingPath, "utf8"),
   "MOT v1.11 train-only preparado"
@@ -186,12 +187,15 @@ for (const item of motRows) {
       item.split !== "train" ||
       item.variant !== item.language ||
       !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
-      typeof item.sourceUrl !== "string" || !item.sourceUrl.startsWith("https://") ||
-      !motMetadata.assetSha256[item.sourceAsset] ||
-      item.sourceArchiveSha256 !== motMetadata.assetSha256[item.sourceAsset] ||
+      !isAllowedMotSourceUrl(item.sourceUrl, item.siteLanguageCode) ||
+      item.siteLanguageCode !== MOT_V111_ASSETS.find(spec => spec.asset === item.sourceAsset)?.siteLanguageCode ||
+      item.sourceUrlProtocol !== new URL(item.sourceUrl).protocol.slice(0, -1) ||
+      item.sourceHost !== new URL(item.sourceUrl).hostname.toLowerCase() ||
+      !motAssetSha256[item.sourceAsset] ||
+      item.sourceArchiveSha256 !== motAssetSha256[item.sourceAsset] ||
       item.textSha256 !== sha256(item.text) ||
       typeof item.attribution !== "string" || !item.attribution.includes("CC BY 4.0")) {
-    throw new Error("Un artículo MOT no conserva licencia, procedencia HTTPS, hash o separación train-only.");
+    throw new Error("Un artículo MOT no conserva licencia, host oficial de procedencia, hash o separación train-only.");
   }
   const textHash = item.textSha256;
   if (heldOutTextHashes.has(textHash)) {
@@ -221,7 +225,7 @@ const motMetadata = {
   validArticleDocuments: motReport.totals.validArticleDocuments,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
-  assetSha256: Object.fromEntries(motReport.assets.map(item => [item.asset, item.archiveSha256])),
+  assetSha256: motAssetSha256,
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };

@@ -1263,7 +1263,7 @@
       "variantPolicy": "map only to base language tags; do not infer DATA-30 regional variants from site domains or language names",
       "trainingEligibility": "conditional-train-only-after-runtime-gates",
       "blockers": [
-        "latest SHA-pinned runtime audit must complete all exact site_language, HTTPS source URL, article-type and UTF-8 gates",
+        "the latest SHA-pinned runtime audit must enforce exact site_language, exact official VOA host by asset, HTTP/HTTPS syntax and article-type/UTF-8 gates",
         "MOT article records are base-language-only; no 97-tag regional mapping may be inferred"
       ],
       "restrictions": [
@@ -1280,7 +1280,7 @@
       "trainingAdmissionPolicy": [
         "all nine immutable v1.11 archive SHA-256 pins must match before extraction",
         "each article JSON must declare exact content_type article and the exact ISO-639-3 site_language mapped by its release asset",
-        "every admitted article must contain a syntactically valid HTTPS source URL without credentials",
+        "each article JSON must declare exact content_type article and exact ISO-639-3 site_language mapped by its release asset; its original source URL must use HTTP or HTTPS, have no credentials, and match the exact official VOA host pinned for that asset; the original URL is preserved as provenance and is never dereferenced during admission",
         "the per-asset archive path/type/size and UTF-8 JSON/paragraph checks must pass",
         "training documents sampled deterministically from the audited article pool are train-only and may never populate calibration or held-out evaluation",
         "retain title, byline, original URL, publication date when present, dataset release, and CC BY 4.0 attribution in private training records",

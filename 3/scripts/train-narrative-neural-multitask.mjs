@@ -197,8 +197,8 @@ for(const config of configs){
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
-const specialistEngine=selected.engine;
-const specialistCalibrationMetrics=selected.metrics;
+const defaultSpecialistEngine=selected.engine;
+const defaultSpecialistCalibrationMetrics=selected.metrics;
 const baselineRaw=NarrativeNeuralSequenceEngine.train(projectTrainingForModel,{
   ...selected.config,externalHeadOnlyEpochs:0
 });
@@ -207,6 +207,16 @@ const baselineEngine=baselineRaw.calibrateDecisionThresholds(
   training.filter(example=>example.provenance.origin==="project-original")
 );
 const baselineCalibrationMetrics=baselineEngine.evaluate(calibrationSupported,"calibration");
+const causalBaselineCalibration=baselineCalibrationMetrics.byTask.causal.byLabel["signal-present"];
+const specialistEngine=defaultSpecialistEngine.calibrateDecisionThresholds(
+  calibrationSupported,
+  training.filter(example=>example.provenance.origin==="project-original"),
+  {precisionFirstTasks:{causal:{
+    minimumRecall:causalBaselineCalibration.recall,
+    minimumPrecision:causalBaselineCalibration.precision
+  }}}
+);
+const specialistCalibrationMetrics=specialistEngine.evaluate(calibrationSupported,"calibration");
 const baselineEvaluation=baselineEngine.evaluate(evaluationSupported,"test");
 const specialistEvaluation=specialistEngine.evaluate(evaluationSupported,"test");
 const taskRouter=new NarrativeNeuralSequenceTaskRouter(baselineEngine,{causal:specialistEngine});
@@ -424,7 +434,8 @@ const report={
   hyperparameterSelectionObjective:"single previously selected uniform-mild-0.5 profile; calibration split fits baseline and causal-specialist thresholds; test never selects a model",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore,
-  specialistCalibrationScore:selected.calibrationScore,
+  defaultSpecialistCalibrationScore:selected.calibrationScore,
+  specialistCalibrationScore:scoreNarrativeNeuralCalibration(specialistCalibrationMetrics),
   baselineCalibrationScore:scoreNarrativeNeuralCalibration(baselineCalibrationMetrics),
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
@@ -439,10 +450,20 @@ const report={
   calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
   baselineCalibrationByTaskWeakLabels:baselineCalibrationMetrics.byTask,
   specialistCalibrationByTaskWeakLabels:specialistCalibrationMetrics.byTask,
-  decisionThresholdCalibration:{method:"baseline per-task thresholds plus causal-specialist threshold; calibration split only",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"baseline per-task thresholds plus causal-specialist precision-constrained F0.5 threshold; preserve baseline calibration precision/recall where feasible",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:{...baselineModel.decisionThresholds,causal:model.decisionThresholds.causal},
     fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
+  causalPrecisionCalibration:{
+    method:"maximize prior-weighted F0.5 on calibration; first preserve baseline calibration precision and recall, then relax precision only",
+    minimumPrecision:causalBaselineCalibration.precision,
+    minimumRecall:causalBaselineCalibration.recall,
+    selectedThreshold:specialistEngine.decisionThresholds.causal,
+    baselineCalibration:causalBaselineCalibration,
+    specialistCalibration:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"],
+    precisionFloorSatisfied:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"].precision+1e-12>=causalBaselineCalibration.precision,
+    recallFloorSatisfied:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"].recall+1e-12>=causalBaselineCalibration.recall
+  },
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   baselineEvaluationByTaskWeakLabels:baselineEvaluation.byTask,
   specialistEvaluationByTaskWeakLabels:specialistEvaluation.byTask,

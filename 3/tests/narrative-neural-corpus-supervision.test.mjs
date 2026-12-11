@@ -13,6 +13,7 @@ test("creates all eight weakly supervised tasks from verified project-original w
   assert.equal(examples.length, 8);
   assert.deepEqual(examples.map(x => x.task), ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"]);
   assert.ok(examples.every(x => x.provenance.origin === "project-original" && x.provenance.split === "train"));
+  assert.ok(examples.every(x => x.provenance.sourceId === valid.sourceId && x.provenance.release === "DATA-77-1940"));
   assert.equal(examples.find(x => x.task === "memory").label, "signal-present");
   assert.equal(examples.find(x => x.task === "temporal").label, "signal-present");
   assert.equal(examples.find(x => x.task === "causal").label, "signal-present");

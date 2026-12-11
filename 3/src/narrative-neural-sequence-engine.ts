@@ -656,10 +656,20 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
-    const vectors=examples.map(ex=>[
-      ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? [],ex.text,maxTokens-2,ex.variant)
-    ].map(token=>tokenVector(token,tokenSize,seed)));
+    const sharedContinuityContext=externalHeadOnlyEpochs>0
+      ? buildContinuityContexts(examples.filter(ex=>ex.provenance.origin!=="external-corpus"))
+      : continuityContext;
+    const externalContinuityContext=externalHeadOnlyEpochs>0
+      ? buildContinuityContexts(examples.filter(ex=>ex.provenance.origin==="external-corpus"))
+      : continuityContext;
+    const vectors=examples.map(ex=>{
+      const context=externalHeadOnlyEpochs>0&&ex.provenance.origin==="external-corpus"
+        ? externalContinuityContext : sharedContinuityContext;
+      return [
+        ...languageConditionTokens(ex.language,ex.variant),
+        ...sampleNarrativeContextTokens(context.priorTextsById.get(ex.id) ?? [],ex.text,maxTokens-2,ex.variant)
+      ].map(token=>tokenVector(token,tokenSize,seed));
+    });
     const trainPass=(indices:number[],updateSharedEncoder:boolean):number=>{
       const order=[...indices];
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}

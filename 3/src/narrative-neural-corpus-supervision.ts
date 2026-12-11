@@ -221,36 +221,4 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
     })
   })));
 }
-
-/**
- * Creates paragraph-ordered memory-state examples for training only.
- * The weak label is cumulative: once an explicit memory cue has appeared,
- * later paragraphs remain positive, teaching the recurrent model to retain it.
- * These are weak labels, not human adjudications or gold annotations.
- */
-export function createMemoryContinuityExamples(document: Area2OriginalWriting): readonly NarrativeNeuralExample[] {
-  const base = annotateArea2OriginalWriting(document).find(example => example.task === "memory")!;
-  const paragraphs = [...document.text.matchAll(/\S[\s\S]*?(?=\n\s*\n|$)/gu)]
-    .map(match => ({ text: match[0]!.trim(), offset: match.index ?? 0 }))
-    .filter(item => item.text.length > 0);
-  if (paragraphs.length === 0 || paragraphs.length > 12) {
-    throw new RangeError("La continuidad de memoria requiere entre 1 y 12 párrafos no vacíos.");
-  }
-  const accumulated: string[] = [];
-  return Object.freeze(paragraphs.map((paragraph, index) => {
-    accumulated.push(paragraph.text);
-    return Object.freeze({
-      ...base,
-      id: document.documentId + ":memory-paragraph:" + index,
-      text: paragraph.text,
-      label: hasSignal("memory", accumulated.join(" ")) ? "signal-present" : "signal-absent",
-      continuity: Object.freeze({
-        continuityId: document.documentId,
-        sequenceIndex: 0,
-        sequenceOffset: paragraph.offset
-      })
-    });
-  }));
-}
-
 export const NARRATIVE_NEURAL_WEAK_SUPERVISION_TASKS = TASKS;

@@ -425,7 +425,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     counts.set(key, (counts.get(key) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = sampleSelection.diagnostics.samplingStrategy;\n  model.training.perLanguageSampleLimit = config.perLanguageSampleLimit;
+  model.training.samplingStrategy = sampleSelection.diagnostics.samplingStrategy;
+  model.training.perLanguageSampleLimit = config.perLanguageSampleLimit;
   model.training.perLocaleSampleLimit = config.perLocaleSampleLimit;
   model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
   return model;

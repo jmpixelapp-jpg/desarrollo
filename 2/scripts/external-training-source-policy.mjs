@@ -18,6 +18,26 @@ import {
 export const AREA2_EXTERNAL_DATA_POLICY_ID = "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04";
 const REGISTRY_PATH = resolve(dirname(fileURLToPath(import.meta.url)), "../data/external-training-sources/registry.json");
 
+function isValidIndicTrainingText(language, text) {
+  const spec = INDICCORP_V2_LANGUAGES[language];
+  if (!spec || typeof text !== "string" || text !== text.normalize("NFC").trim()) return false;
+  const points = Array.from(text);
+  if (points.length < 80 || points.length > 12000) return false;
+  if (/[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}/u.test(text) ||
+      /(?:\\+\\d{1,3}[\\s().-]*)?(?:\\d[\\s().-]*){9,}/u.test(text)) return false;
+  let letters = 0;
+  let scriptLetters = 0;
+  for (const character of points) {
+    if (!/\\p{L}/u.test(character)) continue;
+    letters += 1;
+    const point = character.codePointAt(0);
+    if (spec.ranges.some(([start, end]) => point >= start && point <= end)) {
+      scriptLetters += 1;
+    }
+  }
+  return scriptLetters >= 30 && scriptLetters / Math.max(1, letters) >= 0.35;
+}
+
 function loadRegistry() {
   const registry = JSON.parse(readFileSync(REGISTRY_PATH, "utf8"));
   if (registry?.schemaVersion !== "1.0.0" ||
@@ -178,6 +198,7 @@ export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPer
   const byLanguage = new Map();
   const seenRecordIds = new Set();
   const seenTextHashes = new Set();
+  const seenSourceLines = new Set();
   const sourceFileHashes = new Map();
   for (const record of records) {
     const file = INDICCORP_V2_LANGUAGES[record?.language];
@@ -203,7 +224,7 @@ export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPer
         record.sourceLineNumber > 5000 ||
         record.variant !== record.language ||
         record.split !== "train" || record.sampleLimit !== 8 ||
-        typeof record.text !== "string" || Array.from(record.text).length < 80 ||
+        !isValidIndicTrainingText(record.language, record.text) ||
         record.textSha256 !== createHash("sha256").update(record.text, "utf8").digest("hex") ||
         typeof record.documentId !== "string" ||
         record.documentId !== record.sourceRecordId ||
@@ -211,8 +232,10 @@ export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPer
         !/^[a-f0-9]{64}$/u.test(record.sourceRecordId ?? "")) {
       throw new Error("IndicCorpV2 prepared record violates its pinned CC0, exact-language, source or train-only schema.");
     }
-    if (seenRecordIds.has(record.sourceRecordId) || seenTextHashes.has(record.textSha256)) {
-      throw new Error("IndicCorpV2 prepared corpus contains a duplicate record or text.");
+    const sourceLineKey = record.language + "|" + record.sourceLineNumber;
+    if (seenRecordIds.has(record.sourceRecordId) || seenTextHashes.has(record.textSha256) ||
+        seenSourceLines.has(sourceLineKey)) {
+      throw new Error("IndicCorpV2 prepared corpus contains a duplicate record, text or source line.");
     }
     const priorFileHash = sourceFileHashes.get(record.language);
     if (priorFileHash && priorFileHash !== record.sourceFileSha256) {
@@ -221,6 +244,7 @@ export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPer
     sourceFileHashes.set(record.language, record.sourceFileSha256);
     seenRecordIds.add(record.sourceRecordId);
     seenTextHashes.add(record.textSha256);
+    seenSourceLines.add(sourceLineKey);
     byLanguage.set(record.language, (byLanguage.get(record.language) ?? 0) + 1);
   }
   for (const language of Object.keys(INDICCORP_V2_LANGUAGES)) {

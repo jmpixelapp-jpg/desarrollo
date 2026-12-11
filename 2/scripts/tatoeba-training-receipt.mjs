@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /**
  * Strict receipt validation for fresh Tatoeba CC0 sentence exports.
  * The date label identifies the downloaded snapshot; acquiredAt proves the
@@ -69,4 +71,47 @@ export function validateTatoebaTrainingReceipt(receipt, {
     sourceBytes: receipt.sourceBytes,
     license: "CC0-1.0"
   });
+}
+
+/**
+ * Validate each private prepared sentence against its exact Tatoeba source ID.
+ * This check runs at the model boundary, after the receipt has been verified.
+ */
+export function validateTatoebaPreparedRecords(rows, receipt, targetTagsByLanguage) {
+  if (!Array.isArray(rows) || rows.length === 0 ||
+      !receipt || receipt.datasetId !== "tatoeba-cc0" ||
+      !Number.isSafeInteger(receipt.acceptedDocuments) ||
+      rows.length !== receipt.acceptedDocuments ||
+      !targetTagsByLanguage || typeof targetTagsByLanguage !== "object") {
+    fail("las filas preparadas no coinciden con el recibo o catálogo objetivo.");
+  }
+  const seenIds = new Set();
+  for (let index = 0; index < rows.length; index += 1) {
+    const item = rows[index];
+    if (!item || item.datasetId !== "tatoeba-cc0" ||
+        item.datasetVersion !== receipt.datasetVersion ||
+        item.schemaVersion !== "1.0.0" ||
+        item.license !== "cc0-1.0" ||
+        item.textType !== "sentence" ||
+        item.languageTag !== item.baseLanguage ||
+        item.languageTagWasExplicit !== false ||
+        !Array.isArray(targetTagsByLanguage[item.baseLanguage]) ||
+        !targetTagsByLanguage[item.baseLanguage].includes(item.languageTag) ||
+        item.audioIncluded !== false ||
+        item.speakerMetadataIncluded !== false ||
+        typeof item.sourceRecordId !== "string" ||
+        !/^\d+$/u.test(item.sourceRecordId) ||
+        item.documentId !== "tatoeba-cc0-" + receipt.datasetVersion + "-" + item.sourceRecordId ||
+        item.sourceUrl !== "https://tatoeba.org/en/sentences/show/" + item.sourceRecordId ||
+        typeof item.text !== "string" || item.text.trim().length === 0 ||
+        typeof item.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(item.textSha256) ||
+        createHash("sha256").update(item.text, "utf8").digest("hex") !== item.textSha256) {
+      fail("la fila " + (index + 1) + " no supera la procedencia CC0, el mapeo de idioma o la integridad SHA-256.");
+    }
+    if (seenIds.has(item.documentId)) {
+      fail("hay IDs de frase Tatoeba duplicados.");
+    }
+    seenIds.add(item.documentId);
+  }
+  return true;
 }

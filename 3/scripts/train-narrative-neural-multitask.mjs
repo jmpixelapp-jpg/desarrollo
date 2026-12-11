@@ -208,12 +208,15 @@ const baselineEngine=baselineRaw.calibrateDecisionThresholds(
 );
 const baselineCalibrationMetrics=baselineEngine.evaluate(calibrationSupported,"calibration");
 const causalBaselineCalibration=baselineCalibrationMetrics.byTask.causal.byLabel["signal-present"];
+const causalBaselineNegativeCalibration=baselineCalibrationMetrics.byTask.causal.byLabel["signal-absent"];
+const causalMaximumFalsePositiveRate=1-causalBaselineNegativeCalibration.recall;
 const specialistEngine=defaultSpecialistEngine.calibrateDecisionThresholds(
   calibrationSupported,
   training.filter(example=>example.provenance.origin==="project-original"),
   {precisionFirstTasks:{causal:{
     minimumRecall:causalBaselineCalibration.recall,
-    minimumPrecision:causalBaselineCalibration.precision
+    minimumPrecision:causalBaselineCalibration.precision,
+    maximumFalsePositiveRate:causalMaximumFalsePositiveRate
   }}}
 );
 const specialistCalibrationMetrics=specialistEngine.evaluate(calibrationSupported,"calibration");
@@ -450,7 +453,7 @@ const report={
   calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
   baselineCalibrationByTaskWeakLabels:baselineCalibrationMetrics.byTask,
   specialistCalibrationByTaskWeakLabels:specialistCalibrationMetrics.byTask,
-  decisionThresholdCalibration:{method:"baseline per-task thresholds plus causal-specialist precision-constrained F0.5 threshold; preserve baseline calibration precision/recall where feasible",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"baseline thresholds plus causal-specialist F0.5 under baseline calibration FPR cap and recall floor",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:{...baselineModel.decisionThresholds,causal:model.decisionThresholds.causal},
     fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
@@ -458,11 +461,15 @@ const report={
     method:"maximize prior-weighted F0.5 on calibration; first preserve baseline calibration precision and recall, then relax precision only",
     minimumPrecision:causalBaselineCalibration.precision,
     minimumRecall:causalBaselineCalibration.recall,
+    maximumFalsePositiveRate:causalMaximumFalsePositiveRate,
     selectedThreshold:model.decisionThresholds.causal,
     baselineCalibration:causalBaselineCalibration,
+    baselineNegativeCalibration:causalBaselineNegativeCalibration,
     specialistCalibration:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"],
+    specialistNegativeCalibration:specialistCalibrationMetrics.byTask.causal.byLabel["signal-absent"],
     precisionFloorSatisfied:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"].precision+1e-12>=causalBaselineCalibration.precision,
-    recallFloorSatisfied:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"].recall+1e-12>=causalBaselineCalibration.recall
+    recallFloorSatisfied:specialistCalibrationMetrics.byTask.causal.byLabel["signal-present"].recall+1e-12>=causalBaselineCalibration.recall,
+    falsePositiveRateFloorSatisfied:1-specialistCalibrationMetrics.byTask.causal.byLabel["signal-absent"].recall<=causalMaximumFalsePositiveRate+1e-12
   },
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   baselineEvaluationByTaskWeakLabels:baselineEvaluation.byTask,

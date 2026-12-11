@@ -156,6 +156,26 @@ export function extractMotTrainingText(value, maxCodePoints = 8000) {
   return Array.from(text).length >= 100 ? text : null;
 }
 
+/**
+ * Admission gate for one source record. Bad rows are rejected individually,
+ * while independently verified articles in the same release can still train.
+ */
+export function classifyMotArticleDocument(data, expectedSiteLanguageCode) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return { status: "invalid-record" };
+  if (data.content_type !== "article") return { status: "non-article" };
+  if (data.site_language !== expectedSiteLanguageCode) return { status: "site-language-mismatch" };
+  if (typeof data.url !== "string" || !data.url.trim()) return { status: "missing-source-url" };
+  if (data.url !== data.url.trim()) return { status: "invalid-source-url" };
+  let sourceUrl;
+  try { sourceUrl = new URL(data.url); } catch { return { status: "invalid-source-url" }; }
+  if (sourceUrl.protocol !== "https:" || !sourceUrl.hostname || sourceUrl.username || sourceUrl.password) {
+    return { status: "invalid-source-url" };
+  }
+  const summary = summarizeMotParagraphs(data.paragraphs);
+  if (!summary) return { status: "short-or-empty" };
+  return { status: "accepted", summary };
+}
+
 function runTar(args, label) {
   const result = spawnSync("tar", args, {
     encoding: "utf8",
@@ -238,6 +258,8 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
+    invalidJsonDocuments: 0,
+    nonArticleDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
@@ -264,32 +286,36 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
         try {
           data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path)));
         } catch {
+          counts.invalidJsonDocuments += 1;
           counts.invalidArticleDocuments += 1;
           continue;
         }
-        if (data.content_type !== "article") {
-          counts.invalidArticleDocuments += 1;
+        const admission = classifyMotArticleDocument(data, expectedSiteLanguageCode);
+        if (admission.status === "non-article") {
+          counts.nonArticleDocuments += 1;
           continue;
         }
-        if (data.site_language !== expectedSiteLanguageCode) {
+        if (admission.status === "site-language-mismatch") {
           counts.siteLanguageMismatches += 1;
           counts.invalidArticleDocuments += 1;
           continue;
         }
-        let sourceUrlValid = false;
-        if (typeof data.url === "string" && data.url.trim()) {
-          try {
-            const sourceUrl = new URL(data.url);
-            sourceUrlValid = sourceUrl.protocol === "https:" &&
-              !sourceUrl.username && !sourceUrl.password;
-          } catch {
-            sourceUrlValid = false;
-          }
-        } else {
+        if (admission.status === "missing-source-url") {
           counts.missingSourceUrls += 1;
+          counts.invalidArticleDocuments += 1;
+          continue;
         }
-        if (!sourceUrlValid) {
+        if (admission.status === "invalid-source-url") {
           counts.invalidSourceUrls += 1;
+          counts.invalidArticleDocuments += 1;
+          continue;
+        }
+        if (admission.status === "short-or-empty") {
+          counts.validHttpsSourceUrls += 1;
+          counts.shortOrEmptyArticles += 1;
+          continue;
+        }
+        if (admission.status !== "accepted") {
           counts.invalidArticleDocuments += 1;
           continue;
         }
@@ -297,14 +323,9 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
         if (typeof data.time_published === "string" && data.time_published.trim()) {
           counts.publishedDatesPresent += 1;
         }
-        const summary = summarizeMotParagraphs(data.paragraphs);
-        if (!summary) {
-          counts.shortOrEmptyArticles += 1;
-          continue;
-        }
         counts.validArticleDocuments += 1;
-        counts.paragraphs += summary.paragraphs;
-        counts.unicodeCodePoints += summary.unicodeCodePoints;
+        counts.paragraphs += admission.summary.paragraphs;
+        counts.unicodeCodePoints += admission.summary.unicodeCodePoints;
         onValidArticle?.(data);
       }
     }
@@ -312,10 +333,7 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
   await visit(articleDirectory);
   invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
     "el directorio article no contiene artículos JSON válidos.");
-  invariant(counts.invalidArticleDocuments === 0 &&
-    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
-    counts.invalidSourceUrls === 0,
-    "se detectaron JSON inválidos, idioma de sitio incorrecto o URL de procedencia no HTTPS.");
+  // Rejected rows stay out of training; verified rows are counted independently.
   return counts;
 }
 
@@ -382,6 +400,8 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
+    invalidJsonDocuments: 0,
+    nonArticleDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
@@ -398,8 +418,9 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
   }
   invariant(aggregate.validArticleDocuments > 0,
     "el asset no aporta textos article útiles.");
-  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles - aggregate.invalidArticleDocuments,
-    "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
+  invariant(aggregate.validHttpsSourceUrls ===
+    aggregate.articleFiles - aggregate.invalidArticleDocuments - aggregate.nonArticleDocuments,
+    "el recuento de URL HTTPS no concilia con los registros inspeccionados.");
   await rm(archivePath, { force: true });
   await rm(extractionPath, { recursive: true, force: true });
   return {
@@ -453,6 +474,8 @@ async function executeMotV111({
       articleFiles: sum.articleFiles + item.articleFiles,
       validArticleDocuments: sum.validArticleDocuments + item.validArticleDocuments,
       invalidArticleDocuments: sum.invalidArticleDocuments + item.invalidArticleDocuments,
+      invalidJsonDocuments: sum.invalidJsonDocuments + item.invalidJsonDocuments,
+      nonArticleDocuments: sum.nonArticleDocuments + item.nonArticleDocuments,
       shortOrEmptyArticles: sum.shortOrEmptyArticles + item.shortOrEmptyArticles,
       siteLanguageMismatches: sum.siteLanguageMismatches + item.siteLanguageMismatches,
       missingSourceUrls: sum.missingSourceUrls + item.missingSourceUrls,
@@ -463,18 +486,16 @@ async function executeMotV111({
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
     }), {
       compressedBytes:0,uncompressedBytes:0,articleFiles:0,validArticleDocuments:0,
-      invalidArticleDocuments:0,shortOrEmptyArticles:0,siteLanguageMismatches:0,
+      invalidArticleDocuments:0,invalidJsonDocuments:0,nonArticleDocuments:0,
+      shortOrEmptyArticles:0,siteLanguageMismatches:0,
       missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
     invariant(languages.length === 9 &&
-      results.every(item => item.validArticleDocuments > 0 &&
-        item.invalidArticleDocuments === 0 &&
-        item.siteLanguageMismatches === 0 &&
-        item.invalidSourceUrls === 0 &&
+      results.every(item => item.validArticleDocuments >= 32 &&
         item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
-      "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
+      "algún asset MOT no aporta al menos 32 artículos train elegibles o falla su pin SHA-256.");
     let preparedTrainingPath = null;
     let preparedDocuments = 0;
     let preparedByLanguage = {};

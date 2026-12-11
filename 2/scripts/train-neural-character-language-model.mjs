@@ -19,6 +19,15 @@ import {
   prepareMotV111TrainingCorpus,
   buildMotAssetSha256Index
 } from "./audit-mot-v1-11-public-corpus.mjs";
+import {
+  INDICCORP_V2_COMMIT,
+  INDICCORP_V2_SOURCE_ID,
+  prepareIndicCorpV2TrainingCorpus
+} from "./prepare-indiccorp-v2-training-corpus.mjs";
+import {
+  assertArea2ExternalDatasetAllowed,
+  assertArea2IndicCorpV2PreparedRecords
+} from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
@@ -482,9 +491,111 @@ motMetadata = {
   );
 }
 }
+const indicRequested = Boolean(tatoebaPreparedPath || externalPackagePath);
+const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, 0]));
+let indicDocuments = [];
+let indicMetadata = {
+  datasetVersion: null,
+  license: null,
+  preparedDocuments: 0,
+  admittedDocuments: 0,
+  languageCount: 0,
+  files: {},
+  duplicateTrainingTextsRejected: 0,
+  calibrationOrTestOverlapRejected: 0,
+  admittedDocumentsByLanguage: {}
+};
+if (indicRequested) {
+assertArea2ExternalDatasetAllowed(INDICCORP_V2_SOURCE_ID, "text-import", { datasetVersion: INDICCORP_V2_COMMIT });
+const indicAcquisition = await prepareIndicCorpV2TrainingCorpus({
+  maxDocumentsPerLanguage: 1024
+});
+const indicReport = indicAcquisition.report;
+const indicRows = indicAcquisition.documents;
+assertArea2IndicCorpV2PreparedRecords(indicRows, { minDocumentsPerLanguage: 128 });
+const preIndicTrainingTextHashes = new Set(
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments, ...motDocuments]
+    .map(item => sha256(item.text.normalize("NFC")))
+);
+const indicHeldOutTextHashes = new Set(
+  [...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments].map(item => sha256(item.text.normalize("NFC")))
+);
+const indicSeenHashes = new Set();
+let indicDuplicateTrainingTextsRejected = 0;
+let indicCalibrationOrTestOverlapRejected = 0;
+for (const item of indicRows) {
+  if (item.datasetId !== "ai4bharat-indiccorp-v2-5k" ||
+      item.datasetVersion !== indicReport.datasetVersion ||
+      item.license !== "cc0-1.0" ||
+      item.sourceId !== "ai4bharat-indiccorp-v2-5k" ||
+      item.split !== "train" ||
+      item.variant !== item.language ||
+      !["bn", "hi", "ta", "ur"].includes(item.language) ||
+      !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]?.includes(item.variant) ||
+      item.textSha256 !== sha256(item.text) ||
+      item.sourceCommitSha !== indicReport.datasetVersion) {
+    throw new Error("Un documento IndicCorpV2 no conserva CC0, commit, hash, idioma exacto o train-only.");
+  }
+  const textHash = sha256(item.text.normalize("NFC"));
+  if (indicHeldOutTextHashes.has(textHash)) {
+    indicCalibrationOrTestOverlapRejected += 1;
+    continue;
+  }
+  if (indicSeenHashes.has(textHash) || preIndicTrainingTextHashes.has(textHash)) {
+    indicDuplicateTrainingTextsRejected += 1;
+    continue;
+  }
+  indicSeenHashes.add(textHash);
+  indicDocuments.push({
+    ...item
+  });
+}
+const indicTrainingLanguages = new Set(indicDocuments.map(item => item.language));
+if (indicTrainingLanguages.size !== 4 ||
+    ["bn", "hi", "ta", "ur"].some(language =>
+      indicDocuments.filter(item => item.language === language).length < 128)) {
+  throw new Error("IndicCorpV2 no aportó al menos 128 documentos train-only únicos a cada uno de sus cuatro idiomas.");
+}
+indicMetadata = {
+  datasetVersion: indicReport.datasetVersion,
+  license: indicReport.license,
+  preparedDocuments: indicRows.length,
+  admittedDocuments: indicDocuments.length,
+  languageCount: indicTrainingLanguages.size,
+  files: Object.fromEntries(Object.entries(indicReport.files).map(([language, file]) => [language, {
+    sourceBlobSha1: file.sourceBlobSha1,
+    sourceFileSha256: file.sourceFileSha256,
+    sourceFileBytes: file.sourceFileBytes,
+    sourceNonemptyLines: file.sourceNonemptyLines,
+    candidateDocumentsAfterQuality: file.candidateDocumentsAfterQuality,
+    preparedDocuments: file.preparedDocuments,
+    rejected: file.rejected
+  }])),
+  duplicateTrainingTextsRejected: indicDuplicateTrainingTextsRejected,
+  calibrationOrTestOverlapRejected: indicCalibrationOrTestOverlapRejected,
+  admittedDocumentsByLanguage: Object.fromEntries([...indicTrainingLanguages].sort()
+    .map(language => [language, indicDocuments.filter(item => item.language === language).length]))
+};
+}
+
+function assertIndicCorpTrainingSamples(training, modelName) {
+  const sourceId = INDICCORP_V2_SOURCE_ID;
+  const samplesBySource = training?.samplesBySource ?? {};
+  const samplesByLocaleAndSource = training?.samplesByLocaleAndSource ?? {};
+  const samplesByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => {
+    const key = language + "/" + language + "|" + sourceId;
+    return [language, samplesByLocaleAndSource[key] ?? 0];
+  }));
+  const missing = Object.entries(samplesByLanguage).filter(([, count]) => !(count > 0)).map(([language]) => language);
+  if (!(samplesBySource[sourceId] > 0) || missing.length > 0) {
+    throw new Error(modelName + " did not consume real IndicCorpV2 samples for all four admitted languages: " + missing.join(", "));
+  }
+  return { samples: samplesBySource[sourceId], byLanguage: samplesByLanguage };
+}
+
 const trainingDocuments = [
   ...ownedTraining, ...supplementTrainingDocuments,
-  ...tatoebaDocuments, ...externalDocuments, ...motDocuments
+  ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
 ];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
@@ -530,6 +641,19 @@ const subwordTrainingDocumentCapPerLanguage = 512;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
+const indicTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
+const indicSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
+const indicTokenizerDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
+  language, indicTokenizerDocuments.filter(item => item.language === language).length
+]));
+const indicSubwordTrainingDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
+  language, indicSubwordTrainingDocuments.filter(item => item.language === language).length
+]));
+if (indicRequested && (Object.values(indicTokenizerDocumentsByLanguage).some(count => count <= 0) ||
+    Object.values(indicSubwordTrainingDocumentsByLanguage).some(count => count <= 0))) {
+  throw new Error("IndicCorpV2 no llegó al conjunto real del tokenizador y del entrenamiento subléxico en los cuatro idiomas.");
+}
+
 const subwordTrainingLanguages = new Set(subwordTrainingDocuments.map(item => item.language));
 const subwordTrainingVariants = new Set(subwordTrainingDocuments.map(item => item.variant));
 if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97) {
@@ -543,6 +667,9 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
 );
+const indicMlpSamples = indicRequested
+  ? assertIndicCorpTrainingSamples(subwordModel.training, "BPE-MLP")
+  : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 // External BPE training must consume a materially larger sample set and both licensed sources.
 if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
   const sourceSamples = subwordModel.training.samplesBySource;
@@ -616,6 +743,9 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
 );
+const indicTransformerSamples = indicRequested
+  ? assertIndicCorpTrainingSamples(transformerModel.training, "BPE Transformer")
+  : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
@@ -946,6 +1076,9 @@ candidateResults.sort((left, right) =>
 );
 const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
+const indicCharacterSamples = indicRequested
+  ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
+  : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {}));
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
@@ -1002,6 +1135,97 @@ if (supplementHeldOutEvaluation &&
 const evaluation = selectedHeldOut.overall;
 const evaluationByLanguage = selectedHeldOut.byLanguage;
 const evaluationByVariant = selectedHeldOut.byVariant;
+let indicSourceAblation = null;
+if (indicRequested) {
+  // Controlled source ablation: identical selected hyperparameters and held-out
+  // DATA-77 set; only the IndicCorpV2 training documents are removed.
+  // The held-out test is used for measurement only, never for model selection.
+  const controlTrainingDocuments = trainingDocuments.filter(item =>
+    item.sourceId !== INDICCORP_V2_SOURCE_ID
+  );
+  const controlLanguages = new Set(controlTrainingDocuments.map(item => item.language));
+  const controlVariants = new Set(controlTrainingDocuments.map(item => item.variant));
+  if (controlLanguages.size !== 30 || controlVariants.size !== 97) {
+    throw new Error("IndicCorp ablation control no conserva cobertura base de 30 idiomas y 97 variantes.");
+  }
+  const controlModel = trainNeuralCharacterLanguageModel(
+    controlTrainingDocuments, selectedCandidate.config
+  );
+  const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {
+    maxSamples: 5000, perDocumentLimit: 96
+  });
+  const controlByLanguage = evaluateGroups(controlModel, heldOut, item => item.language, 128);
+  const controlByVariant = evaluateGroups(controlModel, heldOut, item => item.variant, 64);
+  const fullLanguageMacro = macroEvaluation(evaluationByLanguage);
+  const controlLanguageMacro = macroEvaluation(controlByLanguage);
+  const targetLanguages = ["bn", "hi", "ta", "ur"];
+  const targetLanguageDeltas = Object.fromEntries(targetLanguages.map(language => {
+    const withIndic = evaluationByLanguage[language];
+    const withoutIndic = controlByLanguage[language];
+    return [language, {
+      withIndic: {
+        samples: withIndic.samples,
+        crossEntropy: withIndic.crossEntropy,
+        bitsPerByte: withIndic.bitsPerByte,
+        nextCharacterAccuracy: withIndic.nextCharacterAccuracy
+      },
+      withoutIndic: {
+        samples: withoutIndic.samples,
+        crossEntropy: withoutIndic.crossEntropy,
+        bitsPerByte: withoutIndic.bitsPerByte,
+        nextCharacterAccuracy: withoutIndic.nextCharacterAccuracy
+      },
+      crossEntropyImprovement: withoutIndic.crossEntropy - withIndic.crossEntropy
+    }];
+  }));
+  const targetLanguageMacroImprovement = targetLanguages.reduce((sum, language) =>
+    sum + targetLanguageDeltas[language].crossEntropyImprovement, 0
+  ) / targetLanguages.length;
+  const variantImprovements = Object.entries(evaluationByVariant).map(([variant, withIndic]) => ({
+    variant,
+    crossEntropyImprovement: controlByVariant[variant].crossEntropy - withIndic.crossEntropy
+  }));
+  indicSourceAblation = {
+    status: "same-selected-hyperparameters-same-held-out-test-source-ablation",
+    sourceId: INDICCORP_V2_SOURCE_ID,
+    excludedTrainingDocuments: indicDocuments.length,
+    withIndicTrainingDocuments: model.training.documents,
+    withoutIndicTrainingDocuments: controlModel.training.documents,
+    withIndicTrainingSamples: model.training.samples,
+    withoutIndicTrainingSamples: controlModel.training.samples,
+    selectedHyperparameters: selectedCandidate.config,
+    heldOutSamples: evaluation.samples,
+    withIndicHeldOut: evaluation,
+    withoutIndicHeldOut: controlEvaluation,
+    globalCrossEntropyImprovement: controlEvaluation.crossEntropy - evaluation.crossEntropy,
+    globalBitsPerByteImprovement: controlEvaluation.bitsPerByte - evaluation.bitsPerByte,
+    macroLanguageCrossEntropyImprovement: controlLanguageMacro.meanCrossEntropy - fullLanguageMacro.meanCrossEntropy,
+    targetLanguages,
+    targetLanguageDeltas,
+    targetLanguageMacroCrossEntropyImprovement: targetLanguageMacroImprovement,
+    targetLanguagesImproved: targetLanguages.filter(language =>
+      targetLanguageDeltas[language].crossEntropyImprovement > 0
+    ),
+    targetLanguagesRegressed: targetLanguages.filter(language =>
+      targetLanguageDeltas[language].crossEntropyImprovement < 0
+    ),
+    variantsEvaluated: variantImprovements.length,
+    variantsImproved: variantImprovements.filter(item => item.crossEntropyImprovement > 0).length,
+    variantsRegressed: variantImprovements.filter(item => item.crossEntropyImprovement < 0).length,
+    perVariantCrossEntropyImprovement: Object.fromEntries(variantImprovements.map(item => [
+      item.variant, item.crossEntropyImprovement
+    ])),
+    testUsedForHyperparameterSelection: false,
+    selectedForProduction: false
+  };
+  if (controlEvaluation.samples !== evaluation.samples ||
+      Object.keys(controlByLanguage).length !== 30 ||
+      Object.keys(controlByVariant).length !== 97 ||
+      !Number.isFinite(controlEvaluation.crossEntropy) ||
+      !Number.isFinite(controlEvaluation.bitsPerByte)) {
+    throw new Error("La ablación IndicCorpV2 no produjo una comparación válida sobre el mismo test 30/97.");
+  }
+}
 const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(model, heldOut);
 const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabularyCoverageByLanguage).filter(([key]) => key.includes("/")));
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
@@ -1025,7 +1249,7 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
 const trainOnlyExternalSources = [...new Set(
-  [...tatoebaDocuments, ...externalDocuments, ...motDocuments].map(item => item.sourceId)
+  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
 )].sort();
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
@@ -1054,8 +1278,16 @@ const report = {
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  externalSources: [...new Set([
+    ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...externalDocuments.map(item => item.sourceId),
+    ...indicDocuments.map(item => item.sourceId)
+  ])].sort(),
+  externalSourceCount: new Set([
+    ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...externalDocuments.map(item => item.sourceId),
+    ...indicDocuments.map(item => item.sourceId)
+  ]).size,
   motTrainingPolicy: motTrainingPolicy.reason,
   motTrainingStatus: motMetadata.status,
   motTrainingFailureClass: motMetadata.failureClass ?? null,
@@ -1069,6 +1301,31 @@ const report = {
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  indicDatasetVersion: indicMetadata.datasetVersion,
+  indicLicense: indicMetadata.license,
+  indicTrainingDocuments: indicMetadata.admittedDocuments,
+  indicPreparedDocuments: indicMetadata.preparedDocuments,
+  indicLanguageCount: indicMetadata.languageCount,
+  indicFileIntegrity: indicMetadata.files,
+  indicDuplicateTrainingTextsRejected: indicMetadata.duplicateTrainingTextsRejected,
+  indicCalibrationOrTestOverlapRejected: indicMetadata.calibrationOrTestOverlapRejected,
+  indicTrainingDocumentsByLanguage: indicMetadata.admittedDocumentsByLanguage,
+  indicTokenizerDocumentsSelected: indicTokenizerDocuments.length,
+  indicTokenizerDocumentsSelectedByLanguage: indicTokenizerDocumentsByLanguage,
+  indicSubwordTrainingDocumentsSelected: indicSubwordTrainingDocuments.length,
+  indicSubwordTrainingDocumentsSelectedByLanguage: indicSubwordTrainingDocumentsByLanguage,
+  indicCharacterModelSamples: indicCharacterSamples,
+  indicModelSamplesBySource: {
+    characterLm: indicCharacterSamples.samples,
+    subwordMlp: indicMlpSamples.samples,
+    transformer: indicTransformerSamples.samples
+  },
+  indicModelSamplesByLanguage: Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, {
+    characterLm: indicCharacterSamples.byLanguage[language],
+    subwordMlp: indicMlpSamples.byLanguage[language],
+    transformer: indicTransformerSamples.byLanguage[language]
+  }])),
+  indicSourceAblation,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

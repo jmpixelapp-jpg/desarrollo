@@ -464,7 +464,7 @@ const candidateConfigs = [
   {
     candidateId: "balanced-language-v1",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 17928, perDocumentLimit: 96, perLocaleSampleLimit: 600,
+    learningRate: 0.035, maxSamples: 13623, perDocumentLimit: 96, perLocaleSampleLimit: 600,
     samplingStrategy: "hierarchical-language-v3", seed: 30120826
   }
 ];

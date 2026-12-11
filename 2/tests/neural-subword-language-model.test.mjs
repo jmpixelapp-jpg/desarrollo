@@ -147,6 +147,41 @@ test("DATA-30 scores BPE and Transformer cross-entropy per actual UTF-8 byte", (
 });
 
 
+test("DATA-30 raises usable BPE samples when per-document token positions increase", () => {
+  const train = [];
+  const text = "The author crossed the narrow bridge and wrote an account of the discovery. ".repeat(100);
+  const variants = { en: ["en", "en-US"], es: ["es", "es-ES"] };
+  for (const [language, locales] of Object.entries(variants)) {
+    for (const locale of locales) {
+      for (const sourceId of ["owned-original", "licensed-cc0"]) {
+        train.push({ language, variant: locale, text, split: "train", sourceId });
+      }
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+  });
+  const shared = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1, learningRate: 0.02,
+    maxSamples: 6000, perLocaleSampleLimit: 512, perLanguageSampleLimit: 3000, seed: 30121128
+  };
+  const low = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, perDocumentLimit: 12, seed: 30121129
+  });
+  const high = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, perDocumentLimit: 64, seed: 30121129
+  });
+  assert.deepEqual(low.training.documentsByLanguage, { en: 4, es: 4 });
+  assert.deepEqual(high.training.documentsByLanguage, { en: 4, es: 4 });
+  assert.equal(low.training.commonLanguageSampleQuota, 48);
+  assert.equal(high.training.commonLanguageSampleQuota, 256);
+  assert.deepEqual(low.training.availableSamplesByLanguage, { en: 48, es: 48 });
+  assert.deepEqual(high.training.availableSamplesByLanguage, { en: 256, es: 256 });
+  assert.equal(low.training.samples, 96);
+  assert.equal(high.training.samples, 512);
+  assert.deepEqual(high.training.samplesByLanguage, { en: 256, es: 256 });
+});
+
 test("DATA-30 limits the BPE training budget equally by base language and distributes it across exact variants", () => {
   const train = [];
   const text = "A writer opens an archive, reads a letter, and records the discovery. ".repeat(6);
@@ -173,6 +208,10 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
   });
   assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
   assert.equal(model.training.samples, 100);
+  assert.equal(model.training.commonLanguageSampleQuota, 50);
+  assert.ok(model.training.availableSamplesByLanguage.en >= 50);
+  assert.ok(model.training.availableSamplesByLanguage.es >= 50);
+  assert.deepEqual(model.training.documentsByLanguage, { en: 16, es: 8 });
   assert.equal(Object.keys(model.training.samplesByLocale).length, 6);
   for (const count of Object.values(model.training.samplesByLocale)) assert.ok(count > 0);
   for (const locale of Object.keys(model.training.samplesByLocale)) {

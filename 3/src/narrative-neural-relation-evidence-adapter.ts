@@ -28,6 +28,7 @@ export interface NarrativeNeuralRelationEvidenceReport {
   readonly sourceEventCount: number;
   readonly candidateCount: number;
   readonly abstainedCount: number;
+  readonly nonRelationCount: number;
   readonly productionEligible: false;
   readonly results: readonly NarrativeNeuralRelationEvidenceResult[];
   readonly limitations: readonly string[];
@@ -128,6 +129,7 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
     sourceEventCount: events.length,
     candidateCount: results.length,
     abstainedCount: results.filter(result => result.prediction.abstained).length,
+    nonRelationCount: results.filter(result => result.prediction.relationPresent === false).length,
     productionEligible: false as const,
     results: Object.freeze(results),
     limitations: Object.freeze([
@@ -135,7 +137,8 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
       "Se evalúan ambas direcciones entre cada par; el orden textual no se interpreta como cronología.",
       "Las relaciones son hipótesis experimentales, no hechos narrativos ni cambios de canon.",
       "La falta de cabeza o de cobertura exacta idioma/variante produce abstención.",
-      "Las cabezas cerradas no rechazan pares no relacionados si no se entrenan con una clase no-relation; cada etiqueta sigue siendo una hipótesis.",
+      "La clase no-relation solo permite rechazar pares si está presente y bien aprendida; sin ejemplos negativos anotados, la cabeza cerrada fuerza una etiqueta de relación.",
+      "nonRelationCount cuenta predicciones explícitas no-relation; abstainedCount solo cuenta falta de cobertura o cabeza.",
       "La capa de señales puede omitir eventos y confundir predicados; su cobertura no equivale a comprensión semántica."
     ])
   });

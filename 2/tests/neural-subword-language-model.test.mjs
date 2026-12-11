@@ -316,3 +316,47 @@ test("DATA-30 BPE sampler enforces source-provided per-document sampleLimit", ()
   assert.equal(model.training.samples, 320);
   assert.deepEqual(model.training.samplesBySource, { "licensed-cc0": 320 });
 });
+
+test("weighted BPE-MLP and Transformer allocate more CC0 windows within the same fixed locale budget", () => {
+  const train = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: ("Project original sentence " + index + " contains stable character contexts. ").repeat(8),
+      language: "en", variant: "en", split: "train",
+      sourceId: "project-original", sampleLimit: 10
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: ("Tatoeba CC0 sentence " + index + " contains stable character contexts. ").repeat(8),
+      language: "en", variant: "en", split: "train",
+      sourceId: "tatoeba-cc0", sampleLimit: 10
+    }))
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const common = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    maxSamples: 100, perDocumentLimit: 10, perLocaleSampleLimit: 100,
+    perLanguageSampleLimit: 100, seed: 30121131,
+    sourceSampleWeights: { "tatoeba-cc0": 4 }
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...common, learningRate: 0.02
+  });
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+    ...common, learningRate: 0.01
+  });
+  for (const model of [mlp, transformer]) {
+    assert.equal(model.training.samples, 100);
+    assert.deepEqual(model.training.samplesBySource, {
+      "project-original": 20, "tatoeba-cc0": 80
+    });
+    assert.equal(model.training.samplesByLocale["en/en"], 100);
+    assert.equal(model.training.sourceSampleWeights["tatoeba-cc0"], 4);
+    assert.equal(new Set([
+      ...train.filter(row => row.sourceId === "project-original"),
+      ...train.filter(row => row.sourceId === "tatoeba-cc0")
+    ]).size, 40);
+    assert.ok(model.training.lossByEpoch.every(Number.isFinite));
+  }
+  assert.deepEqual(mlp.training.samplesByLocaleAndSource, transformer.training.samplesByLocaleAndSource);
+});

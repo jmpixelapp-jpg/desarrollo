@@ -77,37 +77,28 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
-test("mean-state readout pools chapter evidence while preserving final recurrent carry",()=>{
+test("max-state readout preserves salient token activations and recurrent carry",()=>{
   const config={allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:7311};
   const finalModel=NarrativeNeuralSequenceEngine.train(train,config);
-  const meanModel=NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"mean"});
+  const maxModel=NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"max"});
   assert.equal(finalModel.exportArtifact().readoutMode,"final");
-  assert.equal(meanModel.exportArtifact().readoutMode,"mean");
+  assert.equal(maxModel.exportArtifact().readoutMode,"max");
   const firstText="Mara llegó al puerto. Elena recordó la promesa. La carta permaneció bajo la mesa. Después el barco partió.";
   const secondText="Al día siguiente Elena regresó. Mara encontró la carta y comprendió la decisión.";
-  const hybridModel=NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"hybrid-25"});
-  assert.equal(hybridModel.exportArtifact().readoutMode,"hybrid-25");
-  const first=meanModel.advanceMemory(firstText,"es","es-ES");
-  const firstHybrid=hybridModel.advanceMemory(firstText,"es","es-ES");
-  assert.equal(firstHybrid.readoutState.length,config.hiddenSize);
-  assert.ok(firstHybrid.readoutState.every(Number.isFinite));
-  assert.notDeepEqual(firstHybrid.readoutState,firstHybrid.hiddenState);
+  const first=maxModel.advanceMemory(firstText,"es","es-ES");
   assert.equal(first.readoutState.length,config.hiddenSize);
   assert.ok(first.readoutState.every(Number.isFinite));
   assert.notDeepEqual(first.readoutState,first.hiddenState);
-  const second=meanModel.advanceMemory(secondText,"es","es-ES",first);
+  const second=maxModel.advanceMemory(secondText,"es","es-ES",first);
   assert.equal(second.chaptersSeen,2);
   assert.ok(second.processedChunks>first.processedChunks);
   assert.notDeepEqual(second.hiddenState,first.hiddenState);
   assert.ok(NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>
-    meanModel.predictFromMemoryState(task,first,0).alternatives.length>=2));
-  const restored=NarrativeNeuralSequenceEngine.fromArtifact(meanModel.exportArtifact());
-  assert.equal(restored.exportArtifact().readoutMode,"mean");
+    maxModel.predictFromMemoryState(task,first,0).alternatives.length>=2));
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(maxModel.exportArtifact());
+  assert.equal(restored.exportArtifact().readoutMode,"max");
   assert.deepEqual(restored.advanceMemory(firstText,"es","es-ES").readoutState,first.readoutState);
-  const restoredHybrid=NarrativeNeuralSequenceEngine.fromArtifact(hybridModel.exportArtifact());
-  assert.equal(restoredHybrid.exportArtifact().readoutMode,"hybrid-25");
-  assert.deepEqual(restoredHybrid.advanceMemory(firstText,"es","es-ES").readoutState,firstHybrid.readoutState);
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"attention"}),/readoutMode/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,readoutMode:"mean"}),/readoutMode/u);
 });
 
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{

@@ -140,7 +140,7 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     const calibrationTarget = Math.min(calibrationCap, total - 5);
     // Very sparse tasks keep at least four calibration cases where possible;
     // the five-positive training floor always takes precedence.
-    const minimumCalibrationSupport = Math.min(calibrationTarget, total >= 15 ? calibrationCap : 4);
+    const minimumCalibrationSupport = Math.min(calibrationTarget, total >= 12 ? calibrationCap : 4);
     return [task, Math.min(calibrationTarget, Math.max(minimumCalibrationSupport, proportional))];
   })) as Record<NarrativeNeuralTask, number>;
   const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;

@@ -78,6 +78,8 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly acceptedRecords: number;
   readonly unresolvedDisagreements: number;
   readonly adjudicatedDisagreements: number;
+  readonly ambiguousEvidenceRecords: number;
+  readonly unresolvedEvidenceRecords: number;
   readonly excludedRecords: number;
   readonly agreementByTask: Readonly<Record<string, HumanGoldAgreement>>;
   readonly agreementByTaskLanguageVariant: Readonly<Record<string, HumanGoldAgreement>>;
@@ -176,6 +178,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const agreementInputsByTaskLocale = new Map<string, IndependentHumanGoldRecord[]>();
   let unresolvedDisagreements = 0;
   let adjudicatedDisagreements = 0;
+  let ambiguousEvidenceRecords = 0;
+  let unresolvedEvidenceRecords = 0;
 
   for (const record of records) {
     invariant(record && canonical(record.documentId) && record.example &&
@@ -252,6 +256,16 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
           record.example.text.slice(span.start, span.end) === span.quote,
           "Cada evidencia debe coincidir exactamente con offsets de la versión de texto anotada.");
       }
+    }
+    // Ambiguous or unresolved evidence is not a defensible gold target, even
+    // when both annotators happen to choose the same class. The current
+    // adjudication schema cannot resolve evidence status, so exclude these
+    // records from both model metrics and inter-rater agreement.
+    const statuses = [left.evidenceStatus, right.evidenceStatus];
+    if (statuses.includes("ambiguous") || statuses.includes("unresolved")) {
+      if (statuses.includes("ambiguous")) ambiguousEvidenceRecords += 1;
+      if (statuses.includes("unresolved")) unresolvedEvidenceRecords += 1;
+      continue;
     }
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
@@ -401,7 +415,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     acceptedRecords: accepted.length,
     unresolvedDisagreements,
     adjudicatedDisagreements,
-    excludedRecords: unresolvedDisagreements,
+    ambiguousEvidenceRecords,
+    unresolvedEvidenceRecords,
+    excludedRecords: unresolvedDisagreements + ambiguousEvidenceRecords + unresolvedEvidenceRecords,
     agreementByTask: Object.freeze(agreementByTask),
     agreementByTaskLanguageVariant: Object.freeze(agreementByTaskLanguageVariant),
     narrativeCoverage,
@@ -409,6 +425,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
+      "Las anotaciones con evidencia ambigua o no resuelta se excluyen de métricas y acuerdo entre anotadores; requieren aclaración documentada antes de poder entrar en gold.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."

@@ -326,7 +326,7 @@ export function summarizeConfusionMatrix(confusion) {
     macroF1: activeClasses ? macroF1 / activeClasses : 0,
     macroPrecision: activeClasses ? macroPrecision / activeClasses : 0,
     macroRecall: activeClasses ? macroRecall / activeClasses : 0,
-    balancedAccuracy: activeClasses ? macroRecall / activeClasses : 0,
+    balancedAccuracy: activeClasses ? macroRecall / 1 : 0,
     activeClasses, perClass
   };
 }

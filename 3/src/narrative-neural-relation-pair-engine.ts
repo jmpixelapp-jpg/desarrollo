@@ -20,7 +20,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.2" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -127,15 +127,17 @@ function words(text: string, locale: string): string[] {
     return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
   }
 }
-function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
+export function encodeNarrativeRelationEventFeatures(
+  text: string, locale: string, size: number, seed: number
+): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
-  for (const token of tokens) {
-    const add = (feature: string, weight: number) => {
-      const value = hash(seed.toString(36) + ":" + feature);
-      const index = value % size;
+  const add = (feature: string, weight: number) => {
+    const value = hash(seed.toString(36) + ":" + feature);
+    const index = value % size;
     output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
-    };
+  };
+  for (const token of tokens) {
     add("w:" + token, 1);
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {
@@ -144,14 +146,28 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
       }
     }
   }
+  // Directional local n-grams preserve predicate/argument order.
+  for (let index = 0; index + 1 < tokens.length; index += 1) {
+    add("b:" + tokens[index] + "\\u241f" + tokens[index + 1], 0.75);
+  }
+  for (let index = 0; index + 2 < tokens.length; index += 1) {
+    add("t:" + tokens[index] + "\\u241f" + tokens[index + 1] +
+      "\\u241f" + tokens[index + 2], 0.4);
+  }
+  // Four coarse position buckets retain relative evidence location.
+  const denominator = Math.max(1, tokens.length);
+  for (let index = 0; index < tokens.length; index += 1) {
+    const bucket = Math.min(3, Math.floor(index * 4 / denominator));
+    add("p" + bucket + ":" + tokens[index], 0.3);
+  }
   const norm = Math.sqrt(output.reduce((sum, value) => sum + value * value, 0)) || 1;
   return output.map(value => value / norm);
 }
 function pairVector(
   source: string, target: string, locale: string, size: number, seed: number
 ): number[] {
-  const left = encodeEvent(source, locale, size, seed);
-  const right = encodeEvent(target, locale, size, seed);
+  const left = encodeNarrativeRelationEventFeatures(source, locale, size, seed);
+  const right = encodeNarrativeRelationEventFeatures(target, locale, size, seed);
   return [...left, ...right, ...right.map((value, index) => value - left[index]!),
     ...left.map((value, index) => value * right[index]!)];
 }

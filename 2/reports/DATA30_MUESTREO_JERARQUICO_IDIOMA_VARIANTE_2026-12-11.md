@@ -180,7 +180,7 @@ Los informes siguientes deben publicar siempre por idioma y variante: documentos
 - Smoke DATA-30 DATA-77-only: [run 48731993553](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731993553), success; 13.623 muestras en ambos candidatos, salida de calibración/test y contadores por idioma/variante/fuente/documento.
 - Entrenamiento multitarea DATA-77: [run 48731993498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731993498), success. Es una prueba del corpus original para cabezas narrativas, no evidencia de nueva adquisición externa.
 - Integración Área 2–3 de la revisión previa: [run 48731935733](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731935733), success; 3.060 pruebas de carpeta 2 y 19 pruebas de integración sin fallos.
-- Integración de contratos entre áreas de la revisión previa: [run 48731931694](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731931694), success. La ejecución más reciente del mismo contrato sigue en marcha y debe confirmarse al cierre.
+- Integración de contratos entre áreas de la revisión previa: [run 48731931694](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48731669456), success. La ejecución más reciente del mismo contrato sigue en marcha y debe confirmarse al cierre.
 
 Importante: el smoke actual usa 457 escritos originales y `externalTrainingExamples=0`. El entrenamiento externo real sí está acreditado en los runs históricos Tatoeba CC0/Wikisource descritos en la sección anterior, pero la repetición de ese entrenamiento con el último muestreador sigue pendiente.
 

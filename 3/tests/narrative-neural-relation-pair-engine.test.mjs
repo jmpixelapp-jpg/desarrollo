@@ -178,6 +178,8 @@ test("connects exact document event evidence to directed relation hypotheses",()
   assert.equal(result.productionEligible,false);
   assert.equal(result.sourceEventCount,2);
   assert.equal(result.candidateCount,6);
+  assert.equal(result.abstainedCount,0);
+  assert.equal(result.nonRelationCount,0);
   assert.ok(result.results.every(row=>row.sourceEvidence.excerpt!==row.targetEvidence.excerpt));
   assert.ok(result.results.every(row=>row.sourceEvidence.revision===3&&row.targetEvidence.revision===3));
   assert.throws(()=>classifyNarrativeEventRelationsWithNeuralEngine({

@@ -125,7 +125,7 @@ test("balances BPE MLP and Transformer samples by language, exact variant, sourc
   const options = {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
     learningRate: 0.02, maxSamples: 200, perDocumentLimit: 2,
-    perLocaleSampleLimit: 64, seed: 301211
+    perLocaleSampleLimit: 128, seed: 301211
   };
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, documents, options);
   const transformer = trainNeuralSubwordTransformer(tokenizer, documents, options);

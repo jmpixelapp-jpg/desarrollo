@@ -289,9 +289,11 @@ export function sampleNarrativeContextTokens(
   maxTokens: number,
   locale = "und"
 ): readonly string[] {
-  invariant(typeof priorContext === "string" && typeof currentText === "string" &&
-    currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
-    maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
+  invariant((typeof priorContext === "string" ||
+      (Array.isArray(priorContext) && priorContext.every(chapter => typeof chapter === "string"))) &&
+    typeof currentText === "string" && currentText.trim().length > 0 &&
+    Number.isSafeInteger(maxTokens) && maxTokens >= 2 && maxTokens <= 256,
+    "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
   const priorChapters = (typeof priorContext === "string" ? [priorContext] : [...priorContext])
     .map(chapter => tokenizeComplete(chapter, locale)).filter(chapter => chapter.length > 0);

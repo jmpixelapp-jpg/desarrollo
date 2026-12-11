@@ -20,9 +20,9 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.2.0" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
-  Object.freeze(["causal", "temporal", "coherence"]);
+  Object.freeze(["memory", "causal", "temporal", "coherence"]);
 
 export interface NarrativeNeuralRelationModelConfig {
   readonly featureSize?: number;
@@ -36,15 +36,19 @@ export interface NarrativeNeuralRelationClassMetrics {
   readonly support: number;
   readonly predicted: number;
   readonly truePositive: number;
+  readonly falsePositive: number;
+  readonly falseNegative: number;
   readonly precision: number;
   readonly recall: number;
   readonly f1: number;
+  readonly f2: number;
 }
 export interface NarrativeNeuralRelationTaskMetrics {
   readonly examples: number;
   readonly correct: number;
   readonly accuracy: number;
   readonly macroF1: number;
+  readonly macroF2: number;
   readonly byLabel: Readonly<Record<string, NarrativeNeuralRelationClassMetrics>>;
 }
 export interface NarrativeNeuralRelationPrediction {
@@ -228,15 +232,18 @@ function taskMetrics(rows: readonly { expected: string; predicted: string }[]): 
     const truePositive = rows.filter(row => row.expected === label && row.predicted === label).length;
     const precision = predicted ? truePositive / predicted : 0;
     const recall = support ? truePositive / support : 0;
+    const falsePositive=predicted-truePositive, falseNegative=support-truePositive;
     byLabel[label] = Object.freeze({
-      support, predicted, truePositive, precision, recall,
-      f1: precision + recall ? 2 * precision * recall / (precision + recall) : 0
+      support, predicted, truePositive, falsePositive, falseNegative, precision, recall,
+      f1: precision + recall ? 2 * precision * recall / (precision + recall) : 0,
+      f2: 4*precision+recall ? 5*precision*recall/(4*precision+recall) : 0
     });
   }
   const correct = rows.filter(row => row.expected === row.predicted).length;
   return Object.freeze({
     examples: rows.length, correct, accuracy: rows.length ? correct / rows.length : 0,
     macroF1: labels.length ? labels.reduce((sum, label) => sum + byLabel[label]!.f1, 0) / labels.length : 0,
+    macroF2: labels.length ? labels.reduce((sum, label) => sum + byLabel[label]!.f2, 0) / labels.length : 0,
     byLabel: Object.freeze(byLabel)
   });
 }

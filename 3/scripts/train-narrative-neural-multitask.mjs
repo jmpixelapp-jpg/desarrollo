@@ -421,7 +421,7 @@ const report={
   baselineTrainingAccuracyWeakLabels:baselineModel.training.trainingAccuracy,
   baselineTrainingAccuracyByTaskWeakLabels:baselineModel.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionObjective:"single previously selected uniform-mild-0.5 profile; calibration split fits baseline and causal-specialist thresholds; test never selects a model",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore,
   specialistCalibrationScore:selected.calibrationScore,

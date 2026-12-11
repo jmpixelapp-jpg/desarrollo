@@ -148,7 +148,7 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 const candidateEpochs=[2,2];
 const candidateClassLossProfiles=[
   {name:"baseline-no-clipping",classLossWeightExponent:0.5,gradientClipNorm:1000},
-  {name:"global-gradient-clip-1.0",classLossWeightExponent:0.5,gradientClipNorm:1.0}
+  {name:"global-gradient-clip-10.0",classLossWeightExponent:0.5,gradientClipNorm:10.0}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -213,7 +213,7 @@ const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const optimizerAblationTest=candidates.map(candidate=>{
   const candidateMetrics=candidate.engine.evaluate(evaluationSupported,"test");
   return {
-    name:candidate.config.gradientClipNorm>=1000?"baseline-no-clipping":"global-gradient-clip-1.0",
+    name:candidate.config.gradientClipNorm>=1000?"baseline-no-clipping":"global-gradient-clip-10.0",
     gradientClipNorm:candidate.config.gradientClipNorm,
     trainingClippedGradientSteps:candidate.engine.exportArtifact().training.clippedGradientSteps,
     maximumObservedGradientNorm:candidate.engine.exportArtifact().training.maximumObservedGradientNorm,

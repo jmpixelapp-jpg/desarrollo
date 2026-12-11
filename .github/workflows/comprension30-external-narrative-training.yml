@@ -235,11 +235,16 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
           if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 41 || report.works !== 33 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
-          if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" ||
+          const expectedMultiChapterTasks = ["memory","temporal","causal","coherence"];
+          if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v3" ||
               report.sampling?.capPerWorkTask !== 8 || report.sampling?.maxAbsentPerPresent !== 3 ||
+              report.multichapterWorkCount !== 3 ||
+              JSON.stringify(report.multiChapterOnlyTasks) !== JSON.stringify(expectedMultiChapterTasks) ||
               report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 8 ||
+              report.examplesExcludedByChapterPolicy <= 0 ||
+              expectedMultiChapterTasks.some(task => report.taskWorkCounts?.[task] <= 0 || report.taskWorkCounts?.[task] > 3) ||
               !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
-            throw new Error("External package sampling/compute budget or contact-redaction accounting is invalid");
+            throw new Error("External package chapter-aware sampling/compute budget or contact-redaction accounting is invalid");
           }
           for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
             const counts = report.labels?.[task];

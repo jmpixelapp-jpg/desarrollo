@@ -133,6 +133,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   }
 
   const languageQueues = new Map();
+  const perLanguageQuota = Math.ceil(limit / Math.max(1, byLanguage.size));
   for (const [language, locales] of byLanguage) {
     const localeNames = [...locales.keys()].sort();
     const localeQueues = [];
@@ -146,7 +147,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       localeQueues.push(interleaveSampleQueues(sourceQueues).slice(0, perLocaleSampleLimit));
     }
     // Each exact variant gets one turn before any variant gets its next turn.
-    languageQueues.set(language, interleaveSampleQueues(localeQueues));
+    languageQueues.set(language, interleaveSampleQueues(localeQueues).slice(0, perLanguageQuota));
   }
 
   const languages = [...languageQueues.keys()].sort();

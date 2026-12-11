@@ -107,3 +107,33 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
   delete missingPositive.byTask.causal.byLabel["signal-present"];
   assert.throws(() => scoreNarrativeNeuralCalibration(missingPositive), /causal/u);
 });
+
+
+test("trades a small balanced-F1 gain for a larger positive-F2 recovery when calibration supports it", () => {
+  const profile = (balancedAccuracy, macroF1, positiveF2) => ({
+    accuracy: 0.75,
+    byTask: Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task => [task, {
+      examples: 100,
+      accuracy: 0.75,
+      balancedAccuracy,
+      macroF1,
+      byLabel: {
+        "signal-present": {
+          support: 20,
+          precision: positiveF2,
+          recall: positiveF2,
+          f1: positiveF2
+        }
+      }
+    }]))
+  });
+  // Reproduces the direction and approximate magnitude of DATA-77's two
+  // calibration candidates: profile B raises balanced F1 slightly, but loses
+  // substantially more positive F2 than it gains in balanced discrimination.
+  const recallRecovery = scoreNarrativeNeuralCalibration(profile(0.5884, 0.5633, 0.3454));
+  const balancedOnly = scoreNarrativeNeuralCalibration(profile(0.5903, 0.5711, 0.2546));
+  assert.ok(balancedOnly.macroTaskBalancedF1 > recallRecovery.macroTaskBalancedF1);
+  assert.ok(recallRecovery.macroTaskPositiveF2 > balancedOnly.macroTaskPositiveF2);
+  assert.ok(recallRecovery.macroTaskSelectionUtility > balancedOnly.macroTaskSelectionUtility);
+  assert.ok(compareNarrativeNeuralCalibrationScores(recallRecovery, balancedOnly) > 0);
+});

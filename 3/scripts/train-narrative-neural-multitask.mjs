@@ -205,12 +205,27 @@ if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partici�
 // full fit and a fresh threshold calibration before the single test evaluation.
 const finalConfig={...selected.config,epochs:finalEpochs};
 const finalUncalibratedEngine=NarrativeNeuralSequenceEngine.train(trainingForModel,finalConfig);
-const preThresholdCalibrationMetrics=finalUncalibratedEngine.evaluate(calibrationSupported,"calibration");
-const engine=finalUncalibratedEngine.calibrateDecisionThresholds(
+const finalRefitPreThresholdMetrics=finalUncalibratedEngine.evaluate(calibrationSupported,"calibration");
+const finalRefitEngine=finalUncalibratedEngine.calibrateDecisionThresholds(
   calibrationSupported,
   trainingSource.filter(example=>example.provenance.origin==="project-original")
 );
-const thresholdFitCalibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
+const finalRefitCalibrationMetrics=finalRefitEngine.evaluate(calibrationSupported,"calibration");
+const finalRefitCalibrationScore=scoreNarrativeNeuralCalibration(finalRefitCalibrationMetrics);
+// Never keep a longer fit merely because it used more compute. The calibration
+// objective is also the checkpoint-selection gate, especially its minimum
+// positive recall across character, memory, causal and coherence.
+const finalRefitSelected=compareNarrativeNeuralCalibrationScores(
+  finalRefitCalibrationScore,selected.calibrationScore
+)>=0;
+const engine=finalRefitSelected?finalRefitEngine:selected.engine;
+const selectedConfig=finalRefitSelected?finalConfig:selected.config;
+const preThresholdCalibrationMetrics=finalRefitSelected
+  ? finalRefitPreThresholdMetrics:selected.preThresholdMetrics;
+const thresholdFitCalibrationMetrics=finalRefitSelected
+  ? finalRefitCalibrationMetrics:selected.metrics;
+const selectedCheckpointCalibrationScore=finalRefitSelected
+  ? finalRefitCalibrationScore:selected.calibrationScore;
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
@@ -412,12 +427,15 @@ const report={
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
-  selectedHyperparameters:finalConfig,
+  selectedHyperparameters:selectedConfig,
   selectedCandidateHyperparameters:selected.config,
+  finalRefitHyperparameters:finalConfig,
+  finalRefitSelected,
   hyperparameterSelectionObjective:"minimum positive recall across character, memory, causal and coherence primary; macro rare-head positive recall, macro positive-class F2, macro balanced F1, macro balanced accuracy, overall positive recall, macro F1, macro-task accuracy and micro accuracy tie-breakers; calibration-only",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
-  finalCalibrationScore:scoreNarrativeNeuralCalibration(thresholdFitCalibrationMetrics),
+  finalRefitCalibrationScore,
+  selectedCheckpointCalibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
     calibrationMacroTaskBalancedF1:x.calibrationScore.macroTaskBalancedF1,

@@ -103,6 +103,13 @@ test("Tatoeba training rejects rows with altered text hashes, IDs, or source URL
   assert.throws(() => validateTatoebaCc0TrainingReceipt(badUrl), /source identity or URL/u);
 });
 
+test("Tatoeba prepared text must be identical to the pinned original export row", () => {
+  const forged = fixture();
+  forged.rows[0].text = "A plausible but altered sentence.";
+  forged.rows[0].textSha256 = sha256(forged.rows[0].text);
+  assert.throws(() => validateTatoebaCc0TrainingReceipt(forged), /does not reproduce its exact source sentence/u);
+});
+
 test("Tatoeba training never promotes a base-language label into a regional variant", () => {
   const input = fixture();
   input.rows[0].languageTag = "en-US";
@@ -140,8 +147,8 @@ test("Tatoeba training rejects duplicate identifiers and duplicate text within a
     sourceUrl: "https://tatoeba.org/en/sentences/show/1002"
   });
   duplicateText.rawBytes = Buffer.from(
-    "1001\\teng\\tA fresh CC0 sentence.\\t2026-12-11\\n" +
-    "1002\\teng\\tA fresh CC0 sentence.\\t2026-12-11\\n", "utf8"
+    "1001\teng\tA fresh CC0 sentence.\t2026-12-11\\n" +
+    "1002\teng\tA fresh CC0 sentence.\t2026-12-11\\n", "utf8"
   );
   duplicateText.receipt.sourceBytes = duplicateText.rawBytes.byteLength;
   duplicateText.receipt.sourceSha256 = sha256(duplicateText.rawBytes);

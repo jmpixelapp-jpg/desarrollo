@@ -632,6 +632,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      sourceSampleWeights: sampleSelection.sourceSampleWeights,
       epochs: config.epochs,
       lossByEpoch: []
     }

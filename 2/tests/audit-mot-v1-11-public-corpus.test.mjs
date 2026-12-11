@@ -13,7 +13,9 @@ import {
   extractMotTrainingText,
   sha256,
   indexMotAssetArchiveHashes,
-  auditMotArticleDirectory
+  auditMotArticleDirectory,
+  isAllowedMotSourceUrl,
+  MOT_V111_SITE_HOSTS
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT SHA-256 is available for deterministic source IDs and archive integrity", () => {
@@ -67,13 +69,15 @@ test("MOT directory audit excludes non-article records and fails closed on inval
     assert.equal(counts.nonArticleDocumentsExcluded, 1);
     assert.equal(counts.validArticleDocuments, 1);
     assert.equal(counts.invalidArticleDocuments, 0);
-    assert.equal(counts.validHttpsSourceUrls, 1);
+    assert.equal(counts.validSourceUrls, 1);
+    assert.equal(counts.httpSourceUrls, 0);
+    assert.equal(counts.httpsSourceUrls, 1);
     assert.equal(accepted.length, 1);
 
     await writeFile(join(articleDir, "invalid-article.json"), JSON.stringify({
       content_type: "article",
       site_language: "tam",
-      url: "http://www.voatamil.com/a/example/456.html",
+      url: "https://example.org/a/example/456.html",
       paragraphs: [validText]
     }));
     await assert.rejects(
@@ -126,23 +130,34 @@ test("MOT tar listing accepts only regular files and directories with reconciled
   ), /ruta absoluta o traversal/u);
 });
 
-test("MOT article admission requires exact article type, exact ISO-639-3 and HTTPS provenance", () => {
-  const valid = {
+test("MOT article provenance accepts original HTTP/HTTPS only on the exact official site for its language", () => {
+  const validHttps = {
     content_type: "article",
     site_language: "cmn",
     url: "https://www.voachinese.com/a/example/123.html",
     time_published: "2025-05-01T12:00:00Z"
   };
-  assert.deepEqual(validateMotArticleMetadata(valid, "cmn"), {
+  const validHttp = { ...validHttps, url: "http://www.voachinese.com/a/example/123.html" };
+  assert.deepEqual(validateMotArticleMetadata(validHttps, "cmn"), {
     valid: true,
-    sourceUrl: valid.url,
+    sourceUrl: validHttps.url,
+    sourceUrlProtocol: "https",
+    sourceHost: "www.voachinese.com",
     publishedDatePresent: true
   });
-  assert.equal(validateMotArticleMetadata(valid, "kor").reason, "site-language-mismatch");
-  assert.equal(validateMotArticleMetadata({ ...valid, content_type: "video" }, "cmn").reason, "not-an-article");
-  assert.equal(validateMotArticleMetadata({ ...valid, url: "http://www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
-  assert.equal(validateMotArticleMetadata({ ...valid, url: "https://user:pass@www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
-  assert.equal(validateMotArticleMetadata({ ...valid, url: "" }, "cmn").reason, "missing-source-url");
+  assert.equal(validateMotArticleMetadata(validHttp, "cmn").valid, true);
+  assert.equal(validateMotArticleMetadata(validHttp, "cmn").sourceUrl, validHttp.url);
+  assert.equal(validateMotArticleMetadata(validHttp, "kor").reason, "site-language-mismatch");
+  assert.equal(validateMotArticleMetadata({ ...validHttps, content_type: "video" }, "cmn").reason, "not-an-article");
+  assert.equal(validateMotArticleMetadata({ ...validHttps, url: "https://example.org/a/1" }, "cmn").reason, "invalid-source-url");
+  assert.equal(validateMotArticleMetadata({ ...validHttps, url: "http://user:pass@www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
+  assert.equal(validateMotArticleMetadata({ ...validHttps, url: "ftp://www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
+  assert.equal(validateMotArticleMetadata({ ...validHttps, url: "" }, "cmn").reason, "missing-source-url");
+  for (const [language, hostname] of Object.entries(MOT_V111_SITE_HOSTS)) {
+    assert.equal(isAllowedMotSourceUrl("http://" + hostname + "/a/1", language), true, language);
+    assert.equal(isAllowedMotSourceUrl("https://www." + hostname + "/a/1", language), true, language);
+  }
+  assert.equal(isAllowedMotSourceUrl("http://notvoabangla.com/a/1", "ben"), false);
 });
 
 test("MOT paragraph extraction accepts UTF-8 strings and rejects malformed/short payloads", () => {

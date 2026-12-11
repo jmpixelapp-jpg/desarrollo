@@ -110,7 +110,9 @@ test("DATA-30 scores BPE and Transformer cross-entropy per actual UTF-8 byte", (
   const heldText = "🚀日本語の未知文字も正しく符号化する。";
   const heldOut = [{ language: "ja", variant: "ja", text: heldText, split: "test", sourceId: "fixture-test" }];
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 400, maxMergeOperations: 40, minPairFrequency: 2
+    // Keep several real BPE merges while preserving enough independent contexts
+    // for the tiny test model's minimum 100-sample training gate.
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
   });
   const shared = {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,

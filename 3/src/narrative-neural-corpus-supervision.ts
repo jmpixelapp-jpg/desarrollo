@@ -170,16 +170,8 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
           if (wouldStarveTraining) continue;
           for (const task of TASKS) {
             const target = targetPositive[task];
-            if (hasSignal(task, text)) {
-              if (target > selectedPositive[task]) {
-                score += (target - selectedPositive[task]) / target / Math.sqrt(totalPositive[task]);
-              } else if (target > 0) {
-                // A document selected for another task can carry an already
-                // satisfied rare signal too. Penalize that overshoot so scarce
-                // calibration slots are not wasted and more positives remain
-                // in training; unavoidable multi-signal overlaps still work.
-                score -= 1 / Math.sqrt(totalPositive[task]);
-              }
+            if (target > selectedPositive[task] && hasSignal(task, text)) {
+              score += (target - selectedPositive[task]) / target / Math.sqrt(totalPositive[task]);
             }
           }
         }

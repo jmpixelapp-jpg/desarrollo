@@ -240,3 +240,47 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
       "sources should stay interleaved within each exact locale");
   }
 });
+
+
+test("DATA-30 scales the BPE window budget evenly across all 30 languages and 97 exact variants", () => {
+  const languages = [
+    "ar", "bn", "cs", "da", "de", "el", "en", "es", "fa", "fr",
+    "he", "hi", "id", "it", "ja", "ko", "nl", "no", "pl", "pt",
+    "ro", "ru", "sv", "ta", "th", "tr", "uk", "ur", "vi", "zh"
+  ];
+  const train = [];
+  for (const [languageIndex, language] of languages.entries()) {
+    const variantCount = languageIndex < 7 ? 4 : 3;
+    for (let variantIndex = 0; variantIndex < variantCount; variantIndex += 1) {
+      const variant = variantIndex === 0 ? language : language + "-x-" + (variantIndex + 1);
+      for (let documentIndex = 0; documentIndex < 2; documentIndex += 1) {
+        train.push({
+          language,
+          variant,
+          split: "train",
+          sourceId: "DATA30-OWNED-ORIGINAL",
+          text: ("A project-authored multilingual training passage for locale " +
+            variant + " records an event, its cause, the people involved and the result. ")
+            .repeat(20) + documentIndex
+        });
+      }
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 600, perDocumentLimit: 96,
+    perLocaleSampleLimit: 20, perLanguageSampleLimit: 20, seed: 30121211
+  });
+  assert.equal(model.training.samples, 600);
+  assert.equal(model.training.languages.length, 30);
+  assert.equal(model.training.variants.length, 97);
+  assert.equal(Object.keys(model.training.samplesByLanguage).length, 30);
+  assert.equal(Object.keys(model.training.samplesByLocale).length, 97);
+  assert.deepEqual(new Set(Object.values(model.training.samplesByLanguage)), new Set([20]));
+  assert.ok(Object.values(model.training.samplesByLocale).every(count => count > 0));
+  assert.equal(model.training.configuredPerDocumentSampleLimit, 96);
+  assert.equal(model.training.configuredPerLanguageSampleLimit, 20);
+});

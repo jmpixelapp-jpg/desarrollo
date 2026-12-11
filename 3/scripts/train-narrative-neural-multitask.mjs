@@ -150,9 +150,10 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Controlled loss ablation: identical model, seed, data, class weights,
 // context and epochs. Compare weighted cross-entropy against focal gamma=2.
 // Calibration selects; held-out test reports both candidates diagnostically.
-const candidateEpochs=[2,2];
+const candidateEpochs=[2,2,2];
 const candidateLossProfiles=[
   {name:"weighted-cross-entropy",focalGamma:0},
+  {name:"weighted-focal-gamma-1",focalGamma:1},
   {name:"weighted-focal-gamma-2",focalGamma:2}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);

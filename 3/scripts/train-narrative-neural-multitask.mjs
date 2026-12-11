@@ -149,11 +149,10 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // context window and epochs. Calibration selects between legacy final-state
 // classification and mean pooling over all recurrent token states. Test is
 // diagnostic only after selection and never influences the chosen checkpoint.
-const candidateEpochs=[2,2,2];
+const candidateEpochs=[2,2];
 const candidateReadoutProfiles=[
   {name:"final-state",readoutMode:"final"},
-  {name:"mean-state-pooling",readoutMode:"mean"},
-  {name:"hybrid-final-75-mean-25",readoutMode:"hybrid-25"}
+  {name:"max-state-pooling",readoutMode:"max"}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({

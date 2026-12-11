@@ -49,7 +49,10 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     const source = document.sourceId ?? "unspecified";
     if (!sources.has(source)) sources.set(source, []);
     const bucket = sources.get(source);
-    const count = Math.min(perDocumentLimit, document.tokenIds.length + 1);
+    const sourceLimit = document.sampleLimit ?? perDocumentLimit;
+    assert(Number.isSafeInteger(sourceLimit) && sourceLimit > 0,
+      "Cada límite de muestreo documental debe ser un entero positivo.");
+    const count = Math.min(perDocumentLimit, sourceLimit, document.tokenIds.length + 1);
     for (let i = 0; i < count; i += 1) {
       const position = (count === 1 ? document.tokenIds.length : Math.round(i * document.tokenIds.length / (count - 1)));
       const context = Array.from({ length: contextLength }, (_, offset) => {

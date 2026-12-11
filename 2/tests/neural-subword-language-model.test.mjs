@@ -44,6 +44,22 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
+  const byteProbeText = "A🙂漢";
+  const byteProbeTokens = (await import("../scripts/multilingual-subword-tokenizer.mjs"))
+    .encodeMultilingualSubwordText(tokenizer, byteProbeText, { addSpecialTokens: false });
+  const byteProbe = evaluateNeuralSubwordLanguageModel(tokenizer, model, [{
+    text: byteProbeText, language: "zh", variant: "zh", split: "test", sourceId: "utf8-probe"
+  }], {
+    maxSamples: byteProbeTokens.length + 1, perDocumentLimit: byteProbeTokens.length + 1,
+    perLocaleSampleLimit: byteProbeTokens.length + 1
+  });
+  assert.equal(byteProbe.samples, byteProbeTokens.length + 1);
+  assert.equal(byteProbe.targetUtf8Bytes, new TextEncoder().encode(byteProbeText).length);
+  assert.ok(Math.abs(byteProbe.bitsPerByte -
+    (byteProbe.crossEntropy * byteProbe.samples) /
+    (Math.LN2 * byteProbe.targetUtf8Bytes)) < 1e-12);
   const byLanguage = evaluateNeuralSubwordLanguageModelGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
@@ -88,6 +104,22 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.ok(evaluation.targetUtf8Bytes > 0);
+  assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
+  const byteProbeText = "A🙂漢";
+  const byteProbeTokens = (await import("../scripts/multilingual-subword-tokenizer.mjs"))
+    .encodeMultilingualSubwordText(tokenizer, byteProbeText, { addSpecialTokens: false });
+  const byteProbe = evaluateNeuralSubwordTransformer(tokenizer, model, [{
+    text: byteProbeText, language: "zh", variant: "zh", split: "test", sourceId: "utf8-probe"
+  }], {
+    maxSamples: byteProbeTokens.length + 1, perDocumentLimit: byteProbeTokens.length + 1,
+    perLocaleSampleLimit: byteProbeTokens.length + 1
+  });
+  assert.equal(byteProbe.samples, byteProbeTokens.length + 1);
+  assert.equal(byteProbe.targetUtf8Bytes, new TextEncoder().encode(byteProbeText).length);
+  assert.ok(Math.abs(byteProbe.bitsPerByte -
+    (byteProbe.crossEntropy * byteProbe.samples) /
+    (Math.LN2 * byteProbe.targetUtf8Bytes)) < 1e-12);
   const byLanguage = evaluateNeuralSubwordTransformerGroups(
     tokenizer, model, heldOut, item => item.language, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );

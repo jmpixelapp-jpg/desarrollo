@@ -20,7 +20,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.2" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.3" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -132,8 +132,11 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
   const tokens = words(text, locale);
   const add = (feature: string, weight: number) => {
     const value = hash(seed.toString(36) + ":" + feature);
+    const signHash = hash("sign:" + seed.toString(36) + ":" + feature);
     const index = value % size;
-    output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
+    // Keep the sign bit independent from the bucket index; otherwise even-sized
+    // feature spaces force every collision in a bucket to share one sign.
+    output[index] = output[index]! + ((signHash & 1) === 0 ? weight : -weight);
   };
   for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex += 1) {
     const token = tokens[tokenIndex]!;

@@ -1,4 +1,6 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
+import { chmodSync, mkdtempSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +30,7 @@ import {
   assertArea2ExternalDatasetAllowed,
   assertArea2IndicCorpV2PreparedRecords
 } from "./external-training-source-policy.mjs";
+import { validateTatoebaCc0TrainingReceipt } from "./tatoeba-cc0-training-guard.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
@@ -310,31 +313,83 @@ for (const [label, documents] of [["train", ownedTraining], ["calibration", cali
 
 let tatoebaDocuments = [];
 let tatoebaMetadata = null;
-const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
-const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
-if (tatoebaPreparedPath || tatoebaReportPath) {
-  if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
+let tatoebaTrainingReceipt = null;
+let tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
+let tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+let tatoebaAcquisitionMode = "not-requested";
+const autoTatoebaSetting = process.env.DATA30_AUTO_ACQUIRE_TATOEBA_CC0;
+if (![undefined, "", "true", "false"].includes(autoTatoebaSetting)) {
+  throw new TypeError("DATA30_AUTO_ACQUIRE_TATOEBA_CC0 debe ser true o false.");
+}
+if (Boolean(tatoebaPreparedPath) !== Boolean(tatoebaReportPath)) {
+  throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
+}
+if (!tatoebaPreparedPath && autoTatoebaSetting !== "false") {
+  const datasetVersion = new Date().toISOString().slice(0, 10);
+  assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", { datasetVersion });
+  const runnerTemp = resolve(process.env.RUNNER_TEMP || tmpdir());
+  const privateRoot = mkdtempSync(join(runnerTemp, "data30-tatoeba-cc0-"));
+  chmodSync(privateRoot, 0o700);
+  const privateRelative = relative(root, privateRoot);
+  if (privateRelative === "" || (!isAbsolute(privateRelative) &&
+      privateRelative !== ".." && !privateRelative.startsWith(".." + sep))) {
+    rmSync(privateRoot, { recursive: true, force: true });
+    throw new TypeError("El staging Tatoeba debe permanecer fuera del repositorio.");
+  }
+  process.on("exit", () => {
+    try { rmSync(privateRoot, { recursive: true, force: true }); } catch { /* best-effort private staging cleanup */ }
+  });
+  try {
+    const stdout = execFileSync(process.execPath, [
+      join(root, "2/scripts/prepare-external-training-corpus.mjs"),
+      "--mode", "download-tatoeba-cc0",
+      "--dataset-version", datasetVersion,
+      "--skip-profile"
+    ], {
+      cwd: root,
+      env: { ...process.env, AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: privateRoot },
+      encoding: "utf8",
+      maxBuffer: 32 * 1024 * 1024,
+      timeout: 300_000
+    });
+    const acquisition = JSON.parse(stdout);
+    if (acquisition.datasetId !== "tatoeba-cc0" ||
+        acquisition.datasetVersion !== datasetVersion ||
+        acquisition.license !== "CC0-1.0" ||
+        typeof acquisition.preparedPath !== "string" ||
+        typeof acquisition.reportPath !== "string") {
+      throw new Error("El importador no devolvió un recibo privado Tatoeba CC0 verificable.");
+    }
+    tatoebaPreparedPath = acquisition.preparedPath;
+    tatoebaReportPath = acquisition.reportPath;
+    tatoebaAcquisitionMode = "fresh-official-download";
+  } catch (error) {
+    rmSync(privateRoot, { recursive: true, force: true });
+    throw new Error("Falló la adquisición automática de Tatoeba CC0; no se iniciará entrenamiento sin el corpus externo autorizado. " +
+      (error instanceof Error ? error.message : String(error)));
+  }
+} else if (tatoebaPreparedPath) {
+  tatoebaAcquisitionMode = "provided-private-fresh-package";
+} else {
+  tatoebaAcquisitionMode = "automatic-acquisition-disabled";
+}
+if (tatoebaPreparedPath) {
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
   const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
-  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== "2026-12-08" || receipt.licenses?.["cc0-1.0"] !== 86954 ||
-      receipt.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
-      receipt.acceptedDocuments !== 86954 || receipt.sourceTextIncludedInReport !== false) {
-    throw new Error("El recibo Tatoeba no coincide con la exportación CC0 aprobada y fijada del 2026-12-08.");
+  if (typeof receipt.rawExportPath !== "string") {
+    throw new Error("El recibo Tatoeba debe conservar la ruta privada del export original.");
   }
+  const rawExportPath = await resolvePrivateNarrativeCorpusFile(receipt.rawExportPath, root);
+  const rawBytes = await readFile(rawExportPath);
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
-  if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
-  const seenTatoeba = new Set();
+  tatoebaTrainingReceipt = validateTatoebaCc0TrainingReceipt({
+    receipt,
+    rawBytes,
+    rows,
+    targetVariantTagsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+  });
   for (const item of rows) {
-    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== "2026-12-08" ||
-        item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
-        item.languageTagWasExplicit !== false || !/^https:\/\//u.test(item.sourceUrl) ||
-        typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
-        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
-      throw new Error("Registro Tatoeba no cumple CC0, integridad, procedencia o mapeo base exacto.");
-    }
-    if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
-    seenTatoeba.add(item.documentId);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
@@ -343,7 +398,9 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   tatoebaMetadata = {
     datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
     sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
-    languageCount: new Set(rows.map(item => item.baseLanguage)).size
+    languageCount: tatoebaTrainingReceipt.languageCount,
+    retrievedAt: receipt.retrievedAt,
+    acquisitionMode: tatoebaAcquisitionMode
   };
 }
 
@@ -367,11 +424,11 @@ if (externalPackagePath) {
     });
   }
 }
-// MOT is attempted automatically for external training runs. It remains optional
-// in that mode so an unavailable MOT release cannot block Tatoeba/Wikisource.
+// Tatoeba CC0 and IndicCorpV2 are the routine language-model text sources.
+// The larger MOT archive remains opt-in for this run unless a reviewed narrative package is supplied.
 const motTrainingPolicy = resolveMotTrainingPolicy({
   requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
-  externalCorpusPresent: Boolean(tatoebaPreparedPath || externalPackagePath)
+  externalCorpusPresent: Boolean(externalPackagePath)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
 let motDocuments = [];
@@ -670,6 +727,9 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
 );
+if (tatoebaDocuments.length > 0 && !(subwordModel.training.samplesBySource["tatoeba-cc0"] > 0)) {
+  throw new Error("Tatoeba fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
+}
 const indicMlpSamples = indicRequested
   ? assertIndicCorpTrainingSamples(subwordModel.training, "BPE-MLP")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
@@ -746,6 +806,9 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
 );
+if (tatoebaDocuments.length > 0 && !(transformerModel.training.samplesBySource["tatoeba-cc0"] > 0)) {
+  throw new Error("Tatoeba fue admitido pero no aportó muestras reales al Transformer BPE.");
+}
 const indicTransformerSamples = indicRequested
   ? assertIndicCorpTrainingSamples(transformerModel.training, "BPE Transformer")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
@@ -999,7 +1062,7 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
     seed: 30120826
   });
 }
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
+if (externalDocuments.length > 0 || motDocuments.length > 0) {
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
     // exact sample limits, seed, epochs, learning rate and sampling strategy.
@@ -1304,6 +1367,17 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  tatoebaRetrievedAt: tatoebaMetadata?.retrievedAt ?? null,
+  tatoebaAcquisitionMode,
+  tatoebaTrainingReceipt: tatoebaTrainingReceipt ? {
+    acceptedDocuments: tatoebaTrainingReceipt.acceptedDocuments,
+    languageCount: tatoebaTrainingReceipt.languageCount,
+    license: tatoebaTrainingReceipt.license,
+    sourceSha256: tatoebaTrainingReceipt.sourceSha256,
+    retrievedAt: tatoebaTrainingReceipt.retrievedAt,
+    trainingOnly: tatoebaTrainingReceipt.trainingOnly,
+    regionalVariantInference: tatoebaTrainingReceipt.regionalVariantInference
+  } : null,
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),

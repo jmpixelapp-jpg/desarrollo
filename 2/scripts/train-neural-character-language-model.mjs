@@ -235,12 +235,19 @@ if (Object.keys(subwordCalibrationByLanguage).length !== 30 ||
 }
 function subwordMacro(groups) {
   const values = Object.values(groups);
+  const byteGroups = values.filter(item => Number.isFinite(item.bitsPerByte));
+  const targetUtf8Bytes = values.reduce((sum, item) => sum + (item.targetUtf8Bytes ?? 0), 0);
+  const totalTargetNats = values.reduce((sum, item) => sum + item.crossEntropy * item.samples, 0);
   return {
     groups: values.length,
+    totalSamples: values.reduce((sum, item) => sum + item.samples, 0),
+    totalTargetUtf8Bytes: targetUtf8Bytes,
     meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextTokenAccuracy: values.reduce((sum, item) => sum + item.nextTokenAccuracy, 0) / Math.max(1, values.length),
-    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
+    meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length),
+    meanBitsPerByte: byteGroups.length ? byteGroups.reduce((sum, item) => sum + item.bitsPerByte, 0) / byteGroups.length : null,
+    aggregateBitsPerByte: targetUtf8Bytes > 0 ? totalTargetNats / Math.LN2 / targetUtf8Bytes : null
   };
 }
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
@@ -309,6 +316,10 @@ const transformerTrainingEvidence = {
   calibrationByVariant: transformerCalibrationByVariant,
   heldOutByLanguage: transformerHeldOutByLanguage,
   heldOutByVariant: transformerHeldOutByVariant,
+  macroCalibrationByLanguage: subwordMacro(transformerCalibrationByLanguage),
+  macroCalibrationByVariant: subwordMacro(transformerCalibrationByVariant),
+  macroHeldOutByLanguage: subwordMacro(transformerHeldOutByLanguage),
+  macroHeldOutByVariant: subwordMacro(transformerHeldOutByVariant),
   generationChecks: transformerGenerationChecks,
   selectedForProduction: false
 };
@@ -573,6 +584,13 @@ const report = {
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
   tokenizerVersion: subwordTokenizer.version,
+  subwordMetricContract: {
+    normalizedMetric: "bits-per-byte-utf8",
+    fields: ["targetUtf8Bytes", "bitsPerByte"],
+    warning: "bitsPerByte is normalized within each candidate's scored target bytes. Direct cross-tokenizer or character-vs-subword ranking still requires identical target byte spans, contexts, splits and sample selection; do not choose a winner from this field alone.",
+    eosTargetBytes: 0,
+    byteFallbackTargetBytes: 1
+  },
   subwordNeuralModel: subwordTrainingEvidence,
   subwordTransformer: transformerTrainingEvidence,
   subwordCandidateSelection,

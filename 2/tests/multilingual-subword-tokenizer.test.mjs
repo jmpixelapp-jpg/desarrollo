@@ -193,3 +193,13 @@ test("DATA-30 expanded 4096-token BPE vocabulary reduces UTF-8 byte fallback for
     assert.equal(decodeMultilingualSubwordTokens(expanded, ids), item.text);
   }
 });
+
+test("DATA-30 BPE merge application handles a long single-document sequence without argument overflow", () => {
+  const longDocument = "a".repeat(300_000);
+  const tokenizer = trainMultilingualSubwordTokenizer([
+    { text: longDocument, language: "en", variant: "en" }
+  ], { maxVocabulary: 300, maxMergeOperations: 1, minPairFrequency: 2 });
+
+  assert.equal(tokenizer.training.mergeOperations, 1);
+  assert.ok(tokenizer.vocabulary.includes(tokenizer.merges[0].token));
+});

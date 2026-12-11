@@ -25,3 +25,10 @@ La CI no aceptará la fuente como «entrenada» por el mero hecho de descargarla
 ## Resultado pendiente
 
 No se declara aumento de capacidad ni mejora de calidad por la mera admisión del subset. La evaluación se compara con DATA-77 retenido (30 idiomas/97 variantes), con pérdida, perplejidad, exactitud y bits por byte, manteniendo el test fuera de la selección de hiperparámetros. Solo un recibo externo posterior puede demostrar la cantidad realmente consumida y cualquier efecto en métricas.
+
+
+## Ablación de contribución al modelo
+
+En cada entrenamiento externo con IndicCorpV2 activo, se ejecuta también un control del LM autoregresivo que excluye únicamente los documentos IndicCorpV2. El control usa exactamente los hiperparámetros seleccionados por calibración para el modelo completo y se evalúa en el mismo test DATA-77 retenido. No se cambia la partición ni se seleccionan hiperparámetros con el test.
+
+El recibo informa pérdida, bits por byte y exactitud del control frente al modelo con IndicCorpV2; desglosa bengalí, hindi, tamil y urdu y registra deltas por las 97 variantes. Una mejora positiva de entropía cruzada significa que la incorporación baja la pérdida. Si no se observan mejoras, se registrará el resultado y se revisarán calidad, longitud o balance de los datos en vez de declarar éxito por volumen.

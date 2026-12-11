@@ -36,9 +36,11 @@ const spec = {
 
 test("admits only development rows to training and preserves validation/test partitions", () => {
   const result = admitOwnedOriginalSupplement([
-    row(),
-    row({documentId:"doc-2",sourceId:"source-2",baseLanguage:"zh",variantTag:"zh-Hans",partition:"validation"}),
-    row({documentId:"doc-3",sourceId:"source-3",baseLanguage:"zh",variantTag:"zh",partition:"test"})
+    row({text:"The first unique original sentence for the training partition."}),
+    row({documentId:"doc-2",sourceId:"source-2",baseLanguage:"zh",variantTag:"zh-Hans",partition:"validation",
+      text:"The second unique original sentence for calibration."}),
+    row({documentId:"doc-3",sourceId:"source-3",baseLanguage:"zh",variantTag:"zh",partition:"test",
+      text:"The third unique original sentence for held-out testing."})
   ], spec);
   assert.equal(result.trainingDocuments.length, 1);
   assert.equal(result.calibrationDocuments.length, 1);
@@ -67,8 +69,10 @@ test("deduplicates NFC-equivalent text against existing project records", () => 
   ]);
   const result=admitOwnedOriginalSupplement([
     row({text:existingText}),
-    row({documentId:"doc-2",sourceId:"source-2",partition:"validation",baseLanguage:"zh",variantTag:"zh-Hans"}),
-    row({documentId:"doc-3",sourceId:"source-3",partition:"test",baseLanguage:"zh",variantTag:"zh"})
+    row({documentId:"doc-2",sourceId:"source-2",partition:"validation",baseLanguage:"zh",variantTag:"zh-Hans",
+      text:"A distinct validation text that must not be deduplicated."}),
+    row({documentId:"doc-3",sourceId:"source-3",partition:"test",baseLanguage:"zh",variantTag:"zh",
+      text:"A distinct held-out text that must remain independent."})
   ], {...spec,seenTextHashes});
   assert.equal(result.trainingDocuments.length,0);
   assert.equal(result.inventory.duplicateTextRecordsExcluded,1);

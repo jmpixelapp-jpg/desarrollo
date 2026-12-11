@@ -48,6 +48,26 @@ function parseJsonl(source, label) {
   });
 }
 
+const MOT_TRAINING_LANGUAGES = Object.freeze(["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"]);
+function assertMotTrainingSamplesByLanguage(model, modelLabel) {
+  const byLocaleAndSource = model?.training?.samplesByLocaleAndSource;
+  if (!byLocaleAndSource || typeof byLocaleAndSource !== "object") {
+    throw new Error(modelLabel + " no informa muestras reales por locale y fuente.");
+  }
+  const contribution = {};
+  const missing = [];
+  for (const language of MOT_TRAINING_LANGUAGES) {
+    const key = language + "/" + language + "|multilingual-open-text-mot";
+    const count = byLocaleAndSource[key] ?? 0;
+    contribution[language] = count;
+    if (!Number.isSafeInteger(count) || count <= 0) missing.push(language);
+  }
+  if (missing.length) {
+    throw new Error(modelLabel + " no recibió gradientes MOT en los idiomas: " + missing.join(", ") + ".");
+  }
+  return contribution;
+}
+
 const shards = (await readdir(dataDirectory)).filter(name =>
   /^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
 if (shards.length !== 15) throw new Error("DATA-77 requiere exactamente 15 shards.");
@@ -292,6 +312,7 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
 if (!(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
 }
+const motBpeTrainingSamplesByLanguage = assertMotTrainingSamplesByLanguage(subwordModel, "BPE-MLP");
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
@@ -390,6 +411,7 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
 if (!(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
 }
+const motTransformerTrainingSamplesByLanguage = assertMotTrainingSamplesByLanguage(transformerModel, "Transformer BPE");
 const transformerTrainingEvidence = {
   status: "trained-and-evaluated-experimental-bpe-transformer",
   modelVersion: transformerModel.version,
@@ -536,9 +558,10 @@ const candidateConfigs = [
     learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
   {
-    candidateId: "lower-rate-third-epoch-v0.4",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 3,
-    learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
+    // Controlled capacity ablation: only the context window changes vs baseline-v0.2.
+    candidateId: "longer-context-v0.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 16, epochs: 2,
+    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
   },
 ];
 const candidateResults = [];
@@ -604,6 +627,7 @@ candidateResults.sort((left, right) =>
 );
 const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
+const motCharacterTrainingSamplesByLanguage = assertMotTrainingSamplesByLanguage(model, "LM de caracteres");
 const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {}));
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
@@ -683,6 +707,11 @@ const report = {
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  motTrainingSamplesByLanguage: {
+    character: motCharacterTrainingSamplesByLanguage,
+    bpe: motBpeTrainingSamplesByLanguage,
+    transformer: motTransformerTrainingSamplesByLanguage
+  },
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

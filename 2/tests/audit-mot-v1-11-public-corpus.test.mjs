@@ -7,7 +7,8 @@ import {
   validateMotTarListing,
   validateMotArticleMetadata,
   summarizeMotParagraphs,
-  extractMotTrainingText
+  extractMotTrainingText,
+  sha256
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {
@@ -128,4 +129,12 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
     published_at: "2025-05-08T22:28:36Z",
     assets
   }, wrongPin), /mapeo de idioma\/tamaño/u);
+});
+
+test("MOT SHA-256 helper hashes UTF-8 inputs deterministically", () => {
+  assert.equal(
+    sha256("abc"),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  );
+  assert.throws(() => sha256(null), /cadena UTF-8/u);
 });

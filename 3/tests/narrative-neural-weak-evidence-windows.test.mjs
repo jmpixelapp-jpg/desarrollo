@@ -137,3 +137,32 @@ test("rejects unknown tasks or out-of-range task-specific window caps", () => {
     maxWindowsPerExampleByOrigin: { "external-corpus": 9 }, signalDetector: () => true
   }), /Configuración/u);
 });
+
+test("updates original UTF-16 offsets for each mined window instead of reusing the paragraph start", () => {
+  const text = "neutral ".repeat(30) + "CAUSE relation. " + "neutral ".repeat(30);
+  const baseOffset = 3726;
+  const input = {
+    ...example("japanese-source-offset", { origin: "external-corpus", text }),
+    provenance: {
+      ...example("japanese-source-offset", { origin: "external-corpus", text }).provenance,
+      sourceRecordId: "source-page-146965"
+    },
+    continuity: { continuityId: "work-ja", sequenceIndex: 5, sequenceOffset: baseOffset }
+  };
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 100,
+    stride: 50,
+    maxWindowsPerExample: 8,
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  assert.ok(windows.length > 0);
+  for (const window of windows) {
+    const relativeOffset = text.indexOf(window.text);
+    assert.ok(relativeOffset > 0);
+    assert.equal(window.continuity.sequenceIndex, 5);
+    assert.equal(window.continuity.sequenceOffset, baseOffset + relativeOffset);
+    assert.equal(text.slice(relativeOffset, relativeOffset + window.text.length), window.text);
+    assert.equal(window.provenance.sourceRecordId, "source-page-146965");
+  }
+});

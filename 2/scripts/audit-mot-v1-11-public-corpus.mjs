@@ -175,11 +175,13 @@ export function parseMotTarVerboseListingLine(line) {
   const name = match[3];
   invariant(mode.startsWith("-") || mode.startsWith("d"),
     "el archivo comprimido contiene un tipo de miembro no permitido (symlink, hardlink, device u otro).");
-  invariant(validateSafeMotTarMember(name),
+  const type = mode.startsWith("-") ? "file" : "directory";
+  const rootDirectoryEntry = type === "directory" && (name === "." || name === "./");
+  invariant(rootDirectoryEntry || validateSafeMotTarMember(name),
     "el archivo comprimido contiene una ruta absoluta o traversal.");
   invariant(Number.isSafeInteger(size) && size >= 0,
     "el tamaño del miembro tar no es un entero válido.");
-  return { name, size, type: mode.startsWith("-") ? "file" : "directory" };
+  return { name, size, type };
 }
 
 export function validateMotTarListing(names, verboseLines) {
@@ -237,7 +239,7 @@ export function extractMotTrainingText(value, maxCodePoints = 8000) {
   return Array.from(text).length >= 100 ? text : null;
 }
 
-async function validateMotTarArchiveListing(archivePath) {
+export async function validateMotTarArchiveListing(archivePath) {
   const child = spawn("tar", ["-tvzf", archivePath], {
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true

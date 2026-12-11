@@ -56,7 +56,7 @@ La primera ejecución de la rama (run [48727565894](https://github.com/jmpixelap
 
 No se acepta esa primera configuración como mejora. Su informe mostró muestras máximas desiguales por idioma, porque el presupuesto por variante no permitía que todas las lenguas alcanzaran la cuota. La política se corrigió para el siguiente intento:
 
-- Caracteres: el candidato equilibrado usa un presupuesto real de 17.928 muestras: 597 por idioma y una muestra adicional para 18 idiomas. La diferencia máxima entre idiomas es una muestra. La referencia histórica también debe consumir exactamente 17.928 muestras reales.
+- Caracteres: el candidato equilibrado usa un presupuesto real de 17.928 muestras: 597 por idioma y una muestra adicional para 18 idiomas. La diferencia máxima entre idiomas es una muestra. La referencia histórica también debe consumir exactamente 17.928 muestras reales; su `legacyLocaleQuotaBudget=24000` conserva el techo anterior sin cambiar el número de gradientes del candidato.
 - BPE-MLP y Transformer: presupuesto común 4.980 = 30 × 166; límite 256 por variante para que los idiomas con menos variantes puedan alcanzar su cuota.
 - La selección de candidato falla cerrada si un idioma no alcanza la cuota completa o si los dos modelos subléxicos no reciben exactamente la misma distribución.
 - Se conserva la misma arquitectura pequeña, semilla, vocabulario, longitud de contexto y número de épocas; no se escala el modelo para ocultar el problema.
@@ -93,7 +93,7 @@ Se añadió un control explícito para evitar que el muestreador nuevo desplace 
 
 - `baseline-v0.2` ejecuta el muestreador histórico locale→fuente, conservado solo como referencia comparativa.
 - `balanced-language-v1` ejecuta idioma base→variante exacta→fuente→documento.
-- Ambos consumen exactamente 17.928 objetivos reales: la referencia ejecuta el muestreador histórico con límite superior de 24.000; el candidato equilibrado usa un máximo de 17.928, distribuido como 597/598 por idioma. Mantienen la misma semilla, vocabulario 4.096, embedding 8, hidden 16, contexto 8, dos épocas y learning rate 0,035.
+- Ambos consumen exactamente 17.928 objetivos reales: la referencia ejecuta el muestreador histórico con límite de salida 17.928 y conserva el techo de locale calculado con el presupuesto histórico de 24.000; el candidato equilibrado también consume 17.928, distribuido como 597/598 por idioma. Mantienen la misma semilla, vocabulario 4.096, embedding 8, hidden 16, contexto 8, dos épocas y learning rate 0,035.
 - La referencia usa límite histórico 256 por locale; el candidato equilibrado usa hasta 600 por locale y debe aportar 597 muestras exactas en cada uno de los 30 idiomas.
 - Los dos candidatos se calibran en los mismos 30 idiomas/97 variantes. La selección se hace exclusivamente con calibración y la compuerta de regresión por variante. El test se calcula después y no participa en la selección.
 - El modelo histórico permanece elegible como referencia; el candidato equilibrado solo puede desplazarlo si supera la compuerta y consigue un mejor score de calibración.

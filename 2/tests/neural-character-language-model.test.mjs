@@ -50,13 +50,13 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(Array.isArray(serialized.outputWeights));
 });
 
-test("accepts an expanded 4096-token vocabulary budget for multilingual scripts", () => {
+test("accepts an expanded 8192-token vocabulary budget for multilingual scripts", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
   });
-  assert.ok(model.vocabularySize <= 4096);
+  assert.ok(model.vocabularySize <= 8192);
   assert.throws(() => trainNeuralCharacterLanguageModel(training, {
-    maxVocabulary: 4097, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
+    maxVocabulary: 8193, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
   }), /maxVocabulary/u);
 });
 
@@ -255,4 +255,18 @@ test("reports UTF-8 bits per byte using the actual Unicode target-byte denominat
   assert.equal(metrics.targetUtf8Bytes, 15, "the five Japanese code points occupy fifteen UTF-8 bytes");
   assert.ok(Math.abs(metrics.bitsPerByte -
     (metrics.crossEntropy * metrics.samples / Math.LN2 / 15)) < 1e-12);
+});
+
+
+test("retains a 6144-symbol CJK inventory instead of collapsing unseen Han characters to UNK", () => {
+  const text = Array.from({ length: 6141 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+  const model = trainNeuralCharacterLanguageModel([
+    { text, language: "zh", variant: "zh", split: "train", sourceId: "cjk-vocabulary-fixture" }
+  ], {
+    maxVocabulary: 6144, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 128, perDocumentLimit: 128, seed: 104
+  });
+  assert.equal(model.vocabularySize, 6144);
+  assert.equal(new Set(model.vocabulary.slice(3)).size, 6141);
+  assert.equal(model.vocabulary.includes(String.fromCodePoint(0x4E00 + 6140)), true);
 });

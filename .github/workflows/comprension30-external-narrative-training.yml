@@ -23,6 +23,12 @@ on:
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/**"
       - ".github/workflows/comprension30-external-narrative-training.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "3/src/narrative-neural-external-package.ts"
+      - ".github/workflows/comprension30-external-narrative-training.yml"
   workflow_dispatch:
 
 permissions:
@@ -89,15 +95,15 @@ jobs:
               page.variantReview.evidenceUrl.startsWith("https://")
             );
             return ["public-domain","cc0-1.0"].includes(workLicense) &&
-              ["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(transcriptionLicense) &&
+              ["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0"].includes(transcriptionLicense) &&
               assistantEvidenceReview && assistantVariantEvidenceReview;
           });
           await appendFile(process.env.GITHUB_OUTPUT, "admitted=" + (eligible ? "true" : "false") + "\n");
           console.log(JSON.stringify({
             status: eligible ? "eligible-for-source-specific-validation" : "blocked-before-download",
             pages: pages.length,
-            reason: eligible ? "all underlying works are PD/CC0 and each work/variant has explicit high-confidence assistant-AI evidence review; CC0/public-domain and explicitly attribution-bearing CC BY-SA 3.0/4.0 transcription layers are admitted; downstream adapter preserves attribution and share-alike provenance" :
-              "requires PD/CC0 underlying works, a CC0/public-domain or CC BY-SA 3.0/4.0 transcription license, and complete assistant-AI per-work plus exact-variant evidence review"
+            reason: eligible ? "all underlying works and transcription layers are CC0/public-domain and each work/variant has explicit high-confidence assistant-AI evidence review" :
+              "this training cycle admits only CC0/public-domain underlying works and transcription layers; CC BY/CC BY-SA are excluded under issue #413; complete assistant-AI per-work plus exact-variant evidence review is also required"
           }));
           NODE
 
@@ -109,6 +115,7 @@ jobs:
 
       - name: Acquire pinned Tatoeba CC0 sentences in isolated private staging
         id: tatoeba
+        if: ${{ github.event_name != 'pull_request' && steps.policy_gate.outputs.admitted == 'true' }}
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
@@ -161,9 +168,10 @@ jobs:
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
           if (report.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" || report.pagesPrepared !== 35 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned page fragments in 30 base languages");
           const licenseCounts = report.licenseCounts ?? {};
-          if (licenseCounts["cc-by-sa-4.0"] !== 34 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
-              Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
-            throw new Error("Expected 34 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
+          const admittedLicenses = new Set(["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0"]);
+          if (Object.keys(licenseCounts).some(license => !admittedLicenses.has(license)) ||
+              Object.values(licenseCounts).reduce((sum,count) => sum + count, 0) !== report.pagesPrepared) {
+            throw new Error("A transcription layer is outside the current CC0/public-domain cycle allowlist");
           }
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false ||
               report.privacy?.individualHashesIncluded !== false || report.privacy?.directContactDetailsRetained !== false ||
@@ -229,7 +237,7 @@ jobs:
 
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
-        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
+        if: ${{ github.event_name != 'pull_request' && always() && steps.tatoeba.outcome == 'success' }}
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl

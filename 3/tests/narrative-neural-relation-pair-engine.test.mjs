@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NarrativeNeuralRelationPairEngine,
-  NARRATIVE_NEURAL_RELATION_MODEL_VERSION
+  NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+  encodeNarrativeRelationEventFeatures
 } from "../dist/narrative-neural-relation-pair-engine.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
@@ -118,4 +119,12 @@ test("rejects an evaluation work that was already used for training",()=>{
   const leaked=[pair("leak-test","causal","La lluvia empezó.","El camino se mojó.","cause-before",
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
+});
+
+test("event features preserve token order and relative position",()=>{
+  const left=encodeNarrativeRelationEventFeatures("Mara rescató a Ana junto al río.","es",128,901);
+  const reversed=encodeNarrativeRelationEventFeatures("Ana rescató a Mara junto al río.","es",128,901);
+  const reordered=encodeNarrativeRelationEventFeatures("Mara junto al río rescató a Ana.","es",128,901);
+  assert.notDeepEqual(left,reversed);
+  assert.notDeepEqual(left,reordered);
 });

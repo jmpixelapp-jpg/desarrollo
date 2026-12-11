@@ -244,6 +244,56 @@ test("includes EOS targets when sampling short documents", () => {
   assert.ok(samples.some(sample => sample[1] === 2), "short-document sampling must include the EOS target");
 });
 
+test("allocates the global character-LM sample budget equally by base language before rotating variants, sources and documents", () => {
+  const documents = [];
+  const spanishVariants = ["es-ES", "es-MX", "es-AR", "es-419", "es-US"];
+  for (const variant of spanishVariants) {
+    for (let index = 0; index < 10; index += 1) {
+      documents.push({
+        text: "La viajera encontró una llave cerca del río y abrió la puerta número " + index + ".",
+        language: "es", variant, split: "train", sampleLimit: 2,
+        sourceId: index % 2 === 0 ? "project-original" : "licensed-external",
+        documentId: variant + "-" + index
+      });
+    }
+  }
+  for (let index = 0; index < 50; index += 1) {
+    documents.push({
+      text: "The traveller found a silver key beside the river and opened the old door number " + index + ".",
+      language: "en", variant: "en-US", split: "train", sampleLimit: 2,
+      sourceId: "licensed-external", documentId: "en-" + index
+    });
+  }
+  const vocabulary = buildNeuralCharacterVocabulary(documents, 256);
+  const samples = makeNeuralCharacterSamples(documents, vocabulary, {
+    maxSamples: 200, perDocumentLimit: 8, contextLength: 4, perLocaleSampleLimit: 64
+  });
+  const byLanguage = new Map();
+  const byLocale = new Map();
+  const byLocaleAndSource = new Map();
+  const byDocument = new Map();
+  for (const sample of samples) {
+    const language = sample[2].split("/")[0];
+    byLanguage.set(language, (byLanguage.get(language) ?? 0) + 1);
+    byLocale.set(sample[2], (byLocale.get(sample[2]) ?? 0) + 1);
+    const sourceKey = sample[2] + "|" + sample[3];
+    byLocaleAndSource.set(sourceKey, (byLocaleAndSource.get(sourceKey) ?? 0) + 1);
+    byDocument.set(sample[5], (byDocument.get(sample[5]) ?? 0) + 1);
+  }
+  assert.equal(samples.length, 200);
+  assert.deepEqual([...byLanguage.entries()].sort(), [["en", 100], ["es", 100]]);
+  assert.deepEqual([...byLocale.entries()].sort(), [
+    ["en/en-US", 100],
+    ...spanishVariants.map(variant => ["es/" + variant, 20])
+  ]);
+  for (const variant of spanishVariants) {
+    assert.equal(byLocaleAndSource.get("es/" + variant + "|licensed-external"), 10);
+    assert.equal(byLocaleAndSource.get("es/" + variant + "|project-original"), 10);
+  }
+  assert.ok([...byDocument.values()].every(count => count === 2),
+    "each eligible source document must contribute the same per-document sample cap");
+});
+
 test("reports UTF-8 bits per byte using the actual Unicode target-byte denominator", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 107

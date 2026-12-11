@@ -98,3 +98,50 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
 });
+
+
+test("DATA-30 reallocates sample budget from sparse locales without breaking round-robin balance", () => {
+  const train = [{
+    language: "en", variant: "en",
+    text: "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu",
+    split: "train", sourceId: "project-original"
+  }];
+  for (let index = 0; index < 20; index += 1) {
+    train.push({
+      language: "es", variant: "es",
+      text: "la puerta antigua contiene una carta y una nota adicional ".repeat(2),
+      split: "train", sourceId: "tatoeba-cc0"
+    });
+    train.push({
+      language: "fr", variant: "fr",
+      text: "la porte ancienne contient une lettre et une note supplémentaire ".repeat(2),
+      split: "train", sourceId: "wikimedia-wikisource"
+    });
+  }
+
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 384, maxMergeOperations: 24, minPairFrequency: 2
+  });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 120, perDocumentLimit: 5,
+    perLocaleSampleLimit: 64, seed: 301211
+  });
+
+  const byLocale = model.training.samplesByLocale;
+  assert.equal(model.training.samples, 120,
+    "the sampler must use the available global budget after reallocating sparse-locale quota");
+  assert.equal(byLocale["en/en"], 5,
+    "the sparse locale must contribute all of its available samples and no synthetic padding");
+  assert.equal(byLocale["es/es"] + byLocale["fr/fr"], 115);
+  assert.ok(Math.abs(byLocale["es/es"] - byLocale["fr/fr"]) <= 1,
+    "remaining locales must stay balanced while the global cap is filled");
+  assert.equal(
+    model.training.samplingStrategy,
+    "round-robin-by-locale-with-underfilled-quota-reallocation-and-source-interleave-bpe-v2"
+  );
+  assert.equal(
+    Object.values(model.training.samplesByLocaleAndSource).reduce((sum, count) => sum + count, 0),
+    model.training.samples
+  );
+});

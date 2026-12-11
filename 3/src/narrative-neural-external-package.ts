@@ -350,11 +350,30 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     }
   }
   for (const [chapterKey, spans] of chapterSpans) {
-    const offsets = [...spans.values()].flatMap(values => [...values]);
-    if (offsets.length > 1 &&
-        (offsets.some(offset => offset === undefined) ||
-          new Set(offsets).size !== offsets.length)) {
-      throw new TypeError("Los spans distintos del mismo capítulo requieren offsets de origen únicos: " + chapterKey + ".");
+    const textsByOffset = new Map<number, Set<string>>();
+    for (const [text, offsets] of spans) {
+      for (const offset of offsets) {
+        if (offset === undefined) {
+          throw new TypeError("Los spans distintos del mismo capítulo requieren offsets de origen válidos: " + chapterKey + ".");
+        }
+        const texts = textsByOffset.get(offset) ?? new Set<string>();
+        texts.add(text);
+        textsByOffset.set(offset, texts);
+      }
+    }
+    // Overlapping windows may legitimately share a start offset when one
+    // exact source span is a prefix of the other. Reject unrelated text at
+    // the same position; this preserves source identity without fabricating offsets.
+    for (const [offset, texts] of textsByOffset) {
+      const values = [...texts];
+      for (let left = 0; left < values.length; left += 1) {
+        for (let right = left + 1; right < values.length; right += 1) {
+          if (!values[left]!.startsWith(values[right]!) &&
+              !values[right]!.startsWith(values[left]!)) {
+            throw new TypeError("Los spans del mismo capítulo comparten un offset sin relación de prefijo: " + chapterKey + "@" + offset + ".");
+          }
+        }
+      }
     }
   }
   return accepted;

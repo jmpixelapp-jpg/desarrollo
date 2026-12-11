@@ -318,11 +318,16 @@ test("excludes ambiguous and unresolved evidence even when annotators agree on t
     example: example("gold-evidence-unresolved", "event", "class-a", "test", "gold-evidence-unresolved-work"),
     annotations: base.annotations.map(annotation => ({ ...annotation, evidenceStatus: "unresolved" }))
   };
-  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [ambiguous, unresolved]);
-  assert.equal(report.acceptedRecords, 0);
+  const definite = {
+    ...base,
+    documentId: "gold-evidence-definite",
+    example: example("gold-evidence-definite", "event", "class-a", "test", "gold-evidence-definite-work")
+  };
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [ambiguous, unresolved, definite]);
+  assert.equal(report.acceptedRecords, 1);
   assert.equal(report.ambiguousEvidenceRecords, 1);
   assert.equal(report.unresolvedEvidenceRecords, 1);
   assert.equal(report.excludedRecords, 2);
-  assert.equal(report.engineMetrics.examples, 0);
-  assert.equal(report.agreementByTask.event.examples, 0);
+  assert.equal(report.engineMetrics.examples, 1);
+  assert.equal(report.agreementByTask.event.examples, 1);
 });

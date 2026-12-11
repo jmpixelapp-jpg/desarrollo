@@ -181,10 +181,13 @@ const configs=candidateClassLossProfiles.map((profile,index)=>({
 }));
 const sharedEncoderTrainingExamples=trainingForModel.filter(example=>example.provenance.origin!=="external-corpus").length;
 const externalHeadOnlyTrainingExamples=trainingForModel.length-sharedEncoderTrainingExamples;
-const candidateTrainingOperations=config=>
-  (sharedEncoderTrainingExamples*config.epochs+
-    externalHeadOnlyTrainingExamples*(config.externalHeadOnlyEpochs??0))*
+const candidateTrainingOperations=config=>{
+  const headOnlyEpochs=config.externalHeadOnlyEpochs??0;
+  const sharedPassExamples=headOnlyEpochs>0?sharedEncoderTrainingExamples:trainingForModel.length;
+  const headOnlyPassExamples=headOnlyEpochs>0?externalHeadOnlyTrainingExamples:0;
+  return (sharedPassExamples*config.epochs+headOnlyPassExamples*headOnlyEpochs)*
     config.maxTokens*config.hiddenSize*(config.tokenSize+config.hiddenSize);
+};
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
@@ -382,7 +385,8 @@ const report={
     selectedModelOperations:candidateTrainingOperations(selected.config),
     hyperparameterSelectionOperations:configs.reduce((sum,config)=>sum+candidateTrainingOperations(config),0),
     maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,
-    sharedEncoderTrainingExamples,externalHeadOnlyTrainingExamples,
+    sharedEncoderTrainingExamples:model.training.sharedEncoderTrainingExamples,
+    externalHeadOnlyTrainingExamples:model.training.externalHeadOnlyExamples,
     windowPolicy:externalHeadOnlyEpochs>0
       ?"project-original full-BPTT followed by external task-head-only fine-tuning; shared encoder frozen during external passes"
       :"preserve-96-token-context-and-task-specific-rare-head-weights"},

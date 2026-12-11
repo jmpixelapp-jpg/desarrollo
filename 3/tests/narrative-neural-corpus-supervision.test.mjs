@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits, scoreNarrativeCrossTaskHardNegative } from "../dist/narrative-neural-corpus-supervision.js";
 const valid = {
   documentId: "A2-DATA77-en-NOTICE-001", sourceId: "A2-DATA77-en-SOURCE-NOTICE-001",
   baseLanguage: "en", variantTag: "en", partition: "development", genre: "original-public-notice",
@@ -224,4 +224,13 @@ test("calibrates available sparse memory positives without consuming the five tr
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
+});
+
+test("scores hard negatives from other task cues without reusing the target weak-label rule",()=>{
+  const text="Yesterday Mara arrived because the letter was late. She explained the delay.";
+  assert.equal(hasNarrativeWeakSignal("character",text),false);
+  assert.ok(scoreNarrativeCrossTaskHardNegative("character",text)>=3);
+  assert.equal(scoreNarrativeCrossTaskHardNegative("memory",text)>=0,true);
+  assert.throws(()=>scoreNarrativeCrossTaskHardNegative("character","Mara said hello."),/solo admite ejemplos sin señal/u);
+  assert.throws(()=>scoreNarrativeCrossTaskHardNegative("unknown",text),/tarea válida/u);
 });

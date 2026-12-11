@@ -276,7 +276,7 @@ export function understandMultilingualProject(input: {
         neuralSequence: {
           engine: assignment.engine,
           variant: assignment.variant,
-          threshold: assignment.threshold
+          ...(assignment.threshold !== undefined ? { threshold: assignment.threshold } : {})
         }
       });
       neuralReportsByDocument.set(snapshot.documentId, report);
@@ -320,8 +320,8 @@ export function understandMultilingualProject(input: {
           engine: assignment.engine,
           variant: assignment.variant,
           continuityId,
-          previousState,
-          threshold: assignment.threshold
+          ...(previousState !== undefined ? { previousState } : {}),
+          ...(assignment.threshold !== undefined ? { threshold: assignment.threshold } : {})
         }
       });
       neuralReportsByDocument.set(snapshot.documentId, report);

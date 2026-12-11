@@ -243,6 +243,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       mergeOperations: merges.length,
       maxVocabulary,
       mergeCapacity,
+      mergeApplication: "in-place-two-pointer-compaction-v1",
       balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3",
       characterAllocationByScript: selectedByScript,
       characterAllocationShares: scriptShares,

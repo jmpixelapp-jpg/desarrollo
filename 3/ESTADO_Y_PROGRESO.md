@@ -1,3 +1,10 @@
+## 2026-12-11 — regresión heredada alineada con el contrato de memoria
+
+- La primera CI de la rama confirmó type-check PASS, pero la suite detectó una prueba antigua que exigía descartar el contexto previo cuando el capítulo actual excedía la ventana. Esa expectativa codificaba exactamente el defecto corregido.
+- Se actualizó esa prueba para exigir el nuevo comportamiento: preservar el historial disponible y muestrear el capítulo actual dentro del mismo presupuesto.
+- El workflow neuronal detuvo correctamente el entrenamiento al fallar la suite; no se entrenó ningún checkpoint en ese run.
+- Commit de alineación de prueba: 8b9860e197b1094cbdcfeb4af3faa287b0e1c922. Reejecución CI pendiente.
+
 ## 2026-12-11 — corrección experimental de pérdida de contexto previo en ventanas largas
 
 - Diagnóstico de código: sampleNarrativeContextTokens descartaba por completo los capítulos anteriores cuando el capítulo actual llenaba o superaba la ventana de entrenamiento. En esos ejemplos, los grupos de continuidad estaban contabilizados pero la secuencia neuronal no recibía el contexto histórico.

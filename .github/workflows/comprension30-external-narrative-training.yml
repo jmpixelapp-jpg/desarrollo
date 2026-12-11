@@ -379,6 +379,7 @@ jobs:
               throw new Error("Task-router changed an unselected task or failed to route the causal specialist: "+task);
             }
           }
+          console.log("Task-router causal precision calibration v2");
           console.log(JSON.stringify({causalPrecisionCalibration:report.causalPrecisionCalibration,
             routedCausal:report.evaluationByTaskWeakLabels?.causal,
             baselineCausal:report.baselineEvaluationByTaskWeakLabels?.causal},null,2));

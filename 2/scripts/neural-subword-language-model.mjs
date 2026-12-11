@@ -9,6 +9,32 @@ const EOS = 2;
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
 }
+
+export function assertSubwordExternalSourcesUsed(admittedSourceIds, samplesBySource) {
+  assert(Array.isArray(admittedSourceIds) &&
+    admittedSourceIds.every(sourceId => typeof sourceId === "string" && sourceId.trim().length > 0),
+  "La lista de fuentes externas admitidas no es válida.");
+  assert(samplesBySource && typeof samplesBySource === "object" && !Array.isArray(samplesBySource),
+    "El recibo de muestras por fuente no es válido.");
+  const sourceIds = [...new Set(admittedSourceIds)].sort();
+  const externalSamplesBySource = Object.fromEntries(sourceIds.map(sourceId => {
+    const count = samplesBySource[sourceId] ?? 0;
+    assert(Number.isSafeInteger(count) && count >= 0,
+      "El conteo de muestras de una fuente externa debe ser un entero no negativo: " + sourceId);
+    return [sourceId, count];
+  }));
+  const missingSources = Object.entries(externalSamplesBySource)
+    .filter(([, count]) => count <= 0).map(([sourceId]) => sourceId);
+  if (missingSources.length > 0) {
+    throw new Error("El candidato BPE admitió corpus externos que no aportaron muestras a los gradientes: " +
+      missingSources.join(", "));
+  }
+  return {
+    admittedExternalSourceIds: sourceIds,
+    externalSamplesBySource,
+    allAdmittedExternalSourcesUsed: true
+  };
+}
 function randomGenerator(seed) {
   let state = (seed >>> 0) || 1;
   return () => {

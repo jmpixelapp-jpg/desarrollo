@@ -272,7 +272,7 @@ export function understandMultilingualProject(input: {
       const report = understandMultilingualDocument(snapshot, {
         entityMentions: item.entityMentions ?? [],
         pronounAntecedents: [...(item.pronounAntecedents ?? []), ...importedReferences, ...candidateReferences],
-        semanticAnnotations: item.semanticAnnotations,
+        ...(item.semanticAnnotations !== undefined ? { semanticAnnotations: item.semanticAnnotations } : {}),
         neuralSequence: {
           engine: assignment.engine,
           variant: assignment.variant,
@@ -315,7 +315,7 @@ export function understandMultilingualProject(input: {
       const report = understandMultilingualDocument(snapshot, {
         entityMentions: entry.item.entityMentions ?? [],
         pronounAntecedents: [...(entry.item.pronounAntecedents ?? []), ...importedReferences, ...candidateReferences],
-        semanticAnnotations: entry.item.semanticAnnotations,
+        ...(entry.item.semanticAnnotations !== undefined ? { semanticAnnotations: entry.item.semanticAnnotations } : {}),
         neuralSequence: {
           engine: assignment.engine,
           variant: assignment.variant,

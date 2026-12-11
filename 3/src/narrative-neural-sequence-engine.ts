@@ -193,6 +193,19 @@ export interface NarrativeNeuralSequenceMemoryState {
   /** Generación CAS del repositorio durable; no interviene en el cálculo neuronal. */
   readonly generation?: number;
 }
+export interface NarrativeNeuralSequenceTaskRouterArtifact {
+  readonly format: "comprension30-task-routed-sequence-neural-model";
+  readonly version: "0.1.0";
+  readonly base: NarrativeNeuralSequenceArtifact;
+  readonly experts: Readonly<Partial<Record<NarrativeNeuralTask,NarrativeNeuralSequenceArtifact>>>;
+}
+export interface NarrativeNeuralSequenceTaskRouterMemoryState {
+  readonly routerVersion: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly base?: NarrativeNeuralSequenceMemoryState;
+  readonly taskExperts: Readonly<Partial<Record<NarrativeNeuralTask,NarrativeNeuralSequenceMemoryState>>>;
+}
 export interface NarrativeNeuralSequencePrediction {
   readonly task: NarrativeNeuralTask;
   readonly label: string;
@@ -1056,7 +1069,8 @@ export class NarrativeNeuralSequenceEngine {
     });
   }
 
-  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{
+  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test",
+    taskExperts?:Readonly<Partial<Record<NarrativeNeuralTask,NarrativeNeuralSequenceEngine>>>):Readonly<{
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
@@ -1065,7 +1079,12 @@ export class NarrativeNeuralSequenceEngine {
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
     validateExternalExamples(examples);
-    const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
+    const engines=[this,...Object.values(taskExperts??{}).filter((engine):engine is NarrativeNeuralSequenceEngine=>engine instanceof NarrativeNeuralSequenceEngine)];
+    for(const [task,engine] of Object.entries(taskExperts??{})){
+      invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&engine instanceof NarrativeNeuralSequenceEngine&&
+        engine.exportArtifact().heads[task], "Experto de tarea inválido: "+task);
+    }
+    const trainWorks=new Set(engines.flatMap(engine=>engine.#artifact.trainingWorkHashes)),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
@@ -1077,13 +1096,14 @@ export class NarrativeNeuralSequenceEngine {
     };
     for(const ex of examples){
       validate(ex,split==="calibration"?"calibration":"evaluation");
-      invariant(this.supportsLanguageVariant(ex.language,ex.variant),
+      const taskEngine=taskExperts?.[ex.task]??this;
+      invariant(taskEngine.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
-      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
-      const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
+      const memoryState=taskEngine.advanceMemory(memoryText,ex.language,ex.variant);
+      const predicted=taskEngine.predictFromMemoryState(ex.task,memoryState,0).label;
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
@@ -1128,6 +1148,78 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}
+}
+
+/** Routes only selected tasks to specialist checkpoints while preserving independent recurrent state. */
+export class NarrativeNeuralSequenceTaskRouter {
+  readonly #base: NarrativeNeuralSequenceEngine;
+  readonly #experts: Readonly<Partial<Record<NarrativeNeuralTask,NarrativeNeuralSequenceEngine>>>;
+  readonly #routerVersion: string;
+
+  constructor(base:NarrativeNeuralSequenceEngine,
+    experts:Readonly<Partial<Record<NarrativeNeuralTask,NarrativeNeuralSequenceEngine>>>){
+    invariant(base instanceof NarrativeNeuralSequenceEngine,"Se requiere un modelo base válido.");
+    invariant(experts&&typeof experts==="object"&&!Array.isArray(experts),"Mapa de expertos inválido.");
+    for(const [task,engine] of Object.entries(experts)){
+      invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&
+        engine instanceof NarrativeNeuralSequenceEngine&&engine.exportArtifact().heads[task],
+        "Experto de tarea inválido: "+task);
+    }
+    this.#base=base;
+    this.#experts=Object.freeze({...experts});
+    this.#routerVersion=hash([base.memoryModelVersion,...Object.entries(this.#experts)
+      .sort(([a],[b])=>a.localeCompare(b)).map(([task,engine])=>task+":"+engine!.memoryModelVersion)].join("|")).toString(16);
+  }
+
+  static fromArtifact(artifact:NarrativeNeuralSequenceTaskRouterArtifact):NarrativeNeuralSequenceTaskRouter{
+    invariant(artifact?.format==="comprension30-task-routed-sequence-neural-model"&&artifact.version==="0.1.0",
+      "Bundle task-router incompatible.");
+    const base=NarrativeNeuralSequenceEngine.fromArtifact(artifact.base);
+    const experts=Object.fromEntries(Object.entries(artifact.experts??{}).map(([task,model])=>[
+      task,NarrativeNeuralSequenceEngine.fromArtifact(model!)
+    ])) as Partial<Record<NarrativeNeuralTask,NarrativeNeuralSequenceEngine>>;
+    return new NarrativeNeuralSequenceTaskRouter(base,experts);
+  }
+
+  exportArtifact():NarrativeNeuralSequenceTaskRouterArtifact{
+    return freeze({format:"comprension30-task-routed-sequence-neural-model",version:"0.1.0",
+      base:this.#base.exportArtifact(),
+      experts:Object.fromEntries(Object.entries(this.#experts).map(([task,engine])=>[task,engine!.exportArtifact()]))});
+  }
+
+  predictAllForDocument(text:string,language:string,variant:string|undefined,threshold=0.55,
+    previousState?:NarrativeNeuralSequenceTaskRouterMemoryState):Readonly<{
+      predictions:Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>;
+      memoryState?:NarrativeNeuralSequenceTaskRouterMemoryState;
+    }>{
+    invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
+    if(previousState){
+      invariant(previousState.routerVersion===this.#routerVersion&&previousState.language===language&&
+        previousState.variant===variant,"El estado no corresponde a este task-router/idioma/variante.");
+    }
+    const baseResult=this.#base.predictAllForDocument(text,language,variant,threshold,previousState?.base);
+    const predictions={...baseResult.predictions};
+    const taskExpertStates:Partial<Record<NarrativeNeuralTask,NarrativeNeuralSequenceMemoryState>>={};
+    if(variant){
+      for(const [task,engine] of Object.entries(this.#experts) as [NarrativeNeuralTask,NarrativeNeuralSequenceEngine][]){
+        if(!engine.supportsLanguageVariant(language,variant))continue;
+        const result=engine.predictWithMemory(task,text,language,variant,previousState?.taskExperts[task],threshold);
+        predictions[task]=result.prediction;
+        taskExpertStates[task]=result.memoryState;
+      }
+    }
+    const hasMemory=Boolean(baseResult.memoryState)||Object.keys(taskExpertStates).length>0;
+    const memoryState=hasMemory?freeze({
+      routerVersion:this.#routerVersion,language,variant:variant??"",
+      ...(baseResult.memoryState?{base:baseResult.memoryState}:{}),
+      taskExperts:taskExpertStates
+    }):undefined;
+    return Object.freeze({predictions:Object.freeze(predictions),...(memoryState?{memoryState}:{})});
+  }
+
+  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"){
+    return this.#base.evaluate(examples,split,this.#experts);
+  }
 }
 
 /** Selects the best source-specific checkpoint for an exact document language/variant. */

@@ -385,10 +385,11 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly meanDepth: number;
 } {
   type Chunk = { readonly text: string; readonly task: NarrativeNeuralTask; readonly offset?: number; readonly order: number };
-  // Evidence windows from different task heads may legitimately start at the
-  // same source offset while containing different spans. Keep one work-level
-  // context, but namespace each offset by task so same-task collisions remain
-  // strict and cross-task evidence can still contribute recurrent context.
+  // Multiple evidence windows can legitimately share a source start offset:
+  // overlapping weak-label windows may have different end positions, and
+  // separate task heads may annotate different spans at the same narrative
+  // position. Keep each distinct span, then merge parallel spans by position
+  // when building context; never reinterpret them as successive events.
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
   for (const example of examples) {
     if (!example.continuity) continue;
@@ -399,31 +400,49 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
     const chunkKey = example.continuity.sequenceOffset === undefined
       ? "text:" + example.task + ":" + example.text
-      : "offset:" + example.task + ":" + example.continuity.sequenceOffset;
-    const prior = chunks.get(chunkKey);
-    if (!prior) {
+      : "offset:" + example.task + ":" + example.continuity.sequenceOffset + ":" + example.text;
+    if (!chunks.has(chunkKey)) {
       chunks.set(chunkKey, {
         text: example.text,
         task: example.task,
         ...(example.continuity.sequenceOffset === undefined ? {} : { offset: example.continuity.sequenceOffset }),
         order: chunks.size
       });
-    } else if (prior.text !== example.text || prior.offset !== example.continuity.sequenceOffset) {
-      throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
     }
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
-    a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
-  // Several task heads can annotate different evidence at one source offset.
-  // They are parallel views of one narrative position, not successive events.
+    a.offset !== undefined && b.offset !== undefined
+      ? a.offset - b.offset || a.task.localeCompare(b.task) || a.text.localeCompare(b.text)
+      : a.order - b.order);
+  // Parallel spans at one offset form one context position. If one span
+  // contains another, retain the longer span; otherwise concatenate unique
+  // spans in a deterministic order. This preserves all evidence without
+  // inflating chronology depth or leaking same-position annotations forward.
   const uniqueSourcePositions = (chunks: readonly Chunk[]): Chunk[] => {
-    const seenOffsets = new Set<number>();
-    return chunks.filter(chunk => {
-      if (chunk.offset === undefined) return true;
-      if (seenOffsets.has(chunk.offset)) return false;
-      seenOffsets.add(chunk.offset);
-      return true;
+    const unpositioned: Chunk[] = [];
+    const byOffset = new Map<number, Chunk[]>();
+    for (const chunk of chunks) {
+      if (chunk.offset === undefined) {
+        unpositioned.push(chunk);
+        continue;
+      }
+      const group = byOffset.get(chunk.offset) ?? [];
+      group.push(chunk);
+      byOffset.set(chunk.offset, group);
+    }
+    const positioned = [...byOffset.entries()].sort(([a], [b]) => a - b).map(([offset, group]) => {
+      const uniqueTexts = [...new Set(group.map(chunk => chunk.text))]
+        .sort((a, b) => b.length - a.length || a.localeCompare(b));
+      const maximalTexts = uniqueTexts.filter((text, index) =>
+        !uniqueTexts.slice(0, index).some(longer => longer.includes(text)));
+      const first = [...group].sort((a, b) =>
+        a.task.localeCompare(b.task) || a.text.localeCompare(b.text))[0]!;
+      return { ...first, offset, text: maximalTexts.sort((a, b) => a.localeCompare(b)).join("\n") };
     });
+    return [...unpositioned, ...positioned].sort((a, b) =>
+      a.offset !== undefined && b.offset !== undefined
+        ? a.offset - b.offset || a.order - b.order
+        : a.order - b.order);
   };
   const textsById = new Map<string, string>();
   const priorTextsById = new Map<string, string>();

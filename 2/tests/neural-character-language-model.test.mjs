@@ -282,10 +282,10 @@ test("allocates the global character-LM sample budget equally by base language b
   }
   assert.equal(samples.length, 200);
   assert.deepEqual([...byLanguage.entries()].sort(), [["en", 100], ["es", 100]]);
-  assert.deepEqual([...byLocale.entries()].sort(), [
-    ["en/en-US", 100],
-    ...spanishVariants.map(variant => ["es/" + variant, 20])
-  ]);
+  assert.equal(byLocale.get("en/en-US"), 100);
+  for (const variant of spanishVariants) {
+    assert.equal(byLocale.get("es/" + variant), 20);
+  }
   for (const variant of spanishVariants) {
     assert.equal(byLocaleAndSource.get("es/" + variant + "|licensed-external"), 10);
     assert.equal(byLocaleAndSource.get("es/" + variant + "|project-original"), 10);

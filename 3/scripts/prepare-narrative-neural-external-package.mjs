@@ -135,15 +135,16 @@ export function selectChapterAwareExternalExamples(examples, sequenceRecords, mu
       multiChapterOnlyTasks.some(task => !TASKS.includes(task))) {
     throw new TypeError("Se requieren ejemplos, registros de secuencia y tareas multicapítulo válidas.");
   }
-  const maxSequenceIndexByWork = new Map();
+  const sequenceIndicesByWork = new Map();
   for (const record of sequenceRecords) {
     if (typeof record?.workId !== "string" || !Number.isSafeInteger(record.sequenceIndex) ||
         record.sequenceIndex < 0) throw new TypeError("Registro de secuencia inválido.");
-    const previous = maxSequenceIndexByWork.get(record.workId) ?? -1;
-    maxSequenceIndexByWork.set(record.workId, Math.max(previous, record.sequenceIndex));
+    const indices = sequenceIndicesByWork.get(record.workId) ?? new Set();
+    indices.add(record.sequenceIndex);
+    sequenceIndicesByWork.set(record.workId, indices);
   }
-  const multiChapterWorkIds = [...maxSequenceIndexByWork.entries()]
-    .filter(([, maximumSequenceIndex]) => maximumSequenceIndex >= 2)
+  const multiChapterWorkIds = [...sequenceIndicesByWork.entries()]
+    .filter(([, sequenceIndices]) => sequenceIndices.size >= 3)
     .map(([workId]) => workId).sort();
   const multiChapterSet = new Set(multiChapterWorkIds);
   const selected = examples.filter(example =>

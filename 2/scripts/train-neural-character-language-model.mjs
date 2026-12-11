@@ -27,7 +27,8 @@ import {
   evaluateNeuralSubwordTransformer,
   evaluateNeuralSubwordTransformerGroups,
   generateNeuralSubwordTransformerText,
-  serializeNeuralSubwordTransformer
+  serializeNeuralSubwordTransformer,
+  assertSubwordExternalSourcesUsed
 } from "./neural-subword-language-model.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -196,14 +197,10 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
 });
 const admittedExternalSourceIds = [...new Set([...tatoebaDocuments, ...externalDocuments]
   .map(item => item.sourceId).filter(value => typeof value === "string" && value.length > 0))].sort();
-const subwordExternalSamplesBySource = Object.fromEntries(admittedExternalSourceIds.map(sourceId =>
-  [sourceId, subwordModel.training.samplesBySource[sourceId] ?? 0]));
-const externalSourcesMissingFromSubwordTraining = Object.entries(subwordExternalSamplesBySource)
-  .filter(([, samples]) => samples <= 0).map(([sourceId]) => sourceId);
-if (externalSourcesMissingFromSubwordTraining.length > 0) {
-  throw new Error("El candidato BPE admitió corpus externos que no aportaron muestras a los gradientes: " +
-    externalSourcesMissingFromSubwordTraining.join(", "));
-}
+const externalSourceUse = assertSubwordExternalSourcesUsed(
+  admittedExternalSourceIds, subwordModel.training.samplesBySource
+);
+const subwordExternalSamplesBySource = externalSourceUse.externalSamplesBySource;
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 8 }
@@ -354,7 +351,7 @@ const subwordTrainingEvidence = {
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,
   admittedExternalSourceIds,
   externalSamplesBySource: subwordExternalSamplesBySource,
-  allAdmittedExternalSourcesUsed: externalSourcesMissingFromSubwordTraining.length === 0,
+  allAdmittedExternalSourcesUsed: externalSourceUse.allAdmittedExternalSourcesUsed,
   trainingLanguages: subwordModel.training.languages.length,
   trainingVariants: subwordModel.training.variants.length,
   config: subwordModel.config,
@@ -403,7 +400,7 @@ const subwordCandidateSelection = {
   commonLocaleSourceSamples: subwordModel.training.samplesByLocaleAndSource,
   admittedExternalSourceIds,
   externalSamplesBySource: subwordExternalSamplesBySource,
-  allAdmittedExternalSourcesUsed: externalSourcesMissingFromSubwordTraining.length === 0,
+  allAdmittedExternalSourcesUsed: externalSourceUse.allAdmittedExternalSourcesUsed,
   sameSampleBudgetVerified: subwordModel.training.samples === transformerModel.training.samples &&
     JSON.stringify(subwordModel.training.samplesBySource) === JSON.stringify(transformerModel.training.samplesBySource) &&
     JSON.stringify(subwordModel.training.samplesByLocale) === JSON.stringify(transformerModel.training.samplesByLocale) &&

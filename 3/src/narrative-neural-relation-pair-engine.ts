@@ -21,7 +21,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.2" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.3" as const;
 export const NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL = "no-relation" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
@@ -136,8 +136,11 @@ export function encodeNarrativeRelationEventFeatures(text: string, locale: strin
   const tokens = words(text, locale);
   const add = (feature: string, weight: number) => {
     const value = hash(seed.toString(36) + ":" + feature);
+    const signHash = hash("sign:" + seed.toString(36) + ":" + feature);
     const index = value % size;
-    output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
+    // The sign must be independent of the bucket. Using value's low bit here
+    // correlates sign with index parity whenever size is even.
+    output[index] = output[index]! + ((signHash >>> 31) === 0 ? weight : -weight);
   };
 
   // Unigrams and character n-grams preserve lexical coverage for rare forms.

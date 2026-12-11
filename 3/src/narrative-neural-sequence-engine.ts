@@ -297,6 +297,9 @@ export function sampleNarrativeContextTokens(
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
+  if (current.length <= maxTokens) {
+    return Object.freeze([...prior.slice(-(maxTokens - current.length)), ...current]);
+  }
   if (prior.length === 0) return Object.freeze(tokenize(currentText, maxTokens, locale));
 
   // Reserve up to 25% of the fixed window for recent narrative history even

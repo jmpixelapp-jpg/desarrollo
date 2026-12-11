@@ -2,7 +2,7 @@ name: COMPRENSIÓN-30 neural multitask training — DATA-77 baseline
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/comprension30-threshold-objective-20261209]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"

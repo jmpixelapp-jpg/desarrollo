@@ -135,6 +135,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly meanContinuityDepth: number;
   readonly examplesSeen: number;
   readonly weightingExamples: number;
+  readonly weightingTaskCounts: Readonly<Record<string, number>>;
+  readonly weightingLabelCounts: Readonly<Record<string, number>>;
   readonly encoderFrozenExamples: number;
   readonly encoderFrozenExamplesByTask: Readonly<Record<string, number>>;
   readonly headFineTuningEpochs: number;
@@ -650,7 +652,7 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,weightingExamples,encoderFrozenExamples,
+      examplesSeen:examples.length,weightingExamples,weightingTaskCounts,weightingLabelCounts,encoderFrozenExamples,
       encoderFrozenExamplesByTask,headFineTuningEpochs,headFineTuningLoss,
       epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,

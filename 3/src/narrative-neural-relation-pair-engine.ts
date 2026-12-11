@@ -308,9 +308,17 @@ export class NarrativeNeuralRelationPairEngine {
         const outputDelta = probabilities.map((value, index) =>
           (value - (index === targetIndex ? 1 : 0)) * weight);
         const hiddenDelta = new Array<number>(hiddenSize).fill(0);
+        // Compute the complete hidden gradient from the same pre-update output
+        // weights used by the forward pass. Updating a row before accumulating
+        // the next gradient mixes parameter versions and is not backpropagation.
         for (let labelIndex = 0; labelIndex < head.labels.length; labelIndex += 1) {
           for (let column = 0; column < hiddenSize; column += 1) {
             hiddenDelta[column] = hiddenDelta[column]! + head.weights[labelIndex]![column]! * outputDelta[labelIndex]!;
+          }
+        }
+        // Apply the output-layer update only after hiddenDelta is complete.
+        for (let labelIndex = 0; labelIndex < head.labels.length; labelIndex += 1) {
+          for (let column = 0; column < hiddenSize; column += 1) {
             head.weights[labelIndex]![column] = head.weights[labelIndex]![column]! - learningRate * outputDelta[labelIndex]! * hidden[column]!;
           }
           head.bias[labelIndex] = head.bias[labelIndex]! - learningRate * outputDelta[labelIndex]!;

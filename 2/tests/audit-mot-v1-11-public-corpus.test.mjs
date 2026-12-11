@@ -5,7 +5,8 @@ import {
   validateMotReleaseMetadata,
   validateSafeMotTarMember,
   validateMotTarListing,
-  summarizeMotParagraphs
+  summarizeMotParagraphs,
+  extractMotTrainingText
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {
@@ -50,7 +51,8 @@ test("MOT tar listing accepts only regular files and directories with reconciled
 });
 
 test("MOT paragraph extraction accepts UTF-8 strings and rejects malformed/short payloads", () => {
-  const valid = summarizeMotParagraphs(["A longer paragraph with meaningful article text. ".repeat(4), "第二段落。".repeat(30)]);
+  const paragraphs = ["A longer paragraph with meaningful article text. ".repeat(4), "第二段落。".repeat(30)];
+  const valid = summarizeMotParagraphs(paragraphs);
   assert.ok(valid);
   assert.equal(valid.paragraphs, 2);
   assert.ok(valid.unicodeCodePoints >= 100);
@@ -58,6 +60,9 @@ test("MOT paragraph extraction accepts UTF-8 strings and rejects malformed/short
   assert.equal(summarizeMotParagraphs("not-an-array"), null);
   assert.equal(summarizeMotParagraphs([["ok"], 5]), null);
   assert.equal(summarizeMotParagraphs(["", "   "]), null);
+  assert.ok(extractMotTrainingText(paragraphs).length >= 100);
+  assert.ok(Array.from(extractMotTrainingText(["x".repeat(9000)], 2000)).length <= 2000);
+  assert.equal(extractMotTrainingText(["short"]), null);
 });
 
 test("MOT release gate requires exact v1.11 publication and registry asset pins", () => {
@@ -69,15 +74,16 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
   const source = {
     datasetId: "multilingual-open-text-mot",
     pinnedRelease: "v1.11",
-    status: "approved-public-source-audit-only-sha256-pending",
+    status: "approved-public-source-sha256-pinned-article-validation-pending",
     license: "CC-BY-4.0",
-    trainingEligibility: false,
+    trainingEligibility: "conditional-train-only-after-runtime-gates",
     expectedAssets: MOT_V111_ASSETS.map(item => ({
       asset: item.asset,
       siteLanguageCode: item.siteLanguageCode,
       baseLanguage: item.baseLanguage,
       languageTag: item.languageTag,
-      sizeBytes: item.sizeBytes
+      sizeBytes: item.sizeBytes,
+      sha256: item.sha256
     }))
   };
   assert.equal(validateMotReleaseMetadata({
@@ -95,4 +101,11 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
     published_at: "2025-05-08T22:28:36Z",
     assets: assets.slice(1)
   }, source), /metadatos públicos/u);
+  const wrongPin = structuredClone(source);
+  wrongPin.expectedAssets[0].sha256 = "0".repeat(64);
+  assert.throws(() => validateMotReleaseMetadata({
+    tag_name: "v1.11",
+    published_at: "2025-05-08T22:28:36Z",
+    assets
+  }, wrongPin), /mapeo de idioma\/tamaño/u);
 });

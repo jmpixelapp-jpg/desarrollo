@@ -189,7 +189,7 @@ test("adds language conditioning when memory starts from an explicit zero state"
   const text="Mara recordó la carta y regresó a casa.";
   const implicit=model.advanceMemory(text,"es","es-ES");
   const explicit=model.advanceMemory(text,"es","es-ES",model.createInitialMemoryState("es","es-ES"));
-  explicit.hiddenState.forEach((value,index)=>assert.ok(Math.abs(value-implicit.hiddenState[index]!)<1e-12));
+  explicit.hiddenState.forEach((value,index)=>assert.ok(Math.abs(value-implicit.hiddenState[index])<1e-12));
 });
 
 test("processes full narrative text in ordered recurrent chunks rather than truncating at one window",()=>{

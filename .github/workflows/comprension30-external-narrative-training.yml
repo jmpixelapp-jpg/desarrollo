@@ -46,7 +46,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Disabled by project data policy: external corpora are not authorized for training/evaluation.
+  # Keep this workflow inert until a separate, explicit, policy-compatible authorization exists.
   acquire-admit-train:
+    if: ${{ false }}
     name: Verify PD/CC0 works and reviewed transcription licenses; acquire and train
     runs-on: ubuntu-latest
     timeout-minutes: 45

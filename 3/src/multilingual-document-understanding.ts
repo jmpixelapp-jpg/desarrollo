@@ -274,9 +274,9 @@ export function understandMultilingualDocument(
       snapshot,
       engine: options.neuralSequence.engine,
       variant: options.neuralSequence.variant,
-      previousState: options.neuralSequence.previousState,
-      continuityId: options.neuralSequence.continuityId,
-      threshold: options.neuralSequence.threshold
+      ...(options.neuralSequence.previousState !== undefined ? { previousState: options.neuralSequence.previousState } : {}),
+      ...(options.neuralSequence.continuityId !== undefined ? { continuityId: options.neuralSequence.continuityId } : {}),
+      ...(options.neuralSequence.threshold !== undefined ? { threshold: options.neuralSequence.threshold } : {})
     });
   if (!Array.isArray(entityMentions) || entityMentions.length > 10_000) {
     throw new RangeError("entityMentions debe contener hasta 10.000 menciones upstream.");

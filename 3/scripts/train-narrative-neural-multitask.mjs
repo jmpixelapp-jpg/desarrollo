@@ -61,7 +61,10 @@ const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
-const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
+if(externalPackagePath){
+  throw new Error("La política vigente de COMPRENSIÓN-30 limita los recursos externos a consulta de referencia; no se admite su lectura, procesamiento ni entrenamiento.");
+}
+const externalAdmission={examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
 const configuredExternalHeadOnlyEpochs=process.env.COMPRENSION30_EXTERNAL_HEAD_ONLY_EPOCHS;

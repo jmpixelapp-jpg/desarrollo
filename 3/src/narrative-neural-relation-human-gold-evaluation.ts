@@ -37,6 +37,7 @@ export interface NarrativeNeuralRelationHumanGoldReport {
   readonly agreementByTask: Readonly<Record<string, HumanRelationAgreement>>;
   readonly agreementByTaskLanguageVariant: Readonly<Record<string, HumanRelationAgreement>>;
   readonly engineMetrics: ReturnType<NarrativeNeuralRelationPairEngine["evaluate"]>;
+  readonly noRelationSupportByTaskLanguageVariant: Readonly<Record<string, number>>;
   readonly limitations: readonly string[];
 }
 
@@ -174,6 +175,26 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     adjudicatedDisagreements += 1;
   }
   invariant(accepted.length > 0, "No hay relaciones gold aceptadas; adjudique los desacuerdos antes de evaluar.");
+  const noRelationLabel = "no-relation";
+  const acceptedByLocale = new Map<string, NarrativeNeuralRelationPairInput[]>();
+  for (const pair of accepted) {
+    const key = pair.task + "/" + pair.language + "/" + pair.variant;
+    const rows = acceptedByLocale.get(key) ?? [];
+    rows.push(pair);
+    acceptedByLocale.set(key, rows);
+  }
+  const noRelationSupportByTaskLanguageVariant: Record<string, number> = {};
+  for (const [key, rows] of acceptedByLocale) {
+    const task = rows[0]!.task;
+    const labels = trainedLabels[task]?.labels ?? [];
+    invariant(labels.includes(noRelationLabel),
+      "Cada cabeza evaluada debe incluir la clase no-relation para medir falsos positivos.");
+    const negativeSupport = rows.filter(pair => pair.relationLabel === noRelationLabel).length;
+    const positiveSupport = rows.length - negativeSupport;
+    invariant(negativeSupport > 0 && positiveSupport > 0,
+      "Cada tarea/idioma/variante gold requiere pares positivos y no-relation.");
+    noRelationSupportByTaskLanguageVariant[key] = negativeSupport;
+  }
   const metrics = engine.evaluate(accepted, "evaluation");
   return Object.freeze({
     goldEvaluation: true as const,
@@ -188,9 +209,11 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     agreementByTaskLanguageVariant: Object.freeze(Object.fromEntries([...agreementByLocale].map(([key, rows]) =>
       [key, agreement(rows)]))),
     engineMetrics: metrics,
+    noRelationSupportByTaskLanguageVariant: Object.freeze(noRelationSupportByTaskLanguageVariant),
     limitations: Object.freeze([
       "El evaluador no autentica identidades ni demuestra independencia efectiva de los anotadores.",
       "Solo consenso o adjudicación humana independiente se convierte en etiqueta gold aceptada.",
+      "Cada tarea/idioma/variante evaluado incluye pares positivos y no-relation para medir falsos positivos.",
       "La evaluación no acredita cobertura fuera de las tareas, obras e idiomas/variantes representados.",
       "La elegibilidad de producción permanece desactivada."
     ])

@@ -443,7 +443,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   return Object.freeze({
     textsById,
     priorTextsById,
-    groups: workIds.size,
+    groups: groups.size,
     examples: examples.filter(example => example.continuity !== undefined).length,
     maximumDepth,
     meanDepth: depthCount ? depthSum / depthCount : 0

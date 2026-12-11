@@ -301,3 +301,37 @@ test("equal-base-language sampling gives each language the same budget across it
   assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
   assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
 });
+
+test("weighted CC0 source sampling changes provenance share without increasing character-LM updates", () => {
+  const documents = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "A project-authored training sentence " + index + " with enough context for the character model.",
+      language: "en", variant: "en", split: "train",
+      sourceId: "project-original", sampleLimit: 10
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: "A Tatoeba CC0 training sentence " + index + " with enough context for the character model.",
+      language: "en", variant: "en", split: "train",
+      sourceId: "tatoeba-cc0", sampleLimit: 10
+    }))
+  ];
+  const options = {
+    maxSamples: 100, perDocumentLimit: 10, perLocaleSampleLimit: 100,
+    contextLength: 8, seed: 30121130
+  };
+  const baseline = trainNeuralCharacterLanguageModel(documents, options);
+  const weighted = trainNeuralCharacterLanguageModel(documents, {
+    ...options, sourceSampleWeights: { "tatoeba-cc0": 4 }
+  });
+  assert.equal(weighted.training.samples, baseline.training.samples);
+  assert.deepEqual(weighted.training.samplesByLanguage, baseline.training.samplesByLanguage);
+  assert.deepEqual(weighted.training.samplesByLocale, baseline.training.samplesByLocale);
+  assert.deepEqual(weighted.training.samplesBySource, {
+    "project-original": 20, "tatoeba-cc0": 80
+  });
+  assert.equal(new Set(Object.values(weighted.training.samplesByLocaleAndSource)).size, 1);
+  assert.equal(new Set(Object.values(weighted.training.samplesByLocale)).size, 1);
+  assert.equal(weighted.training.samplingDiagnostics.sourceSampleWeights["tatoeba-cc0"], 4);
+  assert.equal(weighted.training.lossByEpoch.length, 2);
+  assert.ok(weighted.training.lossByEpoch.every(Number.isFinite));
+});

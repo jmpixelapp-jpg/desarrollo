@@ -119,6 +119,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Focal-loss gamma; 0 preserves weighted cross-entropy. */
+  readonly focalGamma?: number;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {

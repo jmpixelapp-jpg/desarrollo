@@ -145,16 +145,14 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Each candidate gets two complete passes; the lower exponents test whether the
 // previous positive-class overprediction came from overly aggressive weighting.
 // Only calibration selects the candidate; the held-out test is never consulted.
-// External examples increase training support, but one global weighting
-// exponent trades recall between common and rare narrative heads. Keep the
-// 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
-// Calibration alone chooses between the two equal-compute candidates.
+// Controlled readout ablation: same data, seed, class weights, recurrent cell,
+// context window and epochs. Calibration selects between legacy final-state
+// classification and mean pooling over all recurrent token states. Test is
+// diagnostic only after selection and never influences the chosen checkpoint.
 const candidateEpochs=[2,2];
-const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}}
+const candidateReadoutProfiles=[
+  {name:"final-state",readoutMode:"final"},
+  {name:"mean-state-pooling",readoutMode:"mean"}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -166,11 +164,9 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
-const configs=candidateClassLossProfiles.map((profile,index)=>({
+const configs=candidateReadoutProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,classLossWeightExponent:profile.classLossWeightExponent,
-  ...(profile.classLossWeightExponentByTask
-    ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
+  seed:3012026,classLossWeightExponent:0.5,readoutMode:profile.readoutMode
 }));
 const candidates=[];let selected;
 for(const config of configs){
@@ -182,7 +178,7 @@ for(const config of configs){
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
+  candidates.push({config,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
@@ -214,6 +210,17 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
+// Paired held-out comparison for reporting only; never used in candidate selection.
+const readoutAblationTest=candidates.map(candidate=>{
+  const candidateTest=candidate.engine.evaluate(evaluationSupported,"test");
+  return {
+    readoutMode:candidate.config.readoutMode,
+    evaluationAccuracyWeakLabels:candidateTest.accuracy,
+    evaluationByTask:discriminationByTask(candidateTest),
+    continuityGroups:candidate.engine.exportArtifact().training.continuityGroups,
+    continuityExamples:candidate.engine.exportArtifact().training.continuityExamples
+  };
+});
 const model=engine.exportArtifact();
 // Reconcile source-level train labels with the labels actually consumed by the
 // neural engine. External weak labels must never disappear silently between
@@ -367,6 +374,8 @@ const report={
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
+  readoutAblationTest,
+  hyperparameterSelectionObjective:"calibration-only macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers; test readout ablation is diagnostic only",
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,

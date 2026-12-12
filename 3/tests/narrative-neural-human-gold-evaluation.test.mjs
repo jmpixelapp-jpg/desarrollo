@@ -272,16 +272,19 @@ test("reports multi-chapter gold coverage and internal sequence gaps without imp
     makeRecord("gold-work-contiguous", "one", 0, "event"),
     makeRecord("gold-work-contiguous", "two", 1, "memory"),
     makeRecord("gold-work-gapped", "one", 0, "event"),
-    makeRecord("gold-work-gapped", "three", 2, "memory")
+    makeRecord("gold-work-gapped", "three", 2, "memory"),
+    makeRecord("gold-work-starts-late", "three", 2, "dialogue")
   ];
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
   const continuity = report.continuityCoverage;
-  assert.equal(continuity.groups, 2);
-  assert.equal(continuity.recordsWithContinuity, 4);
+  assert.equal(continuity.groups, 3);
+  assert.equal(continuity.recordsWithContinuity, 5);
   assert.equal(continuity.recordsWithoutContinuity, 0);
   assert.equal(continuity.multiChapterGroups, 2);
   assert.equal(continuity.completeFromStartGroups, 1);
-  assert.equal(continuity.groupsWithGaps, 1);
+  assert.equal(continuity.groupsWithInternalGaps, 1);
+  assert.equal(continuity.groupsNotStartingAtZero, 1);
+  assert.equal(continuity.groupsWithIncompleteCoverage, 2);
   assert.equal(continuity.maximumObservedSequenceIndex, 2);
   assert.deepEqual(
     continuity.byContinuityId["gold-work-contiguous"].sequenceIndexes,
@@ -307,8 +310,21 @@ test("reports multi-chapter gold coverage and internal sequence gaps without imp
     continuity.byContinuityId["gold-work-gapped"].continuousFromStart,
     false
   );
-  assert.equal(report.acceptedRecords, 4);
-  assert.equal(report.engineMetrics.examples, 4);
+  assert.equal(continuity.byContinuityId["gold-work-gapped"].missingPrefixLength, 0);
+  assert.equal(continuity.byContinuityId["gold-work-gapped"].missingSequenceIndexesTruncated, false);
+  assert.deepEqual(
+    continuity.byContinuityId["gold-work-starts-late"].sequenceIndexes,
+    [2]
+  );
+  assert.deepEqual(
+    continuity.byContinuityId["gold-work-starts-late"].missingSequenceIndexes,
+    []
+  );
+  assert.equal(continuity.byContinuityId["gold-work-starts-late"].missingPrefixLength, 2);
+  assert.equal(continuity.byContinuityId["gold-work-starts-late"].startsAtZero, false);
+  assert.equal(continuity.byContinuityId["gold-work-starts-late"].continuousFromStart, false);
+  assert.equal(report.acceptedRecords, 5);
+  assert.equal(report.engineMetrics.examples, 5);
 });
 
 test("rejects gold continuity that mixes sources, releases, locales or work IDs", () => {

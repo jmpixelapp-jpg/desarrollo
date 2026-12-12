@@ -120,7 +120,6 @@ test("binds each retrieval artifact to one candidate-state representation",()=>{
 
 
 test("connects real recurrent encoder snapshots to retrieval training, calibration and held-out inference",()=>{
-  const {NarrativeNeuralSequenceEngine,encodeNarrativeMemoryQuery}=require("../dist/index.js");
   const encoder=NarrativeNeuralSequenceEngine.train(
     NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
       {id:"pipeline-a-"+task,task,text:"Mara encontró la llave y la guardó cuidadosamente.",label:"class-a",language:"es",variant:"es-ES",

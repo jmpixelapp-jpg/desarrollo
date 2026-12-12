@@ -49,4 +49,4 @@ La segunda revisión extendió el requisito de identidad a todas las rutas públ
 
 **Datos:** únicamente fixtures internos sintéticos de prueba, no entrenamiento de un checkpoint de producto ni evaluación de comprensión. No se accedió a la carpeta de cuarentena ni se adquirió corpus externo.
 
-**Estado experimental:** pendiente de CI en el HEAD `b1ea3e7d330bd99d33ea3aef6b5bed2811b2b14a`. No atribuir mejora de comprensión ni efecto de entrenamiento hasta que CI confirme el test; aun con CI verde, el resultado demostraría aislamiento correcto del contexto, no comprensión narrativa.
+**Resultado de CI:** en el commit `b1ea3e7d330bd99d33ea3aef6b5bed2811b2b14a`, TypeScript/build SUCCESS y suite Área 3 **3.066/3.066 PASS**, incluido el nuevo caso de aislamiento regional (test 2394); run `48973298569`. El resultado demuestra aislamiento correcto del contexto entre variantes, no mejora de comprensión narrativa ni efecto de entrenamiento. La validación de integración interáreas sigue pendiente en el HEAD más reciente.

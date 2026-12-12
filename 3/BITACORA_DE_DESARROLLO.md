@@ -1,3 +1,16 @@
+## 2026-12-12 — ensamblado de continuidad estricto y cobertura de continuidad gold
+
+- Diagnóstico: el constructor de contexto agrupaba por continuidad y capítulo, pero no exigía identidad homogénea de idioma, variante, fuente, obra, release y licencia. Además, varios spans de un mismo capítulo podían ordenarse por orden de entrada si no había offsets.
+- El motor ahora rechaza una continuidad que mezcle alguno de esos campos. Si hay más de un span distinto en el mismo capítulo, requiere `sequenceOffset` explícito, entero y único; no infiere orden desde el orden de llegada.
+- Se añadieron pruebas para mezclar idiomas/fuentes, spans sin offsets, offsets válidos y prevención de fuga de spans posteriores.
+- El evaluador gold humano ahora informa cobertura estructural de continuidad: grupos, registros asociados, multi-capítulo, grupos completos desde índice cero, grupos con huecos internos, grupos que empiezan después de cero, cobertura incompleta y máximo índice observado.
+- Cada grupo gold incluye índices presentes, huecos internos, longitud del prefijo ausente, tareas sometidas/aceptadas y si la lista de huecos fue truncada. La vista previa está acotada por el número de registros; un salto de un millón de capítulos no materializa un millón de elementos.
+- Se exige misma identidad de obra/fuente/release/licencia/idioma/variante por continuidad gold; la anotación conserva doble revisión independiente y adjudicación humana de desacuerdos. Esto no crea gold ni adjudica datos.
+- Área 3 #48960015034 SUCCESS en HEAD `6e0d6031`: TypeScript/build y 3.072/3.072 pruebas.
+- Área 2–3 #48959829660 SUCCESS y transversal #48959829670 SUCCESS en HEAD `6e0d6031`: suites de áreas, auditorías y contratos cruzados PASS.
+- Gate DATA-30 #48960015053 SUCCESS sin corpus read/training. Baseline RNN #48960015041 pasó 3.071/3.071 y terminó en guard previo a DATA-77; cleanup privado SUCCESS, sin checkpoint. Workflow externo #48960015209: build/gate por obra PASS; Tatoeba pin FAIL; Wikisource staging privado, luego pasos de verificación/manifest/package omitidos, entrenamientos diferidos y cleanup SUCCESS.
+- Sin paquete autorizado con train/calibration/test independientes y sin anotación humana gold admitida. No hay checkpoint v0.6.0, métricas comparativas ni mejora neuronal demostrada.
+
 ## 2026-12-12 — validación cruzada actualizada y protección de datos heredados
 
 - HEAD validado: `e64d78af31b4463e0f9fbea81e44a3089131387c`; PR #745 sigue en borrador.

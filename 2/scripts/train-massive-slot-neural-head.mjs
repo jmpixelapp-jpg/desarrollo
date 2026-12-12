@@ -32,6 +32,7 @@ export const MAX_EPOCHS = 3;
 export const SOURCE_LICENSE = MASSIVE_LICENSE;
 export const SOURCE_ATTRIBUTION = MASSIVE_ATTRIBUTION;
 export const SOURCE_REPOSITORY = "https://github.com/alexa/massive";
+const SEGMENTER_CACHE = new Map();
 
 function invariant(value, message) {
   if (!value) throw new Error("MASSIVE neural slot head: " + message);
@@ -82,7 +83,12 @@ export function tokenizeText(text, locale) {
   invariant(typeof locale === "string" && locale.length > 0, "locale ausente.");
   let segments;
   if (typeof Intl.Segmenter === "function") {
-    segments = [...new Intl.Segmenter(locale, { granularity: "word" }).segment(text)]
+    let segmenter = SEGMENTER_CACHE.get(locale);
+    if (!segmenter) {
+      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
+      SEGMENTER_CACHE.set(locale, segmenter);
+    }
+    segments = [...segmenter.segment(text)]
       .filter(item => !/^\s+$/u.test(item.segment))
       .map(item => ({ text: item.segment, start: item.index, end: item.index + item.segment.length }));
   } else {

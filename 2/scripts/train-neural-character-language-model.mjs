@@ -1041,7 +1041,8 @@ const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
-  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3") {
+  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
     if (Object.keys(candidateModel.training.samplesByLanguage ?? {}).length !== 30 ||
         new Set(languageCounts).size !== 1 ||

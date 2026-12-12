@@ -2,6 +2,12 @@ name: DATA-30 fresh Tatoeba CC0 neural training
 
 on:
   workflow_dispatch:
+    inputs:
+      dataset_version:
+        description: "Fresh retrieval label for the official Tatoeba CC0 export"
+        required: true
+        type: string
+        default: "2026-12-12"
   push:
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
@@ -23,6 +29,8 @@ jobs:
     name: Acquire fresh CC0 text and consume it in neural training
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-12' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,9 +48,6 @@ jobs:
 
       - name: Verify source policy and Tatoeba import tests
         run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs
-
-      - name: Derive the retrieval label from the actual UTC acquisition date
-        run: echo "DATASET_VERSION=$(date -u +%F)" >> "$GITHUB_ENV"
 
       - name: Download a fresh official CC0-only export and prepare train-only text
         env:
@@ -108,7 +113,7 @@ jobs:
       - name: Publish model checkpoints and aggregate-only evaluation report
         uses: actions/upload-artifact@v4
         with:
-          name: data30-tatoeba-cc0-neural-${{ github.run_id }}
+          name: data30-tatoeba-cc0-neural-${{ env.DATASET_VERSION }}
           path: |
             ${{ runner.temp }}/area2-tatoeba-neural/data30-multilingual-subword-tokenizer.json
             ${{ runner.temp }}/area2-tatoeba-neural/data30-neural-subword-language-model.json

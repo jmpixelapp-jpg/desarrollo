@@ -501,6 +501,8 @@ const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur
 let indicDocuments = [];
 let indicMetadata = {
   datasetVersion: null,
+  sourceTreeSha: null,
+  integrityVerification: null,
   license: null,
   preparedDocuments: 0,
   admittedDocuments: 0,
@@ -563,6 +565,8 @@ if (indicTrainingLanguages.size !== 4 ||
 }
 indicMetadata = {
   datasetVersion: indicReport.datasetVersion,
+  sourceTreeSha: indicReport.sourceTreeSha,
+  integrityVerification: indicReport.integrityVerification,
   license: indicReport.license,
   preparedDocuments: indicRows.length,
   admittedDocuments: indicDocuments.length,
@@ -1418,6 +1422,8 @@ const report = {
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
   indicDatasetVersion: indicMetadata.datasetVersion,
+  indicSourceTreeSha: indicMetadata.sourceTreeSha,
+  indicIntegrityVerification: indicMetadata.integrityVerification,
   indicLicense: indicMetadata.license,
   indicTrainingDocuments: indicMetadata.admittedDocuments,
   indicPreparedDocuments: indicMetadata.preparedDocuments,

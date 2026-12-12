@@ -796,6 +796,7 @@ export async function trainMassiveSlotHead({
     detectorThreshold: selectedThreshold
   };
   const modelBytes = JSON.stringify(modelArtifact);
+  const modelSha256 = createHash("sha256").update(modelBytes).digest("hex");
   const modelPath = resolve(root, "massive-1.1-slot-neural-model.json");
   const reportPath = resolve(root, "massive-1.1-slot-neural-training-report.json");
   invariant(within(root, modelPath) && within(root, reportPath), "los artefactos escapan del workspace privado.");
@@ -811,6 +812,8 @@ export async function trainMassiveSlotHead({
     attribution: SOURCE_ATTRIBUTION,
     sourceArchiveSha256: acquisition.sourceArchiveSha256,
     preparedFeedSha256,
+    modelSha256,
+    modelBytes: Buffer.byteLength(modelBytes, "utf8"),
     sourceDocuments: importedDocuments,
     training: trainCounts,
     validation: validationCounts,
@@ -826,6 +829,8 @@ export async function trainMassiveSlotHead({
     localeCount: 29,
     baseLanguageCount: 28,
     localeTags: Object.keys(LOCALE_TO_TARGET),
+    evaluatedBaseLanguageCount: Object.keys(test.byBaseLanguage).length,
+    evaluatedLocaleCount: Object.keys(test.byLocale).length,
     slotTypeCount: scan.slotTypes.length,
     trainedSlotTypeCount: trainedSlotTypes.length,
     slotTypesWithoutTrainSupport,

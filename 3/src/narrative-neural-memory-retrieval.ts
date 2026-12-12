@@ -15,6 +15,8 @@ export interface NarrativeMemoryRetrievalGroup {
   readonly sourceId: string;
   readonly language: string;
   readonly variant: string;
+  /** Exact recurrent checkpoint identity shared by every query/fact vector in this group. */
+  readonly encoderModelVersion: string;
   readonly querySequenceIndex: number;
   readonly queryState: readonly number[];
   readonly split: "train" | "calibration" | "test";
@@ -50,6 +52,7 @@ export interface NarrativeMemoryRetrievalArtifact {
   readonly version: typeof NARRATIVE_MEMORY_RETRIEVAL_VERSION;
   readonly architecture: typeof NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE;
   readonly hiddenSize: number;
+  readonly encoderModelVersion: string;
   readonly temperature: number;
   readonly trainingWorkHashes: readonly string[];
   readonly weights: readonly (readonly number[])[];
@@ -93,7 +96,7 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
   allowSynthetic: boolean): void {
   invariant(group && typeof group === "object", "Grupo de recuperación inválido.");
   for (const [value, name] of [[group.queryId, "queryId"], [group.workId, "workId"], [group.sourceId, "sourceId"],
-    [group.language, "language"], [group.variant, "variant"]] as const) {
+    [group.language, "language"], [group.variant, "variant"], [group.encoderModelVersion, "encoderModelVersion"]] as const) {
     invariant(typeof value === "string" && value.length > 0 && value.trim() === value, name + " no canónico.");
   }
   invariant(group.split === split, "Partición incorrecta para el grupo de recuperación.");
@@ -180,10 +183,14 @@ export class NarrativeMemoryRetrievalEngine {
     invariant(Number.isSafeInteger(epochs) && epochs >= 1 && epochs <= 1000, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 1, "learningRate fuera de rango.");
     const ids = new Set<string>(), works = new Set<string>(), origins: Record<string, number> = {};
+    let encoderModelVersion: string | undefined;
     for (const group of groups) {
       validateGroup(group, hiddenSize, "train", config.allowSyntheticTestData === true);
       invariant(!ids.has(group.queryId), "queryId de entrenamiento duplicado.");
       ids.add(group.queryId); works.add(group.workId); origins[group.origin] = (origins[group.origin] ?? 0) + 1;
+      invariant(encoderModelVersion === undefined || encoderModelVersion === group.encoderModelVersion,
+        "No se pueden mezclar estados ocultos de checkpoints recurrentes distintos.");
+      encoderModelVersion = group.encoderModelVersion;
     }
     const rng = random(seed);
     const weights = Array.from({ length: hiddenSize }, (_, i) =>
@@ -215,7 +222,7 @@ export class NarrativeMemoryRetrievalEngine {
       "La cabeza de recuperación no redujo la pérdida de entrenamiento; se rechaza el artefacto.");
     return new NarrativeMemoryRetrievalEngine({
       format: "comprension30-memory-retrieval-model", version: NARRATIVE_MEMORY_RETRIEVAL_VERSION,
-      architecture: NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, hiddenSize, temperature: 1,
+      architecture: NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, hiddenSize, encoderModelVersion: encoderModelVersion!, temperature: 1,
       trainingWorkHashes: [...works].map(hash).sort(), weights,
       training: Object.freeze({ queryGroups: groups.length,
         candidateFacts: groups.reduce((sum, group) => sum + group.candidates.length, 0),
@@ -228,7 +235,9 @@ export class NarrativeMemoryRetrievalEngine {
       artifact.version === NARRATIVE_MEMORY_RETRIEVAL_VERSION &&
       artifact.architecture === NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE,
       "Artefacto de recuperación incompatible.");
-    invariant(Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 2 && artifact.hiddenSize <= 256 &&
+    invariant(typeof artifact.encoderModelVersion === "string" && artifact.encoderModelVersion.length > 0 &&
+      artifact.encoderModelVersion.trim() === artifact.encoderModelVersion &&
+      Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 2 && artifact.hiddenSize <= 256 &&
       Number.isFinite(artifact.temperature) && artifact.temperature > 0 && artifact.temperature <= 100,
       "Dimensiones o temperatura del artefacto inválidas.");
     invariant(Array.isArray(artifact.weights) && artifact.weights.length === artifact.hiddenSize &&
@@ -244,6 +253,8 @@ export class NarrativeMemoryRetrievalEngine {
 
   retrieve(group: NarrativeMemoryRetrievalGroup, minimumConfidence = 0): NarrativeMemoryRetrievalResult {
     validateGroup(group, this.#artifact.hiddenSize, group.split, group.origin === "synthetic-test");
+    invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
+      "Los estados de pregunta/hecho no pertenecen al checkpoint recurrente entrenado por esta cabeza.");
     invariant(Number.isFinite(minimumConfidence) && minimumConfidence >= 0 && minimumConfidence <= 1,
       "minimumConfidence fuera de rango.");
     const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));

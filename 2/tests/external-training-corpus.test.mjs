@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   mapExternalLanguage, findCommonVoiceValidatedSentencesTsvFiles, validateCommonVoiceLicenseManifest, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceValidatedSentencesTsv, parseTatoebaCc0Tsv, reconstructTatoebaCc0Snapshot, prepareExternalTrainingRecords,
+  parseCommonVoiceValidatedSentencesTsv, parseTatoebaCc0Tsv, parseTatoebaCc0ExportIndex,
+  reconstructTatoebaCc0Snapshot, prepareExternalTrainingRecords,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
 
@@ -102,6 +103,39 @@ test("Tatoeba snapshot reconstruction compares SQL timestamps against the exact 
   assert.equal(result.text, expected);
   assert.equal(result.includedRows, 2);
   assert.equal(result.excludedRows, 1);
+});
+
+test("Tatoeba export index pins exact CC0 snapshot date, UTC time and byte size", () => {
+  const html = '<html><body><a href="sentences_CC0.csv">sentences_CC0.csv</a> 12-Dec-2026 06:12 41878100</body></html>';
+  const result = parseTatoebaCc0ExportIndex(html, { expectedSnapshotDate: "2026-12-12" });
+  assert.deepEqual(result, {
+    sourceFile: "sentences_CC0.csv",
+    snapshotDate: "2026-12-12",
+    snapshotTimeUtc: "06:12",
+    snapshotTimestamp: "2026-12-12T06:12:00.000Z",
+    sizeBytes: 41878100,
+    indexUrl: "https://downloads.tatoeba.org/exports/"
+  });
+});
+
+test("Tatoeba export index rejects stale dates, missing CC0 files, invalid dates and unsafe sizes", () => {
+  const row = (date, time = "06:12", bytes = "41878100") =>
+    '<a href="sentences_CC0.csv">sentences_CC0.csv</a> ' + date + " " + time + " " + bytes;
+  assert.throws(() => parseTatoebaCc0ExportIndex(row("05-Dec-2026"), {
+    expectedSnapshotDate: "2026-12-12"
+  }), /does not match requested dataset version/u);
+  assert.throws(() => parseTatoebaCc0ExportIndex('<a href="sentences.csv">sentences.csv</a> 12-Dec-2026 06:12 100', {
+    expectedSnapshotDate: "2026-12-12"
+  }), /does not contain the exact sentences_CC0.csv/u);
+  assert.throws(() => parseTatoebaCc0ExportIndex(row("32-Dec-2026"), {
+    expectedSnapshotDate: "2026-12-12"
+  }), /invalid CC0 snapshot date/u);
+  assert.throws(() => parseTatoebaCc0ExportIndex(row("12-Dec-2026", "25:00"), {
+    expectedSnapshotDate: "2026-12-12"
+  }), /invalid CC0 snapshot date/u);
+  assert.throws(() => parseTatoebaCc0ExportIndex(row("12-Dec-2026", "06:12", "0"), {
+    expectedSnapshotDate: "2026-12-12"
+  }), /size is invalid/u);
 });
 
 test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenance", () => {

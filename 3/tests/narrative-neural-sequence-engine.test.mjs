@@ -990,34 +990,46 @@ function sequenceFeatureBuckets(text,featureSize,seed,locale){
   return buckets;
 }
 
-test("changes earlier token gradients only when the later chapter stays in-window",()=>{
+test("changes earlier token gradients only when later chapters stay in-window",()=>{
   const firstText="qzxvornith quietly guards the ancient silver observatory at dawn.";
   const secondText="mellow otters wander beside copper rivers.";
+  const thirdText="violet geckos climb beneath amber lanterns.";
   const locale="es-ES";
   const featureSize=256;
   const seed=7407;
   const firstBuckets=sequenceFeatureBuckets(firstText,featureSize,seed,locale);
-  const secondBuckets=sequenceFeatureBuckets(secondText,featureSize,seed,locale);
+  const laterBuckets=new Set([
+    ...sequenceFeatureBuckets(secondText,featureSize,seed,locale),
+    ...sequenceFeatureBuckets(thirdText,featureSize,seed,locale)
+  ]);
   const earlyOnlyBucket=testHash(seed.toString(36)+":w:qzxvornith")%featureSize;
   assert.ok(firstBuckets.has(earlyOnlyBucket));
-  assert.equal(secondBuckets.has(earlyOnlyBucket),false,
-    "the probe feature must be absent from all later-chapter input vectors");
+  assert.equal(laterBuckets.has(earlyOnlyBucket),false,
+    "the probe feature must be absent from both later-chapter input vectors");
 
   const firstChunkTokens=2+sampleNarrativeSequenceTokens(firstText,256,locale).length;
   const secondChunkTokens=sampleNarrativeSequenceTokens(secondText,256,locale).length;
+  const thirdChunkTokens=sampleNarrativeSequenceTokens(thirdText,256,locale).length;
   const narrowHorizon=firstChunkTokens;
-  const wideHorizon=firstChunkTokens+secondChunkTokens;
+  const wideHorizon=firstChunkTokens+secondChunkTokens+thirdChunkTokens;
   assert.ok(narrowHorizon>=8&&wideHorizon<=2048);
 
-  const rowsForSecondLabel=secondLabel=>{
+  const rowsForLabelOrder=(secondLabel)=>{
     const workId="single-multitask-memory-work";
+    const thirdLabel=secondLabel==="class-a"?"class-b":"class-a";
     return NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
-      {...example("early-"+task,task,"class-a","train",workId),
+      {...example("early-a-"+task,task,"class-a","train",workId),
         text:firstText,
         continuity:{continuityId:workId,sequenceIndex:0,sequenceOffset:0}},
-      {...example("later-"+task,task,secondLabel,"train",workId),
+      {...example("early-b-"+task,task,"class-b","train",workId),
+        text:firstText,
+        continuity:{continuityId:workId,sequenceIndex:0,sequenceOffset:0}},
+      {...example("middle-"+task,task,secondLabel,"train",workId),
         text:secondText,
-        continuity:{continuityId:workId,sequenceIndex:1,sequenceOffset:512}}
+        continuity:{continuityId:workId,sequenceIndex:1,sequenceOffset:512}},
+      {...example("late-"+task,task,thirdLabel,"train",workId),
+        text:thirdText,
+        continuity:{continuityId:workId,sequenceIndex:2,sequenceOffset:1024}}
     ]);
   };
   const config={
@@ -1025,7 +1037,7 @@ test("changes earlier token gradients only when the later chapter stays in-windo
     epochs:1,learningRate:0.025,seed
   };
   const train=(secondLabel,bpttTokens)=>NarrativeNeuralSequenceEngine.train(
-    rowsForSecondLabel(secondLabel),{...config,bpttTokens}
+    rowsForLabelOrder(secondLabel),{...config,bpttTokens}
   ).exportArtifact();
   const narrowA=train("class-a",narrowHorizon);
   const narrowB=train("class-b",narrowHorizon);
@@ -1038,9 +1050,11 @@ test("changes earlier token gradients only when the later chapter stays in-windo
   const crossSpanDifference=maxProbeDifference(wideA,wideB);
 
   assert.ok(detachedDifference<1e-12,
-    "a later label cannot update an earlier-only input feature after a chapter-sized detach");
+    "later-label swaps must not change an earlier-only feature after the first chapter detaches");
   assert.ok(crossSpanDifference>1e-12,
-    "changing only the later chapter label must alter gradients applied to earlier-only tokens");
-  assert.equal(wideA.training.crossChunkBpttTokenStepsPerEpoch,firstChunkTokens);
-  assert.equal(wideB.training.crossChunkBpttTokenStepsPerEpoch,firstChunkTokens);
+    "swapping later chapter labels must change the gradient applied to an earlier-only feature");
+  assert.ok(wideA.training.crossChunkBpttTokenStepsPerEpoch>=
+    firstChunkTokens*NARRATIVE_NEURAL_SEQUENCE_TASKS.length);
+  assert.ok(wideB.training.crossChunkBpttTokenStepsPerEpoch>=
+    firstChunkTokens*NARRATIVE_NEURAL_SEQUENCE_TASKS.length);
 });

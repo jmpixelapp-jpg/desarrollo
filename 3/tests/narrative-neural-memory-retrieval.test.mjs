@@ -25,8 +25,8 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.equal(artifact.candidateRepresentation,"prefix-state");
   assert.equal(artifact.training.queryGroups,33);
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
-  assert.ok(artifact.trainingWorkHashes.includes("3ebb7275cf4f62acba5e2cb60017e9c200c21c2b935a93eba3bd0823bf667333"));
-  assert.ok(artifact.trainingWorkHashes.includes("5ef88b2cee8460acf6d4afe5c04d3b78a2c34531af64b3e3974ebaed5873e814"));
+  assert.ok(artifact.trainingWorkHashes.includes("425635266ff98fb880b3dca0633e3b3856c1dd519a87b023c802fd0e113bfbe2"));
+  assert.ok(artifact.trainingWorkHashes.includes("517d012a3c1ea91168619ccbc0d16b7e577c713deab35220ed94ea3ec79f50b6"));
   assert.ok(artifact.training.finalLoss<artifact.training.initialLoss);
   assert.deepEqual(artifact.calibrationWorkHashes,[]);
   const calibrated=model.withCalibrationWorks(calibrationGroups);
@@ -40,6 +40,8 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   const metrics=calibrated.evaluate(testGroups,"test");
   assert.equal(metrics.queries,16);
   assert.equal(metrics.accuracy,1);
+  assert.equal(metrics.selectiveAccuracy,1);
+  assert.equal(metrics.decisionAccuracy,1);
   assert.equal(metrics.meanReciprocalRank,1);
   assert.equal(metrics.recallAtK["1"],1);
   assert.equal(metrics.coverage,1);
@@ -51,6 +53,7 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.throws(()=>calibrated.withCalibrationWorks(calibrationGroups.map((row,i)=>({...row,workId:"replacement-cal-"+i}))),
     /calibración ya está fijado/u);
   assert.throws(()=>calibrated.evaluate([{...testGroups[0],workId:"cal-work-0"}],"test"),/calibración y test/u);
+  assert.throws(()=>calibrated.evaluate([{...testGroups[0],workId:"train-work-0",language:"fr",variant:"fr-FR"}],"test"),/Fuga de obra entre entrenamiento y evaluación/u);
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,trainingWorkHashes:["12345678"]}),/Hashes de obras/u);
 });
 
@@ -99,6 +102,12 @@ test("abstains when the retrieval confidence threshold exceeds the best candidat
   assert.equal(result.abstained,true);
   assert.equal(result.selectedFactId,null);
   assert.equal(result.ranked.length,4);
+  const calibrated=model.withCalibrationWorks(calibrationGroups);
+  const metrics=calibrated.evaluate([testGroups[0]],"test",1);
+  assert.equal(metrics.accuracy,1);
+  assert.equal(metrics.selectiveAccuracy,0);
+  assert.equal(metrics.decisionAccuracy,0);
+  assert.equal(metrics.coverage,0);
 });
 
 

@@ -43,7 +43,8 @@ permissions:
 
 concurrency:
   group: comprension30-wikisource-neural-training
-  cancel-in-progress: false
+  # New source-eligibility policy commits must stop older jobs that might train with DATA-77.
+  cancel-in-progress: true
 
 jobs:
   acquire-admit-train:
@@ -240,109 +241,27 @@ jobs:
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examplesBeforeCap:report.examplesBeforeCap,examples:report.examples,sampling:report.sampling,tasks:report.tasks,labels:report.labels,contactRedactions:report.privacy.contactRedactions,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
           NODE
 
-      - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
-        id: train_language_model
-        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
-        env:
-          COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
-          COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
-          COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
-        run: node 2/scripts/train-neural-character-language-model.mjs
-
-      - name: Verify generative training and held-out next-character evaluation
-        if: ${{ always() && steps.train_language_model.outcome == 'success' }}
+      - name: Autoregressive training deferred — DATA-77 is not eligible
+        if: ${{ always() }}
         run: |
-          node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
-          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
-          if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
-              report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
-              report.tatoebaTrainingDocuments <= 0 || report.tatoebaLanguageCount <= 0 ||
-              report.trainingSourceCoverage?.total?.documents !== report.trainingDocuments ||
-              report.trainingSourceCoverage?.bySource?.['tatoeba-cc0']?.documents !== report.tatoebaTrainingDocuments ||
-              report.trainingSourceCoverage?.bySource?.['AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS']?.documents !== report.projectOriginalTrainingDocuments ||
-              report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
-              report.tatoebaDatasetVersion !== "2026-12-08" || report.tatoebaLicense !== "CC0-1.0" ||
-              report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
-              report.evaluationDocuments <= 0 || report.trainingLanguages !== 30 ||
-              report.trainingVariants !== 97 || Object.keys(report.trainingSamplesByLocale || {}).length !== 97 ||
-              Object.keys(report.evaluationByLanguage || {}).length !== 30 ||
-              Object.keys(report.evaluationByVariant || {}).length !== 97 || report.evaluationLocalePairs !== 97 ||
-              [...Object.values(report.evaluationByLanguage), ...Object.values(report.evaluationByVariant)].some(metric =>
-                metric.samples <= 0 || !Number.isFinite(metric.perplexity) || !Number.isFinite(metric.nextCharacterAccuracy)) ||
-              report.evaluation.samples <= 0 || !Number.isFinite(report.evaluation.perplexity) || report.evaluation.perplexity < 1 ||
-              report.rawTextPublished !== false || report.humanGold !== false || report.productionEligible !== false) {
-            throw new Error("Autoregressive neural model failed provenance, coverage or held-out evaluation checks");
-          }
-          console.log(JSON.stringify({modelVersion:report.modelVersion,architecture:report.architecture,
-            projectOriginalTrainingDocuments:report.projectOriginalTrainingDocuments,
-            externalTrainingExamples:report.externalTrainingExamples,
-            externalUniqueTextDocuments:report.externalUniqueTextDocuments,
-            tatoebaTrainingDocuments:report.tatoebaTrainingDocuments,tatoebaLanguageCount:report.tatoebaLanguageCount,
-            tatoebaDatasetVersion:report.tatoebaDatasetVersion,tatoebaSourceSha256:report.tatoebaSourceSha256,
-            trainingSamples:report.trainingSamples,trainingLanguages:report.trainingLanguages,
-            trainingVariants:report.trainingVariants,trainingLocales:Object.keys(report.trainingSamplesByLocale).length,
-            evaluation:report.evaluation,macroEvaluationByLanguage:report.macroEvaluationByLanguage,
-            macroEvaluationByVariant:report.macroEvaluationByVariant,generationChecks:report.generationChecks}));
-          NODE
+          {
+            echo "## Autoregressive neural language-model training deferred"
+            echo
+            echo "DATA-77 is AI-assisted QA material and is not admitted for training, calibration, evaluation or gold."
+            echo "The legacy character-LM trainer consumes DATA-77 as a base source; this workflow will not invoke it."
+            echo "A future run requires a separately admitted package with independent train/calibration/test works and no DATA-77 fallback."
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publish privacy-safe generative model report
-        if: ${{ always() && steps.train_language_model.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: comprension30-neural-character-language-model-report
-          path: ${{ runner.temp }}/comprension30-private-artifacts/comprension30-neural-char-lm-report.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text
-        id: train
-        if: ${{ always() && steps.external_package.outcome == 'success' }}
-        env:
-          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
-        run: node 3/scripts/train-narrative-neural-multitask.mjs
-
-      - name: Verify combined external source rights, train-only split and weak-label metrics
-        if: ${{ always() && steps.train.outcome == 'success' }}
+      - name: RNN training deferred — train-only package has no independent calibration/test
+        if: ${{ always() }}
         run: |
-          node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
-          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
-          const sumCounts = counts => Object.values(counts ?? {}).reduce((sum,count) => sum + count, 0);
-          if (!Number.isSafeInteger(report.trainingExamplesOriginal) ||
-              !Number.isSafeInteger(report.weakEvidenceWindowsAdded) ||
-              !Number.isSafeInteger(report.trainingExamples) ||
-              report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
-              report.modelConsumedTrainingExamples !== report.trainingExamples ||
-              report.augmentedLabelExampleCount !== report.trainingExamples ||
-              sumCounts(report.augmentedTrainingExamplesByTaskAndLabel) !== report.trainingExamples ||
-              sumCounts(report.taskLabelCounts) !== report.trainingExamples) {
-            throw new Error("Training examples, added weak-evidence windows, label totals and RNN-consumed examples do not reconcile");
-          }
-          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
-          if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
-          if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
-          const sources = report.externalSourceManifests ?? [];
-          if (sources.length !== report.externalWorkCount || sources.some(source => source.sourceId !== "wikimedia-wikisource")) throw new Error("Only per-work Wikisource manifests admitted by the PD/CC0 and explicit assistant-AI evidence gate may enter this run");
-          if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97) throw new Error("Training coverage accounting changed unexpectedly");
-          for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
-            const positive = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-present"];
-            if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
-            console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted);
-          }
-          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
-          NODE
-
-      - name: Publish privacy-safe aggregate training report only
-        if: ${{ always() && steps.train.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: comprension30-external-narrative-training-report
-          path: ${{ runner.temp }}/comprension30-private-artifacts/comprension30-neural-training-report.json
-          if-no-files-found: error
-          retention-days: 14
+          {
+            echo "## COMPRENSIÓN-30 RNN training deferred"
+            echo
+            echo "The Wikisource sequence package is train-only. It does not contain independent calibration/test works."
+            echo "DATA-77 cannot be used to fill those partitions. The legacy RNN trainer is guarded before DATA-77 access."
+            echo "No RNN checkpoint or held-out metrics are produced by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Delete private source text, derived package, manifest, and checkpoint
         if: ${{ always() }}

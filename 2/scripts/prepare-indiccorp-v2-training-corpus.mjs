@@ -252,10 +252,11 @@ export async function prepareIndicCorpV2TrainingCorpus({
   maxDocumentsPerLanguage = 1024
 } = {}) {
   // Avoid the mutable GitHub REST metadata API: it is rate-limited and
-  // returned HTTP 403 during a real Actions training run. Every immutable
-  // component is pinned here and re-verified against downloaded bytes:
-  // commit SHA + tree SHA + path + exact Git blob SHA-1 + exact byte size
-  // + independent SHA-256. Any mismatch fails closed; no API token is needed.
+  // returned HTTP 403 during a real Actions training run. The commit SHA,
+  // tree SHA and paths are pinned as source provenance; the raw URL is bound
+  // to the immutable commit, and downloaded bytes are checked against the
+  // exact Git blob SHA-1, byte size and independent SHA-256. Any mismatch
+  // fails closed; no API token is needed.
   invariant(/^[a-f0-9]{40}$/u.test(INDICCORP_V2_COMMIT) &&
     /^[a-f0-9]{40}$/u.test(INDICCORP_V2_TREE_SHA),
   "immutable source commit/tree manifest is malformed.");
@@ -298,7 +299,7 @@ export async function prepareIndicCorpV2TrainingCorpus({
       upstreamDatasetId: "ai4bharat/IndicCorpV2",
       datasetVersion: INDICCORP_V2_COMMIT,
       sourceTreeSha: INDICCORP_V2_TREE_SHA,
-      integrityVerification: "immutable-commit-tree-path-blob-sha1-size-and-sha256",
+      integrityVerification: "immutable-commit-path-blob-sha1-size-sha256;tree-sha-pinned-provenance",
       repository: INDICCORP_V2_REPOSITORY,
       license: INDICCORP_V2_LICENSE,
       targetLanguages: languages,

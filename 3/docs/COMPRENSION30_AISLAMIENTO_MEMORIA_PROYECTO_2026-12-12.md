@@ -147,10 +147,30 @@ Ningún recurso anterior se incorporó, descargó, almacenó, procesó, utilizó
 - exige offsets de origen explícitos para cada ejemplo de corpus externo;
 - incluye el camino directo del estado persistente en la derivada recurrente.
 
-**Dinámica de persistencia:** `h_t = 0.9 h_(t-1) + 0.1 tanh(W_x x_t + W_h h_(t-1) + b)`. La tasa 0,9 es fija y se registra en el informe (`stateCarryRate`), no es una compuerta aprendida. La misma recurrencia se utiliza en entrenamiento y en `advanceMemory`/inferencia. Es una hipótesis de retención, no una demostración de recuerdo semántico; puede conservar también información irrelevante y reducir la sensibilidad a hechos nuevos.
+**Primera hipótesis de persistencia (v0.7.0):** se probó una tasa fija 0,9 por token. La prueba pasó continuidad de dos capítulos cortos, pero la retención se degrada como (0.9^n); para 1.000 tokens el factor es aproximadamente (1.75\times10^{-46}). Por ello, esa tasa fija no es adecuada para textos largos. No se consideró capacidad de memoria demostrada.
 
 **Métricas de protocolo añadidas:** `statefulContinuitySequences`, `statefulContinuityChunks`, `statefulTokensPerEpoch`, `truncatedBpttSegmentsPerEpoch`, `stateCarryRate`. `sampledExamples` pasa a cero y `averageTokenCoverage` informa 1.0 porque el forward recorre todos los tokens de los spans incluidos; esto no significa que todos reciban gradiente completo: solo el último bloque de cada span supervisado participa en BPTT.
 
 **Compatibilidad:** la versión/arquitectura cambió a 0.7.0/v4. Checkpoints 0.5/0.6 anteriores se rechazan; no deben cargarse ni evaluarse como si fueran esta arquitectura.
 
 **Validación pendiente:** el primer CI detectó dos regresiones (estado oculto del test de continuidad no distinguía capítulo reanudado frente a estado independiente; fixture de texto con espacio final). Se corrigió la dinámica con persistencia explícita y se normalizó el fixture. Debe consultarse el CI del HEAD actual antes de declarar la arquitectura aprobada. Aun con CI verde, no se declara mejora de comprensión hasta ejecutar un experimento comparativo controlado sobre datos reales admisibles.
+
+
+## Compuerta recurrente aprendible por dimensión (arquitectura 0.8.0 / v5)
+**Problema cuantificado:** una tasa fija 0,9 aplicada por token conserva solo (0.9^n) del estado previo a través de n tokens: después de 100 tokens el factor es ≈0,0000266; después de 1.000 tokens es ≈1,75×10⁻⁴⁶. Una prueba de continuidad de dos capítulos cortos no bastaba para justificarla para narraciones largas.
+
+**Cambio:** el estado ahora utiliza una compuerta logística aprendible distinta por dimensión oculta:
+[
+g_h=\sigma(a_h),\qquad
+h_{t,h}=g_hh_{t-1,h}+(1-g_h)\tanh(W_xx_t+W_hh_{t-1}+b)_h
+]
+Los sesgos (a_h) se inicializan con logit(0,9), pero se actualizan mediante gradiente junto con el resto de parámetros. BPTT incluye tanto el gradiente de la rama candidata como la derivada de la compuerta:
+[
+\frac{\partial h_{t,h}}{\partial a_h}
+=(h_{t-1,h}-\tilde h_{t,h})g_h(1-g_h)
+]
+La misma compuerta entrenada se aplica en entrenamiento, `advanceMemory`, `predict` y `predictFromMemoryState`. El artefacto guarda `recurrentCarryBias`, el constructor verifica su dimensión/rango y la identidad de memoria incluye el vector; los checkpoints v0.5/v0.6/v0.7 son incompatibles.
+
+**Informe:** sustituye la tasa fija por `stateCarryRateInitialization`, `stateCarryRateMean`, `stateCarryRateMin` y `stateCarryRateMax`, calculadas a partir de las compuertas realmente aprendidas.
+
+**Hipótesis, no conclusión:** algunas dimensiones podrían retener información útil por más tiempo, mientras otras se actualizan más rápidamente. Las compuertas por dimensión no son todavía una memoria semántica selectiva, y una compuerta alta puede arrastrar ruido. Se requieren pruebas de retención/olvido ante capítulos largos, interferencia entre hechos y recuperación de hechos relevantes. No se declara mejora neuronal hasta una comparación controlada con datos admisibles.

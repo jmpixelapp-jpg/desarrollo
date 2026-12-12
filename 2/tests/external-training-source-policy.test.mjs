@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   AREA2_EXTERNAL_DATA_POLICY_ID,
   assertArea2ExternalDatasetAllowed,
+  assertArea2TatoebaFreshTrainingReceipt,
   assertArea2CommonVoiceLocaleAttestation,
   assertArea2CommonVoicePreparedRecords
 } from "../scripts/external-training-source-policy.mjs";
@@ -23,7 +24,7 @@ test("DATA-30 admits Wikisource only through per-work and jurisdiction review", 
 
 test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 train-only neural use", () => {
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
-  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /requires a newly retrieved official CC0 snapshot/u);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /valid ISO retrieval date on or after 2026-12-08/u);
   const training = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
     datasetVersion: "2026-12-12"
   });
@@ -31,6 +32,56 @@ test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 t
   assert.equal(training.license, "CC0-1.0");
   assert.equal(training.operation, "training");
   assert.equal(training.pinnedSnapshot, null);
+  assert.equal(assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+    datasetVersion: "2027-01-01"
+  }).release, "2027-01-01");
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+    datasetVersion: "2026-02-30"
+  }), /valid ISO retrieval date/u);
+});
+
+test("Tatoeba fresh training receipt binds retrieval date, official hosts and exact raw export bytes", () => {
+  const raw = Buffer.from("123\ten\tThis is a public CC0 sentence.\t2026-12-05\n", "utf8");
+  const digest = createHash("sha256").update(raw).digest("hex");
+  const receipt = {
+    datasetId: "tatoeba-cc0",
+    datasetVersion: "2026-12-12",
+    retrievedAt: "2026-12-12T16:00:00.000Z",
+    datasetUrl: "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+    downloadUrl: "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+    finalDownloadHost: "downloads.tatoeba.org",
+    acceptedDocuments: 1,
+    languageCount: 1,
+    licenses: { "cc0-1.0": 1 },
+    sourceBytes: raw.byteLength,
+    downloadedSourceBytes: raw.byteLength,
+    sourceSha256: digest,
+    rawExportPath: "/tmp/private/sentences_CC0.tsv",
+    trainingOnly: true,
+    sourceTextIncludedInReport: false,
+    audioIncluded: false,
+    speakerIdentifiersIncluded: false,
+    demographicMetadataIncluded: false,
+    snapshotReconstruction: {
+      status: "not-required-for-current-official-export",
+      downloadedSourceBytes: raw.byteLength,
+      reconstructedBytes: raw.byteLength,
+      reconstructedSha256: digest,
+      includedRows: null,
+      excludedRows: 0
+    }
+  };
+  assert.equal(assertArea2TatoebaFreshTrainingReceipt(receipt, raw), true);
+  assert.throws(() => assertArea2TatoebaFreshTrainingReceipt({
+    ...receipt, retrievedAt: "2026-12-11T23:59:59.000Z"
+  }, raw), /does not attest a fresh official CC0 export/u);
+  assert.throws(() => assertArea2TatoebaFreshTrainingReceipt({
+    ...receipt, downloadUrl: "https://example.org/sentences_CC0.csv"
+  }, raw), /does not attest a fresh official CC0 export/u);
+  assert.throws(() => assertArea2TatoebaFreshTrainingReceipt({
+    ...receipt, snapshotReconstruction: { ...receipt.snapshotReconstruction, status: "reconstructed-pinned-snapshot" }
+  }, raw), /does not attest a fresh official CC0 export/u);
+  assert.throws(() => assertArea2TatoebaFreshTrainingReceipt(receipt, Buffer.from("tampered")), /does not attest a fresh official CC0 export/u);
 });
 
 test("Tatoeba restores the old weekly snapshot only with exact source-date, byte and SHA-256 pins", () => {

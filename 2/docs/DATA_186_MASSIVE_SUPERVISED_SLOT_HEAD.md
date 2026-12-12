@@ -2,7 +2,7 @@
 
 **Fecha:** 12 de diciembre de 2026  
 **Área:** DATA-30 / entrenamiento neuronal auxiliar  
-**Estado del cambio:** entrenador y pruebas incorporados en rama de trabajo; la ejecución de adquisición/entrenamiento real de este cambio queda pendiente de un runner con el staging privado disponible.
+**Estado del cambio:** entrenador, muestreo equilibrado, orquestador de adquisición-entrenamiento y pruebas incorporados en la rama de trabajo; la ejecución real sobre MASSIVE queda pendiente de ejecutar el comando de extremo a extremo.
 
 ## Mejora funcional
 
@@ -24,7 +24,9 @@ Antes de entrenar, el programa:
 - reconstruye cada \`annotatedUtterance\` y exige que coincida exactamente con \`utterance\`;
 - comprueba idioma base, locale, tag explícito, slot_method y partición de cada registro;
 - concilia documentos por partición y por locale con el recibo de adquisición antes de cargar los tokens; exige los 29 locales exactos en train, validation y test, y rechaza una evaluación final que no mida los 29 locales/28 idiomas base;
-- exige que el JSONL preparado y los artefactos permanezcan dentro del staging privado.
+- exige que el JSONL preparado y los artefactos permanezcan dentro del staging privado;
+- limita el presupuesto a 16.000 tokens por locale por defecto, conserva prioridad para entidades y estratifica las clases BIO positivas;
+- informa los tokens disponibles y los realmente seleccionados por locale; validation y test se evalúan completos, sin submuestreo.
 
 Se preservan las particiones originales MASSIVE: \`train\` para actualizar pesos; \`validation\` para seleccionar el checkpoint y calibrar el umbral de detección; \`test\` reservado para una sola evaluación final, sin optimización. Las obras, registros o líneas de texto no se publican ni se copian al repositorio.
 
@@ -32,7 +34,8 @@ Se preservan las particiones originales MASSIVE: \`train\` para actualizar pesos
 
 El informe agregado privado incluye:
 
-- documentos, tokens, tokens positivos y entidades de train/validation/test;
+- documentos, tokens, tokens positivos y entidades disponibles de train/validation/test;
+- tokens realmente seleccionados para el optimizador, positivos/O y distribución de muestreo por locale;
 - épocas completadas, mejor época y selección del umbral solo con validation;
 - exactitud por token, entropía cruzada y F1 exacto por span de entidad;
 - F1 macro por tipo de slot;
@@ -44,19 +47,21 @@ Los artefactos del modelo contienen pesos, etiquetas, locale tags, atribución y
 
 ## Ejecución
 
-Primero, adquirir MASSIVE 1.1 mediante el comando público ya registrado (no requiere API key ni secreto):
+Ejecutar la adquisición pública y el entrenamiento en una sola operación, sin API key ni secreto:
 
-\`\`\`bash
-npm --prefix 2 run acquire:massive-1.1
-\`\`\`
+```bash
+npm --prefix 2 run train:massive-slot-neural-head:from-source
+```
 
-Después, entrenar la cabeza BIO en el mismo staging privado:
+El orquestador `scripts/run-massive-slot-neural-training.mjs` descarga y comprueba el release oficial 1.1, crea el staging privado, prepara el JSONL y su recibo, y pasa esos mismos bytes al entrenador. Si falla una comprobación de licencia, hash, partición, cobertura o privacidad, detiene el proceso. Cada ejecución usa un subdirectorio privado; los pesos, informes y textos de staging no se suben al repositorio.
 
-\`\`\`bash
-npm --prefix 2 run train:massive-slot-neural-head
-\`\`\`
+Parámetros opcionales:
 
-El segundo comando exige que existan el JSONL preparado y su recibo en \`2/.private-training-corpus/massive-1.1/\`. No crea un corpus sintético para sustituir datos ausentes.
+- `AREA2_MASSIVE_SLOT_EPOCHS`: 1–3; por defecto 2.
+- `AREA2_MASSIVE_SLOT_TOKENS_PER_LOCALE`: 100–100000; por defecto 16000.
+- `AREA2_MASSIVE_SLOT_LEARNING_RATE`: tasa positiva hasta 0,15; por defecto 0,035.
+- `AREA2_MASSIVE_RUN_ID`: identificador privado de ejecución.
+- `AREA2_MASSIVE_PRIVATE_ROOT`: ruta privada alternativa para staging y artefactos.
 
 ## Alcance y límites
 

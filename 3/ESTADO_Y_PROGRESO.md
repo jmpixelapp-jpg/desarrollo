@@ -879,3 +879,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La primera ejecución CI expuso dos expectativas obsoletas: el límite de 262.144 caracteres y el muestreo de tokens. Se cambiaron para afirmar límite unificado de 1.048.576 unidades UTF-16, muestreo 0, cobertura 1 y horizonte de gradiente explícito.
 - Decisión: conservar el candidato únicamente como cambio funcional experimental con CI de software aprobada; no promoverlo ni afirmar mejora neuronal hasta comparar v0.5.x y v0.6.0 con obras/particiones legalmente admisibles e independientes, idénticas condiciones y métricas por tarea, idioma y variante.
 
+
+## 2026-12-12 — protección de memoria persistente por continuidad de obra
+
+- Riesgo: el RNN podía aceptar un estado recurrente válido para el mismo checkpoint/idioma/variante aunque perteneciera a otra novela.
+- Se incorporó `continuityId` y `memoryStateVersion: 2` a `NarrativeNeuralSequenceMemoryState`. Cada continuación necesita el identificador estable original; un ID distinto/ausente o un esquema antiguo se rechaza.
+- El adaptador de documentos asigna `documentId` por defecto en llamadas individuales y requiere `continuityId` explícito al continuar desde `previousState`.
+- Pruebas cubren continuidad de la misma obra, aislamiento de otra obra y rechazo de estados previos sin el campo de versión.
+- Esta salvaguarda evita mezcla accidental de contexto; no prueba recuperación de hechos ni mejora de comprensión. CI del nuevo HEAD pendiente.
+

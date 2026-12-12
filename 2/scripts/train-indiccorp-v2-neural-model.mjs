@@ -77,9 +77,9 @@ try {
     const familyCandidate = [
       ...(report.candidateModels ?? []),
       ...(report.externalFeedCandidateModels ?? [])
-    ].find(item => item.candidateId === "family-balanced-external-feed-v0.9");
+    ].find(item => item.candidateId === "family-balanced-external-feed-v1.0");
     const familyHeldOut = (report.heldOutCandidateResults ?? []).find(
-      item => item.candidateId === "family-balanced-external-feed-v0.9"
+      item => item.candidateId === "family-balanced-external-feed-v1.0"
     );
     if (report.indicLicense !== "cc0-1.0" ||
         report.indicTrainingDocuments < 512 ||

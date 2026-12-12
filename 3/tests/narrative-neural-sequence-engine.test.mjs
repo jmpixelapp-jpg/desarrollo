@@ -646,7 +646,9 @@ test("trains complete work streams with recurrent state carried across chapter s
   assert.equal(report.statefulContinuitySequences,2);
   assert.equal(report.statefulContinuityChunks,16);
   assert.ok(report.statefulTokensPerEpoch>16*8);
-  assert.ok(report.truncatedBpttSegmentsPerEpoch>report.statefulContinuityChunks);
+  assert.ok(report.truncatedBpttSegmentsPerEpoch>=report.statefulContinuitySequences);
+  assert.equal(report.bpttTokens,16);
+  assert.ok(report.bpttWindowTokenStepsPerEpoch>report.statefulContinuityChunks);
   assert.equal(report.sampledExamples,0);
   assert.equal(report.averageTokenCoverage,1);
 });

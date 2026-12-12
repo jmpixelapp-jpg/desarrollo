@@ -386,9 +386,27 @@ export function parseTatoebaCc0ExportIndex(html, { expectedSnapshotDate } = {}) 
       !/^\d{4}-\d{2}-\d{2}$/u.test(expectedSnapshotDate)) {
     throw new TypeError("Tatoeba expected snapshot date must be YYYY-MM-DD.");
   }
-  const match = html.match(/href=["']sentences_CC0\.csv["'][^>]*>\s*sentences_CC0\.csv\s*<\/a>\s*(\d{2}-[A-Za-z]{3}-\d{4})\s+(\d{2}:\d{2})\s+(\d+)/iu);
-  if (!match) {
+  const anchorPattern = /<a\b[^>]*href\s*=\s*["']sentences_CC0\.csv["'][^>]*>\s*sentences_CC0\.csv\s*<\/a>/iu;
+  const anchor = anchorPattern.exec(html);
+  if (!anchor) {
     throw new Error("Official Tatoeba index does not contain the exact sentences_CC0.csv entry.");
+  }
+  const rowStart = html.lastIndexOf("<tr", anchor.index);
+  const rowEnd = html.indexOf("</tr>", anchor.index);
+  const rowHtml = rowStart >= 0 && rowEnd >= 0
+    ? html.slice(rowStart, rowEnd)
+    : html.slice(anchor.index, Math.min(html.length, anchor.index + 1200));
+  const rowText = rowHtml
+    .replace(/<[^>]*>/gu, " ")
+    .replace(/&nbsp;|&#160;/giu, " ")
+    .replace(/&amp;/giu, "&")
+    .replace(/\s+/gu, " ");
+  const anchorTextIndex = rowText.indexOf("sentences_CC0.csv");
+  const suffix = anchorTextIndex >= 0
+    ? rowText.slice(anchorTextIndex + "sentences_CC0.csv".length) : "";
+  const match = suffix.match(/^\s*(\d{2}-[A-Za-z]{3}-\d{4})\s+(\d{2}:\d{2})\s+([\d,]+)/u);
+  if (!match) {
+    throw new Error("Official Tatoeba CC0 index row has no parseable date, UTC time and byte size.");
   }
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -409,7 +427,7 @@ export function parseTatoebaCc0ExportIndex(html, { expectedSnapshotDate } = {}) 
     throw new Error("Tatoeba export index snapshot date " + snapshotDate +
       " does not match requested dataset version " + expectedSnapshotDate + ".");
   }
-  const sizeBytes = Number(match[3]);
+  const sizeBytes = Number(match[3].replaceAll(",", ""));
   if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > MAX_INPUT_BYTES) {
     throw new RangeError("Official Tatoeba CC0 snapshot size is invalid or exceeds 512 MiB.");
   }

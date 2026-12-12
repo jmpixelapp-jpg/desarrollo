@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   partitionNarrativeNeuralExternalExamplesByWork,
   NARRATIVE_NEURAL_EXTERNAL_WORK_SPLIT_VERSION
@@ -63,4 +65,10 @@ test("rejects external packages with too few independent works or invalid work i
     {...examplesForWorks(10)[0],provenance:{...examplesForWorks(10)[0].provenance,workId:" "}}
   ]),/workId canónico/u);
   assert.throws(()=>partitionNarrativeNeuralExternalExamplesByWork([]),/paquete externo/u);
+});
+
+test("external-only trainer entrypoint parses without executing or loading corpora",()=>{
+  const script=fileURLToPath(new URL("../scripts/train-narrative-neural-multitask.mjs",import.meta.url));
+  const result=spawnSync(process.execPath,["--check",script],{encoding:"utf8"});
+  assert.equal(result.status,0,result.stderr||result.stdout);
 });

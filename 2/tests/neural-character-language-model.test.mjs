@@ -390,6 +390,58 @@ test("v6 preserves per-language caps without truncating every language to the mi
   assert.equal(model.training.sourceFamilyBalancing, true);
 });
 
+test("v7 weights licensed external samples to 20 percent across regional variants", () => {
+  const documents = [];
+  const variants = {
+    en: ["en", "en-GB", "en-US"],
+    es: ["es", "es-ES"]
+  };
+  for (const [language, tags] of Object.entries(variants)) {
+    for (const variant of tags) {
+      const sourceIds = variant === language
+        ? ["AREA2-DATA30-TEST-PROJECT-SOURCE", "tatoeba-cc0"]
+        : ["AREA2-DATA30-TEST-PROJECT-SOURCE"];
+      for (const sourceId of sourceIds) {
+        for (let index = 0; index < 8; index += 1) {
+          documents.push({
+            text: (language + " " + variant + " " + sourceId +
+              " independently authored training sentence for weighted sampling. ").repeat(8) + index,
+            language, variant, split: "train", sourceId, sampleLimit: 64
+          });
+        }
+      }
+    }
+  }
+  const options = {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, epochs: 1,
+    seed: 30121215, maxSamples: 100, perDocumentLimit: 64,
+    perLocaleSampleLimit: 32, perLanguageSampleLimit: 50,
+    contextLength: 4,
+    samplingStrategy: "round-robin-by-base-language-weighted-source-family-across-variants-v7",
+    licensedExternalSampleShare: 0.2
+  };
+  const model = trainNeuralCharacterLanguageModel(documents, options);
+
+  assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
+  assert.equal(model.training.samples, 100);
+  assert.deepEqual(model.training.samplesBySourceFamily, {
+    "licensed-external": 10, "project-original": 90
+  });
+  assert.equal(model.training.samplesBySource.tatoeba-cc0, 10);
+  assert.deepEqual(
+    model.training.samplingDiagnostics.sourceFamilySampleQuotasByLanguage,
+    {
+      en: { "project-original": 40, "licensed-external": 10 },
+      es: { "project-original": 50, "licensed-external": 0 }
+    }
+  );
+  assert.equal(model.training.samplingStrategy,
+    "round-robin-by-base-language-weighted-source-family-across-variants-v7");
+  assert.throws(() => trainNeuralCharacterLanguageModel(documents, {
+    ...options, licensedExternalSampleShare: 0
+  }), /licensedExternalSampleShare debe estar entre 0 y 0.5/u);
+});
+
 test("includes EOS targets when sampling short documents", () => {
   const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "AREA2-TEST-FIXTURE" }];
   const vocabulary = buildNeuralCharacterVocabulary(documents, 64);

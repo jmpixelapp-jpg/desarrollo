@@ -26,6 +26,7 @@
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-186 — entrenamiento neuronal de extracción de entidades BIO con MASSIVE 1.1](docs/DATA_186_MASSIVE_SUPERVISED_SLOT_HEAD.md)
+- [DATA-187 — evidencia de entrenamiento autoregresivo DATA-77 (12-12-2026)](docs/DATA_187_DATA77_AUTOREGRESSIVE_SMOKE_TRAINING_20261212.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -276,6 +277,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 
 DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
 
+
+## Incremento DATA-187 — medición de entrenamiento autoregresivo DATA-77 (2026-12-12)
+
+El smoke training [run #797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48955857010) terminó correctamente: consumió 94.175 muestras derivadas de 1.522 documentos originales de 30 idiomas/97 tags, con 191 documentos de calibración. El candidato de 96.000 muestras obtuvo entropía macro de calibración 3,4611 frente a 3,6970 del presupuesto de 48.000 (−6,38 %); su exactitud de siguiente carácter pasó de 17,20 % a 18,07 %. En 5.000 objetivos retenidos del candidato seleccionado: entropía 3,5772, perplejidad 35,77 y 3,1025 bits/byte; hubo 30 comprobaciones de generación. **No participó ningún corpus externo** (`externalTrainingExamples=0`, `trainOnlyExternalSources=[]`); es una línea de base de entrenamiento con datos propios y no una comparación de test pre/post. El modelo sigue experimental, sin gold humano ni elegibilidad de producción. Detalle: [DATA-187](docs/DATA_187_DATA77_AUTOREGRESSIVE_SMOKE_TRAINING_20261212.md).
 
 ## Incremento DATA-186 — cabeza neuronal BIO para slots MASSIVE (2026-12-12)
 

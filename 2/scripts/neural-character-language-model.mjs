@@ -77,13 +77,24 @@ function buildVocabulary(documents, maximum) {
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
+const LICENSED_EXTERNAL_TRAINING_SOURCE_IDS = new Set([
+  "ai4bharat-indiccorp-v2-5k",
+  "mozilla-common-voice",
+  "multilingual-open-text-mot",
+  "tatoeba-cc0",
+  "wikimedia-wikisource"
+]);
+
 export function getNeuralCharacterSourceFamily(sourceId) {
   assert(typeof sourceId === "string" && sourceId.length > 0,
     "sourceId requerido para clasificar la familia de datos.");
-  // AREA2-* records are project-original material admitted by its own intake.
-  // Other records have already passed source-specific rights/provenance gates.
-  // Family balancing changes quotas only; individual source IDs stay distinct.
-  return sourceId.startsWith("AREA2-") ? "project-original" : "licensed-external";
+  if (sourceId.startsWith("AREA2-")) return "project-original";
+  assert(LICENSED_EXTERNAL_TRAINING_SOURCE_IDS.has(sourceId),
+    "sourceId externo sin admisión explícita para entrenamiento: " + sourceId);
+  // This allowlist mirrors full-text training permissions in the Area 2
+  // source policy. Dataset registration alone is not enough: the intake path
+  // must still pass its release, license, provenance and train-only gates.
+  return "licensed-external";
 }
 
 function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit, options = {}) {

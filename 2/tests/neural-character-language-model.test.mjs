@@ -236,14 +236,18 @@ test("balances training samples across source provenance within each exact local
   assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
 });
 
-test("source-family labels preserve project originals and licensed external corpus IDs", () => {
+test("source-family labels require explicit approved external training provenance", () => {
   assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"), "project-original");
   assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30"), "project-original");
-  for (const sourceId of ["ai4bharat-indiccorp-v2-5k", "tatoeba-cc0",
-    "wikimedia-wikisource", "multilingual-open-text-mot"]) {
+  for (const sourceId of ["ai4bharat-indiccorp-v2-5k", "mozilla-common-voice",
+    "tatoeba-cc0", "wikimedia-wikisource", "multilingual-open-text-mot"]) {
     assert.equal(getNeuralCharacterSourceFamily(sourceId), "licensed-external");
   }
   assert.throws(() => getNeuralCharacterSourceFamily(""), /sourceId requerido/u);
+  assert.throws(() => getNeuralCharacterSourceFamily("unregistered-external-snapshot"),
+    /sin admisión explícita/u);
+  assert.throws(() => getNeuralCharacterSourceFamily("amazon-massive"),
+    /sin admisión explícita/u);
 });
 
 test("family-balanced sampling prevents project shards from crowding out licensed external feeds", () => {

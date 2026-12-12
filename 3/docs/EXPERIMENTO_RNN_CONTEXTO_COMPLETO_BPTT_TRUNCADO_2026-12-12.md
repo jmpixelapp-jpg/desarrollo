@@ -27,12 +27,14 @@ Los marcadores de idioma y variante se inyectan una sola vez, al iniciar una con
 - El límite de documento y de contexto acumulado en entrenamiento, calibración, evaluación e inferencia es 1.048.576 unidades UTF-16. El presupuesto de operaciones limita el coste real y rechaza secuencias que lo exceden.
 - El informe del checkpoint registra tokens totales, ejemplos afectados por BPTT truncado, horizonte de gradiente y estimación de operaciones. `sampledExamples` debe ser cero y la cobertura de tokens uno.
 - La inferencia entre capítulos añade los marcadores lingüísticos solo al inicio del estado recurrente; los estados con checkpoints anteriores se invalidan por el cambio de versión.
+- Cada estado persistente incorpora `memoryStateVersion: 2` y un `continuityId` estable de obra/sesión. Reanudar memoria exige pasar el mismo identificador; los estados antiguos sin ese contrato, IDs distintos o ausentes al continuar se rechazan. El adaptador documental usa `documentId` por defecto en análisis de documento único y requiere `continuityId` explícito cuando recibe un estado anterior.
 
 ## Pruebas incorporadas
 
 1. Construye secuencias de varias partes para las ocho tareas y comprueba que los tokens de capítulos anteriores se contabilizan completos, que no hay muestreo y que solo se trunca el horizonte de gradiente.
 2. Comprueba que continuar una narración capítulo a capítulo produce exactamente el mismo estado oculto que procesar el mismo texto concatenado en una sola llamada; las diferencias de contador de capítulos se conservan.
 3. Verifica que el checkpoint resultante puede serializarse y recargarse con el nuevo contrato.
+4. Rechaza reanudar un estado con otro `continuityId`, omitirlo al continuar o cargar estados persistentes sin versión de esquema; conserva el aislamiento de sesiones con el mismo checkpoint e idioma.
 
 Estas pruebas usan fixtures sintéticos propios únicamente como pruebas deterministas de código. No se añaden al corpus, no se usan para calibración/test de comprensión y no cuentan como gold.
 
@@ -43,6 +45,7 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 - El procesamiento completo puede agotar el presupuesto con obras largas o muchos ejemplos repetidos; el entrenador debe fallar de forma explícita, no muestrear silenciosamente para pasar el gate.
 - Esta corrección no convierte las ocho cabezas binarias `signal-present/signal-absent` en extracción de hechos, identidad de personajes o causalidad dirigida.
 - La equivalencia de flujo es una propiedad técnica; no demuestra recuperación factual, comprensión humana, calibración ni generalización multilingüe.
+- El `continuityId` evita mezcla accidental de estados entre obras, pero la identidad estable debe proporcionarla la capa llamante; el motor no deduce por sí solo que dos documentos pertenecen a la misma obra.
 
 ## Salvaguarda de datos heredados
 

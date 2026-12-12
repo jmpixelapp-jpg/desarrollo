@@ -970,6 +970,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (model) await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
+      retrievedAt: new Date().toISOString(),
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
       sourceBytes: Buffer.byteLength(text, "utf8"),

@@ -63,7 +63,7 @@ function manifestFor(records) {
       split: "train"
     })),
     workScopes: [{
-      workId: "the-old-bridge", sequenceIndexes: [0, 1],
+      workId: "the-old-bridge", sequenceIndexes: records.map((_, index) => index),
       evidenceUrl: "https://en.wikisource.org/wiki/The_Old_Bridge",
       reviewerReference: "assistant-ai", reviewedAt: "2026-12-06",
       method: "assistant-ai-sequence-inventory-evidence-review",

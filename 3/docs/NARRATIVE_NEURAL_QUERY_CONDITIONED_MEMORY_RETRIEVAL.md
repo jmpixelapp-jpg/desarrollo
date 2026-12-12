@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión:** 0.4.0 / `query-conditioned-bilinear-fact-transition-retrieval-v4-sha256-calibration-isolation`  
+**Versión:** 0.5.0 / `query-conditioned-bilinear-fact-transition-retrieval-v5-work-level-split-isolation`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -30,7 +30,7 @@ El motor entrena una matriz bilineal (q^T W f / \sqrt{d}), aplica softmax sobre 
 
 - Cada pregunta exige al menos un distractor y exactamente un hecho gold.
 - Se rechazan IDs de pregunta/hecho duplicados, evidencia sin identificar y hechos posteriores a la pregunta.
-- Las identidades de obra se forman con sourceId, workId, idioma y variante; se almacenan como SHA-256 UTF-8 de 256 bits, nunca como hashes cortos de 32 bits. El evaluador rechaza cualquier identidad de entrenamiento repetida en calibración/test.
+- Las identidades de obra se forman con `sourceId + workId` y excluyen idioma/variante: traducciones y variantes de una misma obra no pueden repartirse entre train, calibración y test. Se almacenan como SHA-256 UTF-8 de 256 bits, nunca como hashes cortos de 32 bits. La garantía depende de que `sourceId` y `workId` sean identificadores canónicos estables entre traducciones/variantes; no detecta alias no declarados. El evaluador rechaza cualquier identidad de entrenamiento repetida en calibración/test.
 - Corpus externo permanece bloqueado en esta primera versión hasta integrar el paquete completo de derechos, privacidad, transcripción y anotación revisada por obra. No basta un booleano ni una URL.
 - Los datos sintéticos solo se aceptan con `allowSyntheticTestData`; sirven para probar el algoritmo, nunca para afirmar comprensión.
 - La recuperación permite abstenerse mediante un umbral de confianza.
@@ -38,17 +38,17 @@ El motor entrena una matriz bilineal (q^T W f / \sqrt{d}), aplica softmax sobre 
 
 ## Integridad de particiones
 
-La primera implementación usaba FNV-1a de 32 bits para comparar obras. Ese espacio de solo 2^32 valores no es adecuado como barrera de aislamiento experimental: las colisiones pueden hacer indistinguibles obras distintas y debilitar la detección de fuga. La versión 0.3.0 usa SHA-256 sobre la identidad canónica `sourceId + workId + language + variant`, codificada en UTF-8. El artefacto exige exactamente 64 dígitos hexadecimales y rechaza hashes legacy. Esto fortalece la identificación de solapamientos; no detecta por sí solo que dos IDs distintos representen la misma obra subyacente. La versión 0.4.0 añade `withCalibrationWorks(groups)`: registra SHA-256 de las obras usadas para calibración en un nuevo artefacto inmutable. La evaluación test exige que ese registro exista y rechaza cualquier obra de calibración; la evaluación de calibración solo acepta obras registradas. Esto cierra las fugas train→calibration, train→test y calibration→test a nivel de identidad registrada. No selecciona automáticamente un umbral: la política de calibración del umbral debe evaluarse por separado.
+La primera implementación usaba FNV-1a de 32 bits para comparar obras. Ese espacio de solo 2^32 valores no es adecuado como barrera de aislamiento experimental: las colisiones pueden hacer indistinguibles obras distintas y debilitar la detección de fuga. La versión 0.3.0 usaba SHA-256 sobre `sourceId + workId + language + variant`. La versión 0.5.0 elimina idioma y variante de la identidad para impedir fuga entre traducciones del mismo trabajo, usando `sourceId + workId`. El artefacto exige exactamente 64 dígitos hexadecimales y rechaza hashes legacy. Esto fortalece la identificación de solapamientos; no detecta por sí solo que dos IDs distintos representen la misma obra subyacente. La versión 0.4.0 añade `withCalibrationWorks(groups)`: registra SHA-256 de las obras usadas para calibración en un nuevo artefacto inmutable. La evaluación test exige que ese registro exista y rechaza cualquier obra de calibración; la evaluación de calibración solo acepta obras registradas. Esto cierra las fugas train→calibration, train→test y calibration→test a nivel de identidad registrada. No selecciona automáticamente un umbral: la política de calibración del umbral debe evaluarse por separado.
 
 ## Registro de calibración y test
 
-El modelo entrenado inicia con `calibrationWorkHashes=[]`. Antes de evaluar test, el consumidor debe registrar el conjunto de calibración mediante `withCalibrationWorks`; el método valida checkpoint recurrente, representación, soporte y disjunción respecto a entrenamiento y devuelve un artefacto nuevo. Test rechaza cualquier identidad incluida en ese registro. Los artefactos se versionan a 0.4.0 para impedir cargar silenciosamente estructuras anteriores sin este contrato.
+El modelo entrenado inicia con `calibrationWorkHashes=[]`. Antes de evaluar test, el consumidor debe registrar el conjunto de calibración mediante `withCalibrationWorks`; el método valida checkpoint recurrente, representación, soporte y disjunción respecto a entrenamiento y devuelve un artefacto nuevo. Test rechaza cualquier identidad incluida en ese registro. Los artefactos se versionan a 0.5.0 para impedir cargar silenciosamente estructuras anteriores con una semántica de partición distinta.
 
 ## Calibración de confianza (v0.5.0, experimental)
 
 Al registrar las obras de calibración, la cabeza ajusta una única temperatura positiva mediante búsqueda áurea determinista en espacio logarítmico (rango 0,05–20), minimizando NLL exclusivamente sobre esas obras. La temperatura se guarda en el artefacto inmutable y se aplica a probabilidades y abstención; no modifica el orden de ranking ni los pesos bilineales. El conjunto de calibración solo puede fijarse una vez.
 
-La evaluación expone NLL, Brier multiclase y ECE de diez intervalos junto con ranking/cobertura. Estas métricas cuantifican calibración de confianza, no comprensión. El ajuste se valida con fixtures sintéticos para el contrato algorítmico; debe comprobarse en gold humano independiente antes de atribuir fiabilidad probabilística.
+La evaluación expone NLL, Brier multiclase y ECE de diez intervalos junto con ranking/cobertura. `accuracy` y `correct` miden top-1 sin depender del umbral; `selectiveAccuracy` mide acierto entre las consultas aceptadas y `decisionAccuracy` mide aciertos aceptados sobre todas las consultas. Así, abstenerse no se confunde con fallar el ranking. Estas métricas cuantifican calibración de confianza, no comprensión. El ajuste se valida con fixtures sintéticos para el contrato algorítmico; debe comprobarse en gold humano independiente antes de atribuir fiabilidad probabilística.
 
 ## Prueba algorítmica
 
@@ -66,3 +66,8 @@ Esto prueba la optimización de la cabeza bilineal sobre estados ya suministrado
 6. Medir resultados por tarea, idioma y variante; reportar soporte por obra y abstención, no solo promedio global.
 
 No se debe entrenar el modelo de producto con esta cabeza hasta completar la revisión de derechos y la anotación relacional suficiente.
+
+
+## Aislamiento por obra entre idiomas y variantes (v0.5.0)
+
+La identidad de partición ya no incluye `language` ni `variant`. Una traducción, locale o variante del mismo par `sourceId/workId` comparte hash de obra y queda confinada a una sola partición. Esto evita la fuga más directa entre idiomas cuando el identificador de obra se conserva. No resuelve alias: el protocolo de anotación debe mantener `sourceId` y `workId` estables para todas las ediciones de una misma obra.

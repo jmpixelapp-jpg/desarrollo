@@ -48,16 +48,25 @@ export interface NarrativeNeuralHumanGoldContinuityCoverage {
   readonly recordsWithContinuity: number;
   readonly recordsWithoutContinuity: number;
   readonly multiChapterGroups: number;
-  /** Groups with chapter indices starting at zero and no internal gaps. */
+  /** Groups with indices starting at zero and no internal gaps. */
   readonly completeFromStartGroups: number;
-  readonly groupsWithGaps: number;
+  /** Groups that omit one or more indices between observed chapters. */
+  readonly groupsWithInternalGaps: number;
+  /** Groups whose first observed chapter index is greater than zero. */
+  readonly groupsNotStartingAtZero: number;
+  /** Groups that are not continuous from chapter index zero. */
+  readonly groupsWithIncompleteCoverage: number;
   readonly maximumObservedSequenceIndex: number | null;
   readonly byContinuityId: Readonly<Record<string, {
     readonly documents: number;
     readonly records: number;
     readonly acceptedRecords: number;
     readonly sequenceIndexes: readonly number[];
+    /** Preview of internal gaps, bounded by input record count. */
     readonly missingSequenceIndexes: readonly number[];
+    readonly missingSequenceIndexesTruncated: boolean;
+    /** Number of chapter indexes before the first observed chapter. */
+    readonly missingPrefixLength: number;
     readonly startsAtZero: boolean;
     readonly continuousFromStart: boolean;
     readonly submittedTasks: readonly NarrativeNeuralTask[];
@@ -453,7 +462,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   });
   let multiChapterGroups = 0;
   let completeFromStartGroups = 0;
-  let groupsWithGaps = 0;
+  let groupsWithInternalGaps = 0;
+  let groupsNotStartingAtZero = 0;
+  let groupsWithIncompleteCoverage = 0;
   let maximumObservedSequenceIndex: number | null = null;
   const byContinuityId: Record<string, {
     documents: number;
@@ -461,6 +472,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     acceptedRecords: number;
     sequenceIndexes: readonly number[];
     missingSequenceIndexes: readonly number[];
+    missingSequenceIndexesTruncated: boolean;
+    missingPrefixLength: number;
     startsAtZero: boolean;
     continuousFromStart: boolean;
     submittedTasks: readonly NarrativeNeuralTask[];
@@ -472,22 +485,31 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const firstIndex = indexes[0]!;
     const lastIndex = indexes[indexes.length - 1]!;
     const missing: number[] = [];
+    let internalGapRanges = 0;
+    let missingSequenceIndexesTruncated = false;
     for (let i = 1; i < indexes.length; i += 1) {
       const previous = indexes[i - 1]!;
       const current = indexes[i]!;
-      // Iterate only between observed indices. A huge untrusted sequenceIndex
-      // must not cause an unbounded allocation or loop.
-      if (current - previous > 1) {
-        for (let gap = previous + 1; gap < current && missing.length < records.length; gap += 1) {
-          missing.push(gap);
+      const gapLength = current - previous - 1;
+      if (gapLength > 0) {
+        internalGapRanges += 1;
+        // Keep only a bounded preview. The summary records that the list was
+        // truncated, so a long gap is never presented as fully enumerated.
+        const remainingPreview = Math.max(0, records.length - missing.length);
+        const previewLength = Math.min(gapLength, remainingPreview);
+        for (let offset = 1; offset <= previewLength; offset += 1) {
+          missing.push(previous + offset);
         }
+        if (previewLength < gapLength) missingSequenceIndexesTruncated = true;
       }
     }
     const startsAtZero = firstIndex === 0;
-    const continuousFromStart = startsAtZero && missing.length === 0;
+    const continuousFromStart = startsAtZero && internalGapRanges === 0;
     if (indexes.length > 1) multiChapterGroups += 1;
+    if (internalGapRanges > 0) groupsWithInternalGaps += 1;
+    if (!startsAtZero) groupsNotStartingAtZero += 1;
     if (continuousFromStart) completeFromStartGroups += 1;
-    else groupsWithGaps += 1;
+    else groupsWithIncompleteCoverage += 1;
     maximumObservedSequenceIndex = maximumObservedSequenceIndex === null
       ? lastIndex : Math.max(maximumObservedSequenceIndex, lastIndex);
     const acceptedTasks = new Set(group.acceptedTasks);
@@ -497,6 +519,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       acceptedRecords: group.acceptedRecords,
       sequenceIndexes: Object.freeze(indexes),
       missingSequenceIndexes: Object.freeze(missing),
+      missingSequenceIndexesTruncated,
+      missingPrefixLength: firstIndex,
       startsAtZero,
       continuousFromStart,
       submittedTasks: Object.freeze(NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task => group.submittedTasks.has(task))),
@@ -510,7 +534,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     recordsWithoutContinuity,
     multiChapterGroups,
     completeFromStartGroups,
-    groupsWithGaps,
+    groupsWithInternalGaps,
+    groupsNotStartingAtZero,
+    groupsWithIncompleteCoverage,
     maximumObservedSequenceIndex,
     byContinuityId: Object.freeze(byContinuityId)
   });

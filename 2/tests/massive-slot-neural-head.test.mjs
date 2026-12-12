@@ -164,23 +164,23 @@ test("balanced training selection keeps locales equal and preserves positive BIO
     labelStrings: ["O", "B:city", "I:city", "B:date"],
     localeNames: ["en-US", "es-ES"]
   };
-  const result = selectBalancedTrainingIndices(data, { maxTokensPerLocale: 4 });
-  assert.equal(result.selectedTokens, 8);
-  assert.equal(result.selectedPositiveTokens, 2);
-  assert.equal(result.selectedOutsideTokens, 6);
+  const result = selectBalancedTrainingIndices(data, { maxTokensPerLocale: 6 });
+  assert.equal(result.selectedTokens, 12);
+  assert.equal(result.selectedPositiveTokens, 3);
+  assert.equal(result.selectedOutsideTokens, 9);
   assert.deepEqual(
     Object.fromEntries(Object.entries(result.tokenCountsByLocale).map(([locale, row]) =>
       [locale, row.selectedTokens])),
-    { "en-US": 4, "es-ES": 4 }
+    { "en-US": 6, "es-ES": 6 }
   );
-  assert.equal(result.tokenCountsByLocale["en-US"].selectedPositiveTokens, 2);
+  assert.equal(result.tokenCountsByLocale["en-US"].selectedPositiveTokens, 3);
   assert.equal(result.tokenCountsByLocale["es-ES"].selectedPositiveTokens, 0);
   assert.ok([...result.indices].every(index =>
     (index >= 0 && index < 8) || (index >= 10 && index < 16)));
   const selectedLabels = [...result.indices].map(index => data.labelStrings[data.labels[index]]);
   assert.ok(selectedLabels.includes("B:city"));
   assert.ok(selectedLabels.includes("I:city"));
-  assert.ok(!selectedLabels.includes("B:date") || result.tokenCountsByLocale["en-US"].selectedPositiveTokens === 2);
+  assert.ok(selectedLabels.includes("B:date"));
   assert.equal(result.strategy,
     "deterministic-per-locale-positive-negative-cap-with-bio-class-stratification-v1");
 });

@@ -61,3 +61,16 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   });
   assert.equal(syntax.status, 0, syntax.stderr || syntax.stdout || "runner syntax check failed");
 });
+
+test("DATA-30 records an equal-budget IndicCorp BPE Transformer source ablation", async () => {
+  const runnerPath = join(projectRoot, "scripts", "train-neural-character-language-model.mjs");
+  const runnerSource = await readFile(runnerPath, "utf8");
+  assert.match(runnerSource, /indicTransformerSourceAblation/u);
+  assert.match(runnerSource, /optimizer-training-documents-only; the already-trained BPE tokenizer is held fixed/u);
+  assert.match(runnerSource, /sameTotalBudget/u);
+  assert.match(runnerSource, /sameLanguageBudget/u);
+  assert.match(runnerSource, /testUsedForHyperparameterSelection: false/u);
+  assert.match(runnerSource, /heldOutDeltasWithMinusWithout/u);
+  assert.match(runnerSource, /withoutIndicModel\\.training\\.samplesBySource\\?\\.\\[INDICCORP_V2_SOURCE_ID\\]/u);
+});
+

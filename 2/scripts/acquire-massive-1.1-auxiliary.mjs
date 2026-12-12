@@ -116,6 +116,13 @@ export function validateMassiveCoverage(byLocale) {
   };
 }
 
+export function extractMassiveAnnotatedSlots(annotatedUtterance) {
+  invariant(typeof annotatedUtterance === "string" && annotatedUtterance.length > 0,
+    "annot_utt debe ser texto no vacío.");
+  const matches = [...annotatedUtterance.matchAll(/\\[([a-z][a-z0-9_]*)\\s*:\\s*([^\\]\\r\\n]+)\\]/gu)];
+  return matches.map(match => ({ slot: match[1], method: "source-original" }));
+}
+
 export function normalizeMassiveRecord(row, locale) {
   invariant(row && typeof row === "object" && !Array.isArray(row), "registro JSONL inválido.");
   const target = LOCALE_TO_TARGET[locale];
@@ -127,11 +134,19 @@ export function normalizeMassiveRecord(row, locale) {
     "anotación de slots ausente.");
   invariant(typeof row.intent === "string" && row.intent.length > 0, "intent ausente.");
   invariant(typeof row.scenario === "string" && row.scenario.length > 0, "scenario ausente.");
-  const slots = Array.isArray(row.slot_method) ? row.slot_method.map(item => {
+  invariant(row.slot_method === undefined || Array.isArray(row.slot_method),
+    "slot_method debe ser una lista cuando está presente.");
+  const localizedSlots = Array.isArray(row.slot_method) ? row.slot_method.map(item => {
     invariant(item && typeof item.slot === "string" && typeof item.method === "string",
       "slot_method inválido.");
     return { slot: item.slot, method: item.method };
   }) : [];
+  // The original en-US source has annotated spans in annot_utt but, by design,
+  // no slot_method field. Recover those original slot types instead of dropping
+  // all English slot supervision from the prepared training corpus.
+  const slots = localizedSlots.length > 0
+    ? localizedSlots
+    : extractMassiveAnnotatedSlots(row.annot_utt);
   return {
     schemaVersion: "1.0.0",
     datasetId: "amazon-massive",

@@ -45,7 +45,20 @@ Se añadieron:
 
 La ejecución exige recibos positivos de consumo en LM autoregresivo, BPE-MLP y BPE-Transformer para cada uno de los cuatro idiomas. También exige una ablación con los mismos hiperparámetros y el mismo test DATA-77, además de métricas por bengalí, hindi, tamil y urdu y deltas por las 97 variantes. Los checkpoints e informes detallados se escriben únicamente en un directorio temporal privado fuera del repositorio y se eliminan al finalizar; el wrapper emite solo un recibo agregado sin textos ni identificadores por documento.
 
-**Estado verificado en este commit:** ruta y pruebas añadidas; la ejecución de entrenamiento independiente aún está pendiente. No se suman documentos a los consumidos ni se afirma mejora hasta que un recibo del optimizador satisfaga todos los controles. La suite de integración de Folder 2 valida los nuevos módulos; la limitación del entorno actual impide clonar el repositorio para lanzar aquí el comando de entrenamiento, por lo que se utiliza la CI del repositorio para compilación y pruebas.
+## Activación automática en el entrenador principal — 2026-12-12
+
+La política se ha cambiado para que la fuente CC0 fijada esté **activa por defecto** en las ejecuciones del entrenador principal, con independencia de Tatoeba, Wikisource o paquetes privados. La única exclusión es explícita: `DATA30_ENABLE_INDICCORP_V2_TRAINING=0`. El valor `1` la mantiene habilitada; cualquier valor distinto de `0` o `1` se rechaza. No se requieren claves, secretos ni una segunda fuente para activar IndicCorpV2.
+
+Con IndicCorpV2 presente, el informe separa los dos candidatos de referencia `expanded-sample-budget-v0.3` y `expanded-external-feed-v0.5` en `candidateModels`, y el candidato balanceado por familias en `externalFeedCandidateModels`. Esto mantiene estable el contrato de los dos candidatos principales sin excluir el candidato que acredita el consumo de fuentes externas. La lista `heldOutCandidateResults` sigue conteniendo la comparación de todos los candidatos.
+
+- Commit de activación predeterminada: `e4066a60b460fab9ab4a7a69097dda70fff68689`.
+- Commit del entrenador y recibos separados: `71f472aa425725c2cd07661bbdc8b851a291ca97`.
+- Commit del wrapper de entrenamiento independiente compatible con el nuevo esquema: `0a2ff7f218c2504d9a4920c01e24393f7378e3a5`.
+- Smoke con activación por defecto: [#48972349907](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48972349907).
+- Smoke con separación de candidatos: [#48972611532](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48972611532).
+- Integración de Área 2 → Área 3: [#48972629834](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48972629834).
+
+Los dos workflows de entrenamiento ejecutan realmente el entrenador principal; sus resultados, consumo por modelo/idioma, ablación y métricas reservadas deben leerse de sus recibos antes de declarar mejora. El primer run se inició antes de la separación del arreglo de candidatos; el segundo aplica el contrato de salida ya separado.
 
 
 ## Validación de integración de la ruta independiente

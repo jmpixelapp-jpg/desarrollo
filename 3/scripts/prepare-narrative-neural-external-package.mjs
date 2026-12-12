@@ -12,7 +12,7 @@ const MAX_NEGATIVE_EXAMPLES_PER_POSITIVE = 3;
 const TEXT_LICENSES = new Set(["CC0-1.0", "PUBLIC-DOMAIN", "PUBLIC-DOMAIN-MARK-1.0", "PDM-1.0"]);
 const ATTRIBUTION_LICENSES = new Set(["CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const SHARE_ALIKE_LICENSES = new Set(["CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
-const WORK_LICENSES = new Set(["PUBLIC-DOMAIN", "CC0-1.0"]);
+const WORK_LICENSES = new Set(["PUBLIC-DOMAIN", "PUBLIC-DOMAIN-MARK-1.0", "PDM-1.0", "CC0-1.0"]);
 const TRANSCRIPTION_LICENSE_EVIDENCE_KINDS = new Set([
   "mediawiki-rest-page-license-metadata",
   "page-specific-dc-rights-manually-reviewed"

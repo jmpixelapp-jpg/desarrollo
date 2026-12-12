@@ -99,7 +99,31 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     if (typeof version !== "string" || !/^2026-12-(0[8-9]|[12][0-9]|3[01])$/u.test(version)) {
       throw new Error("Tatoeba snapshot is not currently admitted: a newly retrieved CC0 snapshot labeled with a date from 2026-12-08 onward is required.");
     }
-    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: version, license: "CC0-1.0", operation, historicalArtifactsReusable: false });
+    const previousImport = source.lastImport?.datasetVersion === version ? source.lastImport : null;
+    let pinnedSnapshot = null;
+    if (previousImport) {
+      if (previousImport.license !== "CC0-1.0" ||
+          previousImport.sourceSnapshotDate !== "2026-12-05" ||
+          previousImport.sourceSnapshotDateEvidenceUrl !== "https://downloads.tatoeba.org/exports/" ||
+          !Number.isSafeInteger(previousImport.sourceBytes) || previousImport.sourceBytes <= 0 ||
+          !Number.isSafeInteger(previousImport.acceptedDocuments) || previousImport.acceptedDocuments <= 0 ||
+          !Number.isSafeInteger(previousImport.acceptedLanguageCount) || previousImport.acceptedLanguageCount <= 0 ||
+          typeof previousImport.exportSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(previousImport.exportSha256)) {
+        throw new Error("Tatoeba pinned snapshot reconstruction metadata is incomplete or inconsistent.");
+      }
+      pinnedSnapshot = Object.freeze({
+        snapshotDate: previousImport.sourceSnapshotDate,
+        expectedSha256: previousImport.exportSha256,
+        expectedBytes: previousImport.sourceBytes,
+        acceptedDocuments: previousImport.acceptedDocuments,
+        acceptedLanguageCount: previousImport.acceptedLanguageCount
+      });
+    }
+    return Object.freeze({
+      policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: version,
+      license: "CC0-1.0", operation, historicalArtifactsReusable: false,
+      pinnedSnapshot
+    });
   }
   if (datasetId === INDICCORP_V2_SOURCE_ID) {
     const expectedFiles = Object.entries(INDICCORP_V2_LANGUAGES).map(([language, file]) => ({

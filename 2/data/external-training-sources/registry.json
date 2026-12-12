@@ -792,7 +792,9 @@
         "sourceTextIncludedInReport": false,
         "trainingOnly": true,
         "license": "CC0-1.0",
-        "productCorpusEffect": "none"
+        "productCorpusEffect": "none",
+        "sourceSnapshotDate": "2026-12-05",
+        "sourceSnapshotDateEvidenceUrl": "https://downloads.tatoeba.org/exports/"
       },
       "previousImport": {
         "datasetVersion": "2026-12-03",

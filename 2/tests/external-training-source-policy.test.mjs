@@ -21,9 +21,26 @@ test("DATA-30 admits Wikisource only through per-work and jurisdiction review", 
   assert.throws(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "bulk-site-scrape"), /outside its approved per-work scope/u);
 });
 
-test("DATA-30 does not reactivate PleIAs full-text acquisition or historical Tatoeba imports", () => {
+test("DATA-30 does not reactivate PleIAs full-text acquisition or Tatoeba historical model imports", () => {
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
   assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
+});
+
+test("Tatoeba restores the old weekly snapshot only with exact source-date, byte and SHA-256 pins", () => {
+  const pinned = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
+    datasetVersion: "2026-12-08"
+  }).pinnedSnapshot;
+  assert.equal(pinned.snapshotDate, "2026-12-05");
+  assert.equal(pinned.expectedBytes, 41873598);
+  assert.equal(pinned.expectedSha256,
+    "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f");
+  assert.equal(pinned.acceptedDocuments, 86954);
+  assert.equal(pinned.acceptedLanguageCount, 20);
+
+  const fresh = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
+    datasetVersion: "2026-12-12"
+  }).pinnedSnapshot;
+  assert.equal(fresh, null);
 });
 
 test("Common Voice requires an exact official per-locale CC0 v27.0 attestation", () => {

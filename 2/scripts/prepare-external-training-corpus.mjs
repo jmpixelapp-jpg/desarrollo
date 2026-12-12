@@ -157,6 +157,75 @@ function parseTsvRow(line) {
  * Common Voice v27.0: consume exclusivamente validated_sentences.tsv.
  * Los campos de control se leen para filtrar; solo sentence pasa al registro.
  */
+/**
+ * Reconstruct a previously pinned Tatoeba CC0 weekly export from a fresh
+ * official export. The source row's own last-modified date is the only filter.
+ * Admission remains fail-closed: reconstructed bytes and SHA-256 must exactly
+ * match the prior immutable snapshot pin, or the import is rejected.
+ */
+export function reconstructTatoebaCc0Snapshot(tsv, {
+  snapshotDate, expectedSha256, expectedBytes
+} = {}) {
+  if (typeof tsv !== "string" || tsv.length === 0) {
+    throw new TypeError("Tatoeba snapshot reconstruction requires non-empty UTF-8 TSV.");
+  }
+  const isRealDate = value => typeof value === "string" &&
+    /^\\d{4}-\\d{2}-\\d{2}$/u.test(value) &&
+    Number.isFinite(Date.parse(value + "T00:00:00.000Z")) &&
+    new Date(value + "T00:00:00.000Z").toISOString().slice(0, 10) === value;
+  if (!isRealDate(snapshotDate)) {
+    throw new TypeError("Tatoeba snapshot date must be a real ISO calendar date.");
+  }
+  if (typeof expectedSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(expectedSha256) ||
+      !Number.isSafeInteger(expectedBytes) || expectedBytes <= 0) {
+    throw new TypeError("Tatoeba historical snapshot pin requires exact SHA-256 and byte count.");
+  }
+
+  // Preserve each original line terminator and its byte-equivalent UTF-8 text.
+  // Empty lines are retained too: if their position/count differs, the digest
+  // will fail and no stale snapshot can be silently reconstructed.
+  const physicalLines = tsv.match(/[^\\n]*\\n|[^\\n]+$/gu) ?? [];
+  const retained = [];
+  let includedRows = 0;
+  let excludedRows = 0;
+  for (let index = 0; index < physicalLines.length; index += 1) {
+    const rawLine = physicalLines[index];
+    const line = rawLine.endsWith("\\n") ? rawLine.slice(0, -1) : rawLine;
+    const body = line.endsWith("\\r") ? line.slice(0, -1) : line;
+    if (!body) {
+      retained.push(rawLine);
+      continue;
+    }
+    const cells = parseTsvRow(body.replace(/^\\uFEFF/u, ""));
+    if (cells.length !== 4) {
+      throw new Error("Tatoeba snapshot reconstruction found a row without the exact four-field schema at line " + (index + 1) + ".");
+    }
+    const modified = cells[3].trim();
+    if (!isRealDate(modified)) {
+      throw new Error("Tatoeba snapshot reconstruction found an invalid last-modified date at line " + (index + 1) + ".");
+    }
+    if (modified <= snapshotDate) {
+      retained.push(rawLine);
+      includedRows += 1;
+    } else {
+      excludedRows += 1;
+    }
+  }
+
+  const text = retained.join("");
+  const bytes = Buffer.byteLength(text, "utf8");
+  const actualSha256 = sha256(text);
+  if (bytes !== expectedBytes || actualSha256 !== expectedSha256) {
+    throw new Error("Tatoeba historical snapshot cannot be reconstructed exactly from the current official CC0 export (expected " +
+      expectedBytes + " bytes / " + expectedSha256 + "; observed " + bytes + " bytes / " + actualSha256 + ").");
+  }
+  return {
+    text, bytes, sha256: actualSha256, snapshotDate,
+    includedRows, excludedRows,
+    status: "reconstructed-exact-pinned-snapshot-from-current-official-cc0-export"
+  };
+}
+
 export function parseCommonVoiceValidatedSentencesTsv(tsv, { language, datasetVersion, sourceNamespace = "", sourceUrl = DATASET_URLS["mozilla-common-voice"] }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Common Voice validated_sentences.tsv vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
@@ -746,6 +815,7 @@ export async function main(argv = process.argv.slice(2)) {
     ].join("\n") + "\n");
     return 0;
   }
+  let tatoebaPolicy = null;
   if (args.mode === "prepare-common-voice-directory" ||
       (args.mode === "prepare" && args.format === "common-voice-tsv")) {
     assertArea2ExternalDatasetAllowed("mozilla-common-voice", "text-import");
@@ -753,7 +823,7 @@ export async function main(argv = process.argv.slice(2)) {
     const datasetId = args.format === "common-voice-tsv" ? "mozilla-common-voice" : "pleias-common-corpus";
     assertArea2ExternalDatasetAllowed(datasetId, "text-import");
   } else if (args.mode === "download-tatoeba-cc0") {
-    assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", { datasetVersion: args.datasetVersion });
+    tatoebaPolicy = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", { datasetVersion: args.datasetVersion });
   }
   await ensurePrivateRoot();
   const catalog = await loadArea2SourceCorpusTargetCatalog();
@@ -823,12 +893,39 @@ export async function main(argv = process.argv.slice(2)) {
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const downloadedText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    let text = downloadedText;
+    let snapshotReconstruction = {
+      status: "not-required-for-current-official-export",
+      downloadedSourceBytes: bytes.byteLength,
+      reconstructedBytes: bytes.byteLength,
+      reconstructedSha256: sha256(downloadedText),
+      includedRows: null,
+      excludedRows: 0
+    };
+    if (tatoebaPolicy?.pinnedSnapshot) {
+      const reconstructed = reconstructTatoebaCc0Snapshot(downloadedText, tatoebaPolicy.pinnedSnapshot);
+      text = reconstructed.text;
+      snapshotReconstruction = {
+        status: reconstructed.status,
+        sourceSnapshotDate: reconstructed.snapshotDate,
+        downloadedSourceBytes: bytes.byteLength,
+        reconstructedBytes: reconstructed.bytes,
+        reconstructedSha256: reconstructed.sha256,
+        includedRows: reconstructed.includedRows,
+        excludedRows: reconstructed.excludedRows
+      };
+    }
     const rows = parseTatoebaCc0Tsv(text, { datasetVersion: args.datasetVersion });
     if (rows.length > MAX_RECORDS) throw new RangeError("Tatoeba CC0 supera el límite de " + MAX_RECORDS + " filas.");
     const result = prepareExternalTrainingRecords(rows, {
       datasetId: "tatoeba-cc0", datasetVersion: args.datasetVersion, allowAttribution: false, catalog
     });
+    if (tatoebaPolicy?.pinnedSnapshot &&
+        (result.report.acceptedDocuments !== tatoebaPolicy.pinnedSnapshot.acceptedDocuments ||
+         Object.keys(result.report.languages ?? {}).length !== tatoebaPolicy.pinnedSnapshot.acceptedLanguageCount)) {
+      throw new Error("Tatoeba reconstructed snapshot does not reconcile with the previously approved document/language inventory.");
+    }
     const target = resolve(PRIVATE_ROOT, "tatoeba-cc0", args.datasetVersion);
     if (!within(PRIVATE_ROOT, target)) throw new Error("Ruta privada Tatoeba inválida.");
     await mkdir(target, { recursive: true, mode: 0o700 });
@@ -849,8 +946,10 @@ export async function main(argv = process.argv.slice(2)) {
       ...result.report,
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
-      sourceBytes: bytes.byteLength,
+      sourceBytes: Buffer.byteLength(text, "utf8"),
       sourceSha256: sha256(text),
+      downloadedSourceBytes: bytes.byteLength,
+      snapshotReconstruction,
       rawExportPath: rawPath,
       preparedPath,
       modelPath,

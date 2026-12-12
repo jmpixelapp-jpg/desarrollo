@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   mapExternalLanguage, findCommonVoiceValidatedSentencesTsvFiles, validateCommonVoiceLicenseManifest, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceValidatedSentencesTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
+  parseCommonVoiceValidatedSentencesTsv, parseTatoebaCc0Tsv, reconstructTatoebaCc0Snapshot, prepareExternalTrainingRecords,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
 
@@ -56,6 +56,32 @@ test("normalizes Common Corpus metadata and hashes long IDs to safe deterministi
   }], "snapshot-3");
   assert.match(rows[0].sourceRecordId, /^record-[a-f0-9]{32}$/);
   assert.equal(rows[0].sourceUrl, "https://example.org/archive/document-1");
+});
+
+test("Tatoeba snapshot reconstruction filters only post-snapshot rows and requires exact bytes and digest", () => {
+  const before = "1001\teng\tA sentence from the pinned weekly CC0 export.\t2026-12-03\n";
+  const boundary = "1002\tesp\tOtra oración con fecha límite.\t2026-12-05\n";
+  const after = "1003\teng\tA sentence added in a later weekly export.\t2026-12-12\n";
+  const expected = before + boundary;
+  const result = reconstructTatoebaCc0Snapshot(before + boundary + after, {
+    snapshotDate: "2026-12-05",
+    expectedSha256: sha256(expected),
+    expectedBytes: Buffer.byteLength(expected, "utf8")
+  });
+  assert.equal(result.text, expected);
+  assert.equal(result.includedRows, 2);
+  assert.equal(result.excludedRows, 1);
+  assert.equal(result.status, "reconstructed-exact-pinned-snapshot-from-current-official-cc0-export");
+  assert.throws(() => reconstructTatoebaCc0Snapshot(before + boundary + after, {
+    snapshotDate: "2026-12-05",
+    expectedSha256: "0".repeat(64),
+    expectedBytes: Buffer.byteLength(expected, "utf8")
+  }), /cannot be reconstructed exactly/u);
+  assert.throws(() => reconstructTatoebaCc0Snapshot("1004\teng\tBad date.\tunknown\n", {
+    snapshotDate: "2026-12-05",
+    expectedSha256: sha256("x"),
+    expectedBytes: 1
+  }), /invalid last-modified date/u);
 });
 
 test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenance", () => {

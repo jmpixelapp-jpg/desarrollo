@@ -172,6 +172,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const continuitySignatureByDocumentId = new Map<string, string>();
   const continuityGroups = new Map<string, {
     workId: string;
+    identity: string;
     documents: Set<string>;
     records: number;
     acceptedRecords: number;
@@ -247,6 +248,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       recordsWithContinuity += 1;
       const group = continuityGroups.get(continuity.continuityId) ?? {
         workId: provenance.workId,
+        identity: documentIdentity,
         documents: new Set<string>(),
         records: 0,
         acceptedRecords: 0,
@@ -254,8 +256,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
         submittedTasks: new Set<NarrativeNeuralTask>(),
         acceptedTasks: new Set<NarrativeNeuralTask>()
       };
-      invariant(group.workId === provenance.workId,
-        "Un continuityId gold no puede representar más de una obra.");
+      invariant(group.workId === provenance.workId && group.identity === documentIdentity,
+        "Un continuityId gold no puede combinar obras, fuentes, releases ni variantes distintas.");
       group.documents.add(record.documentId);
       group.records += 1;
       group.sequenceIndexes.add(continuity.sequenceIndex);

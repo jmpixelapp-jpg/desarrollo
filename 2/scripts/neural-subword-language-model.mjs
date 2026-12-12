@@ -81,8 +81,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, localeCountByLanguage.size)));
   const desiredLanguageQuota = Math.min(perLanguageLimit, globalLanguageBudget);
   const localeSampleQuotasByLanguage = Object.fromEntries([...localeCountByLanguage].sort((a, b) =>
-    a[0].localeCompare(b[0])).map(([language, count]) => [
-      language, Math.min(perLocaleLimit, Math.max(1, Math.ceil(desiredLanguageQuota / count)))
+    a[0].localeCompare(b[0])).map(([language]) => [
+      language, Math.min(perLocaleLimit, desiredLanguageQuota)
     ]));
 
   // Interleave sources within each exact locale. When enabled, balance
@@ -138,8 +138,10 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     localeSamples.set(locale, interleaved.slice(0, localeSampleQuotasByLanguage[language]));
   }
 
-  // Then interleave exact variants within each base language. A language with
-  // more registered variants must not receive a larger aggregate gradient budget.
+  // Pool regional variants by base language. With family balancing on,
+  // licensed text may exist only on the base tag while project-authored text
+  // also exists on regional tags. Balance families after combining variants,
+  // not before, or those regional-only samples dilute the independent feed.
   const localesByLanguage = new Map();
   for (const [locale, samples] of localeSamples) {
     const language = locale.split("/", 1)[0];
@@ -149,16 +151,60 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   const languageSamples = new Map();
   for (const [language, localeMap] of localesByLanguage) {
     const locales = [...localeMap.keys()].sort();
-    const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
-      let added = false;
+    if (balanceSourceFamilies) {
+      const localeBucketsByFamily = new Map();
       for (const locale of locales) {
-        const sample = localeMap.get(locale)[cursor];
-        if (sample) { interleaved.push(sample); added = true; }
+        for (const sample of localeMap.get(locale)) {
+          const family = getNeuralCharacterSourceFamily(sample.source);
+          if (!localeBucketsByFamily.has(family)) localeBucketsByFamily.set(family, new Map());
+          const familyLocales = localeBucketsByFamily.get(family);
+          if (!familyLocales.has(locale)) familyLocales.set(locale, []);
+          familyLocales.get(locale).push(sample);
+        }
       }
-      if (!added) break;
+      const familySamples = new Map();
+      for (const [family, familyLocales] of [...localeBucketsByFamily].sort(([a], [b]) =>
+        a.localeCompare(b))) {
+        const familyLocaleIds = [...familyLocales.keys()].sort();
+        const samples = [];
+        for (let cursor = 0; ; cursor += 1) {
+          let added = false;
+          for (const locale of familyLocaleIds) {
+            const sample = familyLocales.get(locale)[cursor];
+            if (!sample) continue;
+            samples.push(sample);
+            added = true;
+          }
+          if (!added) break;
+        }
+        familySamples.set(family, samples);
+      }
+      const families = [...familySamples.keys()].sort();
+      const interleaved = [];
+      for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
+        let added = false;
+        for (const family of families) {
+          const sample = familySamples.get(family)[cursor];
+          if (!sample) continue;
+          interleaved.push(sample);
+          added = true;
+          if (interleaved.length >= desiredLanguageQuota) break;
+        }
+        if (!added) break;
+      }
+      languageSamples.set(language, interleaved);
+    } else {
+      const interleaved = [];
+      for (let cursor = 0; ; cursor += 1) {
+        let added = false;
+        for (const locale of locales) {
+          const sample = localeMap.get(locale)[cursor];
+          if (sample) { interleaved.push(sample); added = true; }
+        }
+        if (!added) break;
+      }
+      languageSamples.set(language, interleaved);
     }
-    languageSamples.set(language, interleaved);
   }
 
   // Finally allocate the same maximum number of samples to every base language.

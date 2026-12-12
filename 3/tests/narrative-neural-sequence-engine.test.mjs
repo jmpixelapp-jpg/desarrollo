@@ -706,3 +706,23 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
 });
+
+
+test("conditions the recurrent sequence with language and variant only at the start of a work",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:64,epochs:1,seed:5317
+  });
+  const firstChapter="Mara encontró la carta y guardó el sello.";
+  const secondChapter="Al amanecer, Luis preguntó por aquel sello.";
+  const emptyState=model.createInitialMemoryState("es","es-ES");
+  const first=model.advanceMemory(firstChapter,"es","es-ES");
+  const firstFromEmptyState=model.advanceMemory(firstChapter,"es","es-ES",emptyState);
+  assert.deepEqual(firstFromEmptyState.hiddenState,first.hiddenState,
+    "an explicitly initialized empty state must still receive the locale sentinels");
+  const incremental=model.advanceMemory(secondChapter,"es","es-ES",first);
+  const replayed=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES");
+  assert.deepEqual(incremental.hiddenState,replayed.hiddenState,
+    "chapter-by-chapter inference must match a single pass over the same ordered work");
+  assert.equal(incremental.chaptersSeen,2);
+  assert.equal(replayed.chaptersSeen,1);
+});

@@ -301,3 +301,17 @@ La selección por calibración favoreció al Transformer: macro CE de 30 idiomas
 
 El modelo y el tokenizador permanecen experimentales (`selectedForProduction=false`). Las métricas globales del test no sustituyen una evaluación semántica ni prueban comprensión de textos largos.
 
+
+
+## 14. Experimento emparejado de capacidad v0.9 (sin resultados aún)
+
+Se añadió `family-balanced-external-feed-capacity-v0.9` para probar si el modelo de mayor capacidad puede aprovechar la mezcla family-balanced v1.1 sin repetir la regresión global de v1.1.
+
+- v0.9 conserva exactamente el presupuesto, semilla, épocas, tasa de aprendizaje, tokenizer, distribución por fuente, locale y fuente/locale del candidato v1.1.
+- La única diferencia experimental prevista es la capacidad: embeddings 16 y capa oculta 32, en lugar de 8/16.
+- La nueva función `hasSameNeuralTrainingSampleDistribution` rechaza la comparación si difiere cualquier recuento de muestras, fuente o locale; hay tests positivos y negativos.
+- Commits: helper `b212bd61d551c4edf8693888942e212b1bf5ee1f`, tests `ff3ae8731089ddce45d246f9d701a6c04749c3fe`, candidato `f2f0a406b110b17fe8126f78adb9a871219b7cbb`.
+- Workflow disparado: [#48996613894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48996613894), en cola al documentar esta revisión.
+
+**No existe todavía una métrica de v0.9**. Se aceptará solo si la paridad exacta de muestras queda verificada, el test held-out mejora y la puerta de robustez de 30 idiomas/97 variantes se mantiene.
+

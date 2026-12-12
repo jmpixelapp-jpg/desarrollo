@@ -8,7 +8,8 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 const RIGHTS_EVIDENCE_CODE_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/scripts/prepare-narrative-neural-external-package.mjs";
 const TASKS = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
 const MAX_NEGATIVE_EXAMPLES_PER_POSITIVE = 3;
-const TEXT_LICENSES = new Set(["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
+// DATA-413 restricts this operational cycle to CC0/public-domain text layers.
+const TEXT_LICENSES = new Set(["CC0-1.0", "PUBLIC-DOMAIN", "PUBLIC-DOMAIN-MARK-1.0", "PDM-1.0"]);
 const ATTRIBUTION_LICENSES = new Set(["CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const SHARE_ALIKE_LICENSES = new Set(["CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const WORK_LICENSES = new Set(["PUBLIC-DOMAIN", "CC0-1.0"]);

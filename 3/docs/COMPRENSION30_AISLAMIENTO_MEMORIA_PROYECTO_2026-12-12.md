@@ -21,3 +21,7 @@ Los cambios están guardados en una rama nueva creada desde el `main` vigente pa
 
 ## Limitaciones y decisión
 La corrección protege la identidad y el aislamiento del estado recurrente; no aumenta capacidad aprendida ni demuestra retención semántica de personajes, hechos o relaciones. Conservar provisionalmente hasta que CI pase. No integrar a producción ni declarar mejora neuronal por esta corrección de contrato.
+
+
+## Control de datos y workflow
+La revisión de procedencia confirmó que DATA-77 contiene escritos originales asistidos por IA; no son narraciones humanas auténticas ni gold. Conforme al protocolo vigente, no se admite para entrenar ni calibrar la comprensión narrativa. Se deshabilitó el job histórico de entrenamiento DATA-77 en `.github/workflows/comprension30-neural-training.yml`; sus fixtures solo pueden usarse en pruebas técnicas, y la suite debe pasar antes de cualquier otro paso. No se ejecutó entrenamiento DATA-77 en esta sesión: el job anterior quedó omitido al fallar la suite, y la nueva revisión deshabilita el job explícitamente.

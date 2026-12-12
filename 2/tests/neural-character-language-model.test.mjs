@@ -11,17 +11,20 @@ import {
   makeNeuralCharacterSamples
 } from "../scripts/neural-character-language-model.mjs";
 
+// Text is authored inline as deterministic unit-test material. The explicit ID
+// marks test-fixture ownership; it is not a real corpus source or training feed.
+const TEST_FIXTURE_SOURCE_ID = "AREA2-test-fixture";
 const training = [
-  { text: "La niña encontró una llave junto al río. La llave abrió la puerta azul.", language: "es", variant: "es-ES", split: "train" },
-  { text: "La niña recordó el mapa y regresó a la casa. La puerta quedó abierta.", language: "es", variant: "es-MX", split: "train" },
-  { text: "The traveller found a silver key beside the river. The key opened a blue door.", language: "en", variant: "en-US", split: "train" },
-  { text: "The traveller remembered the map and returned home. The door remained open.", language: "en", variant: "en-GB", split: "train" },
-  { text: "العالم وجد مفتاحا قرب النهر ثم فتح الباب.", language: "ar", variant: "ar", split: "train" },
-  { text: "日本語の物語では、旅人が古い鍵を見つけて扉を開けた。", language: "ja", variant: "ja", split: "train" }
+  { text: "La niña encontró una llave junto al río. La llave abrió la puerta azul.", language: "es", variant: "es-ES", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID },
+  { text: "La niña recordó el mapa y regresó a la casa. La puerta quedó abierta.", language: "es", variant: "es-MX", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID },
+  { text: "The traveller found a silver key beside the river. The key opened a blue door.", language: "en", variant: "en-US", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID },
+  { text: "The traveller remembered the map and returned home. The door remained open.", language: "en", variant: "en-GB", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID },
+  { text: "العالم وجد مفتاحا قرب النهر ثم فتح الباب.", language: "ar", variant: "ar", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID },
+  { text: "日本語の物語では、旅人が古い鍵を見つけて扉を開けた。", language: "ja", variant: "ja", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID }
 ];
 const holdout = [
-  { text: "La viajera encontró una llave y abrió la puerta.", language: "es", variant: "es-ES" },
-  { text: "A traveller found a key and opened the door.", language: "en", variant: "en-US" }
+  { text: "La viajera encontró una llave y abrió la puerta.", language: "es", variant: "es-ES", sourceId: TEST_FIXTURE_SOURCE_ID },
+  { text: "A traveller found a key and opened the door.", language: "en", variant: "en-US", sourceId: TEST_FIXTURE_SOURCE_ID }
 ];
 
 test("trains a Unicode autoregressive neural model and evaluates held-out text", () => {
@@ -64,7 +67,7 @@ test("accepts an expanded 4096-token vocabulary budget for multilingual scripts"
 test("fills the expanded vocabulary with 4093 distinct code points plus reserved tokens", () => {
   const text = Array.from({ length: 4093 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
   const model = trainNeuralCharacterLanguageModel([
-    { text, language: "zh", variant: "zh", split: "train" }
+    { text, language: "zh", variant: "zh", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID }
   ], {
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 128, perDocumentLimit: 128, seed: 103
@@ -77,9 +80,10 @@ test("allocates shared vocabulary proportionally to CJK character diversity", ()
   const cjkText = Array.from({ length: 400 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
   const latinText = "the traveller remembers the river and opens the door repeatedly ";
   const documents = [
-    { text: cjkText, language: "zh", variant: "zh", split: "train" },
+    { text: cjkText, language: "zh", variant: "zh", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID },
     ...Array.from({ length: 20 }, (_, index) => ({
-      text: latinText + index, language: "en", variant: "en", split: "train"
+      text: latinText + index, language: "en", variant: "en", split: "train",
+      sourceId: TEST_FIXTURE_SOURCE_ID
     }))
   ];
   const model = trainNeuralCharacterLanguageModel(documents, {
@@ -137,7 +141,7 @@ test("rejects evaluation leakage into the training split and invalid generation 
 test("honors a smaller per-document sample budget for large sentence corpora", () => {
   const sentences = Array.from({ length: 100 }, (_, index) => ({
     text: "A short CC0 sentence for language model training number " + index + ".",
-    language: "en", variant: "en", split: "train", sampleLimit: 2
+    language: "en", variant: "en", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID, sampleLimit: 2
   }));
   const model = trainNeuralCharacterLanguageModel(sentences, {
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
@@ -149,13 +153,13 @@ test("honors a smaller per-document sample budget for large sentence corpora", (
 test("accepts short CC0 sentences and balances samples across minority language variants", () => {
   const documents = [
     ...Array.from({ length: 90 }, (_, index) => ({
-      text: "this " + index, language: "en", variant: "en", split: "train", sampleLimit: 10
+      text: "this " + index, language: "en", variant: "en", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID, sampleLimit: 10
     })),
     ...Array.from({ length: 30 }, (_, index) => ({
-      text: "مرحبا " + index, language: "ar", variant: "ar", split: "train", sampleLimit: 10
+      text: "مرحبا " + index, language: "ar", variant: "ar", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID, sampleLimit: 10
     })),
     ...Array.from({ length: 30 }, (_, index) => ({
-      text: "日本語です" + index, language: "ja", variant: "ja", split: "train", sampleLimit: 10
+      text: "日本語です" + index, language: "ja", variant: "ja", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID, sampleLimit: 10
     }))
   ];
   const model = trainNeuralCharacterLanguageModel(documents, {
@@ -218,7 +222,7 @@ test("balances training samples across source provenance within each exact local
     ...Array.from({ length: 12 }, (_, index) => ({
       text: "original corpus sample " + index + " contains enough words",
       language: "en", variant: "en-US", split: "train",
-      sourceId: "project-original"
+      sourceId: TEST_FIXTURE_SOURCE_ID
     })),
     ...Array.from({ length: 12 }, (_, index) => ({
       text: "external corpus sample " + index + " contains enough words",
@@ -291,7 +295,7 @@ test("family-balanced sampling prevents project shards from crowding out license
 });
 
 test("includes EOS targets when sampling short documents", () => {
-  const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "fixture" }];
+  const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: TEST_FIXTURE_SOURCE_ID }];
   const vocabulary = buildNeuralCharacterVocabulary(documents, 64);
   const samples = makeNeuralCharacterSamples(documents, vocabulary, {
     maxSamples: 2, perDocumentLimit: 2, contextLength: 4, perLocaleSampleLimit: 2
@@ -321,7 +325,7 @@ test("equal-base-language sampling gives each language the same budget across it
   };
   for (const [language, tags] of Object.entries(variants)) {
     for (const variant of tags) {
-      for (const sourceId of ["project-original", "licensed-cc0"]) {
+      for (const sourceId of [TEST_FIXTURE_SOURCE_ID, "tatoeba-cc0"]) {
         for (let index = 0; index < 12; index += 1) {
           documents.push({
             text: (language + " " + variant + " " + sourceId +

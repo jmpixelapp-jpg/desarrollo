@@ -1,0 +1,78 @@
+# RNN narrativa — retropropagación truncada entre spans de una misma obra
+
+**Área:** COMPRENSIÓN-30 (carpeta 3)  
+**Motor:** `NarrativeNeuralSequenceEngine`  
+**Versión:** 0.10.0  
+**Arquitectura:** `locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-v7`  
+**Estado:** implementación y prueba unitaria aprobadas; la mejora de comprensión narrativa real no está demostrada.
+
+## 1. Problema que corrige
+
+Antes de esta versión, el RNN procesaba spans/capítulos en orden y conservaba el estado oculto forward entre ellos. Sin embargo, la retropropagación se limitaba al último bloque de tokens del span supervisado. Por tanto, una etiqueta al final del capítulo B podía usar el estado que llegaba desde A, pero no podía modificar los pesos asociados con tokens de A.
+
+Esta diferencia dejaba continuidad de estado en inferencia sin una ruta de gradiente equivalente durante el entrenamiento. La versión 0.10.0 introduce un horizonte BPTT sobre el flujo concatenado de cada obra.
+
+## 2. Contrato de secuencia
+
+- La identidad de continuidad se agrupa por obra/edición/idioma/variante y las obras completas se barajan como unidad entre épocas.
+- El orden de capítulos y spans de una obra se conserva mediante `sequenceIndex` y, cuando corresponde, `sequenceOffset`.
+- Los marcadores de idioma y variante se anteponen una sola vez al primer span de cada flujo, alineando el condicionamiento de entrenamiento con `advanceMemory`.
+- Todos los tokens de cada span se procesan en el forward pass; no se descarta texto para satisfacer el límite BPTT.
+- Las obras que no declaran continuidad siguen siendo secuencias independientes. No enseñan memoria entre capítulos.
+
+## 3. Ventanas de gradiente
+
+La configuración incorpora `bpttTokens`, independiente de `maxTokens`:
+
+| Parámetro | Valor |
+|---|---:|
+| Rango permitido | 8–2.048 tokens |
+| Valor por defecto | `min(512, 2 × maxTokens)` |
+| `maxTokens` | tamaño de bloque de inferencia/compatibilidad de tokenización; no define el horizonte de gradiente |
+
+El entrenador avanza por cada flujo de obra y abre ventanas consecutivas de hasta `bpttTokens`. Cada final de span con etiquetas supervisadas aporta una pérdida sobre el estado oculto de ese final. Si caben varios finales supervisados en la misma ventana, sus gradientes directos se acumulan y se retropropagan juntos por el mismo tramo recurrente. Se aplica una actualización de pesos al cerrar la ventana, normalizada por el número de ejemplos etiquetados incluidos.
+
+Una ventana que no contiene ningún final de span supervisado se recorre forward, pero no produce actualización. Al cerrar cualquier ventana, el estado oculto final se conserva como condición forward para la siguiente y el gradiente se corta. Por tanto:
+
+- una pérdida tardía puede alcanzar tokens de capítulos anteriores si siguen dentro de la ventana actual;
+- no hay BPTT ilimitado ni retropropagación a través de límites entre ventanas;
+- el estado que cruza un límite fue calculado por los pesos usados en la ventana anterior;
+- no se afirma entrenamiento de obra completa sin truncamiento.
+
+## 4. Métricas y presupuesto
+
+El artefacto registra:
+
+- `bpttTokens`: horizonte configurado;
+- `truncatedBpttSegmentsPerEpoch`: ventanas que contienen al menos un final de span supervisado;
+- `bpttWindowTokenStepsPerEpoch`: pasos de token atravesados hacia atrás en esas ventanas;
+- `crossChunkBpttTokenStepsPerEpoch`: pasos de tokens pertenecientes a spans previos alcanzables desde pérdidas de spans posteriores dentro de la misma ventana;
+- `trainingOperations`: estimación de coste recurrente forward más backward a través de todas las épocas.
+
+La comprobación de presupuesto se hace antes del entrenamiento y rechaza el plan cuando excede `NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS` (1.500.000.000). El trainer también suma el coste declarado por todos los candidatos de selección/calibración antes de publicar un checkpoint.
+
+Estos contadores permiten auditar coste y alcance del gradiente; no son métricas de calidad, exactitud ni comprensión.
+
+## 5. Regresión de gradiente real
+
+La prueba `changes earlier token gradients only when later chapters stay in-window` compara dos entrenamientos deterministas sobre la misma obra de tres spans:
+
+1. Mantiene fijos los textos y los ejemplos del primer capítulo.
+2. Mantiene los textos posteriores fijos y permuta las etiquetas de los capítulos posteriores, preservando ambas clases y el equilibrio por tarea.
+3. Elige una característica hasheada exclusiva de una palabra del primer capítulo, ausente de los capítulos posteriores.
+4. Con un horizonte que termina en el primer capítulo, los pesos de esa característica deben ser idénticos aunque cambien las etiquetas posteriores.
+5. Con un horizonte que contiene los tres capítulos, cambiar las etiquetas posteriores debe cambiar los pesos de esa característica del primer capítulo.
+
+La prueba también verifica el contador de pasos que cruzan spans. Los textos y etiquetas de esta prueba son fixtures de software marcados como sintéticos; no son corpus, no constituyen anotación gold ni se utilizan como evidencia lingüística.
+
+## 6. Compatibilidad
+
+El cambio incrementa el checkpoint a versión 0.10.0 y arquitectura v7. Un checkpoint anterior no contiene el contrato `bpttTokens` ni garantiza esta regla de gradiente y debe rechazarse mediante `fromArtifact`; requiere reentrenamiento explícito.
+
+## 7. Evidencia y límites
+
+En el commit `97adac97c2fa48f40e284acd292298963c389906`, GitHub Actions Área 3 #48983216683 aprobó TypeScript, build y **3.082/3.082 pruebas**. La nueva prueba de cambio real de pesos por gradiente entre spans está incluida en esa suite.
+
+Las integraciones Área 2–3 (#48983216648) y transversal 1–2–3 (#48983216633) estaban en ejecución al momento de redactar este documento; no se declaran aprobadas por anticipado.
+
+No se adquirió corpus, no se ejecutó entrenamiento de producto ni se publicó checkpoint/peso con esta modificación. La prueba demuestra una propiedad del algoritmo de gradiente, no que el motor recuerde correctamente personajes, hechos o causas en narraciones reales. La evaluación de calidad requiere datos narrativos de derechos verificados, particiones independientes por obra, etiquetas relacionales con soporte suficiente y resultados por tarea/idioma/variante.

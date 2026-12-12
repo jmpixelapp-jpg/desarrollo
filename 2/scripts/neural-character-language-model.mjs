@@ -191,10 +191,12 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     localeSamples.set(locale, interleaved);
   }
 
-  if (strategy === "round-robin-by-base-language-exact-locale-and-source-v3") {
+  if (strategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
+      strategy === "round-robin-by-exact-locale-and-source-family-v4") {
     // A locale-level ceiling alone gives languages with many registered variants
     // more optimizer updates. Split one shared base-language budget over that
     // language's exact variants, then interleave the variants before moving on.
+    // v4 keeps its per-locale source-family interleaving from the stage above.
     const localesByLanguage = new Map();
     for (const locale of localeSamples.keys()) {
       const language = locale.slice(0, locale.indexOf("/"));

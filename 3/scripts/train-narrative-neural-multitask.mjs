@@ -222,6 +222,10 @@ for(const config of configs){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
 }
+const hyperparameterSelectionOperations=candidates.reduce((sum,candidate)=>sum+candidate.trainingOperations,0);
+if(hyperparameterSelectionOperations>NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS){
+  throw new Error("La selección completa de hiperparámetros excede el presupuesto forward+BPTT; no se publica checkpoint.");
+}
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;

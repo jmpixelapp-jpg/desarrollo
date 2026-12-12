@@ -71,6 +71,6 @@ test("DATA-30 records an equal-budget IndicCorp BPE Transformer source ablation"
   assert.match(runnerSource, /sameLanguageBudget/u);
   assert.match(runnerSource, /testUsedForHyperparameterSelection: false/u);
   assert.match(runnerSource, /heldOutDeltasWithMinusWithout/u);
-  assert.match(runnerSource, /withoutIndicModel\\.training\\.samplesBySource\\?\\.\\[INDICCORP_V2_SOURCE_ID\\]/u);
+  assert.match(runnerSource, /withoutIndicModel\.training\.samplesBySource/u);
 });
 

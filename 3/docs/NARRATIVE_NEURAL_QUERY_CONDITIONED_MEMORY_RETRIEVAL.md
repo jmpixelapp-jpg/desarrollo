@@ -16,16 +16,19 @@ Cada grupo de entrenamiento representa una pregunta y un conjunto de hechos cand
 - `queryState`: estado oculto producido por el RNN al procesar la pregunta.
 - `factState`: estado oculto de cada hecho candidato, codificado por el mismo RNN y checkpoint.
 - `factId`: identidad del hecho candidato, no una etiqueta textual arbitraria.
+- `evidenceId` y `queryEvidenceId`: referencias opacas a la evidencia exacta de ambos extremos; no se copia texto fuente en los informes.
 - `answer`: exactamente un candidato gold por pregunta.
 - `sequenceIndex`: orden del hecho y de la pregunta; todos los candidatos deben preceder a la pregunta.
 - `workId`, `sourceId`, idioma, variante y split: identidad y trazabilidad para impedir fuga entre obras.
+
+Los ejemplos sintéticos deben declararse como fixtures y no pueden incluir referencias de revisores. Los ejemplos originales exigen al menos dos referencias de revisores independientes y un identificador de adjudicación; una etiqueta original sin adjudicación se rechaza. El corpus externo sigue bloqueado hasta validar un paquete completo de derechos y privacidad.
 
 El motor entrena una matriz bilineal (q^T W f / \sqrt{d}), aplica softmax sobre los candidatos de cada pregunta y optimiza entropía cruzada. Es una cabeza separada; no modifica los pesos del RNN ni afirma que el encoder ya represente correctamente los hechos.
 
 ## Salvaguardas
 
 - Cada pregunta exige al menos un distractor y exactamente un hecho gold.
-- Se rechazan IDs de pregunta/hecho duplicados y hechos posteriores a la pregunta.
+- Se rechazan IDs de pregunta/hecho duplicados, evidencia sin identificar y hechos posteriores a la pregunta.
 - Evaluación y calibración requieren obras fuera del conjunto de entrenamiento.
 - Corpus externo permanece bloqueado en esta primera versión hasta integrar el paquete completo de derechos, privacidad, transcripción y anotación revisada por obra. No basta un booleano ni una URL.
 - Los datos sintéticos solo se aceptan con `allowSyntheticTestData`; sirven para probar el algoritmo, nunca para afirmar comprensión.

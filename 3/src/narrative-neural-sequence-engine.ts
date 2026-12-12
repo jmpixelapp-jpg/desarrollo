@@ -9,7 +9,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.1" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.2" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 1_048_576 as const;
@@ -177,6 +177,8 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly maxTokens: number;
   readonly seed: number;
   readonly trainingWorkHashes: readonly string[];
+  /** SHA-256 hashes of works used to fit the stored decision thresholds. */
+  readonly calibrationWorkHashes: readonly string[];
   readonly inputWeights: number[][];
   readonly recurrentWeights: number[][];
   readonly recurrentBias: number[];
@@ -505,7 +507,8 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds,
+      calibrationWorkHashes: artifact.calibrationWorkHashes
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -737,7 +740,7 @@ export class NarrativeNeuralSequenceEngine {
     };
     return new NarrativeNeuralSequenceEngine({format:"comprension30-sequence-neural-model",version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,tokenSize,hiddenSize,maxTokens,seed,
-      trainingWorkHashes:[...workHashes].sort(),inputWeights,recurrentWeights,recurrentBias,heads,training:report});
+      trainingWorkHashes:[...workHashes].sort(),calibrationWorkHashes:[],inputWeights,recurrentWeights,recurrentBias,heads,training:report});
   }
 
   static fromArtifact(artifact:NarrativeNeuralSequenceArtifact):NarrativeNeuralSequenceEngine{
@@ -748,6 +751,11 @@ export class NarrativeNeuralSequenceEngine {
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
     invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{64}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
+    invariant(Array.isArray(artifact.calibrationWorkHashes)&&
+      artifact.calibrationWorkHashes.every((value,index,array)=>/^[0-9a-f]{64}$/u.test(value)&&
+        (index===0||array[index-1]!<value))&&
+      !artifact.calibrationWorkHashes.some(value=>artifact.trainingWorkHashes.includes(value)),
+      "Hashes de obras de calibración inválidos o solapados con entrenamiento.");
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
       "Umbrales de decisión del checkpoint inválidos.");
@@ -994,6 +1002,7 @@ export class NarrativeNeuralSequenceEngine {
       }
     }
     const ids = new Set<string>();
+    const calibrationWorkHashes = new Set<string>();
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
     for (const example of examples) {
@@ -1004,6 +1013,7 @@ export class NarrativeNeuralSequenceEngine {
         "Fuga train/calibration por obra: " + example.provenance.workId);
       invariant(!ids.has(example.id), "ID de calibración duplicado: " + example.id);
       ids.add(example.id);
+      calibrationWorkHashes.add(workHash(example.provenance.workId));
       const head = this.#artifact.heads[example.task];
       invariant(head, "No existe cabeza entrenada para " + example.task + ".");
       invariant(head.labels.length === 2, "La calibración por umbral requiere una cabeza binaria: " + example.task);
@@ -1045,7 +1055,8 @@ export class NarrativeNeuralSequenceEngine {
     }
     return new NarrativeNeuralSequenceEngine({
       ...this.#artifact,
-      decisionThresholds: Object.freeze(thresholds)
+      decisionThresholds: Object.freeze(thresholds),
+      calibrationWorkHashes: Object.freeze([...calibrationWorkHashes].sort())
     });
   }
 
@@ -1058,7 +1069,9 @@ export class NarrativeNeuralSequenceEngine {
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
     validateExternalExamples(examples);
-    const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
+    const trainWorks=new Set(this.#artifact.trainingWorkHashes);
+    const calibrationWorks=new Set(this.#artifact.calibrationWorkHashes);
+    const ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
@@ -1073,6 +1086,8 @@ export class NarrativeNeuralSequenceEngine {
       invariant(this.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
+      if(split==="test") invariant(!calibrationWorks.has(workHash(ex.provenance.workId)),
+        "Fuga calibration/test por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
       const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant,undefined,ex.id);

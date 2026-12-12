@@ -240,9 +240,10 @@ jobs:
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examplesBeforeCap:report.examplesBeforeCap,examples:report.examples,sampling:report.sampling,tasks:report.tasks,labels:report.labels,contactRedactions:report.privacy.contactRedactions,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
           NODE
 
-      - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
+      # DATA-77 is AI-assisted synthetic writing and cannot be used for model training.
+      - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text (disabled)
         id: train_language_model
-        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
+        if: false
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
@@ -296,9 +297,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text
+      # Do not mix synthetic DATA-77 with authentic external material; an external-only trainer is required.
+      - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text (disabled)
         id: train
-        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        if: false
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts

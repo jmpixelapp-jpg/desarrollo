@@ -744,7 +744,11 @@ export class NarrativeNeuralSequenceEngine {
     }
     // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
     // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
-    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text,variant)];
+    // Training places locale sentinels once at the beginning of a complete work sequence.
+    // Repeating them for every chapter shifts the recurrent input distribution and makes
+    // incremental inference diverge from replaying the same narrative as one sequence.
+    const startsWork = previousState === undefined || previousState.chaptersSeen === 0;
+    const tokens=[...(startsWork?languageConditionTokens(language,variant):[]),...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");

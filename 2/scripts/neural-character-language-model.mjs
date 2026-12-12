@@ -269,7 +269,16 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         : desiredLanguageQuota;
       const interleaved = [];
       if (strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
-        const externalTarget = Math.round(languageQuota * licensedExternalSampleShare);
+        const availableExternal = locales.reduce((sum, locale) =>
+          sum + localeSamples.get(locale).filter(sample =>
+            getNeuralCharacterSourceFamily(sample[3]) === "licensed-external"
+          ).length, 0);
+        // The share is a maximum, not a requirement: use the licensed quota
+        // only when the external feed actually provides enough train samples.
+        const externalTarget = Math.min(
+          Math.round(languageQuota * licensedExternalSampleShare),
+          availableExternal
+        );
         let externalRemaining = externalTarget;
         let projectTotal = 0;
         let externalTotal = 0;

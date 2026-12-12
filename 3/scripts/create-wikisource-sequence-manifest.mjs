@@ -16,6 +16,7 @@ const PRIVACY_METHOD = "assistant-ai-privacy-evidence-review";
 const PRIVACY_ASSURANCE = "assistant-ai-reviewed-not-human-or-legal-certification";
 // DATA-413 cycle restriction applies to the transcription layer as well as the underlying work.
 const ALLOWED_TRANSCRIPTION_LICENSES = new Set(["cc0-1.0", "public-domain", "public-domain-mark-1.0", "pdm-1.0"]);
+const ALLOWED_WORK_LICENSES = new Set(["cc0-1.0", "public-domain", "public-domain-mark-1.0", "pdm-1.0"]);
 
 function fail(message) { throw new TypeError("COMPRENSIÓN-30 Wikisource sequence manifest: " + message); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
@@ -165,7 +166,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
         typeof record.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(record.textSha256) ||
         sha256(record.text) !== record.textSha256 ||
         !ALLOWED_TRANSCRIPTION_LICENSES.has(normalizeLicenseId(record.license)) ||
-        record.wikisource?.workLicense !== "public-domain" ||
+        !ALLOWED_WORK_LICENSES.has(normalizeLicenseId(record.wikisource?.workLicense)) ||
         normalizeLicenseId(record.wikisource?.transcriptionLicense) !== normalizeLicenseId(record.license) ||
         rights?.status !== "approved" || rights?.reviewMethod !== "assistant-ai-evidence-review" ||
         rights?.jurisdiction?.toLowerCase().includes("brazil") !== true ||
@@ -174,7 +175,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
         pin?.status !== "exact-match" || pin.expectedPageId !== record.wikisource.pageId ||
         pin.expectedRevisionId !== record.wikisource.revisionId || normalizeLicenseId(pin.expectedTranscriptionLicenseId) !== normalizeLicenseId(record.license) ||
         !Number.isSafeInteger(record.wikisource?.pageId) || !Number.isSafeInteger(record.wikisource?.revisionId)) {
-      fail("registro sin identidad, checksum SHA-256, licencia CC BY-SA, pin de revisión o revisión de derechos en Brasil verificable.");
+      fail("registro sin identidad, checksum SHA-256, licencia CC0/dominio público por capa, pin de revisión o revisión de derechos en Brasil verificable.");
     }
     if (sourceIds.has(record.sourceRecordId) || documentIds.has(record.documentId)) {
       fail("sourceRecordId o documentId duplicado.");

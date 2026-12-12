@@ -1,5 +1,4 @@
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
-import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
@@ -11,6 +10,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { partitionNarrativeNeuralExternalExamplesByWork } from "./narrative-neural-external-work-split.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
@@ -50,62 +50,6 @@ async function loadRightsReviewedExternalPackage(filename){
   };
 }
 
-/**
- * Assign complete source works to disjoint development/calibration/test splits.
- * The partition is based only on stable work IDs, never on text or weak labels.
- */
-function partitionExternalExamplesByWork(examples) {
-  if (!Array.isArray(examples) || examples.length === 0) {
-    throw new RangeError("El modo external-only requiere un paquete externo admitido y no vacío.");
-  }
-  const workIds = [...new Set(examples.map(example => example.provenance.workId))];
-  if (workIds.length < 10) {
-    throw new RangeError("El holdout externo requiere al menos diez obras independientes.");
-  }
-  const ranked = workIds.map(workId => ({
-    workId,
-    order: createHash("sha256").update("COMPRENSION30-EXTERNAL-WORK-SPLIT-v1\0" + workId, "utf8").digest("hex")
-  })).sort((a,b) => a.order.localeCompare(b.order) || a.workId.localeCompare(b.workId));
-  const trainEnd = Math.floor(ranked.length * 0.70);
-  const calibrationEnd = trainEnd + Math.max(1, Math.round(ranked.length * 0.15));
-  if (trainEnd < 2 || calibrationEnd >= ranked.length || ranked.length - calibrationEnd < 1) {
-    throw new RangeError("No hay suficientes obras para train/calibration/test separados.");
-  }
-  const splitByWork = new Map();
-  for (let index = 0; index < ranked.length; index += 1) {
-    splitByWork.set(ranked[index].workId,
-      index < trainEnd ? "train" : index < calibrationEnd ? "calibration" : "test");
-  }
-  const purposeBySplit = { train:"training", calibration:"calibration", test:"evaluation" };
-  const partitioned = examples.map(example => {
-    const split = splitByWork.get(example.provenance.workId);
-    if (!split) throw new Error("Ejemplo externo sin asignación de obra.");
-    return Object.freeze({
-      ...example,
-      provenance:Object.freeze({...example.provenance,split,purpose:purposeBySplit[split]})
-    });
-  });
-  const worksBySplit = {train:0,calibration:0,test:0};
-  const examplesBySplit = {train:0,calibration:0,test:0};
-  for (const split of splitByWork.values()) worksBySplit[split] += 1;
-  for (const example of partitioned) examplesBySplit[example.provenance.split] += 1;
-  if (Object.values(worksBySplit).some(count => count === 0) ||
-      Object.values(examplesBySplit).some(count => count === 0)) {
-    throw new RangeError("La partición externa dejó un split sin obras o ejemplos.");
-  }
-  return Object.freeze({
-    examples:Object.freeze(partitioned),
-    report:Object.freeze({
-      method:"sha256-ranked-whole-work-70-15-15-v1",
-      sourceWorks:workIds.length,
-      worksBySplit:Object.freeze(worksBySplit),
-      examplesBySplit:Object.freeze(examplesBySplit),
-      noWorkCrossesPartitions:true,
-      labelsUsedForAssignment:false
-    })
-  });
-}
-
 const externalOnly=process.env.COMPRENSION30_EXTERNAL_ONLY==="true";
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 if(externalOnly&&!externalPackagePath)throw new TypeError("COMPRENSION30_EXTERNAL_ONLY requiere COMPRENSION30_EXTERNAL_PACKAGE.");
@@ -125,7 +69,7 @@ const splitDocs=docs.length?rebalanceArea2OriginalWritingSplits(docs):[];
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalAdmissionReport=externalAdmission.report;
-const externalPartition=externalOnly?partitionExternalExamplesByWork(externalAdmission.examples):null;
+const externalPartition=externalOnly?partitionNarrativeNeuralExternalExamplesByWork(externalAdmission.examples):null;
 const externalExamples=externalPartition?externalPartition.examples:externalAdmission.examples;
 const externalPartitionReport=externalPartition?.report??null;
 if(externalOnly&&projectExamples.length!==0)throw new Error("External-only cargó ejemplos del corpus de proyecto; se bloquea el entrenamiento.");

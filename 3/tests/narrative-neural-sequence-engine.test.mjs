@@ -656,7 +656,7 @@ test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word
   }
 });
 
-test("reports actual locale-aware token coverage after reserving language and variant tokens",()=>{
+test("uses every locale-aware training token and truncates only the BPTT gradient horizon",()=>{
   const cjkTrain=train.map((item,index)=>({
     ...item,
     text:"他走进房间，然后关上门。".repeat(8),
@@ -668,8 +668,11 @@ test("reports actual locale-aware token coverage after reserving language and va
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:32,epochs:1,seed:7401
   });
   const report=model.exportArtifact().training;
-  assert.equal(report.sampledExamples,16);
-  assert.ok(Math.abs(report.averageTokenCoverage-(30/64))<1e-12);
+  assert.equal(report.sampledExamples,0);
+  assert.equal(report.truncatedBpttExamples,16);
+  assert.equal(report.backpropagationHorizonTokens,32);
+  assert.equal(report.averageTokenCoverage,1);
+  assert.ok(report.totalSequenceTokens>16*32);
 });
 
 test("balances minority labels within each recurrent task without changing each task's mean loss scale",()=>{

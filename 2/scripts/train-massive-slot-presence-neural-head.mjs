@@ -96,6 +96,12 @@ async function scanDataset(inputPath) {
   const slotCountsBySplit = { train: new Map(), validation: new Map(), test: new Map() };
   const counts = { train: 0, validation: 0, test: 0 };
   const examplesWithSlots = { train: 0, validation: 0, test: 0 };
+  const examplesWithSlotsByLocaleAndSplit = Object.fromEntries(
+    Object.keys(LOCALE_TO_TARGET).map(locale => [locale, { train: 0, validation: 0, test: 0 }])
+  );
+  const positiveSlotLabelsByLocaleAndSplit = Object.fromEntries(
+    Object.keys(LOCALE_TO_TARGET).map(locale => [locale, { train: 0, validation: 0, test: 0 }])
+  );
   const locales = new Set();
   let total = 0;
   const rl = createInterface({ input: createReadStream(inputPath, { encoding: "utf8" }), crlfDelay: Infinity });
@@ -117,7 +123,11 @@ async function scanDataset(inputPath) {
     }
     counts[row.split] += 1;
     locales.add(row.locale);
-    if (rowSlots.size) examplesWithSlots[row.split] += 1;
+    if (rowSlots.size) {
+      examplesWithSlots[row.split] += 1;
+      examplesWithSlotsByLocaleAndSplit[row.locale][row.split] += 1;
+    }
+    positiveSlotLabelsByLocaleAndSplit[row.locale][row.split] += rowSlots.size;
     for (const slot of rowSlots) {
       slotTypes.add(slot);
       slotCountsBySplit[row.split].set(slot, (slotCountsBySplit[row.split].get(slot) || 0) + 1);
@@ -133,9 +143,18 @@ async function scanDataset(inputPath) {
     "cantidad de tipos de slot observados en train fuera de rango.");
   const slotCounts = Object.fromEntries(slotLabels.map(slot => [slot, slotCountsBySplit.train.get(slot) || 0]));
   invariant(slotLabels.every(slot => slotCounts[slot] > 0), "tipo de slot sin soporte train.");
+  const sortedLocales = [...locales].sort();
+  const slotSupervisionLocaleCountBySplit = Object.fromEntries(
+    ["train", "validation", "test"].map(split => [
+      split, sortedLocales.filter(locale => examplesWithSlotsByLocaleAndSplit[locale][split] > 0).length
+    ])
+  );
   return {
     total, counts, examplesWithSlots,
-    locales: [...locales].sort(),
+    examplesWithSlotsByLocaleAndSplit,
+    positiveSlotLabelsByLocaleAndSplit,
+    slotSupervisionLocaleCountBySplit,
+    locales: sortedLocales,
     slotLabels,
     observedSlotLabels: [...slotTypes].sort(),
     slotCountsBySplit: Object.fromEntries(Object.entries(slotCountsBySplit).map(([split, values]) => [
@@ -592,6 +611,9 @@ export async function trainMassiveSlotPresenceHead({
       .filter(slot => !bestModel.slotLabels.includes(slot)),
     sourceSplitCounts: meta.counts,
     examplesWithSlotsBySplit: meta.examplesWithSlots,
+    examplesWithSlotsByLocaleAndSplit: meta.examplesWithSlotsByLocaleAndSplit,
+    positiveSlotLabelsByLocaleAndSplit: meta.positiveSlotLabelsByLocaleAndSplit,
+    slotSupervisionLocaleCountBySplit: meta.slotSupervisionLocaleCountBySplit,
     positiveExamplesBySlotAndSplit: meta.slotCountsBySplit,
     positiveWeightsBySlot: trainingWeightsBySlot,
     localeSampleWeights: localeWeightsByTag,

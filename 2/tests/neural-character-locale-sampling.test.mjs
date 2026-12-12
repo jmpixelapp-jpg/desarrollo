@@ -2,6 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { trainNeuralCharacterLanguageModel } from "../scripts/neural-character-language-model.mjs";
 
+function trainSyntheticSoftwareFixtureModel(documents, options = {}) {
+  return trainNeuralCharacterLanguageModel(documents.map(document => ({
+    ...document, sourceId: "synthetic-test:project-original:locale-sampling-fixture"
+  })), { ...options, allowSyntheticTestData: true });
+}
+
 test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global", () => {
   const documents = [];
   const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -17,7 +23,7 @@ test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global
     }
   }
 
-  const model = trainNeuralCharacterLanguageModel(documents, {
+  const model = trainSyntheticSoftwareFixtureModel(documents, {
     maxVocabulary: 64,
     embeddingSize: 4,
     hiddenSize: 8,

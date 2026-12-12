@@ -30,10 +30,13 @@ permissions:
 
 concurrency:
   group: area2-autoregressive-neural-lm-smoke-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
+  # DATA-77 is assistant-generated QA material, not admissible authentic narrative data.
+  # Retain the workflow definition for traceability; do not fit checkpoints from this source.
   train-and-evaluate-data77-only:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

@@ -25,7 +25,7 @@ import {
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
-import { shouldRunNeuralCapacityCandidate } from "./neural-training-candidate-policy.mjs";
+import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
   assertArea2IndicCorpV2PreparedRecords
@@ -1050,6 +1050,16 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6",
     seed: 30120826
   });
+  candidateConfigs.push({
+    // Paired architecture probe: exactly v1.1's family-balanced sample
+    // distribution and schedule, with v0.7's doubled embedding/hidden widths.
+    candidateId: "family-balanced-external-feed-capacity-v0.9",
+    maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6",
+    seed: 30120826
+  });
 }
 if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
   candidateConfigs.push({
@@ -1165,6 +1175,21 @@ if (capacityCandidate) {
   capacityCandidate.pairedTrainingDistributionVerified = pairedDistributionVerified;
   if (!pairedDistributionVerified) {
     throw new Error("La prueba de capacidad requiere muestras y distribución exactas iguales a expanded-external-feed-v0.5.");
+  }
+}
+const familyBalancedCapacityCandidate = candidateResults.find(item =>
+  item.candidateId === "family-balanced-external-feed-capacity-v0.9");
+if (familyBalancedCapacityCandidate) {
+  const familyBalancedReference = candidateResults.find(item =>
+    item.candidateId === "family-balanced-external-feed-v1.1");
+  const pairedDistributionVerified = Boolean(familyBalancedReference) &&
+    hasSameNeuralTrainingSampleDistribution(
+      familyBalancedCapacityCandidate.model.training,
+      familyBalancedReference.model.training
+    );
+  familyBalancedCapacityCandidate.pairedTrainingDistributionVerified = pairedDistributionVerified;
+  if (!pairedDistributionVerified) {
+    throw new Error("La prueba de capacidad v0.9 requiere la misma distribución exacta que family-balanced-external-feed-v1.1.");
   }
 }
 const baselineVariantLoss = baselineCandidate.calibrationByVariant;

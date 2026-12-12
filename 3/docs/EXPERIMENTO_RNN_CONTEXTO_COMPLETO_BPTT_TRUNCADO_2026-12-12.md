@@ -1,7 +1,7 @@
 # COMPRENSIÓN-30 — entrenamiento con contexto narrativo completo y BPTT truncado
 
 **Fecha:** 2026-12-12  
-**Estado:** cambio experimental implementado en rama; CI pendiente; entrenamiento comparativo no ejecutado.  
+**Estado:** candidata en PR #745 (borrador); CI de Área 3 aprobado (TypeScript/build y 3.067/3.067 pruebas); entrenamiento comparativo no ejecutado.  
 **Alcance:** motor RNN secuencial de ocho tareas, exclusivamente dentro de Área 3.
 
 ## Problema observado
@@ -49,7 +49,9 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 - El script legado `scripts/train-narrative-neural-multitask.mjs` consumía DATA-77 como corpus base para train/calibration/test, incluso cuando añadía un paquete externo train-only.
 - El proyecto ha registrado que DATA-77 es material asistido por IA y no elegible para entrenamiento/evaluación operativa. El script ahora aborta explícitamente antes de enumerar o leer cualquier shard de DATA-77.
 - Se añadió una prueba que comprueba que el bloqueo precede a la lectura del directorio del corpus.
-- Los workflows de Actions configurados en `main` se activaron automáticamente al abrir esta PR. Las ejecuciones iniciadas con el commit previo a la salvaguarda no pueden modificarse desde esta rama; el conector disponible no expone una operación de cancelación de Actions. Deben cancelarse manualmente en GitHub Actions para evitar que el job antiguo llegue a leer/entrenar DATA-77. Los nuevos commits incorporan el bloqueo y sustituyen las ejecuciones pendientes del mismo grupo de concurrencia cuando GitHub aplica su política de cola.
+- El workflow baseline #48956052201 ejecutó TypeScript/build y 3.067 pruebas; el paso de entrenamiento falló en el guard explícito antes de leer DATA-77. El run antiguo #48955711116 quedó cancelado en cola sin jobs. El run externo antiguo #48955711106 falló en compilación; sus pasos de gate/adquisición/entrenamiento quedaron omitidos.
+- El run externo #48956052376 pasó build y gate de derechos; el pin de Tatoeba falló por verificación de snapshot y la adquisición Wikisource seguía en curso al registrar este estado. El paso del modelo autoregresivo depende del éxito de Tatoeba; el paso RNN, si se alcanza tras preparar el paquete train-only, invoca el entrenador bloqueado antes de cualquier lectura de DATA-77. La limpieza privada está configurada con `always()`.
+- No se observó lectura, entrenamiento, calibración ni evaluación de DATA-77 en estas ejecuciones. El conector no ofrece una acción de cancelación de Actions; no se afirma haber cancelado manualmente ningún run.
 
 ## Evidencia y decisión
 
@@ -57,7 +59,7 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 - **Hipótesis:** alineación de los flujos de tokens y del estado recurrente reduce el desajuste train/inference.
 - **Cambio:** implementado en esta rama; no se modifican corpus, particiones, licencias ni etiquetas.
 - **Datos:** ninguno incorporado ni procesado para este cambio. DATA-77 permanece fuera de entrenamiento/aceptación por su origen asistido por IA y la entrada Wikisource actual no ofrece todavía un test/calibración independiente apto para medir generalización.
-- **Pruebas:** añadidas; ejecución CI pendiente al abrir la revisión.
+- **Pruebas:** Área 3 workflow #48956052392 SUCCESS: TypeScript, build y 3.067/3.067 pruebas PASS. La primera ejecución detectó dos expectativas heredadas (256 KiB y muestreo); ambas se actualizaron para verificar el límite de 1 MiB y cobertura completa.
 - **Entrenamiento:** no ejecutado.
 - **Métricas anteriores/posteriores:** no disponibles; no se afirma mejora neuronal.
 - **Regresiones:** pendientes de CI y de comparación por las ocho tareas, idiomas y variantes.

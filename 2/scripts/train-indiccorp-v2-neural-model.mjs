@@ -64,6 +64,15 @@ try {
         model => Number.isSafeInteger(row[model]) && row[model] > 0
       );
     });
+    const bpeFamilyReceiptIsVerified = ["subwordNeuralModel", "subwordTransformer"].every(key => {
+      const model = report[key];
+      if (model?.sourceFamilyBalancing !== true ||
+          !(model.trainingSamplesBySourceFamily?.["licensed-external"] > 0) ||
+          !(model.trainingSamplesBySource?.[sourceId] > 0)) return false;
+      return requiredLanguages.every(language =>
+        (model.trainingSamplesByLocaleAndSource?.[language + "/" + language + "|" + sourceId] ?? 0) > 0
+      );
+    });
     const ablation = report.indicSourceAblation;
     const familyCandidate = [
       ...(report.candidateModels ?? []),
@@ -82,6 +91,7 @@ try {
         !(familyCandidate.trainingSamplesBySourceFamily?.["licensed-external"] > 0) ||
         familyCandidate.sourceFamilyCoverage?.verified !== true ||
         !familyHeldOut ||
+        !bpeFamilyReceiptIsVerified ||
         !ablation ||
         ablation.testUsedForHyperparameterSelection !== false ||
         ablation.variantsEvaluated !== 97) {
@@ -99,6 +109,18 @@ try {
       subwordTrainingDocumentsSelected: report.indicSubwordTrainingDocumentsSelected,
       optimizerSamplesByModel: modelSampleTotals,
       optimizerSamplesByLanguage: sourceSamples,
+      bpeSourceFamilyReceipt: {
+        mlp: {
+          strategy: report.subwordNeuralModel.samplingStrategy,
+          samplesBySourceFamily: report.subwordNeuralModel.trainingSamplesBySourceFamily,
+          samplesBySource: report.subwordNeuralModel.trainingSamplesBySource
+        },
+        transformer: {
+          strategy: report.subwordTransformer.samplingStrategy,
+          samplesBySourceFamily: report.subwordTransformer.trainingSamplesBySourceFamily,
+          samplesBySource: report.subwordTransformer.trainingSamplesBySource
+        }
+      },
       selectedSamplingStrategy: report.samplingStrategy,
       candidateComparisons: (report.candidateModels ?? []).map(item => ({
         candidateId: item.candidateId,

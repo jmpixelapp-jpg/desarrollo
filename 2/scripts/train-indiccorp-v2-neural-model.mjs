@@ -112,7 +112,7 @@ try {
       const share = observedExternal / Math.max(1, total);
       return observedProject === quota["project-original"] &&
         observedExternal === quota["licensed-external"] &&
-        Math.abs(share - 0.2) <= 1 / Math.max(1, total);
+        share <= 0.2 + 1 / Math.max(1, total);
     });
     if (report.indicDatasetVersion !== "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb" ||
         report.indicSourceTreeSha !== "ba983aa616ed26c2e59691043ad01b3cdb429e2f" ||

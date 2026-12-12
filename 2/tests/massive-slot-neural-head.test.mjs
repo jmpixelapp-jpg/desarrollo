@@ -9,7 +9,8 @@ import {
   scoreEntitySets,
   scoreSequenceBatch,
   deriveClassWeights,
-  selectBalancedTrainingIndices
+  selectBalancedTrainingIndices,
+  trainMassiveSlotHead
 } from "../scripts/train-massive-slot-neural-head.mjs";
 
 test("parses MASSIVE annotations and reconstructs the exact source utterance", () => {
@@ -187,4 +188,11 @@ test("balanced training selection keeps locales equal and preserves positive BIO
 
 test("balanced training selection rejects budgets that cannot be applied safely", () => {
   assert.throws(() => selectBalancedTrainingIndices({}, { maxTokensPerLocale: 0 }), /entre 1 y 100000/u);
+});
+
+test("production MASSIVE training rejects undersized locale budgets before acquisition or file reads", async () => {
+  await assert.rejects(
+    () => trainMassiveSlotHead({ maxTrainTokensPerLocale: 99 }),
+    /maxTrainTokensPerLocale debe estar entre 100 y 100000/u
+  );
 });

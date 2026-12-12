@@ -18,13 +18,19 @@ concurrency:
 
 jobs:
   train-private-external:
+    # Two independent gates: explicit dispatch input and private-runner enablement.
+    # External-only mode skips DATA-77 and validates complete work-separated splits.
     if: ${{ inputs.run_external_training == true && vars.COMPRENSION30_PRIVATE_TRAINING_ENABLED == 'true' }}
+    name: Train and evaluate external-only narrative model on private runner
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:
+      # Must remain external-only; the job itself is fail-closed until explicitly reviewed.
+      COMPRENSION30_EXTERNAL_ONLY: "true"
       COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH }}
       COMPRENSION30_SEQUENCE_MANIFEST_PATH: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_PATH }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
+      COMPRENSION30_PRIVATE_RUN_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}/run-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout project code
         uses: actions/checkout@v4
@@ -44,6 +50,7 @@ jobs:
           test -f "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
           test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
+          test ! -e "$COMPRENSION30_PRIVATE_RUN_DIR"
 
       - name: Install Area 3 dependencies
         working-directory: 3
@@ -66,7 +73,7 @@ jobs:
             "$package_dir/narrative-package.jsonl" \
             "$package_dir/adapter-report.json"
 
-      - name: Train, calibrate and evaluate all eight heads with external narrative data
+      - name: Train, calibrate and evaluate all eight heads with external data only
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-external/narrative-package.jsonl
         run: node 3/scripts/train-narrative-neural-multitask.mjs
@@ -75,26 +82,63 @@ jobs:
         if: success()
         shell: bash
         run: |
-          node --input-type=module - "$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-training-report.json" <<'NODE'
+          node --input-type=module - "$COMPRENSION30_PRIVATE_RUN_DIR/comprension30-neural-training-report.json" <<'NODE'
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const train = report.externalExamplesBySplit?.train ?? 0;
           const test = report.externalExamplesBySplit?.test ?? 0;
-          if (!(report.externalExamples > 0 && report.externalSourceCount > 0 &&
-                report.externalWorkCount >= 2 && train > 0 && test > 0 &&
-                report.externalEvaluationExamples > 0)) {
-            throw new Error("External training is not proven: require train and test examples from at least two distinct rights-reviewed works.");
+          const split = report.externalPartitionReport;
+          const expectedTasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+          const taskMetrics = report.evaluationByTaskWeakLabels ?? {};
+          const taskEvidenceReady = expectedTasks.every(task => {
+            const labels = taskMetrics[task]?.byLabel ?? {};
+            return Number.isSafeInteger(labels["signal-present"]?.support) &&
+              labels["signal-present"].support > 0 &&
+              Number.isSafeInteger(labels["signal-absent"]?.support) &&
+              labels["signal-absent"].support > 0;
+          });
+          const workSplitReady = split?.noWorkCrossesPartitions === true &&
+            split?.labelsUsedForAssignment === false && split?.textUsedForAssignment === false &&
+            ["train","calibration","test"].every(key =>
+              Number.isSafeInteger(split.worksBySplit?.[key]) && split.worksBySplit[key] > 0 &&
+              Number.isSafeInteger(split.examplesBySplit?.[key]) && split.examplesBySplit[key] > 0);
+          const sourceTaskSupport = report.externalTaskSupportReport;
+          const sourceSupportReady = sourceTaskSupport?.tasks === 8 &&
+            sourceTaskSupport.status === "all-eight-tasks-have-binary-label-support-from-independent-works" &&
+            ["character","memory","event","dialogue","reference","temporal","causal","coherence"].every(task =>
+              ["train","calibration","test"].every(splitName =>
+                Number.isSafeInteger(sourceTaskSupport.byTask?.[task]?.[splitName]?.["signal-present"]) &&
+                sourceTaskSupport.byTask[task][splitName]["signal-present"] >= (splitName === "train" ? 2 : 1) &&
+                Number.isSafeInteger(sourceTaskSupport.byTask?.[task]?.[splitName]?.["signal-absent"]) &&
+                sourceTaskSupport.byTask[task][splitName]["signal-absent"] >= (splitName === "train" ? 2 : 1)));
+          if (!(report.trainingMode === "external-only-no-DATA-77" &&
+                report.documentsRead === 0 &&
+                report.externalExamples > 0 && report.externalSourceCount > 0 &&
+                report.externalWorkCount >= 10 && train > 0 &&
+                report.trainingExamplesOriginal === train &&
+                report.modelConsumedTrainingExamples === report.trainingExamples &&
+                (report.externalExamplesBySplit?.calibration ?? 0) > 0 && test > 0 &&
+                report.externalEvaluationExamples === test && report.evaluationExamples > 0 &&
+                report.goldEvaluation === false && report.productionEligible === false &&
+                workSplitReady && sourceSupportReady && taskEvidenceReady)) {
+            throw new Error("External-only training not proven: require zero DATA-77 documents, >=10 rights-reviewed works, work-disjoint train/calibration/test, all eight binary tasks, and non-gold/non-production status.");
           }
-          console.log("Verified external train examples:", train);
-          console.log("Verified external test examples:", test);
-          console.log("Verified distinct external works:", report.externalWorkCount);
+          const checkpoint = process.argv[2].replace("comprension30-neural-training-report.json", "comprension30-neural-model.json");
+          const { statSync } = await import("node:fs");
+          if (statSync(checkpoint).size <= 0) throw new Error("Private neural checkpoint missing or empty.");
+          console.log("Private neural checkpoint verified; bytes:", statSync(checkpoint).size);
+          console.log("Verified external-only mode:", report.trainingMode);
+          console.log("DATA-77 documents loaded:", report.documentsRead);
+          console.log("Verified external examples by split:", report.externalExamplesBySplit);
+          console.log("Verified external works by split:", split.worksBySplit);
+          console.log("Verified distinct external sources:", report.externalSourceCount);
           NODE
 
       - name: Publish aggregate metrics only to the job summary
         if: success()
         shell: bash
         run: |
-          node --input-type=module - "$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module - "$COMPRENSION30_PRIVATE_RUN_DIR/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const tasks = Object.values(report.evaluationByTaskWeakLabels ?? {});

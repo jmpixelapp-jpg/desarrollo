@@ -122,6 +122,9 @@ jobs:
 
       - name: Acquire pinned Tatoeba CC0 sentences in isolated private staging
         id: tatoeba
+        # Tatoeba is an independent sentence source, not required for narrative work acquisition.
+        # A stale/changed export must not suppress verification of independently admitted Wikisource works.
+        continue-on-error: true
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
@@ -141,6 +144,12 @@ jobs:
             acceptedDocuments:report.acceptedDocuments,languageCount:report.languageCount,
             licenses:report.licenses,sourceSha256:report.sourceSha256,trainingOnly:report.trainingOnly}));
           NODE
+
+      - name: Record Tatoeba snapshot rejection while keeping Wikisource review independent
+        if: ${{ steps.tatoeba.outcome == 'failure' }}
+        run: |
+          echo "::warning::Tatoeba snapshot 2026-12-08 did not match its pinned byte count/SHA-256. It is not admitted; the independent Wikisource path will continue."
+          echo "Tatoeba snapshot 2026-12-08 failed its pinned byte-count/SHA-256 verification and was not admitted. Wikisource is checked independently." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Acquire exact pinned Wikisource works after per-work assistant-AI evidence review
         id: acquire
@@ -166,7 +175,7 @@ jobs:
 
       - name: Verify acquisition counts, exact release, and private raw-text boundary
         id: verify_acquisition
-        if: ${{ steps.acquire.outcome == 'success' }}
+        if: ${{ always() && steps.acquire.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, stat } from "node:fs/promises";
@@ -192,7 +201,7 @@ jobs:
 
       - name: Create train-only sequence manifest and per-work contact privacy screens
         id: sequence_manifest
-        if: ${{ steps.verify_acquisition.outcome == 'success' }}
+        if: ${{ always() && steps.verify_acquisition.outcome == 'success' }}
         env:
           DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
         run: |
@@ -209,7 +218,7 @@ jobs:
 
       - name: Build the rights-reviewed COMPRENSIÓN-30 weak-label package outside the repository
         id: external_package
-        if: ${{ steps.sequence_manifest.outcome == 'success' }}
+        if: ${{ always() && steps.sequence_manifest.outcome == 'success' }}
         run: |
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$COMPRENSION30_AREA2_RAW" \
@@ -240,9 +249,56 @@ jobs:
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examplesBeforeCap:report.examplesBeforeCap,examples:report.examples,sampling:report.sampling,tasks:report.tasks,labels:report.labels,contactRedactions:report.privacy.contactRedactions,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
           NODE
 
-      - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
+      - name: Preflight external-only work split and eight-task independent label support (no training)
+        id: external_preflight
+        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, appendFile } from "node:fs/promises";
+          import {
+            partitionNarrativeNeuralExternalExamplesByWork,
+            assertNarrativeNeuralExternalTaskSupport
+          } from "./3/scripts/narrative-neural-external-work-split.mjs";
+          const packagePath = process.env.RUNNER_TEMP + "/comprension30-wikisource-external-package.jsonl";
+          const examples = (await readFile(packagePath,"utf8")).split(/\\r?\\n/u)
+            .filter(line=>line.trim()).map(line=>JSON.parse(line));
+          const missingOffsets = examples.filter(example =>
+            !example.continuity || !Number.isSafeInteger(example.continuity.sequenceOffset)).length;
+          let ready = false, result, reason;
+          try {
+            if (missingOffsets) throw new Error("External spans missing canonical source offsets: " + missingOffsets);
+            const partition = partitionNarrativeNeuralExternalExamplesByWork(examples);
+            const support = assertNarrativeNeuralExternalTaskSupport(partition.examples);
+            ready = true;
+            result = {
+              ready,
+              examples:examples.length,
+              split:partition.report,
+              taskSupport:support
+            };
+          } catch (error) {
+            reason = error instanceof Error ? error.message : String(error);
+            result = {ready:false,examples:examples.length,sourceWorks:new Set(examples.map(x=>x.provenance?.workId)).size,
+              missingOffsets,reason};
+          }
+          const summary = "### External-only narrative preflight\\n\\n" +
+            "- Training executed: no\\n" +
+            "- Source package: " + examples.length + " examples / " +
+              new Set(examples.map(x=>x.provenance?.workId)).size + " source work IDs\\n" +
+            "- Work-disjoint 70/15/15 split and all-eight-task binary support: " +
+              (ready ? "ready for a separately gated private workflow" : "not ready") + "\\n" +
+            (ready ? "- Works by split: " + JSON.stringify(result.split.worksBySplit) +
+              "\\n- Examples by split: " + JSON.stringify(result.split.examplesBySplit) :
+              "- Blocking evidence: " + reason) + "\\n\\n" +
+            "Weak labels are not human gold; this preflight does not train or evaluate a model.\\n";
+          await appendFile(process.env.GITHUB_STEP_SUMMARY,summary);
+          console.log(JSON.stringify(result));
+          NODE
+
+      # DATA-77 is AI-assisted synthetic writing and cannot be used for model training.
+      - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text (disabled)
         id: train_language_model
-        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
+        if: false
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
@@ -296,9 +352,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text
+      # Do not mix synthetic DATA-77 with authentic external material; an external-only trainer is required.
+      - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text (disabled)
         id: train
-        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        if: false
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts

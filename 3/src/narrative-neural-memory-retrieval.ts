@@ -236,6 +236,41 @@ function lossFor(groups: readonly NarrativeMemoryRetrievalGroup[], weights: read
   return loss / groups.length;
 }
 
+/** Fits scalar temperature on calibration works only; ranking is unchanged. */
+function calibrationNll(groups: readonly NarrativeMemoryRetrievalGroup[],
+  weights: readonly (readonly number[])[], temperature: number): number {
+  let total = 0;
+  for (const group of groups) {
+    const probabilities = softmax(logits(group, weights).map(value => value / temperature));
+    const target = group.candidates.findIndex(candidate => candidate.answer);
+    total -= Math.log(Math.max(probabilities[target]!, 1e-12));
+  }
+  return total / groups.length;
+}
+function fitCalibrationTemperature(groups: readonly NarrativeMemoryRetrievalGroup[],
+  weights: readonly (readonly number[])[]): number {
+  // Golden-section search in log-space gives a deterministic bounded optimum.
+  let low = Math.log(0.05), high = Math.log(20);
+  const ratio = (Math.sqrt(5) - 1) / 2;
+  let x1 = high - ratio * (high - low), x2 = low + ratio * (high - low);
+  let f1 = calibrationNll(groups, weights, Math.exp(x1));
+  let f2 = calibrationNll(groups, weights, Math.exp(x2));
+  for (let iteration = 0; iteration < 72; iteration += 1) {
+    if (f1 <= f2) {
+      high = x2; x2 = x1; f2 = f1;
+      x1 = high - ratio * (high - low);
+      f1 = calibrationNll(groups, weights, Math.exp(x1));
+    } else {
+      low = x1; x1 = x2; f1 = f2;
+      x2 = low + ratio * (high - low);
+      f2 = calibrationNll(groups, weights, Math.exp(x2));
+    }
+  }
+  const candidates = [0.05, 1, 20, Math.exp((low + high) / 2)];
+  return candidates.reduce((best, value) =>
+    calibrationNll(groups, weights, value) < calibrationNll(groups, weights, best) ? value : best, candidates[0]!);
+}
+
 export class NarrativeMemoryRetrievalEngine {
   readonly #artifact: NarrativeMemoryRetrievalArtifact;
   private constructor(artifact: NarrativeMemoryRetrievalArtifact) { this.#artifact = Object.freeze(artifact); }
@@ -353,8 +388,10 @@ export class NarrativeMemoryRetrievalEngine {
       queryIds.add(group.queryId);
       calibrationWorks.add(identity);
     }
+    const temperature = fitCalibrationTemperature(groups, this.#artifact.weights);
     return new NarrativeMemoryRetrievalEngine({
       ...this.#artifact,
+      temperature,
       calibrationWorkHashes: [...calibrationWorks].sort()
     });
   }
@@ -390,13 +427,15 @@ export class NarrativeMemoryRetrievalEngine {
 
   evaluate(groups: readonly NarrativeMemoryRetrievalGroup[], split: "calibration" | "test" = "test",
     minimumConfidence = 0): Readonly<{ queries: number; correct: number; accuracy: number; meanReciprocalRank: number;
-      recallAtK: Readonly<Record<string, number>>; abstained: number; coverage: number }> {
+      recallAtK: Readonly<Record<string, number>>; negativeLogLikelihood: number; brierScore: number;
+      expectedCalibrationError: number; abstained: number; coverage: number }> {
     invariant(Array.isArray(groups) && groups.length > 0, "Evaluación de recuperación vacía.");
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
     const calibrationWorks = new Set(this.#artifact.calibrationWorkHashes), queryIds = new Set<string>();
     if (split === "test") invariant(calibrationWorks.size > 0,
       "Debe registrar las obras de calibración antes de evaluar el conjunto test.");
-    let correct = 0, reciprocalRank = 0, abstained = 0;
+    let correct = 0, reciprocalRank = 0, abstained = 0, negativeLogLikelihood = 0, brierScore = 0;
+    const confidenceBins = Array.from({length: 10}, () => ({count: 0, confidence: 0, accuracy: 0}));
     const recall: Record<string, number> = { "1": 0, "3": 0, "5": 0 };
     for (const group of groups) {
       validateGroup(group, this.#artifact.hiddenSize, split, group.origin === "synthetic-test");
@@ -409,7 +448,16 @@ export class NarrativeMemoryRetrievalEngine {
       invariant(!queryIds.has(group.queryId), "queryId de evaluación duplicado.");
       queryIds.add(group.queryId);
       const result = this.retrieve(group, minimumConfidence);
-      const gold = group.candidates.find((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer)!.factId;
+      const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));
+      const goldIndex = group.candidates.findIndex(candidate => candidate.answer);
+      const gold = group.candidates[goldIndex]!.factId;
+      negativeLogLikelihood -= Math.log(Math.max(probabilities[goldIndex]!, 1e-12));
+      brierScore += probabilities.reduce((sum, probability, index) =>
+        sum + (probability - (index === goldIndex ? 1 : 0)) ** 2, 0);
+      const confidence = Math.max(...probabilities);
+      const bin = confidenceBins[Math.min(9, Math.floor(confidence * 10))]!;
+      bin.count += 1; bin.confidence += confidence;
+      bin.accuracy += probabilities.indexOf(confidence) === goldIndex ? 1 : 0;
       const rank = result.ranked.findIndex(candidate => candidate.factId === gold) + 1;
       if (rank === 1 && !result.abstained) correct += 1;
       if (result.abstained) abstained += 1;
@@ -417,10 +465,13 @@ export class NarrativeMemoryRetrievalEngine {
       for (const k of [1, 3, 5]) if (rank <= k) recall[String(k)] = recall[String(k)]! + 1;
     }
     const count = groups.length;
+    const expectedCalibrationError = confidenceBins.reduce((sum, bin) => bin.count
+      ? sum + (bin.count / count) * Math.abs(bin.accuracy / bin.count - bin.confidence / bin.count) : sum, 0);
     return Object.freeze({ queries: count, correct, accuracy: correct / count,
       meanReciprocalRank: reciprocalRank / count,
       recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, value / count]))),
-      abstained, coverage: (count - abstained) / count });
+      negativeLogLikelihood: negativeLogLikelihood / count, brierScore: brierScore / count,
+      expectedCalibrationError, abstained, coverage: (count - abstained) / count });
   }
 
   exportArtifact(): NarrativeMemoryRetrievalArtifact { return this.#artifact; }

@@ -138,7 +138,10 @@ test("BPE MLP and Transformer balance licensed feeds against project shards per 
   };
   for (const [language, tags] of Object.entries(variants)) {
     for (const variant of tags) {
-      for (const sourceId of [...projectSources, "tatoeba-cc0"]) {
+      const sourceIds = variant === language
+        ? [...projectSources, "tatoeba-cc0"]
+        : projectSources;
+      for (const sourceId of sourceIds) {
         for (let index = 0; index < 8; index += 1) {
           train.push({
             language, variant,

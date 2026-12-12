@@ -65,6 +65,7 @@ test("Tatoeba snapshot reconstruction filters only post-snapshot rows and requir
   const expected = before + boundary;
   const result = reconstructTatoebaCc0Snapshot(before + boundary + after, {
     snapshotDate: "2026-12-05",
+    snapshotTimestamp: "2026-12-05T06:10:00.000Z",
     expectedSha256: sha256(expected),
     expectedBytes: Buffer.byteLength(expected, "utf8")
   });
@@ -74,11 +75,13 @@ test("Tatoeba snapshot reconstruction filters only post-snapshot rows and requir
   assert.equal(result.status, "reconstructed-exact-pinned-snapshot-from-current-official-cc0-export");
   assert.throws(() => reconstructTatoebaCc0Snapshot(before + boundary + after, {
     snapshotDate: "2026-12-05",
+    snapshotTimestamp: "2026-12-05T06:10:00.000Z",
     expectedSha256: "0".repeat(64),
     expectedBytes: Buffer.byteLength(expected, "utf8")
   }), /cannot be reconstructed exactly/u);
   assert.throws(() => reconstructTatoebaCc0Snapshot("1004\teng\tBad date.\tunknown\n", {
     snapshotDate: "2026-12-05",
+    snapshotTimestamp: "2026-12-05T06:10:00.000Z",
     expectedSha256: sha256("x"),
     expectedBytes: 1
   }), /invalid last-modified date/u);
@@ -91,6 +94,7 @@ test("Tatoeba snapshot reconstruction compares SQL timestamps against the exact 
   const expected = before + boundary;
   const result = reconstructTatoebaCc0Snapshot(before + boundary + after, {
     snapshotDate: "2026-12-05",
+    snapshotTimestamp: "2026-12-05T06:10:00.000Z",
     snapshotTimestamp: "2026-12-05T06:10:00.000Z",
     expectedSha256: sha256(expected),
     expectedBytes: Buffer.byteLength(expected, "utf8")

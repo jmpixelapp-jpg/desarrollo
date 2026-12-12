@@ -350,6 +350,11 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   const validSourceHash = typeof receipt.sourceSha256 === "string" &&
     /^[a-f0-9]{64}$/u.test(receipt.sourceSha256);
   const validSourceBytes = Number.isSafeInteger(receipt.sourceBytes) && receipt.sourceBytes > 0;
+  const timestampMillis = typeof receipt.sourceSnapshotTimestamp === "string"
+    ? Date.parse(receipt.sourceSnapshotTimestamp) : Number.NaN;
+  const validSnapshotTimestamp = Number.isFinite(timestampMillis) &&
+    new Date(timestampMillis).toISOString() === receipt.sourceSnapshotTimestamp &&
+    receipt.sourceSnapshotTimestamp.startsWith(tatoebaDatasetVersion + "T");
   if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== tatoebaDatasetVersion ||
       !receipt.licenses || Object.keys(receipt.licenses).length !== 1 ||
       receipt.licenses["cc0-1.0"] !== receipt.acceptedDocuments ||
@@ -358,8 +363,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
       receipt.finalDownloadHost !== "downloads.tatoeba.org" ||
       receipt.sourceSnapshotDate !== tatoebaDatasetVersion ||
       receipt.sourceSnapshotDateEvidenceUrl !== "https://downloads.tatoeba.org/exports/" ||
-      receipt.sourceSnapshotTimestamp !== tatoebaDatasetVersion + "T" +
-        String(receipt.sourceSnapshotTimestamp || "").slice(11, 16) + ":00.000Z" ||
+      !validSnapshotTimestamp ||
       receipt.indexedSourceBytes !== receipt.sourceBytes ||
       !String(receipt.downloadUrl || "").startsWith("https://downloads.tatoeba.org/exports/")) {
     throw new Error("El recibo Tatoeba no acredita el snapshot CC0 fresco, la URL oficial, el hash y el volumen importado.");

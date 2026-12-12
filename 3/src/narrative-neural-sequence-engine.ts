@@ -184,6 +184,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
 export interface NarrativeNeuralSequenceMemoryState {
+  readonly memoryStateVersion: 2;
   readonly modelVersion: string;
   /** Stable work/session identity; prevents recurrent state from crossing narratives. */
   readonly continuityId: string;
@@ -791,7 +792,7 @@ export class NarrativeNeuralSequenceEngine {
 
   createInitialMemoryState(language:string,variant:string,continuityId?:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
-    return Object.freeze({modelVersion:this.#memoryModelVersion,
+    return Object.freeze({memoryStateVersion:2 as const,modelVersion:this.#memoryModelVersion,
       continuityId:this.#resolveMemoryContinuityId(continuityId),language,variant,
       hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
   }
@@ -809,7 +810,7 @@ export class NarrativeNeuralSequenceEngine {
     let processedChunks=previousState?.processedChunks??0;
     const chaptersSeen=(previousState?.chaptersSeen??0)+1;
     if(previousState){
-      invariant(resolvedContinuityId===previousState.continuityId&&
+      invariant(previousState.memoryStateVersion===2&&resolvedContinuityId===previousState.continuityId&&
         previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
         previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&processedChunks<Number.MAX_SAFE_INTEGER&&
@@ -832,13 +833,13 @@ export class NarrativeNeuralSequenceEngine {
       invariant(processedChunks<Number.MAX_SAFE_INTEGER,"Contador de fragmentos de memoria agotado.");
       processedChunks+=1;
     }
-    return Object.freeze({modelVersion:this.#memoryModelVersion,continuityId:resolvedContinuityId,language,variant,
+    return Object.freeze({memoryStateVersion:2 as const,modelVersion:this.#memoryModelVersion,continuityId:resolvedContinuityId,language,variant,
       hiddenState:Object.freeze(state),processedChunks,chaptersSeen,
       ...(previousState?.generation===undefined?{}:{generation:previousState.generation})});
   }
 
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
-    invariant(typeof state.continuityId==="string"&&state.continuityId.length>0&&
+    invariant(state.memoryStateVersion===2&&typeof state.continuityId==="string"&&state.continuityId.length>0&&
       state.continuityId===state.continuityId.trim()&&state.continuityId.length<=1024&&
       state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&
@@ -980,8 +981,7 @@ export class NarrativeNeuralSequenceEngine {
       const positiveIndex = head.labels.indexOf("signal-present") >= 0 ? head.labels.indexOf("signal-present") : 1;
       const positiveLabel = head.labels[positiveIndex]!;
       const memoryText = context.textsById.get(example.id) ?? example.text;
-      const state = this.advanceMemory(memoryText, example.language, example.variant, undefined,
-        example.continuity?.continuityId ?? example.provenance.workId);
+      const state = this.advanceMemory(memoryText, example.language, example.variant, undefined,example.id);
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
         example.task,this.#artifact.training.classLossWeights);
@@ -1046,8 +1046,7 @@ export class NarrativeNeuralSequenceEngine {
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
-      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant,undefined,
-        ex.continuity?.continuityId ?? ex.provenance.workId);
+      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant,undefined,ex.id);
       const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);

@@ -877,3 +877,32 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
 });
+
+
+test("conditions each recurrent work with locale sentinels once across all chapters",()=>{
+  const paired=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>{
+    const workId="locale-once-work-"+task;
+    return [
+      {...example("locale-once-first-"+task,task,"class-a","train",workId),
+        text:"Mara encontró la carta y guardó el sello.",
+        continuity:{continuityId:workId,sequenceIndex:0,sequenceOffset:0}},
+      {...example("locale-once-second-"+task,task,"class-b","train",workId),
+        text:"Al amanecer, Luis preguntó por aquel sello.",
+        continuity:{continuityId:workId,sequenceIndex:1,sequenceOffset:256}}
+    ];
+  });
+  const independent=paired.map(item=>{
+    const copy={...item,provenance:{...item.provenance,workId:"independent-"+item.id}};
+    delete copy.continuity;
+    return copy;
+  });
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:7405};
+  const recurrent=NarrativeNeuralSequenceEngine.train(paired,config).exportArtifact().training;
+  const separate=NarrativeNeuralSequenceEngine.train(independent,config).exportArtifact().training;
+
+  assert.equal(recurrent.statefulContinuitySequences,NARRATIVE_NEURAL_SEQUENCE_TASKS.length);
+  assert.equal(recurrent.statefulContinuityChunks,paired.length);
+  assert.equal(separate.statefulContinuitySequences,0);
+  assert.ok(recurrent.statefulTokensPerEpoch<separate.statefulTokensPerEpoch,
+    "a continuous work must not receive a second locale prefix at each chapter");
+});

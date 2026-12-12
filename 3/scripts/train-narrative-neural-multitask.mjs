@@ -161,10 +161,22 @@ for(const task of tasks){
   const trainLabels=new Set(training.filter(x=>x.task===task).map(x=>x.label));
   const calibrationExamples=calibrationSupported.filter(x=>x.task===task);
   const calibrationLabels=new Set(calibrationExamples.map(x=>x.label));
-  const testLabels=new Set(evaluationSupported.filter(x=>x.task===task).map(x=>x.label));
-  if(trainLabels.size<2||calibrationExamples.length===0||testLabels.size===0||
+  const testExamples=evaluationSupported.filter(x=>x.task===task);
+  const testLabels=new Set(testExamples.map(x=>x.label));
+  if(trainLabels.size<2||calibrationExamples.length===0||testExamples.length===0||
     [...calibrationLabels,...testLabels].some(label=>!trainLabels.has(label))){
     throw new Error("Cobertura train/calibration/test insuficiente en variantes entrenadas para "+task+"; no se emite checkpoint.");
+  }
+  if(externalOnly){
+    const worksForLabel=(rows,label)=>new Set(rows
+      .filter(x=>x.task===task&&x.label===label)
+      .map(x=>x.provenance.workId)).size;
+    if(calibrationLabels.size<2||testLabels.size<2||
+      [...trainLabels].some(label=>worksForLabel(training,label)<2||
+        worksForLabel(calibrationExamples,label)<1||worksForLabel(testExamples,label)<1)){
+      throw new Error("Cobertura externa por obras independientes insuficiente en "+task+
+        "; cada clase requiere train>=2, calibration>=1 y test>=1 obras.");
+    }
   }
 }
 const trainingLanguages=new Set(training.map(x=>x.language));
@@ -202,9 +214,13 @@ for(const example of externalExamples){
 }
 const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
 if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
-if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
-  calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
+if(!externalOnly&&(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
+  calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97)){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
+}
+if(externalOnly&&(!trainingLanguages.size||!calibrationLanguages.size||!evaluationLanguages.size||
+  !trainingVariants.size||!calibrationVariants.size||!evaluationVariants.size)){
+  throw new Error("El paquete externo no cubre ningún idioma/variante en los tres splits.");
 }
 // Spend the existing compute budget on a small, calibration-selected sweep.
 // Each candidate gets two complete passes; the lower exponents test whether the
@@ -241,9 +257,10 @@ const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
+  const projectPriorExamples=training.filter(example=>example.provenance.origin==="project-original");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
     calibrationSupported,
-    training.filter(example=>example.provenance.origin==="project-original")
+    projectPriorExamples.length?projectPriorExamples:undefined
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
@@ -476,10 +493,13 @@ const report={
   humanAuthorshipDisclosure:externalOnly?"external-source authorship is recorded per work; labels remain weak":externalExamples.length?"not-aggregated-across-mixed-sources":"project-original-ai-assisted",
   goldEvaluation:false,productionEligible:false,
   limitations:[
-    "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
+    ...(externalOnly?[]:["Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold."]),
+    ...(externalOnly?["Modo external-only: DATA-77 no se leyó ni se incluyó; se entrenó solo con obras de paquete externo con derechos revisados."]:[]),
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
-    "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
+    ...(externalOnly
+      ? ["La cobertura externa se informa solo para los pares exactos realmente presentes; no se extrapola a 30/97 ni a variantes no observadas."]
+      : ["El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test."]),
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),

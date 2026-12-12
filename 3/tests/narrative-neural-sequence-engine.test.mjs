@@ -445,7 +445,7 @@ test("rejects work-level leakage across train and test",()=>{
 test("round-trips a private recurrent checkpoint and rejects corrupted weights",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:47});
   const artifact=JSON.parse(JSON.stringify(model.exportArtifact()));
-  assert.equal(artifact.version,"0.6.1");
+  assert.equal(artifact.version,"0.6.2");
   assert.ok(artifact.trainingWorkHashes.length>0);
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[a-f0-9]{64}$/u.test(value)));
   const legacyHash=JSON.parse(JSON.stringify(artifact));
@@ -862,4 +862,77 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   const calibrated=model.calibrateDecisionThresholds(calibration,reference);
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+});
+
+
+test("persists calibration work hashes and rejects calibration/test leakage by work",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4492
+  });
+  assert.deepEqual(model.exportArtifact().calibrationWorkHashes,[]);
+  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>example(
+      "isolation-cal-"+task+"-absent-"+index,task,"class-a","calibration",
+      "isolation-cal-work-"+task+"-absent-"+index
+    )),
+    ...Array.from({length:2},(_,index)=>example(
+      "isolation-cal-"+task+"-present-"+index,task,"class-b","calibration",
+      "isolation-cal-work-"+task+"-present-"+index
+    ))
+  ]).map(row=>({...row,provenance:{...row.provenance,origin:"project-original"}}));
+  const calibrated=model.calibrateDecisionThresholds(calibration);
+  const artifact=calibrated.exportArtifact();
+  const calibrationHashes=artifact.calibrationWorkHashes;
+  assert.equal(calibrationHashes.length,calibration.length);
+  assert.deepEqual(calibrationHashes,[...calibrationHashes].sort());
+  assert.ok(calibrationHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
+  assert.ok(!JSON.stringify(calibrationHashes).includes("isolation-cal-work"));
+
+  const overlappingHoldout=[
+    {...holdout[0],provenance:{...holdout[0].provenance,workId:calibration[0].provenance.workId}},
+    ...holdout.slice(1)
+  ];
+  assert.throws(()=>calibrated.evaluate(overlappingHoldout),/Fuga calibration\/test por obra/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact).evaluate(overlappingHoldout),
+    /Fuga calibration\/test por obra/u);
+  assert.equal(NarrativeNeuralSequenceEngine.fromArtifact(artifact).evaluate(holdout).examples,holdout.length);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,calibrationWorkHashes:[...calibrationHashes,"invalid"]
+  }),/Hashes de obras de calibración inválidos/u);
+});
+
+
+test("retains prior calibration work exclusions across repeated calibration calls",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4493
+  });
+  const makeCalibration=(prefix)=>NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>example(
+      prefix+"-"+task+"-absent-"+index,task,"class-a","calibration",
+      prefix+"-work-"+task+"-absent-"+index
+    )),
+    ...Array.from({length:2},(_,index)=>example(
+      prefix+"-"+task+"-present-"+index,task,"class-b","calibration",
+      prefix+"-work-"+task+"-present-"+index
+    ))
+  ]).map(row=>({...row,provenance:{...row.provenance,origin:"project-original"}}));
+  const first=makeCalibration("repeat-first");
+  const second=makeCalibration("repeat-second");
+  const once=model.calibrateDecisionThresholds(first);
+  const twice=once.calibrateDecisionThresholds(second);
+  const firstHash=once.exportArtifact().calibrationWorkHashes[0];
+  const twiceHashes=twice.exportArtifact().calibrationWorkHashes;
+  assert.ok(twiceHashes.includes(firstHash));
+  assert.equal(twiceHashes.length,first.length+second.length);
+  const overlapFirst=[
+    {...holdout[0],provenance:{...holdout[0].provenance,workId:first[0].provenance.workId}},
+    ...holdout.slice(1)
+  ];
+  const overlapSecond=[
+    {...holdout[0],provenance:{...holdout[0].provenance,workId:second[0].provenance.workId}},
+    ...holdout.slice(1)
+  ];
+  assert.throws(()=>twice.evaluate(overlapFirst),/Fuga calibration\/test por obra/u);
+  assert.throws(()=>twice.evaluate(overlapSecond),/Fuga calibration\/test por obra/u);
+  assert.equal(twice.evaluate(holdout).examples,holdout.length);
 });

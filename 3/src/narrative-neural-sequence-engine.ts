@@ -1055,9 +1055,12 @@ export class NarrativeNeuralSequenceEngine {
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
-    // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
-    // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
-    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text,variant)];
+    // Training conditions each complete work on language/variant exactly once.
+    // Incremental chapter inference must preserve the same token sequence: adding the
+    // locale sentinels again on every chapter shifts the recurrent state distribution.
+    const startsWork=previousState===undefined||previousState.chaptersSeen===0;
+    const tokens=[...(startsWork?languageConditionTokens(language,variant):[]),
+      ...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");

@@ -315,6 +315,27 @@ test("requires an explicit identity even when starting a new recurrent memory st
   assert.throws(()=>model.advanceMemory("Mara encontró la carta.","es","es-ES",undefined,"   "),/continuityId explícito/u);
 });
 
+test("adds language and variant sentinels once across chapters to match whole-work inference",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5310
+  });
+  const continuityId="locale-prefix-one-work";
+  const firstChapter="Mara dejó la carta sobre la mesa. Nadie respondió esa noche.";
+  const secondChapter="A la mañana siguiente, Mara regresó y encontró la carta abierta.";
+  const wholeWork=model.advanceMemory(
+    firstChapter+" "+secondChapter,"es","es-ES",undefined,continuityId
+  );
+  const first=model.advanceMemory(firstChapter,"es","es-ES",undefined,continuityId);
+  const incremental=model.advanceMemory(
+    secondChapter,"es","es-ES",first,continuityId
+  );
+  assert.equal(first.chaptersSeen,1);
+  assert.equal(incremental.chaptersSeen,2);
+  assert.equal(wholeWork.chaptersSeen,1);
+  assert.deepEqual(incremental.hiddenState,wholeWork.hiddenState,
+    "El mismo flujo de tokens debe producir el mismo estado con lectura completa o incremental.");
+});
+
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
   const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES",undefined,"novel-001");

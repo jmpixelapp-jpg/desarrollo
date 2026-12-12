@@ -228,3 +228,12 @@ El workflow independiente, después de registrar Tatoeba como no admitido, compl
 **Cambio e hipótesis:** las métricas globales y por tarea/idioma/variante informan ahora un contador separado de abstenciones. La abstención sigue contando como no acierto en accuracy y como falso negativo en recall de la clase gold, pero no se incorpora como clase ficticia a la matriz de confusión ni a macro-F1. Así quedan visibles, por separado, la cobertura de predicción y los errores entre clases efectivamente predichas.
 
 **Prueba:** se evalúa una obra de test pt-BR con una etiqueta ausente del entrenamiento de memoria en ese locale. Se exige una abstención, accuracy cero, recall cero de la etiqueta gold y ausencia de una clase vacía en byLabel. Es una prueba de protocolo del evaluador con fixtures software, no una evaluación narrativa humana.
+
+
+## Prefijo de idioma/variante único por continuidad narrativa (2026-12-12)
+
+**Problema observado:** el entrenamiento antepone los marcadores de idioma y variante una vez al inicio de la secuencia completa, pero la inferencia incremental los volvía a insertar en cada capítulo. Con ello, el mismo texto procesado como una sola obra o como capítulos sucesivos producía flujos de tokens distintos y estados recurrentes no equivalentes.
+
+**Cambio:** `advanceMemory` antepone los marcadores únicamente al comenzar una continuidad (`previousState` ausente o con `chaptersSeen === 0)); los capítulos siguientes conservan el estado y añaden solo sus propios tokens. La identidad explícita `continuityId` y el aislamiento de proyecto/obra de #747 permanecen intactos.
+
+**Prueba:** para un mismo texto concatenado y dividido en dos capítulos, el estado oculto final debe ser idéntico bajo una sola pasada y bajo inferencia incremental con el mismo `continuityId`. Es una prueba determinista de equivalencia del flujo de entrada, no evidencia por sí misma de una mejora de comprensión humana.

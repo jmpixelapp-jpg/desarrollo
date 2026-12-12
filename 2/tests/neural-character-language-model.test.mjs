@@ -500,11 +500,16 @@ test("v8 preserves paired reference counts per language while replacing at most 
     }
   }
   const quotas = { en: 60, es: 40 };
+  const localeQuotas = {
+    "en/en": 20, "en/en-GB": 20, "en/en-US": 20,
+    "es/es": 20, "es/es-ES": 20
+  };
   const options = {
     maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, epochs: 1,
     seed: 30121217, maxSamples: 100, perDocumentLimit: 64,
     perLocaleSampleLimit: 100, perLanguageSampleLimit: 100,
     perLanguageSampleQuotasByLanguage: quotas,
+    perLocaleSampleQuotasByLocale: localeQuotas,
     contextLength: 4,
     samplingStrategy: "round-robin-by-base-language-paired-budget-weighted-source-family-v8",
     licensedExternalSampleShare: 0.2
@@ -512,6 +517,7 @@ test("v8 preserves paired reference counts per language while replacing at most 
   const model = trainNeuralCharacterLanguageModel(documents, options);
 
   assert.deepEqual(model.training.samplesByLanguage, quotas);
+  assert.deepEqual(model.training.samplesByLocale, localeQuotas);
   assert.equal(model.training.samples, 100);
   assert.deepEqual(model.training.samplesBySourceFamily, {
     "licensed-external": 20, "project-original": 80
@@ -527,6 +533,10 @@ test("v8 preserves paired reference counts per language while replacing at most 
   assert.deepEqual(
     model.training.samplingDiagnostics.configuredPerLanguageSampleQuotasByLanguage,
     quotas
+  );
+  assert.deepEqual(
+    model.training.samplingDiagnostics.configuredPerLocaleSampleQuotasByLocale,
+    localeQuotas
   );
   assert.equal(model.training.sourceFamilyBalancing, true);
   assert.equal(model.training.samplingStrategy,

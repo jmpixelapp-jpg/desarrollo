@@ -738,9 +738,10 @@ export class NarrativeNeuralSequenceEngine {
     return this.#artifact.training.languageVariants.includes(language+"/"+variant);
   }
 
-  createInitialMemoryState(language:string,variant:string,continuityId="default"):NarrativeNeuralSequenceMemoryState{
+  createInitialMemoryState(language:string,variant:string,continuityId:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
-    invariant(typeof continuityId==="string"&&continuityId.length>0&&continuityId.length<=1024,"Identidad de continuidad inválida.");
+    invariant(typeof continuityId==="string"&&continuityId.trim().length>0&&continuityId===continuityId.trim()&&continuityId.length<=1024,
+      "Se requiere una identidad de continuidad explícita, canónica y no vacía para iniciar la memoria.");
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,continuityId,
       hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
   }
@@ -748,16 +749,16 @@ export class NarrativeNeuralSequenceEngine {
   advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState,
     continuityId?:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
-    invariant(!previousState||(typeof continuityId==="string"&&continuityId.length>0&&continuityId.length<=1024),
-      "El estado de memoria no corresponde a este modelo/idioma/variante: se requiere continuityId explícito.");
-    const resolvedContinuityId=continuityId??"default";
+    invariant(typeof continuityId==="string"&&continuityId.trim().length>0&&continuityId===continuityId.trim()&&continuityId.length<=1024,
+      "Se requiere continuityId explícito para crear o reanudar cualquier estado de memoria.");
+    const resolvedContinuityId=continuityId;
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de memoria vacío o demasiado largo.");
     let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
     let processedChunks=previousState?.processedChunks??0;
     const chaptersSeen=(previousState?.chaptersSeen??0)+1;
     if(previousState){
       invariant(previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
-        previousState.variant===variant&&(previousState.continuityId??"default")===resolvedContinuityId&&
+        previousState.variant===variant&&previousState.continuityId===resolvedContinuityId&&
         state.length===this.#artifact.hiddenSize&&state.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&processedChunks<Number.MAX_SAFE_INTEGER&&
         Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0&&

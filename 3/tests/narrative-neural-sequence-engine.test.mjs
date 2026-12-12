@@ -965,3 +965,82 @@ test("propagates later chapter loss into prior chapter tokens inside the bounded
   invalid.bpttTokens=7;
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(invalid),/Dimensiones secuenciales inválidas/u);
 });
+
+
+function testHash(value){
+  let result=2166136261;
+  for(let index=0;index<value.length;index+=1){
+    result^=value.charCodeAt(index);
+    result=Math.imul(result,16777619);
+  }
+  return result>>>0;
+}
+
+function sequenceFeatureBuckets(text,featureSize,seed,locale){
+  const buckets=new Set();
+  for(const token of sampleNarrativeSequenceTokens(text,256,locale)){
+    buckets.add(testHash(seed.toString(36)+":w:"+token)%featureSize);
+    const chars=Array.from("^"+token+"$");
+    for(let width=2;width<=3;width+=1){
+      for(let index=0;index+width<=chars.length;index+=1){
+        buckets.add(testHash(seed.toString(36)+":c:"+chars.slice(index,index+width).join(""))%featureSize);
+      }
+    }
+  }
+  return buckets;
+}
+
+test("changes earlier token gradients only when the later chapter stays in-window",()=>{
+  const firstText="qzxvornith quietly guards the ancient silver observatory at dawn.";
+  const secondText="mellow otters wander beside copper rivers.";
+  const locale="es-ES";
+  const featureSize=256;
+  const seed=7407;
+  const firstBuckets=sequenceFeatureBuckets(firstText,featureSize,seed,locale);
+  const secondBuckets=sequenceFeatureBuckets(secondText,featureSize,seed,locale);
+  const earlyOnlyBucket=testHash(seed.toString(36)+":w:qzxvornith")%featureSize;
+  assert.ok(firstBuckets.has(earlyOnlyBucket));
+  assert.equal(secondBuckets.has(earlyOnlyBucket),false,
+    "the probe feature must be absent from all later-chapter input vectors");
+
+  const firstChunkTokens=2+sampleNarrativeSequenceTokens(firstText,256,locale).length;
+  const secondChunkTokens=sampleNarrativeSequenceTokens(secondText,256,locale).length;
+  const narrowHorizon=firstChunkTokens;
+  const wideHorizon=firstChunkTokens+secondChunkTokens;
+  assert.ok(narrowHorizon>=8&&wideHorizon<=2048);
+
+  const rowsForSecondLabel=secondLabel=>{
+    const workId="single-multitask-memory-work";
+    return NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+      {...example("early-"+task,task,"class-a","train",workId),
+        text:firstText,
+        continuity:{continuityId:workId,sequenceIndex:0,sequenceOffset:0}},
+      {...example("later-"+task,task,secondLabel,"train",workId),
+        text:secondText,
+        continuity:{continuityId:workId,sequenceIndex:1,sequenceOffset:512}}
+    ]);
+  };
+  const config={
+    allowSyntheticTestData:true,tokenSize:featureSize,hiddenSize:8,maxTokens:16,
+    epochs:1,learningRate:0.025,seed
+  };
+  const train=(secondLabel,bpttTokens)=>NarrativeNeuralSequenceEngine.train(
+    rowsForSecondLabel(secondLabel),{...config,bpttTokens}
+  ).exportArtifact();
+  const narrowA=train("class-a",narrowHorizon);
+  const narrowB=train("class-b",narrowHorizon);
+  const wideA=train("class-a",wideHorizon);
+  const wideB=train("class-b",wideHorizon);
+
+  const maxProbeDifference=(left,right)=>Math.max(...left.inputWeights.map((row,index)=>
+    Math.abs(row[earlyOnlyBucket]-right.inputWeights[index][earlyOnlyBucket])));
+  const detachedDifference=maxProbeDifference(narrowA,narrowB);
+  const crossSpanDifference=maxProbeDifference(wideA,wideB);
+
+  assert.ok(detachedDifference<1e-12,
+    "a later label cannot update an earlier-only input feature after a chapter-sized detach");
+  assert.ok(crossSpanDifference>1e-12,
+    "changing only the later chapter label must alter gradients applied to earlier-only tokens");
+  assert.equal(wideA.training.crossChunkBpttTokenStepsPerEpoch,firstChunkTokens);
+  assert.equal(wideB.training.crossChunkBpttTokenStepsPerEpoch,firstChunkTokens);
+});

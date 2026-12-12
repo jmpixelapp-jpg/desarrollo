@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   evaluateNarrativeNeuralAgainstIndependentHumanGold,
   NarrativeNeuralSequenceEngine,
+  NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/index.js";
 
@@ -248,6 +249,196 @@ test("rejects a gold record tagged with a non-target locale instead of silently 
     }]),
     /pareja exacta idioma\/variante/u
   );
+});
+
+
+test("reports multi-chapter gold coverage and internal sequence gaps without imputing missing chapters", () => {
+  const engine = trainedEngine();
+  const makeRecord = (workId, chapter, sequenceIndex, task) => {
+    const documentId = workId + "-chapter-" + chapter;
+    const base = example(
+      "gold-" + workId + "-" + chapter + "-" + task,
+      task, "class-a", "test", workId
+    );
+    return {
+      documentId,
+      example: {
+        ...base,
+        continuity: { continuityId: workId, sequenceIndex }
+      },
+      annotations: annotationPair("class-a", "class-a")
+    };
+  };
+  const records = [
+    makeRecord("gold-work-contiguous", "one", 0, "event"),
+    makeRecord("gold-work-contiguous", "two", 1, "memory"),
+    makeRecord("gold-work-gapped", "one", 0, "event"),
+    makeRecord("gold-work-gapped", "three", 2, "memory"),
+    makeRecord("gold-work-starts-late", "three", 2, "dialogue")
+  ];
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
+  const continuity = report.continuityCoverage;
+  assert.equal(continuity.groups, 3);
+  assert.equal(continuity.recordsWithContinuity, 5);
+  assert.equal(continuity.recordsWithoutContinuity, 0);
+  assert.equal(continuity.multiChapterGroups, 2);
+  assert.equal(continuity.completeFromStartGroups, 1);
+  assert.equal(continuity.groupsWithInternalGaps, 1);
+  assert.equal(continuity.groupsNotStartingAtZero, 1);
+  assert.equal(continuity.groupsWithIncompleteCoverage, 2);
+  assert.equal(continuity.maximumObservedSequenceIndex, 2);
+  assert.deepEqual(
+    continuity.byContinuityId["gold-work-contiguous"].sequenceIndexes,
+    [0, 1]
+  );
+  assert.deepEqual(
+    continuity.byContinuityId["gold-work-contiguous"].missingSequenceIndexes,
+    []
+  );
+  assert.equal(
+    continuity.byContinuityId["gold-work-contiguous"].continuousFromStart,
+    true
+  );
+  assert.deepEqual(
+    continuity.byContinuityId["gold-work-gapped"].sequenceIndexes,
+    [0, 2]
+  );
+  assert.deepEqual(
+    continuity.byContinuityId["gold-work-gapped"].missingSequenceIndexes,
+    [1]
+  );
+  assert.equal(
+    continuity.byContinuityId["gold-work-gapped"].continuousFromStart,
+    false
+  );
+  assert.equal(continuity.byContinuityId["gold-work-gapped"].missingPrefixLength, 0);
+  assert.equal(continuity.byContinuityId["gold-work-gapped"].missingSequenceIndexesTruncated, false);
+  assert.deepEqual(
+    continuity.byContinuityId["gold-work-starts-late"].sequenceIndexes,
+    [2]
+  );
+  assert.deepEqual(
+    continuity.byContinuityId["gold-work-starts-late"].missingSequenceIndexes,
+    []
+  );
+  assert.equal(continuity.byContinuityId["gold-work-starts-late"].missingPrefixLength, 2);
+  assert.equal(continuity.byContinuityId["gold-work-starts-late"].startsAtZero, false);
+  assert.equal(continuity.byContinuityId["gold-work-starts-late"].continuousFromStart, false);
+  assert.equal(report.acceptedRecords, 5);
+  assert.equal(report.engineMetrics.examples, 5);
+});
+
+
+test("bounds the total preview of large chapter gaps across many gold works", () => {
+  const engine = trainedEngine();
+  const workIds = ["gold-large-gap-work-a", "gold-large-gap-work-b"];
+  const records = workIds.flatMap(workId => [0, 1_000_000].map((sequenceIndex, index) => {
+    const documentId = workId + "-chapter-" + sequenceIndex;
+    const base = example(
+      workId + "-" + index,
+      index === 0 ? "event" : "memory",
+      "class-a",
+      "test",
+      workId
+    );
+    return {
+      documentId,
+      example: {
+        ...base,
+        continuity: { continuityId: workId, sequenceIndex }
+      },
+      annotations: annotationPair("class-a", "class-a")
+    };
+  }));
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
+  const first = report.continuityCoverage.byContinuityId["gold-large-gap-work-a"];
+  const second = report.continuityCoverage.byContinuityId["gold-large-gap-work-b"];
+  const previewed = Object.values(report.continuityCoverage.byContinuityId)
+    .reduce((sum, group) => sum + group.missingSequenceIndexes.length, 0);
+  assert.equal(report.continuityCoverage.missingSequenceIndexPreviewLimit,
+    NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW);
+  assert.equal(previewed, NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW);
+  assert.equal(first.missingSequenceIndexes.length, NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW);
+  assert.equal(first.missingSequenceIndexesTruncated, true);
+  assert.equal(second.missingSequenceIndexes.length, 0);
+  assert.equal(second.missingSequenceIndexesTruncated, true);
+  assert.equal(report.continuityCoverage.groupsWithInternalGaps, 2);
+  assert.equal(report.continuityCoverage.groupsWithIncompleteCoverage, 2);
+});
+test("rejects gold continuity that mixes sources, releases, locales or work IDs", () => {
+  const engine = trainedEngine();
+  const baseExample = example(
+    "gold-continuity-base", "event", "class-a", "test", "gold-continuity-work"
+  );
+  const base = {
+    documentId: "gold-continuity-chapter-0",
+    example: {
+      ...baseExample,
+      continuity: { continuityId: "gold-continuity-work", sequenceIndex: 0 }
+    },
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const mutations = [
+    {
+      name: "wrong work identity",
+      example: {
+        ...example("gold-continuity-wrong-work", "memory", "class-a", "test", "gold-continuity-work"),
+        continuity: { continuityId: "another-work", sequenceIndex: 1 }
+      },
+      pattern: /continuityId=workId/u
+    },
+    {
+      name: "source",
+      example: {
+        ...example("gold-continuity-other-source", "memory", "class-a", "test", "gold-continuity-work"),
+        provenance: { ...base.example.provenance, sourceId: "other-source" },
+        continuity: { continuityId: "gold-continuity-work", sequenceIndex: 1 }
+      },
+      pattern: /no puede combinar obras, fuentes, releases ni variantes/u
+    },
+    {
+      name: "release",
+      example: {
+        ...example("gold-continuity-other-release", "memory", "class-a", "test", "gold-continuity-work"),
+        provenance: { ...base.example.provenance, release: "other-release" },
+        continuity: { continuityId: "gold-continuity-work", sequenceIndex: 1 }
+      },
+      pattern: /no puede combinar obras, fuentes, releases ni variantes/u
+    },
+    {
+      name: "locale",
+      example: {
+        ...example("gold-continuity-other-locale", "memory", "class-a", "test", "gold-continuity-work"),
+        language: "es",
+        variant: "es-ES",
+        continuity: { continuityId: "gold-continuity-work", sequenceIndex: 1 }
+      },
+      pattern: /no puede combinar obras, fuentes, releases ni variantes/u
+    },
+    {
+      name: "license",
+      example: {
+        ...example("gold-continuity-other-license", "memory", "class-a", "test", "gold-continuity-work"),
+        provenance: { ...base.example.provenance, licenseId: "other-license" },
+        continuity: { continuityId: "gold-continuity-work", sequenceIndex: 1 }
+      },
+      pattern: /no puede combinar obras, fuentes, releases ni variantes/u
+    }
+  ];
+  for (const mutation of mutations) {
+    assert.throws(
+      () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [
+        base,
+        {
+          documentId: "gold-continuity-chapter-1",
+          example: mutation.example,
+          annotations: annotationPair("class-a", "class-a")
+        }
+      ]),
+      mutation.pattern,
+      mutation.name
+    );
+  }
 });
 
 test("requires a third human adjudicator and forbids inventing an unannotated label", () => {

@@ -3,15 +3,17 @@
  * Elman-RNN entrenable con BPTT, embeddings Unicode hasheados y ocho cabezas
  * multitarea. Implementación TypeScript/JavaScript propia, sin pesos externos.
  */
+import { createHash } from "node:crypto";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
+export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 1_048_576 as const;
+export const NARRATIVE_NEURAL_SEQUENCE_MAX_CONTEXT_CHARS = NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
@@ -103,7 +105,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-streamed-context-truncated-bptt-multitask-v3" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -111,6 +113,7 @@ export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = O
 export interface NarrativeNeuralSequenceConfig {
   readonly tokenSize?: number;
   readonly hiddenSize?: number;
+  /** Inference block size and maximum BPTT gradient horizon; forward context remains complete. */
   readonly maxTokens?: number;
   readonly epochs?: number;
   readonly learningRate?: number;
@@ -152,7 +155,16 @@ export interface NarrativeNeuralSequenceTrainingReport {
   /** Exact trained language/variant pairs; independent sets are not sufficient. */
   readonly languageVariants: readonly string[];
   readonly provenanceCounts: Readonly<Record<string, number>>;
+  /** Always 0: training now forwards every available context token rather than sampling the sequence. */
   readonly sampledExamples: number;
+  /** Number of training sequences whose forward context exceeds the BPTT horizon. */
+  readonly truncatedBpttExamples: number;
+  /** Truncated backpropagation horizon, in tokens (forward context is not truncated). */
+  readonly backpropagationHorizonTokens: number;
+  /** Total content tokens streamed across the training examples, including prior chapters. */
+  readonly totalSequenceTokens: number;
+  /** Conservative operation estimate including full-context forward passes and truncated BPTT. */
+  readonly trainingOperations: number;
   readonly averageTokenCoverage: number;
   readonly limitations: readonly string[];
 }
@@ -173,7 +185,10 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
 export interface NarrativeNeuralSequenceMemoryState {
+  readonly memoryStateVersion: 2;
   readonly modelVersion: string;
+  /** Stable work/session identity; prevents recurrent state from crossing narratives. */
+  readonly continuityId: string;
   readonly language: string;
   readonly variant: string;
   readonly hiddenState: readonly number[];
@@ -381,7 +396,11 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+function workHash(workId: string): string {
+  // Domain-separated SHA-256 prevents accidental hash collisions from bypassing
+  // train/calibration/test work-level isolation. Raw work IDs never enter checkpoints.
+  return createHash("sha256").update("comprension30-sequence-work-id\\0" + workId, "utf8").digest("hex");
+}
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
@@ -393,14 +412,28 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
 } {
   type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
+  const groupIdentityById = new Map<string, string>();
   for (const example of examples) {
     if (!example.continuity) continue;
-    let chapters = groups.get(example.continuity.continuityId);
-    if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
+    const continuityId = example.continuity.continuityId;
+    const groupIdentity = JSON.stringify([
+      example.language, example.variant,
+      example.provenance.sourceId, example.provenance.workId,
+      example.provenance.release, example.provenance.licenseId
+    ]);
+    const establishedIdentity = groupIdentityById.get(continuityId);
+    invariant(establishedIdentity === undefined || establishedIdentity === groupIdentity,
+      "Una continuidad narrativa no puede mezclar idiomas, variantes, fuentes, obras, releases o licencias.");
+    groupIdentityById.set(continuityId, groupIdentity);
+    let chapters = groups.get(continuityId);
+    if (!chapters) { chapters = new Map(); groups.set(continuityId, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
+    // Without a verified source offset, keep every example distinct. Using
+    // text as a key would silently collapse repeated identical spans and hide
+    // the fact that the chapter's source order is ambiguous.
     const chunkKey = example.continuity.sequenceOffset === undefined
-      ? "text:" + example.text
+      ? "example:" + example.id
       : "offset:" + example.continuity.sequenceOffset;
     const prior = chunks.get(chunkKey);
     if (!prior) {
@@ -411,6 +444,16 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       });
     } else if (prior.text !== example.text || prior.offset !== example.continuity.sequenceOffset) {
       throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
+    }
+  }
+  for (const [continuityId, chapters] of groups) {
+    for (const [sequenceIndex, chunks] of chapters) {
+      const chapterChunks = [...chunks.values()];
+      invariant(chapterChunks.length <= 1 || chapterChunks.every(chunk => chunk.offset !== undefined),
+        "Varios spans distintos del mismo capítulo requieren sequenceOffset explícito para ordenar el contexto.");
+      const offsets = chapterChunks.map(chunk => chunk.offset).filter((offset): offset is number => offset !== undefined);
+      invariant(new Set(offsets).size === offsets.length,
+        "Los sequenceOffset deben ser únicos dentro de cada capítulo.");
     }
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
@@ -455,6 +498,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
 export class NarrativeNeuralSequenceEngine {
   readonly #artifact: NarrativeNeuralSequenceArtifact;
   readonly #memoryModelVersion: string;
+  #nextMemorySession = 0;
   private constructor(artifact: NarrativeNeuralSequenceArtifact) {
     this.#artifact = freeze(artifact);
     const identity = JSON.stringify({
@@ -498,11 +542,10 @@ export class NarrativeNeuralSequenceEngine {
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
       Number.isFinite(exponent) && exponent>=0 && exponent<=2),
       "Cada classLossWeightExponentByTask debe estar entre 0 y 2.");
-    invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};
-    let sampledExamples=0, totalTokens=0, retainedTokens=0;
+    
     for (const ex of examples) {
       validate(ex,"train");
       invariant(!ids.has(ex.id),"ID de entrenamiento duplicado: "+ex.id); ids.add(ex.id);
@@ -511,10 +554,6 @@ export class NarrativeNeuralSequenceEngine {
       taskCounts[ex.task]=(taskCounts[ex.task] ?? 0)+1;
       labelCounts[ex.task+":"+ex.label]=(labelCounts[ex.task+":"+ex.label] ?? 0)+1;
       provenanceCounts[ex.provenance.origin]=(provenanceCounts[ex.provenance.origin] ?? 0)+1;
-      const tokenCount=tokenize(ex.text,Number.MAX_SAFE_INTEGER,ex.variant).length;
-      totalTokens+=tokenCount;
-      retainedTokens+=Math.min(tokenCount,maxTokens-2);
-      if(tokenCount>maxTokens-2) sampledExamples+=1;
       if (ex.provenance.origin==="synthetic-test" && config.allowSyntheticTestData!==true) {
         throw new TypeError("Datos sintéticos solo permitidos con allowSyntheticTestData=true.");
       }
@@ -553,19 +592,53 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
-    const vectors=examples.map(ex=>[
-      ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
-    ].map(token=>tokenVector(token,tokenSize,seed)));
+    // Keep the forward sequence identical to document-level inference:
+    // language/variant are supplied once, followed by the complete preceding
+    // narrative and the current span. Only the gradient horizon is truncated.
+    const tokenSequences:string[][]=[];
+    let totalTokens=0,truncatedBpttExamples=0,trainingOperations=0;
+    // Count forward multiply-accumulate blocks separately from backward ones:
+    // BPTT computes input gradients, recurrent-weight gradients and the recurrent
+    // adjoint. Counting only a forward-sized block for backprop underestimates cost.
+    const forwardOperationsPerToken=hiddenSize*(tokenSize+hiddenSize);
+    const backwardOperationsPerToken=hiddenSize*(tokenSize+2*hiddenSize);
+    for(const ex of examples){
+      const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
+      const completeText=priorText.length>0?priorText+" "+ex.text:ex.text;
+      invariant(completeText.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_CONTEXT_CHARS,
+        "El contexto narrativo completo supera el límite de caracteres admitido.");
+      const sequence=[
+        ...languageConditionTokens(ex.language,ex.variant),
+        ...tokenizeComplete(completeText,ex.variant)
+      ];
+      const sequenceContentTokens=sequence.length-2;
+      const sequenceOperations=sequence.length*(epochs+1)*forwardOperationsPerToken+
+        Math.min(sequence.length,maxTokens)*epochs*backwardOperationsPerToken;
+      totalTokens+=sequenceContentTokens;
+      trainingOperations+=sequenceOperations;
+      if(sequence.length>maxTokens)truncatedBpttExamples+=1;
+      invariant(Number.isSafeInteger(totalTokens)&&totalTokens>0&&Number.isSafeInteger(trainingOperations)&&
+        trainingOperations>0&&trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+        "Presupuesto computacional excedido por el contexto narrativo completo y BPTT truncado.");
+      tokenSequences.push(sequence);
+    }
+    const retainedTokens=totalTokens;
+    const sampledExamples=0;
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
       let loss=0;
       for(const sampleIndex of order){
-        const ex=examples[sampleIndex]!, sequence=vectors[sampleIndex]!, head=heads[ex.task]!;
-        const states:number[][]=[]; let previous=new Array<number>(hiddenSize).fill(0);
-        for(const x of sequence){
+        const ex=examples[sampleIndex]!, sequence=tokenSequences[sampleIndex]!.map(token=>tokenVector(token,tokenSize,seed)),
+          head=heads[ex.task]!;
+        const backpropStart=Math.max(0,sequence.length-maxTokens);
+        const initialState=backpropStart>0
+          ? thisForward(sequence.slice(0,backpropStart),inputWeights,recurrentWeights,recurrentBias,hiddenSize)
+          : new Array<number>(hiddenSize).fill(0);
+        const backpropSequence=sequence.slice(backpropStart);
+        const states:number[][]=[]; let previous=initialState;
+        for(const x of backpropSequence){
           const state=new Array<number>(hiddenSize);
           for(let h=0;h<hiddenSize;h+=1){
             let z=recurrentBias[h]!;
@@ -602,7 +675,7 @@ export class NarrativeNeuralSequenceEngine {
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
         const gradBias=new Array<number>(hiddenSize).fill(0);
         for(let t=states.length-1;t>=0;t-=1){
-          const state=states[t]!, prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!, x=sequence[t]!;
+          const state=states[t]!, prior=t===0?initialState:states[t-1]!, x=backpropSequence[t]!;
           const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
           for(let h=0;h<hiddenSize;h+=1){
             gradBias[h]=gradBias[h]!+delta[h]!;
@@ -625,7 +698,8 @@ export class NarrativeNeuralSequenceEngine {
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
     for(let i=0;i<examples.length;i+=1){
       const ex=examples[i]!, head=heads[ex.task]!;
-      const states=thisForward(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
+      const sequence=tokenSequences[i]!.map(token=>tokenVector(token,tokenSize,seed));
+      const states=thisForward(sequence,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
       const probs=correctClassWeightedProbabilities(head.labels,
         head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)),ex.task,classLossWeights);
       const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
@@ -647,12 +721,15 @@ export class NarrativeNeuralSequenceEngine {
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
-      provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
+      provenanceCounts,sampledExamples,truncatedBpttExamples,backpropagationHorizonTokens:maxTokens,
+      totalSequenceTokens:totalTokens,trainingOperations,
+      averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
-        "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
-        "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
-        "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
+        "El estado recurrente recibe todos los tokens del contexto previo disponible y del fragmento actual; la ventana maxTokens limita solo cuánto retropropaga BPTT.",
+        "El prefijo anterior a la ventana BPTT se procesa en avance con los pesos actuales y se trata como estado inicial constante al calcular gradientes; sus tokens influyen en la predicción, pero no reciben gradiente directo de ese ejemplo.",
+        "El idioma y la variante se codifican una sola vez al inicio de cada continuidad; las llamadas posteriores con estado previo continúan la misma secuencia sin reinsertar esos marcadores.",
+        "La memoria recurrente aún puede olvidar hechos antiguos al comprimir secuencias largas en un vector oculto; el procesamiento completo no garantiza recuperación factual.",
+        "El entrenamiento, la evaluación y la inferencia documental admiten hasta 1.048.576 unidades UTF-16 por secuencia/contexto acumulado, sujetos al presupuesto de operaciones.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
@@ -669,7 +746,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
-    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
+    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{64}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
@@ -696,6 +773,15 @@ export class NarrativeNeuralSequenceEngine {
     invariant(artifact.heads&&typeof artifact.heads==="object"&&
       JSON.stringify(Object.keys(artifact.heads).sort())===JSON.stringify(expectedHeadTasks),
       "El checkpoint debe contener exactamente las ocho cabezas neuronales.");
+    invariant(Number.isSafeInteger(artifact.training.sampledExamples)&&artifact.training.sampledExamples===0&&
+      Number.isSafeInteger(artifact.training.truncatedBpttExamples)&&artifact.training.truncatedBpttExamples>=0&&
+      Number.isSafeInteger(artifact.training.backpropagationHorizonTokens)&&
+      artifact.training.backpropagationHorizonTokens===artifact.maxTokens&&
+      Number.isSafeInteger(artifact.training.totalSequenceTokens)&&artifact.training.totalSequenceTokens>0&&
+      Number.isSafeInteger(artifact.training.trainingOperations)&&artifact.training.trainingOperations>0&&
+      artifact.training.trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS&&
+      artifact.training.averageTokenCoverage===1,
+      "Informe de entrenamiento full-context/BPTT truncado inválido.");
     invariant(Array.isArray(artifact.training.languages)&&artifact.training.languages.length>0&&
       artifact.training.languages.every((value,index,array)=>typeof value==="string"&&value.length>0&&
         value.trim()===value&&(index===0||array[index-1]!<value)),
@@ -722,29 +808,49 @@ export class NarrativeNeuralSequenceEngine {
     return this.#artifact.training.languageVariants.includes(language+"/"+variant);
   }
 
-  createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{
+  #resolveMemoryContinuityId(continuityId?:string):string{
+    if(continuityId===undefined){
+      this.#nextMemorySession+=1;
+      invariant(Number.isSafeInteger(this.#nextMemorySession),"Se agotó el contador de sesiones de memoria.");
+      return "ephemeral:"+this.#nextMemorySession.toString(36);
+    }
+    invariant(typeof continuityId==="string"&&continuityId.length>0&&continuityId===continuityId.trim()&&
+      continuityId.length<=1024,"continuityId debe ser una identidad de obra/sesión canónica.");
+    return continuityId;
+  }
+
+  createInitialMemoryState(language:string,variant:string,continuityId?:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
-    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
+    return Object.freeze({memoryStateVersion:2 as const,modelVersion:this.#memoryModelVersion,
+      continuityId:this.#resolveMemoryContinuityId(continuityId),language,variant,
       hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
   }
 
-  advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequenceMemoryState{
+  advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState,
+    continuityId?:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de memoria vacío o demasiado largo.");
+    if(previousState){
+      invariant(typeof continuityId==="string"&&continuityId===previousState.continuityId,
+        "ContinuityId explícito distinto o ausente: no se permite reutilizar memoria en otra obra.");
+    }
+    const resolvedContinuityId=this.#resolveMemoryContinuityId(continuityId);
     let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
     let processedChunks=previousState?.processedChunks??0;
     const chaptersSeen=(previousState?.chaptersSeen??0)+1;
     if(previousState){
-      invariant(previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
+      invariant(previousState.memoryStateVersion===2&&resolvedContinuityId===previousState.continuityId&&
+        previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
         previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&processedChunks<Number.MAX_SAFE_INTEGER&&
         Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0&&
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
-        "El estado de memoria no corresponde a este modelo/idioma/variante.");
+        "El estado de memoria no corresponde a este modelo/obra/idioma/variante.");
     }
-    // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
-    // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
-    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text,variant)];
+    // maxTokens fija el tamaño de bloque de inferencia, no el total de tokens admitidos.
+    // El estado de continuidad recibe todos los tokens; los marcadores lingüísticos solo
+    // se inyectan al iniciar la secuencia, no al añadir otro capítulo.
+    const tokens=[...(previousState&&previousState.processedChunks>0?[]:languageConditionTokens(language,variant)),...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");
@@ -753,21 +859,25 @@ export class NarrativeNeuralSequenceEngine {
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
       state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
         this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
+      invariant(processedChunks<Number.MAX_SAFE_INTEGER,"Contador de fragmentos de memoria agotado.");
       processedChunks+=1;
     }
-    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
-      hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
+    return Object.freeze({memoryStateVersion:2 as const,modelVersion:this.#memoryModelVersion,continuityId:resolvedContinuityId,language,variant,
+      hiddenState:Object.freeze(state),processedChunks,chaptersSeen,
+      ...(previousState?.generation===undefined?{}:{generation:previousState.generation})});
   }
 
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
-    invariant(state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
+    invariant(state.memoryStateVersion===2&&typeof state.continuityId==="string"&&state.continuityId.length>0&&
+      state.continuityId===state.continuityId.trim()&&state.continuityId.length<=1024&&
+      state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&
       Array.isArray(state.hiddenState)&&state.hiddenState.length===this.#artifact.hiddenSize&&
       state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
       Number.isSafeInteger(state.processedChunks)&&state.processedChunks>=0&&state.processedChunks<Number.MAX_SAFE_INTEGER&&
       Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0&&
       state.chaptersSeen<Number.MAX_SAFE_INTEGER&&state.processedChunks>=state.chaptersSeen,
-      "Estado de memoria incompatible con el checkpoint.");
+      "Estado de memoria incompatible con el checkpoint/obra.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
     const probabilities=correctClassWeightedProbabilities(head.labels,
@@ -789,8 +899,8 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   predictWithMemory(task:NarrativeNeuralTask,text:string,language:string,variant:string,
-    previousState?:NarrativeNeuralSequenceMemoryState,threshold=0.55):Readonly<{prediction:NarrativeNeuralSequencePrediction;memoryState:NarrativeNeuralSequenceMemoryState}>{
-    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    previousState?:NarrativeNeuralSequenceMemoryState,threshold=0.55,continuityId?:string):Readonly<{prediction:NarrativeNeuralSequencePrediction;memoryState:NarrativeNeuralSequenceMemoryState}>{
+    const memoryState=this.advanceMemory(text,language,variant,previousState,continuityId);
     return Object.freeze({prediction:this.predictFromMemoryState(task,memoryState,threshold),memoryState});
   }
 
@@ -800,7 +910,7 @@ export class NarrativeNeuralSequenceEngine {
    * para el siguiente capítulo de la misma obra.
    */
   predictAllForDocument(text:string,language:string,variant:string|undefined,threshold=0.55,
-    previousState?:NarrativeNeuralSequenceMemoryState):Readonly<{
+    previousState?:NarrativeNeuralSequenceMemoryState,continuityId?:string):Readonly<{
       predictions:Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>;
       memoryState?:NarrativeNeuralSequenceMemoryState;
     }>{
@@ -817,7 +927,7 @@ export class NarrativeNeuralSequenceEngine {
       }
       return Object.freeze({predictions:Object.freeze(predictions)});
     }
-    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    const memoryState=this.advanceMemory(text,language,variant,previousState,continuityId);
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
       predictions[task]=this.predictFromMemoryState(task,memoryState,threshold);
     }
@@ -825,14 +935,14 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
-    threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequencePrediction{
+    threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState,continuityId?:string):NarrativeNeuralSequencePrediction{
     if(!variant||!this.supportsLanguageVariant(language,variant)){
       invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de inferencia vacío o demasiado largo.");
       invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
       invariant(this.#artifact.heads[task],"No existe cabeza entrenada para "+task+".");
       return Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
     }
-    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    const memoryState=this.advanceMemory(text,language,variant,previousState,continuityId);
     return this.predictFromMemoryState(task,memoryState,threshold);
   }
 
@@ -900,7 +1010,7 @@ export class NarrativeNeuralSequenceEngine {
       const positiveIndex = head.labels.indexOf("signal-present") >= 0 ? head.labels.indexOf("signal-present") : 1;
       const positiveLabel = head.labels[positiveIndex]!;
       const memoryText = context.textsById.get(example.id) ?? example.text;
-      const state = this.advanceMemory(memoryText, example.language, example.variant);
+      const state = this.advanceMemory(memoryText, example.language, example.variant, undefined,example.id);
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
         example.task,this.#artifact.training.classLossWeights);
@@ -965,7 +1075,7 @@ export class NarrativeNeuralSequenceEngine {
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
-      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
+      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant,undefined,ex.id);
       const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);

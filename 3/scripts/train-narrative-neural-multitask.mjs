@@ -11,6 +11,17 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/na
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
+// DATA-77 is an AI-assisted QA corpus and is not eligible for operational
+// training, calibration, regression or gold evaluation under the current
+// COMPRENSIÓN-30 source decision. This legacy trainer always reads DATA-77
+// as its base train/calibration/test source, so stop before any corpus I/O.
+// Rights-reviewed train-only packages need a separate trainer with their own
+// independently admitted calibration/test works; they must not borrow DATA-77.
+throw new Error(
+  "Entrenamiento bloqueado: este script consume DATA-77, material asistido por IA no elegible. " +
+  "Use un entrenador nuevo con corpus admitido y particiones independientes por obra."
+);
+
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");

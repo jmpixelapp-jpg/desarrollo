@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -145,6 +145,61 @@ test("evaluates holdout by task, language and variant without reusing training w
     metrics.byTaskLanguageVariant["event/es/es-ES"].byLabel["class-b"].support,2);
 });
 
+test("trains over complete prior/current narrative context while truncating only the BPTT gradient horizon",()=>{
+  const orderedTrain=train.map(row=>{
+    const continuityId="streamed-"+row.task;
+    const sequenceIndex=row.label==="class-a"?0:1;
+    const chapter=Array.from({length:12},(_,index)=>
+      "Mara recordó la carta y el cambio narrativo "+index+".").join(" ");
+    return {...row,text:chapter+" "+row.label,
+      provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex}};
+  });
+  const tokenCounts=orderedTrain.map(row=>{
+    const prior=orderedTrain.find(candidate=>candidate.task===row.task&&
+      candidate.continuity.sequenceIndex<row.continuity.sequenceIndex);
+    const completeText=prior?prior.text+" "+row.text:row.text;
+    return sampleNarrativeSequenceTokens(completeText,256,row.variant).length;
+  });
+  const expectedTokens=tokenCounts.reduce((sum,count)=>sum+count,0);
+  const expectedOperations=tokenCounts.reduce((sum,count)=>{
+    const sequenceLength=count+2;
+    return sum+sequenceLength*2*8*(16+8)+Math.min(sequenceLength,8)*8*(16+16);
+  },0);
+  const model=NarrativeNeuralSequenceEngine.train(orderedTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:4511
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,8);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.sampledExamples,0);
+  assert.equal(report.truncatedBpttExamples,16);
+  assert.equal(report.backpropagationHorizonTokens,8);
+  assert.equal(report.totalSequenceTokens,expectedTokens);
+  assert.equal(report.trainingOperations,expectedOperations,
+    "the estimate must count forward MACs and the extra input/recurrent BPTT gradients");
+  assert.ok(report.totalSequenceTokens>orderedTrain.length*8);
+  assert.equal(report.averageTokenCoverage,1);
+  assert.ok(report.trainingOperations>0&&report.trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS);
+  assert.deepEqual(NarrativeNeuralSequenceEngine.fromArtifact(
+    JSON.parse(JSON.stringify(model.exportArtifact()))
+  ).exportArtifact(),model.exportArtifact());
+});
+
+test("chapter-by-chapter recurrent inference is identical to one concatenated stream",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:4512
+  });
+  const firstChapter="Mara encontró una carta y recordó la promesa.";
+  const secondChapter="Al día siguiente abrió la puerta y regresó.";
+  const first=model.advanceMemory(firstChapter,"es","es-ES",undefined,"novel-4512");
+  const continued=model.advanceMemory(secondChapter,"es","es-ES",first,"novel-4512");
+  const concatenated=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES",undefined,"novel-4512");
+  assert.deepEqual(continued.hiddenState,concatenated.hiddenState);
+  assert.equal(continued.chaptersSeen,2);
+  assert.equal(concatenated.chaptersSeen,1);
+});
+
 test("evaluates long holdout documents through the same recurrent memory path used at inference",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:451});
   const longHoldout=holdout.map((item,index)=>({...item,text:Array.from({length:120},(_,token)=>
@@ -195,12 +250,13 @@ test("predicts all eight narrative tasks from one shared recurrent chapter state
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5301
   });
   const chapter=Array.from({length:35},(_,index)=>"Mara recuerda la carta y el acontecimiento "+index+".").join(" ");
-  const batch=model.predictAllForDocument(chapter,"es","es-ES",0);
+  const continuityId="shared-document-test";
+  const batch=model.predictAllForDocument(chapter,"es","es-ES",0,undefined,continuityId);
   assert.deepEqual(Object.keys(batch.predictions).sort(),[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort());
   assert.equal(batch.memoryState.chaptersSeen,1);
   assert.ok(batch.memoryState.processedChunks>1);
-  assert.equal(batch.memoryState.processedChunks,model.advanceMemory(chapter,"es","es-ES").processedChunks);
-  const independent=model.advanceMemory(chapter,"es","es-ES");
+  assert.equal(batch.memoryState.processedChunks,model.advanceMemory(chapter,"es","es-ES",undefined,continuityId).processedChunks);
+  const independent=model.advanceMemory(chapter,"es","es-ES",undefined,continuityId);
   assert.deepEqual(batch.memoryState,independent);
   for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
     assert.deepEqual(batch.predictions[task],model.predictFromMemoryState(task,batch.memoryState,0));
@@ -233,6 +289,76 @@ test("requires exact training language and variant before inference",()=>{
   assert.equal(model.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
   assert.equal(model.predictForDocument("event","The queen opened the door.","en","en-US",0).abstained,true);
 });
+
+test("rejects one recurrent continuity group that mixes exact locales or source releases",()=>{
+  const mixedLocales=train.map((row,index)=>({
+    ...row,
+    language:index===0?"en":"es",
+    variant:index===0?"en-US":"es-ES",
+    provenance:{...row.provenance,workId:"mixed-locale-continuity"},
+    continuity:{continuityId:"mixed-locale-continuity",sequenceIndex:index}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(mixedLocales,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1
+  }),/no puede mezclar idiomas, variantes, fuentes, obras, releases o licencias/u);
+
+  const mixedSources=train.map((row,index)=>({
+    ...row,
+    provenance:{
+      ...row.provenance,
+      sourceId:index===0?"source-a":"source-b",
+      workId:"mixed-source-continuity"
+    },
+    continuity:{continuityId:"mixed-source-continuity",sequenceIndex:index}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(mixedSources,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1
+  }),/no puede mezclar idiomas, variantes, fuentes, obras, releases o licencias/u);
+});
+
+test("requires explicit offsets to order multiple distinct spans from the same chapter",()=>{
+  const unordered=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"unordered-chapter-work"},
+    continuity:{
+      continuityId:"unordered-chapter-work",
+      sequenceIndex:0,
+      ...(index===0?{sequenceOffset:0}:{})
+    }
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(unordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1
+  }),/sequenceOffset explícito/u);
+
+  const ordered=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"ordered-chapter-work"},
+    continuity:{
+      continuityId:"ordered-chapter-work",
+      sequenceIndex:0,
+      sequenceOffset:index*100
+    }
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(ordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:8841
+  });
+  assert.equal(model.exportArtifact().training.continuityGroups,1);
+  assert.equal(model.exportArtifact().training.continuityExamples,16);
+  assert.ok(model.exportArtifact().training.maximumContinuityDepth>1);
+});
+
+test("does not silently deduplicate identical same-chapter spans without source offsets",()=>{
+  const repeatedSpans=train.map(row=>({
+    ...row,
+    text:"La misma frase aparece dos veces en la narración.",
+    provenance:{...row.provenance,workId:"repeated-identical-span-work"},
+    continuity:{continuityId:"repeated-identical-span-work",sequenceIndex:0}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(repeatedSpans,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1
+  }),/sequenceOffset explícito/u);
+});
+
 test("rejects corrupted recurrent memory counters before prediction",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5101});
   const state=model.createInitialMemoryState("es","es-ES");
@@ -242,14 +368,18 @@ test("rejects corrupted recurrent memory counters before prediction",()=>{
 });
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
-  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");
-  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first);
-  const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
+  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES",undefined,"novel-memory-a");
+  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first,"novel-memory-a");
+  const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",undefined,"novel-memory-b");
   assert.equal(first.chaptersSeen,1);
   assert.equal(second.chaptersSeen,2);
   assert.ok(second.processedChunks>first.processedChunks);
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
-  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
+  assert.equal(second.continuityId,"novel-memory-a");
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-ES",first,"novel-memory-b"),/otra obra/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-ES",first),/ContinuityId explícito/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first,"novel-memory-a"),/no cubre/u);
+  assert.throws(()=>model.predictFromMemoryState("event",{...second,continuityId:" "}),/obra/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
 });
 test("does not infer cross-language coverage from independent language and variant sets",()=>{
@@ -280,12 +410,20 @@ test("routes external English specialist and project multilingual model by exact
     {...example("ext-"+task+"-a",task,"class-a"),language:"en",variant:"en",
       provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
         rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",purpose:"training",split:"train"},
-      continuity:{continuityId:"ext-"+task,sequenceIndex:0},
+      continuity:{continuityId:"ext-"+task,sequenceIndex:0,sequenceScope:{
+        sequenceIndexes:[0,1],evidenceUrl:"https://example.org/source-toc/ext-"+task,
+        reviewerReference:"fixture-sequence-reviewer",reviewedAt:"2026-12-07",
+        method:"fixture-only complete table-of-contents review"
+      }},
       rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()},
     {...example("ext-"+task+"-b",task,"class-b"),language:"en",variant:"en",
       provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
         rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",purpose:"training",split:"train"},
-      continuity:{continuityId:"ext-"+task,sequenceIndex:1},
+      continuity:{continuityId:"ext-"+task,sequenceIndex:1,sequenceScope:{
+        sequenceIndexes:[0,1],evidenceUrl:"https://example.org/source-toc/ext-"+task,
+        reviewerReference:"fixture-sequence-reviewer",reviewedAt:"2026-12-07",
+        method:"fixture-only complete table-of-contents review"
+      }},
       rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()}
   ]);
   const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
@@ -307,6 +445,12 @@ test("rejects work-level leakage across train and test",()=>{
 test("round-trips a private recurrent checkpoint and rejects corrupted weights",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:47});
   const artifact=JSON.parse(JSON.stringify(model.exportArtifact()));
+  assert.equal(artifact.version,"0.6.1");
+  assert.ok(artifact.trainingWorkHashes.length>0);
+  assert.ok(artifact.trainingWorkHashes.every(value=>/^[a-f0-9]{64}$/u.test(value)));
+  const legacyHash=JSON.parse(JSON.stringify(artifact));
+  legacyHash.trainingWorkHashes[0]="deadbeef";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(legacyHash),/Hashes de obras inválidos/u);
   const restored=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
   assert.deepEqual(restored.predict("memory","Mara recordó la promesa.",0),model.predict("memory","Mara recordó la promesa.",0));
   artifact.recurrentWeights=[[NaN]];
@@ -337,25 +481,29 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Derechos\/procedencia|Corpus externo bloqueado/u);
 });
 
-test("admits independently reviewed commercial licenses and blocks NC/ND or excluded sources",()=>{
+test("admits only CC0/public-domain licenses and blocks broader external licenses",()=>{
   const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
     id:"external-"+licenseId,
     provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-source",
       workId:"external-work",release:"1.0.0",licenseId,rightsVerified:true,
       rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil"},
-    continuity:{continuityId:"external-work",sequenceIndex:0},
+    continuity:{continuityId:"external-work",sequenceIndex:0,sequenceScope:{
+      sequenceIndexes:[0],evidenceUrl:"https://example.org/source-toc/external-work",
+      reviewerReference:"fixture-sequence-reviewer",reviewedAt:"2026-12-07",
+      method:"fixture-only source table-of-contents review"
+    }},
     rightsManifest:externalRightsFixture(licenseId),
     variantReview:{status:"approved",reviewerReference:"fixture-locale-reviewer",reviewedAt:"2026-12-07",
       method:"fixture exact-variant review",evidenceUrl:"https://example.org/variant"},
     annotationProvenance:externalAnnotationFixture()
   });
-  for(const licenseId of ["CC0-1.0","public-domain","CC-BY-4.0","CC-BY-SA-4.0"]){
+  for(const licenseId of ["CC0-1.0","public-domain","PUBLIC-DOMAIN-MARK-1.0"]){
     const admitted=makeExternal(licenseId);
     if(licenseId==="CC-BY-SA-4.0")admitted.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
     assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([admitted,...train.slice(1)],{allowSyntheticTestData:true}));
   }
-  for(const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
+  for(const licenseId of ["CC-BY-3.0","CC-BY-4.0","CC-BY-SA-3.0","CC-BY-SA-4.0","CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
     const restricted=makeExternal(licenseId);
     assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
       /Corpus externo bloqueado/u);
@@ -368,7 +516,7 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
   mit.rightsManifest.rightsLayers[3].attributionRequired=true;
   mit.rightsManifest.rightsLayers[3].attributionText="Copyright holder and MIT permission notice";
   mit.annotationProvenance={...externalAnnotationFixture(),licenseId:"MIT"};
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}),/Corpus externo bloqueado|etiquetas externas/u);
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
@@ -412,7 +560,7 @@ test("binds persistent narrative memory to the exact trained checkpoint, not onl
   const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6102});
   const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES");
   assert.notEqual(first.memoryModelVersion,second.memoryModelVersion);
-  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state),/no corresponde a este modelo/u);
+  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state,state.continuityId),/no corresponde a este modelo/u);
   assert.throws(()=>second.predictFromMemoryState("memory",state),/incompatible con el checkpoint/u);
 });
 
@@ -423,13 +571,19 @@ test("rejects forged or numerically impossible persistent recurrent memory state
   });
   const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES");
   const outOfRange={...state,hiddenState:state.hiddenState.map((value,index)=>index===0?1.001:value)};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange,state.continuityId),
     /no corresponde a este modelo/u);
   assert.throws(()=>model.predictFromMemoryState("memory",outOfRange),
     /incompatible con el checkpoint/u);
   const inconsistentCounters={...state,processedChunks:0,chaptersSeen:2};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters,state.continuityId),
     /no corresponde a este modelo/u);
+  const legacyState={...state};
+  delete legacyState.memoryStateVersion;
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",legacyState,state.continuityId),
+    /no corresponde a este modelo/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",legacyState),
+    /incompatible con el checkpoint\/obra/u);
   assert.throws(()=>model.predictFromMemoryState("unknown-task",state),
     /incompatible con el checkpoint/u);
 });
@@ -471,14 +625,14 @@ test("groups multiple evidence spans from one chapter into the same recurrent co
   const chapterGrouped=train.map((row,index)=>{
     const continuityId=index%2===0?"story-chapter-a":"story-chapter-b";
     return {...row,provenance:{...row.provenance,workId:continuityId},
-      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2}};
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2,sequenceOffset:index}};
   });
   const model=NarrativeNeuralSequenceEngine.train(chapterGrouped,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301211
   });
   assert.equal(model.exportArtifact().training.continuityGroups,2);
   assert.equal(model.exportArtifact().training.continuityExamples,16);
-  assert.equal(model.exportArtifact().training.maximumContinuityDepth,5);
+  assert.equal(model.exportArtifact().training.maximumContinuityDepth,8);
 });
 
 
@@ -608,7 +762,7 @@ test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word
   }
 });
 
-test("reports actual locale-aware token coverage after reserving language and variant tokens",()=>{
+test("uses every locale-aware training token and truncates only the BPTT gradient horizon",()=>{
   const cjkTrain=train.map((item,index)=>({
     ...item,
     text:"他走进房间，然后关上门。".repeat(8),
@@ -620,8 +774,11 @@ test("reports actual locale-aware token coverage after reserving language and va
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:32,epochs:1,seed:7401
   });
   const report=model.exportArtifact().training;
-  assert.equal(report.sampledExamples,16);
-  assert.ok(Math.abs(report.averageTokenCoverage-(30/64))<1e-12);
+  assert.equal(report.sampledExamples,0);
+  assert.equal(report.truncatedBpttExamples,16);
+  assert.equal(report.backpropagationHorizonTokens,32);
+  assert.equal(report.averageTokenCoverage,1);
+  assert.ok(report.totalSequenceTokens>16*32);
 });
 
 test("balances minority labels within each recurrent task without changing each task's mean loss scale",()=>{

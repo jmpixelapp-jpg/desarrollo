@@ -1,4 +1,4 @@
-name: DATA-30 autoregressive neural LM smoke training
+name: DATA-30 autoregressive neural LM — DATA-77 eligibility gate (training disabled)
 
 on:
   pull_request:
@@ -28,14 +28,17 @@ on:
 permissions:
   contents: read
 
+# A later PR synchronization must stop an already-running DATA-77-only smoke job.
+# The training workflow is now an eligibility/build gate and never opens the corpus.
 concurrency:
   group: area2-autoregressive-neural-lm-smoke-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  train-and-evaluate-data77-only:
+  verify-build-and-data-eligibility:
+    name: Build contracts and verify DATA-77 training is disabled
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,49 +50,18 @@ jobs:
         run: |
           npm install --prefix 2 --no-audit --no-fund
           npm install --prefix 3 --no-audit --no-fund
-      - name: Build Folder 3 contracts
-        run: npm run build --prefix 3
-      - name: Train both autoregressive candidates on DATA-77 only
+      - name: Build Area 2 and Area 3 contracts without opening corpus files
         run: |
-          mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
-          chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/comprension30-neural-char-lm-smoke" node 2/scripts/train-neural-character-language-model.mjs
-      - name: Verify calibration, held-out evaluation and 30-language generation
+          npm run build --prefix 2
+          npm run build --prefix 3
+      - name: Record DATA-77 eligibility decision
         run: |
-          REPORT_PATH="$RUNNER_TEMP/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
-          const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
-          if (report.calibrationLocalePairs !== 97 || report.evaluationLocalePairs !== 97 ||
-              !report.calibrationByLanguage || Object.keys(report.calibrationByLanguage).length !== 30 ||
-              !report.calibrationByVariant || Object.keys(report.calibrationByVariant).length !== 97 ||
-              !report.evaluationByLanguage || Object.keys(report.evaluationByLanguage).length !== 30 ||
-              !report.evaluationByVariant || Object.keys(report.evaluationByVariant).length !== 97) {
-            throw new Error("DATA-77 calibration and test must each cover all 30 languages and 97 variants.");
-          }
-          if (!Array.isArray(report.candidateModels) || report.candidateModels.length !== 2 ||
-              !report.selectedHyperparameters || !Number.isFinite(report.calibrationScore?.macroCrossEntropy)) {
-            throw new Error("Both autoregressive candidates must be trained and selected using validation only.");
-          }
-          if (!Array.isArray(report.generationChecks) || report.generationChecks.length !== 30 ||
-              report.generationChecks.some(item => !item.trained || !item.generated)) {
-            throw new Error("The model must generate at least one new character for every base language.");
-          }
-          if (report.humanGold !== false || report.productionEligible !== false || report.rawTextPublished !== false) {
-            throw new Error("A DATA-77-only smoke run cannot claim human gold, production readiness or raw-text publication.");
-          }
-          console.log(JSON.stringify({
-            status: report.status,
-            modelVersion: report.modelVersion,
-            trainingDocuments: report.trainingDocuments,
-            calibrationDocuments: report.calibrationDocuments,
-            candidates: report.candidateModels.map(item => ({id:item.candidateId,score:item.calibrationScore})),
-            selectedHyperparameters: report.selectedHyperparameters,
-            calibrationScore: report.calibrationScore,
-            heldOut: report.evaluation,
-            generationChecks: report.generationChecks.length,
-            productionEligible: report.productionEligible
-          }, null, 2));
-          NODE
-      - name: Remove private smoke artifacts
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
+          {
+            echo "## DATA-30 autoregressive smoke training — skipped by source policy"
+            echo
+            echo "DATA-77 is AI-assisted QA material and is not admitted for operational training, calibration, evaluation or gold."
+            echo "This workflow intentionally performs no DATA-77 directory enumeration, corpus read, model training, calibration or held-out evaluation."
+            echo "The smoke job verifies build contracts only. A future autoregressive experiment requires an independently rights-reviewed package with disjoint train/calibration/test works and no DATA-77 fallback."
+            echo
+            echo "No neural model checkpoint or evaluation report was created by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"

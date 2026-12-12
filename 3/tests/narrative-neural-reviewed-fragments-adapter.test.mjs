@@ -40,10 +40,14 @@ function makeRecord(id,index,text=narrative) {
 }
 function manifest(records) {
   return {
-    schemaVersion:"1.0.0",datasetId:"data30-reviewed-narrative",
+    schemaVersion:"1.1.0",datasetId:"data30-reviewed-narrative",
     datasetVersion:"data30-test-release",retrievedAt:"2026-12-08T00:00:00.000Z",
     records:records.map(record=>({sourceRecordId:record.sourceRecordId,workId:"dom-casmurro",
       sequenceIndex:record.continuity.sequenceIndex,sequenceOffset:record.continuity.sequenceOffset,split:"train"})),
+    workScopes:[{workId:"dom-casmurro",
+      sequenceIndexes:[...new Set(records.map(record=>record.continuity.sequenceIndex))].sort((a,b)=>a-b),
+      evidenceUrl:rightsUrl,reviewerReference:"DATA30-sequence-reviewer",reviewedAt:"2026-12-08",
+      method:"human-reviewed-complete-table-of-contents"}],
     privacyReviews:[{workId:"dom-casmurro",status:"approved",reviewerReference:"DATA30-privacy-reviewer",
       reviewedAt:"2026-12-08",evidenceUrl:rightsUrl,method:"human-per-work-privacy-review"}]
   };
@@ -65,6 +69,21 @@ test("adapts a privately reviewed non-Wikisource scan/OCR into all eight weak-la
   assert.equal(result.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
   assert.equal(result.report.works,1);
   assert.equal(result.report.languages.pt,2);
+});
+test("uses source-reviewed chapter indexes without assuming a zero-based start",()=>{
+  const records=[makeRecord("scan-chapter-1",1),makeRecord("scan-chapter-2",2)];
+  const result=buildNarrativeExternalExamplesFromReviewedFragments(records,manifest(records));
+  assert.deepEqual(result.examples[0].continuity.sequenceScope.sequenceIndexes,[1,2]);
+  assert.ok(result.examples.every(item=>item.continuity.sequenceScope.evidenceUrl===rightsUrl));
+});
+test("rejects an incomplete source-declared chapter inventory at either end",()=>{
+  const records=[makeRecord("scan-chapter-1",1),makeRecord("scan-chapter-2",2)];
+  const missingOpening=manifest(records);
+  missingOpening.workScopes[0].sequenceIndexes=[0,1,2];
+  assert.throws(()=>buildNarrativeExternalExamplesFromReviewedFragments(records,missingOpening),/no cubren exactamente el inventario/u);
+  const missingEnding=manifest(records);
+  missingEnding.workScopes[0].sequenceIndexes=[1,2,3];
+  assert.throws(()=>buildNarrativeExternalExamplesFromReviewedFragments(records,missingEnding),/no cubren exactamente el inventario/u);
 });
 test("rejects a source layer without its own review, altered text and work leakage",()=>{
   const valid=makeRecord("valid",0);

@@ -52,16 +52,25 @@ test("carries the shared state into the next chapter without resetting narrative
   const engine=model();
   const first=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-1","Mara encuentra la carta y recuerda su promesa."),
-    variant:"es-ES",engine,threshold:0
+    variant:"es-ES",engine,continuityId:"novel-001",threshold:0
   });
   const second=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-2","Al amanecer Mara vuelve a la casa y habla con Luis.",1),
-    variant:"es-ES",engine,previousState:first.memoryState,threshold:0
+    variant:"es-ES",engine,previousState:first.memoryState,continuityId:"novel-001",threshold:0
   });
   assert.equal(first.memoryState.chaptersSeen,1);
   assert.equal(second.memoryState.chaptersSeen,2);
+  assert.equal(second.memoryState.continuityId,"novel-001");
   assert.notDeepEqual(second.memoryState.hiddenState,
     engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES").hiddenState);
+  assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("unrelated-story","La otra narración comienza aquí."),
+    variant:"es-ES",engine,previousState:first.memoryState,continuityId:"unrelated-story",threshold:0
+  }),/otra obra|continuityId|ContinuityId/u);
+  assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("chapter-3","Mara sigue su viaje."),
+    variant:"es-ES",engine,previousState:second.memoryState,threshold:0
+  }),/ContinuityId explícito/u);
 });
 
 test("requires an explicit exact variant and abstains for an untrained pair",()=>{
@@ -82,7 +91,7 @@ test("requires an explicit exact variant and abstains for an untrained pair",()=
 
 test("rejects a document beyond the recurrent model's hard input budget",()=>{
   const engine=model();
-  const oversized="x".repeat(262145);
+  const oversized="x".repeat(1_048_577);
   assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("oversized",oversized),variant:"es-ES",engine
   }),/límite neuronal/u);

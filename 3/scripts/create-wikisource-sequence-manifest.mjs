@@ -14,7 +14,9 @@ function resolvePrivateRoot(value) {
 }
 const PRIVACY_METHOD = "assistant-ai-privacy-evidence-review";
 const PRIVACY_ASSURANCE = "assistant-ai-reviewed-not-human-or-legal-certification";
-const ALLOWED_TRANSCRIPTION_LICENSES = new Set(["cc-by-sa-3.0", "cc-by-sa-4.0"]);
+// DATA-413 cycle restriction applies to the transcription layer as well as the underlying work.
+const ALLOWED_TRANSCRIPTION_LICENSES = new Set(["cc0-1.0", "public-domain", "public-domain-mark-1.0", "pdm-1.0"]);
+const ALLOWED_WORK_LICENSES = new Set(["cc0-1.0", "public-domain", "public-domain-mark-1.0", "pdm-1.0"]);
 
 function fail(message) { throw new TypeError("COMPRENSIÓN-30 Wikisource sequence manifest: " + message); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
@@ -152,6 +154,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
   for (const record of records) {
     const rights = record?.wikisource?.rightsReview;
     const pin = record?.wikisource?.reviewedSourcePin;
+    const scopeReview = record?.wikisource?.sequenceScopeReview;
     if (!record || record.datasetId !== "wikimedia-wikisource" ||
         typeof record.datasetVersion !== "string" || !record.datasetVersion.trim() ||
         typeof record.sourceRecordId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/u.test(record.sourceRecordId) ||
@@ -164,7 +167,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
         typeof record.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(record.textSha256) ||
         sha256(record.text) !== record.textSha256 ||
         !ALLOWED_TRANSCRIPTION_LICENSES.has(normalizeLicenseId(record.license)) ||
-        record.wikisource?.workLicense !== "public-domain" ||
+        !ALLOWED_WORK_LICENSES.has(normalizeLicenseId(record.wikisource?.workLicense)) ||
         normalizeLicenseId(record.wikisource?.transcriptionLicense) !== normalizeLicenseId(record.license) ||
         rights?.status !== "approved" || rights?.reviewMethod !== "assistant-ai-evidence-review" ||
         rights?.jurisdiction?.toLowerCase().includes("brazil") !== true ||
@@ -172,8 +175,18 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
         !rights?.evidenceUrl?.startsWith("https://") || !dateOnly(rights?.reviewedAt) ||
         pin?.status !== "exact-match" || pin.expectedPageId !== record.wikisource.pageId ||
         pin.expectedRevisionId !== record.wikisource.revisionId || normalizeLicenseId(pin.expectedTranscriptionLicenseId) !== normalizeLicenseId(record.license) ||
-        !Number.isSafeInteger(record.wikisource?.pageId) || !Number.isSafeInteger(record.wikisource?.revisionId)) {
-      fail("registro sin identidad, checksum SHA-256, licencia CC BY-SA, pin de revisión o revisión de derechos en Brasil verificable.");
+        !Number.isSafeInteger(record.wikisource?.pageId) || !Number.isSafeInteger(record.wikisource?.revisionId) ||
+        scopeReview?.status !== "approved" ||
+        scopeReview?.method !== "assistant-ai-sequence-inventory-evidence-review" ||
+        scopeReview?.assurance !== "assistant-ai-reviewed-not-human-or-legal-certification" ||
+        scopeReview?.reviewerReference !== "assistant-ai" ||
+        !Array.isArray(scopeReview?.sequenceIndexes) || scopeReview.sequenceIndexes.length < 1 ||
+        !scopeReview.sequenceIndexes.every((value, index, values) => Number.isSafeInteger(value) && value >= 0 &&
+          (index === 0 || value > values[index - 1])) ||
+        !scopeReview?.evidenceUrl?.startsWith("https://") ||
+        !dateOnly(scopeReview?.reviewedAt) ||
+        typeof scopeReview?.reviewBasis !== "string" || scopeReview.reviewBasis.trim().length < 80) {
+      fail("registro sin identidad, checksum SHA-256, licencia CC0/dominio público por capa, pin de revisión o revisión de derechos en Brasil verificable.");
     }
     if (sourceIds.has(record.sourceRecordId) || documentIds.has(record.documentId)) {
       fail("sourceRecordId o documentId duplicado.");
@@ -182,12 +195,25 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
       fail("se detectó correo o teléfono directo; el texto queda bloqueado para revisión.");
     }
     const sequence = deriveWorkSequence(record);
+    if (!scopeReview.sequenceIndexes.includes(sequence.sequenceIndex)) {
+      fail("el índice de capítulo no figura en el inventario completo revisado de su obra.");
+    }
+    const scopeIdentity = JSON.stringify([
+      scopeReview.sequenceIndexes, scopeReview.evidenceUrl, scopeReview.reviewerReference,
+      dateOnly(scopeReview.reviewedAt), scopeReview.method, scopeReview.assurance
+    ]);
     const group = workGroups.get(sequence.workId) ?? {
       workId: sequence.workId, workTitle: sequence.workTitle, creator: record.creator,
-      baseLanguage: record.baseLanguage, records: [], sequenceIndexes: new Set()
+      baseLanguage: record.baseLanguage, records: [], sequenceIndexes: new Set(),
+      sequenceScopeReview: {
+        sequenceIndexes: [...scopeReview.sequenceIndexes], evidenceUrl: scopeReview.evidenceUrl,
+        reviewerReference: scopeReview.reviewerReference, reviewedAt: dateOnly(scopeReview.reviewedAt),
+        method: scopeReview.method, assurance: scopeReview.assurance
+      },
+      sequenceScopeIdentity: scopeIdentity
     };
     if (group.creator !== record.creator || group.baseLanguage !== record.baseLanguage ||
-        group.sequenceIndexes.has(sequence.sequenceIndex)) {
+        group.sequenceIndexes.has(sequence.sequenceIndex) || group.sequenceScopeIdentity !== scopeIdentity) {
       fail("identidad de obra o índice de capítulo duplicado/inconsistente.");
     }
     group.sequenceIndexes.add(sequence.sequenceIndex);
@@ -206,6 +232,18 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     });
   }
   if (datasetVersions.size !== 1) fail("los registros pertenecen a más de una versión de DATA-148.");
+  const workScopes = [...workGroups.values()].map(group => {
+    const observed = [...group.sequenceIndexes].sort((a, b) => a - b);
+    const expected = group.sequenceScopeReview.sequenceIndexes;
+    if (observed.length !== expected.length || observed.some((value, index) => value !== expected[index])) {
+      fail("los capítulos adquiridos no cubren exactamente el inventario completo revisado de " + group.workTitle + ".");
+    }
+    return {
+      workId: group.workId, sequenceIndexes: expected, evidenceUrl: group.sequenceScopeReview.evidenceUrl,
+      reviewerReference: group.sequenceScopeReview.reviewerReference, reviewedAt: group.sequenceScopeReview.reviewedAt,
+      method: group.sequenceScopeReview.method, assurance: group.sequenceScopeReview.assurance
+    };
+  });
   const privacyReviews = [...workGroups.values()].map(group => {
     const redactions = group.records.reduce((summary, record) => {
       const item = record.contactRedactions ?? {};
@@ -237,6 +275,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     datasetVersion: [...datasetVersions][0],
     retrievedAt: retrievedDate,
     records: Object.freeze(assignments),
+    workScopes: Object.freeze(workScopes),
     privacyReviews: Object.freeze(privacyReviews),
     policy: "train-only auxiliary examples; chapters from the same work share continuity; DATA-77 remains a separate weak-label project evaluation split",
     annotationStatus: "project-generated-weak-labels-not-human-gold"

@@ -845,3 +845,172 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-12 — candidato RNN v0.6.0: contexto completo y BPTT truncado
+
+- Rama de trabajo: `research/comprension30-streamed-context-truncated-bptt-20261212`; cambios limitados a `3/`.
+- Hipótesis: al hacer que entrenamiento, evaluación e inferencia recorran la misma secuencia de tokens (historial previo disponible + fragmento actual), se reduce el desajuste del modelo en documentos largos y continuidad entre capítulos.
+- Implementación candidata: el prefijo completo actualiza el estado recurrente; solo los últimos `maxTokens` se retropropagan. Los marcadores lingüísticos se inyectan una vez al iniciar una secuencia y no vuelven a repetirse en capítulos posteriores.
+- Control computacional: estimación por tokens y horizonte de BPTT, presupuesto máximo de 1.500.000.000 operaciones y límite de 1.048.576 unidades UTF-16 para contexto acumulado.
+- Compatibilidad: modelo/arquitectura pasan a 0.6.0 / v3; checkpoints previos quedan rechazados, no reinterpretados.
+- Pruebas nuevas y documento experimental añadidos. Todavía no hay ejecución de CI en esta rama, entrenamiento comparativo ni evidencia de mejora neuronal. Los fixtures sintéticos solo verifican el comportamiento del código.
+- Restricción de datos: DATA-77 permanece fuera de entrenamiento/validación por su origen asistido por IA; no se usaron datos nuevos. No se acepta una evaluación basada solo en weak labels.
+- Aceptación pendiente: type-check, build, suite completa, entrenamiento con datos expresamente admitidos y prueba independiente separada por obra; comparar por las ocho tareas y desglosar por idioma/variante, con regresiones.
+- La cobertura sintética/catálogo 30/97 no acredita rendimiento ni aceptación lingüística 30/30 o 97/97.
+
+
+## 2026-12-12 — salvaguarda DATA-77 aplicada al entrenador heredado
+
+- El entrenador legacy consumía DATA-77 tanto para train/calibration/test como holdout del paquete externo. El proyecto considera DATA-77 asistido por IA y no elegible; el script ahora aborta antes de leer directorios o archivos de ese corpus.
+- Prueba nueva: `narrative-neural-legacy-trainer-policy.test.mjs`, que verifica que el guard está por delante de enumerar/leer shards.
+- Las ejecuciones de Actions iniciadas en el SHA previo a la salvaguarda pueden permanecer activas; no se dispone de acción de cancelación en la conexión GitHub actual. Se debe cancelar manualmente y comprobar que no llegó a entrenamiento DATA-77.
+- Un paquete externo con partición solo train no permite evaluación independiente ni puede tomar prestado DATA-77 para calibración/test. No hay entrenamiento candidato válido todavía.
+
+## 2026-12-12 — evidencia CI de RNN v0.6.0 y salvaguardas de datos
+
+- PR #745 permanece en borrador; rama `research/comprension30-streamed-context-truncated-bptt-20261212`.
+- Área 3 workflow #48956052392 SUCCESS: TypeScript PASS, build PASS, 3.067/3.067 pruebas PASS. Incluye pruebas de contexto completo, continuidad capítulo-a-capítulo y bloqueo del entrenador DATA-77. No es una medida de comprensión narrativa.
+- Entrenamiento baseline #48956052201: la suite 3.067/3.067 pasó; a continuación, el entrenador abortó por el guard DATA-77 antes de leer el directorio del corpus. No se creó checkpoint ni reporte de entrenamiento.
+- Entrenamiento baseline anterior #48955923137 falló durante tests y su paso de entrenamiento quedó omitido. El baseline #48955711116 se canceló en cola sin jobs.
+- Workflow externo anterior #48955711106 falló durante build; el gate de derechos, la adquisición y todos los pasos de entrenamiento quedaron omitidos.
+- Workflow externo actual #48956052376: build y gate de derechos por obra PASS; adquisición pinned de Tatoeba FAIL por verificación del snapshot; adquisición Wikisource seguía en curso al registrar. El entrenamiento autoregresivo tiene condición Tatoeba SUCCESS y por tanto no debe ejecutarse en este run. Si el paquete train-only Wikisource se prepara, el entrenador RNN de Área 3 aborta antes de DATA-77. El workflow dispone de limpieza privada con condición always(); verificar su conclusión final y no interpretar staging rights-reviewed como evaluación independiente.
+- No hay entrenamiento RNN v0.6.0, checkpoint candidato, métricas comparativas ni gold humano. DATA-77 sigue excluido. El paquete Wikisource es train-only y no aporta calibración/test independiente; no se puede usar para declarar generalización o mejora.
+- La primera ejecución CI expuso dos expectativas obsoletas: el límite de 262.144 caracteres y el muestreo de tokens. Se cambiaron para afirmar límite unificado de 1.048.576 unidades UTF-16, muestreo 0, cobertura 1 y horizonte de gradiente explícito.
+- Decisión: conservar el candidato únicamente como cambio funcional experimental con CI de software aprobada; no promoverlo ni afirmar mejora neuronal hasta comparar v0.5.x y v0.6.0 con obras/particiones legalmente admisibles e independientes, idénticas condiciones y métricas por tarea, idioma y variante.
+
+
+## 2026-12-12 — protección de memoria persistente por continuidad de obra
+
+- Riesgo: el RNN podía aceptar un estado recurrente válido para el mismo checkpoint/idioma/variante aunque perteneciera a otra novela.
+- Se incorporó `continuityId` y `memoryStateVersion: 2` a `NarrativeNeuralSequenceMemoryState`. Cada continuación necesita el identificador estable original; un ID distinto/ausente o un esquema antiguo se rechaza.
+- El adaptador de documentos asigna `documentId` por defecto en llamadas individuales y requiere `continuityId` explícito al continuar desde `previousState`.
+- Pruebas cubren continuidad de la misma obra, aislamiento de otra obra y rechazo de estados previos sin el campo de versión.
+- Esta salvaguarda evita mezcla accidental de contexto; no prueba recuperación de hechos ni mejora de comprensión. CI del nuevo HEAD pendiente.
+
+
+## 2026-12-12 — RNN v0.6.0: aislamiento de memoria por identidad de obra
+
+- `NarrativeNeuralSequenceMemoryState` pasa a esquema 2 e incluye `continuityId`; un estado solo puede reanudarse con el mismo identificador. El adaptador de documentos usa `projectId/documentId` como ID de una inferencia aislada y exige ID explícito cuando hay `previousState`.
+- Pruebas para continuación correcta, mezcla cruzada entre obras, ID ausente y rechazo de estados persistentes antiguos. Un test que inicialmente comparaba sesiones anónimas fue corregido para utilizar el mismo ID.
+- Área 3 CI #48957355843 PASS: TypeScript, build y 3.067/3.067 pruebas en HEAD `45424b7f1317cd0590ccd3230789d6b31bfa3e21`.
+- La integración Área 2–3 tiene builds independientes PASS; pruebas Área 2 y contrato transversal siguen pendientes/en ejecución. El workflow externo volvió a fallar el pin de Tatoeba tras superar el gate de derechos; no hay evaluación independiente ni entrenamiento RNN candidato.
+- No declarar mejora neuronal demostrada. Mantener PR #745 como borrador hasta que acaben las integraciones y se disponga de train/calibration/test admisibles separados por obra.
+
+
+## 2026-12-12 — estado vigente del HEAD e64d78a (Área 2/3 y controles de datos)
+
+- Área 3 workflow #48958271497 PASS: TypeScript, build y 3.067/3.067 pruebas.
+- Área 2–3 workflow #48958271678: builds de ambas áreas, auditoría de catálogo, intake, original corpus, duplicados y overlap PASS; suite de Área 2 PASS; suite Área 3 e integración 2→3 seguían en ejecución.
+- Transversal #48958271483: builds independientes y verificaciones de paquetes/recursos base PASS; suite Área 1 PASS; suite Área 2 en ejecución.
+- DATA-30 smoke #48958271651 SUCCESS: solo build y registro de la decisión de no entrenar con DATA-77. No accede al corpus ni entrena.
+- RNN baseline #48958271652: las 3.067 pruebas pasan y, después, el guard bloquea el entrenamiento antes de leer DATA-77; no se crea checkpoint.
+- Workflow externo #48958271387: gate por obra PASS; verificación del snapshot Tatoeba FAIL; Wikisource sigue en adquisición privada. Los pasos de entrenamiento ya no invocan los scripts basados en DATA-77; train-only no se usa para calibración/test. Limpieza privada siempre habilitada.
+- El smoke anterior #48957820981 fue cancelado mientras su paso de entrenamiento estaba en curso; limpieza privada PASS, sin artefactos publicados. No reutilizar esa ejecución como evidencia.
+- Los únicos cambios en Área 2 son dos archivos de prueba, con origen de fixture explícito; no se relajó admisión de fuentes.
+- No hay checkpoint v0.6.0 ni comparación independiente. No afirmar mejora neuronal.
+
+
+## 2026-12-12 — salvaguardas adicionales de secuenciación y evaluación gold
+
+- El constructor de contexto del RNN verifica identidad homogénea dentro de cada continuidad: idioma, variante, fuente, obra, release y licencia. Varios spans del mismo capítulo requieren `sequenceOffset` explícito y único; no se utiliza orden de llegada como sustituto de orden de fuente.
+- El evaluador gold informa estructura de continuidad: multi-capítulo, índice inicial, huecos internos, prefijos ausentes, profundidad máxima y tareas faltantes. La lista de huecos es una vista previa acotada con flag de truncamiento, no una expansión ilimitada.
+- La compuerta gold rechaza continuidad que mezcle obra, fuente, release, licencia, idioma o variante. Continúa requiriendo dos anotaciones humanas independientes y tercera persona adjudicadora cuando hay desacuerdo.
+- Área 3 #48960015034 PASS: TypeScript/build, 3.072/3.072 pruebas en HEAD `6e0d6031`.
+- Área 2–3 #48959829660 y transversal #48959829670 SUCCESS en ese HEAD; todas las suites e integraciones cruzadas aprobadas.
+- Gate DATA-30 #48960015053 SUCCESS sin acceso a corpus. Baseline RNN #48960015041: 3.071/3.071 tests PASS, luego guard abortó antes de leer DATA-77; no checkpoint. Workflow externo #48960015209: Tatoeba snapshot FAIL, Wikisource solo staging y pasos de packaging/entrenamiento omitidos; cleanup PASS.
+- Sigue sin existir gold humano admitido y sin paquete auténtico con train/calibration/test disjuntos por obra. No afirmar mejora neuronal demostrada ni integrar PR antes de revalidar HEAD documental.
+
+
+## 2026-12-12 — presupuesto gold global y secuencias sin offsets explícitos
+
+- El evaluador gold limita a 10.000 el total de índices de capítulo ausentes que conserva en todo el informe, no por grupo. El informe declara el límite y cada grupo conserva `missingSequenceIndexesTruncated`; evita salida cuadrática si existen muchos grupos/huecos.
+- Prueba de dos obras con saltos de un millón de índices verifica el límite agregado y el flag de truncamiento.
+- El constructor del RNN utiliza ID de ejemplo como clave provisional cuando no hay `sequenceOffset`; spans textualmente idénticos ya no se colapsan por texto. Si hay varios spans de capítulo sin offsets, se rechaza el orden ambiguo.
+- Prueba específica asegura que spans idénticos sin offsets fallan; los spans con offsets válidos continúan procesándose.
+- Área 3 #48960990732 SUCCESS: TypeScript/build y 3.073/3.073 pruebas en HEAD `a2348dd9`.
+- Gate DATA-30 #48960990720 SUCCESS sin corpus read/training. Baseline #48960990749 pasa 3.073 pruebas, luego el guard detiene el paso de entrenamiento antes de leer DATA-77; cleanup privado PASS.
+- Workflow externo #48960990844: gate por obra PASS, pin Tatoeba FAIL, Wikisource en staging privado; entrenamientos diferidos y limpieza habilitada.
+- Integraciones nuevas para HEAD vigente pendientes; no hay entrenamiento candidato ni gold humano, y no se declara mejora neuronal demostrada.
+
+
+## 2026-12-12 — CI cruzado final de HEAD bdf48e3e
+
+- Área 3 #48961213964 SUCCESS: TypeScript/build y 3.073/3.073 tests.
+- Área 2–3 #48961214018 SUCCESS: auditorías y suites de Área 2/3, además de integración real 2→3.
+- Contrato transversal #48961213994 SUCCESS: suites de Áreas 1/2/3 y contratos cruzados.
+- DATA-30 gate #48961213958 SUCCESS sin acceso al corpus.
+- RNN baseline #48961214028 pasa 3.073 pruebas y se detiene antes de leer DATA-77; cleanup privado PASS, sin checkpoint.
+- Workflow externo #48961213995 gate de derechos PASS, Tatoeba snapshot FAIL, Wikisource en staging privado; paquete omitido y entrenamientos diferidos; cleanup PASS.
+- No existe entrenamiento RNN v0.6.0, holdout independiente admisible ni gold humano. No afirmar mejora neuronal demostrada.
+
+
+## 2026-12-12 — baseline RNN ya no entrena DATA-77 desde GitHub Actions
+
+- `.github/workflows/comprension30-neural-training.yml` se transformó en gate de build/pruebas/eligibilidad y deja de invocar el entrenador DATA-77. Usa concurrencia que cancela los runs antiguos del mismo grupo.
+- El script RNN conserva el guard anterior a corpus I/O como segunda protección.
+- El workflow autoregresivo DATA-30 ya era gate-only; el externo mantiene derechos/adquisición privada, pero las dos etapas de entrenamiento siguen diferidas hasta que existan particiones auténticas independientes por obra.
+- CI del motor e integraciones en HEAD bdf48e3e: Área 3 3.073/3.073, Área 2–3 SUCCESS y contrato transversal SUCCESS. El nuevo HEAD con workflow/documentación está en revalidación.
+- No hay entrenamiento v0.6.0, checkpoint ni mejora neuronal comparativa.
+
+
+## 2026-12-12 — admisión CC0/PD y separación estricta por obra en COMPRENSIÓN-30
+
+- La revisión de la política operativa DATA-413 confirmó que este ciclo admite únicamente CC0 1.0 o dominio público verificable **en cada capa utilizada**. La autorización general de corpus externos no elimina esta condición específica del ciclo.
+- PR #745 refuerza la frontera de admisión: `narrative-neural-external-package.ts`, `prepare-narrative-neural-external-package.mjs`, `create-wikisource-sequence-manifest.mjs` y `.github/workflows/comprension30-external-narrative-training.yml` rechazan CC-BY/CC-BY-SA para texto, obra y transcripción. Metadatos de página, atribución o ShareAlike no sustituyen el requisito CC0/PD.
+- El workflow #48963036809 terminó SUCCESS en HEAD `942155cbec02c33e1a7b24598a4d822439a4e27d`. Su preflight devolvió `blocked-before-download` para las 35 páginas del manifiesto Wikisource, porque las transcripciones están declaradas CC-BY-SA 3.0/4.0. Staging, descarga Wikisource, manifiesto de secuencia, paquete y entrenamiento quedaron omitidos; la limpieza privada terminó correctamente.
+- En ese run, la adquisición auxiliar de Tatoeba sí se intentó y falló la reconstrucción exacta del snapshot fijado (hash/tamaño distintos); el error no bloqueó el job, pero Tatoeba no se utilizó como corpus narrativo. Un commit posterior condiciona esa adquisición auxiliar a que el preflight narrativo sea admisible; la nueva condición requiere revalidación CI.
+- El entrenador externo `train-narrative-neural-sequence-from-external-package.mjs` exige ahora que **cada clase de cada tarea** aparezca en al menos dos obras independientes por partición train, calibration y test, además de ocho obras train, continuidad de al menos dos fragmentos por obra y cero solapamiento de obras entre particiones. Se añadieron pruebas que colapsan deliberadamente una clase a una sola obra en calibration o test y esperan rechazo.
+- Área 3 #48963036794 SUCCESS: TypeScript, build y **3.075/3.075 pruebas PASS**. Área 2–3 #48963036853 SUCCESS. Los gates de baseline DATA-77 #48963036786 y de LM autoregresivo DATA-30 #48963036873 SUCCESS sin entrenamiento ni lectura de DATA-77. El contrato transversal #48963036831 seguía en ejecución en la última consulta; no se registra como PASS.
+- No se descargó ni procesó el manifiesto Wikisource excluido en esta validación, no se generó un paquete narrativo candidato y no se ejecutó entrenamiento RNN v0.6.0. No hay checkpoint candidato ni comparación v0.5/v0.6; no se declara mejora neuronal demostrada.
+- Siguiente paso: Área 2 debe entregar un paquete privado de obras completas CC0/PD revisadas por jurisdicción, con al menos dos fragmentos/capítulos ordenados por obra, las ocho tareas, dos obras independientes por clase en cada partición y train/calibration/test completamente disjuntos por obra. No completar huecos con DATA-77, Tatoeba, fixtures ni etiquetas inventadas.
+
+
+### Revalidación del control Tatoeba y del HEAD documental — 2026-12-12
+
+- El commit de workflow `fbfa4631` condiciona la adquisición auxiliar Tatoeba a que el preflight de la fuente narrativa sea admisible. En el run #48963482662 esa etapa quedó **SKIPPED**; no se intentó reconstruir ni procesar el snapshot Tatoeba.
+- El mismo run #48963482662 terminó SUCCESS: el preflight reportó `blocked-before-download` para 35 páginas Wikisource; staging, descarga, manifiesto y paquete quedaron SKIPPED; limpieza privada SUCCESS.
+- En el HEAD documental `9428b5655e177ea3b2e42337a9d0d084c96a44fa`, Área 3 #48963482667 volvió a pasar TypeScript/build y **3.075/3.075 pruebas**. El gate RNN baseline #48963482671 y el gate LM DATA-30 #48963482663 también terminaron SUCCESS sin leer DATA-77 ni entrenar.
+- Área 2–3 #48963482666 y contrato transversal #48963482697 estaban en cola/en ejecución al cerrar esta observación; no se declaran PASS hasta que terminen.
+- Sigue sin existir paquete train/calibration/test admisible ni checkpoint RNN v0.6.0; no se ha demostrado mejora de comprensión.
+
+
+## 2026-12-12 — continuidad sin huecos y prefiltrado MCM de solo metadatos
+
+- El entrenador externo `train-narrative-neural-sequence-from-external-package.mjs` ahora rechaza cualquier hueco interno en los índices de capítulos de una obra dentro de train, calibration o test. Dos fragmentos no bastan si representan, por ejemplo, capítulos 1, 2 y 4; no se trata una secuencia incompleta como continuidad completa.
+- Se añadieron regresiones para provocar un hueco interno por separado en cada una de las tres particiones. Área 3 #48963817776 SUCCESS: TypeScript/build y **3.076/3.076 pruebas PASS**. Área 2–3 #48963817736 SUCCESS. El contrato transversal #48963817735 seguía pendiente/queued en la última consulta.
+- El gate de baseline COMPRENSIÓN-30 #48963817742 y el de LM autoregresivo DATA-30 #48963817770 terminaron SUCCESS como gates sin entrenamiento/lectura de DATA-77. Workflow externo #48963817743 terminó SUCCESS con preflight `blocked-before-download` para las 35 páginas Wikisource; Tatoeba, staging, descarga, manifiesto y paquete quedaron omitidos; limpieza privada SUCCESS.
+- Prefiltrado **solo de metadatos** de `tideswellgroup/multilingual-classics-markdown`, fijando upstream commit `9b46e42725b2a7409d057eed93498682a3801099`: el repositorio anuncia 144 obras/66 locales y una dedicación CC0 para su colección/rendiciones; cada ficha declara, no obstante, dominio público en EE. UU., no una verificación automática para Brasil. El README/CORPUS registra uso de IA en selección, conversión, OCR y correcciones; la mayoría de las obras no tiene lectura final de un hablante nativo. Por tanto, no es gold humano.
+- La metadata identifica candidatas con estructura multicapítulo: *Don Quijote* (52 capítulos), *A Escrava Isaura* (22), *Memórias Póstumas de Brás Cubas* (158), *Anne of Green Gables* (38), *The Story of an African Farm* (27) y *Markens grøde* (31), además de *Notre-Dame de Paris*, *Candide* y *Viagens na Minha Terra*. Esto es una lista preliminar para revisión por obra/capa, no admisión ni asignación final de particiones.
+- No usar como está: bo *Old Tibetan Chronicle* (la transcripción OTDO está declarada CC BY 4.0); sw *Utendi wa Mwana Kupona* (capa de edición/transmisión de 1971, derechos pendientes); es-MX *Tomóchic* (calidad OCR marcada como ruidosa); es-MX *El Zarco* (transcripción Wikisource mecanografiada sin escaneo/edición base fijada); ni la edición modernizada de *Werther* sin aclarar sus capas editoriales. El caso de *Los de abajo* exige revisión específica de jurisdicción Brasil y reparación de encabezados no secuenciales; su metadata explica una restricción vigente en México, por lo que no se extrapola su estado jurídico a otros países.
+- Enlace de revisión de metadatos: [MCM manifest fijado](https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json), [licencia de contenido](https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md), [inventario y método](https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/CORPUS.md). En esta sesión solo se consultaron esos metadatos/documentos; no se descargó, abrió, procesó ni almacenó texto de las obras.
+- Siguiente paso de Área 2: revisar cada candidata y cada capa (obra, edición, transcripción, OCR, compilación), fecha de muerte/dominio público en Brasil, fuente/release exactos, calidad, privacidad y checksum; adquirir solo las obras que superen el gate. Luego preparar suficientes obras completas y contiguas para ocho tareas, al menos ocho works train y dos obras independientes por clase en cada split. No completar faltantes con fixtures ni DATA-77.
+
+
+## 2026-12-12 — huellas SHA-256 de obra y checkpoint secuencial v0.6.1
+
+- Se detectó que el RNN secuencial de ocho tareas todavía guardaba `trainingWorkHashes` mediante FNV-32, aunque el motor relacional ya usaba SHA-256. Un espacio de 32 bits no es apropiado para la protección de separación por obra cuando el checkpoint conserva esas huellas para rechazar leakage train/calibration/test.
+- `3/src/narrative-neural-sequence-engine.ts` ahora calcula una huella SHA-256 con prefijo de dominio para cada `workId`; los IDs originales no se guardan. El validador del checkpoint exige 64 caracteres hexadecimales y rechaza la forma anterior de 8 caracteres.
+- El formato se versionó como RNN secuencial **0.6.1** para invalidar checkpoints 0.6.0 con el formato viejo de huellas. Se añadió una regresión en `3/tests/narrative-neural-sequence-engine.test.mjs` que verifica tamaño/formato y rechaza un hash heredado.
+- Área 3 #48964367589 SUCCESS: TypeScript, build y **3.076/3.076 pruebas PASS**. Gate RNN baseline #48964367511 SUCCESS: build y **3.076/3.076 pruebas**, luego registra que DATA-77 no puede entrenarse ni leerse. Workflow externo #48964367551 SUCCESS: gate CC0/PD bloqueó las 35 páginas Wikisource antes del staging; Tatoeba, adquisición, manifiesto y paquete SKIPPED; limpieza privada SUCCESS.
+- Integración transversal #48964367550 aún en ejecución en la última consulta; no atribuir PASS. Integración 2→3 #48964367627 aún pendiente en la última consulta.
+- Este cambio mejora la fiabilidad de la separación de obras; no es una mejora de comprensión ni un entrenamiento. No hay checkpoint 0.6.1 entrenado, métricas comparativas ni gold humano.
+
+
+## 2026-12-12 — continuidad exacta frente al inventario de la fuente
+
+- Se detectó que exigir índices numéricos consecutivos no demuestra que una obra esté completa: una secuencia puede omitir capítulos iniciales/finales y seguir siendo consecutiva. Tampoco se puede imponer índice cero: el productor Wikisource interpreta capítulos romanos I y II como índices 1 y 2.
+- Se cambió la garantía de continuidad. Cada obra externa debe aportar un campo continuity.sequenceScope con la lista ordenada exacta de capítulos/fragmentos declarados en la tabla de contenido de esa fuente, URL de evidencia, referencia de revisión, fecha y método. El validador exige que los índices observados coincidan exactamente con esa lista. Se aceptan índices no cero y no consecutivos solo cuando el inventario de fuente revisado los declara.
+- El adaptador privado de fragmentos cambia su manifiesto a schema 1.1.0 y requiere un workScopes por obra; el productor Wikisource exige sequenceScopeReview individual por obra y entrega workScopes. El adaptador Area2–Wikisource también transmite esa misma evidencia al paquete externo. La revisión aquí registrada es asistida por IA; no es revisión humana ni certificación jurídica.
+- Se corrigieron las pruebas de contaminación train/test y calibration/test para mover obras completas, no fragmentos aislados; así se prueba la fuga entre particiones sin fallar antes por secuencias truncadas.
+- Verificación en HEAD a77a0c489666a8e11d711969cf4082f7bdad965e: Área 3 #48966403405 SUCCESS, TypeScript/build y 3.079/3.079 pruebas PASS; integración Área 2→3 #48966403434 SUCCESS; los dos gates DATA-77 #48966403437 y DATA-30 #48966403468 SUCCESS con entrenamiento desactivado; workflow de derechos #48966403523 SUCCESS, blocked-before-download para las 35 páginas Wikisource CC-BY-SA, sin adquisición, staging de textos, paquete ni entrenamiento. Integración transversal 1→2→3 #48966403463 seguía pendiente en la última consulta.
+- La nueva regla se ha comprobado con fixtures de software, no con corpus. No se ha entrenado el RNN v0.6.1 ni creado checkpoint, no existe gold humano admitido y no hay mejora de comprensión demostrada.
+
+
+## 2026-12-12 — auditoría de elegibilidad del corpus propio y humano
+
+- Se revisaron solo README y registros JSON de metadatos (no los shards de texto) del corpus propio DATA-30 de 1.940 escritos y suplementos de diálogo, microhistorias, memorias y relatos de servicio comunitario. La procedencia declara assistant-generated-original-project-writing, humanAuthored=false, thirdPartyContentUsed=false y goldStatus=not-gold. Por tanto, no se usan como entrenamiento bajo la instrucción de no introducir datos sintéticos ni se presentan como escritura humana.
+- Se revisó el catálogo DATA-163 de cinco candidatas GitHub y una externa. El documento de autorización DATA-163 restringe expresamente el material humano PD/CC0 a pruebas técnicas privadas y prohíbe entrenamiento, ajuste, destilación, producto/runtime, publicación y creación de gold. No se usa para entrenar ni se copia contenido al repositorio.
+- Resultado: con las fuentes inspeccionadas y las autorizaciones vigentes, no existe ahora mismo un corpus narrativo admisible para entrenar el RNN. DATA-77 tampoco es una alternativa: es QA asistido por IA y permanece fuera de entrenamiento/calibración/test/gold. No se debe crear un fallback con fixtures, corpus sintético ni muestras de prueba.
+- La ejecución real de entrenamiento queda bloqueada hasta disponer de narraciones auténticas con autorización explícita de entrenamiento, derechos por capa, privacidad, inventario completo de obra y particiones disjuntas. La prioridad es obtener ese material permitido, no relajar gates.
+- Esta auditoría fue metadata-only; no se leyeron ni procesaron los textos de los corpus citados.

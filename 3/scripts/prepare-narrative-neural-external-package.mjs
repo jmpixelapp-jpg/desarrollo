@@ -8,10 +8,11 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 const RIGHTS_EVIDENCE_CODE_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/scripts/prepare-narrative-neural-external-package.mjs";
 const TASKS = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
 const MAX_NEGATIVE_EXAMPLES_PER_POSITIVE = 3;
-const TEXT_LICENSES = new Set(["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
+// DATA-413 restricts this operational cycle to CC0/public-domain text layers.
+const TEXT_LICENSES = new Set(["CC0-1.0", "PUBLIC-DOMAIN", "PUBLIC-DOMAIN-MARK-1.0", "PDM-1.0"]);
 const ATTRIBUTION_LICENSES = new Set(["CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const SHARE_ALIKE_LICENSES = new Set(["CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
-const WORK_LICENSES = new Set(["PUBLIC-DOMAIN", "CC0-1.0"]);
+const WORK_LICENSES = new Set(["PUBLIC-DOMAIN", "PUBLIC-DOMAIN-MARK-1.0", "PDM-1.0", "CC0-1.0"]);
 const TRANSCRIPTION_LICENSE_EVIDENCE_KINDS = new Set([
   "mediawiki-rest-page-license-metadata",
   "page-specific-dc-rights-manually-reviewed"
@@ -297,7 +298,8 @@ function mapWorkEntries(records, manifest) {
   if (!manifest || manifest.schemaVersion !== "1.0.0" ||
       manifest.datasetId !== "wikimedia-wikisource" ||
       typeof manifest.datasetVersion !== "string" || !manifest.datasetVersion.trim() ||
-      !Array.isArray(manifest.records) || manifest.records.length !== records.length) {
+      !Array.isArray(manifest.records) || manifest.records.length !== records.length ||
+      !Array.isArray(manifest.workScopes)) {
     fail("el manifiesto de secuencia debe cubrir exactamente todos los registros Wikisource.");
   }
   const bySource = new Map(records.map(record => [record.sourceRecordId, record]));
@@ -318,6 +320,41 @@ function mapWorkEntries(records, manifest) {
     assignments.set(entry.sourceRecordId, entry);
   }
   if (assignments.size !== records.length) fail("faltan asignaciones para algunos registros Area2.");
+  const workScopes = new Map();
+  for (const scope of manifest.workScopes) {
+    if (!scope || !isSafeId(scope.workId) || workScopes.has(scope.workId) ||
+        !Array.isArray(scope.sequenceIndexes) || scope.sequenceIndexes.length < 1 ||
+        !scope.sequenceIndexes.every((value, index, values) => Number.isSafeInteger(value) && value >= 0 &&
+          (index === 0 || value > values[index - 1])) ||
+        !isHttps(scope.evidenceUrl) || !isSafeId(scope.reviewerReference) ||
+        !dateOnly(scope.reviewedAt) || typeof scope.method !== "string" || !scope.method.trim() ||
+        (scope.assurance !== undefined && (typeof scope.assurance !== "string" || !scope.assurance.trim()))) {
+      fail("inventario de capítulos por obra inválido o sin evidencia de revisión.");
+    }
+    workScopes.set(scope.workId, {
+      sequenceIndexes: [...scope.sequenceIndexes], evidenceUrl: scope.evidenceUrl,
+      reviewerReference: scope.reviewerReference, reviewedAt: dateOnly(scope.reviewedAt),
+      method: scope.method, ...(scope.assurance ? { assurance: scope.assurance } : {})
+    });
+  }
+  const indexesByWork = new Map();
+  for (const entry of assignments.values()) {
+    const indexes = indexesByWork.get(entry.workId) ?? new Set();
+    indexes.add(entry.sequenceIndex);
+    indexesByWork.set(entry.workId, indexes);
+  }
+  if (workScopes.size !== indexesByWork.size) fail("cada obra debe tener exactamente un inventario completo revisado.");
+  for (const [workId, indexes] of indexesByWork) {
+    const scope = workScopes.get(workId);
+    const observed = [...indexes].sort((a, b) => a - b);
+    if (!scope || observed.length !== scope.sequenceIndexes.length ||
+        observed.some((value, index) => value !== scope.sequenceIndexes[index])) {
+      fail("los registros Area2 no cubren exactamente el inventario de capítulos revisado de " + workId + ".");
+    }
+  }
+  for (const [sourceRecordId, entry] of assignments) {
+    assignments.set(sourceRecordId, { ...entry, sequenceScope: workScopes.get(entry.workId) });
+  }
   return assignments;
 }
 
@@ -408,7 +445,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
           continuity: {
             continuityId: assignment.workId,
             sequenceIndex: assignment.sequenceIndex,
-            sequenceOffset: assignment.sequenceBaseOffset + span.offset
+            sequenceOffset: assignment.sequenceBaseOffset + span.offset,
+            sequenceScope: assignment.sequenceScope
           },
           provenance: {
             origin: "external-corpus", sourceId: "wikimedia-wikisource",

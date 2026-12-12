@@ -103,7 +103,7 @@ function assertTrainingWorkDiversity(examples) {
   }
 }
 
-function assertTrainingClassWorkDiversity(examples) {
+function assertClassWorkDiversity(examples, split) {
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
     const taskRows = examples.filter(example => example.task === task);
     const labels = new Set(taskRows.map(example => example.label));
@@ -112,7 +112,7 @@ function assertTrainingClassWorkDiversity(examples) {
         .map(example => example.provenance.workId));
       if (works.size < 2) {
         throw new RangeError("La clase " + label + " de " + task +
-          " requiere ejemplos de al menos dos obras distintas en train.");
+          " requiere ejemplos de al menos dos obras distintas en " + split + ".");
       }
     }
   }
@@ -163,7 +163,9 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertNoWorkOverlap(calibration, holdout, "calibration/test");
   assertNarrativeSequences(training, "train");
   assertTrainingWorkDiversity(training);
-  assertTrainingClassWorkDiversity(training);
+  assertClassWorkDiversity(training, "train");
+  assertClassWorkDiversity(calibration, "calibration");
+  assertClassWorkDiversity(holdout, "test");
   assertNarrativeSequences(calibration, "calibration");
   assertNarrativeSequences(holdout, "test");
 

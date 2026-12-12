@@ -22,7 +22,14 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
       purpose,
       split
     },
-    continuity: { continuityId: workId, sequenceIndex, sequenceOffset: chapterIndex + sequenceIndex * 100 },
+    continuity: {
+      continuityId: workId, sequenceIndex, sequenceOffset: chapterIndex + sequenceIndex * 100,
+      sequenceScope: {
+        sequenceIndexes: [0, 1], evidenceUrl: "https://example.org/source-table-of-contents",
+        reviewerReference: "fixture-sequence-reviewer", reviewedAt: "2026-12-07",
+        method: "fixture-only complete table-of-contents review"
+      }
+    },
     rightsManifest: {
       provider: "Wikisource", title: "fixture-title", authorOrRightsholder: "fixture-rightsholder",
       sourceUrl: "https://example.org/source", release: "fixture-release-1",
@@ -116,10 +123,18 @@ const packageRows = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
   externalExample("cal-" + task + "-a-1", task, "class-a", "calibration", 1),
   externalExample("cal-" + task + "-b-0", task, "class-b", "calibration", 0),
   externalExample("cal-" + task + "-b-1", task, "class-b", "calibration", 1),
+  externalExample("cal-" + task + "-a-2", task, "class-a", "calibration", 0, "second"),
+  externalExample("cal-" + task + "-a-3", task, "class-a", "calibration", 1, "second"),
+  externalExample("cal-" + task + "-b-2", task, "class-b", "calibration", 0, "second"),
+  externalExample("cal-" + task + "-b-3", task, "class-b", "calibration", 1, "second"),
   externalExample("test-" + task + "-a-0", task, "class-a", "test", 0),
   externalExample("test-" + task + "-a-1", task, "class-a", "test", 1),
   externalExample("test-" + task + "-b-0", task, "class-b", "test", 0),
-  externalExample("test-" + task + "-b-1", task, "class-b", "test", 1)
+  externalExample("test-" + task + "-b-1", task, "class-b", "test", 1),
+  externalExample("test-" + task + "-a-2", task, "class-a", "test", 0, "second"),
+  externalExample("test-" + task + "-a-3", task, "class-a", "test", 1, "second"),
+  externalExample("test-" + task + "-b-2", task, "class-b", "test", 0, "second"),
+  externalExample("test-" + task + "-b-3", task, "class-b", "test", 1, "second")
 ]);
 
 test("trains and evaluates the recurrent model from a rights-verified external package", () => {
@@ -127,14 +142,14 @@ test("trains and evaluates the recurrent model from a rights-verified external p
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 2, seed: 301207
   });
   assert.equal(result.report.examples.train, 64);
-  assert.equal(result.report.examples.calibration, 32);
-  assert.equal(result.report.examples.test, 32);
+  assert.equal(result.report.examples.calibration, 64);
+  assert.equal(result.report.examples.test, 64);
   assert.equal(result.report.sourceCount, 1);
   assert.equal(result.report.productionEligible, false);
   assert.equal(result.report.labelQuality, "external-weak-or-source-annotation-not-project-gold");
   assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 64);
-  assert.equal(result.report.calibration.examples, 32);
-  assert.equal(result.report.evaluation.examples, 32);
+  assert.equal(result.report.calibration.examples, 64);
+  assert.equal(result.report.evaluation.examples, 64);
   assert.equal(result.report.privacy.rawTextWritten, false);
   assert.doesNotMatch(JSON.stringify(result.report), /Fixture externo no publicable/u);
 });
@@ -150,16 +165,65 @@ test("rejects train/test contamination by narrative work", () => {
   }));
   const trainingStory = contaminated.find(row => row.id === "train-character-a-0");
   const testStoryA = contaminated.find(row => row.id === "test-character-a-0");
-  const testStoryB = contaminated.find(row => row.id === "test-character-b-0");
-  testStoryA.provenance.workId = trainingStory.provenance.workId;
-  testStoryA.continuity.continuityId = trainingStory.continuity.continuityId;
-  testStoryA.continuity.sequenceIndex = 8;
-  testStoryB.provenance.workId = trainingStory.provenance.workId;
-  testStoryB.continuity.continuityId = trainingStory.continuity.continuityId;
-  testStoryB.continuity.sequenceIndex = 9;
+  const heldOutWorkId = testStoryA.provenance.workId;
+  for (const row of contaminated.filter(item => item.provenance.workId === heldOutWorkId)) {
+    row.provenance.workId = trainingStory.provenance.workId;
+    row.continuity.continuityId = trainingStory.continuity.continuityId;
+    row.continuity.sequenceOffset = (row.continuity.sequenceOffset ?? 0) + 900000;
+  }
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(contaminated, {
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301208
   }), /Fuga train\/test por obra/u);
+});
+
+test("accepts a complete source-reviewed sequence with non-zero and non-contiguous chapter indexes", () => {
+  const sourceIndexed = packageRows.map(row => ({
+    ...row, provenance: { ...row.provenance }, continuity: {
+      ...row.continuity,
+      sequenceIndex: row.continuity.sequenceIndex === 0 ? 1 : 3,
+      sequenceScope: { ...row.continuity.sequenceScope, sequenceIndexes: [1, 3] }
+    }
+  }));
+  const result = trainNarrativeSequenceFromExternalPackage(sourceIndexed, {
+    tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301210
+  });
+  assert.equal(result.report.examples.train, 64);
+});
+test("rejects missing chapters against the source-reviewed inventory in train, calibration and test", () => {
+  for (const split of ["train", "calibration", "test"]) {
+    const workId = packageRows.find(row =>
+      row.provenance.split === split && row.task === "event" && row.label === "class-a").provenance.workId;
+    const missingOpening = packageRows.filter(row =>
+      !(row.provenance.workId === workId && row.continuity.sequenceIndex === 0));
+    assert.throws(
+      () => trainNarrativeSequenceFromExternalPackage(missingOpening),
+      /no coinciden con el inventario de secuencia verificado/u
+    );
+    const missingEnding = packageRows.filter(row =>
+      !(row.provenance.workId === workId && row.continuity.sequenceIndex === 1));
+    assert.throws(
+      () => trainNarrativeSequenceFromExternalPackage(missingEnding),
+      /no coinciden con el inventario de secuencia verificado/u
+    );
+  }
+});
+
+test("requires each calibration and test class to span at least two independent works", () => {
+  for (const split of ["calibration", "test"]) {
+    const oneWorkForClass = packageRows.map(row => ({
+      ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
+    }));
+    const selected = oneWorkForClass.filter(row =>
+      row.provenance.split === split && row.task === "event" && row.label === "class-a");
+    const firstWork = selected[0].provenance.workId;
+    for (const row of selected.slice(2)) {
+      row.provenance.workId = firstWork;
+      row.continuity.continuityId = firstWork;
+      row.continuity.sequenceOffset += 1000;
+    }
+    assert.throws(() => trainNarrativeSequenceFromExternalPackage(oneWorkForClass), 
+      new RegExp("clase .* requiere ejemplos de al menos dos obras distintas en " + split));
+  }
 });
 
 test("parses strict JSONL and rejects malformed or blank rows", () => {
@@ -175,9 +239,12 @@ test("rejects calibration/test work overlap before fitting or scoring",()=>{
   }));
   const calibrationStory=contaminated.find(row=>row.id==="cal-character-a-0");
   const testStory=contaminated.find(row=>row.id==="test-character-a-0");
-  calibrationStory.provenance.workId=testStory.provenance.workId;
-  calibrationStory.continuity.continuityId=testStory.continuity.continuityId;
-  calibrationStory.continuity.sequenceIndex=8;
+  const calibrationWorkId=calibrationStory.provenance.workId;
+  for(const row of contaminated.filter(item=>item.provenance.workId===calibrationWorkId)) {
+    row.provenance.workId=testStory.provenance.workId;
+    row.continuity.continuityId=testStory.continuity.continuityId;
+    row.continuity.sequenceOffset=(row.continuity.sequenceOffset??0)+900000;
+  }
   assert.throws(()=>trainNarrativeSequenceFromExternalPackage(contaminated,{
     tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301209
   }),/Fuga calibration\/test por obra/u);

@@ -16,7 +16,7 @@ function record(index, text = "A historical narrative passage with characters, d
     creator: "Author " + index,
     baseLanguage: "en",
     sourceUrl: "https://en.wikisource.org/wiki/Example_" + index,
-    license: "cc-by-sa-4.0",
+    license: "cc0-1.0",
     text,
     textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
     wikisource: {
@@ -24,13 +24,21 @@ function record(index, text = "A historical narrative passage with characters, d
       revisionId: 200 + index,
       workLicense: "public-domain",
       workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/Help:Public_domain",
-      transcriptionLicense: "cc-by-sa-4.0",
-      platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+      transcriptionLicense: "cc0-1.0",
+      platformLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
       reviewedSourcePin: {
         status: "exact-match",
         expectedPageId: 100 + index,
         expectedRevisionId: 200 + index,
-        expectedTranscriptionLicenseId: "cc-by-sa-4.0"
+        expectedTranscriptionLicenseId: "cc0-1.0"
+      },
+      sequenceScopeReview: {
+        status: "approved", method: "assistant-ai-sequence-inventory-evidence-review",
+        assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+        reviewerReference: "assistant-ai", sequenceIndexes: [0],
+        evidenceUrl: "https://en.wikisource.org/wiki/Example_" + index,
+        reviewedAt: "2026-12-08",
+        reviewBasis: "Assistant AI reviewed the complete source table of contents and verified the ordered chapter index inventory for this exact work and edition."
       },
       rightsReview: {
         status: "approved",
@@ -51,6 +59,7 @@ test("creates a train-only sequence manifest with per-work privacy reviews and n
   assert.equal(manifest.datasetId, "wikimedia-wikisource");
   assert.equal(manifest.datasetVersion, records[0].datasetVersion);
   assert.equal(manifest.records.length, 2);
+  assert.equal(manifest.workScopes.length, 2);
   assert.ok(manifest.records.every(item => item.split === "train" && item.sequenceIndex === 0));
   assert.equal(manifest.privacyReviews.length, 2);
   assert.ok(manifest.privacyReviews.every(item =>
@@ -64,20 +73,29 @@ test("creates a train-only sequence manifest with per-work privacy reviews and n
   assert.equal(serialized.includes(records[1].text), false);
 });
 
-test("accepts page-declared CC BY-SA 3.0 beside CC BY-SA 4.0 and records contact redactions", () => {
+test("retains contact-redaction accounting for independently admitted CC0 page records", () => {
   const first = record(1);
   first.contactRedactions = { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 };
   const second = record(2);
-  second.license = "cc-by-sa-3.0";
-  second.wikisource.transcriptionLicense = "cc-by-sa-3.0";
-  second.wikisource.reviewedSourcePin.expectedTranscriptionLicenseId = "cc-by-sa-3.0";
   second.contactRedactions = { emailMatches: 1, phoneLikeMatches: 2, totalMatches: 3 };
   const manifest = createWikisourceSequenceManifest([first, second], "2026-12-08T12:00:00.000Z");
   assert.equal(manifest.records.length, 2);
   assert.equal(manifest.privacyReviews[1].redactedEmailMatches, 1);
   assert.equal(manifest.privacyReviews[1].redactedPhoneLikeMatches, 2);
   assert.equal(manifest.privacyReviews[1].redactedContactMatches, 3);
-  assert.match(manifest.privacyReviews[1].reviewBasis, /3 patrones numéricos\/de contacto/u);
+  assert.match(manifest.privacyReviews[1].reviewBasis, /3 patrones numéricos/u);
+});
+
+test("rejects CC BY-SA transcription pages before creating a sequence manifest", () => {
+  const first = record(3);
+  const second = record(4);
+  for (const item of [first, second]) {
+    item.license = "cc-by-sa-4.0";
+    item.wikisource.transcriptionLicense = "cc-by-sa-4.0";
+    item.wikisource.platformLicenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
+    item.wikisource.reviewedSourcePin.expectedTranscriptionLicenseId = "cc-by-sa-4.0";
+  }
+  assert.throws(() => createWikisourceSequenceManifest([first, second]), /licencia CC0/u);
 });
 
 test("rejects a source record containing a direct email address or phone number", () => {
@@ -120,6 +138,16 @@ test("groups chapter fragments into one work with ordered continuity and one pri
   second.creator = "Božena Němcová";
   first.title = "Babička, capítulo I (edición de Praga de 1924)";
   second.title = "Babička, capítulo II (edición de Praga de 1924)";
+  const babickaScope = {
+    status: "approved", method: "assistant-ai-sequence-inventory-evidence-review",
+    assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+    reviewerReference: "assistant-ai", sequenceIndexes: [1, 2],
+    evidenceUrl: "https://cs.wikisource.org/wiki/Babička",
+    reviewedAt: "2026-12-08",
+    reviewBasis: "Assistant AI reviewed the complete table of contents for this exact work and edition and verified chapters I and II."
+  };
+  first.wikisource.sequenceScopeReview = { ...babickaScope };
+  second.wikisource.sequenceScopeReview = { ...babickaScope };
   const manifest = createWikisourceSequenceManifest([first, second], "2026-12-08");
   assert.equal(manifest.records[0].workId, manifest.records[1].workId);
   assert.equal(manifest.privacyReviews.length, 1);
@@ -127,6 +155,7 @@ test("groups chapter fragments into one work with ordered continuity and one pri
   assert.equal(manifest.records[1].sequenceIndex, 2);
   assert.equal(manifest.records[0].sequenceBaseOffset, 1_000_000_000);
   assert.equal(manifest.records[1].sequenceBaseOffset, 2_000_000_000);
+  assert.deepEqual(manifest.workScopes[0].sequenceIndexes, [1, 2]);
 });
 
 
@@ -145,6 +174,15 @@ test("groups Turkish, Indonesian, Arabic and CJK chapter titles into stable work
       value.baseLanguage = item.language;
       value.creator = item.creator;
       value.title = title;
+      const scopeReview = {
+        status: "approved", method: "assistant-ai-sequence-inventory-evidence-review",
+        assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+        reviewerReference: "assistant-ai", sequenceIndexes: [1, 2],
+        evidenceUrl: "https://example.org/toc/" + item.language + "-" + caseIndex,
+        reviewedAt: "2026-12-08",
+        reviewBasis: "Assistant AI reviewed the full source table of contents and verified the ordered chapter inventory for this test work and edition."
+      };
+      value.wikisource.sequenceScopeReview = { ...scopeReview };
       records.push(value);
     }
   }

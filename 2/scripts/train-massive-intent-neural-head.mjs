@@ -512,6 +512,8 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
         !isCount(row.support) || !Number.isFinite(row.threshold) ||
         row.threshold <= 0 || row.threshold >= 1 ||
         !Number.isFinite(threshold) || threshold <= 0 || threshold >= 1 ||
+        !Number.isFinite(thresholdMap[slot]) ||
+        thresholdMap[slot] <= 0 || thresholdMap[slot] >= 1 ||
         Math.abs(row.threshold - threshold) > 1e-12 ||
         Math.abs(thresholdMap[slot] - threshold) > 1e-12) {
       fail("validation threshold mismatch for slot " + slot + ".");
@@ -519,6 +521,10 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
     calibratedSlots.add(slot);
   }
   if (Object.keys(thresholdMap).length !== slotLabels.length ||
+      !report.sourceSplitCounts ||
+      ["train", "validation", "test"].some(split =>
+        !isCount(report.sourceSplitCounts[split]) ||
+        report.sourceSplitCounts[split] !== expectedSplitCounts[split]) ||
       report.trainingExamples !== expectedSplitCounts.train ||
       !isCount(report.trainingPositiveSlotLabels) || report.trainingPositiveSlotLabels < 1 ||
       !Number.isInteger(report.trainingEpochs) || report.trainingEpochs < 1 ||

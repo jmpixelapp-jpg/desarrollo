@@ -711,8 +711,8 @@ function selectStratifiedPositiveTokens(groups, budget) {
  */
 export function selectBalancedTrainingIndices(data, { maxTokensPerLocale = 16000 } = {}) {
   invariant(Number.isSafeInteger(maxTokensPerLocale) &&
-    maxTokensPerLocale >= 100 && maxTokensPerLocale <= 100000,
-  "maxTokensPerLocale debe estar entre 100 y 100000.");
+    maxTokensPerLocale >= 1 && maxTokensPerLocale <= 100000,
+  "maxTokensPerLocale debe estar entre 1 y 100000.");
   invariant(data && Array.isArray(data.docs) && data.labels &&
     Array.isArray(data.labelStrings) && Array.isArray(data.localeNames),
   "dataset preparado inválido para selección de entrenamiento.");
@@ -787,6 +787,9 @@ export async function trainMassiveSlotHead({
     "epochs debe estar entre 1 y " + MAX_EPOCHS + ".");
   invariant(Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 0.15,
     "learningRate fuera de rango.");
+  invariant(Number.isSafeInteger(maxTrainTokensPerLocale) &&
+    maxTrainTokensPerLocale >= 100 && maxTrainTokensPerLocale <= 100000,
+  "maxTrainTokensPerLocale debe estar entre 100 y 100000.");
   await validateRegisteredSource();
   const privateRoot = resolve(outputRoot);
   const rootInfo = await lstat(privateRoot).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));

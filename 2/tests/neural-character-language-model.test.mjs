@@ -456,7 +456,7 @@ test("v7 never exceeds the external share when project-original supply is scarce
   }
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, epochs: 1,
-    seed: 30121216, maxSamples: 40, perDocumentLimit: 64,
+    seed: 30121216, maxSamples: 100, perDocumentLimit: 64,
     perLocaleSampleLimit: 20, perLanguageSampleLimit: 40,
     contextLength: 4,
     samplingStrategy: "round-robin-by-base-language-weighted-source-family-across-variants-v7",

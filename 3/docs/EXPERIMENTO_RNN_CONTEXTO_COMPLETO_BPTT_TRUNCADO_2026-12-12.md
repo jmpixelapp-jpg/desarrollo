@@ -1,0 +1,61 @@
+# COMPRENSIÓN-30 — entrenamiento con contexto narrativo completo y BPTT truncado
+
+**Fecha:** 2026-12-12  
+**Estado:** cambio experimental implementado en rama; CI pendiente; entrenamiento comparativo no ejecutado.  
+**Alcance:** motor RNN secuencial de ocho tareas, exclusivamente dentro de Área 3.
+
+## Problema observado
+
+El entrenador construía cada secuencia con una ventana limitada por `maxTokens` mediante muestreo. En cambio, `advanceMemory` y la evaluación procesaban el texto completo en bloques recurrentes y conservaban el estado entre bloques. La red, por tanto, recibía durante el ajuste una representación truncada distinta de la secuencia usada para inferir y puntuar documentos largos.
+
+Además, al continuar una obra mediante varias llamadas de capítulo, la inferencia volvía a insertar los marcadores de idioma y variante en cada llamada. El entrenamiento y la evaluación sobre una secuencia concatenada solo los insertaban al principio. La señal artificial repetida podía alterar el estado recurrente.
+
+## Hipótesis
+
+Procesar en entrenamiento todos los tokens del contexto previo disponible y del fragmento actual, en el mismo orden que la inferencia, debería reducir la discrepancia entre ambos caminos y permitir que el estado recurrente comprima el historial antes de clasificar el fragmento objetivo.
+
+Para mantener acotada la memoria de gradientes, se aplica BPTT truncado: el prefijo completo se recorre hacia delante con los pesos actuales; solo los últimos `maxTokens` pasos forman parte de la retropropagación. El prefijo influye en la predicción a través del estado inicial, pero no recibe gradiente directo de ese ejemplo.
+
+Los marcadores de idioma y variante se inyectan una sola vez, al iniciar una continuidad; las llamadas posteriores que reciben estado previo añaden solo el texto del nuevo capítulo.
+
+## Cambio implementado
+
+- Se cambia el modelo a versión `0.6.0` y arquitectura `streamed-context-truncated-bptt-v3`; los checkpoints anteriores no son compatibles y deben rechazarse.
+- Se elimina el muestreo de tokens del camino de entrenamiento neuronal. La función auxiliar pública de muestreo se conserva para sus consumidores y pruebas, pero ya no define las secuencias que aprende el RNN.
+- Cada ejemplo recibe los tokens de idioma/variante, el contexto previo disponible de su misma obra y el texto actual, tokenizados como un único flujo.
+- Se mantiene el límite total de 1.500.000.000 operaciones estimadas; el cómputo se contabiliza por secuencia y el entrenador aborta antes de acumular secuencias que excedan el presupuesto.
+- El contexto acumulado de entrenamiento tiene un límite de 1.048.576 unidades UTF-16; cada documento/capítulo de inferencia conserva el límite público de 262.144.
+- El informe del checkpoint registra tokens totales, ejemplos afectados por BPTT truncado, horizonte de gradiente y estimación de operaciones. `sampledExamples` debe ser cero y la cobertura de tokens uno.
+- La inferencia entre capítulos añade los marcadores lingüísticos solo al inicio del estado recurrente; los estados con checkpoints anteriores se invalidan por el cambio de versión.
+
+## Pruebas incorporadas
+
+1. Construye secuencias de varias partes para las ocho tareas y comprueba que los tokens de capítulos anteriores se contabilizan completos, que no hay muestreo y que solo se trunca el horizonte de gradiente.
+2. Comprueba que continuar una narración capítulo a capítulo produce exactamente el mismo estado oculto que procesar el mismo texto concatenado en una sola llamada; las diferencias de contador de capítulos se conservan.
+3. Verifica que el checkpoint resultante puede serializarse y recargarse con el nuevo contrato.
+
+Estas pruebas usan fixtures sintéticos propios únicamente como pruebas deterministas de código. No se añaden al corpus, no se usan para calibración/test de comprensión y no cuentan como gold.
+
+## Costes y riesgos
+
+- El prefijo anterior no recibe gradiente directo; el efecto de su contenido depende de lo que el RNN pueda conservar en su vector oculto.
+- BPTT sigue limitado a `maxTokens`; aumentar el horizonte incrementa el costo de gradiente.
+- El procesamiento completo puede agotar el presupuesto con obras largas o muchos ejemplos repetidos; el entrenador debe fallar de forma explícita, no muestrear silenciosamente para pasar el gate.
+- Esta corrección no convierte las ocho cabezas binarias `signal-present/signal-absent` en extracción de hechos, identidad de personajes o causalidad dirigida.
+- La equivalencia de flujo es una propiedad técnica; no demuestra recuperación factual, comprensión humana, calibración ni generalización multilingüe.
+
+## Evidencia y decisión
+
+- **Problema:** discrepancia demostrable entre el muestreo de entrenamiento y el flujo completo de inferencia; marcadores de idioma repetidos al continuar capítulos.
+- **Hipótesis:** alineación de los flujos de tokens y del estado recurrente reduce el desajuste train/inference.
+- **Cambio:** implementado en esta rama; no se modifican corpus, particiones, licencias ni etiquetas.
+- **Datos:** ninguno incorporado ni procesado para este cambio. DATA-77 permanece fuera de entrenamiento/aceptación por su origen asistido por IA y la entrada Wikisource actual no ofrece todavía un test/calibración independiente apto para medir generalización.
+- **Pruebas:** añadidas; ejecución CI pendiente al abrir la revisión.
+- **Entrenamiento:** no ejecutado.
+- **Métricas anteriores/posteriores:** no disponibles; no se afirma mejora neuronal.
+- **Regresiones:** pendientes de CI y de comparación por las ocho tareas, idiomas y variantes.
+- **Decisión provisional:** conservar como candidato experimental si la suite completa pasa; no promover checkpoint ni declarar mejora demostrada hasta un entrenamiento con datos admitidos y un holdout independiente idéntico para baseline/candidato.
+
+## Siguiente paso obligatorio
+
+Ejecutar type-check, build y toda la suite de Área 3. Después, cuando exista un paquete de narraciones auténticas con derechos revisados y particiones train/calibration/test separadas por obra, comparar la versión previa y `0.6.0` con idénticas semillas, particiones, presupuesto, umbrales y condiciones. Informar por tarea, idioma y variante P/R/F1/F2, FP/FN, soporte y calibración. Rechazar la hipótesis si aumenta el coste sin mejorar las tareas de continuidad o introduce regresiones importantes.

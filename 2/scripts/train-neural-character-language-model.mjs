@@ -1361,6 +1361,44 @@ for (const candidate of candidateResults) {
        macroNextCharacterAccuracyDelta >= -0.01)
   };
 }
+const pairedWeightedCandidate = candidateResults.find(item =>
+  item.candidateId === "family-paired-weighted-external-feed-v1.3");
+const pairedWeightedReference = candidateResults.find(item =>
+  item.candidateId === "expanded-external-feed-v0.5");
+if (pairedWeightedCandidate && pairedWeightedReference) {
+  const deltas = Object.entries(pairedWeightedCandidate.calibrationByVariant).map(([variant, metric]) =>
+    metric.crossEntropy - pairedWeightedReference.calibrationByVariant[variant].crossEntropy);
+  const regressed = deltas.filter(delta => delta > 0.02);
+  const worstCount = Math.max(1, Math.ceil(deltas.length * 0.1));
+  const worstDecileCrossEntropy = Object.values(pairedWeightedCandidate.calibrationByVariant)
+    .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, worstCount)
+    .reduce((sum, value) => sum + value, 0) / worstCount;
+  const referenceWorstDecileCrossEntropy = Object.values(pairedWeightedReference.calibrationByVariant)
+    .map(metric => metric.crossEntropy).sort((a, b) => b - a).slice(0, worstCount)
+    .reduce((sum, value) => sum + value, 0) / worstCount;
+  const nextCharacterAccuracyDelta =
+    pairedWeightedCandidate.score.macroNextCharacterAccuracy -
+    pairedWeightedReference.score.macroNextCharacterAccuracy;
+  pairedWeightedCandidate.pairedRobustCalibration = {
+    referenceCandidateId: pairedWeightedReference.candidateId,
+    variantsCompared: deltas.length,
+    variantRegressionCountVsPairedReference: regressed.length,
+    variantRegressionRateVsPairedReference: regressed.length / Math.max(1, deltas.length),
+    maxVariantRegressionVsPairedReference: Math.max(0, ...deltas),
+    worstDecileCrossEntropy,
+    referenceWorstDecileCrossEntropy,
+    macroNextCharacterAccuracyDelta: nextCharacterAccuracyDelta,
+    maxAllowedVariantRegressionRate: 0.2,
+    maxAllowedSingleVariantRegression: 0.25,
+    maxAllowedWorstDecileRegression: 0.1,
+    maxAllowedMacroNextCharacterAccuracyRegression: 0.01,
+    robustEligible: deltas.length === 97 &&
+      regressed.length / Math.max(1, deltas.length) <= 0.2 &&
+      Math.max(0, ...deltas) <= 0.25 &&
+      worstDecileCrossEntropy <= referenceWorstDecileCrossEntropy + 0.1 &&
+      nextCharacterAccuracyDelta >= -0.01
+  };
+}
 candidateResults.sort((left, right) =>
   Number(right.robustCalibration.robustEligible) - Number(left.robustCalibration.robustEligible) ||
   left.score.macroCrossEntropy - right.score.macroCrossEntropy ||
@@ -1549,6 +1587,7 @@ const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
   config:item.config,
   trainingSamples:item.model.training.samples,
+  trainingSamplesByLanguage:item.model.training.samplesByLanguage,
   trainingSamplesBySource:item.model.training.samplesBySource,
   trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
   sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
@@ -1561,6 +1600,8 @@ const serializeCandidateResult = item => ({
   calibrationMacroByVariant:item.variantMacro,
   robustCalibration:item.robustCalibration,
   pairedTrainingDistributionVerified:item.pairedTrainingDistributionVerified ?? null,
+  pairedWithCandidateId:item.pairedWithCandidateId ?? null,
+  pairedRobustCalibration:item.pairedRobustCalibration ?? null,
   calibrationByVariant:item.calibrationByVariant
 });
 const baseCandidateIds = new Set([

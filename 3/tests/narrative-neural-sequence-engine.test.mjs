@@ -309,6 +309,10 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   const artifact=JSON.parse(JSON.stringify(model.exportArtifact()));
   const restored=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
   assert.deepEqual(restored.predict("memory","Mara recordó la promesa.",0),model.predict("memory","Mara recordó la promesa.",0));
+  const legacyTokenizerArtifact=JSON.parse(JSON.stringify(model.exportArtifact()));
+  legacyTokenizerArtifact.version="0.5.0";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(legacyTokenizerArtifact),/Checkpoint secuencial incompatible/u,
+    "a checkpoint encoded with locale-neutral case folding must not be restored under v0.5.1");
   artifact.recurrentWeights=[[NaN]];
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact),/Pesos recurrentes inválidos/u);
   const extreme=JSON.parse(JSON.stringify(model.exportArtifact()));

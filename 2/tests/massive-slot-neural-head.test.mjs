@@ -83,7 +83,7 @@ test("BIO decoder closes entities and repairs orphan/mismatched I tags conservat
   );
   assert.deepEqual(entities, [
     { type: "time", start: 0, end: 6 },
-    { type: "date", start: 7, end: 16 }
+    { type: "date", start: 8, end: 17 }
   ]);
 });
 

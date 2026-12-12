@@ -713,6 +713,7 @@ export class NarrativeNeuralSequenceEngine {
         let recurrentState=new Array<number>(hiddenSize).fill(0);
         for(const chunk of sequence.chunks){
           let segmentStates:number[][]=[];
+          let segmentCandidates:number[][]=[];
           let segmentVectors:readonly (readonly number[])[]=[];
           let segmentInitialState=recurrentState;
           // Process every token in order. Forward state crosses BPTT boundaries;
@@ -721,20 +722,26 @@ export class NarrativeNeuralSequenceEngine {
             const block=chunk.vectors.slice(offset,offset+maxTokens);
             const initialState=recurrentState;
             const states:number[][]=[];
+            const candidates:number[][]=[];
             let previous=recurrentState;
             for(const x of block){
               const state=new Array<number>(hiddenSize);
+              const candidate=new Array<number>(hiddenSize);
               for(let h=0;h<hiddenSize;h+=1){
                 let z=recurrentBias[h]!;
                 for(let i=0;i<tokenSize;i+=1)z+=inputWeights[h]![i]!*x[i]!;
                 for(let j=0;j<hiddenSize;j+=1)z+=recurrentWeights[h]![j]!*previous[j]!;
-                state[h]=Math.tanh(z);
+                candidate[h]=Math.tanh(z);
+                state[h]=NARRATIVE_NEURAL_STATE_CARRY_RATE*previous[h]!+
+                  (1-NARRATIVE_NEURAL_STATE_CARRY_RATE)*candidate[h]!;
               }
               states.push(state);
+              candidates.push(candidate);
               previous=state;
             }
             recurrentState=previous;
             segmentStates=states;
+            segmentCandidates=candidates;
             segmentVectors=block;
             segmentInitialState=initialState;
           }
@@ -781,9 +788,11 @@ export class NarrativeNeuralSequenceEngine {
           let backDelta=hiddenDelta;
           for(let time=segmentStates.length-1;time>=0;time-=1){
             const state=segmentStates[time]!;
+            const candidate=segmentCandidates[time]!;
             const prior=time===0?segmentInitialState:segmentStates[time-1]!;
             const x=segmentVectors[time]!;
-            const delta=backDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
+            const delta=backDelta.map((value,h)=>
+              value*(1-NARRATIVE_NEURAL_STATE_CARRY_RATE)*(1-candidate[h]!*candidate[h]!));
             for(let h=0;h<hiddenSize;h+=1){
               gradRecurrentBias[h]=gradRecurrentBias[h]!+delta[h]!;
               for(let i=0;i<tokenSize;i+=1){
@@ -795,6 +804,7 @@ export class NarrativeNeuralSequenceEngine {
             }
             const priorDelta=new Array<number>(hiddenSize).fill(0);
             for(let j=0;j<hiddenSize;j+=1){
+              priorDelta[j]=backDelta[j]!*NARRATIVE_NEURAL_STATE_CARRY_RATE;
               for(let h=0;h<hiddenSize;h+=1){
                 priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
               }

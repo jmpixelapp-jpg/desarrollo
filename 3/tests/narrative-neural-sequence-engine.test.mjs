@@ -608,6 +608,15 @@ test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word
   }
 });
 
+test("uses locale-sensitive Unicode case folding before Turkish recurrent token segmentation",()=>{
+  const source="IĞDIR İZMİR";
+  const turkish=sampleNarrativeSequenceTokens(source,8,"tr");
+  const english=sampleNarrativeSequenceTokens(source,8,"en");
+  assert.deepEqual(turkish,["ığdır","izmir"]);
+  assert.notDeepEqual(turkish,english,
+    "Turkish dotted/dotless I must not collapse to language-neutral case folding");
+});
+ 
 test("reports actual locale-aware token coverage after reserving language and variant tokens",()=>{
   const cjkTrain=train.map((item,index)=>({
     ...item,

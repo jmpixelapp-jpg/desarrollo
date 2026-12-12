@@ -526,6 +526,28 @@ test("isolates recurrent continuity across regional language variants",()=>{
   assert.equal(report.maximumContinuityDepth,8);
 });
 
+test("trains complete work streams with recurrent state carried across chapter spans",()=>{
+  const orderedTrain=train.map((row,index)=>{
+    const continuityId=index%2===0?"long-story-a":"long-story-b";
+    return {
+      ...row,
+      text:"Mara recordó la promesa y volvió a la casa. ".repeat(18),
+      provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2),sequenceOffset:0}
+    };
+  });
+  const model=NarrativeNeuralSequenceEngine.train(orderedTrain,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:301215
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.statefulContinuitySequences,2);
+  assert.equal(report.statefulContinuityChunks,16);
+  assert.ok(report.statefulTokensPerEpoch>16*8);
+  assert.ok(report.truncatedBpttSegmentsPerEpoch>report.statefulContinuityChunks);
+  assert.equal(report.sampledExamples,0);
+  assert.equal(report.averageTokenCoverage,1);
+});
+
 test("unfolds same-chapter spans strictly by source offset without future-span leakage",()=>{
   const orderedTrain=train.map((row,index)=>({
     ...row,
@@ -664,8 +686,10 @@ test("reports actual locale-aware token coverage after reserving language and va
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:32,epochs:1,seed:7401
   });
   const report=model.exportArtifact().training;
-  assert.equal(report.sampledExamples,16);
-  assert.ok(Math.abs(report.averageTokenCoverage-(30/64))<1e-12);
+  assert.equal(report.sampledExamples,0);
+  assert.equal(report.averageTokenCoverage,1);
+  assert.ok(report.statefulTokensPerEpoch>16*30);
+  assert.ok(report.truncatedBpttSegmentsPerEpoch>16);
 });
 
 test("balances minority labels within each recurrent task without changing each task's mean loss scale",()=>{

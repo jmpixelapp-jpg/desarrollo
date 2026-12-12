@@ -116,7 +116,7 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new RangeError("Umbral fuera de rango.");
   }
-  const continuityId=input.continuityId ?? (input.previousState ? undefined : snapshot.documentId);
+  const continuityId=input.continuityId ?? (input.previousState ? undefined : "document:"+snapshot.projectId+":"+snapshot.documentId);
   const batch = input.engine.predictAllForDocument(
     snapshot.text, snapshot.language, input.variant, threshold, input.previousState, continuityId
   );

@@ -21,9 +21,16 @@ test("DATA-30 admits Wikisource only through per-work and jurisdiction review", 
   assert.throws(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "bulk-site-scrape"), /outside its approved per-work scope/u);
 });
 
-test("DATA-30 does not reactivate PleIAs full-text acquisition or Tatoeba historical model imports", () => {
+test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 train-only neural use", () => {
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
-  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /requires a newly retrieved official CC0 snapshot/u);
+  const training = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+    datasetVersion: "2026-12-12"
+  });
+  assert.equal(training.release, "2026-12-12");
+  assert.equal(training.license, "CC0-1.0");
+  assert.equal(training.operation, "training");
+  assert.equal(training.pinnedSnapshot, null);
 });
 
 test("Tatoeba restores the old weekly snapshot only with exact source-date, byte and SHA-256 pins", () => {

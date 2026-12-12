@@ -1020,11 +1020,11 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
     // Only quota allocation changes: all AREA2 originals share one family;
     // admitted external corpora share the other while retaining source IDs.
-    candidateId: "family-balanced-external-feed-v0.9",
+    candidateId: "family-balanced-external-feed-v1.0",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
     perLocaleSampleLimit: 1024,
-    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4",
+    samplingStrategy: "round-robin-by-base-language-and-source-family-across-variants-v5",
     seed: 30120826
   });
 }
@@ -1049,7 +1049,7 @@ for (const config of candidateConfigs) {
       throw new Error("El candidato equilibrado debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
     }
   }
-  if (candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-and-source-family-v4") {
+  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
     if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");

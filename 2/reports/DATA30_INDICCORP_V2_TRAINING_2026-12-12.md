@@ -5,7 +5,7 @@
 **Fuente:** IndicCorpV2 5K, subset `bn`, `hi`, `ta`, `ur`  
 **Release upstream inmutable:** `cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb`  
 **Licencia admitida:** CC0 1.0  
-**Estado:** entrenamiento real ya ejecutado en CI; el efecto de IndicCorp es mixto y el nuevo muestreador v5 aún está pendiente de validación y ablación.
+**Estado:** adquisición CC0 y entrenamiento real IndicCorpV2 ejecutados; v5 rechazado; v6 entrenado y evaluado en 30 idiomas/97 variantes, pero no supera la puerta de robustez ni mejora el resultado global; prueba arquitectónica v0.7 ampliada para incluir IndicCorp y en validación CI.
 
 ## 1. Integridad, volumen y alcance real
 
@@ -160,3 +160,45 @@ Ambos modelos consumieron 48.000 muestras, con 3.200 muestras IndicCorp cada uno
 La pérdida de muestras de v1.0 se debía a que el muestreador cortaba todos los idiomas al mínimo disponible de 1.984. La versión v1.1/v6 mantiene un tope por idioma de 3.200 y un máximo global de 96.000, pero selecciona todas las muestras disponibles de cada idioma hasta ese tope; no reduce a los 29 restantes al mínimo del idioma con menos datos.
 
 La nueva prueba sintética usa dos idiomas con volumen suficiente y uno con siete muestras: exige conservar 50, 50 y 7 respectivamente (107 totales), en lugar de truncar los tres idiomas a siete (21 totales). CI y el siguiente smoke deben validar que v1.1/v6 mantiene el equilibrio de familias, cubre las 30 lenguas y mejora la utilización sin empeorar el conjunto retenido. **No se declara una mejora de v1.1/v6 hasta recibir ese nuevo resultado.**
+
+
+## 9. Resultado medido del candidato v1.1/v6 y siguiente prueba arquitectónica
+
+El workflow DATA-30 [#48977042694](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48977042694), sobre el commit `f55a8df6373903ae6d08b5a0f4b92d5c3fc5910d`, terminó correctamente y contiene el recibo completo de los candidatos externos, incluido v1.1/v6. El resumen corto del workflow enumera únicamente los dos candidatos de referencia; el recibo completo `externalFeedCandidateModels` es el que contiene la evaluación v6.
+
+### Consumo comprobado
+
+- Documentos de entrenamiento admitidos en el run: **15.129**, incluidos **13.607 documentos IndicCorpV2** train-only (bn 3.332; hi 3.730; ta 3.606; ur 2.939).
+- Candidato v1.1/v6: **81.441 muestras reales** consumidas por el optimizador; 77.345 `project-original` y 4.096 `licensed-external`.
+- Las muestras IndicCorp se distribuyeron como 1.024 por idioma: bn 1.024, hi 1.024, ta 1.024 y ur 1.024.
+- El recibo verificó ambas familias en cuatro pares de etiqueta base/variante. No se infirió cobertura de variantes regionales a partir de IndicCorp.
+
+### Calibración y evaluación independiente
+
+| Métrica | Referencia v0.5 | Candidato v1.1/v6 |
+|---|---:|---:|
+| Muestras de entrenamiento | 94.175 | 81.441 |
+| Macro CE de calibración (30 idiomas + 97 variantes) | 3,498336 | 3,488173 |
+| CE held-out (5.000 objetivos) | 3,581730 | 3,586682 |
+| Perplejidad held-out | 35,935655 | 36,114061 |
+| Exactitud siguiente carácter | 19,84 % | 17,90 % |
+| Bits por byte | 3,106495 | 3,110790 |
+
+El v6 mejoró la macro CE de calibración en aproximadamente 0,010163. En el test independiente, sin embargo, la CE global empeoró 0,004952, la perplejidad subió 0,178406, la exactitud cayó 1,94 puntos porcentuales y los bits por byte empeoraron 0,004295. La macro CE por idioma base fue mejor (3,447044 frente a 3,465466), pero la macro CE por variante empeoró (3,561403 frente a 3,553764). No es una mejora general.
+
+### Puerta de robustez: rechazada
+
+- 13 de 97 variantes superaron el umbral de regresión individual de 0,02 frente a la referencia (13,40 %, dentro del máximo del 20 %).
+- El peor delta individual fue **+0,258713 CE**, por encima del máximo permitido de +0,25.
+- El peor decil mejoró de 6,577817 a 6,560114 y la variación de exactitud macro de calibración fue −0,003138, dentro de su umbral.
+- Aun así, fallar el límite de una sola variante invalida la elegibilidad robusta. El candidato v1.1/v6 queda **rechazado para selección y producción**; se mantiene como ablación experimental. La ablación de fuente IndicCorp registrada en la sección 8 corresponde al candidato seleccionado v0.5, no es una ablación emparejada de v6.
+
+### Corrección de cobertura del experimento arquitectónico
+
+La revisión del entrenador detectó que `expanded-external-feed-capacity-v0.7` solo se añadía cuando había Tatoeba, otro paquete externo o MOT; omitía una ejecución que solo tuviera IndicCorp. Se corrigió el predicado para incluir las cuatro familias de entrada, mediante `2/scripts/neural-training-candidate-policy.mjs`, y se añadieron pruebas para cada fuente, ausencia de fuentes y colecciones mal formadas.
+
+- Commit del cambio del entrenador: `0c09ce7ad4a580a4d990115db315498e6e8d7373`.
+- Prueba unitaria aislada: **3 aprobadas, 0 fallidas** (`node --test` sobre la función de política).
+- Workflow de humo DATA-30 [#48993453939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48993453939): iniciado para ese commit; la ejecución de entrenamiento estaba en curso al actualizar este informe.
+
+El objetivo de esta prueba es comparar la capacidad arquitectónica con los mismos documentos, muestras, tokenizer, semilla, épocas y tasa de aprendizaje de v0.5. No se aceptará v0.7 si no conserva esa distribución emparejada y mejora la evaluación independiente sin romper la puerta de robustez.

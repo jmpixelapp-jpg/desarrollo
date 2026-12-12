@@ -964,3 +964,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Área 3 #48963036794 SUCCESS: TypeScript, build y **3.075/3.075 pruebas PASS**. Área 2–3 #48963036853 SUCCESS. Los gates de baseline DATA-77 #48963036786 y de LM autoregresivo DATA-30 #48963036873 SUCCESS sin entrenamiento ni lectura de DATA-77. El contrato transversal #48963036831 seguía en ejecución en la última consulta; no se registra como PASS.
 - No se descargó ni procesó el manifiesto Wikisource excluido en esta validación, no se generó un paquete narrativo candidato y no se ejecutó entrenamiento RNN v0.6.0. No hay checkpoint candidato ni comparación v0.5/v0.6; no se declara mejora neuronal demostrada.
 - Siguiente paso: Área 2 debe entregar un paquete privado de obras completas CC0/PD revisadas por jurisdicción, con al menos dos fragmentos/capítulos ordenados por obra, las ocho tareas, dos obras independientes por clase en cada partición y train/calibration/test completamente disjuntos por obra. No completar huecos con DATA-77, Tatoeba, fixtures ni etiquetas inventadas.
+
+
+### Revalidación del control Tatoeba y del HEAD documental — 2026-12-12
+
+- El commit de workflow `fbfa4631` condiciona la adquisición auxiliar Tatoeba a que el preflight de la fuente narrativa sea admisible. En el run #48963482662 esa etapa quedó **SKIPPED**; no se intentó reconstruir ni procesar el snapshot Tatoeba.
+- El mismo run #48963482662 terminó SUCCESS: el preflight reportó `blocked-before-download` para 35 páginas Wikisource; staging, descarga, manifiesto y paquete quedaron SKIPPED; limpieza privada SUCCESS.
+- En el HEAD documental `9428b5655e177ea3b2e42337a9d0d084c96a44fa`, Área 3 #48963482667 volvió a pasar TypeScript/build y **3.075/3.075 pruebas**. El gate RNN baseline #48963482671 y el gate LM DATA-30 #48963482663 también terminaron SUCCESS sin leer DATA-77 ni entrenar.
+- Área 2–3 #48963482666 y contrato transversal #48963482697 estaban en cola/en ejecución al cerrar esta observación; no se declaran PASS hasta que terminen.
+- Sigue sin existir paquete train/calibration/test admisible ni checkpoint RNN v0.6.0; no se ha demostrado mejora de comprensión.

@@ -65,9 +65,10 @@ try {
       );
     });
     const ablation = report.indicSourceAblation;
-    const familyCandidate = (report.candidateModels ?? []).find(
-      item => item.candidateId === "family-balanced-external-feed-v0.9"
-    );
+    const familyCandidate = [
+      ...(report.candidateModels ?? []),
+      ...(report.externalFeedCandidateModels ?? [])
+    ].find(item => item.candidateId === "family-balanced-external-feed-v0.9");
     const familyHeldOut = (report.heldOutCandidateResults ?? []).find(
       item => item.candidateId === "family-balanced-external-feed-v0.9"
     );

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
-import { deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
+import { deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -90,14 +90,26 @@ test("locale balancing rejects missing and zero locale support", () => {
 });
 
 
-test("slot-presence weighting increases rare training labels without unbounded weights", () => {
+test("slot-presence weighting compensates sparse positive labels with a hard cap", () => {
   const weights = deriveSlotPresenceWeights([1000, 100, 10], 1110);
+  assert.equal(weights.length, 3);
+  assert.ok(weights.every(value => Number.isFinite(value) && value >= 1 && value <= 256));
+  assert.ok(weights[2] > weights[1] && weights[1] > weights[0]);
+  assert.equal(weights[0], 1);
+  assert.ok(Math.abs(weights[1] - 10.1) < 1e-12);
+  assert.equal(weights[2], 110);
+  assert.equal(deriveSlotPresenceWeights([10, 1], 1000, 64)[0], 64);
+  assert.throws(() => deriveSlotPresenceWeights([20, 0], 20), /soportes positivos/u);
+  assert.throws(() => deriveSlotPresenceWeights([21], 20), /soportes positivos/u);
+});
+
+test("slot-presence locale weights retain normalized square-root balancing", () => {
+  const weights = deriveSlotPresenceLocaleWeights([1000, 100, 10]);
   assert.equal(weights.length, 3);
   assert.ok(weights.every(value => Number.isFinite(value) && value > 0 && value <= 4));
   assert.ok(weights[2] > weights[1] && weights[1] > weights[0]);
-  assert.equal(weights[2], 4);
-  assert.throws(() => deriveSlotPresenceWeights([20, 0], 20), /soportes positivos/u);
-  assert.throws(() => deriveSlotPresenceWeights([21], 20), /soportes positivos/u);
+  assert.deepEqual(deriveSlotPresenceLocaleWeights([10, 10, 10]), [1, 1, 1]);
+  assert.throws(() => deriveSlotPresenceLocaleWeights([20, 0]), /conteos de locale/u);
 });
 
 test("slot-presence evaluator reports exact per-slot and micro/macro metrics", () => {

@@ -779,6 +779,184 @@ const transformerHeldOutByVariant = evaluateNeuralSubwordTransformerGroups(
 const transformerEvaluation = evaluateNeuralSubwordTransformer(subwordTokenizer, transformerModel, heldOut, {
   maxSamples: 5000, perDocumentLimit: 64, perLocaleSampleLimit: 64
 });
+
+const indicTransformerSourceAblation = (() => {
+  const withoutIndicDocuments = subwordTrainingDocuments.filter(item =>
+    item.sourceId !== INDICCORP_V2_SOURCE_ID
+  );
+  const withoutIndicLanguageCount = new Set(withoutIndicDocuments.map(item => item.language)).size;
+  const withoutIndicVariantCount = new Set(withoutIndicDocuments.map(item => item.variant)).size;
+  if (withoutIndicDocuments.length <= 0 || withoutIndicLanguageCount !== 30 ||
+      withoutIndicVariantCount !== 97) {
+    throw new Error("La ablación Transformer sin IndicCorp debe conservar los 30 idiomas y 97 variantes.");
+  }
+
+  // Isolate the optimizer-training contribution of IndicCorp. The BPE tokenizer
+  // is deliberately held fixed, so this is not presented as a full tokenizer+LM ablation.
+  const withoutIndicModel = trainNeuralSubwordTransformer(
+    subwordTokenizer, withoutIndicDocuments, { ...transformerModel.config }
+  );
+  const normalizeEntries = value => JSON.stringify(Object.fromEntries(
+    Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
+  ));
+  const sameLanguageBudget = normalizeEntries(withoutIndicModel.training.samplesByLanguage) ===
+    normalizeEntries(transformerModel.training.samplesByLanguage);
+  const sameTotalBudget = withoutIndicModel.training.samples === transformerModel.training.samples;
+  const noIndicSamplesRemain = !(withoutIndicModel.training.samplesBySource?.[INDICCORP_V2_SOURCE_ID] > 0);
+  const sameConfig = normalizeEntries(withoutIndicModel.config) === normalizeEntries(transformerModel.config);
+  if (!sameLanguageBudget || !sameTotalBudget || !noIndicSamplesRemain || !sameConfig ||
+      Object.keys(withoutIndicModel.training.samplesByLanguage).length !== 30 ||
+      withoutIndicModel.training.samples !== 48000) {
+    throw new Error("La ablación IndicCorp Transformer no conserva la cuota por idioma, presupuesto, configuración o exclusión de la fuente.");
+  }
+
+  const withoutIndicCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
+    subwordTokenizer, withoutIndicModel, calibrationDocuments, item => item.language,
+    { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
+  );
+  const withoutIndicCalibrationByVariant = evaluateNeuralSubwordTransformerGroups(
+    subwordTokenizer, withoutIndicModel, calibrationDocuments, item => item.variant,
+    { maxSamplesPerGroup: 128, perDocumentLimit: 64 }
+  );
+  const withoutIndicHeldOutByLanguage = evaluateNeuralSubwordTransformerGroups(
+    subwordTokenizer, withoutIndicModel, heldOut, item => item.language,
+    { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
+  );
+  const withoutIndicHeldOutByVariant = evaluateNeuralSubwordTransformerGroups(
+    subwordTokenizer, withoutIndicModel, heldOut, item => item.variant,
+    { maxSamplesPerGroup: 128, perDocumentLimit: 64 }
+  );
+  const withoutIndicHeldOut = evaluateNeuralSubwordTransformer(subwordTokenizer, withoutIndicModel, heldOut, {
+    maxSamples: 5000, perDocumentLimit: 64, perLocaleSampleLimit: 64
+  });
+  const deltas = (withIndic, withoutIndic) => Object.fromEntries(
+    Object.keys(withIndic).sort().map(key => {
+      const withMetric = withIndic[key];
+      const withoutMetric = withoutIndic[key];
+      return [key, {
+        samplesWithIndic: withMetric.samples,
+        samplesWithoutIndic: withoutMetric.samples,
+        crossEntropyWithMinusWithout: withMetric.crossEntropy - withoutMetric.crossEntropy,
+        nextTokenAccuracyWithMinusWithout:
+          withMetric.nextTokenAccuracy - withoutMetric.nextTokenAccuracy,
+        bitsPerByteWithMinusWithout:
+          Number.isFinite(withMetric.bitsPerByte) && Number.isFinite(withoutMetric.bitsPerByte)
+            ? withMetric.bitsPerByte - withoutMetric.bitsPerByte
+            : null
+      }];
+    })
+  );
+  const withoutIndicMacroCalibrationByLanguage = subwordMacro(withoutIndicCalibrationByLanguage);
+  const withoutIndicMacroCalibrationByVariant = subwordMacro(withoutIndicCalibrationByVariant);
+  const withoutIndicMacroHeldOutByLanguage = subwordMacro(withoutIndicHeldOutByLanguage);
+  const withoutIndicMacroHeldOutByVariant = subwordMacro(withoutIndicHeldOutByVariant);
+  const generationChecks = expectedLanguages.map(language => {
+    const source = withoutIndicDocuments.find(item => item.language === language);
+    const prefix = source ? Array.from(source.text).slice(0, 32).join("") : "";
+    const generated = source ? generateNeuralSubwordTransformerText(
+      subwordTokenizer, withoutIndicModel, prefix,
+      { maxTokens: 24, temperature: 0.85, seed: 30121027 }
+    ) : "";
+    return {
+      language,
+      trained: Boolean(source),
+      generatedTokens: source ? encodeMultilingualSubwordText(
+        subwordTokenizer, generated.slice(prefix.length), { addSpecialTokens: false }
+      ).length : 0
+    };
+  });
+  if (Object.keys(withoutIndicCalibrationByLanguage).length !== 30 ||
+      Object.keys(withoutIndicCalibrationByVariant).length !== 97 ||
+      Object.keys(withoutIndicHeldOutByLanguage).length !== 30 ||
+      Object.keys(withoutIndicHeldOutByVariant).length !== 97 ||
+      generationChecks.length !== 30 ||
+      generationChecks.some(item => !item.trained || item.generatedTokens <= 0) ||
+      withoutIndicHeldOut.samples !== transformerEvaluation.samples) {
+    throw new Error("La ablación Transformer sin IndicCorp no completó evaluación independiente y generación 30/97.");
+  }
+
+  return {
+    status: "completed-paired-train-only-source-ablation",
+    sourceId: INDICCORP_V2_SOURCE_ID,
+    license: indicMetadata.license,
+    datasetVersion: indicMetadata.datasetVersion,
+    scope: "optimizer-training-documents-only; the already-trained BPE tokenizer is held fixed",
+    tokenizerHeldFixed: true,
+    testUsedForHyperparameterSelection: false,
+    trainingDocumentsWithIndic: subwordTrainingDocuments.length,
+    trainingDocumentsWithoutIndic: withoutIndicDocuments.length,
+    excludedIndicTrainingDocuments: indicSubwordTrainingDocuments.length,
+    samplesWithIndic: transformerModel.training.samples,
+    samplesWithoutIndic: withoutIndicModel.training.samples,
+    samplesBySourceWithIndic: transformerModel.training.samplesBySource,
+    samplesBySourceWithoutIndic: withoutIndicModel.training.samplesBySource,
+    samplesBySourceFamilyWithIndic: transformerModel.training.samplesBySourceFamily ?? null,
+    samplesBySourceFamilyWithoutIndic: withoutIndicModel.training.samplesBySourceFamily ?? null,
+    samplesByLanguageWithIndic: transformerModel.training.samplesByLanguage,
+    samplesByLanguageWithoutIndic: withoutIndicModel.training.samplesByLanguage,
+    sameTotalBudget,
+    sameLanguageBudget,
+    sameConfig,
+    noIndicSamplesRemain,
+    tokenizerIndicTrainingDocuments: indicTokenizerDocuments.length,
+    tokenizerIndicDocumentsByLanguage: indicTokenizerDocumentsByLanguage,
+    excludedOptimizerSamples: indicTransformerSamples.samples,
+    excludedOptimizerSamplesByLanguage: indicTransformerSamples.byLanguage,
+    calibrationWithIndic: {
+      macroByLanguage: subwordMacro(transformerCalibrationByLanguage),
+      macroByVariant: subwordMacro(transformerCalibrationByVariant),
+      byLanguage: transformerCalibrationByLanguage,
+      byVariant: transformerCalibrationByVariant
+    },
+    calibrationWithoutIndic: {
+      macroByLanguage: withoutIndicMacroCalibrationByLanguage,
+      macroByVariant: withoutIndicMacroCalibrationByVariant,
+      byLanguage: withoutIndicCalibrationByLanguage,
+      byVariant: withoutIndicCalibrationByVariant
+    },
+    calibrationDeltasWithMinusWithout: {
+      byLanguage: deltas(transformerCalibrationByLanguage, withoutIndicCalibrationByLanguage),
+      byVariant: deltas(transformerCalibrationByVariant, withoutIndicCalibrationByVariant),
+      macroCrossEntropyByLanguage:
+        subwordMacro(transformerCalibrationByLanguage).meanCrossEntropy -
+        withoutIndicMacroCalibrationByLanguage.meanCrossEntropy,
+      macroCrossEntropyByVariant:
+        subwordMacro(transformerCalibrationByVariant).meanCrossEntropy -
+        withoutIndicMacroCalibrationByVariant.meanCrossEntropy
+    },
+    heldOutWithIndic: {
+      overall: transformerEvaluation,
+      macroByLanguage: subwordMacro(transformerHeldOutByLanguage),
+      macroByVariant: subwordMacro(transformerHeldOutByVariant),
+      byLanguage: transformerHeldOutByLanguage,
+      byVariant: transformerHeldOutByVariant
+    },
+    heldOutWithoutIndic: {
+      overall: withoutIndicHeldOut,
+      macroByLanguage: withoutIndicMacroHeldOutByLanguage,
+      macroByVariant: withoutIndicMacroHeldOutByVariant,
+      byLanguage: withoutIndicHeldOutByLanguage,
+      byVariant: withoutIndicHeldOutByVariant
+    },
+    heldOutDeltasWithMinusWithout: {
+      overallCrossEntropy: transformerEvaluation.crossEntropy - withoutIndicHeldOut.crossEntropy,
+      overallBitsPerByte: transformerEvaluation.bitsPerByte - withoutIndicHeldOut.bitsPerByte,
+      overallNextTokenAccuracy:
+        transformerEvaluation.nextTokenAccuracy - withoutIndicHeldOut.nextTokenAccuracy,
+      macroCrossEntropyByLanguage:
+        subwordMacro(transformerHeldOutByLanguage).meanCrossEntropy -
+        withoutIndicMacroHeldOutByLanguage.meanCrossEntropy,
+      macroCrossEntropyByVariant:
+        subwordMacro(transformerHeldOutByVariant).meanCrossEntropy -
+        withoutIndicMacroHeldOutByVariant.meanCrossEntropy,
+      byLanguage: deltas(transformerHeldOutByLanguage, withoutIndicHeldOutByLanguage),
+      byVariant: deltas(transformerHeldOutByVariant, withoutIndicHeldOutByVariant)
+    },
+    generationChecks,
+    productionEligible: false
+  };
+})();
+
 const transformerGenerationChecks = expectedLanguages.map(language => {
   const source = subwordTrainingDocuments.find(item => item.language === language);
   const prefix = source ? Array.from(source.text).slice(0, 32).join("") : "";
@@ -1479,6 +1657,7 @@ const report = {
   tokenizerVersion: subwordTokenizer.version,
   subwordNeuralModel: subwordTrainingEvidence,
   subwordTransformer: transformerTrainingEvidence,
+  indicTransformerSourceAblation,
   subwordCandidateSelection,
   subwordTokenizer: {
     format: subwordTokenizer.format,

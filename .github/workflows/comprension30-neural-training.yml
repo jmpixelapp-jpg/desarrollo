@@ -37,7 +37,10 @@ concurrency:
 
 jobs:
   train-and-evaluate:
-    name: Train eight narrative heads with DATA-77 project-original supervision
+    # DATA-77 is explicitly AI-assisted synthetic writing, not authentic narrative corpus.
+    # It may support software QA only; never train or calibrate the comprehension model on it.
+    if: false
+    name: Train eight narrative heads with DATA-77 project-original supervision (disabled)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

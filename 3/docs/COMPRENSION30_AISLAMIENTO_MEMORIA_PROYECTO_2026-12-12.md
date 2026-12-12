@@ -187,3 +187,6 @@ La misma compuerta entrenada se aplica en entrenamiento, `advanceMemory`, `predi
 **CI del commit** `7ad2c20fd85d21f00f352f675507a139b5238265`, run 2→3 `48977625668`: suite Área 2 **1.499/1.499 PASS**, suite Área 3 **3.077/3.077 PASS**, integración 2→3 **19/19 PASS**. La ejecución de adquisición actual inició la adquisición de Wikisource de forma independiente; falta observar que terminen verificación, manifiesto y paquete en esa ejecución.
 
 **Criterio de admisión:** una adquisición Wikisource exitosa no basta. Solo un paquete que supere verificación exacta de release, capas/licencias, privacidad y manifiesto, y luego el gate externo por obra/tarea/clase en train/calibration/test, puede llegar al modo external-only. No se reutiliza la fuente Tatoeba divergente.
+
+
+**CI transversal 1–2–3:** run `48977625599` sobre el mismo commit `7ad2c20fd85d21f00f352f675507a139b5238265` terminó SUCCESS. Ejecutó y aprobó Folder 1 **2.445/2.445**, contratos **9/9**, Folder 2 **1.499/1.499**, Folder 3 **3.077/3.077** y pruebas transversales **34/34**, sin fallos. La integración 2→3 del mismo commit también cerró **19/19 PASS** (run `48977625668`). La posterior actualización documental no modifica código; sus checks de HEAD propio siguen siendo necesarios antes de integrar.

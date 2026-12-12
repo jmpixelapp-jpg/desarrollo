@@ -34,3 +34,7 @@ Una ejecución automática previa a la desactivación del job DATA-77 completó 
 
 
 **Contención ampliada:** también se deshabilitaron los dos pasos de entrenamiento del workflow externo que mezclaban DATA-77 con material externo (`.github/workflows/comprension30-external-narrative-training.yml`). Un entrenador externo-only debe implementarse y validarse por separado antes de volver a habilitar cualquier entrenamiento.
+
+
+## Endurecimiento de la API directa del motor
+La segunda revisión extendió el requisito de identidad a todas las rutas públicas que reanudan estado: `advanceMemory`, `predictWithMemory`, `predictAllForDocument` y `predictForDocument`. Si se proporciona `previousState`, debe proporcionarse también `continuityId`; el motor valida que coincida con el guardado en el estado. La prueba del motor ahora cubre continuidad válida, rechazo de identidad distinta y rechazo de reanudación sin identidad. CI Área 3 en HEAD `2c7b9f491e2adac40ed50db0955f8459f6b91ea4`: typecheck/build y 3.065/3.065 pruebas PASS.

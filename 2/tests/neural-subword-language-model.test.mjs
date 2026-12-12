@@ -120,6 +120,69 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
 });
 
 
+test("BPE MLP and Transformer balance licensed feeds against project shards per base language", () => {
+  const train = [];
+  const variants = {
+    en: ["en", "en-GB", "en-US"],
+    es: ["es", "es-ES"]
+  };
+  const projectSources = [
+    "AREA2-DATA30-TEST-PROJECT-SOURCE",
+    "AREA2-DATA92-TEST-PROJECT-SOURCE",
+    "AREA2-DATA93-TEST-PROJECT-SOURCE",
+    "AREA2-DATA94-TEST-PROJECT-SOURCE"
+  ];
+  const sentences = {
+    en: "The community archive preserves a record and a careful account of the event. ",
+    es: "El archivo comunitario conserva un registro y un relato cuidadoso del suceso. "
+  };
+  for (const [language, tags] of Object.entries(variants)) {
+    for (const variant of tags) {
+      for (const sourceId of [...projectSources, "tatoeba-cc0"]) {
+        for (let index = 0; index < 8; index += 1) {
+          train.push({
+            language, variant,
+            text: (sentences[language] + sourceId + " independent record " + index + ". ").repeat(24),
+            split: "train", sourceId
+          });
+        }
+      }
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 16, minPairFrequency: 2
+  });
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    maxSamples: 100, perDocumentLimit: 12, perLocaleSampleLimit: 32,
+    perLanguageSampleLimit: 50, balanceSourceFamilies: true, seed: 30121213
+  };
+  const models = [
+    trainNeuralSubwordLanguageModel(tokenizer, train, { ...options, learningRate: 0.02 }),
+    trainNeuralSubwordTransformer(tokenizer, train, { ...options, learningRate: 0.01 })
+  ];
+  for (const model of models) {
+    assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
+    assert.deepEqual(model.training.samplesBySourceFamily, {
+      "licensed-external": 50, "project-original": 50
+    });
+    assert.equal(model.training.sourceFamilyBalancing, true);
+    assert.match(model.training.samplingStrategy, /source-family/u);
+    for (const language of ["en", "es"]) {
+      const byFamily = new Map();
+      for (const [key, count] of Object.entries(model.training.samplesByLocaleAndSourceFamily)) {
+        const locale = key.slice(0, key.indexOf("|"));
+        if (locale.slice(0, locale.indexOf("/")) !== language) continue;
+        const family = key.slice(key.indexOf("|") + 1);
+        byFamily.set(family, (byFamily.get(family) ?? 0) + count);
+      }
+      assert.equal([...byFamily.values()].reduce((sum, count) => sum + count, 0), 50);
+      assert.ok(Math.abs((byFamily.get("licensed-external") ?? 0) -
+        (byFamily.get("project-original") ?? 0)) <= 2);
+    }
+  }
+});
+
 test("DATA-30 scores BPE and Transformer cross-entropy per actual UTF-8 byte", () => {
   const trainingText = "旅行者は古い家を開け、隠された手紙を見つけた。".repeat(80);
   const train = [{ language: "ja", variant: "ja", text: trainingText, split: "train", sourceId: "fixture-train" }];

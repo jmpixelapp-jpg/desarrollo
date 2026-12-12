@@ -1,7 +1,8 @@
 /**
- * MOT is automatically attempted when a real external training corpus is
- * supplied. Operators may explicitly disable it; explicit opt-in makes a
- * MOT failure fatal, while automatic inclusion is fail-open for other sources.
+ * MOT is automatically attempted only when a rights-reviewed narrative
+ * package is already supplied; IndicCorp-only smokes do not trigger its
+ * heavyweight nine-archive scan. Explicit opt-in makes MOT failure fatal,
+ * while automatic inclusion is fail-open for the other admitted source.
  */
 /**
  * Convert private MOT acquisition exceptions into aggregate, non-sensitive

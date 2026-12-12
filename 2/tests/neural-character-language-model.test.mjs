@@ -244,7 +244,7 @@ test("balances training samples across source provenance within each exact local
   const bySource = new Map();
   for (const sample of samples) bySource.set(sample[3], (bySource.get(sample[3]) ?? 0) + 1);
   assert.equal(samples.length, 20);
-  assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
+  assert.deepEqual([...bySource.entries()].sort(), [[TEST_FIXTURE_SOURCE_ID, 10], ["tatoeba-cc0", 10]]);
 });
 
 test("source-family labels require explicit approved external training provenance", () => {

@@ -16,7 +16,7 @@
 
 ## DATA-188 — ingesta Tatoeba CC0 del entrenamiento autoregresivo
 
-Se conecta el importador CC0 oficial al smoke autoregresivo DATA-77 para que los runners GitHub Actions descarguen un snapshot fresco sin API key ni secreto, lo preparen dentro de `RUNNER_TEMP` y lo admitan solo en `train`. El recibo exige host HTTPS oficial, hash, bytes, conteo exclusivo CC0 y hashes por registro. El informe publica la versión, el hash, el volumen y los idiomas realmente encontrados. La primera ejecución con esta ruta está pendiente; el smoke anterior de DATA-187 sigue siendo histórico y registró cero documentos Tatoeba. No se presuponen 30 idiomas ni 97 tags en Tatoeba, ni se mueve el test retenido del proyecto. Ficha: [DATA-188](docs/DATA_188_TATOEBA_CC0_AUTOREGRESSIVE_AUTO_INGEST.md).
+Se conecta el importador CC0 oficial al smoke autoregresivo DATA-77 para que los runners GitHub Actions descarguen un snapshot fresco sin API key ni secreto, lo preparen dentro de `RUNNER_TEMP` y lo admitan solo en `train`. El recibo exige host HTTPS oficial, hash, bytes, conteo exclusivo CC0 y hashes por registro. El informe publica la versión, el hash, el volumen, los idiomas realmente encontrados y descartes por duplicado/solapamiento NFC contra train/calibration/test. El smoke con datos externos compara dos candidatos emparejados, incluida una estrategia balanceada por familia de fuente. La primera ejecución con esta ruta está pendiente; el smoke anterior de DATA-187 sigue siendo histórico y registró cero documentos Tatoeba. No se presuponen 30 idiomas ni 97 tags en Tatoeba, ni se mueve el test retenido del proyecto. Ficha: [DATA-188](docs/DATA_188_TATOEBA_CC0_AUTOREGRESSIVE_AUTO_INGEST.md).
 
 ## Punto de entrada
 

@@ -52,8 +52,12 @@ Se implementó calibración de umbral independiente para cada uno de los 55 tipo
 
 - Código de calibración por etiqueta: commit `20dd77744694d3c9cc4cfc63a4443a9558c76308`.
 - Tests de la selección determinista de umbral: commit `09111f7c42cf5464189cf8a978dbe643f8694f49`.
-- La suite de Área 2, las auditorías del corpus y las pruebas de integración `2/ → 3/` pasaron en la revisión correspondiente.
-- Workflow [#48969883038](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48969883038) estaba entrenando la tercera iteración al redactar esta actualización; aún no hay métricas de slots de esta calibración y no se afirma mejora hasta revisar su test.
+- Workflow [#48969883038](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48969883038) terminó SUCCESS; publicó el artefacto [16615191800](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48969883038/artifacts/16615191800) y limpió el staging privado.
+- Validation: macro-F1 = 0,16691; micro-F1 = 0,21473; TP = 20.837; predicciones positivas = 139.674; positivos reales = 54.404.
+- Test reservado: macro-F1 = 0,16673; micro-F1 = 0,21201; precisión micro = 0,14607; recall micro = 0,38646; TP = 29.617; predicciones positivas = 202.753; positivos reales = 76.636; exactitud de conjunto = 0,15727.
+- Frente a la iteración 2 con el mismo corpus/hash, macro-F1 subió de 0,08185 a 0,16673 (aprox. +104 %) y micro-F1 de 0,11511 a 0,21201 (aprox. +84 %). La precisión micro aumentó de 0,06245 a 0,14607, mientras el recall disminuyó de 0,73405 a 0,38646: se redujeron predicciones falsas, con una pérdida deliberada de cobertura.
+- `testSetUsedForOptimization = false`; los umbrales se eligieron exclusivamente con validation. Esta mejora corresponde a la cabeza auxiliar de presencia de slots, no a una mejora demostrada del modelo autoregresivo general.
+
 
 ## Licencia, privacidad y limitaciones lingüísticas
 

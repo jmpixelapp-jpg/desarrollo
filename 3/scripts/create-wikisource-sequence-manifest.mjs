@@ -122,20 +122,20 @@ function romanToInteger(value) {
 }
 function deriveWorkSequence(record) {
   const title = record.title.normalize("NFC");
-  const chapterPattern = /[,،]\\s*(?:cap[ií]tulo|chapter|chapitre|capitolo|kapitola|kapitel|hoofdstuk|luku|κεφάλαιο|अध्याय|bab|bölüm|розділ|глава|rozdział|capitol|الفصل|فصل|باب)\\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
-  const cjkChapterPattern = /(?:第|제)\\s*([0-9]+)\\s*(?:章|장)/u;
-  const volumePattern = /[,،]\\s*(?:tomo|volume|volumen|band|том)\\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
+  const chapterPattern = /[,،]\s*(?:cap[ií]tulo|chapter|chapitre|capitolo|kapitola|kapitel|hoofdstuk|luku|κεφάλαιο|अध्याय|bab|bölüm|розділ|глава|rozdział|capitol|الفصل|فصل|باب)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
+  const cjkChapterPattern = /(?:第|제)\s*([0-9]+)\s*(?:章|장)/u;
+  const volumePattern = /[,،]\s*(?:tomo|volume|volumen|band|том)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
   // Bengali Wikisource chapter titles use ordinal words, not Arabic/Roman numerals.
   // Accept slash-separated page titles and comma-separated display titles alike.
   const bengaliOrdinals = Object.freeze({
     "প্রথম": 1, "দ্বিতীয়": 2, "তৃতীয়": 3, "চতুর্থ": 4, "পঞ্চম": 5,
     "ষষ্ঠ": 6, "সপ্তম": 7, "অষ্টম": 8, "নবম": 9, "দশম": 10
   });
-  const bengaliChapterPattern = /[,،/:]\\s*(প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)\\s+(?:পরিচ্ছেদ|অধ্যায়)/u;
+  const bengaliChapterPattern = /[,،/:]\s*(প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)\s+(?:পরিচ্ছেদ|অধ্যায়)/u;
   const bengaliMarker = title.match(bengaliChapterPattern);
   const marker = bengaliMarker ?? title.match(chapterPattern) ?? title.match(cjkChapterPattern) ?? title.match(volumePattern);
   const workTitle = (marker ? title.replace(marker[0], "") : title)
-    .replace(/\\s+/gu, " ").replace(/[,:;،/]\\s*$/u, "").trim();
+    .replace(/\s+/gu, " ").replace(/[,:;،/]\s*$/u, "").trim();
   const sequenceIndex = bengaliMarker
     ? bengaliOrdinals[bengaliMarker[1]]
     : marker ? romanToInteger(marker[1]) : 0;

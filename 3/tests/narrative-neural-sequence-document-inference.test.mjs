@@ -82,7 +82,7 @@ test("requires an explicit exact variant and abstains for an untrained pair",()=
 
 test("rejects a document beyond the recurrent model's hard input budget",()=>{
   const engine=model();
-  const oversized="x".repeat(262145);
+  const oversized="x".repeat(1_048_577);
   assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("oversized",oversized),variant:"es-ES",engine
   }),/límite neuronal/u);

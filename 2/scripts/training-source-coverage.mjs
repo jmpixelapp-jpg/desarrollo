@@ -1,3 +1,68 @@
+import { createHash } from "node:crypto";
+
+const normalizedTextSha256 = value => createHash("sha256")
+  .update(value.normalize("NFC"), "utf8").digest("hex");
+
+/**
+ * Keep Tatoeba CC0 records strictly train-only and prevent normalized exact
+ * text overlap with project calibration/test or project train. Duplicate
+ * external sentences are removed before the autoregressive optimizer.
+ */
+export function filterTatoebaTrainOnlyDocuments(documents, {
+  projectTrainingDocuments = [], calibrationDocuments = [], heldOutDocuments = []
+} = {}) {
+  for (const [name, values] of [
+    ["Tatoeba", documents],
+    ["project training", projectTrainingDocuments],
+    ["calibration", calibrationDocuments],
+    ["held-out test", heldOutDocuments]
+  ]) {
+    if (!Array.isArray(values)) throw new TypeError(name + " documents must be an array.");
+  }
+  const addHashes = (target, values, label) => {
+    values.forEach((item, index) => {
+      if (!item || typeof item.text !== "string" || !item.text.trim()) {
+        throw new TypeError(label + " document text invalid at position " + index + ".");
+      }
+      target.add(normalizedTextSha256(item.text));
+    });
+  };
+  const projectTrainHashes = new Set();
+  addHashes(projectTrainHashes, projectTrainingDocuments, "Project training");
+  const heldOutHashes = new Set();
+  addHashes(heldOutHashes, calibrationDocuments, "Calibration");
+  addHashes(heldOutHashes, heldOutDocuments, "Held-out test");
+  const seenTatoebaHashes = new Set();
+  const accepted = [];
+  let duplicateTrainingTextsRejected = 0;
+  let calibrationOrTestOverlapRejected = 0;
+  for (const [index, item] of documents.entries()) {
+    if (!item || typeof item !== "object" || typeof item.text !== "string" ||
+        !item.text.trim() || item.split !== "train" || item.sourceId !== "tatoeba-cc0" ||
+        typeof item.language !== "string" || !/^[a-z]{2,3}$/u.test(item.language) ||
+        typeof item.variant !== "string" || !item.variant.trim()) {
+      throw new TypeError("Tatoeba train-only document provenance invalid at position " + index + ".");
+    }
+    const hash = normalizedTextSha256(item.text);
+    if (heldOutHashes.has(hash)) {
+      calibrationOrTestOverlapRejected += 1;
+      continue;
+    }
+    if (projectTrainHashes.has(hash) || seenTatoebaHashes.has(hash)) {
+      duplicateTrainingTextsRejected += 1;
+      continue;
+    }
+    seenTatoebaHashes.add(hash);
+    projectTrainHashes.add(hash);
+    accepted.push(item);
+  }
+  return {
+    documents: accepted,
+    duplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected
+  };
+}
+
 /**
  * MOT is automatically attempted when a real external training corpus is
  * supplied. Operators may explicitly disable it; explicit opt-in makes a

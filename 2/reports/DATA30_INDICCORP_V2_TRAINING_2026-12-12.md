@@ -236,3 +236,16 @@ El candidato v0.7 usa el mismo volumen IndicCorp de v0.5: 232 muestras en el LM 
 
 La ablación de fuente de esta ejecución continúa siendo mixta: la métrica por idioma empeoró al incluir IndicCorp en bengalí (delta CE −0,162445) e hindi (−0,094621), mientras mejoró en tamil (+0,155658) y urdu (+0,181386). Por ello, la mejora v0.7 se atribuye al cambio de capacidad sobre la mezcla emparejada; no prueba que añadir IndicCorp, por sí solo, mejore los cuatro idiomas. Sigue siendo necesario aumentar los ejemplos externos útiles de bn/hi/ta/ur y evaluar cada idioma por separado.
 
+
+
+## 11. Coste de adquisición MOT y desacoplamiento del smoke base
+
+MOT v1.11 contiene nueve archivos de release con tamaño total comprimido aproximado de **2,8 GB**. El importador verifica SHA-256 y metadatos fijados de cada archivo completo antes de admitir artículos: no basta con descargar una muestra de 512 artículos, porque el checksum y la procedencia se validan a nivel del archivo de origen. Por ello, incluir MOT automáticamente en cada smoke exclusivo de IndicCorp genera trabajo repetido de red, hash y extracción que no es necesario para comprobar el entrenamiento CC0 de IndicCorp.
+
+- Se probó una activación automática MOT al detectar IndicCorp, manteniendo la admisión opcional y fail-open.
+- Esa ejecución [#48994778130](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48994778130) seguía en curso en el último chequeo disponible y no había publicado un recibo MOT utilizable; no se cuenta ningún documento MOT como entrenado por esa tentativa.
+- Se desacopló MOT del smoke IndicCorp-only. Ahora el barrido MOT opcional se activa cuando ya existe un paquete narrativo externo aprobado; también puede solicitarse expresamente con `DATA30_INCLUDE_MOT_TRAINING=true`, que convierte su admisión en requerida para esa ejecución.
+- Commit de desacoplamiento: `a1e175ef9068d67c07d303351a06ecbef0ea9de0`.
+- La adquisición MOT sigue condicionada a los nueve assets fijados, SHA-256 exacto, CC BY 4.0, artículos, idioma de sitio exacto, URL HTTPS, deduplicación, train-only y separación de calibration/test. No se publican textos fuente ni datos personales.
+- Esta decisión evita repetir una descarga pesada en los smokes ordinarios; **no** significa que MOT haya sido incorporado al LM ni que su corpus esté ya disponible en el optimizador.
+

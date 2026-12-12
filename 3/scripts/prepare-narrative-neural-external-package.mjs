@@ -298,7 +298,8 @@ function mapWorkEntries(records, manifest) {
   if (!manifest || manifest.schemaVersion !== "1.0.0" ||
       manifest.datasetId !== "wikimedia-wikisource" ||
       typeof manifest.datasetVersion !== "string" || !manifest.datasetVersion.trim() ||
-      !Array.isArray(manifest.records) || manifest.records.length !== records.length) {
+      !Array.isArray(manifest.records) || manifest.records.length !== records.length ||
+      !Array.isArray(manifest.workScopes)) {
     fail("el manifiesto de secuencia debe cubrir exactamente todos los registros Wikisource.");
   }
   const bySource = new Map(records.map(record => [record.sourceRecordId, record]));
@@ -319,6 +320,41 @@ function mapWorkEntries(records, manifest) {
     assignments.set(entry.sourceRecordId, entry);
   }
   if (assignments.size !== records.length) fail("faltan asignaciones para algunos registros Area2.");
+  const workScopes = new Map();
+  for (const scope of manifest.workScopes) {
+    if (!scope || !isSafeId(scope.workId) || workScopes.has(scope.workId) ||
+        !Array.isArray(scope.sequenceIndexes) || scope.sequenceIndexes.length < 1 ||
+        !scope.sequenceIndexes.every((value, index, values) => Number.isSafeInteger(value) && value >= 0 &&
+          (index === 0 || value > values[index - 1])) ||
+        !isHttps(scope.evidenceUrl) || !isSafeId(scope.reviewerReference) ||
+        !dateOnly(scope.reviewedAt) || typeof scope.method !== "string" || !scope.method.trim() ||
+        (scope.assurance !== undefined && (typeof scope.assurance !== "string" || !scope.assurance.trim()))) {
+      fail("inventario de capítulos por obra inválido o sin evidencia de revisión.");
+    }
+    workScopes.set(scope.workId, {
+      sequenceIndexes: [...scope.sequenceIndexes], evidenceUrl: scope.evidenceUrl,
+      reviewerReference: scope.reviewerReference, reviewedAt: dateOnly(scope.reviewedAt),
+      method: scope.method, ...(scope.assurance ? { assurance: scope.assurance } : {})
+    });
+  }
+  const indexesByWork = new Map();
+  for (const entry of assignments.values()) {
+    const indexes = indexesByWork.get(entry.workId) ?? new Set();
+    indexes.add(entry.sequenceIndex);
+    indexesByWork.set(entry.workId, indexes);
+  }
+  if (workScopes.size !== indexesByWork.size) fail("cada obra debe tener exactamente un inventario completo revisado.");
+  for (const [workId, indexes] of indexesByWork) {
+    const scope = workScopes.get(workId);
+    const observed = [...indexes].sort((a, b) => a - b);
+    if (!scope || observed.length !== scope.sequenceIndexes.length ||
+        observed.some((value, index) => value !== scope.sequenceIndexes[index])) {
+      fail("los registros Area2 no cubren exactamente el inventario de capítulos revisado de " + workId + ".");
+    }
+  }
+  for (const [sourceRecordId, entry] of assignments) {
+    assignments.set(sourceRecordId, { ...entry, sequenceScope: workScopes.get(entry.workId) });
+  }
   return assignments;
 }
 
@@ -409,7 +445,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
           continuity: {
             continuityId: assignment.workId,
             sequenceIndex: assignment.sequenceIndex,
-            sequenceOffset: assignment.sequenceBaseOffset + span.offset
+            sequenceOffset: assignment.sequenceBaseOffset + span.offset,
+            sequenceScope: assignment.sequenceScope
           },
           provenance: {
             origin: "external-corpus", sourceId: "wikimedia-wikisource",

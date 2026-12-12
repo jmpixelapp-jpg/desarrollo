@@ -33,11 +33,13 @@ permissions:
 
 concurrency:
   group: comprension30-neural-training
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
+  # DATA-77 is assistant-generated QA material, not admissible narrative training/evaluation data.
   train-and-evaluate:
-    name: Train eight narrative heads with DATA-77 project-original supervision
+    if: false
+    name: Disabled — DATA-77 source is not eligible for product-intent training
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

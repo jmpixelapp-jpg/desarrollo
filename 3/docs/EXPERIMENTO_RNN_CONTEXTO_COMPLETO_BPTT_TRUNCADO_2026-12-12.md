@@ -44,6 +44,13 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 - Esta corrección no convierte las ocho cabezas binarias `signal-present/signal-absent` en extracción de hechos, identidad de personajes o causalidad dirigida.
 - La equivalencia de flujo es una propiedad técnica; no demuestra recuperación factual, comprensión humana, calibración ni generalización multilingüe.
 
+## Salvaguarda de datos heredados
+
+- El script legado `scripts/train-narrative-neural-multitask.mjs` consumía DATA-77 como corpus base para train/calibration/test, incluso cuando añadía un paquete externo train-only.
+- El proyecto ha registrado que DATA-77 es material asistido por IA y no elegible para entrenamiento/evaluación operativa. El script ahora aborta explícitamente antes de enumerar o leer cualquier shard de DATA-77.
+- Se añadió una prueba que comprueba que el bloqueo precede a la lectura del directorio del corpus.
+- Los workflows de Actions configurados en `main` se activaron automáticamente al abrir esta PR. Las ejecuciones iniciadas con el commit previo a la salvaguarda no pueden modificarse desde esta rama; el conector disponible no expone una operación de cancelación de Actions. Deben cancelarse manualmente en GitHub Actions para evitar que el job antiguo llegue a leer/entrenar DATA-77. Los nuevos commits incorporan el bloqueo y sustituyen las ejecuciones pendientes del mismo grupo de concurrencia cuando GitHub aplica su política de cola.
+
 ## Evidencia y decisión
 
 - **Problema:** discrepancia demostrable entre el muestreo de entrenamiento y el flujo completo de inferencia; marcadores de idioma repetidos al continuar capítulos.

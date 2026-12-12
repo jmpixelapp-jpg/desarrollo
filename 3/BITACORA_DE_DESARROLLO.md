@@ -1,3 +1,13 @@
+## 2026-12-12 — integración cruzada completa en HEAD bdf48e3e
+
+- Área 3 #48961213964 SUCCESS: TypeScript/build y 3.073/3.073 pruebas.
+- Área 2–3 #48961214018 SUCCESS: builds independientes, auditoría de catálogo e intake, controles de duplicados/solapamiento, suites de Área 2 y 3 e integración real 2→3 PASS.
+- Contrato transversal #48961213994 SUCCESS: builds y suites de Áreas 1/2/3, auditoría de paquetes de idioma, ingest local y verificación de contratos cruzados PASS.
+- Gate DATA-30 #48961213958 SUCCESS: solo builds de Área 2/3 y registro de la exclusión DATA-77; no abre ni enumera corpus.
+- Baseline RNN #48961214028: 3.073/3.073 pruebas PASS, luego el entrenador aborta en guard antes de leer DATA-77; verificación/publicación omitidas, cleanup privado SUCCESS, sin checkpoint.
+- Workflow externo #48961213995: build y derechos por obra PASS; pin Tatoeba FAIL; Wikisource se obtuvo en staging privado, pero verify/manifest/package quedaron omitidos; autoregressive/RNN aplazados y cleanup PASS.
+- No hay checkpoint v0.6.0, métricas de comprensión comparadas ni gold humano admitido. La mejora neuronal no se ha demostrado.
+
 ## 2026-12-12 — límite global de informes gold y rechazo de spans sin orden
 
 - El evaluador gold humano ahora impone un presupuesto global de 10.000 índices ausentes conservados en las vistas previas de continuidad. Antes el límite era por grupo, lo que podía producir una salida agregada O(grupos × registros); el límite global mantiene el coste acotado. Cada grupo conserva `missingSequenceIndexesTruncated` para no presentar la vista previa como inventario completo.

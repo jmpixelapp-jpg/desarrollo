@@ -11,8 +11,8 @@ import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPredic
 export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_MAX_CONTEXT_CHARS = 1_048_576 as const;
+export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 1_048_576 as const;
+export const NARRATIVE_NEURAL_SEQUENCE_MAX_CONTEXT_CHARS = NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
@@ -580,8 +580,8 @@ export class NarrativeNeuralSequenceEngine {
       totalTokens+=sequenceContentTokens;
       trainingOperations+=sequenceOperations;
       if(sequence.length>maxTokens)truncatedBpttExamples+=1;
-      invariant(Number.isSafeInteger(totalTokens)&&Number.isSafeInteger(trainingOperations)&&
-        trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+      invariant(Number.isSafeInteger(totalTokens)&&totalTokens>0&&Number.isSafeInteger(trainingOperations)&&
+        trainingOperations>0&&trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
         "Presupuesto computacional excedido por el contexto narrativo completo y BPTT truncado.");
       tokenSequences.push(sequence);
     }
@@ -692,7 +692,7 @@ export class NarrativeNeuralSequenceEngine {
         "El prefijo anterior a la ventana BPTT se procesa en avance con los pesos actuales y se trata como estado inicial constante al calcular gradientes; sus tokens influyen en la predicción, pero no reciben gradiente directo de ese ejemplo.",
         "El idioma y la variante se codifican una sola vez al inicio de cada continuidad; las llamadas posteriores con estado previo continúan la misma secuencia sin reinsertar esos marcadores.",
         "La memoria recurrente aún puede olvidar hechos antiguos al comprimir secuencias largas en un vector oculto; el procesamiento completo no garantiza recuperación factual.",
-        "El entrenamiento completo queda sujeto al presupuesto de operaciones y al límite de 1.048.576 unidades UTF-16 por contexto acumulado.",
+        "El entrenamiento, la evaluación y la inferencia documental admiten hasta 1.048.576 unidades UTF-16 por secuencia/contexto acumulado, sujetos al presupuesto de operaciones.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."

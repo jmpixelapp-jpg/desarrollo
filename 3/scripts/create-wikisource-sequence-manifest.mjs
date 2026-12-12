@@ -14,7 +14,8 @@ function resolvePrivateRoot(value) {
 }
 const PRIVACY_METHOD = "assistant-ai-privacy-evidence-review";
 const PRIVACY_ASSURANCE = "assistant-ai-reviewed-not-human-or-legal-certification";
-const ALLOWED_TRANSCRIPTION_LICENSES = new Set(["cc-by-sa-3.0", "cc-by-sa-4.0"]);
+// DATA-413 cycle restriction applies to the transcription layer as well as the underlying work.
+const ALLOWED_TRANSCRIPTION_LICENSES = new Set(["cc0-1.0", "public-domain", "public-domain-mark-1.0", "pdm-1.0"]);
 
 function fail(message) { throw new TypeError("COMPRENSIÓN-30 Wikisource sequence manifest: " + message); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }

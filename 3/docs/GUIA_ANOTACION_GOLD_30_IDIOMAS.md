@@ -25,7 +25,8 @@ No duplicar el texto del span en la anotación. Si cambia el snapshot, invalidar
 1. Congelar snapshot y digest.
 2. Aprobar directriz y taxonomía versionadas para idioma, variante y tarea.
 3. Dos revisores trabajan independientemente sobre el mismo alcance sin compartir etiquetas ni ver salidas del motor antes de cerrar sus juicios.
-4. Registrar positivos y cobertura explícita de unidades revisadas sin hallazgo. La ausencia de una fila positiva no demuestra revisión.
+4. Cada juicio debe declarar que revisó todo el fragmento de entrada, justificar la etiqueta y localizar los spans UTF-16 exactos que la respaldan. Para una etiqueta negativa, dejar explícitamente vacía la lista de spans positivos y justificar la ausencia tras revisar el fragmento completo.
+5. Registrar positivos y cobertura explícita de unidades revisadas sin hallazgo. La ausencia de una fila positiva no demuestra revisión.
 5. Comparar desacuerdos de límites, etiquetas, omisiones y segmentación sin sobrescribir los juicios originales.
 6. Adjudicar mediante procedimiento aprobado y conservar decisión, motivo y referencias a ambos juicios.
 7. Conservar juicios iniciales, desacuerdos y adjudicación como artefactos distintos.

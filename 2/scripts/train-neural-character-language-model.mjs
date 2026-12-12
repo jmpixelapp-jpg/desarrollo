@@ -1031,6 +1031,17 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     samplingStrategy: "round-robin-by-base-language-and-source-family-across-variants-v5",
     seed: 30120826
   });
+  candidateConfigs.push({
+    // v1.1 keeps v1.0's per-family variant pooling, but uses each language's
+    // available samples up to its own 96k/30 ceiling instead of truncating all
+    // 30 languages to the minimum-data language's count.
+    candidateId: "family-balanced-external-feed-v1.1",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6",
+    seed: 30120826
+  });
 }
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
   candidateConfigs.push({
@@ -1051,10 +1062,24 @@ for (const config of candidateConfigs) {
     if (Object.keys(candidateModel.training.samplesByLanguage ?? {}).length !== 30 ||
         new Set(languageCounts).size !== 1 ||
         languageCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples) {
-      throw new Error("El candidato equilibrado debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
+      throw new Error("El candidato v3/v5 debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
     }
   }
-  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
+  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+    const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
+    const languageCeiling = Math.min(
+      Math.floor(trainingConfig.maxSamples / 30),
+      trainingConfig.perLanguageSampleLimit ?? trainingConfig.maxSamples
+    );
+    if (Object.keys(candidateModel.training.samplesByLanguage ?? {}).length !== 30 ||
+        languageCounts.some(count => !Number.isSafeInteger(count) || count < 1 || count > languageCeiling) ||
+        languageCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples ||
+        candidateModel.training.samples > trainingConfig.maxSamples) {
+      throw new Error("El candidato v6 debe cubrir los 30 idiomas dentro de su tope por idioma y presupuesto global.");
+    }
+  }
+  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
     if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");

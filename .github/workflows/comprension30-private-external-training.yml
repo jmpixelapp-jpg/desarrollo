@@ -18,12 +18,10 @@ concurrency:
 
 jobs:
   train-private-external:
-    # BLOCKED: train-narrative-neural-multitask.mjs also reads the DATA-77
-    # AI-assisted corpus from 2/data/original-written-corpus-30. A dedicated
-    # external-only trainer and work-disjoint train/calibration/test manifest
-    # are required before this workflow may run.
-    if: false
-    name: External-only training blocked pending isolated trainer and splits
+    # Two independent gates: explicit dispatch input and private-runner enablement.
+    # External-only mode skips DATA-77 and validates complete work-separated splits.
+    if: ${{ inputs.run_external_training == true && vars.COMPRENSION30_PRIVATE_TRAINING_ENABLED == 'true' }}
+    name: Train and evaluate external-only narrative model on private runner
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:
@@ -32,6 +30,7 @@ jobs:
       COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH }}
       COMPRENSION30_SEQUENCE_MANIFEST_PATH: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_PATH }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
+      COMPRENSION30_PRIVATE_RUN_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}/run-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout project code
         uses: actions/checkout@v4
@@ -51,6 +50,7 @@ jobs:
           test -f "$COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH"
           test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
+          test ! -e "$COMPRENSION30_PRIVATE_RUN_DIR"
 
       - name: Install Area 3 dependencies
         working-directory: 3
@@ -73,7 +73,7 @@ jobs:
             "$package_dir/narrative-package.jsonl" \
             "$package_dir/adapter-report.json"
 
-      - name: Train, calibrate and evaluate all eight heads with external narrative data
+      - name: Train, calibrate and evaluate all eight heads with external data only
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-external/narrative-package.jsonl
         run: node 3/scripts/train-narrative-neural-multitask.mjs
@@ -82,7 +82,7 @@ jobs:
         if: success()
         shell: bash
         run: |
-          node --input-type=module - "$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-training-report.json" <<'NODE'
+          node --input-type=module - "$COMPRENSION30_PRIVATE_RUN_DIR/comprension30-neural-training-report.json" <<'NODE'
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const train = report.externalExamplesBySplit?.train ?? 0;
@@ -113,7 +113,7 @@ jobs:
         if: success()
         shell: bash
         run: |
-          node --input-type=module - "$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module - "$COMPRENSION30_PRIVATE_RUN_DIR/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const tasks = Object.values(report.evaluationByTaskWeakLabels ?? {});

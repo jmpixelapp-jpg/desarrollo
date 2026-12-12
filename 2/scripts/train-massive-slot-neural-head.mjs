@@ -667,6 +667,118 @@ function snapshotModel(model) {
   };
 }
 
+
+function selectEvenly(values, count) {
+  if (count <= 0 || values.length === 0) return [];
+  if (count >= values.length) return [...values];
+  const selected = [];
+  for (let index = 0; index < count; index += 1) {
+    const sourceIndex = Math.min(values.length - 1,
+      Math.floor(((index + 0.5) * values.length) / count));
+    selected.push(values[sourceIndex]);
+  }
+  return selected;
+}
+
+/** Keep rare BIO classes represented when positive-token sampling is capped. */
+function selectStratifiedPositiveTokens(groups, budget) {
+  const entries = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const total = entries.reduce((sum, [, values]) => sum + values.length, 0);
+  if (budget <= 0 || total === 0) return [];
+  if (total <= budget) return entries.flatMap(([, values]) => values);
+  invariant(budget >= entries.length,
+    "el presupuesto de entidades es inferior al número de clases BIO positivas.");
+  const quotas = new Map(entries.map(([label]) => [label, 0]));
+  let remaining = budget;
+  while (remaining > 0) {
+    let added = false;
+    for (const [label, values] of entries) {
+      const quota = quotas.get(label);
+      if (quota >= values.length) continue;
+      quotas.set(label, quota + 1);
+      remaining -= 1;
+      added = true;
+      if (remaining === 0) break;
+    }
+    if (!added) break;
+  }
+  return entries.flatMap(([label, values]) => selectEvenly(values, quotas.get(label)));
+}
+
+/**
+ * Deterministic per-locale token sampling. Positive BIO tokens receive half
+ * of each locale budget; unused capacity is reassigned without sampling dev/test.
+ */
+export function selectBalancedTrainingIndices(data, { maxTokensPerLocale = 16000 } = {}) {
+  invariant(Number.isSafeInteger(maxTokensPerLocale) &&
+    maxTokensPerLocale >= 100 && maxTokensPerLocale <= 100000,
+  "maxTokensPerLocale debe estar entre 100 y 100000.");
+  invariant(data && Array.isArray(data.docs) && data.labels &&
+    Array.isArray(data.labelStrings) && Array.isArray(data.localeNames),
+  "dataset preparado inválido para selección de entrenamiento.");
+  const byLocale = new Map();
+  for (const doc of data.docs) {
+    if (doc.split !== "train") continue;
+    let bucket = byLocale.get(doc.locale);
+    if (!bucket) {
+      bucket = { positiveByLabel: new Map(), outside: [] };
+      byLocale.set(doc.locale, bucket);
+    }
+    for (let offset = 0; offset < doc.count; offset += 1) {
+      const tokenIndex = doc.start + offset;
+      const label = data.labelStrings[data.labels[tokenIndex]];
+      if (label === "O") bucket.outside.push(tokenIndex);
+      else {
+        if (!bucket.positiveByLabel.has(label)) bucket.positiveByLabel.set(label, []);
+        bucket.positiveByLabel.get(label).push(tokenIndex);
+      }
+    }
+  }
+  const selected = [];
+  const tokenCountsByLocale = {};
+  let selectedPositiveTokens = 0;
+  let selectedOutsideTokens = 0;
+  for (const [localeIndex, bucket] of [...byLocale].sort((a, b) => a[0] - b[0])) {
+    const locale = data.localeNames[localeIndex];
+    invariant(typeof locale === "string" && locale.length > 0, "índice de locale inválido.");
+    const positiveAvailable = [...bucket.positiveByLabel.values()]
+      .reduce((sum, values) => sum + values.length, 0);
+    const available = positiveAvailable + bucket.outside.length;
+    const localeBudget = Math.min(maxTokensPerLocale, available);
+    let positiveQuota = Math.min(positiveAvailable, Math.ceil(localeBudget / 2));
+    let outsideQuota = Math.min(bucket.outside.length, localeBudget - positiveQuota);
+    positiveQuota += Math.min(positiveAvailable - positiveQuota,
+      localeBudget - positiveQuota - outsideQuota);
+    const positive = selectStratifiedPositiveTokens(bucket.positiveByLabel, positiveQuota);
+    const outside = selectEvenly(bucket.outside, outsideQuota);
+    selected.push(...positive, ...outside);
+    selectedPositiveTokens += positive.length;
+    selectedOutsideTokens += outside.length;
+    tokenCountsByLocale[locale] = {
+      availableTokens: available,
+      availablePositiveTokens: positiveAvailable,
+      availableOutsideTokens: bucket.outside.length,
+      selectedTokens: positive.length + outside.length,
+      selectedPositiveTokens: positive.length,
+      selectedOutsideTokens: outside.length
+    };
+  }
+  invariant(Object.keys(tokenCountsByLocale).length === 29 &&
+    Object.values(tokenCountsByLocale).every(row => row.selectedTokens > 0),
+  "el muestreo de entrenamiento no conserva los 29 locales con tokens.");
+  invariant(selectedPositiveTokens > 0 && selectedOutsideTokens > 0,
+    "el muestreo debe conservar tokens positivos y O.");
+  return {
+    indices: Uint32Array.from(selected),
+    strategy: "deterministic-per-locale-positive-negative-cap-with-bio-class-stratification-v1",
+    maxTokensPerLocale,
+    selectedTokens: selected.length,
+    selectedPositiveTokens,
+    selectedOutsideTokens,
+    tokenCountsByLocale
+  };
+}
+
 export async function trainMassiveSlotHead({
   inputPath = DEFAULT_INPUT, outputRoot = DEFAULT_OUTPUT, epochs = MAX_EPOCHS,
   learningRate = 0.035, seed = 30122026

@@ -87,3 +87,21 @@ Obtener un paquete de narraciones auténticas con derechos revisados y particion
 Cuando exista el paquete completo, comparar v0.5.x y v0.6.0 con idénticas semillas, particiones, presupuesto, umbrales y condiciones. Informar las ocho tareas por idioma/variante, soporte, precisión, recall, F1/F2, FP/FN y calibración. Revisar además `continuityCoverage` gold para comprobar profundidad y cobertura real de capítulos.
 
 Rechazar la hipótesis si aumenta el coste sin mejorar las tareas de continuidad o introduce regresiones importantes.
+
+
+## Actualización experimental — 2026-12-12: admisión por capa y validez de particiones
+
+La verificación de la política operativa DATA-413 mostró que el manifiesto Wikisource fijado (35 fragmentos/33 obras) no es admisible para este ciclo: las transcripciones se declaran CC-BY-SA 3.0/4.0. El workflow había permitido ese tipo de transcripción en su preflight y el validador. Se corrigieron ambas capas y los adaptadores para admitir solo CC0/1.0 o dominio público verificable en la obra y en cada representación textual. Una revisión exacta de metadatos, atribución o ShareAlike no amplía la allowlist del ciclo.
+
+**Cambios funcionales y archivos modificados en esta corrección:**
+- `3/src/narrative-neural-external-package.ts`: el validador estricto rechaza cualquier capa fuera de CC0/PD/PDM, también para Wikisource.
+- `3/scripts/prepare-narrative-neural-external-package.mjs` y `3/scripts/create-wikisource-sequence-manifest.mjs`: admisión CC0/PD por capa y por obra.
+- `.github/workflows/comprension30-external-narrative-training.yml`: preflight CC0/PD antes de red; Tatoeba queda como auxiliar opcional y no se intenta cuando el gate narrativo bloquea.
+- `3/scripts/train-narrative-neural-sequence-from-external-package.mjs`: cada clase de cada tarea debe estar presente en al menos dos obras independientes en train, calibration y test.
+- Pruebas: `narrative-neural-external-package.test.mjs`, `create-wikisource-sequence-manifest.test.mjs`, `narrative-neural-external-sequence-training.test.mjs` y `narrative-neural-sequence-engine.test.mjs` alineadas con la política y con las nuevas restricciones de diversidad por obra.
+
+**Validación observada:** Área 3 #48963036794 SUCCESS con 3.075/3.075 pruebas. Área 2–3 #48963036853 SUCCESS. Workflow externo #48963036809 SUCCESS, pero su resultado es un gate de derechos: `blocked-before-download`; ninguna página Wikisource del manifiesto fue adquirida en ese run, no se creó paquete y no hubo entrenamiento. La adquisición auxiliar Tatoeba falló por snapshot histórico no reconstruible y no se utilizó; el job finalizó SUCCESS por ser una ruta opcional. Los gates #48963036786 y #48963036873 verificaron la exclusión de DATA-77 y no entrenaron. La integración transversal #48963036831 seguía en ejecución en la última consulta y no se atribuye PASS.
+
+**Resultado neuronal:** no se ejecutó entrenamiento v0.6.0, no se creó checkpoint y no hay métricas pre/post comparables ni gold humano independiente. La equivalencia entre inferencia capítulo a capítulo y texto concatenado, la cobertura de contexto y el PASS de software son validación funcional, no prueba de mejor comprensión narrativa.
+
+**Siguiente experimento admisible:** recibir desde Área 2 varias obras completas CC0/PD verificadas para la jurisdicción relevante, con capítulos ordenados; preparar train/calibration/test disjuntos por obra; asegurar dos obras distintas por clase en cada split para las ocho tareas; ejecutar el entrenador de paquete externo y comparar v0.5.x con v0.6.0 bajo semillas, datos, umbrales y presupuesto idénticos. Si una tarea/variante no tiene soporte, informar la brecha; no inventar negativos ni completar particiones con fuentes no admitidas.

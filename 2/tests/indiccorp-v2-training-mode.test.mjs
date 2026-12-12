@@ -14,11 +14,20 @@ test("IndicCorpV2 can be requested independently of Tatoeba and Wikisource", () 
   }), true);
 });
 
-test("IndicCorpV2 remains disabled by default when no source is explicitly selected", () => {
-  assert.equal(isIndicCorpV2TrainingRequested({}), false);
+test("IndicCorpV2 is included by default without depending on Tatoeba or Wikisource", () => {
+  assert.equal(isIndicCorpV2TrainingRequested({}), true);
   assert.equal(isIndicCorpV2TrainingRequested({
-    DATA30_ENABLE_INDICCORP_V2_TRAINING: "true"
+    DATA30_ENABLE_INDICCORP_V2_TRAINING: "1"
+  }), true);
+});
+
+test("IndicCorpV2 can be explicitly disabled without affecting other sources", () => {
+  assert.equal(isIndicCorpV2TrainingRequested({
+    DATA30_ENABLE_INDICCORP_V2_TRAINING: "0"
   }), false);
+  assert.throws(() => isIndicCorpV2TrainingRequested({
+    DATA30_ENABLE_INDICCORP_V2_TRAINING: "true"
+  }), /debe ser 0 o 1/u);
 });
 
 test("combined historical training inputs continue to enable IndicCorpV2", () => {

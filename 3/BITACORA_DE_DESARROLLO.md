@@ -1,3 +1,13 @@
+## 2026-12-12 — workflow baseline RNN convertido a gate de elegibilidad
+
+- El workflow `.github/workflows/comprension30-neural-training.yml` dejó de invocar `train-narrative-neural-multitask.mjs` con DATA-77. Ahora instala dependencias, compila Área 3, ejecuta su suite y registra que no se leyó corpus ni se generó checkpoint.
+- La concurrencia del workflow ahora cancela ejecuciones antiguas del mismo grupo para que una actualización de política detenga trabajos anteriores.
+- El guard incondicional del entrenador RNN se conserva como defensa en profundidad; la nueva ruta de CI ya no espera deliberadamente el error del guard.
+- El workflow DATA-30 autoregresivo continúa siendo un gate de builds/eligibilidad sin corpus read/training.
+- El workflow externo conserva derechos y adquisición privada, pero los modelos autoregresivo/RNN quedan diferidos hasta que haya train/calibration/test independientes por obra; no hay fallback DATA-77.
+- Verificación anterior del motor en HEAD bdf48e3e: Área 3 #48961213964, 3.073/3.073; Área 2–3 #48961214018 SUCCESS; transversal #48961213994 SUCCESS. El nuevo workflow baseline y la actualización documental están disparando CI de nuevo.
+- No hay checkpoint v0.6.0, métricas comparativas ni gold humano. No declarar mejora neuronal demostrada.
+
 ## 2026-12-12 — integración cruzada completa en HEAD bdf48e3e
 
 - Área 3 #48961213964 SUCCESS: TypeScript/build y 3.073/3.073 pruebas.

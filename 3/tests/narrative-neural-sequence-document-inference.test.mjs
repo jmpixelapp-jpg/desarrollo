@@ -5,6 +5,19 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
   classifyNarrativeDocumentWithSequenceEngine
 } from "../dist/index.js";
+import { scopeNarrativeContinuityToProject } from "../dist/narrative-neural-sequence-evidence-adapter.js";
+
+test("scopes recurrent continuity IDs to a project without delimiter collisions", () => {
+  const first = scopeNarrativeContinuityToProject("project-one", "work:alpha");
+  const second = scopeNarrativeContinuityToProject("project-two", "work:alpha");
+  const ambiguousLeft = scopeNarrativeContinuityToProject("project::one", "work");
+  const ambiguousRight = scopeNarrativeContinuityToProject("project", "one::work");
+  assert.notEqual(first, second);
+  assert.notEqual(ambiguousLeft, ambiguousRight);
+  assert.equal(first, JSON.stringify(["project-one", "work:alpha"]));
+  assert.throws(() => scopeNarrativeContinuityToProject(" ", "work"), /projectId/u);
+  assert.throws(() => scopeNarrativeContinuityToProject("project-one", " "), /continuityId/u);
+});
 
 function example(id, task, label, workId=id) {
   return {
@@ -60,7 +73,8 @@ test("carries the shared state into the next chapter without resetting narrative
   });
   assert.equal(first.memoryState.chaptersSeen,1);
   assert.equal(second.memoryState.chaptersSeen,2);
-  assert.equal(second.memoryState.continuityId,"novel-001");
+  assert.equal(second.memoryState.continuityId,
+    JSON.stringify(["project-document-inference", "novel-001"]));
   assert.notDeepEqual(second.memoryState.hiddenState,
     engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES").hiddenState);
   assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({

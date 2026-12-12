@@ -866,3 +866,16 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Prueba nueva: `narrative-neural-legacy-trainer-policy.test.mjs`, que verifica que el guard está por delante de enumerar/leer shards.
 - Las ejecuciones de Actions iniciadas en el SHA previo a la salvaguarda pueden permanecer activas; no se dispone de acción de cancelación en la conexión GitHub actual. Se debe cancelar manualmente y comprobar que no llegó a entrenamiento DATA-77.
 - Un paquete externo con partición solo train no permite evaluación independiente ni puede tomar prestado DATA-77 para calibración/test. No hay entrenamiento candidato válido todavía.
+
+## 2026-12-12 — evidencia CI de RNN v0.6.0 y salvaguardas de datos
+
+- PR #745 permanece en borrador; rama `research/comprension30-streamed-context-truncated-bptt-20261212`.
+- Área 3 workflow #48956052392 SUCCESS: TypeScript PASS, build PASS, 3.067/3.067 pruebas PASS. Incluye pruebas de contexto completo, continuidad capítulo-a-capítulo y bloqueo del entrenador DATA-77. No es una medida de comprensión narrativa.
+- Entrenamiento baseline #48956052201: la suite 3.067/3.067 pasó; a continuación, el entrenador abortó por el guard DATA-77 antes de leer el directorio del corpus. No se creó checkpoint ni reporte de entrenamiento.
+- Entrenamiento baseline anterior #48955923137 falló durante tests y su paso de entrenamiento quedó omitido. El baseline #48955711116 se canceló en cola sin jobs.
+- Workflow externo anterior #48955711106 falló durante build; el gate de derechos, la adquisición y todos los pasos de entrenamiento quedaron omitidos.
+- Workflow externo actual #48956052376: build y gate de derechos por obra PASS; adquisición pinned de Tatoeba FAIL por verificación del snapshot; adquisición Wikisource seguía en curso al registrar. El entrenamiento autoregresivo tiene condición Tatoeba SUCCESS y por tanto no debe ejecutarse en este run. Si el paquete train-only Wikisource se prepara, el entrenador RNN de Área 3 aborta antes de DATA-77. El workflow dispone de limpieza privada con condición always(); verificar su conclusión final y no interpretar staging rights-reviewed como evaluación independiente.
+- No hay entrenamiento RNN v0.6.0, checkpoint candidato, métricas comparativas ni gold humano. DATA-77 sigue excluido. El paquete Wikisource es train-only y no aporta calibración/test independiente; no se puede usar para declarar generalización o mejora.
+- La primera ejecución CI expuso dos expectativas obsoletas: el límite de 262.144 caracteres y el muestreo de tokens. Se cambiaron para afirmar límite unificado de 1.048.576 unidades UTF-16, muestreo 0, cobertura 1 y horizonte de gradiente explícito.
+- Decisión: conservar el candidato únicamente como cambio funcional experimental con CI de software aprobada; no promoverlo ni afirmar mejora neuronal hasta comparar v0.5.x y v0.6.0 con obras/particiones legalmente admisibles e independientes, idénticas condiciones y métricas por tarea, idioma y variante.
+

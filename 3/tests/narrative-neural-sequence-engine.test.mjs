@@ -863,3 +863,40 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
 });
+
+
+test("persists calibration work hashes and rejects calibration/test leakage by work",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4492
+  });
+  assert.deepEqual(model.exportArtifact().calibrationWorkHashes,[]);
+  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>example(
+      "isolation-cal-"+task+"-absent-"+index,task,"class-a","calibration",
+      "isolation-cal-work-"+task+"-absent-"+index
+    )),
+    ...Array.from({length:2},(_,index)=>example(
+      "isolation-cal-"+task+"-present-"+index,task,"class-b","calibration",
+      "isolation-cal-work-"+task+"-present-"+index
+    ))
+  ]).map(row=>({...row,provenance:{...row.provenance,origin:"project-original"}}));
+  const calibrated=model.calibrateDecisionThresholds(calibration);
+  const artifact=calibrated.exportArtifact();
+  const calibrationHashes=artifact.calibrationWorkHashes;
+  assert.equal(calibrationHashes.length,calibration.length);
+  assert.deepEqual(calibrationHashes,[...calibrationHashes].sort());
+  assert.ok(calibrationHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
+  assert.ok(!JSON.stringify(calibrationHashes).includes("isolation-cal-work"));
+
+  const overlappingHoldout=[
+    {...holdout[0],provenance:{...holdout[0].provenance,workId:calibration[0].provenance.workId}},
+    ...holdout.slice(1)
+  ];
+  assert.throws(()=>calibrated.evaluate(overlappingHoldout),/Fuga calibration\/test por obra/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact).evaluate(overlappingHoldout),
+    /Fuga calibration\/test por obra/u);
+  assert.equal(NarrativeNeuralSequenceEngine.fromArtifact(artifact).evaluate(holdout).examples,holdout.length);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,calibrationWorkHashes:[...calibrationHashes,"invalid"]
+  }),/Hashes de obras de calibración inválidos/u);
+});

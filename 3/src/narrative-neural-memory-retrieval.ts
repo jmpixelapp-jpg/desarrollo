@@ -242,7 +242,7 @@ function calibrationNll(groups: readonly NarrativeMemoryRetrievalGroup[],
   let total = 0;
   for (const group of groups) {
     const probabilities = softmax(logits(group, weights).map(value => value / temperature));
-    const target = group.candidates.findIndex(candidate => candidate.answer);
+    const target = group.candidates.findIndex((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer);
     total -= Math.log(Math.max(probabilities[target]!, 1e-12));
   }
   return total / groups.length;

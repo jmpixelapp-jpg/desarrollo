@@ -104,6 +104,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   const strategy = options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2";
   const perLanguageSampleLimit = options.perLanguageSampleLimit ?? limit;
   const licensedExternalSampleShare = options.licensedExternalSampleShare ?? 0.2;
+  const licensedExternalSampleShareByLanguage = options.licensedExternalSampleShareByLanguage ?? null;
   const pairedLanguageSampleQuotas = options.perLanguageSampleQuotasByLanguage ?? null;
   const pairedLocaleSampleQuotas = options.perLocaleSampleQuotasByLocale ?? null;
   if (strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
@@ -255,9 +256,22 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       assert(quotaValues.every(value => Number.isSafeInteger(value) && value >= 1 && value <= 100000) &&
         quotaValues.reduce((sum, value) => sum + value, 0) <= limit,
       "Las cuotas emparejadas por idioma deben ser enteras positivas y no superar maxSamples.");
+      if (licensedExternalSampleShareByLanguage !== null) {
+        assert(licensedExternalSampleShareByLanguage &&
+          typeof licensedExternalSampleShareByLanguage === "object" &&
+          !Array.isArray(licensedExternalSampleShareByLanguage),
+        "licensedExternalSampleShareByLanguage debe ser un mapa por idioma base.");
+        assert(JSON.stringify(Object.keys(licensedExternalSampleShareByLanguage).sort()) ===
+          JSON.stringify(languages),
+        "El mapa de proporciones externas debe incluir exactamente los 30 idiomas presentes.");
+        assert(Object.values(licensedExternalSampleShareByLanguage).every(value =>
+          Number.isFinite(value) && value >= 0 && value < 0.5
+        ), "Cada proporción externa por idioma debe estar entre 0 y menos de 0.5.");
+      }
     } else {
-      assert(pairedLanguageSampleQuotas === null && pairedLocaleSampleQuotas === null,
-        "Las cuotas emparejadas solo se permiten con la estrategia v8.");
+      assert(pairedLanguageSampleQuotas === null && pairedLocaleSampleQuotas === null &&
+        licensedExternalSampleShareByLanguage === null,
+        "Las cuotas y proporciones emparejadas solo se permiten con la estrategia v8.");
     }
     const perLocaleSampleQuotasByLanguage = {};
     const sourceFamilySampleQuotasByLanguage = {};
@@ -275,8 +289,10 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           ).length, 0);
         // The share is a maximum, not a requirement: use the licensed quota
         // only when the external feed actually provides enough train samples.
+        const languageExternalShare = licensedExternalSampleShareByLanguage?.[language] ??
+          licensedExternalSampleShare;
         const externalTarget = Math.min(
-          Math.round(languageQuota * licensedExternalSampleShare),
+          Math.round(languageQuota * languageExternalShare),
           availableExternal
         );
         let externalRemaining = externalTarget;
@@ -543,6 +559,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         sourceFamilySampleQuotasByLanguage,
         configuredPerLanguageSampleQuotasByLanguage: pairedLanguageSampleQuotas,
         configuredPerLocaleSampleQuotasByLocale: pairedLocaleSampleQuotas,
+        configuredLicensedExternalSampleShareByLanguage: licensedExternalSampleShareByLanguage,
         configuredPerLocaleSampleLimit: perLocaleSampleLimit
       }
     };
@@ -613,7 +630,8 @@ export function makeNeuralCharacterSamples(documents, vocabulary, options = {}) 
     perLanguageSampleLimit: options.perLanguageSampleLimit,
     licensedExternalSampleShare: options.licensedExternalSampleShare,
     perLanguageSampleQuotasByLanguage: options.perLanguageSampleQuotasByLanguage,
-    perLocaleSampleQuotasByLocale: options.perLocaleSampleQuotasByLocale
+    perLocaleSampleQuotasByLocale: options.perLocaleSampleQuotasByLocale,
+    licensedExternalSampleShareByLanguage: options.licensedExternalSampleShareByLanguage
   }).samples;
 }
 
@@ -723,6 +741,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 12000,
     perLanguageSampleQuotasByLanguage: options.perLanguageSampleQuotasByLanguage,
     perLocaleSampleQuotasByLocale: options.perLocaleSampleQuotasByLocale,
+    licensedExternalSampleShareByLanguage: options.licensedExternalSampleShareByLanguage,
     samplingStrategy: options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2",
     licensedExternalSampleShare: options.licensedExternalSampleShare,
     seed: options.seed ?? 30120826,
@@ -743,7 +762,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
       perLanguageSampleLimit: config.perLanguageSampleLimit,
       licensedExternalSampleShare: config.licensedExternalSampleShare,
       perLanguageSampleQuotasByLanguage: config.perLanguageSampleQuotasByLanguage,
-      perLocaleSampleQuotasByLocale: config.perLocaleSampleQuotasByLocale
+      perLocaleSampleQuotasByLocale: config.perLocaleSampleQuotasByLocale,
+      licensedExternalSampleShareByLanguage: config.licensedExternalSampleShareByLanguage
     });
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");

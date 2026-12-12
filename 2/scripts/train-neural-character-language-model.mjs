@@ -756,12 +756,15 @@ function subwordMacro(groups) {
     groupsWithByteMetrics: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length
   };
 }
-const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
+const transformerTrainingConfig = {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
   balanceSourceFamilies: true
-});
+};
+const transformerModel = trainNeuralSubwordTransformer(
+  subwordTokenizer, subwordTrainingDocuments, transformerTrainingConfig
+);
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
 );
@@ -787,6 +790,88 @@ const transformerHeldOutByVariant = evaluateNeuralSubwordTransformerGroups(
 const transformerEvaluation = evaluateNeuralSubwordTransformer(subwordTokenizer, transformerModel, heldOut, {
   maxSamples: 5000, perDocumentLimit: 64, perLocaleSampleLimit: 64
 });
+let tatoebaTransformerAblation = null;
+if (tatoebaDocuments.length > 0) {
+  // Hold the tokenizer fixed and remove only Tatoeba from Transformer training.
+  // This isolates corpus contribution without changing tokenization or test data.
+  const controlDocuments = subwordTrainingDocuments.filter(item => item.sourceId !== "tatoeba-cc0");
+  const controlLanguages = new Set(controlDocuments.map(item => item.language));
+  const controlVariants = new Set(controlDocuments.map(item => item.variant));
+  if (controlLanguages.size !== 30 || controlVariants.size !== 97) {
+    throw new Error("Tatoeba Transformer ablation control must retain 30 languages and 97 variants.");
+  }
+  const controlModel = trainNeuralSubwordTransformer(
+    subwordTokenizer, controlDocuments, transformerTrainingConfig
+  );
+  const controlEvaluation = evaluateNeuralSubwordTransformer(
+    subwordTokenizer, controlModel, heldOut,
+    { maxSamples: 5000, perDocumentLimit: 64, perLocaleSampleLimit: 64 }
+  );
+  const controlByLanguage = evaluateNeuralSubwordTransformerGroups(
+    subwordTokenizer, controlModel, heldOut, item => item.language,
+    { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
+  );
+  const controlByVariant = evaluateNeuralSubwordTransformerGroups(
+    subwordTokenizer, controlModel, heldOut, item => item.variant,
+    { maxSamplesPerGroup: 128, perDocumentLimit: 64 }
+  );
+  const sourceSamples = transformerModel.training.samplesBySource ?? {};
+  const controlSourceSamples = controlModel.training.samplesBySource ?? {};
+  if (!(sourceSamples["tatoeba-cc0"] > 0) ||
+      controlSourceSamples["tatoeba-cc0"] > 0 ||
+      controlModel.training.samples !== transformerModel.training.samples ||
+      JSON.stringify(controlModel.training.samplesByLanguage) !== JSON.stringify(transformerModel.training.samplesByLanguage) ||
+      JSON.stringify(controlModel.training.samplesByLocale) !== JSON.stringify(transformerModel.training.samplesByLocale) ||
+      controlEvaluation.samples !== transformerEvaluation.samples ||
+      Object.keys(controlByLanguage).length !== 30 ||
+      Object.keys(controlByVariant).length !== 97 ||
+      !Number.isFinite(controlEvaluation.crossEntropy) ||
+      !Number.isFinite(controlEvaluation.bitsPerByte)) {
+    throw new Error("Tatoeba Transformer ablation failed: fixed tokenizer, equal sample budget or 30/97 held-out comparison is invalid.");
+  }
+  const perLanguage = Object.fromEntries(expectedLanguages.map(language => [
+    language,
+    controlByLanguage[language].crossEntropy - transformerHeldOutByLanguage[language].crossEntropy
+  ]));
+  const perVariant = Object.fromEntries(expectedVariants.map(variant => [
+    variant,
+    controlByVariant[variant].crossEntropy - transformerHeldOutByVariant[variant].crossEntropy
+  ]));
+  const localeSourceSamples = Object.entries(transformerModel.training.samplesByLocaleAndSource ?? {})
+    .filter(([key]) => key.endsWith("|tatoeba-cc0"));
+  const optimizerSamplesByLanguage = Object.fromEntries(expectedLanguages.map(language => [
+    language,
+    localeSourceSamples.reduce((sum, [key, count]) =>
+      key.startsWith(language + "/") ? sum + count : sum, 0)
+  ]).filter(([, count]) => count > 0));
+  tatoebaTransformerAblation = {
+    status: "fixed-tokenizer-same-config-same-held-out-test-source-ablation",
+    sourceId: "tatoeba-cc0",
+    tokenizerVersion: subwordTokenizer.version,
+    excludedTrainingDocuments: subwordTrainingDocuments.length - controlDocuments.length,
+    withTatoebaTrainingSamples: transformerModel.training.samples,
+    withoutTatoebaTrainingSamples: controlModel.training.samples,
+    withTatoebaOptimizerSamples: sourceSamples["tatoeba-cc0"],
+    withoutTatoebaOptimizerSamples: controlSourceSamples["tatoeba-cc0"] ?? 0,
+    optimizerSamplesByLanguage,
+    selectedHyperparameters: transformerTrainingConfig,
+    heldOutSamples: transformerEvaluation.samples,
+    withTatoebaHeldOut: transformerEvaluation,
+    withoutTatoebaHeldOut: controlEvaluation,
+    globalCrossEntropyImprovement: controlEvaluation.crossEntropy - transformerEvaluation.crossEntropy,
+    globalBitsPerByteImprovement: controlEvaluation.bitsPerByte - transformerEvaluation.bitsPerByte,
+    languagesEvaluated: Object.keys(perLanguage).length,
+    languagesImproved: Object.entries(perLanguage).filter(([, value]) => value > 0).map(([language]) => language),
+    languagesRegressed: Object.entries(perLanguage).filter(([, value]) => value < 0).map(([language]) => language),
+    perLanguageCrossEntropyImprovement: perLanguage,
+    variantsEvaluated: Object.keys(perVariant).length,
+    variantsImproved: Object.values(perVariant).filter(value => value > 0).length,
+    variantsRegressed: Object.values(perVariant).filter(value => value < 0).length,
+    perVariantCrossEntropyImprovement: perVariant,
+    testUsedForHyperparameterSelection: false,
+    selectedForProduction: false
+  };
+}
 const transformerGenerationChecks = expectedLanguages.map(language => {
   const source = subwordTrainingDocuments.find(item => item.language === language);
   const prefix = source ? Array.from(source.text).slice(0, 32).join("") : "";
@@ -853,6 +938,7 @@ const transformerTrainingEvidence = {
   config: transformerModel.config,
   lossByEpoch: transformerModel.training.lossByEpoch,
   evaluation: transformerEvaluation,
+  tatoebaSourceAblation: tatoebaTransformerAblation,
   calibrationByLanguage: transformerCalibrationByLanguage,
   calibrationByVariant: transformerCalibrationByVariant,
   heldOutByLanguage: transformerHeldOutByLanguage,
@@ -1604,6 +1690,8 @@ const report = {
     transformer: indicTransformerSamples.byLanguage[language]
   }])),
   indicSourceAblation,
+  tatoebaSourceAblation,
+  tatoebaSubwordTransformerAblation: tatoebaTransformerAblation,
   calibrationDocuments: calibrationDocuments.length,
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,

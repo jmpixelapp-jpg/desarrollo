@@ -46,16 +46,10 @@ Se separa la política de selección en `scripts/neural-character-candidate-poli
 
 No se altera el corpus, la licencia, los splits, las hiperparámetros, la semilla ni el presupuesto de muestras de esos dos candidatos emparejados. Tampoco se usa el test retenido para seleccionar modelos.
 
-## Qué falta demostrar
+## Verificación posterior
 
-El fallo previo ocurrió antes de publicar el informe final; por tanto, no hay métricas válidas de calibración, test held-out ni generación atribuibles a esta ejecución. El siguiente smoke debe comprobar:
+El smoke [DATA-30 autoregressive neural LM #48964597435](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48964597435), sobre el commit `d09b64d766fe2217f956d67ca9aa85c65ad7c313`, terminó en `success`. Confirmó el uso de la referencia `expanded-external-feed-v0.5`, entrenó los dos candidatos, realizó calibración completa, evaluación held-out y 30 comprobaciones de generación. En el candidato seleccionado hubo 976 muestras Tatoeba y 226 muestras IndicCorp dentro de 94.175 muestras totales. La evidencia completa y las métricas por fuente/modelo están en [DATA-190](DATA_190_DATA77_EXTERNAL_TRAINING_AND_EVALUATION_20261212.md).
 
-1. `tatoebaTrainingDocuments` después del filtrado train-only.
-2. `trainingSamplesBySource["tatoeba-cc0"] > 0` en el candidato seleccionado y en el informe por candidato.
-3. Calibración finita con muestras positivas en 30 idiomas y 97 variantes del corpus de evaluación original.
-4. Evaluación held-out de ambos candidatos, sin usarla para su selección.
-5. Generación efectiva para los 30 idiomas.
+La corrección resuelve el error de referencia, pero no convierte por sí sola la ingesta externa en una mejora demostrada: DATA-190 documenta que la ablación IndicCorp fue negativa en el agregado global y que el candidato family-balanced superó el límite de regresiones por variante.
 
-La fuente aportó 20 idiomas base al staging de entrenamiento. Cualquier ausencia o escasez en los demás idiomas debe seguir visible; no se completa mediante inferencia de variantes. Los datos y pesos continúan en almacenamiento privado temporal y no se publican en Git.
-
-**Límite:** esta corrección repara el bloqueo del pipeline; por sí sola no demuestra que el modelo haya aprendido mejor, ni certifica comprensión narrativa, calidad nativa, gold humano o aptitud de producción.
+**Límites vigentes:** la fuente Tatoeba reportó 20 idiomas base y ningún tag regional explícito; los datos externos son train-only; la evaluación se mantiene experimental, sin gold humano y no apta para producción. No se afirma comprensión narrativa ni calidad nativa.

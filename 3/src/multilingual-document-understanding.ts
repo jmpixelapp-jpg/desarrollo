@@ -24,6 +24,8 @@ import type { MultilingualPropositionFrameIntegrationReport } from "./multilingu
 import type { MultilingualEventParticipantBridgeReport } from "./multilingual-event-participant-bridge.js";
 import type { MultilingualEventFrameConcordanceReport } from "./multilingual-event-frame-concordance.js";
 import { buildMultilingualDocumentReadingContext, type MultilingualDocumentReadingContextReport } from "./multilingual-document-reading-context.js";
+import { classifyNarrativeDocumentWithSequenceEngine, type NarrativeNeuralDocumentPredictionReport } from "./narrative-neural-sequence-evidence-adapter.js";
+import type { NarrativeNeuralSequenceEngine, NarrativeNeuralSequenceMemoryState } from "./narrative-neural-sequence-engine.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -58,6 +60,14 @@ export interface MultilingualDocumentUnderstandingOptions {
   readonly entityMentions?: readonly NarrativeEventEntityMention[];
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
   readonly semanticAnnotations?: MultilingualDocumentSemanticAnnotations;
+  /** Optional experimental RNN inference; never silently loaded or treated as confirmed facts. */
+  readonly neuralSequence?: Readonly<{
+    engine: NarrativeNeuralSequenceEngine;
+    variant: string;
+    previousState?: NarrativeNeuralSequenceMemoryState;
+    continuityId?: string;
+    threshold?: number;
+  }>;
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -87,6 +97,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly eventEntityLinks: NarrativeEventEntityLinkReport;
   readonly eventContextGraph: NarrativeEventContextGraphReport;
   readonly readingContext: MultilingualDocumentReadingContextReport;
+  readonly neuralSequence?: NarrativeNeuralDocumentPredictionReport;
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
@@ -258,6 +269,15 @@ export function understandMultilingualDocument(
   if (!options || typeof options !== "object") throw new TypeError("Las opciones de comprensión deben ser un objeto.");
   const entityMentions = options.entityMentions ?? [];
   const pronounAntecedents = options.pronounAntecedents ?? [];
+  const neuralSequence = options.neuralSequence === undefined ? undefined :
+    classifyNarrativeDocumentWithSequenceEngine({
+      snapshot,
+      engine: options.neuralSequence.engine,
+      variant: options.neuralSequence.variant,
+      ...(options.neuralSequence.previousState !== undefined ? { previousState: options.neuralSequence.previousState } : {}),
+      ...(options.neuralSequence.continuityId !== undefined ? { continuityId: options.neuralSequence.continuityId } : {}),
+      ...(options.neuralSequence.threshold !== undefined ? { threshold: options.neuralSequence.threshold } : {})
+    });
   if (!Array.isArray(entityMentions) || entityMentions.length > 10_000) {
     throw new RangeError("entityMentions debe contener hasta 10.000 menciones upstream.");
   }
@@ -380,6 +400,7 @@ export function understandMultilingualDocument(
     eventEntityLinks,
     eventContextGraph,
     readingContext,
+    ...(neuralSequence !== undefined ? { neuralSequence } : {}),
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
@@ -449,7 +470,11 @@ export function understandMultilingualDocument(
       "Las relaciones temporales se proponen a partir de marcadores explícitos y eventos candidatos previos; no constituyen una cronología absoluta y conservan referentes ambiguos.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       ...readingContext.limitations,
-      "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
+      "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas.",
+      ...(neuralSequence !== undefined ? [
+        "Las ocho predicciones neuronales son candidatas experimentales; no confirman hechos ni sustituyen la revisión semántica.",
+        "La memoria neuronal solo continúa entre capítulos cuando el proyecto aporta continuidadId y un estado del mismo modelo, idioma y variante."
+      ] : [])
     ])
   });
 }

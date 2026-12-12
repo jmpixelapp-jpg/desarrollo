@@ -279,18 +279,28 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
             "El muestreo ponderado no admite familias sin procedencia clasificada.");
           const projectSamples = familySamples.get("project-original") ?? [];
           const externalSamples = familySamples.get("licensed-external") ?? [];
-          let externalQuota = externalSamples.length > 0
-            ? Math.min(externalSamples.length, Math.round(desiredLanguageQuota * licensedExternalSampleShare))
-            : 0;
-          let projectQuota = projectSamples.length > 0
-            ? Math.min(projectSamples.length, desiredLanguageQuota - externalQuota)
-            : 0;
-          let remainingQuota = desiredLanguageQuota - externalQuota - projectQuota;
-          const additionalProject = Math.min(remainingQuota, projectSamples.length - projectQuota);
-          projectQuota += additionalProject;
-          remainingQuota -= additionalProject;
-          const additionalExternal = Math.min(remainingQuota, externalSamples.length - externalQuota);
-          externalQuota += additionalExternal;
+          let externalQuota = 0;
+          let projectQuota = 0;
+          if (projectSamples.length > 0 && externalSamples.length > 0) {
+            // The external share is a ceiling over samples actually selected,
+            // not over an aspirational language budget. Scarce project originals
+            // must not cause the sampler to overfill from the external family.
+            const requestedExternal = Math.min(
+              externalSamples.length,
+              Math.round(desiredLanguageQuota * licensedExternalSampleShare)
+            );
+            projectQuota = Math.min(projectSamples.length, desiredLanguageQuota - requestedExternal);
+            const maximumExternalAtShare = Math.floor(
+              projectQuota * licensedExternalSampleShare / (1 - licensedExternalSampleShare)
+            );
+            externalQuota = Math.min(requestedExternal, maximumExternalAtShare);
+          } else if (projectSamples.length > 0) {
+            projectQuota = Math.min(projectSamples.length, desiredLanguageQuota);
+          } else if (externalSamples.length > 0) {
+            // Preserve usable coverage when no project-original sample exists
+            // for a language; the optimizer receipt still exposes the imbalance.
+            externalQuota = Math.min(externalSamples.length, desiredLanguageQuota);
+          }
           const selectedQuota = projectQuota + externalQuota;
           sourceFamilySampleQuotasByLanguage[language] = {
             "project-original": projectQuota,

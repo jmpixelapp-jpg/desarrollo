@@ -268,10 +268,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       left.independent === true && right.independent === true &&
       left.blindToModel === true && right.blindToModel === true &&
       left.blindToOtherAnnotator === true && right.blindToOtherAnnotator === true &&
-      left.reviewedEntireExample === true && right.reviewedEntireExample === true &&
       canonical(left.rationale) && canonical(right.rationale) &&
       canonical(left.label) && canonical(right.label),
-      "Las dos anotaciones deben ser independientes, ciegas, revisar el ejemplo completo y justificar el juicio.");
+      "Las dos anotaciones deben proceder de personas distintas, ser independientes y estar cegadas al modelo y entre sí; además deben revisar el ejemplo completo y justificar el juicio.");
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
     const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;

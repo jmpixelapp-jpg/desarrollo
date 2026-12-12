@@ -407,10 +407,21 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
 } {
   type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
+  const groupIdentityById = new Map<string, string>();
   for (const example of examples) {
     if (!example.continuity) continue;
-    let chapters = groups.get(example.continuity.continuityId);
-    if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
+    const continuityId = example.continuity.continuityId;
+    const groupIdentity = JSON.stringify([
+      example.language, example.variant,
+      example.provenance.sourceId, example.provenance.workId,
+      example.provenance.release, example.provenance.licenseId
+    ]);
+    const establishedIdentity = groupIdentityById.get(continuityId);
+    invariant(establishedIdentity === undefined || establishedIdentity === groupIdentity,
+      "Una continuidad narrativa no puede mezclar idiomas, variantes, fuentes, obras, releases o licencias.");
+    groupIdentityById.set(continuityId, groupIdentity);
+    let chapters = groups.get(continuityId);
+    if (!chapters) { chapters = new Map(); groups.set(continuityId, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
     const chunkKey = example.continuity.sequenceOffset === undefined
@@ -425,6 +436,16 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       });
     } else if (prior.text !== example.text || prior.offset !== example.continuity.sequenceOffset) {
       throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
+    }
+  }
+  for (const [continuityId, chapters] of groups) {
+    for (const [sequenceIndex, chunks] of chapters) {
+      const chapterChunks = [...chunks.values()];
+      invariant(chapterChunks.length <= 1 || chapterChunks.every(chunk => chunk.offset !== undefined),
+        "Varios spans distintos del mismo capítulo requieren sequenceOffset explícito para ordenar el contexto.");
+      const offsets = chapterChunks.map(chunk => chunk.offset).filter((offset): offset is number => offset !== undefined);
+      invariant(new Set(offsets).size === offsets.length,
+        "Los sequenceOffset deben ser únicos dentro de cada capítulo.");
     }
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>

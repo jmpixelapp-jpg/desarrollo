@@ -437,6 +437,12 @@ test("rejects work-level leakage across train and test",()=>{
 test("round-trips a private recurrent checkpoint and rejects corrupted weights",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:47});
   const artifact=JSON.parse(JSON.stringify(model.exportArtifact()));
+  assert.equal(artifact.version,"0.6.1");
+  assert.ok(artifact.trainingWorkHashes.length>0);
+  assert.ok(artifact.trainingWorkHashes.every(value=>/^[a-f0-9]{64}$/u.test(value)));
+  const legacyHash=JSON.parse(JSON.stringify(artifact));
+  legacyHash.trainingWorkHashes[0]="deadbeef";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(legacyHash),/Hashes de obras inválidos/u);
   const restored=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
   assert.deepEqual(restored.predict("memory","Mara recordó la promesa.",0),model.predict("memory","Mara recordó la promesa.",0));
   artifact.recurrentWeights=[[NaN]];

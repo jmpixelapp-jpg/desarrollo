@@ -88,6 +88,9 @@ const LICENSED_EXTERNAL_TRAINING_SOURCE_IDS = new Set([
 export function getNeuralCharacterSourceFamily(sourceId) {
   assert(typeof sourceId === "string" && sourceId.length > 0,
     "sourceId requerido para clasificar la familia de datos.");
+  // Unit-test fixtures are explicitly marked and must never be counted as
+  // project-original or licensed-external corpus material.
+  if (sourceId === "DATA30-SYNTHETIC-TEST-FIXTURE") return "synthetic-test";
   if (sourceId.startsWith("AREA2-")) return "project-original";
   assert(LICENSED_EXTERNAL_TRAINING_SOURCE_IDS.has(sourceId),
     "sourceId externo sin admisión explícita para entrenamiento: " + sourceId);

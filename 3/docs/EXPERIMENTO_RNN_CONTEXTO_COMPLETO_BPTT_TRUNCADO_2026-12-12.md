@@ -1,7 +1,7 @@
 # COMPRENSIÓN-30 — entrenamiento con contexto narrativo completo y BPTT truncado
 
 **Fecha:** 2026-12-12  
-**Estado:** candidata en PR #745 (borrador); CI de Área 3 aprobado en HEAD `6e0d6031` (TypeScript/build y 3.072/3.072 pruebas); Área 2–3 y contrato transversal SUCCESS en ese HEAD; entrenamiento comparativo no ejecutado.
+**Estado:** candidata en PR #745 (borrador); CI de Área 3 aprobado en HEAD `a2348dd9` (TypeScript/build y 3.073/3.073 pruebas); guard DATA-30 aprobado; integraciones cruzadas del HEAD documental inmediatamente anterior completadas; la nueva integración del HEAD actual aún en ejecución; entrenamiento comparativo no ejecutado.
 **Alcance:** motor RNN secuencial de ocho tareas, exclusivamente dentro de Área 3.
 
 ## Problema observado
@@ -28,7 +28,7 @@ Los marcadores de idioma y variante se inyectan una sola vez, al iniciar una con
 - El informe del checkpoint registra tokens totales, ejemplos afectados por BPTT truncado, horizonte de gradiente y estimación de operaciones. `sampledExamples` debe ser cero y la cobertura de tokens uno.
 - La inferencia entre capítulos añade los marcadores lingüísticos solo al inicio del estado recurrente; los estados con checkpoints anteriores se invalidan por el cambio de versión.
 - Cada estado persistente incorpora `memoryStateVersion: 2` y un `continuityId` estable de obra/sesión. Reanudar memoria exige pasar el mismo identificador; los estados antiguos sin ese contrato, IDs distintos o ausentes al continuar se rechazan. El adaptador documental usa `projectId/documentId` como identidad por defecto en análisis de documento único y requiere `continuityId` explícito cuando recibe un estado anterior.
-- El constructor de contexto exige que una continuidad conserve idioma, variante, fuente, obra, release y licencia. Si hay varios spans distintos de un mismo capítulo, cada uno requiere `sequenceOffset` único para ordenar la secuencia; no se infiere orden a partir del orden de llegada.
+- El constructor de contexto exige que una continuidad conserve idioma, variante, fuente, obra, release y licencia. Si hay varios spans distintos de un mismo capítulo, cada uno requiere `sequenceOffset` único para ordenar la secuencia; no se infiere orden a partir del orden de llegada. Los spans sin offset se conservan por ID de ejemplo, no por texto: dos spans textualmente idénticos no se colapsan y el capítulo ambiguo se rechaza.
 
 ## Pruebas incorporadas
 
@@ -37,7 +37,7 @@ Los marcadores de idioma y variante se inyectan una sola vez, al iniciar una con
 3. Verifica que el checkpoint resultante puede serializarse y recargarse con el nuevo contrato.
 4. Rechaza reanudar un estado con otro `continuityId`, omitirlo al continuar o cargar estados persistentes sin versión de esquema; conserva el aislamiento de sesiones con el mismo checkpoint e idioma.
 5. Rechaza mezclar fuentes/releases/licencias/idiomas/variantes dentro de una continuidad y rechaza varios spans del mismo capítulo sin offsets explícitos o con offsets duplicados.
-6. El evaluador gold humano emite cobertura estructural de continuidad: grupos, registros con/sin continuidad, multi-capítulo, inicio en capítulo cero, huecos internos, cobertura incompleta y prefijos ausentes. La lista de huecos está limitada y declara truncamiento; las pruebas distinguen un grupo `[0,2]` de otro que solo comienza en `[2]`, y comprueban saltos de secuencia muy grandes.
+6. El evaluador gold humano emite cobertura estructural de continuidad: grupos, registros con/sin continuidad, multi-capítulo, inicio en capítulo cero, huecos internos, cobertura incompleta y prefijos ausentes. La lista de huecos tiene un presupuesto global de 10.000 índices para todo el informe y declara truncamiento por grupo; evita crecimiento cuadrático. Las pruebas distinguen un grupo `[0,2]` de otro que solo comienza en `[2]`, comprueban saltos de secuencia muy grandes en varios grupos y rechazan mezclar fuente/release/licencia/variante.
 
 Estas pruebas usan fixtures sintéticos propios únicamente como pruebas deterministas de código. No se añaden al corpus, no se usan para calibración/test de comprensión y no cuentan como gold.
 
@@ -49,6 +49,8 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 - Esta corrección no convierte las ocho cabezas binarias `signal-present/signal-absent` en extracción de hechos, identidad de personajes o causalidad dirigida.
 - La equivalencia de flujo es una propiedad técnica; no demuestra recuperación factual, comprensión humana, calibración ni generalización multilingüe.
 - El `continuityId` evita mezcla accidental de estados entre obras, pero la identidad estable debe proporcionarla la capa llamante; el motor no deduce por sí solo que dos documentos pertenecen a la misma obra.
+- Un capítulo con spans sin `sequenceOffset` explícito se rechaza, incluso si dos textos son idénticos; de lo contrario, la deduplicación por texto podría borrar repeticiones auténticas.
+- El informe gold limita la vista previa global de huecos a 10.000 índices; cuando se supera, los resultados por grupo conservan el flag `missingSequenceIndexesTruncated` y no implican enumeración exhaustiva.
 - La cobertura gold describe únicamente los capítulos/índices suministrados; `continuousFromStart` no demuestra que se hayan anotado todos los capítulos reales de la obra. `missingSequenceIndexes` es una vista previa acotada y `missingSequenceIndexesTruncated` indica cuando no enumera todos los huecos.
 
 ## Salvaguarda de datos heredados
@@ -63,13 +65,14 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 ## Evidencia y decisión
 
 - **Problema:** discrepancia entre el muestreo de entrenamiento y el flujo completo de inferencia; marcadores lingüísticos repetidos; estado recurrente sin identidad de obra; ensamblado de spans sin validar orden/procedencia completa.
-- **Hipótesis:** alinear el flujo de tokens, preservar el prefijo recurrente y aislarlo por continuidad de obra reduce errores de contexto; un evaluador gold con cobertura explícita permite comprobar después si la muestra humana tiene capítulos suficientes.
+- **Hipótesis:** alinear el flujo de tokens, preservar el prefijo recurrente e impedir mezcla de obras/spans ambiguos reduce errores de continuidad; un evaluador gold con cobertura explícita permitirá comprobar después si la muestra humana contiene capítulos suficientes.
 - **Cambio:** implementado en el motor, adaptador documental, evaluador gold y pruebas. No se modifican corpus, particiones ni etiquetas operativas.
-- **Datos:** no se incorporó ningún corpus. DATA-77 permanece fuera de entrenamiento/calibración/evaluación. No existe todavía un conjunto gold humano admitido.
-- **Pruebas:** Área 3 #48960015034 SUCCESS en HEAD `6e0d6031`: TypeScript/build y 3.072/3.072 pruebas. Incluye tests de profundidad de spans intra-capítulo, cobertura gold de capítulos, huecos grandes y aislamiento por fuente/licencia/variante.
-- **Integración:** Área 2–3 #48959829660 SUCCESS y contrato transversal #48959829670 SUCCESS en HEAD `6e0d6031`: suites de áreas, auditorías, integración real 2→3 y contratos cruzados PASS.
-- **Datos/entrenamiento:** gate DATA-30 #48960015053 SUCCESS sin leer el corpus; baseline RNN #48960015041 pasó 3.071/3.071 tests y se detuvo en el guard antes de leer DATA-77; cleanup privado SUCCESS, sin checkpoint. Workflow externo #48960015209: build/gate por obra PASS, Tatoeba snapshot FAIL, Wikisource staging privado; verificación/manifest/package omitidos, pasos de entrenamiento diferidos y cleanup always().
-- **Ejecución heredada:** el smoke antiguo #48957820981 se canceló durante el paso de entrenamiento; cleanup privado PASS, sin artefactos publicados. No se puede descartar actividad/cálculo parcial anterior a la cancelación; no reutilizar como evidencia.
+- **Datos:** no se incorporó ningún corpus. DATA-77 permanece fuera de entrenamiento/calibración/evaluación. El inventario de prompts e intake no contiene respuestas humanas admitidas; no existe gold humano acreditado.
+- **Pruebas:** Área 3 #48960990732 SUCCESS en HEAD `a2348dd9`: TypeScript/build y 3.073/3.073 pruebas. Incluye continuidad gold, huecos grandes con presupuesto global y rechazo de spans idénticos sin offsets. Gate DATA-30 #48960990720 SUCCESS sin abrir corpus.
+- **Baseline:** #48960990749 pasó 3.073/3.073 pruebas; el paso de entrenamiento se detuvo por el guard antes de leer DATA-77; limpieza privada SUCCESS, sin checkpoint.
+- **Integración:** Área 2–3 y contrato transversal del HEAD actual están en cola/en ejecución. Los HEAD anteriores ya habían pasado ambas integraciones; no se atribuye ese resultado al nuevo HEAD hasta que termine su tanda.
+- **Workflow externo:** #48960990844: build y gate por obra PASS; Tatoeba snapshot FAIL; Wikisource sigue en staging privado. Verificación/manifest/package aún pendientes; pasos de entrenamiento autoregresivo/RNN siguen diferidos y limpieza siempre habilitada.
+- **Ejecución heredada:** el smoke antiguo #48957820981 se canceló durante el paso de entrenamiento; cleanup privado PASS, sin artefacto publicado. No se puede descartar actividad/cálculo parcial previo a la cancelación; no reutilizar como evidencia.
 - **Entrenamiento candidato:** no ejecutado; no hay checkpoint RNN v0.6.0.
 - **Métricas anteriores/posteriores:** no disponibles; no existe test/calibration independiente admisible ni gold humano. No se afirma mejora neuronal.
 - **Limitaciones de continuidad:** los índices reportados son los suministrados, no certifican que todos los capítulos reales existan en el paquete. Los offsets ordenan spans; no prueban por sí mismos que la fuente sea cronológicamente completa.

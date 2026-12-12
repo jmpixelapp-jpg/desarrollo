@@ -49,6 +49,49 @@ function loadRegistry() {
   return registry;
 }
 
+/**
+ * Verify that a Tatoeba training receipt represents the actual fresh official
+ * CC0 export bytes, not a reconstructed historical snapshot or edited metadata.
+ * rawExportBytes must be read from the private rawExportPath by the caller.
+ */
+export function assertArea2TatoebaFreshTrainingReceipt(receipt, rawExportBytes) {
+  const fail = () => { throw new Error("Tatoeba training receipt does not attest a fresh official CC0 export and its exact private raw bytes."); };
+  if (!receipt || typeof receipt !== "object" || Array.isArray(receipt) ||
+      !(rawExportBytes instanceof Uint8Array) || rawExportBytes.byteLength <= 0) fail();
+  const version = receipt.datasetVersion;
+  const versionDate = typeof version === "string" && /^\\d{4}-\\d{2}-\\d{2}$/u.test(version)
+    ? new Date(version + "T00:00:00.000Z") : null;
+  if (!versionDate || !Number.isFinite(versionDate.getTime()) ||
+      versionDate.toISOString().slice(0, 10) !== version ||
+      versionDate.getTime() < Date.parse("2026-12-08T00:00:00.000Z")) fail();
+  const retrievedAt = receipt.retrievedAt;
+  const retrievedDate = typeof retrievedAt === "string" ? new Date(retrievedAt) : null;
+  if (!retrievedDate || !Number.isFinite(retrievedDate.getTime()) ||
+      retrievedDate.toISOString() !== retrievedAt || retrievedAt.slice(0, 10) !== version) fail();
+  const rawSha256 = createHash("sha256").update(rawExportBytes).digest("hex");
+  const reconstruction = receipt.snapshotReconstruction;
+  if (receipt.datasetId !== "tatoeba-cc0" ||
+      receipt.datasetUrl !== "https://downloads.tatoeba.org/exports/sentences_CC0.csv" ||
+      receipt.downloadUrl !== "https://downloads.tatoeba.org/exports/sentences_CC0.csv" ||
+      receipt.finalDownloadHost !== "downloads.tatoeba.org" ||
+      receipt.licenses?.["cc0-1.0"] !== receipt.acceptedDocuments ||
+      !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
+      !Number.isSafeInteger(receipt.languageCount) || receipt.languageCount <= 0 ||
+      !Number.isSafeInteger(receipt.sourceBytes) || receipt.sourceBytes !== rawExportBytes.byteLength ||
+      !Number.isSafeInteger(receipt.downloadedSourceBytes) || receipt.downloadedSourceBytes !== rawExportBytes.byteLength ||
+      receipt.sourceSha256 !== rawSha256 ||
+      receipt.trainingOnly !== true || receipt.sourceTextIncludedInReport !== false ||
+      receipt.audioIncluded !== false || receipt.speakerIdentifiersIncluded !== false ||
+      receipt.demographicMetadataIncluded !== false ||
+      typeof receipt.rawExportPath !== "string" || receipt.rawExportPath.length === 0 ||
+      !reconstruction || reconstruction.status !== "not-required-for-current-official-export" ||
+      reconstruction.downloadedSourceBytes !== rawExportBytes.byteLength ||
+      reconstruction.reconstructedBytes !== rawExportBytes.byteLength ||
+      reconstruction.reconstructedSha256 !== rawSha256 ||
+      reconstruction.excludedRows !== 0 || reconstruction.includedRows !== null) fail();
+  return true;
+}
+
 /** Admit only a source family whose current registry status permits this exact operation. */
 export function assertArea2ExternalDatasetAllowed(datasetId, operation = "training", options = {}) {
   const registry = loadRegistry();

@@ -449,7 +449,7 @@ export class NarrativeMemoryRetrievalEngine {
       queryIds.add(group.queryId);
       const result = this.retrieve(group, minimumConfidence);
       const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));
-      const goldIndex = group.candidates.findIndex(candidate => candidate.answer);
+      const goldIndex = group.candidates.findIndex((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer);
       const gold = group.candidates[goldIndex]!.factId;
       negativeLogLikelihood -= Math.log(Math.max(probabilities[goldIndex]!, 1e-12));
       brierScore += probabilities.reduce((sum, probability, index) =>

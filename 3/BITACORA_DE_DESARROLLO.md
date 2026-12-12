@@ -1,3 +1,16 @@
+## 2026-12-12 — validación cruzada actualizada y protección de datos heredados
+
+- HEAD validado: `e64d78af31b4463e0f9fbea81e44a3089131387c`; PR #745 sigue en borrador.
+- Área 3 #48958271497: TypeScript/build y 3.067/3.067 pruebas PASS, incluyendo flujo full-context/BPTT y memoria v2 aislada por `continuityId`.
+- Área 2–3 #48958271678: compilaciones independientes de 2/ y 3/, auditoría de catálogo de corpus externo, intake, original-written quality/near-duplicates y overlap audit PASS; suite de Área 2 PASS tras corregir dos fixtures sin `sourceId` y una expectativa de procedencia obsoleta. La suite de Área 3 y la integración real 2→3 seguían en curso al registrar.
+- Transversal #48958271483: builds independientes de 1/, 2/ y 3/, verificación de paquetes de 30 idiomas, muestras originales e ingest local PASS; suite de Área 1 PASS y suite de Área 2 en curso.
+- DATA-30 autoregressive gate #48958271651 SUCCESS: compila contratos de Área 2/3 y registra la exclusión de DATA-77 sin enumerar ni leer corpus y sin ejecutar entrenamiento.
+- COMPRENSIÓN-30 baseline #48958271652: suite completa 3.067/3.067 PASS; luego el script RNN termina deliberadamente en el guard previo a cualquier lectura de DATA-77. Verificación de procedencia/publicación omitidas y limpieza privada SUCCESS; no checkpoint.
+- Workflow externo #48958271387: build y gate de derechos por obra PASS; pin Tatoeba falla la comprobación del snapshot y adquisición Wikisource sigue en curso. Las etapas de entrenamiento autoregresivo y RNN ya fueron sustituidas por pasos explícitos de aplazamiento (DATA-77 no elegible; Wikisource train-only sin calibration/test independiente). Cleanup continúa configurado con `always()`.
+- Smoke antiguo DATA-77 de caracteres #48957820981 quedó cancelado por concurrencia mientras su paso de entrenamiento estaba en curso; la limpieza privada terminó correctamente y no se publicó artefacto. No se puede descartar lectura o cálculo parcial anterior a la cancelación, por lo que ese run no aporta métricas ni checkpoint reutilizable.
+- Se corrigieron solo fixtures de pruebas de Área 2 para declarar `AREA2-test-fixture`; no se cambió el clasificador de fuentes, la allowlist ni la política de corpus. El test que ensaya reparto de familias continúa usando IDs externos admitidos solo como etiquetas de simulación controlada.
+- No se ha entrenado RNN v0.6.0 ni hay métricas comparativas o gold humano. CI de software no se presenta como mejora neuronal.
+
 ## 2026-12-12 — aislamiento de memoria por obra y segunda validación de Área 3
 
 - El estado persistente RNN ahora incluye `memoryStateVersion: 2` y `continuityId`; continuar requiere el mismo ID de obra/sesión. Se rechazan estado de esquema anterior, ID distinto/ausente, checkpoint/idioma/variante incompatibles y valores corruptos.

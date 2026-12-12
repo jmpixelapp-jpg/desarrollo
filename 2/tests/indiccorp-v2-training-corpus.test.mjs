@@ -7,6 +7,7 @@ import {
   INDICCORP_V2_LANGUAGES,
   INDICCORP_V2_SOURCE_ID,
   gitBlobSha1,
+  verifyIndicCorpV2PinnedFileBytes,
   prepareIndicCorpV2LanguageRecords
 } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 
@@ -108,6 +109,32 @@ test("IndicCorpV2 Git blob verification uses the canonical Git object header", (
     .digest("hex");
   assert.equal(gitBlobSha1(bytes), expected);
   assert.throws(() => gitBlobSha1("hello"), /UTF-8 bytes/u);
+});
+
+test("IndicCorpV2 pinned byte verifier rejects size, Git blob and SHA-256 mismatches", () => {
+  const bytes = new TextEncoder().encode("verified immutable source bytes\n");
+  const spec = {
+    sizeBytes: bytes.byteLength,
+    blobSha1: gitBlobSha1(bytes),
+    sha256: createHash("sha256").update(bytes).digest("hex")
+  };
+  const verified = verifyIndicCorpV2PinnedFileBytes(bytes, spec);
+  assert.equal(verified.blobSha1, spec.blobSha1);
+  assert.equal(verified.sourceFileSha256, spec.sha256);
+  assert.equal(verified.bytes, bytes);
+
+  assert.throws(() => verifyIndicCorpV2PinnedFileBytes(bytes, {
+    ...spec, sizeBytes: bytes.byteLength + 1
+  }), /size does not match/u);
+  assert.throws(() => verifyIndicCorpV2PinnedFileBytes(bytes, {
+    ...spec, blobSha1: "a".repeat(40)
+  }), /Git blob SHA-1 does not match/u);
+  assert.throws(() => verifyIndicCorpV2PinnedFileBytes(bytes, {
+    ...spec, sha256: "b".repeat(64)
+  }), /SHA-256 does not match/u);
+  assert.throws(() => verifyIndicCorpV2PinnedFileBytes(bytes, {
+    ...spec, sha256: "invalid"
+  }), /SHA-256 is malformed/u);
 });
 
 test("IndicCorpV2 rejects wrong script, short records, duplicate text and direct contact data", () => {

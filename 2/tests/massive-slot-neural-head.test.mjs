@@ -186,5 +186,5 @@ test("balanced training selection keeps locales equal and preserves positive BIO
 });
 
 test("balanced training selection rejects budgets that cannot be applied safely", () => {
-  assert.throws(() => selectBalancedTrainingIndices({}, { maxTokensPerLocale: 99 }), /entre 100 y 100000/u);
+  assert.throws(() => selectBalancedTrainingIndices({}, { maxTokensPerLocale: 0 }), /entre 1 y 100000/u);
 });

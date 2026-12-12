@@ -123,6 +123,7 @@ jobs:
 
       - name: Acquire optional auxiliary Tatoeba CC0 sentences (not required for narrative training)
         id: tatoeba
+        if: ${{ steps.policy_gate.outputs.admitted == 'true' }}
         continue-on-error: true
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private

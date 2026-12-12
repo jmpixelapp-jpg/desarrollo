@@ -560,28 +560,31 @@ export class NarrativeNeuralSequenceEngine {
     // Keep the forward sequence identical to document-level inference:
     // language/variant are supplied once, followed by the complete preceding
     // narrative and the current span. Only the gradient horizon is truncated.
-    const tokenSequences=examples.map(ex=>{
+    const tokenSequences:string[][]=[];
+    let totalTokens=0,truncatedBpttExamples=0,trainingOperations=0;
+    const perTokenOperations=hiddenSize*(tokenSize+hiddenSize);
+    for(const ex of examples){
       const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
       const completeText=priorText.length>0?priorText+" "+ex.text:ex.text;
       invariant(completeText.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
         "El contexto narrativo completo supera el límite de caracteres admitido.");
-      return [
+      const sequence=[
         ...languageConditionTokens(ex.language,ex.variant),
         ...tokenizeComplete(completeText,ex.variant)
       ];
-    });
-    const totalTokens=tokenSequences.reduce((sum,sequence)=>sum+sequence.length-2,0);
+      const sequenceContentTokens=sequence.length-2;
+      const sequenceOperations=(sequence.length*(epochs+1)+Math.min(sequence.length,maxTokens)*epochs)*
+        perTokenOperations;
+      totalTokens+=sequenceContentTokens;
+      trainingOperations+=sequenceOperations;
+      if(sequence.length>maxTokens)truncatedBpttExamples+=1;
+      invariant(Number.isSafeInteger(totalTokens)&&Number.isSafeInteger(trainingOperations)&&
+        trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+        "Presupuesto computacional excedido por el contexto narrativo completo y BPTT truncado.");
+      tokenSequences.push(sequence);
+    }
     const retainedTokens=totalTokens;
     const sampledExamples=0;
-    const truncatedBpttExamples=tokenSequences.filter(sequence=>sequence.length>maxTokens).length;
-    const trainingOperations=tokenSequences.reduce((sum,sequence)=>{
-      const forwardTokens=sequence.length;
-      const backpropTokens=Math.min(sequence.length,maxTokens);
-      return sum+forwardTokens*(epochs+1)+backpropTokens*epochs;
-    },0)*hiddenSize*(tokenSize+hiddenSize);
-    invariant(Number.isSafeInteger(totalTokens)&&Number.isSafeInteger(trainingOperations)&&
-      trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-      "Presupuesto computacional excedido por el contexto narrativo completo y BPTT truncado.");
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);

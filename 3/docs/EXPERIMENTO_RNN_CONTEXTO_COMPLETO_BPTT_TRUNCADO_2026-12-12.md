@@ -136,3 +136,14 @@ La inspección del RNN secuencial encontró una diferencia con el motor relacion
 **Verificación:** Área 3 #48964367589 SUCCESS, TypeScript/build y 3.076/3.076 pruebas. Gate baseline #48964367511 SUCCESS, build y 3.076/3.076 pruebas; DATA-77 permanece bloqueado antes de lectura/entrenamiento. Workflow externo #48964367551 SUCCESS, preflight `blocked-before-download` sobre las 35 páginas Wikisource; no se creó staging ni paquete y cleanup SUCCESS. Integraciones #48964367550 (1→2→3) y #48964367627 (2→3) aún no habían terminado cuando se registró este resultado.
 
 Este cambio solo mejora la integridad del aislamiento por obra. No ejecuta entrenamiento, no modifica pesos aprendidos y no demuestra comprensión narrativa.
+
+
+## Addendum — 2026-12-12: inventario de capítulos revisado por fuente
+
+La primera versión del control de continuidad rechazaba huecos entre índices, pero eso no prueba integridad de la obra y asumir el índice cero era incompatible con capítulos romanos que el productor convierte a números naturales. Se sustituyó ese heurístico por un inventario exacto de capítulos procedente de la tabla de contenido revisada de la fuente.
+
+El contrato externo ahora adjunta por obra continuity.sequenceScope (sequenceIndexes, evidenceUrl, reviewerReference, reviewedAt, method). El adaptador privado schema 1.1.0 y el productor/adapter Wikisource propagan el alcance revisado. Los validadores exigen igualdad exacta entre los índices declarados y los recibidos; un inicio o final ausente se rechaza. Se admiten secuencias no iniciadas en cero o con índices no consecutivos únicamente cuando así consta en el inventario de la fuente. Las revisiones de estos metadatos son asistidas por IA y no equivalen a revisión humana o certificación legal.
+
+Las pruebas de fuga se ajustaron para mover obras enteras entre splits. En HEAD a77a0c489666a8e11d711969cf4082f7bdad965e, Área 3 #48966403405 pasó 3.079/3.079 y la integración Area2→Area3 #48966403434 terminó SUCCESS. Los gates de entrenamiento DATA-77 #48966403437 y DATA-30 #48966403468 siguen desactivados y pasaron. El gate de derechos #48966403523 bloqueó las 35 páginas Wikisource CC-BY-SA antes de descargar textos; no hubo paquete ni checkpoint. La integración 1→2→3 #48966403463 seguía pendiente.
+
+Esta validación solo verifica código y fixtures. No se ejecutó entrenamiento v0.6.1 con datos narrativos admisibles, no hay checkpoint nuevo, ni métricas comparativas, ni gold humano adjudicado; por tanto no se afirma una mejora de comprensión.

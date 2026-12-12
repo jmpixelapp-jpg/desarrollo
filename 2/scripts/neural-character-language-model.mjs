@@ -389,6 +389,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         globalLanguageSampleBudget: globalLanguageBudget,
         configuredPerLanguageSampleLimit: perLanguageSampleLimit,
         commonLanguageSampleQuota,
+        sourceFamilyBalancing: true,
         selectedSamplesByLanguage,
         availableSamplesByLanguage,
         perLocaleSampleQuotasByLanguage,
@@ -606,6 +607,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     training: {
       documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs,
       samplingStrategy: sampleSelection.diagnostics.samplingStrategy,
+      sourceFamilyBalancing: sampleSelection.diagnostics.sourceFamilyBalancing === true,
       samplingDiagnostics: sampleSelection.diagnostics,
       lossByEpoch: []
     }

@@ -1,3 +1,13 @@
+## 2026-12-12 — aislamiento de memoria por obra y segunda validación de Área 3
+
+- El estado persistente RNN ahora incluye `memoryStateVersion: 2` y `continuityId`; continuar requiere el mismo ID de obra/sesión. Se rechazan estado de esquema anterior, ID distinto/ausente, checkpoint/idioma/variante incompatibles y valores corruptos.
+- El adaptador documental usa `projectId/documentId` por defecto para una inferencia aislada y exige `continuityId` explícito para reanudar un `previousState`. Las APIs de memoria reutilizan el ID guardado en el estado.
+- Pruebas nuevas verifican aislamiento entre novelas y el rechazo de estados antiguos. La primera ejecución de esta modificación tuvo 3.066/3.067 porque un test comparaba estados anónimos distintos; se corrigió para proporcionar explícitamente el mismo ID en ambas pasadas.
+- Área 3 CI #48957355843 SUCCESS en el HEAD `45424b7f1317cd0590ccd3230789d6b31bfa3e21`: TypeScript PASS, build PASS, 3.067/3.067 PASS.
+- Área 2–3 #48957355846: builds independientes de Área 2/3 PASS; suite de Área 2 seguía en ejecución al registrar. Contrato transversal #48957355935 en cola.
+- Workflow externo #48957355830: build y gate de derechos PASS; snapshot Tatoeba fijado FAIL; adquisición Wikisource seguía en curso, sin manifiesto/paquete/entrenamiento confirmados. DATA-77 baseline se cancela por la cola; el script aborta antes de leer ese corpus.
+- Sin checkpoint v0.6.0 ni métricas comparativas. La corrección de aislamiento protege la continuidad entre obras; no mide recuperación de hechos ni demuestra mejora humana.
+
 ## 2026-12-12 — aislar estado recurrente por identidad de obra
 
 - Hallazgo: el estado persistente del RNN estaba ligado al hash exacto del checkpoint, idioma y variante, pero no a la obra. Un llamante podía pasar por error el estado de una novela al capítulo de otra narración escrita en el mismo idioma y con el mismo modelo; el motor no podía detectarlo.

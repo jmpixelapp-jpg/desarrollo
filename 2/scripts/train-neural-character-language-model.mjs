@@ -1336,6 +1336,26 @@ const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments
 const trainOnlyExternalSources = [...new Set(
   [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
 )].sort();
+const serializeCandidateResult = item => ({
+  candidateId:item.candidateId,
+  config:item.config,
+  trainingSamples:item.model.training.samples,
+  trainingSamplesBySource:item.model.training.samplesBySource,
+  trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
+  sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
+  trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
+  actualVocabularySize:item.model.vocabularySize,
+  calibrationScore:item.score,
+  calibrationMacroByLanguage:item.languageMacro,
+  calibrationMacroByVariant:item.variantMacro,
+  robustCalibration:item.robustCalibration,
+  pairedTrainingDistributionVerified:item.pairedTrainingDistributionVerified ?? null,
+  calibrationByVariant:item.calibrationByVariant
+});
+const baseCandidateIds = new Set([
+  "expanded-sample-budget-v0.3",
+  "expanded-external-feed-v0.5"
+]);
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
@@ -1437,22 +1457,12 @@ const report = {
   calibrationByVariant: selectedCandidate.calibrationByVariant,
   calibrationMacroByLanguage: selectedCandidate.languageMacro,
   calibrationMacroByVariant: selectedCandidate.variantMacro,
-  candidateModels: candidateResults.map(item => ({
-    candidateId:item.candidateId,
-    config:item.config,
-    trainingSamples:item.model.training.samples,
-    trainingSamplesBySource:item.model.training.samplesBySource,
-    trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
-    sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
-    trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
-    actualVocabularySize:item.model.vocabularySize,
-    calibrationScore:item.score,
-    calibrationMacroByLanguage:item.languageMacro,
-    calibrationMacroByVariant:item.variantMacro,
-    robustCalibration:item.robustCalibration,
-    pairedTrainingDistributionVerified:item.pairedTrainingDistributionVerified ?? null,
-    calibrationByVariant:item.calibrationByVariant
-  })),
+  candidateModels: candidateResults
+    .filter(item => baseCandidateIds.has(item.candidateId))
+    .map(serializeCandidateResult),
+  externalFeedCandidateModels: candidateResults
+    .filter(item => !baseCandidateIds.has(item.candidateId))
+    .map(serializeCandidateResult),
   heldOutCandidateResults,
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,

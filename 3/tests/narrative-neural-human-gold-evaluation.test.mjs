@@ -186,8 +186,8 @@ test("calculates independent Cohen kappa per exact language variant without pool
         documentId:"gold-"+prefix+"-"+index,
         example:{...base,language,variant},
         annotations:[
-          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,label},
-          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,label}
+          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,blindToModel:true,blindToOtherAnnotator:true,label},
+          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,blindToModel:true,blindToOtherAnnotator:true,label}
         ]
       });
     }

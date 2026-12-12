@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión:** 0.3.0 / `query-conditioned-bilinear-fact-transition-retrieval-v3-sha256-work-isolation`  
+**Versión:** 0.4.0 / `query-conditioned-bilinear-fact-transition-retrieval-v4-sha256-calibration-isolation`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -36,7 +36,11 @@ El motor entrena una matriz bilineal (q^T W f / \sqrt{d}), aplica softmax sobre 
 - La recuperación permite abstenerse mediante un umbral de confianza.
 - Métricas: exactitud top-1, MRR, recall@1/3/5, abstención y cobertura.
 
-## Integridad de particiones\n\nLa primera implementación usaba FNV-1a de 32 bits para comparar obras. Ese espacio de solo 2^32 valores no es adecuado como barrera de aislamiento experimental: las colisiones pueden hacer indistinguibles obras distintas y debilitar la detección de fuga. La versión 0.3.0 usa SHA-256 sobre la identidad canónica `sourceId + workId + language + variant`, codificada en UTF-8. El artefacto exige exactamente 64 dígitos hexadecimales y rechaza hashes legacy. Esto fortalece la identificación de solapamientos; no detecta por sí solo que dos IDs distintos representen la misma obra subyacente. La versión actual comprueba que calibración y test no reutilicen obras de entrenamiento; todavía no persiste un registro de obras de calibración para bloquear su reutilización posterior en test. Esa barrera calibration→test es un requisito pendiente antes de calibrar umbrales o publicar métricas finales de recuperación.\n\n## Prueba algorítmica
+## Integridad de particiones\n\nLa primera implementación usaba FNV-1a de 32 bits para comparar obras. Ese espacio de solo 2^32 valores no es adecuado como barrera de aislamiento experimental: las colisiones pueden hacer indistinguibles obras distintas y debilitar la detección de fuga. La versión 0.3.0 usa SHA-256 sobre la identidad canónica `sourceId + workId + language + variant`, codificada en UTF-8. El artefacto exige exactamente 64 dígitos hexadecimales y rechaza hashes legacy. Esto fortalece la identificación de solapamientos; no detecta por sí solo que dos IDs distintos representen la misma obra subyacente. La versión 0.4.0 añade `withCalibrationWorks(groups)`: registra SHA-256 de las obras usadas para calibración en un nuevo artefacto inmutable. La evaluación test exige que ese registro exista y rechaza cualquier obra de calibración; la evaluación de calibración solo acepta obras registradas. Esto cierra las fugas train→calibration, train→test y calibration→test a nivel de identidad registrada. No selecciona automáticamente un umbral: la política de calibración del umbral debe evaluarse por separado.\n\n## Registro de calibración y test
+
+El modelo entrenado inicia con `calibrationWorkHashes=[]`. Antes de evaluar test, el consumidor debe registrar el conjunto de calibración mediante `withCalibrationWorks`; el método valida checkpoint recurrente, representación, soporte y disjunción respecto a entrenamiento y devuelve un artefacto nuevo. Test rechaza cualquier identidad incluida en ese registro. Los artefactos se versionan a 0.4.0 para impedir cargar silenciosamente estructuras anteriores sin este contrato.
+
+## Prueba algorítmica
 
 Los tests construyen vectores one-hot sintéticos: el vector de la pregunta comparte una dimensión con el hecho correcto y los distractores activan otras dimensiones. Se comprueba que la cabeza aprende a recuperar el hecho correcto, que la pérdida disminuye, que se rechazan hechos futuros y fugas entre obras y que el umbral puede producir abstención.
 

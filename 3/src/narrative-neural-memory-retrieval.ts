@@ -5,9 +5,9 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.3.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.4.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v3-sha256-work-isolation" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v4-sha256-calibration-isolation" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
@@ -58,6 +58,8 @@ export interface NarrativeMemoryRetrievalArtifact {
   readonly candidateRepresentation: "prefix-state" | "transition-delta";
   readonly temperature: number;
   readonly trainingWorkHashes: readonly string[];
+  /** SHA-256 identities reserved for calibration and excluded from test. */
+  readonly calibrationWorkHashes: readonly string[];
   readonly weights: readonly (readonly number[])[];
   readonly training: {
     readonly queryGroups: number;
@@ -297,7 +299,7 @@ export class NarrativeMemoryRetrievalEngine {
       format: "comprension30-memory-retrieval-model", version: NARRATIVE_MEMORY_RETRIEVAL_VERSION,
       architecture: NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, hiddenSize, encoderModelVersion: encoderModelVersion!,
       candidateRepresentation: candidateRepresentation!, temperature: 1,
-      trainingWorkHashes: [...works].map(sha256).sort(), weights,
+      trainingWorkHashes: [...works].map(sha256).sort(), calibrationWorkHashes: [], weights,
       training: Object.freeze({ queryGroups: groups.length,
         candidateFacts: groups.reduce((sum, group) => sum + group.candidates.length, 0),
         epochs, initialLoss, finalLoss, originCounts: Object.freeze(origins) })
@@ -323,7 +325,36 @@ export class NarrativeMemoryRetrievalEngine {
       artifact.trainingWorkHashes.every(value => /^[0-9a-f]{64}$/u.test(value)) &&
       new Set(artifact.trainingWorkHashes).size === artifact.trainingWorkHashes.length,
       "Hashes de obras de entrenamiento inválidos.");
+    invariant(Array.isArray(artifact.calibrationWorkHashes) &&
+      artifact.calibrationWorkHashes.every(value => /^[0-9a-f]{64}$/u.test(value)) &&
+      new Set(artifact.calibrationWorkHashes).size === artifact.calibrationWorkHashes.length &&
+      artifact.calibrationWorkHashes.every(value => !artifact.trainingWorkHashes.includes(value)),
+      "Hashes de obras de calibración inválidos o solapados con entrenamiento.");
     return new NarrativeMemoryRetrievalEngine(artifact);
+  }
+
+  /** Registers the exact calibration work set; returns a new immutable artifact. */
+  withCalibrationWorks(groups: readonly NarrativeMemoryRetrievalGroup[]): NarrativeMemoryRetrievalEngine {
+    invariant(Array.isArray(groups) && groups.length > 0, "El conjunto de calibración no puede estar vacío.");
+    const trainingWorks = new Set(this.#artifact.trainingWorkHashes);
+    const calibrationWorks = new Set<string>();
+    const queryIds = new Set<string>();
+    for (const group of groups) {
+      validateGroup(group, this.#artifact.hiddenSize, "calibration", group.origin === "synthetic-test");
+      invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
+        "Calibración y entrenamiento deben usar el mismo checkpoint recurrente.");
+      invariant(representationOf(group) === this.#artifact.candidateRepresentation,
+        "Calibración y entrenamiento deben usar la misma representación de candidatos.");
+      const identity = sha256(workIdentity(group));
+      invariant(!trainingWorks.has(identity), "Fuga de obra entre entrenamiento y calibración.");
+      invariant(!queryIds.has(group.queryId), "queryId de calibración duplicado.");
+      queryIds.add(group.queryId);
+      calibrationWorks.add(identity);
+    }
+    return new NarrativeMemoryRetrievalEngine({
+      ...this.#artifact,
+      calibrationWorkHashes: [...calibrationWorks].sort()
+    });
   }
 
   retrieve(group: NarrativeMemoryRetrievalGroup, minimumConfidence = 0): NarrativeMemoryRetrievalResult {
@@ -332,6 +363,17 @@ export class NarrativeMemoryRetrievalEngine {
       "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
       "Los estados de pregunta/hecho no pertenecen al checkpoint recurrente entrenado por esta cabeza.");
+    const identity = sha256(workIdentity(group));
+    if (group.split === "test") {
+      invariant(!this.#artifact.trainingWorkHashes.includes(identity),
+        "Fuga de obra entre entrenamiento y test.");
+      invariant(!this.#artifact.calibrationWorkHashes.includes(identity),
+        "Fuga de obra entre calibración y test.");
+    }
+    if (group.split === "calibration" && this.#artifact.calibrationWorkHashes.length > 0) {
+      invariant(this.#artifact.calibrationWorkHashes.includes(identity),
+        "La obra no pertenece al conjunto de calibración registrado.");
+    }
     invariant(Number.isFinite(minimumConfidence) && minimumConfidence >= 0 && minimumConfidence <= 1,
       "minimumConfidence fuera de rango.");
     const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));
@@ -348,12 +390,20 @@ export class NarrativeMemoryRetrievalEngine {
     minimumConfidence = 0): Readonly<{ queries: number; correct: number; accuracy: number; meanReciprocalRank: number;
       recallAtK: Readonly<Record<string, number>>; abstained: number; coverage: number }> {
     invariant(Array.isArray(groups) && groups.length > 0, "Evaluación de recuperación vacía.");
-    const trainWorks = new Set(this.#artifact.trainingWorkHashes), queryIds = new Set<string>();
+    const trainWorks = new Set(this.#artifact.trainingWorkHashes);
+    const calibrationWorks = new Set(this.#artifact.calibrationWorkHashes), queryIds = new Set<string>();
+    if (split === "test") invariant(calibrationWorks.size > 0,
+      "Debe registrar las obras de calibración antes de evaluar el conjunto test.");
     let correct = 0, reciprocalRank = 0, abstained = 0;
     const recall: Record<string, number> = { "1": 0, "3": 0, "5": 0 };
     for (const group of groups) {
       validateGroup(group, this.#artifact.hiddenSize, split, group.origin === "synthetic-test");
-      invariant(!trainWorks.has(sha256(workIdentity(group))), "Fuga de obra entre entrenamiento y evaluación.");
+      const identity = sha256(workIdentity(group));
+      invariant(!trainWorks.has(identity), "Fuga de obra entre entrenamiento y evaluación.");
+      if (split === "test") invariant(!calibrationWorks.has(identity), "Fuga de obra entre calibración y test.");
+      if (split === "calibration" && calibrationWorks.size > 0) {
+        invariant(calibrationWorks.has(identity), "La obra no pertenece al conjunto de calibración registrado.");
+      }
       invariant(!queryIds.has(group.queryId), "queryId de evaluación duplicado.");
       queryIds.add(group.queryId);
       const result = this.retrieve(group, minimumConfidence);

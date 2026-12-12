@@ -823,32 +823,24 @@ export async function trainMassiveSlotHead({
   const trainCounts = countSplitTokens(data, "train");
   const validationCounts = countSplitTokens(data, "validation");
   const testCounts = countSplitTokens(data, "test");
-  const detectorCounts = [trainCounts.tokens - trainCounts.positiveTokens, trainCounts.positiveTokens];
-  invariant(detectorCounts.every(value => value > 0), "la partición train debe contener tokens O y entidades.");
-  const modelBioLabels = [];
+  const trainingSelection = selectBalancedTrainingIndices(data, {
+    maxTokensPerLocale: maxTrainTokensPerLocale
+  });
+  const trainIndices = trainingSelection.indices;
+  const detectorCounts = [trainingSelection.selectedOutsideTokens, trainingSelection.selectedPositiveTokens];
+  invariant(detectorCounts.every(value => value > 0), "el muestreo train debe contener tokens O y entidades.");
   const tagCounts = new Map();
-  for (const doc of data.docs) {
-    if (doc.split !== "train") continue;
-    for (let i = 0; i < doc.count; i += 1) {
-      const label = data.labelStrings[data.labels[doc.start + i]];
-      if (label !== "O") tagCounts.set(label, (tagCounts.get(label) || 0) + 1);
-    }
+  for (const tokenIndex of trainIndices) {
+    const label = data.labelStrings[data.labels[tokenIndex]];
+    if (label !== "O") tagCounts.set(label, (tagCounts.get(label) || 0) + 1);
   }
-  for (const label of [...tagCounts.keys()].sort()) modelBioLabels.push(label);
-  invariant(modelBioLabels.length >= 2, "faltan clases BIO con soporte de entrenamiento.");
+  const modelBioLabels = [...tagCounts.keys()].sort();
+  invariant(modelBioLabels.length >= 2, "faltan clases BIO con soporte en el muestreo train.");
   const tagIndex = new Map(modelBioLabels.map((label, index) => [label, index]));
   const tagClassWeights = deriveClassWeights(modelBioLabels.map(label => tagCounts.get(label)), 0.35, 4);
   const detectorWeights = deriveClassWeights(detectorCounts, 0.35, 4);
   const detector = initializeModel(2, seed);
   const tagger = initializeModel(modelBioLabels.length, seed + 1);
-  const trainIndices = new Uint32Array(trainCounts.tokens);
-  let writeIndex = 0;
-  for (const doc of data.docs) {
-    if (doc.split === "train") {
-      for (let i = 0; i < doc.count; i += 1) trainIndices[writeIndex++] = doc.start + i;
-    }
-  }
-  invariant(writeIndex === trainIndices.length, "conteo de train inconsistente.");
   const featureBuffer = [];
   const history = [];
   let best = null, bestValidation = null, bestEpoch = 0, stale = 0;

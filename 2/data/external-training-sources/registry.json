@@ -794,7 +794,8 @@
         "license": "CC0-1.0",
         "productCorpusEffect": "none",
         "sourceSnapshotDate": "2026-12-05",
-        "sourceSnapshotDateEvidenceUrl": "https://downloads.tatoeba.org/exports/"
+        "sourceSnapshotDateEvidenceUrl": "https://downloads.tatoeba.org/exports/",
+        "sourceSnapshotTimestamp": "2026-12-05T06:10:00.000Z"
       },
       "previousImport": {
         "datasetVersion": "2026-12-03",

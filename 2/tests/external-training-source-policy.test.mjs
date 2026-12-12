@@ -31,6 +31,7 @@ test("Tatoeba restores the old weekly snapshot only with exact source-date, byte
     datasetVersion: "2026-12-08"
   }).pinnedSnapshot;
   assert.equal(pinned.snapshotDate, "2026-12-05");
+  assert.equal(pinned.snapshotTimestamp, "2026-12-05T06:10:00.000Z");
   assert.equal(pinned.expectedBytes, 41873598);
   assert.equal(pinned.expectedSha256,
     "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f");

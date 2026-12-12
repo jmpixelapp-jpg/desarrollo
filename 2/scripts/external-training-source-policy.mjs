@@ -104,6 +104,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     if (previousImport) {
       if (previousImport.license !== "CC0-1.0" ||
           previousImport.sourceSnapshotDate !== "2026-12-05" ||
+          previousImport.sourceSnapshotTimestamp !== "2026-12-05T06:10:00.000Z" ||
           previousImport.sourceSnapshotDateEvidenceUrl !== "https://downloads.tatoeba.org/exports/" ||
           !Number.isSafeInteger(previousImport.sourceBytes) || previousImport.sourceBytes <= 0 ||
           !Number.isSafeInteger(previousImport.acceptedDocuments) || previousImport.acceptedDocuments <= 0 ||
@@ -113,6 +114,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
       }
       pinnedSnapshot = Object.freeze({
         snapshotDate: previousImport.sourceSnapshotDate,
+        snapshotTimestamp: previousImport.sourceSnapshotTimestamp,
         expectedSha256: previousImport.exportSha256,
         expectedBytes: previousImport.sourceBytes,
         acceptedDocuments: previousImport.acceptedDocuments,

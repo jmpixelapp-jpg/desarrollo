@@ -164,7 +164,7 @@ function parseTsvRow(line) {
  * match the prior immutable snapshot pin, or the import is rejected.
  */
 export function reconstructTatoebaCc0Snapshot(tsv, {
-  snapshotDate, expectedSha256, expectedBytes
+  snapshotDate, snapshotTimestamp, expectedSha256, expectedBytes
 } = {}) {
   if (typeof tsv !== "string" || tsv.length === 0) {
     throw new TypeError("Tatoeba snapshot reconstruction requires non-empty UTF-8 TSV.");
@@ -176,14 +176,37 @@ export function reconstructTatoebaCc0Snapshot(tsv, {
   if (!isRealDate(snapshotDate)) {
     throw new TypeError("Tatoeba snapshot date must be a real ISO calendar date.");
   }
+  const cutoffEpoch = Date.parse(snapshotTimestamp);
+  if (typeof snapshotTimestamp !== "string" || !Number.isFinite(cutoffEpoch) ||
+      new Date(cutoffEpoch).toISOString() !== snapshotTimestamp) {
+    throw new TypeError("Tatoeba snapshot cutoff must be an exact UTC ISO timestamp.");
+  }
+  if (!snapshotTimestamp.startsWith(snapshotDate + "T")) {
+    throw new TypeError("Tatoeba snapshot cutoff date does not match the source-date pin.");
+  }
   if (typeof expectedSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(expectedSha256) ||
       !Number.isSafeInteger(expectedBytes) || expectedBytes <= 0) {
     throw new TypeError("Tatoeba historical snapshot pin requires exact SHA-256 and byte count.");
   }
 
-  // Preserve each original line terminator and its byte-equivalent UTF-8 text.
-  // Empty lines are retained too: if their position/count differs, the digest
-  // will fail and no stale snapshot can be silently reconstructed.
+  const modifiedTimestamp = value => {
+    const dateOnly = value.match(/^(\d{4}-\d{2}-\d{2})$/u);
+    if (dateOnly) {
+      if (!isRealDate(dateOnly[1])) return null;
+      return { date: dateOnly[1], epoch: null };
+    }
+    const match = value.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?)(Z|[+-]\d{2}:?\d{2})?$/iu);
+    if (!match || !isRealDate(match[1])) return null;
+    let zone = match[3] ?? "Z";
+    if (/^[+-]\d{4}$/u.test(zone)) zone = zone.slice(0, 3) + ":" + zone.slice(3);
+    const iso = match[1] + "T" + match[2] + zone;
+    const epoch = Date.parse(iso);
+    return Number.isFinite(epoch) ? { date: match[1], epoch } : null;
+  };
+
+  // Preserve original line endings. Date-only rows are retained up to the
+  // pinned export date; timestamp rows are compared against the exact UTC
+  // snapshot cutoff. In all cases the original SHA-256/byte pin must match.
   const physicalLines = tsv.match(/[^\n]*\n|[^\n]+$/gu) ?? [];
   const retained = [];
   let includedRows = 0;
@@ -200,11 +223,14 @@ export function reconstructTatoebaCc0Snapshot(tsv, {
     if (cells.length !== 4) {
       throw new Error("Tatoeba snapshot reconstruction found a row without the exact four-field schema at line " + (index + 1) + ".");
     }
-    const modified = cells[3].trim();
-    if (!isRealDate(modified)) {
-      throw new Error("Tatoeba snapshot reconstruction found an invalid last-modified date at line " + (index + 1) + ".");
+    const modified = modifiedTimestamp(cells[3].trim());
+    if (!modified) {
+      throw new Error("Tatoeba snapshot reconstruction found an invalid last-modified date/timestamp at line " + (index + 1) + ".");
     }
-    if (modified <= snapshotDate) {
+    const keep = modified.epoch === null
+      ? modified.date <= snapshotDate
+      : modified.epoch <= cutoffEpoch;
+    if (keep) {
       retained.push(rawLine);
       includedRows += 1;
     } else {
@@ -220,7 +246,7 @@ export function reconstructTatoebaCc0Snapshot(tsv, {
       expectedBytes + " bytes / " + expectedSha256 + "; observed " + bytes + " bytes / " + actualSha256 + ").");
   }
   return {
-    text, bytes, sha256: actualSha256, snapshotDate,
+    text, bytes, sha256: actualSha256, snapshotDate, snapshotTimestamp,
     includedRows, excludedRows,
     status: "reconstructed-exact-pinned-snapshot-from-current-official-cc0-export"
   };
@@ -908,6 +934,7 @@ export async function main(argv = process.argv.slice(2)) {
       snapshotReconstruction = {
         status: reconstructed.status,
         sourceSnapshotDate: reconstructed.snapshotDate,
+        sourceSnapshotTimestamp: reconstructed.snapshotTimestamp,
         downloadedSourceBytes: bytes.byteLength,
         reconstructedBytes: reconstructed.bytes,
         reconstructedSha256: reconstructed.sha256,

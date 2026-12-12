@@ -84,6 +84,22 @@ test("Tatoeba snapshot reconstruction filters only post-snapshot rows and requir
   }), /invalid last-modified date/u);
 });
 
+test("Tatoeba snapshot reconstruction compares SQL timestamps against the exact UTC export cutoff", () => {
+  const before = "2001\teng\tBefore cutoff.\t2026-12-05 06:09:59\n";
+  const boundary = "2002\teng\tAt cutoff.\t2026-12-05 06:10:00\n";
+  const after = "2003\teng\tAfter cutoff.\t2026-12-05 06:10:01\n";
+  const expected = before + boundary;
+  const result = reconstructTatoebaCc0Snapshot(before + boundary + after, {
+    snapshotDate: "2026-12-05",
+    snapshotTimestamp: "2026-12-05T06:10:00.000Z",
+    expectedSha256: sha256(expected),
+    expectedBytes: Buffer.byteLength(expected, "utf8")
+  });
+  assert.equal(result.text, expected);
+  assert.equal(result.includedRows, 2);
+  assert.equal(result.excludedRows, 1);
+});
+
 test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenance", () => {
   const tsv = [
     "1001\teng\tA short sentence from a CC0 contributor.\t2026-11-28",

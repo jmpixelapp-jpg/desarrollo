@@ -64,15 +64,29 @@ test("creates a train-only sequence manifest with per-work privacy reviews and n
   assert.equal(serialized.includes(records[1].text), false);
 });
 
-test("rejects page-declared CC BY-SA 3.0 while retaining redaction safeguards", () => {
+test("retains contact-redaction accounting for independently admitted CC0 page records", () => {
   const first = record(1);
   first.contactRedactions = { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 };
   const second = record(2);
-  second.license = "cc-by-sa-3.0";
-  second.wikisource.transcriptionLicense = "cc-by-sa-3.0";
-  second.wikisource.reviewedSourcePin.expectedTranscriptionLicenseId = "cc-by-sa-3.0";
   second.contactRedactions = { emailMatches: 1, phoneLikeMatches: 2, totalMatches: 3 };
-  assert.throws(() => createWikisourceSequenceManifest([first, second], "2026-12-08T12:00:00.000Z"), /licencia/u);
+  const manifest = createWikisourceSequenceManifest([first, second], "2026-12-08T12:00:00.000Z");
+  assert.equal(manifest.records.length, 2);
+  assert.equal(manifest.privacyReviews[1].redactedEmailMatches, 1);
+  assert.equal(manifest.privacyReviews[1].redactedPhoneLikeMatches, 2);
+  assert.equal(manifest.privacyReviews[1].redactedContactMatches, 3);
+  assert.match(manifest.privacyReviews[1].reviewBasis, /3 patrones numéricos\\/de contacto/u);
+});
+
+test("rejects CC BY-SA transcription pages before creating a sequence manifest", () => {
+  const first = record(3);
+  const second = record(4);
+  for (const item of [first, second]) {
+    item.license = "cc-by-sa-4.0";
+    item.wikisource.transcriptionLicense = "cc-by-sa-4.0";
+    item.wikisource.platformLicenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
+    item.wikisource.reviewedSourcePin.expectedTranscriptionLicenseId = "cc-by-sa-4.0";
+  }
+  assert.throws(() => createWikisourceSequenceManifest([first, second]), /licencia CC0\\/dominio público/u);
 });
 
 test("rejects a source record containing a direct email address or phone number", () => {

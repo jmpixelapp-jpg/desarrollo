@@ -66,7 +66,11 @@ try {
     });
     const bpeFamilyReceiptIsVerified = ["subwordNeuralModel", "subwordTransformer"].every(key => {
       const model = report[key];
+      const expectedStrategy = key === "subwordNeuralModel"
+        ? "round-robin-by-base-language-source-family-across-variants-tokenized-bpe-v4"
+        : "round-robin-by-base-language-source-family-across-variants-tokenized-bpe-transformer-v4";
       if (model?.sourceFamilyBalancing !== true ||
+          model.samplingStrategy !== expectedStrategy ||
           !(model.trainingSamplesBySourceFamily?.["licensed-external"] > 0) ||
           !(model.trainingSamplesBySource?.[sourceId] > 0)) return false;
       return requiredLanguages.every(language =>
@@ -87,6 +91,8 @@ try {
         !modelSamplesArePositive ||
         !perLanguageSamplesArePositive ||
         !familyCandidate ||
+        familyCandidate.config?.samplingStrategy !==
+          "round-robin-by-base-language-and-source-family-across-variants-v5" ||
         !(familyCandidate.trainingSamplesBySource?.[sourceId] > 0) ||
         !(familyCandidate.trainingSamplesBySourceFamily?.["licensed-external"] > 0) ||
         familyCandidate.sourceFamilyCoverage?.verified !== true ||

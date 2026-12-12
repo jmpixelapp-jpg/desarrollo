@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.9.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +103,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-truncated-bptt-multitask-v5" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-truncated-bptt-multitask-v6" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -698,13 +698,15 @@ export class NarrativeNeuralSequenceEngine {
     const preparedSequences=trainingSequences.map(sequence=>Object.freeze({
       key:sequence.key,
       hasContinuity:sequence.hasContinuity,
-      chunks:Object.freeze(sequence.chunks.map(chunk=>Object.freeze({
+      chunks:Object.freeze(sequence.chunks.map((chunk,chunkIndex)=>Object.freeze({
         ...chunk,
+        // Match incremental inference: locale sentinels condition the work once,
+        // not every chapter/span in the same recurrent continuity.
         vectors:Object.freeze([
-          ...languageConditionTokens(
+          ...(chunkIndex===0?languageConditionTokens(
             examples[chunk.exampleIndexes[0]!]!.language,
             examples[chunk.exampleIndexes[0]!]!.variant
-          ),
+          ):[]),
           ...tokenizeComplete(chunk.text,examples[chunk.exampleIndexes[0]!]!.variant)
         ].map(token=>tokenVector(token,tokenSize,seed)))
       })))

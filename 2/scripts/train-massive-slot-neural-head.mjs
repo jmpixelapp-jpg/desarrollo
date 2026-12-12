@@ -34,6 +34,7 @@ const within = (root, path) => {
   const rel = relative(root, path);
   return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
 };
+const hasPrivateFileMode = info => process.platform === "win32" || (info.mode & 0o077) === 0;
 function fnv1a(value) {
   let hash = 0x811c9dc5;
   for (let i = 0; i < value.length; i += 1) {

@@ -288,8 +288,76 @@ function summarizeCounts(slotLabels, tp, fp, fn) {
   return summarizeSlotPresenceCounts(slotLabels, tp, fp, fn);
 }
 
+export function chooseSlotThresholdFromCounts(candidates, truePositive, falsePositive, falseNegative) {
+  invariant(Array.isArray(candidates) && candidates.length > 0 &&
+    candidates.every(value => Number.isFinite(value) && value > 0 && value < 1) &&
+    Array.isArray(truePositive) && Array.isArray(falsePositive) && Array.isArray(falseNegative) &&
+    truePositive.length === candidates.length && falsePositive.length === candidates.length &&
+    falseNegative.length === candidates.length &&
+    [...truePositive, ...falsePositive, ...falseNegative].every(value =>
+      Number.isSafeInteger(value) && value >= 0),
+    "candidatos o conteos de calibración inválidos.");
+  const ranked = candidates.map((threshold, index) => {
+    const tp = truePositive[index], fp = falsePositive[index], fn = falseNegative[index];
+    const precision = tp / (tp + fp || 1);
+    const recall = tp / (tp + fn || 1);
+    const f1 = precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
+    return { threshold, truePositive: tp, falsePositive: fp, falseNegative: fn, precision, recall, f1 };
+  }).sort((a, b) => b.f1 - a.f1 || b.precision - a.precision || b.threshold - a.threshold);
+  return ranked[0];
+}
+
+function calibrateSlotThresholds(data, model, candidates) {
+  const slotCount = model.slotCount;
+  const counts = model.slotLabels.map(() => candidates.map(() => ({ tp: 0, fp: 0, fn: 0 })));
+  let examples = 0;
+  for (let index = 0; index < data.splits.length; index += 1) {
+    if (data.splits[index] !== 1) continue;
+    const probabilities = forward(rowFeatures(data, index), model).probabilities;
+    const offset = index * slotCount;
+    for (let slot = 0; slot < slotCount; slot += 1) {
+      const actual = data.slotTargets[offset + slot] === 1;
+      const values = counts[slot];
+      for (let candidate = 0; candidate < candidates.length; candidate += 1) {
+        const predicted = probabilities[slot] >= candidates[candidate];
+        if (actual && predicted) values[candidate].tp += 1;
+        else if (predicted) values[candidate].fp += 1;
+        else if (actual) values[candidate].fn += 1;
+      }
+    }
+    examples += 1;
+  }
+  const bySlot = model.slotLabels.map((slot, index) => {
+    const slotCounts = counts[index];
+    const support = slotCounts[0].tp + slotCounts[0].fn;
+    const selected = support > 0
+      ? chooseSlotThresholdFromCounts(
+        candidates,
+        slotCounts.map(value => value.tp),
+        slotCounts.map(value => value.fp),
+        slotCounts.map(value => value.fn)
+      )
+      : { threshold: 0.5, truePositive: 0, falsePositive: 0, falseNegative: 0,
+        precision: 0, recall: 0, f1: 0 };
+    return { slot, support, ...selected };
+  });
+  const active = bySlot.filter(value => value.support > 0);
+  return {
+    examples,
+    thresholdsBySlot: Object.fromEntries(bySlot.map(value => [value.slot, value.threshold])),
+    bySlot,
+    validationMacroF1: active.length
+      ? active.reduce((sum, value) => sum + value.f1, 0) / active.length : 0
+  };
+}
+
 function evaluate(data, model, splitCode, threshold = 0.5, includeBreakdown = true) {
   const slotCount = model.slotCount;
+  invariant((Array.isArray(threshold) && threshold.length === slotCount &&
+    threshold.every(value => Number.isFinite(value) && value > 0 && value < 1)) ||
+    (!Array.isArray(threshold) && Number.isFinite(threshold) && threshold > 0 && threshold < 1),
+    "umbral de decisión global o por slot inválido.");
+  const thresholds = Array.isArray(threshold) ? threshold : Array(slotCount).fill(threshold);
   const tp = Array(slotCount).fill(0);
   const fp = Array(slotCount).fill(0);
   const fn = Array(slotCount).fill(0);
@@ -308,7 +376,7 @@ function evaluate(data, model, splitCode, threshold = 0.5, includeBreakdown = tr
       const actual = data.slotTargets[targetOffset + slot] === 1;
       const clippedProbability = Math.max(1e-7, Math.min(1 - 1e-7, output[slot]));
       binaryCrossEntropySum -= actual ? Math.log(clippedProbability) : Math.log(1 - clippedProbability);
-      const predicted = output[slot] >= threshold;
+      const predicted = output[slot] >= thresholds[slot];
       if (actual && predicted) { tp[slot] += 1; if (localeStats) localeStats[data.locales[index]].tp[slot] += 1; }
       else if (predicted) { fp[slot] += 1; if (localeStats) localeStats[data.locales[index]].fp[slot] += 1; exact = false; }
       else if (actual) { fn[slot] += 1; if (localeStats) localeStats[data.locales[index]].fn[slot] += 1; exact = false; }
@@ -323,7 +391,7 @@ function evaluate(data, model, splitCode, threshold = 0.5, includeBreakdown = tr
   const summary = summarizeCounts(model.slotLabels, tp, fp, fn);
   const result = {
     examples,
-    decisionThreshold: threshold,
+    decisionThreshold: Array.isArray(threshold) ? Object.fromEntries(model.slotLabels.map((slot, index) => [slot, thresholds[index]])) : threshold,
     binaryCrossEntropy: examples && slotCount ? binaryCrossEntropySum / (examples * slotCount) : 0,
     exactSetAccuracy: examples ? exactMatches / examples : 0,
     ...summary
@@ -465,23 +533,16 @@ export async function trainMassiveSlotPresenceHead({
     }
   }
   invariant(bestModel && bestValidation, "no se produjo checkpoint de validación.");
-  const thresholdCandidates = [0.002, 0.005, 0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.5];
-  const thresholdCalibration = thresholdCandidates.map(threshold => {
-    const metrics = evaluate(data, bestModel, 1, threshold, false);
-    return {
-      threshold,
-      macroF1: metrics.macroF1,
-      microF1: metrics.microF1,
-      exactSetAccuracy: metrics.exactSetAccuracy
-    };
-  }).sort((a, b) =>
-    b.macroF1 - a.macroF1 ||
-    b.microF1 - a.microF1 ||
-    Math.abs(a.threshold - 0.5) - Math.abs(b.threshold - 0.5)
+  const thresholdCandidates = [
+    0.005, 0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2,
+    0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98
+  ];
+  const thresholdCalibration = calibrateSlotThresholds(data, bestModel, thresholdCandidates);
+  const decisionThresholdsBySlot = bestModel.slotLabels.map(slot =>
+    thresholdCalibration.thresholdsBySlot[slot]
   );
-  const decisionThreshold = thresholdCalibration[0].threshold;
-  const validation = evaluate(data, bestModel, 1, decisionThreshold, true);
-  const test = evaluate(data, bestModel, 2, decisionThreshold, true);
+  const validation = evaluate(data, bestModel, 1, decisionThresholdsBySlot, true);
+  const test = evaluate(data, bestModel, 2, decisionThresholdsBySlot, true);
   const acquisition = JSON.parse(await readFile(resolve(dirname(inputPath), "massive-1.1-acquisition-report.json"), "utf8"));
   invariant(typeof acquisition.sourceArchiveSha256 === "string" &&
     /^[a-f0-9]{64}$/u.test(acquisition.sourceArchiveSha256),
@@ -500,7 +561,7 @@ export async function trainMassiveSlotPresenceHead({
     hiddenDim: HIDDEN_DIM,
     slotLabels: bestModel.slotLabels,
     locales: bestModel.locales,
-    decisionThreshold,
+    decisionThresholdsBySlot: thresholdCalibration.thresholdsBySlot,
     positiveWeights: trainingWeightsBySlot,
     parameters: {
       slotCount: bestModel.slotCount,
@@ -540,8 +601,12 @@ export async function trainMassiveSlotPresenceHead({
     seed,
     trainingLossByEpoch,
     validationHistory,
-    thresholdCalibration,
-    decisionThreshold,
+    thresholdCalibration: {
+      candidateThresholds: thresholdCandidates,
+      validationMacroF1: thresholdCalibration.validationMacroF1,
+      bySlot: thresholdCalibration.bySlot
+    },
+    decisionThresholdsBySlot: thresholdCalibration.thresholdsBySlot,
     validation,
     test,
     testSetUsedForOptimization: false,

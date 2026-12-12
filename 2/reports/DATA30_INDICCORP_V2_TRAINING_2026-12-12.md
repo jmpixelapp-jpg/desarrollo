@@ -1,0 +1,108 @@
+# DATA-30 — IndicCorpV2: entrenamiento real, ablaciones y corrección del muestreo
+
+**Fecha:** 2026-12-12  
+**Ámbito:** exclusivamente `2/`  
+**Fuente:** IndicCorpV2 5K, subset `bn`, `hi`, `ta`, `ur`  
+**Release upstream inmutable:** `cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb`  
+**Licencia admitida:** CC0 1.0  
+**Estado:** entrenamiento real ya ejecutado en CI; el efecto de IndicCorp es mixto y el nuevo muestreador v5 aún está pendiente de validación y ablación.
+
+## 1. Integridad, volumen y alcance real
+
+La fuente se admite exclusivamente como material externo train-only. No se clasifica como corpus original del proyecto, no crea cobertura de variantes regionales y no puede entrar en calibración ni test. El importador valida el commit y el árbol Git fijados, el SHA-1 de cada blob, tamaño, SHA-256 del archivo y los textos, UTF-8 estricto, calidad de escritura, duplicados y solapamiento.
+
+El helper de adquisición tiene un límite predeterminado de 1.024 documentos por idioma, pero el entrenador principal solicita explícitamente hasta 4.096 por idioma. En las ejecuciones reales se admitieron **13.607 documentos** después de los controles:
+
+| Idioma | Documentos train-only admitidos |
+|---|---:|
+| Bengalí (`bn`) | 3.332 |
+| Hindi (`hi`) | 3.730 |
+| Tamil (`ta`) | 3.606 |
+| Urdu (`ur`) | 2.939 |
+| **Total** | **13.607** |
+
+La cantidad de documentos admitidos no equivale a cobertura demostrada en 30 idiomas ni en 97 variantes. Esta fuente aporta datos solo a los cuatro idiomas indicados y a sus etiquetas base.
+
+## 2. Primer entrenamiento real: mejora agregada, retrocesos lingüísticos
+
+El workflow [DATA-30 smoke #48972611532](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48972611532), sobre el commit `71f472aa425725c2cd07661bbdc8b851a291ca97`, terminó correctamente. Entrenó el LM de caracteres y los dos modelos BPE con documentos de IndicCorp:
+
+| Modelo | Muestras IndicCorp consumidas | Muestras por idioma (bn / hi / ta / ur) |
+|---|---:|---|
+| LM autoregresivo de caracteres | 1.980 | 495 / 495 / 495 / 495 |
+| BPE-MLP | 124 | 28 / 47 / 21 / 28 |
+| BPE-Transformer | 124 | 28 / 47 / 21 / 28 |
+
+En 5.000 objetivos de prueba DATA-77, con el mismo test para el control emparejado:
+
+| Métrica | Con IndicCorp | Control sin IndicCorp |
+|---|---:|---:|
+| Entropía cruzada | 3,557406 | 3,577159 |
+| Perplejidad | 35,0721 | 35,7718 |
+| Exactitud del siguiente carácter | 19,70 % | 17,08 % |
+| Bits por byte | 3,085399 | 3,102531 |
+
+El delta agregado favoreció a IndicCorp: entropía cruzada −0,019753, bits por byte −0,017132 y exactitud +2,62 puntos porcentuales. Sin embargo, la macro de los cuatro idiomas objetivo **empeoró** en entropía cruzada (−0,01157 de mejora, es decir, retroceso). Bengalí y tamil mejoraron, pero hindi y urdu empeoraron. En las 97 variantes, 58 mejoraron y 39 empeoraron.
+
+Por tanto, el primer resultado es una mejora agregada del modelo de caracteres, no una mejora uniforme ni una prueba de comprensión general.
+
+## 3. El muestreo por idioma reveló una regresión
+
+La ejecución [#48973297701](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48973297701) incorporó un presupuesto compartido por idioma base, pero dividió primero las muestras entre todas las variantes regionales. Como IndicCorp está etiquetado en `bn/bn`, `hi/hi`, `ta/ta` y `ur/ur`, los escritos de proyecto situados en otras variantes diluyeron sus muestras.
+
+Resultado observado:
+
+- El LM de caracteres cayó de 495 a **58 muestras IndicCorp por idioma** (232 en total).
+- La pérdida de prueba con IndicCorp subió a 3,581730, frente a 3,577159 del control sin IndicCorp.
+- La ablación emparejada empeoró en pérdida global (+0,004571) y bits por byte (+0,003964).
+- En 97 variantes, 49 mejoraron y 48 empeoraron.
+
+La ejecución [#48973828056](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48973828056) mantuvo ese resultado del LM de caracteres y elevó el consumo BPE a 1.060 muestras por modelo (bn 240, hi 400, ta 180, ur 240). Aun así, el candidato de caracteres `family-balanced-external-feed-v0.9` solo consumió 1.422 muestras licenciadas frente a 58.098 originales; su pérdida held-out fue 3,652336, peor que 3,581730 del candidato de referencia.
+
+Estos recibos mostraron que el reparto por variante y el intercalado por familia dentro de cada variante no bastaban: una familia que existe solo en la etiqueta base seguía diluyéndose al combinar idiomas con múltiples etiquetas regionales.
+
+## 4. Nuevo muestreador v5: equilibrio después de agrupar variantes
+
+Se implementó una nueva estrategia, identificada de forma explícita como:
+
+`round-robin-by-base-language-and-source-family-across-variants-v5`
+
+El muestreo ahora:
+
+1. reúne las variantes exactas de cada idioma base;
+2. separa las muestras en familias de procedencia (`licensed-external`, `project-original`, u otra familia clasificada);
+3. intercala variantes dentro de cada familia;
+4. intercala las familias después de combinar las variantes;
+5. mantiene un presupuesto total compartido por idioma base y limita cada pareja variante/familia antes del tope final del idioma.
+
+El límite por variante se aplica por familia en este modo balanceado. El presupuesto total por idioma sigue siendo el límite duro: el ajuste no aumenta automáticamente el número de actualizaciones asignadas a cada idioma.
+
+Se aplicó el mismo principio al BPE-MLP y al BPE-Transformer, con estrategias de recibo versionadas como `...source-family-across-variants-tokenized-bpe-v4` y `...source-family-across-variants-tokenized-bpe-transformer-v4`. Cuando el modo de balance por familias está desactivado, la asignación histórica por variante se conserva para que los controles sigan siendo comparables.
+
+El candidato de caracteres que usa esta estrategia se versionó como `family-balanced-external-feed-v1.0`. El wrapper de IndicCorp ahora exige el identificador de estrategia v5, evidencia de muestras IndicCorp en los cuatro idiomas base para el candidato de caracteres, y la estrategia BPE versionada en ambos modelos. El entrenador verifica también presupuesto igual para los 30 idiomas base.
+
+Las nuevas pruebas usan deliberadamente fuentes externas solo en la etiqueta base y fuentes originales en las etiquetas regionales. Así reproducen el patrón que provocó la dilución; no dependen de que todas las variantes tengan una fuente externa artificial.
+
+## 5. Validación y ejecución pendiente
+
+La integración de la versión anterior, commit `9b3db3877274dbe76017ddba06a9c0620ec8f616`, terminó correctamente:
+
+- Folder 2: **1.496 pruebas aprobadas, 0 fallidas**.
+- Folder 3: **3.064 pruebas aprobadas, 0 fallidas**.
+- Integración real Folder 2 → Folder 3: **19 pruebas aprobadas, 0 fallidas**.
+
+Posteriormente, una prueba detectó que el cambio de cuota BPE había alterado también el modo histórico no balanceado. Se corrigió para que los nuevos límites solo se apliquen con `balanceSourceFamilies=true`; la comprobación anterior de referencia permanece intacta. La compilación y el tipado pasaron en las ejecuciones que detectaron ese fallo, pero la suite completa de la corrección final todavía debe terminar.
+
+**Estado al redactar esta actualización:** el nuevo smoke [#48975027956](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48975027956), con la estrategia v5, se encuentra pendiente en CI. Las integraciones de la última revisión también están en cola. Hasta que ese entrenamiento termine, no se declara una mejora de v5 ni se afirma que el nuevo candidato sea elegible.
+
+## 6. Criterios para aceptar el resultado
+
+El próximo recibo debe demostrar, como mínimo:
+
+- consumo real de IndicCorp en LM de caracteres, BPE-MLP y BPE-Transformer, desglosado para `bn`, `hi`, `ta` y `ur`;
+- cobertura de fuentes originales y externas por familia sin que la etiqueta base externa quede diluida por variantes regionales;
+- comparación emparejada con control sin IndicCorp, mismos hiperparámetros y mismos 5.000 objetivos de prueba;
+- entropía cruzada, bits por byte, exactitud y deltas por cada uno de los cuatro idiomas y por las 97 variantes;
+- selección solo con calibración: el test no puede intervenir en la elección de hiperparámetros.
+
+La admisión de 13.607 documentos es un resultado de adquisición y preparación. Solo una mejora sostenida en evaluación independiente puede considerarse evidencia de aumento de capacidad.

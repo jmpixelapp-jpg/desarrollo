@@ -21,10 +21,11 @@ export function filterTatoebaTrainOnlyDocuments(documents, {
   }
   const addHashes = (target, values, label) => {
     values.forEach((item, index) => {
-      if (!item || typeof item.text !== "string" || !item.text.trim()) {
-        throw new TypeError(label + " document text invalid at position " + index + ".");
+      if (!item || typeof item.text !== "string" || !item.text.trim() ||
+          typeof item.language !== "string" || !/^[a-z]{2,3}$/u.test(item.language)) {
+        throw new TypeError(label + " document text/language invalid at position " + index + ".");
       }
-      target.add(normalizedTextSha256(item.text));
+      target.add(item.language + ":" + normalizedTextSha256(item.text));
     });
   };
   const projectTrainHashes = new Set();
@@ -43,17 +44,17 @@ export function filterTatoebaTrainOnlyDocuments(documents, {
         typeof item.variant !== "string" || !item.variant.trim()) {
       throw new TypeError("Tatoeba train-only document provenance invalid at position " + index + ".");
     }
-    const hash = normalizedTextSha256(item.text);
-    if (heldOutHashes.has(hash)) {
+    const languageTextKey = item.language + ":" + normalizedTextSha256(item.text);
+    if (heldOutHashes.has(languageTextKey)) {
       calibrationOrTestOverlapRejected += 1;
       continue;
     }
-    if (projectTrainHashes.has(hash) || seenTatoebaHashes.has(hash)) {
+    if (projectTrainHashes.has(languageTextKey) || seenTatoebaHashes.has(languageTextKey)) {
       duplicateTrainingTextsRejected += 1;
       continue;
     }
-    seenTatoebaHashes.add(hash);
-    projectTrainHashes.add(hash);
+    seenTatoebaHashes.add(languageTextKey);
+    projectTrainHashes.add(languageTextKey);
     accepted.push(item);
   }
   return {

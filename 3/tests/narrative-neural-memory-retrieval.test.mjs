@@ -9,7 +9,7 @@ function group(queryId, workId, key, split="train", origin="synthetic-test") {
     factState:Array.from({length:4},(_,j)=>j===i?1:0)
   }));
   return {queryId,workId,sourceId:"retrieval-fixture-v1",language:"es",variant:"es-ES",
-    querySequenceIndex:5,queryState,split,origin,annotation:{status:"synthetic-fixture",queryEvidenceId:queryId+"-query-evidence",reviewerReferences:[]},candidates};
+    querySequenceIndex:5,queryState,split,origin,encoderModelVersion:"rnn-fixture-v1",annotation:{status:"synthetic-fixture",queryEvidenceId:queryId+"-query-evidence",reviewerReferences:[]},candidates};
 }
 const train=Array.from({length:32},(_,i)=>group("train-q-"+i,"train-work-"+i,i%4));
 const testGroups=Array.from({length:16},(_,i)=>group("test-q-"+i,"test-work-"+i,(i*3)%4,"test"));
@@ -29,6 +29,8 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.equal(metrics.recallAtK["1"],1);
   assert.equal(metrics.coverage,1);
   const restored=NarrativeMemoryRetrievalEngine.fromArtifact(artifact);
+  assert.throws(()=>restored.retrieve({...testGroups[0],encoderModelVersion:"different-rnn-checkpoint"}),
+    /checkpoints recurrentes distintos|checkpoint recurrente entrenado/u);
   assert.deepEqual(restored.retrieve(testGroups[0]).ranked,model.retrieve(testGroups[0]).ranked);
 });
 

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { trainNeuralCharacterLanguageModel } from "../scripts/neural-character-language-model.mjs";
 
 test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global", () => {
+  // In-memory deterministic test text, explicitly identified as a code fixture.
+  const sourceId = "AREA2-test-fixture";
   const documents = [];
   const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
   for (let languageIndex = 0; languageIndex < 10; languageIndex += 1) {
@@ -12,7 +14,8 @@ test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global
         text: (alphabet + " " + languageIndex + " ").repeat(4),
         language: "language-" + languageIndex,
         variant: "language-" + languageIndex,
-        split: "train"
+        split: "train",
+        sourceId
       });
     }
   }

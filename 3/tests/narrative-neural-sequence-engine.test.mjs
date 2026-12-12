@@ -485,6 +485,21 @@ test("groups multiple evidence spans from one chapter into the same recurrent co
 });
 
 
+test("isolates recurrent continuity across regional language variants",()=>{
+  const localized=train.map((row,index)=>{
+    const variant=index%2===0?"es-ES":"es-MX";
+    return {...row,variant,provenance:{...row.provenance,workId:"same-work-across-locales"},
+      continuity:{continuityId:"same-work-across-locales",sequenceIndex:Math.floor(index/2)}};
+  });
+  const model=NarrativeNeuralSequenceEngine.train(localized,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301213
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,2);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,8);
+});
+
 test("unfolds same-chapter spans strictly by source offset without future-span leakage",()=>{
   const orderedTrain=train.map((row,index)=>({
     ...row,

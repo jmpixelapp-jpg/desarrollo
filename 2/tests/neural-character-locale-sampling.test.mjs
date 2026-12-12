@@ -4,7 +4,7 @@ import { trainNeuralCharacterLanguageModel } from "../scripts/neural-character-l
 
 function trainSyntheticSoftwareFixtureModel(documents, options = {}) {
   return trainNeuralCharacterLanguageModel(documents.map(document => ({
-    ...document, sourceId: "synthetic-test:project-original"
+    ...document, sourceId: "synthetic-test:project-original:locale-sampling-fixture"
   })), { ...options, allowSyntheticTestData: true });
 }
 

@@ -335,7 +335,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
     if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== receipt.datasetVersion ||
         item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
         item.languageTagWasExplicit !== false ||
-        typeof item.sourceRecordId !== "string" || !/^\\d+$/u.test(item.sourceRecordId) ||
+        typeof item.sourceRecordId !== "string" || !/^\d+$/u.test(item.sourceRecordId) ||
         item.documentId !== "tatoeba-cc0-" + receipt.datasetVersion + "-" + item.sourceRecordId ||
         item.sourceUrl !== "https://tatoeba.org/en/sentences/show/" + item.sourceRecordId ||
         typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||

@@ -10,7 +10,11 @@ function requireAttribution(value, layerIndex, attributionText) {
 function item(id,status="weak"){
  return {id,task:"event",text:"The traveller opened the gate and entered the city.",label:"event",language:"en",variant:"en-US",
   provenance:{origin:"external-corpus",sourceId:"approved-narrative-source-001",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
-  continuity:{continuityId:"work-001",sequenceIndex:0},
+  continuity:{continuityId:"work-001",sequenceIndex:0,sequenceScope:{
+   sequenceIndexes:[0],evidenceUrl:"https://example.org/toc/work-001",
+   reviewerReference:"fixture-sequence-reviewer",reviewedAt:"2026-12-06",
+   method:"fixture-only source table-of-contents review"
+  }},
   rightsManifest:{provider:"Approved narrative source",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
    checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"Brazil and US",

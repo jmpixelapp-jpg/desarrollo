@@ -493,7 +493,10 @@ motMetadata = {
   );
 }
 }
-const indicRequested = isIndicCorpV2TrainingRequested();
+const indicRequested = isIndicCorpV2TrainingRequested(process.env);
+if (indicRequested) {
+  process.stderr.write("DATA-30: pinned CC0 IndicCorpV2 is enabled as an independent train-only source.\\n");
+}
 const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, 0]));
 let indicDocuments = [];
 let indicMetadata = {

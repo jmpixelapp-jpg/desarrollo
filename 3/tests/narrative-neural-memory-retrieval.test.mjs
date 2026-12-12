@@ -31,7 +31,12 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.deepEqual(artifact.calibrationWorkHashes,[]);
   const calibrated=model.withCalibrationWorks(calibrationGroups);
   assert.equal(calibrated.exportArtifact().calibrationWorkHashes.length,8);
+  assert.ok(calibrated.exportArtifact().temperature >= 0.05 && calibrated.exportArtifact().temperature <= 20);
   assert.equal(calibrated.evaluate(calibrationGroups,"calibration").queries,8);
+  const calibratedMetrics=calibrated.evaluate(calibrationGroups,"calibration");
+  assert.ok(Number.isFinite(calibratedMetrics.negativeLogLikelihood));
+  assert.ok(calibratedMetrics.brierScore >= 0 && calibratedMetrics.brierScore <= 2);
+  assert.ok(calibratedMetrics.expectedCalibrationError >= 0 && calibratedMetrics.expectedCalibrationError <= 1);
   const metrics=calibrated.evaluate(testGroups,"test");
   assert.equal(metrics.queries,16);
   assert.equal(metrics.accuracy,1);

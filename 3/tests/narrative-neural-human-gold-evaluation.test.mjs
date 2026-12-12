@@ -31,8 +31,8 @@ function trainedEngine() {
 
 function annotationPair(a, b) {
   return [
-    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: a },
-    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: b }
+    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: a },
+    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: b }
   ];
 }
 
@@ -72,8 +72,7 @@ test("excludes unresolved disagreements and accepts a separately adjudicated dis
       example: example("gold-adjudicated", "event", "class-a", "test", "gold-work-adjudicated"),
       annotations: annotationPair("class-a", "class-b"),
       adjudication: {
-        adjudicatorId: "reviewer-c", adjudicatorType: "human",
-        decision: "class-a", rationale: "The source span explicitly states the event."
+        adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true, decision: "class-a", rationale: "The source span explicitly states the event."
       }
     },
     {
@@ -129,8 +128,8 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
     documentId: "same-complete-narrative",
     example: example("gold-story-event-second-span", "event", "class-a", "test", "gold-story-work"),
     annotations: [
-      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a" },
-      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a" }
+      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: "class-a" },
+      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: "class-a" }
     ]
   });
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
@@ -156,8 +155,8 @@ test("rejects mixed annotator pairs within a task before pooling Cohen kappa", (
       documentId: "gold-rater-pair-b",
       example: example("gold-rater-pair-b", "memory", "class-a", "test", "gold-rater-work-b"),
       annotations: [
-        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a" },
-        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a" }
+        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: "class-a" },
+        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: "class-a" }
       ]
     }
   ];
@@ -259,14 +258,59 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
   };
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
-      adjudicatorId: "reviewer-a", adjudicatorType: "human",
-      decision: "class-a", rationale: "Duplicate reviewer."
+      adjudicatorId: "reviewer-a", adjudicatorType: "human", blindToModel: true, decision: "class-a", rationale: "Duplicate reviewer."
     }
   }]), /tercera persona/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
-      adjudicatorId: "reviewer-c", adjudicatorType: "human",
-      decision: "class-c", rationale: "Unsupported third label."
+      adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true, decision: "class-c", rationale: "Unsupported third label."
     }
   }]), /no presente/u);
+});
+
+
+test("requires blinded independent annotations from both reviewers", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-blinding-review",
+    example: example("gold-blinding-review", "event", "class-a", "test", "gold-blinding-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    annotations: [
+      { ...base.annotations[0], blindToModel: false },
+      base.annotations[1]
+    ]
+  }]), /cegadas al modelo y entre sí/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    annotations: [
+      { ...base.annotations[0], blindToOtherAnnotator: false },
+      base.annotations[1]
+    ]
+  }]), /cegadas al modelo y entre sí/u);
+  const missingDeclaration = { ...base.annotations[0] };
+  delete missingDeclaration.blindToModel;
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    annotations: [missingDeclaration, base.annotations[1]]
+  }]), /cegadas al modelo y entre sí/u);
+});
+
+test("requires a third-party adjudicator to be blind to model output", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-blinding-adjudication",
+    example: example("gold-blinding-adjudication", "event", "class-a", "test", "gold-blinding-adjudication-work"),
+    annotations: annotationPair("class-a", "class-b"),
+    adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true,
+      decision: "class-a", rationale: "The adjudicator reviewed only the source and the two blinded labels."
+    }
+  };
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    adjudication: { ...base.adjudication, blindToModel: false }
+  }]), /ciega al modelo/u);
 });

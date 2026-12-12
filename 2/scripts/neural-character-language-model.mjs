@@ -296,9 +296,10 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           } else if (projectSamples.length > 0) {
             projectQuota = localeBudget;
           } else if (externalSamples.length > 0) {
-            externalQuota = localeBudget;
+            externalQuota = Math.min(externalSamples.length, localeBudget, externalRemaining);
           }
-          assert(projectSamples.length >= projectQuota && externalSamples.length >= externalQuota,
+          assert(projectQuota + externalQuota === localeBudget &&
+            projectSamples.length >= projectQuota && externalSamples.length >= externalQuota,
             "Una variante no dispone de suficientes muestras train-only para conservar su cuota emparejada: " + locale);
           const localeSelected = [];
           let projectIndex = 0;
@@ -324,11 +325,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           "project-original": projectTotal,
           "licensed-external": externalTotal
         };
-        perLocaleSampleQuotasByLanguage[language] = Object.values(pairedLocaleSampleQuotas)
-          .reduce((sum, quota, index) => {
-            const locale = Object.keys(pairedLocaleSampleQuotas).sort()[index];
-            return locale.startsWith(language + "/") ? sum + quota : sum;
-          }, 0);
+        perLocaleSampleQuotasByLanguage[language] = locales.reduce((sum, locale) =>
+          sum + pairedLocaleSampleQuotas[locale], 0);
         const maximumVariantQuota = Math.max(...locales.map(locale =>
           selectedByLocale.get(locale).length));
         for (let cursor = 0; cursor < maximumVariantQuota; cursor += 1) {

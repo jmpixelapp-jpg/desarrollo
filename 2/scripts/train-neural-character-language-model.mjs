@@ -25,6 +25,7 @@ import {
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
+import { parseTatoebaCc0Tsv } from "./prepare-external-training-corpus.mjs";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
@@ -330,8 +331,19 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   });
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
   if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
+  const rawExportText = new TextDecoder("utf-8", { fatal: true }).decode(rawExportBytes);
+  const rawTatoebaRows = parseTatoebaCc0Tsv(rawExportText, { datasetVersion: receipt.datasetVersion });
+  const rawTatoebaById = new Map(rawTatoebaRows.map(item => [item.sourceRecordId, item]));
   const seenTatoeba = new Set();
   for (const item of rows) {
+    const rawSourceRecord = rawTatoebaById.get(item.sourceRecordId);
+    if (!rawSourceRecord || rawSourceRecord.text !== item.text ||
+        rawSourceRecord.language !== item.sourceLanguageCode ||
+        rawSourceRecord.sourceUrl !== item.sourceUrl ||
+        rawSourceRecord.license !== "CC0-1.0" ||
+        rawSourceRecord.sourceDateModified !== item.sourceDateModified) {
+      throw new Error("Registro preparado Tatoeba no coincide con su fila del export CC0 original.");
+    }
     if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== receipt.datasetVersion ||
         item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
         item.languageTagWasExplicit !== false ||

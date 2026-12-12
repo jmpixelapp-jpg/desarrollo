@@ -1,3 +1,16 @@
+## 2026-12-12 — RNN v0.10.0: BPTT real entre spans, con horizonte limitado
+
+- PR #753: `research/comprension30-cross-span-truncated-bptt-20261212`, apilado sobre #752. No modifica `main`; continúa abierto como borrador.
+- `src/narrative-neural-sequence-engine.ts`: añade `bpttTokens` (8–2.048; valor por defecto `min(512, 2 × maxTokens)`). Las pérdidas de finales de capítulo dentro de la misma ventana comparten una actualización y pueden retropropagar a tokens de spans previos. El estado forward cruza límites de ventana, pero el gradiente no.
+- Versión del checkpoint 0.10.0 / arquitectura v7; los checkpoints anteriores se rechazan porque no representan el mismo contrato de entrenamiento.
+- Informe: horizonte, ventanas supervisadas, token steps backward, pasos que atraviesan spans y operaciones estimadas. El trainer suma los costes de candidatos y bloquea la selección si excede el presupuesto de 1.500.000.000 operaciones.
+- Regresión a nivel de pesos: al permutar solo las etiquetas de capítulos posteriores, un bucket de entrada exclusivo del primer capítulo permanece igual con ventana corta y cambia con la ventana que incluye los tres capítulos. La prueba conserva ambas clases por tarea. Es un fixture sintético de software, no corpus ni gold.
+- CI Área 3, run #48983216683, SHA `97adac97c2fa48f40e284acd292298963c389906`: TypeScript/build SUCCESS; **3.082/3.082 pruebas PASS, 0 FAIL**, incluida la regresión de pesos entre capítulos.
+- Al añadir esta documentación, las integraciones Área 2–3 (#48983216648) y transversal 1–2–3 (#48983216633) aún no se habían cerrado. Su estado final debe registrarse en una actualización posterior y no se presupone aquí.
+- **No se adquirió corpus, no se entrenaron pesos de producto ni se publicó checkpoint.** Esta mejora verifica el algoritmo de gradiente; no demuestra recuerdo de hechos/personajes ni comprensión narrativa real. La evaluación comparativa con obras multi-capítulo admisibles sigue pendiente.
+- Contrato y limitaciones: [NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md](docs/NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md).
+
+---
 ## 2026-12-11 — baseline reproducible tras la corrección de contexto; candidato aún no validado
 
 - CI Área 3: workflow 48784275212 (#8464) SUCCESS; TypeScript, build y 3.064/3.064 pruebas aprobadas, incluidas las cuatro regresiones nuevas y la expectativa heredada corregida.

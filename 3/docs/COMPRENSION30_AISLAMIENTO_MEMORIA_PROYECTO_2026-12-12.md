@@ -38,3 +38,15 @@ Una ejecución automática previa a la desactivación del job DATA-77 completó 
 
 ## Endurecimiento de la API directa del motor
 La segunda revisión extendió el requisito de identidad a todas las rutas públicas que reanudan estado: `advanceMemory`, `predictWithMemory`, `predictAllForDocument` y `predictForDocument`. Si se proporciona `previousState`, debe proporcionarse también `continuityId`; el motor valida que coincida con el guardado en el estado. La prueba del motor ahora cubre continuidad válida, rechazo de identidad distinta y rechazo de reanudación sin identidad. CI Área 3 en HEAD `2c7b9f491e2adac40ed50db0955f8459f6b91ea4`: typecheck/build y 3.065/3.065 pruebas PASS.
+
+
+## Aislamiento de continuidad de entrenamiento por edición e idioma/variante
+**Problema observado:** `buildContinuityContexts` agrupaba ejemplos exclusivamente por `continuityId`. Como ese identificador coincide con `workId`, dos cadenas de evidencia con el mismo ID pero de distinta edición/fuente o de distintas variantes podían compartir contexto recurrente durante BPTT. En narraciones multilingües esto podía introducir capítulos de otra variante dentro del contexto del ejemplo, una contaminación silenciosa del aprendizaje.
+
+**Hipótesis:** limitar cada cadena recurrente a la combinación exacta `sourceId + release + workId + language + variant + continuityId` impide mezclar evidencia entre ediciones y variantes, sin romper continuidad entre capítulos de una misma edición y variante.
+
+**Cambio:** `3/src/narrative-neural-sequence-engine.ts` crea una clave compuesta estable para agrupar capítulos y recuperar contexto previo. Se añadió regresión en `3/tests/narrative-neural-sequence-engine.test.mjs` con el mismo workId y continuityId en `es-ES` y `es-MX`; deben producir dos grupos separados y profundidad máxima 8, no una cadena mezclada.
+
+**Datos:** únicamente fixtures internos sintéticos de prueba, no entrenamiento de un checkpoint de producto ni evaluación de comprensión. No se accedió a la carpeta de cuarentena ni se adquirió corpus externo.
+
+**Estado experimental:** pendiente de CI en el HEAD `b1ea3e7d330bd99d33ea3aef6b5bed2811b2b14a`. No atribuir mejora de comprensión ni efecto de entrenamiento hasta que CI confirme el test; aun con CI verde, el resultado demostraría aislamiento correcto del contexto, no comprensión narrativa.

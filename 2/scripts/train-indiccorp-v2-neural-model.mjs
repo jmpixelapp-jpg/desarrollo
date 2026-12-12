@@ -98,10 +98,13 @@ try {
       if (!quota || !(quota["project-original"] > 0) || !(quota["licensed-external"] > 0)) return false;
       let observedProject = 0;
       let observedExternal = 0;
-      const localePrefix = language + "/" + language + "|";
       for (const [key, count] of Object.entries(weightedCandidate.trainingSamplesByLocaleAndSource ?? {})) {
-        if (!key.startsWith(localePrefix)) continue;
-        const sampledSource = key.slice(localePrefix.length);
+        const separator = key.indexOf("|");
+        if (separator < 0) continue;
+        const locale = key.slice(0, separator);
+        const sampleLanguage = locale.slice(0, locale.indexOf("/"));
+        if (sampleLanguage !== language) continue;
+        const sampledSource = key.slice(separator + 1);
         if (sampledSource === sourceId) observedExternal += count;
         else if (sampledSource.startsWith("AREA2-")) observedProject += count;
       }

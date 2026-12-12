@@ -71,8 +71,10 @@ El cambio incrementa el checkpoint a versión 0.10.0 y arquitectura v7. Un check
 
 ## 7. Evidencia y límites
 
-En el commit `97adac97c2fa48f40e284acd292298963c389906`, GitHub Actions Área 3 #48983216683 aprobó TypeScript, build y **3.082/3.082 pruebas**. La nueva prueba de cambio real de pesos por gradiente entre spans está incluida en esa suite.
+En el HEAD documental `3989f827a9f4a2cda20b23e7c28ef452f8abafa2`, los tres workflows terminaron SUCCESS:
 
-Las integraciones Área 2–3 (#48983216648) y transversal 1–2–3 (#48983216633) estaban en ejecución al momento de redactar este documento; no se declaran aprobadas por anticipado.
+- Área 3 #48983534898: TypeScript/build y **3.082/3.082 pruebas PASS, 0 FAIL**. Incluye el test que permuta las etiquetas de los capítulos posteriores y observa el cambio de un peso asociado a un token exclusivo del primer capítulo solo cuando el horizonte BPTT lo alcanza.
+- Integración Área 2–3 #48983534906: SUCCESS; compilación, auditorías, suites de ambas áreas y prueba real productor→consumidor.
+- Integración transversal Áreas 1–2–3 #48983534867: SUCCESS; compilación independiente, auditorías, suites de las tres áreas e integración real cruzada.
 
 No se adquirió corpus, no se ejecutó entrenamiento de producto ni se publicó checkpoint/peso con esta modificación. La prueba demuestra una propiedad del algoritmo de gradiente, no que el motor recuerde correctamente personajes, hechos o causas en narraciones reales. La evaluación de calidad requiere datos narrativos de derechos verificados, particiones independientes por obra, etiquetas relacionales con soporte suficiente y resultados por tarea/idioma/variante.

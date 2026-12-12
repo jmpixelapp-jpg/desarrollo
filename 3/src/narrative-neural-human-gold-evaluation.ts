@@ -212,13 +212,13 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const provenance = record.example.provenance;
     invariant(canonical(record.example.language) && canonical(record.example.variant) &&
       canonical(provenance.sourceId) && canonical(provenance.workId) &&
-      canonical(provenance.release),
+      canonical(provenance.release) && canonical(provenance.licenseId),
       "Cada documento gold requiere idioma, variante, fuente, obra y release verificables.");
     // A caller-supplied documentId must not stitch task labels from different
     // works, sources, releases or exact language variants into a fake story.
     const documentIdentity = JSON.stringify([
       record.example.language, record.example.variant,
-      provenance.sourceId, provenance.workId, provenance.release
+      provenance.sourceId, provenance.workId, provenance.release, provenance.licenseId
     ]);
     const establishedDocumentIdentity = documentIdentityById.get(record.documentId);
     invariant(establishedDocumentIdentity === undefined ||

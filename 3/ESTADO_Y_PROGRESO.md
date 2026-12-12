@@ -888,3 +888,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Pruebas cubren continuidad de la misma obra, aislamiento de otra obra y rechazo de estados previos sin el campo de versión.
 - Esta salvaguarda evita mezcla accidental de contexto; no prueba recuperación de hechos ni mejora de comprensión. CI del nuevo HEAD pendiente.
 
+
+## 2026-12-12 — RNN v0.6.0: aislamiento de memoria por identidad de obra
+
+- `NarrativeNeuralSequenceMemoryState` pasa a esquema 2 e incluye `continuityId`; un estado solo puede reanudarse con el mismo identificador. El adaptador de documentos usa `projectId/documentId` como ID de una inferencia aislada y exige ID explícito cuando hay `previousState`.
+- Pruebas para continuación correcta, mezcla cruzada entre obras, ID ausente y rechazo de estados persistentes antiguos. Un test que inicialmente comparaba sesiones anónimas fue corregido para utilizar el mismo ID.
+- Área 3 CI #48957355843 PASS: TypeScript, build y 3.067/3.067 pruebas en HEAD `45424b7f1317cd0590ccd3230789d6b31bfa3e21`.
+- La integración Área 2–3 tiene builds independientes PASS; pruebas Área 2 y contrato transversal siguen pendientes/en ejecución. El workflow externo volvió a fallar el pin de Tatoeba tras superar el gate de derechos; no hay evaluación independiente ni entrenamiento RNN candidato.
+- No declarar mejora neuronal demostrada. Mantener PR #745 como borrador hasta que acaben las integraciones y se disponga de train/calibration/test admisibles separados por obra.
+

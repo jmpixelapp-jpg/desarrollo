@@ -2,16 +2,22 @@
 
 ## Secuenciación neuronal: cerrar el contrato y pasar de continuidad a recuperación de hechos
 
-La rama de investigación actual implementa RNN 0.10.0/v7 con BPTT entre spans bajo horizonte acotado. La suite ya prueba que la permutación de etiquetas de capítulos posteriores cambia pesos de tokens anteriores solo cuando esos tokens siguen dentro de la ventana. Esto valida una ruta de gradiente, no una mejora de comprensión.
+La rama de investigación actual implementa RNN 0.10.0/v7 con BPTT entre spans bajo horizonte acotado. Una prueba a nivel de pesos demuestra que la permutación de etiquetas de capítulos posteriores cambia pesos de tokens anteriores solo cuando esos tokens siguen dentro de la ventana. Esto valida la ruta de gradiente, no una mejora de comprensión.
 
-### Tareas inmediatas
-1. Completar CI de Área 3, Área 2→3 y transversal 1→2→3 sobre el HEAD final de PR #753, incluidas sus actualizaciones documentales.
-2. Mantener comparables los modelos 0.9.0 y 0.10.0: misma inicialización/semilla cuando sea posible, mismo corpus admisible, mismos splits por obra, misma calibración y test inmutable. No seleccionar arquitectura mirando el test.
-3. No lanzar entrenamiento de producto con el paquete externo 2.472-ejemplos/33-obras actual como prueba de comprensión: su test son cinco obras y memoria/eventos/temporalidad tienen solo una obra positiva cada uno. La ablación histórica Wikisource muestra que las weak labels binarias degradan varias tareas.
-4. Priorizar un objetivo relacional explícito para memoria: secuencia de hechos/personajes con una pregunta posterior cuya respuesta dependa de un span previo; supervisión de respuesta/entidad, procedencia exacta y obra; negativos difíciles de la misma narración. Separar recuperación factual de simple presencia de marcadores de memoria.
-5. Para causalidad, priorizar pares dirigidos causa→efecto con dirección y evidencia de ambos eventos, no solo conectores léxicos. El motor de pares existente puede servir de comparación/control, pero no se debe presentar su MLP feed-forward como memoria recurrente.
-6. Medir precisión/recall/F1, cobertura y abstención por tarea/idioma/variante exacta; separar resultados por obra/fuente y publicar soporte positivo. Rechazar conclusiones cuando falten obras independientes o se produzca colapso de clase.
-7. Solo usar narraciones externas nuevas que Area2 entregue con derechos por obra/transcripción/anotación, checksums, privacidad, secuencia y splits separados. No leer ni reutilizar los 29 archivos históricos en cuarentena.
+### Estado de validación de PR #753
+- [x] Área 3, run #48983534898: TypeScript/build y 3.082/3.082 pruebas PASS.
+- [x] Área 2→3, run #48983534906: builds, auditorías, suites y pruebas reales de productor→consumidor PASS.
+- [x] Integración transversal 1→2→3, run #48983534867: builds independientes, auditorías, suites de las tres áreas e integración real PASS.
+- [x] Contrato y evidencia registrados en [NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md](docs/NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md).
+- La rama sigue siendo PR de investigación/borrador, apilada sobre #752. No modifica `main`; no se entrenó checkpoint de producto.
+
+### Siguientes tareas científicas
+1. Mantener comparables los modelos 0.9.0 y 0.10.0: misma inicialización/semilla cuando sea posible, mismo corpus admisible, mismos splits por obra, misma calibración y test inmutable. No seleccionar arquitectura mirando el test.
+2. No lanzar entrenamiento de producto con el paquete externo 2.472-ejemplos/33-obras actual como prueba de comprensión: su test son cinco obras y memoria/eventos/temporalidad tienen solo una obra positiva cada uno. La ablación histórica Wikisource muestra que las weak labels binarias degradan varias tareas.
+3. Priorizar un objetivo relacional explícito para memoria: secuencia de hechos/personajes con una pregunta posterior cuya respuesta dependa de un span previo; supervisión de respuesta/entidad, procedencia exacta y obra; negativos difíciles de la misma narración. Separar recuperación factual de simple presencia de marcadores de memoria.
+4. Para causalidad, priorizar pares dirigidos causa→efecto con dirección y evidencia de ambos eventos, no solo conectores léxicos. El motor de pares existente puede servir de comparación/control, pero no se debe presentar su MLP feed-forward como memoria recurrente.
+5. Medir precisión/recall/F1, cobertura y abstención por tarea/idioma/variante exacta; separar resultados por obra/fuente y publicar soporte positivo. Rechazar conclusiones cuando falten obras independientes o se produzca colapso de clase.
+6. Solo usar narraciones externas nuevas que Área 2 entregue con derechos por obra/transcripción/anotación, checksums, privacidad, secuencia y splits separados. No leer ni reutilizar los 29 archivos históricos en cuarentena.
 
 ### Criterio de avance real
 Un cambio de arquitectura se conserva como candidato hasta demostrar, con datos multi-capítulo admisibles y test independiente por obra, que mejora recuperación de información previa o relaciones narrativas sin degradar precisión, causalidad, coherencia y abstención. CI verde, pasos de gradiente, contadores de continuidad y fixtures sintéticos son evidencia de software, no aceptación narrativa.

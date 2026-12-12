@@ -112,15 +112,16 @@ test("rechaza cronología empatada en vez de imponer orden", () => {
   })), /empates/u);
 });
 
-test("rechaza una cronología humana que contradice el orden del texto fuente", () => {
-  const reversed = events.map(item => ({ ...item }));
-  reversed[0] = { ...reversed[0], chronologyOrder: 9 };
-  reversed[1] = { ...reversed[1], chronologyOrder: 2 };
-  reversed[2] = { ...reversed[2], chronologyOrder: 10 };
-  assert.throws(() => encodeReviewedObjectEventMemoryQuery(request({
-    firstReview: review("reviewer-a", "review-a", reversed),
-    secondReview: review("reviewer-b", "review-b", reversed)
-  })), /contradice el orden textual/u);
+test("preserva el orden textual sin confundirlo con la cronología de la historia", () => {
+  const flashback = events.map(item => ({ ...item }));
+  flashback[0] = { ...flashback[0], chronologyOrder: 2 };
+  flashback[1] = { ...flashback[1], chronologyOrder: 1 };
+  const group = encodeReviewedObjectEventMemoryQuery(request({
+    firstReview: review("reviewer-a", "review-a", flashback),
+    secondReview: review("reviewer-b", "review-b", flashback)
+  }));
+  assert.deepEqual(group.candidates.map(item => item.factId),
+    ["event-lost", "event-found", "event-kept"]);
 });
 
 test("rechaza preguntas ubicadas antes de los eventos en el documento", () => {

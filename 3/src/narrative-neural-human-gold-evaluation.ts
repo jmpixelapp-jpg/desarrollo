@@ -6,12 +6,18 @@ export interface IndependentHumanNarrativeAnnotation {
   readonly annotatorId: string;
   readonly annotatorType: "human";
   readonly independent: true;
+  /** The reviewer did not see model output before submitting the label. */
+  readonly blindToModel: true;
+  /** The reviewer did not see the other reviewer's labels. */
+  readonly blindToOtherAnnotator: true;
   readonly label: string;
 }
 
 export interface HumanNarrativeAdjudication {
   readonly adjudicatorId: string;
   readonly adjudicatorType: "human";
+  /** The adjudicator did not see model output before resolving disagreement. */
+  readonly blindToModel: true;
   readonly decision: string;
   readonly rationale: string;
 }
@@ -223,8 +229,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       left.annotatorId !== right.annotatorId &&
       left.annotatorType === "human" && right.annotatorType === "human" &&
       left.independent === true && right.independent === true &&
+      left.blindToModel === true && right.blindToModel === true &&
+      left.blindToOtherAnnotator === true && right.blindToOtherAnnotator === true &&
       canonical(left.label) && canonical(right.label),
-      "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
+      "Las dos anotaciones deben proceder de personas distintas, declararse independientes y estar cegadas al modelo y entre sí.");
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
     const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
@@ -267,9 +275,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     }
     const decision = record.adjudication;
     invariant(canonical(decision.adjudicatorId) && decision.adjudicatorType === "human" &&
+      decision.blindToModel === true &&
       decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
       canonical(decision.decision) && canonical(decision.rationale),
-      "La adjudicación debe identificar a una tercera persona y justificar la decisión.");
+      "La adjudicación debe identificar a una tercera persona ciega al modelo y justificar la decisión.");
     invariant(modelLabels.includes(decision.decision),
       "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
     invariant(decision.decision === left.label || decision.decision === right.label,
@@ -381,6 +390,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
+      "El cegamiento se comprueba como declaración estructural; no demuestra que revisores o adjudicadores carecieran de acceso externo a predicciones.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."

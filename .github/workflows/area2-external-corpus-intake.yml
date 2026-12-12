@@ -1,29 +1,38 @@
-name: Area 2 external CC0 corpus intake
+name: DATA-30 fresh Tatoeba CC0 neural training
 
 on:
   workflow_dispatch:
     inputs:
       dataset_version:
-        description: "Version label for the official Tatoeba CC0 snapshot"
+        description: "Fresh retrieval label for the official Tatoeba CC0 export"
         required: true
         type: string
-        default: "2026-12-08"
+        default: "2026-12-12"
   push:
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
       - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/train-neural-character-language-model.mjs"
       - "2/data/external-training-sources/registry.json"
+      - "2/tests/external-training-source-policy.test.mjs"
 
 permissions:
   contents: read
 
+concurrency:
+  group: area2-tatoeba-cc0-neural-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  acquire-tatoeba-cc0:
-    name: Download and prepare official Tatoeba CC0 text for auxiliary training
+  acquire-and-train:
+    name: Acquire fresh CC0 text and consume it in neural training
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
-      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-08' }}
+      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-12' }}
+      AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
+      COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/area2-tatoeba-neural
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,18 +42,87 @@ jobs:
         with:
           node-version: "22.13"
 
-      - name: Install Area 2 dependencies
-        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+      - name: Install Area 2 and Area 3 dependencies
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm install --prefix 3 --no-package-lock --no-audit --no-fund
+          npm run build --prefix 3
 
-      - name: Download official CC0-only export and prepare auxiliary profiles
-        run: npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION"
+      - name: Verify source policy and Tatoeba import tests
+        run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs
 
-      - name: Publish aggregate report and auxiliary n-gram model only
+      - name: Download a fresh official CC0-only export and prepare train-only text
+        run: |
+          mkdir -p "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT"
+          chmod 700 "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT"
+          npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION" --skip-profile
+
+      - name: Train autoregressive models with Tatoeba and IndicCorpV2 in the actual feed
+        env:
+          COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/${{ env.DATASET_VERSION }}/prepared-training.jsonl
+          COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
+          DATA30_ENABLE_INDICCORP_V2_TRAINING: "1"
+        run: |
+          mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+          chmod 700 "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+          node 2/scripts/train-neural-character-language-model.mjs
+
+      - name: Verify actual source consumption and held-out metrics
+        run: |
+          REPORT="$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT, "utf8"));
+          const sourceSamples = report.trainingSamplesBySource ?? {};
+          if (report.tatoebaTrainingDocuments <= 0 ||
+              report.tatoebaLanguageCount < 1 ||
+              sourceSamples["tatoeba-cc0"] <= 0 ||
+              !report.trainOnlyExternalSources.includes("tatoeba-cc0")) {
+            throw new Error("Tatoeba documents were prepared but not consumed by the autoregressive neural optimizer.");
+          }
+          if (report.indicTrainingDocuments <= 0 ||
+              !["bn", "hi", "ta", "ur"].every(language => report.indicTrainingDocumentsByLanguage?.[language] > 0)) {
+            throw new Error("IndicCorpV2 must contribute actual train-only records in bn, hi, ta and ur.");
+          }
+          if (report.evaluationLocalePairs !== 97 ||
+              Object.keys(report.evaluationByLanguage ?? {}).length !== 30 ||
+              Object.keys(report.evaluationByVariant ?? {}).length !== 97 ||
+              !Number.isFinite(report.evaluation?.bitsPerByte) ||
+              !Number.isFinite(report.evaluation?.perplexity) ||
+              report.evaluation.samples <= 0) {
+            throw new Error("Independent held-out evaluation must remain complete across 30 languages and 97 variants.");
+          }
+          if (report.rawTextPublished !== false || report.productionEligible !== false || report.humanGold !== false) {
+            throw new Error("The experimental train-only run must not publish raw text or claim production/human-gold status.");
+          }
+          console.log(JSON.stringify({
+            status: report.status,
+            modelVersion: report.modelVersion,
+            trainingDocuments: report.trainingDocuments,
+            tatoebaDocuments: report.tatoebaTrainingDocuments,
+            tatoebaLanguages: report.tatoebaLanguageCount,
+            tatoebaOptimizerSamples: sourceSamples["tatoeba-cc0"],
+            indicDocuments: report.indicTrainingDocuments,
+            indicByLanguage: report.indicTrainingDocumentsByLanguage,
+            heldOutBitsPerByte: report.evaluation.bitsPerByte,
+            heldOutPerplexity: report.evaluation.perplexity,
+            heldOutLocalePairs: report.evaluationLocalePairs
+          }, null, 2));
+          NODE
+
+      - name: Publish model checkpoints and aggregate-only evaluation report
         uses: actions/upload-artifact@v4
         with:
-          name: tatoeba-cc0-auxiliary-model-and-report-${{ env.DATASET_VERSION }}
+          name: data30-tatoeba-cc0-neural-${{ env.DATASET_VERSION }}
           path: |
-            2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
-            2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/character-ngram-profiles.json
+            ${{ runner.temp }}/area2-tatoeba-neural/data30-multilingual-subword-tokenizer.json
+            ${{ runner.temp }}/area2-tatoeba-neural/data30-neural-subword-language-model.json
+            ${{ runner.temp }}/area2-tatoeba-neural/data30-neural-subword-transformer.json
+            ${{ runner.temp }}/area2-tatoeba-neural/data30-best-bpe-neural-model.json
+            ${{ runner.temp }}/area2-tatoeba-neural/comprension30-neural-char-lm.json
+            ${{ runner.temp }}/area2-tatoeba-neural/comprension30-neural-char-lm-report.json
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 30
+
+      - name: Remove private source text and temporary model artifacts
+        if: always()
+        run: rm -rf "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT" "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"

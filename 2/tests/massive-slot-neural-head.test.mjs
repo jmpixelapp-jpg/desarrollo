@@ -8,7 +8,8 @@ import {
   decodeBioEntities,
   scoreEntitySets,
   scoreSequenceBatch,
-  deriveClassWeights
+  deriveClassWeights,
+  selectBalancedTrainingIndices
 } from "../scripts/train-massive-slot-neural-head.mjs";
 
 test("parses MASSIVE annotations and reconstructs the exact source utterance", () => {
@@ -148,4 +149,42 @@ test("macro slot F1 penalizes predictions for unsupported gold slot types", () =
   assert.equal(result.bySlotType.city.goldEntities, 0);
   assert.equal(result.bySlotType.city.predictedEntities, 1);
   assert.equal(result.macroSlotF1, 0);
+});
+
+
+test("balanced training selection keeps locales equal and preserves positive BIO classes", () => {
+  const data = {
+    docs: [
+      { split: "train", locale: 0, start: 0, count: 8 },
+      { split: "validation", locale: 0, start: 8, count: 2 },
+      { split: "train", locale: 1, start: 10, count: 6 },
+      { split: "test", locale: 1, start: 16, count: 2 }
+    ],
+    labels: Uint16Array.from([0, 1, 2, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]),
+    labelStrings: ["O", "B:city", "I:city", "B:date"],
+    localeNames: ["en-US", "es-ES"]
+  };
+  const result = selectBalancedTrainingIndices(data, { maxTokensPerLocale: 4 });
+  assert.equal(result.selectedTokens, 8);
+  assert.equal(result.selectedPositiveTokens, 2);
+  assert.equal(result.selectedOutsideTokens, 6);
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(result.tokenCountsByLocale).map(([locale, row]) =>
+      [locale, row.selectedTokens])),
+    { "en-US": 4, "es-ES": 4 }
+  );
+  assert.equal(result.tokenCountsByLocale["en-US"].selectedPositiveTokens, 2);
+  assert.equal(result.tokenCountsByLocale["es-ES"].selectedPositiveTokens, 0);
+  assert.ok([...result.indices].every(index =>
+    (index >= 0 && index < 8) || (index >= 10 && index < 16)));
+  const selectedLabels = [...result.indices].map(index => data.labelStrings[data.labels[index]]);
+  assert.ok(selectedLabels.includes("B:city"));
+  assert.ok(selectedLabels.includes("I:city"));
+  assert.ok(!selectedLabels.includes("B:date") || result.tokenCountsByLocale["en-US"].selectedPositiveTokens === 2);
+  assert.equal(result.strategy,
+    "deterministic-per-locale-positive-negative-cap-with-bio-class-stratification-v1");
+});
+
+test("balanced training selection rejects budgets that cannot be applied safely", () => {
+  assert.throws(() => selectBalancedTrainingIndices({}, { maxTokensPerLocale: 99 }), /entre 100 y 100000/u);
 });

@@ -46,3 +46,18 @@ Se añadieron:
 La ejecución exige recibos positivos de consumo en LM autoregresivo, BPE-MLP y BPE-Transformer para cada uno de los cuatro idiomas. También exige una ablación con los mismos hiperparámetros y el mismo test DATA-77, además de métricas por bengalí, hindi, tamil y urdu y deltas por las 97 variantes. Los checkpoints e informes detallados se escriben únicamente en un directorio temporal privado fuera del repositorio y se eliminan al finalizar; el wrapper emite solo un recibo agregado sin textos ni identificadores por documento.
 
 **Estado verificado en este commit:** ruta y pruebas añadidas; la ejecución de entrenamiento independiente aún está pendiente. No se suman documentos a los consumidos ni se afirma mejora hasta que un recibo del optimizador satisfaga todos los controles. La suite de integración de Folder 2 valida los nuevos módulos; la limitación del entorno actual impide clonar el repositorio para lanzar aquí el comando de entrenamiento, por lo que se utiliza la CI del repositorio para compilación y pruebas.
+
+
+## Validación de integración de la ruta independiente
+
+La ejecución [Area 2-3 narrative integration #48972147320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48972147320), sobre el commit `b173c60c9cd4ca11d25f63227881bc5a1e0aef6c`, terminó `completed / success`:
+
+- typecheck y build de Folder 2: aprobados;
+- auditoría de unión de fuentes, calidad y solapamiento: aprobadas;
+- suite de Folder 2: **1.493 pruebas aprobadas, 0 fallidas**;
+- suite de Folder 3: **3.064 pruebas aprobadas, 0 fallidas**;
+- integración real Folder 2 → Folder 3: **19 pruebas aprobadas, 0 fallidas**.
+
+La nueva prueba de Folder 2 comprueba que `npm run train:indiccorp-v2` está registrado y que el wrapper pasa `node --check`. Esto valida la ruta de ejecución y su sintaxis, no la adquisición ni el entrenamiento externo.
+
+**Entrenamiento independiente todavía no ejecutado:** la CI de integración no lanza el nuevo comando, y el entorno de esta sesión no puede clonar/instalar el repositorio por falta de acceso de red desde el contenedor. Por tanto, el número de documentos y muestras IndicCorp realmente consumidos continúa en **cero demostrado en este ciclo** hasta que se ejecute el comando y se emita el recibo requerido. No se atribuye ninguna mejora de pérdida, bits/byte o generalización antes de esa medición.

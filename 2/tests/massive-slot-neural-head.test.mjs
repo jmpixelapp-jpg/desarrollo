@@ -206,3 +206,24 @@ test("private acquisition-to-training runner parses without triggering network a
   const result = spawnSync(process.execPath, ["--check", runnerPath], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
+
+
+test("small locale budgets prioritize the rarest BIO labels rather than aborting training selection", () => {
+  const data = {
+    docs: [
+      { split: "train", locale: 0, start: 0, count: 8 },
+      { split: "validation", locale: 0, start: 8, count: 2 },
+      { split: "train", locale: 1, start: 10, count: 6 },
+      { split: "test", locale: 1, start: 16, count: 2 }
+    ],
+    labels: Uint16Array.from([0, 1, 2, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]),
+    labelStrings: ["O", "B:city", "I:city", "B:date"],
+    localeNames: ["en-US", "es-ES"]
+  };
+  const result = selectBalancedTrainingIndices(data, { maxTokensPerLocale: 2 });
+  assert.equal(result.selectedTokens, 4);
+  assert.equal(result.selectedPositiveTokens, 1);
+  assert.equal(result.selectedOutsideTokens, 3);
+  const selectedLabels = [...result.indices].map(index => data.labelStrings[data.labels[index]]);
+  assert.equal(selectedLabels.filter(label => label !== "O").length, 1);
+});

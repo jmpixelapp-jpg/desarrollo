@@ -327,6 +327,37 @@ test("reports multi-chapter gold coverage and internal sequence gaps without imp
   assert.equal(report.engineMetrics.examples, 5);
 });
 
+
+test("bounds the preview of very large missing chapter ranges and marks truncation", () => {
+  const engine = trainedEngine();
+  const records = [0, 1_000_000].map((sequenceIndex, index) => {
+    const workId = "gold-large-gap-work";
+    const documentId = workId + "-chapter-" + sequenceIndex;
+    const base = example(
+      "gold-large-gap-" + index,
+      index === 0 ? "event" : "memory",
+      "class-a",
+      "test",
+      workId
+    );
+    return {
+      documentId,
+      example: {
+        ...base,
+        continuity: { continuityId: workId, sequenceIndex }
+      },
+      annotations: annotationPair("class-a", "class-a")
+    };
+  });
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
+  const coverage = report.continuityCoverage.byContinuityId["gold-large-gap-work"];
+  assert.equal(coverage.missingPrefixLength, 0);
+  assert.deepEqual(coverage.sequenceIndexes, [0, 1_000_000]);
+  assert.deepEqual(coverage.missingSequenceIndexes, [1, 2]);
+  assert.equal(coverage.missingSequenceIndexesTruncated, true);
+  assert.equal(report.continuityCoverage.groupsWithInternalGaps, 1);
+  assert.equal(report.continuityCoverage.groupsWithIncompleteCoverage, 1);
+});
 test("rejects gold continuity that mixes sources, releases, locales or work IDs", () => {
   const engine = trainedEngine();
   const baseExample = example(

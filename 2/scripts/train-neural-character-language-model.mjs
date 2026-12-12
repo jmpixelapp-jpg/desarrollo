@@ -670,7 +670,8 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 64,
-  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026
+  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
+  balanceSourceFamilies: true
 });
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
@@ -746,7 +747,8 @@ function subwordMacro(groups) {
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
-  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026
+  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
+  balanceSourceFamilies: true
 });
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training

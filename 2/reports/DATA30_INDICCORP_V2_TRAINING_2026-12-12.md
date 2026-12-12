@@ -250,3 +250,24 @@ MOT v1.11 contiene nueve archivos de release con tamaño total comprimido aproxi
 - La adquisición MOT sigue condicionada a los nueve assets fijados, SHA-256 exacto, CC BY 4.0, artículos, idioma de sitio exacto, URL HTTPS, deduplicación, train-only y separación de calibration/test. No se publican textos fuente ni datos personales.
 - Esta decisión evita repetir una descarga pesada en los smokes ordinarios; **no** significa que MOT haya sido incorporado al LM ni que su corpus esté ya disponible en el optimizador.
 
+
+
+## 12. Ablación de IndicCorp en el smoke completado #48994778130
+
+El recibo de la ejecución [#48994778130](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48994778130) incluye una ablación que mantiene los hiperparámetros seleccionados de v0.7 y el test reservado idéntico (5.000 objetivos). Compara el mismo candidato con IndicCorp activo frente a una reconstrucción del lote sin IndicCorp:
+
+| Métrica held-out | Sin IndicCorp | Con IndicCorp |
+|---|---:|---:|
+| Muestras evaluadas | 5.000 | 5.000 |
+| Entropía cruzada | 3,467106 | **3,454820** |
+| Perplejidad | 32,043859 | **31,652594** |
+| Exactitud siguiente carácter | 19,04 % | **20,62 %** |
+| Bits por byte | 3,007079 | **2,996424** |
+
+La diferencia global es favorable al feed CC0: CE −0,012285, BPB −0,010655 y exactitud +1,58 puntos porcentuales. No obstante, **no es una mejora uniforme**:
+- Por idioma de IndicCorp: bengalí −0,162445 CE de mejora (empeora), hindi −0,094621 (empeora), tamil +0,155658 (mejora) y urdu +0,181386 (mejora).
+- En las cuatro lenguas objetivo en conjunto, la macro CE mejoró 0,019995; en la macro de los 30 idiomas empeoró 0,021735.
+- Solo 41 de 97 variantes mejoraron su CE en la ablación y 56 empeoraron.
+
+Conclusión: IndicCorp aporta una ganancia global pequeña y medible al test del candidato v0.7, pero su distribución/estilo actual perjudica bengalí e hindi y algunas variantes. No se debe aumentar su peso a ciegas. El siguiente experimento de muestreo debe preservar el rendimiento base y buscar ganancias por idioma, en particular bn/hi, mediante fuentes adicionales o mezclas que no desplacen el corpus original.
+

@@ -133,7 +133,7 @@ const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ART
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
-const examples=[...projectExamples,...externalExamples];
+const examples=externalOnly?[...externalExamples]:[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
@@ -258,7 +258,12 @@ const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
-if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
+const expectedEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
+const expectedEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
+if(Object.keys(metrics.byLanguage).length!==expectedEvaluationLanguages.size||
+  Object.keys(metrics.byVariant).length!==expectedEvaluationVariants.size){
+  throw new Error("El test puntuado no cubre exactamente los pares idioma/variante admitidos.");
+}
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => {
@@ -375,8 +380,8 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
 ]));
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
-  sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
-  sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
+  sourceDataset:externalOnly?"RIGHTS-REVIEWED-EXTERNAL-NARRATIVE-ONLY":externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+  sourceRelease:externalOnly?"external-manifest-pinned":externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
@@ -421,7 +426,9 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  externalPartitionReport,
+  trainingMode:externalOnly?"external-only-no-DATA-77":"project-plus-admitted-external",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:externalOnly?"sha256-ranked-whole-work-70-15-15-v1; complete source works are kept in one split":"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
@@ -463,10 +470,10 @@ const report={
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
-  provenance:externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":
+  provenance:externalOnly?"rights-reviewed external narrative examples only; DATA-77 was not loaded":externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":
     "project-created AI-assisted original writing; weak labels generated by versioned lexical rules",
   humanAuthored:externalExamples.length?null:false,
-  humanAuthorshipDisclosure:externalExamples.length?"not-aggregated-across-mixed-sources":"project-original-ai-assisted",
+  humanAuthorshipDisclosure:externalOnly?"external-source authorship is recorded per work; labels remain weak":externalExamples.length?"not-aggregated-across-mixed-sources":"project-original-ai-assisted",
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",

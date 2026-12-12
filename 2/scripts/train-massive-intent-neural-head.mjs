@@ -423,6 +423,112 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
   };
 }
 
+
+/**
+ * Fail closed before publishing the auxiliary MASSIVE model: require the
+ * per-slot validation calibration and independent metrics for every locale.
+ */
+export function validateSlotPresenceTrainingReceipt(report, model, expectedSplitCounts) {
+  const fail = message => { throw new Error("MASSIVE slot-presence receipt: " + message); };
+  const isRatio = value => Number.isFinite(value) && value >= 0 && value <= 1;
+  const isCount = value => Number.isSafeInteger(value) && value >= 0;
+  if (!report || !model || !expectedSplitCounts) fail("missing report, model or split counts.");
+  if (report.status !== "trained-from-real-public-supervised-data" ||
+      report.task !== "multi-label-slot-type-presence-classification" ||
+      report.testSetUsedForOptimization !== false ||
+      report.storesUtteranceText !== false || report.storesWorkerIdentifiers !== false) {
+    fail("status, task, privacy or held-out-test boundary is invalid.");
+  }
+  if (typeof report.sourceArchiveSha256 !== "string" ||
+      !/^[a-f0-9]{64}$/u.test(report.sourceArchiveSha256) ||
+      model.sourceArchiveSha256 !== report.sourceArchiveSha256) {
+    fail("source SHA-256 is missing or differs between report and model.");
+  }
+  const slotLabels = model.slotLabels;
+  const locales = model.locales;
+  if (!Array.isArray(slotLabels) || slotLabels.length < 2 ||
+      new Set(slotLabels).size !== slotLabels.length ||
+      report.slotTypeCount !== slotLabels.length ||
+      !Array.isArray(locales) || locales.length !== 29 ||
+      new Set(locales).size !== 29) {
+    fail("slot-label or exact-locale coverage is invalid.");
+  }
+  const baseLanguages = new Set();
+  for (const locale of locales) {
+    const mapping = LOCALE_TO_TARGET[locale];
+    if (!mapping || mapping[1] !== locale) fail("locale is not an exact registered MASSIVE target: " + locale);
+    baseLanguages.add(mapping[0]);
+  }
+  if (baseLanguages.size !== 28) fail("expected exactly 28 represented base languages.");
+  if (model.parameters?.slotCount !== slotLabels.length) fail("model parameter slot count differs from its labels.");
+  const expectedLocales = [...locales].sort();
+  const expectedBases = [...baseLanguages].sort();
+  for (const [split, metrics] of [["validation", report.validation], ["test", report.test]]) {
+    const expectedExamples = expectedSplitCounts[split];
+    if (!isCount(expectedExamples) || expectedExamples < 1 ||
+        metrics?.examples !== expectedExamples ||
+        !isRatio(metrics.macroF1) || !isRatio(metrics.microF1) ||
+        !isRatio(metrics.microPrecision) || !isRatio(metrics.microRecall) ||
+        !isCount(metrics.truePositiveCount) || !isCount(metrics.predictedPositiveCount) ||
+        !isCount(metrics.actualPositiveCount)) {
+      fail(split + " aggregate metrics or example count is incomplete.");
+    }
+    for (const [groupName, expectedKeys] of [
+      ["byLocale", expectedLocales],
+      ["byBaseLanguage", expectedBases]
+    ]) {
+      const groups = metrics[groupName];
+      if (!groups || typeof groups !== "object" || Array.isArray(groups) ||
+          JSON.stringify(Object.keys(groups).sort()) !== JSON.stringify(expectedKeys)) {
+        fail(split + " " + groupName + " does not cover the exact expected groups.");
+      }
+      for (const [key, group] of Object.entries(groups)) {
+        if (!isCount(group.examples) || group.examples < 1 ||
+            !isRatio(group.macroF1) ||
+            (groupName === "byLocale" && !isRatio(group.exactSetAccuracy))) {
+          fail(split + " " + groupName + " has missing or invalid metrics for " + key + ".");
+        }
+      }
+    }
+  }
+  const calibration = report.thresholdCalibration;
+  const thresholdMap = model.decisionThresholdsBySlot;
+  const thresholdArray = report.decisionThresholdsBySlot;
+  if (!calibration || !Array.isArray(calibration.candidateThresholds) ||
+      calibration.candidateThresholds.length === 0 ||
+      calibration.candidateThresholds.some(value => !Number.isFinite(value) || value <= 0 || value >= 1) ||
+      !isRatio(calibration.validationMacroF1) ||
+      !Array.isArray(calibration.bySlot) || calibration.bySlot.length !== slotLabels.length ||
+      !Array.isArray(thresholdArray) || thresholdArray.length !== slotLabels.length ||
+      !thresholdMap || typeof thresholdMap !== "object") {
+    fail("per-slot validation calibration is missing or incomplete.");
+  }
+  const calibratedSlots = new Set();
+  for (let index = 0; index < slotLabels.length; index += 1) {
+    const slot = slotLabels[index];
+    const row = calibration.bySlot[index];
+    const threshold = thresholdArray[index];
+    if (!row || row.slot !== slot || calibratedSlots.has(slot) ||
+        !isCount(row.support) || !Number.isFinite(row.threshold) ||
+        row.threshold <= 0 || row.threshold >= 1 ||
+        !Number.isFinite(threshold) || threshold <= 0 || threshold >= 1 ||
+        Math.abs(row.threshold - threshold) > 1e-12 ||
+        Math.abs(thresholdMap[slot] - threshold) > 1e-12) {
+      fail("validation threshold mismatch for slot " + slot + ".");
+    }
+    calibratedSlots.add(slot);
+  }
+  if (Object.keys(thresholdMap).length !== slotLabels.length ||
+      report.trainingExamples !== expectedSplitCounts.train ||
+      !isCount(report.trainingPositiveSlotLabels) || report.trainingPositiveSlotLabels < 1 ||
+      !Number.isInteger(report.trainingEpochs) || report.trainingEpochs < 1 ||
+      !Number.isInteger(report.bestEpoch) || report.bestEpoch < 1 ||
+      report.bestEpoch > report.trainingEpochs) {
+    fail("training receipt is inconsistent with the source partitions.");
+  }
+  return true;
+}
+
 export async function trainMassiveIntentHead({
   inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=10, seed=30082026
 }={}) {
@@ -490,13 +596,10 @@ export async function trainMassiveIntentHead({
     inputPath, learningRate: Math.min(0.01, learningRate * 0.5), epochs, seed: seed + 1_000_003,
     featureExtractor: extractCharacterFeatures
   });
-  invariant(slotTypePresence.report.testSetUsedForOptimization === false &&
-    slotTypePresence.report.test.examples === meta.counts.test &&
-    slotTypePresence.report.validation.examples === meta.counts.validation &&
-    slotTypePresence.report.trainingExamples === meta.counts.train &&
-    slotTypePresence.report.slotTypeCount === slotTypePresence.model.slotLabels.length &&
-    slotTypePresence.report.sourceArchiveSha256 === await hashFileFromReport(resolve(outputRoot)),
-    "cabeza auxiliar de presencia de slots sin recibo train/validation/test coherente.");
+  const acquiredSourceSha256 = await hashFileFromReport(resolve(outputRoot));
+  invariant(slotTypePresence.report.sourceArchiveSha256 === acquiredSourceSha256,
+    "la cabeza auxiliar de slots no está vinculada al hash de adquisición actual.");
+  validateSlotPresenceTrainingReceipt(slotTypePresence.report, slotTypePresence.model, meta.counts);
   const root=resolve(outputRoot);
   await mkdir(root,{recursive:true,mode:0o700});
   const realRoot=await realpath(root);

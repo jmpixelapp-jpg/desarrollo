@@ -79,17 +79,19 @@ jobs:
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/wikisource-candidate-pins-metadata-only.json", "utf8"));
           const manifest = JSON.parse(await readFile("2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", "utf8"));
+          const expectedOrdinals = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
+          const chapterOrdinal = page => expectedOrdinals.findIndex(ordinal =>
+            page.pageTitle.endsWith("/" + ordinal + " পরিচ্ছেদ"));
           const chapters = manifest.pages.filter(page =>
             page.sourceEdition === "bn" &&
             page.creator === "শরৎচন্দ্র চট্টোপাধ্যায়" &&
             page.pageTitle.startsWith("বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/"))
-            .sort((left, right) => left.expectedRevisionId - right.expectedRevisionId);
+            .sort((left, right) => chapterOrdinal(left) - chapterOrdinal(right));
           if (report.sourceTextDownloaded !== false || report.sourceRevisionHtmlDownloaded !== false ||
               report.trainingAuthorized !== false || report.independentRightsCertification !== false ||
               report.status !== "metadata-discovered-awaiting-ai-rights-review") {
             throw new Error("Pending-candidate metadata discovery must remain metadata-only and non-authorizing.");
           }
-          const expectedOrdinals = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
           if (chapters.length !== 10 || chapters.some(page =>
               page.workLicense !== "public-domain" ||
               page.rightsReview?.status !== "approved" ||

@@ -249,6 +249,52 @@ jobs:
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examplesBeforeCap:report.examplesBeforeCap,examples:report.examples,sampling:report.sampling,tasks:report.tasks,labels:report.labels,contactRedactions:report.privacy.contactRedactions,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
           NODE
 
+      - name: Preflight external-only work split and eight-task independent label support (no training)
+        id: external_preflight
+        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, appendFile } from "node:fs/promises";
+          import {
+            partitionNarrativeNeuralExternalExamplesByWork,
+            assertNarrativeNeuralExternalTaskSupport
+          } from "./3/scripts/narrative-neural-external-work-split.mjs";
+          const packagePath = process.env.RUNNER_TEMP + "/comprension30-wikisource-external-package.jsonl";
+          const examples = (await readFile(packagePath,"utf8")).split(/\\r?\\n/u)
+            .filter(line=>line.trim()).map(line=>JSON.parse(line));
+          const missingOffsets = examples.filter(example =>
+            !example.continuity || !Number.isSafeInteger(example.continuity.sequenceOffset)).length;
+          let ready = false, result, reason;
+          try {
+            if (missingOffsets) throw new Error("External spans missing canonical source offsets: " + missingOffsets);
+            const partition = partitionNarrativeNeuralExternalExamplesByWork(examples);
+            const support = assertNarrativeNeuralExternalTaskSupport(partition.examples);
+            ready = true;
+            result = {
+              ready,
+              examples:examples.length,
+              split:partition.report,
+              taskSupport:support
+            };
+          } catch (error) {
+            reason = error instanceof Error ? error.message : String(error);
+            result = {ready:false,examples:examples.length,sourceWorks:new Set(examples.map(x=>x.provenance?.workId)).size,
+              missingOffsets,reason};
+          }
+          const summary = "### External-only narrative preflight\\n\\n" +
+            "- Training executed: no\\n" +
+            "- Source package: " + examples.length + " examples / " +
+              new Set(examples.map(x=>x.provenance?.workId)).size + " source work IDs\\n" +
+            "- Work-disjoint 70/15/15 split and all-eight-task binary support: " +
+              (ready ? "ready for a separately gated private workflow" : "not ready") + "\\n" +
+            (ready ? "- Works by split: " + JSON.stringify(result.split.worksBySplit) +
+              "\\n- Examples by split: " + JSON.stringify(result.split.examplesBySplit) :
+              "- Blocking evidence: " + reason) + "\\n\\n" +
+            "Weak labels are not human gold; this preflight does not train or evaluate a model.\\n";
+          await appendFile(process.env.GITHUB_STEP_SUMMARY,summary);
+          console.log(JSON.stringify(result));
+          NODE
+
       # DATA-77 is AI-assisted synthetic writing and cannot be used for model training.
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text (disabled)
         id: train_language_model

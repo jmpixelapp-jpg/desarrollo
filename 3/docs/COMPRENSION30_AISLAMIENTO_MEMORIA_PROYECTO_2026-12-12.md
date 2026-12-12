@@ -67,3 +67,27 @@ La revisión del flujo privado `.github/workflows/comprension30-private-external
 **Segundo bloqueo comprobado:** `3/scripts/create-wikisource-sequence-manifest.mjs` asigna actualmente los 35 fragmentos/33 obras a `train` y cero a `calibration`/ `test`. El adaptador soporta esas particiones y el entrenador privado exige ejemplos externos de train y test; por tanto, incluso un entrenador external-only necesitará una partición determinista por obra (sin que una obra aparezca en más de una partición), y cobertura real de clases por tarea en train/calibration/test, antes de poder entrenar y evaluar.
 
 **Siguiente implementación:** separar explícitamente la carga de ejemplos externos de DATA-77 en un entrenador dedicado o un modo external-only verificable; construir manifests de train/calibration/test por obra; validar etiquetas y soporte por tarea/partición antes de entrenar; no habilitar el runner privado mientras cualquiera de esas condiciones falle.
+
+
+## Entrenador externo-only y protección de los artefactos privados
+**Defecto operativo encontrado:** el script histórico `3/scripts/train-narrative-neural-multitask.mjs` cargaba incondicionalmente los 15 shards/1.940 documentos DATA-77 y después concatenaba el paquete externo. La etiqueta del workflow privado no garantizaba aislamiento real.
+
+**Cambio:** el script ahora tiene un modo explícito `COMPRENSION30_EXTERNAL_ONLY=true`. En ese modo:
+- exige `COMPRENSION30_EXTERNAL_PACKAGE` antes de continuar;
+- no enumera ni lee `2/data/original-written-corpus-30` (contador `documentsRead=0`);
+- admite únicamente el paquete validado por `validateNarrativeNeuralRightsReviewedExternalPackage`;
+- divide las obras completas con `partitionNarrativeNeuralExternalExamplesByWork` (`3/scripts/narrative-neural-external-work-split.mjs`), usando SHA-256 estable del `workId`, en proporción por obra 70/15/15;
+- no utiliza ni el texto ni las etiquetas para asignar particiones;
+- exige un mínimo de diez obras, y para cada una de las ocho tareas requiere exactamente las clases `signal-present` y `signal-absent` en train/calibration/test; en modo externo exige además dos obras independientes por clase en train y una obra por clase en calibration y test;
+- no usa la prevalencia DATA-77 para calibrar umbrales cuando no hay ejemplos `project-original`;
+- informa explícitamente `trainingMode=external-only-no-DATA-77`, particiones y cobertura exacta; no extrapola a 30/97 ni considera las etiquetas gold.
+
+**Regresiones:** `3/tests/narrative-neural-external-work-split.test.mjs` comprueba determinismo, aislamiento de obras, independencia respecto a texto/etiquetas, rechazo de paquetes pequeños, sintaxis del entrenador y que external-only se detiene por falta de paquete antes de intentar leer DATA-77. Las pruebas utilizan fixtures únicamente como pruebas de software; no se entrenó ningún checkpoint con ellas.
+
+**Custodia:** cada entrenamiento externo escribe modelo e informe en un directorio privado único `run-GITHUB_RUN_ID-GITHUB_RUN_ATTEMPT`. Una ejecución no sobrescribe checkpoints de ejecuciones anteriores. El workflow privado exige dos controles independientes: dispatch manual `run_external_training=true` y variable de repositorio `COMPRENSION30_PRIVATE_TRAINING_ENABLED=true`. Verifica que el checkpoint existe, y publica solo métricas agregadas en el resumen privado del job; no sube pesos ni texto como artefactos.
+
+**Estado:** código implementado; el workflow privado queda sujeto a sus dos controles y no se ha ejecutado en esta sesión. No se ha adquirido ni entrenado un checkpoint externo en este ciclo. DATA-77 continúa omitido y los pasos antiguos que mezclaban DATA-77 con fuentes externas siguen deshabilitados.
+
+**CI Área 3:** run `48974904034`, commit `b05145fdf6e404d81c758885432d42f3053f803f`: TypeScript/build SUCCESS, **3.073/3.073 pruebas PASS**, 0 fallos. Esta ejecución valida software, el particionador y las regresiones; no valida la capacidad de comprensión del modelo.
+
+**Criterio de parada:** si un paquete externo real no aporta soporte por tarea/clase/obra suficiente en los tres splits, el entrenador termina sin emitir checkpoint. No se relajarán los requisitos ni se completará cobertura con datos sintéticos. Las métricas weak-label, aun si el job concluye, no son gold ni demuestran comprensión narrativa.

@@ -251,7 +251,7 @@ test("family-balanced sampling prevents project shards from crowding out license
     }
   }
   const options = {
-    maxSamples: 20, perDocumentLimit: 8, perLocaleSampleLimit: 20,
+    maxSamples: 100, perDocumentLimit: 8, perLocaleSampleLimit: 100,
     contextLength: 4, epochs: 1, seed: 30121212
   };
   const baseline = trainNeuralCharacterLanguageModel(documents, {
@@ -262,15 +262,15 @@ test("family-balanced sampling prevents project shards from crowding out license
     ...options,
     samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4"
   });
-  assert.equal(baseline.training.samples, 20);
-  assert.equal(familyBalanced.training.samples, 20);
+  assert.equal(baseline.training.samples, 100);
+  assert.equal(familyBalanced.training.samples, 100);
   assert.deepEqual(baseline.training.samplesBySourceFamily, {
-    "licensed-external": 5, "project-original": 15
+    "licensed-external": 25, "project-original": 75
   });
   assert.deepEqual(familyBalanced.training.samplesBySourceFamily, {
-    "licensed-external": 10, "project-original": 10
+    "licensed-external": 50, "project-original": 50
   });
-  assert.equal(familyBalanced.training.samplesBySource["tatoeba-cc0"], 10);
+  assert.equal(familyBalanced.training.samplesBySource["tatoeba-cc0"], 50);
   assert.equal(familyBalanced.training.samplingStrategy,
     "round-robin-by-exact-locale-and-source-family-v4");
 });

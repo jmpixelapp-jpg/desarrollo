@@ -24,7 +24,7 @@ El equilibrio es local y condicionado a la disponibilidad: no promete una propor
 
 ## Controles contra falsas mejoras
 
-- La prueba unitaria compara el muestreador previo y el nuevo sobre los mismos documentos y el mismo límite de 20 muestras. En el fixture deliberado con tres fuentes originales y una externa, el anterior reparte 15/5; el nuevo debe repartir 10/10.
+- La prueba unitaria compara el muestreador previo y el nuevo sobre los mismos documentos y el mismo límite de 20 muestras. En el fixture deliberado con tres fuentes originales y una externa, y un presupuesto válido de 100 muestras, el anterior reparte 75/25; el nuevo debe repartir 50/50.
 - El recibo de entrenamiento expone muestras por fuente, familia, locale y locale/fuente.
 - El candidato debe consumir muestras de ambas familias y de todas las fuentes externas admitidas.
 - Para cada variante que tenga disponibles ambas familias, se exige que ambas lleguen efectivamente al optimizador.

@@ -13,6 +13,7 @@ function group(queryId, workId, key, split="train", origin="synthetic-test") {
 }
 const train=[...Array.from({length:32},(_,i)=>group("train-q-"+i,"train-work-"+i,i%4)),
   group("train-q-unicode","obra-ñ",2)];
+const calibrationGroups=Array.from({length:8},(_,i)=>group("cal-q-"+i,"cal-work-"+i,i%4,"calibration"));
 const testGroups=Array.from({length:16},(_,i)=>group("test-q-"+i,"test-work-"+i,(i*3)%4,"test"));
 
 test("trains a query-conditioned bilinear head to select the matching earlier fact among hard distractors",()=>{
@@ -27,16 +28,22 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.ok(artifact.trainingWorkHashes.includes("3ebb7275cf4f62acba5e2cb60017e9c200c21c2b935a93eba3bd0823bf667333"));
   assert.ok(artifact.trainingWorkHashes.includes("5ef88b2cee8460acf6d4afe5c04d3b78a2c34531af64b3e3974ebaed5873e814"));
   assert.ok(artifact.training.finalLoss<artifact.training.initialLoss);
-  const metrics=model.evaluate(testGroups,"test");
+  assert.deepEqual(artifact.calibrationWorkHashes,[]);
+  const calibrated=model.withCalibrationWorks(calibrationGroups);
+  assert.equal(calibrated.exportArtifact().calibrationWorkHashes.length,8);
+  assert.equal(calibrated.evaluate(calibrationGroups,"calibration").queries,8);
+  const metrics=calibrated.evaluate(testGroups,"test");
   assert.equal(metrics.queries,16);
   assert.equal(metrics.accuracy,1);
   assert.equal(metrics.meanReciprocalRank,1);
   assert.equal(metrics.recallAtK["1"],1);
   assert.equal(metrics.coverage,1);
-  const restored=NarrativeMemoryRetrievalEngine.fromArtifact(artifact);
+  const restored=NarrativeMemoryRetrievalEngine.fromArtifact(calibrated.exportArtifact());
   assert.throws(()=>restored.retrieve({...testGroups[0],encoderModelVersion:"different-rnn-checkpoint"}),
     /checkpoints recurrentes distintos|checkpoint recurrente entrenado/u);
-  assert.deepEqual(restored.retrieve(testGroups[0]).ranked,model.retrieve(testGroups[0]).ranked);
+  assert.deepEqual(restored.retrieve(testGroups[0]).ranked,calibrated.retrieve(testGroups[0]).ranked);
+  assert.throws(()=>model.evaluate(testGroups,"test"),/registrar las obras de calibración/u);
+  assert.throws(()=>calibrated.evaluate([{...testGroups[0],workId:"cal-work-0"}],"test"),/calibración y test/u);
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,trainingWorkHashes:["12345678"]}),/Hashes de obras/u);
 });
 
@@ -64,7 +71,8 @@ test("rejects train-test work leakage and refuses external corpus without a righ
   const model=NarrativeMemoryRetrievalEngine.train(train,{
     allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7782
   });
-  assert.throws(()=>model.evaluate([{...testGroups[0],workId:"train-work-0"}]),/Fuga de obra/u);
+  const calibrated=model.withCalibrationWorks(calibrationGroups);
+  assert.throws(()=>calibrated.evaluate([{...testGroups[0],workId:"train-work-0"}],"test"),/Fuga de obra/u);
   const unadjudicated={...train[0],origin:"project-original"};
   assert.throws(()=>NarrativeMemoryRetrievalEngine.train([...train.slice(1),unadjudicated],{
     allowSyntheticTestData:true,hiddenSize:4

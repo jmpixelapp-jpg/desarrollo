@@ -65,3 +65,66 @@ export function partitionNarrativeNeuralExternalExamplesByWork(examples) {
     })
   });
 }
+
+export const NARRATIVE_NEURAL_EXTERNAL_TASKS = Object.freeze([
+  "character","memory","event","dialogue","reference","temporal","causal","coherence"
+]);
+export const NARRATIVE_NEURAL_EXTERNAL_BINARY_LABELS = Object.freeze([
+  "signal-present","signal-absent"
+]);
+
+/**
+ * Require genuine independent source-work support for every positive/negative
+ * label in each task and partition. This validates evidence quantity only;
+ * it does not assert that weak labels are correct or gold.
+ */
+export function assertNarrativeNeuralExternalTaskSupport(examples) {
+  if (!Array.isArray(examples) || examples.length === 0) {
+    throw new RangeError("La evaluación external-only requiere ejemplos admitidos.");
+  }
+  const splits = ["train","calibration","test"];
+  const support = Object.fromEntries(NARRATIVE_NEURAL_EXTERNAL_TASKS.map(task => [
+    task, Object.fromEntries(splits.map(split => [split, Object.fromEntries(
+      NARRATIVE_NEURAL_EXTERNAL_BINARY_LABELS.map(label => [label,new Set()])
+    )]))
+  ]));
+  for (const example of examples) {
+    const task=example?.task, label=example?.label, split=example?.provenance?.split;
+    const workId=example?.provenance?.workId;
+    if (!NARRATIVE_NEURAL_EXTERNAL_TASKS.includes(task) ||
+        !NARRATIVE_NEURAL_EXTERNAL_BINARY_LABELS.includes(label) ||
+        !splits.includes(split) || typeof workId!=="string" ||
+        !workId.trim() || workId!==workId.trim()) {
+      throw new TypeError("Ejemplo external-only sin tarea, clase, partición u obra canónica.");
+    }
+    support[task][split][label].add(workId);
+  }
+  for (const task of NARRATIVE_NEURAL_EXTERNAL_TASKS) {
+    for (const split of splits) {
+      for (const label of NARRATIVE_NEURAL_EXTERNAL_BINARY_LABELS) {
+        const requiredWorks=split==="train"?2:1;
+        const actual=support[task][split][label].size;
+        if (actual<requiredWorks) {
+          throw new RangeError(
+            "Soporte external-only insuficiente: "+task+"/"+split+"/"+label+
+            " tiene "+actual+" obras; requiere "+requiredWorks+"."
+          );
+        }
+      }
+    }
+  }
+  const report=Object.fromEntries(NARRATIVE_NEURAL_EXTERNAL_TASKS.map(task=>[
+    task,Object.fromEntries(splits.map(split=>[
+      split,Object.fromEntries(NARRATIVE_NEURAL_EXTERNAL_BINARY_LABELS.map(label=>[
+        label,support[task][split][label].size
+      ]))
+    ]))
+  ]));
+  return Object.freeze({
+    tasks:NARRATIVE_NEURAL_EXTERNAL_TASKS.length,
+    labels:[...NARRATIVE_NEURAL_EXTERNAL_BINARY_LABELS],
+    minimumDistinctWorksPerLabelBySplit:Object.freeze({train:2,calibration:1,test:1}),
+    byTask:Object.freeze(report),
+    status:"all-eight-tasks-have-binary-label-support-from-independent-works"
+  });
+}

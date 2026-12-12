@@ -192,7 +192,7 @@ test("accepts four-codepoint sentences used by the CC0 sentence corpus", () => {
     text: index % 3 === 0 ? "hola" : index % 3 === 1 ? "你好世界" : "مرحبا",
     language: index % 3 === 0 ? "es" : index % 3 === 1 ? "zh" : "ar",
     variant: index % 3 === 0 ? "es" : index % 3 === 1 ? "zh" : "ar",
-    split: "train", sampleLimit: 2
+    split: "train", sourceId: TEST_FIXTURE_SOURCE_ID, sampleLimit: 2
   }));
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 200, seed: 94

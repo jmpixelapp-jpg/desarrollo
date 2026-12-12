@@ -4,6 +4,8 @@
 
 - Workflow: [DATA-30 — public MASSIVE 1.1 auxiliary acquisition #48995017724](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48995017724).
 - Resultado: **SUCCESS**.
+
+**Nota de comparación:** esta ejecución repite el entrenamiento determinista y las métricas ya observadas en el workflow [#48970663967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48970663967); no se declara una mejora incremental de calidad respecto de ese modelo. El avance nuevo de esta repetición es la conciliación estricta del recibo de 55 umbrales por slot, hash de origen y particiones exactas, seguida de publicación y limpieza correctas.
 - Fuente: Amazon MASSIVE 1.1, licencia **CC BY 4.0**.
 - Atribución conservada: FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.
 - SHA-256 del archivo de origen: `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.

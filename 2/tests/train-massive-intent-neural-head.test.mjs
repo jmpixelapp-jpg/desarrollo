@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
 import { chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
@@ -147,3 +147,61 @@ test("per-slot threshold calibration selects the strongest validation F1 with de
   assert.equal(tied.threshold, 0.8);
   assert.throws(() => chooseSlotThresholdFromCounts([0.1], [1, 2], [0], [0]), /candidatos o conteos/u);
 });
+
+
+function validSlotReceiptFixture() {
+  const { LOCALE_TO_TARGET } = await import("../scripts/acquire-massive-1.1-auxiliary.mjs");
+  const locales = Object.keys(LOCALE_TO_TARGET);
+  const bases = [...new Set(locales.map(locale => LOCALE_TO_TARGET[locale][0]))].sort();
+  const labels = ["city", "artist"];
+  const groupedMetrics = keys => Object.fromEntries(keys.map(key => [key, {
+    examples: 1, macroF1: 0.5, microF1: 0.5, microPrecision: 0.5,
+    microRecall: 0.5, truePositiveCount: 1, predictedPositiveCount: 2,
+    actualPositiveCount: 2, exactSetAccuracy: 0.5
+  }]));
+  const report = {
+    status: "trained-from-real-public-supervised-data",
+    task: "multi-label-slot-type-presence-classification",
+    testSetUsedForOptimization: false, storesUtteranceText: false, storesWorkerIdentifiers: false,
+    sourceArchiveSha256: "a".repeat(64), slotTypeCount: labels.length,
+    trainingExamples: 29, trainingPositiveSlotLabels: 29, trainingEpochs: 3, bestEpoch: 2,
+    validation: {
+      examples: 29, macroF1: 0.5, microF1: 0.5, microPrecision: 0.5, microRecall: 0.5,
+      truePositiveCount: 2, predictedPositiveCount: 3, actualPositiveCount: 3,
+      byLocale: groupedMetrics(locales), byBaseLanguage: groupedMetrics(bases)
+    },
+    test: {
+      examples: 29, macroF1: 0.5, microF1: 0.5, microPrecision: 0.5, microRecall: 0.5,
+      truePositiveCount: 2, predictedPositiveCount: 3, actualPositiveCount: 3,
+      byLocale: groupedMetrics(locales), byBaseLanguage: groupedMetrics(bases)
+    },
+    thresholdCalibration: {
+      candidateThresholds: [0.1, 0.5],
+      validationMacroF1: 0.5,
+      bySlot: labels.map(slot => ({slot, support: 1, threshold: 0.5}))
+    },
+    decisionThresholdsBySlot: [0.5, 0.5]
+  };
+  const model = {
+    sourceArchiveSha256: report.sourceArchiveSha256,
+    slotLabels: labels, locales,
+    decisionThresholdsBySlot: {city:0.5, artist:0.5},
+    parameters: {slotCount: labels.length}
+  };
+  return {report, model, splits:{train:29, validation:29, test:29}};
+}
+
+test("slot receipt requires per-slot validation calibration and full independent locale metrics", async () => {
+  const {report, model, splits} = await validSlotReceiptFixture();
+  assert.equal(validateSlotPresenceTrainingReceipt(report, model, splits), true);
+  const missingVariant = structuredClone(report);
+  delete missingVariant.test.byLocale["en-US"];
+  assert.throws(() => validateSlotPresenceTrainingReceipt(missingVariant, model, splits), /byLocale does not cover/u);
+  const alteredThreshold = structuredClone(model);
+  alteredThreshold.decisionThresholdsBySlot.city = 0.2;
+  assert.throws(() => validateSlotPresenceTrainingReceipt(report, alteredThreshold, splits), /threshold mismatch/u);
+  const leakedTest = structuredClone(report);
+  leakedTest.testSetUsedForOptimization = true;
+  assert.throws(() => validateSlotPresenceTrainingReceipt(leakedTest, model, splits), /held-out-test boundary/u);
+});
+

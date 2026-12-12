@@ -5,9 +5,9 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.4.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.5.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v4-sha256-calibration-isolation" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v5-work-level-split-isolation" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
@@ -144,7 +144,7 @@ function sha256(value: string): string {
   return state.map(word => word.toString(16).padStart(8, "0")).join("");
 }
 function workIdentity(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "language" | "variant">): string {
-  return [group.sourceId, group.workId, group.language, group.variant].join("\u0000");
+  return [group.sourceId, group.workId].join("\u0000");
 }
 function random(seed: number): () => number {
   let state = seed >>> 0 || 1;
@@ -434,7 +434,7 @@ export class NarrativeMemoryRetrievalEngine {
     const calibrationWorks = new Set(this.#artifact.calibrationWorkHashes), queryIds = new Set<string>();
     if (split === "test") invariant(calibrationWorks.size > 0,
       "Debe registrar las obras de calibración antes de evaluar el conjunto test.");
-    let correct = 0, reciprocalRank = 0, abstained = 0, negativeLogLikelihood = 0, brierScore = 0;
+    let top1Correct = 0, acceptedCorrect = 0, covered = 0, reciprocalRank = 0, abstained = 0, negativeLogLikelihood = 0, brierScore = 0;
     const confidenceBins = Array.from({length: 10}, () => ({count: 0, confidence: 0, accuracy: 0}));
     const recall: Record<string, number> = { "1": 0, "3": 0, "5": 0 };
     for (const group of groups) {
@@ -459,15 +459,21 @@ export class NarrativeMemoryRetrievalEngine {
       bin.count += 1; bin.confidence += confidence;
       bin.accuracy += result.ranked[0]!.factId === gold ? 1 : 0;
       const rank = result.ranked.findIndex(candidate => candidate.factId === gold) + 1;
-      if (rank === 1 && !result.abstained) correct += 1;
+      if (rank === 1) top1Correct += 1;
       if (result.abstained) abstained += 1;
+      else {
+        covered += 1;
+        if (rank === 1) acceptedCorrect += 1;
+      }
       reciprocalRank += 1 / rank;
       for (const k of [1, 3, 5]) if (rank <= k) recall[String(k)] = recall[String(k)]! + 1;
     }
     const count = groups.length;
     const expectedCalibrationError = confidenceBins.reduce((sum, bin) => bin.count
       ? sum + (bin.count / count) * Math.abs(bin.accuracy / bin.count - bin.confidence / bin.count) : sum, 0);
-    return Object.freeze({ queries: count, correct, accuracy: correct / count,
+    return Object.freeze({ queries: count, correct: top1Correct, accuracy: top1Correct / count,
+      acceptedCorrect, selectiveAccuracy: covered > 0 ? acceptedCorrect / covered : 0,
+      decisionAccuracy: acceptedCorrect / count,
       meanReciprocalRank: reciprocalRank / count,
       recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, value / count]))),
       negativeLogLikelihood: negativeLogLikelihood / count, brierScore: brierScore / count,

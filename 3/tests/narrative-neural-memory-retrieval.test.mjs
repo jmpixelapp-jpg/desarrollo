@@ -11,7 +11,8 @@ function group(queryId, workId, key, split="train", origin="synthetic-test") {
   return {queryId,workId,sourceId:"retrieval-fixture-v1",language:"es",variant:"es-ES",
     querySequenceIndex:5,queryState,split,origin,encoderModelVersion:"rnn-fixture-v1",annotation:{status:"synthetic-fixture",queryEvidenceId:queryId+"-query-evidence",reviewerReferences:[]},candidates};
 }
-const train=Array.from({length:32},(_,i)=>group("train-q-"+i,"train-work-"+i,i%4));
+const train=[...Array.from({length:32},(_,i)=>group("train-q-"+i,"train-work-"+i,i%4)),
+  group("train-q-unicode","obra-ñ",2)];
 const testGroups=Array.from({length:16},(_,i)=>group("test-q-"+i,"test-work-"+i,(i*3)%4,"test"));
 
 test("trains a query-conditioned bilinear head to select the matching earlier fact among hard distractors",()=>{
@@ -21,7 +22,10 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   const artifact=model.exportArtifact();
   assert.equal(artifact.architecture,NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE);
   assert.equal(artifact.candidateRepresentation,"prefix-state");
-  assert.equal(artifact.training.queryGroups,32);
+  assert.equal(artifact.training.queryGroups,33);
+  assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
+  assert.ok(artifact.trainingWorkHashes.includes("3ebb7275cf4f62acba5e2cb60017e9c200c21c2b935a93eba3bd0823bf667333"));
+  assert.ok(artifact.trainingWorkHashes.includes("5ef88b2cee8460acf6d4afe5c04d3b78a2c34531af64b3e3974ebaed5873e814"));
   assert.ok(artifact.training.finalLoss<artifact.training.initialLoss);
   const metrics=model.evaluate(testGroups,"test");
   assert.equal(metrics.queries,16);
@@ -33,6 +37,7 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.throws(()=>restored.retrieve({...testGroups[0],encoderModelVersion:"different-rnn-checkpoint"}),
     /checkpoints recurrentes distintos|checkpoint recurrente entrenado/u);
   assert.deepEqual(restored.retrieve(testGroups[0]).ranked,model.retrieve(testGroups[0]).ranked);
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,trainingWorkHashes:["12345678"]}),/Hashes de obras/u);
 });
 
 test("rejects future facts, missing hard negatives, multiple gold answers and duplicate candidate IDs",()=>{

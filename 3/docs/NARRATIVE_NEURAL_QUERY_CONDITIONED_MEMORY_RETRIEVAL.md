@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión:** 0.1.0 / `query-conditioned-bilinear-hidden-state-retrieval-v1`  
+**Versión:** 0.3.0 / `query-conditioned-bilinear-fact-transition-retrieval-v3-sha256-work-isolation`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -30,13 +30,13 @@ El motor entrena una matriz bilineal (q^T W f / \sqrt{d}), aplica softmax sobre 
 
 - Cada pregunta exige al menos un distractor y exactamente un hecho gold.
 - Se rechazan IDs de pregunta/hecho duplicados, evidencia sin identificar y hechos posteriores a la pregunta.
-- Evaluación y calibración requieren obras fuera del conjunto de entrenamiento.
+- Las identidades de obra se forman con sourceId, workId, idioma y variante; se almacenan como SHA-256 UTF-8 de 256 bits, nunca como hashes cortos de 32 bits. El evaluador rechaza cualquier identidad de entrenamiento repetida en calibración/test.
 - Corpus externo permanece bloqueado en esta primera versión hasta integrar el paquete completo de derechos, privacidad, transcripción y anotación revisada por obra. No basta un booleano ni una URL.
 - Los datos sintéticos solo se aceptan con `allowSyntheticTestData`; sirven para probar el algoritmo, nunca para afirmar comprensión.
 - La recuperación permite abstenerse mediante un umbral de confianza.
 - Métricas: exactitud top-1, MRR, recall@1/3/5, abstención y cobertura.
 
-## Prueba algorítmica
+## Integridad de particiones\n\nLa primera implementación usaba FNV-1a de 32 bits para comparar obras. Ese espacio de solo 2^32 valores no es adecuado como barrera de aislamiento experimental: las colisiones pueden hacer indistinguibles obras distintas y debilitar la detección de fuga. La versión 0.3.0 usa SHA-256 sobre la identidad canónica `sourceId + workId + language + variant`, codificada en UTF-8. El artefacto exige exactamente 64 dígitos hexadecimales y rechaza hashes legacy. Esto fortalece la identificación de solapamientos; no detecta por sí solo que dos IDs distintos representen la misma obra subyacente. La versión actual comprueba que calibración y test no reutilicen obras de entrenamiento; todavía no persiste un registro de obras de calibración para bloquear su reutilización posterior en test. Esa barrera calibration→test es un requisito pendiente antes de calibrar umbrales o publicar métricas finales de recuperación.\n\n## Prueba algorítmica
 
 Los tests construyen vectores one-hot sintéticos: el vector de la pregunta comparte una dimensión con el hecho correcto y los distractores activan otras dimensiones. Se comprueba que la cabeza aprende a recuperar el hecho correcto, que la pérdida disminuye, que se rechazan hechos futuros y fugas entre obras y que el umbral puede producir abstención.
 

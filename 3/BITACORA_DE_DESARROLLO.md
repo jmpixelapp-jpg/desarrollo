@@ -1,3 +1,14 @@
+## 2026-12-12 — aislar estado recurrente por identidad de obra
+
+- Hallazgo: el estado persistente del RNN estaba ligado al hash exacto del checkpoint, idioma y variante, pero no a la obra. Un llamante podía pasar por error el estado de una novela al capítulo de otra narración escrita en el mismo idioma y con el mismo modelo; el motor no podía detectarlo.
+- Cambio en `src/narrative-neural-sequence-engine.ts`: los estados ahora llevan `continuityId` y `memoryStateVersion: 2`. Reanudar exige proporcionar el mismo ID canónico; IDs distintos o ausentes, estado de versión anterior, idioma/variante/checkpoint distintos y estados numéricamente inválidos se rechazan. El contador de fragmentos también se protege ante desbordamiento.
+- `createInitialMemoryState` acepta identidad explícita de obra/sesión; las sesiones sin ID crean una identidad efímera que debe reutilizarse desde el estado al continuar.
+- `predictWithMemory`, `predictAllForDocument` y `predictForDocument` propagan el ID. El adaptador documental usa `documentId` por defecto para una llamada única y requiere `continuityId` explícito si recibe `previousState`.
+- Calibración/evaluación utilizan IDs internos únicos por ejemplo; no comparten estados entre ejemplos.
+- Pruebas nuevas: continuar con el mismo ID, rechazar ID cruzado y ausente, rechazar estados sin versión de esquema, validar el ID en predicción y actualizar la ruta adaptadora capítulo-a-capítulo.
+- No se modifican corpus ni etiquetas. No es una mejora neuronal medida; es una corrección funcional de aislamiento que impide contaminar la memoria entre obras.
+- CI de este cambio pendiente en el nuevo HEAD; conservar la PR en borrador.
+
 ## 2026-12-12 — bloquear entrenamiento heredado con DATA-77
 
 - Al abrir la PR #745, los workflows configurados en `main` se activaron y uno de ellos invocaba el entrenador legacy con DATA-77; otro combinaba DATA-77 con un paquete externo train-only.

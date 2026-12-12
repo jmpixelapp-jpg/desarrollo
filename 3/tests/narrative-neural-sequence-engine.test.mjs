@@ -323,6 +323,12 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   assert.deepEqual(restored.predict("memory","Mara recordó la promesa.",0),model.predict("memory","Mara recordó la promesa.",0));
   artifact.recurrentWeights=[[NaN]];
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact),/Pesos recurrentes inválidos/u);
+  const malformedCarry=JSON.parse(JSON.stringify(model.exportArtifact()));
+  malformedCarry.recurrentCarryBias=[0];
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(malformedCarry),/Compuertas de persistencia recurrente inválidas/u);
+  const extremeCarry=JSON.parse(JSON.stringify(model.exportArtifact()));
+  extremeCarry.recurrentCarryBias[0]=21;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extremeCarry),/Compuertas de persistencia recurrente inválidas/u);
   const extreme=JSON.parse(JSON.stringify(model.exportArtifact()));
   extreme.heads.event.bias[0]=1e308;
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extreme),/cabeza neuronal secuencial inválida/iu);
@@ -540,7 +546,13 @@ test("trains complete work streams with recurrent state carried across chapter s
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:301215
   });
   const report=model.exportArtifact().training;
-  assert.equal(report.stateCarryRate,0.9);
+  assert.equal(report.stateCarryRateInitialization,0.9);
+  assert.ok(report.stateCarryRateMean>0&&report.stateCarryRateMean<1);
+  assert.ok(report.stateCarryRateMin<=report.stateCarryRateMean);
+  assert.ok(report.stateCarryRateMean<=report.stateCarryRateMax);
+  const carryBias=model.exportArtifact().recurrentCarryBias;
+  assert.equal(carryBias.length,12);
+  assert.ok(carryBias.every(Number.isFinite));
   assert.equal(report.statefulContinuitySequences,2);
   assert.equal(report.statefulContinuityChunks,16);
   assert.ok(report.statefulTokensPerEpoch>16*8);

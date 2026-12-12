@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json"
+      - "2/scripts/discover-wikisource-candidate-pins.mjs"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/neural-character-language-model.mjs"
@@ -69,6 +71,51 @@ jobs:
           npm run build --prefix 2
           npm test --prefix 3
 
+      - name: Verify approved Bengali chapter pins and discover pending Wikisource metadata only
+        id: candidate_metadata
+        run: |
+          node 2/scripts/discover-wikisource-candidate-pins.mjs --catalog 2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json --output "$RUNNER_TEMP/wikisource-candidate-pins-metadata-only.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/wikisource-candidate-pins-metadata-only.json", "utf8"));
+          const manifest = JSON.parse(await readFile("2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", "utf8"));
+          const chapters = manifest.pages.filter(page =>
+            page.sourceEdition === "bn" &&
+            page.creator === "শরৎচন্দ্র চট্টোপাধ্যায়" &&
+            page.pageTitle.startsWith("বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/"))
+            .sort((left, right) => left.expectedRevisionId - right.expectedRevisionId);
+          if (report.sourceTextDownloaded !== false || report.sourceRevisionHtmlDownloaded !== false ||
+              report.trainingAuthorized !== false || report.independentRightsCertification !== false ||
+              report.status !== "metadata-discovered-awaiting-ai-rights-review") {
+            throw new Error("Pending-candidate metadata discovery must remain metadata-only and non-authorizing.");
+          }
+          const expectedOrdinals = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
+          if (chapters.length !== 10 || chapters.some(page =>
+              page.workLicense !== "public-domain" ||
+              page.rightsReview?.status !== "approved" ||
+              page.rightsReview?.reviewMethod !== "assistant-ai-evidence-review" ||
+              page.rightsReview?.jurisdiction !== "Brazil" ||
+              page.rightsReview?.reviewerReference !== "assistant-ai" ||
+              String(page.expectedTranscriptionLicenseId).toLowerCase() !== "cc-by-sa-4.0" ||
+              !Number.isSafeInteger(page.expectedPageId) || page.expectedPageId <= 0 ||
+              !Number.isSafeInteger(page.expectedRevisionId) || page.expectedRevisionId <= 0) ||
+              chapters.some((page,index) => !page.pageTitle.endsWith("/" + expectedOrdinals[index] + " পরিচ্ছেদ"))) {
+            throw new Error("The ten Bengali chapters must already have exact, approved page/revision and rights pins.");
+          }
+          console.log(JSON.stringify({
+            status: report.status,
+            pendingCandidateCount: report.candidateCount,
+            pendingLanguageCount: report.languageCount,
+            sourceTextDownloaded: report.sourceTextDownloaded,
+            sourceRevisionHtmlDownloaded: report.sourceRevisionHtmlDownloaded,
+            trainingAuthorized: report.trainingAuthorized,
+            independentRightsCertification: report.independentRightsCertification,
+            approvedBorodidiPages: chapters.length,
+            approvedBorodidiRevisionIds: chapters.map(page => page.expectedRevisionId),
+            borodidiTranscriptionLicense: chapters[0].expectedTranscriptionLicenseId
+          }));
+          NODE
+
       - name: Enforce per-work public-domain/CC0 rights evidence and explicit AI-review assurance before network access
         id: policy_gate
         if: ${{ hashFiles('2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
@@ -122,6 +169,8 @@ jobs:
 
       - name: Acquire pinned Tatoeba CC0 sentences in isolated private staging
         id: tatoeba
+        # Not needed for narrative RNN; keep the separate sentence/character-LM experiment manual.
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
@@ -151,8 +200,8 @@ jobs:
           for attempt in 1 2 3; do
             if node 2/scripts/prepare-wikisource-training-corpus.mjs \
               --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
-              --dataset-version 2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works \
-              --min-code-points 120 --delay-ms 3000 --max-pages 35 \
+              --dataset-version 2026-12-12-multilingual-wikisource-45-pages-30-languages-34-works \
+              --min-code-points 120 --delay-ms 3000 --max-pages 45 \
               > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"; then
               exit 0
             fi
@@ -172,11 +221,11 @@ jobs:
           import { readFile, stat } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
-          if (report.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" || report.pagesPrepared !== 35 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned page fragments in 30 base languages");
+          if (report.datasetVersion !== "2026-12-12-multilingual-wikisource-45-pages-30-languages-34-works" || report.pagesPrepared !== 45 || report.languageCount !== 30) throw new Error("Expected 45 exact pinned page fragments in 30 base languages");
           const licenseCounts = report.licenseCounts ?? {};
-          if (licenseCounts["cc-by-sa-4.0"] !== 34 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
+          if (licenseCounts["cc-by-sa-4.0"] !== 44 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
               Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
-            throw new Error("Expected 34 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
+            throw new Error("Expected 44 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
           }
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false ||
               report.privacy?.individualHashesIncluded !== false || report.privacy?.directContactDetailsRetained !== false ||
@@ -203,7 +252,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
-          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 35 || report.works !== 33 || report.assignmentsBySplit.train !== 35 || report.worksBySplit.train !== 33 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 45 || report.works !== 34 || report.assignmentsBySplit.train !== 45 || report.worksBySplit.train !== 34 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
           console.log(JSON.stringify(report));
           NODE
 
@@ -219,7 +268,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
-          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 35 || report.works !== 33 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
+          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 45 || report.works !== 34 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" ||
               report.sampling?.capPerWorkTask !== 24 || report.sampling?.maxAbsentPerPresent !== 3 ||
@@ -242,7 +291,7 @@ jobs:
 
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
-        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && steps.tatoeba.outcome == 'success' }}
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
@@ -296,9 +345,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # Disabled until train/calibration/test are split by independent authentic works.
+      # The current path would use DATA-77 assistant-generated drafts for calibration/test.
       - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text
         id: train
-        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        if: false
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts

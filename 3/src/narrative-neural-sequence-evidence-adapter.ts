@@ -94,6 +94,8 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   readonly variant: string;
   readonly engine: NarrativeNeuralSequenceEngine;
   readonly previousState?: NarrativeNeuralSequenceMemoryState;
+  /** Stable work/session identity. Required when continuing a previousState. */
+  readonly continuityId?: string;
   readonly threshold?: number;
 }): NarrativeNeuralDocumentPredictionReport {
   if (!input || !input.snapshot || !(input.engine instanceof NarrativeNeuralSequenceEngine)) {
@@ -114,8 +116,9 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new RangeError("Umbral fuera de rango.");
   }
+  const continuityId=input.continuityId ?? (input.previousState ? undefined : snapshot.documentId);
   const batch = input.engine.predictAllForDocument(
-    snapshot.text, snapshot.language, input.variant, threshold, input.previousState
+    snapshot.text, snapshot.language, input.variant, threshold, input.previousState, continuityId
   );
   const predictions = batch.predictions;
   return Object.freeze({
@@ -133,6 +136,7 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
     limitations: Object.freeze([
       "La inferencia clasifica el documento completo; no sustituye los extractores de entidades, eventos ni spans.",
       "Las ocho cabezas comparten una única pasada recurrente y el estado puede continuar entre capítulos.",
+      "La continuidad requiere el mismo continuityId de obra al reanudar un estado; se rechaza reutilizar memoria entre obras.",
       "La variante debe declararse explícitamente y la falta de entrenamiento exacto produce abstención.",
       "Las salidas son candidatas experimentales; no modifican canon, identidad, cronología ni texto original."
     ])

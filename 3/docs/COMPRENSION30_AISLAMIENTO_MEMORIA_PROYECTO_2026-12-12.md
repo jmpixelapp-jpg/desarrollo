@@ -174,3 +174,6 @@ La misma compuerta entrenada se aplica en entrenamiento, `advanceMemory`, `predi
 **Informe:** sustituye la tasa fija por `stateCarryRateInitialization`, `stateCarryRateMean`, `stateCarryRateMin` y `stateCarryRateMax`, calculadas a partir de las compuertas realmente aprendidas.
 
 **Hipótesis, no conclusión:** algunas dimensiones podrían retener información útil por más tiempo, mientras otras se actualizan más rápidamente. Las compuertas por dimensión no son todavía una memoria semántica selectiva, y una compuerta alta puede arrastrar ruido. Se requieren pruebas de retención/olvido ante capítulos largos, interferencia entre hechos y recuperación de hechos relevantes. No se declara mejora neuronal hasta una comparación controlada con datos admisibles.
+
+
+**CI de la compuerta aprendible:** commit `481ef4a37c8537511fee6b069e76e701a4218acb`, run Área 3 `48977137572`: TypeScript y build SUCCESS; **3.077/3.077 pruebas PASS**, 0 fallos. El caso stateful verifica continuidad entre capítulos, los parámetros de persistencia se serializan/validan, y una regresión exige que al menos una compuerta cambie por gradiente en el entrenamiento. Esta evidencia valida el comportamiento matemático/programático de la compuerta en fixtures internos; no mide recuerdo de narraciones reales ni acredita mejora de comprensión.

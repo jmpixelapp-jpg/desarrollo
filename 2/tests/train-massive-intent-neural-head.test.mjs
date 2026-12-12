@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
+import { LOCALE_TO_TARGET } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
 import { chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
@@ -150,7 +151,6 @@ test("per-slot threshold calibration selects the strongest validation F1 with de
 
 
 function validSlotReceiptFixture() {
-  const { LOCALE_TO_TARGET } = await import("../scripts/acquire-massive-1.1-auxiliary.mjs");
   const locales = Object.keys(LOCALE_TO_TARGET);
   const bases = [...new Set(locales.map(locale => LOCALE_TO_TARGET[locale][0]))].sort();
   const labels = ["city", "artist"];

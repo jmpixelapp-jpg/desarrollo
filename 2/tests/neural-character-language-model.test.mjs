@@ -591,7 +591,7 @@ test("v8 applies independent licensed-external shares by base language", () => {
   );
   assert.throws(() => trainNeuralCharacterLanguageModel(documents, {
     ...options, licensedExternalSampleShareByLanguage: { en: 0, es: 0.7 }
-  }), /cada proporción externa por idioma debe estar entre 0 y menos de 0\.5/u);
+  }), /cada proporción externa por idioma debe estar entre 0 y menos de 0\.5/iu);
   assert.throws(() => trainNeuralCharacterLanguageModel(documents, {
     ...options, licensedExternalSampleShareByLanguage: { en: 0 }
   }), /mapa de proporciones externas debe incluir exactamente los 30 idiomas presentes/u);

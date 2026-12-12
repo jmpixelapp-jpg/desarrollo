@@ -424,8 +424,11 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     if (!chapters) { chapters = new Map(); groups.set(continuityId, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
+    // Without a verified source offset, keep every example distinct. Using
+    // text as a key would silently collapse repeated identical spans and hide
+    // the fact that the chapter's source order is ambiguous.
     const chunkKey = example.continuity.sequenceOffset === undefined
-      ? "text:" + example.text
+      ? "example:" + example.id
       : "offset:" + example.continuity.sequenceOffset;
     const prior = chunks.get(chunkKey);
     if (!prior) {

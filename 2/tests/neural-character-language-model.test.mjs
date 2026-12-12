@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   trainNeuralCharacterLanguageModel,
+  getNeuralCharacterSourceFamily,
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
@@ -233,6 +234,16 @@ test("balances training samples across source provenance within each exact local
   for (const sample of samples) bySource.set(sample[3], (bySource.get(sample[3]) ?? 0) + 1);
   assert.equal(samples.length, 20);
   assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
+});
+
+test("source-family labels preserve project originals and licensed external corpus IDs", () => {
+  assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"), "project-original");
+  assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30"), "project-original");
+  for (const sourceId of ["ai4bharat-indiccorp-v2-5k", "tatoeba-cc0",
+    "wikimedia-wikisource", "multilingual-open-text-mot"]) {
+    assert.equal(getNeuralCharacterSourceFamily(sourceId), "licensed-external");
+  }
+  assert.throws(() => getNeuralCharacterSourceFamily(""), /sourceId requerido/u);
 });
 
 test("family-balanced sampling prevents project shards from crowding out licensed external feeds", () => {

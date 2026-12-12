@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-11  
 **Ámbito:** exclusivamente `2/`  
-**Estado:** importador y gates integrados en una rama de validación; la incorporación efectiva queda condicionada a la CI externa.
+**Estado de este documento:** histórico, redactado antes de las primeras ejecuciones reales. Para resultados y estado vigente consultar [DATA30_INDICCORP_V2_TRAINING_2026-12-12.md](./DATA30_INDICCORP_V2_TRAINING_2026-12-12.md).
 
 ## Fuente y derechos
 
@@ -22,7 +22,7 @@ Cada línea se valida con UTF-8 estricto, longitud Unicode, proporción de escri
 
 La CI no aceptará la fuente como «entrenada» por el mero hecho de descargarla: debe mostrar muestras efectivas de los cuatro idiomas en el LM autoregresivo de caracteres, el BPE-MLP y el Transformer BPE, además de documentos seleccionados para el tokenizador.
 
-## Resultado pendiente
+## Resultado pendiente al redactar este informe (estado histórico)
 
 No se declara aumento de capacidad ni mejora de calidad por la mera admisión del subset. La evaluación se compara con DATA-77 retenido (30 idiomas/97 variantes), con pérdida, perplejidad, exactitud y bits por byte, manteniendo el test fuera de la selección de hiperparámetros. Solo un recibo externo posterior puede demostrar la cantidad realmente consumida y cualquier efecto en métricas.
 
@@ -73,4 +73,4 @@ La ejecución [Area 2-3 narrative integration #48972147320](https://github.com/j
 
 La nueva prueba de Folder 2 comprueba que `npm run train:indiccorp-v2` está registrado y que el wrapper pasa `node --check`. Esto valida la ruta de ejecución y su sintaxis, no la adquisición ni el entrenamiento externo.
 
-**Entrenamiento independiente todavía no ejecutado:** la CI de integración no lanza el nuevo comando, y el entorno de esta sesión no puede clonar/instalar el repositorio por falta de acceso de red desde el contenedor. Por tanto, el número de documentos y muestras IndicCorp realmente consumidos continúa en **cero demostrado en este ciclo** hasta que se ejecute el comando y se emita el recibo requerido. No se atribuye ninguna mejora de pérdida, bits/byte o generalización antes de esa medición.
+**Alcance de esta nota:** el comando aislado `npm run train:indiccorp-v2` aún no se había ejecutado cuando se redactó este informe. Esto no significa que el entrenador principal no haya sido ejecutado: los smoke workflows posteriores sí entrenaron IndicCorpV2 y emitieron recibos reales. Los resultados, ablaciones y la corrección posterior del muestreo se documentan en [DATA30_INDICCORP_V2_TRAINING_2026-12-12.md](./DATA30_INDICCORP_V2_TRAINING_2026-12-12.md). No debe reutilizarse la afirmación histórica de «cero demostrado» como estado actual.

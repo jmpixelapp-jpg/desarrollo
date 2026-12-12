@@ -654,7 +654,7 @@ export async function trainMassiveSlotHead({
   const privateRoot = resolve(outputRoot);
   const rootInfo = await lstat(privateRoot).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
   invariant(!rootInfo || (rootInfo.isDirectory() && !rootInfo.isSymbolicLink() &&
-    (rootInfo.mode & 0o077) === 0),
+    hasPrivateFileMode(rootInfo)),
     "la salida privada debe ser un directorio sin permisos de grupo/otros.");
   if (!rootInfo) await mkdir(privateRoot, { recursive: true, mode: 0o700 });
   const root = await realpath(privateRoot);
@@ -662,7 +662,7 @@ export async function trainMassiveSlotHead({
   invariant(within(root, inputCandidate), "la entrada debe permanecer en el workspace privado MASSIVE.");
   const inputInfo = await lstat(inputCandidate);
   invariant(inputInfo.isFile() && !inputInfo.isSymbolicLink() && inputInfo.size > 0 &&
-    (inputInfo.mode & 0o077) === 0,
+    hasPrivateFileMode(inputInfo),
     "el feed preparado debe ser un archivo regular sin permisos de grupo/otros.");
   const input = await realpath(inputCandidate);
   invariant(within(root, input), "la entrada real escapa del workspace privado.");
@@ -844,6 +844,9 @@ export async function trainMassiveSlotHead({
     workerIdentifiersUsed: false,
     judgmentsUsed: false,
     humanGold: false,
+    privateAccessControl: process.platform === "win32"
+      ? "0600/0700 requested; effective protection depends on the parent NTFS ACL"
+      : "POSIX group/other permissions checked; private files 0600 and directory 0700",
     data30InventoryEffect: "none",
     productRuntimeIntake: false,
     scope: ["token-level BIO slot tagging", "entity-span extraction"],

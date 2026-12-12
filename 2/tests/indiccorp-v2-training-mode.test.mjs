@@ -54,6 +54,19 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   assert.match(runnerSource, /report\.indicSourceTreeSha !== "ba983aa616ed26c2e59691043ad01b3cdb429e2f"/u);
   assert.match(runnerSource, /family-balanced-external-feed-v1\.1/u);
   assert.match(runnerSource, /round-robin-by-base-language-family-with-available-sample-cap-v6/u);
+  assert.match(runnerSource, /family-weighted-external-feed-v1\.2/u);
+  assert.match(runnerSource, /round-robin-by-base-language-weighted-source-family-across-variants-v7/u);
+  assert.match(runnerSource, /licensedExternalSampleShare !== 0\.2/u);
+  assert.match(runnerSource, /weightedQuotaReceiptIsVerified/u);
+  assert.match(runnerSource, /family-paired-weighted-external-feed-v1\.3/u);
+  assert.match(runnerSource, /round-robin-by-base-language-paired-budget-weighted-source-family-v8/u);
+  assert.match(runnerSource, /pairedQuotaReceiptIsVerified/u);
+  assert.match(runnerSource, /sameLanguageBudget/u);
+  assert.match(runnerSource, /pairedRobustCalibration/u);
+  assert.match(runnerSource, /family-targeted-weighted-external-feed-v1\.4/u);
+  assert.match(runnerSource, /licensedExternalSampleShareByLanguage/u);
+  assert.match(runnerSource, /targetedQuotaReceiptIsVerified/u);
+  assert.match(runnerSource, /targetedSourceFamilyExperiment/u);
   assert.match(runnerSource, /immutable-commit-path-blob-sha1-size-sha256;tree-sha-pinned-provenance/u);
   const syntax = spawnSync(process.execPath, ["--check", runnerPath], {
     cwd: projectRoot,

@@ -43,6 +43,8 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
     /checkpoints recurrentes distintos|checkpoint recurrente entrenado/u);
   assert.deepEqual(restored.retrieve(testGroups[0]).ranked,calibrated.retrieve(testGroups[0]).ranked);
   assert.throws(()=>model.evaluate(testGroups,"test"),/registrar las obras de calibración/u);
+  assert.throws(()=>calibrated.withCalibrationWorks(calibrationGroups.map((row,i)=>({...row,workId:"replacement-cal-"+i}))),
+    /calibración ya está fijado/u);
   assert.throws(()=>calibrated.evaluate([{...testGroups[0],workId:"cal-work-0"}],"test"),/calibración y test/u);
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,trainingWorkHashes:["12345678"]}),/Hashes de obras/u);
 });

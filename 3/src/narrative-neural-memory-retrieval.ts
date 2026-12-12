@@ -335,6 +335,8 @@ export class NarrativeMemoryRetrievalEngine {
 
   /** Registers the exact calibration work set; returns a new immutable artifact. */
   withCalibrationWorks(groups: readonly NarrativeMemoryRetrievalGroup[]): NarrativeMemoryRetrievalEngine {
+    invariant(this.#artifact.calibrationWorkHashes.length === 0,
+      "El conjunto de calibración ya está fijado y no puede sustituirse.");
     invariant(Array.isArray(groups) && groups.length > 0, "El conjunto de calibración no puede estar vacío.");
     const trainingWorks = new Set(this.#artifact.trainingWorkHashes);
     const calibrationWorks = new Set<string>();

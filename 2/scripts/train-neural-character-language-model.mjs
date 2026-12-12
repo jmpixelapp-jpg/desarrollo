@@ -1434,6 +1434,8 @@ const serializeCandidateResult = item => ({
   trainingSamplesBySource:item.model.training.samplesBySource,
   trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
   sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
+  sourceFamilySampleQuotasByLanguage:
+    item.model.training.samplingDiagnostics?.sourceFamilySampleQuotasByLanguage ?? {},
   trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
   actualVocabularySize:item.model.vocabularySize,
   calibrationScore:item.score,

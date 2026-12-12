@@ -115,7 +115,9 @@ try {
       pairedCandidate.config?.licensedExternalSampleShare === 0.2 &&
       pairedCandidate.trainingSamples === pairedReference.trainingSamples &&
       sameLanguageBudget(pairedCandidate.trainingSamplesByLanguage, pairedReference.trainingSamplesByLanguage) &&
-      sameLanguageBudget(pairedCandidate.config?.perLanguageSampleQuotasByLanguage, pairedReference.trainingSamplesByLanguage)
+      sameLanguageBudget(pairedCandidate.trainingSamplesByLocale, pairedReference.trainingSamplesByLocale) &&
+      sameLanguageBudget(pairedCandidate.config?.perLanguageSampleQuotasByLanguage, pairedReference.trainingSamplesByLanguage) &&
+      sameLanguageBudget(pairedCandidate.config?.perLocaleSampleQuotasByLocale, pairedReference.trainingSamplesByLocale)
     ) && (() => {
       const languages = Object.keys(pairedReference.trainingSamplesByLanguage ?? {}).sort();
       if (languages.length !== 30 ||
@@ -252,6 +254,7 @@ try {
         sourceFamilyCoverage: item.sourceFamilyCoverage,
         sourceFamilySampleQuotasByLanguage: item.sourceFamilySampleQuotasByLanguage ?? {},
         trainingSamplesByLanguage: item.trainingSamplesByLanguage,
+        trainingSamplesByLocale: item.trainingSamplesByLocale,
         pairedTrainingDistributionVerified: item.pairedTrainingDistributionVerified ?? null,
         pairedWithCandidateId: item.pairedWithCandidateId ?? null,
         pairedRobustCalibration: item.pairedRobustCalibration ?? null,
@@ -293,6 +296,7 @@ try {
         trainingSamples: pairedCandidate.trainingSamples,
         referenceTrainingSamples: pairedReference.trainingSamples,
         trainingSamplesByLanguage: pairedCandidate.trainingSamplesByLanguage,
+        trainingSamplesByLocale: pairedCandidate.trainingSamplesByLocale,
         trainingSamplesBySource: pairedCandidate.trainingSamplesBySource,
         trainingSamplesBySourceFamily: pairedCandidate.trainingSamplesBySourceFamily,
         quotasByLanguage: pairedQuotas,

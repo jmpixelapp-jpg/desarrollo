@@ -487,7 +487,7 @@ export async function trainMassiveIntentHead({
   const majorityClass=trainClassCounts.indexOf(Math.max(...trainClassCounts));
   const majorityBaseline=evaluateConstantClass(data,2,model.classCount,model.locales,model.intentLabels,majorityClass);
   const slotTypePresence = await trainMassiveSlotPresenceHead({
-    inputPath, learningRate, epochs, seed: seed + 1_000_003,
+    inputPath, learningRate: Math.min(0.01, learningRate * 0.5), epochs, seed: seed + 1_000_003,
     featureExtractor: extractCharacterFeatures
   });
   invariant(slotTypePresence.report.testSetUsedForOptimization === false &&

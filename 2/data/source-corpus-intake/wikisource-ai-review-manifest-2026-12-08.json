@@ -529,14 +529,14 @@
         "reviewMethod": "assistant-ai-evidence-review",
         "jurisdiction": "Brazil",
         "reviewerReference": "assistant-ai",
-        "reviewedAt": "2026-12-08",
+        "reviewedAt": "2026-12-12",
         "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "Revisión asistida por IA de la obra y edición exactas en https://pt.wikisource.org/wiki/Os_Lvsiadas; autoridad del autor/contribuyentes: https://pt.wikipedia.org/wiki/Lu%C3%ADs_de_Cam%C3%B5es. Luís Vaz de Camões murió en 1580; la edición original de Os Lusíadas es de 1572. El plazo patrimonial expiró siglos antes y la obra es de dominio público en Brasil desde el 01-01-1651. La adquisición metadata-only fijó pageId 128152 y revisionId 419850, y confirmó la capa de transcripción CC BY-SA 4.0. Se conservarán atribución y compartir-igual. Esta evaluación se limita al plazo patrimonial de la obra subyacente y a la edición identificada en Brasil; no es certificación jurídica ni revisión humana independiente.",
-        "reviewBasis": "Revisión asistida por IA de la obra y edición exactas en https://pt.wikisource.org/wiki/Os_Lvsiadas; autoridad del autor/contribuyentes: https://pt.wikipedia.org/wiki/Lu%C3%ADs_de_Cam%C3%B5es. Luís Vaz de Camões murió en 1580; la edición original de Os Lusíadas es de 1572. El plazo patrimonial expiró siglos antes y la obra es de dominio público en Brasil desde el 01-01-1651. La adquisición metadata-only fijó pageId 128152 y revisionId 419850, y confirmó la capa de transcripción CC BY-SA 4.0. Se conservarán atribución y compartir-igual. Esta evaluación se limita al plazo patrimonial de la obra subyacente y a la edición identificada en Brasil; no es certificación jurídica ni revisión humana independiente.",
+        "evidenceReference": "Revalidación asistida por IA el 2026-12-12 de la obra y edición exactas: https://pt.wikisource.org/w/index.php?title=Os_Lvsiadas&oldid=570118. pageId 128152; revisión actual 570118 (11-12-2026 17:34 UTC); comparación con la revisión aprobada anterior 419850: cambios en wrapper de transclusión, navegación y categorías; la edición de referencia sigue siendo Ee, Lisboa, Casa de Antonio Gõçaluez, 1572. El pie de página de la revisión 570118 declara CC BY-SA 4.0 para la transcripción. La obra subyacente de Luís Vaz de Camões (fallecido en 1580) sigue siendo de dominio público en Brasil; la revisión no elimina la atribución ni la obligación compartir-igual.",
+        "reviewBasis": "Revisión metadata-only asistida por IA de la revisión exacta 570118. Se verificó que el pageId sigue siendo 128152, el título Os Lvsiadas, el autor Luís Vaz de Camões y la edición Ee de 1572; la diferencia con la revisión previamente aprobada 419850 consiste en la incorporación del wrapper <pages index=\"Os Lusíadas\" /> y cambios de navegación/categorías, sin una sustitución de autor u obra ni cambio de edición. La página actual declara expresamente CC BY-SA 4.0 para la transcripción; se conserva atribución y compartir-igual. La licencia patrimonial del texto de 1572 se evalúa por separado y sigue siendo public-domain en Brasil por el fallecimiento del autor en 1580 y el plazo patrimonial aplicable. Esta revisión no es certificación jurídica ni revisión humana independiente.",
         "confidence": "high"
       },
       "expectedPageId": 128152,
-      "expectedRevisionId": 419850,
+      "expectedRevisionId": 570118,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     },
     {

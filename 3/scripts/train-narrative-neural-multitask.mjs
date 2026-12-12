@@ -107,9 +107,10 @@ for(const task of tasks){
   const calibrationLabels=new Set(calibrationExamples.map(x=>x.label));
   const testExamples=evaluationSupported.filter(x=>x.task===task);
   const testLabels=new Set(testExamples.map(x=>x.label));
-  if(trainLabels.size<2||calibrationExamples.length===0||testExamples.length===0||
-    [...calibrationLabels,...testLabels].some(label=>!trainLabels.has(label))){
-    throw new Error("Cobertura train/calibration/test insuficiente en variantes entrenadas para "+task+"; no se emite checkpoint.");
+  const exactBinaryLabels=labels=>labels.size===2&&labels.has("signal-present")&&labels.has("signal-absent");
+  if(!exactBinaryLabels(trainLabels)||!exactBinaryLabels(calibrationLabels)||!exactBinaryLabels(testLabels)||
+    calibrationExamples.length===0||testExamples.length===0){
+    throw new Error("Cada tarea requiere signal-present y signal-absent en train/calibration/test: "+task+"; no se emite checkpoint.");
   }
   if(externalOnly){
     const worksForLabel=(rows,label)=>new Set(rows

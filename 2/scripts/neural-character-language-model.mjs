@@ -234,6 +234,9 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       assert(pairedLocaleSampleQuotas && typeof pairedLocaleSampleQuotas === "object" &&
         !Array.isArray(pairedLocaleSampleQuotas),
       "perLocaleSampleQuotasByLocale es obligatorio para el muestreador v8.");
+      const quotaLanguages = Object.keys(pairedLanguageSampleQuotas).sort();
+      assert(JSON.stringify(quotaLanguages) === JSON.stringify(languages),
+        "v8 requiere una cuota explícita para cada uno de los idiomas presentes y ningún idioma adicional.");
       const exactLocales = [...localeSamples.keys()].sort();
       assert(JSON.stringify(Object.keys(pairedLocaleSampleQuotas).sort()) ===
         JSON.stringify(exactLocales),
@@ -248,9 +251,6 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       assert(JSON.stringify(Object.fromEntries(Object.entries(localeQuotaTotals).sort(([a], [b]) => a.localeCompare(b)))) ===
         JSON.stringify(Object.fromEntries(Object.entries(pairedLanguageSampleQuotas).sort(([a], [b]) => a.localeCompare(b)))),
       "Las cuotas exactas de variante deben sumar exactamente la cuota emparejada de cada idioma.");
-      const quotaLanguages = Object.keys(pairedLanguageSampleQuotas).sort();
-      assert(JSON.stringify(quotaLanguages) === JSON.stringify(languages),
-        "v8 requiere una cuota explícita para cada uno de los idiomas presentes y ningún idioma adicional.");
       const quotaValues = Object.values(pairedLanguageSampleQuotas);
       assert(quotaValues.every(value => Number.isSafeInteger(value) && value >= 1 && value <= 100000) &&
         quotaValues.reduce((sum, value) => sum + value, 0) <= limit,

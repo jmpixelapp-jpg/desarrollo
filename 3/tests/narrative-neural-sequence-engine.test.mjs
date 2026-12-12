@@ -309,6 +309,10 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   const artifact=JSON.parse(JSON.stringify(model.exportArtifact()));
   const restored=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
   assert.deepEqual(restored.predict("memory","Mara recordó la promesa.",0),model.predict("memory","Mara recordó la promesa.",0));
+  const legacyTokenizerArtifact=JSON.parse(JSON.stringify(model.exportArtifact()));
+  legacyTokenizerArtifact.version="0.5.0";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(legacyTokenizerArtifact),/Checkpoint secuencial incompatible/u,
+    "a checkpoint encoded with locale-neutral case folding must not be restored under v0.5.1");
   artifact.recurrentWeights=[[NaN]];
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact),/Pesos recurrentes inválidos/u);
   const extreme=JSON.parse(JSON.stringify(model.exportArtifact()));
@@ -608,6 +612,15 @@ test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word
   }
 });
 
+test("uses locale-sensitive Unicode case folding before Turkish recurrent token segmentation",()=>{
+  const source="IĞDIR İZMİR";
+  const turkish=sampleNarrativeSequenceTokens(source,8,"tr");
+  const english=sampleNarrativeSequenceTokens(source,8,"en");
+  assert.deepEqual(turkish,["ığdır","izmir"]);
+  assert.notDeepEqual(turkish,english,
+    "Turkish dotted/dotless I must not collapse to language-neutral case folding");
+});
+ 
 test("reports actual locale-aware token coverage after reserving language and variant tokens",()=>{
   const cjkTrain=train.map((item,index)=>({
     ...item,

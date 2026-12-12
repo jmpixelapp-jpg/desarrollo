@@ -1,3 +1,11 @@
+## 2026-12-12 — corrección de case-folding dependiente del idioma en el RNN secuencial
+
+- Hallazgo: el tokenizador secuencial segmentaba con el locale de la variante, pero convertía mayúsculas a minúsculas con el locale neutro `und`. En turco, `IĞDIR İZMİR` quedaba como `iğdir i̇zmi̇r`, no como `ığdır izmir`; la red recibía tokens distintos de las formas lingüísticas esperadas.
+- Cambio: `tokenizeComplete` aplica `toLocaleLowerCase(locale)` antes de segmentar y calcular embeddings Unicode hasheados. Si el locale es inválido, conserva el fallback determinista `und`.
+- Versión del motor: 0.5.1. Se invalida la compatibilidad de estados/checkpoints 0.5.0 porque la normalización de entrada cambió.
+- Regresión: prueba directa sobre la secuencia turca `IĞDIR İZMİR`, sin entrenamiento ni incorporación de corpus.
+- Alcance: se valida una corrección de representación lingüística, no una mejora de comprensión medida. No se usó DATA-77 ni se entrenó un checkpoint. El efecto en precisión narrativa debe medirse cuando exista un conjunto admisible independiente por idioma/variante.
+
 ## 2026-12-11 — baseline reproducible tras la corrección de contexto; candidato aún no validado
 
 - CI Área 3: workflow 48784275212 (#8464) SUCCESS; TypeScript, build y 3.064/3.064 pruebas aprobadas, incluidas las cuatro regresiones nuevas y la expectativa heredada corregida.

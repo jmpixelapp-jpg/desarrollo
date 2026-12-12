@@ -77,12 +77,22 @@ function buildVocabulary(documents, maximum) {
   return ["<BOS>", "<UNK>", "<EOS>", ...[...selected].sort((a, b) =>
     (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))];
 }
+export function getNeuralCharacterSourceFamily(sourceId) {
+  assert(typeof sourceId === "string" && sourceId.length > 0,
+    "sourceId requerido para clasificar la familia de datos.");
+  // AREA2-* records are project-original material admitted by its own intake.
+  // Other records have already passed source-specific rights/provenance gates.
+  // Family balancing changes quotas only; individual source IDs stay distinct.
+  return sourceId.startsWith("AREA2-") ? "project-original" : "licensed-external";
+}
+
 function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit, options = {}) {
   const strategy = options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2";
   const perLanguageSampleLimit = options.perLanguageSampleLimit ?? limit;
   assert([
     "round-robin-by-exact-locale-and-source-v2",
-    "round-robin-by-base-language-exact-locale-and-source-v3"
+    "round-robin-by-base-language-exact-locale-and-source-v3",
+    "round-robin-by-exact-locale-and-source-family-v4"
   ].includes(strategy), "samplingStrategy no admitida.");
   assert(Number.isSafeInteger(perLanguageSampleLimit) && perLanguageSampleLimit >= 1 &&
     perLanguageSampleLimit <= 100000, "perLanguageSampleLimit fuera de rango.");
@@ -112,20 +122,57 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     }
   }
 
-  // Interleave sources inside each exact locale before applying any quota.
+  // v4 balances source families first, then source IDs within each family.
+  // This prevents numerous project shards collectively crowding out a smaller
+  // number of independently licensed external feeds in the same exact locale.
   const localeSamples = new Map();
   for (const [locale, sourceBuckets] of buckets) {
-    const sources = [...sourceBuckets.keys()].sort();
     const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
-      let added = false;
-      for (const sourceId of sources) {
-        const sample = sourceBuckets.get(sourceId)[cursor];
-        if (!sample) continue;
-        interleaved.push(sample);
-        added = true;
+    if (strategy === "round-robin-by-exact-locale-and-source-family-v4") {
+      const families = new Map();
+      for (const sourceId of [...sourceBuckets.keys()].sort()) {
+        const family = getNeuralCharacterSourceFamily(sourceId);
+        if (!families.has(family)) families.set(family, []);
+        families.get(family).push(sourceId);
       }
-      if (!added) break;
+      const familySamples = new Map();
+      for (const [family, sourceIds] of [...families].sort(([a], [b]) => a.localeCompare(b))) {
+        const samples = [];
+        for (let cursor = 0; ; cursor += 1) {
+          let added = false;
+          for (const sourceId of sourceIds) {
+            const sample = sourceBuckets.get(sourceId)[cursor];
+            if (!sample) continue;
+            samples.push(sample);
+            added = true;
+          }
+          if (!added) break;
+        }
+        familySamples.set(family, samples);
+      }
+      const familyIds = [...familySamples.keys()].sort();
+      for (let cursor = 0; ; cursor += 1) {
+        let added = false;
+        for (const family of familyIds) {
+          const sample = familySamples.get(family)[cursor];
+          if (!sample) continue;
+          interleaved.push(sample);
+          added = true;
+        }
+        if (!added) break;
+      }
+    } else {
+      const sources = [...sourceBuckets.keys()].sort();
+      for (let cursor = 0; ; cursor += 1) {
+        let added = false;
+        for (const sourceId of sources) {
+          const sample = sourceBuckets.get(sourceId)[cursor];
+          if (!sample) continue;
+          interleaved.push(sample);
+          added = true;
+        }
+        if (!added) break;
+      }
     }
     localeSamples.set(locale, interleaved);
   }
@@ -421,6 +468,11 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample[3], (counts.get(sample[3]) ?? 0) + 1);
+    return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesBySourceFamily = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const family = getNeuralCharacterSourceFamily(sample[3]);
+    counts.set(family, (counts.get(family) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplesByLocaleAndSource = Object.fromEntries([...samples.reduce((counts, sample) => {

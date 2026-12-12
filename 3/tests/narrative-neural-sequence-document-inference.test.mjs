@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
-  classifyNarrativeDocumentWithSequenceEngine
+  classifyNarrativeDocumentWithSequenceEngine,
+  scopeNarrativeContinuityToProject
 } from "../dist/index.js";
 
 function example(id, task, label, workId=id) {
@@ -25,12 +26,24 @@ function model() {
     allowSyntheticTestData:true, tokenSize:24, hiddenSize:12, maxTokens:8, epochs:2, seed:9031
   });
 }
-function snapshot(documentId, text, revision=0) {
+function snapshot(documentId, text, revision=0, projectId="project-document-inference") {
   return Object.freeze({
-    projectId:"project-document-inference", documentId, revision,
+    projectId, documentId, revision,
     language:"es", text, sourceFormat:"txt"
   });
 }
+
+test("scopes recurrent continuity IDs to a project without delimiter collisions", () => {
+  const first = scopeNarrativeContinuityToProject("project-one", "work:alpha");
+  const second = scopeNarrativeContinuityToProject("project-two", "work:alpha");
+  const ambiguousLeft = scopeNarrativeContinuityToProject("project::one", "work");
+  const ambiguousRight = scopeNarrativeContinuityToProject("project", "one::work");
+  assert.notEqual(first, second);
+  assert.notEqual(ambiguousLeft, ambiguousRight);
+  assert.equal(first, JSON.stringify(["project-one", "work:alpha"]));
+  assert.throws(() => scopeNarrativeContinuityToProject(" ", "work"), /projectId/u);
+  assert.throws(() => scopeNarrativeContinuityToProject("project-one", " "), /continuityId/u);
+});
 
 test("classifies a complete chapter with all eight heads and one shared recurrent pass",()=>{
   const engine=model();
@@ -52,14 +65,21 @@ test("carries the shared state into the next chapter without resetting narrative
   const engine=model();
   const first=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-1","Mara encuentra la carta y recuerda su promesa."),
-    variant:"es-ES",engine,threshold:0
+    variant:"es-ES",engine,continuityId:"novel-001",threshold:0
   });
   const second=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-2","Al amanecer Mara vuelve a la casa y habla con Luis.",1),
-    variant:"es-ES",engine,previousState:first.memoryState,threshold:0
+    variant:"es-ES",engine,previousState:first.memoryState,continuityId:"novel-001",threshold:0
   });
   assert.equal(first.memoryState.chaptersSeen,1);
   assert.equal(second.memoryState.chaptersSeen,2);
+  assert.equal(second.memoryState.continuityId,
+    JSON.stringify(["project-document-inference", "novel-001"]));
+  assert.throws(() => classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("chapter-3","Mara continúa.",2,"another-project"),
+    variant:"es-ES",engine,previousState:second.memoryState,
+    continuityId:"novel-001",threshold:0
+  }), /ContinuityId explícito distinto o ausente/u);
   assert.notDeepEqual(second.memoryState.hiddenState,
     engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES").hiddenState);
 });

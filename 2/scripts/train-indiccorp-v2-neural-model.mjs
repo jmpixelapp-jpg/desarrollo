@@ -81,9 +81,9 @@ try {
     const familyCandidate = [
       ...(report.candidateModels ?? []),
       ...(report.externalFeedCandidateModels ?? [])
-    ].find(item => item.candidateId === "family-balanced-external-feed-v1.0");
+    ].find(item => item.candidateId === "family-balanced-external-feed-v1.1");
     const familyHeldOut = (report.heldOutCandidateResults ?? []).find(
-      item => item.candidateId === "family-balanced-external-feed-v1.0"
+      item => item.candidateId === "family-balanced-external-feed-v1.1"
     );
     if (report.indicDatasetVersion !== "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb" ||
         report.indicSourceTreeSha !== "ba983aa616ed26c2e59691043ad01b3cdb429e2f" ||
@@ -96,7 +96,7 @@ try {
         !perLanguageSamplesArePositive ||
         !familyCandidate ||
         familyCandidate.config?.samplingStrategy !==
-          "round-robin-by-base-language-and-source-family-across-variants-v5" ||
+          "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
         !(familyCandidate.trainingSamplesBySource?.[sourceId] > 0) ||
         !requiredLanguages.every(language =>
           (familyCandidate.trainingSamplesByLocaleAndSource?.[

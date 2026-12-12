@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json"
+      - "2/scripts/discover-wikisource-candidate-pins.mjs"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/neural-character-language-model.mjs"
@@ -68,6 +70,41 @@ jobs:
         run: |
           npm run build --prefix 2
           npm test --prefix 3
+
+      - name: Discover exact Wikisource candidate pins without reading source text
+        id: candidate_metadata
+        run: |
+          node 2/scripts/discover-wikisource-candidate-pins.mjs \\
+            --catalog 2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json \\
+            --output "$RUNNER_TEMP/wikisource-candidate-pins-metadata-only.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/wikisource-candidate-pins-metadata-only.json", "utf8"));
+          const chapters = report.candidates.filter(item => item.workId === "bn-borodidi-1922")
+            .sort((left, right) => left.chapterOrder - right.chapterOrder);
+          if (report.sourceTextDownloaded !== false || report.sourceRevisionHtmlDownloaded !== false ||
+              report.trainingAuthorized !== false || report.independentRightsCertification !== false ||
+              report.status !== "metadata-discovered-awaiting-ai-rights-review") {
+            throw new Error("Candidate metadata discovery must remain metadata-only and non-authorizing.");
+          }
+          if (chapters.length !== 10 || chapters.some((item, index) =>
+              item.chapterOrder !== index + 1 || !Number.isSafeInteger(item.pageId) || item.pageId <= 0 ||
+              !Number.isSafeInteger(item.revisionId) || item.revisionId <= 0 ||
+              item.actualTranscriptionLicenseId !== "CC-BY-SA-4.0" || item.licenseMatches !== true)) {
+            throw new Error("Borodidi must resolve ten ordered chapter pins with an exact CC-BY-SA-4.0 site license.");
+          }
+          console.log(JSON.stringify({
+            status: report.status,
+            candidateCount: report.candidateCount,
+            languageCount: report.languageCount,
+            sourceTextDownloaded: report.sourceTextDownloaded,
+            sourceRevisionHtmlDownloaded: report.sourceRevisionHtmlDownloaded,
+            trainingAuthorized: report.trainingAuthorized,
+            independentRightsCertification: report.independentRightsCertification,
+            borodidiChapterPins: chapters.map(({ candidateId, pageId, revisionId, actualTranscriptionLicenseId, licenseEvidenceKind }) =>
+              ({ candidateId, pageId, revisionId, actualTranscriptionLicenseId, licenseEvidenceKind }))
+          }));
+          NODE
 
       - name: Enforce per-work public-domain/CC0 rights evidence and explicit AI-review assurance before network access
         id: policy_gate

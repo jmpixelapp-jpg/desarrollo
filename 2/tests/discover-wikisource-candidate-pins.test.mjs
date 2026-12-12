@@ -71,7 +71,9 @@ test("keeps admitted Bengali chapters out of the pending queue while retaining t
     page.sourceEdition === "bn" &&
     page.creator === "শরৎচন্দ্র চট্টোপাধ্যায়" &&
     page.pageTitle.startsWith("বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/"))
-    .sort((left, right) => left.expectedRevisionId - right.expectedRevisionId);
+    .sort((left, right) =>
+      chapterNames.findIndex(ordinal => left.pageTitle.endsWith("/" + ordinal + " পরিচ্ছেদ")) -
+      chapterNames.findIndex(ordinal => right.pageTitle.endsWith("/" + ordinal + " পরিচ্ছেদ")));
   assert.equal(chapters.length, 10);
   for (let index = 0; index < chapterNames.length; index += 1) {
     const page = chapters[index];

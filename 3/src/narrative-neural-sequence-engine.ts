@@ -828,7 +828,7 @@ export class NarrativeNeuralSequenceEngine {
       const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
       state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
-        this.#artifact.recurrentBias,this.#artifact.hiddenSize);
+        this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
       invariant(processedChunks<Number.MAX_SAFE_INTEGER,"Contador de fragmentos de memoria agotado.");
       processedChunks+=1;
     }

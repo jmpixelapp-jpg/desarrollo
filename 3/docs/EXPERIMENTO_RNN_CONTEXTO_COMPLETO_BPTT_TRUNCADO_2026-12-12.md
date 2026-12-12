@@ -156,3 +156,16 @@ Se hizo una revisión metadata-only del corpus original propio DATA-30 y sus sup
 El catálogo DATA-163 contiene cinco candidatas GitHub y una externa para pruebas técnicas privadas. Su documento de autorización prohíbe expresamente el uso para entrenamiento, ajuste, destilación, runtime/producto y gold. Estas obras no son una fuente alternativa de entrenamiento ni pueden servir para completar splits.
 
 Por consiguiente, los datos actualmente localizados no proporcionan un corpus narrativo autorizado para entrenamiento: DATA-77 continúa excluido, el corpus propio no es humano y las obras DATA-163 solo pueden probar herramientas técnicas privadas. No se debe relajar ninguna restricción para obtener un checkpoint. El siguiente desbloqueo requiere narraciones auténticas con autorización de entrenamiento explícita y evidencia de derechos/capas, privacidad, inventario de obra y particiones disjuntas. Esta evaluación no leyó contenido de los corpus; fue metadata-only.
+
+
+## Corrección adicional — aislamiento de obras de calibración y prueba (2026-12-12)
+
+La API del motor persistía hashes de obras de entrenamiento, pero no las obras utilizadas para calibrar los umbrales. El entrenador de paquete verificaba la separación de particiones, aunque una llamada directa a `evaluate(..., "test")` podía volver a utilizar una obra de calibración y presentar el resultado como evaluación independiente.
+
+- El checkpoint v0.6.2 conserva también los hashes SHA-256 de las obras de calibración; no expone sus identificadores originales.
+- La carga del checkpoint valida formato, orden, unicidad y ausencia de solapamiento entre entrenamiento y calibración.
+- La evaluación `test` rechaza cualquier obra presente en calibración. La evaluación explícita `calibration` permanece disponible para diagnóstico.
+- La identidad de memoria del modelo incluye los hashes de calibración para no reutilizar estados persistentes entre artefactos con procedencia distinta.
+- Se añadió una regresión que comprueba la persistencia, el rechazo del solapamiento antes y después de recargar el checkpoint y la aceptación del holdout disjunto.
+
+**Alcance de la corrección:** mejora la integridad de la comparación experimental; no cambia pesos ni arquitectura neuronal y no demuestra una mejora de comprensión. No se ejecutó entrenamiento porque aún falta un paquete narrativo autorizado con train/calibration/test disjuntos por obra.

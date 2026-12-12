@@ -11,7 +11,13 @@ import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
-import { LOCALE_TO_TARGET } from "./acquire-massive-1.1-auxiliary.mjs";
+import {
+  LOCALE_TO_TARGET,
+  MASSIVE_URL as SOURCE_URL,
+  MASSIVE_VERSION as SOURCE_VERSION,
+  MASSIVE_LICENSE,
+  MASSIVE_ATTRIBUTION
+} from "./acquire-massive-1.1-auxiliary.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRIVATE_ROOT = resolve(process.env.AREA2_MASSIVE_PRIVATE_ROOT ||
@@ -23,9 +29,9 @@ export const FEATURE_LIMIT = 12;
 export const EMBEDDING_DIM = 8;
 export const HIDDEN_DIM = 12;
 export const MAX_EPOCHS = 3;
-export const SOURCE_LICENSE = "CC-BY-4.0";
-export const SOURCE_ATTRIBUTION =
-  "FitzGerald et al. (2023), MASSIVE: A 1M-Example Multilingual Natural Language Understanding Dataset with 51 Typologically-Diverse Languages, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
+export const SOURCE_LICENSE = MASSIVE_LICENSE;
+export const SOURCE_ATTRIBUTION = MASSIVE_ATTRIBUTION;
+export const SOURCE_REPOSITORY = "https://github.com/alexa/massive";
 
 function invariant(value, message) {
   if (!value) throw new Error("MASSIVE neural slot head: " + message);
@@ -308,7 +314,9 @@ async function validateRegisteredSource() {
   const source = registry?.sources?.find(item => item?.datasetId === "amazon-massive");
   invariant(registry?.schemaVersion === "1.0.0" &&
     source?.status === "approved-auxiliary-with-attribution" &&
-    source?.license === SOURCE_LICENSE && source?.pinnedRelease === "1.1" &&
+    source?.license === SOURCE_LICENSE && source?.pinnedRelease === SOURCE_VERSION &&
+    source?.datasetUrl === SOURCE_REPOSITORY && source?.downloadUrl === SOURCE_URL &&
+    source?.targetExactTagCount === 29 && source?.targetBaseLanguages === 28 &&
     source?.data30InventoryEffect === "none" && source?.productRuntimeIntake === false &&
     source?.attribution === SOURCE_ATTRIBUTION &&
     Array.isArray(source?.exactLocaleTags) &&
@@ -327,7 +335,8 @@ async function sha256File(path) {
 async function readAcquisitionEvidence(root) {
   const reportPath = resolve(root, "massive-1.1-acquisition-report.json");
   const report = JSON.parse(await readFile(reportPath, "utf8"));
-  invariant(report.datasetId === "amazon-massive" && report.datasetVersion === "1.1" &&
+  invariant(report.datasetId === "amazon-massive" && report.datasetVersion === SOURCE_VERSION &&
+    report.sourceUrl === SOURCE_URL && report.sourceRepository === SOURCE_REPOSITORY &&
     report.license === SOURCE_LICENSE && report.attribution === SOURCE_ATTRIBUTION &&
     report.status === "real-public-source-acquired-private-training-staging" &&
     report.targetExactLocaleCount === 29 && report.targetBaseLanguageCount === 28 &&
@@ -340,7 +349,7 @@ async function readAcquisitionEvidence(root) {
 
 function validateRecord(row, line) {
   invariant(row && typeof row === "object" && row.datasetId === "amazon-massive" &&
-    row.datasetVersion === "1.1" && row.license === SOURCE_LICENSE &&
+    row.datasetVersion === SOURCE_VERSION && row.license === SOURCE_LICENSE &&
     row.attribution === SOURCE_ATTRIBUTION, "línea " + line + ": dataset/licencia/atribución incorrectos.");
   invariant(typeof row.utterance === "string" && typeof row.annotatedUtterance === "string" &&
     typeof row.sourceRecordId === "string" && row.sourceRecordId.length > 0 &&
@@ -351,7 +360,7 @@ function validateRecord(row, line) {
     row.languageTagWasExplicit === true, "línea " + line + ": mapping locale/tag no es exacto.");
   invariant(["train", "validation", "test"].includes(row.split),
     "línea " + line + ": partición inválida.");
-  invariant(row.sourceUrl === "https://github.com/alexa/massive",
+  invariant(row.sourceUrl === SOURCE_REPOSITORY,
     "línea " + line + ": URL de origen MASSIVE inesperada.");
   invariant(Array.isArray(row.slots) && row.slots.every(item =>
     item && typeof item.slot === "string" && item.slot.length > 0 &&
@@ -776,7 +785,7 @@ export async function trainMassiveSlotHead({
     modelId: "data30-massive-slot-bio-mlp-1",
     modelType: "two-stage-token-context-character-ngram-embedding-mlp-bio-v1",
     sourceDataset: "amazon-massive",
-    sourceVersion: "1.1",
+    sourceVersion: SOURCE_VERSION,
     sourceLicense: SOURCE_LICENSE,
     attribution: SOURCE_ATTRIBUTION,
     sourceArchiveSha256: acquisition.sourceArchiveSha256,

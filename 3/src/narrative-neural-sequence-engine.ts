@@ -615,7 +615,7 @@ export class NarrativeNeuralSequenceEngine {
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
       Number.isFinite(exponent) && exponent>=0 && exponent<=2),
       "Cada classLossWeightExponentByTask debe estar entre 0 y 2.");
-    invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
+
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};
@@ -694,6 +694,10 @@ export class NarrativeNeuralSequenceEngine {
     const truncatedBpttSegmentsPerEpoch=preparedSequences.reduce((sum,sequence)=>
       sum+sequence.chunks.reduce((chunkSum,chunk)=>chunkSum+
         Math.ceil(chunk.vectors.length/maxTokens),0),0);
+    // Coverage now measures every stream token actually forwarded in each epoch.
+    sampledExamples=0;
+    totalTokens=statefulTokensPerEpoch;
+    retainedTokens=statefulTokensPerEpoch;
     const trainingOperations=statefulTokensPerEpoch*hiddenSize*(tokenSize+hiddenSize)*epochs;
     invariant(Number.isSafeInteger(trainingOperations)&&
       trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
@@ -849,6 +853,8 @@ export class NarrativeNeuralSequenceEngine {
     }
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
+      statefulContinuitySequences,statefulContinuityChunks,
+      statefulTokensPerEpoch,truncatedBpttSegmentsPerEpoch,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   INDICCORP_V2_COMMIT,
+  INDICCORP_V2_TREE_SHA,
   INDICCORP_V2_LANGUAGES,
   INDICCORP_V2_SOURCE_ID,
   gitBlobSha1,
@@ -62,6 +63,42 @@ test("IndicCorpV2 importer deterministically prepares only four train-only base 
     assert.equal(first.report.rejected.duplicateText, 0);
     assert.equal(first.report.rejected.wrongScript, 0);
   }
+});
+
+test("IndicCorpV2 source manifest pins commit, tree, per-file blob SHA-1, SHA-256 and byte size", () => {
+  assert.equal(INDICCORP_V2_COMMIT, "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb");
+  assert.equal(INDICCORP_V2_TREE_SHA, "ba983aa616ed26c2e59691043ad01b3cdb429e2f");
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(INDICCORP_V2_LANGUAGES).map(([language, spec]) => [
+      language, { path: spec.path, blobSha1: spec.blobSha1, sha256: spec.sha256, sizeBytes: spec.sizeBytes }
+    ])),
+    {
+      bn: {
+        path: "data/bn.txt",
+        blobSha1: "44453952ab9d852e0b77c58cacc80743e0ca9f0a",
+        sha256: "eced413651019efad07c9c81b70a5415de74fef82d64155ad2859456cb889618",
+        sizeBytes: 4058137
+      },
+      hi: {
+        path: "data/hi.txt",
+        blobSha1: "193ef6527a1e585bb97737669551f7f12be06cee",
+        sha256: "021c824ed2354fbb4bf1779019f08f77019075a2acbe9dd699c8a06366a25964",
+        sizeBytes: 3728240
+      },
+      ta: {
+        path: "data/ta.txt",
+        blobSha1: "add451e20840163999367063fdb89d5ddeca0128",
+        sha256: "f1ad86eef9f50bd52747af7495168b38eea5115a639b7d768722b436049af9e1",
+        sizeBytes: 4196409
+      },
+      ur: {
+        path: "data/ur.txt",
+        blobSha1: "735e700cfd5e6dc9f3bdb98427d2a4ae9ab15273",
+        sha256: "19dcdf442f405ed98b23b4db2310f988543ed059269ed026f95a422bb07b2ba2",
+        sizeBytes: 3033775
+      }
+    }
+  );
 });
 
 test("IndicCorpV2 Git blob verification uses the canonical Git object header", () => {

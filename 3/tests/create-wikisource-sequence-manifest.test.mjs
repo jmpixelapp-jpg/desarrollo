@@ -32,6 +32,14 @@ function record(index, text = "A historical narrative passage with characters, d
         expectedRevisionId: 200 + index,
         expectedTranscriptionLicenseId: "cc0-1.0"
       },
+      sequenceScopeReview: {
+        status: "approved", method: "assistant-ai-sequence-inventory-evidence-review",
+        assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+        reviewerReference: "assistant-ai", sequenceIndexes: [0],
+        evidenceUrl: "https://en.wikisource.org/wiki/Example_" + index,
+        reviewedAt: "2026-12-08",
+        reviewBasis: "Assistant AI reviewed the complete source table of contents and verified the ordered chapter index inventory for this exact work and edition."
+      },
       rightsReview: {
         status: "approved",
         reviewMethod: "assistant-ai-evidence-review",
@@ -51,6 +59,7 @@ test("creates a train-only sequence manifest with per-work privacy reviews and n
   assert.equal(manifest.datasetId, "wikimedia-wikisource");
   assert.equal(manifest.datasetVersion, records[0].datasetVersion);
   assert.equal(manifest.records.length, 2);
+  assert.equal(manifest.workScopes.length, 2);
   assert.ok(manifest.records.every(item => item.split === "train" && item.sequenceIndex === 0));
   assert.equal(manifest.privacyReviews.length, 2);
   assert.ok(manifest.privacyReviews.every(item =>
@@ -129,6 +138,16 @@ test("groups chapter fragments into one work with ordered continuity and one pri
   second.creator = "Božena Němcová";
   first.title = "Babička, capítulo I (edición de Praga de 1924)";
   second.title = "Babička, capítulo II (edición de Praga de 1924)";
+  const babickaScope = {
+    status: "approved", method: "assistant-ai-sequence-inventory-evidence-review",
+    assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+    reviewerReference: "assistant-ai", sequenceIndexes: [1, 2],
+    evidenceUrl: "https://cs.wikisource.org/wiki/Babička",
+    reviewedAt: "2026-12-08",
+    reviewBasis: "Assistant AI reviewed the complete table of contents for this exact work and edition and verified chapters I and II."
+  };
+  first.wikisource.sequenceScopeReview = { ...babickaScope };
+  second.wikisource.sequenceScopeReview = { ...babickaScope };
   const manifest = createWikisourceSequenceManifest([first, second], "2026-12-08");
   assert.equal(manifest.records[0].workId, manifest.records[1].workId);
   assert.equal(manifest.privacyReviews.length, 1);
@@ -136,6 +155,7 @@ test("groups chapter fragments into one work with ordered continuity and one pri
   assert.equal(manifest.records[1].sequenceIndex, 2);
   assert.equal(manifest.records[0].sequenceBaseOffset, 1_000_000_000);
   assert.equal(manifest.records[1].sequenceBaseOffset, 2_000_000_000);
+  assert.deepEqual(manifest.workScopes[0].sequenceIndexes, [1, 2]);
 });
 
 
@@ -154,6 +174,15 @@ test("groups Turkish, Indonesian, Arabic and CJK chapter titles into stable work
       value.baseLanguage = item.language;
       value.creator = item.creator;
       value.title = title;
+      const scopeReview = {
+        status: "approved", method: "assistant-ai-sequence-inventory-evidence-review",
+        assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+        reviewerReference: "assistant-ai", sequenceIndexes: [1, 2],
+        evidenceUrl: "https://example.org/toc/" + item.language + "-" + caseIndex,
+        reviewedAt: "2026-12-08",
+        reviewBasis: "Assistant AI reviewed the full source table of contents and verified the ordered chapter inventory for this test work and edition."
+      };
+      value.wikisource.sequenceScopeReview = { ...scopeReview };
       records.push(value);
     }
   }

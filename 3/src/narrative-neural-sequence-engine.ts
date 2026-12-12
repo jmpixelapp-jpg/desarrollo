@@ -619,7 +619,6 @@ export class NarrativeNeuralSequenceEngine {
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};
-    let sampledExamples=0, totalTokens=0, retainedTokens=0;
     for (const ex of examples) {
       validate(ex,"train");
       invariant(!ids.has(ex.id),"ID de entrenamiento duplicado: "+ex.id); ids.add(ex.id);
@@ -628,10 +627,6 @@ export class NarrativeNeuralSequenceEngine {
       taskCounts[ex.task]=(taskCounts[ex.task] ?? 0)+1;
       labelCounts[ex.task+":"+ex.label]=(labelCounts[ex.task+":"+ex.label] ?? 0)+1;
       provenanceCounts[ex.provenance.origin]=(provenanceCounts[ex.provenance.origin] ?? 0)+1;
-      const tokenCount=tokenize(ex.text,Number.MAX_SAFE_INTEGER,ex.variant).length;
-      totalTokens+=tokenCount;
-      retainedTokens+=Math.min(tokenCount,maxTokens-2);
-      if(tokenCount>maxTokens-2) sampledExamples+=1;
       if (ex.provenance.origin==="synthetic-test" && config.allowSyntheticTestData!==true) {
         throw new TypeError("Datos sintéticos solo permitidos con allowSyntheticTestData=true.");
       }
@@ -694,10 +689,10 @@ export class NarrativeNeuralSequenceEngine {
     const truncatedBpttSegmentsPerEpoch=preparedSequences.reduce((sum,sequence)=>
       sum+sequence.chunks.reduce((chunkSum,chunk)=>chunkSum+
         Math.ceil(chunk.vectors.length/maxTokens),0),0);
-    // Coverage now measures every stream token actually forwarded in each epoch.
-    sampledExamples=0;
-    totalTokens=statefulTokensPerEpoch;
-    retainedTokens=statefulTokensPerEpoch;
+    // The stream forwards every source token; this count includes locale tags.
+    const sampledExamples=0;
+    const totalTokens=statefulTokensPerEpoch;
+    const retainedTokens=statefulTokensPerEpoch;
     const trainingOperations=statefulTokensPerEpoch*hiddenSize*(tokenSize+hiddenSize)*epochs;
     invariant(Number.isSafeInteger(trainingOperations)&&
       trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,

@@ -79,7 +79,7 @@ test("carries the shared state into the next chapter without resetting narrative
     snapshot:snapshot("chapter-3","Mara continúa.",2,"another-project"),
     variant:"es-ES",engine,previousState:second.memoryState,
     continuityId:"novel-001",threshold:0
-  }), /ContinuityId explícito distinto o ausente/u);
+  }), /estado de memoria no corresponde/u);
   assert.notDeepEqual(second.memoryState.hiddenState,
     engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES").hiddenState);
 });

@@ -12,7 +12,8 @@ test("DATA-30 limita muestras por locale incluso cuando sobra presupuesto global
         text: (alphabet + " " + languageIndex + " ").repeat(4),
         language: "language-" + languageIndex,
         variant: "language-" + languageIndex,
-        split: "train"
+        split: "train",
+        sourceId: "AREA2-TEST-LOCALE-SAMPLING"
       });
     }
   }

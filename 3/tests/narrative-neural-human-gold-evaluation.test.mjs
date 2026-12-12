@@ -360,6 +360,15 @@ test("rejects gold continuity that mixes sources, releases, locales or work IDs"
         continuity: { continuityId: "gold-continuity-work", sequenceIndex: 1 }
       },
       pattern: /no puede combinar obras, fuentes, releases ni variantes/u
+    },
+    {
+      name: "license",
+      example: {
+        ...example("gold-continuity-other-license", "memory", "class-a", "test", "gold-continuity-work"),
+        provenance: { ...base.example.provenance, licenseId: "other-license" },
+        continuity: { continuityId: "gold-continuity-work", sequenceIndex: 1 }
+      },
+      pattern: /no puede combinar obras, fuentes, releases ni variantes/u
     }
   ];
   for (const mutation of mutations) {

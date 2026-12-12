@@ -859,3 +859,10 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Aceptación pendiente: type-check, build, suite completa, entrenamiento con datos expresamente admitidos y prueba independiente separada por obra; comparar por las ocho tareas y desglosar por idioma/variante, con regresiones.
 - La cobertura sintética/catálogo 30/97 no acredita rendimiento ni aceptación lingüística 30/30 o 97/97.
 
+
+## 2026-12-12 — salvaguarda DATA-77 aplicada al entrenador heredado
+
+- El entrenador legacy consumía DATA-77 tanto para train/calibration/test como holdout del paquete externo. El proyecto considera DATA-77 asistido por IA y no elegible; el script ahora aborta antes de leer directorios o archivos de ese corpus.
+- Prueba nueva: `narrative-neural-legacy-trainer-policy.test.mjs`, que verifica que el guard está por delante de enumerar/leer shards.
+- Las ejecuciones de Actions iniciadas en el SHA previo a la salvaguarda pueden permanecer activas; no se dispone de acción de cancelación en la conexión GitHub actual. Se debe cancelar manualmente y comprobar que no llegó a entrenamiento DATA-77.
+- Un paquete externo con partición solo train no permite evaluación independiente ni puede tomar prestado DATA-77 para calibración/test. No hay entrenamiento candidato válido todavía.

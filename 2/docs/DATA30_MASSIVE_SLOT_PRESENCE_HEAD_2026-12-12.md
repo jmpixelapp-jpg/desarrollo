@@ -66,3 +66,20 @@ Atribución: FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. o sus 
 ## Criterio de aceptación pendiente
 
 Para considerar útil esta cabeza, la próxima ejecución debe publicar el umbral elegido por slot, macro-F1/micro-F1, precisión/recall, TP/FP/FN y resultados por locale/idioma en test independiente. La mejora deberá compararse con la iteración 2 sobre el mismo SHA-256 y no bastará con una compilación o un job en verde.
+
+
+## Corrección posterior: etiquetas originales de inglés en MASSIVE
+
+La revisión por locale descubrió que `en-US` tenía 2.974 ejemplos en validation y 2.974 en test, pero cero slots positivos en ambas particiones. La documentación oficial de MASSIVE explica que los JSONL originales `en-US` no llevan `slot_method` (ni `judgments`) porque no son una localización; las entidades anotadas sí se conservan en `annot_utt` con marcas como `[time : five am]`.
+
+El importador anterior tomaba únicamente `slot_method` y, cuando faltaba, guardaba `slots: []`. Por tanto, se perdía supervisión original del inglés aunque el texto anotado estuviera presente.
+
+**Corrección implementada en Área 2:**
+- `extractMassiveAnnotatedSlots()` extrae las etiquetas de span marcadas en `annot_utt` cuando `slot_method` falta o está vacío y las identifica como `source-original`.
+- Un `slot_method` presente pero malformado ahora produce error en lugar de descartar silenciosamente anotaciones.
+- Se añadieron pruebas para dos slots de ejemplo en inglés, enunciados sin spans y listas de método malformadas.
+- Se añadió al informe de la cabeza de slots cobertura de ejemplos con anotaciones y número de etiquetas positivas por locale y por partición, para no equiparar presencia de documentos con supervisión real.
+- Commits: parser `d3c089c7848e3ff338f52a6bda30325831a9a790`; regex corregida `997e4f3968796b6f301c8b20840b7971135a4054`; tests `397c354c2260ff915c233b35d168f1a47b2e22ef`; cobertura por locale/split `7df1e17cb61efe3c2f73c8acfa6c2f291a514c02`.
+- La ejecución [#48970663967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48970663967) ya pasó tests de ingesta, extractor y adquisición con los 29 locales, y estaba ejecutando el entrenamiento real al redactar esta actualización. Todavía no se atribuyen métricas posteriores a la recuperación del inglés.
+
+**Evidencia del esquema oficial:** en MASSIVE 1.1 el ejemplo de `annot_utt` conserva las marcas de slot; la nota del esquema aclara que los archivos `en-US` no contienen `slot_method` ni `judgments`. Esto distingue una particularidad del formato de una ausencia real de anotaciones. Véase el README oficial de [alexa/massive](https://github.com/alexa/massive/blob/main/README.md).

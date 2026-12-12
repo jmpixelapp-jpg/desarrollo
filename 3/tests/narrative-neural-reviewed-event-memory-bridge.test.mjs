@@ -66,10 +66,9 @@ test("convierte dos revisiones concordantes y gold adjudicado en estados recurre
   assert.ok(group.candidates.every(item => item.factState.length === 8));
   assert.ok(input.consumedFragments.some(fragment => fragment.includes("Ana ")));
   assert.ok(input.consumedFragments.some(fragment => fragment.includes(". Ana ")));
-  assert.ok(input.consumedFragments.includes("Ana perdió la llave."));
-  assert.ok(input.consumedFragments.includes("Ana encontró la llave."));
-  assert.ok(input.consumedFragments.includes("Ana guardó la llave."));
-  assert.ok(group.candidates.every(item => item.factState.length === 8));
+  assert.ok(input.consumedFragments.includes("perdió la llave"));
+  assert.ok(input.consumedFragments.includes("encontró la llave"));
+  assert.ok(input.consumedFragments.includes("guardó la llave"));
 });
 
 test("rechaza revisiones que discrepan sobre evidencia o cronología", () => {

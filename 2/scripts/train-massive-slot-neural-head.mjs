@@ -25,7 +25,7 @@ export const HIDDEN_DIM = 12;
 export const MAX_EPOCHS = 3;
 export const SOURCE_LICENSE = "CC-BY-4.0";
 export const SOURCE_ATTRIBUTION =
-  "FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
+  "FitzGerald et al. (2023), MASSIVE: A 1M-Example Multilingual Natural Language Understanding Dataset with 51 Typologically-Diverse Languages, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
 
 function invariant(value, message) {
   if (!value) throw new Error("MASSIVE neural slot head: " + message);

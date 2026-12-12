@@ -1200,17 +1200,21 @@ if (indicDocuments.length > 0) {
     throw new Error("El candidato emparejado v1.3 requiere expanded-external-feed-v0.5 como referencia.");
   }
   const pairedLanguageSampleQuotas = { ...pairedReference.model.training.samplesByLanguage };
+  const pairedLocaleSampleQuotas = { ...pairedReference.model.training.samplesByLocale };
   const pairedCandidateId = "family-paired-weighted-external-feed-v1.3";
   const pairedTrainingConfig = {
     ...pairedReference.model.config,
     samplingStrategy: "round-robin-by-base-language-paired-budget-weighted-source-family-v8",
     licensedExternalSampleShare: 0.2,
-    perLanguageSampleQuotasByLanguage: pairedLanguageSampleQuotas
+    perLanguageSampleQuotasByLanguage: pairedLanguageSampleQuotas,
+    perLocaleSampleQuotasByLocale: pairedLocaleSampleQuotas
   };
   const pairedModel = trainNeuralCharacterLanguageModel(trainingDocuments, pairedTrainingConfig);
   const pairedLanguageCountsMatch = JSON.stringify(pairedModel.training.samplesByLanguage) ===
     JSON.stringify(pairedLanguageSampleQuotas);
-  if (!pairedLanguageCountsMatch ||
+  const pairedLocaleCountsMatch = JSON.stringify(pairedModel.training.samplesByLocale) ===
+    JSON.stringify(pairedLocaleSampleQuotas);
+  if (!pairedLanguageCountsMatch || !pairedLocaleCountsMatch ||
       pairedModel.training.samples !== pairedReference.model.training.samples ||
       pairedModel.training.samples > pairedTrainingConfig.maxSamples) {
     throw new Error("El candidato v1.3 no conservó exactamente el presupuesto de v0.5 por cada idioma base.");
@@ -1588,6 +1592,7 @@ const serializeCandidateResult = item => ({
   config:item.config,
   trainingSamples:item.model.training.samples,
   trainingSamplesByLanguage:item.model.training.samplesByLanguage,
+  trainingSamplesByLocale:item.model.training.samplesByLocale,
   trainingSamplesBySource:item.model.training.samplesBySource,
   trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
   sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,

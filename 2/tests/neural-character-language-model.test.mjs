@@ -291,6 +291,51 @@ test("family-balanced sampling prevents project shards from crowding out license
     "round-robin-by-exact-locale-and-source-family-v4");
 });
 
+test("v4 source-family sampling also gives every base language an equal budget", () => {
+  const documents = [];
+  const variants = {
+    en: ["en", "en-GB", "en-US"],
+    es: ["es", "es-ES"]
+  };
+  for (const [language, tags] of Object.entries(variants)) {
+    for (const variant of tags) {
+      for (const sourceId of ["AREA2-DATA30-TEST-PROJECT-SOURCE", "tatoeba-cc0"]) {
+        for (let index = 0; index < 8; index += 1) {
+          documents.push({
+            text: (language + " " + variant + " " + sourceId +
+              " independent training document with enough text. ").repeat(8) + index,
+            language, variant, split: "train", sourceId, sampleLimit: 64
+          });
+        }
+      }
+    }
+  }
+  const options = {
+    maxSamples: 100, perDocumentLimit: 64, perLocaleSampleLimit: 32,
+    perLanguageSampleLimit: 50, contextLength: 4,
+    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4"
+  };
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
+    epochs: 1, seed: 30121213, ...options
+  });
+
+  assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
+  assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
+  assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
+  for (const language of ["en", "es"]) {
+    const byFamily = new Map();
+    for (const sample of model.training.sampleProvenance) {
+      const sampleLanguage = sample.locale.slice(0, sample.locale.indexOf("/"));
+      if (sampleLanguage !== language) continue;
+      byFamily.set(sample.sourceFamily, (byFamily.get(sample.sourceFamily) ?? 0) + 1);
+    }
+    assert.equal([...byFamily.values()].reduce((sum, count) => sum + count, 0), 50);
+    assert.ok(Math.abs((byFamily.get("licensed-external") ?? 0) -
+      (byFamily.get("project-original") ?? 0)) <= 2);
+  }
+});
+
 test("includes EOS targets when sampling short documents", () => {
   const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "AREA2-TEST-FIXTURE" }];
   const vocabulary = buildNeuralCharacterVocabulary(documents, 64);

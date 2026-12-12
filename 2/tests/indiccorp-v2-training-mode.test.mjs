@@ -63,7 +63,7 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   assert.match(runnerSource, /pairedQuotaReceiptIsVerified/u);
   assert.match(runnerSource, /sameLanguageBudget/u);
   assert.match(runnerSource, /pairedRobustCalibration/u);
-  assert.match(runnerSource, /family-targeted-weighted-external-feed-v1\\.4/u);
+  assert.match(runnerSource, /family-targeted-weighted-external-feed-v1\.4/u);
   assert.match(runnerSource, /licensedExternalSampleShareByLanguage/u);
   assert.match(runnerSource, /targetedQuotaReceiptIsVerified/u);
   assert.match(runnerSource, /targetedSourceFamilyExperiment/u);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LOCALE_TO_TARGET, MASSIVE_LICENSE, normalizeMassiveRecord, validateMassiveLocaleMap, validateMassiveCoverage } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
+import { LOCALE_TO_TARGET, MASSIVE_LICENSE, extractMassiveAnnotatedSlots, normalizeMassiveRecord, validateMassiveLocaleMap, validateMassiveCoverage } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
 
 test("MASSIVE exact locale map covers 29 tags without inventing Czech/Ukrainian", () => {
   assert.equal(validateMassiveLocaleMap(), true);
@@ -47,4 +47,48 @@ test("MASSIVE import rejects unknown locales, partitions and missing labels", ()
   assert.throws(() => normalizeMassiveRecord(base, "cs-CZ"), /locale no admitido/u);
   assert.throws(() => normalizeMassiveRecord({ ...base, partition:"other" }, "en-US"), /partición/u);
   assert.throws(() => normalizeMassiveRecord({ ...base, intent:"" }, "en-US"), /intent/u);
+});
+
+
+test("MASSIVE en-US recovers original slot labels from annot_utt when slot_method is absent", () => {
+  const record = normalizeMassiveRecord({
+    id: "en-original-1",
+    partition: "test",
+    utt: "wake me up at five am this week",
+    annot_utt: "wake me up at [time : five am] [date : this week]",
+    intent: "alarm_set",
+    scenario: "alarm",
+    worker_id: "must-not-copy"
+  }, "en-US");
+  assert.equal(record.baseLanguage, "en");
+  assert.equal(record.split, "test");
+  assert.deepEqual(record.slots, [
+    { slot: "time", method: "source-original" },
+    { slot: "date", method: "source-original" }
+  ]);
+  assert.equal("worker_id" in record, false);
+  assert.equal("judgments" in record, false);
+});
+
+test("MASSIVE original utterances without annotated spans remain slot-empty", () => {
+  assert.deepEqual(extractMassiveAnnotatedSlots("wake me up tomorrow"), []);
+  assert.deepEqual(
+    extractMassiveAnnotatedSlots("[person : Ada Lovelace] met [place_name : London]"),
+    [
+      { slot: "person", method: "source-original" },
+      { slot: "place_name", method: "source-original" }
+    ]
+  );
+  const record = normalizeMassiveRecord({
+    id: "en-empty-1", partition: "train", utt: "hello",
+    annot_utt: "hello", intent: "general_greet", scenario: "general"
+  }, "en-US");
+  assert.deepEqual(record.slots, []);
+});
+
+test("MASSIVE rejects a malformed slot_method field instead of silently dropping annotations", () => {
+  assert.throws(() => normalizeMassiveRecord({
+    id: "bad-slot-list", partition: "train", utt: "hello", annot_utt: "hello",
+    intent: "general_greet", scenario: "general", slot_method: {}
+  }, "en-US"), /slot_method debe ser una lista/u);
 });

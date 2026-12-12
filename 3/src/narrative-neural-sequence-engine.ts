@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +103,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-stateful-work-stream-elman-rnn-truncated-bptt-multitask-v3" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -128,6 +128,14 @@ interface SequenceHead {
 }
 export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
+  /** Ordered source-work streams processed with recurrent state carried between spans. */
+  readonly statefulContinuitySequences: number;
+  /** Unique narrative spans presented in temporal/source order. */
+  readonly statefulContinuityChunks: number;
+  /** Complete input tokens processed per epoch, including locale-conditioning tokens. */
+  readonly statefulTokensPerEpoch: number;
+  /** Number of maxTokens-sized truncated-BPTT segments per epoch. */
+  readonly truncatedBpttSegmentsPerEpoch: number;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly continuityGroups: number;
   readonly continuityExamples: number;
@@ -478,6 +486,85 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     maximumDepth,
     meanDepth: depthCount ? depthSum / depthCount : 0
   });
+}
+
+interface NarrativeNeuralTrainingChunk {
+  readonly text: string;
+  readonly sequenceIndex: number;
+  readonly offset?: number;
+  readonly order: number;
+  readonly exampleIndexes: readonly number[];
+}
+interface NarrativeNeuralTrainingSequence {
+  readonly key: string;
+  readonly hasContinuity: boolean;
+  readonly chunks: readonly NarrativeNeuralTrainingChunk[];
+}
+
+/**
+ * Build source-ordered streams. All task labels attached to the same source
+ * span share one forward state; recurrent state is carried to the next span.
+ * Work/edition/locale identity is the same composite used by BPTT context.
+ */
+function buildNarrativeNeuralTrainingSequences(
+  examples: readonly NarrativeNeuralExample[]
+): readonly NarrativeNeuralTrainingSequence[] {
+  type MutableChunk = {
+    text: string; sequenceIndex: number; offset?: number; order: number; exampleIndexes: number[];
+  };
+  type MutableSequence = {
+    key: string; hasContinuity: boolean; chapters: Map<number, Map<string, MutableChunk>>;
+  };
+  const groups = new Map<string, MutableSequence>();
+  examples.forEach((example, exampleIndex) => {
+    const hasContinuity = example.continuity !== undefined;
+    const key = hasContinuity ? continuityGroupKey(example) : JSON.stringify(["independent",example.id]);
+    let sequence = groups.get(key);
+    if (!sequence) {
+      sequence = {key,hasContinuity,chapters:new Map()};
+      groups.set(key,sequence);
+    }
+    const sequenceIndex = example.continuity?.sequenceIndex ?? 0;
+    let chapter = sequence.chapters.get(sequenceIndex);
+    if (!chapter) {
+      chapter = new Map();
+      sequence.chapters.set(sequenceIndex,chapter);
+    }
+    const offset = example.continuity?.sequenceOffset;
+    const chunkKey = hasContinuity
+      ? (offset === undefined ? "text:"+example.text : "offset:"+offset)
+      : "single:"+example.id;
+    const previous = chapter.get(chunkKey);
+    if (!previous) {
+      chapter.set(chunkKey,{
+        text:example.text,sequenceIndex,
+        ...(offset===undefined?{}:{offset}),
+        order:chapter.size,exampleIndexes:[exampleIndex]
+      });
+    } else {
+      if (previous.text!==example.text || previous.offset!==offset) {
+        throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
+      }
+      previous.exampleIndexes.push(exampleIndex);
+    }
+  });
+  const result: NarrativeNeuralTrainingSequence[] = [];
+  for (const sequence of groups.values()) {
+    const chunks = [...sequence.chapters.entries()]
+      .sort(([a],[b])=>a-b)
+      .flatMap(([,chapter])=>[...chapter.values()].sort((a,b)=>
+        a.offset!==undefined&&b.offset!==undefined?a.offset-b.offset:a.order-b.order));
+    result.push(Object.freeze({
+      key:sequence.key,
+      hasContinuity:sequence.hasContinuity,
+      chunks:Object.freeze(chunks.map(chunk=>Object.freeze({
+        text:chunk.text,sequenceIndex:chunk.sequenceIndex,
+        ...(chunk.offset===undefined?{}:{offset:chunk.offset}),
+        order:chunk.order,exampleIndexes:Object.freeze([...chunk.exampleIndexes])
+      })))
+    }));
+  }
+  return Object.freeze(result);
 }
 
 export class NarrativeNeuralSequenceEngine {

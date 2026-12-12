@@ -29,7 +29,7 @@
 
 **Límites y estado**
 - El cambio permanece en PR #753, borrador, apilado sobre #752; no se integra a `main`.
-- Las integraciones 2→3 y 1→2→3 de SHA `97adac97c2fa48f40e284acd292298963c389906` estaban en ejecución en el momento de esta entrada; registrar su resultado final por separado.
+- En el HEAD documental final `3989f827a9f4a2cda20b23e7c28ef452f8abafa2`, integración Área 2→3 #48983534906 e integración transversal 1→2→3 #48983534867 terminaron SUCCESS. La transversal aprobó compilación independiente, auditorías, suites de las tres áreas e integración cruzada real.
 - No se adquirieron ni procesaron datos, no se entrenaron pesos de producto y no se publicó checkpoint.
 - La prueba demuestra gradiente cruzado, no recuerdo correcto de hechos reales ni comprensión. La siguiente evaluación exige obras multi-capítulo admisibles, particiones independientes por obra y supervisión relacional suficiente para memoria y causalidad.
 

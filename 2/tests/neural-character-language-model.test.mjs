@@ -258,6 +258,10 @@ test("balances training samples across source provenance within each exact local
 });
 
 test("source-family labels require explicit approved external training provenance", () => {
+  assert.throws(() => trainNeuralCharacterLanguageModel([training[0]], {
+    maxVocabulary: 64, embeddingSize: 4, hiddenSize: 8, epochs: 1, maxSamples: 100
+  }), /sourceId requerido/u,
+  "training provenance must be checked before any fitting when sourceId is omitted");
   assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"), "project-original");
   assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30"), "project-original");
   for (const sourceId of ["ai4bharat-indiccorp-v2-5k", "mozilla-common-voice",

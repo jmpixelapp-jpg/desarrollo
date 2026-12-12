@@ -170,7 +170,7 @@ export function reconstructTatoebaCc0Snapshot(tsv, {
     throw new TypeError("Tatoeba snapshot reconstruction requires non-empty UTF-8 TSV.");
   }
   const isRealDate = value => typeof value === "string" &&
-    /^\\d{4}-\\d{2}-\\d{2}$/u.test(value) &&
+    /^\d{4}-\d{2}-\d{2}$/u.test(value) &&
     Number.isFinite(Date.parse(value + "T00:00:00.000Z")) &&
     new Date(value + "T00:00:00.000Z").toISOString().slice(0, 10) === value;
   if (!isRealDate(snapshotDate)) {
@@ -184,19 +184,19 @@ export function reconstructTatoebaCc0Snapshot(tsv, {
   // Preserve each original line terminator and its byte-equivalent UTF-8 text.
   // Empty lines are retained too: if their position/count differs, the digest
   // will fail and no stale snapshot can be silently reconstructed.
-  const physicalLines = tsv.match(/[^\\n]*\\n|[^\\n]+$/gu) ?? [];
+  const physicalLines = tsv.match(/[^\n]*\n|[^\n]+$/gu) ?? [];
   const retained = [];
   let includedRows = 0;
   let excludedRows = 0;
   for (let index = 0; index < physicalLines.length; index += 1) {
     const rawLine = physicalLines[index];
-    const line = rawLine.endsWith("\\n") ? rawLine.slice(0, -1) : rawLine;
-    const body = line.endsWith("\\r") ? line.slice(0, -1) : line;
+    const line = rawLine.endsWith("\n") ? rawLine.slice(0, -1) : rawLine;
+    const body = line.endsWith("\r") ? line.slice(0, -1) : line;
     if (!body) {
       retained.push(rawLine);
       continue;
     }
-    const cells = parseTsvRow(body.replace(/^\\uFEFF/u, ""));
+    const cells = parseTsvRow(body.replace(/^\uFEFF/u, ""));
     if (cells.length !== 4) {
       throw new Error("Tatoeba snapshot reconstruction found a row without the exact four-field schema at line " + (index + 1) + ".");
     }
@@ -225,7 +225,6 @@ export function reconstructTatoebaCc0Snapshot(tsv, {
     status: "reconstructed-exact-pinned-snapshot-from-current-official-cc0-export"
   };
 }
-
 export function parseCommonVoiceValidatedSentencesTsv(tsv, { language, datasetVersion, sourceNamespace = "", sourceUrl = DATASET_URLS["mozilla-common-voice"] }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Common Voice validated_sentences.tsv vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");

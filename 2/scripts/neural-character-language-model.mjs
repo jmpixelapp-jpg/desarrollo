@@ -104,7 +104,9 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   const strategy = options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2";
   const perLanguageSampleLimit = options.perLanguageSampleLimit ?? limit;
   const licensedExternalSampleShare = options.licensedExternalSampleShare ?? 0.2;
-  if (strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
+  const pairedLanguageSampleQuotas = options.perLanguageSampleQuotasByLanguage ?? null;
+  if (strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+      strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
     assert(Number.isFinite(licensedExternalSampleShare) &&
       licensedExternalSampleShare > 0 && licensedExternalSampleShare < 0.5,
       "licensedExternalSampleShare debe estar entre 0 y 0.5 para el muestreo v7.");
@@ -115,7 +117,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     "round-robin-by-exact-locale-and-source-family-v4",
     "round-robin-by-base-language-and-source-family-across-variants-v5",
     "round-robin-by-base-language-family-with-available-sample-cap-v6",
-    "round-robin-by-base-language-weighted-source-family-across-variants-v7"
+    "round-robin-by-base-language-weighted-source-family-across-variants-v7",
+    "round-robin-by-base-language-paired-budget-weighted-source-family-v8"
   ].includes(strategy), "samplingStrategy no admitida.");
   assert(Number.isSafeInteger(perLanguageSampleLimit) && perLanguageSampleLimit >= 1 &&
     perLanguageSampleLimit <= 100000, "perLanguageSampleLimit fuera de rango.");
@@ -154,7 +157,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     if (strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
         strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-        strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
+        strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+        strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
       const families = new Map();
       for (const sourceId of [...sourceBuckets.keys()].sort()) {
         const family = getNeuralCharacterSourceFamily(sourceId);
@@ -207,7 +211,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
       strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
       strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-      strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
+      strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+      strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
     // A locale-level ceiling alone gives languages with many registered variants
     // more optimizer updates. Split one shared base-language budget over that
     // language's exact variants, then interleave the variants before moving on.
@@ -221,19 +226,38 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const languages = [...localesByLanguage.keys()].sort();
     const globalLanguageBudget = Math.max(1, Math.floor(limit / Math.max(1, languages.length)));
     const desiredLanguageQuota = Math.min(globalLanguageBudget, perLanguageSampleLimit);
+    if (strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
+      assert(pairedLanguageSampleQuotas && typeof pairedLanguageSampleQuotas === "object" &&
+        !Array.isArray(pairedLanguageSampleQuotas),
+      "perLanguageSampleQuotasByLanguage es obligatorio para el muestreador v8.");
+      const quotaLanguages = Object.keys(pairedLanguageSampleQuotas).sort();
+      assert(JSON.stringify(quotaLanguages) === JSON.stringify(languages),
+        "v8 requiere una cuota explícita para cada uno de los idiomas presentes y ningún idioma adicional.");
+      const quotaValues = Object.values(pairedLanguageSampleQuotas);
+      assert(quotaValues.every(value => Number.isSafeInteger(value) && value >= 1 && value <= 100000) &&
+        quotaValues.reduce((sum, value) => sum + value, 0) <= limit,
+      "Las cuotas emparejadas por idioma deben ser enteras positivas y no superar maxSamples.");
+    } else {
+      assert(pairedLanguageSampleQuotas === null,
+        "perLanguageSampleQuotasByLanguage solo se permite con la estrategia v8.");
+    }
     const perLocaleSampleQuotasByLanguage = {};
     const sourceFamilySampleQuotasByLanguage = {};
     const languageSamples = new Map();
     for (const language of languages) {
       const locales = localesByLanguage.get(language).sort();
+      const languageQuota = strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8"
+        ? pairedLanguageSampleQuotas[language]
+        : languageQuota;
       const interleaved = [];
       if (strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
           strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-          strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
+          strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+          strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
         // Keep a useful ceiling per exact locale and family, but do not divide
         // the language budget by every regional tag before source families are
         // pooled. An external feed may exist only on the base-language tag.
-        const localeQuota = Math.min(perLocaleSampleLimit, desiredLanguageQuota);
+        const localeQuota = Math.min(perLocaleSampleLimit, languageQuota);
         perLocaleSampleQuotasByLanguage[language] = localeQuota;
         const localeBucketsByFamily = new Map();
         for (const locale of locales) {
@@ -272,7 +296,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           familySamples.set(family, samples);
         }
 
-        if (strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
+        if (strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+          strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
           const unsupportedFamilies = [...familySamples.keys()].filter(family =>
             family !== "project-original" && family !== "licensed-external");
           assert(unsupportedFamilies.length === 0,
@@ -287,19 +312,19 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
             // must not cause the sampler to overfill from the external family.
             const requestedExternal = Math.min(
               externalSamples.length,
-              Math.round(desiredLanguageQuota * licensedExternalSampleShare)
+              Math.round(languageQuota * licensedExternalSampleShare)
             );
-            projectQuota = Math.min(projectSamples.length, desiredLanguageQuota - requestedExternal);
+            projectQuota = Math.min(projectSamples.length, languageQuota - requestedExternal);
             const maximumExternalAtShare = Math.floor(
               projectQuota * licensedExternalSampleShare / (1 - licensedExternalSampleShare)
             );
             externalQuota = Math.min(requestedExternal, maximumExternalAtShare);
           } else if (projectSamples.length > 0) {
-            projectQuota = Math.min(projectSamples.length, desiredLanguageQuota);
+            projectQuota = Math.min(projectSamples.length, languageQuota);
           } else if (externalSamples.length > 0) {
             // Preserve usable coverage when no project-original sample exists
             // for a language; the optimizer receipt still exposes the imbalance.
-            externalQuota = Math.min(externalSamples.length, desiredLanguageQuota);
+            externalQuota = Math.min(externalSamples.length, languageQuota);
           }
           const selectedQuota = projectQuota + externalQuota;
           sourceFamilySampleQuotasByLanguage[language] = {
@@ -323,14 +348,14 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           }
         } else {
           const families = [...familySamples.keys()].sort();
-          for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
+          for (let cursor = 0; interleaved.length < languageQuota; cursor += 1) {
             let added = false;
             for (const family of families) {
               const sample = familySamples.get(family)[cursor];
               if (!sample) continue;
               interleaved.push(sample);
               added = true;
-              if (interleaved.length >= desiredLanguageQuota) break;
+              if (interleaved.length >= languageQuota) break;
             }
             if (!added) break;
           }
@@ -339,9 +364,9 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         // v3/v4 retain their historical variant-first allocation for
         // comparability. v5 is the new family-after-variant-pooling strategy.
         const localeQuota = Math.min(perLocaleSampleLimit,
-          Math.max(1, Math.ceil(desiredLanguageQuota / locales.length)));
+          Math.max(1, Math.ceil(languageQuota / locales.length)));
         perLocaleSampleQuotasByLanguage[language] = localeQuota;
-        for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
+        for (let cursor = 0; interleaved.length < languageQuota; cursor += 1) {
           let added = false;
           for (const locale of locales) {
             if (cursor >= localeQuota) continue;
@@ -349,7 +374,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
             if (!sample) continue;
             interleaved.push(sample);
             added = true;
-            if (interleaved.length >= desiredLanguageQuota) break;
+            if (interleaved.length >= languageQuota) break;
           }
           if (!added) break;
         }
@@ -371,6 +396,20 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       // capacity; every language stays represented and total samples cannot
       // exceed the global budget (languages * floor(limit/languages)).
       for (let cursor = 0; cursor < desiredLanguageQuota && selected.length < limit; cursor += 1) {
+        for (const language of languages) {
+          if (selected.length >= limit) break;
+          const sample = languageSamples.get(language)[cursor];
+          if (!sample) continue;
+          selected.push(sample);
+          selectedSamplesByLanguage[language] += 1;
+        }
+      }
+    } else if (strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
+      // Preserve the paired model's exact base-language sample counts. Only
+      // within-language source composition changes in this experiment.
+      const maximumLanguageQuota = Math.max(...languages.map(language =>
+        languageSamples.get(language).length));
+      for (let cursor = 0; cursor < maximumLanguageQuota && selected.length < limit; cursor += 1) {
         for (const language of languages) {
           if (selected.length >= limit) break;
           const sample = languageSamples.get(language)[cursor];
@@ -403,12 +442,14 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           "round-robin-by-exact-locale-and-source-family-v4",
           "round-robin-by-base-language-and-source-family-across-variants-v5",
           "round-robin-by-base-language-family-with-available-sample-cap-v6",
-          "round-robin-by-base-language-weighted-source-family-across-variants-v7"
+          "round-robin-by-base-language-weighted-source-family-across-variants-v7",
+          "round-robin-by-base-language-paired-budget-weighted-source-family-v8"
         ].includes(strategy),
         selectedSamplesByLanguage,
         availableSamplesByLanguage,
         perLocaleSampleQuotasByLanguage,
         sourceFamilySampleQuotasByLanguage,
+        configuredPerLanguageSampleQuotasByLanguage: pairedLanguageSampleQuotas,
         configuredPerLocaleSampleLimit: perLocaleSampleLimit
       }
     };
@@ -437,13 +478,15 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       samplingStrategy: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
         strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-        strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7"
+        strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+        strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8"
         ? strategy
         : "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
       sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
         strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-        strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7",
+        strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+        strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8",
       baseLanguages: new Set(locales.map(locale => locale.slice(0, locale.indexOf("/")))).size,
       globalLocaleBudget,
       localeQuota
@@ -475,7 +518,8 @@ export function makeNeuralCharacterSamples(documents, vocabulary, options = {}) 
   return makeSamples(documents, vocabulary, maxSamples, perDocumentLimit, contextLength, perLocaleSampleLimit, {
     samplingStrategy: options.samplingStrategy,
     perLanguageSampleLimit: options.perLanguageSampleLimit,
-    licensedExternalSampleShare: options.licensedExternalSampleShare
+    licensedExternalSampleShare: options.licensedExternalSampleShare,
+    perLanguageSampleQuotasByLanguage: options.perLanguageSampleQuotasByLanguage
   }).samples;
 }
 
@@ -583,6 +627,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     perDocumentLimit: options.perDocumentLimit ?? 96,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? options.maxSamples ?? 12000,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 12000,
+    perLanguageSampleQuotasByLanguage: options.perLanguageSampleQuotasByLanguage,
     samplingStrategy: options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2",
     licensedExternalSampleShare: options.licensedExternalSampleShare,
     seed: options.seed ?? 30120826,
@@ -601,7 +646,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     config.perDocumentLimit, config.contextLength, config.perLocaleSampleLimit, {
       samplingStrategy: config.samplingStrategy,
       perLanguageSampleLimit: config.perLanguageSampleLimit,
-      licensedExternalSampleShare: config.licensedExternalSampleShare
+      licensedExternalSampleShare: config.licensedExternalSampleShare,
+      perLanguageSampleQuotasByLanguage: config.perLanguageSampleQuotasByLanguage
     });
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");

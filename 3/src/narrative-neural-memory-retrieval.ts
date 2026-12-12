@@ -82,7 +82,18 @@ function invariant(condition: unknown, message: string): asserts condition {
 }
 /** SHA-256 over UTF-8 bytes; used only for privacy-safe work identity and split isolation. */
 function sha256(value: string): string {
-  const bytes = new TextEncoder().encode(value);
+  const encoded: number[] = [];
+  for (let i = 0; i < value.length; i += 1) {
+    let point = value.codePointAt(i)!;
+    if (point >= 0xd800 && point <= 0xdfff) point = 0xfffd;
+    else if (point > 0xffff) i += 1;
+    if (point <= 0x7f) encoded.push(point);
+    else if (point <= 0x7ff) encoded.push(0xc0 | (point >>> 6), 0x80 | (point & 0x3f));
+    else if (point <= 0xffff) encoded.push(0xe0 | (point >>> 12), 0x80 | ((point >>> 6) & 0x3f), 0x80 | (point & 0x3f));
+    else encoded.push(0xf0 | (point >>> 18), 0x80 | ((point >>> 12) & 0x3f),
+      0x80 | ((point >>> 6) & 0x3f), 0x80 | (point & 0x3f));
+  }
+  const bytes = Uint8Array.from(encoded);
   const bitLength = bytes.length * 8;
   const paddedLength = Math.ceil((bytes.length + 9) / 64) * 64;
   const padded = new Uint8Array(paddedLength);

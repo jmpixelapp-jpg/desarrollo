@@ -27,6 +27,8 @@ jobs:
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:
+      # Must remain external-only; the job itself is fail-closed until explicitly reviewed.
+      COMPRENSION30_EXTERNAL_ONLY: "true"
       COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH: ${{ secrets.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH }}
       COMPRENSION30_SEQUENCE_MANIFEST_PATH: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_PATH }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
@@ -85,14 +87,26 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const train = report.externalExamplesBySplit?.train ?? 0;
           const test = report.externalExamplesBySplit?.test ?? 0;
-          if (!(report.externalExamples > 0 && report.externalSourceCount > 0 &&
-                report.externalWorkCount >= 2 && train > 0 && test > 0 &&
-                report.externalEvaluationExamples > 0)) {
-            throw new Error("External training is not proven: require train and test examples from at least two distinct rights-reviewed works.");
+          const split = report.externalPartitionReport;
+          if (!(report.trainingMode === "external-only-no-DATA-77" &&
+                report.documentsRead === 0 &&
+                report.externalExamples > 0 && report.externalSourceCount > 0 &&
+                report.externalWorkCount >= 10 && train > 0 &&
+                (report.externalExamplesBySplit?.calibration ?? 0) > 0 && test > 0 &&
+                report.externalEvaluationExamples > 0 &&
+                split?.noWorkCrossesPartitions === true &&
+                split?.labelsUsedForAssignment === false &&
+                split?.textUsedForAssignment === false &&
+                ["train","calibration","test"].every(key =>
+                  Number.isSafeInteger(split.worksBySplit?.[key]) && split.worksBySplit[key] > 0 &&
+                  Number.isSafeInteger(split.examplesBySplit?.[key]) && split.examplesBySplit[key] > 0))) {
+            throw new Error("External-only training not proven: require zero DATA-77 documents, at least ten separate rights-reviewed works, whole-work train/calibration/test splits and examples in all splits.");
           }
-          console.log("Verified external train examples:", train);
-          console.log("Verified external test examples:", test);
-          console.log("Verified distinct external works:", report.externalWorkCount);
+          console.log("Verified external-only mode:", report.trainingMode);
+          console.log("DATA-77 documents loaded:", report.documentsRead);
+          console.log("Verified external examples by split:", report.externalExamplesBySplit);
+          console.log("Verified external works by split:", split.worksBySplit);
+          console.log("Verified distinct external sources:", report.externalSourceCount);
           NODE
 
       - name: Publish aggregate metrics only to the job summary

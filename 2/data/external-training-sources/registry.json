@@ -710,7 +710,7 @@
         "reuseHistoricalModelArtifacts": false,
         "sourceFile": "sentences_CC0.csv",
         "license": "CC0-1.0",
-        "allowedOperation": "fresh-text-import-and-derived-auxiliary-profile"
+        "allowedOperation": "fresh-text-import-and-train-only-neural-models"
       },
       "lastImport": {
         "datasetVersion": "2026-12-08",

@@ -763,9 +763,9 @@ export function selectBalancedTrainingIndices(data, { maxTokensPerLocale = 16000
       selectedOutsideTokens: outside.length
     };
   }
-  invariant(Object.keys(tokenCountsByLocale).length === 29 &&
+  invariant(Object.keys(tokenCountsByLocale).length > 0 &&
     Object.values(tokenCountsByLocale).every(row => row.selectedTokens > 0),
-  "el muestreo de entrenamiento no conserva los 29 locales con tokens.");
+  "el muestreo de entrenamiento no conserva tokens por locale.");
   invariant(selectedPositiveTokens > 0 && selectedOutsideTokens > 0,
     "el muestreo debe conservar tokens positivos y O.");
   return {
@@ -826,6 +826,8 @@ export async function trainMassiveSlotHead({
   const trainingSelection = selectBalancedTrainingIndices(data, {
     maxTokensPerLocale: maxTrainTokensPerLocale
   });
+  invariant(Object.keys(trainingSelection.tokenCountsByLocale).length === 29,
+    "el muestreo train debe conservar los 29 locales MASSIVE.");
   const trainIndices = trainingSelection.indices;
   const detectorCounts = [trainingSelection.selectedOutsideTokens, trainingSelection.selectedPositiveTokens];
   invariant(detectorCounts.every(value => value > 0), "el muestreo train debe contener tokens O y entidades.");

@@ -259,27 +259,53 @@ jobs:
             partitionNarrativeNeuralExternalExamplesByWork,
             assertNarrativeNeuralExternalTaskSupport
           } from "./3/scripts/narrative-neural-external-work-split.mjs";
+          import { parseNarrativeNeuralExternalJsonl } from "./3/scripts/narrative-neural-external-jsonl-preflight.mjs";
           const packagePath = process.env.RUNNER_TEMP + "/comprension30-wikisource-external-package.jsonl";
-          const examples = (await readFile(packagePath,"utf8")).split(/\r?\n/u)
-            .filter(line=>line.trim()).map(line=>JSON.parse(line));
+          const parsed = parseNarrativeNeuralExternalJsonl(await readFile(packagePath,"utf8"));
+          const examples = parsed.examples;
+          const invalidLineCount = parsed.invalidLineCount;
+          const invalidLineNumberPreview = parsed.invalidLineNumberPreview;
           const missingOffsets = examples.filter(example =>
             !example.continuity || !Number.isSafeInteger(example.continuity.sequenceOffset)).length;
           let ready = false, result, reason;
           try {
-            if (missingOffsets) throw new Error("External spans missing canonical source offsets: " + missingOffsets);
+            if (invalidLineCount) throw new Error("JSONL_INVALID_LINES");
+            if (missingOffsets) throw new Error("MISSING_CANONICAL_SOURCE_OFFSETS");
             const partition = partitionNarrativeNeuralExternalExamplesByWork(examples);
             const support = assertNarrativeNeuralExternalTaskSupport(partition.examples);
             ready = true;
             result = {
               ready,
               examples:examples.length,
+              invalidLineCount,
+              invalidLineNumberPreview,
               split:partition.report,
               taskSupport:support
             };
           } catch (error) {
-            reason = error instanceof Error ? error.message : String(error);
-            result = {ready:false,examples:examples.length,sourceWorks:new Set(examples.map(x=>x.provenance?.workId)).size,
-              missingOffsets,reason};
+            const message = error instanceof Error ? error.message : "";
+            if (message === "JSONL_INVALID_LINES") {
+              reason = "JSONL_INVALID_LINES at lines " + invalidLineNumberPreview.join(",");
+            } else if (message === "MISSING_CANONICAL_SOURCE_OFFSETS") {
+              reason = "MISSING_CANONICAL_SOURCE_OFFSETS: " + missingOffsets;
+            } else if (/^Soporte external-only insuficiente: (?:character|memory|event|dialogue|reference|temporal|causal|coherence)\/(?:train|calibration|test)\/(?:signal-present|signal-absent) tiene \d+ obras; requiere \d+\.$/u.test(message)) {
+              reason = message;
+            } else if (error instanceof RangeError) {
+              reason = "WORK_SPLIT_CONSTRAINT";
+            } else if (error instanceof TypeError) {
+              reason = "PACKAGE_SCHEMA_CONSTRAINT";
+            } else {
+              reason = "PREFLIGHT_REJECTED";
+            }
+            result = {
+              ready:false,
+              examples:examples.length,
+              sourceWorks:new Set(examples.map(x=>x.provenance?.workId)).size,
+              missingOffsets,
+              invalidLineCount,
+              invalidLineNumberPreview,
+              reason
+            };
           }
           const summary = "### External-only narrative preflight\\n\\n" +
             "- Training executed: no\\n" +

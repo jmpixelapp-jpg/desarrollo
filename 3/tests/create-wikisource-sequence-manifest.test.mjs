@@ -184,3 +184,27 @@ test("writes sequence manifests inside an explicitly configured private runner w
     await rm(privateRoot, { recursive: true, force: true });
   }
 });
+
+
+test("groups Bengali ordinal chapter titles into one stable ten-chapter work sequence", () => {
+  const ordinals = [
+    "প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ", "পঞ্চম",
+    "ষষ্ঠ", "সপ্তম", "অষ্টম", "নবম", "দশম"
+  ];
+  const records = ordinals.map((ordinal, index) => {
+    const value = record(400 + index);
+    value.baseLanguage = "bn";
+    value.creator = "শরৎচন্দ্র চট্টোপাধ্যায়";
+    value.title = "বড়দিদি/" + ordinal + " পরিচ্ছেদ";
+    return value;
+  });
+  const manifest = createWikisourceSequenceManifest(records, "2026-12-12");
+  assert.equal(manifest.records.length, 10);
+  assert.equal(new Set(manifest.records.map(item => item.workId)).size, 1);
+  assert.deepEqual(manifest.records.map(item => item.sequenceIndex), [1,2,3,4,5,6,7,8,9,10]);
+  assert.deepEqual(manifest.records.map(item => item.sequenceBaseOffset), [
+    1_000_000_000, 2_000_000_000, 3_000_000_000, 4_000_000_000, 5_000_000_000,
+    6_000_000_000, 7_000_000_000, 8_000_000_000, 9_000_000_000, 10_000_000_000
+  ]);
+  assert.equal(manifest.privacyReviews.length, 1);
+});

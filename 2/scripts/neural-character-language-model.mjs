@@ -85,6 +85,10 @@ const LICENSED_EXTERNAL_TRAINING_SOURCE_IDS = new Set([
   "wikimedia-wikisource"
 ]);
 
+// No current AREA2-* written dataset has verified human authorship and product-training eligibility.
+// Add an exact source ID here only after its registry and rights review explicitly admit training.
+const PROJECT_ORIGINAL_TRAINING_SOURCE_IDS = new Set();
+
 export function getNeuralCharacterSourceFamily(sourceId, options = {}) {
   assert(typeof sourceId === "string" && sourceId.length > 0,
     "sourceId requerido para clasificar la familia de datos.");
@@ -96,9 +100,9 @@ export function getNeuralCharacterSourceFamily(sourceId, options = {}) {
       "Familia sintética de prueba no admitida.");
     return "synthetic-test:" + family;
   }
-  if (sourceId.startsWith("AREA2-")) return "project-original";
+  if (PROJECT_ORIGINAL_TRAINING_SOURCE_IDS.has(sourceId)) return "project-original";
   assert(LICENSED_EXTERNAL_TRAINING_SOURCE_IDS.has(sourceId),
-    "sourceId externo sin admisión explícita para entrenamiento: " + sourceId);
+    "sourceId sin admisión explícita para entrenamiento: " + sourceId);
   return "licensed-external";
 }
 

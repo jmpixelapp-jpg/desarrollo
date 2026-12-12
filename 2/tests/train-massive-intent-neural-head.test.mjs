@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
-import { deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
+import { chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -126,4 +126,24 @@ test("slot-presence evaluator reports exact per-slot and micro/macro metrics", (
   assert.ok(Math.abs(metrics.microF1 - 5 / 7) < 1e-12);
   assert.ok(Math.abs(metrics.macroF1 - (0.75 + 2 / 3) / 2) < 1e-12);
   assert.throws(() => summarizeSlotPresenceCounts(["city"], [1, 2], [0], [0]), /incompatibles/u);
+});
+
+
+test("per-slot threshold calibration selects the strongest validation F1 with deterministic ties", () => {
+  const selected = chooseSlotThresholdFromCounts(
+    [0.1, 0.3, 0.5, 0.7],
+    [8, 7, 6, 4],
+    [4, 2, 1, 0],
+    [2, 3, 4, 6]
+  );
+  assert.equal(selected.threshold, 0.3);
+  assert.equal(selected.truePositive, 7);
+  assert.equal(selected.falsePositive, 2);
+  assert.equal(selected.falseNegative, 3);
+  assert.ok(selected.f1 > 0.7);
+  const tied = chooseSlotThresholdFromCounts(
+    [0.2, 0.8], [1, 1], [0, 0], [1, 1]
+  );
+  assert.equal(tied.threshold, 0.8);
+  assert.throws(() => chooseSlotThresholdFromCounts([0.1], [1, 2], [0], [0]), /candidatos o conteos/u);
 });

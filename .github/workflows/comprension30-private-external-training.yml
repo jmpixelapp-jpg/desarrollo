@@ -88,20 +88,36 @@ jobs:
           const train = report.externalExamplesBySplit?.train ?? 0;
           const test = report.externalExamplesBySplit?.test ?? 0;
           const split = report.externalPartitionReport;
+          const expectedTasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+          const taskMetrics = report.evaluationByTaskWeakLabels ?? {};
+          const taskEvidenceReady = expectedTasks.every(task => {
+            const labels = taskMetrics[task]?.byLabel ?? {};
+            return Number.isSafeInteger(labels["signal-present"]?.support) &&
+              labels["signal-present"].support > 0 &&
+              Number.isSafeInteger(labels["signal-absent"]?.support) &&
+              labels["signal-absent"].support > 0;
+          });
+          const workSplitReady = split?.noWorkCrossesPartitions === true &&
+            split?.labelsUsedForAssignment === false && split?.textUsedForAssignment === false &&
+            ["train","calibration","test"].every(key =>
+              Number.isSafeInteger(split.worksBySplit?.[key]) && split.worksBySplit[key] > 0 &&
+              Number.isSafeInteger(split.examplesBySplit?.[key]) && split.examplesBySplit[key] > 0);
           if (!(report.trainingMode === "external-only-no-DATA-77" &&
                 report.documentsRead === 0 &&
                 report.externalExamples > 0 && report.externalSourceCount > 0 &&
                 report.externalWorkCount >= 10 && train > 0 &&
+                report.trainingExamplesOriginal === train &&
+                report.modelConsumedTrainingExamples === report.trainingExamples &&
                 (report.externalExamplesBySplit?.calibration ?? 0) > 0 && test > 0 &&
-                report.externalEvaluationExamples > 0 &&
-                split?.noWorkCrossesPartitions === true &&
-                split?.labelsUsedForAssignment === false &&
-                split?.textUsedForAssignment === false &&
-                ["train","calibration","test"].every(key =>
-                  Number.isSafeInteger(split.worksBySplit?.[key]) && split.worksBySplit[key] > 0 &&
-                  Number.isSafeInteger(split.examplesBySplit?.[key]) && split.examplesBySplit[key] > 0))) {
-            throw new Error("External-only training not proven: require zero DATA-77 documents, at least ten separate rights-reviewed works, whole-work train/calibration/test splits and examples in all splits.");
+                report.externalEvaluationExamples === test && report.evaluationExamples > 0 &&
+                report.goldEvaluation === false && report.productionEligible === false &&
+                workSplitReady && taskEvidenceReady)) {
+            throw new Error("External-only training not proven: require zero DATA-77 documents, >=10 rights-reviewed works, work-disjoint train/calibration/test, all eight binary tasks, and non-gold/non-production status.");
           }
+          const checkpoint = process.argv[2].replace("comprension30-neural-training-report.json", "comprension30-neural-model.json");
+          const { statSync } = await import("node:fs");
+          if (statSync(checkpoint).size <= 0) throw new Error("Private neural checkpoint missing or empty.");
+          console.log("Private neural checkpoint verified; bytes:", statSync(checkpoint).size);
           console.log("Verified external-only mode:", report.trainingMode);
           console.log("DATA-77 documents loaded:", report.documentsRead);
           console.log("Verified external examples by split:", report.externalExamplesBySplit);

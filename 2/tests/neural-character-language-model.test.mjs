@@ -291,7 +291,7 @@ test("family-balanced sampling prevents project shards from crowding out license
     "round-robin-by-exact-locale-and-source-family-v4");
 });
 
-test("v4 source-family sampling also gives every base language an equal budget", () => {
+test("v5 balances source families across regional variants within each base-language budget", () => {
   const documents = [];
   const variants = {
     en: ["en", "en-GB", "en-US"],
@@ -316,7 +316,7 @@ test("v4 source-family sampling also gives every base language an equal budget",
   const options = {
     maxSamples: 100, perDocumentLimit: 64, perLocaleSampleLimit: 32,
     perLanguageSampleLimit: 50, contextLength: 4,
-    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4"
+    samplingStrategy: "round-robin-by-base-language-and-source-family-across-variants-v5"
   };
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,

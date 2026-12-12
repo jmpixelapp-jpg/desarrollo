@@ -34,14 +34,23 @@ function sigmoid(value) {
   return 1 / (1 + Math.exp(-clipped));
 }
 
-export function deriveSlotPresenceWeights(positiveCounts, totalExamples, maxWeight = 4) {
+export function deriveSlotPresenceWeights(positiveCounts, totalExamples, maxWeight = 256) {
   invariant(Array.isArray(positiveCounts) && positiveCounts.length > 0 &&
     positiveCounts.every(count => Number.isSafeInteger(count) && count > 0 && count <= totalExamples) &&
     Number.isSafeInteger(totalExamples) && totalExamples > 0 &&
     Number.isFinite(maxWeight) && maxWeight >= 1,
     "se requieren soportes positivos y un total de ejemplos válido.");
-  const meanSupport = totalExamples / positiveCounts.length;
-  return positiveCounts.map(count => Math.min(maxWeight, Math.sqrt(meanSupport / count)));
+  return positiveCounts.map(count => Math.min(maxWeight, Math.max(1, (totalExamples - count) / count)));
+}
+
+export function deriveSlotPresenceLocaleWeights(localeCounts, maxWeight = 4) {
+  invariant(Array.isArray(localeCounts) && localeCounts.length > 0 &&
+    localeCounts.every(count => Number.isSafeInteger(count) && count > 0) &&
+    Number.isFinite(maxWeight) && maxWeight >= 1,
+    "los conteos de locale deben ser enteros positivos.");
+  const total = localeCounts.reduce((sum, count) => sum + count, 0);
+  const meanSupport = total / localeCounts.length;
+  return localeCounts.map(count => Math.min(maxWeight, Math.sqrt(meanSupport / count)));
 }
 
 export function summarizeSlotPresenceCounts(slotLabels, truePositive, falsePositive, falseNegative) {
@@ -288,7 +297,7 @@ function evaluate(data, model, splitCode, threshold = 0.5, includeBreakdown = tr
     tp: Array(slotCount).fill(0), fp: Array(slotCount).fill(0), fn: Array(slotCount).fill(0),
     examples: 0, exactMatches: 0
   })) : null;
-  let examples = 0, exactMatches = 0;
+  let examples = 0, exactMatches = 0, binaryCrossEntropySum = 0;
   for (let index = 0; index < data.splits.length; index += 1) {
     if (data.splits[index] !== splitCode) continue;
     const output = forward(rowFeatures(data, index), model).probabilities;
@@ -297,6 +306,8 @@ function evaluate(data, model, splitCode, threshold = 0.5, includeBreakdown = tr
     if (localeStats) localeStats[data.locales[index]].examples += 1;
     for (let slot = 0; slot < slotCount; slot += 1) {
       const actual = data.slotTargets[targetOffset + slot] === 1;
+      const clippedProbability = Math.max(1e-7, Math.min(1 - 1e-7, output[slot]));
+      binaryCrossEntropySum -= actual ? Math.log(clippedProbability) : Math.log(1 - clippedProbability);
       const predicted = output[slot] >= threshold;
       if (actual && predicted) { tp[slot] += 1; if (localeStats) localeStats[data.locales[index]].tp[slot] += 1; }
       else if (predicted) { fp[slot] += 1; if (localeStats) localeStats[data.locales[index]].fp[slot] += 1; exact = false; }
@@ -313,6 +324,7 @@ function evaluate(data, model, splitCode, threshold = 0.5, includeBreakdown = tr
   const result = {
     examples,
     decisionThreshold: threshold,
+    binaryCrossEntropy: examples && slotCount ? binaryCrossEntropySum / (examples * slotCount) : 0,
     exactSetAccuracy: examples ? exactMatches / examples : 0,
     ...summary
   };
@@ -380,7 +392,7 @@ export async function trainMassiveSlotPresenceHead({
   const trainLocaleCounts = Array(meta.locales.length).fill(0);
   const trainSlotCounts = meta.slotLabels.map(slot => meta.trainingSlotCounts[slot]);
   const positiveWeights = deriveSlotPresenceWeights(trainSlotCounts,
-    meta.counts.train > 0 ? meta.counts.train : trainIndices.length);
+    meta.counts.train > 0 ? meta.counts.train : trainIndices.length, 256);
   let trainingExamplesWithSlots = 0;
   let trainingPositiveLabels = 0;
   for (let index = 0; index < meta.total; index += 1) {
@@ -395,7 +407,7 @@ export async function trainMassiveSlotPresenceHead({
     if (count > 0) trainingExamplesWithSlots += 1;
   }
   invariant(trainIndices.length === meta.counts.train, "conteo train inconsistente.");
-  const localeWeights = deriveSlotPresenceWeights(trainLocaleCounts, trainIndices.length);
+  const localeWeights = deriveSlotPresenceLocaleWeights(trainLocaleCounts);
   const trainingWeightsBySlot = Object.fromEntries(model.slotLabels.map((slot, index) => [
     slot, positiveWeights[index]
   ]));
@@ -425,17 +437,19 @@ export async function trainMassiveSlotPresenceHead({
     }
     epochsCompleted = epoch + 1;
     trainingLossByEpoch.push(epochLoss / trainIndices.length);
-    const validationAtEpoch = evaluate(data, model, 1, 0.5, false);
+    const validationAtEpoch = evaluate(data, model, 1, 0.05, false);
     validationHistory.push({
       epoch: epoch + 1,
-      macroF1: validationAtEpoch.macroF1,
-      microF1: validationAtEpoch.microF1,
-      exactSetAccuracy: validationAtEpoch.exactSetAccuracy
+      binaryCrossEntropy: validationAtEpoch.binaryCrossEntropy,
+      macroF1AtMonitorThreshold: validationAtEpoch.macroF1,
+      microF1AtMonitorThreshold: validationAtEpoch.microF1,
+      exactSetAccuracyAtMonitorThreshold: validationAtEpoch.exactSetAccuracy,
+      monitorThreshold: 0.05
     });
     const improved = !bestValidation ||
-      validationAtEpoch.macroF1 > bestValidation.macroF1 ||
-      (validationAtEpoch.macroF1 === bestValidation.macroF1 &&
-        validationAtEpoch.microF1 > bestValidation.microF1);
+      validationAtEpoch.binaryCrossEntropy < bestValidation.binaryCrossEntropy - 1e-9 ||
+      (Math.abs(validationAtEpoch.binaryCrossEntropy - bestValidation.binaryCrossEntropy) <= 1e-9 &&
+        validationAtEpoch.macroF1 > bestValidation.macroF1);
     if (improved) {
       bestValidation = validationAtEpoch;
       bestEpoch = epoch + 1;
@@ -451,7 +465,7 @@ export async function trainMassiveSlotPresenceHead({
     }
   }
   invariant(bestModel && bestValidation, "no se produjo checkpoint de validación.");
-  const thresholdCandidates = [0.3, 0.4, 0.5, 0.6, 0.7];
+  const thresholdCandidates = [0.002, 0.005, 0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.5];
   const thresholdCalibration = thresholdCandidates.map(threshold => {
     const metrics = evaluate(data, bestModel, 1, threshold, false);
     return {

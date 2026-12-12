@@ -70,6 +70,25 @@ export function gitBlobSha1(bytes) {
   return createHash("sha1").update(header).update(bytes).digest("hex");
 }
 
+export function verifyIndicCorpV2PinnedFileBytes(bytes, spec) {
+  invariant(bytes instanceof Uint8Array, "source file verification requires bytes.");
+  invariant(Number.isSafeInteger(spec?.sizeBytes) &&
+    spec.sizeBytes > 0 && spec.sizeBytes <= MAX_FILE_BYTES &&
+    bytes.byteLength === spec.sizeBytes,
+  "source file size does not match the immutable manifest.");
+  invariant(/^[a-f0-9]{40}$/u.test(spec.blobSha1 ?? ""),
+    "immutable manifest Git blob SHA-1 is malformed.");
+  invariant(/^[a-f0-9]{64}$/u.test(spec.sha256 ?? ""),
+    "immutable manifest SHA-256 is malformed.");
+  const blobSha1 = gitBlobSha1(bytes);
+  invariant(blobSha1 === spec.blobSha1,
+    "Git blob SHA-1 does not match the immutable source manifest.");
+  const sourceFileSha256 = createHash("sha256").update(bytes).digest("hex");
+  invariant(sourceFileSha256 === spec.sha256,
+    "SHA-256 does not match the immutable source manifest.");
+  return { bytes, blobSha1, sourceFileSha256 };
+}
+
 function inRanges(character, ranges) {
   const point = character.codePointAt(0);
   return ranges.some(([start, end]) => point >= start && point <= end);
@@ -236,15 +255,12 @@ async function fetchPinnedBytes(fetchImpl, spec) {
     !finalUrl.username && !finalUrl.password,
   "source file redirected to a non-approved host.");
   const bytes = new Uint8Array(await response.arrayBuffer());
-  invariant(bytes.byteLength === spec.sizeBytes && bytes.byteLength <= MAX_FILE_BYTES,
-    "source file size does not match its pinned Git tree entry: " + spec.path);
-  const blobSha1 = gitBlobSha1(bytes);
-  invariant(blobSha1 === spec.blobSha1,
-    "Git blob SHA-1 does not match the pinned tree entry: " + spec.path);
-  const sourceFileSha256 = createHash("sha256").update(bytes).digest("hex");
-  invariant(sourceFileSha256 === spec.sha256,
-    "SHA-256 does not match the immutable source manifest: " + spec.path);
-  return { bytes, blobSha1, sourceFileSha256 };
+  try {
+    return verifyIndicCorpV2PinnedFileBytes(bytes, spec);
+  } catch (error) {
+    throw new Error("IndicCorpV2-5K: pinned bytes rejected for " + spec.path + ": " +
+      (error instanceof Error ? error.message.replace(/^IndicCorpV2-5K:\s*/u, "") : "integrity failure"));
+  }
 }
 
 export async function prepareIndicCorpV2TrainingCorpus({

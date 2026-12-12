@@ -250,12 +250,13 @@ test("predicts all eight narrative tasks from one shared recurrent chapter state
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5301
   });
   const chapter=Array.from({length:35},(_,index)=>"Mara recuerda la carta y el acontecimiento "+index+".").join(" ");
-  const batch=model.predictAllForDocument(chapter,"es","es-ES",0);
+  const continuityId="shared-document-test";
+  const batch=model.predictAllForDocument(chapter,"es","es-ES",0,undefined,continuityId);
   assert.deepEqual(Object.keys(batch.predictions).sort(),[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort());
   assert.equal(batch.memoryState.chaptersSeen,1);
   assert.ok(batch.memoryState.processedChunks>1);
-  assert.equal(batch.memoryState.processedChunks,model.advanceMemory(chapter,"es","es-ES").processedChunks);
-  const independent=model.advanceMemory(chapter,"es","es-ES");
+  assert.equal(batch.memoryState.processedChunks,model.advanceMemory(chapter,"es","es-ES",undefined,continuityId).processedChunks);
+  const independent=model.advanceMemory(chapter,"es","es-ES",undefined,continuityId);
   assert.deepEqual(batch.memoryState,independent);
   for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
     assert.deepEqual(batch.predictions[task],model.predictFromMemoryState(task,batch.memoryState,0));

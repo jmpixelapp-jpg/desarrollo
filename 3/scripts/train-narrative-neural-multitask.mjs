@@ -10,7 +10,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
-import { partitionNarrativeNeuralExternalExamplesByWork } from "./narrative-neural-external-work-split.mjs";
+import { partitionNarrativeNeuralExternalExamplesByWork, assertNarrativeNeuralExternalTaskSupport } from "./narrative-neural-external-work-split.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
@@ -121,18 +121,10 @@ for(const task of tasks){
     calibrationExamples.length===0||testExamples.length===0){
     throw new Error("Cada tarea requiere signal-present y signal-absent en train/calibration/test: "+task+"; no se emite checkpoint.");
   }
-  if(externalOnly){
-    const worksForLabel=(rows,label)=>new Set(rows
-      .filter(x=>x.task===task&&x.label===label)
-      .map(x=>x.provenance.workId)).size;
-    if(calibrationLabels.size<2||testLabels.size<2||
-      [...trainLabels].some(label=>worksForLabel(training,label)<2||
-        worksForLabel(calibrationExamples,label)<1||worksForLabel(testExamples,label)<1)){
-      throw new Error("Cobertura externa por obras independientes insuficiente en "+task+
-        "; cada clase requiere train>=2, calibration>=1 y test>=1 obras.");
-    }
-  }
 }
+const externalTaskSupportReport=externalOnly
+  ? assertNarrativeNeuralExternalTaskSupport(externalExamples)
+  : null;
 const trainingLanguages=new Set(training.map(x=>x.language));
 const trainingVariants=new Set(training.map(x=>x.variant));
 const calibrationLanguages=new Set(calibration.map(x=>x.language));
@@ -398,6 +390,7 @@ const report={
   }])).values()],
   externalAdmissionReport,
   externalPartitionReport,
+  externalTaskSupportReport,
   trainingMode:externalOnly?"external-only-no-DATA-77":"project-plus-admitted-external",
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:externalOnly?"sha256-ranked-whole-work-70-15-15-v1; complete source works are kept in one split":"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,

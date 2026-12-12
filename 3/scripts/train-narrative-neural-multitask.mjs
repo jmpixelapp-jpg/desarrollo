@@ -202,6 +202,7 @@ const configs=candidateClassLossProfiles.map((profile,index)=>({
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
+  const candidateTraining=candidate.exportArtifact().training;
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
   const projectPriorExamples=training.filter(example=>example.provenance.origin==="project-original");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
@@ -210,10 +211,20 @@ for(const config of configs){
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
+  candidates.push({
+    config,metrics,preThresholdMetrics,calibrationScore,
+    trainingOperations:candidateTraining.trainingOperations,
+    bpttTokens:candidateTraining.bpttTokens,
+    bpttWindowTokenStepsPerEpoch:candidateTraining.bpttWindowTokenStepsPerEpoch,
+    crossChunkBpttTokenStepsPerEpoch:candidateTraining.crossChunkBpttTokenStepsPerEpoch
+  });
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
+}
+const hyperparameterSelectionOperations=candidates.reduce((sum,candidate)=>sum+candidate.trainingOperations,0);
+if(hyperparameterSelectionOperations>NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS){
+  throw new Error("La selección completa de hiperparámetros excede el presupuesto forward+BPTT; no se publica checkpoint.");
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
@@ -397,7 +408,16 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateClassLossProfiles,windowPolicy:"preserve-96-token-context-and-task-specific-rare-head-weights"},
+  trainingComputeBudget:{
+    maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+    selectedModelOperations:model.training.trainingOperations,
+    hyperparameterSelectionOperations:candidates.reduce((sum,candidate)=>sum+candidate.trainingOperations,0),
+    bpttTokens:model.training.bpttTokens,
+    bpttWindowTokenStepsPerEpoch:model.training.bpttWindowTokenStepsPerEpoch,
+    crossChunkBpttTokenStepsPerEpoch:model.training.crossChunkBpttTokenStepsPerEpoch,
+    maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,
+    candidateClassLossProfiles,windowPolicy:"cross-span-truncated-bptt-with-bounded-token-horizon"
+  },
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
@@ -406,7 +426,9 @@ const report={
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
-  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
+  hyperparameterCandidates:candidates.map(x=>({config:x.config,trainingOperations:x.trainingOperations,
+    bpttTokens:x.bpttTokens,crossChunkBpttTokenStepsPerEpoch:x.crossChunkBpttTokenStepsPerEpoch,
+    calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
     calibrationMacroTaskBalancedF1:x.calibrationScore.macroTaskBalancedF1,
     calibrationMacroTaskBalancedAccuracy:x.calibrationScore.macroTaskBalancedAccuracy,
@@ -431,7 +453,9 @@ const report={
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
-  sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
+  sequence:{maxTokens:model.maxTokens,bpttTokens:model.training.bpttTokens,
+    crossChunkBpttTokenStepsPerEpoch:model.training.crossChunkBpttTokenStepsPerEpoch,
+    sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
   provenance:externalOnly?"rights-reviewed external narrative examples only; DATA-77 was not loaded":externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":

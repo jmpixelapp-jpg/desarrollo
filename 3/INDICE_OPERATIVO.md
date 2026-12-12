@@ -1,3 +1,11 @@
+## 2026-12-12 — BPTT truncado entre spans de una misma obra
+
+- Motor secuencial 0.10.0/v7: ventanas BPTT pueden incluir tokens de capítulos previos; el horizonte se mide por `bpttTokens` (8–2.048) y el gradiente se detiene al cerrar cada ventana.
+- La prueba de regresión permuta etiquetas posteriores y observa un peso de token exclusivo del primer capítulo: el peso no cambia cuando el primer capítulo queda fuera de la ventana y sí cambia cuando los spans están conectados.
+- Contrato, fórmula del presupuesto, métricas y límites: [NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md](docs/NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md).
+- CI del HEAD documental `3989f827`: Área 3 #48983534898 SUCCESS (3.082/3.082); Área 2→3 #48983534906 SUCCESS; transversal 1→2→3 #48983534867 SUCCESS. No hubo entrenamiento ni checkpoint; no es evidencia de comprensión narrativa.
+
+---
 ## COMPRENSIÓN-30 — índice de evidencia para checkpoints epistemológicos (2026-12-05)
 
 - `narrative-event-epistemic-bridge.ts` crea un índice exacto de evidencia → IDs de entrada. El fallback de checkpoints sin ID resuelve ambos extremos mediante mapa en vez de recorrer todas las entradas repetidamente.

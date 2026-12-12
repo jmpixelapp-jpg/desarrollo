@@ -1,3 +1,41 @@
+## 2026-12-12 — gradiente supervisado entre capítulos con horizonte BPTT acotado
+
+**Objetivo.** Corregir el límite del RNN secuencial: conservar estado forward entre capítulos ya no basta cuando una etiqueta posterior necesita modificar pesos asociados con tokens anteriores.
+
+**Archivos modificados**
+- `src/narrative-neural-sequence-engine.ts`: secuencia recurrente por obra, ventanas BPTT entre spans, acumulación de pérdidas y presupuesto forward/backward; versión 0.10.0 / arquitectura v7.
+- `scripts/train-narrative-neural-multitask.mjs`: registrar coste BPTT por candidato y rechazar una selección agregada que exceda el presupuesto.
+- `tests/narrative-neural-sequence-engine.test.mjs`: horizonte, compatibilidad serializada, regresión de flujo completo y prueba de pesos del primer capítulo ante permutación de etiquetas posteriores.
+- `docs/NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md`: contrato, límites, coste, versión y evidencia.
+
+**Decisiones**
+- Separar `bpttTokens` de `maxTokens`: la segunda dimensión no debe ocultar el horizonte de gradiente.
+- Mantener el orden completo de cada obra y prefijar idioma/variante una vez por continuidad.
+- Acumular pérdidas solo en finales de spans supervisados que compartan una ventana; una ventana sin supervisión no actualiza pesos.
+- Hacer una actualización por ventana, normalizada por ejemplos etiquetados; truncar gradiente al cierre de ventana, pero mantener el estado recurrente forward.
+- Rechazar checkpoints v6/0.9.0: no son compatibles con el nuevo contrato de gradiente.
+- No usar el test de comparación de modelos para seleccionar pesos ni cambiar particiones. El trabajo actual valida la ruta de gradiente, no selección/calidad.
+
+**Regresión de gradiente**
+- La prueba usa una obra sintética con tres spans, ocho tareas y ambas clases presentes en cada modelo.
+- Mantiene textos y primer capítulo idénticos; permuta las etiquetas de los capítulos 2 y 3.
+- Un bucket hasheado exclusivo del primer capítulo debe conservar el mismo peso si el horizonte termina en el capítulo 1 y debe cambiar si la ventana BPTT contiene los tres capítulos.
+- CI confirma la aserción: run #48983216683 terminó SUCCESS con 3.082/3.082 pruebas, 0 fallos. La prueba usa fixtures de software identificados como sintéticos; no se cuentan como corpus ni gold.
+
+**Validación e historial de fallos**
+- El type-check/build y la suite completa pasaron en SHA `97adac97c2fa48f40e284acd292298963c389906`.
+- El intento anterior #48982950744 fue rechazado correctamente porque su fixture contenía una sola clase por tarea. Se corrigió el diseño para preservar ambas clases sin aflojar el gate del entrenador.
+- Un intento previo tuvo además una expectativa heredada que interpretaba ventanas BPTT como más numerosas que capítulos; se ajustó la aserción al significado nuevo de ventanas supervisadas. No se ignoraron los fallos.
+
+**Límites y estado**
+- El cambio permanece en PR #753, borrador, apilado sobre #752; no se integra a `main`.
+- En el HEAD documental final `3989f827a9f4a2cda20b23e7c28ef452f8abafa2`, integración Área 2→3 #48983534906 e integración transversal 1→2→3 #48983534867 terminaron SUCCESS. La transversal aprobó compilación independiente, auditorías, suites de las tres áreas e integración cruzada real.
+- No se adquirieron ni procesaron datos, no se entrenaron pesos de producto y no se publicó checkpoint.
+- La prueba demuestra gradiente cruzado, no recuerdo correcto de hechos reales ni comprensión. La siguiente evaluación exige obras multi-capítulo admisibles, particiones independientes por obra y supervisión relacional suficiente para memoria y causalidad.
+
+**Commits relevantes:** implementación BPTT `339c70f2`; primeras pruebas `572ff06f`; telemetría/presupuesto trainer `2e0b8a9a` / `e940c258`; prueba weight-level corregida `1026b39b`; equilibrio de soporte y aserción de contador `97adac97`; documento técnico `6e618356`.
+
+---
 ## 2026-12-11 — baseline DATA-77 posterior a la corrección de muestreo
 
 - Workflow Área 3 #8464 (run 48784275212): type-check/build y 3.064/3.064 pruebas PASS.

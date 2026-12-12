@@ -646,7 +646,9 @@ test("trains complete work streams with recurrent state carried across chapter s
   assert.equal(report.statefulContinuitySequences,2);
   assert.equal(report.statefulContinuityChunks,16);
   assert.ok(report.statefulTokensPerEpoch>16*8);
-  assert.ok(report.truncatedBpttSegmentsPerEpoch>report.statefulContinuityChunks);
+  assert.ok(report.truncatedBpttSegmentsPerEpoch>=report.statefulContinuitySequences);
+  assert.equal(report.bpttTokens,16);
+  assert.ok(report.bpttWindowTokenStepsPerEpoch>report.statefulContinuityChunks);
   assert.equal(report.sampledExamples,0);
   assert.equal(report.averageTokenCoverage,1);
 });
@@ -792,7 +794,9 @@ test("reports actual locale-aware token coverage after reserving language and va
   assert.equal(report.sampledExamples,0);
   assert.equal(report.averageTokenCoverage,1);
   assert.ok(report.statefulTokensPerEpoch>16*30);
-  assert.ok(report.truncatedBpttSegmentsPerEpoch>16);
+  assert.ok(report.truncatedBpttSegmentsPerEpoch>=16);
+  assert.equal(report.bpttTokens,64);
+  assert.ok(report.bpttWindowTokenStepsPerEpoch>16);
 });
 
 test("balances minority labels within each recurrent task without changing each task's mean loss scale",()=>{
@@ -905,4 +909,152 @@ test("conditions each recurrent work with locale sentinels once across all chapt
   assert.equal(separate.statefulContinuitySequences,0);
   assert.ok(recurrent.statefulTokensPerEpoch<separate.statefulTokensPerEpoch,
     "a continuous work must not receive a second locale prefix at each chapter");
+});
+
+
+test("propagates later chapter loss into prior chapter tokens inside the bounded BPTT horizon",()=>{
+  const paired=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>{
+    const workId="cross-span-bptt-"+task;
+    return [
+      {...example("cross-span-first-"+task,task,"class-a","train",workId),
+        text:"Mara encontró la carta, la guardó y recordó la promesa.",
+        continuity:{continuityId:workId,sequenceIndex:0,sequenceOffset:0}},
+      {...example("cross-span-second-"+task,task,"class-b","train",workId),
+        text:"Luis preguntó por la promesa.",
+        continuity:{continuityId:workId,sequenceIndex:1,sequenceOffset:256}}
+    ];
+  });
+  const firstChunkTokens=2+sampleNarrativeSequenceTokens(
+    "Mara encontró la carta, la guardó y recordó la promesa.",64,"es-ES"
+  ).length;
+  const secondChunkTokens=sampleNarrativeSequenceTokens(
+    "Luis preguntó por la promesa.",64,"es-ES"
+  ).length;
+  assert.ok(firstChunkTokens>=8&&firstChunkTokens<=2048);
+  assert.ok(secondChunkTokens>0);
+
+  const common={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:7406};
+  const narrow=NarrativeNeuralSequenceEngine.train(paired,{
+    ...common,bpttTokens:firstChunkTokens
+  });
+  const wide=NarrativeNeuralSequenceEngine.train(paired,{
+    ...common,bpttTokens:firstChunkTokens+secondChunkTokens+1
+  });
+  const narrowReport=narrow.exportArtifact().training;
+  const wideReport=wide.exportArtifact().training;
+
+  assert.equal(narrowReport.crossChunkBpttTokenStepsPerEpoch,0,
+    "an exact chapter-sized window detaches the next chapter from the earlier one");
+  assert.ok(wideReport.crossChunkBpttTokenStepsPerEpoch>=
+    firstChunkTokens*NARRATIVE_NEURAL_SEQUENCE_TASKS.length,
+    "the later chapter's supervised loss must reach the earlier chapter's token states");
+  assert.ok(wideReport.truncatedBpttSegmentsPerEpoch<
+    narrowReport.truncatedBpttSegmentsPerEpoch,
+    "a wider horizon can retain two chapter boundaries in the same gradient window");
+  assert.equal(wideReport.bpttTokens,firstChunkTokens+secondChunkTokens+1);
+  assert.ok(wideReport.trainingOperations<=1_500_000_000);
+
+  const artifact=wide.exportArtifact();
+  assert.equal(artifact.version,"0.10.0");
+  assert.equal(artifact.bpttTokens,wideReport.bpttTokens);
+  assert.equal(
+    NarrativeNeuralSequenceEngine.fromArtifact(artifact).exportArtifact().bpttTokens,
+    wideReport.bpttTokens
+  );
+  const invalid=JSON.parse(JSON.stringify(artifact));
+  invalid.bpttTokens=7;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(invalid),/Dimensiones secuenciales inválidas/u);
+});
+
+
+function testHash(value){
+  let result=2166136261;
+  for(let index=0;index<value.length;index+=1){
+    result^=value.charCodeAt(index);
+    result=Math.imul(result,16777619);
+  }
+  return result>>>0;
+}
+
+function sequenceFeatureBuckets(text,featureSize,seed,locale){
+  const buckets=new Set();
+  for(const token of sampleNarrativeSequenceTokens(text,256,locale)){
+    buckets.add(testHash(seed.toString(36)+":w:"+token)%featureSize);
+    const chars=Array.from("^"+token+"$");
+    for(let width=2;width<=3;width+=1){
+      for(let index=0;index+width<=chars.length;index+=1){
+        buckets.add(testHash(seed.toString(36)+":c:"+chars.slice(index,index+width).join(""))%featureSize);
+      }
+    }
+  }
+  return buckets;
+}
+
+test("changes earlier token gradients only when later chapters stay in-window",()=>{
+  const firstText="qzxvornith quietly guards the ancient silver observatory at dawn.";
+  const secondText="mellow otters wander beside copper rivers.";
+  const thirdText="violet geckos climb beneath amber lanterns.";
+  const locale="es-ES";
+  const featureSize=256;
+  const seed=7407;
+  const firstBuckets=sequenceFeatureBuckets(firstText,featureSize,seed,locale);
+  const laterBuckets=new Set([
+    ...sequenceFeatureBuckets(secondText,featureSize,seed,locale),
+    ...sequenceFeatureBuckets(thirdText,featureSize,seed,locale)
+  ]);
+  const earlyOnlyBucket=testHash(seed.toString(36)+":w:qzxvornith")%featureSize;
+  assert.ok(firstBuckets.has(earlyOnlyBucket));
+  assert.equal(laterBuckets.has(earlyOnlyBucket),false,
+    "the probe feature must be absent from both later-chapter input vectors");
+
+  const firstChunkTokens=2+sampleNarrativeSequenceTokens(firstText,256,locale).length;
+  const secondChunkTokens=sampleNarrativeSequenceTokens(secondText,256,locale).length;
+  const thirdChunkTokens=sampleNarrativeSequenceTokens(thirdText,256,locale).length;
+  const narrowHorizon=firstChunkTokens;
+  const wideHorizon=firstChunkTokens+secondChunkTokens+thirdChunkTokens;
+  assert.ok(narrowHorizon>=8&&wideHorizon<=2048);
+
+  const rowsForLabelOrder=(secondLabel)=>{
+    const workId="single-multitask-memory-work";
+    const thirdLabel=secondLabel==="class-a"?"class-b":"class-a";
+    return NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+      {...example("early-a-"+task,task,"class-a","train",workId),
+        text:firstText,
+        continuity:{continuityId:workId,sequenceIndex:0,sequenceOffset:0}},
+      {...example("early-b-"+task,task,"class-b","train",workId),
+        text:firstText,
+        continuity:{continuityId:workId,sequenceIndex:0,sequenceOffset:0}},
+      {...example("middle-"+task,task,secondLabel,"train",workId),
+        text:secondText,
+        continuity:{continuityId:workId,sequenceIndex:1,sequenceOffset:512}},
+      {...example("late-"+task,task,thirdLabel,"train",workId),
+        text:thirdText,
+        continuity:{continuityId:workId,sequenceIndex:2,sequenceOffset:1024}}
+    ]);
+  };
+  const config={
+    allowSyntheticTestData:true,tokenSize:featureSize,hiddenSize:8,maxTokens:16,
+    epochs:1,learningRate:0.025,seed
+  };
+  const train=(secondLabel,bpttTokens)=>NarrativeNeuralSequenceEngine.train(
+    rowsForLabelOrder(secondLabel),{...config,bpttTokens}
+  ).exportArtifact();
+  const narrowA=train("class-a",narrowHorizon);
+  const narrowB=train("class-b",narrowHorizon);
+  const wideA=train("class-a",wideHorizon);
+  const wideB=train("class-b",wideHorizon);
+
+  const maxProbeDifference=(left,right)=>Math.max(...left.inputWeights.map((row,index)=>
+    Math.abs(row[earlyOnlyBucket]-right.inputWeights[index][earlyOnlyBucket])));
+  const detachedDifference=maxProbeDifference(narrowA,narrowB);
+  const crossSpanDifference=maxProbeDifference(wideA,wideB);
+
+  assert.ok(detachedDifference<1e-12,
+    "later-label swaps must not change an earlier-only feature after the first chapter detaches");
+  assert.ok(crossSpanDifference>1e-12,
+    "swapping later chapter labels must change the gradient applied to an earlier-only feature");
+  assert.ok(wideA.training.crossChunkBpttTokenStepsPerEpoch>=
+    firstChunkTokens*2+secondChunkTokens);
+  assert.ok(wideB.training.crossChunkBpttTokenStepsPerEpoch>=
+    firstChunkTokens*2+secondChunkTokens);
 });

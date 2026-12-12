@@ -190,3 +190,18 @@ La misma compuerta entrenada se aplica en entrenamiento, `advanceMemory`, `predi
 
 
 **CI transversal 1–2–3:** run `48977625599` sobre el mismo commit `7ad2c20fd85d21f00f352f675507a139b5238265` terminó SUCCESS. Ejecutó y aprobó Folder 1 **2.445/2.445**, contratos **9/9**, Folder 2 **1.499/1.499**, Folder 3 **3.077/3.077** y pruebas transversales **34/34**, sin fallos. La integración 2→3 del mismo commit también cerró **19/19 PASS** (run `48977625668`). La posterior actualización documental no modifica código; sus checks de HEAD propio siguen siendo necesarios antes de integrar.
+
+
+## Primer paquete narrativo externo de Wikisource (run `48977625636`)
+El workflow independiente, después de registrar Tatoeba como no admitido, completó verificación de adquisición, manifiesto secuencial y adaptación de paquete. Evidencia agregada del runner:
+- 35 fragmentos de página, **33 obras**, **30 idiomas base** (no 97 variantes).
+- Capas de transcripción: 34 entradas CC BY-SA 4.0 y 1 CC BY-SA 3.0; el manifiesto de fuente declara las obras subyacentes PD/CC0 y conserva obligaciones de atribución/share-alike.
+- Estado de adquisición: `prepared-external-candidates-not-independent-rights-certification`; no describir como certificación legal independiente.
+- Pantalla de privacidad: 35 registros; 0 identificadores directos detectados; 9 coincidencias de patrones telefónicos en 1 registro, contabilizadas como redacciones.
+- Manifiesto: 35 registros/33 obras; inicialmente todo asignado a `train`, sin calibration/test. El modo external-only las debe volver a particionar por obra antes del entrenamiento.
+- Paquete: 51.344 ejemplos candidatos reducidos de forma determinista a **2.472** weak-label examples. Conteos positivos/negativos: character 91/255; memory 46/138; event 34/102; dialogue 229/315; reference 160/270; temporal 52/156; causal 100/300; coherence 56/168.
+- Etiquetas: `project-generated-weak-labels-not-human-gold`; no son anotación independiente ni gold.
+- Los textos fuente, el manifiesto y el paquete temporal (3.210.790 bytes de texto bruto) se eliminaron al finalizar; la limpieza del runner terminó SUCCESS. No quedó checkpoint.
+- Los pasos de entrenamiento generativo y RNN legacy (mezcla DATA-77 + externo) constan como SKIPPED.
+
+**Interpretación:** existe por primera vez evidencia de que el pipeline puede producir un paquete narrativo real de 33 obras en 30 idiomas con licencia y privacidad registradas. No es todavía un set de evaluación de comprensión. La partición externa 70/15/15 y el gate de soporte de dos clases por tarea/obra deben ejecutarse contra los 33 `workId`; si el gate falla, no entrenar con un split debilitado. La prevalidación de soporte se añadió al workflow posterior para calcularlo dentro del staging privado y publicar solo conteos.

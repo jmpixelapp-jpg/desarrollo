@@ -14,13 +14,14 @@ El smoke autoregresivo DATA-77 del 12-12-2026 entrenó 94.175 muestras con escri
 
 En la ejecución del runner:
 
-1. Calcula la etiqueta del snapshot como fecha UTC actual, o utiliza `COMPRENSION30_TATOEBA_VERSION` explícita.
-2. Configura `AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT` bajo el directorio privado `COMPRENSION30_PRIVATE_ARTIFACT_DIR/tatoeba-private`, que está dentro de `RUNNER_TEMP` y fuera del repositorio.
-3. Importa dinámicamente el comando del importador DATA-30 y ejecuta `download-tatoeba-cc0` contra el export oficial `https://downloads.tatoeba.org/exports/sentences_CC0.csv`, con `--skip-profile` para no duplicar el entrenamiento auxiliar n-grama.
-4. Lee primero el índice oficial `https://downloads.tatoeba.org/exports/`, extrae la entrada exacta de `sentences_CC0.csv` y exige que su fecha UTC coincida con `--dataset-version`. Para el snapshot publicado el 12-12-2026, el índice registra `06:12 UTC` y `41.878.100` bytes. No se etiqueta como actual un archivo viejo descargado bajo la fecha nueva del runner.
-5. Comprueba que el archivo descargado coincide byte por byte con el tamaño del índice, además del host HTTPS oficial, SHA-256 válido, documentos positivos y conteo exclusivo `cc0-1.0`.
-5. Comprueba que el número de registros preparados coincide con el recibo, revalida cada registro, licencia, mapping de idioma y SHA-256 del texto, y rechaza identificadores duplicados.
-6. Añade las frases Tatoeba únicamente a `trainingDocuments` como `split: train`, con procedencia `sourceId: tatoeba-cc0`. Calibration y test siguen derivados de DATA-77 y suplementos propios, sin añadir ejemplos externos ni mover particiones.
+1. Calcula la etiqueta del snapshot en UTC o utiliza `COMPRENSION30_TATOEBA_VERSION` explícita.
+2. Configura `AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT` bajo `COMPRENSION30_PRIVATE_ARTIFACT_DIR/tatoeba-private`, dentro de `RUNNER_TEMP` y fuera del repositorio.
+3. Lee primero el índice oficial `https://downloads.tatoeba.org/exports/`, extrae la entrada exacta de `sentences_CC0.csv` y exige que la fecha UTC del índice coincida con `--dataset-version`. El snapshot del 12-12-2026 publica `06:12 UTC` y `41.878.100` bytes.
+4. Descarga únicamente `sentences_CC0.csv` por HTTPS y compara los bytes descargados con el tamaño del índice. Un snapshot anterior no puede ser etiquetado como actual por la fecha del runner.
+5. Exige recibo de fuente, host final oficial, URL, timestamp UTC, SHA-256, tamaño, volumen positivo y licencia exclusiva `cc0-1.0`.
+6. Revalida la cantidad de registros, licencia, mapping a idioma base, hashes de cada frase e IDs únicos.
+7. Filtra coincidencias NFC por idioma base contra train, calibration y test del proyecto; elimina duplicados internos de Tatoeba sin colapsar frases idénticas que pertenezcan a idiomas diferentes. Informa los descartes.
+8. Añade solo las frases admitidas a `trainingDocuments` como `split: train`, con `sourceId: tatoeba-cc0`. Calibration y test no reciben ejemplos externos ni se mueven.
 
 Los textos, export, JSONL y recibo se mantienen bajo `RUNNER_TEMP`; el workflow existente elimina el directorio privado de artefactos al terminar el job.
 

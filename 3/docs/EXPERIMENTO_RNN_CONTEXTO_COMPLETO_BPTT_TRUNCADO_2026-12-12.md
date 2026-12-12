@@ -125,3 +125,14 @@ Se endureció el entrenador de paquetes externos: además de exigir dos o más �
 **Investigación de datos (metadatos únicamente):** se fijó el commit MCM `9b46e42725b2a7409d057eed93498682a3801099`. Su manifest identifica obras multicapítulo que merecen revisión individual, como *Don Quijote*, *A Escrava Isaura*, *Memórias Póstumas*, *Anne of Green Gables*, *The Story of an African Farm* y *Markens grøde*. La colección declara CC0 para sus rendiciones y dominio público estadounidense por ficha; esto no certifica el dominio público brasileño ni resuelve automáticamente licencias de las fuentes upstream. MCM también declara uso de IA en conversión/OCR/curación y ausencia general de revisión final nativa, por lo que sus weak labels seguirían siendo débiles y no gold. No se leyó ni adquirió texto de libros.
 
 **Bloqueo y siguiente paso:** Área 2 debe completar expediente por obra/capa y Brasil, retirar excepciones CC-BY/CC-BY-SA, obras con capas modernas inciertas y registros de mala calidad, y entregar staging privado. Después deberá demostrar continuidad sin huecos, particiones disjuntas por obra y soporte suficiente para las ocho tareas. No se generó paquete, checkpoint ni entrenamiento v0.6.0; no hay mejora neuronal demostrada.
+
+
+## Actualización — 2026-12-12: aislamiento criptográfico de obras
+
+La inspección del RNN secuencial encontró una diferencia con el motor relacional: `trainingWorkHashes` seguía usando FNV-32. Como esas huellas impiden que una obra de train aparezca en calibration/test, se cambió a SHA-256 con separación de dominio, sin guardar el `workId` original. El checkpoint ahora exige 64 caracteres hexadecimales y la versión sube de 0.6.0 a **0.6.1** para rechazar artefactos antiguos. Se agregó una prueba de que un hash heredado de 8 caracteres no puede cargarse.
+
+**Archivos modificados:** `3/src/narrative-neural-sequence-engine.ts` y `3/tests/narrative-neural-sequence-engine.test.mjs`.
+
+**Verificación:** Área 3 #48964367589 SUCCESS, TypeScript/build y 3.076/3.076 pruebas. Gate baseline #48964367511 SUCCESS, build y 3.076/3.076 pruebas; DATA-77 permanece bloqueado antes de lectura/entrenamiento. Workflow externo #48964367551 SUCCESS, preflight `blocked-before-download` sobre las 35 páginas Wikisource; no se creó staging ni paquete y cleanup SUCCESS. Integraciones #48964367550 (1→2→3) y #48964367627 (2→3) aún no habían terminado cuando se registró este resultado.
+
+Este cambio solo mejora la integridad del aislamiento por obra. No ejecuta entrenamiento, no modifica pesos aprendidos y no demuestra comprensión narrativa.

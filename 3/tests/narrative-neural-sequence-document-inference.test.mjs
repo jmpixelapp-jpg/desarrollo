@@ -75,6 +75,14 @@ test("carries the shared state into the next chapter without resetting narrative
   assert.equal(second.memoryState.chaptersSeen,2);
   assert.equal(second.memoryState.continuityId,
     JSON.stringify(["project-document-inference", "novel-001"]));
+  const otherProjectSnapshot = Object.freeze({
+    ...snapshot("chapter-3", "Mara continues her journey."),
+    projectId: "other-project"
+  });
+  assert.throws(() => classifyNarrativeDocumentWithSequenceEngine({
+    snapshot: otherProjectSnapshot, variant: "es-ES", engine,
+    previousState: second.memoryState, continuityId: "novel-001", threshold: 0
+  }), /ContinuityId explícito distinto o ausente/u);
   assert.notDeepEqual(second.memoryState.hiddenState,
     engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES").hiddenState);
   assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({

@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.9.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.10.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +103,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-truncated-bptt-multitask-v6" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-v7" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -114,6 +114,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly tokenSize?: number;
   readonly hiddenSize?: number;
   readonly maxTokens?: number;
+  /** Maximum number of consecutive tokens receiving recurrent gradients, including prior spans. */
+  readonly bpttTokens?: number;
   readonly epochs?: number;
   readonly learningRate?: number;
   readonly seed?: number;
@@ -140,8 +142,16 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly statefulContinuityChunks: number;
   /** Complete input tokens processed per epoch, including locale-conditioning tokens. */
   readonly statefulTokensPerEpoch: number;
-  /** Number of maxTokens-sized truncated-BPTT segments per epoch. */
+  /** Maximum gradient horizon measured in consecutive work-stream tokens. */
+  readonly bpttTokens: number;
+  /** Number of supervised truncated-BPTT windows per epoch. */
   readonly truncatedBpttSegmentsPerEpoch: number;
+  /** Token steps actually traversed by BPTT per epoch. */
+  readonly bpttWindowTokenStepsPerEpoch: number;
+  /** Prior-span token steps included in later span losses per epoch. */
+  readonly crossChunkBpttTokenStepsPerEpoch: number;
+  /** Estimated recurrent forward + backward operations over all epochs. */
+  readonly trainingOperations: number;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly continuityGroups: number;
   readonly continuityExamples: number;
@@ -183,6 +193,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly tokenSize: number;
   readonly hiddenSize: number;
   readonly maxTokens: number;
+  readonly bpttTokens: number;
   readonly seed: number;
   readonly trainingWorkHashes: readonly string[];
   readonly inputWeights: number[][];
@@ -593,7 +604,7 @@ export class NarrativeNeuralSequenceEngine {
     this.#artifact = freeze(artifact);
     const identity = JSON.stringify({
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
-      hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
+      hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, bpttTokens: artifact.bpttTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
       recurrentBias: artifact.recurrentBias, recurrentCarryBias:artifact.recurrentCarryBias,
       heads: artifact.heads, decisionThresholds: artifact.decisionThresholds,
@@ -609,6 +620,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length >= 16 && examples.length <= 25000, "Se requieren entre 16 y 25.000 ejemplos.");
     validateExternalExamples(examples);
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
+    const bpttTokens=config.bpttTokens ?? Math.min(512,maxTokens*2);
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
@@ -626,6 +638,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(tokenSize) && tokenSize>=16 && tokenSize<=256, "tokenSize fuera de rango.");
     invariant(Number.isSafeInteger(hiddenSize) && hiddenSize>=8 && hiddenSize<=256, "hiddenSize fuera de rango.");
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
+    invariant(Number.isSafeInteger(bpttTokens) && bpttTokens>=8 && bpttTokens<=2048, "bpttTokens debe estar entre 8 y 2.048.");
     invariant(Number.isSafeInteger(epochs) && epochs>=1 && epochs<=100, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
@@ -717,18 +730,39 @@ export class NarrativeNeuralSequenceEngine {
       .reduce((sum,sequence)=>sum+sequence.chunks.length,0);
     const statefulTokensPerEpoch=preparedSequences.reduce((sum,sequence)=>
       sum+sequence.chunks.reduce((chunkSum,chunk)=>chunkSum+chunk.vectors.length,0),0);
-    const truncatedBpttSegmentsPerEpoch=preparedSequences.reduce((sum,sequence)=>
-      sum+sequence.chunks.reduce((chunkSum,chunk)=>chunkSum+
-        Math.ceil(chunk.vectors.length/maxTokens),0),0);
-    // The stream forwards every source token; this count includes locale tags.
+    // BPTT windows partition each complete work stream. Only windows containing
+    // at least one supervised span-end can contribute gradients; their token
+    // counts are known before training and provide an exact recurrent-cost bound.
+    const bpttWindowStats=preparedSequences.reduce((aggregate,sequence)=>{
+      const chunkEnds:number[]=[];
+      let sequenceTokens=0;
+      for(const chunk of sequence.chunks){
+        sequenceTokens+=chunk.vectors.length;
+        chunkEnds.push(sequenceTokens);
+      }
+      for(let start=0;start<sequenceTokens;start+=bpttTokens){
+        const end=Math.min(sequenceTokens,start+bpttTokens);
+        if(chunkEnds.some(boundary=>boundary>start&&boundary<=end)){
+          aggregate.windows+=1;
+          aggregate.tokenSteps+=end-start;
+        }
+      }
+      return aggregate;
+    },{windows:0,tokenSteps:0});
+    const truncatedBpttSegmentsPerEpoch=bpttWindowStats.windows;
+    const bpttWindowTokenStepsPerEpoch=bpttWindowStats.tokenSteps;
+    // Forward processes every source token. Backward is limited to supervised
+    // windows and can now cross chapter/span boundaries.
     const sampledExamples=0;
     const totalTokens=statefulTokensPerEpoch;
     const retainedTokens=statefulTokensPerEpoch;
-    const trainingOperations=statefulTokensPerEpoch*hiddenSize*(tokenSize+hiddenSize)*epochs;
+    const trainingOperations=(statefulTokensPerEpoch+bpttWindowTokenStepsPerEpoch)*
+      hiddenSize*(tokenSize+hiddenSize)*epochs;
     invariant(Number.isSafeInteger(trainingOperations)&&
       trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-      "El presupuesto computacional excede el coste de procesar todas las secuencias completas; reducir epochs/tamaño o preparar fragmentos más pequeños.");
+      "El presupuesto de forward+BPTT excede el máximo; reducir epochs/tamaño o preparar spans más pequeños.");
     let finalLoss=0;
+    let crossChunkBpttTokenStepsPerEpoch=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       // Shuffle complete works only. Chapter/span order inside each work is preserved.
       const order=preparedSequences.map((_,index)=>index);
@@ -737,59 +771,135 @@ export class NarrativeNeuralSequenceEngine {
         [order[i],order[j]]=[order[j]!,order[i]!];
       }
       let epochLoss=0;
+      let epochCrossChunkBpttTokenSteps=0;
       for(const sequenceIndex of order){
         const sequence=preparedSequences[sequenceIndex]!;
         let recurrentState=new Array<number>(hiddenSize).fill(0);
-        for(const chunk of sequence.chunks){
-          let segmentStates:number[][]=[];
-          let segmentCandidates:number[][]=[];
-          let segmentCarryRates:number[][]=[];
-          let segmentVectors:readonly (readonly number[])[]=[];
-          let segmentInitialState=recurrentState;
-          // Process every token in order. Forward state crosses BPTT boundaries;
-          // gradients are truncated to the final maxTokens-sized segment of this span.
-          for(let offset=0;offset<chunk.vectors.length;offset+=maxTokens){
-            const block=chunk.vectors.slice(offset,offset+maxTokens);
-            const initialState=recurrentState;
-            const states:number[][]=[];
-            const candidates:number[][]=[];
-            const carryRates:number[][]=[];
-            let previous=recurrentState;
-            for(const x of block){
-              const state=new Array<number>(hiddenSize);
-              const candidate=new Array<number>(hiddenSize);
-              const carryRate=new Array<number>(hiddenSize);
+        type BpttStep={
+          readonly x:readonly number[];
+          readonly state:number[];
+          readonly candidate:number[];
+          readonly carryRate:number[];
+          readonly directHiddenDelta:number[];
+          readonly chunkIndex:number;
+        };
+        let window:BpttStep[]=[];
+        let windowInitialState=[...recurrentState];
+        let windowLabels=0;
+        let windowLoss=0;
+        let windowHeadGradients=new Map<NarrativeNeuralTask,{weights:number[][];bias:number[]}>();
+
+        const flushBpttWindow=()=>{
+          if(window.length===0)return;
+          if(windowLabels>0){
+            const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
+            const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
+            const gradRecurrentBias=new Array<number>(hiddenSize).fill(0);
+            const gradRecurrentCarryBias=new Array<number>(hiddenSize).fill(0);
+            let backDelta=new Array<number>(hiddenSize).fill(0);
+
+            // Direct loss gradients may originate at several span ends. Reverse
+            // recurrence carries each later loss into earlier chapters in-window.
+            for(let time=window.length-1;time>=0;time-=1){
+              const step=window[time]!;
+              const candidate=step.candidate;
+              const carryRate=step.carryRate;
+              const prior=time===0?windowInitialState:window[time-1]!.state;
+              const x=step.x;
+              const totalDelta=backDelta.map((value,h)=>value+step.directHiddenDelta[h]!);
+              const delta=totalDelta.map((value,h)=>
+                value*(1-carryRate[h]!)*(1-candidate[h]!*candidate[h]!));
+
               for(let h=0;h<hiddenSize;h+=1){
-                let z=recurrentBias[h]!;
-                for(let i=0;i<tokenSize;i+=1)z+=inputWeights[h]![i]!*x[i]!;
-                for(let j=0;j<hiddenSize;j+=1)z+=recurrentWeights[h]![j]!*previous[j]!;
-                candidate[h]=Math.tanh(z);
-                carryRate[h]=logistic(recurrentCarryBias[h]!);
-                const rate=carryRate[h]!;
-                state[h]=rate*previous[h]!+(1-rate)*candidate[h]!;
+                gradRecurrentCarryBias[h]=gradRecurrentCarryBias[h]!+
+                  totalDelta[h]!*(prior[h]!-candidate[h]!)*carryRate[h]!*(1-carryRate[h]!);
+                gradRecurrentBias[h]=gradRecurrentBias[h]!+delta[h]!;
+                for(let i=0;i<tokenSize;i+=1){
+                  gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
+                }
+                for(let j=0;j<hiddenSize;j+=1){
+                  gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
+                }
               }
-              states.push(state);
-              candidates.push(candidate);
-              carryRates.push(carryRate);
-              previous=state;
+              const priorDelta=new Array<number>(hiddenSize).fill(0);
+              for(let j=0;j<hiddenSize;j+=1){
+                priorDelta[j]=totalDelta[j]!*carryRate[j]!;
+                for(let h=0;h<hiddenSize;h+=1){
+                  priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
+                }
+              }
+              backDelta=priorDelta;
             }
-            recurrentState=previous;
-            segmentStates=states;
-            segmentCandidates=candidates;
-            segmentCarryRates=carryRates;
-            segmentVectors=block;
-            segmentInitialState=initialState;
+
+            const updateScale=learningRate/windowLabels;
+            for(let h=0;h<hiddenSize;h+=1){
+              recurrentBias[h]=recurrentBias[h]!-updateScale*gradRecurrentBias[h]!;
+              recurrentCarryBias[h]=recurrentCarryBias[h]!-updateScale*gradRecurrentCarryBias[h]!;
+              for(let i=0;i<tokenSize;i+=1){
+                inputWeights[h]![i]=inputWeights[h]![i]!-updateScale*gradInput[h]![i]!;
+              }
+              for(let j=0;j<hiddenSize;j+=1){
+                recurrentWeights[h]![j]=recurrentWeights[h]![j]!-updateScale*gradRecurrent[h]![j]!;
+              }
+            }
+            for(const [task,gradients] of windowHeadGradients){
+              const head=heads[task]!;
+              for(let output=0;output<head.labels.length;output+=1){
+                for(let h=0;h<hiddenSize;h+=1){
+                  head.weights[output]![h]=head.weights[output]![h]!-
+                    updateScale*gradients.weights[output]![h]!;
+                }
+                head.bias[output]=head.bias[output]!-updateScale*gradients.bias[output]!;
+              }
+            }
+            epochLoss+=windowLoss;
           }
+
+          recurrentState=window[window.length-1]!.state;
+          window=[];
+          windowInitialState=[...recurrentState];
+          windowLabels=0;
+          windowLoss=0;
+          windowHeadGradients=new Map<NarrativeNeuralTask,{weights:number[][];bias:number[]}>();
+        };
+
+        for(let chunkIndex=0;chunkIndex<sequence.chunks.length;chunkIndex+=1){
+          const chunk=sequence.chunks[chunkIndex]!;
+          invariant(chunk.vectors.length>0,"Un span recurrente no contiene tokens.");
+          for(let tokenIndex=0;tokenIndex<chunk.vectors.length;tokenIndex+=1){
+            const x=chunk.vectors[tokenIndex]!;
+            if(window.length===0)windowInitialState=[...recurrentState];
+            const state=new Array<number>(hiddenSize);
+            const candidate=new Array<number>(hiddenSize);
+            const carryRate=new Array<number>(hiddenSize);
+            for(let h=0;h<hiddenSize;h+=1){
+              let z=recurrentBias[h]!;
+              for(let i=0;i<tokenSize;i+=1)z+=inputWeights[h]![i]!*x[i]!;
+              for(let j=0;j<hiddenSize;j+=1)z+=recurrentWeights[h]![j]!*recurrentState[j]!;
+              candidate[h]=Math.tanh(z);
+              carryRate[h]=logistic(recurrentCarryBias[h]!);
+              const rate=carryRate[h]!;
+              state[h]=rate*recurrentState[h]!+(1-rate)*candidate[h]!;
+            }
+            window.push({
+              x,state,candidate,carryRate,
+              directHiddenDelta:new Array<number>(hiddenSize).fill(0),
+              chunkIndex
+            });
+            recurrentState=state;
+
+            // Defer a flush on the final token until this span's supervised
+            // loss has been attached to it. Mid-span windows remain detached.
+            const isLastToken=tokenIndex===chunk.vectors.length-1;
+            if(window.length>=bpttTokens&&!isLastToken)flushBpttWindow();
+          }
+
           const finalState=recurrentState;
-          const hiddenDelta=new Array<number>(hiddenSize).fill(0);
-          const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
-          const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
-          const gradRecurrentBias=new Array<number>(hiddenSize).fill(0);
-          const gradRecurrentCarryBias=new Array<number>(hiddenSize).fill(0);
-          const headGradients=new Map<NarrativeNeuralTask,{weights:number[][];bias:number[]}>();
-          let chunkLoss=0;
           const labelledExamples=chunk.exampleIndexes.length;
           invariant(labelledExamples>0,"Un span recurrente no tiene ejemplos supervisados.");
+          const supervisedStep=window[window.length-1]!;
+          const hiddenDelta=supervisedStep.directHiddenDelta;
+          let chunkLoss=0;
           for(const exampleIndex of chunk.exampleIndexes){
             const example=examples[exampleIndex]!;
             const head=heads[example.task]!;
@@ -801,15 +911,14 @@ export class NarrativeNeuralSequenceEngine {
             chunkLoss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
             const outputDelta=probabilities.map((probability,index)=>
               (probability-(index===target?1:0))*sampleWeight);
-            let gradients=headGradients.get(example.task);
+            let gradients=windowHeadGradients.get(example.task);
             if(!gradients){
               gradients={
                 weights:head.labels.map(()=>new Array<number>(hiddenSize).fill(0)),
                 bias:new Array<number>(head.labels.length).fill(0)
               };
-              headGradients.set(example.task,gradients);
+              windowHeadGradients.set(example.task,gradients);
             }
-            // Accumulate head and encoder gradients from one immutable forward snapshot.
             for(let output=0;output<head.labels.length;output+=1){
               gradients.bias[output]=gradients.bias[output]!+outputDelta[output]!;
               for(let h=0;h<hiddenSize;h+=1){
@@ -819,63 +928,17 @@ export class NarrativeNeuralSequenceEngine {
               }
             }
           }
-          // Truncated BPTT: backpropagate through the final segment only. The
-          // detached initial state still carries all preceding tokens/chapters forward.
-          let backDelta=hiddenDelta;
-          for(let time=segmentStates.length-1;time>=0;time-=1){
-            const candidate=segmentCandidates[time]!;
-            const carryRate=segmentCarryRates[time]!;
-            const prior=time===0?segmentInitialState:segmentStates[time-1]!;
-            const x=segmentVectors[time]!;
-            const delta=backDelta.map((value,h)=>
-              value*(1-carryRate[h]!)*(1-candidate[h]!*candidate[h]!));
-            for(let h=0;h<hiddenSize;h+=1){
-              gradRecurrentCarryBias[h]=gradRecurrentCarryBias[h]!+
-                backDelta[h]!*(prior[h]!-candidate[h]!)*carryRate[h]!*(1-carryRate[h]!);
-            }
-            for(let h=0;h<hiddenSize;h+=1){
-              gradRecurrentBias[h]=gradRecurrentBias[h]!+delta[h]!;
-              for(let i=0;i<tokenSize;i+=1){
-                gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
-              }
-              for(let j=0;j<hiddenSize;j+=1){
-                gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
-              }
-            }
-            const priorDelta=new Array<number>(hiddenSize).fill(0);
-            for(let j=0;j<hiddenSize;j+=1){
-              priorDelta[j]=backDelta[j]!*carryRate[j]!;
-              for(let h=0;h<hiddenSize;h+=1){
-                priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
-              }
-            }
-            backDelta=priorDelta;
-          }
-          const updateScale=learningRate/labelledExamples;
-          for(let h=0;h<hiddenSize;h+=1){
-            recurrentBias[h]=recurrentBias[h]!-updateScale*gradRecurrentBias[h]!;
-            recurrentCarryBias[h]=recurrentCarryBias[h]!-updateScale*gradRecurrentCarryBias[h]!;
-            for(let i=0;i<tokenSize;i+=1){
-              inputWeights[h]![i]=inputWeights[h]![i]!-updateScale*gradInput[h]![i]!;
-            }
-            for(let j=0;j<hiddenSize;j+=1){
-              recurrentWeights[h]![j]=recurrentWeights[h]![j]!-updateScale*gradRecurrent[h]![j]!;
-            }
-          }
-          for(const [task,gradients] of headGradients){
-            const head=heads[task]!;
-            for(let output=0;output<head.labels.length;output+=1){
-              for(let h=0;h<hiddenSize;h+=1){
-                head.weights[output]![h]=head.weights[output]![h]!-
-                  updateScale*gradients.weights[output]![h]!;
-              }
-              head.bias[output]=head.bias[output]!-updateScale*gradients.bias[output]!;
-            }
-          }
-          epochLoss+=chunkLoss;
+          windowLabels+=labelledExamples;
+          windowLoss+=chunkLoss;
+          epochCrossChunkBpttTokenSteps+=window.reduce((sum,step)=>
+            sum+(step.chunkIndex<chunkIndex?1:0),0);
+
+          if(window.length>=bpttTokens)flushBpttWindow();
         }
+        flushBpttWindow();
       }
       finalLoss=epochLoss/examples.length;
+      crossChunkBpttTokenStepsPerEpoch=epochCrossChunkBpttTokenSteps;
     }
     let correct=0;
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
@@ -917,7 +980,8 @@ export class NarrativeNeuralSequenceEngine {
       stateCarryRateMin:Math.min(...recurrentCarryBias.map(logistic)),
       stateCarryRateMax:Math.max(...recurrentCarryBias.map(logistic)),
       statefulContinuitySequences,statefulContinuityChunks,
-      statefulTokensPerEpoch,truncatedBpttSegmentsPerEpoch,
+      statefulTokensPerEpoch,bpttTokens,truncatedBpttSegmentsPerEpoch,
+      bpttWindowTokenStepsPerEpoch,crossChunkBpttTokenStepsPerEpoch,trainingOperations,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
@@ -934,8 +998,9 @@ export class NarrativeNeuralSequenceEngine {
       limitations:[
         "El codificador Elman procesa cada obra como un flujo de spans en orden; el estado recurrente se conserva entre capítulos/spans y entre bloques de tokens.",
         "Todos los tokens de cada span se procesan en el forward pass; no se muestrean ni descartan segmentos del texto durante el entrenamiento.",
-        "BPTT está truncado al último bloque de hasta maxTokens tokens de cada span supervisado. El estado previo se conserva como condición forward, pero no se retropropaga gradiente a través de límites de bloque/span.",
-        "Los pesos se actualizan al terminar cada span supervisado; el estado que pasa al siguiente span fue calculado con los pesos anteriores a esa actualización. Es entrenamiento recurrente online con estado desacoplado, no BPTT de obra completa.",
+        "BPTT se ejecuta en ventanas de hasta bpttTokens tokens sobre el flujo concatenado de la obra; una pérdida al final de un span puede retropropagar a tokens de spans previos dentro de la misma ventana.",
+        "Las ventanas sin finales de span supervisados se descartan sin actualización; al cerrar una ventana, su estado se conserva en el forward pero el gradiente se detiene. No hay BPTT ilimitado ni gradiente a través de los límites entre ventanas.",
+        "Las pérdidas de varios spans dentro de una misma ventana comparten un paso de actualización normalizado por el número de etiquetas supervisadas de esa ventana.",
         "Las obras se barajan como unidades entre épocas; el orden de capítulos/spans dentro de cada obra se mantiene. Los spans externos exigen offsets de origen explícitos; cuando un ejemplo interno no tiene offsets, el orden dentro del capítulo depende del orden de entrada.",
         "Ejemplos sin metadatos de continuidad se procesan como secuencias independientes y no enseñan recuerdo entre capítulos.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
@@ -944,7 +1009,7 @@ export class NarrativeNeuralSequenceEngine {
       ]
     };
     return new NarrativeNeuralSequenceEngine({format:"comprension30-sequence-neural-model",version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
-      architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,tokenSize,hiddenSize,maxTokens,seed,
+      architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,tokenSize,hiddenSize,maxTokens,bpttTokens,seed,
       trainingWorkHashes:[...workHashes].sort(),inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,heads,training:report});
   }
 
@@ -953,7 +1018,8 @@ export class NarrativeNeuralSequenceEngine {
       artifact.architecture===NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,"Checkpoint secuencial incompatible.");
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
-      Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
+      Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256&&
+      Number.isSafeInteger(artifact.bpttTokens)&&artifact.bpttTokens>=8&&artifact.bpttTokens<=2048,"Dimensiones secuenciales inválidas.");
     invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>

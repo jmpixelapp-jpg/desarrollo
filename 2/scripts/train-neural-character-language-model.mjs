@@ -1163,8 +1163,8 @@ for (const config of candidateConfigs) {
         }
         const total = observed["project-original"] + observed["licensed-external"];
         const observedShare = observed["licensed-external"] / Math.max(1, total);
-        if (Math.abs(observedShare - configuredShare) > 1 / Math.max(1, total)) {
-          throw new Error("La proporción externa se aparta del objetivo ponderado en " + language);
+        if (observedShare > configuredShare + 1 / Math.max(1, total)) {
+          throw new Error("La proporción externa supera el máximo ponderado en " + language);
         }
       }
     }

@@ -89,6 +89,9 @@ export function getNeuralCharacterSourceFamily(sourceId) {
   assert(typeof sourceId === "string" && sourceId.length > 0,
     "sourceId requerido para clasificar la familia de datos.");
   if (sourceId.startsWith("AREA2-")) return "project-original";
+  // Missing provenance stays explicitly unclassified. It must never be
+  // silently promoted to project-original or licensed-external.
+  if (sourceId === "unspecified") return "unclassified";
   assert(LICENSED_EXTERNAL_TRAINING_SOURCE_IDS.has(sourceId),
     "sourceId externo sin admisión explícita para entrenamiento: " + sourceId);
   // This allowlist mirrors full-text training permissions in the Area 2

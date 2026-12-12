@@ -456,20 +456,20 @@ test("v7 never exceeds the external share when project-original supply is scarce
   }
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, epochs: 1,
-    seed: 30121216, maxSamples: 100, perDocumentLimit: 64,
-    perLocaleSampleLimit: 20, perLanguageSampleLimit: 40,
+    seed: 30121216, maxSamples: 200, perDocumentLimit: 64,
+    perLocaleSampleLimit: 100, perLanguageSampleLimit: 200,
     contextLength: 4,
     samplingStrategy: "round-robin-by-base-language-weighted-source-family-across-variants-v7",
     licensedExternalSampleShare: 0.2
   });
 
-  assert.equal(model.training.samples, 25);
-  assert.deepEqual(model.training.samplesByLanguage, { hi: 25 });
+  assert.equal(model.training.samples, 125);
+  assert.deepEqual(model.training.samplesByLanguage, { hi: 125 });
   assert.deepEqual(model.training.samplesBySourceFamily, {
-    "licensed-external": 5, "project-original": 20
+    "licensed-external": 25, "project-original": 100
   });
   assert.deepEqual(model.training.samplingDiagnostics.sourceFamilySampleQuotasByLanguage, {
-    hi: { "project-original": 20, "licensed-external": 5 }
+    hi: { "project-original": 100, "licensed-external": 25 }
   });
   assert.equal(
     model.training.samplesBySourceFamily["licensed-external"] / model.training.samples,

@@ -55,29 +55,29 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 
 ## Salvaguarda de datos heredados
 
-- El script legado `scripts/train-narrative-neural-multitask.mjs` consumía DATA-77 como corpus base para train/calibration/test, incluso cuando añadía un paquete externo train-only.
-- El proyecto ha registrado que DATA-77 es material asistido por IA y no elegible para entrenamiento/evaluación operativa. El script ahora aborta explícitamente antes de enumerar o leer cualquier shard de DATA-77.
-- Se añadió una prueba que comprueba que el bloqueo precede a la lectura del directorio del corpus.
-- El workflow baseline #48956052201 ejecutó TypeScript/build y 3.067 pruebas; el paso de entrenamiento falló en el guard explícito antes de leer DATA-77. El run antiguo #48955711116 quedó cancelado en cola sin jobs. El run externo antiguo #48955711106 falló en compilación; sus pasos de gate/adquisición/entrenamiento quedaron omitidos.
-- El run externo #48956052376 pasó build y gate de derechos; el pin de Tatoeba falló por verificación de snapshot y la adquisición Wikisource seguía en curso al registrar este estado. El paso del modelo autoregresivo depende del éxito de Tatoeba; el paso RNN, si se alcanza tras preparar el paquete train-only, invoca el entrenador bloqueado antes de cualquier lectura de DATA-77. La limpieza privada está configurada con `always()`.
-- No se observó lectura, entrenamiento, calibración ni evaluación de DATA-77 en estas ejecuciones. El conector no ofrece una acción de cancelación de Actions; no se afirma haber cancelado manualmente ningún run.
+- DATA-77 es material asistido por IA y no elegible para entrenamiento, calibración, evaluación ni gold según la decisión vigente del proyecto.
+- El script legado `scripts/train-narrative-neural-multitask.mjs` aborta incondicionalmente antes de enumerar/leer shards DATA-77. Una prueba estática verifica que el guard está por delante de la primera operación de corpus.
+- El workflow `.github/workflows/comprension30-neural-training.yml` se convirtió en un gate de build/pruebas y elegibilidad; ya no invoca el entrenador DATA-77. La política se aplica a futuros runs mediante concurrencia cancel-in-progress.
+- El smoke autoregresivo de DATA-30 también es solo build/eligibility; no abre el corpus ni entrena.
+- El workflow externo conserva su gate por obra, adquisición privada y cleanup, pero ya no invoca el modelo autoregresivo ni el RNN con DATA-77. El paquete Wikisource train-only no puede completar calibration/test.
+- El smoke heredado #48957820981 se canceló mientras su paso de entrenamiento estaba en curso; cleanup privado PASS y sin artefactos publicados. No se puede descartar lectura/cálculo parcial antes de la cancelación; ese run no se reutiliza como evidencia.
+- La adquisición externa actual no produjo un paquete utilizable para entrenamiento: Tatoeba no superó el snapshot fijado; aunque Wikisource se adquirió en staging privado tras el gate, los pasos de verificación/manifiesto/paquete se omitieron y cleanup terminó correctamente.
+- No existe actualmente un paquete gold humano admitido; los prompts de elicitación no equivalen a respuestas humanas anotadas.
 
 ## Evidencia y decisión
 
 - **Problema:** discrepancia entre el muestreo de entrenamiento y el flujo completo de inferencia; marcadores lingüísticos repetidos; estado recurrente sin identidad de obra; ensamblado de spans sin validar orden y procedencia completas.
-- **Hipótesis:** alinear el flujo de tokens, preservar el prefijo recurrente e impedir mezcla de obras/spans ambiguos reduce errores de continuidad; un evaluador gold con cobertura explícita permite comprobar después si la muestra humana tiene capítulos suficientes.
-- **Cambio:** implementado en motor, adaptador documental, evaluador gold y pruebas. No se modifican corpus, particiones ni etiquetas operativas.
-- **Datos:** no se incorporó corpus. DATA-77 permanece fuera de entrenamiento/calibración/evaluación. El inventario de prompts e intake no contiene respuestas humanas admitidas; no existe gold humano acreditado.
-- **Área 3:** workflow #48961213964 SUCCESS en HEAD `bdf48e3e`: TypeScript/build y 3.073/3.073 pruebas.
+- **Hipótesis:** alinear el flujo de tokens, preservar el prefijo recurrente e impedir mezcla de obras/spans ambiguos reduce errores de continuidad; un evaluador gold con cobertura explícita permite comprobar después si la muestra humana contiene capítulos suficientes.
+- **Cambio:** implementado en motor, adaptador documental, evaluador gold, workflows y pruebas. No se modifican corpus, particiones ni etiquetas operativas.
+- **Área 3:** workflow #48961213964 SUCCESS en HEAD `bdf48e3e`: TypeScript/build y 3.073/3.073 pruebas. Los cambios posteriores en workflow/documentación se están revalidando.
 - **Área 2–3:** workflow #48961214018 SUCCESS en el mismo HEAD: builds de ambas áreas, auditorías de procedencia/integridad, suites Área 2 y 3 e integración real 2→3 PASS.
 - **Contrato transversal:** workflow #48961213994 SUCCESS: builds y suites de Áreas 1/2/3, auditorías lingüísticas y contratos cruzados PASS.
 - **Baseline RNN:** #48961214028 pasó 3.073/3.073 pruebas y se detuvo por el guard antes de leer DATA-77; verificación/publicación omitidas y limpieza privada SUCCESS. No se creó checkpoint.
 - **Gate DATA-30:** #48961213958 SUCCESS; builds de Áreas 2/3 y exclusión registrada sin abrir corpus ni entrenar.
-- **Workflow externo:** #48961213995: build y gate por obra PASS; Tatoeba snapshot FAIL; Wikisource se adquirió en staging privado, pero verificación, manifiesto y paquete quedaron omitidos; los dos entrenamientos quedaron explícitamente diferidos y la limpieza privada terminó SUCCESS.
-- **Ejecución heredada:** el smoke antiguo #48957820981 se canceló durante el paso de entrenamiento; cleanup privado PASS, sin artefacto publicado. No puede descartarse actividad/cálculo parcial previa a la cancelación; no se reutiliza como evidencia.
+- **Workflow externo:** #48961213995: build y gate por obra PASS; Tatoeba snapshot FAIL; Wikisource se adquirió en staging privado, pero verificación, manifiesto y paquete quedaron omitidos; entrenamientos diferidos y limpieza privada SUCCESS.
 - **Entrenamiento candidato:** no ejecutado; no hay checkpoint RNN v0.6.0.
 - **Métricas anteriores/posteriores:** no disponibles; no existe test/calibration independiente admisible ni gold humano. No se afirma mejora neuronal.
-- **Cobertura de continuidad:** informa los índices suministrados, no certifica que todos los capítulos reales de la obra estén presentes. Los offsets ordenan spans, pero no prueban que la fuente sea cronológicamente completa.
+- **Cobertura de continuidad:** informa los índices suministrados, no certifica que todos los capítulos reales de la obra estén presentes. Los offsets ordenan spans, pero no prueban que la fuente sea cronológicamente completa. Las vistas previas de huecos tienen un límite global de 10.000 índices y marcan truncamiento.
 - **Decisión:** conservar como candidato experimental por las correcciones funcionales y CI; no promover ni declarar mejora hasta comparar v0.5.x/v0.6.0 con datos autorizados y particiones independientes por obra.
 
 ## Siguiente paso obligatorio

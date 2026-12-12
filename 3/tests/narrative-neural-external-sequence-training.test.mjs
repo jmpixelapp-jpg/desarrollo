@@ -187,6 +187,21 @@ test("rejects internal chapter gaps in train, calibration and test continuity", 
   }
 });
 
+test("rejects continuities that omit the opening chapter in train, calibration and test", () => {
+  for (const split of ["train", "calibration", "test"]) {
+    const missingOpening = packageRows.map(row => ({
+      ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
+    }));
+    for (const row of missingOpening) {
+      if (row.provenance.split === split) row.continuity.sequenceIndex += 1;
+    }
+    assert.throws(
+      () => trainNarrativeSequenceFromExternalPackage(missingOpening),
+      new RegExp("La partición " + split + " omite el capítulo inicial")
+    );
+  }
+});
+
 test("requires each calibration and test class to span at least two independent works", () => {
   for (const split of ["calibration", "test"]) {
     const oneWorkForClass = packageRows.map(row => ({

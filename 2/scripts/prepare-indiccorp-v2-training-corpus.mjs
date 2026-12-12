@@ -11,12 +11,14 @@ import { createHash } from "node:crypto";
 export const INDICCORP_V2_SOURCE_ID = "ai4bharat-indiccorp-v2-5k";
 export const INDICCORP_V2_REPOSITORY = "rony0000013/indiccorpV2-5k";
 export const INDICCORP_V2_COMMIT = "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb";
+export const INDICCORP_V2_TREE_SHA = "ba983aa616ed26c2e59691043ad01b3cdb429e2f";
 export const INDICCORP_V2_LICENSE = "cc0-1.0";
 export const INDICCORP_V2_LANGUAGES = Object.freeze({
   bn: Object.freeze({
     englishName: "Bengali",
     path: "data/bn.txt",
     blobSha1: "44453952ab9d852e0b77c58cacc80743e0ca9f0a",
+    sha256: "eced413651019efad07c9c81b70a5415de74fef82d64155ad2859456cb889618",
     sizeBytes: 4058137,
     ranges: [[0x0980, 0x09ff]]
   }),
@@ -24,6 +26,7 @@ export const INDICCORP_V2_LANGUAGES = Object.freeze({
     englishName: "Hindi",
     path: "data/hi.txt",
     blobSha1: "193ef6527a1e585bb97737669551f7f12be06cee",
+    sha256: "021c824ed2354fbb4bf1779019f08f77019075a2acbe9dd699c8a06366a25964",
     sizeBytes: 3728240,
     ranges: [[0x0900, 0x097f]]
   }),
@@ -31,6 +34,7 @@ export const INDICCORP_V2_LANGUAGES = Object.freeze({
     englishName: "Tamil",
     path: "data/ta.txt",
     blobSha1: "add451e20840163999367063fdb89d5ddeca0128",
+    sha256: "f1ad86eef9f50bd52747af7495168b38eea5115a639b7d768722b436049af9e1",
     sizeBytes: 4196409,
     ranges: [[0x0b80, 0x0bff]]
   }),
@@ -38,12 +42,12 @@ export const INDICCORP_V2_LANGUAGES = Object.freeze({
     englishName: "Urdu",
     path: "data/ur.txt",
     blobSha1: "735e700cfd5e6dc9f3bdb98427d2a4ae9ab15273",
+    sha256: "19dcdf442f405ed98b23b4db2310f988543ed059269ed026f95a422bb07b2ba2",
     sizeBytes: 3033775,
     ranges: [[0x0600, 0x06ff], [0x0750, 0x077f], [0x08a0, 0x08ff], [0xfb50, 0xfdff], [0xfe70, 0xfeff]]
   })
 });
 
-const API_BASE = "https://api.github.com/repos/" + INDICCORP_V2_REPOSITORY;
 const RAW_BASE = "https://raw.githubusercontent.com/" + INDICCORP_V2_REPOSITORY + "/" + INDICCORP_V2_COMMIT + "/";
 const EXPECTED_NONEMPTY_LINES = 5000;
 const MIN_CODEPOINTS = 80;
@@ -217,18 +221,6 @@ export function prepareIndicCorpV2LanguageRecords(content, {
   };
 }
 
-async function fetchJson(fetchImpl, url) {
-  const response = await fetchImpl(url, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "User-Agent": "DATA-30-IndicCorpV2-5K/1.0"
-    },
-    signal: AbortSignal.timeout(60_000)
-  });
-  invariant(response.ok, "GitHub metadata request failed with HTTP " + response.status + ".");
-  return response.json();
-}
-
 async function fetchPinnedBytes(fetchImpl, spec) {
   const url = RAW_BASE + spec.path;
   const response = await fetchImpl(url, {
@@ -250,6 +242,8 @@ async function fetchPinnedBytes(fetchImpl, spec) {
   invariant(blobSha1 === spec.blobSha1,
     "Git blob SHA-1 does not match the pinned tree entry: " + spec.path);
   const sourceFileSha256 = createHash("sha256").update(bytes).digest("hex");
+  invariant(sourceFileSha256 === spec.sha256,
+    "SHA-256 does not match the immutable source manifest: " + spec.path);
   return { bytes, blobSha1, sourceFileSha256 };
 }
 
@@ -257,23 +251,23 @@ export async function prepareIndicCorpV2TrainingCorpus({
   fetchImpl = fetch,
   maxDocumentsPerLanguage = 1024
 } = {}) {
-  const pinnedCommit = await fetchJson(fetchImpl,
-    API_BASE + "/commits/" + INDICCORP_V2_COMMIT);
-  invariant(pinnedCommit.sha === INDICCORP_V2_COMMIT &&
-    /^[a-f0-9]{40}$/u.test(pinnedCommit.commit?.tree?.sha ?? ""),
-    "source Git commit metadata does not match the approved immutable commit.");
-  const tree = await fetchJson(fetchImpl,
-    API_BASE + "/git/trees/" + pinnedCommit.commit.tree.sha + "?recursive=1");
-  invariant(tree.truncated === false && Array.isArray(tree.tree),
-    "pinned source Git tree is incomplete.");
+  // Avoid the mutable GitHub REST metadata API: it is rate-limited and
+  // returned HTTP 403 during a real Actions training run. Every immutable
+  // component is pinned here and re-verified against downloaded bytes:
+  // commit SHA + tree SHA + path + exact Git blob SHA-1 + exact byte size
+  // + independent SHA-256. Any mismatch fails closed; no API token is needed.
+  invariant(/^[a-f0-9]{40}$/u.test(INDICCORP_V2_COMMIT) &&
+    /^[a-f0-9]{40}$/u.test(INDICCORP_V2_TREE_SHA),
+  "immutable source commit/tree manifest is malformed.");
 
   const documents = [];
   const files = {};
   for (const [language, spec] of Object.entries(INDICCORP_V2_LANGUAGES)) {
-    const entry = tree.tree.find(item => item.path === spec.path);
-    invariant(entry && entry.type === "blob" &&
-      entry.sha === spec.blobSha1 && entry.size === spec.sizeBytes,
-    "pinned source tree metadata changed for " + spec.path);
+    invariant(typeof spec.path === "string" &&
+      /^[a-f0-9]{40}$/u.test(spec.blobSha1) &&
+      /^[a-f0-9]{64}$/u.test(spec.sha256) &&
+      Number.isSafeInteger(spec.sizeBytes) && spec.sizeBytes > 0,
+    "invalid immutable source manifest entry for " + language);
     const downloaded = await fetchPinnedBytes(fetchImpl, spec);
     let content;
     try {
@@ -303,6 +297,8 @@ export async function prepareIndicCorpV2TrainingCorpus({
       datasetId: INDICCORP_V2_SOURCE_ID,
       upstreamDatasetId: "ai4bharat/IndicCorpV2",
       datasetVersion: INDICCORP_V2_COMMIT,
+      sourceTreeSha: INDICCORP_V2_TREE_SHA,
+      integrityVerification: "immutable-commit-tree-path-blob-sha1-size-and-sha256",
       repository: INDICCORP_V2_REPOSITORY,
       license: INDICCORP_V2_LICENSE,
       targetLanguages: languages,

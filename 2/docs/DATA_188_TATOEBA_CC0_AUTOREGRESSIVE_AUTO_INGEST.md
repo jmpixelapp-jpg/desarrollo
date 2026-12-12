@@ -25,12 +25,15 @@ Los textos, export, JSONL y recibo se mantienen bajo `RUNNER_TEMP`; el workflow 
 
 ## Evidencia que debe observarse en el próximo run
 
+El run compara dos candidatos emparejados sobre el mismo conjunto de entrada: el muestreador exact-locale/source establecido y el muestreador source-family balanceado; el smoke conserva exactamente dos candidatos para no romper el verificador de CI.
+
 El informe debe reflejar:
 - `tatoebaTrainingDocuments > 0`;
 - `tatoebaLanguageCount` derivado de los registros aceptados (no se presupone cobertura de 30 idiomas);
 - `tatoebaDatasetVersion` igual a la etiqueta UTC del snapshot;
 - `tatoebaLicense = CC0-1.0`;
 - `tatoebaSourceSha256` y `tatoebaSourceBytes` presentes;
+- `tatoebaDuplicateTrainingTextsRejected` y `tatoebaCalibrationOrTestOverlapRejected` con los descartes del filtro train-only;
 - `externalSources` incluyendo `tatoeba-cc0`;
 - cero texto fuente en el reporte y ningún dato de hablante/audio/demografía.
 
@@ -44,4 +47,4 @@ Los ejemplos se admiten solo para entrenamiento. La evaluación de este cambio s
 
 ## Prueba de ejecución
 
-El siguiente run de `DATA-30 autoregressive neural LM smoke training` es la primera prueba real de esta integración. Si la descarga, política de fuente, recibo, hashes o volumen fallan, el workflow debe fallar de forma explícita; no debe continuar silenciosamente con corpus propio y declarar ingestión externa.
+El siguiente run de `DATA-30 autoregressive neural LM smoke training` es la primera prueba real de esta integración. Si la descarga, política de fuente, recibo, hashes, volumen o filtro de solapamiento fallan, el workflow debe fallar de forma explícita; no debe continuar silenciosamente con corpus propio y declarar ingestión externa.

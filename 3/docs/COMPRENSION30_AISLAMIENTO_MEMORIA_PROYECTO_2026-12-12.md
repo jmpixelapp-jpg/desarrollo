@@ -91,3 +91,23 @@ La revisión del flujo privado `.github/workflows/comprension30-private-external
 **CI Área 3:** run `48974904034`, commit `b05145fdf6e404d81c758885432d42f3053f803f`: TypeScript/build SUCCESS, **3.073/3.073 pruebas PASS**, 0 fallos. Esta ejecución valida software, el particionador y las regresiones; no valida la capacidad de comprensión del modelo.
 
 **Criterio de parada:** si un paquete externo real no aporta soporte por tarea/clase/obra suficiente en los tres splits, el entrenador termina sin emitir checkpoint. No se relajarán los requisitos ni se completará cobertura con datos sintéticos. Las métricas weak-label, aun si el job concluye, no son gold ni demuestran comprensión narrativa.
+
+
+## Fuente potencial de evaluación narrativa: revisión de licencias (2026-12-12)
+Esta revisión consulta solo las páginas públicas de documentación/licencias; **no descarga ni procesa corpus ni anotaciones**. No cambia la allowlist ni crea un paquete de entrenamiento.
+
+| Recurso | Cobertura útil | Licencia/limitación visible | Decisión actual |
+|---|---|---|---|
+| [KoCoNovel](https://github.com/storidient/koconovel) | 50 novelas coreanas; coreferencia de personajes y asignación de hablantes de citas directas. | El repositorio declara CC BY-SA 4.0 y afirma que los textos proceden de Wikisource en dominio público. La corrección ortográfica/modernización y los 50 derechos subyacentes deben auditarse por obra, release y jurisdicción brasileña; también debe mantenerse atribución/share-alike. | **Candidato para evaluación de coreferencia y hablantes en coreano; no adquirido ni admitido.** Antes: lista cerrada de obras, autor/fecha de fallecimiento, edición/transcripción, revisión de dominio público en Brasil, hash, obligaciones por capa y partición por obra. |
+| [GOLEMcoref](https://github.com/GOLEM-lab/GOLEMcoref/) | Benchmark humano de coreferencia de ficción, 7 idiomas, obras completas y splits train/dev/test. | El repositorio declara CC BY-NC 4.0 y sus relatos proceden de plataformas de fanfiction. La cláusula NC excluye su uso dentro del alcance comercial previsto; los permisos de las historias fuente tampoco se acreditan automáticamente por la licencia de anotaciones. | **Bloqueado para uso de datos** bajo el alcance comercial actual. Se conserva solo como referencia metodológica pública. |
+| [ChronoQA](https://huggingface.co/datasets/zy113/ChronoQA) | 1.028 pares pregunta-respuesta sobre 18 relatos; ocho facetas de razonamiento, incluidos causalidad, personajes y cronología, con offsets de evidencia. | Las anotaciones declaran CC BY-NC-SA 4.0. La tarjeta indica que las historias son dominio público en EE. UU., lo que no demuestra dominio público en Brasil. | **Bloqueado para uso de datos** por NC-SA; además, no se admite un reclamo de dominio público basado solo en EE. UU. |
+
+**Implicación técnica:** no se ha encontrado en esta revisión un benchmark externo que cubra, con una sola licencia claramente admisible, las ocho capacidades y los 30 idiomas/97 variantes. KoCoNovel es un candidato estrecho para coreferencia/diálogo de una sola lengua, no un sustituto del benchmark global. El diseño de evaluación debe conservar tests por fenómeno y variante y separar las obras completas entre train/calibration/test.
+
+**Fuentes examinadas:**
+- KoCoNovel README/licencia: 50 novelas, anotación de coreferencia y hablantes, fuente Wikisource y CC BY-SA 4.0: https://github.com/storidient/koconovel
+- GOLEMcoref README/licencia y esquema de idiomas/anotación humana: https://github.com/GOLEM-lab/GOLEMcoref/
+- GOLEMcoref, ACL Anthology 2026: https://aclanthology.org/2026.acl-short.39/
+- ChronoQA dataset card y licencia de anotaciones/origen territorial de los relatos: https://huggingface.co/datasets/zy113/ChronoQA
+
+Ningún recurso anterior se incorporó, descargó, almacenó, procesó, utilizó para entrenamiento o se contabiliza como evaluación ejecutada.

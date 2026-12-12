@@ -165,6 +165,7 @@ test("filters Tatoeba CC0 train records against project train, calibration, test
   const candidateDocuments = [
     { text: "Calibration-only sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0" },
     { text: "Project original sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0" },
+    { text: "Project original sentence", language: "fr", variant: "fr", split: "train", sourceId: "tatoeba-cc0" },
     { text: "Café au lait", language: "fr", variant: "fr", split: "train", sourceId: "tatoeba-cc0" },
     { text: "Cafe\u0301 au lait", language: "fr", variant: "fr", split: "train", sourceId: "tatoeba-cc0" },
     { text: "Held-out test sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0" },
@@ -173,11 +174,13 @@ test("filters Tatoeba CC0 train records against project train, calibration, test
   const result = filterTatoebaTrainOnlyDocuments(candidateDocuments, {
     projectTrainingDocuments, calibrationDocuments, heldOutDocuments
   });
-  assert.equal(result.documents.length, 2);
+  assert.equal(result.documents.length, 3);
   assert.deepEqual(result.documents.map(item => item.text), [
+    "Project original sentence",
     "Café au lait",
     "Eine neue Tatoeba-Zeile"
   ]);
+  assert.deepEqual(result.documents.map(item => item.language), ["fr", "fr", "de"]);
   assert.equal(result.duplicateTrainingTextsRejected, 2);
   assert.equal(result.calibrationOrTestOverlapRejected, 2);
   assert.ok(result.documents.every(item => item.split === "train" && item.sourceId === "tatoeba-cc0"));

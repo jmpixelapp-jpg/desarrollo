@@ -73,10 +73,19 @@ const externalPartition=externalOnly?partitionNarrativeNeuralExternalExamplesByW
 const externalExamples=externalPartition?externalPartition.examples:externalAdmission.examples;
 const externalPartitionReport=externalPartition?.report??null;
 if(externalOnly&&projectExamples.length!==0)throw new Error("External-only cargó ejemplos del corpus de proyecto; se bloquea el entrenamiento.");
-const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
+const privateArtifactRoot=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
-  : artifactDir;
-const privateArtifacts=outputDir!==artifactDir;
+  : undefined;
+const privateArtifacts=privateArtifactRoot!==undefined;
+const githubRunId=process.env.GITHUB_RUN_ID;
+const githubRunAttempt=process.env.GITHUB_RUN_ATTEMPT??"1";
+if(githubRunId!==undefined&&(!/^\\d+$/u.test(githubRunId)||!/^\\d+$/u.test(githubRunAttempt))){
+  throw new TypeError("GITHUB_RUN_ID/GITHUB_RUN_ATTEMPT no tienen formato seguro.");
+}
+const privateRunNamespace=githubRunId
+  ?"run-"+githubRunId+"-"+githubRunAttempt
+  :"run-local-"+process.pid+"-"+Date.now();
+const outputDir=privateArtifacts?join(privateArtifactRoot,privateRunNamespace):artifactDir;
 const examples=externalOnly?[...externalExamples]:[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
@@ -452,7 +461,13 @@ const report={
     "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
   ]
 };
-await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
+if(privateArtifacts){
+  // Never overwrite a previous private checkpoint/report: each execution gets
+  // its own run-scoped directory under the configured private root.
+  await mkdir(outputDir,{recursive:false,mode:0o700});
+}else{
+  await mkdir(outputDir,{recursive:true,mode:0o755});
+}
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
 await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});

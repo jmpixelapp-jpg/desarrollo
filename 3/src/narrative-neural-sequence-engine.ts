@@ -385,6 +385,19 @@ function freeze<T>(value: T): T {
 }
 function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
 
+/** A narrative chain is local to its source edition and exact language variant. */
+function continuityGroupKey(example: NarrativeNeuralExample): string {
+  invariant(example.continuity!==undefined,"Falta continuidad narrativa.");
+  return JSON.stringify([
+    example.provenance.sourceId,
+    example.provenance.release,
+    example.provenance.workId,
+    example.language,
+    example.variant,
+    example.continuity.continuityId
+  ]);
+}
+
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
   readonly priorTextsById: ReadonlyMap<string, string>;
@@ -397,8 +410,9 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
   for (const example of examples) {
     if (!example.continuity) continue;
-    let chapters = groups.get(example.continuity.continuityId);
-    if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
+    const groupKey=continuityGroupKey(example);
+    let chapters = groups.get(groupKey);
+    if (!chapters) { chapters = new Map(); groups.set(groupKey, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
     const chunkKey = example.continuity.sequenceOffset === undefined
@@ -428,7 +442,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       priorTextsById.set(example.id, "");
       continue;
     }
-    const chapters = groups.get(example.continuity.continuityId)!;
+    const chapters = groups.get(continuityGroupKey(example))!;
     const priorChapters = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)

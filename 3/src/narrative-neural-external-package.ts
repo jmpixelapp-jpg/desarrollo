@@ -87,17 +87,12 @@ const ATTRIBUTION_LICENSES = new Set([
   "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"
 ]);
 const permittedTrainingLicense = (licenseId: string): boolean => {
-  const normalized = licenseId.trim().toUpperCase();
-  const licenseTokens = normalized.split(/[-_\s]+/u);
-  // A reviewer attestation cannot override a license's explicit NC/ND restriction.
-  // Training requires commercial use and processing/adaptation, so known NC/ND
-  // Creative Commons variants remain blocked even if a manifest misstates permissions.
-  const explicitlyRestricted = ["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized) ||
-    licenseTokens.includes("NC") || licenseTokens.includes("ND") ||
-    licenseTokens.includes("NONCOMMERCIAL") || licenseTokens.includes("NODERIVATIVES");
-  // Other licenses may proceed only after independent per-layer review and
-  // explicit download, storage, processing, training, evaluation and commercial permissions.
-  return normalized.length > 0 && !explicitlyRestricted;
+  // DATA-413 cycle restriction: only CC0 1.0 or public-domain layers admitted
+  // for this cycle. A broader owner authorization does not override this
+  // source-specific operational gate; every layer is checked independently.
+  const normalized = normalizeLicenseId(licenseId);
+  return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN" ||
+    normalized === "PUBLIC-DOMAIN-MARK-1.0" || normalized === "PDM-1.0";
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
@@ -320,15 +315,10 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       layer.layer === "text" || layer.layer === "transcription");
     const wikisourceAdmissibleLayer = (layer: NarrativeNeuralExternalRightsLayer): boolean => {
       const normalized = normalizeLicenseId(layer.licenseId);
-      const publicDomainOrCc0 = normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN" ||
+      // Exact platform metadata and attribution do not override DATA-413:
+      // the transcription itself must also be CC0/public-domain this cycle.
+      return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN" ||
         normalized === "PUBLIC-DOMAIN-MARK-1.0" || normalized === "PDM-1.0";
-      const reviewedShareAlikeTranscription =
-        (normalized === "CC-BY-SA-3.0" || normalized === "CC-BY-SA-4.0") &&
-        layer.platformVerification?.status === "exact-match" &&
-        layer.platformVerification.licenseId === layer.licenseId &&
-        layer.attributionRequired === true && typeof layer.attributionText === "string" &&
-        layer.attributionText.trim().length > 0 && layer.shareAlikeRequired === true;
-      return publicDomainOrCc0 || reviewedShareAlikeTranscription;
     };
     const wikisourceComplete = !isWikisource ||
       layers.some(layer => layer.layer === "underlying-work") &&

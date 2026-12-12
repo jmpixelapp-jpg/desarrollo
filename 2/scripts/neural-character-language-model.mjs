@@ -332,6 +332,9 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       samples: selected,
       diagnostics: {
         samplingStrategy: strategy,
+        sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+          strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
+          strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6",
         baseLanguages: languages.length,
         globalLanguageSampleBudget: globalLanguageBudget,
         configuredPerLanguageSampleLimit: perLanguageSampleLimit,
@@ -549,6 +552,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     training: {
       documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs,
       samplingStrategy: sampleSelection.diagnostics.samplingStrategy,
+      sourceFamilyBalancing: sampleSelection.diagnostics.sourceFamilyBalancing === true,
       samplingDiagnostics: sampleSelection.diagnostics,
       lossByEpoch: []
     }

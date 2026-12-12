@@ -1,4 +1,6 @@
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import {
   parseAnnotatedSlots,
@@ -195,4 +197,12 @@ test("production MASSIVE training rejects undersized locale budgets before acqui
     () => trainMassiveSlotHead({ maxTrainTokensPerLocale: 99 }),
     /maxTrainTokensPerLocale debe estar entre 100 y 100000/u
   );
+});
+
+test("private acquisition-to-training runner parses without triggering network access", () => {
+  const runnerPath = fileURLToPath(new URL(
+    "../scripts/run-massive-slot-neural-training.mjs", import.meta.url
+  ));
+  const result = spawnSync(process.execPath, ["--check", runnerPath], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
 });

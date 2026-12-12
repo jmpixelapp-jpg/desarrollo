@@ -24,7 +24,7 @@ Los marcadores de idioma y variante se inyectan una sola vez, al iniciar una con
 - Se elimina el muestreo de tokens del camino de entrenamiento neuronal. La función auxiliar pública de muestreo se conserva para sus consumidores y pruebas, pero ya no define las secuencias que aprende el RNN.
 - Cada ejemplo recibe los tokens de idioma/variante, el contexto previo disponible de su misma obra y el texto actual, tokenizados como un único flujo.
 - Se mantiene el límite total de 1.500.000.000 operaciones estimadas; el cómputo se contabiliza por secuencia y el entrenador aborta antes de acumular secuencias que excedan el presupuesto.
-- El contexto acumulado de entrenamiento tiene un límite de 1.048.576 unidades UTF-16; cada documento/capítulo de inferencia conserva el límite público de 262.144.
+- El límite de documento y de contexto acumulado en entrenamiento, calibración, evaluación e inferencia es 1.048.576 unidades UTF-16. El presupuesto de operaciones limita el coste real y rechaza secuencias que lo exceden.
 - El informe del checkpoint registra tokens totales, ejemplos afectados por BPTT truncado, horizonte de gradiente y estimación de operaciones. `sampledExamples` debe ser cero y la cobertura de tokens uno.
 - La inferencia entre capítulos añade los marcadores lingüísticos solo al inicio del estado recurrente; los estados con checkpoints anteriores se invalidan por el cambio de versión.
 

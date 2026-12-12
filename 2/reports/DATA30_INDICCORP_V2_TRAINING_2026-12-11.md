@@ -32,3 +32,17 @@ No se declara aumento de capacidad ni mejora de calidad por la mera admisión de
 En cada entrenamiento externo con IndicCorpV2 activo, se ejecuta también un control del LM autoregresivo que excluye únicamente los documentos IndicCorpV2. El control usa exactamente los hiperparámetros seleccionados por calibración para el modelo completo y se evalúa en el mismo test DATA-77 retenido. No se cambia la partición ni se seleccionan hiperparámetros con el test.
 
 El recibo informa pérdida, bits por byte y exactitud del control frente al modelo con IndicCorpV2; desglosa bengalí, hindi, tamil y urdu y registra deltas por las 97 variantes. Una mejora positiva de entropía cruzada significa que la incorporación baja la pérdida. Si no se observan mejoras, se registrará el resultado y se revisarán calidad, longitud o balance de los datos en vez de declarar éxito por volumen.
+
+
+## Ruta independiente de entrenamiento — 2026-12-12
+
+Se corrigió la activación del importador: IndicCorpV2 ya no depende de que estén presentes Tatoeba o un paquete Wikisource. El módulo `2/scripts/indiccorp-v2-training-mode.mjs` habilita la fuente solo cuando se selecciona explícitamente con `DATA30_ENABLE_INDICCORP_V2_TRAINING=1`, o cuando se solicita el flujo histórico combinado. Una configuración parcial de Tatoeba sigue llegando al entrenador para que este rechace la pareja de archivos incompleta en vez de omitirla silenciosamente.
+
+Se añadieron:
+- `npm run train:indiccorp-v2`: ejecución aislada del entrenador principal con IndicCorpV2.
+- `2/scripts/train-indiccorp-v2-neural-model.mjs`: wrapper que activa solo el subset CC0 fijado, desactiva MOT y elimina variables heredadas de Tatoeba/Wikisource.
+- `2/tests/indiccorp-v2-training-mode.test.mjs`: pruebas de selección independiente, desactivación predeterminada y compatibilidad con el flujo combinado.
+
+La ejecución exige recibos positivos de consumo en LM autoregresivo, BPE-MLP y BPE-Transformer para cada uno de los cuatro idiomas. También exige una ablación con los mismos hiperparámetros y el mismo test DATA-77, además de métricas por bengalí, hindi, tamil y urdu y deltas por las 97 variantes. Los checkpoints e informes detallados se escriben únicamente en un directorio temporal privado fuera del repositorio y se eliminan al finalizar; el wrapper emite solo un recibo agregado sin textos ni identificadores por documento.
+
+**Estado verificado en este commit:** ruta y pruebas añadidas; la ejecución de entrenamiento independiente aún está pendiente. No se suman documentos a los consumidos ni se afirma mejora hasta que un recibo del optimizador satisfaga todos los controles. La suite de integración de Folder 2 valida los nuevos módulos; la limitación del entorno actual impide clonar el repositorio para lanzar aquí el comando de entrenamiento, por lo que se utiliza la CI del repositorio para compilación y pruebas.

@@ -562,12 +562,12 @@ export class NarrativeNeuralSequenceEngine {
     // narrative and the current span. Only the gradient horizon is truncated.
     const tokenSequences=examples.map(ex=>{
       const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
-      invariant(priorText.length+ex.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
+      const completeText=priorText.length>0?priorText+" "+ex.text:ex.text;
+      invariant(completeText.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
         "El contexto narrativo completo supera el límite de caracteres admitido.");
       return [
         ...languageConditionTokens(ex.language,ex.variant),
-        ...tokenizeComplete(priorText,ex.variant),
-        ...tokenizeComplete(ex.text,ex.variant)
+        ...tokenizeComplete(completeText,ex.variant)
       ];
     });
     const totalTokens=tokenSequences.reduce((sum,sequence)=>sum+sequence.length-2,0);

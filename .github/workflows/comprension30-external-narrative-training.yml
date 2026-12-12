@@ -74,9 +74,7 @@ jobs:
       - name: Discover exact Wikisource candidate pins without reading source text
         id: candidate_metadata
         run: |
-          node 2/scripts/discover-wikisource-candidate-pins.mjs \\
-            --catalog 2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json \\
-            --output "$RUNNER_TEMP/wikisource-candidate-pins-metadata-only.json"
+          node 2/scripts/discover-wikisource-candidate-pins.mjs --catalog 2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json --output "$RUNNER_TEMP/wikisource-candidate-pins-metadata-only.json"
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/wikisource-candidate-pins-metadata-only.json", "utf8"));

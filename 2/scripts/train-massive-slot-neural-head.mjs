@@ -556,15 +556,17 @@ function predictDocument(data, doc, detector, tagger, modelBioLabels, tagIndex, 
     const detection = forward(features, detector).probabilities;
     const positive = goldLabels[i] !== "O" ? 1 : 0;
     detectionLoss -= Math.log(Math.max(detection[positive], 1e-12));
-    if (detection[1] < threshold) {
-      predictedLabels.push("O");
-      continue;
-    }
-    const typeProbabilities = forward(features, tagger).probabilities;
+    const shouldPredictEntity = detection[1] >= threshold;
+    const typeProbabilities = (positive || shouldPredictEntity)
+      ? forward(features, tagger).probabilities : null;
     const target = tagIndex.get(goldLabels[i]);
     if (positive && target !== undefined) {
       slotTypeLoss -= Math.log(Math.max(typeProbabilities[target], 1e-12));
       supervisedSlotTokens += 1;
+    }
+    if (!shouldPredictEntity) {
+      predictedLabels.push("O");
+      continue;
     }
     let best = 0;
     for (let j = 1; j < typeProbabilities.length; j += 1) {

@@ -22,7 +22,14 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
       purpose,
       split
     },
-    continuity: { continuityId: workId, sequenceIndex, sequenceOffset: chapterIndex + sequenceIndex * 100 },
+    continuity: {
+      continuityId: workId, sequenceIndex, sequenceOffset: chapterIndex + sequenceIndex * 100,
+      sequenceScope: {
+        sequenceIndexes: [0, 1], evidenceUrl: "https://example.org/source-table-of-contents",
+        reviewerReference: "fixture-sequence-reviewer", reviewedAt: "2026-12-07",
+        method: "fixture-only complete table-of-contents review"
+      }
+    },
     rightsManifest: {
       provider: "Wikisource", title: "fixture-title", authorOrRightsholder: "fixture-rightsholder",
       sourceUrl: "https://example.org/source", release: "fixture-release-1",
@@ -170,34 +177,34 @@ test("rejects train/test contamination by narrative work", () => {
   }), /Fuga train\/test por obra/u);
 });
 
-test("rejects internal chapter gaps in train, calibration and test continuity", () => {
-  for (const split of ["train", "calibration", "test"]) {
-    const discontinuous = packageRows.map(row => ({
-      ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
-    }));
-    const laterChapter = discontinuous.find(row =>
-      row.provenance.split === split && row.task === "event" &&
-      row.label === "class-a" && row.continuity.sequenceIndex === 1);
-    laterChapter.continuity.sequenceIndex = 3;
-    laterChapter.continuity.sequenceOffset += 200;
-    assert.throws(
-      () => trainNarrativeSequenceFromExternalPackage(discontinuous),
-      new RegExp("La partición " + split + " contiene huecos internos de capítulos")
-    );
-  }
-});
-
-test("rejects continuities that omit the opening chapter in train, calibration and test", () => {
-  for (const split of ["train", "calibration", "test"]) {
-    const missingOpening = packageRows.map(row => ({
-      ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
-    }));
-    for (const row of missingOpening) {
-      if (row.provenance.split === split) row.continuity.sequenceIndex += 1;
+test("accepts a complete source-reviewed sequence with non-zero and non-contiguous chapter indexes", () => {
+  const sourceIndexed = packageRows.map(row => ({
+    ...row, provenance: { ...row.provenance }, continuity: {
+      ...row.continuity,
+      sequenceIndex: row.continuity.sequenceIndex === 0 ? 1 : 3,
+      sequenceScope: { ...row.continuity.sequenceScope, sequenceIndexes: [1, 3] }
     }
+  }));
+  const result = trainNarrativeSequenceFromExternalPackage(sourceIndexed, {
+    tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301210
+  });
+  assert.equal(result.report.examples.train, 64);
+});
+test("rejects missing chapters against the source-reviewed inventory in train, calibration and test", () => {
+  for (const split of ["train", "calibration", "test"]) {
+    const workId = packageRows.find(row =>
+      row.provenance.split === split && row.task === "event" && row.label === "class-a").provenance.workId;
+    const missingOpening = packageRows.filter(row =>
+      !(row.provenance.workId === workId && row.continuity.sequenceIndex === 0));
     assert.throws(
       () => trainNarrativeSequenceFromExternalPackage(missingOpening),
-      new RegExp("La partición " + split + " omite el capítulo inicial")
+      /no coinciden con el inventario de secuencia verificado/u
+    );
+    const missingEnding = packageRows.filter(row =>
+      !(row.provenance.workId === workId && row.continuity.sequenceIndex === 1));
+    assert.throws(
+      () => trainNarrativeSequenceFromExternalPackage(missingEnding),
+      /no coinciden con el inventario de secuencia verificado/u
     );
   }
 });

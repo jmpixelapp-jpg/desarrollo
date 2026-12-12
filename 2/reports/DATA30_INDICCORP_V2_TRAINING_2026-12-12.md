@@ -5,7 +5,7 @@
 **Fuente:** IndicCorpV2 5K, subset `bn`, `hi`, `ta`, `ur`  
 **Release upstream inmutable:** `cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb`  
 **Licencia admitida:** CC0 1.0  
-**Estado:** adquisición CC0 y entrenamiento real IndicCorpV2 ejecutados; v5 rechazado; v6 entrenado y evaluado en 30 idiomas/97 variantes, pero no supera la puerta de robustez ni mejora el resultado global; prueba arquitectónica v0.7 ampliada para incluir IndicCorp y en validación CI.
+**Estado:** adquisición CC0 y entrenamientos reales verificados; v5 y v6 rechazados; el candidato arquitectónico v0.7 mejora métricas held-out y supera la puerta de robustez en 30 idiomas/97 variantes, pero sigue siendo experimental y no apto para producción.
 
 ## 1. Integridad, volumen y alcance real
 
@@ -199,6 +199,40 @@ La revisión del entrenador detectó que `expanded-external-feed-capacity-v0.7` 
 
 - Commit del cambio del entrenador: `0c09ce7ad4a580a4d990115db315498e6e8d7373`.
 - Prueba unitaria aislada: **3 aprobadas, 0 fallidas** (`node --test` sobre la función de política).
-- Workflow de humo DATA-30 [#48993453939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48993453939): iniciado para ese commit; la ejecución de entrenamiento estaba en curso al actualizar este informe.
+- Workflow de humo DATA-30 [#48993453939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48993453939): **SUCCESS**; job de entrenamiento y verificación completado. Commit probado: `0c09ce7ad4a580a4d990115db315498e6e8d7373`.
+- El recibo completo confirmó que el candidato `expanded-external-feed-capacity-v0.7` se entrenó; no basta con el resumen corto del workflow, que solo enumera v0.5/v0.3.
+- v0.7 y v0.5 consumieron exactamente **94.175 muestras**, con la misma distribución por fuente: **93.943** `project-original` y **232** `licensed-external` (58 IndicCorp por cada uno de bn, hi, ta, ur). Por ello, la comparación no se debe a aumentar el número de muestras.
+- Ambos recibos se evaluaron en los mismos **5.000 objetivos held-out** (8.317 bytes objetivo; 40 objetivos fuera de vocabulario).
 
-El objetivo de esta prueba es comparar la capacidad arquitectónica con los mismos documentos, muestras, tokenizer, semilla, épocas y tasa de aprendizaje de v0.5. No se aceptará v0.7 si no conserva esa distribución emparejada y mejora la evaluación independiente sin romper la puerta de robustez.
+### Comparación emparejada de capacidad: v0.5 → v0.7
+
+| Métrica | v0.5 | v0.7 |
+|---|---:|---:|
+| Muestras de entrenamiento | 94.175 | 94.175 |
+| Macro CE de calibración (30 idiomas + 97 variantes) | 3,498336 | **3,348159** |
+| Macro exactitud siguiente carácter (calibración) | 18,79 % | **20,21 %** |
+| CE held-out (5.000 objetivos) | 3,581730 | **3,454820** |
+| Perplejidad held-out | 35,935655 | **31,652594** |
+| Exactitud siguiente carácter held-out | 19,84 % | **20,62 %** |
+| Bits por byte held-out | 3,106495 | **2,996424** |
+| Macro CE por idioma base (30 grupos) | 3,465466 | **3,339653** |
+| Macro CE por variante (97 grupos) | 3,553764 | **3,448638** |
+
+El cambio redujo la CE held-out en **0,126910 (3,54 %)**, la perplejidad en **11,92 %**, y los bits por byte en **0,110071 (3,54 %)**; la exactitud held-out aumentó **0,78 puntos porcentuales**. La macro CE mejoró tanto en los 30 grupos base (−0,125813) como en los 97 grupos de variantes (−0,105126).
+
+### Puerta de robustez y alcance
+
+- Variantes con regresión individual sobre el umbral: **1/97 (1,03 %)**.
+- Peor regresión individual: **+0,060219 CE**, por debajo del máximo +0,25.
+- Peor decil de CE: **6,000976**, frente a 6,577817 de la referencia.
+- Delta de macro exactitud siguiente carácter en calibración: **+0,030265**.
+- `robustEligible=true`; las 97 variantes se evaluaron y el smoke verificó generación en los 30 idiomas base.
+
+Esta es una **mejora experimental de la configuración de capacidad**, no una declaración de calidad humana ni de producción: el recibo general mantiene `productionEligible=false`, `humanGold=false` y texto bruto no publicado. La CI de esta ruta tampoco sustituye la evaluación independiente de los modelos auxiliares BPE ni convierte la métrica de siguiente carácter en prueba de comprensión narrativa.
+
+### Qué demuestra y qué no demuestra IndicCorp
+
+El candidato v0.7 usa el mismo volumen IndicCorp de v0.5: 232 muestras en el LM de caracteres (58 por cada idioma bn/hi/ta/ur). La admisión documental de IndicCorp sigue siendo 13.607 documentos train-only, pero **no** se debe confundir ese inventario con muestras efectivamente consumidas por cada arquitectura.
+
+La ablación de fuente de esta ejecución continúa siendo mixta: la métrica por idioma empeoró al incluir IndicCorp en bengalí (delta CE −0,162445) e hindi (−0,094621), mientras mejoró en tamil (+0,155658) y urdu (+0,181386). Por ello, la mejora v0.7 se atribuye al cambio de capacidad sobre la mezcla emparejada; no prueba que añadir IndicCorp, por sí solo, mejore los cuatro idiomas. Sigue siendo necesario aumentar los ejemplos externos útiles de bn/hi/ta/ur y evaluar cada idioma por separado.
+

@@ -159,9 +159,9 @@ test("MOT is automatically attempted for real external training and fails open u
 
 
 test("filters Tatoeba CC0 train records against project train, calibration, test and normalized duplicates", () => {
-  const projectTrainingDocuments = [{ text: "Project original sentence" }];
-  const calibrationDocuments = [{ text: "Calibration-only sentence" }];
-  const heldOutDocuments = [{ text: "Held-out test sentence" }];
+  const projectTrainingDocuments = [{ text: "Project original sentence", language: "en" }];
+  const calibrationDocuments = [{ text: "Calibration-only sentence", language: "en" }];
+  const heldOutDocuments = [{ text: "Held-out test sentence", language: "en" }];
   const candidateDocuments = [
     { text: "Calibration-only sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0" },
     { text: "Project original sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0" },

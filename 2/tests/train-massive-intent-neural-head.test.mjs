@@ -181,7 +181,7 @@ function validSlotReceiptFixture() {
       validationMacroF1: 0.5,
       bySlot: labels.map(slot => ({slot, support: 1, threshold: 0.5}))
     },
-    decisionThresholdsBySlot: [0.5, 0.5]
+    decisionThresholdsBySlot: {city:0.5, artist:0.5}
   };
   const model = {
     sourceArchiveSha256: report.sourceArchiveSha256,

@@ -1079,6 +1079,7 @@ test("retrieval adapter snapshots real recurrent states once in causal order",()
   };
   const group=encodeNarrativeMemoryQuery(model,request);
   assert.equal(group.encoderModelVersion,model.memoryModelVersion);
+  assert.equal(group.candidateRepresentation,"prefix-state");
   assert.equal(group.candidates.length,2);
   assert.equal(group.candidates[0].factId,"fact-key");
   assert.equal(group.candidates[0].sequenceIndex,0);
@@ -1087,6 +1088,13 @@ test("retrieval adapter snapshots real recurrent states once in causal order",()
       model.createInitialMemoryState("es","es-ES","memory-work-1"),"memory-work-1").hiddenState]);
   assert.equal(group.queryState.length,8);
   assert.ok(group.queryState.every(Number.isFinite));
+  const transition=encodeNarrativeMemoryQuery(model,{...request,candidateRepresentation:"transition-delta"});
+  assert.equal(transition.candidateRepresentation,"transition-delta");
+  const firstAfter=model.advanceMemory(request.precedingFragments[0].text,"es","es-ES",
+    model.createInitialMemoryState("es","es-ES","memory-work-1"),"memory-work-1");
+  assert.deepEqual(transition.candidates[0].factState,
+    firstAfter.hiddenState.map((value,index)=>(value-0)/2));
+  assert.notDeepEqual(transition.candidates[0].factState,group.candidates[0].factState);
   assert.throws(()=>encodeNarrativeMemoryQuery(model,{...request,precedingFragments:[
     request.precedingFragments[2],request.precedingFragments[0]
   ]}),/orden causal|temporal/u);

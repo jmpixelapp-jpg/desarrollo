@@ -30,6 +30,8 @@ export interface NarrativeMemoryQueryRequest {
   readonly origin: "project-original" | "synthetic-test";
   readonly annotation: NarrativeMemoryRetrievalGroup["annotation"];
   readonly precedingFragments: readonly NarrativeMemorySourceFragment[];
+  /** prefix-state conserva el contexto acumulado; transition-delta aísla el cambio causado por cada fragmento. */
+  readonly candidateRepresentation?: "prefix-state" | "transition-delta";
 }
 
 function invariant(condition: unknown, message: string): asserts condition {
@@ -76,14 +78,23 @@ export function encodeNarrativeMemoryQuery(
       invariant(fragment.answer === undefined, "Un fragmento contextual no puede tener etiqueta answer.");
     }
   }
+  const candidateRepresentation = request.candidateRepresentation ?? "prefix-state";
+  invariant(candidateRepresentation === "prefix-state" || candidateRepresentation === "transition-delta",
+    "candidateRepresentation no admitida.");
   const candidateFragments = ordered.filter(fragment => fragment.candidate === true);
   invariant(candidateFragments.length >= 2 && candidateFragments.filter(fragment => fragment.answer === true).length === 1,
     "Se requieren al menos dos hechos candidatos y exactamente una respuesta gold.");
   let state = engine.createInitialMemoryState(request.language, request.variant, request.continuityId);
   const factStates = new Map<string, readonly number[]>();
   for (const fragment of ordered) {
+    const priorHiddenState = [...state.hiddenState];
     state = engine.advanceMemory(fragment.text, request.language, request.variant, state, request.continuityId);
-    if (fragment.candidate) factStates.set(fragment.fragmentId, Object.freeze([...state.hiddenState]));
+    if (fragment.candidate) {
+      const factState = candidateRepresentation === "prefix-state"
+        ? [...state.hiddenState]
+        : state.hiddenState.map((value, index) => (value - priorHiddenState[index]!) / 2);
+      factStates.set(fragment.fragmentId, Object.freeze(factState));
+    }
   }
   const queryState = engine.advanceMemory(request.queryText, request.language, request.variant, state, request.continuityId);
   return Object.freeze({
@@ -92,7 +103,7 @@ export function encodeNarrativeMemoryQuery(
     encoderModelVersion: queryState.modelVersion,
     querySequenceIndex: request.querySequenceIndex,
     queryState: Object.freeze([...queryState.hiddenState]),
-    split: request.split, origin: request.origin, annotation: request.annotation,
+    split: request.split, origin: request.origin, annotation: request.annotation, candidateRepresentation,
     candidates: Object.freeze(candidateFragments.map(fragment => Object.freeze({
       factId: fragment.fragmentId, evidenceId: fragment.evidenceId!, sequenceIndex: fragment.sequenceIndex,
       factState: factStates.get(fragment.fragmentId)!, answer: fragment.answer!

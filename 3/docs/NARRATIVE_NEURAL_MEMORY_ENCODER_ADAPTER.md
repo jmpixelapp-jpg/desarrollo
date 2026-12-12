@@ -2,28 +2,31 @@
 
 ## Propósito
 
-`encodeNarrativeMemoryQuery` convierte fragmentos narrativos ordenados en un `NarrativeMemoryRetrievalGroup` usando directamente `NarrativeNeuralSequenceEngine.advanceMemory`. No crea vectores de características paralelos ni sustituye el encoder.
+`encodeNarrativeMemoryQuery` convierte fragmentos narrativos ordenados en un `NarrativeMemoryRetrievalGroup` usando directamente `NarrativeNeuralSequenceEngine.advanceMemory`. No crea un encoder paralelo ni sustituye el RNN.
 
-## Flujo
+## Dos representaciones comparables
 
-1. Verifica que el checkpoint cubre el par idioma/variante.
-2. Inicializa un estado de memoria con una identidad de continuidad explícita.
-3. Recorre cada fragmento previo exactamente una vez y en orden creciente de `sequenceIndex`.
-4. Después de cada fragmento marcado como candidato, copia el estado oculto recurrente de ese punto.
-5. Procesa el texto de la pregunta después de todos los fragmentos previos.
-6. Emite la identidad `modelVersion` del estado final como `encoderModelVersion`, junto con idioma, variante, índices y evidencia.
+- `prefix-state` (predeterminada y compatible): el vector candidato es el estado oculto al final del fragmento. Contiene el prefijo narrativo acumulado y, por tanto, mezcla el hecho con el contexto anterior.
+- `transition-delta` (experimental): antes de avanzar cada fragmento candidato se copia el estado previo; después de avanzar se calcula `(estado_posterior - estado_previo) / 2`. Cada componente queda en [-1, 1]. Intenta aislar el cambio de estado inducido por el fragmento sin volver a codificarlo fuera del flujo. No garantiza una representación semántica aislada: el cambio sigue condicionado por el contexto recurrente previo.
 
-Los fragmentos de contexto también actualizan el estado, aunque no se incluyan entre los candidatos. Un candidato debe tener evidencia y una etiqueta gold explícita. Se requiere exactamente un gold y al menos un distractor.
+La consulta mantiene su estado final normal. El artefacto de recuperación registra la representación candidata y rechaza mezclar prefix-state con transition-delta. La arquitectura/versionado de la cabeza cambia para impedir interpretar silenciosamente artefactos antiguos con la nueva semántica.
 
-## Invariantes y límites
+## Flujo e invariantes
 
-- Se rechaza cualquier fragmento vacío, duplicado o desordenado, así como cualquier índice igual o posterior al de la pregunta.
-- El mismo `continuityId`, idioma, variante y checkpoint se conservan durante todo el flujo.
-- La cabeza de recuperación sigue comprobando que todos los estados pertenecen al checkpoint indicado.
-- Cada fragmento es tratado como una unidad de avance del estado; el adaptador no realiza segmentación lingüística ni extracción automática de hechos.
-- El estado al final de un fragmento es una representación recurrente del prefijo procesado, no una representación aislada de la proposición. La cabeza aprende a puntuar ese estado contextual.
-- Los tests actuales usan un encoder entrenado con fixtures sintéticos. Comprueban la conexión y los invariantes técnicos, no comprensión narrativa ni calidad semántica.
+1. Verifica cobertura de idioma/variante e inicializa continuidad explícita.
+2. Consume cada fragmento anterior exactamente una vez y en orden.
+3. Captura estado posterior o delta normalizado en los candidatos; los fragmentos de contexto actualizan el estado sin convertirse en candidatos.
+4. Procesa la pregunta después de todos los fragmentos previos.
+5. Conserva identidad exacta del checkpoint, idioma, variante, evidencia, índices y partición.
+6. Requiere al menos dos candidatos, exactamente un gold, evidencia por candidato y ningún hecho posterior a la pregunta.
 
-## Próximo experimento necesario
+## Límites
 
-Antes de usar datos reales, diseñar evaluación gold independiente por obra con preguntas relacionales, distractores plausibles, hechos contradictorios y hechos distribuidos entre capítulos. Comparar contra ranking aleatorio, solapamiento léxico y encoder sin cabeza entrenada; reportar MRR, recall@k, precisión, cobertura y abstención por idioma/variante. Mantener las obras de test separadas de entrenamiento y calibración.
+- El delta es una diferencia de estados recurrentes, no extracción de proposiciones, resolución de entidades ni un embedding semántico aislado.
+- Ambos modos se codifican en una pasada causal; el cambio de representación no aumenta la información que el encoder haya aprendido.
+- Los tests usan fixtures sintéticos y verifican fórmula, trazabilidad, incompatibilidad entre modos y contratos técnicos. No prueban que transition-delta mejore recuperación ni comprensión narrativa.
+- No hay corpus real gold humano suficiente en esta prueba; no se entrena ni publica checkpoint de producto.
+
+## Experimento requerido
+
+Comparar prefix-state y transition-delta con el mismo encoder congelado, mismas preguntas/candidatos, semillas y particiones por obra. Incluir ranking aleatorio y solapamiento léxico como baselines. Reportar MRR, Recall@1/3/5, precisión, cobertura y abstención; analizar por tipo de relación, distancia entre capítulos, idioma y variante. La decisión de adoptar delta requiere mejora fuera de muestra en gold humano adjudicado, sin aumento inaceptable de falsos positivos. Resultados sintéticos solo validan la implementación.

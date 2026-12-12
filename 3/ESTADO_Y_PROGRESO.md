@@ -921,3 +921,15 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Gate DATA-30 #48960015053 SUCCESS sin acceso a corpus. Baseline RNN #48960015041: 3.071/3.071 tests PASS, luego guard abortó antes de leer DATA-77; no checkpoint. Workflow externo #48960015209: Tatoeba snapshot FAIL, Wikisource solo staging y pasos de packaging/entrenamiento omitidos; cleanup PASS.
 - Sigue sin existir gold humano admitido y sin paquete auténtico con train/calibration/test disjuntos por obra. No afirmar mejora neuronal demostrada ni integrar PR antes de revalidar HEAD documental.
 
+
+## 2026-12-12 — presupuesto gold global y secuencias sin offsets explícitos
+
+- El evaluador gold limita a 10.000 el total de índices de capítulo ausentes que conserva en todo el informe, no por grupo. El informe declara el límite y cada grupo conserva `missingSequenceIndexesTruncated`; evita salida cuadrática si existen muchos grupos/huecos.
+- Prueba de dos obras con saltos de un millón de índices verifica el límite agregado y el flag de truncamiento.
+- El constructor del RNN utiliza ID de ejemplo como clave provisional cuando no hay `sequenceOffset`; spans textualmente idénticos ya no se colapsan por texto. Si hay varios spans de capítulo sin offsets, se rechaza el orden ambiguo.
+- Prueba específica asegura que spans idénticos sin offsets fallan; los spans con offsets válidos continúan procesándose.
+- Área 3 #48960990732 SUCCESS: TypeScript/build y 3.073/3.073 pruebas en HEAD `a2348dd9`.
+- Gate DATA-30 #48960990720 SUCCESS sin corpus read/training. Baseline #48960990749 pasa 3.073 pruebas, luego el guard detiene el paso de entrenamiento antes de leer DATA-77; cleanup privado PASS.
+- Workflow externo #48960990844: gate por obra PASS, pin Tatoeba FAIL, Wikisource en staging privado; entrenamientos diferidos y limpieza habilitada.
+- Integraciones nuevas para HEAD vigente pendientes; no hay entrenamiento candidato ni gold humano, y no se declara mejora neuronal demostrada.
+

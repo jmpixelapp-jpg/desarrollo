@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -86,4 +87,31 @@ test("locale balancing gives greater contribution to underrepresented locales", 
 test("locale balancing rejects missing and zero locale support", () => {
   assert.throws(() => deriveLocaleSampleWeights([]), /conteos por locale/u);
   assert.throws(() => deriveLocaleSampleWeights([20, 0]), /conteos por locale/u);
+});
+
+
+test("slot-presence weighting increases rare training labels without unbounded weights", () => {
+  const weights = deriveSlotPresenceWeights([1000, 100, 10], 1110);
+  assert.equal(weights.length, 3);
+  assert.ok(weights.every(value => Number.isFinite(value) && value > 0 && value <= 4));
+  assert.ok(weights[2] > weights[1] && weights[1] > weights[0]);
+  assert.equal(weights[2], 4);
+  assert.throws(() => deriveSlotPresenceWeights([20, 0], 20), /soportes positivos/u);
+  assert.throws(() => deriveSlotPresenceWeights([21], 20), /soportes positivos/u);
+});
+
+test("slot-presence evaluator reports exact per-slot and micro/macro metrics", () => {
+  const metrics = summarizeSlotPresenceCounts(
+    ["city", "artist"], [3, 2], [1, 0], [1, 2]
+  );
+  assert.equal(metrics.slotTypeCount, 2);
+  assert.equal(metrics.activeSlotTypes, 2);
+  assert.equal(metrics.truePositiveCount, 5);
+  assert.equal(metrics.predictedPositiveCount, 6);
+  assert.equal(metrics.actualPositiveCount, 8);
+  assert.ok(Math.abs(metrics.microPrecision - 5 / 6) < 1e-12);
+  assert.ok(Math.abs(metrics.microRecall - 5 / 8) < 1e-12);
+  assert.ok(Math.abs(metrics.microF1 - 5 / 7) < 1e-12);
+  assert.ok(Math.abs(metrics.macroF1 - (0.75 + 2 / 3) / 2) < 1e-12);
+  assert.throws(() => summarizeSlotPresenceCounts(["city"], [1, 2], [0], [0]), /incompatibles/u);
 });

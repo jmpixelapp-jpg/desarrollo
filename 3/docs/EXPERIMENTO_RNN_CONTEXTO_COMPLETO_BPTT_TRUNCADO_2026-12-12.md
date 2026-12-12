@@ -1,7 +1,7 @@
 # COMPRENSIÓN-30 — entrenamiento con contexto narrativo completo y BPTT truncado
 
 **Fecha:** 2026-12-12  
-**Estado:** candidata en PR #745 (borrador); CI de Área 3 aprobado en HEAD `e64d78a` (TypeScript/build y 3.067/3.067 pruebas); suite de Área 2 PASS en integración #48958271678; pruebas cruzadas finales aún en ejecución; entrenamiento comparativo no ejecutado.  
+**Estado:** candidata en PR #745 (borrador); CI de Área 3 aprobado en HEAD `6e0d6031` (TypeScript/build y 3.072/3.072 pruebas); Área 2–3 y contrato transversal SUCCESS en ese HEAD; entrenamiento comparativo no ejecutado.
 **Alcance:** motor RNN secuencial de ocho tareas, exclusivamente dentro de Área 3.
 
 ## Problema observado
@@ -28,6 +28,7 @@ Los marcadores de idioma y variante se inyectan una sola vez, al iniciar una con
 - El informe del checkpoint registra tokens totales, ejemplos afectados por BPTT truncado, horizonte de gradiente y estimación de operaciones. `sampledExamples` debe ser cero y la cobertura de tokens uno.
 - La inferencia entre capítulos añade los marcadores lingüísticos solo al inicio del estado recurrente; los estados con checkpoints anteriores se invalidan por el cambio de versión.
 - Cada estado persistente incorpora `memoryStateVersion: 2` y un `continuityId` estable de obra/sesión. Reanudar memoria exige pasar el mismo identificador; los estados antiguos sin ese contrato, IDs distintos o ausentes al continuar se rechazan. El adaptador documental usa `projectId/documentId` como identidad por defecto en análisis de documento único y requiere `continuityId` explícito cuando recibe un estado anterior.
+- El constructor de contexto exige que una continuidad conserve idioma, variante, fuente, obra, release y licencia. Si hay varios spans distintos de un mismo capítulo, cada uno requiere `sequenceOffset` único para ordenar la secuencia; no se infiere orden a partir del orden de llegada.
 
 ## Pruebas incorporadas
 
@@ -35,6 +36,8 @@ Los marcadores de idioma y variante se inyectan una sola vez, al iniciar una con
 2. Comprueba que continuar una narración capítulo a capítulo produce exactamente el mismo estado oculto que procesar el mismo texto concatenado en una sola llamada; las diferencias de contador de capítulos se conservan.
 3. Verifica que el checkpoint resultante puede serializarse y recargarse con el nuevo contrato.
 4. Rechaza reanudar un estado con otro `continuityId`, omitirlo al continuar o cargar estados persistentes sin versión de esquema; conserva el aislamiento de sesiones con el mismo checkpoint e idioma.
+5. Rechaza mezclar fuentes/releases/licencias/idiomas/variantes dentro de una continuidad y rechaza varios spans del mismo capítulo sin offsets explícitos o con offsets duplicados.
+6. El evaluador gold humano emite cobertura estructural de continuidad: grupos, registros con/sin continuidad, multi-capítulo, inicio en capítulo cero, huecos internos, cobertura incompleta y prefijos ausentes. La lista de huecos está limitada y declara truncamiento; las pruebas distinguen un grupo `[0,2]` de otro que solo comienza en `[2]`, y comprueban saltos de secuencia muy grandes.
 
 Estas pruebas usan fixtures sintéticos propios únicamente como pruebas deterministas de código. No se añaden al corpus, no se usan para calibración/test de comprensión y no cuentan como gold.
 
@@ -46,6 +49,7 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 - Esta corrección no convierte las ocho cabezas binarias `signal-present/signal-absent` en extracción de hechos, identidad de personajes o causalidad dirigida.
 - La equivalencia de flujo es una propiedad técnica; no demuestra recuperación factual, comprensión humana, calibración ni generalización multilingüe.
 - El `continuityId` evita mezcla accidental de estados entre obras, pero la identidad estable debe proporcionarla la capa llamante; el motor no deduce por sí solo que dos documentos pertenecen a la misma obra.
+- La cobertura gold describe únicamente los capítulos/índices suministrados; `continuousFromStart` no demuestra que se hayan anotado todos los capítulos reales de la obra. `missingSequenceIndexes` es una vista previa acotada y `missingSequenceIndexesTruncated` indica cuando no enumera todos los huecos.
 
 ## Salvaguarda de datos heredados
 
@@ -58,21 +62,21 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 
 ## Evidencia y decisión
 
-- **Problema:** discrepancia demostrable entre el muestreo de entrenamiento y el flujo completo de inferencia; marcadores de idioma repetidos al continuar capítulos.
-- **Hipótesis:** alineación de los flujos de tokens y del estado recurrente reduce el desajuste train/inference.
-- **Cambio:** implementado en esta rama; no se modifican corpus, particiones, licencias ni etiquetas.
-- **Datos:** ninguno incorporado ni procesado para este cambio. DATA-77 permanece fuera de entrenamiento/aceptación por su origen asistido por IA y la entrada Wikisource actual no ofrece todavía un test/calibración independiente apto para medir generalización.
-- **Pruebas:** Área 3 #48958271497 SUCCESS en HEAD `e64d78a`: TypeScript/build y 3.067/3.067 pruebas. Área 2–3 #48958271678: suite de Área 2 PASS después de hacer explícita la procedencia de los fixtures (`AREA2-test-fixture`) y corregir la aserción de balanceo; la suite Área 3 e integración real 2→3 aún no habían concluido al registrar. Transversal #48958271483: builds 1/2/3 PASS y Área 1 suite PASS; Área 2 suite en curso.
-- **Integración:** véanse runs actuales #48958271678 y #48958271483 descritos arriba; al registrar, aún faltaban integración 2→3, suite completa de Área 3 dentro del workflow cruzado y pruebas de contrato transversal. Workflow externo #48958271387 mantuvo entrenamiento aplazado; Tatoeba snapshot fallido y Wikisource aún en adquisición.
-- **Área 2–3:** run #48958271678: builds independientes, auditorías de procedencia/integridad y suite de Área 2 PASS; suite de Área 3 e integración real 2→3 aún en ejecución.
-- **Transversal:** run #48958271483: builds de las tres áreas, paquetes de 30 idiomas, muestras originales e ingest local PASS; Área 1 suite PASS y Área 2 suite en curso.
-- **Datos:** el smoke DATA-30 #48958271651 solo compila y registra el gate, sin corpus read ni training. El baseline RNN #48958271652 pasa 3.067 pruebas y se detiene en el guard antes de leer DATA-77. El workflow externo #48958271387 supera gate por obra, falla el snapshot Tatoeba y mantiene adquisición Wikisource; sus pasos de entrenamiento están reemplazados por aplazamientos explícitos y cleanup always().
-- **Ejecución heredada:** el smoke antiguo #48957820981 se canceló durante el paso de entrenamiento; cleanup privado PASS, sin artefacto publicado. No se puede descartar actividad parcial antes de la cancelación; run no reutilizable como evidencia.
-- **Entrenamiento:** no ejecutado.
-- **Métricas anteriores/posteriores:** no disponibles; no se afirma mejora neuronal.
-- **Regresiones:** la suite de Área 3 y la suite de Área 2 han pasado por separado; la integración real 2→3 y la suite cruzada final siguen en ejecución. No hay comparación por las ocho tareas/idiomas/variantes debido a la falta de un paquete admitido con train/calibration/test independientes.
-- **Decisión provisional:** conservar como candidato experimental si la suite completa pasa; no promover checkpoint ni declarar mejora demostrada hasta un entrenamiento con datos admitidos y un holdout independiente idéntico para baseline/candidato.
+- **Problema:** discrepancia entre el muestreo de entrenamiento y el flujo completo de inferencia; marcadores lingüísticos repetidos; estado recurrente sin identidad de obra; ensamblado de spans sin validar orden/procedencia completa.
+- **Hipótesis:** alinear el flujo de tokens, preservar el prefijo recurrente y aislarlo por continuidad de obra reduce errores de contexto; un evaluador gold con cobertura explícita permite comprobar después si la muestra humana tiene capítulos suficientes.
+- **Cambio:** implementado en el motor, adaptador documental, evaluador gold y pruebas. No se modifican corpus, particiones ni etiquetas operativas.
+- **Datos:** no se incorporó ningún corpus. DATA-77 permanece fuera de entrenamiento/calibración/evaluación. No existe todavía un conjunto gold humano admitido.
+- **Pruebas:** Área 3 #48960015034 SUCCESS en HEAD `6e0d6031`: TypeScript/build y 3.072/3.072 pruebas. Incluye tests de profundidad de spans intra-capítulo, cobertura gold de capítulos, huecos grandes y aislamiento por fuente/licencia/variante.
+- **Integración:** Área 2–3 #48959829660 SUCCESS y contrato transversal #48959829670 SUCCESS en HEAD `6e0d6031`: suites de áreas, auditorías, integración real 2→3 y contratos cruzados PASS.
+- **Datos/entrenamiento:** gate DATA-30 #48960015053 SUCCESS sin leer el corpus; baseline RNN #48960015041 pasó 3.071/3.071 tests y se detuvo en el guard antes de leer DATA-77; cleanup privado SUCCESS, sin checkpoint. Workflow externo #48960015209: build/gate por obra PASS, Tatoeba snapshot FAIL, Wikisource staging privado; verificación/manifest/package omitidos, pasos de entrenamiento diferidos y cleanup always().
+- **Ejecución heredada:** el smoke antiguo #48957820981 se canceló durante el paso de entrenamiento; cleanup privado PASS, sin artefactos publicados. No se puede descartar actividad/cálculo parcial anterior a la cancelación; no reutilizar como evidencia.
+- **Entrenamiento candidato:** no ejecutado; no hay checkpoint RNN v0.6.0.
+- **Métricas anteriores/posteriores:** no disponibles; no existe test/calibration independiente admisible ni gold humano. No se afirma mejora neuronal.
+- **Limitaciones de continuidad:** los índices reportados son los suministrados, no certifican que todos los capítulos reales existan en el paquete. Los offsets ordenan spans; no prueban por sí mismos que la fuente sea cronológicamente completa.
+- **Decisión:** conservar como candidato experimental por las correcciones funcionales y CI; no promover ni declarar mejora hasta comparar v0.5.x/v0.6.0 en datos autorizados y particiones independientes por obra.
 
 ## Siguiente paso obligatorio
 
-Ejecutar type-check, build y toda la suite de Área 3. Después, cuando exista un paquete de narraciones auténticas con derechos revisados y particiones train/calibration/test separadas por obra, comparar la versión previa y `0.6.0` con idénticas semillas, particiones, presupuesto, umbrales y condiciones. Informar por tarea, idioma y variante P/R/F1/F2, FP/FN, soporte y calibración. Rechazar la hipótesis si aumenta el coste sin mejorar las tareas de continuidad o introduce regresiones importantes.
+Ejecutar type-check, build y toda la suite de Área 3. Después, cuando exista un paquete de narraciones auténticas con derechos revisados y particiones train/calibration/test separadas por obra, comparar la versión previa y `0.6.0` con idénticas semillas, particiones, presupuesto, umbrales y condiciones. Informar por tarea, idioma y variante P/R/F1/F2, FP/FN, soporte y calibración. Rechazar la hipótesis si aumenta el coste sin mejorar las tareas de## Siguiente paso obligatorio
+
+Obtener un paquete de narraciones auténticas con derechos revisados y train/calibration/test disjuntos por obra. El paquete Wikisource actual es train-only; no se puede usar DATA-77 para completar calibration/test. Cuando exista el paquete completo, comparar v0.5.x y v0.6.0 con idénticas semillas, particiones, presupuesto, umbrales y condiciones. Informar las ocho tareas por idioma/variante, soporte, precisión, recall, F1/F2, FP/FN y calibración. Revisar además `continuityCoverage` gold para comprobar profundidad/cobertura real de capítulos. Rechazar la hipótesis si aumenta el coste sin mejorar continuidad o introduce regresiones.

@@ -149,6 +149,73 @@ try {
       return pairedCandidate.trainingSamples ===
         Object.values(pairedReference.trainingSamplesByLanguage).reduce((sum, count) => sum + count, 0);
     })();
+    const targetedCandidate = [
+      ...(report.candidateModels ?? []),
+      ...(report.externalFeedCandidateModels ?? [])
+    ].find(item => item.candidateId === "family-targeted-weighted-external-feed-v1.4");
+    const targetedHeldOut = (report.heldOutCandidateResults ?? []).find(
+      item => item.candidateId === "family-targeted-weighted-external-feed-v1.4"
+    );
+    const targetedQuotas = targetedCandidate?.sourceFamilySampleQuotasByLanguage ?? {};
+    const targetedReferenceShareMap = Object.fromEntries(
+      Object.keys(pairedReference?.trainingSamplesByLanguage ?? {}).sort().map(language => [
+        language, language === "bn" || language === "ta" ? 0.2 : 0
+      ])
+    );
+    const targetedQuotaReceiptIsVerified = Boolean(targetedCandidate && pairedReference &&
+      targetedCandidate.pairedTrainingDistributionVerified === true &&
+      targetedCandidate.pairedWithCandidateId === "expanded-external-feed-v0.5" &&
+      targetedCandidate.config?.samplingStrategy ===
+        "round-robin-by-base-language-paired-budget-weighted-source-family-v8" &&
+      targetedCandidate.config?.licensedExternalSampleShare === 0.2 &&
+      sameLanguageBudget(targetedCandidate.config?.licensedExternalSampleShareByLanguage, targetedReferenceShareMap) &&
+      targetedCandidate.trainingSamples === pairedReference.trainingSamples &&
+      sameLanguageBudget(targetedCandidate.trainingSamplesByLanguage, pairedReference.trainingSamplesByLanguage) &&
+      sameLanguageBudget(targetedCandidate.trainingSamplesByLocale, pairedReference.trainingSamplesByLocale) &&
+      sameLanguageBudget(targetedCandidate.config?.perLanguageSampleQuotasByLanguage, pairedReference.trainingSamplesByLanguage) &&
+      sameLanguageBudget(targetedCandidate.config?.perLocaleSampleQuotasByLocale, pairedReference.trainingSamplesByLocale)
+    ) && (() => {
+      const languages = Object.keys(pairedReference.trainingSamplesByLanguage ?? {}).sort();
+      if (languages.length !== 30 || !["bn", "hi", "ta", "ur"].every(language => languages.includes(language))) {
+        return false;
+      }
+      for (const language of languages) {
+        const expectedCount = pairedReference.trainingSamplesByLanguage[language];
+        const expectedShare = targetedReferenceShareMap[language];
+        const quota = targetedQuotas[language];
+        if (!quota) return false;
+        let observedProject = 0;
+        let observedExternal = 0;
+        let observedIndic = 0;
+        for (const [key, count] of Object.entries(targetedCandidate.trainingSamplesByLocaleAndSource ?? {})) {
+          const separator = key.indexOf("|");
+          if (separator < 0) continue;
+          const locale = key.slice(0, separator);
+          const sampleLanguage = locale.slice(0, locale.indexOf("/"));
+          if (sampleLanguage !== language) continue;
+          const sampledSource = key.slice(separator + 1);
+          if (sampledSource === sourceId) observedIndic += count;
+          if (sampledSource === sourceId || sampledSource.startsWith("AREA2-")) {
+            if (sampledSource === sourceId) observedExternal += count;
+            else observedProject += count;
+          }
+        }
+        const total = observedProject + observedExternal;
+        if (observedProject !== quota["project-original"] ||
+            observedExternal !== quota["licensed-external"] ||
+            total !== expectedCount ||
+            targetedCandidate.trainingSamplesByLanguage[language] !== expectedCount ||
+            observedExternal / Math.max(1, total) > expectedShare + (expectedShare > 0 ? 1 / Math.max(1, total) : 0)) {
+          return false;
+        }
+        if ((language === "bn" || language === "ta") ? observedIndic <= 0 : observedIndic !== 0) {
+          return false;
+        }
+      }
+      return targetedCandidate.trainingSamples ===
+        Object.values(pairedReference.trainingSamplesByLanguage).reduce((sum, count) => sum + count, 0) &&
+        (targetedCandidate.trainingSamplesBySource?.[sourceId] ?? 0) > 0;
+    })();
     const weightedQuotas = weightedCandidate?.sourceFamilySampleQuotasByLanguage ?? {};
     const weightedQuotaReceiptIsVerified = requiredLanguages.every(language => {
       const quota = weightedQuotas[language];
@@ -210,6 +277,15 @@ try {
         !pairedCandidate.pairedRobustCalibration ||
         pairedCandidate.pairedRobustCalibration.variantsCompared !== 97 ||
         !pairedQuotaReceiptIsVerified ||
+        !targetedCandidate ||
+        !targetedHeldOut || targetedHeldOut.overall?.samples !== 5000 ||
+        !Number.isFinite(targetedHeldOut.overall?.crossEntropy) ||
+        !Number.isFinite(targetedHeldOut.overall?.bitsPerByte) ||
+        targetedCandidate.sourceFamilyCoverage?.verified !== true ||
+        !(targetedCandidate.trainingSamplesBySource?.[sourceId] > 0) ||
+        !targetedCandidate.pairedRobustCalibration ||
+        targetedCandidate.pairedRobustCalibration.variantsCompared !== 97 ||
+        !targetedQuotaReceiptIsVerified ||
         !bpeFamilyReceiptIsVerified ||
         !ablation ||
         ablation.testUsedForHyperparameterSelection !== false ||
@@ -308,6 +384,33 @@ try {
           overall: pairedHeldOut.overall,
           macroByLanguage: pairedHeldOut.macroByLanguage,
           macroByVariant: pairedHeldOut.macroByVariant
+        }
+      },
+      targetedSourceFamilyExperiment: {
+        candidateId: targetedCandidate.candidateId,
+        pairedReferenceCandidateId: "expanded-external-feed-v0.5",
+        pairedTrainingDistributionVerified: targetedCandidate.pairedTrainingDistributionVerified,
+        languageBudgetsMatchReference: sameLanguageBudget(
+          targetedCandidate.trainingSamplesByLanguage, pairedReference.trainingSamplesByLanguage
+        ),
+        exactVariantBudgetsMatchReference: sameLanguageBudget(
+          targetedCandidate.trainingSamplesByLocale, pairedReference.trainingSamplesByLocale
+        ),
+        trainingSamples: targetedCandidate.trainingSamples,
+        trainingSamplesByLanguage: targetedCandidate.trainingSamplesByLanguage,
+        trainingSamplesByLocale: targetedCandidate.trainingSamplesByLocale,
+        trainingSamplesBySource: targetedCandidate.trainingSamplesBySource,
+        trainingSamplesBySourceFamily: targetedCandidate.trainingSamplesBySourceFamily,
+        configuredExternalShareByLanguage: targetedReferenceShareMap,
+        actualSourceFamilyQuotasByLanguage: targetedQuotas,
+        quotasVerifiedAgainstOptimizerReceipts: targetedQuotaReceiptIsVerified,
+        calibrationScore: targetedCandidate.calibrationScore,
+        robustCalibrationVsBaseBaseline: targetedCandidate.robustCalibration,
+        pairedRobustCalibration: targetedCandidate.pairedRobustCalibration,
+        heldOut: {
+          overall: targetedHeldOut.overall,
+          macroByLanguage: targetedHeldOut.macroByLanguage,
+          macroByVariant: targetedHeldOut.macroByVariant
         }
       },
       totalTrainingDocuments: report.trainingDocuments,

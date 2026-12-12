@@ -897,3 +897,16 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La integración Área 2–3 tiene builds independientes PASS; pruebas Área 2 y contrato transversal siguen pendientes/en ejecución. El workflow externo volvió a fallar el pin de Tatoeba tras superar el gate de derechos; no hay evaluación independiente ni entrenamiento RNN candidato.
 - No declarar mejora neuronal demostrada. Mantener PR #745 como borrador hasta que acaben las integraciones y se disponga de train/calibration/test admisibles separados por obra.
 
+
+## 2026-12-12 — estado vigente del HEAD e64d78a (Área 2/3 y controles de datos)
+
+- Área 3 workflow #48958271497 PASS: TypeScript, build y 3.067/3.067 pruebas.
+- Área 2–3 workflow #48958271678: builds de ambas áreas, auditoría de catálogo, intake, original corpus, duplicados y overlap PASS; suite de Área 2 PASS; suite Área 3 e integración 2→3 seguían en ejecución.
+- Transversal #48958271483: builds independientes y verificaciones de paquetes/recursos base PASS; suite Área 1 PASS; suite Área 2 en ejecución.
+- DATA-30 smoke #48958271651 SUCCESS: solo build y registro de la decisión de no entrenar con DATA-77. No accede al corpus ni entrena.
+- RNN baseline #48958271652: las 3.067 pruebas pasan y, después, el guard bloquea el entrenamiento antes de leer DATA-77; no se crea checkpoint.
+- Workflow externo #48958271387: gate por obra PASS; verificación del snapshot Tatoeba FAIL; Wikisource sigue en adquisición privada. Los pasos de entrenamiento ya no invocan los scripts basados en DATA-77; train-only no se usa para calibración/test. Limpieza privada siempre habilitada.
+- El smoke anterior #48957820981 fue cancelado mientras su paso de entrenamiento estaba en curso; limpieza privada PASS, sin artefactos publicados. No reutilizar esa ejecución como evidencia.
+- Los únicos cambios en Área 2 son dos archivos de prueba, con origen de fixture explícito; no se relajó admisión de fuentes.
+- No hay checkpoint v0.6.0 ni comparación independiente. No afirmar mejora neuronal.
+

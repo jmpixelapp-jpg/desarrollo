@@ -682,7 +682,7 @@ export class NarrativeNeuralSequenceEngine {
             examples[chunk.exampleIndexes[0]!]!.variant
           ),
           ...tokenizeComplete(chunk.text,examples[chunk.exampleIndexes[0]!]!.variant)
-        ].map(token=>Object.freeze(tokenVector(token,tokenSize,seed))))
+        ].map(token=>tokenVector(token,tokenSize,seed)))
       })))
     }));
     const statefulContinuitySequences=preparedSequences.filter(sequence=>sequence.hasContinuity).length;

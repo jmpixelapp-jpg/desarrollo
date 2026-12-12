@@ -868,13 +868,15 @@ export class NarrativeNeuralSequenceEngine {
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
-        "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
-        "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
-        "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
+        "El codificador Elman procesa cada obra como un flujo de spans en orden; el estado recurrente se conserva entre capítulos/spans y entre bloques de tokens.",
+        "Todos los tokens de cada span se procesan en el forward pass; no se muestrean ni descartan segmentos del texto durante el entrenamiento.",
+        "BPTT está truncado al último bloque de hasta maxTokens tokens de cada span supervisado. El estado previo se conserva como condición forward, pero no se retropropaga gradiente a través de límites de bloque/span.",
+        "Los pesos se actualizan al terminar cada span supervisado; el estado que pasa al siguiente span fue calculado con los pesos anteriores a esa actualización. Es entrenamiento recurrente online con estado desacoplado, no BPTT de obra completa.",
+        "Las obras se barajan como unidades entre épocas; el orden de capítulos/spans dentro de cada obra se mantiene. Los spans externos exigen offsets de origen explícitos; cuando un ejemplo interno no tiene offsets, el orden dentro del capítulo depende del orden de entrada.",
+        "Ejemplos sin metadatos de continuidad se procesan como secuencias independientes y no enseñan recuerdo entre capítulos.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
-        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
-        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
+        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase, normalizada, para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos; no se extrapola a 30/97."
       ]
     };
     return new NarrativeNeuralSequenceEngine({format:"comprension30-sequence-neural-model",version:NARRATIVE_NEURAL_SEQUENCE_VERSION,

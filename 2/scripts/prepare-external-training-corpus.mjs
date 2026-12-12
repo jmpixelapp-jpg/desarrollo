@@ -924,7 +924,7 @@ export async function main(argv = process.argv.slice(2)) {
       status: "not-required-for-current-official-export",
       downloadedSourceBytes: bytes.byteLength,
       reconstructedBytes: bytes.byteLength,
-      reconstructedSha256: sha256(downloadedText),
+      reconstructedSha256: sha256(bytes),
       includedRows: null,
       excludedRows: 0
     };
@@ -958,6 +958,9 @@ export async function main(argv = process.argv.slice(2)) {
     const rawPath = resolve(target, "sentences_CC0.tsv");
     const preparedPath = resolve(target, "prepared-training.jsonl");
     const reportPath = resolve(target, "preparation-report.json");
+    const rawExportBytes = tatoebaPolicy?.pinnedSnapshot ? Buffer.from(text, "utf8") : Buffer.from(bytes);
+    snapshotReconstruction.reconstructedBytes = rawExportBytes.byteLength;
+    snapshotReconstruction.reconstructedSha256 = sha256(rawExportBytes);
     const model = args.skipProfile ? null : trainCharacterNgramProfiles(result.accepted);
     if (model) {
       model.datasets = ["tatoeba-cc0@" + args.datasetVersion];
@@ -965,7 +968,7 @@ export async function main(argv = process.argv.slice(2)) {
       model.trainingOnly = true;
     }
     const modelPath = model ? resolve(target, "character-ngram-profiles.json") : null;
-    await writePrivate(rawPath, text);
+    await writePrivate(rawPath, rawExportBytes);
     await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
     if (model) await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
@@ -973,8 +976,8 @@ export async function main(argv = process.argv.slice(2)) {
       retrievedAt: new Date().toISOString(),
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
-      sourceBytes: Buffer.byteLength(text, "utf8"),
-      sourceSha256: sha256(text),
+      sourceBytes: rawExportBytes.byteLength,
+      sourceSha256: sha256(rawExportBytes),
       downloadedSourceBytes: bytes.byteLength,
       snapshotReconstruction,
       rawExportPath: rawPath,

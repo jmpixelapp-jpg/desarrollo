@@ -1,3 +1,15 @@
+## 2026-12-12 — límite global de informes gold y rechazo de spans sin orden
+
+- El evaluador gold humano ahora impone un presupuesto global de 10.000 índices ausentes conservados en las vistas previas de continuidad. Antes el límite era por grupo, lo que podía producir una salida agregada O(grupos × registros); el límite global mantiene el coste acotado. Cada grupo conserva `missingSequenceIndexesTruncated` para no presentar la vista previa como inventario completo.
+- Prueba nueva con dos obras que tienen un hueco de un millón de capítulos: la suma de listas emitidas queda exactamente dentro de 10.000, y el segundo grupo declara truncamiento cuando se agota el presupuesto.
+- El constructor de contexto ahora conserva spans sin offsets bajo clave de ID de ejemplo, no por texto. Si hay varios spans de un capítulo sin offset, se rechazan aunque sus textos sean idénticos; así no se deduplican accidentalmente repeticiones narrativas.
+- Prueba nueva para dos spans de texto idéntico sin offsets: debe fallar por orden de fuente ambiguo; la prueba con offsets explícitos continúa pasando.
+- Área 3 #48960990732 PASS: TypeScript/build, 3.073/3.073 pruebas en HEAD `a2348dd9`. Los cambios documentales posteriores vuelven a activar CI.
+- Gate DATA-30 #48960990720 PASS sin lectura de corpus. Baseline #48960990749: suite 3.073/3.073 PASS y luego guard de DATA-77 antes de leer shards; cleanup privado PASS, sin checkpoint.
+- Workflow externo #48960990844: build y gate por obra PASS, snapshot Tatoeba FAIL, Wikisource staging privado en curso; ningún entrenamiento habilitado. Las etapas de modelo siguen diferidas y cleanup `always()`.
+- Área 2–3 y contrato transversal del HEAD anterior habían completado SUCCESS; la nueva tanda del último HEAD sigue pendiente.
+- No hay checkpoint RNN v0.6.0, datos gold humanos ni métricas comparativas. No declarar mejora neuronal demostrada.
+
 ## 2026-12-12 — ensamblado de continuidad estricto y cobertura de continuidad gold
 
 - Diagnóstico: el constructor de contexto agrupaba por continuidad y capítulo, pero no exigía identidad homogénea de idioma, variante, fuente, obra, release y licencia. Además, varios spans de un mismo capítulo podían ordenarse por orden de entrada si no había offsets.

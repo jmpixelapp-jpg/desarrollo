@@ -20,6 +20,7 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   });
   const artifact=model.exportArtifact();
   assert.equal(artifact.architecture,NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE);
+  assert.equal(artifact.candidateRepresentation,"prefix-state");
   assert.equal(artifact.training.queryGroups,32);
   assert.ok(artifact.training.finalLoss<artifact.training.initialLoss);
   const metrics=model.evaluate(testGroups,"test");
@@ -78,4 +79,21 @@ test("abstains when the retrieval confidence threshold exceeds the best candidat
   assert.equal(result.abstained,true);
   assert.equal(result.selectedFactId,null);
   assert.equal(result.ranked.length,4);
+});
+
+
+test("binds each retrieval artifact to one candidate-state representation",()=>{
+  const prefixTrain=train;
+  const deltaTrain=prefixTrain.map(row=>({...row,candidateRepresentation:"transition-delta",
+    candidates:row.candidates.map(candidate=>({...candidate,factState:candidate.factState.map(value=>value/2)}))}));
+  const prefix=NarrativeMemoryRetrievalEngine.train(prefixTrain,{allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7811});
+  const delta=NarrativeMemoryRetrievalEngine.train(deltaTrain,{allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7811});
+  assert.equal(prefix.exportArtifact().candidateRepresentation,"prefix-state");
+  assert.equal(delta.exportArtifact().candidateRepresentation,"transition-delta");
+  assert.throws(()=>delta.retrieve(testGroups[0]),/representación de candidatos/u);
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.train([...prefixTrain.slice(0,7),deltaTrain[7]],{
+    allowSyntheticTestData:true,hiddenSize:4
+  }),/No se pueden mezclar representaciones/u);
+  assert.equal(NarrativeMemoryRetrievalEngine.fromArtifact(delta.exportArtifact()).exportArtifact().candidateRepresentation,
+    "transition-delta");
 });

@@ -262,8 +262,15 @@ test("source-family labels require explicit approved external training provenanc
     maxVocabulary: 64, embeddingSize: 4, hiddenSize: 8, epochs: 1, maxSamples: 100
   }), /sourceId requerido/u,
   "training provenance must be checked before any fitting when sourceId is omitted");
-  assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"), "project-original");
-  assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30"), "project-original");
+  for (const sourceId of [
+    "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+    "AREA2-DATA97-ORIGINAL-ARGUMENTATIVE-ESSAY-SUPPLEMENT",
+    "AREA2-DATA110-ORIGINAL-COMMUNITY-SERVICE-STORIES-30",
+    "AREA2-DATA115-ORIGINAL-COMMUNITY-ARCHIVE-NOTES-30",
+    "AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30"
+  ]) {
+    assert.throws(() => getNeuralCharacterSourceFamily(sourceId), /sin admisión explícita/u);
+  }
   for (const sourceId of ["ai4bharat-indiccorp-v2-5k", "mozilla-common-voice",
     "tatoeba-cc0", "wikimedia-wikisource", "multilingual-open-text-mot"]) {
     assert.equal(getNeuralCharacterSourceFamily(sourceId), "licensed-external");

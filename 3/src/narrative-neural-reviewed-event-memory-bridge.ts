@@ -177,13 +177,18 @@ export function encodeReviewedObjectEventMemoryQuery(
   const selected = [...first.values()]
     .filter(event => event.objectId === adjudication.objectId &&
       event.timelineId === adjudication.timelineId)
-    .sort((a, b) => a.chronologyOrder - b.chronologyOrder);
+    .sort((a, b) => a.evidence.start - b.evidence.start);
   requireValue(selected.length >= 2, "Se requieren al menos dos eventos confirmados del mismo objeto y línea temporal.");
-  for (let i = 1; i < selected.length; i += 1) {
-    requireValue(selected[i]!.chronologyOrder > selected[i - 1]!.chronologyOrder,
+  const chronologyOrders = new Set<number>();
+  for (let i = 0; i < selected.length; i += 1) {
+    const event = selected[i]!;
+    requireValue(!chronologyOrders.has(event.chronologyOrder),
       "La cronología contiene empates; no se inventa un orden.");
-    requireValue(selected[i]!.evidence.start >= selected[i - 1]!.evidence.end,
-      "La cronología revisada contradice el orden textual o contiene evidencia solapada.");
+    chronologyOrders.add(event.chronologyOrder);
+    if (i > 0) {
+      requireValue(event.evidence.start >= selected[i - 1]!.evidence.end,
+        "La evidencia de eventos se solapa en el documento fuente.");
+    }
   }
   requireValue(selected.some(event => event.eventId === adjudication.goldEventId),
     "El evento gold no pertenece a la secuencia revisada.");

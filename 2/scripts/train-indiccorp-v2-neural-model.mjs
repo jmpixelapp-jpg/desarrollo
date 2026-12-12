@@ -94,6 +94,10 @@ try {
         familyCandidate.config?.samplingStrategy !==
           "round-robin-by-base-language-and-source-family-across-variants-v5" ||
         !(familyCandidate.trainingSamplesBySource?.[sourceId] > 0) ||
+        !requiredLanguages.every(language =>
+          (familyCandidate.trainingSamplesByLocaleAndSource?.[
+            language + "/" + language + "|" + sourceId
+          ] ?? 0) > 0) ||
         !(familyCandidate.trainingSamplesBySourceFamily?.["licensed-external"] > 0) ||
         familyCandidate.sourceFamilyCoverage?.verified !== true ||
         !familyHeldOut ||

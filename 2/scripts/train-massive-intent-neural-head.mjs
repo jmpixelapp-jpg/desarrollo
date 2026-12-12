@@ -12,6 +12,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 import { LOCALE_TO_TARGET } from "./acquire-massive-1.1-auxiliary.mjs";
+import { trainMassiveSlotPresenceHead } from "./train-massive-slot-presence-neural-head.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRIVATE_ROOT = resolve(process.env.AREA2_MASSIVE_PRIVATE_ROOT || resolve(HERE, "../.private-training-corpus/massive-1.1"));
@@ -485,6 +486,17 @@ export async function trainMassiveIntentHead({
   const test=evaluate(data,model,2,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
   const majorityClass=trainClassCounts.indexOf(Math.max(...trainClassCounts));
   const majorityBaseline=evaluateConstantClass(data,2,model.classCount,model.locales,model.intentLabels,majorityClass);
+  const slotTypePresence = await trainMassiveSlotPresenceHead({
+    inputPath, learningRate, epochs, seed: seed + 1_000_003,
+    featureExtractor: extractCharacterFeatures
+  });
+  invariant(slotTypePresence.report.testSetUsedForOptimization === false &&
+    slotTypePresence.report.test.examples === meta.counts.test &&
+    slotTypePresence.report.validation.examples === meta.counts.validation &&
+    slotTypePresence.report.trainingExamples === meta.counts.train &&
+    slotTypePresence.report.slotTypeCount === slotTypePresence.model.slotLabels.length &&
+    slotTypePresence.report.sourceArchiveSha256 === await hashFileFromReport(resolve(outputRoot)),
+    "cabeza auxiliar de presencia de slots sin recibo train/validation/test coherente.");
   const root=resolve(outputRoot);
   await mkdir(root,{recursive:true,mode:0o700});
   const realRoot=await realpath(root);
@@ -498,7 +510,8 @@ export async function trainMassiveIntentHead({
     embeddingDim:EMBEDDING_DIM, hiddenDim:HIDDEN_DIM, intentLabels:meta.intentLabels, locales:meta.locales,
     classWeights:classWeightsByLabel,
     posteriorCorrectionExponent,
-    parameters:{classCount:model.classCount,embed:Array.from(model.embed),w1:Array.from(model.w1),b1:Array.from(model.b1),w2:Array.from(model.w2),b2:Array.from(model.b2)}
+    parameters:{classCount:model.classCount,embed:Array.from(model.embed),w1:Array.from(model.w1),b1:Array.from(model.b1),w2:Array.from(model.w2),b2:Array.from(model.b2)},
+    slotTypePresence: slotTypePresence.model
   };
   const modelBytes=JSON.stringify(modelArtifact);
   await writeFile(modelPath,modelBytes+"\n",{flag:"wx",mode:0o600});
@@ -512,7 +525,13 @@ export async function trainMassiveIntentHead({
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
-    limitations:["auxiliary intent classification only","not a narrative comprehension model","experimental one-hidden-layer baseline","no slot head trained in this run"]
+    slotTypePresence: slotTypePresence.report,
+    limitations:[
+      "auxiliary intent classification and slot-type-presence classification only",
+      "slot-type-presence output predicts categories present in an utterance; it does not locate span boundaries",
+      "not a narrative comprehension model",
+      "experimental one-hidden-layer neural heads"
+    ]
   };
   await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{flag:"wx",mode:0o600});
   return {modelPath,reportPath,report};

@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +103,8 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-stateful-work-stream-elman-rnn-truncated-bptt-multitask-v3" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-leaky-stateful-work-stream-elman-rnn-truncated-bptt-multitask-v4" as const;
+export const NARRATIVE_NEURAL_STATE_CARRY_RATE = 0.9 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -129,6 +130,7 @@ interface SequenceHead {
 export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   /** Ordered source-work streams processed with recurrent state carried between spans. */
+  readonly stateCarryRate: typeof NARRATIVE_NEURAL_STATE_CARRY_RATE;
   readonly statefulContinuitySequences: number;
   /** Unique narrative spans presented in temporal/source order. */
   readonly statefulContinuityChunks: number;
@@ -848,6 +850,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
+      stateCarryRate:NARRATIVE_NEURAL_STATE_CARRY_RATE,
       statefulContinuitySequences,statefulContinuityChunks,
       statefulTokensPerEpoch,truncatedBpttSegmentsPerEpoch,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,

@@ -6,7 +6,7 @@
 - Informe: horizonte, ventanas supervisadas, token steps backward, pasos que atraviesan spans y operaciones estimadas. El trainer suma los costes de candidatos y bloquea la selección si excede el presupuesto de 1.500.000.000 operaciones.
 - Regresión a nivel de pesos: al permutar solo las etiquetas de capítulos posteriores, un bucket de entrada exclusivo del primer capítulo permanece igual con ventana corta y cambia con la ventana que incluye los tres capítulos. La prueba conserva ambas clases por tarea. Es un fixture sintético de software, no corpus ni gold.
 - CI Área 3, run #48983216683, SHA `97adac97c2fa48f40e284acd292298963c389906`: TypeScript/build SUCCESS; **3.082/3.082 pruebas PASS, 0 FAIL**, incluida la regresión de pesos entre capítulos.
-- Al añadir esta documentación, las integraciones Área 2–3 (#48983216648) y transversal 1–2–3 (#48983216633) aún no se habían cerrado. Su estado final debe registrarse en una actualización posterior y no se presupone aquí.
+- En el HEAD documental final `3989f827a9f4a2cda20b23e7c28ef452f8abafa2), Área 2–3 #48983534906 y transversal 1–2–3 #48983534867 terminaron SUCCESS. La transversal completó compilación, auditorías, suites de las tres áreas y pruebas reales de integración cruzada.
 - **No se adquirió corpus, no se entrenaron pesos de producto ni se publicó checkpoint.** Esta mejora verifica el algoritmo de gradiente; no demuestra recuerdo de hechos/personajes ni comprensión narrativa real. La evaluación comparativa con obras multi-capítulo admisibles sigue pendiente.
 - Contrato y limitaciones: [NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md](docs/NARRATIVE_NEURAL_SEQUENCE_CROSS_SPAN_BPTT.md).
 

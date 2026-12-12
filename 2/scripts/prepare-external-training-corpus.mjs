@@ -382,9 +382,10 @@ export function parseTatoebaCc0ExportIndex(html, { expectedSnapshotDate } = {}) 
   if (typeof html !== "string" || html.length === 0 || html.length > 2 * 1024 * 1024) {
     throw new TypeError("Tatoeba export index must be non-empty HTML under 2 MiB.");
   }
-  if (typeof expectedSnapshotDate !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/u.test(expectedSnapshotDate)) {
-    throw new TypeError("Tatoeba expected snapshot date must be YYYY-MM-DD.");
+  if (expectedSnapshotDate !== undefined && expectedSnapshotDate !== null &&
+      (typeof expectedSnapshotDate !== "string" ||
+       !/^\d{4}-\d{2}-\d{2}$/u.test(expectedSnapshotDate))) {
+    throw new TypeError("Tatoeba expected snapshot date must be YYYY-MM-DD when supplied.");
   }
   const anchorPattern = /<a\b[^>]*href\s*=\s*["']sentences_CC0\.csv["'][^>]*>\s*sentences_CC0\.csv\s*<\/a>/iu;
   const anchor = anchorPattern.exec(html);
@@ -423,7 +424,7 @@ export function parseTatoebaCc0ExportIndex(html, { expectedSnapshotDate } = {}) 
     throw new Error("Official Tatoeba index contains an invalid CC0 snapshot date or time.");
   }
   const snapshotDate = date.toISOString().slice(0, 10);
-  if (snapshotDate !== expectedSnapshotDate) {
+  if (expectedSnapshotDate && snapshotDate !== expectedSnapshotDate) {
     throw new Error("Tatoeba export index snapshot date " + snapshotDate +
       " does not match requested dataset version " + expectedSnapshotDate + ".");
   }
@@ -984,9 +985,14 @@ export async function main(argv = process.argv.slice(2)) {
       throw new Error("Tatoeba export index terminó fuera de la ruta oficial.");
     }
     const indexHtml = await indexResponse.text();
+    const pinnedHistoricalSnapshot = tatoebaPolicy?.pinnedSnapshot ?? null;
     const snapshotIndex = parseTatoebaCc0ExportIndex(indexHtml, {
-      expectedSnapshotDate: args.datasetVersion
+      expectedSnapshotDate: pinnedHistoricalSnapshot ? undefined : args.datasetVersion
     });
+    if (pinnedHistoricalSnapshot &&
+        snapshotIndex.snapshotDate <= pinnedHistoricalSnapshot.snapshotDate) {
+      throw new Error("Tatoeba official index has no newer weekly export than the pinned historical snapshot.");
+    }
     const response = await fetch(sourceUrl, { redirect: "follow", headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0", "Accept": "text/tab-separated-values,text/plain;q=0.9,*/*;q=0.1" }, signal: AbortSignal.timeout(180_000) });
     if (!response.ok) throw new Error("Tatoeba export devolvió HTTP " + response.status + ".");
     const declaredBytes = Number(response.headers.get("content-length"));

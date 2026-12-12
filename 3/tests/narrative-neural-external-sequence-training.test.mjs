@@ -168,10 +168,12 @@ test("rejects train/test contamination by narrative work", () => {
   const testStoryB = contaminated.find(row => row.id === "test-character-b-0");
   testStoryA.provenance.workId = trainingStory.provenance.workId;
   testStoryA.continuity.continuityId = trainingStory.continuity.continuityId;
-  testStoryA.continuity.sequenceIndex = 8;
+  testStoryA.continuity.sequenceIndex = 0;
+  testStoryA.continuity.sequenceOffset = 900000;
   testStoryB.provenance.workId = trainingStory.provenance.workId;
   testStoryB.continuity.continuityId = trainingStory.continuity.continuityId;
-  testStoryB.continuity.sequenceIndex = 9;
+  testStoryB.continuity.sequenceIndex = 1;
+  testStoryB.continuity.sequenceOffset = 900001;
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(contaminated, {
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301208
   }), /Fuga train\/test por obra/u);
@@ -242,7 +244,8 @@ test("rejects calibration/test work overlap before fitting or scoring",()=>{
   const testStory=contaminated.find(row=>row.id==="test-character-a-0");
   calibrationStory.provenance.workId=testStory.provenance.workId;
   calibrationStory.continuity.continuityId=testStory.continuity.continuityId;
-  calibrationStory.continuity.sequenceIndex=8;
+  calibrationStory.continuity.sequenceIndex=0;
+  calibrationStory.continuity.sequenceOffset=900000;
   assert.throws(()=>trainNarrativeSequenceFromExternalPackage(contaminated,{
     tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301209
   }),/Fuga calibration\/test por obra/u);

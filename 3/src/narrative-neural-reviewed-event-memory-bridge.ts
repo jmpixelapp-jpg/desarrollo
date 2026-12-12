@@ -216,6 +216,6 @@ export function encodeReviewedObjectEventMemoryQuery(
     origin: "project-original",
     annotation,
     precedingFragments: fragments,
-    candidateRepresentation: request.candidateRepresentation
+    ...(request.candidateRepresentation === undefined ? {} : { candidateRepresentation: request.candidateRepresentation })
   } satisfies NarrativeMemoryQueryRequest);
 }

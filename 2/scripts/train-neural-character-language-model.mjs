@@ -24,6 +24,7 @@ import {
   INDICCORP_V2_SOURCE_ID,
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
+import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
   assertArea2IndicCorpV2PreparedRecords
@@ -492,7 +493,7 @@ motMetadata = {
   );
 }
 }
-const indicRequested = Boolean(tatoebaPreparedPath || externalPackagePath);
+const indicRequested = isIndicCorpV2TrainingRequested();
 const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, 0]));
 let indicDocuments = [];
 let indicMetadata = {

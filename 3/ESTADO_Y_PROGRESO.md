@@ -944,3 +944,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Workflow externo #48961213995 gate de derechos PASS, Tatoeba snapshot FAIL, Wikisource en staging privado; paquete omitido y entrenamientos diferidos; cleanup PASS.
 - No existe entrenamiento RNN v0.6.0, holdout independiente admisible ni gold humano. No afirmar mejora neuronal demostrada.
 
+
+## 2026-12-12 — baseline RNN ya no entrena DATA-77 desde GitHub Actions
+
+- `.github/workflows/comprension30-neural-training.yml` se transformó en gate de build/pruebas/eligibilidad y deja de invocar el entrenador DATA-77. Usa concurrencia que cancela los runs antiguos del mismo grupo.
+- El script RNN conserva el guard anterior a corpus I/O como segunda protección.
+- El workflow autoregresivo DATA-30 ya era gate-only; el externo mantiene derechos/adquisición privada, pero las dos etapas de entrenamiento siguen diferidas hasta que existan particiones auténticas independientes por obra.
+- CI del motor e integraciones en HEAD bdf48e3e: Área 3 3.073/3.073, Área 2–3 SUCCESS y contrato transversal SUCCESS. El nuevo HEAD con workflow/documentación está en revalidación.
+- No hay entrenamiento v0.6.0, checkpoint ni mejora neuronal comparativa.
+

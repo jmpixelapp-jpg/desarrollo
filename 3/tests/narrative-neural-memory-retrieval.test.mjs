@@ -57,6 +57,10 @@ test("rejects train-test work leakage and refuses external corpus without a righ
     allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7782
   });
   assert.throws(()=>model.evaluate([{...testGroups[0],workId:"train-work-0"}]),/Fuga de obra/u);
+  const unadjudicated={...train[0],origin:"project-original"};
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.train([...train.slice(1),unadjudicated],{
+    allowSyntheticTestData:true,hiddenSize:4
+  }),/dos revisiones humanas independientes/u);
   const external={...train[0],origin:"external-corpus",rightsVerified:true,
     rightsEvidenceUrl:"https://example.org/rights"};
   assert.throws(()=>NarrativeMemoryRetrievalEngine.train([...train.slice(1),external],{

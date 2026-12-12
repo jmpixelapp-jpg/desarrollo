@@ -2,6 +2,8 @@ import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-ne
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS, NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
+export const NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW = 10_000 as const;
+
 export interface IndependentHumanNarrativeAnnotation {
   readonly annotatorId: string;
   readonly annotatorType: "human";
@@ -56,6 +58,8 @@ export interface NarrativeNeuralHumanGoldContinuityCoverage {
   readonly groupsNotStartingAtZero: number;
   /** Groups that are not continuous from chapter index zero. */
   readonly groupsWithIncompleteCoverage: number;
+  /** Maximum number of internal missing indexes retained across the whole report. */
+  readonly missingSequenceIndexPreviewLimit: typeof NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW;
   readonly maximumObservedSequenceIndex: number | null;
   readonly byContinuityId: Readonly<Record<string, {
     readonly documents: number;
@@ -465,6 +469,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   let groupsWithInternalGaps = 0;
   let groupsNotStartingAtZero = 0;
   let groupsWithIncompleteCoverage = 0;
+  let missingSequenceIndexPreviewCount = 0;
   let maximumObservedSequenceIndex: number | null = null;
   const byContinuityId: Record<string, {
     documents: number;
@@ -495,11 +500,16 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
         internalGapRanges += 1;
         // Keep only a bounded preview. The summary records that the list was
         // truncated, so a long gap is never presented as fully enumerated.
-        const remainingPreview = Math.max(0, records.length - missing.length);
+        const remainingPreview = Math.max(
+          0,
+          NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW -
+            missingSequenceIndexPreviewCount
+        );
         const previewLength = Math.min(gapLength, remainingPreview);
         for (let offset = 1; offset <= previewLength; offset += 1) {
           missing.push(previous + offset);
         }
+        missingSequenceIndexPreviewCount += previewLength;
         if (previewLength < gapLength) missingSequenceIndexesTruncated = true;
       }
     }
@@ -537,6 +547,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     groupsWithInternalGaps,
     groupsNotStartingAtZero,
     groupsWithIncompleteCoverage,
+    missingSequenceIndexPreviewLimit:NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW,
     maximumObservedSequenceIndex,
     byContinuityId: Object.freeze(byContinuityId)
   });

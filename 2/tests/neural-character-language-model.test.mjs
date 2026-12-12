@@ -325,10 +325,14 @@ test("v4 source-family sampling also gives every base language an equal budget",
   assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
   for (const language of ["en", "es"]) {
     const byFamily = new Map();
-    for (const sample of model.training.sampleProvenance) {
-      const sampleLanguage = sample.locale.slice(0, sample.locale.indexOf("/"));
+    for (const [localeAndSource, count] of Object.entries(model.training.samplesByLocaleAndSource)) {
+      const separator = localeAndSource.indexOf("|");
+      const locale = localeAndSource.slice(0, separator);
+      const sourceId = localeAndSource.slice(separator + 1);
+      const sampleLanguage = locale.slice(0, locale.indexOf("/"));
       if (sampleLanguage !== language) continue;
-      byFamily.set(sample.sourceFamily, (byFamily.get(sample.sourceFamily) ?? 0) + 1);
+      const family = getNeuralCharacterSourceFamily(sourceId);
+      byFamily.set(family, (byFamily.get(family) ?? 0) + count);
     }
     assert.equal([...byFamily.values()].reduce((sum, count) => sum + count, 0), 50);
     assert.ok(Math.abs((byFamily.get("licensed-external") ?? 0) -

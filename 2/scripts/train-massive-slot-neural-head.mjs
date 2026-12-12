@@ -686,8 +686,12 @@ function selectStratifiedPositiveTokens(groups, budget) {
   const total = entries.reduce((sum, [, values]) => sum + values.length, 0);
   if (budget <= 0 || total === 0) return [];
   if (total <= budget) return entries.flatMap(([, values]) => values);
-  invariant(budget >= entries.length,
-    "el presupuesto de entidades es inferior al número de clases BIO positivas.");
+  if (budget < entries.length) {
+    return [...entries]
+      .sort((a, b) => a[1].length - b[1].length || a[0].localeCompare(b[0]))
+      .slice(0, budget)
+      .flatMap(([, values]) => selectEvenly(values, 1));
+  }
   const quotas = new Map(entries.map(([label]) => [label, 0]));
   let remaining = budget;
   while (remaining > 0) {

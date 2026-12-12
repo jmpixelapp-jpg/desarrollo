@@ -4,6 +4,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   partitionNarrativeNeuralExternalExamplesByWork,
+  assertNarrativeNeuralExternalTaskSupport,
+  NARRATIVE_NEURAL_EXTERNAL_TASKS,
   NARRATIVE_NEURAL_EXTERNAL_WORK_SPLIT_VERSION
 } from "../scripts/narrative-neural-external-work-split.mjs";
 
@@ -81,4 +83,51 @@ test("external-only mode stops before reading DATA-77 when no admitted external 
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/COMPRENSION30_EXTERNAL_ONLY requiere COMPRENSION30_EXTERNAL_PACKAGE/u);
   assert.doesNotMatch(result.stderr,/DATA-77 debe contener exactamente|written-corpus-30/u);
+});
+
+function completeBinaryTaskWorks(count=20) {
+  return Array.from({length:count},(_,index)=>
+    NARRATIVE_NEURAL_EXTERNAL_TASKS.flatMap(task=>[
+      ...["signal-present","signal-absent"].map(label=>({
+        id:task+"-"+label+"-"+index,
+        text:"Reviewed source evidence for "+task+" "+label+" "+index,
+        task,label,language:"es",variant:"es-ES",
+        provenance:{sourceId:"licensed-source",release:"edition-1",workId:"story-"+index,split:"train",purpose:"training"}
+      }))
+    ])
+  ).flat(2);
+}
+
+test("requires binary label support from independent works in all eight tasks and every split",()=>{
+  const partition=partitionNarrativeNeuralExternalExamplesByWork(completeBinaryTaskWorks(20));
+  const report=assertNarrativeNeuralExternalTaskSupport(partition.examples);
+  assert.equal(report.tasks,8);
+  assert.deepEqual(report.minimumDistinctWorksPerLabelBySplit,{train:2,calibration:1,test:1});
+  for(const task of NARRATIVE_NEURAL_EXTERNAL_TASKS){
+    assert.deepEqual(report.byTask[task],{
+      train:{"signal-present":14,"signal-absent":14},
+      calibration:{"signal-present":3,"signal-absent":3},
+      test:{"signal-present":3,"signal-absent":3}
+    });
+  }
+});
+
+test("rejects external-only task support when a binary class is missing from one split",()=>{
+  const partition=partitionNarrativeNeuralExternalExamplesByWork(completeBinaryTaskWorks(20));
+  const missing=partition.examples.filter(example=>
+    !(example.task==="causal"&&example.label==="signal-present"&&example.provenance.split==="test"));
+  assert.throws(()=>assertNarrativeNeuralExternalTaskSupport(missing),
+    /causal\/test\/signal-present/u);
+});
+
+test("rejects fabricated support that repeats one train work for a class",()=>{
+  const partition=partitionNarrativeNeuralExternalExamplesByWork(completeBinaryTaskWorks(20));
+  const positiveTrain=partition.examples.filter(example=>
+    example.task==="memory"&&example.label==="signal-present"&&example.provenance.split==="train");
+  const keepWork=positiveTrain[0].provenance.workId;
+  const rows=partition.examples.filter(example=>
+    !(example.task==="memory"&&example.label==="signal-present"&&example.provenance.split==="train"&&
+      example.provenance.workId!==keepWork));
+  assert.throws(()=>assertNarrativeNeuralExternalTaskSupport(rows),
+    /memory\/train\/signal-present/u);
 });

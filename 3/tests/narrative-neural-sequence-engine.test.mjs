@@ -347,6 +347,18 @@ test("requires explicit offsets to order multiple distinct spans from the same c
   assert.ok(model.exportArtifact().training.maximumContinuityDepth>1);
 });
 
+test("does not silently deduplicate identical same-chapter spans without source offsets",()=>{
+  const repeatedSpans=train.map(row=>({
+    ...row,
+    text:"La misma frase aparece dos veces en la narración.",
+    provenance:{...row.provenance,workId:"repeated-identical-span-work"},
+    continuity:{continuityId:"repeated-identical-span-work",sequenceIndex:0}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(repeatedSpans,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1
+  }),/sequenceOffset explícito/u);
+});
+
 test("rejects corrupted recurrent memory counters before prediction",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5101});
   const state=model.createInitialMemoryState("es","es-ES");

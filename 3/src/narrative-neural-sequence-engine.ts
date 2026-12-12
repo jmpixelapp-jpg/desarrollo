@@ -564,7 +564,11 @@ export class NarrativeNeuralSequenceEngine {
     // narrative and the current span. Only the gradient horizon is truncated.
     const tokenSequences:string[][]=[];
     let totalTokens=0,truncatedBpttExamples=0,trainingOperations=0;
-    const perTokenOperations=hiddenSize*(tokenSize+hiddenSize);
+    // Count forward multiply-accumulate blocks separately from backward ones:
+    // BPTT computes input gradients, recurrent-weight gradients and the recurrent
+    // adjoint. Counting only a forward-sized block for backprop underestimates cost.
+    const forwardOperationsPerToken=hiddenSize*(tokenSize+hiddenSize);
+    const backwardOperationsPerToken=hiddenSize*(tokenSize+2*hiddenSize);
     for(const ex of examples){
       const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
       const completeText=priorText.length>0?priorText+" "+ex.text:ex.text;
@@ -575,8 +579,8 @@ export class NarrativeNeuralSequenceEngine {
         ...tokenizeComplete(completeText,ex.variant)
       ];
       const sequenceContentTokens=sequence.length-2;
-      const sequenceOperations=(sequence.length*(epochs+1)+Math.min(sequence.length,maxTokens)*epochs)*
-        perTokenOperations;
+      const sequenceOperations=sequence.length*(epochs+1)*forwardOperationsPerToken+
+        Math.min(sequence.length,maxTokens)*epochs*backwardOperationsPerToken;
       totalTokens+=sequenceContentTokens;
       trainingOperations+=sequenceOperations;
       if(sequence.length>maxTokens)truncatedBpttExamples+=1;

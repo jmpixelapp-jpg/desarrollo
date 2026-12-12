@@ -85,6 +85,25 @@ export interface NarrativeNeuralDocumentPredictionReport {
 }
 
 /**
+ * Creates a collision-safe continuity key scoped to one project.
+ * JSON tuple encoding avoids delimiter ambiguity between the two identifiers.
+ */
+export function scopeNarrativeContinuityToProject(projectId: string, continuityId: string): string {
+  if (typeof projectId !== "string" || !projectId.trim()) {
+    throw new TypeError("projectId debe identificar un proyecto.");
+  }
+  if (typeof continuityId !== "string" || !continuityId ||
+      continuityId.trim() !== continuityId || continuityId.length > 400) {
+    throw new TypeError("continuityId debe identificar una obra narrativa de forma estable.");
+  }
+  const scoped = JSON.stringify([projectId, continuityId]);
+  if (scoped.length > 1024) {
+    throw new RangeError("El ámbito de continuidad excede el límite admitido.");
+  }
+  return scoped;
+}
+
+/**
  * Ejecuta las ocho cabezas neuronales sobre el documento completo en una sola
  * pasada recurrente. La variante se exige explícitamente: nunca se infiere
  * a partir del idioma base. El estado devuelto puede continuar al capítulo siguiente.
@@ -94,6 +113,7 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   readonly variant: string;
   readonly engine: NarrativeNeuralSequenceEngine;
   readonly previousState?: NarrativeNeuralSequenceMemoryState;
+  readonly continuityId?: string;
   readonly threshold?: number;
 }): NarrativeNeuralDocumentPredictionReport {
   if (!input || !input.snapshot || !(input.engine instanceof NarrativeNeuralSequenceEngine)) {
@@ -114,8 +134,13 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new RangeError("Umbral fuera de rango.");
   }
+  if (input.previousState && input.continuityId === undefined) {
+    throw new TypeError("La memoria entre documentos requiere continuityId explícito.");
+  }
+  const localContinuityId = input.continuityId ?? "document:" + snapshot.documentId;
+  const continuityId = scopeNarrativeContinuityToProject(snapshot.projectId, localContinuityId);
   const batch = input.engine.predictAllForDocument(
-    snapshot.text, snapshot.language, input.variant, threshold, input.previousState
+    snapshot.text, snapshot.language, input.variant, threshold, input.previousState, continuityId
   );
   const predictions = batch.predictions;
   return Object.freeze({

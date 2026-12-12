@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   evaluateNarrativeNeuralAgainstIndependentHumanGold,
   NarrativeNeuralSequenceEngine,
+  NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/index.js";
 
@@ -328,13 +329,13 @@ test("reports multi-chapter gold coverage and internal sequence gaps without imp
 });
 
 
-test("bounds the preview of very large missing chapter ranges and marks truncation", () => {
+test("bounds the total preview of large chapter gaps across many gold works", () => {
   const engine = trainedEngine();
-  const records = [0, 1_000_000].map((sequenceIndex, index) => {
-    const workId = "gold-large-gap-work";
+  const workIds = ["gold-large-gap-work-a", "gold-large-gap-work-b"];
+  const records = workIds.flatMap(workId => [0, 1_000_000].map((sequenceIndex, index) => {
     const documentId = workId + "-chapter-" + sequenceIndex;
     const base = example(
-      "gold-large-gap-" + index,
+      workId + "-" + index,
       index === 0 ? "event" : "memory",
       "class-a",
       "test",
@@ -348,15 +349,21 @@ test("bounds the preview of very large missing chapter ranges and marks truncati
       },
       annotations: annotationPair("class-a", "class-a")
     };
-  });
+  }));
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
-  const coverage = report.continuityCoverage.byContinuityId["gold-large-gap-work"];
-  assert.equal(coverage.missingPrefixLength, 0);
-  assert.deepEqual(coverage.sequenceIndexes, [0, 1_000_000]);
-  assert.deepEqual(coverage.missingSequenceIndexes, [1, 2]);
-  assert.equal(coverage.missingSequenceIndexesTruncated, true);
-  assert.equal(report.continuityCoverage.groupsWithInternalGaps, 1);
-  assert.equal(report.continuityCoverage.groupsWithIncompleteCoverage, 1);
+  const first = report.continuityCoverage.byContinuityId["gold-large-gap-work-a"];
+  const second = report.continuityCoverage.byContinuityId["gold-large-gap-work-b"];
+  const previewed = Object.values(report.continuityCoverage.byContinuityId)
+    .reduce((sum, group) => sum + group.missingSequenceIndexes.length, 0);
+  assert.equal(report.continuityCoverage.missingSequenceIndexPreviewLimit,
+    NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW);
+  assert.equal(previewed, NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW);
+  assert.equal(first.missingSequenceIndexes.length, NARRATIVE_NEURAL_HUMAN_GOLD_MAX_MISSING_SEQUENCE_INDEX_PREVIEW);
+  assert.equal(first.missingSequenceIndexesTruncated, true);
+  assert.equal(second.missingSequenceIndexes.length, 0);
+  assert.equal(second.missingSequenceIndexesTruncated, true);
+  assert.equal(report.continuityCoverage.groupsWithInternalGaps, 2);
+  assert.equal(report.continuityCoverage.groupsWithIncompleteCoverage, 2);
 });
 test("rejects gold continuity that mixes sources, releases, locales or work IDs", () => {
   const engine = trainedEngine();

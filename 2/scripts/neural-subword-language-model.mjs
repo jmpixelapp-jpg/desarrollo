@@ -441,7 +441,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   }
   model.training.sourceFamilyBalancing = config.balanceSourceFamilies;
   model.training.samplingStrategy = config.balanceSourceFamilies
-    ? "round-robin-by-base-language-exact-locale-and-source-family-tokenized-bpe-v3"
+    ? "round-robin-by-base-language-source-family-across-variants-tokenized-bpe-v4"
     : "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-v2";
   return model;
 }
@@ -785,7 +785,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   }
   model.training.sourceFamilyBalancing = config.balanceSourceFamilies;
   model.training.samplingStrategy = config.balanceSourceFamilies
-    ? "round-robin-by-base-language-exact-locale-and-source-family-tokenized-bpe-transformer-v3"
+    ? "round-robin-by-base-language-source-family-across-variants-tokenized-bpe-transformer-v4"
     : "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-transformer-v2";
   return model;
 }

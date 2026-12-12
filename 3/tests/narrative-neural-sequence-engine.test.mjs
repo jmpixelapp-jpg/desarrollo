@@ -410,12 +410,20 @@ test("routes external English specialist and project multilingual model by exact
     {...example("ext-"+task+"-a",task,"class-a"),language:"en",variant:"en",
       provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
         rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",purpose:"training",split:"train"},
-      continuity:{continuityId:"ext-"+task,sequenceIndex:0},
+      continuity:{continuityId:"ext-"+task,sequenceIndex:0,sequenceScope:{
+        sequenceIndexes:[0,1],evidenceUrl:"https://example.org/source-toc/ext-"+task,
+        reviewerReference:"fixture-sequence-reviewer",reviewedAt:"2026-12-07",
+        method:"fixture-only complete table-of-contents review"
+      }},
       rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()},
     {...example("ext-"+task+"-b",task,"class-b"),language:"en",variant:"en",
       provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
         rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",purpose:"training",split:"train"},
-      continuity:{continuityId:"ext-"+task,sequenceIndex:1},
+      continuity:{continuityId:"ext-"+task,sequenceIndex:1,sequenceScope:{
+        sequenceIndexes:[0,1],evidenceUrl:"https://example.org/source-toc/ext-"+task,
+        reviewerReference:"fixture-sequence-reviewer",reviewedAt:"2026-12-07",
+        method:"fixture-only complete table-of-contents review"
+      }},
       rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()}
   ]);
   const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
@@ -480,7 +488,11 @@ test("admits only CC0/public-domain licenses and blocks broader external license
     provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-source",
       workId:"external-work",release:"1.0.0",licenseId,rightsVerified:true,
       rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil"},
-    continuity:{continuityId:"external-work",sequenceIndex:0},
+    continuity:{continuityId:"external-work",sequenceIndex:0,sequenceScope:{
+      sequenceIndexes:[0],evidenceUrl:"https://example.org/source-toc/external-work",
+      reviewerReference:"fixture-sequence-reviewer",reviewedAt:"2026-12-07",
+      method:"fixture-only source table-of-contents review"
+    }},
     rightsManifest:externalRightsFixture(licenseId),
     variantReview:{status:"approved",reviewerReference:"fixture-locale-reviewer",reviewedAt:"2026-12-07",
       method:"fixture exact-variant review",evidenceUrl:"https://example.org/variant"},

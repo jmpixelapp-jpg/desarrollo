@@ -61,7 +61,7 @@ test("rejects train-test work leakage and refuses external corpus without a righ
     rightsEvidenceUrl:"https://example.org/rights"};
   assert.throws(()=>NarrativeMemoryRetrievalEngine.train([...train.slice(1),external],{
     allowSyntheticTestData:true,hiddenSize:4
-  }),/paquete completo de derechos/u);
+  }),/adaptador de derechos revisados/u);
 });
 
 test("abstains when the retrieval confidence threshold exceeds the best candidate probability",()=>{

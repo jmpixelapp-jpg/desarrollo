@@ -72,3 +72,13 @@ test("external-only trainer entrypoint parses without executing or loading corpo
   const result=spawnSync(process.execPath,["--check",script],{encoding:"utf8"});
   assert.equal(result.status,0,result.stderr||result.stdout);
 });
+
+test("external-only mode stops before reading DATA-77 when no admitted external package is supplied",()=>{
+  const projectRoot=fileURLToPath(new URL("../",import.meta.url));
+  const script=fileURLToPath(new URL("../scripts/train-narrative-neural-multitask.mjs",import.meta.url));
+  const env={...process.env,COMPRENSION30_EXTERNAL_ONLY:"true",COMPRENSION30_EXTERNAL_PACKAGE:""};
+  const result=spawnSync(process.execPath,[script],{cwd:projectRoot,env,encoding:"utf8"});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/COMPRENSION30_EXTERNAL_ONLY requiere COMPRENSION30_EXTERNAL_PACKAGE/u);
+  assert.doesNotMatch(result.stderr,/DATA-77 debe contener exactamente|written-corpus-30/u);
+});

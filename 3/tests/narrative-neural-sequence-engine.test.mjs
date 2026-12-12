@@ -192,9 +192,9 @@ test("chapter-by-chapter recurrent inference is identical to one concatenated st
   });
   const firstChapter="Mara encontró una carta y recordó la promesa.";
   const secondChapter="Al día siguiente abrió la puerta y regresó.";
-  const first=model.advanceMemory(firstChapter,"es","es-ES");
-  const continued=model.advanceMemory(secondChapter,"es","es-ES",first);
-  const concatenated=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES");
+  const first=model.advanceMemory(firstChapter,"es","es-ES",undefined,"novel-4512");
+  const continued=model.advanceMemory(secondChapter,"es","es-ES",first,"novel-4512");
+  const concatenated=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES",undefined,"novel-4512");
   assert.deepEqual(continued.hiddenState,concatenated.hiddenState);
   assert.equal(continued.chaptersSeen,2);
   assert.equal(concatenated.chaptersSeen,1);
@@ -297,14 +297,18 @@ test("rejects corrupted recurrent memory counters before prediction",()=>{
 });
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
-  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");
-  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first);
-  const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
+  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES",undefined,"novel-memory-a");
+  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first,"novel-memory-a");
+  const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",undefined,"novel-memory-b");
   assert.equal(first.chaptersSeen,1);
   assert.equal(second.chaptersSeen,2);
   assert.ok(second.processedChunks>first.processedChunks);
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
-  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
+  assert.equal(second.continuityId,"novel-memory-a");
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-ES",first,"novel-memory-b"),/otra obra/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-ES",first),/ContinuityId explícito/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first,"novel-memory-a"),/no cubre/u);
+  assert.throws(()=>model.predictFromMemoryState("event",{...second,continuityId:" "}),/obra/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
 });
 test("does not infer cross-language coverage from independent language and variant sets",()=>{
@@ -467,7 +471,7 @@ test("binds persistent narrative memory to the exact trained checkpoint, not onl
   const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6102});
   const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES");
   assert.notEqual(first.memoryModelVersion,second.memoryModelVersion);
-  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state),/no corresponde a este modelo/u);
+  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state,state.continuityId),/no corresponde a este modelo/u);
   assert.throws(()=>second.predictFromMemoryState("memory",state),/incompatible con el checkpoint/u);
 });
 
@@ -478,12 +482,12 @@ test("rejects forged or numerically impossible persistent recurrent memory state
   });
   const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES");
   const outOfRange={...state,hiddenState:state.hiddenState.map((value,index)=>index===0?1.001:value)};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange,state.continuityId),
     /no corresponde a este modelo/u);
   assert.throws(()=>model.predictFromMemoryState("memory",outOfRange),
     /incompatible con el checkpoint/u);
   const inconsistentCounters={...state,processedChunks:0,chaptersSeen:2};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters,state.continuityId),
     /no corresponde a este modelo/u);
   assert.throws(()=>model.predictFromMemoryState("unknown-task",state),
     /incompatible con el checkpoint/u);

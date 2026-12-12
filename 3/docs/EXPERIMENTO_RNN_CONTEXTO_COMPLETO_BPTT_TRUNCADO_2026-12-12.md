@@ -156,3 +156,21 @@ Se hizo una revisión metadata-only del corpus original propio DATA-30 y sus sup
 El catálogo DATA-163 contiene cinco candidatas GitHub y una externa para pruebas técnicas privadas. Su documento de autorización prohíbe expresamente el uso para entrenamiento, ajuste, destilación, runtime/producto y gold. Estas obras no son una fuente alternativa de entrenamiento ni pueden servir para completar splits.
 
 Por consiguiente, los datos actualmente localizados no proporcionan un corpus narrativo autorizado para entrenamiento: DATA-77 continúa excluido, el corpus propio no es humano y las obras DATA-163 solo pueden probar herramientas técnicas privadas. No se debe relajar ninguna restricción para obtener un checkpoint. El siguiente desbloqueo requiere narraciones auténticas con autorización de entrenamiento explícita y evidencia de derechos/capas, privacidad, inventario de obra y particiones disjuntas. Esta evaluación no leyó contenido de los corpus; fue metadata-only.
+
+
+## Corrección de continuidad — aislamiento por proyecto (2026-12-12)
+
+**Problema observado:** la clave de continuidad que consumía el adaptador documental podía representar la obra, pero no incluía el ámbito del proyecto. Dos proyectos distintos que reutilizasen el mismo `continuityId` podían producir la misma identidad de memoria.
+
+**Hipótesis:** codificar la pareja `[projectId, continuityId]` como JSON estructurado antes de entregarla al RNN hace que la identidad persistente sea inequívoca y evita colisiones por separadores. Reanudar con `previousState` sin `continuityId` explícito sigue estando prohibido.
+
+**Cambio implementado:**
+- `3/src/narrative-neural-sequence-evidence-adapter.ts`: nueva función `scopeNarrativeContinuityToProject`; valida ambos identificadores, genera la clave compuesta y comprueba el límite admitido.
+- El adaptador usa esa clave al crear y continuar la memoria.
+- `3/tests/narrative-neural-sequence-document-inference.test.mjs`: pruebas de separación entre proyectos, ausencia de colisiones por delimitadores, entradas vacías y rechazo de reutilización de un estado desde otro proyecto.
+
+**Datos y experimento:** no se leyeron corpus, no se crearon ejemplos narrativos, no se entrenó ni calibró ningún modelo y no se modificaron pesos o checkpoints. Configuración, semillas y particiones de datos: no aplicables a esta corrección de contrato.
+
+**Verificación:** los dos archivos fueron recuperados de GitHub después de escribirlos y se comprobó la presencia de la implementación y de las aserciones nuevas. Esto es una verificación del contenido guardado, no una ejecución de las pruebas. La última suite de Área 3 SUCCESS disponible corresponde a un commit anterior (`2260a63515c263a6000a3e0c370d220a43ab3e17)); no valida esta corrección. No se encontraron ejecuciones de Actions para los nuevos commits de esta rama.
+
+**Decisión:** conservar provisionalmente en la rama de investigación; no integrar ni declarar mejora neuronal. Requiere CI ejecutado sobre el HEAD actualizado y revisión tras sincronizar la rama con `main`. La corrección protege la identidad de memoria, pero no mejora los pesos ni demuestra retención narrativa.

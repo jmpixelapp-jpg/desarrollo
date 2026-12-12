@@ -111,3 +111,24 @@ Esta revisión consulta solo las páginas públicas de documentación/licencias;
 - ChronoQA dataset card y licencia de anotaciones/origen territorial de los relatos: https://huggingface.co/datasets/zy113/ChronoQA
 
 Ningún recurso anterior se incorporó, descargó, almacenó, procesó, utilizó para entrenamiento o se contabiliza como evaluación ejecutada.
+
+
+## Cierre de evidencia de soporte por tarea y diagnóstico de adquisición (12-12-2026)
+**Puerta de soporte de etiquetas:** se extrajo a `assertNarrativeNeuralExternalTaskSupport` la verificación de evidencia para el modo external-only. La función exige las ocho tareas, las dos clases exactas (`signal-present` y `signal-absent`) y obras distintas por clase en cada partición: al menos dos obras por clase en train y una por clase en calibration/test. El informe devuelve conteos por tarea/partición/clase; el gate no afirma que las etiquetas débiles sean correctas ni gold.
+
+**Pruebas:** `3/tests/narrative-neural-external-work-split.test.mjs` ahora cubre:
+- particionado determinista 70/15/15 por obra, sin usar texto ni etiquetas;
+- no cruza una obra entre train/calibration/test;
+- soporte completo de las ocho tareas y sus dos clases con obras independientes;
+- rechazo de clase ausente y de una clase que aparenta soporte repitiendo una sola obra;
+- fallo cerrado si external-only no recibe paquete, antes de tocar DATA-77.
+
+**CI Área 3:** en HEAD `fbfc44232473c1692a237409082b9ab320c172e3`, run `48975470525`: TypeScript/build SUCCESS, **3.076/3.076 pruebas PASS**, 0 fallos. Este resultado valida el contrato y sus tests; no representa un entrenamiento ni una métrica de comprensión.
+
+**Diagnóstico del gate público de adquisición (run `48975031673`, HEAD `60ff260b58d936d0fac3af02a752a31d173046a9`):**
+- La adquisición histórica de Tatoeba CC0 falló porque el snapshot declarado no pudo reconstruirse con el export oficial actual: esperado 41.873.598 bytes / SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`; observado 41.873.449 bytes / SHA-256 `85a64e75fca7faf28a28d45d8846c029650d3b5d6950b27808626d3aa832e1ba`. No se acepta una sustitución silenciosa de versión ni se usa el export divergente como si fuera el snapshot fijado.
+- El paso de descarga de páginas Wikisource terminó SUCCESS, pero la verificación posterior, la creación del manifiesto/paquete y todos los pasos de entrenamiento estuvieron SKIPPED por el fallo anterior. La limpieza privada eliminó los textos y temporales del runner (SUCCESS). No se generó checkpoint con esa adquisición.
+- Los pasos que mezclaban DATA-77 siguen deshabilitados y la ejecución DATA-77 más reciente sigue SKIPPED.
+
+**Conclusión de datos:** no existe todavía un paquete externo de narraciones con particiones y cobertura por tarea/clase/obra que haya superado la admisión y se haya usado para entrenar/evaluar COMPRENSIÓN-30. El entrenador external-only está preparado para rechazar paquetes insuficientes; no se ha ejecutado en esta sesión.
+

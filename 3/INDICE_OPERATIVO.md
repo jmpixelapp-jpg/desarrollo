@@ -443,3 +443,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Se aclaró en la [prioridad de interpretación](PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md) que sus cinco líneas son frentes técnicos, no un catálogo alternativo de capacidades de producto.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+
+## Recuperación neuronal de memoria condicionada por pregunta
+
+- Implementación: `src/narrative-neural-memory-retrieval.ts`.
+- Contrato, límites y siguientes experimentos: `docs/NARRATIVE_NEURAL_QUERY_CONDITIONED_MEMORY_RETRIEVAL.md`.
+- Prueba: `tests/narrative-neural-memory-retrieval.test.mjs`.
+- Estado: cabeza bilineal entrenable sobre estados ocultos; falta integrar la codificación del RNN y evaluar con anotaciones humanas relacionales.

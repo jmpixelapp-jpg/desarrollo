@@ -3563,3 +3563,15 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [ ] Recibir y entrenar con corpus narrativo externo real; `externalExamples=0` en los runs actuales.
 - [ ] Mejorar referencia (67,90%) e inglés (`en-US` 56,94%) con anotación independiente.
 - [ ] Extender memoria de documento a continuidad entre capítulos y obras completas.
+
+
+## 2026-12-12 — recuperación neuronal de hechos condicionada por pregunta
+
+- [x] Añadir una cabeza bilineal entrenable que compara el estado de una pregunta con estados de hechos candidatos y aprende una distribución sobre candidatos.
+- [x] Exigir un hecho gold único, distractores, IDs estables y orden temporal hecho→pregunta.
+- [x] Separar evaluación por obra, impedir fuga train/test y exponer MRR, recall@k, top-1, abstención y cobertura.
+- [x] Bloquear corpus externo hasta integrar el paquete de derechos/privacidad/anotación revisada; fixtures sintéticos solo prueban algoritmo.
+- [ ] Integrar codificación de query/fact con un mismo checkpoint recurrente e identidad de continuidad.
+- [ ] Conseguir anotaciones humanas relacionales y distractores difíciles con partición independiente por obra.
+- [ ] Comparar contra controles lexicales, aleatorios y RNN sin cabeza de recuperación antes de cualquier entrenamiento de producto.
+- [ ] Validar resultados por idioma/variante y adjudicación humana; no inferir cobertura 30/97 de fixtures.

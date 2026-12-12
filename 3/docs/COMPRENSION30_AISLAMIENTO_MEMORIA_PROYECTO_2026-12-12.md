@@ -132,3 +132,25 @@ Ningún recurso anterior se incorporó, descargó, almacenó, procesó, utilizó
 
 **Conclusión de datos:** no existe todavía un paquete externo de narraciones con particiones y cobertura por tarea/clase/obra que haya superado la admisión y se haya usado para entrenar/evaluar COMPRENSIÓN-30. El entrenador external-only está preparado para rechazar paquetes insuficientes; no se ha ejecutado en esta sesión.
 
+
+
+## Reentrenamiento secuencial con estado persistente (arquitectura 0.7.0)
+**Hallazgo arquitectónico:** la versión anterior del entrenamiento construía una ventana textual de contexto, barajaba ejemplos individuales y reiniciaba el estado oculto a cero para cada ejemplo. El runtime sí conservaba el vector de estado entre llamadas/capítulos, pero la actualización del modelo no aprendía una corriente recurrente por obra. Era una asimetría entre entrenamiento e inferencia.
+
+**Hipótesis/cambio:** la versión `0.7.0` / `locale-conditioned-leaky-stateful-work-stream-elman-rnn-truncated-bptt-multitask-v4`:
+- agrupa spans por identidad exacta de fuente, release, obra, idioma, variante y continuidad;
+- combina las etiquetas de las ocho cabezas asociadas al mismo span en un único estado compartido;
+- procesa todos los tokens de un span en orden, sin muestreo ni descarte de texto;
+- baraja solo obras completas entre épocas y conserva el orden de capítulos/spans dentro de cada obra;
+- mantiene estado forward entre spans y bloques de hasta `maxTokens`;
+- aplica BPTT truncado al último bloque supervisado de cada span, con estado anterior desacoplado en los límites de bloque/span;
+- exige offsets de origen explícitos para cada ejemplo de corpus externo;
+- incluye el camino directo del estado persistente en la derivada recurrente.
+
+**Dinámica de persistencia:** `h_t = 0.9 h_(t-1) + 0.1 tanh(W_x x_t + W_h h_(t-1) + b)`. La tasa 0,9 es fija y se registra en el informe (`stateCarryRate`), no es una compuerta aprendida. La misma recurrencia se utiliza en entrenamiento y en `advanceMemory`/inferencia. Es una hipótesis de retención, no una demostración de recuerdo semántico; puede conservar también información irrelevante y reducir la sensibilidad a hechos nuevos.
+
+**Métricas de protocolo añadidas:** `statefulContinuitySequences`, `statefulContinuityChunks`, `statefulTokensPerEpoch`, `truncatedBpttSegmentsPerEpoch`, `stateCarryRate`. `sampledExamples` pasa a cero y `averageTokenCoverage` informa 1.0 porque el forward recorre todos los tokens de los spans incluidos; esto no significa que todos reciban gradiente completo: solo el último bloque de cada span supervisado participa en BPTT.
+
+**Compatibilidad:** la versión/arquitectura cambió a 0.7.0/v4. Checkpoints 0.5/0.6 anteriores se rechazan; no deben cargarse ni evaluarse como si fueran esta arquitectura.
+
+**Validación pendiente:** el primer CI detectó dos regresiones (estado oculto del test de continuidad no distinguía capítulo reanudado frente a estado independiente; fixture de texto con espacio final). Se corrigió la dinámica con persistencia explícita y se normalizó el fixture. Debe consultarse el CI del HEAD actual antes de declarar la arquitectura aprobada. Aun con CI verde, no se declara mejora de comprensión hasta ejecutar un experimento comparativo controlado sobre datos reales admisibles.

@@ -1384,6 +1384,102 @@ if (indicRequested) {
     throw new Error("La ablación IndicCorpV2 no produjo una comparación válida sobre el mismo test 30/97.");
   }
 }
+let tatoebaSourceAblation = null;
+if (tatoebaDocuments.length > 0) {
+  // Controlled source ablation: keep IndicCorp and every project document,
+  // remove only Tatoeba, and preserve the selected candidate's full sample budget.
+  const controlTrainingDocuments = trainingDocuments.filter(item => item.sourceId !== "tatoeba-cc0");
+  const controlLanguages = new Set(controlTrainingDocuments.map(item => item.language));
+  const controlVariants = new Set(controlTrainingDocuments.map(item => item.variant));
+  if (controlLanguages.size !== 30 || controlVariants.size !== 97) {
+    throw new Error("Tatoeba ablation control must retain all 30 base languages and 97 variants.");
+  }
+  const controlModel = trainNeuralCharacterLanguageModel(
+    controlTrainingDocuments, selectedCandidate.config
+  );
+  const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {
+    maxSamples: 5000, perDocumentLimit: 96
+  });
+  const controlByLanguage = evaluateGroups(controlModel, heldOut, item => item.language, 128);
+  const controlByVariant = evaluateGroups(controlModel, heldOut, item => item.variant, 64);
+  const sourceSamples = model.training.samplesBySource ?? {};
+  const controlSourceSamples = controlModel.training.samplesBySource ?? {};
+  if (!(sourceSamples["tatoeba-cc0"] > 0) ||
+      controlSourceSamples["tatoeba-cc0"] > 0 ||
+      controlModel.training.samples !== model.training.samples ||
+      JSON.stringify(controlModel.training.samplesByLanguage) !== JSON.stringify(model.training.samplesByLanguage) ||
+      JSON.stringify(controlModel.training.samplesByLocale) !== JSON.stringify(model.training.samplesByLocale) ||
+      controlEvaluation.samples !== evaluation.samples ||
+      Object.keys(controlByLanguage).length !== 30 ||
+      Object.keys(controlByVariant).length !== 97 ||
+      !Number.isFinite(controlEvaluation.crossEntropy) ||
+      !Number.isFinite(controlEvaluation.bitsPerByte)) {
+    throw new Error("Tatoeba ablation failed: optimizer consumption, equal sample budget or 30/97 held-out comparison is invalid.");
+  }
+  const languageDeltas = Object.fromEntries(expectedLanguages.map(language => {
+    const withTatoeba = evaluationByLanguage[language];
+    const withoutTatoeba = controlByLanguage[language];
+    return [language, {
+      withTatoeba: {
+        samples: withTatoeba.samples,
+        crossEntropy: withTatoeba.crossEntropy,
+        bitsPerByte: withTatoeba.bitsPerByte,
+        nextCharacterAccuracy: withTatoeba.nextCharacterAccuracy
+      },
+      withoutTatoeba: {
+        samples: withoutTatoeba.samples,
+        crossEntropy: withoutTatoeba.crossEntropy,
+        bitsPerByte: withoutTatoeba.bitsPerByte,
+        nextCharacterAccuracy: withoutTatoeba.nextCharacterAccuracy
+      },
+      crossEntropyImprovement: withoutTatoeba.crossEntropy - withTatoeba.crossEntropy
+    }];
+  }));
+  const variantDeltas = Object.fromEntries(expectedVariants.map(variant => [
+    variant,
+    controlByVariant[variant].crossEntropy - evaluationByVariant[variant].crossEntropy
+  ]));
+  const localeSourceSamples = Object.entries(model.training.samplesByLocaleAndSource ?? {})
+    .filter(([key]) => key.endsWith("|tatoeba-cc0"));
+  const samplesByLanguage = Object.fromEntries(expectedLanguages.map(language => [
+    language,
+    localeSourceSamples.reduce((sum, [key, count]) =>
+      key.startsWith(language + "/") ? sum + count : sum, 0)
+  ]).filter(([, count]) => count > 0));
+  const languageMacroImprovement = expectedLanguages.reduce((sum, language) =>
+    sum + languageDeltas[language].crossEntropyImprovement, 0
+  ) / expectedLanguages.length;
+  const variantValues = Object.values(variantDeltas);
+  tatoebaSourceAblation = {
+    status: "same-selected-hyperparameters-same-held-out-test-source-ablation",
+    sourceId: "tatoeba-cc0",
+    excludedTrainingDocuments: tatoebaDocuments.length,
+    withTatoebaTrainingDocuments: model.training.documents,
+    withoutTatoebaTrainingDocuments: controlModel.training.documents,
+    withTatoebaTrainingSamples: model.training.samples,
+    withoutTatoebaTrainingSamples: controlModel.training.samples,
+    withTatoebaOptimizerSamples: sourceSamples["tatoeba-cc0"],
+    withoutTatoebaOptimizerSamples: controlSourceSamples["tatoeba-cc0"] ?? 0,
+    optimizerSamplesByLanguage: samplesByLanguage,
+    selectedHyperparameters: selectedCandidate.config,
+    heldOutSamples: evaluation.samples,
+    withTatoebaHeldOut: evaluation,
+    withoutTatoebaHeldOut: controlEvaluation,
+    globalCrossEntropyImprovement: controlEvaluation.crossEntropy - evaluation.crossEntropy,
+    globalBitsPerByteImprovement: controlEvaluation.bitsPerByte - evaluation.bitsPerByte,
+    macroLanguageCrossEntropyImprovement: languageMacroImprovement,
+    languagesEvaluated: Object.keys(languageDeltas).length,
+    languagesImproved: Object.entries(languageDeltas).filter(([, item]) => item.crossEntropyImprovement > 0).map(([language]) => language),
+    languagesRegressed: Object.entries(languageDeltas).filter(([, item]) => item.crossEntropyImprovement < 0).map(([language]) => language),
+    perLanguage: languageDeltas,
+    variantsEvaluated: variantValues.length,
+    variantsImproved: variantValues.filter(value => value > 0).length,
+    variantsRegressed: variantValues.filter(value => value < 0).length,
+    perVariantCrossEntropyImprovement: variantDeltas,
+    testUsedForHyperparameterSelection: false,
+    selectedForProduction: false
+  };
+}
 const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(model, heldOut);
 const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabularyCoverageByLanguage).filter(([key]) => key.includes("/")));
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
@@ -1455,6 +1551,8 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  tatoebaOptimizerSamples: model.training.samplesBySource?.["tatoeba-cc0"] ?? 0,
+  tatoebaSourceAblation,
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),

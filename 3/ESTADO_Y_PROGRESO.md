@@ -910,3 +910,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Los únicos cambios en Área 2 son dos archivos de prueba, con origen de fixture explícito; no se relajó admisión de fuentes.
 - No hay checkpoint v0.6.0 ni comparación independiente. No afirmar mejora neuronal.
 
+
+## 2026-12-12 — salvaguardas adicionales de secuenciación y evaluación gold
+
+- El constructor de contexto del RNN verifica identidad homogénea dentro de cada continuidad: idioma, variante, fuente, obra, release y licencia. Varios spans del mismo capítulo requieren `sequenceOffset` explícito y único; no se utiliza orden de llegada como sustituto de orden de fuente.
+- El evaluador gold informa estructura de continuidad: multi-capítulo, índice inicial, huecos internos, prefijos ausentes, profundidad máxima y tareas faltantes. La lista de huecos es una vista previa acotada con flag de truncamiento, no una expansión ilimitada.
+- La compuerta gold rechaza continuidad que mezcle obra, fuente, release, licencia, idioma o variante. Continúa requiriendo dos anotaciones humanas independientes y tercera persona adjudicadora cuando hay desacuerdo.
+- Área 3 #48960015034 PASS: TypeScript/build, 3.072/3.072 pruebas en HEAD `6e0d6031`.
+- Área 2–3 #48959829660 y transversal #48959829670 SUCCESS en ese HEAD; todas las suites e integraciones cruzadas aprobadas.
+- Gate DATA-30 #48960015053 SUCCESS sin acceso a corpus. Baseline RNN #48960015041: 3.071/3.071 tests PASS, luego guard abortó antes de leer DATA-77; no checkpoint. Workflow externo #48960015209: Tatoeba snapshot FAIL, Wikisource solo staging y pasos de packaging/entrenamiento omitidos; cleanup PASS.
+- Sigue sin existir gold humano admitido y sin paquete auténtico con train/calibration/test disjuntos por obra. No afirmar mejora neuronal demostrada ni integrar PR antes de revalidar HEAD documental.
+

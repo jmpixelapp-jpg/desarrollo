@@ -1,6 +1,18 @@
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
-  readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
+  readonly continuity?: {
+    readonly continuityId: string;
+    readonly sequenceIndex: number;
+    readonly sequenceOffset?: number;
+    readonly sequenceScope?: {
+      /** Exact ordered chapter indexes verified against the source's complete table of contents. */
+      readonly sequenceIndexes: readonly number[];
+      readonly evidenceUrl: string;
+      readonly reviewerReference: string;
+      readonly reviewedAt: string;
+      readonly method: string;
+    };
+  };
   readonly rightsManifest: {
     readonly rightsLayers?: readonly NarrativeNeuralExternalRightsLayer[];
     readonly provider: string;
@@ -218,6 +230,14 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
   const https = (value: unknown): value is string =>
     typeof value === "string" && /^https:\/\//u.test(value);
   const chapterSpans = new Map<string, Map<string, Set<number | undefined>>>();
+  const sequenceScopesByWork = new Map<string, {
+    readonly sequenceIndexes: readonly number[];
+    readonly evidenceUrl: string;
+    readonly reviewerReference: string;
+    readonly reviewedAt: string;
+    readonly method: string;
+  }>();
+  const chapterIndexesByWork = new Map<string, Set<number>>();
   for (let index = 0; index < accepted.length; index += 1) {
     const item = accepted[index]!;
     const manifest = item.rightsManifest;
@@ -228,6 +248,32 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
           (!Number.isSafeInteger(item.continuity.sequenceOffset) || item.continuity.sequenceOffset < 0))) {
       throw new TypeError("Falta continuidad narrativa por obra, índice y offset secuencial válido en línea " + (index + 1) + ".");
     }
+    const sequenceScope = item.continuity.sequenceScope;
+    const sequenceIndexes = sequenceScope?.sequenceIndexes;
+    if (!sequenceScope || !Array.isArray(sequenceIndexes) || sequenceIndexes.length === 0 ||
+        !sequenceIndexes.every((value, position) => Number.isSafeInteger(value) && value >= 0 &&
+          (position === 0 || value > sequenceIndexes[position - 1]!)) ||
+        !sequenceIndexes.includes(item.continuity.sequenceIndex) ||
+        !https(sequenceScope.evidenceUrl) || !sequenceScope.reviewerReference?.trim() ||
+        !/^\\d{4}-\\d{2}-\\d{2}$/u.test(sequenceScope.reviewedAt) ||
+        !sequenceScope.method?.trim()) {
+      throw new TypeError("Falta inventario completo de capítulos y evidencia de revisión por obra en línea " + (index + 1) + ".");
+    }
+    const scopeIdentity = JSON.stringify([
+      sequenceScope.sequenceIndexes, sequenceScope.evidenceUrl, sequenceScope.reviewerReference,
+      sequenceScope.reviewedAt, sequenceScope.method
+    ]);
+    const priorScope = sequenceScopesByWork.get(item.provenance.workId);
+    if (priorScope && JSON.stringify([
+      priorScope.sequenceIndexes, priorScope.evidenceUrl, priorScope.reviewerReference,
+      priorScope.reviewedAt, priorScope.method
+    ]) !== scopeIdentity) {
+      throw new TypeError("Una obra no puede mezclar inventarios de capítulos verificados.");
+    }
+    if (!priorScope) sequenceScopesByWork.set(item.provenance.workId, sequenceScope);
+    const chapterIndexes = chapterIndexesByWork.get(item.provenance.workId) ?? new Set<number>();
+    chapterIndexes.add(item.continuity.sequenceIndex);
+    chapterIndexesByWork.set(item.provenance.workId, chapterIndexes);
     const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex]);
     const spans = chapterSpans.get(chapterKey) ?? new Map<string, Set<number | undefined>>();
     const offsets = spans.get(item.text) ?? new Set<number | undefined>();
@@ -343,6 +389,13 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
         (offsets.some(offset => offset === undefined) ||
           new Set(offsets).size !== offsets.length)) {
       throw new TypeError("Los spans distintos del mismo capítulo requieren offsets de origen únicos: " + chapterKey + ".");
+    }
+  }
+  for (const [workId, scope] of sequenceScopesByWork) {
+    const expected = [...scope.sequenceIndexes];
+    const actual = [...(chapterIndexesByWork.get(workId) ?? new Set<number>())].sort((a, b) => a - b);
+    if (actual.length !== expected.length || actual.some((value, index) => value !== expected[index])) {
+      throw new TypeError("Los capítulos recibidos no coinciden con el inventario de secuencia verificado de la obra " + workId + ".");
     }
   }
   return accepted;

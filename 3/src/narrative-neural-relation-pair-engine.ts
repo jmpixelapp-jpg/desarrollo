@@ -1,10 +1,11 @@
 /**
  * COMPRENSIÓN-30 — modelo neuronal propio para relaciones entre pares de eventos.
  *
- * Codifica por separado el evento origen y destino con un encoder compartido,
- * aprende una representación dirigida [origen, destino, destino-origen,
- * origen*destino] y optimiza cabezas softmax por tarea con BPTT-free SGD.
- * No colapsa las relaciones a una señal léxica de presencia.
+ * Codifica por separado el evento origen y destino con un encoder compartido.
+ * Combina rasgos léxicos con n-gramas secuenciales, posición relativa y
+ * marcadores de inicio/final para preservar el orden interno de participantes.
+ * Aprende [origen, destino, destino-origen, origen*destino] con cabezas softmax.
+ * No confunde presencia de palabras con equivalencia de estructura argumental.
  */
 import { createHash } from "node:crypto";
 import type {
@@ -20,7 +21,8 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.5" as const;
+export const NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL = "no-relation" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -53,6 +55,8 @@ export interface NarrativeNeuralRelationPrediction {
   readonly confidence: number;
   readonly alternatives: readonly { readonly label: string; readonly probability: number }[];
   readonly abstained: boolean;
+  /** true for a predicted relation, false for the explicit no-relation class, null when unsupported. */
+  readonly relationPresent: boolean | null;
   readonly modelVersion: typeof NARRATIVE_NEURAL_RELATION_MODEL_VERSION;
 }
 interface RelationHead {
@@ -71,6 +75,10 @@ export interface NarrativeNeuralRelationArtifact {
   readonly inputBias: number[];
   readonly heads: Readonly<Record<string, RelationHead>>;
   readonly languageVariants: readonly string[];
+  /** Exact locale coverage for each task; global coverage is insufficient. */
+  readonly taskLanguageVariants: Readonly<Record<string, readonly string[]>>;
+  /** Labels actually observed for each task and locale; prevents cross-locale class leakage. */
+  readonly taskLocaleLabels: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
   readonly trainingWorkHashes: readonly string[];
   readonly trainingExamples: number;
   readonly trainingWorkCount: number;
@@ -124,24 +132,41 @@ function words(text: string, locale: string): string[] {
     return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
-function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
+export function encodeNarrativeRelationEventFeatures(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
-  for (const token of tokens) {
-    const add = (feature: string, weight: number) => {
-      const value = hash(seed.toString(36) + ":" + feature);
-      const index = value % size;
-    output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
-    };
+  const add = (feature: string, weight: number) => {
+    const value = hash(seed.toString(36) + ":" + feature);
+    const signHash = hash("sign:" + seed.toString(36) + ":" + feature);
+    const index = value % size;
+    // The sign must be independent of the bucket. Using value's low bit here
+    // correlates sign with index parity whenever size is even.
+    output[index] = output[index]! + ((signHash >>> 31) === 0 ? weight : -weight);
+  };
+
+  // Unigrams and character n-grams preserve lexical coverage for rare forms.
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]!;
     add("w:" + token, 1);
+    const positionBucket = Math.min(7, Math.floor(index * 8 / Math.max(1, tokens.length)));
+    add("p:" + positionBucket + ":w:" + token, 0.35);
+    if (index === 0) add("first:" + token, 0.5);
+    if (index === tokens.length - 1) add("last:" + token, 0.5);
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {
-      for (let index = 0; index + width <= chars.length; index += 1) {
-        add("c:" + chars.slice(index, index + width).join(""), 0.25);
+      for (let offset = 0; offset + width <= chars.length; offset += 1) {
+        add("c:" + chars.slice(offset, offset + width).join(""), 0.25);
       }
+    }
+    // Adjacent and skip-one token order distinguishes participant/predicate swaps.
+    if (index + 1 < tokens.length) {
+      add("b:" + token + ">" + tokens[index + 1]!, 0.75);
+    }
+    if (index + 2 < tokens.length) {
+      add("t:" + token + ">" + tokens[index + 1] + ">" + tokens[index + 2], 0.4);
     }
   }
   const norm = Math.sqrt(output.reduce((sum, value) => sum + value * value, 0)) || 1;
@@ -150,8 +175,8 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
 function pairVector(
   source: string, target: string, locale: string, size: number, seed: number
 ): number[] {
-  const left = encodeEvent(source, locale, size, seed);
-  const right = encodeEvent(target, locale, size, seed);
+  const left = encodeNarrativeRelationEventFeatures(source, locale, size, seed);
+  const right = encodeNarrativeRelationEventFeatures(target, locale, size, seed);
   return [...left, ...right, ...right.map((value, index) => value - left[index]!),
     ...left.map((value, index) => value * right[index]!)];
 }
@@ -325,18 +350,37 @@ export class NarrativeNeuralRelationPairEngine {
       }
     }
     const languageVariants = [...new Set(input.map(pair => pair.language + "/" + pair.variant))].sort();
+    const taskLanguageVariants: Record<string, string[]> = {};
+    const taskLocaleLabels: Record<string, Record<string, string[]>> = {};
+    for (const task of Object.keys(heads)) {
+      const rows = input.filter(pair => pair.task === task);
+      const byLocale = new Map<string, Set<string>>();
+      for (const row of rows) {
+        const locale = row.language + "/" + row.variant;
+        const labels = byLocale.get(locale) ?? new Set<string>();
+        labels.add(row.relationLabel);
+        byLocale.set(locale, labels);
+      }
+      taskLocaleLabels[task] = Object.fromEntries([...byLocale].map(([locale, labels]) =>
+        [locale, [...labels].sort()]));
+      // A locale with fewer than two observed classes cannot support a classifier.
+      taskLanguageVariants[task] = [...byLocale]
+        .filter(([, labels]) => labels.size >= 2).map(([locale]) => locale).sort();
+    }
     const artifact: NarrativeNeuralRelationArtifact = {
       format: "comprension30-directed-relation-model",
       version: NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
       featureSize, hiddenSize, seed, inputWeights, inputBias, heads,
-      languageVariants,
+      languageVariants, taskLanguageVariants, taskLocaleLabels,
       trainingWorkHashes: [...new Set(input.map(workKey))].map(workHash).sort(),
       trainingExamples: input.length,
       trainingWorkCount: new Set(input.map(workKey)).size,
       epochs, learningRate,
       limitations: [
+        "El encoder conserva rasgos léxicos y orden local de tokens, pero no modela sintaxis profunda ni correferencia.",
         "El modelo aprende relaciones explícitas entre pares anotados; no sustituye la interpretación de una narración completa.",
         "La competencia solo se acredita para pares idioma/variante con evaluación independiente suficiente.",
+        "Sin una clase no-relation anotada, la cabeza cerrada fuerza una etiqueta aprendida para cada par cubierto; no hay rechazo calibrado de pares no relacionados.",
         "El entrenamiento con etiquetas débiles no constituye validación gold humana."
       ]
     };
@@ -357,24 +401,30 @@ export class NarrativeNeuralRelationPairEngine {
       typeof variant === "string" && variant.length > 0,
       "Entrada de inferencia relacional inválida.");
     const head = this.#artifact.heads[task];
-    if (!head || !this.#artifact.languageVariants.includes(language + "/" + variant)) {
+    const localeKey = language + "/" + variant;
+    const localeLabels = this.#artifact.taskLocaleLabels[task]?.[localeKey] ?? [];
+    if (!head || localeLabels.length < 2 ||
+        !this.#artifact.taskLanguageVariants[task]?.includes(localeKey)) {
       return Object.freeze({
         task, label: "", confidence: 0, alternatives: Object.freeze([]),
-        abstained: true, modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
+        abstained: true, relationPresent: null, modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
       });
     }
     const features = pairVector(sourceEventText, targetEventText,
       pairLocale(language, variant), this.#artifact.featureSize, this.#artifact.seed);
     const hidden = forward(features, this.#artifact.inputWeights, this.#artifact.inputBias);
-    const logits = head.weights.map((values, index) =>
-      values.reduce((sum, value, column) => sum + value * hidden[column]!, head.bias[index]!));
+    const supported = head.labels.map((label, index) => ({ label, index }))
+      .filter(item => localeLabels.includes(item.label));
+    const logits = supported.map(({ index }) =>
+      head.weights[index]!.reduce((sum, value, column) => sum + value * hidden[column]!, head.bias[index]!));
     const probabilities = softmax(logits);
-    const alternatives = head.labels.map((label, index) => ({
+    const alternatives = supported.map(({ label }, index) => ({
       label, probability: probabilities[index]!
     })).sort((left, right) => right.probability - left.probability || left.label.localeCompare(right.label));
     return Object.freeze({
       task, label: alternatives[0]!.label, confidence: alternatives[0]!.probability,
       alternatives: Object.freeze(alternatives), abstained: false,
+      relationPresent: alternatives[0]!.label === NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL ? false : true,
       modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
     });
   }
@@ -414,6 +464,91 @@ export class NarrativeNeuralRelationPairEngine {
     }
     return Object.freeze(Object.fromEntries([...groups.entries()].sort(([left], [right]) =>
       left.localeCompare(right)).map(([key, rows]) => [key, this.evaluate(rows, purpose)])));
+  }
+
+  /**
+   * Restores a previously exported checkpoint for inference without retraining.
+   * Rejects malformed dimensions and non-finite parameters before constructing
+   * the engine; the constructor then freezes an isolated copy of the artifact.
+   */
+  static fromArtifact(input: NarrativeNeuralRelationArtifact): NarrativeNeuralRelationPairEngine {
+    invariant(input !== null && typeof input === "object" &&
+      input.format === "comprension30-directed-relation-model" &&
+      input.version === NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+      "Formato o versión de checkpoint relacional no compatible.");
+    let artifact: NarrativeNeuralRelationArtifact;
+    try {
+      artifact = JSON.parse(JSON.stringify(input)) as NarrativeNeuralRelationArtifact;
+    } catch {
+      throw new TypeError("El checkpoint relacional no se puede serializar.");
+    }
+    const finiteArray = (values: unknown, length: number): values is number[] =>
+      Array.isArray(values) && values.length === length &&
+      values.every(value => typeof value === "number" && Number.isFinite(value));
+    invariant(Number.isSafeInteger(artifact.featureSize) && artifact.featureSize >= 16 &&
+      artifact.featureSize <= 512 && Number.isSafeInteger(artifact.hiddenSize) &&
+      artifact.hiddenSize >= 8 && artifact.hiddenSize <= 256 &&
+      Number.isSafeInteger(artifact.seed) && finiteArray(artifact.inputBias, artifact.hiddenSize) &&
+      Array.isArray(artifact.inputWeights) && artifact.inputWeights.length === artifact.hiddenSize &&
+      artifact.inputWeights.every(row => finiteArray(row, artifact.featureSize * 4)),
+      "Dimensiones o pesos del encoder relacional inválidos.");
+    invariant(Array.isArray(artifact.languageVariants) && artifact.languageVariants.length > 0 &&
+      artifact.languageVariants.every(value => typeof value === "string" &&
+        /^[a-z]{2,3}\/[A-Za-z0-9-]{2,35}$/u.test(value)) &&
+      new Set(artifact.languageVariants).size === artifact.languageVariants.length,
+      "Catálogo idioma/variante del checkpoint inválido.");
+    invariant(artifact.heads !== null && typeof artifact.heads === "object" &&
+      Object.keys(artifact.heads).length > 0 &&
+      Object.keys(artifact.heads).every(task =>
+        NARRATIVE_NEURAL_RELATION_TASKS.includes(task as NarrativeNeuralRelationTask)),
+      "Cabezas de relación del checkpoint inválidas.");
+    invariant(artifact.taskLanguageVariants !== null && typeof artifact.taskLanguageVariants === "object" &&
+      Object.keys(artifact.taskLanguageVariants).length === Object.keys(artifact.heads).length &&
+      Object.keys(artifact.taskLanguageVariants).every(task =>
+        Object.prototype.hasOwnProperty.call(artifact.heads, task) &&
+        Array.isArray(artifact.taskLanguageVariants[task]) &&
+        artifact.taskLanguageVariants[task]!.every(value => artifact.languageVariants.includes(value)) &&
+        new Set(artifact.taskLanguageVariants[task]).size === artifact.taskLanguageVariants[task]!.length),
+      "Cobertura idioma/variante por tarea inválida.");
+    invariant(artifact.taskLocaleLabels !== null && typeof artifact.taskLocaleLabels === "object" &&
+      Object.keys(artifact.taskLocaleLabels).length === Object.keys(artifact.heads).length &&
+      Object.keys(artifact.taskLocaleLabels).every(task => {
+        const localeMap = artifact.taskLocaleLabels[task];
+        const supportedLocales = artifact.taskLanguageVariants[task]!;
+        return Object.prototype.hasOwnProperty.call(artifact.heads, task) &&
+          localeMap !== null && typeof localeMap === "object" &&
+          Object.keys(localeMap).length > 0 &&
+          Object.entries(localeMap).every(([locale, labels]) =>
+            artifact.languageVariants.includes(locale) && Array.isArray(labels) &&
+            labels.length > 0 && new Set(labels).size === labels.length &&
+            labels.every(label => artifact.heads[task]!.labels.includes(label)) &&
+            (labels.length >= 2) === supportedLocales.includes(locale)) &&
+          supportedLocales.every(locale => Object.prototype.hasOwnProperty.call(localeMap, locale));
+      }),
+      "Clases y cobertura idioma/variante por tarea inconsistentes.");
+    for (const [task, head] of Object.entries(artifact.heads)) {
+      invariant(head !== null && typeof head === "object" && Array.isArray(head.labels) &&
+        head.labels.length >= 2 && head.labels.every(label =>
+          typeof label === "string" && /^[a-z][a-z0-9-]{0,63}$/u.test(label)) &&
+        new Set(head.labels).size === head.labels.length &&
+        Array.isArray(head.weights) && head.weights.length === head.labels.length &&
+        head.weights.every(row => finiteArray(row, artifact.hiddenSize)) &&
+        finiteArray(head.bias, head.labels.length) &&
+        head.classWeights !== null && typeof head.classWeights === "object" &&
+        Object.keys(head.classWeights).length === head.labels.length &&
+        head.labels.every(label => Number.isFinite(head.classWeights[label]) &&
+          head.classWeights[label]! > 0),
+        "Cabeza neuronal inválida para la tarea " + task + ".");
+    }
+    invariant(Array.isArray(artifact.trainingWorkHashes) &&
+      artifact.trainingWorkHashes.every(value => typeof value === "string" && /^[a-f0-9]{64}$/u.test(value)) &&
+      new Set(artifact.trainingWorkHashes).size === artifact.trainingWorkHashes.length &&
+      artifact.trainingWorkCount === artifact.trainingWorkHashes.length &&
+      Number.isSafeInteger(artifact.trainingExamples) && artifact.trainingExamples > 0 &&
+      Number.isSafeInteger(artifact.epochs) && artifact.epochs > 0 &&
+      Number.isFinite(artifact.learningRate) && artifact.learningRate > 0,
+      "Metadatos de entrenamiento del checkpoint inválidos.");
+    return new NarrativeNeuralRelationPairEngine(artifact);
   }
 
   exportArtifact(): NarrativeNeuralRelationArtifact {

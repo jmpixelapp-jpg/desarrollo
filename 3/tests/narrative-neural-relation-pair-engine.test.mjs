@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NarrativeNeuralRelationPairEngine,
-  NARRATIVE_NEURAL_RELATION_MODEL_VERSION
+  NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+  NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL,
+  encodeNarrativeRelationEventFeatures
 } from "../dist/narrative-neural-relation-pair-engine.js";
+import { classifyNarrativeEventRelationsWithNeuralEngine, analyzeNarrativeDocumentRelationsWithNeuralEngine } from "../dist/narrative-neural-relation-evidence-adapter.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
@@ -56,6 +59,7 @@ test("trains three directed relation heads and exposes class-level metrics",()=>
   assert.ok(prediction.alternatives.length===2);
   assert.ok(prediction.confidence>=0&&prediction.confidence<=1);
   assert.equal(prediction.abstained,false);
+  assert.equal(prediction.relationPresent,true);
 });
 test("abstains on an exact language-variant pair absent from training",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
@@ -118,4 +122,208 @@ test("rejects an evaluation work that was already used for training",()=>{
   const leaked=[pair("leak-test","causal","La lluvia empezó.","El camino se mojó.","cause-before",
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
+});
+
+test("restores an exported checkpoint and preserves exact inference",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:2,seed:7401
+  });
+  const restored=NarrativeNeuralRelationPairEngine.fromArtifact(engine.exportArtifact());
+  const before=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
+  const after=restored.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
+  assert.deepEqual(after,before);
+});
+
+test("rejects malformed locale catalogs and non-finite checkpoint weights",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:1,seed:7402
+  });
+  const malformedLocale=engine.exportArtifact();
+  malformedLocale.languageVariants=["not-a-valid-locale"];
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformedLocale),TypeError);
+
+  const malformedWeights=engine.exportArtifact();
+  malformedWeights.inputWeights[0][0]=Number.NaN;
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformedWeights),TypeError);
+});
+
+test("connects exact document event evidence to directed relation hypotheses",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:2,seed:7403
+  });
+  const snapshot={
+    projectId:"project-1",documentId:"chapter-1",revision:3,language:"es",
+    text:"La lluvia comenzó. El camino se mojó."
+  };
+  const secondStart=snapshot.text.indexOf("El camino");
+  const evidence=(start,end)=>({
+    projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
+    start,end,excerpt:snapshot.text.slice(start,end)
+  });
+  const signalReport={
+    projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
+    language:"es",eventCandidateCount:2,
+    eventCandidates:[
+      {id:"ne-1",sentenceIndex:0,evidence:evidence(0,18),kind:"action",status:"candidate",
+       predicateSignals:[],temporalSignals:[],negationSignals:[],modalitySignals:[],
+       participantReferenceSignals:[],dialogueSignals:[]},
+      {id:"ne-2",sentenceIndex:1,evidence:evidence(secondStart,snapshot.text.length),kind:"action",status:"candidate",
+       predicateSignals:[],temporalSignals:[],negationSignals:[],modalitySignals:[],
+       participantReferenceSignals:[],dialogueSignals:[]}
+    ]
+  };
+  const result=classifyNarrativeEventRelationsWithNeuralEngine({
+    snapshot,signalReport,variant:"es",engine
+  });
+  assert.equal(result.productionEligible,false);
+  assert.equal(result.sourceEventCount,2);
+  assert.equal(result.candidateCount,6);
+  assert.equal(result.abstainedCount,0);
+  assert.equal(result.nonRelationCount,0);
+  assert.ok(result.results.every(row=>row.sourceEvidence.excerpt!==row.targetEvidence.excerpt));
+  assert.ok(result.results.every(row=>row.sourceEvidence.revision===3&&row.targetEvidence.revision===3));
+  assert.throws(()=>classifyNarrativeEventRelationsWithNeuralEngine({
+    snapshot,signalReport:{...signalReport,revision:2},variant:"es",engine
+  }),/snapshot documental exacto/u);
+});
+
+test("runs Spanish event extraction and directed neural relations end to end",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:2,seed:7404
+  });
+  const snapshot={
+    projectId:"project-2",documentId:"chapter-2",revision:1,language:"es",
+    text:"Mara salió. Luego corrió."
+  };
+  const result=analyzeNarrativeDocumentRelationsWithNeuralEngine({
+    requestId:"request-2",snapshot,variant:"es",engine
+  });
+  assert.equal(result.productionEligible,false);
+  assert.equal(result.sourceEventCount,2);
+  assert.equal(result.candidateCount,6);
+  assert.ok(result.results.every(row=>
+    snapshot.text.slice(row.sourceEvidence.start,row.sourceEvidence.end)===row.sourceEvidence.excerpt &&
+    snapshot.text.slice(row.targetEvidence.start,row.targetEvidence.end)===row.targetEvidence.excerpt
+  ));
+});
+
+test("encodes participant permutations differently despite identical token bags",()=>{
+  const first="Mara golpeó a Luis durante la tormenta.";
+  const second="Luis golpeó a Mara durante la tormenta.";
+  const bag = text => (text.toLocaleLowerCase("es").match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).sort();
+  assert.deepEqual(bag(first),bag(second));
+  const firstFeatures=encodeNarrativeRelationEventFeatures(first,"es",128,20261211);
+  const secondFeatures=encodeNarrativeRelationEventFeatures(second,"es",128,20261211);
+  assert.equal(firstFeatures.length,128);
+  assert.equal(secondFeatures.length,128);
+  assert.notDeepEqual(firstFeatures,secondFeatures);
+});
+test("abstains when a locale was trained for another task but not this task",()=>{
+  const causalRows=trainingRows().filter(row=>row.task==="causal").map(row=>({...row,variant:"es-MX"}));
+  const engine=NarrativeNeuralRelationPairEngine.train(causalRows,{
+    featureSize:24,hiddenSize:16,epochs:2,seed:7414
+  });
+  const artifact=engine.exportArtifact();
+  assert.deepEqual(artifact.taskLanguageVariants.causal,["es/es-MX"]);
+  assert.equal(artifact.taskLanguageVariants.temporal,undefined);
+  const unsupported=engine.predict("temporal","Mara salió de casa.","Después llegó al puerto.","es","es-MX");
+  assert.equal(unsupported.abstained,true);
+  assert.equal(unsupported.relationPresent,null);
+  assert.equal(unsupported.label,"");
+  const supported=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es-MX");
+  assert.equal(supported.abstained,false);
+});
+test("restricts locale predictions to observed classes and abstains on single-class locales",()=>{
+  const base=trainingRows().filter(row=>row.task==="causal").map(row=>({...row,variant:"es"}));
+  const mx=base.filter(row=>row.relationLabel==="prevent").map(row=>({...row,
+    id:"mx-"+row.id,relationLabel:"enables",variant:"es-MX",
+    provenance:{...row.provenance,workId:"mx-"+row.provenance.workId}
+  }));
+  const ar=[{...base[0],id:"ar-single",variant:"es-AR",
+    provenance:{...base[0].provenance,workId:"ar-single-work"}}];
+  const engine=NarrativeNeuralRelationPairEngine.train([...base,
+    ...base.filter(row=>row.relationLabel==="prevent").map(row=>({...row,
+      id:"mx-source-"+row.id,variant:"es-MX",
+      provenance:{...row.provenance,workId:"mx-source-"+row.provenance.workId}
+    })),...mx,...ar],{featureSize:24,hiddenSize:16,epochs:2,seed:7416});
+  const es=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
+  assert.deepEqual(es.alternatives.map(item=>item.label).sort(),["cause-before","prevent"]);
+  const mxPrediction=engine.predict("causal","La compuerta bloqueó el caudal.","El pueblo permaneció seco.","es","es-MX");
+  assert.deepEqual(mxPrediction.alternatives.map(item=>item.label).sort(),["enables","prevent"]);
+  const singleClass=engine.predict("causal","La lluvia empezó.","El camino se mojó.","es","es-AR");
+  assert.equal(singleClass.abstained,true);
+  assert.equal(singleClass.relationPresent,null);
+});
+test("rejects checkpoints with inconsistent per-task locale coverage",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{epochs:1,seed:7415});
+  const malformed=engine.exportArtifact();
+  malformed.taskLanguageVariants.temporal=["fr/fr-FR"];
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(malformed),/Cobertura idioma\/variante/u);
+});
+test("rejects checkpoints produced by the previous order-insensitive encoder",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:1,seed:7411
+  });
+  const oldArtifact=engine.exportArtifact();
+  oldArtifact.version="0.1.1";
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(oldArtifact),/versión de checkpoint/u);
+});
+
+test("uses Unicode-aware tokenization when Intl.Segmenter is unavailable",()=>{
+  const original=Intl.Segmenter;
+  try {
+    Intl.Segmenter=class { constructor(){ throw new RangeError("segmenter unavailable"); } };
+    const rows=[
+      pair("fr-cause","causal","Élise déclenche l'alarme.","L'alarme retentit ensuite.","cause-before",
+        "fr-cause","train","fr","fr-BE"),
+      pair("fr-prevent","causal","Élise bloque la porte.","Le voleur reste dehors.","prevent",
+        "fr-prevent","train","fr","fr-BE")
+    ];
+    const engine=NarrativeNeuralRelationPairEngine.train(rows,{
+      featureSize:24,hiddenSize:16,epochs:2,seed:7412
+    });
+    const prediction=engine.predict("causal","Élise déclenche l'alarme.",
+      "L'alarme retentit ensuite.","fr","fr-BE");
+    assert.equal(prediction.abstained,false);
+    assert.equal(prediction.alternatives.length,2);
+  } finally {
+    Intl.Segmenter=original;
+  }
+});
+
+test("distinguishes explicit no-relation predictions from unsupported abstentions",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:1,seed:7413
+  });
+  const artifact=engine.exportArtifact();
+  const head=artifact.heads.causal;
+  head.labels.push(NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL);
+  artifact.taskLocaleLabels.causal["es/es"].push(NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL);
+  head.weights.push(new Array(artifact.hiddenSize).fill(0));
+  head.bias.push(100);
+  head.classWeights[NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL]=1;
+  const restored=NarrativeNeuralRelationPairEngine.fromArtifact(artifact);
+  const negative=restored.predict("causal","Mara abrió la ventana.","El barco cruzó el océano.","es","es");
+  assert.equal(negative.label,NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL);
+  assert.equal(negative.relationPresent,false);
+  assert.equal(negative.abstained,false);
+  const unsupported=restored.predict("causal","Mara abrió la ventana.","El barco cruzó el océano.","es","es-MX");
+  assert.equal(unsupported.abstained,true);
+  assert.equal(unsupported.relationPresent,null);
+});
+
+
+test("uses signed feature hashing independent of bucket parity",()=>{
+  const samples=[
+    "Mara golpeó a Luis durante la tormenta.",
+    "Luis golpeó a Mara durante la tormenta.",
+    "La lluvia comenzó sobre el camino.",
+    "El camino se mojó por la lluvia.",
+    "Aunque nadie esperaba la noticia, Elena regresó."
+  ];
+  const vectors=samples.map(text=>encodeNarrativeRelationEventFeatures(text,"es",128,20261211));
+  const negativeEven=vectors.some(vector=>vector.some((value,index)=>index%2===0&&value < -1e-9));
+  const positiveOdd=vectors.some(vector=>vector.some((value,index)=>index%2===1&&value > 1e-9));
+  assert.equal(negativeEven,true,"an even bucket must be able to carry a negative feature");
+  assert.equal(positiveOdd,true,"an odd bucket must be able to carry a positive feature");
 });

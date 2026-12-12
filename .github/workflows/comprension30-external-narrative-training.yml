@@ -102,7 +102,7 @@ jobs:
               typeof page.variantReview?.evidenceUrl === "string" &&
               page.variantReview.evidenceUrl.startsWith("https://")
             );
-            return ["public-domain","cc0-1.0"].includes(workLicense) &&
+            return ["public-domain","public-domain-mark-1.0","pdm-1.0","cc0-1.0"].includes(workLicense) &&
               ["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0"].includes(transcriptionLicense) &&
               assistantEvidenceReview && assistantVariantEvidenceReview;
           });
@@ -111,7 +111,7 @@ jobs:
             status: eligible ? "eligible-for-source-specific-validation" : "blocked-before-download",
             pages: pages.length,
             reason: eligible ? "underlying works and every transcription layer are CC0/public-domain, with per-work and exact-variant evidence review" :
-              "requires PD/CC0 underlying works, a CC0/public-domain or CC BY-SA 3.0/4.0 transcription license, and complete assistant-AI per-work plus exact-variant evidence review"
+              "requires CC0/public-domain underlying works and transcription layers plus complete assistant-AI per-work and exact-variant evidence review"
           }));
           NODE
 
@@ -121,8 +121,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/area2-wikisource-private"
           chmod 700 "$RUNNER_TEMP/area2-wikisource-private"
 
-      - name: Acquire pinned Tatoeba CC0 sentences in isolated private staging
+      - name: Acquire optional auxiliary Tatoeba CC0 sentences (not required for narrative training)
         id: tatoeba
+        continue-on-error: true
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
@@ -167,7 +168,7 @@ jobs:
 
       - name: Verify acquisition counts, exact release, and private raw-text boundary
         id: verify_acquisition
-        if: ${{ steps.acquire.outcome == 'success' }}
+        if: ${{ always() && steps.acquire.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, stat } from "node:fs/promises";
@@ -175,9 +176,12 @@ jobs:
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
           if (report.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" || report.pagesPrepared !== 35 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned page fragments in 30 base languages");
           const licenseCounts = report.licenseCounts ?? {};
-          if (licenseCounts["cc-by-sa-4.0"] !== 34 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
-              Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
-            throw new Error("Expected 34 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
+          const permittedTranscriptionLicenses = new Set(["cc0-1.0", "public-domain", "public-domain-mark-1.0", "pdm-1.0"]);
+          const observedLicenseCount = Object.values(licenseCounts).reduce((sum, count) => sum + count, 0);
+          if (observedLicenseCount !== report.pagesPrepared ||
+              Object.entries(licenseCounts).some(([license, count]) =>
+                !permittedTranscriptionLicenses.has(license) || !Number.isSafeInteger(count) || count <= 0)) {
+            throw new Error("Every acquired transcription layer must be CC0/public-domain and reconcile with the page count");
           }
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false ||
               report.privacy?.individualHashesIncluded !== false || report.privacy?.directContactDetailsRetained !== false ||
@@ -193,7 +197,7 @@ jobs:
 
       - name: Create train-only sequence manifest and per-work contact privacy screens
         id: sequence_manifest
-        if: ${{ steps.verify_acquisition.outcome == 'success' }}
+        if: ${{ always() && steps.verify_acquisition.outcome == 'success' }}
         env:
           DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
         run: |
@@ -210,7 +214,7 @@ jobs:
 
       - name: Build the rights-reviewed COMPRENSIÓN-30 weak-label package outside the repository
         id: external_package
-        if: ${{ steps.sequence_manifest.outcome == 'success' }}
+        if: ${{ always() && steps.sequence_manifest.outcome == 'success' }}
         run: |
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$COMPRENSION30_AREA2_RAW" \

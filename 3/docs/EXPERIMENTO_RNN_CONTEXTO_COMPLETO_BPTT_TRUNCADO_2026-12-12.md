@@ -105,3 +105,12 @@ La verificación de la política operativa DATA-413 mostró que el manifiesto Wi
 **Resultado neuronal:** no se ejecutó entrenamiento v0.6.0, no se creó checkpoint y no hay métricas pre/post comparables ni gold humano independiente. La equivalencia entre inferencia capítulo a capítulo y texto concatenado, la cobertura de contexto y el PASS de software son validación funcional, no prueba de mejor comprensión narrativa.
 
 **Siguiente experimento admisible:** recibir desde Área 2 varias obras completas CC0/PD verificadas para la jurisdicción relevante, con capítulos ordenados; preparar train/calibration/test disjuntos por obra; asegurar dos obras distintas por clase en cada split para las ocho tareas; ejecutar el entrenador de paquete externo y comparar v0.5.x con v0.6.0 bajo semillas, datos, umbrales y presupuesto idénticos. Si una tarea/variante no tiene soporte, informar la brecha; no inventar negativos ni completar particiones con fuentes no admitidas.
+
+
+## Revalidación posterior — 2026-12-12
+
+El commit `fbfa4631` condiciona el fetch auxiliar de Tatoeba al éxito del preflight narrativo. En el run #48963482662, Tatoeba se omitió; el preflight volvió a bloquear las 35 páginas Wikisource antes del staging, se omitieron adquisición y paquete y la limpieza privada terminó SUCCESS.
+
+Área 3 en el HEAD documental `9428b565`: #48963482667 SUCCESS, TypeScript/build y 3.075/3.075 pruebas. Gates de baseline RNN #48963482671 y LM autoregresivo #48963482663 SUCCESS sin entrenar ni leer DATA-77. Integración 2→3 y contrato transversal #48963482666/#48963482697 estaban pendientes/en ejecución; no se atribuye PASS.
+
+Este cierre confirma controles de software y de derechos, no capacidad neuronal. No se creó paquete externo, checkpoint v0.6.0 ni métricas comparativas.

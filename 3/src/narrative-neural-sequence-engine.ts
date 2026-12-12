@@ -258,6 +258,8 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
     invariant(example.provenance.rightsVerified &&
       typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
       "Corpus externo bloqueado: faltan derechos, licencia o evidencia HTTPS.");
+    invariant(example.continuity!==undefined&&Number.isSafeInteger(example.continuity.sequenceOffset),
+      "Cada ejemplo externo debe tener orden de span explícito para entrenamiento recurrente por obra.");
   } else if (example.provenance.origin === "synthetic-test") {
     invariant(split === "evaluation" || example.provenance.purpose === "training", "Finalidad sintética inválida.");
   } else invariant(example.provenance.origin === "project-original", "Origen de datos no admitido.");

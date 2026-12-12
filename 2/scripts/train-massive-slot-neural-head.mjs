@@ -314,6 +314,12 @@ async function validateRegisteredSource() {
   "el registro no autoriza exactamente MASSIVE 1.1 o sus condiciones cambiaron.");
 }
 
+async function sha256File(path) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest("hex");
+}
+
 async function readAcquisitionEvidence(root) {
   const reportPath = resolve(root, "massive-1.1-acquisition-report.json");
   const report = JSON.parse(await readFile(reportPath, "utf8"));
@@ -356,6 +362,7 @@ async function scanDataset(inputPath) {
   const tokenCountsBySplit = { train: 0, validation: 0, test: 0 };
   const documentCountsBySplit = { train: 0, validation: 0, test: 0 };
   const tokenCountsByLocale = {};
+  const documentCountsByLocale = {};
   const positiveTokensBySplit = { train: 0, validation: 0, test: 0 };
   let totalTokens = 0;
   let totalEntities = 0;
@@ -370,6 +377,7 @@ async function scanDataset(inputPath) {
     const labels = labelTokens(tokens, spans);
     for (const span of spans) slots.add(span.slot);
     documentCountsBySplit[row.split] += 1;
+    documentCountsByLocale[row.locale] = (documentCountsByLocale[row.locale] || 0) + 1;
     tokenCountsBySplit[row.split] += tokens.length;
     positiveTokensBySplit[row.split] += labels.filter(label => label !== "O").length;
     tokenCountsByLocale[row.locale] = (tokenCountsByLocale[row.locale] || 0) + tokens.length;
@@ -388,6 +396,7 @@ async function scanDataset(inputPath) {
     tokenCountsBySplit,
     documentCountsBySplit,
     tokenCountsByLocale,
+    documentCountsByLocale,
     positiveTokensBySplit,
     totalTokens,
     totalEntities
@@ -653,6 +662,19 @@ export async function trainMassiveSlotHead({
   invariant(within(root, input), "la entrada real escapa del workspace privado.");
   const acquisition = await readAcquisitionEvidence(root);
   const scan = await scanDataset(input);
+  const importedDocuments = scan.documentCountsBySplit.train + scan.documentCountsBySplit.validation +
+    scan.documentCountsBySplit.test;
+  invariant(importedDocuments === acquisition.counts.total,
+    "el número de documentos del feed no coincide con el recibo de adquisición.");
+  for (const split of ["train", "validation", "test"]) {
+    invariant(scan.documentCountsBySplit[split] === acquisition.counts.bySplit[split],
+      "la partición " + split + " no coincide con el recibo de adquisición.");
+  }
+  for (const locale of Object.keys(LOCALE_TO_TARGET)) {
+    invariant(scan.documentCountsByLocale[locale] === acquisition.counts.byLocale[locale],
+      "el volumen por locale " + locale + " no coincide con el recibo de adquisición.");
+  }
+  const preparedFeedSha256 = await sha256File(input);
   const data = await loadDataset(input, scan);
   invariant(data.tokenCount === scan.totalTokens, "el feed cambió entre las dos pasadas.");
   const trainCounts = countSplitTokens(data, "train");
@@ -741,6 +763,8 @@ export async function trainMassiveSlotHead({
     crossEntropy: null,
     description: "predict all tokens as O; entity extraction baseline"
   };
+  const trainedSlotTypes = [...new Set(modelBioLabels.map(label => label.slice(2)))].sort();
+  const slotTypesWithoutTrainSupport = scan.slotTypes.filter(slot => !trainedSlotTypes.includes(slot));
   const modelArtifact = {
     schemaVersion: "1.0.0",
     modelId: "data30-massive-slot-bio-mlp-1",
@@ -750,6 +774,7 @@ export async function trainMassiveSlotHead({
     sourceLicense: SOURCE_LICENSE,
     attribution: SOURCE_ATTRIBUTION,
     sourceArchiveSha256: acquisition.sourceArchiveSha256,
+    preparedFeedSha256,
     vocabSize: VOCAB_SIZE, featureLimit: FEATURE_LIMIT,
     embeddingDim: EMBEDDING_DIM, hiddenDim: HIDDEN_DIM,
     localeTags: Object.keys(LOCALE_TO_TARGET),
@@ -780,8 +805,8 @@ export async function trainMassiveSlotHead({
     sourceLicense: SOURCE_LICENSE,
     attribution: SOURCE_ATTRIBUTION,
     sourceArchiveSha256: acquisition.sourceArchiveSha256,
-    sourceDocuments: scan.documentCountsBySplit.train + scan.documentCountsBySplit.validation +
-      scan.documentCountsBySplit.test,
+    preparedFeedSha256,
+    sourceDocuments: importedDocuments,
     training: trainCounts,
     validation: validationCounts,
     heldOutTest: testCounts,
@@ -797,6 +822,8 @@ export async function trainMassiveSlotHead({
     baseLanguageCount: 28,
     localeTags: Object.keys(LOCALE_TO_TARGET),
     slotTypeCount: scan.slotTypes.length,
+    trainedSlotTypeCount: trainedSlotTypes.length,
+    slotTypesWithoutTrainSupport,
     trainedBioLabelCount: modelBioLabels.length,
     tokenization: "Intl.Segmenter word with exact UTF-16 source offsets; non-whitespace punctuation retained",
     featureStrategy: "role-marked current/previous/next token Unicode character n-grams with locale tag",

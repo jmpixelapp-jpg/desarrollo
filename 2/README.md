@@ -14,6 +14,10 @@
 
 **Prioridad DATA-30:** desarrollar en paralelo con RUNTIME-30 y COMPRENSIÓN-30. El propietario autorizó mediante `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` adquirir, procesar y utilizar corpus externos para desarrollo, entrenamiento y evaluación cuando los derechos de cada obra, edición, transcripción, release y anotación cubran la operación concreta. Aplicar [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y el registro [external-training-sources/registry.json](data/external-training-sources/registry.json). Hoy: Common Voice v27 solo texto CC0 con manifiesto exacto por locale; Wikisource con revisión por obra/jurisdicción y pin de revisión/transcripción; PleIAs full-text sigue bloqueado por límite técnico de row-group; los antiguos artefactos/imports Tatoeba no se reutilizan. Los corpus externos se mantienen separados: no cuentan como escritos propios ni cobertura de los 194 slots DATA-30, no son gold y no entran automáticamente al producto. Los 29 registros históricos de Área 3 siguen en cuarentena. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md).
 
+## DATA-188 — ingesta Tatoeba CC0 del entrenamiento autoregresivo
+
+Se conecta el importador CC0 oficial al smoke autoregresivo DATA-77 para que los runners GitHub Actions descarguen un snapshot fresco sin API key ni secreto, lo preparen dentro de `RUNNER_TEMP` y lo admitan solo en `train`. El recibo exige host HTTPS oficial, hash, bytes, conteo exclusivo CC0 y hashes por registro. El informe publica la versión, el hash, el volumen, los idiomas realmente encontrados y descartes por duplicado/solapamiento NFC contra train/calibration/test. El smoke con datos externos compara dos candidatos emparejados, incluida una estrategia balanceada por familia de fuente. La primera ejecución con esta ruta está pendiente; el smoke anterior de DATA-187 sigue siendo histórico y registró cero documentos Tatoeba. No se presuponen 30 idiomas ni 97 tags en Tatoeba, ni se mueve el test retenido del proyecto. Ficha: [DATA-188](docs/DATA_188_TATOEBA_CC0_AUTOREGRESSIVE_AUTO_INGEST.md).
+
 ## Punto de entrada
 
 - [Índice operativo](INDICE_OPERATIVO.md)
@@ -25,6 +29,9 @@
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
+- [DATA-186 — entrenamiento neuronal de extracción de entidades BIO con MASSIVE 1.1](docs/DATA_186_MASSIVE_SUPERVISED_SLOT_HEAD.md)
+- [DATA-187 — evidencia de entrenamiento autoregresivo DATA-77 (12-12-2026)](docs/DATA_187_DATA77_AUTOREGRESSIVE_SMOKE_TRAINING_20261212.md)
+- [DATA-188 — ingestión automática privada Tatoeba CC0 en DATA-77](docs/DATA_188_TATOEBA_CC0_AUTOREGRESSIVE_AUTO_INGEST.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -276,6 +283,24 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
 
 
+## Incremento DATA-187 — medición de entrenamiento autoregresivo DATA-77 (2026-12-12)
+
+El smoke training [run #797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48955857010) terminó correctamente: consumió 94.175 muestras derivadas de 1.522 documentos originales de 30 idiomas/97 tags, con 191 documentos de calibración. El candidato de 96.000 muestras obtuvo entropía macro de calibración 3,4611 frente a 3,6970 del presupuesto de 48.000 (−6,38 %); su exactitud de siguiente carácter pasó de 17,20 % a 18,07 %. En 5.000 objetivos retenidos del candidato seleccionado: entropía 3,5772, perplejidad 35,77 y 3,1025 bits/byte; hubo 30 comprobaciones de generación. **No participó ningún corpus externo** (`externalTrainingExamples=0`, `trainOnlyExternalSources=[]`); es una línea de base de entrenamiento con datos propios y no una comparación de test pre/post. El modelo sigue experimental, sin gold humano ni elegibilidad de producción. Detalle: [DATA-187](docs/DATA_187_DATA77_AUTOREGRESSIVE_SMOKE_TRAINING_20261212.md).
+
+## Incremento DATA-186 — cabeza neuronal BIO para slots MASSIVE (2026-12-12)
+
+Se incorpora `scripts/train-massive-slot-neural-head.mjs`, un muestreo determinista equilibrado por los 29 locales con estratificación BIO, y `scripts/run-massive-slot-neural-training.mjs`, que adquiere MASSIVE 1.1 y entrena desde el mismo staging privado sin API key. Ejecutar `npm --prefix 2 run train:massive-slot-neural-head:from-source`. El límite predeterminado es 16.000 tokens de train por locale; el informe registra disponibles y seleccionados, mientras validation/test se evalúan completos. Se valida cada anotación contra el texto, el recibo, los hashes, las particiones y la cobertura de todos los locales. Los pesos, reportes y textos permanecen en `.private-training-corpus/`; no se publican. **La nueva cabeza todavía no tiene una ejecución real acreditada**, por lo que no se declara mejora de F1. Su alcance es 29 locales/28 idiomas y extracción conversacional, no comprensión narrativa. Ficha: [DATA-186](docs/DATA_186_MASSIVE_SUPERVISED_SLOT_HEAD.md).
+
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+
+
+## Incremento DATA-189 — corregir referencia de candidatos después de Tatoeba CC0 (2026-12-12)
+
+El primer smoke con Tatoeba CC0 se detuvo por un identificador de referencia obsoleto. DATA-189 selecciona la referencia de calibración según el conjunto de entrada y añade pruebas para el modo con y sin externos. La corrección quedó verificada por el smoke [#48964597435](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48964597435), que completó entrenamiento, calibración, test retenido y generación en 30 idiomas. La adquisición registró 86.970 documentos Tatoeba; el optimizador de caracteres consumió 976 muestras Tatoeba y 226 IndicCorp de un total de 94.175. La ficha de resultados DATA-190 detalla la evaluación, la ablación de IndicCorp, la comparación BPE y los límites: [DATA-189](docs/DATA_189_DATA77_TATOEBA_CC0_TRAINING_REFERENCE_FIX.md) · [DATA-190](docs/DATA_190_DATA77_EXTERNAL_TRAINING_AND_EVALUATION_20261212.md).
+
+
+## Incremento DATA-190 — adquisición externa, entrenamiento y evaluación BPE (2026-12-12)
+
+El smoke [#48964597435](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48964597435) pasó con 102.099 documentos admitidos (1.522 originales del proyecto, 86.970 Tatoeba CC0 y 13.607 IndicCorp CC0). El candidato de caracteres consumió 94.175 muestras, de las cuales 976 fueron Tatoeba y 226 IndicCorp; su evaluación held-out fue 5.000 objetivos, entropía cruzada 3,5631, perplexity 35,2730 y acierto del siguiente carácter 18,58 %. La ablación de IndicCorp no mejoró el resultado global (entropía 3,5631 con la fuente frente a 3,5354 sin ella), aunque mejoró bn/hi/ur y empeoró ta. En una comparación independiente con las mismas 43.200 muestras BPE, el Transformer causal superó al BPE-MLP en calibración y test, pasó el gate de variantes y fue seleccionado como candidato experimental. Los dos candidatos family-balanced fueron rechazados por demasiadas regresiones por variante. No se declara calidad nativa, comprensión narrativa, gold humano ni aptitud de producción. Detalle: [DATA-190](docs/DATA_190_DATA77_EXTERNAL_TRAINING_AND_EVALUATION_20261212.md).

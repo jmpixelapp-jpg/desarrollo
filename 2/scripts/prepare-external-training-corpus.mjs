@@ -378,6 +378,70 @@ async function loadCommonVoiceLicenseManifest(manifestPath, { catalog, datasetVe
   return validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion, requiredTags });
 }
 
+export function parseTatoebaCc0ExportIndex(html, { expectedSnapshotDate } = {}) {
+  if (typeof html !== "string" || html.length === 0 || html.length > 2 * 1024 * 1024) {
+    throw new TypeError("Tatoeba export index must be non-empty HTML under 2 MiB.");
+  }
+  if (expectedSnapshotDate !== undefined && expectedSnapshotDate !== null &&
+      (typeof expectedSnapshotDate !== "string" ||
+       !/^\d{4}-\d{2}-\d{2}$/u.test(expectedSnapshotDate))) {
+    throw new TypeError("Tatoeba expected snapshot date must be YYYY-MM-DD when supplied.");
+  }
+  const anchorPattern = /<a\b[^>]*href\s*=\s*["']sentences_CC0\.csv["'][^>]*>\s*sentences_CC0\.csv\s*<\/a>/iu;
+  const anchor = anchorPattern.exec(html);
+  if (!anchor) {
+    throw new Error("Official Tatoeba index does not contain the exact sentences_CC0.csv entry.");
+  }
+  const rowStart = html.lastIndexOf("<tr", anchor.index);
+  const rowEnd = html.indexOf("</tr>", anchor.index);
+  const rowHtml = rowStart >= 0 && rowEnd >= 0
+    ? html.slice(rowStart, rowEnd)
+    : html.slice(anchor.index, Math.min(html.length, anchor.index + 1200));
+  const rowText = rowHtml
+    .replace(/<[^>]*>/gu, " ")
+    .replace(/&nbsp;|&#160;/giu, " ")
+    .replace(/&amp;/giu, "&")
+    .replace(/\s+/gu, " ");
+  const anchorTextIndex = rowText.indexOf("sentences_CC0.csv");
+  const suffix = anchorTextIndex >= 0
+    ? rowText.slice(anchorTextIndex + "sentences_CC0.csv".length) : "";
+  const match = suffix.match(/^\s*(\d{2}-[A-Za-z]{3}-\d{4})\s+(\d{2}:\d{2})\s+([\d,]+)/u);
+  if (!match) {
+    throw new Error("Official Tatoeba CC0 index row has no parseable date, UTC time and byte size.");
+  }
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dateMatch = match[1].match(/^(\d{2})-([A-Za-z]{3})-(\d{4})$/u);
+  const month = monthNames.findIndex(value => value.toLowerCase() === dateMatch?.[2]?.toLowerCase());
+  const day = Number(dateMatch?.[1]);
+  const year = Number(dateMatch?.[3]);
+  const hour = Number(match[2].slice(0, 2));
+  const minute = Number(match[2].slice(3, 5));
+  const date = new Date(Date.UTC(year, month, day));
+  if (month < 0 || !Number.isFinite(date.getTime()) ||
+      date.getUTCFullYear() !== year || date.getUTCMonth() !== month ||
+      date.getUTCDate() !== day || hour > 23 || minute > 59) {
+    throw new Error("Official Tatoeba index contains an invalid CC0 snapshot date or time.");
+  }
+  const snapshotDate = date.toISOString().slice(0, 10);
+  if (expectedSnapshotDate && snapshotDate !== expectedSnapshotDate) {
+    throw new Error("Tatoeba export index snapshot date " + snapshotDate +
+      " does not match requested dataset version " + expectedSnapshotDate + ".");
+  }
+  const sizeBytes = Number(match[3].replaceAll(",", ""));
+  if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > MAX_INPUT_BYTES) {
+    throw new RangeError("Official Tatoeba CC0 snapshot size is invalid or exceeds 512 MiB.");
+  }
+  return {
+    sourceFile: "sentences_CC0.csv",
+    snapshotDate,
+    snapshotTimeUtc: match[2],
+    snapshotTimestamp: snapshotDate + "T" + match[2] + ":00.000Z",
+    sizeBytes,
+    indexUrl: "https://downloads.tatoeba.org/exports/"
+  };
+}
+
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
@@ -908,6 +972,27 @@ export async function main(argv = process.argv.slice(2)) {
   }
   if (args.mode === "download-tatoeba-cc0") {
     const sourceUrl = DATASET_URLS["tatoeba-cc0"];
+    const indexUrl = "https://downloads.tatoeba.org/exports/";
+    const indexResponse = await fetch(indexUrl, {
+      redirect: "follow",
+      headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0", "Accept": "text/html" },
+      signal: AbortSignal.timeout(60_000)
+    });
+    if (!indexResponse.ok) throw new Error("Tatoeba export index devolvió HTTP " + indexResponse.status + ".");
+    const finalIndexUrl = new URL(indexResponse.url || indexUrl);
+    if (finalIndexUrl.protocol !== "https:" || finalIndexUrl.hostname !== "downloads.tatoeba.org" ||
+        finalIndexUrl.pathname !== "/exports/" || finalIndexUrl.search || finalIndexUrl.hash) {
+      throw new Error("Tatoeba export index terminó fuera de la ruta oficial.");
+    }
+    const indexHtml = await indexResponse.text();
+    const pinnedHistoricalSnapshot = tatoebaPolicy?.pinnedSnapshot ?? null;
+    const snapshotIndex = parseTatoebaCc0ExportIndex(indexHtml, {
+      expectedSnapshotDate: pinnedHistoricalSnapshot ? undefined : args.datasetVersion
+    });
+    if (pinnedHistoricalSnapshot &&
+        snapshotIndex.snapshotDate <= pinnedHistoricalSnapshot.snapshotDate) {
+      throw new Error("Tatoeba official index has no newer weekly export than the pinned historical snapshot.");
+    }
     const response = await fetch(sourceUrl, { redirect: "follow", headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0", "Accept": "text/tab-separated-values,text/plain;q=0.9,*/*;q=0.1" }, signal: AbortSignal.timeout(180_000) });
     if (!response.ok) throw new Error("Tatoeba export devolvió HTTP " + response.status + ".");
     const declaredBytes = Number(response.headers.get("content-length"));
@@ -918,10 +1003,18 @@ export async function main(argv = process.argv.slice(2)) {
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
+    if (bytes.byteLength !== snapshotIndex.sizeBytes) {
+      throw new Error("Tatoeba CC0 downloaded byte count " + bytes.byteLength +
+        " does not match official index size " + snapshotIndex.sizeBytes + ".");
+    }
     const downloadedText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     let text = downloadedText;
     let snapshotReconstruction = {
-      status: "not-required-for-current-official-export",
+      status: "official-index-date-and-size-pinned",
+      sourceSnapshotDate: snapshotIndex.snapshotDate,
+      sourceSnapshotTimestamp: snapshotIndex.snapshotTimestamp,
+      sourceSnapshotDateEvidenceUrl: snapshotIndex.indexUrl,
+      indexedSourceBytes: snapshotIndex.sizeBytes,
       downloadedSourceBytes: bytes.byteLength,
       reconstructedBytes: bytes.byteLength,
       reconstructedSha256: sha256(downloadedText),
@@ -972,6 +1065,10 @@ export async function main(argv = process.argv.slice(2)) {
       ...result.report,
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
+      sourceSnapshotDate: snapshotIndex.snapshotDate,
+      sourceSnapshotTimestamp: snapshotIndex.snapshotTimestamp,
+      sourceSnapshotDateEvidenceUrl: snapshotIndex.indexUrl,
+      indexedSourceBytes: snapshotIndex.sizeBytes,
       sourceBytes: Buffer.byteLength(text, "utf8"),
       sourceSha256: sha256(text),
       downloadedSourceBytes: bytes.byteLength,

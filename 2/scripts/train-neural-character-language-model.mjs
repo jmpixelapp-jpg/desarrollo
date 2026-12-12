@@ -12,6 +12,7 @@ import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpus
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  filterTatoebaTrainOnlyDocuments,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
@@ -29,6 +30,7 @@ import {
   assertArea2IndicCorpV2PreparedRecords
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
+import { resolveNeuralCharacterBaselineCandidateId } from "./neural-character-candidate-policy.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -55,6 +57,34 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const dataDirectory = join(root, "2/data/original-written-corpus-30");
 const artifactDirectory = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR;
 const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
+
+// On isolated GitHub Actions runners, acquire a fresh official Tatoeba CC0
+// export into the same private temporary root as the model artifacts. No key
+// or secret is needed; the importer validates the registered CC0-only source.
+const autoAcquireTatoeba = process.env.COMPRENSION30_AUTO_ACQUIRE_TATOEBA === "true" ||
+  (process.env.COMPRENSION30_AUTO_ACQUIRE_TATOEBA === undefined &&
+    process.env.GITHUB_ACTIONS === "true");
+const tatoebaDatasetVersion = process.env.COMPRENSION30_TATOEBA_VERSION ||
+  (autoAcquireTatoeba ? new Date().toISOString().slice(0, 10) : "2026-12-08");
+let tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
+let tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+if (autoAcquireTatoeba && !tatoebaPreparedPath && !tatoebaReportPath) {
+  if (!artifactDirectory || !process.env.RUNNER_TEMP) {
+    throw new Error("La adquisición automática Tatoeba exige el workspace privado del runner.");
+  }
+  const externalPrivateRoot = join(artifactDirectory, "tatoeba-private");
+  process.env.AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT = externalPrivateRoot;
+  const { main: prepareExternalCorpus } = await import("./prepare-external-training-corpus.mjs");
+  const exitCode = await prepareExternalCorpus([
+    "--mode", "download-tatoeba-cc0",
+    "--dataset-version", tatoebaDatasetVersion,
+    "--skip-profile",
+    "--run-id", "data77-" + tatoebaDatasetVersion
+  ]);
+  if (exitCode !== 0) throw new Error("La adquisición Tatoeba CC0 no terminó correctamente.");
+  tatoebaPreparedPath = join(externalPrivateRoot, "tatoeba-cc0", tatoebaDatasetVersion, "prepared-training.jsonl");
+  tatoebaReportPath = join(externalPrivateRoot, "tatoeba-cc0", tatoebaDatasetVersion, "preparation-report.json");
+}
 
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
 function parseJsonl(source, label) {
@@ -309,25 +339,45 @@ for (const [label, documents] of [["train", ownedTraining], ["calibration", cali
   }
 }
 
+let tatoebaDuplicateTrainingTextsRejected = 0;
+let tatoebaCalibrationOrTestOverlapRejected = 0;
 let tatoebaDocuments = [];
 let tatoebaMetadata = null;
-const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
-const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
   const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
-  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== "2026-12-08" || receipt.licenses?.["cc0-1.0"] !== 86954 ||
-      receipt.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
-      receipt.acceptedDocuments !== 86954 || receipt.sourceTextIncludedInReport !== false) {
-    throw new Error("El recibo Tatoeba no coincide con la exportación CC0 aprobada y fijada del 2026-12-08.");
+  const validSourceHash = typeof receipt.sourceSha256 === "string" &&
+    /^[a-f0-9]{64}$/u.test(receipt.sourceSha256);
+  const validSourceBytes = Number.isSafeInteger(receipt.sourceBytes) && receipt.sourceBytes > 0;
+  const timestampMillis = typeof receipt.sourceSnapshotTimestamp === "string"
+    ? Date.parse(receipt.sourceSnapshotTimestamp) : Number.NaN;
+  const validSnapshotTimestamp = Number.isFinite(timestampMillis) &&
+    new Date(timestampMillis).toISOString() === receipt.sourceSnapshotTimestamp &&
+    receipt.sourceSnapshotTimestamp.startsWith(tatoebaDatasetVersion + "T");
+  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== tatoebaDatasetVersion ||
+      !receipt.licenses || Object.keys(receipt.licenses).length !== 1 ||
+      receipt.licenses["cc0-1.0"] !== receipt.acceptedDocuments ||
+      !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
+      !validSourceHash || !validSourceBytes || receipt.sourceTextIncludedInReport !== false ||
+      receipt.finalDownloadHost !== "downloads.tatoeba.org" ||
+      receipt.sourceSnapshotDate !== tatoebaDatasetVersion ||
+      receipt.sourceSnapshotDateEvidenceUrl !== "https://downloads.tatoeba.org/exports/" ||
+      !validSnapshotTimestamp ||
+      receipt.indexedSourceBytes !== receipt.sourceBytes ||
+      !String(receipt.downloadUrl || "").startsWith("https://downloads.tatoeba.org/exports/")) {
+    throw new Error("El recibo Tatoeba no acredita el snapshot CC0 fresco, la URL oficial, el hash y el volumen importado.");
   }
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
   if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
+  if (autoAcquireTatoeba && rows.length === 0) {
+    throw new Error("El modo de adquisición obligatoria Tatoeba no puede continuar con cero documentos CC0.");
+  }
   const seenTatoeba = new Set();
+  const candidateTatoebaDocuments = [];
   for (const item of rows) {
-    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== "2026-12-08" ||
+    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== tatoebaDatasetVersion ||
         item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
         item.languageTagWasExplicit !== false || !/^https:\/\//u.test(item.sourceUrl) ||
         typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
@@ -336,15 +386,33 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
     }
     if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
     seenTatoeba.add(item.documentId);
-    tatoebaDocuments.push({
+    candidateTatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
     });
   }
+  const filteredTatoeba = filterTatoebaTrainOnlyDocuments(candidateTatoebaDocuments, {
+    projectTrainingDocuments: [...ownedTraining, ...supplementTrainingDocuments],
+    calibrationDocuments,
+    heldOutDocuments: [...heldOut, ...supplementHeldOutDocuments]
+  });
+  tatoebaDocuments = filteredTatoeba.documents;
+  tatoebaDuplicateTrainingTextsRejected = filteredTatoeba.duplicateTrainingTextsRejected;
+  tatoebaCalibrationOrTestOverlapRejected = filteredTatoeba.calibrationOrTestOverlapRejected;
+  if (autoAcquireTatoeba && tatoebaDocuments.length === 0) {
+    throw new Error("El snapshot fresco Tatoeba no dejó documentos train-only tras deduplicar y excluir coincidencias con calibration/test.");
+  }
   tatoebaMetadata = {
     datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
-    sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
-    languageCount: new Set(rows.map(item => item.baseLanguage)).size
+    sourceSha256: receipt.sourceSha256, sourceBytes: receipt.sourceBytes,
+    sourceSnapshotDate: receipt.sourceSnapshotDate,
+    sourceSnapshotTimestamp: receipt.sourceSnapshotTimestamp,
+    indexedSourceBytes: receipt.indexedSourceBytes,
+    acceptedDocuments: rows.length,
+    admittedTrainingDocuments: tatoebaDocuments.length,
+    duplicateTrainingTextsRejected: tatoebaDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: tatoebaCalibrationOrTestOverlapRejected,
+    languageCount: new Set(tatoebaDocuments.map(item => item.language)).size
   };
 }
 
@@ -972,24 +1040,51 @@ function macroEvaluation(groups) {
     meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
   };
 }
-const candidateConfigs = [
-  {
-    // Legacy exact-locale sampler: retained as the same-corpus, same-seed reference.
-    candidateId: "expanded-sample-budget-v0.3",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
-  },
-  {
-    // The 96k budget is the routine challenger, including DATA-77-only runs:
-    // the measured corpus supplied 94,175 real samples and improved held-out bits/byte.
-    candidateId: "expanded-external-feed-v0.5",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
-  }
-];
-// Keep the equal-base-language sampler available as an explicit research ablation.
-// On the current corpus it failed the exact-variant robustness gate (47/97 regressions),
-// so it must not displace the measured robust candidate in every routine training run.
+const hasApprovedExternalTraining = tatoebaDocuments.length > 0 ||
+  externalDocuments.length > 0 || motDocuments.length > 0 || indicDocuments.length > 0;
+// The baseline is the exact-locale candidate for the current input pool. With
+// external feeds, the family-balanced candidate is compared against that
+// paired reference; without them, keep the historical 48k project-only control.
+const baselineCandidateId = resolveNeuralCharacterBaselineCandidateId(hasApprovedExternalTraining);
+const candidateConfigs = hasApprovedExternalTraining
+  ? [
+      {
+        // Same 96k budget and architecture as v0.5, using the established
+        // exact-locale/source sampler as the reference over this fresh input set.
+        candidateId: "expanded-external-feed-v0.5",
+        maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+        learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+        perLocaleSampleLimit: 1024, seed: 30120826
+      },
+      {
+        // Paired challenger: same input pool, seed and optimization budget,
+        // but guarantees representation of project-original and licensed-external
+        // source families and records coverage for every admitted source.
+        candidateId: "family-balanced-external-feed-v0.9",
+        maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+        learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+        perLocaleSampleLimit: 1024,
+        samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4",
+        seed: 30120826
+      }
+    ]
+  : [
+      {
+        // Legacy exact-locale sampler: retained as the same-corpus, same-seed reference.
+        candidateId: "expanded-sample-budget-v0.3",
+        maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+        learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96,
+        perLocaleSampleLimit: 512, seed: 30120826
+      },
+      {
+        // The 96k budget is the routine challenger, including DATA-77-only runs.
+        candidateId: "expanded-external-feed-v0.5",
+        maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+        learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+        perLocaleSampleLimit: 1024, seed: 30120826
+      }
+    ];
+// Research ablation is opt-in and never part of the required two-candidate smoke gate.
 if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
   candidateConfigs.push({
     candidateId: "equal-base-language-sample-budget-v0.8",
@@ -1000,27 +1095,15 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
     seed: 30120826
   });
 }
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
-    motDocuments.length > 0 || indicDocuments.length > 0) {
+// Higher-capacity architecture probe stays outside routine CI; it can be run
+// separately without adding candidates to the standard two-model report.
+if (process.env.DATA30_RUN_EXTERNAL_CAPACITY_ABLATION === "1" &&
+    (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0)) {
   candidateConfigs.push({
-    // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
-    // Only quota allocation changes: all AREA2 originals share one family;
-    // admitted external corpora share the other while retaining source IDs.
-    candidateId: "family-balanced-external-feed-v0.9",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
-    perLocaleSampleLimit: 1024,
-    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4",
-    seed: 30120826
-  });
-}
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
-  candidateConfigs.push({
-    // Architectural capacity probe paired with v0.5: same documents, tokenizer,
-    // exact sample limits, seed, epochs, learning rate and sampling strategy.
     candidateId: "expanded-external-feed-capacity-v0.7",
     maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, seed: 30120826
   });
 }
 const candidateResults = [];
@@ -1094,8 +1177,8 @@ for (const config of candidateConfigs) {
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
   });
 }
-const baselineCandidate = candidateResults.find(item => item.candidateId === "expanded-sample-budget-v0.3");
-if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
+const baselineCandidate = candidateResults.find(item => item.candidateId === baselineCandidateId);
+if (!baselineCandidate) throw new Error(`Falta el candidato de referencia obligatorio: ${baselineCandidateId}.`);
 const capacityCandidate = candidateResults.find(item =>
   item.candidateId === "expanded-external-feed-capacity-v0.7");
 if (capacityCandidate) {
@@ -1141,7 +1224,7 @@ for (const candidate of candidateResults) {
     maxAllowedSingleVariantRegression: 0.25,
     maxAllowedWorstDecileRegression: 0.1,
     maxAllowedMacroNextCharacterAccuracyRegression: 0.01,
-    robustEligible: candidate.candidateId === "expanded-sample-budget-v0.3" ||
+    robustEligible: candidate.candidateId === baselineCandidateId ||
       (regressed.length / Math.max(1, deltas.length) <= 0.2 &&
        Math.max(0, ...deltas) <= 0.25 &&
        worstDecileCrossEntropy <= baselineWorstDecileCrossEntropy + 0.1 &&
@@ -1334,6 +1417,7 @@ const trainOnlyExternalSources = [...new Set(
 )].sort();
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
+  baselineCandidateId,
   trainingSourceCoverage,
   modelVersion: model.version,
   architecture: model.architecture,
@@ -1355,9 +1439,18 @@ const report = {
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
+  tatoebaAcceptedDocuments: tatoebaMetadata?.acceptedDocuments ?? 0,
+  tatoebaDuplicateTrainingTextsRejected: tatoebaMetadata?.duplicateTrainingTextsRejected ?? 0,
+  tatoebaCalibrationOrTestOverlapRejected: tatoebaMetadata?.calibrationOrTestOverlapRejected ?? 0,
+  tatoebaSourceBytes: tatoebaMetadata?.sourceBytes ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  tatoebaSourceSnapshotDate: tatoebaMetadata?.sourceSnapshotDate ?? null,
+  tatoebaSourceSnapshotTimestamp: tatoebaMetadata?.sourceSnapshotTimestamp ?? null,
+  tatoebaIndexedSourceBytes: tatoebaMetadata?.indexedSourceBytes ?? 0,
+  tatoebaAcquisitionMode: autoAcquireTatoeba ? "automatic-fresh-official-cc0-download" :
+    (tatoebaDocuments.length ? "supplied-private-prepared-snapshot" : "not-acquired"),
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),

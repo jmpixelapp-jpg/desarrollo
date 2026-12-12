@@ -255,7 +255,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
           (position === 0 || value > sequenceIndexes[position - 1]!)) ||
         !sequenceIndexes.includes(item.continuity.sequenceIndex) ||
         !https(sequenceScope.evidenceUrl) || !sequenceScope.reviewerReference?.trim() ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/u.test(sequenceScope.reviewedAt) ||
+        !/^\d{4}-\d{2}-\d{2}$/u.test(sequenceScope.reviewedAt) ||
         !sequenceScope.method?.trim()) {
       throw new TypeError("Falta inventario completo de capítulos y evidencia de revisión por obra en línea " + (index + 1) + ".");
     }

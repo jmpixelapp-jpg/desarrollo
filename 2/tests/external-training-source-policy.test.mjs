@@ -32,10 +32,16 @@ test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 t
   assert.equal(training.license, "CC0-1.0");
   assert.equal(training.operation, "training");
   assert.equal(training.pinnedSnapshot, null);
+  assert.equal(assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+    datasetVersion: "2027-01-01"
+  }).release, "2027-01-01");
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+    datasetVersion: "2026-02-30"
+  }), /valid ISO retrieval date/u);
 });
 
 test("Tatoeba fresh training receipt binds retrieval date, official hosts and exact raw export bytes", () => {
-  const raw = Buffer.from("123\\ten\\tThis is a public CC0 sentence.\\t2026-12-05\\n", "utf8");
+  const raw = Buffer.from("123\ten\tThis is a public CC0 sentence.\t2026-12-05\n", "utf8");
   const digest = createHash("sha256").update(raw).digest("hex");
   const receipt = {
     datasetId: "tatoeba-cc0",

@@ -36,11 +36,11 @@ El informe agregado privado incluye:
 - épocas completadas, mejor época y selección del umbral solo con validation;
 - exactitud por token, entropía cruzada y F1 exacto por span de entidad;
 - F1 macro por tipo de slot;
-- precisión/recall/F1 por locale exacto y por tipo de slot;
+- precisión/recall/F1 por locale exacto, idioma base y tipo de slot;
 - baseline de extracción que predice \`O\` en todos los tokens;
-- hashes SHA-256 del archivo fuente y del feed preparado.
+- hashes SHA-256 del archivo fuente, del feed preparado y del modelo entrenado.
 
-Los artefactos del modelo contienen pesos, etiquetas, locale tags, atribución y hashes; no contienen utterances, IDs de registros, worker IDs ni juicios. Se escriben con permisos privados y sin sobrescribir una ejecución anterior.
+Los artefactos del modelo contienen pesos, etiquetas, locale tags, atribución y hashes; no contienen utterances, IDs de registros, worker IDs ni juicios. Se escriben con permisos privados y sin sobrescribir una ejecución anterior. En POSIX se comprueban los modos 0700/0600; en Windows se solicita el modo correspondiente y la privacidad efectiva depende de la ACL NTFS del directorio padre.
 
 ## Ejecución
 

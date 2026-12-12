@@ -103,14 +103,14 @@ jobs:
               page.variantReview.evidenceUrl.startsWith("https://")
             );
             return ["public-domain","cc0-1.0"].includes(workLicense) &&
-              ["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(transcriptionLicense) &&
+              ["cc0-1.0","public-domain","public-domain-mark-1.0","pdm-1.0"].includes(transcriptionLicense) &&
               assistantEvidenceReview && assistantVariantEvidenceReview;
           });
           await appendFile(process.env.GITHUB_OUTPUT, "admitted=" + (eligible ? "true" : "false") + "\n");
           console.log(JSON.stringify({
             status: eligible ? "eligible-for-source-specific-validation" : "blocked-before-download",
             pages: pages.length,
-            reason: eligible ? "all underlying works are PD/CC0 and each work/variant has explicit high-confidence assistant-AI evidence review; CC0/public-domain and explicitly attribution-bearing CC BY-SA 3.0/4.0 transcription layers are admitted; downstream adapter preserves attribution and share-alike provenance" :
+            reason: eligible ? "underlying works and every transcription layer are CC0/public-domain, with per-work and exact-variant evidence review" :
               "requires PD/CC0 underlying works, a CC0/public-domain or CC BY-SA 3.0/4.0 transcription license, and complete assistant-AI per-work plus exact-variant evidence review"
           }));
           NODE

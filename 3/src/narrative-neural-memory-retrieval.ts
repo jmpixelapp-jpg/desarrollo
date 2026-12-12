@@ -19,8 +19,15 @@ export interface NarrativeMemoryRetrievalGroup {
   readonly queryState: readonly number[];
   readonly split: "train" | "calibration" | "test";
   readonly origin: "project-original" | "synthetic-test" | "external-corpus";
+  readonly annotation: {
+    readonly status: "human-adjudicated" | "synthetic-fixture";
+    readonly queryEvidenceId: string;
+    readonly reviewerReferences: readonly string[];
+    readonly adjudicationId?: string;
+  };
   readonly candidates: readonly {
     readonly factId: string;
+    readonly evidenceId: string;
     readonly sequenceIndex: number;
     readonly factState: readonly number[];
     readonly answer: boolean;
@@ -92,6 +99,22 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
   invariant(group.split === split, "Partición incorrecta para el grupo de recuperación.");
   invariant(group.origin === "project-original" || (allowSynthetic && group.origin === "synthetic-test"),
     "Origen no admitido; los datos sintéticos requieren autorización explícita y el corpus externo requiere un adaptador de derechos revisados.");
+  invariant(group.annotation && typeof group.annotation.queryEvidenceId === "string" &&
+    group.annotation.queryEvidenceId.trim() === group.annotation.queryEvidenceId &&
+    group.annotation.queryEvidenceId.length > 0 && Array.isArray(group.annotation.reviewerReferences),
+    "Falta la trazabilidad de evidencia y anotación de la pregunta.");
+  if (group.origin === "synthetic-test") {
+    invariant(group.annotation.status === "synthetic-fixture" && group.annotation.reviewerReferences.length === 0,
+      "Un fixture sintético no puede presentarse como anotación humana.");
+  } else {
+    invariant(group.annotation.status === "human-adjudicated" &&
+      group.annotation.reviewerReferences.length >= 2 &&
+      group.annotation.reviewerReferences.every((value: string) => typeof value === "string" && value.trim() === value && value.length > 0) &&
+      new Set(group.annotation.reviewerReferences).size === group.annotation.reviewerReferences.length &&
+      typeof group.annotation.adjudicationId === "string" && group.annotation.adjudicationId.trim() === group.annotation.adjudicationId &&
+      group.annotation.adjudicationId.length > 0,
+      "Los grupos originales requieren dos revisiones humanas independientes y adjudicación registrada.");
+  }
   invariant(Number.isSafeInteger(group.querySequenceIndex) && group.querySequenceIndex > 0,
     "La pregunta debe tener un índice de secuencia posterior a los hechos candidatos.");
   invariant(Array.isArray(group.queryState) && group.queryState.length === hiddenSize &&
@@ -103,8 +126,9 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
   let answers = 0;
   for (const candidate of group.candidates) {
     invariant(candidate && typeof candidate.factId === "string" && candidate.factId.length > 0 &&
-      candidate.factId.trim() === candidate.factId && !ids.has(candidate.factId),
-      "ID de hecho candidato vacío, no canónico o duplicado.");
+      candidate.factId.trim() === candidate.factId && typeof candidate.evidenceId === "string" &&
+      candidate.evidenceId.length > 0 && candidate.evidenceId.trim() === candidate.evidenceId && !ids.has(candidate.factId),
+      "ID de hecho/evidencia candidato vacío, no canónico o duplicado.");
     ids.add(candidate.factId);
     invariant(Number.isSafeInteger(candidate.sequenceIndex) && candidate.sequenceIndex >= 0 &&
       candidate.sequenceIndex < group.querySequenceIndex,

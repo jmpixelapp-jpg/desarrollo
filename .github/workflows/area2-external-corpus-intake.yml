@@ -31,8 +31,6 @@ jobs:
     timeout-minutes: 60
     env:
       DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-12' }}
-      AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
-      COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/area2-tatoeba-neural
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,6 +50,8 @@ jobs:
         run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs
 
       - name: Download a fresh official CC0-only export and prepare train-only text
+        env:
+          AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
           mkdir -p "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT"
           chmod 700 "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT"
@@ -59,17 +59,18 @@ jobs:
 
       - name: Train autoregressive models with Tatoeba and IndicCorpV2 in the actual feed
         env:
-          COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/${{ env.DATASET_VERSION }}/prepared-training.jsonl
-          COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
           DATA30_ENABLE_INDICCORP_V2_TRAINING: "1"
         run: |
+          export COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/area2-tatoeba-neural"
+          export COMPRENSION30_TATOEBA_PREPARED="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/prepared-training.jsonl"
+          export COMPRENSION30_TATOEBA_REPORT="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/preparation-report.json"
           mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
           chmod 700 "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
           node 2/scripts/train-neural-character-language-model.mjs
 
       - name: Verify actual source consumption and held-out metrics
         run: |
-          REPORT="$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
+          REPORT="$RUNNER_TEMP/area2-tatoeba-neural/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.REPORT, "utf8"));
           const sourceSamples = report.trainingSamplesBySource ?? {};
@@ -125,4 +126,4 @@ jobs:
 
       - name: Remove private source text and temporary model artifacts
         if: always()
-        run: rm -rf "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT" "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+        run: rm -rf "$RUNNER_TEMP/area2-tatoeba-private" "$RUNNER_TEMP/area2-tatoeba-neural"

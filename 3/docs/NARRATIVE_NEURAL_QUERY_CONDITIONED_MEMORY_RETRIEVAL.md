@@ -14,6 +14,7 @@ La cabeza multitarea `memory` del RNN secuencial actual predice etiquetas de cla
 Cada grupo de entrenamiento representa una pregunta y un conjunto de hechos candidatos:
 
 - `queryState`: estado oculto producido por el RNN al procesar la pregunta.
+- `encoderModelVersion`: identidad exacta del checkpoint recurrente que produjo query y todos los candidatos; no se permite mezclar vectores de encoders diferentes y la cabeza queda ligada a esa identidad.
 - `factState`: estado oculto de cada hecho candidato, codificado por el mismo RNN y checkpoint.
 - `factId`: identidad del hecho candidato, no una etiqueta textual arbitraria.
 - `evidenceId` y `queryEvidenceId`: referencias opacas a la evidencia exacta de ambos extremos; no se copia texto fuente en los informes.
@@ -43,7 +44,7 @@ Esto prueba la optimización de la cabeza bilineal sobre estados ya suministrado
 
 ## Siguiente integración científica
 
-1. Exponer una API de codificación de texto con el RNN que garantice identidad de checkpoint, idioma/variante y continuidad.
+1. Exponer una API de codificación de texto con el RNN que garantice identidad de checkpoint, idioma/variante y continuidad; la cabeza ya rechaza vectores con identidad de encoder distinta.
 2. Construir pares pregunta-hecho con anotación humana independiente y evidencia exacta de ambos extremos.
 3. Añadir distractores difíciles dentro de la misma obra: mismo personaje, atributo parecido, hechos temporalmente cercanos y respuestas contradictorias.
 4. Particionar por obra, no por pregunta ni por capítulo; reservar calibración y test humanos independientes.

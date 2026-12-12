@@ -118,6 +118,13 @@ test("Tatoeba export index pins exact CC0 snapshot date, UTC time and byte size"
   });
 });
 
+test("Tatoeba index parsing can inspect the latest snapshot without relabeling it to a requested version", () => {
+  const html = '<tr><td><a href="sentences_CC0.csv">sentences_CC0.csv</a></td><td>12-Dec-2026 06:12</td><td>41878100</td></tr>';
+  const result = parseTatoebaCc0ExportIndex(html);
+  assert.equal(result.snapshotDate, "2026-12-12");
+  assert.equal(result.sizeBytes, 41878100);
+});
+
 test("Tatoeba parser accepts Apache autoindex table cells around the CC0 file entry", () => {
   const html = [
     "<html><body><table>",

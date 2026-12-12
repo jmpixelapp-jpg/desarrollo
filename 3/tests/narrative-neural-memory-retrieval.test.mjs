@@ -5,11 +5,11 @@ import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE
 function group(queryId, workId, key, split="train", origin="synthetic-test") {
   const queryState=Array.from({length:4},(_,i)=>i===key?1:0);
   const candidates=Array.from({length:4},(_,i)=>({
-    factId:queryId+"-fact-"+i,sequenceIndex:i,answer:i===key,
+    factId:queryId+"-fact-"+i,evidenceId:queryId+"-evidence-"+i,sequenceIndex:i,answer:i===key,
     factState:Array.from({length:4},(_,j)=>j===i?1:0)
   }));
   return {queryId,workId,sourceId:"retrieval-fixture-v1",language:"es",variant:"es-ES",
-    querySequenceIndex:5,queryState,split,origin,candidates};
+    querySequenceIndex:5,queryState,split,origin,annotation:{status:"synthetic-fixture",queryEvidenceId:queryId+"-query-evidence",reviewerReferences:[]},candidates};
 }
 const train=Array.from({length:32},(_,i)=>group("train-q-"+i,"train-work-"+i,i%4));
 const testGroups=Array.from({length:16},(_,i)=>group("test-q-"+i,"test-work-"+i,(i*3)%4,"test"));

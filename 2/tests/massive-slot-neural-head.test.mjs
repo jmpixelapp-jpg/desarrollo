@@ -65,8 +65,8 @@ test("BIO labeling rejects overlapping annotations that would corrupt token supe
 });
 
 test("contextual Unicode token features are deterministic, bounded and context-sensitive", () => {
-  const a = tokenizeText("play music in the kitchen", "en-US");
-  const b = tokenizeText("play music in the garden", "en-US");
+  const a = tokenizeText("please play music", "en-US");
+  const b = tokenizeText("really play music", "en-US");
   const first = extractTokenFeatures(a, 1, "en-US", { vocabSize: 512, maxFeatures: 8 });
   const repeat = extractTokenFeatures(a, 1, "en-US", { vocabSize: 512, maxFeatures: 8 });
   const changedContext = extractTokenFeatures(b, 1, "en-US", { vocabSize: 512, maxFeatures: 8 });

@@ -106,7 +106,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   assert([
     "round-robin-by-exact-locale-and-source-v2",
     "round-robin-by-base-language-exact-locale-and-source-v3",
-    "round-robin-by-exact-locale-and-source-family-v4"
+    "round-robin-by-exact-locale-and-source-family-v4",
+    "round-robin-by-base-language-and-source-family-across-variants-v5"
   ].includes(strategy), "samplingStrategy no admitida.");
   assert(Number.isSafeInteger(perLanguageSampleLimit) && perLanguageSampleLimit >= 1 &&
     perLanguageSampleLimit <= 100000, "perLanguageSampleLimit fuera de rango.");
@@ -142,7 +143,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   const localeSamples = new Map();
   for (const [locale, sourceBuckets] of buckets) {
     const interleaved = [];
-    if (strategy === "round-robin-by-exact-locale-and-source-family-v4") {
+    if (strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+        strategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
       const families = new Map();
       for (const sourceId of [...sourceBuckets.keys()].sort()) {
         const family = getNeuralCharacterSourceFamily(sourceId);
@@ -192,7 +194,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   }
 
   if (strategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
-      strategy === "round-robin-by-exact-locale-and-source-family-v4") {
+      strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+      strategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
     // A locale-level ceiling alone gives languages with many registered variants
     // more optimizer updates. Split one shared base-language budget over that
     // language's exact variants, then interleave the variants before moving on.
@@ -210,60 +213,80 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const languageSamples = new Map();
     for (const language of languages) {
       const locales = localesByLanguage.get(language).sort();
-      // Keep a useful ceiling per exact locale, but do not divide the
-      // language budget by every regional tag before source families are
-      // pooled. An external feed may exist only on the base-language tag.
-      const localeQuota = Math.min(perLocaleSampleLimit, desiredLanguageQuota);
-      perLocaleSampleQuotasByLanguage[language] = localeQuota;
-      const localeBucketsByFamily = new Map();
-      for (const locale of locales) {
-        const familiesAtLocale = new Map();
-        for (const sample of localeSamples.get(locale)) {
-          const family = getNeuralCharacterSourceFamily(sample[3]);
-          if (!familiesAtLocale.has(family)) familiesAtLocale.set(family, []);
-          familiesAtLocale.get(family).push(sample);
+      const interleaved = [];
+      if (strategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
+        // Keep a useful ceiling per exact locale and family, but do not divide
+        // the language budget by every regional tag before source families are
+        // pooled. An external feed may exist only on the base-language tag.
+        const localeQuota = Math.min(perLocaleSampleLimit, desiredLanguageQuota);
+        perLocaleSampleQuotasByLanguage[language] = localeQuota;
+        const localeBucketsByFamily = new Map();
+        for (const locale of locales) {
+          const familiesAtLocale = new Map();
+          for (const sample of localeSamples.get(locale)) {
+            const family = getNeuralCharacterSourceFamily(sample[3]);
+            if (!familiesAtLocale.has(family)) familiesAtLocale.set(family, []);
+            familiesAtLocale.get(family).push(sample);
+          }
+          for (const [family, samples] of familiesAtLocale) {
+            if (!localeBucketsByFamily.has(family)) localeBucketsByFamily.set(family, new Map());
+            // The locale ceiling is per source family in v5. The final
+            // base-language quota remains the hard total optimizer budget.
+            localeBucketsByFamily.get(family).set(locale, samples.slice(0, localeQuota));
+          }
         }
-        for (const [family, samples] of familiesAtLocale) {
-          if (!localeBucketsByFamily.has(family)) localeBucketsByFamily.set(family, new Map());
-          // The locale ceiling is per source family when balanced sampling is
-          // active; the final base-language budget remains the hard total cap.
-          localeBucketsByFamily.get(family).set(locale, samples.slice(0, localeQuota));
-        }
-      }
 
-      // First interleave exact variants within each source family, then
-      // interleave the family streams. This prevents project-only regional
-      // variants from diluting a licensed feed attached to the base locale.
-      const familySamples = new Map();
-      for (const [family, familyLocales] of [...localeBucketsByFamily].sort(([a], [b]) =>
-        a.localeCompare(b))) {
-        const familyLocaleIds = [...familyLocales.keys()].sort();
-        const samples = [];
-        for (let cursor = 0; ; cursor += 1) {
+        // First interleave exact variants within each source family, then
+        // interleave family streams. This prevents project-only regional
+        // variants from diluting a licensed feed attached to the base locale.
+        const familySamples = new Map();
+        for (const [family, familyLocales] of [...localeBucketsByFamily].sort(([a], [b]) =>
+          a.localeCompare(b))) {
+          const familyLocaleIds = [...familyLocales.keys()].sort();
+          const samples = [];
+          for (let cursor = 0; ; cursor += 1) {
+            let added = false;
+            for (const locale of familyLocaleIds) {
+              const sample = familyLocales.get(locale)[cursor];
+              if (!sample) continue;
+              samples.push(sample);
+              added = true;
+            }
+            if (!added) break;
+          }
+          familySamples.set(family, samples);
+        }
+
+        const families = [...familySamples.keys()].sort();
+        for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
           let added = false;
-          for (const locale of familyLocaleIds) {
-            const sample = familyLocales.get(locale)[cursor];
+          for (const family of families) {
+            const sample = familySamples.get(family)[cursor];
             if (!sample) continue;
-            samples.push(sample);
+            interleaved.push(sample);
             added = true;
+            if (interleaved.length >= desiredLanguageQuota) break;
           }
           if (!added) break;
         }
-        familySamples.set(family, samples);
-      }
-
-      const families = [...familySamples.keys()].sort();
-      const interleaved = [];
-      for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
-        let added = false;
-        for (const family of families) {
-          const sample = familySamples.get(family)[cursor];
-          if (!sample) continue;
-          interleaved.push(sample);
-          added = true;
-          if (interleaved.length >= desiredLanguageQuota) break;
+      } else {
+        // v3/v4 retain their historical variant-first allocation for
+        // comparability. v5 is the new family-after-variant-pooling strategy.
+        const localeQuota = Math.min(perLocaleSampleLimit,
+          Math.max(1, Math.ceil(desiredLanguageQuota / locales.length)));
+        perLocaleSampleQuotasByLanguage[language] = localeQuota;
+        for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
+          let added = false;
+          for (const locale of locales) {
+            if (cursor >= localeQuota) continue;
+            const sample = localeSamples.get(locale)[cursor];
+            if (!sample) continue;
+            interleaved.push(sample);
+            added = true;
+            if (interleaved.length >= desiredLanguageQuota) break;
+          }
+          if (!added) break;
         }
-        if (!added) break;
       }
       languageSamples.set(language, interleaved);
     }
@@ -315,10 +338,12 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   return {
     samples: selected,
     diagnostics: {
-      samplingStrategy: strategy === "round-robin-by-exact-locale-and-source-family-v4"
+      samplingStrategy: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+        strategy === "round-robin-by-base-language-and-source-family-across-variants-v5"
         ? strategy
         : "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
-      sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4",
+      sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+        strategy === "round-robin-by-base-language-and-source-family-across-variants-v5",
       baseLanguages: new Set(locales.map(locale => locale.slice(0, locale.indexOf("/")))).size,
       globalLocaleBudget,
       localeQuota

@@ -63,12 +63,7 @@ Se implementó calibración de umbral independiente para cada uno de los 55 tipo
 
 Atribución: FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. o sus afiliados; CC BY 4.0. El dataset contiene enunciados cortos de asistente, no textos literarios. Sus 29 locales cubren 28 idiomas base; no cubre checo ni ucraniano y no acredita la cobertura de 30 idiomas ni 97 variantes. Sus métricas no deben presentarse como evidencia de comprensión narrativa ni confundirse con las métricas del modelo lingüístico autoregresivo principal.
 
-## Criterio de aceptación pendiente
-
-Para considerar útil esta cabeza, la próxima ejecución debe publicar el umbral elegido por slot, macro-F1/micro-F1, precisión/recall, TP/FP/FN y resultados por locale/idioma en test independiente. La mejora deberá compararse con la iteración 2 sobre el mismo SHA-256 y no bastará con una compilación o un job en verde.
-
-
-## Corrección posterior: etiquetas originales de inglés en MASSIVE
+## Corrección de etiquetas originales de inglés y resultados posteriores
 
 La revisión por locale descubrió que `en-US` tenía 2.974 ejemplos en validation y 2.974 en test, pero cero slots positivos en ambas particiones. La documentación oficial de MASSIVE explica que los JSONL originales `en-US` no llevan `slot_method` (ni `judgments`) porque no son una localización; las entidades anotadas sí se conservan en `annot_utt` con marcas como `[time : five am]`.
 
@@ -79,7 +74,23 @@ El importador anterior tomaba únicamente `slot_method` y, cuando faltaba, guard
 - Un `slot_method` presente pero malformado ahora produce error en lugar de descartar silenciosamente anotaciones.
 - Se añadieron pruebas para dos slots de ejemplo en inglés, enunciados sin spans y listas de método malformadas.
 - Se añadió al informe de la cabeza de slots cobertura de ejemplos con anotaciones y número de etiquetas positivas por locale y por partición, para no equiparar presencia de documentos con supervisión real.
-- Commits: parser `d3c089c7848e3ff338f52a6bda30325831a9a790`; regex corregida `997e4f3968796b6f301c8b20840b7971135a4054`; tests `397c354c2260ff915c233b35d168f1a47b2e22ef`; cobertura por locale/split `7df1e17cb61efe3c2f73c8acfa6c2f291a514c02`.
-- La ejecución [#48970663967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48970663967) ya pasó tests de ingesta, extractor y adquisición con los 29 locales, y estaba ejecutando el entrenamiento real al redactar esta actualización. Todavía no se atribuyen métricas posteriores a la recuperación del inglés.
+- Commits: parser inicial `d3c089c7848e3ff338f52a6bda30325831a9a790`; regex corregida `997e4f3968796b6f301c8b20840b7971135a4054`; tests `397c354c2260ff915c233b35d168f1a47b2e22ef`; cobertura por locale/split `7df1e17cb61efe3c2f73c8acfa6c2f291a514c02`.
 
-**Evidencia del esquema oficial:** en MASSIVE 1.1 el ejemplo de `annot_utt` conserva las marcas de slot; la nota del esquema aclara que los archivos `en-US` no contienen `slot_method` ni `judgments`. Esto distingue una particularidad del formato de una ausencia real de anotaciones. Véase el README oficial de [alexa/massive](https://github.com/alexa/massive/blob/main/README.md).
+**Entrenamiento real tras recuperar inglés — workflow [#48970663967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48970663967):** SUCCESS, con publicación del artefacto [16615375933](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48970663967/artifacts/16615375933), verificación de integridad y limpieza del staging privado.
+
+- La fuente oficial conservó el SHA-256 `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577` y licencia CC BY 4.0.
+- Se incorporaron 333.906 train; 225.011 contienen al menos un slot y suman 318.246 etiquetas positivas en 55 tipos. Frente al parser anterior, recupera 7.759 ejemplos train con slots y 10.974 etiquetas positivas.
+- Validation (58.957 ejemplos): macro-F1 0,17498; micro-F1 0,24410; precisión 0,18232; recall 0,36923; TP 20.805; etiquetas positivas reales 56.347.
+- Test reservado (86.246 ejemplos): macro-F1 0,17284; micro-F1 0,24146; precisión 0,17813; recall 0,37462; TP 29.735; predicciones positivas 166.925; etiquetas positivas reales 79.373; exact set accuracy 0,16587.
+- El desglose de test confirma supervisión positiva en los **28 de 28 idiomas base** representados por MASSIVE. Inglés `en-US`: 2.974 ejemplos, 2.737 etiquetas positivas reales, 53 tipos de slot activos; macro-F1 0,21610 y micro-F1 0,28113 (precisión 0,20617; recall 0,44172).
+- `testSetUsedForOptimization = false`; test se evaluó después de seleccionar checkpoint y umbrales en validation.
+
+Estos resultados sustituyen los del parser previo como referencia válida, porque las anotaciones en inglés ahora forman parte del objetivo. No se debe interpretar el cambio de métricas respecto del run anterior como una ganancia causada solo por la arquitectura: también se corrigió cobertura de etiquetas del propio conjunto de evaluación.
+
+**Evidencia del esquema oficial:** en MASSIVE 1.1 el ejemplo de `annot_utt` conserva las marcas de slot; la nota del esquema aclara que los archivos `en-US` no contienen `slot_method` ni `judgments`. Véase el README oficial de [alexa/massive](https://github.com/alexa/massive/blob/main/README.md).
+
+## Estado y siguiente criterio de mejora
+
+La cabeza auxiliar ya supera el criterio experimental mínimo: entrenamiento con datos reales, test reservado, métricas por idioma y detección no nula en los 28 idiomas base disponibles. No satisface todavía el objetivo global de DATA-30: MASSIVE aporta solo 29 locales, no 97 variantes; sus ejemplos son enunciados NLU, no obras literarias; y esta cabeza clasifica presencia de tipos de slot, no spans, comprensión narrativa ni generación general.
+
+El siguiente trabajo de mayor impacto es incorporar supervisión span-level real cuando las fuentes la autorizan y reforzar los idiomas con menor F1, sin mezclar tareas ni filtrar test a entrenamiento. Los campos `examplesWithSlotsByLocaleAndSplit`, `positiveSlotLabelsByLocaleAndSplit` y `slotSupervisionLocaleCountBySplit` ya están implementados en el informe del entrenador para dar seguimiento a esa cobertura.

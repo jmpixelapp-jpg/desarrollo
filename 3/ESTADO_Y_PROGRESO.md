@@ -933,3 +933,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Workflow externo #48960990844: gate por obra PASS, pin Tatoeba FAIL, Wikisource en staging privado; entrenamientos diferidos y limpieza habilitada.
 - Integraciones nuevas para HEAD vigente pendientes; no hay entrenamiento candidato ni gold humano, y no se declara mejora neuronal demostrada.
 
+
+## 2026-12-12 — CI cruzado final de HEAD bdf48e3e
+
+- Área 3 #48961213964 SUCCESS: TypeScript/build y 3.073/3.073 tests.
+- Área 2–3 #48961214018 SUCCESS: auditorías y suites de Área 2/3, además de integración real 2→3.
+- Contrato transversal #48961213994 SUCCESS: suites de Áreas 1/2/3 y contratos cruzados.
+- DATA-30 gate #48961213958 SUCCESS sin acceso al corpus.
+- RNN baseline #48961214028 pasa 3.073 pruebas y se detiene antes de leer DATA-77; cleanup privado PASS, sin checkpoint.
+- Workflow externo #48961213995 gate de derechos PASS, Tatoeba snapshot FAIL, Wikisource en staging privado; paquete omitido y entrenamientos diferidos; cleanup PASS.
+- No existe entrenamiento RNN v0.6.0, holdout independiente admisible ni gold humano. No afirmar mejora neuronal demostrada.
+

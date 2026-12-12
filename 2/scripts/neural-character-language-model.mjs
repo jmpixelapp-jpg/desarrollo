@@ -389,7 +389,12 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         globalLanguageSampleBudget: globalLanguageBudget,
         configuredPerLanguageSampleLimit: perLanguageSampleLimit,
         commonLanguageSampleQuota,
-        sourceFamilyBalancing: true,
+        sourceFamilyBalancing: [
+          "round-robin-by-exact-locale-and-source-family-v4",
+          "round-robin-by-base-language-and-source-family-across-variants-v5",
+          "round-robin-by-base-language-family-with-available-sample-cap-v6",
+          "round-robin-by-base-language-weighted-source-family-across-variants-v7"
+        ].includes(strategy),
         selectedSamplesByLanguage,
         availableSamplesByLanguage,
         perLocaleSampleQuotasByLanguage,
@@ -421,12 +426,14 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     diagnostics: {
       samplingStrategy: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-        strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6"
+        strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+        strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7"
         ? strategy
         : "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
       sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-        strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6",
+        strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+        strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7",
       baseLanguages: new Set(locales.map(locale => locale.slice(0, locale.indexOf("/")))).size,
       globalLocaleBudget,
       localeQuota

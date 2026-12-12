@@ -18,7 +18,12 @@ concurrency:
 
 jobs:
   train-private-external:
-    if: ${{ inputs.run_external_training == true && vars.COMPRENSION30_PRIVATE_TRAINING_ENABLED == 'true' }}
+    # BLOCKED: train-narrative-neural-multitask.mjs also reads the DATA-77
+    # AI-assisted corpus from 2/data/original-written-corpus-30. A dedicated
+    # external-only trainer and work-disjoint train/calibration/test manifest
+    # are required before this workflow may run.
+    if: false
+    name: External-only training blocked pending isolated trainer and splits
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:

@@ -195,7 +195,7 @@ test("groups Bengali ordinal chapter titles into one stable ten-chapter work seq
     const value = record(400 + index);
     value.baseLanguage = "bn";
     value.creator = "শরৎচন্দ্র চট্টোপাধ্যায়";
-    value.title = "বড়দিদি/" + ordinal + " পরিচ্ছেদ";
+    value.title = "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/" + ordinal + " পরিচ্ছেদ";
     return value;
   });
   const manifest = createWikisourceSequenceManifest(records, "2026-12-12");

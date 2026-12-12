@@ -1094,7 +1094,8 @@ for (const config of candidateConfigs) {
   }
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-      candidateModel.training.samplingStrategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
     if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");
@@ -1133,7 +1134,9 @@ for (const config of candidateConfigs) {
       verified: true
     };
     if (candidateModel.training.samplingStrategy ===
-        "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
+        "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
+        candidateModel.training.samplingStrategy ===
+        "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
       const configuredShare = trainingConfig.licensedExternalSampleShare;
       const planned = candidateModel.training.samplingDiagnostics.sourceFamilySampleQuotasByLanguage ?? {};
       const actual = new Map();
@@ -1188,6 +1191,120 @@ for (const config of candidateConfigs) {
   candidateResults.push({
     candidateId, config: trainingConfig, model: candidateModel, score,
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
+  });
+}
+if (indicDocuments.length > 0) {
+  const pairedReference = candidateResults.find(item =>
+    item.candidateId === "expanded-external-feed-v0.5");
+  if (!pairedReference) {
+    throw new Error("El candidato emparejado v1.3 requiere expanded-external-feed-v0.5 como referencia.");
+  }
+  const pairedLanguageSampleQuotas = { ...pairedReference.model.training.samplesByLanguage };
+  const pairedCandidateId = "family-paired-weighted-external-feed-v1.3";
+  const pairedTrainingConfig = {
+    ...pairedReference.model.config,
+    samplingStrategy: "round-robin-by-base-language-paired-budget-weighted-source-family-v8",
+    licensedExternalSampleShare: 0.2,
+    perLanguageSampleQuotasByLanguage: pairedLanguageSampleQuotas
+  };
+  const pairedModel = trainNeuralCharacterLanguageModel(trainingDocuments, pairedTrainingConfig);
+  const pairedLanguageCountsMatch = JSON.stringify(pairedModel.training.samplesByLanguage) ===
+    JSON.stringify(pairedLanguageSampleQuotas);
+  if (!pairedLanguageCountsMatch ||
+      pairedModel.training.samples !== pairedReference.model.training.samples ||
+      pairedModel.training.samples > pairedTrainingConfig.maxSamples) {
+    throw new Error("El candidato v1.3 no conservó exactamente el presupuesto de v0.5 por cada idioma base.");
+  }
+  if (!(pairedModel.training.samplesBySource?.[INDICCORP_V2_SOURCE_ID] > 0) ||
+      !(pairedModel.training.samplesBySourceFamily?.["project-original"] > 0) ||
+      !(pairedModel.training.samplesBySourceFamily?.["licensed-external"] > 0)) {
+    throw new Error("El candidato emparejado debe consumir originales y muestras IndicCorp CC0 reales.");
+  }
+  const pairedQuotas = pairedModel.training.samplingDiagnostics.sourceFamilySampleQuotasByLanguage ?? {};
+  const actualFamilyCounts = new Map();
+  for (const [localeAndSource, count] of Object.entries(pairedModel.training.samplesByLocaleAndSource ?? {})) {
+    const separator = localeAndSource.indexOf("|");
+    const locale = localeAndSource.slice(0, separator);
+    const sourceId = localeAndSource.slice(separator + 1);
+    const language = locale.slice(0, locale.indexOf("/"));
+    const family = getNeuralCharacterSourceFamily(sourceId);
+    if (!actualFamilyCounts.has(language)) {
+      actualFamilyCounts.set(language, { "project-original": 0, "licensed-external": 0 });
+    }
+    if (family === "project-original" || family === "licensed-external") {
+      actualFamilyCounts.get(language)[family] += count;
+    }
+  }
+  for (const [language, expectedCount] of Object.entries(pairedLanguageSampleQuotas)) {
+    const quota = pairedQuotas[language];
+    const observed = actualFamilyCounts.get(language) ?? {
+      "project-original": 0, "licensed-external": 0
+    };
+    const total = observed["project-original"] + observed["licensed-external"];
+    if (!quota ||
+        observed["project-original"] !== quota["project-original"] ||
+        observed["licensed-external"] !== quota["licensed-external"] ||
+        total !== expectedCount ||
+        pairedModel.training.samplesByLanguage[language] !== expectedCount ||
+        observed["licensed-external"] / total > 0.2 + 1 / total) {
+      throw new Error("El recibo emparejado v1.3 no concilia las cuotas reales de " + language + ".");
+    }
+  }
+  const pairedFamilyCoverageByLocale = new Map();
+  for (const document of trainingDocuments) {
+    const locale = document.language + "/" + document.variant;
+    if (!pairedFamilyCoverageByLocale.has(locale)) pairedFamilyCoverageByLocale.set(locale, new Set());
+    pairedFamilyCoverageByLocale.get(locale).add(getNeuralCharacterSourceFamily(document.sourceId));
+  }
+  let pairedLocalesWithBothFamilies = 0;
+  for (const [locale, families] of pairedFamilyCoverageByLocale) {
+    if (!families.has("project-original") || !families.has("licensed-external")) continue;
+    const sampledFamilies = new Set(Object.entries(pairedModel.training.samplesByLocaleAndSource ?? {})
+      .filter(([key, count]) => key.startsWith(locale + "|") && count > 0)
+      .map(([key]) => getNeuralCharacterSourceFamily(key.slice(locale.length + 1))));
+    if (!sampledFamilies.has("project-original") || !sampledFamilies.has("licensed-external")) {
+      throw new Error("El candidato emparejado v1.3 omitió una familia disponible en " + locale + ".");
+    }
+    pairedLocalesWithBothFamilies += 1;
+  }
+  if (pairedLocalesWithBothFamilies === 0) {
+    throw new Error("El candidato v1.3 no demuestra cobertura de variantes con ambas familias.");
+  }
+  pairedModel.training.sourceFamilyCoverage = {
+    localesWithBothFamilies: pairedLocalesWithBothFamilies,
+    verified: true
+  };
+  const pairedCalibrationByLanguage = evaluateGroups(
+    pairedModel, calibrationDocuments, item => item.language, 128
+  );
+  const pairedCalibrationByVariant = evaluateGroups(
+    pairedModel, calibrationDocuments, item => item.variant, 64
+  );
+  if (Object.keys(pairedCalibrationByLanguage).length !== 30 ||
+      Object.keys(pairedCalibrationByVariant).length !== 97 ||
+      [...Object.values(pairedCalibrationByLanguage), ...Object.values(pairedCalibrationByVariant)]
+        .some(item => item.samples <= 0 || !Number.isFinite(item.crossEntropy) ||
+          !Number.isFinite(item.perplexity) || !Number.isFinite(item.nextCharacterAccuracy))) {
+    throw new Error("El candidato v1.3 requiere calibración finita en los 30 idiomas y 97 variantes.");
+  }
+  const pairedLanguageMacro = macroEvaluation(pairedCalibrationByLanguage);
+  const pairedVariantMacro = macroEvaluation(pairedCalibrationByVariant);
+  const pairedScore = {
+    macroCrossEntropy: (pairedLanguageMacro.meanCrossEntropy + pairedVariantMacro.meanCrossEntropy) / 2,
+    macroUnknownTargetRate: (pairedLanguageMacro.meanUnknownTargetRate + pairedVariantMacro.meanUnknownTargetRate) / 2,
+    macroNextCharacterAccuracy: (pairedLanguageMacro.meanNextCharacterAccuracy + pairedVariantMacro.meanNextCharacterAccuracy) / 2
+  };
+  candidateResults.push({
+    candidateId: pairedCandidateId,
+    config: pairedTrainingConfig,
+    model: pairedModel,
+    score: pairedScore,
+    calibrationByLanguage: pairedCalibrationByLanguage,
+    calibrationByVariant: pairedCalibrationByVariant,
+    languageMacro: pairedLanguageMacro,
+    variantMacro: pairedVariantMacro,
+    pairedWithCandidateId: "expanded-external-feed-v0.5",
+    pairedTrainingDistributionVerified: true
   });
 }
 const baselineCandidate = candidateResults.find(item => item.candidateId === "expanded-sample-budget-v0.3");

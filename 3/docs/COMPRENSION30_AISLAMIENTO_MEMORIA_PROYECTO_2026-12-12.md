@@ -177,3 +177,13 @@ La misma compuerta entrenada se aplica en entrenamiento, `advanceMemory`, `predi
 
 
 **CI de la compuerta aprendible:** commit `481ef4a37c8537511fee6b069e76e701a4218acb`, run Área 3 `48977137572`: TypeScript y build SUCCESS; **3.077/3.077 pruebas PASS**, 0 fallos. El caso stateful verifica continuidad entre capítulos, los parámetros de persistencia se serializan/validan, y una regresión exige que al menos una compuerta cambie por gradiente en el entrenamiento. Esta evidencia valida el comportamiento matemático/programático de la compuerta en fixtures internos; no mide recuerdo de narraciones reales ni acredita mejora de comprensión.
+
+
+## Desacoplamiento de adquisición Tatoeba y Wikisource
+**Defecto del workflow:** el job ejecutaba primero la adquisición de frases Tatoeba. Al fallar la verificación de su snapshot fijado (bytes/SHA distintos), GitHub Actions omitía los pasos posteriores de verificación y empaquetado Wikisource por la condición implícita `success()`, aunque la adquisición independiente de las páginas Wikisource hubiese terminado correctamente.
+
+**Cambio:** Tatoeba queda como una fuente opcional no bloqueante para esta ruta narrativa: su fallo queda registrado explícitamente como no admisión y advertencia, sin cambiar su pin ni aceptar el export divergente. Los pasos Wikisource de verificación, manifiesto y paquete ejecutan con `always()` y dependen únicamente del éxito del paso previo de Wikisource. Los dos pasos legacy de entrenamiento que mezclaban datos siguen `if: false`; esta ruta solo adquiere/verifica y no entrena DATA-77 ni crea checkpoint.
+
+**CI del commit** `7ad2c20fd85d21f00f352f675507a139b5238265`, run 2→3 `48977625668`: suite Área 2 **1.499/1.499 PASS**, suite Área 3 **3.077/3.077 PASS**, integración 2→3 **19/19 PASS**. La ejecución de adquisición actual inició la adquisición de Wikisource de forma independiente; falta observar que terminen verificación, manifiesto y paquete en esa ejecución.
+
+**Criterio de admisión:** una adquisición Wikisource exitosa no basta. Solo un paquete que supere verificación exacta de release, capas/licencias, privacidad y manifiesto, y luego el gate externo por obra/tarea/clase en train/calibration/test, puede llegar al modo external-only. No se reutiliza la fuente Tatoeba divergente.

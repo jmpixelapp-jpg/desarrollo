@@ -299,7 +299,10 @@ test("v4 source-family sampling also gives every base language an equal budget",
   };
   for (const [language, tags] of Object.entries(variants)) {
     for (const variant of tags) {
-      for (const sourceId of ["AREA2-DATA30-TEST-PROJECT-SOURCE", "tatoeba-cc0"]) {
+      const sourceIds = variant === language
+        ? ["AREA2-DATA30-TEST-PROJECT-SOURCE", "tatoeba-cc0"]
+        : ["AREA2-DATA30-TEST-PROJECT-SOURCE"];
+      for (const sourceId of sourceIds) {
         for (let index = 0; index < 8; index += 1) {
           documents.push({
             text: (language + " " + variant + " " + sourceId +

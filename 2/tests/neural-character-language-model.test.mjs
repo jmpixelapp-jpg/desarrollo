@@ -17,7 +17,7 @@ const training = [
   { text: "The traveller found a silver key beside the river. The key opened a blue door.", language: "en", variant: "en-US", split: "train", sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE" },
   { text: "The traveller remembered the map and returned home. The door remained open.", language: "en", variant: "en-GB", split: "train", sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE" },
   { text: "العالم وجد مفتاحا قرب النهر ثم فتح الباب.", language: "ar", variant: "ar", split: "train", sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE" },
-  { text: "日本語の物語では、旅人が古い鍵を見つけて扉を開けた。", language: "ja", variant: "ja", split: "train" }
+  { text: "日本語の物語では、旅人が古い鍵を見つけて扉を開けた。", language: "ja", variant: "ja", split: "train", sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE" }
 ];
 const holdout = [
   { text: "La viajera encontró una llave y abrió la puerta.", language: "es", variant: "es-ES" },
@@ -79,7 +79,7 @@ test("allocates shared vocabulary proportionally to CJK character diversity", ()
   const documents = [
     { text: cjkText, language: "zh", variant: "zh", split: "train", sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE" },
     ...Array.from({ length: 20 }, (_, index) => ({
-      text: latinText + index, language: "en", variant: "en", split: "train"
+      text: latinText + index, language: "en", variant: "en", split: "train", sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE"
     }))
   ];
   const model = trainNeuralCharacterLanguageModel(documents, {
@@ -146,16 +146,16 @@ test("honors a smaller per-document sample budget for large sentence corpora", (
   assert.equal(model.training.samples, 200);
 });
 
-test("accepts short CC0 sentences and balances samples across minority language variants", () => {
+test("accepts short synthetic sentences and balances samples across minority language variants", () => {
   const documents = [
     ...Array.from({ length: 90 }, (_, index) => ({
-      text: "this " + index, language: "en", variant: "en", split: "train", sampleLimit: 10
+      text: "this " + index, language: "en", variant: "en", split: "train", sampleLimit: 10, sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE"
     })),
     ...Array.from({ length: 30 }, (_, index) => ({
-      text: "مرحبا " + index, language: "ar", variant: "ar", split: "train", sampleLimit: 10
+      text: "مرحبا " + index, language: "ar", variant: "ar", split: "train", sampleLimit: 10, sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE"
     })),
     ...Array.from({ length: 30 }, (_, index) => ({
-      text: "日本語です" + index, language: "ja", variant: "ja", split: "train", sampleLimit: 10
+      text: "日本語です" + index, language: "ja", variant: "ja", split: "train", sampleLimit: 10, sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE"
     }))
   ];
   const model = trainNeuralCharacterLanguageModel(documents, {
@@ -188,7 +188,7 @@ test("accepts four-codepoint sentences used by the CC0 sentence corpus", () => {
     text: index % 3 === 0 ? "hola" : index % 3 === 1 ? "你好世界" : "مرحبا",
     language: index % 3 === 0 ? "es" : index % 3 === 1 ? "zh" : "ar",
     variant: index % 3 === 0 ? "es" : index % 3 === 1 ? "zh" : "ar",
-    split: "train", sampleLimit: 2
+    split: "train", sampleLimit: 2, sourceId: "DATA30-SYNTHETIC-TEST-FIXTURE"
   }));
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 200, seed: 94
@@ -218,7 +218,7 @@ test("balances training samples across source provenance within each exact local
     ...Array.from({ length: 12 }, (_, index) => ({
       text: "original corpus sample " + index + " contains enough words",
       language: "en", variant: "en-US", split: "train",
-      sourceId: "AREA2-DATA30-TEST-ORIGINAL-CORPUS"
+      sourceId: "AREA2-TEST-PROJECT-ORIGINAL-FAMILY"
     })),
     ...Array.from({ length: 12 }, (_, index) => ({
       text: "external corpus sample " + index + " contains enough words",
@@ -233,7 +233,7 @@ test("balances training samples across source provenance within each exact local
   const bySource = new Map();
   for (const sample of samples) bySource.set(sample[3], (bySource.get(sample[3]) ?? 0) + 1);
   assert.equal(samples.length, 20);
-  assert.deepEqual([...bySource.entries()].sort(), [["AREA2-DATA30-TEST-ORIGINAL-CORPUS", 10], ["tatoeba-cc0", 10]]);
+  assert.deepEqual([...bySource.entries()].sort(), [["AREA2-TEST-PROJECT-ORIGINAL-FAMILY", 10], ["tatoeba-cc0", 10]]);
 });
 
 test("source-family labels require explicit approved external training provenance", () => {
@@ -322,7 +322,7 @@ test("equal-base-language sampling gives each language the same budget across it
   };
   for (const [language, tags] of Object.entries(variants)) {
     for (const variant of tags) {
-      for (const sourceId of ["AREA2-DATA30-TEST-ORIGINAL-CORPUS", "tatoeba-cc0"]) {
+      for (const sourceId of ["AREA2-TEST-PROJECT-ORIGINAL-FAMILY", "tatoeba-cc0"]) {
         for (let index = 0; index < 12; index += 1) {
           documents.push({
             text: (language + " " + variant + " " + sourceId +

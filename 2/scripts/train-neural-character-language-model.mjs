@@ -1043,9 +1043,10 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
   candidateConfigs.push({
-    // v1.2 keeps the per-language capacity recovery, but caps licensed text
-    // at 20% of each language budget when both source families are available.
-    // Scarce family data may be backfilled from the other admitted family.
+    // v1.2 keeps per-language availability caps and limits licensed text
+    // to at most 20% of actually selected samples when both families exist.
+    // Scarce project-original supply reduces total samples instead of inflating
+    // the external share to fill an aspirational language budget.
     candidateId: "family-weighted-external-feed-v1.2",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,

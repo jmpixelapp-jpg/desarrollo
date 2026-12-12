@@ -1,7 +1,7 @@
 # COMPRENSIÓN-30 — entrenamiento con contexto narrativo completo y BPTT truncado
 
 **Fecha:** 2026-12-12  
-**Estado:** candidata en PR #745 (borrador); CI de Área 3 aprobado en el HEAD `45424b7` (TypeScript/build y 3.067/3.067 pruebas); entrenamiento comparativo no ejecutado.  
+**Estado:** candidata en PR #745 (borrador); CI de Área 3 aprobado en HEAD `e64d78a` (TypeScript/build y 3.067/3.067 pruebas); suite de Área 2 PASS en integración #48958271678; pruebas cruzadas finales aún en ejecución; entrenamiento comparativo no ejecutado.  
 **Alcance:** motor RNN secuencial de ocho tareas, exclusivamente dentro de Área 3.
 
 ## Problema observado
@@ -62,11 +62,15 @@ Estas pruebas usan fixtures sintéticos propios únicamente como pruebas determi
 - **Hipótesis:** alineación de los flujos de tokens y del estado recurrente reduce el desajuste train/inference.
 - **Cambio:** implementado en esta rama; no se modifican corpus, particiones, licencias ni etiquetas.
 - **Datos:** ninguno incorporado ni procesado para este cambio. DATA-77 permanece fuera de entrenamiento/aceptación por su origen asistido por IA y la entrada Wikisource actual no ofrece todavía un test/calibración independiente apto para medir generalización.
-- **Pruebas:** Área 3 workflow #48956052392 SUCCESS: TypeScript/build y 3.067/3.067 pruebas; #48956363652 volvió a pasar; #48956567628 pasó con la aserción exacta del estimador forward/BPTT; #48957355843 pasó en el HEAD `45424b7` con 3.067/3.067. La primera ejecución detectó las expectativas heredadas de 256 KiB y muestreo; se actualizaron. La primera ejecución de memoria v2 tuvo 3.066/3.067 por una prueba que comparaba sesiones anónimas distintas; se corrigió haciendo explícita la misma identidad de obra y el HEAD posterior pasó.
-- **Integración:** Área 2–3 #48957355846 había pasado las compilaciones de ambas áreas y mantenía en ejecución la suite de Área 2; contrato transversal #48957355935 en cola. El workflow externo #48957355830 superó build y gate de derechos, falló la verificación fija de Tatoeba y seguía adquiriendo Wikisource; verificación posterior, paquete y entrenamiento todavía no ejecutados. DATA-77 baseline quedó cancelado por la cola y el guard impide lecturas futuras.
+- **Pruebas:** Área 3 #48958271497 SUCCESS en HEAD `e64d78a`: TypeScript/build y 3.067/3.067 pruebas. Área 2–3 #48958271678: suite de Área 2 PASS después de hacer explícita la procedencia de los fixtures (`AREA2-test-fixture`) y corregir la aserción de balanceo; la suite Área 3 e integración real 2→3 aún no habían concluido al registrar. Transversal #48958271483: builds 1/2/3 PASS y Área 1 suite PASS; Área 2 suite en curso.
+- **Integración:** véanse runs actuales #48958271678 y #48958271483 descritos arriba; al registrar, aún faltaban integración 2→3, suite completa de Área 3 dentro del workflow cruzado y pruebas de contrato transversal. Workflow externo #48958271387 mantuvo entrenamiento aplazado; Tatoeba snapshot fallido y Wikisource aún en adquisición.
+- **Área 2–3:** run #48958271678: builds independientes, auditorías de procedencia/integridad y suite de Área 2 PASS; suite de Área 3 e integración real 2→3 aún en ejecución.
+- **Transversal:** run #48958271483: builds de las tres áreas, paquetes de 30 idiomas, muestras originales e ingest local PASS; Área 1 suite PASS y Área 2 suite en curso.
+- **Datos:** el smoke DATA-30 #48958271651 solo compila y registra el gate, sin corpus read ni training. El baseline RNN #48958271652 pasa 3.067 pruebas y se detiene en el guard antes de leer DATA-77. El workflow externo #48958271387 supera gate por obra, falla el snapshot Tatoeba y mantiene adquisición Wikisource; sus pasos de entrenamiento están reemplazados por aplazamientos explícitos y cleanup always().
+- **Ejecución heredada:** el smoke antiguo #48957820981 se canceló durante el paso de entrenamiento; cleanup privado PASS, sin artefacto publicado. No se puede descartar actividad parcial antes de la cancelación; run no reutilizable como evidencia.
 - **Entrenamiento:** no ejecutado.
 - **Métricas anteriores/posteriores:** no disponibles; no se afirma mejora neuronal.
-- **Regresiones:** la suite de Área 3 pasa en el HEAD validado; integración Área 2–3 y transversal sigue pendiente, y no hay comparación por las ocho tareas/idiomas/variantes debido a la ausencia de datos admitidos para un holdout independiente.
+- **Regresiones:** la suite de Área 3 y la suite de Área 2 han pasado por separado; la integración real 2→3 y la suite cruzada final siguen en ejecución. No hay comparación por las ocho tareas/idiomas/variantes debido a la falta de un paquete admitido con train/calibration/test independientes.
 - **Decisión provisional:** conservar como candidato experimental si la suite completa pasa; no promover checkpoint ni declarar mejora demostrada hasta un entrenamiento con datos admitidos y un holdout independiente idéntico para baseline/candidato.
 
 ## Siguiente paso obligatorio

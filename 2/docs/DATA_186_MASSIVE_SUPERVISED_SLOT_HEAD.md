@@ -23,7 +23,7 @@ Antes de entrenar, el programa:
 - valida el recibo privado de adquisición, el hash SHA-256 del archivo fuente, la atribución y la exclusión de identificadores de trabajadores/juicios;
 - reconstruye cada \`annotatedUtterance\` y exige que coincida exactamente con \`utterance\`;
 - comprueba idioma base, locale, tag explícito, slot_method y partición de cada registro;
-- concilia documentos por partición y por locale con el recibo de adquisición antes de cargar los tokens;
+- concilia documentos por partición y por locale con el recibo de adquisición antes de cargar los tokens; exige los 29 locales exactos en train, validation y test, y rechaza una evaluación final que no mida los 29 locales/28 idiomas base;
 - exige que el JSONL preparado y los artefactos permanezcan dentro del staging privado.
 
 Se preservan las particiones originales MASSIVE: \`train\` para actualizar pesos; \`validation\` para seleccionar el checkpoint y calibrar el umbral de detección; \`test\` reservado para una sola evaluación final, sin optimización. Las obras, registros o líneas de texto no se publican ni se copian al repositorio.

@@ -1,3 +1,17 @@
+## 2026-12-12 — RNN: flujo de contexto completo con BPTT truncado (candidato experimental)
+
+- Rama: `research/comprension30-streamed-context-truncated-bptt-20261212`.
+- Hallazgo: el RNN entrenaba sobre ventanas muestreadas, pero evaluación/inferencia recorrían el contexto completo; al continuar capítulos, la inferencia repetía marcadores de idioma/variante que el entrenamiento y la evaluación concatenada solo insertaban al inicio.
+- Cambio en `src/narrative-neural-sequence-engine.ts`: versión 0.6.0; entrenamiento de secuencia completa (contexto previo por obra + texto actual), avance sobre todo el prefijo y BPTT restringido al último `maxTokens`; marcadores de idioma/variante una sola vez por continuidad; contador conservador de operaciones y presupuesto máximo de 1.500.000.000.
+- El informe registra `totalSequenceTokens`, `truncatedBpttExamples`, `backpropagationHorizonTokens` y `trainingOperations`; los checkpoints antiguos quedan incompatibles de forma explícita.
+- Pruebas nuevas: continuidad full-context en las ocho tareas, cobertura 100 % de los tokens de entrada, serialización del checkpoint y equivalencia del estado oculto entre capítulos procesados por separado y texto concatenado.
+- Documentación: `docs/EXPERIMENTO_RNN_CONTEXTO_COMPLETO_BPTT_TRUNCADO_2026-12-12.md`.
+- Datos: no se descargó, incorporó ni procesó ningún corpus. Los fixtures solo validan mecánica de software; no se usan para entrenamiento operativo, calibración ni test gold.
+- Entrenamiento comparativo: no ejecutado. DATA-77 sigue excluido de cualquier afirmación de comprensión; el paquete train-only propuesto en Wikisource no contiene un test/calibration independiente apto para aceptar una mejora.
+- CI: pendiente de ejecutar al abrir la PR. No se declara mejora neuronal demostrada; hipótesis por validar contra un baseline admisible, con métricas por tarea, idioma y variante.
+- Decisión provisional: conservar como candidato si CI pasa; revertir si el presupuesto impide entrenamientos autorizados representativos o si la comparación independiente muestra regresiones.
+- Siguiente paso: ejecutar type-check, build y suite completa de Área 3; después preparar entrenamiento/holdout con obras distintas y derechos aprobados para comparar v0.5.x frente a v0.6.0 en idénticas condiciones.
+
 ## 2026-12-11 — baseline DATA-77 posterior a la corrección de muestreo
 
 - Workflow Área 3 #8464 (run 48784275212): type-check/build y 3.064/3.064 pruebas PASS.

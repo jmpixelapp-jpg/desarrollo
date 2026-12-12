@@ -1049,6 +1049,30 @@ for (const config of candidateConfigs) {
       throw new Error("El muestreador por familias omitió fuentes externas admitidas: " +
         missingExternalSources.join(", "));
     }
+    const familyAvailabilityByLocale = new Map();
+    for (const document of trainingDocuments) {
+      const locale = document.language + "/" + document.variant;
+      if (!familyAvailabilityByLocale.has(locale)) familyAvailabilityByLocale.set(locale, new Set());
+      familyAvailabilityByLocale.get(locale).add(getNeuralCharacterSourceFamily(document.sourceId));
+    }
+    let localesWithBothFamilies = 0;
+    for (const [locale, availableFamilies] of familyAvailabilityByLocale) {
+      if (!availableFamilies.has("project-original") || !availableFamilies.has("licensed-external")) continue;
+      const sampledFamilies = new Set(Object.entries(candidateModel.training.samplesByLocaleAndSource ?? {})
+        .filter(([key, count]) => key.startsWith(locale + "|") && count > 0)
+        .map(([key]) => getNeuralCharacterSourceFamily(key.slice(locale.length + 1))));
+      if (!sampledFamilies.has("project-original") || !sampledFamilies.has("licensed-external")) {
+        throw new Error("Una variante con ambas familias disponibles no recibió muestras de ambas: " + locale);
+      }
+      localesWithBothFamilies += 1;
+    }
+    if (localesWithBothFamilies === 0) {
+      throw new Error("No se verificó ninguna variante con datos originales y externos simultáneos.");
+    }
+    candidateModel.training.sourceFamilyCoverage = {
+      localesWithBothFamilies,
+      verified: true
+    };
   }
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
@@ -1415,6 +1439,7 @@ const report = {
     trainingSamples:item.model.training.samples,
     trainingSamplesBySource:item.model.training.samplesBySource,
     trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
+    sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
     trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
     actualVocabularySize:item.model.vocabularySize,
     calibrationScore:item.score,
@@ -1433,6 +1458,7 @@ const report = {
   trainingSamplingDiagnostics: model.training.samplingDiagnostics,
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesBySourceFamily: model.training.samplesBySourceFamily,
+  sourceFamilyCoverage: model.training.sourceFamilyCoverage ?? null,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,
   samplingStrategy: model.training.samplingStrategy,
   epochs: model.training.epochs,

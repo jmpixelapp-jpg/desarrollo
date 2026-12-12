@@ -1009,24 +1009,47 @@ function macroEvaluation(groups) {
     meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
   };
 }
-const candidateConfigs = [
-  {
-    // Legacy exact-locale sampler: retained as the same-corpus, same-seed reference.
-    candidateId: "expanded-sample-budget-v0.3",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96, perLocaleSampleLimit: 512, seed: 30120826
-  },
-  {
-    // The 96k budget is the routine challenger, including DATA-77-only runs:
-    // the measured corpus supplied 94,175 real samples and improved held-out bits/byte.
-    candidateId: "expanded-external-feed-v0.5",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
-  }
-];
-// Keep the equal-base-language sampler available as an explicit research ablation.
-// On the current corpus it failed the exact-variant robustness gate (47/97 regressions),
-// so it must not displace the measured robust candidate in every routine training run.
+const hasApprovedExternalTraining = tatoebaDocuments.length > 0 ||
+  externalDocuments.length > 0 || motDocuments.length > 0 || indicDocuments.length > 0;
+const candidateConfigs = hasApprovedExternalTraining
+  ? [
+      {
+        // Same 96k budget and architecture as v0.5, using the established
+        // exact-locale/source sampler as the reference over this fresh input set.
+        candidateId: "expanded-external-feed-v0.5",
+        maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+        learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+        perLocaleSampleLimit: 1024, seed: 30120826
+      },
+      {
+        // Paired challenger: same input pool, seed and optimization budget,
+        // but guarantees representation of project-original and licensed-external
+        // source families and records coverage for every admitted source.
+        candidateId: "family-balanced-external-feed-v0.9",
+        maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+        learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+        perLocaleSampleLimit: 1024,
+        samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4",
+        seed: 30120826
+      }
+    ]
+  : [
+      {
+        // Legacy exact-locale sampler: retained as the same-corpus, same-seed reference.
+        candidateId: "expanded-sample-budget-v0.3",
+        maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+        learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96,
+        perLocaleSampleLimit: 512, seed: 30120826
+      },
+      {
+        // The 96k budget is the routine challenger, including DATA-77-only runs.
+        candidateId: "expanded-external-feed-v0.5",
+        maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+        learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+        perLocaleSampleLimit: 1024, seed: 30120826
+      }
+    ];
+// Research ablation is opt-in and never part of the required two-candidate smoke gate.
 if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
   candidateConfigs.push({
     candidateId: "equal-base-language-sample-budget-v0.8",
@@ -1037,27 +1060,15 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
     seed: 30120826
   });
 }
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
-    motDocuments.length > 0 || indicDocuments.length > 0) {
+// Higher-capacity architecture probe stays outside routine CI; it can be run
+// separately without adding candidates to the standard two-model report.
+if (process.env.DATA30_RUN_EXTERNAL_CAPACITY_ABLATION === "1" &&
+    (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0)) {
   candidateConfigs.push({
-    // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
-    // Only quota allocation changes: all AREA2 originals share one family;
-    // admitted external corpora share the other while retaining source IDs.
-    candidateId: "family-balanced-external-feed-v0.9",
-    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
-    perLocaleSampleLimit: 1024,
-    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4",
-    seed: 30120826
-  });
-}
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
-  candidateConfigs.push({
-    // Architectural capacity probe paired with v0.5: same documents, tokenizer,
-    // exact sample limits, seed, epochs, learning rate and sampling strategy.
     candidateId: "expanded-external-feed-capacity-v0.7",
     maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
-    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, seed: 30120826
   });
 }
 const candidateResults = [];

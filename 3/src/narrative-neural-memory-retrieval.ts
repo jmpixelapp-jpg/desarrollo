@@ -426,7 +426,8 @@ export class NarrativeMemoryRetrievalEngine {
   }
 
   evaluate(groups: readonly NarrativeMemoryRetrievalGroup[], split: "calibration" | "test" = "test",
-    minimumConfidence = 0): Readonly<{ queries: number; correct: number; accuracy: number; meanReciprocalRank: number;
+    minimumConfidence = 0): Readonly<{ queries: number; correct: number; accuracy: number;
+      acceptedCorrect: number; selectiveAccuracy: number; decisionAccuracy: number; meanReciprocalRank: number;
       recallAtK: Readonly<Record<string, number>>; negativeLogLikelihood: number; brierScore: number;
       expectedCalibrationError: number; abstained: number; coverage: number }> {
     invariant(Array.isArray(groups) && groups.length > 0, "Evaluación de recuperación vacía.");

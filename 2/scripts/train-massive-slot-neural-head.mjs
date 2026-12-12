@@ -114,7 +114,7 @@ export function extractTokenFeatures(tokens, index, locale, {
   invariant(Array.isArray(tokens) && Number.isInteger(index) && index >= 0 && index < tokens.length &&
     typeof locale === "string" && Number.isInteger(vocabSize) && vocabSize > 1 &&
     Number.isInteger(maxFeatures) && maxFeatures > 0, "parámetros de features inválidos.");
-  const frequencies = new Map();
+  const groups = { P: new Map(), C: new Map(), N: new Map() };
   const add = (role, value, maxN) => {
     const normalized = value.normalize("NFKC").toLocaleLowerCase(locale);
     const chars = Array.from(normalized);
@@ -125,17 +125,21 @@ export function extractTokenFeatures(tokens, index, locale, {
         const gram = wrapped.slice(i, i + n).join("");
         const key = role + "|" + locale + "|" + gram;
         const id = fnv1a(key) % vocabSize;
-        frequencies.set(id, (frequencies.get(id) || 0) + (role === "C" ? 3 : 1));
+        groups[role].set(id, (groups[role].get(id) || 0) + 1);
       }
     }
   };
   add("P", index > 0 ? tokens[index - 1].text : "<BOS>", 3);
   add("C", tokens[index].text, 5);
   add("N", index + 1 < tokens.length ? tokens[index + 1].text : "<EOS>", 3);
-  const features = [...frequencies.entries()]
+  const currentLimit = Math.ceil(maxFeatures / 2);
+  const previousLimit = Math.floor(maxFeatures / 4);
+  const nextLimit = maxFeatures - currentLimit - previousLimit;
+  const select = (role, limit) => [...groups[role].entries()]
     .sort((a, b) => b[1] - a[1] || a[0] - b[0])
-    .slice(0, maxFeatures)
+    .slice(0, limit)
     .map(([id]) => id);
+  const features = [...select("C", currentLimit), ...select("P", previousLimit), ...select("N", nextLimit)];
   return features.length ? features : [fnv1a("C|" + locale) % vocabSize];
 }
 

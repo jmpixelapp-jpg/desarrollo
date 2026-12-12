@@ -386,6 +386,18 @@ function freeze<T>(value: T): T {
 function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
 
 /** A narrative chain is local to its source edition and exact language variant. */
+/** Stable local identity for a single evaluation/inference pass over one source work. */
+function memoryIdentityForExample(example: NarrativeNeuralExample): string {
+  return JSON.stringify([
+    example.provenance.sourceId,
+    example.provenance.release,
+    example.provenance.workId,
+    example.language,
+    example.variant,
+    example.continuity?.continuityId ?? example.id
+  ]);
+}
+
 function continuityGroupKey(example: NarrativeNeuralExample): string {
   invariant(example.continuity!==undefined,"Falta continuidad narrativa.");
   return JSON.stringify([
@@ -923,7 +935,7 @@ export class NarrativeNeuralSequenceEngine {
       const positiveIndex = head.labels.indexOf("signal-present") >= 0 ? head.labels.indexOf("signal-present") : 1;
       const positiveLabel = head.labels[positiveIndex]!;
       const memoryText = context.textsById.get(example.id) ?? example.text;
-      const state = this.advanceMemory(memoryText, example.language, example.variant);
+      const state = this.advanceMemory(memoryText, example.language, example.variant, undefined, memoryIdentityForExample(example));
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
         example.task,this.#artifact.training.classLossWeights);
@@ -988,7 +1000,7 @@ export class NarrativeNeuralSequenceEngine {
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
-      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
+      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant,undefined,memoryIdentityForExample(ex));
       const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);

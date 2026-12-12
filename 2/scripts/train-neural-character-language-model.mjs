@@ -25,6 +25,7 @@ import {
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
+import { shouldRunNeuralCapacityCandidate } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
   assertArea2IndicCorpV2PreparedRecords
@@ -1043,7 +1044,7 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
 }
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
+if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
     // exact sample limits, seed, epochs, learning rate and sampling strategy.

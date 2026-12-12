@@ -289,6 +289,64 @@ test("requires exact training language and variant before inference",()=>{
   assert.equal(model.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
   assert.equal(model.predictForDocument("event","The queen opened the door.","en","en-US",0).abstained,true);
 });
+
+test("rejects one recurrent continuity group that mixes exact locales or source releases",()=>{
+  const mixedLocales=train.map((row,index)=>({
+    ...row,
+    language:index===0?"en":"es",
+    variant:index===0?"en-US":"es-ES",
+    provenance:{...row.provenance,workId:"mixed-locale-continuity"},
+    continuity:{continuityId:"mixed-locale-continuity",sequenceIndex:index}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(mixedLocales,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1
+  }),/no puede mezclar idiomas, variantes, fuentes, obras, releases o licencias/u);
+
+  const mixedSources=train.map((row,index)=>({
+    ...row,
+    provenance:{
+      ...row.provenance,
+      sourceId:index===0?"source-a":"source-b",
+      workId:"mixed-source-continuity"
+    },
+    continuity:{continuityId:"mixed-source-continuity",sequenceIndex:index}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(mixedSources,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1
+  }),/no puede mezclar idiomas, variantes, fuentes, obras, releases o licencias/u);
+});
+
+test("requires explicit offsets to order multiple distinct spans from the same chapter",()=>{
+  const unordered=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"unordered-chapter-work"},
+    continuity:{
+      continuityId:"unordered-chapter-work",
+      sequenceIndex:0,
+      ...(index===0?{sequenceOffset:0}:{})
+    }
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(unordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1
+  }),/sequenceOffset explícito/u);
+
+  const ordered=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"ordered-chapter-work"},
+    continuity:{
+      continuityId:"ordered-chapter-work",
+      sequenceIndex:0,
+      sequenceOffset:index*100
+    }
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(ordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:8841
+  });
+  assert.equal(model.exportArtifact().training.continuityGroups,1);
+  assert.equal(model.exportArtifact().training.continuityExamples,16);
+  assert.ok(model.exportArtifact().training.maximumContinuityDepth>1);
+});
+
 test("rejects corrupted recurrent memory counters before prediction",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5101});
   const state=model.createInitialMemoryState("es","es-ES");

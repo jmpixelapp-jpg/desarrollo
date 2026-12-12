@@ -28,6 +28,7 @@ import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
+  assertArea2TatoebaFreshTrainingReceipt,
   assertArea2IndicCorpV2PreparedRecords
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
@@ -321,16 +322,9 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
   const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
-  if (receipt.datasetId !== "tatoeba-cc0" ||
-      typeof receipt.datasetVersion !== "string" ||
-      !/^2026-12-(0[8-9]|1[0-9]|2[0-9]|3[01])$/u.test(receipt.datasetVersion) ||
-      !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
-      receipt.licenses?.["cc0-1.0"] !== receipt.acceptedDocuments ||
-      typeof receipt.sourceSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(receipt.sourceSha256) ||
-      receipt.trainingOnly !== true || receipt.sourceTextIncludedInReport !== false ||
-      receipt.audioIncluded !== false || receipt.speakerIdentifiersIncluded !== false) {
-    throw new Error("El recibo Tatoeba no acredita un snapshot CC0 reciente, íntegro, privado y apto para entrenamiento.");
-  }
+  const rawExportPath = await resolvePrivateNarrativeCorpusFile(receipt.rawExportPath, root);
+  const rawExportBytes = await readFile(rawExportPath);
+  assertArea2TatoebaFreshTrainingReceipt(receipt, rawExportBytes);
   assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
     datasetVersion: receipt.datasetVersion
   });

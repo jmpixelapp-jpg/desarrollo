@@ -210,15 +210,50 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const languageSamples = new Map();
     for (const language of languages) {
       const locales = localesByLanguage.get(language).sort();
-      const localeQuota = Math.min(perLocaleSampleLimit,
-        Math.max(1, Math.ceil(desiredLanguageQuota / locales.length)));
+      // Keep a useful ceiling per exact locale, but do not divide the
+      // language budget by every regional tag before source families are
+      // pooled. An external feed may exist only on the base-language tag.
+      const localeQuota = Math.min(perLocaleSampleLimit, desiredLanguageQuota);
       perLocaleSampleQuotasByLanguage[language] = localeQuota;
+      const localeBucketsByFamily = new Map();
+      for (const locale of locales) {
+        const samples = localeSamples.get(locale).slice(0, localeQuota);
+        for (const sample of samples) {
+          const family = getNeuralCharacterSourceFamily(sample[3]);
+          if (!localeBucketsByFamily.has(family)) localeBucketsByFamily.set(family, new Map());
+          const familyLocales = localeBucketsByFamily.get(family);
+          if (!familyLocales.has(locale)) familyLocales.set(locale, []);
+          familyLocales.get(locale).push(sample);
+        }
+      }
+
+      // First interleave exact variants within each source family, then
+      // interleave the family streams. This prevents project-only regional
+      // variants from diluting a licensed feed attached to the base locale.
+      const familySamples = new Map();
+      for (const [family, familyLocales] of [...localeBucketsByFamily].sort(([a], [b]) =>
+        a.localeCompare(b))) {
+        const familyLocaleIds = [...familyLocales.keys()].sort();
+        const samples = [];
+        for (let cursor = 0; ; cursor += 1) {
+          let added = false;
+          for (const locale of familyLocaleIds) {
+            const sample = familyLocales.get(locale)[cursor];
+            if (!sample) continue;
+            samples.push(sample);
+            added = true;
+          }
+          if (!added) break;
+        }
+        familySamples.set(family, samples);
+      }
+
+      const families = [...familySamples.keys()].sort();
       const interleaved = [];
       for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
         let added = false;
-        for (const locale of locales) {
-          if (cursor >= localeQuota) continue;
-          const sample = localeSamples.get(locale)[cursor];
+        for (const family of families) {
+          const sample = familySamples.get(family)[cursor];
           if (!sample) continue;
           interleaved.push(sample);
           added = true;

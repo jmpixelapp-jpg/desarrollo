@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  partitionNarrativeNeuralExternalExamplesByWork,
+  NARRATIVE_NEURAL_EXTERNAL_WORK_SPLIT_VERSION
+} from "../scripts/narrative-neural-external-work-split.mjs";
+
+function examplesForWorks(count=20) {
+  return Array.from({length:count},(_,index)=>[
+    {
+      id:"source-span-"+index+"-positive",text:"Licensed source span A "+index,label:"signal-present",
+      task:"memory",language:"es",variant:"es-ES",
+      provenance:{sourceId:"licensed-source",release:"edition-1",workId:"work-"+index,split:"train",purpose:"training"}
+    },
+    {
+      id:"source-span-"+index+"-negative",text:"Licensed source span B "+index,label:"signal-absent",
+      task:"memory",language:"es",variant:"es-ES",
+      provenance:{sourceId:"licensed-source",release:"edition-1",workId:"work-"+index,split:"train",purpose:"training"}
+    }
+  ]).flat();
+}
+
+test("partitions complete external works deterministically into disjoint train/calibration/test splits",()=>{
+  const input=examplesForWorks(20);
+  const first=partitionNarrativeNeuralExternalExamplesByWork(input);
+  const second=partitionNarrativeNeuralExternalExamplesByWork(input);
+  assert.equal(first.report.version,NARRATIVE_NEURAL_EXTERNAL_WORK_SPLIT_VERSION);
+  assert.deepEqual(first.report,second.report);
+  assert.deepEqual(first.examples.map(x=>x.provenance.split),second.examples.map(x=>x.provenance.split));
+  assert.deepEqual(first.report.worksBySplit,{train:14,calibration:3,test:3});
+  assert.deepEqual(first.report.examplesBySplit,{train:28,calibration:6,test:6});
+  assert.equal(first.report.noWorkCrossesPartitions,true);
+  const splitByWork=new Map();
+  for(const example of first.examples){
+    const split=splitByWork.get(example.provenance.workId);
+    if(split!==undefined) assert.equal(example.provenance.split,split);
+    else splitByWork.set(example.provenance.workId,example.provenance.split);
+    assert.equal(example.provenance.purpose,
+      example.provenance.split==="train"?"training":example.provenance.split==="calibration"?"calibration":"evaluation");
+  }
+  assert.equal(splitByWork.size,20);
+});
+
+test("whole-work split is independent of text and labels and preserves source example fields",()=>{
+  const input=examplesForWorks(20);
+  const first=partitionNarrativeNeuralExternalExamplesByWork(input);
+  const changed=input.map((row,index)=>({...row,text:"Different text "+index,label:index%2?"x":"y"}));
+  const second=partitionNarrativeNeuralExternalExamplesByWork(changed);
+  assert.deepEqual(
+    first.examples.map(x=>[x.id,x.provenance.workId,x.provenance.split]),
+    second.examples.map(x=>[x.id,x.provenance.workId,x.provenance.split])
+  );
+  assert.equal(second.examples[0].text,"Different text 0");
+  assert.equal(second.examples[0].label,"y");
+  assert.equal(second.report.labelsUsedForAssignment,false);
+  assert.equal(second.report.textUsedForAssignment,false);
+});
+
+test("rejects external packages with too few independent works or invalid work identity",()=>{
+  assert.throws(()=>partitionNarrativeNeuralExternalExamplesByWork(examplesForWorks(9)),
+    /diez obras independientes/u);
+  assert.throws(()=>partitionNarrativeNeuralExternalExamplesByWork([
+    {...examplesForWorks(10)[0],provenance:{...examplesForWorks(10)[0].provenance,workId:" "}}
+  ]),/workId canónico/u);
+  assert.throws(()=>partitionNarrativeNeuralExternalExamplesByWork([]),/paquete externo/u);
+});

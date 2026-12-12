@@ -467,7 +467,7 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Derechos\/procedencia|Corpus externo bloqueado/u);
 });
 
-test("admits independently reviewed commercial licenses and blocks NC/ND or excluded sources",()=>{
+test("admits only CC0/public-domain licenses and blocks broader external licenses",()=>{
   const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
     id:"external-"+licenseId,
@@ -480,12 +480,12 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
       method:"fixture exact-variant review",evidenceUrl:"https://example.org/variant"},
     annotationProvenance:externalAnnotationFixture()
   });
-  for(const licenseId of ["CC0-1.0","public-domain","CC-BY-4.0","CC-BY-SA-4.0"]){
+  for(const licenseId of ["CC0-1.0","public-domain","PUBLIC-DOMAIN-MARK-1.0"]){
     const admitted=makeExternal(licenseId);
     if(licenseId==="CC-BY-SA-4.0")admitted.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
     assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([admitted,...train.slice(1)],{allowSyntheticTestData:true}));
   }
-  for(const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
+  for(const licenseId of ["CC-BY-3.0","CC-BY-4.0","CC-BY-SA-3.0","CC-BY-SA-4.0","CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
     const restricted=makeExternal(licenseId);
     assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
       /Corpus externo bloqueado/u);
@@ -498,7 +498,7 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
   mit.rightsManifest.rightsLayers[3].attributionRequired=true;
   mit.rightsManifest.rightsLayers[3].attributionText="Copyright holder and MIT permission notice";
   mit.annotationProvenance={...externalAnnotationFixture(),licenseId:"MIT"};
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}),/Corpus externo bloqueado|etiquetas externas/u);
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);

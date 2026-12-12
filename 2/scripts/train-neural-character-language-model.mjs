@@ -348,7 +348,8 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
     /^[a-f0-9]{64}$/u.test(receipt.sourceSha256);
   const validSourceBytes = Number.isSafeInteger(receipt.sourceBytes) && receipt.sourceBytes > 0;
   if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== tatoebaDatasetVersion ||
-      receipt.license !== "CC0-1.0" || receipt.licenses?.["cc0-1.0"] !== receipt.acceptedDocuments ||
+      !receipt.licenses || Object.keys(receipt.licenses).length !== 1 ||
+      receipt.licenses["cc0-1.0"] !== receipt.acceptedDocuments ||
       !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
       !validSourceHash || !validSourceBytes || receipt.sourceTextIncludedInReport !== false ||
       receipt.finalDownloadHost !== "downloads.tatoeba.org" ||

@@ -1,0 +1,102 @@
+/**
+ * Adaptador de estados recurrentes reales a grupos de recuperación.
+ * Cada fragmento se consume una sola vez y en orden; el estado de cada hecho
+ * candidato se captura al terminar su fragmento, antes de procesar la pregunta.
+ */
+import type { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import type { NarrativeMemoryRetrievalGroup } from "./narrative-neural-memory-retrieval.js";
+
+export interface NarrativeMemorySourceFragment {
+  readonly fragmentId: string;
+  readonly text: string;
+  readonly sequenceIndex: number;
+  readonly evidenceId?: string;
+  /** Si true, el estado al final del fragmento será un hecho candidato. */
+  readonly candidate?: boolean;
+  readonly answer?: boolean;
+}
+
+export interface NarrativeMemoryQueryRequest {
+  readonly queryId: string;
+  readonly workId: string;
+  readonly sourceId: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly continuityId: string;
+  readonly querySequenceIndex: number;
+  readonly queryText: string;
+  readonly queryEvidenceId: string;
+  readonly split: "train" | "calibration" | "test";
+  readonly origin: "project-original" | "synthetic-test";
+  readonly annotation: NarrativeMemoryRetrievalGroup["annotation"];
+  readonly precedingFragments: readonly NarrativeMemorySourceFragment[];
+}
+
+function invariant(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new TypeError(message);
+}
+
+/**
+ * Genera vectores para una pregunta desde un único flujo recurrente.
+ * Los fragmentos previos pueden incluir contexto no candidato; nunca se
+ * reordena ni se vuelve a codificar un fragmento.
+ */
+export function encodeNarrativeMemoryQuery(
+  engine: NarrativeNeuralSequenceEngine,
+  request: NarrativeMemoryQueryRequest
+): NarrativeMemoryRetrievalGroup {
+  invariant(engine && typeof engine.advanceMemory === "function", "Se requiere un encoder recurrente COMPRENSIÓN-30.");
+  for (const [value, label] of [
+    [request.queryId, "queryId"], [request.workId, "workId"], [request.sourceId, "sourceId"],
+    [request.language, "language"], [request.variant, "variant"], [request.continuityId, "continuityId"],
+    [request.queryText, "queryText"], [request.queryEvidenceId, "queryEvidenceId"]
+  ] as const) {
+    invariant(typeof value === "string" && value.length > 0 && value.trim() === value, label + " no canónico.");
+  }
+  invariant(engine.supportsLanguageVariant(request.language, request.variant),
+    "El checkpoint no admite el idioma/variante solicitado.");
+  invariant(Number.isSafeInteger(request.querySequenceIndex) && request.querySequenceIndex > 0,
+    "querySequenceIndex inválido.");
+  invariant(Array.isArray(request.precedingFragments) && request.precedingFragments.length > 0,
+    "La pregunta necesita fragmentos narrativos anteriores.");
+  const ordered = [...request.precedingFragments];
+  let priorIndex = -1;
+  for (const fragment of ordered) {
+    invariant(fragment && typeof fragment.fragmentId === "string" && fragment.fragmentId.trim() === fragment.fragmentId &&
+      fragment.fragmentId.length > 0 && typeof fragment.text === "string" && fragment.text.trim().length > 0 &&
+      Number.isSafeInteger(fragment.sequenceIndex) && fragment.sequenceIndex > priorIndex &&
+      fragment.sequenceIndex < request.querySequenceIndex,
+      "Fragmentos vacíos, duplicados o fuera del orden causal/temporal.");
+    priorIndex = fragment.sequenceIndex;
+    if (fragment.candidate) {
+      invariant(typeof fragment.evidenceId === "string" && fragment.evidenceId.trim() === fragment.evidenceId &&
+        fragment.evidenceId.length > 0 && typeof fragment.answer === "boolean",
+        "Cada hecho candidato requiere evidencia y etiqueta answer explícita.");
+    } else {
+      invariant(fragment.answer === undefined, "Un fragmento contextual no puede tener etiqueta answer.");
+    }
+  }
+  const candidateFragments = ordered.filter(fragment => fragment.candidate === true);
+  invariant(candidateFragments.length >= 2 && candidateFragments.filter(fragment => fragment.answer === true).length === 1,
+    "Se requieren al menos dos hechos candidatos y exactamente una respuesta gold.");
+  let state = engine.createInitialMemoryState(request.language, request.variant, request.continuityId);
+  const candidates: NarrativeMemoryQueryRequest["precedingFragments"][number][] = [];
+  const factStates = new Map<string, readonly number[]>();
+  for (const fragment of ordered) {
+    state = engine.advanceMemory(fragment.text, request.language, request.variant, state, request.continuityId);
+    if (fragment.candidate) factStates.set(fragment.fragmentId, Object.freeze([...state.hiddenState]));
+  }
+  const queryState = engine.advanceMemory(request.queryText, request.language, request.variant, state, request.continuityId);
+  return Object.freeze({
+    queryId: request.queryId, workId: request.workId, sourceId: request.sourceId,
+    language: request.language, variant: request.variant,
+    encoderModelVersion: queryState.modelVersion,
+    querySequenceIndex: request.querySequenceIndex,
+    queryState: Object.freeze([...queryState.hiddenState]),
+    split: request.split, origin: request.origin, annotation: request.annotation,
+    candidates: Object.freeze(candidateFragments.map(fragment => Object.freeze({
+      factId: fragment.fragmentId, evidenceId: fragment.evidenceId!, sequenceIndex: fragment.sequenceIndex,
+      factState: factStates.get(fragment.fragmentId)!, answer: fragment.answer!
+    })))
+  });
+}

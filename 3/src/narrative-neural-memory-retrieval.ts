@@ -5,9 +5,9 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.1.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.2.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-hidden-state-retrieval-v1" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v2" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
@@ -18,6 +18,8 @@ export interface NarrativeMemoryRetrievalGroup {
   /** Exact recurrent checkpoint identity shared by every query/fact vector in this group. */
   readonly encoderModelVersion: string;
   readonly querySequenceIndex: number;
+  /** Missing legacy values mean prefix-state; transition-delta is normalized (after-before)/2. */
+  readonly candidateRepresentation?: "prefix-state" | "transition-delta";
   readonly queryState: readonly number[];
   readonly split: "train" | "calibration" | "test";
   readonly origin: "project-original" | "synthetic-test" | "external-corpus";
@@ -53,6 +55,7 @@ export interface NarrativeMemoryRetrievalArtifact {
   readonly architecture: typeof NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE;
   readonly hiddenSize: number;
   readonly encoderModelVersion: string;
+  readonly candidateRepresentation: "prefix-state" | "transition-delta";
   readonly temperature: number;
   readonly trainingWorkHashes: readonly string[];
   readonly weights: readonly (readonly number[])[];
@@ -92,6 +95,11 @@ function softmax(values: readonly number[]): number[] {
   const sum = exps.reduce((a, b) => a + b, 0) || 1;
   return exps.map(value => value / sum);
 }
+function representationOf(group: NarrativeMemoryRetrievalGroup): "prefix-state" | "transition-delta" {
+  const representation = group.candidateRepresentation ?? "prefix-state";
+  invariant(representation === "prefix-state" || representation === "transition-delta", "Representación de candidato inválida.");
+  return representation;
+}
 function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number, split: "train" | "calibration" | "test",
   allowSynthetic: boolean): void {
   invariant(group && typeof group === "object", "Grupo de recuperación inválido.");
@@ -100,6 +108,7 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
     invariant(typeof value === "string" && value.length > 0 && value.trim() === value, name + " no canónico.");
   }
   invariant(group.split === split, "Partición incorrecta para el grupo de recuperación.");
+  representationOf(group);
   invariant(group.origin === "project-original" || (allowSynthetic && group.origin === "synthetic-test"),
     "Origen no admitido; los datos sintéticos requieren autorización explícita y el corpus externo requiere un adaptador de derechos revisados.");
   invariant(group.annotation && typeof group.annotation.queryEvidenceId === "string" &&
@@ -184,6 +193,7 @@ export class NarrativeMemoryRetrievalEngine {
     invariant(Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 1, "learningRate fuera de rango.");
     const ids = new Set<string>(), works = new Set<string>(), origins: Record<string, number> = {};
     let encoderModelVersion: string | undefined;
+    let candidateRepresentation: "prefix-state" | "transition-delta" | undefined;
     for (const group of groups) {
       validateGroup(group, hiddenSize, "train", config.allowSyntheticTestData === true);
       invariant(!ids.has(group.queryId), "queryId de entrenamiento duplicado.");
@@ -191,6 +201,10 @@ export class NarrativeMemoryRetrievalEngine {
       invariant(encoderModelVersion === undefined || encoderModelVersion === group.encoderModelVersion,
         "No se pueden mezclar estados ocultos de checkpoints recurrentes distintos.");
       encoderModelVersion = group.encoderModelVersion;
+      const currentRepresentation = representationOf(group);
+      invariant(candidateRepresentation === undefined || candidateRepresentation === currentRepresentation,
+        "No se pueden mezclar representaciones prefix-state y transition-delta en el mismo entrenamiento.");
+      candidateRepresentation = currentRepresentation;
     }
     const rng = random(seed);
     const weights = Array.from({ length: hiddenSize }, (_, i) =>
@@ -222,7 +236,8 @@ export class NarrativeMemoryRetrievalEngine {
       "La cabeza de recuperación no redujo la pérdida de entrenamiento; se rechaza el artefacto.");
     return new NarrativeMemoryRetrievalEngine({
       format: "comprension30-memory-retrieval-model", version: NARRATIVE_MEMORY_RETRIEVAL_VERSION,
-      architecture: NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, hiddenSize, encoderModelVersion: encoderModelVersion!, temperature: 1,
+      architecture: NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, hiddenSize, encoderModelVersion: encoderModelVersion!,
+      candidateRepresentation: candidateRepresentation!, temperature: 1,
       trainingWorkHashes: [...works].map(hash).sort(), weights,
       training: Object.freeze({ queryGroups: groups.length,
         candidateFacts: groups.reduce((sum, group) => sum + group.candidates.length, 0),
@@ -235,7 +250,8 @@ export class NarrativeMemoryRetrievalEngine {
       artifact.version === NARRATIVE_MEMORY_RETRIEVAL_VERSION &&
       artifact.architecture === NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE,
       "Artefacto de recuperación incompatible.");
-    invariant(typeof artifact.encoderModelVersion === "string" && artifact.encoderModelVersion.length > 0 &&
+    invariant((artifact.candidateRepresentation === "prefix-state" || artifact.candidateRepresentation === "transition-delta") &&
+      typeof artifact.encoderModelVersion === "string" && artifact.encoderModelVersion.length > 0 &&
       artifact.encoderModelVersion.trim() === artifact.encoderModelVersion &&
       Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 2 && artifact.hiddenSize <= 256 &&
       Number.isFinite(artifact.temperature) && artifact.temperature > 0 && artifact.temperature <= 100,
@@ -253,6 +269,8 @@ export class NarrativeMemoryRetrievalEngine {
 
   retrieve(group: NarrativeMemoryRetrievalGroup, minimumConfidence = 0): NarrativeMemoryRetrievalResult {
     validateGroup(group, this.#artifact.hiddenSize, group.split, group.origin === "synthetic-test");
+    invariant(representationOf(group) === this.#artifact.candidateRepresentation,
+      "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
       "Los estados de pregunta/hecho no pertenecen al checkpoint recurrente entrenado por esta cabeza.");
     invariant(Number.isFinite(minimumConfidence) && minimumConfidence >= 0 && minimumConfidence <= 1,

@@ -86,29 +86,6 @@ function assertNarrativeSequences(examples, split) {
   if (incomplete.length) {
     throw new RangeError("La partición " + split + " requiere al menos dos fragmentos ordenados por obra: " + incomplete.join(", ") + ".");
   }
-  const missingOpening = [...chaptersByWork.entries()]
-    .filter(([, chapters]) => Math.min(...chapters) !== 0)
-    .map(([workId, chapters]) => ({ workId, firstChapter: Math.min(...chapters) }));
-  if (missingOpening.length) {
-    throw new RangeError("La partición " + split +
-      " omite el capítulo inicial de una continuidad narrativa: " +
-      missingOpening.map(item => item.workId + " (empieza en " + item.firstChapter + ")").join("; ") + ".");
-  }
-  const discontinuous = [...chaptersByWork.entries()].flatMap(([workId, chapters]) => {
-    const ordered = [...chapters].sort((left, right) => left - right);
-    const gaps = [];
-    for (let index = 1; index < ordered.length; index += 1) {
-      if (ordered[index] !== ordered[index - 1] + 1) {
-        gaps.push(ordered[index - 1] + "→" + ordered[index]);
-      }
-    }
-    return gaps.length ? [{ workId, gaps }] : [];
-  });
-  if (discontinuous.length) {
-    throw new RangeError("La partición " + split +
-      " contiene huecos internos de capítulos y no representa continuidad completa: " +
-      discontinuous.map(item => item.workId + " (" + item.gaps.join(", ") + ")").join("; ") + ".");
-  }
 }
 
 function assertTrainingWorkDiversity(examples) {

@@ -356,6 +356,11 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
       !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
       !validSourceHash || !validSourceBytes || receipt.sourceTextIncludedInReport !== false ||
       receipt.finalDownloadHost !== "downloads.tatoeba.org" ||
+      receipt.sourceSnapshotDate !== tatoebaDatasetVersion ||
+      receipt.sourceSnapshotDateEvidenceUrl !== "https://downloads.tatoeba.org/exports/" ||
+      receipt.sourceSnapshotTimestamp !== tatoebaDatasetVersion + "T" +
+        String(receipt.sourceSnapshotTimestamp || "").slice(11, 16) + ":00.000Z" ||
+      receipt.indexedSourceBytes !== receipt.sourceBytes ||
       !String(receipt.downloadUrl || "").startsWith("https://downloads.tatoeba.org/exports/")) {
     throw new Error("El recibo Tatoeba no acredita el snapshot CC0 fresco, la URL oficial, el hash y el volumen importado.");
   }
@@ -395,6 +400,9 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   tatoebaMetadata = {
     datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
     sourceSha256: receipt.sourceSha256, sourceBytes: receipt.sourceBytes,
+    sourceSnapshotDate: receipt.sourceSnapshotDate,
+    sourceSnapshotTimestamp: receipt.sourceSnapshotTimestamp,
+    indexedSourceBytes: receipt.indexedSourceBytes,
     acceptedDocuments: rows.length,
     admittedTrainingDocuments: tatoebaDocuments.length,
     duplicateTrainingTextsRejected: tatoebaDuplicateTrainingTextsRejected,
@@ -1428,6 +1436,9 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  tatoebaSourceSnapshotDate: tatoebaMetadata?.sourceSnapshotDate ?? null,
+  tatoebaSourceSnapshotTimestamp: tatoebaMetadata?.sourceSnapshotTimestamp ?? null,
+  tatoebaIndexedSourceBytes: tatoebaMetadata?.indexedSourceBytes ?? 0,
   tatoebaAcquisitionMode: autoAcquireTatoeba ? "automatic-fresh-official-cc0-download" :
     (tatoebaDocuments.length ? "supplied-private-prepared-snapshot" : "not-acquired"),
   externalUniqueTextDocuments: externalDocuments.length,

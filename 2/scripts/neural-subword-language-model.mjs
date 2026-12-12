@@ -135,7 +135,9 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       }
     }
     const language = locale.split("/", 1)[0];
-    localeSamples.set(locale, interleaved.slice(0, localeSampleQuotasByLanguage[language]));
+    localeSamples.set(locale, balanceSourceFamilies
+      ? interleaved
+      : interleaved.slice(0, localeSampleQuotasByLanguage[language]));
   }
 
   // Pool regional variants by base language. With family balancing on,

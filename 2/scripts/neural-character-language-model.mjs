@@ -95,9 +95,11 @@ export function getNeuralCharacterSourceFamily(sourceId, options = {}) {
   if (sourceId.startsWith("synthetic-test:")) {
     assert(options.allowSyntheticTestData === true,
       "Las fuentes synthetic-test requieren allowSyntheticTestData=true y no son admisibles para producto.");
-    const family = sourceId.slice("synthetic-test:".length);
-    assert(family === "project-original" || family === "licensed-external",
-      "Familia sintética de prueba no admitida.");
+    const syntheticSource = sourceId.slice("synthetic-test:".length);
+    const family = syntheticSource.split(":", 1)[0];
+    assert((family === "project-original" || family === "licensed-external") &&
+      syntheticSource.length > family.length,
+      "Familia o sourceId sintético de prueba no admitido.");
     return "synthetic-test:" + family;
   }
   if (PROJECT_ORIGINAL_TRAINING_SOURCE_IDS.has(sourceId)) return "project-original";

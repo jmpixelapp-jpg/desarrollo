@@ -494,6 +494,23 @@ test("groups multiple evidence spans from one chapter into the same recurrent co
 });
 
 
+test("isolates recurrent contexts across source editions sharing a work identifier",()=>{
+  const editions=train.map((row,index)=>{
+    const source= index%3===0 ? ["source-a","edition-1"]
+      : index%3===1 ? ["source-a","edition-2"] : ["source-b","edition-1"];
+    const workId="shared-work-id";
+    return {...row,provenance:{...row.provenance,sourceId:source[0],release:source[1],workId},
+      continuity:{continuityId:workId,sequenceIndex:Math.floor(index/3)}};
+  });
+  const model=NarrativeNeuralSequenceEngine.train(editions,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301214
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,3);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,6);
+});
+
 test("isolates recurrent continuity across regional language variants",()=>{
   const localized=train.map((row,index)=>{
     const variant=index%2===0?"es-ES":"es-MX";
@@ -554,7 +571,7 @@ test("conditions the shared recurrent state on exact language and variant tags",
   assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
   assert.equal(model.supportsLanguageVariant("es","es-MX"),true);
   const text="Mara recordó la promesa y regresó al pueblo.";
-  const esEs=model.advanceMemory(text,"es","es-ES");
+  const esEs=model.advanceMemory(text,"es","es-ES",undefined,"es-es-continuity");
   const esMx=model.advanceMemory(text,"es","es-MX",undefined,"es-mx-continuity");
   assert.notDeepEqual(esEs.hiddenState,esMx.hiddenState);
 });

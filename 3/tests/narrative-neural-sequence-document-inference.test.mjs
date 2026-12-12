@@ -81,7 +81,7 @@ test("carries the shared state into the next chapter without resetting narrative
     continuityId:"novel-001",threshold:0
   }), /estado de memoria no corresponde/u);
   assert.notDeepEqual(second.memoryState.hiddenState,
-    engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES").hiddenState);
+    engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES",undefined,JSON.stringify(["project-document-inference","document:chapter-2"])).hiddenState);
 });
 
 test("requires an explicit exact variant and abstains for an untrained pair",()=>{

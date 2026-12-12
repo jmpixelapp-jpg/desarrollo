@@ -20,6 +20,9 @@ test("combined historical training inputs continue to enable IndicCorpV2", () =>
     COMPRENSION30_TATOEBA_PREPARED: "/private/tatoeba.jsonl"
   }), true);
   assert.equal(isIndicCorpV2TrainingRequested({
+    COMPRENSION30_TATOEBA_REPORT: "/private/tatoeba-report.json"
+  }), true);
+  assert.equal(isIndicCorpV2TrainingRequested({
     COMPRENSION30_EXTERNAL_PACKAGE: "/private/external.jsonl"
   }), true);
 });

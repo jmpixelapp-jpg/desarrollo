@@ -30,6 +30,7 @@ import {
   assertArea2IndicCorpV2PreparedRecords
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
+import { resolveNeuralCharacterBaselineCandidateId } from "./neural-character-candidate-policy.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -1041,6 +1042,10 @@ function macroEvaluation(groups) {
 }
 const hasApprovedExternalTraining = tatoebaDocuments.length > 0 ||
   externalDocuments.length > 0 || motDocuments.length > 0 || indicDocuments.length > 0;
+// The baseline is the exact-locale candidate for the current input pool. With
+// external feeds, the family-balanced candidate is compared against that
+// paired reference; without them, keep the historical 48k project-only control.
+const baselineCandidateId = resolveNeuralCharacterBaselineCandidateId(hasApprovedExternalTraining);
 const candidateConfigs = hasApprovedExternalTraining
   ? [
       {
@@ -1172,8 +1177,8 @@ for (const config of candidateConfigs) {
     calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
   });
 }
-const baselineCandidate = candidateResults.find(item => item.candidateId === "expanded-sample-budget-v0.3");
-if (!baselineCandidate) throw new Error("Falta el candidato de referencia obligatorio.");
+const baselineCandidate = candidateResults.find(item => item.candidateId === baselineCandidateId);
+if (!baselineCandidate) throw new Error(`Falta el candidato de referencia obligatorio: ${baselineCandidateId}.`);
 const capacityCandidate = candidateResults.find(item =>
   item.candidateId === "expanded-external-feed-capacity-v0.7");
 if (capacityCandidate) {
@@ -1219,7 +1224,7 @@ for (const candidate of candidateResults) {
     maxAllowedSingleVariantRegression: 0.25,
     maxAllowedWorstDecileRegression: 0.1,
     maxAllowedMacroNextCharacterAccuracyRegression: 0.01,
-    robustEligible: candidate.candidateId === "expanded-sample-budget-v0.3" ||
+    robustEligible: candidate.candidateId === baselineCandidateId ||
       (regressed.length / Math.max(1, deltas.length) <= 0.2 &&
        Math.max(0, ...deltas) <= 0.25 &&
        worstDecileCrossEntropy <= baselineWorstDecileCrossEntropy + 0.1 &&
@@ -1412,6 +1417,7 @@ const trainOnlyExternalSources = [...new Set(
 )].sort();
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
+  baselineCandidateId,
   trainingSourceCoverage,
   modelVersion: model.version,
   architecture: model.architecture,

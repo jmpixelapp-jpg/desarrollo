@@ -294,3 +294,8 @@ Se incorpora `scripts/train-massive-slot-neural-head.mjs`, un muestreo determini
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+
+
+## Incremento DATA-189 — corregir referencia de candidatos después de Tatoeba CC0 (2026-12-12)
+
+El primer smoke con adquisición Tatoeba descargó y validó el snapshot CC0 del 12-12-2026 (86.970 registros aceptados por el importador, 20 idiomas base, 41.878.100 bytes y SHA-256 `f0638ae2554c98fd1d9ffcd0c0036f1da2c3d38514b25c6d3cf1208b149fa5dc`). El entrenamiento se detuvo después por un identificador de candidato de referencia obsoleto: el modo con fuentes externas construía `expanded-external-feed-v0.5` y `family-balanced-external-feed-v0.9`, mientras la comparación seguía buscando `expanded-sample-budget-v0.3`. DATA-189 resuelve dinámicamente el candidato de referencia según el conjunto de entrada y añade pruebas de ambos modos. Los 86.970 son un conteo de importación, no de muestras consumidas por el optimizador. La repetición CI aún debe producir el informe de entrenamiento, calibración, test retenido y generación 30/97 antes de declarar una mejora. Ficha: [DATA-189](docs/DATA_189_DATA77_TATOEBA_CC0_TRAINING_REFERENCE_FIX.md).

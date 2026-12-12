@@ -271,3 +271,33 @@ La diferencia global es favorable al feed CC0: CE −0,012285, BPB −0,010655 y
 
 Conclusión: IndicCorp aporta una ganancia global pequeña y medible al test del candidato v0.7, pero su distribución/estilo actual perjudica bengalí e hindi y algunas variantes. No se debe aumentar su peso a ciegas. El siguiente experimento de muestreo debe preservar el rendimiento base y buscar ganancias por idioma, en particular bn/hi, mediante fuentes adicionales o mezclas que no desplacen el corpus original.
 
+
+
+## 13. Evaluación del modelo autoregresivo BPE (MLP frente a Transformer)
+
+En el mismo run #48994778130 se entrenaron y compararon dos arquitecturas subléxicas autoregresivas con una partición de muestras común. No se usaron datos de test para elegir el Transformer.
+
+### Consumo real y balance
+
+- Ambos modelos consumieron **48.000 muestras** y **3.378 documentos**.
+- La mezcla fue **44.800** muestras de originales del proyecto y **3.200** de IndicCorp CC0.
+- Cada uno de los 30 idiomas base aportó exactamente **1.600 muestras**.
+- IndicCorp aportó **800 muestras por idioma**: bengalí, hindi, tamil y urdu.
+- Los 97 grupos de variantes tuvieron al menos 53 muestras de calibración (mediana 64; mínimo requerido 32).
+- El tokenizador experimental BPE v0.3.0 tuvo **0 fallos de reconstrucción** en el test reservado.
+- Cada arquitectura completó generación en los 30 idiomas.
+
+### Test independiente (3.840 objetivos, 8.097 bytes)
+
+| Métrica | BPE-MLP | BPE-Transformer |
+|---|---:|---:|
+| Entropía cruzada | 5,097169 | **4,633782** |
+| Perplejidad | 163,5583 | **102,9025** |
+| Exactitud del siguiente token | 5,3385 % | **6,5365 %** |
+| Bits por byte | 3,487472 | **3,170423** |
+| Objetivos OOV | 0 | 0 |
+
+La selección por calibración favoreció al Transformer: macro CE de 30 idiomas 4,635161 y de 97 variantes 4,774463. La puerta de robustez en calibración frente al BPE-MLP registró **4/97 variantes** con regresión superior a 0,02 (4,12 %), peor regresión +0,094856 y peor decil CE 6,992706 frente a 7,696989 del baseline; `robustEligible=true`. El test independiente confirmó mejor CE, perplejidad, exactitud y BPB globales.
+
+El modelo y el tokenizador permanecen experimentales (`selectedForProduction=false`). Las métricas globales del test no sustituyen una evaluación semántica ni prueban comprensión de textos largos.
+

@@ -213,7 +213,10 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   return {
     samples: selected,
     diagnostics: {
-      samplingStrategy: "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
+      samplingStrategy: strategy === "round-robin-by-exact-locale-and-source-family-v4"
+        ? strategy
+        : "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
+      sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4",
       baseLanguages: new Set(locales.map(locale => locale.slice(0, locale.indexOf("/")))).size,
       globalLocaleBudget,
       localeQuota

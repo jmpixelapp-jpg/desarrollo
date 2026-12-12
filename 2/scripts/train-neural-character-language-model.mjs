@@ -32,6 +32,7 @@ import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
+  getNeuralCharacterSourceFamily,
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
@@ -999,6 +1000,20 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
     seed: 30120826
   });
 }
+if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
+    motDocuments.length > 0 || indicDocuments.length > 0) {
+  candidateConfigs.push({
+    // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
+    // Only quota allocation changes: all AREA2 originals share one family;
+    // admitted external corpora share the other while retaining source IDs.
+    candidateId: "family-balanced-external-feed-v0.9",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024,
+    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4",
+    seed: 30120826
+  });
+}
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || motDocuments.length > 0) {
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
@@ -1018,6 +1033,21 @@ for (const config of candidateConfigs) {
         new Set(languageCounts).size !== 1 ||
         languageCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples) {
       throw new Error("El candidato equilibrado debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
+    }
+  }
+  if (candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-and-source-family-v4") {
+    const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
+    if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
+      throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");
+    }
+    const requiredExternalSources = new Set([
+      ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+    ].map(item => item.sourceId));
+    const missingExternalSources = [...requiredExternalSources]
+      .filter(sourceId => !(candidateModel.training.samplesBySource?.[sourceId] > 0));
+    if (missingExternalSources.length > 0) {
+      throw new Error("El muestreador por familias omitió fuentes externas admitidas: " +
+        missingExternalSources.join(", "));
     }
   }
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
@@ -1384,6 +1414,7 @@ const report = {
     config:item.config,
     trainingSamples:item.model.training.samples,
     trainingSamplesBySource:item.model.training.samplesBySource,
+    trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
     trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
     actualVocabularySize:item.model.vocabularySize,
     calibrationScore:item.score,
@@ -1401,6 +1432,7 @@ const report = {
   trainingSamplesByLocale: model.training.samplesByLocale,
   trainingSamplingDiagnostics: model.training.samplingDiagnostics,
   trainingSamplesBySource: model.training.samplesBySource,
+  trainingSamplesBySourceFamily: model.training.samplesBySourceFamily,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,
   samplingStrategy: model.training.samplingStrategy,
   epochs: model.training.epochs,

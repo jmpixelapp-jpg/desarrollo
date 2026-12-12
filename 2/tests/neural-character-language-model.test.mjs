@@ -235,6 +235,46 @@ test("balances training samples across source provenance within each exact local
   assert.deepEqual([...bySource.entries()].sort(), [["project-original", 10], ["tatoeba-cc0", 10]]);
 });
 
+test("family-balanced sampling prevents project shards from crowding out licensed external feeds", () => {
+  const documents = [];
+  for (const sourceId of [
+    "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+    "AREA2-DATA92-ORIGINAL-DIARY-SUPPLEMENT",
+    "AREA2-DATA93-ORIGINAL-DIALOGUE-SUPPLEMENT",
+    "tatoeba-cc0"
+  ]) {
+    for (let index = 0; index < 8; index += 1) {
+      documents.push({
+        text: (sourceId + " independent multilingual training text " + index + ". ").repeat(8),
+        language: "en", variant: "en-US", split: "train", sourceId, sampleLimit: 8
+      });
+    }
+  }
+  const options = {
+    maxSamples: 20, perDocumentLimit: 8, perLocaleSampleLimit: 20,
+    contextLength: 4, epochs: 1, seed: 30121212
+  };
+  const baseline = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, ...options
+  });
+  const familyBalanced = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
+    ...options,
+    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4"
+  });
+  assert.equal(baseline.training.samples, 20);
+  assert.equal(familyBalanced.training.samples, 20);
+  assert.deepEqual(baseline.training.samplesBySourceFamily, {
+    "licensed-external": 5, "project-original": 15
+  });
+  assert.deepEqual(familyBalanced.training.samplesBySourceFamily, {
+    "licensed-external": 10, "project-original": 10
+  });
+  assert.equal(familyBalanced.training.samplesBySource["tatoeba-cc0"], 10);
+  assert.equal(familyBalanced.training.samplingStrategy,
+    "round-robin-by-exact-locale-and-source-family-v4");
+});
+
 test("includes EOS targets when sampling short documents", () => {
   const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "fixture" }];
   const vocabulary = buildNeuralCharacterVocabulary(documents, 64);

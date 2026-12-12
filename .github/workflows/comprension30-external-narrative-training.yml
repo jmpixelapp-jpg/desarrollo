@@ -71,36 +71,48 @@ jobs:
           npm run build --prefix 2
           npm test --prefix 3
 
-      - name: Discover exact Wikisource candidate pins without reading source text
+      - name: Verify approved Bengali chapter pins and discover pending Wikisource metadata only
         id: candidate_metadata
         run: |
           node 2/scripts/discover-wikisource-candidate-pins.mjs --catalog 2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json --output "$RUNNER_TEMP/wikisource-candidate-pins-metadata-only.json"
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/wikisource-candidate-pins-metadata-only.json", "utf8"));
-          const chapters = report.candidates.filter(item => item.workId === "bn-borodidi-1922")
-            .sort((left, right) => left.chapterOrder - right.chapterOrder);
+          const manifest = JSON.parse(await readFile("2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", "utf8"));
+          const chapters = manifest.pages.filter(page =>
+            page.sourceEdition === "bn" &&
+            page.creator === "শরৎচন্দ্র চট্টোপাধ্যায়" &&
+            page.pageTitle.startsWith("বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/"))
+            .sort((left, right) => left.expectedRevisionId - right.expectedRevisionId);
           if (report.sourceTextDownloaded !== false || report.sourceRevisionHtmlDownloaded !== false ||
               report.trainingAuthorized !== false || report.independentRightsCertification !== false ||
               report.status !== "metadata-discovered-awaiting-ai-rights-review") {
-            throw new Error("Candidate metadata discovery must remain metadata-only and non-authorizing.");
+            throw new Error("Pending-candidate metadata discovery must remain metadata-only and non-authorizing.");
           }
-          if (chapters.length !== 10 || chapters.some((item, index) =>
-              item.chapterOrder !== index + 1 || !Number.isSafeInteger(item.pageId) || item.pageId <= 0 ||
-              !Number.isSafeInteger(item.revisionId) || item.revisionId <= 0 ||
-              item.actualTranscriptionLicenseId !== "CC-BY-SA-4.0" || item.licenseMatches !== true)) {
-            throw new Error("Borodidi must resolve ten ordered chapter pins with an exact CC-BY-SA-4.0 site license.");
+          const expectedOrdinals = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
+          if (chapters.length !== 10 || chapters.some(page =>
+              page.workLicense !== "public-domain" ||
+              page.rightsReview?.status !== "approved" ||
+              page.rightsReview?.reviewMethod !== "assistant-ai-evidence-review" ||
+              page.rightsReview?.jurisdiction !== "Brazil" ||
+              page.rightsReview?.reviewerReference !== "assistant-ai" ||
+              String(page.expectedTranscriptionLicenseId).toLowerCase() !== "cc-by-sa-4.0" ||
+              !Number.isSafeInteger(page.expectedPageId) || page.expectedPageId <= 0 ||
+              !Number.isSafeInteger(page.expectedRevisionId) || page.expectedRevisionId <= 0) ||
+              chapters.some((page,index) => !page.pageTitle.endsWith("/" + expectedOrdinals[index] + " পরিচ্ছেদ"))) {
+            throw new Error("The ten Bengali chapters must already have exact, approved page/revision and rights pins.");
           }
           console.log(JSON.stringify({
             status: report.status,
-            candidateCount: report.candidateCount,
-            languageCount: report.languageCount,
+            pendingCandidateCount: report.candidateCount,
+            pendingLanguageCount: report.languageCount,
             sourceTextDownloaded: report.sourceTextDownloaded,
             sourceRevisionHtmlDownloaded: report.sourceRevisionHtmlDownloaded,
             trainingAuthorized: report.trainingAuthorized,
             independentRightsCertification: report.independentRightsCertification,
-            borodidiChapterPins: chapters.map(({ candidateId, pageId, revisionId, actualTranscriptionLicenseId, licenseEvidenceKind }) =>
-              ({ candidateId, pageId, revisionId, actualTranscriptionLicenseId, licenseEvidenceKind }))
+            approvedBorodidiPages: chapters.length,
+            approvedBorodidiRevisionIds: chapters.map(page => page.expectedRevisionId),
+            borodidiTranscriptionLicense: chapters[0].expectedTranscriptionLicenseId
           }));
           NODE
 

@@ -553,6 +553,9 @@ test("trains complete work streams with recurrent state carried across chapter s
   const carryBias=model.exportArtifact().recurrentCarryBias;
   assert.equal(carryBias.length,12);
   assert.ok(carryBias.every(Number.isFinite));
+  const initialCarryBias=Math.log(0.9/0.1);
+  assert.ok(carryBias.some(value=>Math.abs(value-initialCarryBias)>1e-10),
+    "La compuerta recurrente debe recibir y aplicar gradiente durante el entrenamiento.");
   assert.equal(report.statefulContinuitySequences,2);
   assert.equal(report.statefulContinuityChunks,16);
   assert.ok(report.statefulTokensPerEpoch>16*8);

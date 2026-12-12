@@ -444,6 +444,39 @@ test("v7 weights licensed external samples to 20 percent across regional variant
   }), /licensedExternalSampleShare debe estar entre 0 y 0.5/u);
 });
 
+test("v7 never exceeds the external share when project-original supply is scarce", () => {
+  const documents = [];
+  for (const sourceId of ["AREA2-DATA30-TEST-PROJECT-SOURCE", "tatoeba-cc0"]) {
+    for (let index = 0; index < 8; index += 1) {
+      documents.push({
+        text: ("हिन्दी का स्वतंत्र प्रशिक्षण उदाहरण " + sourceId + " ").repeat(8) + index,
+        language: "hi", variant: "hi", split: "train", sourceId, sampleLimit: 64
+      });
+    }
+  }
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, epochs: 1,
+    seed: 30121216, maxSamples: 40, perDocumentLimit: 64,
+    perLocaleSampleLimit: 20, perLanguageSampleLimit: 40,
+    contextLength: 4,
+    samplingStrategy: "round-robin-by-base-language-weighted-source-family-across-variants-v7",
+    licensedExternalSampleShare: 0.2
+  });
+
+  assert.equal(model.training.samples, 25);
+  assert.deepEqual(model.training.samplesByLanguage, { hi: 25 });
+  assert.deepEqual(model.training.samplesBySourceFamily, {
+    "licensed-external": 5, "project-original": 20
+  });
+  assert.deepEqual(model.training.samplingDiagnostics.sourceFamilySampleQuotasByLanguage, {
+    hi: { "project-original": 20, "licensed-external": 5 }
+  });
+  assert.equal(
+    model.training.samplesBySourceFamily["licensed-external"] / model.training.samples,
+    0.2
+  );
+});
+
 test("includes EOS targets when sampling short documents", () => {
   const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "AREA2-TEST-FIXTURE" }];
   const vocabulary = buildNeuralCharacterVocabulary(documents, 64);

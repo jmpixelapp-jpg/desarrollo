@@ -781,7 +781,7 @@ export function selectBalancedTrainingIndices(data, { maxTokensPerLocale = 16000
 
 export async function trainMassiveSlotHead({
   inputPath = DEFAULT_INPUT, outputRoot = DEFAULT_OUTPUT, epochs = MAX_EPOCHS,
-  learningRate = 0.035, seed = 30122026
+  learningRate = 0.035, seed = 30122026, maxTrainTokensPerLocale = 16000
 } = {}) {
   invariant(Number.isInteger(epochs) && epochs >= 1 && epochs <= MAX_EPOCHS,
     "epochs debe estar entre 1 y " + MAX_EPOCHS + ".");

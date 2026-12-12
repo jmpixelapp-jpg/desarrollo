@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE } from "../dist/index.js";
+import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery } from "../dist/index.js";
 
 function group(queryId, workId, key, split="train", origin="synthetic-test") {
   const queryState=Array.from({length:4},(_,i)=>i===key?1:0);
@@ -116,4 +116,52 @@ test("binds each retrieval artifact to one candidate-state representation",()=>{
   }),/No se pueden mezclar representaciones/u);
   assert.equal(NarrativeMemoryRetrievalEngine.fromArtifact(delta.exportArtifact()).exportArtifact().candidateRepresentation,
     "transition-delta");
+});
+
+
+test("connects real recurrent encoder snapshots to retrieval training, calibration and held-out inference",()=>{
+  const {NarrativeNeuralSequenceEngine,encodeNarrativeMemoryQuery}=require("../dist/index.js");
+  const encoder=NarrativeNeuralSequenceEngine.train(
+    NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+      {id:"pipeline-a-"+task,task,text:"Mara encontró la llave y la guardó cuidadosamente.",label:"class-a",language:"es",variant:"es-ES",
+        provenance:{origin:"synthetic-test",sourceId:"pipeline-encoder-v1",workId:"pipeline-encoder-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+      {id:"pipeline-b-"+task,task,text:"Luis dejó la caja junto a la ventana abierta.",label:"class-b",language:"es",variant:"es-ES",
+        provenance:{origin:"synthetic-test",sourceId:"pipeline-encoder-v1",workId:"pipeline-encoder-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+    ]),
+    {allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,epochs:2,seed:8812}
+  );
+  const makeGroup=(index,split)=>{
+    const workId="pipeline-"+split+"-work-"+index;
+    return encodeNarrativeMemoryQuery(encoder,{
+      queryId:"pipeline-"+split+"-query-"+index,workId,sourceId:"pipeline-original-fixture-v1",
+      language:"es",variant:"es-ES",continuityId:workId,querySequenceIndex:3,
+      queryText:index%2===0?"¿Quién guardó la llave?":"¿Quién dejó la caja?",
+      queryEvidenceId:"pipeline-"+split+"-question-"+index,split,origin:"synthetic-test",
+      annotation:{status:"synthetic-fixture",queryEvidenceId:"pipeline-"+split+"-question-"+index,reviewerReferences:[]},
+      precedingFragments:[
+        {fragmentId:"key-"+index,text:index%2===0?"Mara guardó la llave en el cajón.":"Mara encontró la llave en el cajón.",sequenceIndex:0,evidenceId:"key-evidence-"+index,candidate:true,answer:index%2===0},
+        {fragmentId:"box-"+index,text:"Luis dejó la caja junto a la ventana.",sequenceIndex:1,evidenceId:"box-evidence-"+index,candidate:true,answer:index%2!==0}
+      ]
+    });
+  };
+  const training=Array.from({length:8},(_,index)=>makeGroup(index,"train"));
+  const calibration=Array.from({length:2},(_,index)=>makeGroup(index,"calibration"));
+  const heldOut=Array.from({length:2},(_,index)=>makeGroup(index,"test"));
+  assert.ok(training.every(group=>group.encoderModelVersion===encoder.memoryModelVersion));
+  assert.ok(training.every(group=>group.queryState.length===8&&group.candidates.every(candidate=>candidate.factState.length===8)));
+  const retrieval=NarrativeMemoryRetrievalEngine.train(training,{
+    allowSyntheticTestData:true,hiddenSize:8,epochs:100,learningRate:0.05,seed:8813
+  });
+  assert.equal(retrieval.exportArtifact().encoderModelVersion,encoder.memoryModelVersion);
+  assert.ok(retrieval.exportArtifact().training.finalLoss<retrieval.exportArtifact().training.initialLoss);
+  const calibrated=retrieval.withCalibrationWorks(calibration);
+  assert.equal(calibrated.exportArtifact().calibrationWorkHashes.length,2);
+  const result=calibrated.retrieve(heldOut[0]);
+  assert.equal(result.queryId,heldOut[0].queryId);
+  assert.equal(result.ranked.length,2);
+  assert.ok(result.ranked.every(candidate=>Number.isFinite(candidate.probability)));
+  assert.throws(()=>calibrated.retrieve({...heldOut[0],encoderModelVersion:"foreign-checkpoint"}),
+    /checkpoint recurrente entrenado/u);
+  assert.throws(()=>calibrated.evaluate([{...heldOut[0],workId:"pipeline-calibration-work-0"}],"test"),
+    /Fuga de obra entre calibración y test/u);
 });

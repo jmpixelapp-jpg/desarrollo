@@ -34,7 +34,7 @@ function asSyntheticSoftwareFixtures(documents) {
       original === "wikimedia-wikisource"
       ? "licensed-external"
       : "project-original";
-    return { ...document, sourceId: "synthetic-test:" + family };
+    return { ...document, sourceId: "synthetic-test:" + family + ":" + String(original ?? "unspecified") };
   });
 }
 
@@ -278,10 +278,10 @@ test("source-family labels require explicit approved external training provenanc
   assert.throws(() => getNeuralCharacterSourceFamily(""), /sourceId requerido/u);
   assert.throws(() => getNeuralCharacterSourceFamily("unregistered-external-snapshot"),
     /sin admisión explícita/u);
-  assert.throws(() => getNeuralCharacterSourceFamily("synthetic-test:project-original"), /allowSyntheticTestData=true/u);
-  assert.equal(getNeuralCharacterSourceFamily("synthetic-test:project-original", { allowSyntheticTestData: true }),
+  assert.throws(() => getNeuralCharacterSourceFamily("synthetic-test:project-original:AREA2-DATA30"), /allowSyntheticTestData=true/u);
+  assert.equal(getNeuralCharacterSourceFamily("synthetic-test:project-original:AREA2-DATA30", { allowSyntheticTestData: true }),
     "synthetic-test:project-original");
-  assert.equal(getNeuralCharacterSourceFamily("synthetic-test:licensed-external", { allowSyntheticTestData: true }),
+  assert.equal(getNeuralCharacterSourceFamily("synthetic-test:licensed-external:tatoeba-cc0", { allowSyntheticTestData: true }),
     "synthetic-test:licensed-external");
   assert.throws(() => getNeuralCharacterSourceFamily("amazon-massive"),
     /sin admisión explícita/u);
@@ -322,7 +322,7 @@ test("family-balanced sampling prevents project shards from crowding out license
   assert.deepEqual(familyBalanced.training.samplesBySourceFamily, {
     "synthetic-test:licensed-external": 50, "synthetic-test:project-original": 50
   });
-  assert.equal(familyBalanced.training.samplesBySource["synthetic-test:licensed-external"], 50);
+  assert.equal(familyBalanced.training.samplesBySource["synthetic-test:licensed-external:tatoeba-cc0"], 50);
   assert.equal(familyBalanced.training.samplingStrategy,
     "round-robin-by-exact-locale-and-source-family-v4");
 });

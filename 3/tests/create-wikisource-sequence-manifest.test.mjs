@@ -16,7 +16,7 @@ function record(index, text = "A historical narrative passage with characters, d
     creator: "Author " + index,
     baseLanguage: "en",
     sourceUrl: "https://en.wikisource.org/wiki/Example_" + index,
-    license: "cc-by-sa-4.0",
+    license: "cc0-1.0",
     text,
     textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
     wikisource: {
@@ -24,13 +24,13 @@ function record(index, text = "A historical narrative passage with characters, d
       revisionId: 200 + index,
       workLicense: "public-domain",
       workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/Help:Public_domain",
-      transcriptionLicense: "cc-by-sa-4.0",
-      platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+      transcriptionLicense: "cc0-1.0",
+      platformLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
       reviewedSourcePin: {
         status: "exact-match",
         expectedPageId: 100 + index,
         expectedRevisionId: 200 + index,
-        expectedTranscriptionLicenseId: "cc-by-sa-4.0"
+        expectedTranscriptionLicenseId: "cc0-1.0"
       },
       rightsReview: {
         status: "approved",
@@ -64,7 +64,7 @@ test("creates a train-only sequence manifest with per-work privacy reviews and n
   assert.equal(serialized.includes(records[1].text), false);
 });
 
-test("accepts page-declared CC BY-SA 3.0 beside CC BY-SA 4.0 and records contact redactions", () => {
+test("rejects page-declared CC BY-SA 3.0 while retaining redaction safeguards", () => {
   const first = record(1);
   first.contactRedactions = { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 };
   const second = record(2);
@@ -72,12 +72,7 @@ test("accepts page-declared CC BY-SA 3.0 beside CC BY-SA 4.0 and records contact
   second.wikisource.transcriptionLicense = "cc-by-sa-3.0";
   second.wikisource.reviewedSourcePin.expectedTranscriptionLicenseId = "cc-by-sa-3.0";
   second.contactRedactions = { emailMatches: 1, phoneLikeMatches: 2, totalMatches: 3 };
-  const manifest = createWikisourceSequenceManifest([first, second], "2026-12-08T12:00:00.000Z");
-  assert.equal(manifest.records.length, 2);
-  assert.equal(manifest.privacyReviews[1].redactedEmailMatches, 1);
-  assert.equal(manifest.privacyReviews[1].redactedPhoneLikeMatches, 2);
-  assert.equal(manifest.privacyReviews[1].redactedContactMatches, 3);
-  assert.match(manifest.privacyReviews[1].reviewBasis, /3 patrones numéricos\/de contacto/u);
+  assert.throws(() => createWikisourceSequenceManifest([first, second], "2026-12-08T12:00:00.000Z"), /licencia/u);
 });
 
 test("rejects a source record containing a direct email address or phone number", () => {

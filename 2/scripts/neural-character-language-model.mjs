@@ -217,13 +217,17 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       perLocaleSampleQuotasByLanguage[language] = localeQuota;
       const localeBucketsByFamily = new Map();
       for (const locale of locales) {
-        const samples = localeSamples.get(locale).slice(0, localeQuota);
-        for (const sample of samples) {
+        const familiesAtLocale = new Map();
+        for (const sample of localeSamples.get(locale)) {
           const family = getNeuralCharacterSourceFamily(sample[3]);
+          if (!familiesAtLocale.has(family)) familiesAtLocale.set(family, []);
+          familiesAtLocale.get(family).push(sample);
+        }
+        for (const [family, samples] of familiesAtLocale) {
           if (!localeBucketsByFamily.has(family)) localeBucketsByFamily.set(family, new Map());
-          const familyLocales = localeBucketsByFamily.get(family);
-          if (!familyLocales.has(locale)) familyLocales.set(locale, []);
-          familyLocales.get(locale).push(sample);
+          // The locale ceiling is per source family when balanced sampling is
+          // active; the final base-language budget remains the hard total cap.
+          localeBucketsByFamily.get(family).set(locale, samples.slice(0, localeQuota));
         }
       }
 

@@ -379,6 +379,7 @@ async function scanDataset(inputPath) {
   const documentCountsBySplit = { train: 0, validation: 0, test: 0 };
   const tokenCountsByLocale = {};
   const documentCountsByLocale = {};
+  const documentCountsByLocaleAndSplit = { train: {}, validation: {}, test: {} };
   const positiveTokensBySplit = { train: 0, validation: 0, test: 0 };
   let totalTokens = 0;
   let totalEntities = 0;
@@ -394,6 +395,8 @@ async function scanDataset(inputPath) {
     for (const span of spans) slots.add(span.slot);
     documentCountsBySplit[row.split] += 1;
     documentCountsByLocale[row.locale] = (documentCountsByLocale[row.locale] || 0) + 1;
+    const localeSplitCounts = documentCountsByLocaleAndSplit[row.split];
+    localeSplitCounts[row.locale] = (localeSplitCounts[row.locale] || 0) + 1;
     tokenCountsBySplit[row.split] += tokens.length;
     positiveTokensBySplit[row.split] += labels.filter(label => label !== "O").length;
     tokenCountsByLocale[row.locale] = (tokenCountsByLocale[row.locale] || 0) + tokens.length;
@@ -405,6 +408,11 @@ async function scanDataset(inputPath) {
   invariant(Object.keys(tokenCountsByLocale).length === 29 &&
     Object.keys(LOCALE_TO_TARGET).every(locale => tokenCountsByLocale[locale] > 0),
   "el feed no cubre los 29 locales exactos; no inferir idiomas faltantes.");
+  for (const split of ["train", "validation", "test"]) {
+    invariant(Object.keys(documentCountsByLocaleAndSplit[split]).length === 29 &&
+      Object.keys(LOCALE_TO_TARGET).every(locale => documentCountsByLocaleAndSplit[split][locale] > 0),
+    "la partición " + split + " no contiene los 29 locales; se rechaza cobertura incompleta.");
+  }
   invariant(slots.size > 0 && slots.size <= 55, "catálogo de tipos slot fuera del alcance MASSIVE.");
   invariant(totalTokens > 0 && totalEntities > 0, "no hay tokens/entidades para entrenar.");
   return {
@@ -413,6 +421,7 @@ async function scanDataset(inputPath) {
     documentCountsBySplit,
     tokenCountsByLocale,
     documentCountsByLocale,
+    documentCountsByLocaleAndSplit,
     positiveTokensBySplit,
     totalTokens,
     totalEntities
@@ -770,6 +779,12 @@ export async function trainMassiveSlotHead({
   const selectedThreshold = thresholdCalibration[0].threshold;
   const validation = evaluateSplit(data, "validation", best.detector, best.tagger, modelBioLabels, selectedThreshold);
   const test = evaluateSplit(data, "test", best.detector, best.tagger, modelBioLabels, selectedThreshold);
+  invariant(Object.keys(validation.byLocale).length === 29 &&
+    Object.keys(validation.byBaseLanguage).length === 28,
+  "la validación no cubre exactamente 29 locales/28 idiomas base.");
+  invariant(Object.keys(test.byLocale).length === 29 &&
+    Object.keys(test.byBaseLanguage).length === 28,
+  "el test reservado no cubre exactamente 29 locales/28 idiomas base.");
   const baselineAllO = {
     tokenAccuracy: testCounts.tokens ? testCounts.oTokens / testCounts.tokens : 0,
     entityMicroF1: 0,
@@ -828,6 +843,7 @@ export async function trainMassiveSlotHead({
     training: trainCounts,
     validation: validationCounts,
     heldOutTest: testCounts,
+    documentsByLocaleAndSplit: scan.documentCountsByLocaleAndSplit,
     epochsCompleted: history.length,
     bestEpoch,
     validationHistory: history,

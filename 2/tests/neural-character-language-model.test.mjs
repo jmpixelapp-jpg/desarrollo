@@ -343,6 +343,53 @@ test("v5 balances source families across regional variants within each base-lang
   }
 });
 
+test("v6 preserves per-language caps without truncating every language to the minimum available count", () => {
+  const documents = [];
+  const variants = {
+    en: ["en", "en-GB", "en-US"],
+    es: ["es", "es-ES"]
+  };
+  for (const [language, tags] of Object.entries(variants)) {
+    for (const variant of tags) {
+      const sourceIds = variant === language
+        ? ["AREA2-DATA30-TEST-PROJECT-SOURCE", "tatoeba-cc0"]
+        : ["AREA2-DATA30-TEST-PROJECT-SOURCE"];
+      for (const sourceId of sourceIds) {
+        for (let index = 0; index < 8; index += 1) {
+          documents.push({
+            text: (language + " " + variant + " " + sourceId +
+              " independently written sample sentence for training. ").repeat(8) + index,
+            language, variant, split: "train", sourceId, sampleLimit: 64
+          });
+        }
+      }
+    }
+  }
+  documents.push({
+    text: "हिन्दी में सीमित लेकिन सत्यापित प्रशिक्षण उदाहरण।",
+    language: "hi", variant: "hi", split: "train",
+    sourceId: "ai4bharat-indiccorp-v2-5k", sampleLimit: 7
+  });
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
+    epochs: 1, seed: 30121214, maxSamples: 150,
+    perDocumentLimit: 64, perLocaleSampleLimit: 32,
+    perLanguageSampleLimit: 50, contextLength: 4,
+    samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6"
+  });
+
+  assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50, hi: 7 });
+  assert.equal(model.training.samples, 107);
+  assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 7);
+  assert.deepEqual(model.training.samplingDiagnostics.selectedSamplesByLanguage, {
+    en: 50, es: 50, hi: 7
+  });
+  assert.ok(Object.values(model.training.samplesByLanguage).every(count => count <= 50));
+  assert.equal(model.training.samplingStrategy,
+    "round-robin-by-base-language-family-with-available-sample-cap-v6");
+  assert.equal(model.training.sourceFamilyBalancing, true);
+});
+
 test("includes EOS targets when sampling short documents", () => {
   const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "AREA2-TEST-FIXTURE" }];
   const vocabulary = buildNeuralCharacterVocabulary(documents, 64);

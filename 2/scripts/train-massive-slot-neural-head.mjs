@@ -507,7 +507,6 @@ export function scoreSequenceBatch(rows) {
     const predicted = decodeBioEntities(row.predictedLabels, row.tokens);
     const goldKeys = gold.map(item => item.type + "|" + item.start + "|" + item.end);
     const predictedKeys = predicted.map(item => item.type + "|" + item.start + "|" + item.end);
-    const counts = confusionCounts(goldKeys, predictedKeys);
     const goldSet = new Set(goldKeys), predictedSet = new Set(predictedKeys);
     const tp = [...predictedSet].filter(item => goldSet.has(item)).length;
     total.tp += tp; total.fp += predictedSet.size - tp; total.fn += goldSet.size - tp;

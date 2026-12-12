@@ -540,6 +540,7 @@ test("trains complete work streams with recurrent state carried across chapter s
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:301215
   });
   const report=model.exportArtifact().training;
+  assert.equal(report.stateCarryRate,0.9);
   assert.equal(report.statefulContinuitySequences,2);
   assert.equal(report.statefulContinuityChunks,16);
   assert.ok(report.statefulTokensPerEpoch>16*8);

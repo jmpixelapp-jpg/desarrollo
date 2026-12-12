@@ -85,7 +85,11 @@ try {
     const familyHeldOut = (report.heldOutCandidateResults ?? []).find(
       item => item.candidateId === "family-balanced-external-feed-v1.0"
     );
-    if (report.indicLicense !== "cc0-1.0" ||
+    if (report.indicDatasetVersion !== "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb" ||
+        report.indicSourceTreeSha !== "ba983aa616ed26c2e59691043ad01b3cdb429e2f" ||
+        report.indicIntegrityVerification !==
+          "immutable-commit-path-blob-sha1-size-sha256;tree-sha-pinned-provenance" ||
+        report.indicLicense !== "cc0-1.0" ||
         report.indicTrainingDocuments < 512 ||
         report.indicLanguageCount !== 4 ||
         !modelSamplesArePositive ||
@@ -112,6 +116,8 @@ try {
       status: "indiccorp-v2-trained-consumed-and-ablated",
       sourceId,
       datasetVersion: report.indicDatasetVersion,
+      sourceTreeSha: report.indicSourceTreeSha,
+      integrityVerification: report.indicIntegrityVerification,
       license: report.indicLicense,
       trainingDocuments: report.indicTrainingDocuments,
       trainingDocumentsByLanguage: report.indicTrainingDocumentsByLanguage,

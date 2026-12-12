@@ -94,3 +94,15 @@ Estos resultados sustituyen los del parser previo como referencia válida, porqu
 La cabeza auxiliar ya supera el criterio experimental mínimo: entrenamiento con datos reales, test reservado, métricas por idioma y detección no nula en los 28 idiomas base disponibles. No satisface todavía el objetivo global de DATA-30: MASSIVE aporta solo 29 locales, no 97 variantes; sus ejemplos son enunciados NLU, no obras literarias; y esta cabeza clasifica presencia de tipos de slot, no spans, comprensión narrativa ni generación general.
 
 El siguiente trabajo de mayor impacto es incorporar supervisión span-level real cuando las fuentes la autorizan y reforzar los idiomas con menor F1, sin mezclar tareas ni filtrar test a entrenamiento. Los campos `examplesWithSlotsByLocaleAndSplit`, `positiveSlotLabelsByLocaleAndSplit` y `slotSupervisionLocaleCountBySplit` ya están implementados en el informe del entrenador para dar seguimiento a esa cobertura.
+
+
+## Reejecución de recibo y publicación (12 de diciembre de 2026)
+
+El workflow [#48995017724](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48995017724) terminó **SUCCESS** después de corregir el contrato del recibo. El guard anterior asumía que `decisionThresholdsBySlot` era un array; el formato real publica mapas `slot → umbral` tanto en el informe como en el modelo. El guard ahora verifica que ambos mapas coincidan con cada una de las 55 filas de calibración de validation y con el hash del archivo adquirido, además de conciliar los recuentos train/validation/test y la cobertura exacta de locales/idiomas.
+
+Esta ejecución es un **rerun determinista del modelo y de los splits ya documentados en #48970663967**, no una nueva mejora de calidad. Reprodujo los mismos resultados: 333.906 ejemplos de entrenamiento, 58.957 validation y 86.246 test; macro-F1 test 0,17284, micro-F1 test 0,24146, precisión micro 0,17813 y recall micro 0,37462. Su aportación fue confirmar que el recibo completo supera los nuevos controles y que el workflow puede publicar los artefactos agregados sin incluir texto original ni identificadores de trabajadores.
+
+- Commit del validador de recibo: `ce1a650a9e1b2d8b45ee0a509e0c47650aa8fe69`.
+- Commit de los tests del contrato real de mapa de umbrales: `c30dea1658cea07a6366ee935a47cdaa8c86458d`.
+- Artefacto de ejecución: [data30-massive-1.1-aggregate-report](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48995017724/artifacts/16624559739).
+- El staging privado se eliminó al final de la ejecución.

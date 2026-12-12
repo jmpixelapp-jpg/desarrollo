@@ -1269,7 +1269,9 @@ function thisForward(vectors:readonly number[][],input:number[][],recurrent:numb
       let z=bias[h]!;
       for(let i=0;i<x.length;i+=1)z+=input[h]![i]!*x[i]!;
       for(let j=0;j<hiddenSize;j+=1)z+=recurrent[h]![j]!*state[j]!;
-      next[h]=Math.tanh(z);
+      const candidate=Math.tanh(z);
+      next[h]=NARRATIVE_NEURAL_STATE_CARRY_RATE*state[h]!+
+        (1-NARRATIVE_NEURAL_STATE_CARRY_RATE)*candidate;
     }
     state=next;
   }

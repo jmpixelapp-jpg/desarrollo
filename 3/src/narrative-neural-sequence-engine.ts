@@ -1002,7 +1002,9 @@ export class NarrativeNeuralSequenceEngine {
       }
     }
     const ids = new Set<string>();
-    const calibrationWorkHashes = new Set<string>();
+    // Keep every work ever used by this artifact for calibration. Repeated or
+    // task-wise calibration calls must not erase earlier holdout exclusions.
+    const calibrationWorkHashes = new Set<string>(this.#artifact.calibrationWorkHashes);
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
     for (const example of examples) {

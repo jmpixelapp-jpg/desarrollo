@@ -917,6 +917,7 @@ export async function main(argv = process.argv.slice(2)) {
       throw new Error("La descarga terminó fuera del host oficial de Tatoeba.");
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
+    const retrievedAt = new Date().toISOString();
     if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
     const downloadedText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     let text = downloadedText;
@@ -973,7 +974,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (model) await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
-      retrievedAt: new Date().toISOString(),
+      retrievedAt,
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
       sourceBytes: rawExportBytes.byteLength,

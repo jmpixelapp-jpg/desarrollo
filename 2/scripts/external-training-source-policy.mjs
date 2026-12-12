@@ -140,8 +140,12 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
       throw new Error("Tatoeba permits only a fresh official CC0 text import and train-only neural-model use.");
     }
     const version = options && options.datasetVersion;
-    if (typeof version !== "string" || !/^2026-12-(0[8-9]|1[0-9]|2[0-9]|3[01])$/u.test(version)) {
-      throw new Error("Tatoeba requires a newly retrieved official CC0 snapshot labeled 2026-12-08 or later.");
+    const parsedVersionDate = typeof version === "string" && /^\\d{4}-\\d{2}-\\d{2}$/u.test(version)
+      ? new Date(version + "T00:00:00.000Z") : null;
+    if (!parsedVersionDate || !Number.isFinite(parsedVersionDate.getTime()) ||
+        parsedVersionDate.toISOString().slice(0, 10) !== version ||
+        parsedVersionDate.getTime() < Date.parse("2026-12-08T00:00:00.000Z")) {
+      throw new Error("Tatoeba requires a valid ISO retrieval date on or after 2026-12-08.");
     }
     const previousImport = source.lastImport?.datasetVersion === version ? source.lastImport : null;
     let pinnedSnapshot = null;

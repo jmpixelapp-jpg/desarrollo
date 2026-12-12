@@ -4,7 +4,8 @@
 - El estado vigente del proyecto declara DATA-77, material asistido por IA, no elegible para entrenamiento, calibración, evaluación ni gold. Este trainer no debe inferir permiso del campo `project-original` ni mezclar un holdout no admisible con datos externos.
 - Se añadió un bloqueo incondicional al inicio de `scripts/train-narrative-neural-multitask.mjs`, antes de `readdir`/lectura del corpus, y una prueba estática que exige que el guard preceda el primer acceso a shards.
 - La adquisición externa del workflow separado sigue su propio gate de derechos; un paquete train-only no autoriza completar calibration/test con DATA-77.
-- Las ejecuciones de Actions iniciadas con el SHA previo a esta salvaguarda no pueden cancelarse mediante las herramientas GitHub disponibles en esta sesión (solo lectura/gestión de archivos, sin acción cancel-run). Requieren cancelación manual en Actions. No afirmar que quedaron canceladas. Los commits nuevos de la PR contienen el bloqueo; verificar que la ejecución antigua no alcance el paso de entrenamiento.
+- Verificación de ejecuciones: el baseline #48955923137 falló en la suite antes del entrenamiento (paso train omitido); el baseline #48956052201 pasó 3.067 pruebas y luego terminó por el guard explícito antes de leer DATA-77. El run previo #48955711116 fue cancelado en cola sin jobs. El run externo #48955711106 falló durante build y omitió gate/adquisición/entrenamiento. No se observó lectura ni entrenamiento DATA-77.
+- Run externo actual #48956052376: build y gate de derechos pasaron; la verificación del snapshot Tatoeba falló y la adquisición Wikisource seguía en curso. El modelo autoregresivo requiere Tatoeba SUCCESS; el RNN, si se alcanza tras generar el paquete train-only, aborta con el guard antes de leer DATA-77. La limpieza privada está configurada como always(). La conexión GitHub no ofrece acción cancel-run; no se afirma cancelación manual.
 - Se conserva la PR como borrador; la suite de software puede validarse aparte del entrenamiento, y no debe utilizarse como excusa para usar corpus no elegible.
 
 ## 2026-12-12 — RNN: flujo de contexto completo con BPTT truncado (candidato experimental)
@@ -17,7 +18,7 @@
 - Documentación: `docs/EXPERIMENTO_RNN_CONTEXTO_COMPLETO_BPTT_TRUNCADO_2026-12-12.md`.
 - Datos: no se descargó, incorporó ni procesó ningún corpus. Los fixtures solo validan mecánica de software; no se usan para entrenamiento operativo, calibración ni test gold.
 - Entrenamiento comparativo: no ejecutado. DATA-77 sigue excluido de cualquier afirmación de comprensión; el paquete train-only propuesto en Wikisource no contiene un test/calibration independiente apto para aceptar una mejora.
-- CI: pendiente de ejecutar al abrir la PR. No se declara mejora neuronal demostrada; hipótesis por validar contra un baseline admisible, con métricas por tarea, idioma y variante.
+- CI Área 3: workflow #48956052392 SUCCESS, TypeScript/build y 3.067/3.067 pruebas PASS. La primera ejecución detectó dos contratos de prueba heredados (límite anterior de 256 KiB y muestreo esperado); se actualizaron al límite unificado de 1 MiB, cobertura completa y BPTT truncado. No se declara mejora neuronal demostrada: no hay entrenamiento candidato ni baseline admisible con test independiente.
 - Decisión provisional: conservar como candidato si CI pasa; revertir si el presupuesto impide entrenamientos autorizados representativos o si la comparación independiente muestra regresiones.
 - Siguiente paso: ejecutar type-check, build y suite completa de Área 3; después preparar entrenamiento/holdout con obras distintas y derechos aprobados para comparar v0.5.x frente a v0.6.0 en idénticas condiciones.
 

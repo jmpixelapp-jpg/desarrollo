@@ -59,7 +59,7 @@ export function assertArea2TatoebaFreshTrainingReceipt(receipt, rawExportBytes) 
   if (!receipt || typeof receipt !== "object" || Array.isArray(receipt) ||
       !(rawExportBytes instanceof Uint8Array) || rawExportBytes.byteLength <= 0) fail();
   const version = receipt.datasetVersion;
-  const versionDate = typeof version === "string" && /^\\d{4}-\\d{2}-\\d{2}$/u.test(version)
+  const versionDate = typeof version === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(version)
     ? new Date(version + "T00:00:00.000Z") : null;
   if (!versionDate || !Number.isFinite(versionDate.getTime()) ||
       versionDate.toISOString().slice(0, 10) !== version ||
@@ -140,7 +140,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
       throw new Error("Tatoeba permits only a fresh official CC0 text import and train-only neural-model use.");
     }
     const version = options && options.datasetVersion;
-    const parsedVersionDate = typeof version === "string" && /^\\d{4}-\\d{2}-\\d{2}$/u.test(version)
+    const parsedVersionDate = typeof version === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(version)
       ? new Date(version + "T00:00:00.000Z") : null;
     if (!parsedVersionDate || !Number.isFinite(parsedVersionDate.getTime()) ||
         parsedVersionDate.toISOString().slice(0, 10) !== version ||

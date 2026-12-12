@@ -18,7 +18,9 @@ permissions:
   contents: read
 
 jobs:
+  # Disabled by project data policy: external corpora are not authorized for acquisition, processing, training or evaluation.
   acquire-tatoeba-cc0:
+    if: false
     name: Download and prepare official Tatoeba CC0 text for auxiliary training
     runs-on: ubuntu-latest
     timeout-minutes: 30

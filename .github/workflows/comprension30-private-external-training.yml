@@ -102,6 +102,15 @@ jobs:
             ["train","calibration","test"].every(key =>
               Number.isSafeInteger(split.worksBySplit?.[key]) && split.worksBySplit[key] > 0 &&
               Number.isSafeInteger(split.examplesBySplit?.[key]) && split.examplesBySplit[key] > 0);
+          const sourceTaskSupport = report.externalTaskSupportReport;
+          const sourceSupportReady = sourceTaskSupport?.tasks === 8 &&
+            sourceTaskSupport.status === "all-eight-tasks-have-binary-label-support-from-independent-works" &&
+            ["character","memory","event","dialogue","reference","temporal","causal","coherence"].every(task =>
+              ["train","calibration","test"].every(splitName =>
+                Number.isSafeInteger(sourceTaskSupport.byTask?.[task]?.[splitName]?.["signal-present"]) &&
+                sourceTaskSupport.byTask[task][splitName]["signal-present"] >= (splitName === "train" ? 2 : 1) &&
+                Number.isSafeInteger(sourceTaskSupport.byTask?.[task]?.[splitName]?.["signal-absent"]) &&
+                sourceTaskSupport.byTask[task][splitName]["signal-absent"] >= (splitName === "train" ? 2 : 1)));
           if (!(report.trainingMode === "external-only-no-DATA-77" &&
                 report.documentsRead === 0 &&
                 report.externalExamples > 0 && report.externalSourceCount > 0 &&
@@ -111,7 +120,7 @@ jobs:
                 (report.externalExamplesBySplit?.calibration ?? 0) > 0 && test > 0 &&
                 report.externalEvaluationExamples === test && report.evaluationExamples > 0 &&
                 report.goldEvaluation === false && report.productionEligible === false &&
-                workSplitReady && taskEvidenceReady)) {
+                workSplitReady && sourceSupportReady && taskEvidenceReady)) {
             throw new Error("External-only training not proven: require zero DATA-77 documents, >=10 rights-reviewed works, work-disjoint train/calibration/test, all eight binary tasks, and non-gold/non-production status.");
           }
           const checkpoint = process.argv[2].replace("comprension30-neural-training-report.json", "comprension30-neural-model.json");

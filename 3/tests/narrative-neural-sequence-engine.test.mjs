@@ -155,11 +155,16 @@ test("trains over complete prior/current narrative context while truncating only
       provenance:{...row.provenance,workId:continuityId},
       continuity:{continuityId,sequenceIndex}};
   });
-  const expectedTokens=orderedTrain.reduce((sum,row)=>{
+  const tokenCounts=orderedTrain.map(row=>{
     const prior=orderedTrain.find(candidate=>candidate.task===row.task&&
       candidate.continuity.sequenceIndex<row.continuity.sequenceIndex);
     const completeText=prior?prior.text+" "+row.text:row.text;
-    return sum+sampleNarrativeSequenceTokens(completeText,256,row.variant).length;
+    return sampleNarrativeSequenceTokens(completeText,256,row.variant).length;
+  });
+  const expectedTokens=tokenCounts.reduce((sum,count)=>sum+count,0);
+  const expectedOperations=tokenCounts.reduce((sum,count)=>{
+    const sequenceLength=count+2;
+    return sum+sequenceLength*2*8*(16+8)+Math.min(sequenceLength,8)*8*(16+16);
   },0);
   const model=NarrativeNeuralSequenceEngine.train(orderedTrain,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:4511
@@ -171,6 +176,8 @@ test("trains over complete prior/current narrative context while truncating only
   assert.equal(report.truncatedBpttExamples,16);
   assert.equal(report.backpropagationHorizonTokens,8);
   assert.equal(report.totalSequenceTokens,expectedTokens);
+  assert.equal(report.trainingOperations,expectedOperations,
+    "the estimate must count forward MACs and the extra input/recurrent BPTT gradients");
   assert.ok(report.totalSequenceTokens>orderedTrain.length*8);
   assert.equal(report.averageTokenCoverage,1);
   assert.ok(report.trainingOperations>0&&report.trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS);

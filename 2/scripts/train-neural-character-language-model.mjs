@@ -56,6 +56,34 @@ const dataDirectory = join(root, "2/data/original-written-corpus-30");
 const artifactDirectory = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR;
 const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 
+// On isolated GitHub Actions runners, acquire a fresh official Tatoeba CC0
+// export into the same private temporary root as the model artifacts. No key
+// or secret is needed; the importer validates the registered CC0-only source.
+const autoAcquireTatoeba = process.env.COMPRENSION30_AUTO_ACQUIRE_TATOEBA === "true" ||
+  (process.env.COMPRENSION30_AUTO_ACQUIRE_TATOEBA === undefined &&
+    process.env.GITHUB_ACTIONS === "true");
+const tatoebaDatasetVersion = process.env.COMPRENSION30_TATOEBA_VERSION ||
+  (autoAcquireTatoeba ? new Date().toISOString().slice(0, 10) : "2026-12-08");
+let tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
+let tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+if (autoAcquireTatoeba && !tatoebaPreparedPath && !tatoebaReportPath) {
+  if (!artifactDirectory || !process.env.RUNNER_TEMP) {
+    throw new Error("La adquisición automática Tatoeba exige el workspace privado del runner.");
+  }
+  const externalPrivateRoot = join(artifactDirectory, "tatoeba-private");
+  process.env.AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT = externalPrivateRoot;
+  const { main: prepareExternalCorpus } = await import("./prepare-external-training-corpus.mjs");
+  const exitCode = await prepareExternalCorpus([
+    "--mode", "download-tatoeba-cc0",
+    "--dataset-version", tatoebaDatasetVersion,
+    "--skip-profile",
+    "--run-id", "data77-" + tatoebaDatasetVersion
+  ]);
+  if (exitCode !== 0) throw new Error("La adquisición Tatoeba CC0 no terminó correctamente.");
+  tatoebaPreparedPath = join(externalPrivateRoot, "tatoeba-cc0", tatoebaDatasetVersion, "prepared-training.jsonl");
+  tatoebaReportPath = join(externalPrivateRoot, "tatoeba-cc0", tatoebaDatasetVersion, "preparation-report.json");
+}
+
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
 function parseJsonl(source, label) {
   const lines = source.split(/\r?\n/u);
@@ -311,23 +339,30 @@ for (const [label, documents] of [["train", ownedTraining], ["calibration", cali
 
 let tatoebaDocuments = [];
 let tatoebaMetadata = null;
-const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
-const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
   const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
-  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== "2026-12-08" || receipt.licenses?.["cc0-1.0"] !== 86954 ||
-      receipt.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
-      receipt.acceptedDocuments !== 86954 || receipt.sourceTextIncludedInReport !== false) {
-    throw new Error("El recibo Tatoeba no coincide con la exportación CC0 aprobada y fijada del 2026-12-08.");
+  const validSourceHash = typeof receipt.sourceSha256 === "string" &&
+    /^[a-f0-9]{64}$/u.test(receipt.sourceSha256);
+  const validSourceBytes = Number.isSafeInteger(receipt.sourceBytes) && receipt.sourceBytes > 0;
+  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== tatoebaDatasetVersion ||
+      receipt.license !== "CC0-1.0" || receipt.licenses?.["cc0-1.0"] !== receipt.acceptedDocuments ||
+      !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
+      !validSourceHash || !validSourceBytes || receipt.sourceTextIncludedInReport !== false ||
+      receipt.finalDownloadHost !== "downloads.tatoeba.org" ||
+      !String(receipt.downloadUrl || "").startsWith("https://downloads.tatoeba.org/exports/")) {
+    throw new Error("El recibo Tatoeba no acredita el snapshot CC0 fresco, la URL oficial, el hash y el volumen importado.");
   }
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
   if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
+  if (autoAcquireTatoeba && rows.length === 0) {
+    throw new Error("El modo de adquisición obligatoria Tatoeba no puede continuar con cero documentos CC0.");
+  }
   const seenTatoeba = new Set();
   for (const item of rows) {
-    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== "2026-12-08" ||
+    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== tatoebaDatasetVersion ||
         item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
         item.languageTagWasExplicit !== false || !/^https:\/\//u.test(item.sourceUrl) ||
         typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||
@@ -343,7 +378,8 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   }
   tatoebaMetadata = {
     datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
-    sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
+    sourceSha256: receipt.sourceSha256, sourceBytes: receipt.sourceBytes,
+    acceptedDocuments: rows.length,
     languageCount: new Set(rows.map(item => item.baseLanguage)).size
   };
 }

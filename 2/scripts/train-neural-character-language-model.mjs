@@ -1402,6 +1402,11 @@ if (pairedWeightedCandidate && pairedWeightedReference) {
       worstDecileCrossEntropy <= referenceWorstDecileCrossEntropy + 0.1 &&
       nextCharacterAccuracyDelta >= -0.01
   };
+  // v1.3 may outrank v0.5 only if it passes both the official base gate
+  // and its stricter paired comparison against the exact same training budget.
+  pairedWeightedCandidate.robustCalibration.robustEligible =
+    pairedWeightedCandidate.robustCalibration.robustEligible &&
+    pairedWeightedCandidate.pairedRobustCalibration.robustEligible;
 }
 candidateResults.sort((left, right) =>
   Number(right.robustCalibration.robustEligible) - Number(left.robustCalibration.robustEligible) ||

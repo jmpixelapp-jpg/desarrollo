@@ -25,6 +25,7 @@
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
+- [DATA-186 — entrenamiento neuronal de extracción de entidades BIO con MASSIVE 1.1](docs/DATA_186_MASSIVE_SUPERVISED_SLOT_HEAD.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -275,6 +276,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 
 DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
 
+
+## Incremento DATA-186 — cabeza neuronal BIO para slots MASSIVE (2026-12-12)
+
+Se incorpora `scripts/train-massive-slot-neural-head.mjs` y el comando `npm run train:massive-slot-neural-head`. Entrena detector de entidad y clasificador BIO con anotaciones `annotatedUtterance` ya preservadas por MASSIVE 1.1. Conserva train/validation/test, valida cada anotación contra el texto original, concilia el feed con el recibo de adquisición y produce F1 exacto de span por locale y tipo de slot más un baseline all-O. Los pesos y reportes permanecen en `.private-training-corpus/massive-1.1/`; no se publican textos ni IDs. El cambio y sus pruebas están en la rama de trabajo; **la nueva cabeza todavía no tiene una ejecución real acreditada**, por lo que no se declara mejora de F1. El alcance continúa limitado a 29 locales/28 idiomas base y extracción conversacional, no comprensión narrativa. Ficha: [DATA-186](docs/DATA_186_MASSIVE_SUPERVISED_SLOT_HEAD.md).
 
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 

@@ -27,6 +27,13 @@ const holdout = [
   { text: "A traveller found a key and opened the door.", language: "en", variant: "en-US", sourceId: TEST_FIXTURE_SOURCE_ID }
 ];
 
+test("requires explicit provenance for code-owned neural language model fixtures", () => {
+  assert.equal(getNeuralCharacterSourceFamily(TEST_FIXTURE_SOURCE_ID), "project-original");
+  assert.ok(training.every(document => document.sourceId === TEST_FIXTURE_SOURCE_ID));
+  assert.ok(holdout.every(document => document.sourceId === TEST_FIXTURE_SOURCE_ID));
+  assert.throws(() => getNeuralCharacterSourceFamily("unspecified"), /sin admisión explícita/u);
+});
+
 test("trains a Unicode autoregressive neural model and evaluates held-out text", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2, maxSamples: 1200, seed: 91

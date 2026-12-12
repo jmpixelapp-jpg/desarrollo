@@ -82,6 +82,7 @@ Se reforzó la frontera adquisición → entrenamiento:
 - El recibo vincula la fecha ISO declarada con el día real de recuperación.
 - El entrenador vuelve a leer el archivo privado original y calcula su longitud y SHA-256; no confía solo en el JSON de recibo.
 - Se exigen URL oficial exacta, host final `downloads.tatoeba.org`, export CC0, privacidad y ausencia de reconstrucción de snapshots históricos en el camino de entrenamiento fresco.
+- El entrenador vuelve a analizar el TSV privado original y reconcilia cada registro preparado con su fila fuente por ID, texto, idioma, URL, licencia y fecha de modificación.
 - Cada registro debe conservar el ID numérico original, URL oficial de la frase, versión, licencia CC0 y hash de texto. No se infieren variantes regionales.
 - Las fechas futuras siguen un validador ISO real, sin una expresión limitada a diciembre de 2026.
 
@@ -104,4 +105,4 @@ Estas ablaciones permitirán distinguir si Tatoeba aporta valor al modelo de car
 - `productionEligible=false`, `humanGold=false` y `rawTextPublished=false` se conservaron.
 - La rama de endurecimiento cambia solo archivos dentro de `2/`; no modifica ni integra desarrollos de otras carpetas.
 
-**CI de la rama:** [DATA-30 fresh Tatoeba CC0 neural training #49000065875](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49000065875).
+**CI de la rama:** [DATA-30 fresh Tatoeba CC0 neural training #49000330465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49000330465).

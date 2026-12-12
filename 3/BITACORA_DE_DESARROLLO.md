@@ -1,3 +1,12 @@
+## 2026-12-12 — bloquear entrenamiento heredado con DATA-77
+
+- Al abrir la PR #745, los workflows configurados en `main` se activaron y uno de ellos invocaba el entrenador legacy con DATA-77; otro combinaba DATA-77 con un paquete externo train-only.
+- El estado vigente del proyecto declara DATA-77, material asistido por IA, no elegible para entrenamiento, calibración, evaluación ni gold. Este trainer no debe inferir permiso del campo `project-original` ni mezclar un holdout no admisible con datos externos.
+- Se añadió un bloqueo incondicional al inicio de `scripts/train-narrative-neural-multitask.mjs`, antes de `readdir`/lectura del corpus, y una prueba estática que exige que el guard preceda el primer acceso a shards.
+- La adquisición externa del workflow separado sigue su propio gate de derechos; un paquete train-only no autoriza completar calibration/test con DATA-77.
+- Las ejecuciones de Actions iniciadas con el SHA previo a esta salvaguarda no pueden cancelarse mediante las herramientas GitHub disponibles en esta sesión (solo lectura/gestión de archivos, sin acción cancel-run). Requieren cancelación manual en Actions. No afirmar que quedaron canceladas. Los commits nuevos de la PR contienen el bloqueo; verificar que la ejecución antigua no alcance el paso de entrenamiento.
+- Se conserva la PR como borrador; la suite de software puede validarse aparte del entrenamiento, y no debe utilizarse como excusa para usar corpus no elegible.
+
 ## 2026-12-12 — RNN: flujo de contexto completo con BPTT truncado (candidato experimental)
 
 - Rama: `research/comprension30-streamed-context-truncated-bptt-20261212`.

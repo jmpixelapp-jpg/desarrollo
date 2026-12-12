@@ -31,9 +31,10 @@ function spans(text, limit=1800) {
   if(current)flush();return output;
 }
 function assignmentsFor(records,manifest) {
-  if(!manifest||manifest.schemaVersion!=="1.0.0"||manifest.datasetId!=="data30-reviewed-narrative"||
+  if(!manifest||manifest.schemaVersion!=="1.1.0"||manifest.datasetId!=="data30-reviewed-narrative"||
     typeof manifest.datasetVersion!=="string"||!manifest.datasetVersion.trim()||!date(manifest.retrievedAt)||
-    !Array.isArray(manifest.records)||manifest.records.length!==records.length)fail("manifiesto de secuencia incompleto.");
+    !Array.isArray(manifest.records)||manifest.records.length!==records.length||
+    !Array.isArray(manifest.workScopes))fail("manifiesto 1.1.0 con inventarios de capítulos por obra incompleto.");
   const ids=new Set(records.map(record=>record?.sourceRecordId));if(ids.size!==records.length)fail("sourceRecordId duplicado.");
   const result=new Map(),splits=new Map(),offsets=new Map();
   for(const item of manifest.records) {
@@ -44,7 +45,38 @@ function assignmentsFor(records,manifest) {
     const key=item.workId+":"+item.sequenceIndex,used=offsets.get(key)??new Set();if(used.has(item.sequenceOffset))fail("offset duplicado en capítulo.");used.add(item.sequenceOffset);offsets.set(key,used);
     result.set(item.sourceRecordId,item);
   }
-  if(result.size!==records.length)fail("faltan asignaciones.");return result;
+  if(result.size!==records.length)fail("faltan asignaciones.");
+  const workScopes=new Map();
+  for(const scope of manifest.workScopes) {
+    if(!scope||!safeId(scope.workId)||workScopes.has(scope.workId)||
+      !Array.isArray(scope.sequenceIndexes)||scope.sequenceIndexes.length===0||
+      !scope.sequenceIndexes.every((value,index,array)=>Number.isSafeInteger(value)&&value>=0&&
+        (index===0||value>array[index-1]))||
+      !https(scope.evidenceUrl)||!safeId(scope.reviewerReference)||!date(scope.reviewedAt)||
+      typeof scope.method!=="string"||!scope.method.trim())fail("inventario de capítulos por obra inválido o sin revisión.");
+    workScopes.set(scope.workId,Object.freeze({
+      sequenceIndexes:Object.freeze([...scope.sequenceIndexes]),evidenceUrl:scope.evidenceUrl,
+      reviewerReference:scope.reviewerReference,reviewedAt:date(scope.reviewedAt),method:scope.method.trim()
+    }));
+  }
+  const indexesByWork=new Map();
+  for(const item of manifest.records) {
+    const indexes=indexesByWork.get(item.workId)??new Set();
+    indexes.add(item.sequenceIndex);indexesByWork.set(item.workId,indexes);
+  }
+  if(workScopes.size!==indexesByWork.size)fail("cada obra requiere exactamente un inventario de capítulos verificado.");
+  for(const [workId,indexes] of indexesByWork) {
+    const scope=workScopes.get(workId);
+    const observed=[...indexes].sort((a,b)=>a-b);
+    if(!scope||observed.length!==scope.sequenceIndexes.length||
+      observed.some((value,index)=>value!==scope.sequenceIndexes[index])) {
+      fail("los fragmentos no cubren exactamente el inventario de capítulos declarado para "+workId+".");
+    }
+  }
+  for(const [sourceRecordId,item] of result) {
+    result.set(sourceRecordId,{...item,sequenceScope:workScopes.get(item.workId)});
+  }
+  return result;
 }
 function privacyFor(manifest,assignments) {
   if(!Array.isArray(manifest.privacyReviews))fail("faltan revisiones humanas de privacidad.");
@@ -122,7 +154,7 @@ export function buildNarrativeExternalExamplesFromReviewedFragments(records,mani
       examples.push({id:record.sourceRecordId+":"+part.offset+":"+task,task,text:part.text,
         label:present?"signal-present":"signal-absent",language:record.language,variant:record.variant,
         continuity:{continuityId:assignment.workId,sequenceIndex:assignment.sequenceIndex,
-          sequenceOffset:assignment.sequenceOffset+part.offset},
+          sequenceOffset:assignment.sequenceOffset+part.offset,sequenceScope:assignment.sequenceScope},
         provenance:{origin:"external-corpus",sourceId:record.sourceId,workId:assignment.workId,release:record.release,
           licenseId:record.licenseId,rightsVerified:true,rightsEvidenceUrl:record.rightsEvidenceUrl,
           jurisdiction:record.jurisdiction,purpose:assignment.split==="train"?"training":assignment.split==="calibration"?"calibration":"evaluation",

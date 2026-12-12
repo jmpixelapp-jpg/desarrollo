@@ -132,8 +132,8 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
     documentId: "same-complete-narrative",
     example: example("gold-story-event-second-span", "event", "class-a", "test", "gold-story-work"),
     annotations: [
-      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: "class-a" },
-      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: "class-a" }
+      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, reviewedEntireExample: true, evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }], rationale: "Reviewed the complete excerpt.", label: "class-a" },
+      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, reviewedEntireExample: true, evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }], rationale: "Reviewed the complete excerpt.", label: "class-a" }
     ]
   });
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
@@ -354,7 +354,7 @@ test("requires exact evidence spans and complete-scope review for signal labels"
   }]), /revisó el ejemplo completo/u);
   const negative = {
     ...base,
-    example: { ...base.example, id: "gold-evidence-negative", label: "signal-absent", provenance: { ...base.example.provenance, workId: "gold-evidence-negative-work" } },
+    example: { ...base.example, id: "gold-evidence-negative", text: "A character crosses the room and opens the window.", label: "signal-absent", provenance: { ...base.example.provenance, workId: "gold-evidence-negative-work" } },
     annotations: base.annotations.map(item => ({ ...item, label: "signal-absent", evidenceSpans: [], rationale: "No positive memory signal occurs in the complete excerpt." }))
   };
   assert.equal(evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [negative]).acceptedRecords, 1);

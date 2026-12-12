@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+/**
+ * Run the DATA-30 autoregressive + BPE training pipeline with only the pinned
+ * IndicCorpV2 CC0 subset added as external text. Tatoeba, Wikisource packages
+ * and optional MOT are deliberately excluded from this isolated run.
+ *
+ * Model checkpoints and detailed reports are written to a mode-0700 temporary
+ * directory outside the repository and deleted after an aggregate receipt is
+ * emitted. No raw external text or per-document identifiers are published.
+ */
+import { chmod, mkdtemp, rm } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const area2Root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const repositoryRoot = resolve(area2Root, "..");
+const trainerPath = join(area2Root, "scripts", "train-neural-character-language-model.mjs");
+const privateDirectory = await mkdtemp(join(tmpdir(), "data30-indiccorp-v2-"));
+await chmod(privateDirectory, 0o700);
+
+function fail(message, code = 1) {
+  process.stderr.write(message.endsWith("\n") ? message : message + "\n");
+  process.exitCode = code;
+}
+
+try {
+  const environment = {
+    ...process.env,
+    DATA30_ENABLE_INDICCORP_V2_TRAINING: "1",
+    DATA30_INCLUDE_MOT_TRAINING: "false",
+    COMPRENSION30_PRIVATE_ARTIFACT_DIR: privateDirectory
+  };
+  // Guarantee this run is independent of any stale combined-corpus variables.
+  delete environment.COMPRENSION30_TATOEBA_PREPARED;
+  delete environment.COMPRENSION30_TATOEBA_REPORT;
+  delete environment.COMPRENSION30_EXTERNAL_PACKAGE;
+
+  const result = spawnSync(process.execPath, [trainerPath], {
+    cwd: repositoryRoot,
+    env: environment,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024
+  });
+  if (result.error) throw result.error;
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.status !== 0) {
+    fail("DATA-30 IndicCorpV2 training failed; exit status " + String(result.status) + ".");
+    process.exitCode = result.status ?? 1;
+  } else {
+    const outputLines = String(result.stdout ?? "").trim().split(/\r?\n/u);
+    const report = JSON.parse(outputLines.at(-1));
+    const sourceId = "ai4bharat-indiccorp-v2-5k";
+    const sourceSamples = report.indicModelSamplesByLanguage ?? {};
+    const requiredLanguages = ["bn", "hi", "ta", "ur"];
+    const modelSampleTotals = report.indicModelSamplesBySource ?? {};
+    const modelSamplesArePositive = ["characterLm", "subwordMlp", "transformer"].every(
+      model => Number.isSafeInteger(modelSampleTotals[model]) && modelSampleTotals[model] > 0
+    );
+    const perLanguageSamplesArePositive = requiredLanguages.every(language => {
+      const row = sourceSamples[language];
+      return row && ["characterLm", "subwordMlp", "transformer"].every(
+        model => Number.isSafeInteger(row[model]) && row[model] > 0
+      );
+    });
+    const ablation = report.indicSourceAblation;
+    if (report.indicLicense !== "cc0-1.0" ||
+        report.indicTrainingDocuments < 512 ||
+        report.indicLanguageCount !== 4 ||
+        !modelSamplesArePositive ||
+        !perLanguageSamplesArePositive ||
+        !ablation ||
+        ablation.testUsedForHyperparameterSelection !== false ||
+        ablation.variantsEvaluated !== 97) {
+      throw new Error("IndicCorpV2 receipt failed document, optimizer-consumption, language or ablation checks.");
+    }
+
+    const receipt = {
+      status: "indiccorp-v2-trained-consumed-and-ablated",
+      sourceId,
+      datasetVersion: report.indicDatasetVersion,
+      license: report.indicLicense,
+      trainingDocuments: report.indicTrainingDocuments,
+      trainingDocumentsByLanguage: report.indicTrainingDocumentsByLanguage,
+      tokenizerDocumentsSelected: report.indicTokenizerDocumentsSelected,
+      subwordTrainingDocumentsSelected: report.indicSubwordTrainingDocumentsSelected,
+      optimizerSamplesByModel: modelSampleTotals,
+      optimizerSamplesByLanguage: sourceSamples,
+      selectedSamplingStrategy: report.samplingStrategy,
+      totalTrainingDocuments: report.trainingDocuments,
+      totalTrainingSamples: report.trainingSamples,
+      totalTrainingSamplesBySource: report.trainingSamplesBySource,
+      heldOut: report.evaluation,
+      heldOutByTargetLanguage: Object.fromEntries(requiredLanguages.map(language => [
+        language,
+        report.evaluationByLanguage[language]
+      ])),
+      sourceAblation: {
+        status: ablation.status,
+        excludedTrainingDocuments: ablation.excludedTrainingDocuments,
+        withIndicTrainingDocuments: ablation.withIndicTrainingDocuments,
+        withoutIndicTrainingDocuments: ablation.withoutIndicTrainingDocuments,
+        withIndicTrainingSamples: ablation.withIndicTrainingSamples,
+        withoutIndicTrainingSamples: ablation.withoutIndicTrainingSamples,
+        heldOutSamples: ablation.heldOutSamples,
+        globalCrossEntropyImprovement: ablation.globalCrossEntropyImprovement,
+        globalBitsPerByteImprovement: ablation.globalBitsPerByteImprovement,
+        macroLanguageCrossEntropyImprovement: ablation.macroLanguageCrossEntropyImprovement,
+        targetLanguageMacroCrossEntropyImprovement: ablation.targetLanguageMacroCrossEntropyImprovement,
+        targetLanguageDeltas: ablation.targetLanguageDeltas,
+        targetLanguagesImproved: ablation.targetLanguagesImproved,
+        targetLanguagesRegressed: ablation.targetLanguagesRegressed,
+        variantsEvaluated: ablation.variantsEvaluated,
+        variantsImproved: ablation.variantsImproved,
+        variantsRegressed: ablation.variantsRegressed,
+        testUsedForHyperparameterSelection: ablation.testUsedForHyperparameterSelection,
+        selectedForProduction: ablation.selectedForProduction
+      },
+      productionEligible: report.productionEligible,
+      rawTextPublished: report.rawTextPublished
+    };
+    process.stdout.write(JSON.stringify(receipt, null, 2) + "\n");
+  }
+} catch (error) {
+  fail("DATA-30 IndicCorpV2 runner error: " + (error instanceof Error ? error.message : String(error)));
+} finally {
+  await rm(privateDirectory, { recursive: true, force: true });
+}

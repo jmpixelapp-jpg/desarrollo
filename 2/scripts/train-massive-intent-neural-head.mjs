@@ -492,35 +492,36 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
     }
   }
   const calibration = report.thresholdCalibration;
-  const thresholdMap = model.decisionThresholdsBySlot;
-  const thresholdArray = report.decisionThresholdsBySlot;
+  const modelThresholdMap = model.decisionThresholdsBySlot;
+  const reportThresholdMap = report.decisionThresholdsBySlot;
   if (!calibration || !Array.isArray(calibration.candidateThresholds) ||
       calibration.candidateThresholds.length === 0 ||
       calibration.candidateThresholds.some(value => !Number.isFinite(value) || value <= 0 || value >= 1) ||
       !isRatio(calibration.validationMacroF1) ||
       !Array.isArray(calibration.bySlot) || calibration.bySlot.length !== slotLabels.length ||
-      !Array.isArray(thresholdArray) || thresholdArray.length !== slotLabels.length ||
-      !thresholdMap || typeof thresholdMap !== "object") {
+      !reportThresholdMap || typeof reportThresholdMap !== "object" || Array.isArray(reportThresholdMap) ||
+      !modelThresholdMap || typeof modelThresholdMap !== "object" || Array.isArray(modelThresholdMap)) {
     fail("per-slot validation calibration is missing or incomplete.");
   }
   const calibratedSlots = new Set();
   for (let index = 0; index < slotLabels.length; index += 1) {
     const slot = slotLabels[index];
     const row = calibration.bySlot[index];
-    const threshold = thresholdArray[index];
+    const reportThreshold = reportThresholdMap[slot];
+    const modelThreshold = modelThresholdMap[slot];
     if (!row || row.slot !== slot || calibratedSlots.has(slot) ||
         !isCount(row.support) || !Number.isFinite(row.threshold) ||
         row.threshold <= 0 || row.threshold >= 1 ||
-        !Number.isFinite(threshold) || threshold <= 0 || threshold >= 1 ||
-        !Number.isFinite(thresholdMap[slot]) ||
-        thresholdMap[slot] <= 0 || thresholdMap[slot] >= 1 ||
-        Math.abs(row.threshold - threshold) > 1e-12 ||
-        Math.abs(thresholdMap[slot] - threshold) > 1e-12) {
+        !Number.isFinite(reportThreshold) || reportThreshold <= 0 || reportThreshold >= 1 ||
+        !Number.isFinite(modelThreshold) || modelThreshold <= 0 || modelThreshold >= 1 ||
+        Math.abs(row.threshold - reportThreshold) > 1e-12 ||
+        Math.abs(modelThreshold - reportThreshold) > 1e-12) {
       fail("validation threshold mismatch for slot " + slot + ".");
     }
     calibratedSlots.add(slot);
   }
-  if (Object.keys(thresholdMap).length !== slotLabels.length ||
+  if (Object.keys(modelThresholdMap).length !== slotLabels.length ||
+      Object.keys(reportThresholdMap).length !== slotLabels.length ||
       !report.sourceSplitCounts ||
       ["train", "validation", "test"].some(split =>
         !isCount(report.sourceSplitCounts[split]) ||

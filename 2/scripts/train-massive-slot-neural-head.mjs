@@ -928,7 +928,15 @@ export async function trainMassiveSlotHead({
       classCount: best.tagger.classCount, embed: Array.from(best.tagger.embed), w1: Array.from(best.tagger.w1),
       b1: Array.from(best.tagger.b1), w2: Array.from(best.tagger.w2), b2: Array.from(best.tagger.b2)
     },
-    detectorThreshold: selectedThreshold
+    detectorThreshold: selectedThreshold,
+    trainingSelection: {
+      strategy: trainingSelection.strategy,
+      maxTokensPerLocale: trainingSelection.maxTokensPerLocale,
+      selectedTokens: trainingSelection.selectedTokens,
+      selectedPositiveTokens: trainingSelection.selectedPositiveTokens,
+      selectedOutsideTokens: trainingSelection.selectedOutsideTokens,
+      tokenCountsByLocale: trainingSelection.tokenCountsByLocale
+    }
   };
   const modelBytes = JSON.stringify(modelArtifact);
   const modelSha256 = createHash("sha256").update(modelBytes).digest("hex");
@@ -950,7 +958,20 @@ export async function trainMassiveSlotHead({
     modelSha256,
     modelBytes: Buffer.byteLength(modelBytes, "utf8"),
     sourceDocuments: importedDocuments,
-    training: trainCounts,
+    training: {
+      ...trainCounts,
+      selectedTokens: trainingSelection.selectedTokens,
+      selectedPositiveTokens: trainingSelection.selectedPositiveTokens,
+      selectedOutsideTokens: trainingSelection.selectedOutsideTokens,
+      selectedTokensByLocale: trainingSelection.tokenCountsByLocale
+    },
+    trainingSelection: {
+      strategy: trainingSelection.strategy,
+      maxTokensPerLocale: trainingSelection.maxTokensPerLocale,
+      selectedTokens: trainingSelection.selectedTokens,
+      selectedPositiveTokens: trainingSelection.selectedPositiveTokens,
+      selectedOutsideTokens: trainingSelection.selectedOutsideTokens
+    },
     validation: validationCounts,
     heldOutTest: testCounts,
     documentsByLocaleAndSplit: scan.documentCountsByLocaleAndSplit,

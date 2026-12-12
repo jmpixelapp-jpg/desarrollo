@@ -197,7 +197,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
 
   if (strategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
       strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
-      strategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
+      strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
+      strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
     // A locale-level ceiling alone gives languages with many registered variants
     // more optimizer updates. Split one shared base-language budget over that
     // language's exact variants, then interleave the variants before moving on.

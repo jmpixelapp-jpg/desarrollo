@@ -121,6 +121,8 @@ test("sequence evaluation reports per-locale and per-slot exact entity F1", () =
   assert.equal(result.falseNegative, 2);
   assert.equal(result.byLocale["en-US"].documents, 1);
   assert.equal(result.byLocale["es-ES"].falseNegative, 1);
+  assert.equal(result.byBaseLanguage.en.documents, 1);
+  assert.equal(result.byBaseLanguage.es.documents, 1);
   assert.equal(result.bySlotType.city.truePositive, 1);
   assert.equal(result.bySlotType.date.falseNegative, 1);
   assert.equal(result.macroSlotF1, 0.25);
@@ -132,4 +134,18 @@ test("class weights remain finite and favour underrepresented BIO tags", () => {
   assert.ok(weights[2] > weights[1] && weights[1] > weights[0]);
   assert.ok(Math.abs(weights.reduce((sum, value) => sum + value, 0) / weights.length - 1) < 1e-12);
   assert.throws(() => deriveClassWeights([10, 0]), /positivos/u);
+});
+
+
+test("macro slot F1 penalizes predictions for unsupported gold slot types", () => {
+  const tokens = tokenizeText("hello", "en-US");
+  const result = scoreSequenceBatch([{
+    locale: "en-US",
+    tokens,
+    goldLabels: ["O"],
+    predictedLabels: ["B:city"]
+  }]);
+  assert.equal(result.bySlotType.city.goldEntities, 0);
+  assert.equal(result.bySlotType.city.predictedEntities, 1);
+  assert.equal(result.macroSlotF1, 0);
 });

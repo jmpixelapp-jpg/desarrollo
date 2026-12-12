@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -143,6 +143,54 @@ test("evaluates holdout by task, language and variant without reusing training w
   assert.ok(Number.isFinite(metrics.byTaskLanguageVariant["event/es/es-ES"].balancedAccuracy));
   assert.equal(metrics.byTaskLanguageVariant["event/es/es-ES"].byLabel["class-a"].support+
     metrics.byTaskLanguageVariant["event/es/es-ES"].byLabel["class-b"].support,2);
+});
+
+test("trains over complete prior/current narrative context while truncating only the BPTT gradient horizon",()=>{
+  const orderedTrain=train.map(row=>{
+    const continuityId="streamed-"+row.task;
+    const sequenceIndex=row.label==="class-a"?0:1;
+    const chapter=Array.from({length:12},(_,index)=>
+      "Mara recordó la carta y el cambio narrativo "+index+".").join(" ");
+    return {...row,text:chapter+" "+row.label,
+      provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex}};
+  });
+  const expectedTokens=orderedTrain.reduce((sum,row)=>{
+    const prior=orderedTrain.find(candidate=>candidate.task===row.task&&
+      candidate.continuity.sequenceIndex<row.continuity.sequenceIndex);
+    const completeText=prior?prior.text+" "+row.text:row.text;
+    return sum+sampleNarrativeSequenceTokens(completeText,256,row.variant).length;
+  },0);
+  const model=NarrativeNeuralSequenceEngine.train(orderedTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:4511
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,8);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.sampledExamples,0);
+  assert.equal(report.truncatedBpttExamples,16);
+  assert.equal(report.backpropagationHorizonTokens,8);
+  assert.equal(report.totalSequenceTokens,expectedTokens);
+  assert.ok(report.totalSequenceTokens>orderedTrain.length*8);
+  assert.equal(report.averageTokenCoverage,1);
+  assert.ok(report.trainingOperations>0&&report.trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS);
+  assert.deepEqual(NarrativeNeuralSequenceEngine.fromArtifact(
+    JSON.parse(JSON.stringify(model.exportArtifact()))
+  ).exportArtifact(),model.exportArtifact());
+});
+
+test("chapter-by-chapter recurrent inference is identical to one concatenated stream",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:4512
+  });
+  const firstChapter="Mara encontró una carta y recordó la promesa.";
+  const secondChapter="Al día siguiente abrió la puerta y regresó.";
+  const first=model.advanceMemory(firstChapter,"es","es-ES");
+  const continued=model.advanceMemory(secondChapter,"es","es-ES",first);
+  const concatenated=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES");
+  assert.deepEqual(continued.hiddenState,concatenated.hiddenState);
+  assert.equal(continued.chaptersSeen,2);
+  assert.equal(concatenated.chaptersSeen,1);
 });
 
 test("evaluates long holdout documents through the same recurrent memory path used at inference",()=>{

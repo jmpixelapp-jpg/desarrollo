@@ -749,8 +749,8 @@ export class NarrativeNeuralSequenceEngine {
                 for(let j=0;j<hiddenSize;j+=1)z+=recurrentWeights[h]![j]!*previous[j]!;
                 candidate[h]=Math.tanh(z);
                 carryRate[h]=logistic(recurrentCarryBias[h]!);
-                state[h]=carryRate[h]*previous[h]!+
-                  (1-carryRate[h])*candidate[h]!;
+                const rate=carryRate[h]!;
+                state[h]=rate*previous[h]!+(1-rate)*candidate[h]!;
               }
               states.push(state);
               candidates.push(candidate);

@@ -169,3 +169,12 @@ La API del motor persistía hashes de obras de entrenamiento, pero no las obras 
 - Se añadió una regresión que comprueba la persistencia, el rechazo del solapamiento antes y después de recargar el checkpoint y la aceptación del holdout disjunto.
 
 **Alcance de la corrección:** mejora la integridad de la comparación experimental; no cambia pesos ni arquitectura neuronal y no demuestra una mejora de comprensión. No se ejecutó entrenamiento porque aún falta un paquete narrativo autorizado con train/calibration/test disjuntos por obra.
+
+
+## Endurecimiento adicional — calibraciones sucesivas (2026-12-12)
+
+La revisión de la API pública detectó un caso límite: si un consumidor llamaba varias veces a `calibrateDecisionThresholds` sobre el mismo artefacto, la última llamada sustituía la lista de hashes anterior. En un flujo de calibración por tareas o etapas, una obra utilizada antes podía dejar de estar excluida del test.
+
+Ahora el artefacto acumula la unión ordenada de las obras utilizadas en todas las calibraciones sucesivas. La regresión calibra dos lotes disjuntos y comprueba que ambos siguen bloqueados en test después de la segunda calibración, mientras un holdout ajeno sigue siendo evaluable.
+
+La lista acumulada es deliberadamente conservadora: puede excluir una obra usada en una calibración anterior aunque sus umbrales hayan sido posteriormente sustituidos. Esto prioriza la no contaminación experimental. No modifica los pesos ni demuestra mejora neuronal.

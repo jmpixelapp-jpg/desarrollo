@@ -244,6 +244,7 @@ test("source-family labels require explicit approved external training provenanc
     assert.equal(getNeuralCharacterSourceFamily(sourceId), "licensed-external");
   }
   assert.throws(() => getNeuralCharacterSourceFamily(""), /sourceId requerido/u);
+  assert.equal(getNeuralCharacterSourceFamily("unspecified"), "unclassified");
   assert.throws(() => getNeuralCharacterSourceFamily("unregistered-external-snapshot"),
     /sin admisión explícita/u);
   assert.throws(() => getNeuralCharacterSourceFamily("amazon-massive"),

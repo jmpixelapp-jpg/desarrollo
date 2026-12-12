@@ -119,7 +119,7 @@ export function validateMassiveCoverage(byLocale) {
 export function extractMassiveAnnotatedSlots(annotatedUtterance) {
   invariant(typeof annotatedUtterance === "string" && annotatedUtterance.length > 0,
     "annot_utt debe ser texto no vacío.");
-  const matches = [...annotatedUtterance.matchAll(/\\[([a-z][a-z0-9_]*)\\s*:\\s*([^\\]\\r\\n]+)\\]/gu)];
+  const matches = [...annotatedUtterance.matchAll(/\[([a-z][a-z0-9_]*)\s*:\s*([^\]\r\n]+)\]/gu)];
   return matches.map(match => ({ slot: match[1], method: "source-original" }));
 }
 

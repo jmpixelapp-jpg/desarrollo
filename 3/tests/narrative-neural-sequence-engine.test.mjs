@@ -489,6 +489,12 @@ test("rejects forged or numerically impossible persistent recurrent memory state
   const inconsistentCounters={...state,processedChunks:0,chaptersSeen:2};
   assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters,state.continuityId),
     /no corresponde a este modelo/u);
+  const legacyState={...state};
+  delete legacyState.memoryStateVersion;
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",legacyState,state.continuityId),
+    /no corresponde a este modelo/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",legacyState),
+    /incompatible con el checkpoint\/obra/u);
   assert.throws(()=>model.predictFromMemoryState("unknown-task",state),
     /incompatible con el checkpoint/u);
 });

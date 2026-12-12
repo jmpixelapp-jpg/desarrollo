@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -1057,4 +1057,37 @@ test("changes earlier token gradients only when later chapters stay in-window",(
     firstChunkTokens*2+secondChunkTokens);
   assert.ok(wideB.training.crossChunkBpttTokenStepsPerEpoch>=
     firstChunkTokens*2+secondChunkTokens);
+});
+
+test("retrieval adapter snapshots real recurrent states once in causal order",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:7741
+  });
+  const request={
+    queryId:"memory-query-1",workId:"memory-work-1",sourceId:"memory-source-1",
+    language:"es",variant:"es-ES",continuityId:"memory-work-1",
+    querySequenceIndex:4,queryText:"¿Quién conservó la llave después de la tormenta?",
+    queryEvidenceId:"question-evidence-1",split:"train",origin:"synthetic-test",
+    annotation:{status:"synthetic-fixture",queryEvidenceId:"question-evidence-1",reviewerReferences:[]},
+    precedingFragments:[
+      {fragmentId:"fact-key",text:"Elena guardó la llave en el bolsillo.",sequenceIndex:0,
+        evidenceId:"evidence-key",candidate:true,answer:true},
+      {fragmentId:"context-rain",text:"La tormenta comenzó al anochecer.",sequenceIndex:1},
+      {fragmentId:"fact-box",text:"Marcos dejó la caja junto a la puerta.",sequenceIndex:2,
+        evidenceId:"evidence-box",candidate:true,answer:false}
+    ]
+  };
+  const group=encodeNarrativeMemoryQuery(model,request);
+  assert.equal(group.encoderModelVersion,model.memoryModelVersion);
+  assert.equal(group.candidates.length,2);
+  assert.equal(group.candidates[0].factId,"fact-key");
+  assert.equal(group.candidates[0].sequenceIndex,0);
+  assert.deepEqual(group.candidates[0].factState,
+    [...model.advanceMemory(request.precedingFragments[0].text,"es","es-ES",
+      model.createInitialMemoryState("es","es-ES","memory-work-1"),"memory-work-1").hiddenState]);
+  assert.equal(group.queryState.length,8);
+  assert.ok(group.queryState.every(Number.isFinite));
+  assert.throws(()=>encodeNarrativeMemoryQuery(model,{...request,precedingFragments:[
+    request.precedingFragments[2],request.precedingFragments[0]
+  ]}),/orden causal|temporal/u);
 });

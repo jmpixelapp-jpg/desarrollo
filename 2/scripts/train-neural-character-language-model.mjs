@@ -376,11 +376,13 @@ if (externalPackagePath) {
     });
   }
 }
-// MOT is attempted automatically for external training runs. It remains optional
-// in that mode so an unavailable MOT release cannot block Tatoeba/Wikisource.
+// MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
+// Do not make every IndicCorp-only smoke repeat that expensive acquisition.
+// Keep the optional path available when a rights-reviewed narrative package is
+// already present; operators can also request a mandatory MOT-only attempt.
 const motTrainingPolicy = resolveMotTrainingPolicy({
   requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
-  externalCorpusPresent: Boolean(tatoebaPreparedPath || externalPackagePath || indicRequested)
+  externalCorpusPresent: Boolean(externalPackagePath)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
 let motDocuments = [];

@@ -62,7 +62,7 @@ Los grupos de menor macro-F1 en la cabeza de presencia de slots incluyen:
 | Hindi / hi-IN | 2.974 | 0,13043 |
 | Bengalí / bn-BD | 2.974 | 0,13650 |
 | Japonés / ja-JP | 2.974 | 0,14141 |
-| Hebreo / locale correspondiente | 2.974 | 0,14181 |
+| Hebreo / grupo base `he` | 2.974 | 0,14181 |
 
 Estos resultados señalan dónde conviene priorizar supervisión adicional. No demuestran cobertura de variantes regionales fuera de las 29 etiquetas exactas suministradas por MASSIVE.
 

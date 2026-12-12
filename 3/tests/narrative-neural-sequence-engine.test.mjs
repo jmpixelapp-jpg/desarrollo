@@ -1054,7 +1054,7 @@ test("changes earlier token gradients only when later chapters stay in-window",(
   assert.ok(crossSpanDifference>1e-12,
     "swapping later chapter labels must change the gradient applied to an earlier-only feature");
   assert.ok(wideA.training.crossChunkBpttTokenStepsPerEpoch>=
-    firstChunkTokens*NARRATIVE_NEURAL_SEQUENCE_TASKS.length);
+    firstChunkTokens*2+secondChunkTokens);
   assert.ok(wideB.training.crossChunkBpttTokenStepsPerEpoch>=
-    firstChunkTokens*NARRATIVE_NEURAL_SEQUENCE_TASKS.length);
+    firstChunkTokens*2+secondChunkTokens);
 });

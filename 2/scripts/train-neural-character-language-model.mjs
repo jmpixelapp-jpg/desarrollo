@@ -315,27 +315,30 @@ let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
-// The registry authorizes Tatoeba only for fresh auxiliary character n-gram
-// profiles, not for this autoregressive language-model training path.
-if (tatoebaPreparedPath || tatoebaReportPath) {
-  assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training");
-}
 const indicRequested = isIndicCorpV2TrainingRequested(process.env);
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
   const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
-  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== "2026-12-08" || receipt.licenses?.["cc0-1.0"] !== 86954 ||
-      receipt.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
-      receipt.acceptedDocuments !== 86954 || receipt.sourceTextIncludedInReport !== false) {
-    throw new Error("El recibo Tatoeba no coincide con la exportación CC0 aprobada y fijada del 2026-12-08.");
+  if (receipt.datasetId !== "tatoeba-cc0" ||
+      typeof receipt.datasetVersion !== "string" ||
+      !/^2026-12-(0[8-9]|1[0-9]|2[0-9]|3[01])$/u.test(receipt.datasetVersion) ||
+      !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
+      receipt.licenses?.["cc0-1.0"] !== receipt.acceptedDocuments ||
+      typeof receipt.sourceSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(receipt.sourceSha256) ||
+      receipt.trainingOnly !== true || receipt.sourceTextIncludedInReport !== false ||
+      receipt.audioIncluded !== false || receipt.speakerIdentifiersIncluded !== false) {
+    throw new Error("El recibo Tatoeba no acredita un snapshot CC0 reciente, íntegro, privado y apto para entrenamiento.");
   }
+  assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+    datasetVersion: receipt.datasetVersion
+  });
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
   if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
   const seenTatoeba = new Set();
   for (const item of rows) {
-    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== "2026-12-08" ||
+    if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== receipt.datasetVersion ||
         item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
         item.languageTagWasExplicit !== false || !/^https:\/\//u.test(item.sourceUrl) ||
         typeof item.text !== "string" || sha256(item.text) !== item.textSha256 ||

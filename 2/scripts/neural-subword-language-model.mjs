@@ -2,6 +2,7 @@ import {
   encodeMultilingualSubwordText,
   decodeMultilingualSubwordTokens
 } from "./multilingual-subword-tokenizer.mjs";
+import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
 
 const BOS = 0;
 const EOS = 2;
@@ -47,7 +48,7 @@ function encodeDocuments(tokenizer, documents) {
     return { ...document, tokenIds, tokenByteLengths };
   });
 }
-function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit) {
+function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, balanceSourceFamilies = false) {
   const byLocale = new Map();
   for (const document of encoded) {
     if (!document.tokenIds.length) continue;
@@ -84,18 +85,54 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       language, Math.min(perLocaleLimit, Math.max(1, Math.ceil(desiredLanguageQuota / count)))
     ]));
 
-  // First interleave sources inside every exact language-variant pair.
+  // Interleave sources within each exact locale. When enabled, balance
+  // licensed-external against project-original before interleaving source IDs.
+  // This keeps many small project shards from drowning out one independent feed.
   const localeSamples = new Map();
   for (const [locale, sources] of byLocale) {
     const names = [...sources.keys()].sort();
     const interleaved = [];
-    for (let cursor = 0; ; cursor += 1) {
-      let added = false;
+    if (balanceSourceFamilies) {
+      const namesByFamily = new Map();
       for (const source of names) {
-        const sample = sources.get(source)[cursor];
-        if (sample) { interleaved.push(sample); added = true; }
+        const family = getNeuralCharacterSourceFamily(source);
+        if (!namesByFamily.has(family)) namesByFamily.set(family, []);
+        namesByFamily.get(family).push(source);
       }
-      if (!added) break;
+      const samplesByFamily = new Map();
+      for (const [family, familySources] of [...namesByFamily].sort(([left], [right]) =>
+        left.localeCompare(right))) {
+        const familySamples = [];
+        for (let cursor = 0; ; cursor += 1) {
+          let added = false;
+          for (const source of familySources) {
+            const sample = sources.get(source)[cursor];
+            if (!sample) continue;
+            familySamples.push(sample);
+            added = true;
+          }
+          if (!added) break;
+        }
+        samplesByFamily.set(family, familySamples);
+      }
+      const families = [...samplesByFamily.keys()].sort();
+      for (let cursor = 0; ; cursor += 1) {
+        let added = false;
+        for (const family of families) {
+          const sample = samplesByFamily.get(family)[cursor];
+          if (sample) { interleaved.push(sample); added = true; }
+        }
+        if (!added) break;
+      }
+    } else {
+      for (let cursor = 0; ; cursor += 1) {
+        let added = false;
+        for (const source of names) {
+          const sample = sources.get(source)[cursor];
+          if (sample) { interleaved.push(sample); added = true; }
+        }
+        if (!added) break;
+      }
     }
     const language = locale.split("/", 1)[0];
     localeSamples.set(locale, interleaved.slice(0, localeSampleQuotasByLanguage[language]));
@@ -257,7 +294,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     perDocumentLimit: options.perDocumentLimit ?? 12,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 5000,
-    seed: options.seed ?? 30121026
+    seed: options.seed ?? 30121026,
+    balanceSourceFamilies: options.balanceSourceFamilies === true
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
@@ -268,7 +306,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
-    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
+    config.balanceSourceFamilies);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
   const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
@@ -335,7 +374,21 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-v2";
+  if (config.balanceSourceFamilies) {
+    model.training.samplesBySourceFamily = Object.fromEntries([...samples.reduce((counts, sample) => {
+      const family = getNeuralCharacterSourceFamily(sample.source);
+      counts.set(family, (counts.get(family) ?? 0) + 1); return counts;
+    }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+    model.training.samplesByLocaleAndSourceFamily = Object.fromEntries([...samples.reduce((counts, sample) => {
+      const family = getNeuralCharacterSourceFamily(sample.source);
+      const key = sample.locale + "|" + family;
+      counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
+    }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  }
+  model.training.sourceFamilyBalancing = config.balanceSourceFamilies;
+  model.training.samplingStrategy = config.balanceSourceFamilies
+    ? "round-robin-by-base-language-exact-locale-and-source-family-tokenized-bpe-v3"
+    : "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-v2";
   return model;
 }
 export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, options = {}) {
@@ -583,7 +636,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     learningRate: options.learningRate ?? 0.015, maxSamples: options.maxSamples ?? 3000,
     perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 3000,
-    seed: options.seed ?? 30121027
+    seed: options.seed ?? 30121027,
+    balanceSourceFamilies: options.balanceSourceFamilies === true
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
@@ -593,7 +647,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
-    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit);
+    config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
+    config.balanceSourceFamilies);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
   const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
@@ -663,7 +718,21 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
-  model.training.samplingStrategy = "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-transformer-v2";
+  if (config.balanceSourceFamilies) {
+    model.training.samplesBySourceFamily = Object.fromEntries([...samples.reduce((counts, sample) => {
+      const family = getNeuralCharacterSourceFamily(sample.source);
+      counts.set(family, (counts.get(family) ?? 0) + 1); return counts;
+    }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+    model.training.samplesByLocaleAndSourceFamily = Object.fromEntries([...samples.reduce((counts, sample) => {
+      const family = getNeuralCharacterSourceFamily(sample.source);
+      const key = sample.locale + "|" + family;
+      counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
+    }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  }
+  model.training.sourceFamilyBalancing = config.balanceSourceFamilies;
+  model.training.samplingStrategy = config.balanceSourceFamilies
+    ? "round-robin-by-base-language-exact-locale-and-source-family-tokenized-bpe-transformer-v3"
+    : "round-robin-by-base-language-exact-locale-and-source-tokenized-bpe-transformer-v2";
   return model;
 }
 export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, options = {}) {

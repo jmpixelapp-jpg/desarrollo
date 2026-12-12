@@ -81,8 +81,10 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, localeCountByLanguage.size)));
   const desiredLanguageQuota = Math.min(perLanguageLimit, globalLanguageBudget);
   const localeSampleQuotasByLanguage = Object.fromEntries([...localeCountByLanguage].sort((a, b) =>
-    a[0].localeCompare(b[0])).map(([language]) => [
-      language, Math.min(perLocaleLimit, desiredLanguageQuota)
+    a[0].localeCompare(b[0])).map(([language, count]) => [
+      language, Math.min(perLocaleLimit, balanceSourceFamilies
+        ? desiredLanguageQuota
+        : Math.max(1, Math.ceil(desiredLanguageQuota / count)))
     ]));
 
   // Interleave sources within each exact locale. When enabled, balance

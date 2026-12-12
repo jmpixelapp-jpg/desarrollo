@@ -787,7 +787,6 @@ export class NarrativeNeuralSequenceEngine {
           // detached initial state still carries all preceding tokens/chapters forward.
           let backDelta=hiddenDelta;
           for(let time=segmentStates.length-1;time>=0;time-=1){
-            const state=segmentStates[time]!;
             const candidate=segmentCandidates[time]!;
             const prior=time===0?segmentInitialState:segmentStates[time-1]!;
             const x=segmentVectors[time]!;

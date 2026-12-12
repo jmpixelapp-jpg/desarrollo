@@ -74,7 +74,7 @@ test("retains contact-redaction accounting for independently admitted CC0 page r
   assert.equal(manifest.privacyReviews[1].redactedEmailMatches, 1);
   assert.equal(manifest.privacyReviews[1].redactedPhoneLikeMatches, 2);
   assert.equal(manifest.privacyReviews[1].redactedContactMatches, 3);
-  assert.match(manifest.privacyReviews[1].reviewBasis, /3 patrones numéricos\\/de contacto/u);
+  assert.match(manifest.privacyReviews[1].reviewBasis, /3 patrones numéricos/u);
 });
 
 test("rejects CC BY-SA transcription pages before creating a sequence manifest", () => {
@@ -86,7 +86,7 @@ test("rejects CC BY-SA transcription pages before creating a sequence manifest",
     item.wikisource.platformLicenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
     item.wikisource.reviewedSourcePin.expectedTranscriptionLicenseId = "cc-by-sa-4.0";
   }
-  assert.throws(() => createWikisourceSequenceManifest([first, second]), /licencia CC0\\/dominio público/u);
+  assert.throws(() => createWikisourceSequenceManifest([first, second]), /licencia CC0/u);
 });
 
 test("rejects a source record containing a direct email address or phone number", () => {

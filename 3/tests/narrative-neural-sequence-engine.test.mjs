@@ -132,6 +132,72 @@ test("calibrates inverse-frequency class-loss exponent and rejects invalid value
   }),/entre 0 y 2/u);
 });
 
+test("abstains when a task lacks one or more classes in the exact locale and preserves the coverage gate",()=>{
+  const sparseLocaleExample={
+    ...example("pt-memory-only","memory","class-a","train","pt-memory-work"),
+    language:"pt",variant:"pt-BR"
+  };
+  const model=NarrativeNeuralSequenceEngine.train([...train,sparseLocaleExample],{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:7812
+  });
+  const key=JSON.stringify(["memory","pt","pt-BR"]);
+  const artifact=model.exportArtifact();
+  assert.equal(model.supportsLanguageVariant("pt","pt-BR"),true);
+  assert.deepEqual(artifact.training.taskLanguageVariantLabelWorkSupport[key],{"class-a":1});
+  assert.equal(model.predictForDocument(
+    "memory","A personagem recorda a carta.","pt","pt-BR",0,undefined,"pt-memory-story"
+  ).abstained,true);
+  assert.equal(model.predictForDocument(
+    "event","La reina abrió la puerta.","es","es-ES",0,undefined,"es-event-story"
+  ).abstained,false);
+  // The legacy unscoped API cannot safely choose between multiple trained locales.
+  assert.equal(model.predict("memory","A personagem recorda a carta.",0).abstained,true);
+  const unsupportedCalibrationBase=example(
+    "pt-memory-calibration","memory","class-a","calibration","pt-memory-calibration-work"
+  );
+  const unsupportedCalibration={
+    ...unsupportedCalibrationBase,language:"pt",variant:"pt-BR",
+    provenance:{...unsupportedCalibrationBase.provenance,origin:"project-original"}
+  };
+  assert.throws(()=>model.calibrateDecisionThresholds([unsupportedCalibration]),
+    /soporte completo de entrenamiento/u);
+  const unsupportedHoldout={
+    ...example("pt-memory-holdout","memory","class-b","test","pt-memory-holdout-work"),
+    language:"pt",variant:"pt-BR"
+  };
+  const evaluation=model.evaluate([unsupportedHoldout]);
+  const localeMetrics=evaluation.byTaskLanguageVariant["memory/pt/pt-BR"];
+  assert.equal(evaluation.abstained,1);
+  assert.equal(evaluation.accuracy,0);
+  assert.equal(localeMetrics.abstained,1);
+  assert.equal(localeMetrics.byLabel["class-b"].support,1);
+  assert.equal(localeMetrics.byLabel["class-b"].recall,0);
+  assert.deepEqual(Object.keys(localeMetrics.byLabel),["class-b"],
+    "Una abstención no debe aparecer como una clase predicha ficticia.");
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+  assert.equal(restored.predictForDocument(
+    "memory","A personagem recorda a carta.","pt","pt-BR",0,undefined,"pt-memory-story"
+  ).abstained,true);
+  const missingCoverageArtifact={
+    ...artifact,
+    training:{...artifact.training,taskLanguageVariantLabelWorkSupport:undefined}
+  };
+  delete missingCoverageArtifact.training.taskLanguageVariantLabelWorkSupport;
+  const legacy=NarrativeNeuralSequenceEngine.fromArtifact(missingCoverageArtifact);
+  assert.equal(legacy.predictForDocument(
+    "event","La reina abrió la puerta.","es","es-ES",0,undefined,"legacy-story"
+  ).abstained,true);
+  const invalidCoverageArtifact={
+    ...artifact,
+    training:{...artifact.training,taskLanguageVariantLabelWorkSupport:{
+      ...artifact.training.taskLanguageVariantLabelWorkSupport,
+      [key]:{"class-a":0}
+    }}
+  };
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(invalidCoverageArtifact),
+    /Cobertura de etiquetas/u);
+});
+
 test("evaluates holdout by task, language and variant without reusing training works",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:45});
   const metrics=model.evaluate(holdout);

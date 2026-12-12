@@ -205,3 +205,26 @@ El workflow independiente, después de registrar Tatoeba como no admitido, compl
 - Los pasos de entrenamiento generativo y RNN legacy (mezcla DATA-77 + externo) constan como SKIPPED.
 
 **Interpretación:** existe por primera vez evidencia de que el pipeline puede producir un paquete narrativo real de 33 obras en 30 idiomas con licencia y privacidad registradas. No es todavía un set de evaluación de comprensión. La partición externa 70/15/15 y el gate de soporte de dos clases por tarea/obra deben ejecutarse contra los 33 `workId`; si el gate falla, no entrenar con un split debilitado. La prevalidación de soporte se añadió al workflow posterior para calcularlo dentro del staging privado y publicar solo conteos.
+
+## Puerta de soporte por tarea, idioma y variante (2026-12-12)
+
+**Problema observado:** el checkpoint registraba que un par idioma/variante había aparecido en cualquier ejemplo, pero la cabeza global de una tarea podía no haber recibido todas sus clases en ese par. Aun así, la inferencia podía emitir una etiqueta usando evidencia aprendida en otras variantes. La presencia de un locale no equivale a soporte de sus ocho tareas.
+
+**Hipótesis:** conservar, por cada combinación exacta tarea × idioma × variante, el número de obras distintas que aportaron cada etiqueta; exigir al menos una obra para cada etiqueta de la cabeza antes de predecir. Cuando falte una clase, la cabeza concreta se abstiene, sin impedir que otras tareas con soporte suficiente sigan respondiendo. Los checkpoints antiguos que no contengan esta evidencia fallan de forma conservadora y se abstienen.
+
+**Cambio:** el motor secuencial registra el soporte por workId sin conservar identificadores de obra en el informe, valida el mapa al cargar checkpoints, lo incluye en la identidad del modelo y hace que predictFromMemoryState se abstenga cuando falte alguna clase en el par exacto. La regresión combina el conjunto de fixtures de software existente con un solo ejemplo técnico pt-BR para memoria; comprueba que la cabeza de memoria en portugués se abstiene mientras la cabeza de eventos con ambas clases en es-ES puede predecir, que la regla sobrevive a fromArtifact, y que un checkpoint sin el mapa también se abstiene.
+
+**Datos y experimento:** no se adquirieron ni procesaron corpus, no se modificaron etiquetas ni pesos, y no se entrenó un checkpoint de producto. El test usa exclusivamente los fixtures synthetic-test ya existentes y allowSyntheticTestData=true dentro de pruebas de software. La implementación cuenta clases/obras presentes; no afirma que sus etiquetas sean correctas ni que una obra baste para generalizar.
+
+**Validación y decisión:** la suite CI de esta rama debe pasar antes de conservar la modificación. La puerta mínima de una obra por clase evita predicciones sin soporte, pero no demuestra diversidad suficiente ni comprensión multilingüe. La aceptación de generalización requiere holdouts independientes por obra, tarea y locale, además de métricas gold cuando estén disponibles.
+
+
+**Extensión de la puerta a las rutas restantes:** la calibración rechaza filas cuya cabeza no tiene todas las clases soportadas en el locale exacto. El método heredado predict(), que no recibe idioma ni variante, solo delega a la ruta locale-aware cuando el checkpoint contiene un único par; ante varios locales, se abstiene en vez de adivinar cuál corresponde. Así la protección no queda limitada a predictForDocument/predictAllForDocument.
+
+## Métricas de abstención en evaluación (2026-12-12)
+
+**Problema observado:** cuando la puerta de cobertura se abstenía, el evaluador la registraba como una etiqueta vacía en la matriz de confusión. Eso mezclaba falta de evidencia con una clase predicha y podía distorsionar macro-F1, además de ocultar cuántos ejemplos fueron rechazados.
+
+**Cambio e hipótesis:** las métricas globales y por tarea/idioma/variante informan ahora un contador separado de abstenciones. La abstención sigue contando como no acierto en accuracy y como falso negativo en recall de la clase gold, pero no se incorpora como clase ficticia a la matriz de confusión ni a macro-F1. Así quedan visibles, por separado, la cobertura de predicción y los errores entre clases efectivamente predichas.
+
+**Prueba:** se evalúa una obra de test pt-BR con una etiqueta ausente del entrenamiento de memoria en ese locale. Se exige una abstención, accuracy cero, recall cero de la etiqueta gold y ausencia de una clase vacía en byLabel. Es una prueba de protocolo del evaluador con fixtures software, no una evaluación narrativa humana.

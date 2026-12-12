@@ -248,7 +248,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       const locales = localesByLanguage.get(language).sort();
       const languageQuota = strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8"
         ? pairedLanguageSampleQuotas[language]
-        : languageQuota;
+        : desiredLanguageQuota;
       const interleaved = [];
       if (strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
           strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||

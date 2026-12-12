@@ -114,3 +114,14 @@ El commit `fbfa4631` condiciona el fetch auxiliar de Tatoeba al éxito del prefl
 Área 3 en el HEAD documental `9428b565`: #48963482667 SUCCESS, TypeScript/build y 3.075/3.075 pruebas. Gates de baseline RNN #48963482671 y LM autoregresivo #48963482663 SUCCESS sin entrenar ni leer DATA-77. Integración 2→3 y contrato transversal #48963482666/#48963482697 estaban pendientes/en ejecución; no se atribuye PASS.
 
 Este cierre confirma controles de software y de derechos, no capacidad neuronal. No se creó paquete externo, checkpoint v0.6.0 ni métricas comparativas.
+
+
+## Actualización experimental — 2026-12-12: continuidad contigua y candidato MCM
+
+Se endureció el entrenador de paquetes externos: además de exigir dos o más índices de capítulo por obra y split, ahora exige que los índices suministrados sean contiguos. Esto reduce el riesgo de entrenar como continuidad narrativa una secuencia que salta capítulos internos. La regresión prueba el rechazo de un hueco independiente en train, calibration y test. Esta validación no demuestra que se haya suministrado el primer capítulo real de la obra ni que el paquete sea completo; eso sigue dependiendo del manifiesto de origen.
+
+**Archivos y validación:** se modificaron `3/scripts/train-narrative-neural-sequence-from-external-package.mjs` y `3/tests/narrative-neural-external-sequence-training.test.mjs`. Área 3 #48963817776 SUCCESS con TypeScript/build y 3.076/3.076 pruebas; integración Área 2→3 #48963817736 SUCCESS. Contrato transversal #48963817735 pendiente/queued en la última observación. El workflow de fuente #48963817743 no entrenó: preflight bloqueó las 35 páginas CC-BY-SA antes de staging y la limpieza terminó SUCCESS.
+
+**Investigación de datos (metadatos únicamente):** se fijó el commit MCM `9b46e42725b2a7409d057eed93498682a3801099`. Su manifest identifica obras multicapítulo que merecen revisión individual, como *Don Quijote*, *A Escrava Isaura*, *Memórias Póstumas*, *Anne of Green Gables*, *The Story of an African Farm* y *Markens grøde*. La colección declara CC0 para sus rendiciones y dominio público estadounidense por ficha; esto no certifica el dominio público brasileño ni resuelve automáticamente licencias de las fuentes upstream. MCM también declara uso de IA en conversión/OCR/curación y ausencia general de revisión final nativa, por lo que sus weak labels seguirían siendo débiles y no gold. No se leyó ni adquirió texto de libros.
+
+**Bloqueo y siguiente paso:** Área 2 debe completar expediente por obra/capa y Brasil, retirar excepciones CC-BY/CC-BY-SA, obras con capas modernas inciertas y registros de mala calidad, y entregar staging privado. Después deberá demostrar continuidad sin huecos, particiones disjuntas por obra y soporte suficiente para las ocho tareas. No se generó paquete, checkpoint ni entrenamiento v0.6.0; no hay mejora neuronal demostrada.

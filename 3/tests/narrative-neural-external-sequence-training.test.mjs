@@ -170,6 +170,23 @@ test("rejects train/test contamination by narrative work", () => {
   }), /Fuga train\/test por obra/u);
 });
 
+test("rejects internal chapter gaps in train, calibration and test continuity", () => {
+  for (const split of ["train", "calibration", "test"]) {
+    const discontinuous = packageRows.map(row => ({
+      ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
+    }));
+    const laterChapter = discontinuous.find(row =>
+      row.provenance.split === split && row.task === "event" &&
+      row.label === "class-a" && row.continuity.sequenceIndex === 1);
+    laterChapter.continuity.sequenceIndex = 3;
+    laterChapter.continuity.sequenceOffset += 200;
+    assert.throws(
+      () => trainNarrativeSequenceFromExternalPackage(discontinuous),
+      new RegExp("La partición " + split + " contiene huecos internos de capítulos")
+    );
+  }
+});
+
 test("requires each calibration and test class to span at least two independent works", () => {
   for (const split of ["calibration", "test"]) {
     const oneWorkForClass = packageRows.map(row => ({

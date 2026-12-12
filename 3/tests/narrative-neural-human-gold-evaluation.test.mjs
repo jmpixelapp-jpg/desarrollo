@@ -30,10 +30,14 @@ function trainedEngine() {
 }
 
 function annotationPair(a, b) {
-  return [
-    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: a },
-    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: b }
-  ];
+  const annotation = (annotatorId, label) => ({
+    annotatorId, annotatorType: "human", independent: true,
+    blindToModel: true, blindToOtherAnnotator: true, reviewedEntireExample: true,
+    evidenceSpans: label === "signal-absent" ? [] : [{ startUtf16: 0, endUtf16: 1 }],
+    rationale: "The reviewer examined the complete input excerpt and recorded the supporting evidence.",
+    label
+  });
+  return [annotation("reviewer-a", a), annotation("reviewer-b", b)];
 }
 
 test("runs the actual engine against two independent human annotations and reports agreement", () => {
@@ -72,7 +76,7 @@ test("excludes unresolved disagreements and accepts a separately adjudicated dis
       example: example("gold-adjudicated", "event", "class-a", "test", "gold-work-adjudicated"),
       annotations: annotationPair("class-a", "class-b"),
       adjudication: {
-        adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true, decision: "class-a", rationale: "The source span explicitly states the event."
+        adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true, reviewedEntireExample: true, evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }], decision: "class-a", rationale: "The source span explicitly states the event."
       }
     },
     {
@@ -155,8 +159,8 @@ test("rejects mixed annotator pairs within a task before pooling Cohen kappa", (
       documentId: "gold-rater-pair-b",
       example: example("gold-rater-pair-b", "memory", "class-a", "test", "gold-rater-work-b"),
       annotations: [
-        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: "class-a" },
-        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, label: "class-a" }
+        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, reviewedEntireExample: true, evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }], rationale: "Reviewed the complete excerpt.", label: "class-a" },
+        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, blindToModel: true, blindToOtherAnnotator: true, reviewedEntireExample: true, evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }], rationale: "Reviewed the complete excerpt.", label: "class-a" }
       ]
     }
   ];
@@ -186,8 +190,8 @@ test("calculates independent Cohen kappa per exact language variant without pool
         documentId:"gold-"+prefix+"-"+index,
         example:{...base,language,variant},
         annotations:[
-          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,blindToModel:true,blindToOtherAnnotator:true,label},
-          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,blindToModel:true,blindToOtherAnnotator:true,label}
+          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,blindToModel:true,blindToOtherAnnotator:true,reviewedEntireExample:true,evidenceSpans:[{startUtf16:0,endUtf16:1}],rationale:"Reviewed the complete excerpt.",label},
+          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,blindToModel:true,blindToOtherAnnotator:true,reviewedEntireExample:true,evidenceSpans:[{startUtf16:0,endUtf16:1}],rationale:"Reviewed the complete excerpt.",label}
         ]
       });
     }
@@ -258,12 +262,12 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
   };
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
-      adjudicatorId: "reviewer-a", adjudicatorType: "human", blindToModel: true, decision: "class-a", rationale: "Duplicate reviewer."
+      adjudicatorId: "reviewer-a", adjudicatorType: "human", blindToModel: true, reviewedEntireExample: true, evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }], decision: "class-a", rationale: "Duplicate reviewer."
     }
   }]), /tercera persona/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
-      adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true, decision: "class-c", rationale: "Unsupported third label."
+      adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true, reviewedEntireExample: true, evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }], decision: "class-c", rationale: "Unsupported third label."
     }
   }]), /no presente/u);
 });
@@ -305,12 +309,56 @@ test("requires a third-party adjudicator to be blind to model output", () => {
     example: example("gold-blinding-adjudication", "event", "class-a", "test", "gold-blinding-adjudication-work"),
     annotations: annotationPair("class-a", "class-b"),
     adjudication: {
-      adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true,
-      decision: "class-a", rationale: "The adjudicator reviewed only the source and the two blinded labels."
+      adjudicatorId: "reviewer-c", adjudicatorType: "human", blindToModel: true, reviewedEntireExample: true,
+      evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }], decision: "class-a", rationale: "The adjudicator reviewed only the source and the two blinded labels."
     }
   };
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base,
     adjudication: { ...base.adjudication, blindToModel: false }
   }]), /ciega al modelo/u);
+});
+
+
+test("requires exact evidence spans and complete-scope review for signal labels", () => {
+  const training = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
+    example("signal-train-" + task + "-positive", task, "signal-present", "train", "signal-train-positive-" + task),
+    example("signal-train-" + task + "-negative", task, "signal-absent", "train", "signal-train-negative-" + task)
+  ]);
+  const engine = NarrativeNeuralSequenceEngine.train(training, {
+    tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 733
+  });
+  const text = "A character remembers the letter and explains the consequence.";
+  const memoryEvidence = text.indexOf("remembers");
+  const base = {
+    documentId: "gold-evidence-document",
+    example: { ...example("gold-evidence-example", "memory", "signal-present", "test", "gold-evidence-work"), text },
+    annotations: [
+      { annotatorId: "evidence-reviewer-a", annotatorType: "human", independent: true,
+        blindToModel: true, blindToOtherAnnotator: true, reviewedEntireExample: true,
+        evidenceSpans: [{ startUtf16: memoryEvidence, endUtf16: memoryEvidence + "remembers".length }], rationale: "The verb explicitly expresses remembering.", label: "signal-present" },
+      { annotatorId: "evidence-reviewer-b", annotatorType: "human", independent: true,
+        blindToModel: true, blindToOtherAnnotator: true, reviewedEntireExample: true,
+        evidenceSpans: [{ startUtf16: memoryEvidence, endUtf16: memoryEvidence + "remembers".length }], rationale: "The verb explicitly expresses remembering.", label: "signal-present" }
+    ]
+  };
+  assert.equal(evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [base]).acceptedRecords, 1);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: base.annotations.map(item => ({ ...item, evidenceSpans: [] }))
+  }]), /requiere evidencia textual exacta/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: base.annotations.map(item => ({ ...item, evidenceSpans: [{ startUtf16: 0, endUtf16: text.length + 1 }] }))
+  }]), /fuera del texto/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: base.annotations.map(item => ({ ...item, reviewedEntireExample: false }))
+  }]), /revisó el ejemplo completo/u);
+  const negative = {
+    ...base,
+    example: { ...base.example, id: "gold-evidence-negative", label: "signal-absent", provenance: { ...base.example.provenance, workId: "gold-evidence-negative-work" } },
+    annotations: base.annotations.map(item => ({ ...item, label: "signal-absent", evidenceSpans: [], rationale: "No positive memory signal occurs in the complete excerpt." }))
+  };
+  assert.equal(evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [negative]).acceptedRecords, 1);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...negative, annotations: negative.annotations.map(item => ({ ...item, evidenceSpans: [{ startUtf16: 0, endUtf16: 1 }] }))
+  }]), /no puede declarar un span de evidencia positiva/u);
 });

@@ -388,6 +388,7 @@ test("v6 preserves per-language caps without truncating every language to the mi
   assert.equal(model.training.samplingStrategy,
     "round-robin-by-base-language-family-with-available-sample-cap-v6");
   assert.equal(model.training.sourceFamilyBalancing, true);
+  assert.equal(model.training.sourceFamilyBalancing, true);
 });
 
 test("v7 weights licensed external samples to 20 percent across regional variants", () => {
@@ -425,16 +426,17 @@ test("v7 weights licensed external samples to 20 percent across regional variant
   assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
   assert.equal(model.training.samples, 100);
   assert.deepEqual(model.training.samplesBySourceFamily, {
-    "licensed-external": 10, "project-original": 90
+    "licensed-external": 20, "project-original": 80
   });
-  assert.equal(model.training.samplesBySource.tatoeba-cc0, 10);
+  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 20);
   assert.deepEqual(
     model.training.samplingDiagnostics.sourceFamilySampleQuotasByLanguage,
     {
       en: { "project-original": 40, "licensed-external": 10 },
-      es: { "project-original": 50, "licensed-external": 0 }
+      es: { "project-original": 40, "licensed-external": 10 }
     }
   );
+  assert.equal(model.training.sourceFamilyBalancing, true);
   assert.equal(model.training.samplingStrategy,
     "round-robin-by-base-language-weighted-source-family-across-variants-v7");
   assert.throws(() => trainNeuralCharacterLanguageModel(documents, {

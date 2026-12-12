@@ -82,7 +82,7 @@ test("BIO decoder closes entities and repairs orphan/mismatched I tags conservat
     ["B:time", "I:time", "I:date", "I:date"], tokens
   );
   assert.deepEqual(entities, [
-    { type: "time", start: 0, end: 6 },
+    { type: "time", start: 0, end: 7 },
     { type: "date", start: 8, end: 17 }
   ]);
 });

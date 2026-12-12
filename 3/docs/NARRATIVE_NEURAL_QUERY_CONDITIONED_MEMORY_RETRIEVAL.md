@@ -44,6 +44,12 @@ La primera implementación usaba FNV-1a de 32 bits para comparar obras. Ese espa
 
 El modelo entrenado inicia con `calibrationWorkHashes=[]`. Antes de evaluar test, el consumidor debe registrar el conjunto de calibración mediante `withCalibrationWorks`; el método valida checkpoint recurrente, representación, soporte y disjunción respecto a entrenamiento y devuelve un artefacto nuevo. Test rechaza cualquier identidad incluida en ese registro. Los artefactos se versionan a 0.4.0 para impedir cargar silenciosamente estructuras anteriores sin este contrato.
 
+## Calibración de confianza (v0.5.0, experimental)
+
+Al registrar las obras de calibración, la cabeza ajusta una única temperatura positiva mediante búsqueda áurea determinista en espacio logarítmico (rango 0,05–20), minimizando NLL exclusivamente sobre esas obras. La temperatura se guarda en el artefacto inmutable y se aplica a probabilidades y abstención; no modifica el orden de ranking ni los pesos bilineales. El conjunto de calibración solo puede fijarse una vez.
+
+La evaluación expone NLL, Brier multiclase y ECE de diez intervalos junto con ranking/cobertura. Estas métricas cuantifican calibración de confianza, no comprensión. El ajuste se valida con fixtures sintéticos para el contrato algorítmico; debe comprobarse en gold humano independiente antes de atribuir fiabilidad probabilística.
+
 ## Prueba algorítmica
 
 Los tests construyen vectores one-hot sintéticos: el vector de la pregunta comparte una dimensión con el hecho correcto y los distractores activan otras dimensiones. Se comprueba que la cabeza aprende a recuperar el hecho correcto, que la pérdida disminuye, que se rechazan hechos futuros y fugas entre obras y que el umbral puede producir abstención.

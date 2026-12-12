@@ -63,17 +63,23 @@ export function encodeNarrativeMemoryQuery(
     "La pregunta necesita fragmentos narrativos anteriores.");
   const ordered = [...request.precedingFragments];
   let priorIndex = -1;
+  const fragmentIds = new Set<string>();
+  const evidenceIds = new Set<string>();
   for (const fragment of ordered) {
     invariant(fragment && typeof fragment.fragmentId === "string" && fragment.fragmentId.trim() === fragment.fragmentId &&
-      fragment.fragmentId.length > 0 && typeof fragment.text === "string" && fragment.text.trim().length > 0 &&
+      fragment.fragmentId.length > 0 && !fragmentIds.has(fragment.fragmentId) &&
+      typeof fragment.text === "string" && fragment.text.trim().length > 0 &&
       Number.isSafeInteger(fragment.sequenceIndex) && fragment.sequenceIndex > priorIndex &&
       fragment.sequenceIndex < request.querySequenceIndex,
-      "Fragmentos vacíos, duplicados o fuera del orden causal/temporal.");
+      "Fragmentos vacíos, IDs duplicados o fuera del orden causal/temporal.");
+    fragmentIds.add(fragment.fragmentId);
     priorIndex = fragment.sequenceIndex;
     if (fragment.candidate) {
       invariant(typeof fragment.evidenceId === "string" && fragment.evidenceId.trim() === fragment.evidenceId &&
-        fragment.evidenceId.length > 0 && typeof fragment.answer === "boolean",
-        "Cada hecho candidato requiere evidencia y etiqueta answer explícita.");
+        fragment.evidenceId.length > 0 && !evidenceIds.has(fragment.evidenceId) &&
+        typeof fragment.answer === "boolean",
+        "Cada hecho candidato requiere evidencia única y etiqueta answer explícita.");
+      evidenceIds.add(fragment.evidenceId);
     } else {
       invariant(fragment.answer === undefined, "Un fragmento contextual no puede tener etiqueta answer.");
     }

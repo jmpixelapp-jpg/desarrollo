@@ -1098,4 +1098,10 @@ test("retrieval adapter snapshots real recurrent states once in causal order",()
   assert.throws(()=>encodeNarrativeMemoryQuery(model,{...request,precedingFragments:[
     request.precedingFragments[2],request.precedingFragments[0]
   ]}),/orden causal|temporal/u);
+  assert.throws(()=>encodeNarrativeMemoryQuery(model,{...request,precedingFragments:[
+    request.precedingFragments[0],{...request.precedingFragments[2],fragmentId:"fact-key"}
+  ]}),/IDs duplicados/u);
+  assert.throws(()=>encodeNarrativeMemoryQuery(model,{...request,precedingFragments:[
+    request.precedingFragments[0],{...request.precedingFragments[2],evidenceId:"evidence-key"}
+  ]}),/evidencia única/u);
 });

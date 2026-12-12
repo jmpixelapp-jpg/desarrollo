@@ -52,6 +52,8 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   const runnerSource = await readFile(runnerPath, "utf8");
   assert.match(runnerSource, /report\.indicDatasetVersion !== "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb"/u);
   assert.match(runnerSource, /report\.indicSourceTreeSha !== "ba983aa616ed26c2e59691043ad01b3cdb429e2f"/u);
+  assert.match(runnerSource, /family-balanced-external-feed-v1\.1/u);
+  assert.match(runnerSource, /round-robin-by-base-language-family-with-available-sample-cap-v6/u);
   assert.match(runnerSource, /immutable-commit-path-blob-sha1-size-sha256;tree-sha-pinned-provenance/u);
   const syntax = spawnSync(process.execPath, ["--check", runnerPath], {
     cwd: projectRoot,

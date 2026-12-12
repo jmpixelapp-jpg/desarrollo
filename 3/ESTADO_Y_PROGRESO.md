@@ -845,3 +845,17 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-12 — candidato RNN v0.6.0: contexto completo y BPTT truncado
+
+- Rama de trabajo: `research/comprension30-streamed-context-truncated-bptt-20261212`; cambios limitados a `3/`.
+- Hipótesis: al hacer que entrenamiento, evaluación e inferencia recorran la misma secuencia de tokens (historial previo disponible + fragmento actual), se reduce el desajuste del modelo en documentos largos y continuidad entre capítulos.
+- Implementación candidata: el prefijo completo actualiza el estado recurrente; solo los últimos `maxTokens` se retropropagan. Los marcadores lingüísticos se inyectan una vez al iniciar una secuencia y no vuelven a repetirse en capítulos posteriores.
+- Control computacional: estimación por tokens y horizonte de BPTT, presupuesto máximo de 1.500.000.000 operaciones y límite de 1.048.576 unidades UTF-16 para contexto acumulado.
+- Compatibilidad: modelo/arquitectura pasan a 0.6.0 / v3; checkpoints previos quedan rechazados, no reinterpretados.
+- Pruebas nuevas y documento experimental añadidos. Todavía no hay ejecución de CI en esta rama, entrenamiento comparativo ni evidencia de mejora neuronal. Los fixtures sintéticos solo verifican el comportamiento del código.
+- Restricción de datos: DATA-77 permanece fuera de entrenamiento/validación por su origen asistido por IA; no se usaron datos nuevos. No se acepta una evaluación basada solo en weak labels.
+- Aceptación pendiente: type-check, build, suite completa, entrenamiento con datos expresamente admitidos y prueba independiente separada por obra; comparar por las ocho tareas y desglosar por idioma/variante, con regresiones.
+- La cobertura sintética/catálogo 30/97 no acredita rendimiento ni aceptación lingüística 30/30 o 97/97.
+

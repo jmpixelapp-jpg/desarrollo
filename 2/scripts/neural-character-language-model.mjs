@@ -105,6 +105,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   const perLanguageSampleLimit = options.perLanguageSampleLimit ?? limit;
   const licensedExternalSampleShare = options.licensedExternalSampleShare ?? 0.2;
   const pairedLanguageSampleQuotas = options.perLanguageSampleQuotasByLanguage ?? null;
+  const pairedLocaleSampleQuotas = options.perLocaleSampleQuotasByLocale ?? null;
   if (strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
       strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
     assert(Number.isFinite(licensedExternalSampleShare) &&
@@ -230,6 +231,23 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       assert(pairedLanguageSampleQuotas && typeof pairedLanguageSampleQuotas === "object" &&
         !Array.isArray(pairedLanguageSampleQuotas),
       "perLanguageSampleQuotasByLanguage es obligatorio para el muestreador v8.");
+      assert(pairedLocaleSampleQuotas && typeof pairedLocaleSampleQuotas === "object" &&
+        !Array.isArray(pairedLocaleSampleQuotas),
+      "perLocaleSampleQuotasByLocale es obligatorio para el muestreador v8.");
+      const exactLocales = [...localeSamples.keys()].sort();
+      assert(JSON.stringify(Object.keys(pairedLocaleSampleQuotas).sort()) ===
+        JSON.stringify(exactLocales),
+      "v8 requiere una cuota explícita para cada variante exacta y ninguna variante adicional.");
+      const localeQuotaTotals = Object.fromEntries(languages.map(language => [language, 0]));
+      for (const [locale, quota] of Object.entries(pairedLocaleSampleQuotas)) {
+        const language = locale.slice(0, locale.indexOf("/"));
+        assert(Number.isSafeInteger(quota) && quota >= 1 && quota <= 100000,
+          "Cada cuota exacta de variante debe ser un entero positivo.");
+        localeQuotaTotals[language] += quota;
+      }
+      assert(JSON.stringify(Object.fromEntries(Object.entries(localeQuotaTotals).sort(([a], [b]) => a.localeCompare(b)))) ===
+        JSON.stringify(Object.fromEntries(Object.entries(pairedLanguageSampleQuotas).sort(([a], [b]) => a.localeCompare(b)))),
+      "Las cuotas exactas de variante deben sumar exactamente la cuota emparejada de cada idioma.");
       const quotaLanguages = Object.keys(pairedLanguageSampleQuotas).sort();
       assert(JSON.stringify(quotaLanguages) === JSON.stringify(languages),
         "v8 requiere una cuota explícita para cada uno de los idiomas presentes y ningún idioma adicional.");
@@ -238,8 +256,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         quotaValues.reduce((sum, value) => sum + value, 0) <= limit,
       "Las cuotas emparejadas por idioma deben ser enteras positivas y no superar maxSamples.");
     } else {
-      assert(pairedLanguageSampleQuotas === null,
-        "perLanguageSampleQuotasByLanguage solo se permite con la estrategia v8.");
+      assert(pairedLanguageSampleQuotas === null && pairedLocaleSampleQuotas === null,
+        "Las cuotas emparejadas solo se permiten con la estrategia v8.");
     }
     const perLocaleSampleQuotasByLanguage = {};
     const sourceFamilySampleQuotasByLanguage = {};
@@ -250,10 +268,78 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         ? pairedLanguageSampleQuotas[language]
         : desiredLanguageQuota;
       const interleaved = [];
-      if (strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
+      if (strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
+        const externalTarget = Math.round(languageQuota * licensedExternalSampleShare);
+        let externalRemaining = externalTarget;
+        let projectTotal = 0;
+        let externalTotal = 0;
+        const selectedByLocale = new Map();
+        for (const locale of locales) {
+          const localeBudget = pairedLocaleSampleQuotas[locale];
+          const localeFamilySamples = new Map();
+          for (const sample of localeSamples.get(locale)) {
+            const family = getNeuralCharacterSourceFamily(sample[3]);
+            if (!localeFamilySamples.has(family)) localeFamilySamples.set(family, []);
+            localeFamilySamples.get(family).push(sample);
+          }
+          const projectSamples = localeFamilySamples.get("project-original") ?? [];
+          const externalSamples = localeFamilySamples.get("licensed-external") ?? [];
+          const unsupportedFamilies = [...localeFamilySamples.keys()].filter(family =>
+            family !== "project-original" && family !== "licensed-external");
+          assert(unsupportedFamilies.length === 0,
+            "El muestreo emparejado no admite familias sin procedencia clasificada.");
+          let externalQuota = 0;
+          let projectQuota = 0;
+          if (projectSamples.length > 0 && externalSamples.length > 0) {
+            externalQuota = Math.min(externalSamples.length, localeBudget, externalRemaining);
+            projectQuota = localeBudget - externalQuota;
+          } else if (projectSamples.length > 0) {
+            projectQuota = localeBudget;
+          } else if (externalSamples.length > 0) {
+            externalQuota = localeBudget;
+          }
+          assert(projectSamples.length >= projectQuota && externalSamples.length >= externalQuota,
+            "Una variante no dispone de suficientes muestras train-only para conservar su cuota emparejada: " + locale);
+          const localeSelected = [];
+          let projectIndex = 0;
+          let externalIndex = 0;
+          for (let position = 1; position <= projectQuota + externalQuota; position += 1) {
+            const externalDue = Math.floor(position * externalQuota / (projectQuota + externalQuota));
+            if (externalIndex < externalDue && externalIndex < externalQuota) {
+              localeSelected.push(externalSamples[externalIndex++]);
+            } else if (projectIndex < projectQuota) {
+              localeSelected.push(projectSamples[projectIndex++]);
+            } else if (externalIndex < externalQuota) {
+              localeSelected.push(externalSamples[externalIndex++]);
+            }
+          }
+          selectedByLocale.set(locale, localeSelected);
+          externalRemaining -= externalQuota;
+          projectTotal += projectQuota;
+          externalTotal += externalQuota;
+        }
+        assert(externalRemaining === 0,
+          "El presupuesto externo del idioma no pudo ubicarse dentro de las cuotas exactas de sus variantes.");
+        sourceFamilySampleQuotasByLanguage[language] = {
+          "project-original": projectTotal,
+          "licensed-external": externalTotal
+        };
+        perLocaleSampleQuotasByLanguage[language] = Object.values(pairedLocaleSampleQuotas)
+          .reduce((sum, quota, index) => {
+            const locale = Object.keys(pairedLocaleSampleQuotas).sort()[index];
+            return locale.startsWith(language + "/") ? sum + quota : sum;
+          }, 0);
+        const maximumVariantQuota = Math.max(...locales.map(locale =>
+          selectedByLocale.get(locale).length));
+        for (let cursor = 0; cursor < maximumVariantQuota; cursor += 1) {
+          for (const locale of locales) {
+            const sample = selectedByLocale.get(locale)[cursor];
+            if (sample) interleaved.push(sample);
+          }
+        }
+      } else if (strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
           strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-          strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
-          strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
+          strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
         // Keep a useful ceiling per exact locale and family, but do not divide
         // the language budget by every regional tag before source families are
         // pooled. An external feed may exist only on the base-language tag.
@@ -296,8 +382,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           familySamples.set(family, samples);
         }
 
-        if (strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7" ||
-          strategy === "round-robin-by-base-language-paired-budget-weighted-source-family-v8") {
+        if (strategy === "round-robin-by-base-language-weighted-source-family-across-variants-v7") {
           const unsupportedFamilies = [...familySamples.keys()].filter(family =>
             family !== "project-original" && family !== "licensed-external");
           assert(unsupportedFamilies.length === 0,
@@ -450,6 +535,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         perLocaleSampleQuotasByLanguage,
         sourceFamilySampleQuotasByLanguage,
         configuredPerLanguageSampleQuotasByLanguage: pairedLanguageSampleQuotas,
+        configuredPerLocaleSampleQuotasByLocale: pairedLocaleSampleQuotas,
         configuredPerLocaleSampleLimit: perLocaleSampleLimit
       }
     };
@@ -519,7 +605,8 @@ export function makeNeuralCharacterSamples(documents, vocabulary, options = {}) 
     samplingStrategy: options.samplingStrategy,
     perLanguageSampleLimit: options.perLanguageSampleLimit,
     licensedExternalSampleShare: options.licensedExternalSampleShare,
-    perLanguageSampleQuotasByLanguage: options.perLanguageSampleQuotasByLanguage
+    perLanguageSampleQuotasByLanguage: options.perLanguageSampleQuotasByLanguage,
+    perLocaleSampleQuotasByLocale: options.perLocaleSampleQuotasByLocale
   }).samples;
 }
 
@@ -628,6 +715,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? options.maxSamples ?? 12000,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 12000,
     perLanguageSampleQuotasByLanguage: options.perLanguageSampleQuotasByLanguage,
+    perLocaleSampleQuotasByLocale: options.perLocaleSampleQuotasByLocale,
     samplingStrategy: options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2",
     licensedExternalSampleShare: options.licensedExternalSampleShare,
     seed: options.seed ?? 30120826,
@@ -647,7 +735,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
       samplingStrategy: config.samplingStrategy,
       perLanguageSampleLimit: config.perLanguageSampleLimit,
       licensedExternalSampleShare: config.licensedExternalSampleShare,
-      perLanguageSampleQuotasByLanguage: config.perLanguageSampleQuotasByLanguage
+      perLanguageSampleQuotasByLanguage: config.perLanguageSampleQuotasByLanguage,
+      perLocaleSampleQuotasByLocale: config.perLocaleSampleQuotasByLocale
     });
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");

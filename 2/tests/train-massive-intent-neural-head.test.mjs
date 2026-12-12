@@ -164,6 +164,7 @@ function validSlotReceiptFixture() {
     task: "multi-label-slot-type-presence-classification",
     testSetUsedForOptimization: false, storesUtteranceText: false, storesWorkerIdentifiers: false,
     sourceArchiveSha256: "a".repeat(64), slotTypeCount: labels.length,
+    sourceSplitCounts: {train:29, validation:29, test:29},
     trainingExamples: 29, trainingPositiveSlotLabels: 29, trainingEpochs: 3, bestEpoch: 2,
     validation: {
       examples: 29, macroF1: 0.5, microF1: 0.5, microPrecision: 0.5, microRecall: 0.5,
@@ -200,6 +201,12 @@ test("slot receipt requires per-slot validation calibration and full independent
   const alteredThreshold = structuredClone(model);
   alteredThreshold.decisionThresholdsBySlot.city = 0.2;
   assert.throws(() => validateSlotPresenceTrainingReceipt(report, alteredThreshold, splits), /threshold mismatch/u);
+  const missingThreshold = structuredClone(model);
+  delete missingThreshold.decisionThresholdsBySlot.city;
+  assert.throws(() => validateSlotPresenceTrainingReceipt(report, missingThreshold, splits), /threshold mismatch/u);
+  const wrongSplit = structuredClone(report);
+  wrongSplit.sourceSplitCounts.test += 1;
+  assert.throws(() => validateSlotPresenceTrainingReceipt(wrongSplit, model, splits), /source partitions/u);
   const leakedTest = structuredClone(report);
   leakedTest.testSetUsedForOptimization = true;
   assert.throws(() => validateSlotPresenceTrainingReceipt(leakedTest, model, splits), /held-out-test boundary/u);

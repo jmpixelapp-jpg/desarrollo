@@ -208,3 +208,18 @@ test("groups Bengali ordinal chapter titles into one stable ten-chapter work seq
   ]);
   assert.equal(manifest.privacyReviews.length, 1);
 });
+
+
+test("groups Bengali comma-separated display titles as the same ordered work", () => {
+  const ordinals = ["প্রথম","দ্বিতীয়","তৃতীয়"];
+  const records = ordinals.map((ordinal,index) => {
+    const value = record(500 + index);
+    value.baseLanguage = "bn";
+    value.creator = "শরৎচন্দ্র চট্টোপাধ্যায়";
+    value.title = "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়), " + ordinal + " পরিচ্ছেদ";
+    return value;
+  });
+  const manifest = createWikisourceSequenceManifest(records,"2026-12-12");
+  assert.equal(new Set(manifest.records.map(item=>item.workId)).size,1);
+  assert.deepEqual(manifest.records.map(item=>item.sequenceIndex),[1,2,3]);
+});

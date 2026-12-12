@@ -368,7 +368,6 @@ async function scanDataset(inputPath) {
     const spans = validateRecord(row, lineNumber);
     const tokens = tokenizeText(row.utterance, row.locale);
     const labels = labelTokens(tokens, spans);
-    slots.forEach(() => {});
     for (const span of spans) slots.add(span.slot);
     documentCountsBySplit[row.split] += 1;
     tokenCountsBySplit[row.split] += tokens.length;
@@ -546,59 +545,62 @@ export function scoreSequenceBatch(rows) {
   };
 }
 
-function predictDocument(data, doc, detector, tagger, modelBioLabels, threshold, buffer) {
+function predictDocument(data, doc, detector, tagger, modelBioLabels, tagIndex, threshold, buffer, goldLabels) {
   const predictedLabels = [];
+  let detectionLoss = 0;
+  let slotTypeLoss = 0;
+  let supervisedSlotTokens = 0;
   for (let i = 0; i < doc.count; i += 1) {
     const tokenIndex = doc.start + i;
     const features = rowFeatures(data, tokenIndex, buffer);
     const detection = forward(features, detector).probabilities;
+    const positive = goldLabels[i] !== "O" ? 1 : 0;
+    detectionLoss -= Math.log(Math.max(detection[positive], 1e-12));
     if (detection[1] < threshold) {
       predictedLabels.push("O");
       continue;
     }
     const typeProbabilities = forward(features, tagger).probabilities;
+    const target = tagIndex.get(goldLabels[i]);
+    if (positive && target !== undefined) {
+      slotTypeLoss -= Math.log(Math.max(typeProbabilities[target], 1e-12));
+      supervisedSlotTokens += 1;
+    }
     let best = 0;
     for (let j = 1; j < typeProbabilities.length; j += 1) {
       if (typeProbabilities[j] > typeProbabilities[best]) best = j;
     }
     predictedLabels.push(modelBioLabels[best]);
   }
-  return predictedLabels;
+  return { predictedLabels, detectionLoss, slotTypeLoss, supervisedSlotTokens };
 }
 
 function evaluateSplit(data, split, detector, tagger, modelBioLabels, threshold) {
   const rows = [];
   const buffer = [];
-  let tokenLoss = 0;
+  const tagIndex = new Map(modelBioLabels.map((label, index) => [label, index]));
   let detectionLoss = 0;
+  let slotTypeLoss = 0;
+  let supervisedSlotTokens = 0;
   for (const doc of data.docs) {
     if (doc.split !== split) continue;
-    const predictedLabels = predictDocument(data, doc, detector, tagger, modelBioLabels, threshold, buffer);
     const goldLabels = [];
     for (let i = 0; i < doc.count; i += 1) goldLabels.push(data.labelStrings[data.labels[doc.start + i]]);
-    const scored = scoreSequenceBatch([{ goldLabels, predictedLabels, tokens: doc.tokens, locale: data.localeNames[doc.locale] }]);
-    rows.push({ goldLabels, predictedLabels, tokens: doc.tokens, locale: data.localeNames[doc.locale] });
-    for (let i = 0; i < doc.count; i += 1) {
-      const features = rowFeatures(data, doc.start + i, buffer);
-      const detectorProbabilities = forward(features, detector).probabilities;
-      const positive = goldLabels[i] !== "O" ? 1 : 0;
-      detectionLoss -= Math.log(Math.max(detectorProbabilities[positive], 1e-12));
-      if (positive) {
-        const idx = modelBioLabels.indexOf(goldLabels[i]);
-        if (idx >= 0) {
-          const probabilities = forward(features, tagger).probabilities;
-          tokenLoss -= Math.log(Math.max(probabilities[idx], 1e-12));
-        }
-      }
-    }
+    const predicted = predictDocument(data, doc, detector, tagger, modelBioLabels, tagIndex,
+      threshold, buffer, goldLabels);
+    detectionLoss += predicted.detectionLoss;
+    slotTypeLoss += predicted.slotTypeLoss;
+    supervisedSlotTokens += predicted.supervisedSlotTokens;
+    rows.push({ goldLabels, predictedLabels: predicted.predictedLabels, tokens: doc.tokens,
+      locale: data.localeNames[doc.locale] });
   }
   const metrics = scoreSequenceBatch(rows);
   return {
     ...metrics,
     detectionCrossEntropy: metrics.tokens ? detectionLoss / metrics.tokens : 0,
-    slotTypeCrossEntropy: metrics.goldEntities ? tokenLoss / metrics.goldEntities : 0,
+    slotTypeCrossEntropy: supervisedSlotTokens ? slotTypeLoss / supervisedSlotTokens : 0,
     crossEntropy: metrics.tokens ? detectionLoss / metrics.tokens +
-      (metrics.goldEntities ? tokenLoss / metrics.goldEntities : 0) : 0
+      (supervisedSlotTokens ? slotTypeLoss / supervisedSlotTokens : 0) : 0
   };
 }
 
@@ -640,9 +642,16 @@ export async function trainMassiveSlotHead({
     "la salida privada no es un directorio seguro.");
   if (!rootInfo) await mkdir(privateRoot, { recursive: true, mode: 0o700 });
   const root = await realpath(privateRoot);
+  const inputCandidate = resolve(inputPath);
+  invariant(within(root, inputCandidate), "la entrada debe permanecer en el workspace privado MASSIVE.");
+  const inputInfo = await lstat(inputCandidate);
+  invariant(inputInfo.isFile() && !inputInfo.isSymbolicLink() && inputInfo.size > 0,
+    "el feed preparado debe ser un archivo regular privado.");
+  const input = await realpath(inputCandidate);
+  invariant(within(root, input), "la entrada real escapa del workspace privado.");
   const acquisition = await readAcquisitionEvidence(root);
-  const scan = await scanDataset(inputPath);
-  const data = await loadDataset(inputPath, scan);
+  const scan = await scanDataset(input);
+  const data = await loadDataset(input, scan);
   invariant(data.tokenCount === scan.totalTokens, "el feed cambió entre las dos pasadas.");
   const trainCounts = countSplitTokens(data, "train");
   const validationCounts = countSplitTokens(data, "validation");
@@ -769,8 +778,8 @@ export async function trainMassiveSlotHead({
     sourceLicense: SOURCE_LICENSE,
     attribution: SOURCE_ATTRIBUTION,
     sourceArchiveSha256: acquisition.sourceArchiveSha256,
-    sourceDocuments: scan.totalTokens ? scan.tokenCountsBySplit.train + scan.tokenCountsBySplit.validation +
-      scan.tokenCountsBySplit.test : 0,
+    sourceDocuments: scan.documentCountsBySplit.train + scan.documentCountsBySplit.validation +
+      scan.documentCountsBySplit.test,
     training: trainCounts,
     validation: validationCounts,
     heldOutTest: testCounts,

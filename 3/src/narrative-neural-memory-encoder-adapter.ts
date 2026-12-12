@@ -80,7 +80,6 @@ export function encodeNarrativeMemoryQuery(
   invariant(candidateFragments.length >= 2 && candidateFragments.filter(fragment => fragment.answer === true).length === 1,
     "Se requieren al menos dos hechos candidatos y exactamente una respuesta gold.");
   let state = engine.createInitialMemoryState(request.language, request.variant, request.continuityId);
-  const candidates: NarrativeMemoryQueryRequest["precedingFragments"][number][] = [];
   const factStates = new Map<string, readonly number[]>();
   for (const fragment of ordered) {
     state = engine.advanceMemory(fragment.text, request.language, request.variant, state, request.continuityId);

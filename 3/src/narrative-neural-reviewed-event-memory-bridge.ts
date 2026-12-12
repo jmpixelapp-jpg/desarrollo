@@ -182,20 +182,46 @@ export function encodeReviewedObjectEventMemoryQuery(
   for (let i = 1; i < selected.length; i += 1) {
     requireValue(selected[i]!.chronologyOrder > selected[i - 1]!.chronologyOrder,
       "La cronología contiene empates; no se inventa un orden.");
+    requireValue(selected[i]!.evidence.start >= selected[i - 1]!.evidence.end,
+      "La cronología revisada contradice el orden textual o contiene evidencia solapada.");
   }
   requireValue(selected.some(event => event.eventId === adjudication.goldEventId),
     "El evento gold no pertenece a la secuencia revisada.");
+  requireValue(adjudication.queryEvidence.start >= selected[selected.length - 1]!.evidence.end,
+    "La pregunta debe aparecer en el documento después de todos los eventos candidatos.");
+  const fragments: NarrativeMemorySourceFragment[] = [];
+  let cursor = 0;
+  let sequenceIndex = 0;
+  for (const event of selected) {
+    const context = snapshot.text.slice(cursor, event.evidence.start);
+    if (context.trim().length > 0) {
+      fragments.push({
+        fragmentId: "context:" + sequenceIndex,
+        text: context,
+        sequenceIndex: sequenceIndex++
+      });
+    }
+    fragments.push({
+      fragmentId: event.eventId,
+      text: event.evidence.excerpt,
+      sequenceIndex: sequenceIndex++,
+      evidenceId: "event-evidence:" + event.eventId,
+      candidate: true,
+      answer: event.eventId === adjudication.goldEventId
+    });
+    cursor = event.evidence.end;
+  }
+  const trailingContext = snapshot.text.slice(cursor, adjudication.queryEvidence.start);
+  if (trailingContext.trim().length > 0) {
+    fragments.push({
+      fragmentId: "context:" + sequenceIndex,
+      text: trailingContext,
+      sequenceIndex: sequenceIndex++
+    });
+  }
   requireValue(Number.isSafeInteger(adjudication.querySequenceIndex) &&
-    adjudication.querySequenceIndex > selected[selected.length - 1]!.chronologyOrder,
-    "La pregunta debe estar después de todos los eventos candidatos.");
-  const fragments: NarrativeMemorySourceFragment[] = selected.map(event => ({
-    fragmentId: event.eventId,
-    text: event.evidence.excerpt,
-    sequenceIndex: event.chronologyOrder,
-    evidenceId: "event-evidence:" + event.eventId,
-    candidate: true,
-    answer: event.eventId === adjudication.goldEventId
-  }));
+    adjudication.querySequenceIndex > sequenceIndex - 1,
+    "querySequenceIndex debe ser posterior a todos los fragmentos contextuales y candidatos.");
   const annotation: NarrativeMemoryRetrievalGroup["annotation"] = Object.freeze({
     status: "human-adjudicated",
     queryEvidenceId: adjudication.queryEvidenceId,

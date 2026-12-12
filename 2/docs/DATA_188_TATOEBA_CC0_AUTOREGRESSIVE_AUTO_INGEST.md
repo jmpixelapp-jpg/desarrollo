@@ -48,6 +48,10 @@ El registro de fuentes DATA-30 permite Tatoeba únicamente como export oficial C
 
 Los ejemplos se admiten solo para entrenamiento. La evaluación de este cambio sigue utilizando los splits internos ya definidos; no certifica calidad nativa, razonamiento, comprensión narrativa ni calidad literaria. Un aumento de muestras o un cambio de entropía no se llamará mejora de generalización hasta que se compare sobre una partición retenida equivalente y se informe el delta medido.
 
+## Bloqueo del snapshot histórico anterior
+
+El workflow legado `Area 2 external CC0 corpus intake` todavía solicita `datasetVersion=2026-12-08`. El registro antiguo fija el snapshot del 05-12-2026 (`41.873.598` bytes; SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`). El índice actual publica el snapshot del 12-12-2026. Al filtrar el export nuevo por el timestamp histórico, la reconstrucción produjo `41.873.449` bytes y SHA-256 `85a64e75fca7faf28a28d45d8846c029650d3b5d6950b27808626d3aa832e1ba`, por lo que no coincide con el pin. El importador falla de forma cerrada; no se cambia la etiqueta vieja ni se relajan hash/tamaño. Esa ejecución histórica no acredita ingestión nueva. El entrenador autoregresivo usa la ruta fresca del 12-12-2026, que exige coincidencia exacta de fecha y tamaño con el índice, no la reconstrucción histórica.
+
 ## Prueba de ejecución
 
 El siguiente run de `DATA-30 autoregressive neural LM smoke training` es la primera prueba real de esta integración. Si la descarga, política de fuente, recibo, hashes, volumen o filtro de solapamiento fallan, el workflow debe fallar de forma explícita; no debe continuar silenciosamente con corpus propio y declarar ingestión externa.

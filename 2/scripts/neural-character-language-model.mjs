@@ -85,15 +85,20 @@ const LICENSED_EXTERNAL_TRAINING_SOURCE_IDS = new Set([
   "wikimedia-wikisource"
 ]);
 
-export function getNeuralCharacterSourceFamily(sourceId) {
+export function getNeuralCharacterSourceFamily(sourceId, options = {}) {
   assert(typeof sourceId === "string" && sourceId.length > 0,
     "sourceId requerido para clasificar la familia de datos.");
+  if (sourceId.startsWith("synthetic-test:")) {
+    assert(options.allowSyntheticTestData === true,
+      "Las fuentes synthetic-test requieren allowSyntheticTestData=true y no son admisibles para producto.");
+    const family = sourceId.slice("synthetic-test:".length);
+    assert(family === "project-original" || family === "licensed-external",
+      "Familia sintética de prueba no admitida.");
+    return "synthetic-test:" + family;
+  }
   if (sourceId.startsWith("AREA2-")) return "project-original";
   assert(LICENSED_EXTERNAL_TRAINING_SOURCE_IDS.has(sourceId),
     "sourceId externo sin admisión explícita para entrenamiento: " + sourceId);
-  // This allowlist mirrors full-text training permissions in the Area 2
-  // source policy. Dataset registration alone is not enough: the intake path
-  // must still pass its release, license, provenance and train-only gates.
   return "licensed-external";
 }
 
@@ -142,7 +147,9 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     if (strategy === "round-robin-by-exact-locale-and-source-family-v4") {
       const families = new Map();
       for (const sourceId of [...sourceBuckets.keys()].sort()) {
-        const family = getNeuralCharacterSourceFamily(sourceId);
+        const family = getNeuralCharacterSourceFamily(sourceId, {
+          allowSyntheticTestData: options.allowSyntheticTestData === true
+        });
         if (!families.has(family)) families.set(family, []);
         families.get(family).push(sourceId);
       }
@@ -415,7 +422,8 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 12000,
     samplingStrategy: options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2",
     seed: options.seed ?? 30120826,
-    contextLength: options.contextLength ?? 8
+    contextLength: options.contextLength ?? 8,
+    allowSyntheticTestData: options.allowSyntheticTestData === true
   };
   assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 4096, "maxVocabulary fuera de rango.");
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 64, "embeddingSize fuera de rango.");
@@ -425,11 +433,19 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   assert(Number.isSafeInteger(config.maxSamples) && config.maxSamples >= 100 && config.maxSamples <= 100000, "maxSamples fuera de rango.");
   assert(Number.isSafeInteger(config.perLocaleSampleLimit) && config.perLocaleSampleLimit >= 1 && config.perLocaleSampleLimit <= 100000, "perLocaleSampleLimit fuera de rango.");
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 16, "contextLength fuera de rango.");
+  // Validate every source before fitting any parameter. Synthetic QA fixtures
+  // require an explicit test-only option and remain labeled as synthetic.
+  for (const document of trainingDocuments) {
+    getNeuralCharacterSourceFamily(document.sourceId, {
+      allowSyntheticTestData: config.allowSyntheticTestData
+    });
+  }
   const vocabulary = buildVocabulary(trainingDocuments, config.maxVocabulary);
   const sampleSelection = makeSamples(trainingDocuments, vocabulary, config.maxSamples,
     config.perDocumentLimit, config.contextLength, config.perLocaleSampleLimit, {
       samplingStrategy: config.samplingStrategy,
-      perLanguageSampleLimit: config.perLanguageSampleLimit
+      perLanguageSampleLimit: config.perLanguageSampleLimit,
+      allowSyntheticTestData: config.allowSyntheticTestData
     });
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");
@@ -482,7 +498,9 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   model.training.samplesBySourceFamily = Object.fromEntries([...samples.reduce((counts, sample) => {
-    const family = getNeuralCharacterSourceFamily(sample[3]);
+    const family = getNeuralCharacterSourceFamily(sample[3], {
+      allowSyntheticTestData: config.allowSyntheticTestData
+    });
     counts.set(family, (counts.get(family) ?? 0) + 1);
     return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));

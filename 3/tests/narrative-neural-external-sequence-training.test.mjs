@@ -165,15 +165,12 @@ test("rejects train/test contamination by narrative work", () => {
   }));
   const trainingStory = contaminated.find(row => row.id === "train-character-a-0");
   const testStoryA = contaminated.find(row => row.id === "test-character-a-0");
-  const testStoryB = contaminated.find(row => row.id === "test-character-b-0");
-  testStoryA.provenance.workId = trainingStory.provenance.workId;
-  testStoryA.continuity.continuityId = trainingStory.continuity.continuityId;
-  testStoryA.continuity.sequenceIndex = 0;
-  testStoryA.continuity.sequenceOffset = 900000;
-  testStoryB.provenance.workId = trainingStory.provenance.workId;
-  testStoryB.continuity.continuityId = trainingStory.continuity.continuityId;
-  testStoryB.continuity.sequenceIndex = 1;
-  testStoryB.continuity.sequenceOffset = 900001;
+  const heldOutWorkId = testStoryA.provenance.workId;
+  for (const row of contaminated.filter(item => item.provenance.workId === heldOutWorkId)) {
+    row.provenance.workId = trainingStory.provenance.workId;
+    row.continuity.continuityId = trainingStory.continuity.continuityId;
+    row.continuity.sequenceOffset = (row.continuity.sequenceOffset ?? 0) + 900000;
+  }
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(contaminated, {
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301208
   }), /Fuga train\/test por obra/u);
@@ -242,10 +239,12 @@ test("rejects calibration/test work overlap before fitting or scoring",()=>{
   }));
   const calibrationStory=contaminated.find(row=>row.id==="cal-character-a-0");
   const testStory=contaminated.find(row=>row.id==="test-character-a-0");
-  calibrationStory.provenance.workId=testStory.provenance.workId;
-  calibrationStory.continuity.continuityId=testStory.continuity.continuityId;
-  calibrationStory.continuity.sequenceIndex=0;
-  calibrationStory.continuity.sequenceOffset=900000;
+  const calibrationWorkId=calibrationStory.provenance.workId;
+  for(const row of contaminated.filter(item=>item.provenance.workId===calibrationWorkId)) {
+    row.provenance.workId=testStory.provenance.workId;
+    row.continuity.continuityId=testStory.continuity.continuityId;
+    row.continuity.sequenceOffset=(row.continuity.sequenceOffset??0)+900000;
+  }
   assert.throws(()=>trainNarrativeSequenceFromExternalPackage(contaminated,{
     tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301209
   }),/Fuga calibration\/test por obra/u);

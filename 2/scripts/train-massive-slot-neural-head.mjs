@@ -34,8 +34,6 @@ const within = (root, path) => {
   const rel = relative(root, path);
   return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
 };
-const sha256 = value => createHash("sha256").update(value).digest("hex");
-
 function fnv1a(value) {
   let hash = 0x811c9dc5;
   for (let i = 0; i < value.length; i += 1) {
@@ -310,7 +308,8 @@ async function validateRegisteredSource() {
     source?.attribution === SOURCE_ATTRIBUTION &&
     Array.isArray(source?.exactLocaleTags) &&
     source.exactLocaleTags.length === Object.keys(LOCALE_TO_TARGET).length &&
-    source.exactLocaleTags.every(tag => Object.hasOwn(LOCALE_TO_TARGET, tag)),
+    new Set(source.exactLocaleTags).size === Object.keys(LOCALE_TO_TARGET).length &&
+    Object.keys(LOCALE_TO_TARGET).every(tag => source.exactLocaleTags.includes(tag)),
   "el registro no autoriza exactamente MASSIVE 1.1 o sus condiciones cambiaron.");
 }
 
@@ -349,9 +348,12 @@ function validateRecord(row, line) {
     "línea " + line + ": partición inválida.");
   invariant(row.sourceUrl === "https://github.com/alexa/massive",
     "línea " + line + ": URL de origen MASSIVE inesperada.");
-  invariant(Array.isArray(row.slots), "línea " + line + ": falta slot_method normalizado.");
+  invariant(Array.isArray(row.slots) && row.slots.every(item =>
+    item && typeof item.slot === "string" && item.slot.length > 0 &&
+    typeof item.method === "string" && item.method.length > 0),
+  "línea " + line + ": falta slot_method normalizado.");
   const spans = parseAnnotatedSlots(row.utterance, row.annotatedUtterance);
-  const slotMethods = new Set(row.slots.map(item => item?.slot).filter(value => typeof value === "string"));
+  const slotMethods = new Set(row.slots.map(item => item.slot));
   invariant(spans.every(span => slotMethods.has(span.slot)),
     "línea " + line + ": slot anotado sin registro slot_method.");
   return spans;
@@ -474,22 +476,11 @@ function rowFeatures(data, tokenIndex, buffer) {
   return buffer;
 }
 
-function confusionCounts(gold, predicted) {
-  const tp = new Map(), fp = new Map(), fn = new Map();
-  const add = (map, key) => map.set(key, (map.get(key) || 0) + 1);
-  const g = new Set(gold), p = new Set(predicted);
-  for (const item of p) add(g.has(item) ? tp : fp, item.slice(0, item.indexOf("|")));
-  for (const item of g) if (!p.has(item)) add(fn, item.slice(0, item.indexOf("|")));
-  return { tp, fp, fn };
-}
 function metricRow(tp, fp, fn) {
   const precision = tp / (tp + fp || 1);
   const recall = tp / (tp + fn || 1);
   return { truePositive: tp, falsePositive: fp, falseNegative: fn,
     precision, recall, f1: precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall) };
-}
-function addCounts(target, source) {
-  for (const key of ["tp", "fp", "fn"]) target[key] += source[key];
 }
 function makeCounter() {
   return { tp: 0, fp: 0, fn: 0, goldEntities: 0, predictedEntities: 0, correctTokens: 0, tokens: 0, documents: 0 };
@@ -649,15 +640,17 @@ export async function trainMassiveSlotHead({
   await validateRegisteredSource();
   const privateRoot = resolve(outputRoot);
   const rootInfo = await lstat(privateRoot).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
-  invariant(!rootInfo || (rootInfo.isDirectory() && !rootInfo.isSymbolicLink()),
-    "la salida privada no es un directorio seguro.");
+  invariant(!rootInfo || (rootInfo.isDirectory() && !rootInfo.isSymbolicLink() &&
+    (rootInfo.mode & 0o077) === 0),
+    "la salida privada debe ser un directorio sin permisos de grupo/otros.");
   if (!rootInfo) await mkdir(privateRoot, { recursive: true, mode: 0o700 });
   const root = await realpath(privateRoot);
   const inputCandidate = resolve(inputPath);
   invariant(within(root, inputCandidate), "la entrada debe permanecer en el workspace privado MASSIVE.");
   const inputInfo = await lstat(inputCandidate);
-  invariant(inputInfo.isFile() && !inputInfo.isSymbolicLink() && inputInfo.size > 0,
-    "el feed preparado debe ser un archivo regular privado.");
+  invariant(inputInfo.isFile() && !inputInfo.isSymbolicLink() && inputInfo.size > 0 &&
+    (inputInfo.mode & 0o077) === 0,
+    "el feed preparado debe ser un archivo regular sin permisos de grupo/otros.");
   const input = await realpath(inputCandidate);
   invariant(within(root, input), "la entrada real escapa del workspace privado.");
   const acquisition = await readAcquisitionEvidence(root);

@@ -12,6 +12,7 @@ import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpus
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  filterTatoebaTrainOnlyDocuments,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
@@ -337,17 +338,8 @@ for (const [label, documents] of [["train", ownedTraining], ["calibration", cali
   }
 }
 
-const projectTrainingTextHashes = new Set(
-  [...ownedTraining, ...supplementTrainingDocuments]
-    .map(item => sha256(item.text.normalize("NFC")))
-);
-const projectCalibrationAndTestTextHashes = new Set(
-  [...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments]
-    .map(item => sha256(item.text.normalize("NFC")))
-);
 let tatoebaDuplicateTrainingTextsRejected = 0;
 let tatoebaCalibrationOrTestOverlapRejected = 0;
-
 let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 if (tatoebaPreparedPath || tatoebaReportPath) {
@@ -373,7 +365,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
     throw new Error("El modo de adquisición obligatoria Tatoeba no puede continuar con cero documentos CC0.");
   }
   const seenTatoeba = new Set();
-  const seenTatoebaTextHashes = new Set();
+  const candidateTatoebaDocuments = [];
   for (const item of rows) {
     if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== tatoebaDatasetVersion ||
         item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
@@ -384,23 +376,19 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
     }
     if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
     seenTatoeba.add(item.documentId);
-    const normalizedTextHash = sha256(item.text.normalize("NFC"));
-    if (projectCalibrationAndTestTextHashes.has(normalizedTextHash)) {
-      tatoebaCalibrationOrTestOverlapRejected += 1;
-      continue;
-    }
-    if (projectTrainingTextHashes.has(normalizedTextHash) ||
-        seenTatoebaTextHashes.has(normalizedTextHash)) {
-      tatoebaDuplicateTrainingTextsRejected += 1;
-      continue;
-    }
-    seenTatoebaTextHashes.add(normalizedTextHash);
-    projectTrainingTextHashes.add(normalizedTextHash);
-    tatoebaDocuments.push({
+    candidateTatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
     });
   }
+  const filteredTatoeba = filterTatoebaTrainOnlyDocuments(candidateTatoebaDocuments, {
+    projectTrainingDocuments: [...ownedTraining, ...supplementTrainingDocuments],
+    calibrationDocuments,
+    heldOutDocuments: [...heldOut, ...supplementHeldOutDocuments]
+  });
+  tatoebaDocuments = filteredTatoeba.documents;
+  tatoebaDuplicateTrainingTextsRejected = filteredTatoeba.duplicateTrainingTextsRejected;
+  tatoebaCalibrationOrTestOverlapRejected = filteredTatoeba.calibrationOrTestOverlapRejected;
   if (autoAcquireTatoeba && tatoebaDocuments.length === 0) {
     throw new Error("El snapshot fresco Tatoeba no dejó documentos train-only tras deduplicar y excluir coincidencias con calibration/test.");
   }

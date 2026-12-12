@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  filterTatoebaTrainOnlyDocuments,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "../scripts/training-source-coverage.mjs";
@@ -154,4 +155,37 @@ test("MOT is automatically attempted for real external training and fails open u
     enabled: true, required: true, reason: "explicit-opt-in"
   });
   assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
+});
+
+
+test("filters Tatoeba CC0 train records against project train, calibration, test and normalized duplicates", () => {
+  const projectTrainingDocuments = [{ text: "Project original sentence" }];
+  const calibrationDocuments = [{ text: "Calibration-only sentence" }];
+  const heldOutDocuments = [{ text: "Held-out test sentence" }];
+  const candidateDocuments = [
+    { text: "Calibration-only sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0" },
+    { text: "Project original sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0" },
+    { text: "Café au lait", language: "fr", variant: "fr", split: "train", sourceId: "tatoeba-cc0" },
+    { text: "Cafe\u0301 au lait", language: "fr", variant: "fr", split: "train", sourceId: "tatoeba-cc0" },
+    { text: "Held-out test sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0" },
+    { text: "Eine neue Tatoeba-Zeile", language: "de", variant: "de", split: "train", sourceId: "tatoeba-cc0" }
+  ];
+  const result = filterTatoebaTrainOnlyDocuments(candidateDocuments, {
+    projectTrainingDocuments, calibrationDocuments, heldOutDocuments
+  });
+  assert.equal(result.documents.length, 2);
+  assert.deepEqual(result.documents.map(item => item.text), [
+    "Café au lait",
+    "Eine neue Tatoeba-Zeile"
+  ]);
+  assert.equal(result.duplicateTrainingTextsRejected, 2);
+  assert.equal(result.calibrationOrTestOverlapRejected, 2);
+  assert.ok(result.documents.every(item => item.split === "train" && item.sourceId === "tatoeba-cc0"));
+});
+
+test("rejects non-training or malformed Tatoeba candidates at the overlap gate", () => {
+  assert.throws(() => filterTatoebaTrainOnlyDocuments([
+    { text: "Must not enter test", language: "en", variant: "en", split: "test", sourceId: "tatoeba-cc0" }
+  ]), /provenance invalid/u);
+  assert.throws(() => filterTatoebaTrainOnlyDocuments(null), /array/u);
 });

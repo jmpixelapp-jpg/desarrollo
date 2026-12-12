@@ -106,3 +106,24 @@ El próximo recibo debe demostrar, como mínimo:
 - selección solo con calibración: el test no puede intervenir en la elección de hiperparámetros.
 
 La admisión de 13.607 documentos es un resultado de adquisición y preparación. Solo una mejora sostenida en evaluación independiente puede considerarse evidencia de aumento de capacidad.
+
+
+## 7. Bloqueo HTTP 403 en CI y adquisición sin API mutable
+
+El smoke [#48975027956](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48975027956), sobre el commit `2bfd2d6dedca260a134f77ec4f15e4c33ebd9e7c`, no alcanzó el entrenamiento v5: GitHub devolvió HTTP 403 al endpoint REST de metadatos del commit. No fue un fallo de hashes ni del optimizador.
+
+Para eliminar esa dependencia y no requerir tokens, el importador ahora usa un manifiesto local e inmutable:
+- commit `cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb`;
+- árbol Git `ba983aa616ed26c2e59691043ad01b3cdb429e2f`;
+- ruta fija por idioma;
+- Git blob SHA-1, tamaño de archivo y SHA-256 fijados independientemente para cada uno de los cuatro archivos.
+
+La descarga sigue desde el URL raw del commit fijado. Se comprueban ambos hashes y el tamaño antes de decodificar UTF-8 o admitir líneas. Cualquier diferencia detiene la adquisición; no existe fallback que acepte contenido desconocido. El recibo del entrenador incluye el tree SHA y el nombre de la política de verificación usada.
+
+Se añadieron pruebas para los cuatro registros de integridad inmutables. Este cambio elimina la consulta REST que produjo HTTP 403, pero **todavía no demuestra que la descarga raw de CI ni el entrenamiento v5 hayan terminado**.
+
+- Importador con manifiesto local: `1572eb07d9849797099a11b2083e43ced04a3a98`.
+- Prueba del manifiesto de hashes: `38a2e3f8d612b04ff42f0a9a6431934d2e18afab`.
+- Recibo del trainer con tree SHA y estrategia de integridad: `a3ad8cd9bbabe0a7a9360a162c06454a7c1e4704`.
+
+El smoke se activa por cambios en el trainer y el modelo de caracteres; el commit del trainer `a3ad8cd` vuelve a poner en marcha esa prueba con el importador actualizado. La prueba debe terminar antes de aceptar cualquier métrica v5.

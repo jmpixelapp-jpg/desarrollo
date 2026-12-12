@@ -147,3 +147,12 @@ El contrato externo ahora adjunta por obra continuity.sequenceScope (sequenceInd
 Las pruebas de fuga se ajustaron para mover obras enteras entre splits. En HEAD a77a0c489666a8e11d711969cf4082f7bdad965e, Área 3 #48966403405 pasó 3.079/3.079 y la integración Area2→Area3 #48966403434 terminó SUCCESS. Los gates de entrenamiento DATA-77 #48966403437 y DATA-30 #48966403468 siguen desactivados y pasaron. El gate de derechos #48966403523 bloqueó las 35 páginas Wikisource CC-BY-SA antes de descargar textos; no hubo paquete ni checkpoint. La integración 1→2→3 #48966403463 seguía pendiente.
 
 Esta validación solo verifica código y fixtures. No se ejecutó entrenamiento v0.6.1 con datos narrativos admisibles, no hay checkpoint nuevo, ni métricas comparativas, ni gold humano adjudicado; por tanto no se afirma una mejora de comprensión.
+
+
+## Addendum — elegibilidad real de las fuentes de entrenamiento
+
+Se hizo una revisión metadata-only del corpus original propio DATA-30 y sus suplementos. Sus registros declaran autoría asistida por IA, no humana, thirdPartyContentUsed=false y goldStatus=not-gold. No se utilizarán para entrenar el componente narrativo porque la misión vigente excluye datos sintéticos; no se abrieron los shards JSONL de texto.
+
+El catálogo DATA-163 contiene cinco candidatas GitHub y una externa para pruebas técnicas privadas. Su documento de autorización prohíbe expresamente el uso para entrenamiento, ajuste, destilación, runtime/producto y gold. Estas obras no son una fuente alternativa de entrenamiento ni pueden servir para completar splits.
+
+Por consiguiente, los datos actualmente localizados no proporcionan un corpus narrativo autorizado para entrenamiento: DATA-77 continúa excluido, el corpus propio no es humano y las obras DATA-163 solo pueden probar herramientas técnicas privadas. No se debe relajar ninguna restricción para obtener un checkpoint. El siguiente desbloqueo requiere narraciones auténticas con autorización de entrenamiento explícita y evidencia de derechos/capas, privacidad, inventario de obra y particiones disjuntas. Esta evaluación no leyó contenido de los corpus; fue metadata-only.

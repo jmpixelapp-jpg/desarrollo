@@ -1392,9 +1392,13 @@ const report = {
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
+  tatoebaAcceptedDocuments: tatoebaMetadata?.acceptedDocuments ?? 0,
+  tatoebaSourceBytes: tatoebaMetadata?.sourceBytes ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  tatoebaAcquisitionMode: autoAcquireTatoeba ? "automatic-fresh-official-cc0-download" :
+    (tatoebaDocuments.length ? "supplied-private-prepared-snapshot" : "not-acquired"),
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),

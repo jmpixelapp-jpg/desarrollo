@@ -50,3 +50,20 @@ La segunda revisión extendió el requisito de identidad a todas las rutas públ
 **Datos:** únicamente fixtures internos sintéticos de prueba, no entrenamiento de un checkpoint de producto ni evaluación de comprensión. No se accedió a la carpeta de cuarentena ni se adquirió corpus externo.
 
 **Resultado de CI:** en el commit `b1ea3e7d330bd99d33ea3aef6b5bed2811b2b14a`, TypeScript/build SUCCESS y suite Área 3 **3.066/3.066 PASS**, incluido el nuevo caso de aislamiento regional (test 2394); run `48973298569`. El resultado demuestra aislamiento correcto del contexto entre variantes, no mejora de comprensión narrativa ni efecto de entrenamiento. La validación de integración interáreas sigue pendiente en el HEAD más reciente.
+
+
+## Contrato explícito de identidad para iniciar memoria recurrente
+**Defecto observado:** `createInitialMemoryState` y `advanceMemory` permitían iniciar una secuencia con identidad implícita `default`. Aunque la reanudación de un estado anterior ya exigía `continuityId`, los consumidores podían crear muchas memorias sin un ID de obra/continuidad real y después continuar usando el mismo valor genérico.
+
+**Cambio:** `createInitialMemoryState` ahora exige un `continuityId` explícito, canónico y no vacío. `advanceMemory` también lo exige al iniciar una memoria nueva, no solo al reanudarla; el valor implícito `default` desaparece. Las APIs predictivas con memoria heredan esta validación cuando producen estado. Se ampliaron pruebas para el inicio sin identidad, identidad vacía y llamadas válidas con IDs de secuencia declarados.
+
+**Alcance:** endurecimiento del aislamiento de estado; no aumenta la capacidad de retención del RNN por sí solo. Validación pendiente de CI en el commit de código correspondiente.
+
+## Bloqueo adicional de una ruta de entrenamiento que mezclaba DATA-77
+La revisión del flujo privado `.github/workflows/comprension30-private-external-training.yml` encontró que invocaba `3/scripts/train-narrative-neural-multitask.mjs`, cuyo código lee obligatoriamente los 15 shards y los 1.940 documentos de `2/data/original-written-corpus-30` antes de concatenar el paquete externo. El README de ese directorio declara que DATA-77 son textos originales asistidos por IA, no escritura humana ni gold. Por tanto, activar el workflow privado con su variable de habilitación habría mezclado DATA-77 con los ejemplos externos, a pesar de su nombre external-only.
+
+**Contención:** el job `train-private-external` queda explícitamente deshabilitado (`if: false`). No se ejecutó ni produjo checkpoint. No basta con pasar un paquete de derechos revisados: el entrenador actual sigue incorporando DATA-77 de forma implícita.
+
+**Segundo bloqueo comprobado:** `3/scripts/create-wikisource-sequence-manifest.mjs` asigna actualmente los 35 fragmentos/33 obras a `train` y cero a `calibration`/ `test`. El adaptador soporta esas particiones y el entrenador privado exige ejemplos externos de train y test; por tanto, incluso un entrenador external-only necesitará una partición determinista por obra (sin que una obra aparezca en más de una partición), y cobertura real de clases por tarea en train/calibration/test, antes de poder entrenar y evaluar.
+
+**Siguiente implementación:** separar explícitamente la carga de ejemplos externos de DATA-77 en un entrenador dedicado o un modo external-only verificable; construir manifests de train/calibration/test por obra; validar etiquetas y soporte por tarea/partición antes de entrenar; no habilitar el runner privado mientras cualquiera de esas condiciones falle.

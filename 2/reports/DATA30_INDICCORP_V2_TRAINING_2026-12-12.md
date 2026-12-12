@@ -127,3 +127,36 @@ Se añadieron pruebas para los cuatro registros de integridad inmutables. Este c
 - Recibo del trainer con tree SHA y estrategia de integridad: `a3ad8cd9bbabe0a7a9360a162c06454a7c1e4704`.
 
 El smoke se activa por cambios en el trainer y el modelo de caracteres; el commit del trainer `a3ad8cd` vuelve a poner en marcha esa prueba con el importador actualizado. La prueba debe terminar antes de aceptar cualquier métrica v5.
+
+
+## 8. Resultado de la primera ejecución con descarga sin API y candidato v5
+
+El smoke [#48975508167](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48975508167) terminó **success** con la descarga del commit fijado y el manifiesto de integridad. El entrenamiento procesó 15.129 documentos train-only y 94.175 muestras para el candidato de referencia seleccionado. La adquisición volvió a admitir 13.607 documentos IndicCorp (3.332 bn, 3.730 hi, 3.606 ta, 2.939 ur).
+
+### Candidato de referencia seleccionado en esa ejecución
+
+- Estrategia: `deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2`.
+- Muestras totales: 94.175.
+- Muestras IndicCorp en LM de caracteres: **232** (58 por idioma).
+- Held-out, 5.000 objetivos: CE 3,581730; PPL 35,93565; exactitud 19,84 %; bits/byte 3,106495.
+- Ablación emparejada al excluir IndicCorp: añadir IndicCorp empeoró la CE en **0,004571** y los bits/byte en **0,003964**. La macro CE de los cuatro idiomas objetivo retrocedió 0,010653; 49/97 variantes mejoraron y 48/97 empeoraron.
+
+### Candidato experimental v1.0/v5
+
+- Presupuesto por idioma igualado al menor volumen disponible: 1.984 muestras por cada idioma base, 59.520 en total.
+- Familias de procedencia: 3.968 muestras `licensed-external` y 55.552 `project-original`; 992 muestras IndicCorp por cada uno de bn, hi, ta y ur.
+- Calibración macro CE: 3,648703 frente a 3,498336 del candidato v0.5.
+- Held-out, 5.000 objetivos: CE **3,701157**, PPL 40,49412, exactitud 15,86 %, bits/byte 3,210076.
+- Frente al candidato v0.5, la CE retenida fue 0,119427 peor y la exactitud fue 4,98 puntos porcentuales menor.
+
+El aumento de consumo IndicCorp no compensó la pérdida de 34.655 muestras de entrenamiento frente al v0.5. El candidato v1.0 queda rechazado para selección y producción; se conserva únicamente como ablación documentada.
+
+### BPE-MLP y Transformer
+
+Ambos modelos consumieron 48.000 muestras, con 3.200 muestras IndicCorp cada uno (800 por idioma objetivo) y 44.800 de la familia original. Ambos recibos indican balance de familias activo y las estrategias BPE v4 agrupadas por idioma base y variantes.
+
+### Siguiente ajuste: v1.1/v6
+
+La pérdida de muestras de v1.0 se debía a que el muestreador cortaba todos los idiomas al mínimo disponible de 1.984. La versión v1.1/v6 mantiene un tope por idioma de 3.200 y un máximo global de 96.000, pero selecciona todas las muestras disponibles de cada idioma hasta ese tope; no reduce a los 29 restantes al mínimo del idioma con menos datos.
+
+La nueva prueba sintética usa dos idiomas con volumen suficiente y uno con siete muestras: exige conservar 50, 50 y 7 respectivamente (107 totales), en lugar de truncar los tres idiomas a siete (21 totales). CI y el siguiente smoke deben validar que v1.1/v6 mantiene el equilibrio de familias, cubre las 30 lenguas y mejora la utilización sin empeorar el conjunto retenido. **No se declara una mejora de v1.1/v6 hasta recibir ese nuevo resultado.**

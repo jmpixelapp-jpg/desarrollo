@@ -12,6 +12,7 @@ export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
+export const NARRATIVE_NEURAL_SEQUENCE_MAX_CONTEXT_CHARS = 1_048_576 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
@@ -111,6 +112,7 @@ export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = O
 export interface NarrativeNeuralSequenceConfig {
   readonly tokenSize?: number;
   readonly hiddenSize?: number;
+  /** Inference block size and maximum BPTT gradient horizon; forward context remains complete. */
   readonly maxTokens?: number;
   readonly epochs?: number;
   readonly learningRate?: number;
@@ -566,7 +568,7 @@ export class NarrativeNeuralSequenceEngine {
     for(const ex of examples){
       const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
       const completeText=priorText.length>0?priorText+" "+ex.text:ex.text;
-      invariant(completeText.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
+      invariant(completeText.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_CONTEXT_CHARS,
         "El contexto narrativo completo supera el límite de caracteres admitido.");
       const sequence=[
         ...languageConditionTokens(ex.language,ex.variant),
@@ -690,7 +692,7 @@ export class NarrativeNeuralSequenceEngine {
         "El prefijo anterior a la ventana BPTT se procesa en avance con los pesos actuales y se trata como estado inicial constante al calcular gradientes; sus tokens influyen en la predicción, pero no reciben gradiente directo de ese ejemplo.",
         "El idioma y la variante se codifican una sola vez al inicio de cada continuidad; las llamadas posteriores con estado previo continúan la misma secuencia sin reinsertar esos marcadores.",
         "La memoria recurrente aún puede olvidar hechos antiguos al comprimir secuencias largas en un vector oculto; el procesamiento completo no garantiza recuperación factual.",
-        "El entrenamiento completo queda sujeto al presupuesto de operaciones y al límite de 262.144 unidades UTF-16 por contexto acumulado.",
+        "El entrenamiento completo queda sujeto al presupuesto de operaciones y al límite de 1.048.576 unidades UTF-16 por contexto acumulado.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
@@ -789,8 +791,9 @@ export class NarrativeNeuralSequenceEngine {
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
-    // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
-    // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
+    // maxTokens fija el tamaño de bloque de inferencia, no el total de tokens admitidos.
+    // El estado de continuidad recibe todos los tokens; los marcadores lingüísticos solo
+    // se inyectan al iniciar la secuencia, no al añadir otro capítulo.
     const tokens=[...(previousState&&previousState.processedChunks>0?[]:languageConditionTokens(language,variant)),...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,

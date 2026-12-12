@@ -65,15 +65,26 @@ try {
       );
     });
     const ablation = report.indicSourceAblation;
+    const familyCandidate = (report.candidateModels ?? []).find(
+      item => item.candidateId === "family-balanced-external-feed-v0.9"
+    );
+    const familyHeldOut = (report.heldOutCandidateResults ?? []).find(
+      item => item.candidateId === "family-balanced-external-feed-v0.9"
+    );
     if (report.indicLicense !== "cc0-1.0" ||
         report.indicTrainingDocuments < 512 ||
         report.indicLanguageCount !== 4 ||
         !modelSamplesArePositive ||
         !perLanguageSamplesArePositive ||
+        !familyCandidate ||
+        !(familyCandidate.trainingSamplesBySource?.[sourceId] > 0) ||
+        !(familyCandidate.trainingSamplesBySourceFamily?.["licensed-external"] > 0) ||
+        familyCandidate.sourceFamilyCoverage?.verified !== true ||
+        !familyHeldOut ||
         !ablation ||
         ablation.testUsedForHyperparameterSelection !== false ||
         ablation.variantsEvaluated !== 97) {
-      throw new Error("IndicCorpV2 receipt failed document, optimizer-consumption, language or ablation checks.");
+      throw new Error("IndicCorpV2 receipt failed document, optimizer-consumption, source-family or ablation checks.");
     }
 
     const receipt = {
@@ -88,6 +99,21 @@ try {
       optimizerSamplesByModel: modelSampleTotals,
       optimizerSamplesByLanguage: sourceSamples,
       selectedSamplingStrategy: report.samplingStrategy,
+      candidateComparisons: (report.candidateModels ?? []).map(item => ({
+        candidateId: item.candidateId,
+        trainingSamples: item.trainingSamples,
+        trainingSamplesBySource: item.trainingSamplesBySource,
+        trainingSamplesBySourceFamily: item.trainingSamplesBySourceFamily,
+        sourceFamilyCoverage: item.sourceFamilyCoverage,
+        calibrationScore: item.calibrationScore,
+        robustCalibration: item.robustCalibration
+      })),
+      heldOutCandidateComparisons: (report.heldOutCandidateResults ?? []).map(item => ({
+        candidateId: item.candidateId,
+        overall: item.overall,
+        macroByLanguage: item.macroByLanguage,
+        macroByVariant: item.macroByVariant
+      })),
       totalTrainingDocuments: report.trainingDocuments,
       totalTrainingSamples: report.trainingSamples,
       totalTrainingSamplesBySource: report.trainingSamplesBySource,

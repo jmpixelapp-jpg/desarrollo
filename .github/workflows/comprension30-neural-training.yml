@@ -36,8 +36,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # DATA-77 is assistant-generated QA material, not authentic narrative training or evaluation data.
+  # Preserve the script and tests for controlled software QA, but never fit a product-intent checkpoint from this source.
   train-and-evaluate:
-    name: Train eight narrative heads with DATA-77 project-original supervision
+    if: false
+    name: Disabled — DATA-77 assistant-generated source is not admissible for product training
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

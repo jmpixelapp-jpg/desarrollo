@@ -2,16 +2,32 @@ import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-ne
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS, NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
+export interface NarrativeHumanEvidenceSpan {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
 export interface IndependentHumanNarrativeAnnotation {
   readonly annotatorId: string;
   readonly annotatorType: "human";
   readonly independent: true;
+  /** The reviewer did not see model output before submitting the label. */
+  readonly blindToModel: true;
+  /** The reviewer did not see the other reviewer's labels. */
+  readonly blindToOtherAnnotator: true;
+  readonly reviewedEntireExample: true;
+  readonly evidenceSpans: readonly NarrativeHumanEvidenceSpan[];
+  readonly rationale: string;
   readonly label: string;
 }
 
 export interface HumanNarrativeAdjudication {
   readonly adjudicatorId: string;
   readonly adjudicatorType: "human";
+  /** The adjudicator did not see model output before resolving disagreement. */
+  readonly blindToModel: true;
+  readonly reviewedEntireExample: true;
+  readonly evidenceSpans: readonly NarrativeHumanEvidenceSpan[];
   readonly decision: string;
   readonly rationale: string;
 }
@@ -81,6 +97,33 @@ function invariant(condition: unknown, message: string): asserts condition {
 
 function canonical(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
+}
+
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+}
+
+function validateEvidenceSpans(text: string, label: string, labels: readonly string[],
+  spans: readonly NarrativeHumanEvidenceSpan[], reviewedEntireExample: unknown): void {
+  invariant(reviewedEntireExample === true, "Cada juicio debe declarar que revisó el ejemplo completo.");
+  invariant(Array.isArray(spans) && spans.length <= 64, "Las evidencias gold deben ser una lista acotada de spans.");
+  let previousEnd = -1;
+  for (const span of spans) {
+    invariant(span && Number.isSafeInteger(span.startUtf16) && Number.isSafeInteger(span.endUtf16) &&
+      span.startUtf16 >= 0 && span.endUtf16 > span.startUtf16 && span.endUtf16 <= text.length &&
+      !splitsSurrogatePair(text, span.startUtf16) && !splitsSurrogatePair(text, span.endUtf16) &&
+      span.startUtf16 >= previousEnd,
+      "Un span gold está fuera del texto, desordenado, solapado o divide un par sustituto.");
+    previousEnd = span.endUtf16;
+  }
+  const binarySignalHead = labels.includes("signal-present") && labels.includes("signal-absent");
+  if (binarySignalHead && label === "signal-present")
+    invariant(spans.length > 0, "Una etiqueta signal-present requiere evidencia textual exacta.");
+  if (binarySignalHead && label === "signal-absent")
+    invariant(spans.length === 0, "Una etiqueta signal-absent no puede declarar un span de evidencia positiva.");
 }
 
 function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgreement {
@@ -223,8 +266,11 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       left.annotatorId !== right.annotatorId &&
       left.annotatorType === "human" && right.annotatorType === "human" &&
       left.independent === true && right.independent === true &&
+      left.blindToModel === true && right.blindToModel === true &&
+      left.blindToOtherAnnotator === true && right.blindToOtherAnnotator === true &&
+      canonical(left.rationale) && canonical(right.rationale) &&
       canonical(left.label) && canonical(right.label),
-      "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
+      "Las dos anotaciones deben proceder de personas distintas, ser independientes y estar cegadas al modelo y entre sí; además deben revisar el ejemplo completo y justificar el juicio.");
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
     const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
@@ -239,6 +285,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const modelLabels = trainedLabels[record.example.task]?.labels ?? [];
     invariant(modelLabels.includes(left.label) && modelLabels.includes(right.label),
       "El gold contiene una clase que no existe en la cabeza entrenada de la tarea.");
+    validateEvidenceSpans(record.example.text,left.label,modelLabels,left.evidenceSpans,left.reviewedEntireExample);
+    validateEvidenceSpans(record.example.text,right.label,modelLabels,right.evidenceSpans,right.reviewedEntireExample);
     const submittedTasks = submittedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
     submittedTasks.add(record.example.task);
     submittedTasksByDocument.set(record.documentId, submittedTasks);
@@ -267,13 +315,15 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     }
     const decision = record.adjudication;
     invariant(canonical(decision.adjudicatorId) && decision.adjudicatorType === "human" &&
+      decision.blindToModel === true && decision.reviewedEntireExample === true &&
       decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
       canonical(decision.decision) && canonical(decision.rationale),
-      "La adjudicación debe identificar a una tercera persona y justificar la decisión.");
+      "La adjudicación debe identificar a una tercera persona ciega al modelo, revisar el ejemplo completo y justificar la decisión.");
     invariant(modelLabels.includes(decision.decision),
       "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
     invariant(decision.decision === left.label || decision.decision === right.label,
       "La adjudicación debe seleccionar una de las etiquetas anotadas; no puede inventar una clase.");
+    validateEvidenceSpans(record.example.text,decision.decision,modelLabels,decision.evidenceSpans,decision.reviewedEntireExample);
     accepted.push(Object.freeze({ ...record.example, label: decision.decision }));
     locale.acceptedRecords += 1;
     locale.acceptedTasks.add(record.example.task);
@@ -381,6 +431,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
+      "El cegamiento se comprueba como declaración estructural; no demuestra que revisores o adjudicadores carecieran de acceso externo a predicciones.",
+      "Los spans se validan contra el texto de entrada; el control estructural no certifica que la evidencia justifique semánticamente la etiqueta.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."

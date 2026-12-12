@@ -2,39 +2,63 @@
 
 **Fecha:** 2026-12-12  
 **Ámbito:** exclusivamente `2/`  
-**Estado del código:** implementado; compilación, suite de Área 2 e integración cruzada aprobadas.  
-**Estado del aprendizaje:** entrenamiento completo de esta cabeza pendiente de ejecución en GitHub Actions; todavía no hay métricas que permitan afirmar mejora.
+**Fuente:** MASSIVE 1.1, CC BY 4.0; SHA-256 del archivo fuente `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.
 
-## Cambio implementado
+## Capacidad implementada y alcance
 
-Se añade `scripts/train-massive-slot-presence-neural-head.mjs` y se integra en `scripts/train-massive-intent-neural-head.mjs`. La ejecución produce una segunda cabeza neuronal auxiliar, independiente del clasificador de intención, para predecir qué tipos de slot aparecen en cada enunciado.
+Se añadió `scripts/train-massive-slot-presence-neural-head.mjs` y se integró en `scripts/train-massive-intent-neural-head.mjs`. Es una cabeza neuronal auxiliar multietiqueta que intenta predecir qué tipos de slot están presentes en un enunciado.
 
-La salida es multietiqueta: cada tipo de slot tiene una probabilidad independiente. **No** predice los límites o posiciones del fragmento de texto que materializa el slot; por tanto, no se presenta como etiquetador de spans ni como comprensión narrativa.
+No localiza los límites ni las posiciones de los fragmentos de texto, no es un etiquetador BIO/BILOU de spans y no demuestra comprensión de narraciones ni generación general. Es supervisión semántica auxiliar de presencia de categorías para enunciados cortos de asistente.
 
-## Uso de datos y límites contra fugas
+## Datos que llegaron realmente al optimizador
 
-- La lista de tipos de slot entrenables y sus pesos se deriva únicamente de la partición `train`.
-- Los gradientes usan ponderación positiva por soporte de tipo de slot y por locale; los ejemplos de menor soporte reciben mayor contribución, con límites explícitos.
-- El checkpoint se selecciona con `validation`; el umbral de decisión se calibra únicamente en `validation`.
-- `test` se evalúa después de seleccionar checkpoint y umbral. No participa en entrenamiento, selección de época ni calibración.
-- Se informan métricas micro/macro y desglose por los locales e idiomas base disponibles, junto con soporte por tipo de slot.
-- El bundle mantiene compatibilidad con el clasificador de intención ya existente e incorpora la cabeza de slots bajo `slotTypePresence`. Se conservan el SHA-256 de la adquisición, versión, licencia y atribución del dataset.
+La adquisición repetida y verificable produjo 479.109 registros en 29 locales exactos de 28 idiomas base:
+- `train`: 333.906 registros; 217.252 contienen al menos un slot; 307.272 etiquetas positivas.
+- `validation`: 58.957 registros; 38.836 contienen al menos un slot.
+- `test`: 86.246 registros; 55.440 contienen al menos un slot.
+- Se derivaron 55 tipos de slot exclusivamente de `train`; no hubo tipos que aparecieran solo fuera de train.
 
-## Privacidad y licencia
+El hash, licencia y número de registros fueron verificados en cada ejecución. El test no se usó para actualizar pesos, seleccionar época o calibrar umbrales. El texto y los identificadores de anotadores se mantienen en staging privado del runner, no en el modelo ni en Git; el workflow elimina el staging tras publicar los artefactos agregados.
 
-La fuente sigue siendo MASSIVE 1.1, con licencia declarada CC BY 4.0 y atribución de Amazon / FitzGerald et al. El texto de los enunciados y los identificadores de trabajadores no se serializan en el modelo; se conservan solo parámetros, etiquetas y métricas agregadas en el workspace privado efímero del runner. La importación mantiene train/validation/test separados.
+## Resultados reales y comparación de iteraciones
 
-## Validación disponible a esta fecha
+### Iteración 1 — fallo de colapso
 
-- Commit de implementación: `dbe614d6234a1f3892ecfcffca230371eff45aad`.
-- Commit de integración con el entrenador: `eedc5dc83ca515fc7b0098059fbfa66b32ac25a4`.
-- Commit de pruebas: `d06902769ac5bee48029f7e3c3ebd33f09b14cd5`.
-- La ejecución [Area 2-3 narrative integration #48968613125](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48968613125) terminó SUCCESS. La compilación independiente de `2/`, la suite de tests de `2/`, la suite de `3/` y las pruebas de integración `2/ → 3/` pasaron.
-- La ejecución [MASSIVE 1.1 #48968613144](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48968613144) fue creada por el push, pero seguía en estado pendiente sin job asignado al redactar este informe. Por ello, aún no se declara que el nuevo modelo haya sido entrenado ni se publican métricas de slots.
-- La última adquisición y entrenamiento MASSIVE ya confirmados, [#48952795900](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48952795900), procesaron 479.109 registros (333.906 train, 58.957 validation y 86.246 test), 29 tags exactos y 28 idiomas base. Esa ejecución entrenó la cabeza de intención anterior; **no** demuestra el entrenamiento de la nueva cabeza de presencia de slots.
+Workflow [#48968594396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48968594396). El código y job terminaron, pero la cabeza predijo cero positivos:
+- Validation: macro-F1 = 0; micro-F1 = 0; TP = 0; predicciones positivas = 0.
+- Test: macro-F1 = 0; micro-F1 = 0; TP = 0; predicciones positivas = 0; positivos reales = 76.636.
+- La exactitud de conjunto cercana a 35,7 % era engañosa: correspondía esencialmente a predecir que ningún slot estaba presente.
 
-## Alcance lingüístico y siguiente criterio de aceptación
+No se considera una mejora y queda registrado como fallo experimental.
 
-MASSIVE proporciona 29 tags exactos de 28 idiomas base; no cubre checo ni ucraniano y no acredita por sí mismo 97 variantes. Tampoco es corpus literario ni supervisión para las ocho tareas narrativas.
+### Iteración 2 — detección positiva real, precisión insuficiente
 
-La cabeza solo se considerará entrenada cuando el workflow publique un recibo verificable con muestras reales consumidas, métricas de `validation` y `test`, soporte y resultados por tipo de slot/locale, referencia al hash de adquisición y confirmación de que `testSetUsedForOptimization` es `false`. Una métrica baja o una falta de mejora se registrará tal cual; no se interpretará el mero éxito de compilación como mejora de capacidad.
+Workflow [#48969273480](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48969273480); terminó SUCCESS, publicó el artefacto [16615080802](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48969273480/artifacts/16615080802) y eliminó el staging privado.
+
+Cambios: ponderación positiva por frecuencia negativa/positiva, tope de peso 256, balance raíz-cuadrada separado por locale, tasa de aprendizaje 0,01, selección de checkpoint por binary cross-entropy de validation y umbral común escogido solo con validation.
+
+- Épocas ejecutadas: 10; mejor época: 9.
+- Training loss descendió de 0,56567 a 0,36321; binary cross-entropy de validation en el mejor checkpoint: 0,37829.
+- Umbral común seleccionado: 0,5.
+- Validation: macro-F1 = 0,08076; micro-F1 = 0,11825; TP = 39.786; predicciones positivas = 618.528; positivos reales = 54.404.
+- Test reservado: macro-F1 = 0,08185; micro-F1 = 0,11511; precisión micro = 0,06245; recall micro = 0,73405; TP = 56.255; predicciones positivas = 900.772; positivos reales = 76.636.
+- `testSetUsedForOptimization = false`.
+
+La iteración 2 supera el colapso de F1 cero y detecta positivos reales, pero su precisión del 6,25 % es demasiado baja y genera muchos falsos positivos. Se considera un resultado experimental medible, no una capacidad satisfactoria ni una mejora general del modelo lingüístico.
+
+### Iteración 3 — calibración independiente por tipo de slot
+
+Se implementó calibración de umbral independiente para cada uno de los 55 tipos. Cada umbral se escoge maximizando F1 de esa etiqueta solo en `validation`, con desempate determinista por precisión y umbral más alto. La calibración calcula las probabilidades de validation en una pasada; no entrena 55 modelos separados. El test queda reservado hasta después de elegir los 55 umbrales.
+
+- Código de calibración por etiqueta: commit `20dd77744694d3c9cc4cfc63a4443a9558c76308`.
+- Tests de la selección determinista de umbral: commit `09111f7c42cf5464189cf8a978dbe643f8694f49`.
+- La suite de Área 2, las auditorías del corpus y las pruebas de integración `2/ → 3/` pasaron en la revisión correspondiente.
+- Workflow [#48969883038](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48969883038) estaba entrenando la tercera iteración al redactar esta actualización; aún no hay métricas de slots de esta calibración y no se afirma mejora hasta revisar su test.
+
+## Licencia, privacidad y limitaciones lingüísticas
+
+Atribución: FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. o sus afiliados; CC BY 4.0. El dataset contiene enunciados cortos de asistente, no textos literarios. Sus 29 locales cubren 28 idiomas base; no cubre checo ni ucraniano y no acredita la cobertura de 30 idiomas ni 97 variantes. Sus métricas no deben presentarse como evidencia de comprensión narrativa ni confundirse con las métricas del modelo lingüístico autoregresivo principal.
+
+## Criterio de aceptación pendiente
+
+Para considerar útil esta cabeza, la próxima ejecución debe publicar el umbral elegido por slot, macro-F1/micro-F1, precisión/recall, TP/FP/FN y resultados por locale/idioma en test independiente. La mejora deberá compararse con la iteración 2 sobre el mismo SHA-256 y no bastará con una compilación o un job en verde.

@@ -531,7 +531,7 @@ test("trains complete work streams with recurrent state carried across chapter s
     const continuityId=index%2===0?"long-story-a":"long-story-b";
     return {
       ...row,
-      text:"Mara recordó la promesa y volvió a la casa. ".repeat(18),
+      text:"Mara recordó la promesa y volvió a la casa. ".repeat(18).trim(),
       provenance:{...row.provenance,workId:continuityId},
       continuity:{continuityId,sequenceIndex:Math.floor(index/2),sequenceOffset:0}
     };

@@ -230,7 +230,7 @@ function lossFor(groups: readonly NarrativeMemoryRetrievalGroup[], weights: read
   let loss = 0;
   for (const group of groups) {
     const probabilities = softmax(logits(group, weights));
-    const target = group.candidates.findIndex(candidate => candidate.answer);
+    const target = group.candidates.findIndex((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer);
     loss -= Math.log(Math.max(probabilities[target]!, 1e-12));
   }
   return loss / groups.length;
@@ -457,7 +457,7 @@ export class NarrativeMemoryRetrievalEngine {
       const confidence = Math.max(...probabilities);
       const bin = confidenceBins[Math.min(9, Math.floor(confidence * 10))]!;
       bin.count += 1; bin.confidence += confidence;
-      bin.accuracy += probabilities.indexOf(confidence) === goldIndex ? 1 : 0;
+      bin.accuracy += result.ranked[0]!.factId === gold ? 1 : 0;
       const rank = result.ranked.findIndex(candidate => candidate.factId === gold) + 1;
       if (rank === 1 && !result.abstained) correct += 1;
       if (result.abstained) abstained += 1;

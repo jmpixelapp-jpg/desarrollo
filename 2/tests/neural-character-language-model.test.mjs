@@ -23,9 +23,30 @@ const holdout = [
   { text: "La viajera encontró una llave y abrió la puerta.", language: "es", variant: "es-ES" },
   { text: "A traveller found a key and opened the door.", language: "en", variant: "en-US" }
 ];
+function asSyntheticSoftwareFixtures(documents) {
+  return documents.map(document => {
+    const original = document.sourceId;
+    const family = original === "licensed-cc0" ||
+      original === "tatoeba-cc0" ||
+      original === "ai4bharat-indiccorp-v2-5k" ||
+      original === "mozilla-common-voice" ||
+      original === "multilingual-open-text-mot" ||
+      original === "wikimedia-wikisource"
+      ? "licensed-external"
+      : "project-original";
+    return { ...document, sourceId: "synthetic-test:" + family };
+  });
+}
+
+function trainSyntheticSoftwareFixtureModel(documents, options = {}) {
+  return trainNeuralCharacterLanguageModel(asSyntheticSoftwareFixtures(documents), {
+    ...options, allowSyntheticTestData: true
+  });
+}
+
 
 test("trains a Unicode autoregressive neural model and evaluates held-out text", () => {
-  const model = trainNeuralCharacterLanguageModel(training, {
+  const model = trainSyntheticSoftwareFixtureModel(training, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2, maxSamples: 1200, seed: 91
   });
   assert.equal(model.format, "comprension30-neural-character-language-model");
@@ -52,18 +73,18 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
 });
 
 test("accepts an expanded 4096-token vocabulary budget for multilingual scripts", () => {
-  const model = trainNeuralCharacterLanguageModel(training, {
+  const model = trainSyntheticSoftwareFixtureModel(training, {
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
   });
   assert.ok(model.vocabularySize <= 4096);
-  assert.throws(() => trainNeuralCharacterLanguageModel(training, {
+  assert.throws(() => trainSyntheticSoftwareFixtureModel(training, {
     maxVocabulary: 4097, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 102
   }), /maxVocabulary/u);
 });
 
 test("fills the expanded vocabulary with 4093 distinct code points plus reserved tokens", () => {
   const text = Array.from({ length: 4093 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
-  const model = trainNeuralCharacterLanguageModel([
+  const model = trainSyntheticSoftwareFixtureModel([
     { text, language: "zh", variant: "zh", split: "train" }
   ], {
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 8, epochs: 1,
@@ -82,7 +103,7 @@ test("allocates shared vocabulary proportionally to CJK character diversity", ()
       text: latinText + index, language: "en", variant: "en", split: "train"
     }))
   ];
-  const model = trainNeuralCharacterLanguageModel(documents, {
+  const model = trainSyntheticSoftwareFixtureModel(documents, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 98
   });
   const cjkTokens = model.vocabulary.filter(character => /^[\u4E00-\u9FFF]$/u.test(character));
@@ -93,7 +114,7 @@ test("allocates shared vocabulary proportionally to CJK character diversity", ()
 });
 
 test("reports exact Unicode vocabulary coverage by base language and target variant", () => {
-  const model = trainNeuralCharacterLanguageModel(training, {
+  const model = trainSyntheticSoftwareFixtureModel(training, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 97
   });
   const held = [
@@ -116,7 +137,7 @@ test("reports exact Unicode vocabulary coverage by base language and target vari
 });
 
 test("supports configurable context windows and rejects unsafe sizes", () => {
-  const model = trainNeuralCharacterLanguageModel(training, {
+  const model = trainSyntheticSoftwareFixtureModel(training, {
     maxVocabulary: 96, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 500, contextLength: 12, seed: 95
   });
@@ -124,12 +145,12 @@ test("supports configurable context windows and rejects unsafe sizes", () => {
   assert.equal(model.inputWeights.length, model.hiddenSize * model.embeddingSize * 12);
   const generated = generateNeuralCharacterText(model, "La niña recordó", { maxCharacters: 12, seed: 96 });
   assert.ok(generated.startsWith("La niña recordó"));
-  assert.throws(() => trainNeuralCharacterLanguageModel(training, { contextLength: 17 }), /contextLength/u);
+  assert.throws(() => trainSyntheticSoftwareFixtureModel(training, { contextLength: 17 }), /contextLength/u);
 });
 
 test("rejects evaluation leakage into the training split and invalid generation limits", () => {
-  assert.throws(() => trainNeuralCharacterLanguageModel([{ ...training[0], split: "test" }]), /Partición/u);
-  const model = trainNeuralCharacterLanguageModel(training, { maxVocabulary: 64, maxSamples: 400, epochs: 1 });
+  assert.throws(() => trainSyntheticSoftwareFixtureModel([{ ...training[0], split: "test" }]), /Partición/u);
+  const model = trainSyntheticSoftwareFixtureModel(training, { maxVocabulary: 64, maxSamples: 400, epochs: 1 });
   assert.throws(() => generateNeuralCharacterText(model, "", { maxCharacters: 0 }), /maxCharacters/u);
   assert.throws(() => evaluateNeuralCharacterLanguageModel(model, []), /documentos/u);
 });
@@ -139,7 +160,7 @@ test("honors a smaller per-document sample budget for large sentence corpora", (
     text: "A short CC0 sentence for language model training number " + index + ".",
     language: "en", variant: "en", split: "train", sampleLimit: 2
   }));
-  const model = trainNeuralCharacterLanguageModel(sentences, {
+  const model = trainSyntheticSoftwareFixtureModel(sentences, {
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 500, perDocumentLimit: 96, seed: 92
   });
@@ -158,7 +179,7 @@ test("accepts short CC0 sentences and balances samples across minority language 
       text: "日本語です" + index, language: "ja", variant: "ja", split: "train", sampleLimit: 10
     }))
   ];
-  const model = trainNeuralCharacterLanguageModel(documents, {
+  const model = trainSyntheticSoftwareFixtureModel(documents, {
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 300, perDocumentLimit: 96, seed: 93
   });
@@ -190,14 +211,14 @@ test("accepts four-codepoint sentences used by the CC0 sentence corpus", () => {
     variant: index % 3 === 0 ? "es" : index % 3 === 1 ? "zh" : "ar",
     split: "train", sampleLimit: 2
   }));
-  const model = trainNeuralCharacterLanguageModel(documents, {
+  const model = trainSyntheticSoftwareFixtureModel(documents, {
     maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 200, seed: 94
   });
   assert.equal(model.training.samples, 200);
 });
 
 test("excludes BOS probability from the autoregressive sampling range", () => {
-  const model = trainNeuralCharacterLanguageModel(training, {
+  const model = trainSyntheticSoftwareFixtureModel(training, {
     maxVocabulary: 96, embeddingSize: 8, hiddenSize: 8, epochs: 1,
     maxSamples: 500, seed: 101
   });
@@ -246,6 +267,11 @@ test("source-family labels require explicit approved external training provenanc
   assert.throws(() => getNeuralCharacterSourceFamily(""), /sourceId requerido/u);
   assert.throws(() => getNeuralCharacterSourceFamily("unregistered-external-snapshot"),
     /sin admisión explícita/u);
+  assert.throws(() => getNeuralCharacterSourceFamily("synthetic-test:project-original"), /allowSyntheticTestData=true/u);
+  assert.equal(getNeuralCharacterSourceFamily("synthetic-test:project-original", { allowSyntheticTestData: true }),
+    "synthetic-test:project-original");
+  assert.equal(getNeuralCharacterSourceFamily("synthetic-test:licensed-external", { allowSyntheticTestData: true }),
+    "synthetic-test:licensed-external");
   assert.throws(() => getNeuralCharacterSourceFamily("amazon-massive"),
     /sin admisión explícita/u);
 });
@@ -269,10 +295,10 @@ test("family-balanced sampling prevents project shards from crowding out license
     maxSamples: 100, perDocumentLimit: 8, perLocaleSampleLimit: 100,
     contextLength: 4, epochs: 1, seed: 30121212
   };
-  const baseline = trainNeuralCharacterLanguageModel(documents, {
+  const baseline = trainSyntheticSoftwareFixtureModel(documents, {
     maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, ...options
   });
-  const familyBalanced = trainNeuralCharacterLanguageModel(documents, {
+  const familyBalanced = trainSyntheticSoftwareFixtureModel(documents, {
     maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
     ...options,
     samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4"
@@ -280,12 +306,12 @@ test("family-balanced sampling prevents project shards from crowding out license
   assert.equal(baseline.training.samples, 100);
   assert.equal(familyBalanced.training.samples, 100);
   assert.deepEqual(baseline.training.samplesBySourceFamily, {
-    "licensed-external": 25, "project-original": 75
+    "synthetic-test:licensed-external": 25, "synthetic-test:project-original": 75
   });
   assert.deepEqual(familyBalanced.training.samplesBySourceFamily, {
-    "licensed-external": 50, "project-original": 50
+    "synthetic-test:licensed-external": 50, "synthetic-test:project-original": 50
   });
-  assert.equal(familyBalanced.training.samplesBySource["tatoeba-cc0"], 50);
+  assert.equal(familyBalanced.training.samplesBySource["synthetic-test:licensed-external"], 50);
   assert.equal(familyBalanced.training.samplingStrategy,
     "round-robin-by-exact-locale-and-source-family-v4");
 });
@@ -300,7 +326,7 @@ test("includes EOS targets when sampling short documents", () => {
 });
 
 test("reports UTF-8 bits per byte using the actual Unicode target-byte denominator", () => {
-  const model = trainNeuralCharacterLanguageModel(training, {
+  const model = trainSyntheticSoftwareFixtureModel(training, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 107
   });
   const metrics = evaluateNeuralCharacterLanguageModel(model, [
@@ -347,7 +373,7 @@ test("equal-base-language sampling gives each language the same budget across it
   }
   assert.deepEqual([...counts.entries()].sort(), [["en", 50], ["es", 50]]);
 
-  const model = trainNeuralCharacterLanguageModel(documents, {
+  const model = trainSyntheticSoftwareFixtureModel(documents, {
     maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, contextLength: 4,
     epochs: 1, learningRate: 0.02, seed: 30121130, ...options
   });

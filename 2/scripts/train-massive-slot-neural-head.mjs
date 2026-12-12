@@ -505,6 +505,7 @@ export function scoreSequenceBatch(rows) {
   invariant(Array.isArray(rows), "lote de secuencias inválido.");
   const total = makeCounter();
   const byLocale = new Map();
+  const byBaseLanguage = new Map();
   const bySlot = new Map();
   for (const row of rows) {
     const gold = decodeBioEntities(row.goldLabels, row.tokens);
@@ -517,12 +518,19 @@ export function scoreSequenceBatch(rows) {
     total.goldEntities += goldSet.size; total.predictedEntities += predictedSet.size;
     total.documents += 1; total.tokens += row.goldLabels.length;
     total.correctTokens += row.goldLabels.filter((label, index) => label === row.predictedLabels[index]).length;
+    const correctTokens = row.goldLabels.filter((label, index) => label === row.predictedLabels[index]).length;
     const local = byLocale.get(row.locale) || makeCounter();
     local.tp += tp; local.fp += predictedSet.size - tp; local.fn += goldSet.size - tp;
     local.goldEntities += goldSet.size; local.predictedEntities += predictedSet.size;
-    local.documents += 1; local.tokens += row.goldLabels.length;
-    local.correctTokens += row.goldLabels.filter((label, index) => label === row.predictedLabels[index]).length;
+    local.documents += 1; local.tokens += row.goldLabels.length; local.correctTokens += correctTokens;
     byLocale.set(row.locale, local);
+    const baseLanguage = LOCALE_TO_TARGET[row.locale]?.[0];
+    invariant(baseLanguage, "locale sin idioma base durante la evaluación: " + row.locale);
+    const base = byBaseLanguage.get(baseLanguage) || makeCounter();
+    base.tp += tp; base.fp += predictedSet.size - tp; base.fn += goldSet.size - tp;
+    base.goldEntities += goldSet.size; base.predictedEntities += predictedSet.size;
+    base.documents += 1; base.tokens += row.goldLabels.length; base.correctTokens += correctTokens;
+    byBaseLanguage.set(baseLanguage, base);
     const slotNames = new Set([...gold, ...predicted].map(item => item.type));
     for (const name of slotNames) {
       const g = gold.filter(item => item.type === name).map(item => item.type + "|" + item.start + "|" + item.end);
@@ -537,13 +545,15 @@ export function scoreSequenceBatch(rows) {
   }
   const slotRows = Object.fromEntries([...bySlot].sort(([a], [b]) => a.localeCompare(b))
     .map(([name, value]) => [name, { ...value, ...metricRow(value.tp, value.fp, value.fn) }]));
-  const macroF1 = Object.values(slotRows).filter(value => value.goldEntities > 0)
+  const macroF1 = Object.values(slotRows)
     .reduce((sum, value, _, list) => sum + value.f1 / list.length, 0);
   return {
     ...counterMetrics(total),
     macroSlotF1: macroF1,
     byLocale: Object.fromEntries([...byLocale].sort(([a], [b]) => a.localeCompare(b))
       .map(([locale, value]) => [locale, counterMetrics(value)])),
+    byBaseLanguage: Object.fromEntries([...byBaseLanguage].sort(([a], [b]) => a.localeCompare(b))
+      .map(([language, value]) => [language, counterMetrics(value)])),
     bySlotType: slotRows
   };
 }
@@ -691,7 +701,6 @@ export async function trainMassiveSlotHead({
   invariant(modelBioLabels.length >= 2, "faltan clases BIO con soporte de entrenamiento.");
   const tagIndex = new Map(modelBioLabels.map((label, index) => [label, index]));
   const tagClassWeights = deriveClassWeights(modelBioLabels.map(label => tagCounts.get(label)), 0.35, 4);
-  const tagWeights = Object.fromEntries(modelBioLabels.map((label, index) => [label, tagClassWeights[index]]));
   const detectorWeights = deriveClassWeights(detectorCounts, 0.35, 4);
   const detector = initializeModel(2, seed);
   const tagger = initializeModel(modelBioLabels.length, seed + 1);

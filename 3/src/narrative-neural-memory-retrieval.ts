@@ -92,12 +92,10 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
   invariant(group.split === split, "Partición incorrecta para el grupo de recuperación.");
   invariant(group.origin === "project-original" || (allowSynthetic && group.origin === "synthetic-test"),
     "Origen no admitido; los datos sintéticos requieren autorización explícita y el corpus externo requiere un adaptador de derechos revisados.");
-  invariant(group.origin !== "external-corpus",
-    "Entrenamiento externo bloqueado: primero debe integrarse el paquete completo de derechos, privacidad y anotaciones revisadas.");
   invariant(Number.isSafeInteger(group.querySequenceIndex) && group.querySequenceIndex > 0,
     "La pregunta debe tener un índice de secuencia posterior a los hechos candidatos.");
   invariant(Array.isArray(group.queryState) && group.queryState.length === hiddenSize &&
-    group.queryState.every(value => Number.isFinite(value) && Math.abs(value) <= 1),
+    group.queryState.every((value: number) => Number.isFinite(value) && Math.abs(value) <= 1),
     "Estado oculto de pregunta inválido.");
   invariant(Array.isArray(group.candidates) && group.candidates.length >= 2,
     "Cada pregunta necesita al menos dos hechos candidatos, incluido un distractor.");
@@ -112,7 +110,7 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
       candidate.sequenceIndex < group.querySequenceIndex,
       "Un hecho candidato no precede a la pregunta; no se permite recuperar información futura.");
     invariant(Array.isArray(candidate.factState) && candidate.factState.length === hiddenSize &&
-      candidate.factState.every(value => Number.isFinite(value) && Math.abs(value) <= 1),
+      candidate.factState.every((value: number) => Number.isFinite(value) && Math.abs(value) <= 1),
       "Estado oculto de hecho inválido.");
     if (candidate.answer) answers += 1;
   }
@@ -247,12 +245,12 @@ export class NarrativeMemoryRetrievalEngine {
       invariant(!queryIds.has(group.queryId), "queryId de evaluación duplicado.");
       queryIds.add(group.queryId);
       const result = this.retrieve(group, minimumConfidence);
-      const gold = group.candidates.find(candidate => candidate.answer)!.factId;
+      const gold = group.candidates.find((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer)!.factId;
       const rank = result.ranked.findIndex(candidate => candidate.factId === gold) + 1;
       if (rank === 1 && !result.abstained) correct += 1;
       if (result.abstained) abstained += 1;
       reciprocalRank += 1 / rank;
-      for (const k of [1, 3, 5]) if (rank <= k) recall[String(k)] += 1;
+      for (const k of [1, 3, 5]) if (rank <= k) recall[String(k)] = recall[String(k)]! + 1;
     }
     const count = groups.length;
     return Object.freeze({ queries: count, correct, accuracy: correct / count,

@@ -14,6 +14,10 @@
 
 **Prioridad DATA-30:** desarrollar en paralelo con RUNTIME-30 y COMPRENSIÓN-30. El propietario autorizó mediante `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` adquirir, procesar y utilizar corpus externos para desarrollo, entrenamiento y evaluación cuando los derechos de cada obra, edición, transcripción, release y anotación cubran la operación concreta. Aplicar [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y el registro [external-training-sources/registry.json](data/external-training-sources/registry.json). Hoy: Common Voice v27 solo texto CC0 con manifiesto exacto por locale; Wikisource con revisión por obra/jurisdicción y pin de revisión/transcripción; PleIAs full-text sigue bloqueado por límite técnico de row-group; los antiguos artefactos/imports Tatoeba no se reutilizan. Los corpus externos se mantienen separados: no cuentan como escritos propios ni cobertura de los 194 slots DATA-30, no son gold y no entran automáticamente al producto. Los 29 registros históricos de Área 3 siguen en cuarentena. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md).
 
+## DATA-188 — ingesta Tatoeba CC0 del entrenamiento autoregresivo
+
+Se conecta el importador CC0 oficial al smoke autoregresivo DATA-77 para que los runners GitHub Actions descarguen un snapshot fresco sin API key ni secreto, lo preparen dentro de `RUNNER_TEMP` y lo admitan solo en `train`. El recibo exige host HTTPS oficial, hash, bytes, conteo exclusivo CC0 y hashes por registro. El informe publica la versión, el hash, el volumen y los idiomas realmente encontrados. La primera ejecución con esta ruta está pendiente; el smoke anterior de DATA-187 sigue siendo histórico y registró cero documentos Tatoeba. No se presuponen 30 idiomas ni 97 tags en Tatoeba, ni se mueve el test retenido del proyecto. Ficha: [DATA-188](docs/DATA_188_TATOEBA_CC0_AUTOREGRESSIVE_AUTO_INGEST.md).
+
 ## Punto de entrada
 
 - [Índice operativo](INDICE_OPERATIVO.md)
@@ -27,6 +31,7 @@
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-186 — entrenamiento neuronal de extracción de entidades BIO con MASSIVE 1.1](docs/DATA_186_MASSIVE_SUPERVISED_SLOT_HEAD.md)
 - [DATA-187 — evidencia de entrenamiento autoregresivo DATA-77 (12-12-2026)](docs/DATA_187_DATA77_AUTOREGRESSIVE_SMOKE_TRAINING_20261212.md)
+- [DATA-188 — ingestión automática privada Tatoeba CC0 en DATA-77](docs/DATA_188_TATOEBA_CC0_AUTOREGRESSIVE_AUTO_INGEST.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)

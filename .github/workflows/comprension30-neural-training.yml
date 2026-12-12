@@ -32,7 +32,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Keep DATA-77 baseline runs isolated per PR/ref so independent candidates
+  # do not queue behind unrelated branches or cancel one another.
+  group: comprension30-neural-training-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -102,6 +104,37 @@ jobs:
           path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
           if-no-files-found: error
           retention-days: 14
+      - name: Verify task routing and causal test acceptance
+        shell: bash
+        run: |
+          node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const tasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+          if (report.modelFormat !== "comprension30-task-routed-sequence-neural-model" ||
+              JSON.stringify(report.taskRouter?.expertTasks) !== JSON.stringify(["causal"]) ||
+              !report.causalPrecisionCalibration?.falsePositiveRateFloorSatisfied) {
+            throw new Error("DATA-77 task router or causal calibration provenance failed");
+          }
+          for (const task of tasks) {
+            const routed = report.evaluationByTaskWeakLabels?.[task];
+            const expected = task === "causal"
+              ? report.specialistEvaluationByTaskWeakLabels?.[task]
+              : report.baselineEvaluationByTaskWeakLabels?.[task];
+            if (!routed || JSON.stringify(routed) !== JSON.stringify(expected)) {
+              throw new Error("Task-router output mismatch for " + task);
+            }
+          }
+          const base = report.baselineEvaluationByTaskWeakLabels.causal.byLabel["signal-present"];
+          const routed = report.evaluationByTaskWeakLabels.causal.byLabel["signal-present"];
+          const baseFP = base.predicted - base.truePositive;
+          const routedFP = routed.predicted - routed.truePositive;
+          if (routedFP > baseFP || routed.truePositive < base.truePositive) {
+            throw new Error("Causal specialist must not increase test false positives or lose true positives");
+          }
+          console.log("DATA-77 acceptance: routed seven baseline tasks unchanged; causal test FP " +
+            routedFP + " <= " + baseFP + "; TP " + routed.truePositive + " >= " + base.truePositive);
+          NODE
       - name: Remove private model checkpoint and report
         if: ${{ always() }}
         run: rm -rf -- "$RUNNER_TEMP/comprension30-private"

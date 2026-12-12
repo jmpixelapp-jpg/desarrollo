@@ -129,6 +129,54 @@ function deterministicSample(items, limit) {
   );
 }
 
+export function selectChapterAwareExternalExamples(examples, sequenceRecords, multiChapterOnlyTasks = ["memory", "temporal", "causal", "coherence"]) {
+  if (!Array.isArray(examples) || !Array.isArray(sequenceRecords) ||
+      !Array.isArray(multiChapterOnlyTasks) ||
+      multiChapterOnlyTasks.some(task => !TASKS.includes(task))) {
+    throw new TypeError("Se requieren ejemplos, registros de secuencia y tareas multicapítulo válidas.");
+  }
+  const sequenceIndicesByWork = new Map();
+  for (const record of sequenceRecords) {
+    if (typeof record?.workId !== "string" || !Number.isSafeInteger(record.sequenceIndex) ||
+        record.sequenceIndex < 0) throw new TypeError("Registro de secuencia inválido.");
+    const indices = sequenceIndicesByWork.get(record.workId) ?? new Set();
+    indices.add(record.sequenceIndex);
+    sequenceIndicesByWork.set(record.workId, indices);
+  }
+  const multiChapterWorkIds = [...sequenceIndicesByWork.entries()]
+    .filter(([, sequenceIndices]) => sequenceIndices.size >= 3)
+    .map(([workId]) => workId).sort();
+  const multiChapterSet = new Set(multiChapterWorkIds);
+  const selected = examples.filter(example =>
+    !multiChapterOnlyTasks.includes(example.task) ||
+    multiChapterSet.has(example?.continuity?.continuityId));
+  return Object.freeze({
+    examples: Object.freeze(selected),
+    multiChapterWorkIds: Object.freeze(multiChapterWorkIds),
+    excludedExamples: examples.length - selected.length,
+    multiChapterOnlyTasks: Object.freeze([...multiChapterOnlyTasks])
+  });
+}
+
+export function selectExternalNarrativeTasks(examples, allowedTasks = TASKS) {
+  if (!Array.isArray(examples) || !Array.isArray(allowedTasks) || allowedTasks.length === 0 ||
+      allowedTasks.some(task => !TASKS.includes(task)) ||
+      new Set(allowedTasks).size !== allowedTasks.length) {
+    throw new TypeError("Se requieren ejemplos y una allowlist no vacía de tareas narrativas únicas y válidas.");
+  }
+  const allowed = new Set(allowedTasks);
+  const selected = examples.filter(example => allowed.has(example?.task));
+  const excludedExamplesByTask = Object.fromEntries(TASKS.filter(task => !allowed.has(task)).map(task => [
+    task, examples.filter(example => example?.task === task).length
+  ]));
+  return Object.freeze({
+    examples: Object.freeze(selected),
+    includedTasks: Object.freeze(TASKS.filter(task => allowed.has(task))),
+    excludedExamples: examples.length - selected.length,
+    excludedExamplesByTask: Object.freeze(excludedExamplesByTask)
+  });
+}
+
 export function capExternalExamplesByWorkTask(examples, capPerWorkTask = 24) {
   if (!Array.isArray(examples) || !Number.isSafeInteger(capPerWorkTask) ||
       capPerWorkTask < 1 || capPerWorkTask > 256) {
@@ -459,13 +507,36 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       }
     }
   }
-  const capPerWorkTask = 24;
-  const cappedExamples = capExternalExamplesByWorkTask(examples, capPerWorkTask);
+  const configuredTasks = process.env.COMPRENSION30_EXTERNAL_TASKS;
+  const externalTasks = configuredTasks === undefined ? [...TASKS] :
+    [...new Set(configuredTasks.split(",").map(value => value.trim()).filter(Boolean))];
+  if (externalTasks.length === 0 || externalTasks.some(task => !TASKS.includes(task))) {
+    fail("COMPRENSION30_EXTERNAL_TASKS debe contener una allowlist no vacía de tareas conocidas.");
+  }
+  const taskSelection = selectExternalNarrativeTasks(examples, externalTasks);
+  const configuredCap = process.env.COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK;
+  const capPerWorkTask = configuredCap === undefined ? 24 : Number(configuredCap);
+  if (!Number.isSafeInteger(capPerWorkTask) || capPerWorkTask < 1 || capPerWorkTask > 256) {
+    fail("COMPRENSION30_EXTERNAL_CAP_PER_WORK_TASK debe ser un entero entre 1 y 256.");
+  }
+  const configuredMultiChapterTasks = process.env.COMPRENSION30_MULTICHAPTER_ONLY_TASKS;
+  const multiChapterOnlyTasks = configuredMultiChapterTasks === undefined ? [] :
+    [...new Set(configuredMultiChapterTasks.split(",").map(value => value.trim()).filter(Boolean))];
+  if (multiChapterOnlyTasks.some(task => !TASKS.includes(task))) {
+    fail("COMPRENSION30_MULTICHAPTER_ONLY_TASKS contiene una tarea desconocida.");
+  }
+  const chapterSelection = selectChapterAwareExternalExamples(
+    taskSelection.examples, sequenceManifest.records, multiChapterOnlyTasks);
+  const multiChapterWorkIds = new Set(chapterSelection.multiChapterWorkIds);
+  const eligibleExamples = chapterSelection.examples;
+  const cappedExamples = capExternalExamplesByWorkTask(eligibleExamples, capPerWorkTask);
   const cappedTaskCounts = Object.fromEntries(TASKS.map(task => [task, 0]));
   const cappedLabelCounts = Object.fromEntries(TASKS.map(task => [task, { present: 0, absent: 0 }]));
+  const taskWorkIds = Object.fromEntries(TASKS.map(task => [task, new Set()]));
   for (const example of cappedExamples) {
     cappedTaskCounts[example.task] += 1;
     cappedLabelCounts[example.task][example.label === "signal-present" ? "present" : "absent"] += 1;
+    taskWorkIds[example.task].add(example.provenance.workId);
   }
   const contactRedactions = records.reduce((summary, record) => {
     const item = record.contactRedactions ?? {};
@@ -482,15 +553,29 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     datasetVersion: sequenceManifest.datasetVersion,
     sourceRecords: records.length,
     works: workIds.size,
-    examplesBeforeCap: examples.length,
+    multichapterWorkCount: multiChapterWorkIds.size,
+    includedTasks: taskSelection.includedTasks,
+    excludedExamplesByTaskPolicy: taskSelection.excludedExamples,
+    excludedExamplesByTask: taskSelection.excludedExamplesByTask,
+    multiChapterOnlyTasks,
+    sourceExamplesBeforeTaskPolicy: examples.length,
+    sourceExamplesBeforeChapterPolicy: taskSelection.examples.length,
+    examplesExcludedByChapterPolicy: chapterSelection.excludedExamples,
+    examplesBeforeCap: eligibleExamples.length,
     examples: cappedExamples.length,
     sampling: {
-      method: "deterministic-per-work-task-global-negative-ratio-v2",
+      method: "deterministic-per-work-task-global-negative-ratio-v3",
       capPerWorkTask,
       maxAbsentPerPresent: MAX_NEGATIVE_EXAMPLES_PER_POSITIVE,
-      taskCountsBeforeCap: taskCounts,
-      labelCountsBeforeCap: labelCounts
+      includedTasks: taskSelection.includedTasks,
+      multiChapterOnlyTasks,
+      taskCountsBeforeCap: Object.fromEntries(TASKS.map(task => [task, eligibleExamples.filter(example => example.task === task).length])),
+      labelCountsBeforeCap: Object.fromEntries(TASKS.map(task => [task, {
+        present: eligibleExamples.filter(example => example.task === task && example.label === "signal-present").length,
+        absent: eligibleExamples.filter(example => example.task === task && example.label === "signal-absent").length
+      }]))
     },
+    taskWorkCounts: Object.fromEntries(TASKS.map(task => [task, taskWorkIds[task].size])),
     tasks: cappedTaskCounts,
     labels: cappedLabelCounts,
     negativeToPositiveRatioByTask: Object.fromEntries(TASKS.map(task => [

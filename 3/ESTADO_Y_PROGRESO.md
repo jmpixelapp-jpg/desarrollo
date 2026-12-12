@@ -1,3 +1,56 @@
+## 2026-12-11 — corrección del cálculo de profundidad de capítulo
+
+- El informe #524 había sumado uno a `sequenceIndex`, pero los numerales de los capítulos externos ya son 1-based. El máximo comunicado (5) estaba sobreestimado.
+- Se corrigió la métrica para usar el rango ordinal de capítulos distintos presentes por obra, sin asumir numeración continua. Profundidades reales verificadas en el manifiesto: Babička=4, Микола Джеря=4, Η Φόνισσα=3.
+- El filtro multicapítulo también exige tres capítulos distintos; un índice alto con huecos ya no cuenta como secuencia profunda.
+- La agrupación de contexto entrega un texto por capítulo anterior, no uno por fragmento.
+
+## 2026-12-11 — rechazo de supervisión externa generalista
+
+- DATA-77 baseline #2307: calibración macro positive F2 0,3680; test F2 por tarea: personaje 0,1059, memoria 0, eventos 0,275, diálogo 0,3017, referencias 0,5678, temporalidad 0,3781, causalidad 0,0709, coherencia 0,2935.
+- Wikisource cap24 #515: 2.560 ejemplos externos/33 obras; calibración macro F2 0,2434. Memoria test F2 0,1104 pero con 328 FP; regresiones grandes en personaje, evento, diálogo, temporalidad y coherencia.
+- Wikisource cap8 #524: 1.218 ejemplos externos/33 obras; calibración macro F2 0,2721; memoria test F2 0, temporalidad 0,0886, causalidad 0,0652, coherencia 0,1243. Diálogo mejora, pero el conjunto degrada.
+- #524 confirma integración real: 33 grupos, 1.218 ejemplos train-only, maximumChapterDepth=5 y meanChapterDepth=1,351. El sampler ahora recibe un contexto por capítulo, no por fragmento.
+- Se rechazan ambos candidatos como sustitutos del baseline. La supervisión léxica externa no entrena recuperación de hechos ni causalidad dirigida.
+- Informe: docs/ABLACION_SUPERVISION_EXTERNA_WIKISOURCE_2026-12-11.md.
+
+## 2026-12-11 — ablation de ventanas cortas rechazada
+
+- Baseline #2307 vs ablation #2314, mismos 457 train docs, 187 calibration, 1.296 test docs y 10.368 ejemplos de test.
+- Las ventanas cortas específicas añadieron 13 ventanas de memoria y 5 de causalidad, pero memoria siguió en F2=0. Causalidad subió de 0,0709 a 0,0939; acontecimientos bajó 0,2750→0,1891, temporalidad 0,3781→0,1367 y coherencia 0,2935→0,0714. Personajes y diálogo también tuvieron regresiones en precisión/recall aunque F2 varió ligeramente.
+- La hipótesis de que más ventanas positivas locales resolverían el desequilibrio no se confirma. Se revirtió el uso de ventanas específicas de tarea; se mantiene solo la infraestructura de sampler genérico.
+- Informe: docs/EXPERIMENTO_VENTANAS_MEMORIA_CAUSAL_2026-12-11.md. No se declara mejora neuronal.
+
+## 2026-12-11 — conservación de historial por capítulo en entrenamiento recurrente
+
+- Diagnóstico: el entrenamiento construía el historial como un único string y el muestreador retenía solo los últimos tokens. En secuencias largas, los capítulos antiguos podían desaparecer de la ventana de entrenamiento aunque la inferencia sí conservara estado recurrente entre capítulos.
+- Cambio: el contexto de continuidad conserva los capítulos como unidades separadas. Para secuencias, el presupuesto de historial se distribuye de forma round-robin entre capítulos anteriores y se muestrea cada capítulo de forma uniforme, manteniendo el orden narrativo. El API legado de string conserva su selección de cola reciente.
+- Prueba nueva: tres capítulos anteriores siguen aportando evidencia cuando la ventana de 12 tokens se comparte con un capítulo actual largo.
+- CI #8483: typecheck y suite completa correctos; 3.068 pruebas aprobadas, 0 fallos.
+- CI externo #500: build y gate de derechos correctos; adquisición Tatoeba CC0 completada; adquisición Wikisource aún en curso al registrar esta nota. No hay todavía checkpoint ni resultado de entrenamiento con el release de 41 páginas.
+- Esta modificación es una corrección de cobertura contextual, no una mejora de comprensión demostrada. La aceptación requiere comparación independiente y sin regresión.
+
+## 2026-12-11 — expansión de secuencias multicapítulo con metadatos revisados
+
+- El paquete anterior contenía 35 páginas/33 obras y solo dos secuencias multicapítulo; la señal histórica era insuficiente para entrenar memoria a escala.
+- Se amplió el manifiesto train-only a 41 páginas/33 obras, manteniendo 30 idiomas. Se añadieron Babička III/IV, Микола Джеря III/IV y Η Φόνισσα Κεφάλαιο Β/Γ.
+- Pins exactos: Babička 3133/284290 y 3134/284291; Микола Джеря 425555/793349 y 425844/793677; Η Φόνισσα 1570/164922 y 1571/164920.
+- Derechos revisados por capa: obras subyacentes PD en Brasil; seis transcripciones CC BY-SA 4.0. Totales del release: 40 CC BY-SA 4.0 y una CC BY-SA 3.0. Solo metadata/licencias/pins en el repositorio; texto se adquiere de forma privada en runner y se elimina.
+- Se actualizó el workflow externo: release 2026-12-11-multilingual-wikisource-41-pages-30-languages-33-works, 41 páginas y 33 obras en train-only.
+- La corrección de numerales griegos permite agrupar Α/Β/Γ en Η Φόνισσα. Las tres secuencias multicapítulo pasan a profundidades 4, 4 y 3.
+- CI, gate de adquisición, entrenamiento y evaluación de este release siguen pendientes; no se declara mejora neuronal.
+- Documento: docs/EXPANSION_SECUENCIAS_MULTICAPITULO_2026-12-11.md.
+
+## 2026-12-11 — parser de secuencias: numerales griegos
+
+- Hallazgo: el manifiesto de 35 páginas incluye «Η Φόνισσα, Κεφάλαιο Α (1903)», pero deriveWorkSequence solo aceptaba numerales romanos latinos/dígitos para el marcador griego κεφάλαιο. Los capítulos Α/Β podían recibir workId distintos y perder continuidad.
+- Cambio experimental en scripts/create-wikisource-sequence-manifest.mjs: conversión aditiva de numerales griegos y normalización diacrítica antes de derivar el workId.
+- Regresiones: tests/wikisource-greek-chapter-sequence.test.mjs valida agrupación Α/Β e índices compuestos ΙΑ/ΙΒ.
+- No se incorpora ni almacena corpus externo; solo se procesa metadata de título. No se declara mejora neuronal.
+- El paquete actual tiene 35 páginas/33 obras y solo dos obras con varios capítulos. La ampliación de secuencias multi-capítulo sigue siendo prioritaria para memoria/coherencia.
+- Rama: comprehension-30/greek-chapter-sequence-20261211. CI, workflow externo y entrenamiento aún pendientes.
+- Documento: docs/EXPERIMENTO_IDENTIDAD_SECUENCIA_GRIEGA_2026-12-11.md.
+
 ## 2026-12-11 — baseline reproducible tras la corrección de contexto; candidato aún no validado
 
 - CI Área 3: workflow 48784275212 (#8464) SUCCESS; TypeScript, build y 3.064/3.064 pruebas aprobadas, incluidas las cuatro regresiones nuevas y la expectativa heredada corregida.

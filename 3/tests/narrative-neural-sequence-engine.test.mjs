@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NarrativeNeuralSequenceTaskRouter, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, selectNarrativeNeuralPrecisionConstrainedThreshold } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -299,6 +299,72 @@ test("routes external English specialist and project multilingual model by exact
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-MX"),undefined);
 });
 
+test("fine-tunes external task heads without changing the project-trained shared encoder or unrelated heads",()=>{
+  const external={
+    ...example("external-causal-head-only","causal","class-a"),
+    language:"en",variant:"en",
+    provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"external-causal-work",
+      release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
+      rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",
+      purpose:"training",split:"train"},
+    continuity:{continuityId:"external-causal-work",sequenceIndex:0},
+    rightsManifest:externalRightsFixture(),
+    annotationProvenance:externalAnnotationFixture()
+  };
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:8842};
+  const baseline=NarrativeNeuralSequenceEngine.train(train,config).exportArtifact();
+  const candidate=NarrativeNeuralSequenceEngine.train(
+    [...train,external],{...config,externalHeadOnlyEpochs:1}
+  ).exportArtifact();
+  assert.deepEqual(candidate.inputWeights,baseline.inputWeights);
+  assert.deepEqual(candidate.recurrentWeights,baseline.recurrentWeights);
+  assert.deepEqual(candidate.recurrentBias,baseline.recurrentBias);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    if(task==="causal")assert.notDeepEqual(candidate.heads[task],baseline.heads[task]);
+    else assert.deepEqual(candidate.heads[task],baseline.heads[task]);
+  }
+  assert.equal(candidate.training.externalHeadOnlyEpochs,1);
+  assert.equal(candidate.training.externalHeadOnlyExamples,1);
+  assert.equal(candidate.training.sharedEncoderTrainingExamples,train.length);
+  assert.equal(candidate.training.lossWeightingSourceExamples,train.length);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...config,externalHeadOnlyEpochs:1}),
+    /requiere ejemplos externos train-only/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([...train,external],{...config,externalHeadOnlyEpochs:11}),
+    /entero entre 0 y 10/u);
+});
+
+test("routes only the selected task to its specialist and keeps separate recurrent states",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2};
+  const base=NarrativeNeuralSequenceEngine.train(train,{...config,seed:5511});
+  const specialist=NarrativeNeuralSequenceEngine.train(train,{...config,seed:9911});
+  const baseMetrics=base.evaluate(holdout);
+  const specialistMetrics=specialist.evaluate(holdout);
+  const router=new NarrativeNeuralSequenceTaskRouter(base,{causal:specialist});
+  const routedMetrics=router.evaluate(holdout);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    assert.deepEqual(routedMetrics.byTask[task],
+      task==="causal"?specialistMetrics.byTask[task]:baseMetrics.byTask[task]);
+  }
+  const text1="La viajera llegó al puerto y encontró la carta.";
+  const text2="Al día siguiente respondió porque había entendido la advertencia.";
+  const basePredictions=base.predictAllForDocument(text1,"es","es-ES");
+  const specialistCausal=specialist.predictForDocument("causal",text1,"es","es-ES");
+  const routed=router.predictAllForDocument(text1,"es","es-ES");
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    assert.deepEqual(routed.predictions[task],
+      task==="causal"?specialistCausal:basePredictions.predictions[task]);
+  }
+  assert.ok(routed.memoryState?.base);
+  assert.ok(routed.memoryState?.taskExperts.causal);
+  const continued=router.predictAllForDocument(text2,"es","es-ES",0.55,routed.memoryState);
+  assert.equal(continued.memoryState?.base?.chaptersSeen,2);
+  assert.equal(continued.memoryState?.taskExperts.causal?.chaptersSeen,2);
+  const restored=NarrativeNeuralSequenceTaskRouter.fromArtifact(router.exportArtifact());
+  assert.deepEqual(restored.predictAllForDocument(text1,"es","es-ES").predictions,routed.predictions);
+  assert.throws(()=>router.predictAllForDocument(text2,"es","es-ES",0.55,
+    {...routed.memoryState,routerVersion:"stale"}),/task-router/u);
+});
+
 test("rejects work-level leakage across train and test",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:46});
   const leaked=example("leaked","event","class-a","test",train[0].provenance.workId);
@@ -447,6 +513,8 @@ test("trains BPTT with ordered prior narrative fragments and isolates each work"
   assert.equal(report.continuityGroups,2);
   assert.equal(report.continuityExamples,16);
   assert.equal(report.maximumContinuityDepth,8);
+  assert.equal(report.maximumChapterDepth,8);
+  assert.equal(report.meanChapterDepth,4.5);
   const orderedHoldout=holdout.map((row,index)=>{
     const continuityId=index%2===0?"story-test-a":"story-test-b";
     return {...row,provenance:{...row.provenance,workId:continuityId},
@@ -479,6 +547,8 @@ test("groups multiple evidence spans from one chapter into the same recurrent co
   assert.equal(model.exportArtifact().training.continuityGroups,2);
   assert.equal(model.exportArtifact().training.continuityExamples,16);
   assert.equal(model.exportArtifact().training.maximumContinuityDepth,5);
+  assert.equal(model.exportArtifact().training.maximumChapterDepth,2);
+  assert.equal(model.exportArtifact().training.meanChapterDepth,1.5);
 });
 
 
@@ -501,6 +571,8 @@ test("unfolds same-chapter spans strictly by source offset without future-span l
   assert.equal(report.continuityExamples,16);
   assert.equal(report.maximumContinuityDepth,16);
   assert.equal(report.meanContinuityDepth,8.5);
+  assert.equal(report.maximumChapterDepth,1);
+  assert.equal(report.meanChapterDepth,1);
   assert.equal(model.evaluate(orderedHoldout).examples,16);
 });
 
@@ -517,6 +589,8 @@ test("retains repeated identical quotations at distinct offsets in narrative ord
   const report=model.exportArtifact().training;
   assert.equal(report.maximumContinuityDepth,16);
   assert.equal(report.meanContinuityDepth,8.5);
+  assert.equal(report.maximumChapterDepth,1);
+  assert.equal(report.meanChapterDepth,1);
 });
 
 test("conditions the shared recurrent state on exact language and variant tags",()=>{
@@ -538,6 +612,23 @@ test("keeps the current narrative span intact and fills the remaining window wit
   const current="alpha beta gamma";
   const sampled=sampleNarrativeContextTokens(prior,current,8);
   assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
+});
+
+test("preserves evidence from every prior chapter instead of letting the latest chapter erase older history",()=>{
+  const priorChapters=[
+    "early0 early1 early2 early3",
+    "middle0 middle1 middle2 middle3",
+    "recent0 recent1 recent2 recent3"
+  ];
+  const current=Array.from({length:12},(_,index)=>"target"+index).join(" ");
+  const sampled=sampleNarrativeContextTokens(priorChapters,current,12);
+  assert.deepEqual(sampled,[
+    "early3","middle3","recent0","recent3",
+    "target0","target2","target3","target5","target6","target8","target9","target11"
+  ]);
+  assert.ok(sampled.includes("early3"));
+  assert.ok(sampled.includes("middle3"));
+  assert.ok(sampled.includes("recent0"));
 });
 
 test("preserves recent prior context while sampling a current narrative span larger than the window",()=>{
@@ -692,6 +783,38 @@ test("uses Unicode property escapes in the deterministic fallback when Intl.Segm
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
 });
 
+
+test("precision-constrained calibration preserves a recall floor and prefers precision",()=>{
+  const rows=[
+    {probability:0.9,positive:true},
+    {probability:0.8,positive:false},
+    {probability:0.7,positive:true},
+    {probability:0.6,positive:false},
+    {probability:0.4,positive:false}
+  ];
+  const strict=selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:0.5,minimumPrecision:0.5
+  });
+  assert.equal(strict,0.9);
+  const relaxed=selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:0.8,minimumPrecision:0.99
+  });
+  assert.equal(relaxed,0.7);
+  const fprCapped=selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:0.5,minimumPrecision:0.5,maximumFalsePositiveRate:0
+  });
+  assert.equal(fprCapped,0.9);
+  const fprWinsWhenRecallIsInfeasible=selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:1,maximumFalsePositiveRate:0
+  });
+  assert.equal(fprWinsWhenRecallIsInfeasible,0.9);
+  assert.throws(()=>selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    minimumRecall:1.2
+  }),/Restricciones/u);
+  assert.throws(()=>selectNarrativeNeuralPrecisionConstrainedThreshold(rows,{
+    maximumFalsePositiveRate:1.2
+  }),/Restricciones/u);
+});
 
 test("restores DATA-77 original class priors when calibrating on enriched positive samples",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{

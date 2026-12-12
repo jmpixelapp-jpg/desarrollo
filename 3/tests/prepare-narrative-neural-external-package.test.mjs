@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   resolveTranscriptionLicenseEvidence,
   capExternalExamplesByWorkTask,
+  selectChapterAwareExternalExamples,
+  selectExternalNarrativeTasks,
   extractNarrativeSpans
 } from "../scripts/prepare-narrative-neural-external-package.mjs";
 
@@ -160,6 +162,76 @@ test("preserves repeated punctuation and exact Unicode source offsets", () => {
   }
 });
 
+
+test("limits memory and relation tasks to works with at least three ordered chapters", () => {
+  const sequenceRecords = [
+    { workId: "multi-a", sequenceIndex: 0 },
+    { workId: "multi-a", sequenceIndex: 1 },
+    { workId: "multi-a", sequenceIndex: 2 },
+    { workId: "multi-b", sequenceIndex: 0 },
+    { workId: "multi-b", sequenceIndex: 1 },
+    { workId: "multi-gap", sequenceIndex: 1 },
+    { workId: "multi-gap", sequenceIndex: 3 },
+    { workId: "single-c", sequenceIndex: 0 }
+  ];
+  const examples = [];
+  for (const workId of ["multi-a", "multi-b", "multi-gap", "single-c"]) {
+    for (const task of ["memory", "temporal", "causal", "coherence", "character", "dialogue"]) {
+      examples.push({
+        id: workId + ":" + task, task,
+        continuity: { continuityId: workId, sequenceIndex: 0 },
+        provenance: { workId }
+      });
+    }
+  }
+  const result = selectChapterAwareExternalExamples(
+    examples, sequenceRecords, ["memory", "temporal", "causal", "coherence"]
+  );
+  assert.deepEqual(result.multiChapterWorkIds, ["multi-a"]);
+  assert.equal(result.excludedExamples, 12);
+  assert.ok(result.examples.filter(item => ["memory", "temporal", "causal", "coherence"].includes(item.task))
+    .every(item => item.provenance.workId === "multi-a"));
+  assert.equal(result.examples.filter(item => item.task === "character").length, 4);
+  assert.equal(result.examples.filter(item => item.task === "dialogue").length, 4);
+});
+
+test("selects only empirically supported external tasks and reports every excluded task", () => {
+  const examples = [
+    ...["dialogue", "reference", "causal"].map((task, index) => ({
+      id: "allowed-" + index, task, label: "signal-present"
+    })),
+    ...["character", "memory", "event", "temporal", "coherence"].map((task, index) => ({
+      id: "excluded-" + index, task, label: "signal-absent"
+    }))
+  ];
+  const selected = selectExternalNarrativeTasks(examples, ["dialogue", "reference", "causal"]);
+  assert.deepEqual(selected.includedTasks, ["dialogue", "reference", "causal"]);
+  assert.deepEqual(selected.examples.map(example => example.task), ["dialogue", "reference", "causal"]);
+  assert.equal(selected.excludedExamples, 5);
+  assert.deepEqual(selected.excludedExamplesByTask, {
+    character: 1, memory: 1, event: 1, temporal: 1, coherence: 1
+  });
+  assert.throws(() => selectExternalNarrativeTasks(examples, []), /allowlist no vacía/u);
+  assert.throws(() => selectExternalNarrativeTasks(examples, ["causal", "unknown"]), /allowlist/u);
+  assert.throws(() => selectExternalNarrativeTasks(examples, ["causal", "causal"]), /allowlist/u);
+});
+
+test("supports a stricter eight-example cap per work and task", () => {
+  const examples = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      id: "cap8-positive-" + index, task: "memory", label: "signal-present",
+      provenance: { workId: "cap8-work" }
+    })),
+    ...Array.from({ length: 20 }, (_, index) => ({
+      id: "cap8-negative-" + index, task: "memory", label: "signal-absent",
+      provenance: { workId: "cap8-work" }
+    }))
+  ];
+  const selected = capExternalExamplesByWorkTask(examples, 8);
+  assert.equal(selected.length, 8);
+  assert.equal(selected.filter(item => item.label === "signal-present").length, 4);
+  assert.equal(selected.filter(item => item.label === "signal-absent").length, 4);
+});
 
 test("limits negative-only external work/task groups so weak absence cues cannot swamp positives",()=>{
   const examples=[];

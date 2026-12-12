@@ -19,7 +19,8 @@ permissions:
 
 jobs:
   acquire-tatoeba-cc0:
-    name: Download and prepare official Tatoeba CC0 text for auxiliary training
+    if: false # OWNER-POLICY-2026-12-03: external corpora are reference-only; no acquisition, storage, processing, training or evaluation.
+    name: Disabled by current external-corpus policy
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

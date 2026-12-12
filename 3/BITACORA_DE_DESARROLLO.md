@@ -1,3 +1,52 @@
+## 2026-12-11 — profundidad ordinal de capítulo y límites de secuencia
+
+- Se detectó un desfase de +1 en la métrica de profundidad: los numerales Wikisource ya son 1-based. Se reemplazó por rango ordinal de capítulos distintos por obra.
+- Profundidades verificadas: Babička 4, Микола Джеря 4, Η Φόνισса 3. El filtro de tareas multicapítulo exige tres capítulos distintos, no `max(sequenceIndex) >= 2`.
+- El muestreador recibe un bloque por capítulo completo; el informe separa profundidad por capítulos de cantidad de segmentos de contexto.
+
+## 2026-12-11 — ablation externa: más páginas y secuencias no equivalen a comprensión
+
+- Se comparó DATA-77 baseline #2307 con Wikisource cap24 #515 y cap8 #524 en el mismo test fijo de 1.296 documentos/10.368 ejemplos. No se alteraron calibración ni prueba.
+- Cap24: 2.560 ejemplos externos, 33 obras, calibración macro F2 0,2434 frente a baseline 0,3680. Memoria llegó a F2 0,1104, pero con 328 falsos positivos; seis tareas sufrieron regresión.
+- Cap8: 1.218 ejemplos externos, 33 obras, calibración macro F2 0,2721. Memoria volvió a F2 0; temporalidad F2 0,0886, causalidad 0,0652, coherencia 0,1243. Diálogo mejoró, pero no compensa las pérdidas.
+- #524 reportó continuidad real: 33 grupos, 1.218 ejemplos, profundidad máxima de 5 capítulos y media 1,351; el contexto se muestrea por capítulo.
+- Se rechazan ambos candidatos. La carencia principal es semántica: las etiquetas débiles de presencia de términos no supervisan recuperación de hechos ni causalidad dirigida.
+- Informe completo: docs/ABLACION_SUPERVISION_EXTERNA_WIKISOURCE_2026-12-11.md.
+
+## 2026-12-11 — rechazo de la ablation de ventanas cortas para memoria/causalidad
+
+- Se ejecutó el candidato DATA-77 #2314 con ventanas de 240 caracteres/stride 120/máximo 3 para memoria y causalidad. Añadió 18 ventanas a esas tareas (13 memoria, 5 causalidad) y elevó el total de 3.686 a 3.704 ejemplos train.
+- En el mismo test estable que baseline #2307, memoria permaneció F2=0. Causalidad mejoró solo 0,0709→0,0939, mientras temporalidad cayó 0,3781→0,1367, coherencia 0,2935→0,0714 y acontecimientos 0,2750→0,1891. La precisión de personajes cayó 0,625→0,133.
+- Se revirtió la configuración de ventanas específicas y se registró el experimento completo con métricas y decisión en docs/EXPERIMENTO_VENTANAS_MEMORIA_CAUSAL_2026-12-11.md.
+- Próxima hipótesis: corregir la supervisión estructurada y la evaluación de recuperación de hechos/relaciones, no seguir duplicando señales léxicas débiles.
+
+## 2026-12-11 — evitar que el capítulo más reciente borre toda la memoria de entrenamiento
+
+- El análisis de `buildContinuityContexts` y `sampleNarrativeContextTokens` encontró que los capítulos anteriores se concatenaban y se truncaban por cola. Una obra con varios capítulos podía perder por completo el comienzo de la secuencia durante el entrenamiento, aunque la inferencia mantuviera un estado recurrente.
+- Se cambió el mapa de contexto para conservar los límites de capítulo y el sampler secuencial ahora reparte el presupuesto de historial entre capítulos previos. Los tokens se seleccionan uniformemente dentro de cada capítulo; el orden cronológico se conserva.
+- Se mantuvo intacta la semántica anterior para llamadas del API que pasan un string plano, evitando cambiar consumidores existentes.
+- Se añadió una prueba que exige evidencia de tres capítulos previos en una ventana reducida.
+- Primera CI: detectó un tipo incorrecto en el mapa y luego tres regresiones en expectativas del API plano. Se corrigieron ambas causas, no se rebajaron las pruebas.
+- CI #8483: 3.068/3.068 pruebas aprobadas; typecheck correcto.
+- CI #500: build y gate de derechos aprobados; adquisición externa aún en curso. No se declara mejora neuronal hasta que se entrene y evalúe el checkpoint del candidato.
+
+## 2026-12-11 — expansión de profundidad narrativa multicapítulo
+
+- Se amplió el release train-only de 35 a 41 páginas, manteniendo 33 obras y 30 idiomas.
+- Se incorporaron seis capítulos adicionales de tres obras ya revisadas: Babička III/IV, Микола Джеря III/IV y Η Φόνισσα Β/Γ. Los pageId/revisionId se fijaron en el manifiesto y se verificaron las capas de transcripción CC BY-SA 4.0.
+- Se actualizó el workflow para exigir 41 páginas, 33 obras, 40 licencias CC BY-SA 4.0 y una CC BY-SA 3.0, y para validar 41 asignaciones train-only.
+- El parser de numerales griegos ya puede agrupar Α/Β/Γ como una sola secuencia.
+- No se descargó ni guardó texto externo en el repositorio. El texto se obtiene de forma privada durante el workflow y se elimina al finalizar.
+- El paquete pasa de dos secuencias multicapítulo a tres, con profundidades 4/4/3. Es una mejora de señal de entrenamiento, no evidencia de aprendizaje hasta completar el run y evaluar en test independiente.
+
+## 2026-12-11 — COMPRENSIÓN-30: numerales griegos en identidad de capítulo
+
+- Se identificó que el parser de secuencias no interpretaba Κεφάλαιο Α porque la expresión numérica solo aceptaba dígitos o romanos latinos. Esto podía impedir agrupar capítulos de una misma obra.
+- Se añadió conversión de numerales griegos aditivos y normalización de diacríticos, manteniendo workId por idioma/autor/título sin marcador.
+- Se añadieron pruebas para Α/Β y ΙΑ/ΙΒ. El cambio afecta metadatos de secuencia, no el texto de las obras ni el corpus de entrenamiento.
+- El paquete actual tiene 35 páginas y 33 obras; solo dos obras incluyen más de un capítulo. La continuidad multi-capítulo sigue siendo insuficiente para validar memoria a escala.
+- CI y entrenamiento comparativo pendientes; no se declara mejora neuronal.
+
 ## 2026-12-11 — baseline DATA-77 posterior a la corrección de muestreo
 
 - Workflow Área 3 #8464 (run 48784275212): type-check/build y 3.064/3.064 pruebas PASS.

@@ -120,15 +120,35 @@ function romanToInteger(value) {
   }
   return total;
 }
+function greekNumeralToInteger(value) {
+  const values = {
+    Α: 1, Β: 2, Γ: 3, Δ: 4, Ε: 5, Ϛ: 6, ϛ: 6, ς: 6, Ζ: 7, Η: 8, Θ: 9,
+    Ι: 10, Κ: 20, Λ: 30, Μ: 40, Ν: 50, Ξ: 60, Ο: 70, Π: 80, Ϟ: 90,
+    Ρ: 100, Σ: 200, Τ: 300, Υ: 400, Φ: 500, Χ: 600, Ψ: 700, Ω: 800, Ϡ: 900
+  };
+  const normalized = String(value).normalize("NFD").replace(/\p{M}/gu, "").replace(/ς/gu, "ϛ").toLocaleUpperCase("el");
+  let total = 0;
+  for (const letter of normalized) {
+    const amount = values[letter];
+    if (!amount) return 0;
+    total += amount;
+  }
+  return total;
+}
+
 function deriveWorkSequence(record) {
   const title = record.title.normalize("NFC");
   const chapterPattern = /[,،]\s*(?:cap[ií]tulo|chapter|chapitre|capitolo|kapitola|kapitel|hoofdstuk|luku|κεφάλαιο|अध्याय|bab|bölüm|розділ|глава|rozdział|capitol|الفصل|فصل|باب)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
+  const greekChapterPattern = /[,،]\s*κεφάλαιο\s+([\p{Script=Greek}]+)/iu;
   const cjkChapterPattern = /(?:第|제)\s*([0-9]+)\s*(?:章|장)/u;
   const volumePattern = /[,،]\s*(?:tomo|volume|volumen|band|том)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
-  const marker = title.match(chapterPattern) ?? title.match(cjkChapterPattern) ?? title.match(volumePattern);
+  const greekMarker = title.match(greekChapterPattern);
+  const marker = title.match(chapterPattern) ?? greekMarker ?? title.match(cjkChapterPattern) ?? title.match(volumePattern);
   const workTitle = (marker ? title.replace(marker[0], "") : title)
     .replace(/\s+/gu, " ").replace(/[,:;،]\s*$/u, "").trim();
-  const sequenceIndex = marker ? romanToInteger(marker[1]) : 0;
+  const sequenceIndex = marker
+    ? marker === greekMarker ? greekNumeralToInteger(marker[1]) : romanToInteger(marker[1])
+    : 0;
   if (!workTitle || !Number.isSafeInteger(sequenceIndex) || sequenceIndex < 0) {
     fail("título sin identidad de obra o secuencia reconocible.");
   }

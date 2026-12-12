@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   train-private-external:
-    if: ${{ inputs.run_external_training == true && vars.COMPRENSION30_PRIVATE_TRAINING_ENABLED == 'true' }}
+    if: false # OWNER-POLICY-2026-12-03: external corpora are reference-only; no acquisition, processing, training or evaluation.
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:

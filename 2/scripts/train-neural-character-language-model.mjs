@@ -315,6 +315,12 @@ let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
+// The registry authorizes Tatoeba only for fresh auxiliary character n-gram
+// profiles, not for this autoregressive language-model training path.
+if (tatoebaPreparedPath || tatoebaReportPath) {
+  assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training");
+}
+const indicRequested = isIndicCorpV2TrainingRequested(process.env);
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -374,7 +380,7 @@ if (externalPackagePath) {
 // in that mode so an unavailable MOT release cannot block Tatoeba/Wikisource.
 const motTrainingPolicy = resolveMotTrainingPolicy({
   requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
-  externalCorpusPresent: Boolean(tatoebaPreparedPath || externalPackagePath)
+  externalCorpusPresent: Boolean(tatoebaPreparedPath || externalPackagePath || indicRequested)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
 let motDocuments = [];
@@ -494,7 +500,6 @@ motMetadata = {
   );
 }
 }
-const indicRequested = isIndicCorpV2TrainingRequested(process.env);
 if (indicRequested) {
   process.stderr.write("DATA-30: pinned CC0 IndicCorpV2 is enabled as an independent train-only source.\\n");
 }

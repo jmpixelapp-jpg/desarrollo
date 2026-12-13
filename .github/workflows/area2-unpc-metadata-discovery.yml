@@ -1,0 +1,56 @@
+name: DATA-30 UNPC official archive discovery
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/area2-unpc-metadata-discovery.yml"
+      - "2/scripts/discover-un-parallel-corpus.mjs"
+      - "2/tests/discover-un-parallel-corpus.test.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-unpc-discovery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: Verify official six-language TEI archive links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+
+      - name: Run UNPC discovery regression tests
+        run: node --test 2/tests/discover-un-parallel-corpus.test.mjs
+
+      - name: Discover official UNPC archive links without downloading data
+        run: |
+          node 2/scripts/discover-un-parallel-corpus.mjs > "$RUNNER_TEMP/data30-unpc-discovery.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/data30-unpc-discovery.json", "utf8"));
+          if (report.status !== "official-download-links-discovered-metadata-only" ||
+              report.downloadPerformed || report.textOrXmlRead || report.trainingAdmitted ||
+              report.missingLanguages.length || report.invalidChunkSequences.length ||
+              report.archiveCount !== 6 || report.chunkCount < 6) {
+            throw new Error("UNPC archive metadata is incomplete or its acquisition state is misreported.");
+          }
+          console.log(JSON.stringify({
+            datasetId: report.datasetId,
+            release: report.release,
+            languages: report.presentLanguages,
+            archiveCount: report.archiveCount,
+            chunkCount: report.chunkCount,
+            downloadPerformed: report.downloadPerformed,
+            trainingAdmitted: report.trainingAdmitted
+          }));
+          NODE

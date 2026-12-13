@@ -537,7 +537,7 @@ export class NarrativeMemoryRetrievalEngine {
     const best = ranked[0]!;
     const confidence=Math.max(best.probability,noAnswerProbability);
     const noAnswerCandidate=noAnswerProbability>=best.probability;
-    const abstained = confidence < minimumConfidence;
+    const abstained = confidence <= minimumConfidence;
     const noAnswer=noAnswerCandidate&&!abstained;
     return Object.freeze({ queryId: group.queryId, ranked: Object.freeze(ranked),
       selectedFactId: noAnswer||abstained ? null : best.factId, confidence, abstained, noAnswer, noAnswerProbability });

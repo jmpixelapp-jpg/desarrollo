@@ -680,7 +680,8 @@ test("retrieval-driven encoder clipping is invariant to duplicated batch size",(
     "the reported norm must be the mean-batch gradient norm");
   const flatten=artifact=>[
     ...artifact.inputWeights.flat(),...artifact.recurrentWeights.flat(),
-    ...artifact.recurrentBias,...artifact.recurrentCarryBias
+    ...artifact.recurrentBias,...artifact.recurrentCarryBias,
+    ...artifact.recurrentCarryInputWeights.flat(),...artifact.recurrentCarryRecurrentWeights.flat()
   ];
   const a=flatten(single.engine.exportArtifact()),b=flatten(repeated.engine.exportArtifact());
   assert.equal(a.length,b.length);
@@ -688,6 +689,55 @@ test("retrieval-driven encoder clipping is invariant to duplicated batch size",(
     "duplicating identical queries must not shrink the clipped optimizer update");
 });
 
+
+test("input- and state-conditioned retention gate gradients match finite differences",()=>{
+  const encoderExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+    {id:"gate-fd-a-"+task,task,text:"Mara encontró la llave y la guardó cuidadosamente.",label:"class-a",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"gate-fd-encoder",workId:"gate-fd-work-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+    {id:"gate-fd-b-"+task,task,text:"Luis dejó la caja junto a la ventana abierta.",label:"class-b",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"gate-fd-encoder",workId:"gate-fd-work-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+  ]);
+  const encoder=NarrativeNeuralSequenceEngine.train(encoderExamples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:1,seed:20261213
+  });
+  const artifact=encoder.exportArtifact();
+  const gradient=[0.2,-0.1,0.3,-0.2,0.15,-0.25,0.1,-0.05];
+  const text="Mara guardó la llave y después salió de la casa.";
+  const objective=(matrixName,row,column,delta)=>{
+    const copy=JSON.parse(JSON.stringify(artifact));
+    copy[matrixName][row][column]+=delta;
+    const model=NarrativeNeuralSequenceEngine.fromArtifact(copy);
+    const state=model.advanceMemory(text,"es","es-ES",undefined,"gate-fd-story");
+    return state.hiddenState.reduce((sum,value,index)=>sum+value*gradient[index],0);
+  };
+  const example={split:"train",origin:"synthetic-test",annotationStatus:"synthetic-fixture",
+    encoderModelVersion:encoder.encoderModelVersion,language:"es",variant:"es-ES",
+    continuityId:"gate-fd-story",retrievalLoss:0.5,
+    segments:[{text,endStateGradient:gradient}]};
+  const learningRate=1e-5;
+  const tuned=encoder.applyTrainingStateGradients([example],{
+    allowSyntheticTestData:true,learningRate,gradientClipNorm:100
+  });
+  assert.equal(tuned.report.gradientClipped,false,"finite-difference check must use the unclipped gradient");
+  const updated=tuned.engine.exportArtifact();
+  const l2=matrix=>Math.sqrt(matrix.flat().reduce((sum,value)=>sum+value*value,0));
+  assert.ok(Math.abs(updated.training.stateCarryGateInputWeightL2-l2(updated.recurrentCarryInputWeights))<1e-12);
+  assert.ok(Math.abs(updated.training.stateCarryGateRecurrentWeightL2-l2(updated.recurrentCarryRecurrentWeights))<1e-12);
+  const checks=["recurrentCarryInputWeights","recurrentCarryRecurrentWeights"];
+  for(const name of checks){
+    let selected={row:0,column:0,analytic:0};
+    for(let row=0;row<artifact[name].length;row++)for(let column=0;column<artifact[name][row].length;column++){
+      const analytic=(artifact[name][row][column]-updated[name][row][column])/learningRate;
+      if(Math.abs(analytic)>Math.abs(selected.analytic))selected={row,column,analytic};
+    }
+    assert.ok(Math.abs(selected.analytic)>1e-8,name+" must receive a nonzero retrieval gradient");
+    const epsilon=1e-4;
+    const numeric=(objective(name,selected.row,selected.column,epsilon)-
+      objective(name,selected.row,selected.column,-epsilon))/(2*epsilon);
+    assert.ok(Math.abs(numeric-selected.analytic)<2e-4*Math.max(1,Math.abs(numeric)),
+      name+" BPTT derivative must match finite differences; numeric="+numeric+", analytic="+selected.analytic);
+  }
+});
 
 test("encodes an explicit learned boundary between consecutive narrative spans",()=>{
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[

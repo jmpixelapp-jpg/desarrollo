@@ -948,3 +948,25 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Primera CI de Área 3 del cambio de clipping: TypeScript aprobado; 3.117 pruebas PASS y una regresión nueva falló porque el fixture balanceado no activó el umbral 0,01. No se consideró validación satisfactoria.
 - Ajuste del fixture de software: ahora usa distribución 15:1 por tarea y `classLossWeightExponent=2`, manteniendo cada ejemplo/duplicado en el mismo span fuente. Esto debe activar clipping sin alterar el hecho de que se compara exactamente el mismo gradiente medio. No cambia los datos ni los parámetros de entrenamiento de producción.
 - Nueva ejecución CI pendiente; no se declara la propiedad demostrada hasta que pase la regresión y el workflow completo.
+
+
+## 2026-12-13 — compuerta selectiva de retención condicionada por token y estado
+
+- Problema arquitectónico: el encoder 0.15.0 tenía una tasa logística por dimensión oculta que dependía solo de un sesgo entrenable; la misma dimensión retenía igual proporción para cualquier token/contexto.
+- Se implementó encoder 0.16.0 con (r_t = sigmoid(c + W_g x_t + U_g h_{t-1})), y (h_t = r_t \odot h_{t-1} + (1-r_t) \odot candidate_t). Las dos proyecciones se inicializan a cero para preservar el prior 0,9 al inicio y aprender selectividad mediante BPTT.
+- La compuerta condicionada se conectó a entrenamiento de ocho cabezas, inferencia incremental, reconstrucción de estados para reentrenamiento y gradientes retrieval→RNN. BPTT deriva ambas proyecciones y propaga el gradiente recurrente de la compuerta al estado anterior.
+- Ambas matrices forman parte de la identidad del encoder/memoria, la validación del checkpoint y la norma global de clipping. Los presupuestos de coste se ajustaron para contar las dos proyecciones.
+- Checkpoints 0.15.0 incompatibles con 0.16.0; requieren reentrenamiento/reconstrucción y calibración. No hay migración silenciosa.
+- Pruebas nuevas: dimensiones inválidas, aprendizaje de ambas proyecciones, invariancia de clipping al duplicar consultas incluyendo ambas matrices y comparación por diferencias finitas para los gradientes de entrada y recurrentes de la compuerta.
+- Datos: solo fixtures sintéticos para pruebas matemáticas de software. No se usó corpus, DATA-77, cuarentena histórica, calibración/test narrativo ni datos privados. No se entrenó checkpoint de producto.
+- CI pendiente. No se declara mejora de comprensión; la hipótesis de retención selectiva requiere comparación 0.15.0 vs 0.16.0 con secuencias admisibles y test por obra reservado.
+- Siguiente paso: completar CI; después medir distribución de (r_t) por tarea, idioma/variante, token y distancia narrativa y comparar recuperación de hechos antiguos/continuidad sin regresiones en las otras seis áreas.
+
+- Primera CI de la compuerta selectiva: TypeScript aprobado; 3.116 PASS y 3 FAIL por expectativas obsoletas de versión 0.15.0 y coste de inferencia anterior a la nueva proyección. La nueva prueba de diferencias finitas para las dos proyecciones pasó. Se corrigieron las expectativas; CI de la revisión actual sigue pendiente.
+- Se corrigió también el informe tras el ajuste retrieval→RNN para recalcular las medias/rangos de sesgo y las normas L2 de ambas proyecciones; se añadió una aserción de consistencia del informe.
+- Segunda CI de la compuerta selectiva: 3.118 PASS y 1 FAIL; el caso largo de estimación de coste superaba correctamente el presupuesto tras duplicar las proyecciones. Se redujo el fixture de 30.000 a 20.000 tokens para probar un caso largo admisible sin elevar el límite. Nueva CI pendiente.
+
+- Validación final de la compuerta selectiva en HEAD previo al registro de cierre: Área 3 SUCCESS — 3.123 tests, 3.119 PASS, 0 FAIL, 4 omitidas; Área 2→3 SUCCESS — Área 2 1.489/1.489, Área 3 3.119/3.119, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.119/3.119, integración compartida 34/34.
+- La nueva prueba de diferencias finitas para W_g y U_g pasó en CI; también pasaron los controles de checkpoint, entrenamiento multitarea, inferencia y ajuste retrieval→RNN.
+- No hay entrenamiento de comprensión con esta arquitectura todavía: el workflow DATA-77 está deshabilitado explícitamente por clasificar los escritos como sintéticos; el paquete narrativo admisible DATA-148 sigue pendiente en issue #405. No se usaron corpus ni los 29 archivos históricos en cuarentena y no se generó checkpoint.
+- PR #784 permanece draft y apilada sobre #783/#781. No integrar aislada ni declarar mejora de comprensión hasta tener entrenamiento con datos narrativos admisibles y comparación independiente por obra.

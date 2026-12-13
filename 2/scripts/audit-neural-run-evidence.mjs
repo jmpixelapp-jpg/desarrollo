@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 export const TASKS = ["character","memory","event","dialogue","reference","temporal","causal","coherence"];
 const LANGS=30, TAGS=97;
+const BASE_LANGUAGE_CODES=["ar","bn","cs","da","de","el","en","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","pt","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"];
 const fail=m=>{throw new TypeError("DATA-30 audit: "+m);};
 const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const num=(x,n,min=0)=>{if(!Number.isSafeInteger(x)||x<min)fail(n+" invalid");return x;};
@@ -49,6 +50,38 @@ function sumPositiveRecord(value,label,expectedCount){
  }
  return {total,count:entries.length,keys:entries.map(([key])=>key).sort()};
 }
+function auditTrainingDistribution(model,label,trainingSamples){
+ const byLanguage=model.trainingSamplesByLanguage,byLocale=model.trainingSamplesByLocale;
+ const bySource=model.trainingSamplesBySource,byLocaleSource=model.trainingSamplesByLocaleAndSource;
+ if(!sameKeySet(byLanguage,BASE_LANGUAGE_CODES))fail(label+" no declara exactamente los 30 idiomas DATA-30.");
+ const localeLanguageTotals=Object.fromEntries(BASE_LANGUAGE_CODES.map(language=>[language,0]));
+ const localeTotals=Object.fromEntries(Object.keys(byLocale).map(locale=>[locale,0]));
+ const sourceTotals=Object.fromEntries(Object.keys(bySource).map(source=>[source,0]));
+ for(const [pair,count] of Object.entries(byLocaleSource)){
+  const split=pair.indexOf("|");
+  if(split<1||split===pair.length-1)fail(label+" contiene una clave locale/fuente inválida.");
+  const locale=pair.slice(0,split),source=pair.slice(split+1);
+  if(!(locale in localeTotals)||!(source in sourceTotals))fail(label+" contiene una pareja locale/fuente fuera de los recibos.");
+  localeTotals[locale]+=count;sourceTotals[source]+=count;
+ }
+ for(const [locale,count] of Object.entries(byLocale)){
+  const language=locale.split("/")[0];
+  if(localeTotals[locale]!==count)fail(label+" no concilia muestras de locale/fuente para "+locale+".");
+  localeLanguageTotals[language]+=count;
+ }
+ for(const language of BASE_LANGUAGE_CODES){
+  if(localeLanguageTotals[language]!==byLanguage[language])fail(label+" no concilia muestras por idioma para "+language+".");
+ }
+ for(const source of Object.keys(bySource)){
+  if(sourceTotals[source]!==bySource[source])fail(label+" no concilia muestras por fuente para "+source+".");
+ }
+ if(Object.values(localeTotals).reduce((sum,count)=>sum+count,0)!==trainingSamples||
+    Object.values(sourceTotals).reduce((sum,count)=>sum+count,0)!==trainingSamples)
+  fail(label+" no concilia el total de muestras por locale/fuente.");
+}
+function sameKeySet(value,keys){
+ return obj(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+}
 function metricRow(row,label){
  if(!obj(row))fail(label+" ausente.");
  const samples=num(row.samples,label+" samples",1);
@@ -73,6 +106,7 @@ function auditSubwordModel(model,expectedStatus,label){
  if([byLanguage.total,byLocale.total,bySource.total,byLocaleSource.total].some(total=>total!==trainingSamples))
   fail(label+" los conteos de muestras por idioma, locale y fuente no concilian.");
  if(!byLocale.keys.every(key=>{const parts=key.split("/");return parts.length===2&&/^[a-z]{2,3}$/u.test(parts[0])&&/^[A-Za-z0-9-]+$/u.test(parts[1])&&byLanguage.keys.includes(parts[0]);}))fail(label+" contiene locales fuera del inventario de idiomas.");
+ auditTrainingDistribution(model,label,trainingSamples);
  const evaluation=metricRow(model.evaluation,label+" held-out global");
  if(!obj(model.heldOutByLanguage)||Object.keys(model.heldOutByLanguage).length!==LANGS||
     !obj(model.heldOutByVariant)||Object.keys(model.heldOutByVariant).length!==TAGS)

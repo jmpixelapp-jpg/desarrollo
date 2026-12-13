@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery, estimateNarrativeNeuralMemorySpanCost } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -1370,4 +1370,19 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   assert.throws(()=>result.engine.retrainInvalidatedTaskHeads(train,{
     allowSyntheticTestData:true,epochs:1
   }),/solo pueden reentrenarse después de una invalidación/u);
+});
+
+
+test("preflights cumulative inference cost across ordered narrative spans",()=>{
+  const first="Mara encontró la llave y la guardó cuidadosamente.";
+  const second="Luis dejó la caja junto a la ventana abierta.";
+  const cost=estimateNarrativeNeuralMemorySpanCost([first,second],24,12,"es-ES");
+  const expectedTokens=2+
+    sampleNarrativeSequenceTokens(first,256,"es-ES").length+
+    1+sampleNarrativeSequenceTokens(second,256,"es-ES").length;
+  assert.equal(cost.tokenSteps,expectedTokens);
+  assert.equal(cost.operations,expectedTokens*12*(24+12));
+  assert.throws(()=>estimateNarrativeNeuralMemorySpanCost([
+    "a ".repeat(30_000),"b ".repeat(30_000)
+  ],128,128,"es-ES"),/presupuesto acumulado de inferencia/u);
 });

@@ -1176,7 +1176,7 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   }),/Partición incorrecta|Finalidad incorrecta/u);
   assert.throws(()=>invalidated.retrainInvalidatedTaskHeads(train,{
     epochs:1
-  }),/Datos sintéticos solo permitidos/u);
+  }),/fixtures sintéticos solo se permiten/u);
   assert.throws(()=>result.engine.retrainInvalidatedTaskHeads(train,{
     allowSyntheticTestData:true,epochs:1
   }),/solo pueden reentrenarse después de una invalidación/u);

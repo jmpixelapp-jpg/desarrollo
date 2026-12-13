@@ -2088,7 +2088,8 @@ export class NarrativeNeuralSequenceEngine {
       target[key]=item;
     };
     for(const ex of examples){
-      validate(ex,split==="calibration"?"calibration":"evaluation");
+      validate(ex,split==="calibration"?"calibration":"evaluation",
+        split==="test"||allowSyntheticCalibration);
       requireAdjudicatedSupervision(ex,"La evaluación de cabezas multitarea",
         split==="test"||allowSyntheticCalibration);
       invariant(this.supportsLanguageVariant(ex.language,ex.variant),

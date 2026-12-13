@@ -37,6 +37,7 @@ export interface MultilingualCorpusAdmissionAssessment {
 }
 
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,199}$/u;
+const SHA256 = /^[a-f0-9]{64}$/u;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
 function validRef(value: unknown): value is string {
   return typeof value === "string" && REF.test(value);
@@ -59,6 +60,7 @@ export function assessMultilingualCorpusAdmission(
     ? evidence as Partial<MultilingualCorpusAdmissionEvidence> : {};
   const reasons: string[] = [];
   if (!validRef(row.responseId)) reasons.push("valid-response-id-required");
+  if (typeof row.responseSha256 !== "string" || !SHA256.test(row.responseSha256)) reasons.push("valid-response-sha256-required");
   if (!validRef(row.authorReference)) reasons.push("valid-author-reference-required");
   if (row.bytesVerified !== true) reasons.push("private-response-bytes-must-be-verified");
   if (row.consentStatus !== "granted") reasons.push("current-explicit-consent-required");

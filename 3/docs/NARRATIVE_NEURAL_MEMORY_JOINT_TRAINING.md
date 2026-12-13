@@ -8,7 +8,7 @@ La cabeza bilineal de recuperación recibe estados ocultos producidos por el RNN
 
 1. `NarrativeMemoryRetrievalEngine.differentiateTrainingGroup()` calcula la entropía cruzada y sus gradientes exactos respecto a `queryState` y cada `factState`.
 2. `trainNarrativeMemoryEncoderFromRetrieval()` valida que cada grupo pertenezca a `train`, que use el checkpoint actual y que tenga adjudicación humana cuando el origen es `project-original`.
-3. El llamador aporta la secuencia fuente ordenada: fragmentos de contexto/hecho seguidos por la pregunta posterior. Se validan IDs de hechos, índices temporales y correspondencia con los candidatos etiquetados.
+3. El adaptador registra una huella SHA-256 de la secuencia fuente exacta: IDs, textos, índices, etiquetas/evidencias de candidatos, contexto, pregunta, idioma/variante y continuidad. El llamador aporta esa secuencia ordenada para BPTT; el orquestador recalcula la huella y rechaza cualquier diferencia antes de actualizar pesos. También valida IDs de hechos, índices temporales y correspondencia con los candidatos etiquetados.
 4. Para `prefix-state`, el gradiente del hecho se aplica al estado al final de su fragmento.
 5. Para `transition-delta`, como el estado candidato es `(after-before)/2`, el gradiente se divide por dos: positivo en el estado posterior y negativo en el anterior. El estado inicial cero es constante y no recibe actualización.
 6. `NarrativeNeuralSequenceEngine.applyTrainingStateGradients()` reconstruye el flujo con los mismos tokens de idioma/variante, conserva la cinta de activaciones y ejecuta BPTT inverso a través de todos los tokens del flujo, dentro del horizonte BPTT configurado en el checkpoint.
@@ -20,7 +20,8 @@ La cabeza bilineal de recuperación recibe estados ocultos producidos por el RNN
 - El grupo, la cabeza y el encoder deben declarar el mismo `encoderModelVersion`.
 - El entrenamiento real exige `origin=project-original` y `annotation.status=human-adjudicated`; fixtures sintéticos solo se permiten con `allowSyntheticTestData=true` en pruebas.
 - Se conserva el orden causal de los fragmentos y se exige que la pregunta sea el último segmento.
-- Cada candidato etiquetado debe corresponder a un fragmento fuente único con el mismo `factId` y `sequenceIndex`.
+- Cada candidato etiquetado debe corresponder a un fragmento fuente único con el mismo `factId`, evidencia, etiqueta y `sequenceIndex`.
+- La secuencia reconstruida debe coincidir byte por byte (tras la serialización canónica) con la huella SHA-256 producida por el adaptador; no se puede aplicar el gradiente a texto alternativo.
 - No se permite truncar silenciosamente la cinta: si el flujo excede el horizonte BPTT del checkpoint, se rechaza el ejemplo.
 - Hay límite agregado de operaciones, límite de tamaño del lote y clipping global.
 - Los pesos se actualizan en un nuevo artefacto inmutable; el checkpoint anterior no se muta.
@@ -48,3 +49,8 @@ La cabeza de recuperación anterior también se invalida por `encoderModelVersio
 ## Comprobación numérica de BPTT
 
 La prueba de integración compara por diferencias finitas centrales la derivada de la pérdida media de recuperación respecto a un sesgo recurrente con la actualización producida por el optimizador. La prueba incluye lotes con distinto número de candidatos por pregunta, para detectar normalizaciones erróneas por cantidad de estados supervisados. Se ejecuta para `prefix-state` y `transition-delta`. También verifica que las ocho cabezas multitarea quedan en abstención, que no se pueden calibrar mientras estén obsoletas y que el selector de checkpoints no las recomienda.
+
+
+## Integridad de la secuencia fuente
+
+El grupo de recuperación incorpora `sourceSequenceHash`, calculado por `hashNarrativeMemorySourceSequence()`. La huella vincula los estados de recuperación a los textos e IDs originales que los generaron, incluida la pregunta posterior y las etiquetas de los candidatos. El orquestador de BPTT exige la huella y la vuelve a calcular a partir de la secuencia aportada. Si cambia un texto, ID, índice, etiqueta, evidencia, idioma, variante, continuidad o pregunta, se rechaza la actualización. Los grupos históricos sin huella pueden seguir sirviendo para recuperación heredada, pero no pueden alimentar el nuevo entrenamiento conjunto.

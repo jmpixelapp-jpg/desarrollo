@@ -173,3 +173,27 @@ test("connects real recurrent encoder snapshots to retrieval training, calibrati
   assert.throws(()=>calibrated.evaluate([{...heldOut[0],workId:"pipeline-calibration-work-0"}],"test"),
     /Fuga de obra entre calibración y test/u);
 });
+
+
+test("blocks cross-source and cross-language leakage when editions share a canonical work identity",()=>{
+  const canonicalTraining=train.map((row,index)=>index===0
+    ? {...row,canonicalWorkId:"canonical-work-aurora"}
+    : row);
+  const model=NarrativeMemoryRetrievalEngine.train(canonicalTraining,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7791
+  });
+  const calibrated=model.withCalibrationWorks(calibrationGroups);
+  const translatedCopy={
+    ...testGroups[0],
+    sourceId:"different-catalog",
+    workId:"different-edition-id",
+    language:"pt",
+    variant:"pt-BR",
+    canonicalWorkId:"canonical-work-aurora"
+  };
+  assert.throws(()=>calibrated.evaluate([translatedCopy],"test"),/Fuga de obra entre entrenamiento y evaluación/u);
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.train([
+    ...train.slice(0,7),
+    {...train[7],canonicalWorkId:" "}
+  ],{allowSyntheticTestData:true,hiddenSize:4}),/canonicalWorkId debe ser/u);
+});

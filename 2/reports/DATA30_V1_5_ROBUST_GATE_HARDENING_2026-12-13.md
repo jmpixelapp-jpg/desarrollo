@@ -47,3 +47,5 @@ La primera ejecución de la suite encontró un defecto en el fixture de prueba: 
 En la auditoría del serializador del entrenador se confirmó que cada candidato publica `trainingSamplesBySource`, mientras que el informe agregado publica `externalUniqueTextDocuments`. Se amplió la puerta para impedir que la mera adquisición se confunda con aprendizaje: el candidato v1.5 debe mostrar muestras efectivamente consumidas de Tatoeba CC0, Wikisource y AI4Bharat IndicCorp; además, el informe debe acreditar documentos externos de Wikisource admitidos. Se añadieron dos pruebas negativas para la ausencia de documentos Wikisource y para una fuente admitida que no llega al entrenamiento.
 
 Esto no afirma que el entrenamiento activo ya haya usado esas fuentes. Lo exige como condición de aceptación de la nueva ejecución.
+
+La suite negativa se amplió también para los límites de regresión máxima, peor decil, exactitud macro y consumo efectivo de IndicCorp/Tatoeba. El CI de esta revisión debe volver a ejecutar las suites completas del área 2 y las integraciones.

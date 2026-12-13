@@ -122,6 +122,45 @@ test("BPTT routes a transition start-state seed to exactly the preceding fragmen
   assert.notEqual(fromStart.report.updatedEncoderModelVersion, encoder.encoderModelVersion);
 });
 
+test("joint BPTT uses a mean per-query gradient so duplicating a query does not change its update", () => {
+  const encoder = makeEncoder();
+  const gradient = [0.7, -0.4, 0.2, -0.9, 0.5, -0.1, 0.3, -0.6];
+  const example = {
+    split: "train",
+    origin: "synthetic-test",
+    annotationStatus: "synthetic-fixture",
+    encoderModelVersion: encoder.encoderModelVersion,
+    language: "es",
+    variant: "es-ES",
+    continuityId: "batch-normalization-invariant",
+    retrievalLoss: 0.8,
+    segments: [
+      { text: "Mara guardó la llave en el cajón." },
+      { text: "Después cerró la puerta.", endStateGradient: gradient }
+    ]
+  };
+  const single = encoder.applyTrainingStateGradients([example], {
+    allowSyntheticTestData: true,
+    learningRate: 0.003,
+    gradientClipNorm: 2,
+    bpttTokens: 128
+  });
+  const duplicated = encoder.applyTrainingStateGradients([
+    example,
+    { ...example, continuityId: "batch-normalization-invariant-copy" }
+  ], {
+    allowSyntheticTestData: true,
+    learningRate: 0.003,
+    gradientClipNorm: 2,
+    bpttTokens: 128
+  });
+  assert.deepEqual(duplicated.engine.exportArtifact(), single.engine.exportArtifact(),
+    "duplicating an identical query must not double its influence or alter the effective learning rate");
+  assert.equal(duplicated.report.gradientNorm, single.report.gradientNorm);
+  assert.equal(duplicated.report.sequences, 2);
+  assert.equal(single.report.sequences, 1);
+});
+
 test("BPTT rejects a first-fragment start seed because the adapter subtracts the constant pre-locale zero state", () => {
   const encoder = makeEncoder();
   assert.throws(() => encoder.applyTrainingStateGradients([{

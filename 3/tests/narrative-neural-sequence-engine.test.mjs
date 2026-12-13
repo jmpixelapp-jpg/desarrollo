@@ -1536,6 +1536,9 @@ test("reports observed retention-gate distributions on train only by task and ex
   }
   assert.equal(JSON.stringify(diagnostics).includes("La narración"),false,
     "retention diagnostics must not persist source text or excerpts");
+  const malformed=JSON.parse(JSON.stringify(artifact));
+  malformed.training.stateCarryGateDiagnostics.overall.histogram[0]+=1;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(malformed),/Diagnósticos agregados de compuerta de retención inválidos/u);
 });
 
 test("preflights cumulative inference cost across ordered narrative spans",()=>{

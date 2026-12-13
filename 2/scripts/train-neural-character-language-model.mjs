@@ -1580,6 +1580,7 @@ const report = {
   supplementHeldOutEvaluation,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
+  tatoebaTrainingSamples: model.training.samplesBySource?.["tatoeba-cc0"] ?? 0,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
@@ -1609,6 +1610,10 @@ const report = {
   motDatasetVersion: motMetadata.datasetVersion,
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,
+  motTrainingSamples: model.training.samplesBySource?.["multilingual-open-text-mot"] ?? 0,
+  motTrainingSamplesByLocale: Object.fromEntries(Object.entries(model.training.samplesByLocaleAndSource ?? {})
+    .filter(([key]) => key.endsWith("|multilingual-open-text-mot"))
+    .sort(([left], [right]) => left.localeCompare(right))),
   motPreparedDocuments: motMetadata.preparedDocuments,
   motValidArticleDocumentsAvailable: motMetadata.validArticleDocuments,
   motLanguageCount: motMetadata.languageCount,
@@ -1621,6 +1626,7 @@ const report = {
   indicIntegrityVerification: indicMetadata.integrityVerification,
   indicLicense: indicMetadata.license,
   indicTrainingDocuments: indicMetadata.admittedDocuments,
+  indicTrainingSamples: model.training.samplesBySource?.[INDICCORP_V2_SOURCE_ID] ?? 0,
   indicPreparedDocuments: indicMetadata.preparedDocuments,
   indicLanguageCount: indicMetadata.languageCount,
   indicFileIntegrity: indicMetadata.files,

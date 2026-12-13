@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval, selectNarrativeNeuralSequenceEngineForDocument, rebuildNarrativeMemoryRetrievalAfterEncoderUpdate, hashNarrativeNeuralIdentity } from "../dist/index.js";
+import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval, selectNarrativeNeuralSequenceEngineForDocument, completeNarrativeNeuralPostEncoderUpdate, rebuildNarrativeMemoryRetrievalAfterEncoderUpdate, hashNarrativeNeuralIdentity } from "../dist/index.js";
 
 function group(queryId, workId, key, split="train", origin="synthetic-test") {
   const queryState=Array.from({length:4},(_,i)=>i===key?1:0);
@@ -464,4 +464,86 @@ test("rebuilds retrieval vectors and the retrieval head strictly train→calibra
     test:requests("test",4,"null-test")
   },{retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:20}}),
   /solicitud vacía o inválida/u);
+});
+
+
+test("completes the whole post-BPTT lifecycle with cross-task/retrieval work isolation",()=>{
+  const makeTaskExample=(id,task,label,split,workId,origin=split==="calibration"?"project-original":"synthetic-test")=>({
+    id,task,text:"Narración de prueba: "+task+" "+label+" en una secuencia temporal coherente.",
+    label,language:"es",variant:"es-ES",
+    provenance:{origin,sourceId:"post-update-task-fixture",workId,release:"1",licenseId:"project-fixture",
+      rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}
+  });
+  const taskTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+    makeTaskExample("post-train-a-"+task,task,"class-a","train","post-task-train-a-"+index),
+    makeTaskExample("post-train-b-"+task,task,"class-b","train","post-task-train-b-"+index)
+  ]);
+  const taskCalibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>makeTaskExample(
+      "post-cal-a-"+task+"-"+index,task,"class-a","calibration","post-task-cal-a-"+task+"-"+index)),
+    ...Array.from({length:2},(_,index)=>makeTaskExample(
+      "post-cal-b-"+task+"-"+index,task,"class-b","calibration","post-task-cal-b-"+task+"-"+index))
+  ]);
+  const taskTest=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    makeTaskExample("post-test-a-"+task,task,"class-a","test","post-task-test-a-"+task),
+    makeTaskExample("post-test-b-"+task,task,"class-b","test","post-task-test-b-"+task)
+  ]);
+  const baseEncoder=NarrativeNeuralSequenceEngine.train(taskTrain,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:99231
+  });
+  const invalidated=NarrativeNeuralSequenceEngine.fromArtifact({
+    ...baseEncoder.exportArtifact(),headCompatibility:"requires-retraining"
+  });
+  const makeRequests=(split,count)=>Array.from({length:count},(_,index)=>{
+    const id="post-retrieval-"+split+"-"+index,workId="post-retrieval-work-"+split+"-"+index;
+    return {
+      queryId:"post-retrieval-query-"+split+"-"+index,workId,sourceId:"post-retrieval-source",
+      language:"es",variant:"es-ES",continuityId:workId,querySequenceIndex:2,
+      queryText:"¿Quién guardó el documento?",
+      queryEvidenceId:"post-retrieval-query-evidence-"+split+"-"+index,
+      split,origin:"synthetic-test",
+      annotation:{status:"synthetic-fixture",queryEvidenceId:"post-retrieval-query-evidence-"+split+"-"+index,
+        reviewerReferences:[]},
+      precedingFragments:[
+        {fragmentId:"post-doc-"+id,text:"Mara guardó el documento en el archivo.",sequenceIndex:0,
+          evidenceId:"post-doc-evidence-"+id,candidate:true,answer:true},
+        {fragmentId:"post-box-"+id,text:"Luis dejó la caja en el patio.",sequenceIndex:1,
+          evidenceId:"post-box-evidence-"+id,candidate:true,answer:false}
+      ]
+    };
+  });
+  const retrievalSplits={
+    train:makeRequests("train",16),
+    calibration:makeRequests("calibration",4),
+    test:makeRequests("test",4)
+  };
+  const leakingRetrieval={
+    ...retrievalSplits,
+    train:retrievalSplits.train.map((request,index)=>index===0
+      ?{...request,workId:taskCalibration[0].provenance.workId}:request)
+  };
+  assert.throws(()=>completeNarrativeNeuralPostEncoderUpdate(invalidated,{
+    taskHeads:{train:taskTrain,calibration:taskCalibration,test:taskTest},
+    retrieval:leakingRetrieval
+  },{
+    taskHeads:{allowSyntheticTestData:true,epochs:12,learningRate:0.03},
+    retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:160,learningRate:0.08,seed:99232}
+  }),/misma obra\/alias aparece/u);
+  const result=completeNarrativeNeuralPostEncoderUpdate(invalidated,{
+    taskHeads:{train:taskTrain,calibration:taskCalibration,test:taskTest},
+    retrieval:retrievalSplits
+  },{
+    taskHeads:{allowSyntheticTestData:true,epochs:16,learningRate:0.03,gradientClipNorm:5},
+    retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:160,learningRate:0.08,seed:99233}
+  });
+  assert.equal(result.engine.exportArtifact().headCompatibility,"current");
+  assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.engine.encoderModelVersion);
+  assert.equal(result.report.taskHeadRetraining.examples,taskTrain.length);
+  assert.ok(result.report.taskHeadRetraining.finalLoss<result.report.taskHeadRetraining.initialLoss);
+  assert.equal(result.report.taskHeadTestMetrics.examples,taskTest.length);
+  assert.equal(result.report.taskHeadTestMetrics.abstained,0);
+  assert.equal(result.report.retrievalRebuild.trainQueries,16);
+  assert.equal(result.report.retrievalRebuild.calibrationQueries,4);
+  assert.equal(result.report.retrievalRebuild.testQueries,4);
+  assert.equal(result.report.retrievalRebuild.testMetrics.queries,4);
 });

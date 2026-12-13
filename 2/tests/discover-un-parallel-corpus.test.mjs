@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks } from "../scripts/discover-unpc-parallel-corpus.mjs";
+import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks } from "../scripts/discover-un-parallel-corpus.mjs";
 
 const page = (rows) => rows.map(([lang,chunk]) =>
   '<a href="/dgacm/sites/www.un.org.dgacm/files/files/UNCORPUS/UNv1.0-TEI.'+lang+'.tar.gz.'+chunk+'">part</a>'

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks } from "../scripts/discover-un-parallel-corpus.mjs";
+import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks, probeUnpcArchiveMetadata } from "../scripts/discover-un-parallel-corpus.mjs";
 
 const page = (rows) => rows.map(([lang,chunk]) =>
   '<a href="/dgacm/sites/www.un.org.dgacm/files/files/UNCORPUS/UNv1.0-TEI.'+lang+'.tar.gz.'+chunk+'">part</a>'
@@ -105,4 +105,57 @@ test("UNPC discovery ignores malformed percent-encoded filenames without abortin
   const report = parseUnpcTeiArchiveLinks(malformed + valid);
   assert.deepEqual(report.presentLanguages, ["ar","en","es","fr","ru","zh"]);
   assert.deepEqual(report.missingLanguages, []);
+});
+
+
+test("UNPC HEAD probe records metadata only and never reads archive bodies", async () => {
+  const html = page([["ar","00"],["en","00"],["es","00"],["fr","00"],["ru","00"],["zh","00"]]);
+  const discovered = await discoverUnpcTeiArchives({
+    fetchImpl: async url => ({ok:true,status:200,url,text:async()=>html,headers:{get:()=>null}})
+  });
+  const calls = [];
+  const result = await probeUnpcArchiveMetadata(discovered, {
+    fetchImpl: async (url, options) => {
+      calls.push({url,options});
+      return {
+        ok:true,status:200,url,
+        headers:{get:name => ({
+          "content-length":"1024",
+          "etag":'"unpc-test-etag"',
+          "last-modified":"Sat, 12 Dec 2026 00:00:00 GMT"
+        }[name.toLowerCase()] ?? null)},
+        text:async()=>{throw new Error("HEAD probe must not read a body");}
+      };
+    }
+  });
+  assert.equal(calls.length, 6);
+  assert.ok(calls.every(call => call.options.method === "HEAD" && call.options.redirect === "manual"));
+  assert.equal(result.status, "all-chunks-head-available");
+  assert.equal(result.downloadPerformed, false);
+  assert.equal(result.archiveBytesRead, false);
+  assert.equal(result.sha256Pinned, false);
+  assert.equal(result.trainingAdmitted, false);
+  assert.ok(result.results.every(item => item.contentLength === 1024 && item.etag === '"unpc-test-etag"' && item.sha256 === null));
+});
+
+test("UNPC HEAD probe refuses external redirects and oversized chunks", async () => {
+  const html = page([["ar","00"],["en","00"],["es","00"],["fr","00"],["ru","00"],["zh","00"]]);
+  const discovered = await discoverUnpcTeiArchives({
+    fetchImpl: async url => ({ok:true,status:200,url,text:async()=>html,headers:{get:()=>null}})
+  });
+  await assert.rejects(() => probeUnpcArchiveMetadata(discovered, {
+    fetchImpl: async url => ({
+      ok:false,status:302,url,
+      headers:{get:name => name.toLowerCase() === "location" ? "https://evil.example/archive" : null}
+    })
+  }), /redirect fuera de los hosts oficiales/u);
+  const oversized = await probeUnpcArchiveMetadata(discovered, {
+    fetchImpl: async url => ({
+      ok:true,status:200,url,
+      headers:{get:name => name.toLowerCase() === "content-length" ? String(1024*1024*1024+1) : null}
+    })
+  });
+  assert.equal(oversized.status, "head-probe-requires-follow-up");
+  assert.ok(oversized.results.every(item => item.status === "rejected-over-size-limit"));
+  assert.equal(oversized.downloadPerformed, false);
 });

@@ -29,6 +29,7 @@ El alcance se fija en `train-only-post-update`: no lee calibration/test ni produ
 - Se mantiene `stateCarryRateMean` como estadística histórica del prior del sesgo, no como media observada de la compuerta.
 - El nuevo bloque de diagnóstico es opcional al cargar artefactos para conservar compatibilidad con checkpoints 0.16.0 ya creados.
 - Cuando está presente, el validador comprueba alcance, límites, conteos, suma del histograma, tareas y pares idioma/variante.
+- Una actualización retrieval→RNN invalida estos diagnósticos, ya que describen el encoder anterior; no se conservan métricas obsoletas tras cambiar sus pesos.
 - La prueba exige que los pasos globales concilien con `statefulTokensPerEpoch`, que los histogramas concilien con el número de valores, que las ocho tareas/locale de la fixture aparezcan y que no se almacene texto fuente.
 - Una prueba negativa altera el histograma y exige rechazo del checkpoint.
 

@@ -32,6 +32,7 @@ Si se usa otro directorio privado, se deben pasar las rutas reales producidas po
 - Cada fila vuelve a validar URL oficial del Mozilla Data Collective, licencia, ausencia de audio/metadatos de hablante, y SHA-256 del texto.
 - Idioma base y etiqueta exacta deben existir en el catálogo 30/97; no se infieren variantes regionales.
 - Se rechazan IDs duplicados y duplicados de texto dentro del locale.
+- Antes de unirlo al feed, el entrenador elimina coincidencias exactas normalizadas con el train propio, suplementos y Tatoeba, y excluye cualquier coincidencia con calibración/test; el reporte distingue preparado, admitido, duplicados y solapamientos.
 - Cada documento admitido se marca con `sourceId=mozilla-common-voice` y `split=train`; no se mezcla con calibración ni test.
 - El reporte del entrenador registra documentos, idiomas, etiquetas, release y licencia; el control posterior exige que la fuente aporte muestras reales al modelo autoregresivo.
 

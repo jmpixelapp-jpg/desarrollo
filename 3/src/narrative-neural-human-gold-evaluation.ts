@@ -83,6 +83,17 @@ function canonical(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
 }
 
+function requireMatchingSupervisionLedger(record:IndependentHumanGoldRecord):void{
+  const annotation=record.example.annotation;
+  const reviewerIds=record.annotations.map(item=>item.annotatorId).sort();
+  invariant(annotation?.status==="human-adjudicated"&&
+    Array.isArray(annotation.reviewerReferences)&&
+    annotation.reviewerReferences.length===2&&
+    [...annotation.reviewerReferences].sort().every((value,index)=>value===reviewerIds[index])&&
+    canonical(annotation.adjudicationId),
+    "La anotación del ejemplo debe coincidir con los dos revisores y el adjudicationId del ledger humano.");
+}
+
 function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgreement {
   const first = new Map<string, number>();
   const second = new Map<string, number>();
@@ -252,6 +263,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     agreementInputsByTaskLocale.set(localeAgreementKey, localeRecords);
 
     if (left.label === right.label) {
+      requireMatchingSupervisionLedger(record);
       accepted.push(Object.freeze({ ...record.example, label: left.label }));
       locale.acceptedRecords += 1;
       locale.acceptedTasks.add(record.example.task);
@@ -274,6 +286,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
     invariant(decision.decision === left.label || decision.decision === right.label,
       "La adjudicación debe seleccionar una de las etiquetas anotadas; no puede inventar una clase.");
+    requireMatchingSupervisionLedger(record);
+    invariant(decision.adjudicatorId!==undefined&&
+      !record.example.annotation!.reviewerReferences!.includes(decision.adjudicatorId),
+      "El adjudicador debe ser distinto de los dos revisores registrados.");
     accepted.push(Object.freeze({ ...record.example, label: decision.decision }));
     locale.acceptedRecords += 1;
     locale.acceptedTasks.add(record.example.task);

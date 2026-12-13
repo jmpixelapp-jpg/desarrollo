@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión actual:** 0.9.0 / `query-conditioned-bilinear-fact-transition-retrieval-v9-explicit-unanswerable-null-class`  
+**Versión actual:** 1.0.0 / `query-conditioned-bilinear-fact-transition-retrieval-v10-query-conditioned-temporal-distance-embedding-explicit-unanswerable-null-class`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -113,3 +113,30 @@ La versión 0.9.0 añade `answerable?: boolean` al grupo. `answerable=false` exi
 La inferencia devuelve `noAnswer`, `noAnswerProbability` y `selectedFactId=null` cuando la clase nula supera a los hechos y el nivel de confianza supera el umbral. Esto no se confunde con `abstained`: esa bandera indica que el modelo no contesta por baja confianza según `minimumConfidence`, incluso si la clase nula es la hipótesis principal. La evaluación informa número de preguntas contestables/no contestables y precisión/recall de la clase nula. MRR y recall@K se calculan solo sobre las preguntas contestables, evitando que la métrica de ranking penalice artificialmente una pregunta sin hecho gold. El error de calibración (ECE) usa la clase argmax antes del umbral de abstención; la exactitud de decisión/cobertura se informa aparte, después de aplicar dicho umbral.
 
 No se incorpora una prueba de entrenamiento ni evaluación para esta clase en esta rama: la validación requeriría ejemplos etiquetados y el protocolo vigente prohíbe introducir datos sintéticos. La implementación permanece experimental y sin evidencia empírica de detección no contestable. No se afirmará mejora hasta disponer de consultas humanas originales, con doble revisión independiente y adjudicación, autorizadas para cada uso y separadas por obra entre entrenamiento, calibración y test.
+
+
+## Distancia temporal condicionada por consulta (v1.0.0, experimental)
+
+La cabeza 0.9.0 validaba que cada hecho candidato precediera a la pregunta y utilizaba `sequenceIndex` para evaluar el rendimiento por distancia, pero el score bilineal no dependía de esa distancia. Por tanto, con estados ocultos idénticos, un hecho reciente y uno remoto recibían la misma puntuación.
+
+La versión 1.0.0 añade nueve embeddings vectoriales aprendibles, uno por bucket logarítmico de distancia de secuencia:
+
+- 1
+- 2
+- 3–4
+- 5–8
+- 9–16
+- 17–32
+- 33–64
+- 65–128
+- 129+
+
+El score pasa a ser `(qᵀWf + qᵀE_bucket(gap)) / sqrt(hiddenSize)`. La representación temporal se condiciona por el estado de la consulta; no se aplica una penalización fija de recencia. Los embeddings empiezan en cero para preservar exactamente la puntuación de la cabeza 0.9.0 antes de entrenar. El entrenamiento actualiza los vectores con el gradiente de entropía cruzada; `differentiateTrainingGroup()` propaga también el término temporal a `queryStateGradient`, de modo que puede participar en BPTT conjunto.
+
+La misma función de puntuación se usa en entrenamiento, calibración, inferencia y evaluación. La distancia se mide en unidades de `sequenceIndex` aportadas por el adaptador, no en tokens, palabras, capítulos ni tiempo transcurrido. El artefacto almacena la matriz de nueve embeddings y valida sus dimensiones/valores. La versión 1.0.0 invalida los artefactos 0.9.0 para no cargar cabezas sin esta representación.
+
+### Pruebas y límites
+
+La regresión automatizada usa exclusivamente fixtures sintéticos para comprobar que los embeddings se actualizan, que una modificación de distancia cambia la probabilidad con los estados ocultos fijos, que el gradiente analítico de consulta coincide con diferencias finitas y que los artefactos se serializan/rechazan según versión. Estas pruebas verifican el contrato matemático y el software; no son datos de entrenamiento, calibración, gold ni evidencia de comprensión.
+
+No hay todavía comparación de rendimiento con gold humano independiente, ni evidencia de que la nueva representación mejore la recuperación en narraciones reales. La aceptación sigue en cero hasta disponer de preguntas y hechos adjudicados de forma independiente, particionados por obra y evaluados por distancia, tarea, idioma y variante. Debe compararse la versión anterior y la nueva con idénticos splits y condiciones, incluyendo resultados por bandas de distancia y regresiones en preguntas no contestables.

@@ -457,7 +457,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       "--output-dir solo se admite junto con --download.");
     invariant(!budgetArgument || downloadMode,
       "--max-total-bytes solo se admite junto con --download.");
-    if (downloadMode) invariant(outputArgument, "--download requiere --output-dir=<directorio-privado>.");
+    if (downloadMode) {
+      invariant(outputArgument, "--download requiere --output-dir=<directorio-privado>.");
+      invariant(outputArgument.slice("--output-dir=".length).trim().length > 0,
+        "--output-dir no puede estar vacío.");
+    }
     let maxTotalBytes = DEFAULT_MAX_TOTAL_ARCHIVE_BYTES;
     if (budgetArgument) {
       const rawBudget = budgetArgument.slice("--max-total-bytes=".length);

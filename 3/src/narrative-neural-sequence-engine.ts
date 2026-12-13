@@ -1779,7 +1779,8 @@ export class NarrativeNeuralSequenceEngine {
       for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=
         recurrentWeights[h]![j]!-updateScale*gradRecurrent[h]![j]!;
     }
-    const {headRetraining:_staleHeadRetraining,...trainingWithoutOldHeadRetraining}=this.#artifact.training;
+    const {headRetraining:_staleHeadRetraining,stateCarryGateDiagnostics:_staleGateDiagnostics,
+      ...trainingWithoutOldHeadRetraining}=this.#artifact.training;
     const {decisionThresholds:_staleThresholds,decisionCalibrationWorkHashes:_staleCalibrationHashes,
       ...artifactWithoutOldCalibration}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={

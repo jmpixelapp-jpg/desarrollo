@@ -157,17 +157,24 @@ export async function probeUnpcArchiveMetadata(report, { fetchImpl = fetch } = {
       }
       invariant(response, "no se recibió respuesta HEAD para el archivo.");
       const finalUrl = new URL(response.url || current.href);
-      invariant(finalUrl.protocol === "https:" && ALLOWED_HOSTS.has(finalUrl.hostname),
-        "la respuesta HEAD final no procede de un host oficial.");
+      const expectedFilename = `UNv1.0-TEI.${archive.language}.tar.gz.${String(chunk.chunk).padStart(2, "0")}`;
+      let finalFilename = null;
+      try { finalFilename = decodeURIComponent(finalUrl.pathname.split("/").at(-1) ?? ""); }
+      catch { /* malformed final path remains invalid */ }
+      invariant(finalUrl.protocol === "https:" && ALLOWED_HOSTS.has(finalUrl.hostname) &&
+        !finalUrl.username && !finalUrl.password && !finalUrl.search && !finalUrl.hash &&
+        finalFilename === expectedFilename,
+        "la respuesta HEAD final no conserva el archivo esperado en un host oficial.");
       const rawLength = readHeader(response.headers, "content-length");
       const validLength = rawLength !== null && /^\d+$/u.test(rawLength) &&
         Number.isSafeInteger(Number(rawLength));
       const contentLength = validLength ? Number(rawLength) : null;
       const status = response.status === 405 || response.status === 501
         ? "head-not-supported"
-        : response.ok ? contentLength === null ? "available-size-unknown"
-          : contentLength > MAX_ARCHIVE_CHUNK_BYTES ? "rejected-over-size-limit" : "available"
-          : "http-error";
+        : response.status === 206 ? "partial-content-untrusted"
+          : response.status === 200 ? contentLength === null ? "available-size-unknown"
+            : contentLength > MAX_ARCHIVE_CHUNK_BYTES ? "rejected-over-size-limit" : "available"
+            : "http-error";
       results.push({
         language: archive.language, chunk: chunk.chunk, filename: chunk.filename,
         url: initial.href, finalUrl: finalUrl.href, httpStatus: response.status,

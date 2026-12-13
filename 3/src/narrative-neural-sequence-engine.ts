@@ -1090,7 +1090,7 @@ export class NarrativeNeuralSequenceEngine {
     const totalTokens=statefulTokensPerEpoch;
     const retainedTokens=statefulTokensPerEpoch;
     const trainingOperations=(statefulTokensPerEpoch+bpttWindowTokenStepsPerEpoch)*
-      2*hiddenSize*(tokenSize+hiddenSize)*epochs;
+      4*hiddenSize*(tokenSize+hiddenSize)*epochs;
     invariant(Number.isSafeInteger(trainingOperations)&&
       trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El presupuesto de forward+BPTT excede el máximo; reducir epochs/tamaño o preparar spans más pequeños.");
@@ -1610,7 +1610,7 @@ export class NarrativeNeuralSequenceEngine {
       invariant(targets.length>0,"Cada secuencia debe aportar al menos un gradiente de estado.");
       invariant(tokens.length<=bpttTokens&&tokens.length<=2048,
         "La secuencia completa supera el horizonte BPTT solicitado; no se permite truncar silenciosamente la señal de recuperación.");
-      const operations=2*tokens.length*hiddenSize*(tokenSize+hiddenSize);
+      const operations=4*tokens.length*hiddenSize*(tokenSize+hiddenSize);
       totalOperations+=operations;
       invariant(Number.isSafeInteger(totalOperations)&&totalOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
         "El presupuesto total de BPTT para memoria se ha excedido.");

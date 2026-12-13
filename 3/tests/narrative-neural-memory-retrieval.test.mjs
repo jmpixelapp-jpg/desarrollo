@@ -548,3 +548,64 @@ test("completes the whole post-BPTT lifecycle with cross-task/retrieval work iso
   assert.equal(result.report.retrievalRebuild.testQueries,4);
   assert.equal(result.report.retrievalRebuild.testMetrics.queries,4);
 });
+
+
+test("learns an explicit no-answer class instead of forcing every narrative question onto a candidate",()=>{
+  const makeNoAnswer=(template,id,split)=>{
+    return {...template,queryId:id,workId:id+"-work",split,answerable:false,
+      queryState:[-0.5,-0.5,-0.5,-0.5],
+      candidates:template.candidates.slice(0,3).map((candidate,index)=>({...candidate,
+        factId:id+"-fact-"+index,evidenceId:id+"-evidence-"+index,answer:false}))};
+  };
+  const noAnswerTrain=Array.from({length:24},(_,index)=>
+    makeNoAnswer(group("na-train-"+index,"na-train-work-"+index,index%4),"na-train-"+index,"train"));
+  const noAnswerCalibration=Array.from({length:4},(_,index)=>
+    makeNoAnswer(group("na-cal-"+index,"na-cal-work-"+index,index%4),"na-cal-"+index,"calibration"));
+  const noAnswerTest=Array.from({length:8},(_,index)=>
+    makeNoAnswer(group("na-test-"+index,"na-test-work-"+index,index%4),"na-test-"+index,"test"));
+  const model=NarrativeMemoryRetrievalEngine.train([...train,...noAnswerTrain],{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:220,learningRate:0.06,seed:991301
+  });
+  const artifact=model.exportArtifact();
+  assert.equal(artifact.version,"0.9.0");
+  assert.equal(artifact.training.queryGroups,train.length+noAnswerTrain.length);
+  assert.equal(artifact.noAnswerWeights.length,4);
+  assert.ok(artifact.training.finalLoss<artifact.training.initialLoss);
+  const gradient=model.differentiateTrainingGroup(noAnswerTrain[0]);
+  assert.ok(Number.isFinite(gradient.loss));
+  assert.ok(gradient.queryStateGradient.every(Number.isFinite));
+  const noAnswerLossAt=(sample)=>-Math.log(Math.max(model.retrieve(sample).noAnswerProbability,1e-12));
+  const epsilon=1e-5;
+  for(let dimension=0;dimension<4;dimension+=1){
+    const perturb=(offset)=>({...noAnswerTrain[0],queryState:noAnswerTrain[0].queryState.map((value,index)=>
+      index===dimension?value+offset:value)});
+    const numeric=(noAnswerLossAt(perturb(epsilon))-noAnswerLossAt(perturb(-epsilon)))/(2*epsilon);
+    assert.ok(Math.abs(numeric-gradient.queryStateGradient[dimension])<1e-5,
+      "no-answer query gradient must match finite differences at dimension "+dimension);
+  }
+  assert.throws(()=>model.differentiateTrainingGroup({...noAnswerTrain[0],split:"test"}),
+    /split train/u);
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.train([
+    ...train.slice(0,7),{...noAnswerTrain[0],candidates:noAnswerTrain[0].candidates.map((candidate,index)=>
+      index===0?{...candidate,answer:true}:candidate)}
+  ],{allowSyntheticTestData:true,hiddenSize:4}),/no contestable no puede marcar hechos gold/u);
+  const calibrated=model.withCalibrationWorks([...calibrationGroups,...noAnswerCalibration]);
+  const metrics=calibrated.evaluate([...testGroups,...noAnswerTest],"test");
+  assert.equal(metrics.queries,testGroups.length+noAnswerTest.length);
+  assert.equal(metrics.answerableQueries,testGroups.length);
+  assert.equal(metrics.unanswerableQueries,noAnswerTest.length);
+  assert.ok(metrics.noAnswerRecall>=0.75);
+  assert.ok(metrics.noAnswerPrecision>=0.75);
+  assert.equal(metrics.noAnswerCorrect,noAnswerTest.length);
+  assert.ok(metrics.meanReciprocalRank>=0&&metrics.meanReciprocalRank<=1);
+  const result=calibrated.retrieve(noAnswerTest[0]);
+  assert.equal(result.noAnswer,true);
+  assert.equal(result.selectedFactId,null);
+  assert.ok(result.noAnswerProbability>0.5);
+  assert.equal(result.abstained,false,"a learned no-answer decision is distinct from low-confidence abstention");
+  const uncertain=calibrated.retrieve(noAnswerTest[0],1);
+  assert.equal(uncertain.noAnswer,false);
+  assert.equal(uncertain.abstained,true,"the confidence floor must also apply when the null class wins");
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,noAnswerWeights:[NaN,0,0,0]}),
+    /Matriz bilineal inválida/u);
+});

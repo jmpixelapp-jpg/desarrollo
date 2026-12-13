@@ -935,7 +935,7 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 ## 2026-12-13 — endurecer atestaciones humanas en admisión de corpus externo
 
 - Auditoría del validador de paquetes externos: los campos de revisor no vacío aceptaban `assistant-ai` y métodos de revisión automatizados como si fueran revisión humana independiente.
-- Se exige `reviewerType: "human"` y se rechazan referencias/métodos identificados como IA, bots, automatización o generación por máquina/modelo en las atestaciones de derechos por capa, privacidad, variante y procedencia de anotaciones.
+- Se exige `reviewerType: "human"` y se rechazan referencias/métodos identificados como IA, bots, automatización o generación por máquina/modelo en las atestaciones de derechos por capa, privacidad y variante; la propiedad de anotaciones propias sigue su control separado.
 - La verificación exacta de metadatos de licencia de plataforma permanece separada; no reemplaza la revisión humana requerida para la obra subyacente.
 - Se añadió una regresión de contrato para revisor IA, tipo ausente y método IA. Los fixtures solo prueban software; no son corpus ni datos de entrenamiento/evaluación.
 - No se descargaron ni procesaron datos, no se usaron archivos históricos en cuarentena y no se entrenó ni modificó ningún checkpoint.

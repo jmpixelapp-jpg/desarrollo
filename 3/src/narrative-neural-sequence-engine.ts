@@ -1214,6 +1214,24 @@ export class NarrativeNeuralSequenceEngine {
           "Cobertura de etiquetas por tarea/idioma/variante inválida.");
       }
     }
+    const headRetraining=artifact.training.headRetraining;
+    if(headRetraining!==undefined){
+      invariant(artifact.headCompatibility!=="requires-retraining"&&
+        Number.isSafeInteger(headRetraining.examples)&&headRetraining.examples>=16&&headRetraining.examples<=25000&&
+        Number.isSafeInteger(headRetraining.epochs)&&headRetraining.epochs>=1&&headRetraining.epochs<=200&&
+        Number.isFinite(headRetraining.initialLoss)&&headRetraining.initialLoss>=0&&
+        Number.isFinite(headRetraining.finalLoss)&&headRetraining.finalLoss>=0&&
+        headRetraining.finalLoss<headRetraining.initialLoss&&
+        Number.isFinite(headRetraining.trainingAccuracy)&&headRetraining.trainingAccuracy>=0&&headRetraining.trainingAccuracy<=1&&
+        typeof headRetraining.sourceEncoderModelVersion==="string"&&headRetraining.sourceEncoderModelVersion.length>0&&
+        headRetraining.sourceEncoderModelVersion===headRetraining.updatedEncoderModelVersion&&
+        Number.isSafeInteger(headRetraining.gradientClippedHeadUpdates)&&headRetraining.gradientClippedHeadUpdates>=0&&
+        Array.isArray(headRetraining.headTrainingWorkHashes)&&headRetraining.headTrainingWorkHashes.length>0&&
+        headRetraining.headTrainingWorkHashes.every(value=>/^[0-9a-f]{8}$/u.test(value)&&
+          artifact.trainingWorkHashes.includes(value))&&
+        new Set(headRetraining.headTrainingWorkHashes).size===headRetraining.headTrainingWorkHashes.length,
+        "Metadatos de reentrenamiento de cabezas inválidos o incompatibles con las obras train.");
+    }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }
 

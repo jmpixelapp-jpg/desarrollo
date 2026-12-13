@@ -113,3 +113,11 @@ test("Common Voice training rechecks release, exact source page, text-only field
   assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,sourceUrl:"https://example.org/datasets/id"}]), /official dataset page/u);
   assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,audioIncluded:true}]), /schema/u);
 });
+
+
+test("DATA-30 keeps the UN Parallel Corpus candidate blocked until archive pins and a TEI importer exist", () => {
+  assert.throws(() => assertArea2ExternalDatasetAllowed("un-parallel-corpus-v1", "text-import"),
+    /not currently admitted/u);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("un-parallel-corpus-v1", "training"),
+    /not currently admitted/u);
+});

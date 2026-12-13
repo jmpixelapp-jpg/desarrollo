@@ -157,11 +157,11 @@ function randomGenerator(seed: number): () => number {
 }
 function workIdentityHashes(provenance:NarrativeNeuralProvenance):string[]{
   const identities=[
-    "comprension30-mlp-work-v3\\u0000"+provenance.workId,
-    "comprension30-mlp-source-work-v3\\u0000"+provenance.sourceId+"\\u0000"+provenance.workId
+    "comprension30-mlp-work-v3\u0000"+provenance.workId,
+    "comprension30-mlp-source-work-v3\u0000"+provenance.sourceId+"\u0000"+provenance.workId
   ];
   if(provenance.canonicalWorkId!==undefined)
-    identities.push("comprension30-mlp-canonical-work-v3\\u0000"+provenance.canonicalWorkId);
+    identities.push("comprension30-mlp-canonical-work-v3\u0000"+provenance.canonicalWorkId);
   return identities.map(hashNarrativeNeuralIdentity);
 }
 function validateExample(example: NarrativeNeuralExample): void {

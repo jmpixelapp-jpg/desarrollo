@@ -16,6 +16,8 @@ on:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-training-candidate-policy.mjs"
       - "2/scripts/training-source-coverage.mjs"
+      - "2/scripts/discover-un-parallel-corpus.mjs"
+      - "2/tests/discover-un-parallel-corpus.test.mjs"
       - "2/scripts/audit-mot-v1-11-public-corpus.mjs"
       - "2/tests/training-source-coverage.test.mjs"
       - "2/tests/neural-training-candidate-policy.test.mjs"

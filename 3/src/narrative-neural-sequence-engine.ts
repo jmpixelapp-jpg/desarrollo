@@ -7,7 +7,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-ta
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
-import type { NarrativeNeuralExample, NarrativeNeuralProvenance, NarrativeNeuralTask, NarrativeNeuralPrediction, NarrativeNeuralSupervisionAnnotation } from "./narrative-neural-engine.js";
+import type { NarrativeNeuralExample, NarrativeNeuralProvenance, NarrativeNeuralSupervisionAnnotation, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
 export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.14.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;

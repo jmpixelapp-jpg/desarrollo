@@ -990,3 +990,4 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - El alcance se marca explícitamente `train-only-post-update`; los spans multi-etiqueta se cuentan en cada tarea correspondiente, pero una sola vez en el total global. No se consulta calibration/test.
 - El bloque es opcional para conservar carga de checkpoints 0.16.0 anteriores; cuando existe, el validador verifica el esquema, límites, conteos e histogramas. Pruebas positivas y de corrupción añadidas.
 - Solo fixtures sintéticos para pruebas de software. Sin corpus, entrenamiento de producto ni checkpoint. CI pendiente; PR apilada sobre #785.
+- Auditoría adicional de frescura: el ajuste retrieval→RNN cambia las matrices de compuerta; por ello ahora elimina los diagnósticos train-only asociados al encoder anterior. Se añadió una prueba para impedir que el checkpoint conserve histogramas obsoletos tras modificar pesos.

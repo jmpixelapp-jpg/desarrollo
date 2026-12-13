@@ -1468,12 +1468,13 @@ export class NarrativeNeuralSequenceEngine {
       addNorm(gradInput[h]!);addNorm(gradRecurrent[h]!);
     }
     addNorm(gradBias);addNorm(gradCarryBias);
-    const gradientNorm=Math.sqrt(normSquared);
+    // The objective is the mean retrieval loss per query. Normalize the
+    // accumulated gradient before clipping so the effective learning rate
+    // and clipping decision do not depend on how many queries were batched.
+    const gradientNorm=Math.sqrt(normSquared)/examples.length;
     invariant(Number.isFinite(gradientNorm)&&gradientNorm>0,
       "Gradiente de recuperación nulo o no finito; se rechaza el ajuste.");
     const scale=Math.min(1,gradientClipNorm/gradientNorm);
-    // Each query contributes one retrieval loss; average by query count, not
-    // by the number of state taps (which varies with candidate count).
     const updateScale=learningRate/examples.length*scale;
     for(let h=0;h<hiddenSize;h++){
       recurrentBias[h]=recurrentBias[h]!-updateScale*gradBias[h]!;

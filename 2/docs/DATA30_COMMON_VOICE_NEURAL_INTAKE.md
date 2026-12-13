@@ -1,0 +1,40 @@
+# DATA-30 — Common Voice v27.0 en el entrenamiento neuronal
+
+## Cambio
+
+El importador de Common Voice ya preparaba texto CC0 y perfiles auxiliares, pero ese resultado no entraba en el alimentador del modelo autoregresivo de caracteres/subpalabras. Se añade un adaptador privado que transforma los registros preparados en documentos `train` y los incorpora al mismo conjunto usado por el tokenizador, BPE-MLP, Transformer y LM autoregresivo.
+
+## Activación
+
+La adquisición sigue siendo independiente. Una vez que `prepare:common-voice-30` haya producido el JSONL y su recibo agregado dentro del staging privado, ejecutar el entrenador con ambas rutas:
+
+```bash
+DATA30_COMMON_VOICE_PREPARED="2/.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl" \
+DATA30_COMMON_VOICE_REPORT="2/.private-training-corpus/mozilla-common-voice/v27.0-multi/preparation-report.json" \
+COMPRENSION30_PRIVATE_ARTIFACT_DIR="/ruta/privada/de/artefactos" \
+node 2/scripts/train-neural-character-language-model.mjs
+```
+
+Si se usa otro directorio privado, se deben pasar las rutas reales producidas por el importador. Las dos variables Common Voice son opcionales, pero deben suministrarse juntas. El entrenador no descarga Common Voice ni confía en el catálogo por sí solo.
+
+## Controles en la frontera de entrenamiento
+
+- Política de fuente: `mozilla-common-voice`, release exacto `v27.0`, texto CC0-1.0.
+- Recibo obligatorio: importación train-only, manifiesto de licencias validado, cantidad de filas conciliada y manifiestos por locale.
+- Cada fila vuelve a validar URL oficial del Mozilla Data Collective, licencia, ausencia de audio/metadatos de hablante, y SHA-256 del texto.
+- Idioma base y etiqueta exacta deben existir en el catálogo 30/97; no se infieren variantes regionales.
+- Se rechazan IDs duplicados y duplicados de texto dentro del locale.
+- Cada documento admitido se marca con `sourceId=mozilla-common-voice` y `split=train`; no se mezcla con calibración ni test.
+- El reporte del entrenador registra documentos, idiomas, etiquetas, release y licencia; el control posterior exige que la fuente aporte muestras reales al modelo autoregresivo.
+
+## Pruebas
+
+```bash
+node --test 2/tests/common-voice-neural-training-intake.test.mjs
+```
+
+La prueba está además dentro del descubrimiento normal de `npm --prefix 2 test` porque el ejecutor del proyecto recoge los archivos `*.test.mjs` bajo `2/tests`.
+
+## Alcance y límites
+
+La incorporación solo ocurre cuando se suministran un preparado privado y un recibo válidos. El cambio no convierte el catálogo de Common Voice en evidencia de adquisición, no declara cobertura 30/97 a partir de un subconjunto de locales y no usa Common Voice como evaluación independiente. La evaluación del modelo continúa usando las particiones de validación y test ya separadas del corpus propio. No se requieren claves API ni secretos privados.

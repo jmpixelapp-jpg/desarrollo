@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks, probeUnpcArchiveMetadata, downloadUnpcArchiveChunks } from "../scripts/discover-un-parallel-corpus.mjs";

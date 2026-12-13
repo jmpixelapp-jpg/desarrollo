@@ -36,8 +36,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # DATA-77 contains assistant-generated drafts, not admissible authentic narrative training/evaluation data.
+  # Keep this legacy workflow disabled until a non-synthetic source replaces it.
   train-and-evaluate:
-    name: Train eight narrative heads with DATA-77 project-original supervision
+    if: false
+    name: Disabled — DATA-77 synthetic-source training is not admissible
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

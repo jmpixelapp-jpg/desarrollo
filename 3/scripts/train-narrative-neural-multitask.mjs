@@ -242,8 +242,8 @@ const metrics=externalOnly
   ? engine.evaluateWeakLabels(evaluationForScoring,"test")
   : engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
-const expectedEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
-const expectedEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
+const expectedEvaluationLanguages=new Set(evaluationForScoring.map(x=>x.language));
+const expectedEvaluationVariants=new Set(evaluationForScoring.map(x=>x.variant));
 if(Object.keys(metrics.byLanguage).length!==expectedEvaluationLanguages.size||
   Object.keys(metrics.byVariant).length!==expectedEvaluationVariants.size){
   throw new Error("El test puntuado no cubre exactamente los pares idioma/variante admitidos.");
@@ -335,11 +335,11 @@ const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
   trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
   trainingNegative:trainingForModel.filter(x=>x.task===task&&x.label==="signal-absent").length,
-  calibrationPositive:calibrationSupported.filter(x=>x.task===task&&x.label==="signal-present").length,
-  evaluationPositive:evaluationSupported.filter(x=>x.task===task&&x.label==="signal-present").length
+  calibrationPositive:calibrationForScoring.filter(x=>x.task===task&&x.label==="signal-present").length,
+  evaluationPositive:evaluationForScoring.filter(x=>x.task===task&&x.label==="signal-present").length
 }]));
 const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap(task=>{
-  const pairs=[...new Set([...training,...calibrationSupported,...evaluationSupported]
+  const pairs=[...new Set([...training,...calibrationForScoring,...evaluationForScoring]
     .filter(example=>example.task===task)
     .map(example=>example.language+"/"+example.variant))].sort();
   return pairs.map(pair=>{
@@ -360,7 +360,7 @@ const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap
   });
 }));
 const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
-  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
+  task,calibrationForScoring.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,

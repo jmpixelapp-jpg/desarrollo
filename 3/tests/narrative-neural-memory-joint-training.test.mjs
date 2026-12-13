@@ -207,6 +207,27 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
       }
     ]
   }));
+  const tamperedQueryGroup = {
+    ...groups[0],
+    queryState: groups[0].queryState.map((value, index) => index === 0 ? value + 0.01 : value)
+  };
+  assert.throws(() => trainNarrativeMemoryEncoderFromRetrieval(
+    encoder, retrieval, [tamperedQueryGroup], [sequences[0]],
+    { allowSyntheticTestData: true, bpttTokens: 128 }
+  ), /estado de consulta no coincide con la recodificación/u,
+  "a matching source hash and encoder version must not authorize forged query vectors");
+  const tamperedFactGroup = {
+    ...groups[0],
+    candidates: groups[0].candidates.map((candidate, index) => index === 0
+      ? { ...candidate, factState: candidate.factState.map((value, dimension) =>
+          dimension === 0 ? value - 0.01 : value) }
+      : candidate)
+  };
+  assert.throws(() => trainNarrativeMemoryEncoderFromRetrieval(
+    encoder, retrieval, [tamperedFactGroup], [sequences[0]],
+    { allowSyntheticTestData: true, bpttTokens: 128 }
+  ), /estados candidatos no coinciden con la recodificación/u,
+  "candidate vectors must be verified against the exact source sequence before BPTT");
   const meanLoss = (head, encodedGroups) =>
     encodedGroups.reduce((sum, group) => sum + head.differentiateTrainingGroup(group).loss, 0) / encodedGroups.length;
   const lossBefore = meanLoss(retrieval, groups);

@@ -83,6 +83,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.architecture,NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE);
   assert.equal(artifact.training.gradientClipNorm,1000);
   assert.equal(artifact.training.gradientClippedSteps,0);
+  assert.equal(artifact.training.priorContextSamplingStrategy,"recent-tail-v1");
   assert.equal(Object.keys(artifact.heads).length,8);
   assert.equal(artifact.training.examplesSeen,16);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
@@ -549,6 +550,40 @@ test("preserves recent prior context while sampling a current narrative span lar
   assert.equal(sampled.length,8);
   assert.ok(sampled.slice(0,2).every(token=>token==="old"||token==="context"));
   assert.equal(sampled.at(-1),"target199");
+});
+
+test("samples distant and recent prior evidence without increasing the token budget",()=>{
+  const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
+  const sampled=sampleNarrativeContextTokens(prior,"alpha beta gamma",8,"und","global-plus-recent-v2");
+  assert.deepEqual(sampled,["prior0","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
+  assert.equal(sampled.length,8);
+  assert.ok(sampled.includes("prior0"),"the oldest prior evidence remains represented");
+  assert.ok(sampled.includes("prior19"),"the most recent prior evidence remains represented");
+  assert.throws(()=>sampleNarrativeContextTokens(prior,"alpha beta",8,"und","unsupported-strategy"),
+    /estrategia|muestreo inválido/u);
+});
+
+test("trains the recurrent encoder with the selected prior-context sampling strategy",()=>{
+  const ordered=train.map((row,index)=>({
+    ...row,
+    text:"chapter"+index+" "+Array.from({length:24},(_,token)=>"detail"+index+"_"+token).join(" "),
+    provenance:{...row.provenance,workId:"context-sampling-story"},
+    continuity:{continuityId:"context-sampling-story",sequenceIndex:index}
+  }));
+  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:7319};
+  const recent=NarrativeNeuralSequenceEngine.train(ordered,{
+    ...base,priorContextSamplingStrategy:"recent-tail-v1"
+  }).exportArtifact();
+  const global=NarrativeNeuralSequenceEngine.train(ordered,{
+    ...base,priorContextSamplingStrategy:"global-plus-recent-v2"
+  }).exportArtifact();
+  assert.equal(recent.training.priorContextSamplingStrategy,"recent-tail-v1");
+  assert.equal(global.training.priorContextSamplingStrategy,"global-plus-recent-v2");
+  assert.notDeepEqual(global.heads,recent.heads,
+    "changing prior-context coverage must change the training inputs and learned heads");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(ordered,{
+    ...base,priorContextSamplingStrategy:"unsupported-strategy"
+  }),/priorContextSamplingStrategy/u);
 });
 
 test("rejects empty current spans and invalid context windows",()=>{

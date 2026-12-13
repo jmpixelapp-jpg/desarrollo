@@ -50,7 +50,7 @@ function invariant(condition: unknown, message: string): asserts condition {
  */
 export function trainNarrativeMemoryEncoderFromRetrieval(
   encoder: NarrativeNeuralSequenceEngine,
-  retrieval: NarrativeNeuralMemoryRetrievalEngine,
+  retrieval: NarrativeMemoryRetrievalEngine,
   groups: readonly NarrativeMemoryRetrievalGroup[],
   sequences: readonly NarrativeMemoryJointTrainingSequence[],
   config: NarrativeMemoryJointTrainingConfig = {}
@@ -91,7 +91,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
     invariant(typeof sequence.continuityId==="string"&&sequence.continuityId.length>0&&sequence.continuityId.trim()===sequence.continuityId,
       "continuityId inválido.");
     const candidates=new Map<string,NarrativeMemoryRetrievalGroup["candidates"][number]>(
-      group.candidates.map(candidate=>[candidate.factId,candidate]));
+      group.candidates.map((candidate:NarrativeMemoryRetrievalGroup["candidates"][number])=>[candidate.factId,candidate] as const));
     const targetBySegment=sequence.segments.map(()=>new Array<number>(hiddenSize).fill(0));
     let previousIndex=-1;
     const candidateSeen=new Set<string>();

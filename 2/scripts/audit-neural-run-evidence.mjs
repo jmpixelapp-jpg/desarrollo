@@ -123,7 +123,7 @@ function auditSubwordModel(model,expectedStatus,label){
   if(!(locale in localeFamilyTotals)||!(family in familyLocaleTotals))fail(label+" contiene una pareja locale/familia fuera de los recibos.");
   localeFamilyTotals[locale]+=count;familyLocaleTotals[family]+=count;
  }
- for(const [locale,count] of Object.entries(byLocale))if(localeFamilyTotals[locale]!==count)
+ for(const [locale,count] of Object.entries(model.trainingSamplesByLocale))if(localeFamilyTotals[locale]!==count)
   fail(label+" no concilia muestras por locale/familia para "+locale+".");
  for(const [family,count] of Object.entries(model.trainingSamplesBySourceFamily))if(familyLocaleTotals[family]!==count)
   fail(label+" no concilia muestras por familia para "+family+".");

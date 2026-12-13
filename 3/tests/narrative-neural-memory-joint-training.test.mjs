@@ -60,10 +60,11 @@ function makeEncoder() {
   });
 }
 
-test("BPTT routes a transition start-state seed to the state before the span-boundary token", () => {
+test("BPTT routes a transition start-state seed to exactly the preceding fragment end, before the boundary token", () => {
   const encoder = makeEncoder();
   const before = encoder.exportArtifact();
-  const result = encoder.applyTrainingStateGradients([{
+  const gradient = [1, -0.7, 0.4, -0.2, 0.8, -0.5, 0.3, -0.9];
+  const shared = {
     split: "train",
     origin: "synthetic-test",
     annotationStatus: "synthetic-fixture",
@@ -71,24 +72,38 @@ test("BPTT routes a transition start-state seed to the state before the span-bou
     language: "es",
     variant: "es-ES",
     continuityId: "start-state-before-boundary",
-    retrievalLoss: 1,
+    retrievalLoss: 1
+  };
+  const fromStart = encoder.applyTrainingStateGradients([{
+    ...shared,
     segments: [
       { text: "Mara guardó la llave en el cajón." },
-      {
-        text: "Después cerró la puerta.",
-        startStateGradient: [1, -0.7, 0.4, -0.2, 0.8, -0.5, 0.3, -0.9]
-      }
+      { text: "Después cerró la puerta.", startStateGradient: gradient }
     ]
   }], {
     allowSyntheticTestData: true,
     learningRate: 0.01,
     bpttTokens: 128
   });
-  const after = result.engine.exportArtifact();
-  assert.equal(result.report.supervisedStates, 1);
-  assert.notDeepEqual(after.inputWeights, before.inputWeights,
-    "the pre-boundary seed must backpropagate through the preceding fragment");
-  assert.notEqual(result.report.updatedEncoderModelVersion, encoder.encoderModelVersion);
+  // The adapter's h_before for fragment 2 is precisely the state after
+  // fragment 1 and before the boundary token. Seeding fragment 1's end must
+  // therefore produce a bit-identical update to seeding fragment 2's start.
+  const fromPreviousEnd = encoder.applyTrainingStateGradients([{
+    ...shared,
+    segments: [
+      { text: "Mara guardó la llave en el cajón.", endStateGradient: gradient },
+      { text: "Después cerró la puerta." }
+    ]
+  }], {
+    allowSyntheticTestData: true,
+    learningRate: 0.01,
+    bpttTokens: 128
+  });
+  assert.equal(fromStart.report.supervisedStates, 1);
+  assert.deepEqual(fromStart.engine.exportArtifact(), fromPreviousEnd.engine.exportArtifact(),
+    "startStateGradient must land on the preceding fragment's final state, not on the boundary token");
+  assert.notDeepEqual(fromStart.engine.exportArtifact().inputWeights, before.inputWeights);
+  assert.notEqual(fromStart.report.updatedEncoderModelVersion, encoder.encoderModelVersion);
 });
 
 test("BPTT rejects a first-fragment start seed because the adapter subtracts the constant pre-locale zero state", () => {

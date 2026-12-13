@@ -30,6 +30,8 @@ test("discovers only exact Common Voice Scripted Speech v27.0 CC0 target locales
   assert.equal(report.exclusions.wrongReleaseOrTitle,1);
   assert.equal(report.exclusions.wrongLicense,1);
   assert.equal(report.exclusions.wrongTaskOrFormat,1);
+  assert.equal(report.catalogFieldPresence.name,6);
+  assert.equal(report.catalogFieldPresence.locale,6);
 });
 
 test("rejects non-official dataset URLs and never infers regional tags",()=>{

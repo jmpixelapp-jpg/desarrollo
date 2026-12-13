@@ -29,3 +29,14 @@ Por tanto, Common Voice permanece en estado catálogo/plan, no adquirido, no pre
 ## Validación
 
 La implementación añade pruebas de unidad en `2/tests/acquire-common-voice-v27-private-batch.test.mjs`. La ejecución de CI de esta revisión debe terminar correctamente antes de considerar validado el cambio. No se atribuye ninguna mejora de modelo a este planificador.
+
+## Validación de integración ejecutada
+
+El workflow [49100167846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49100167846) se ejecutó en el pull request sin credenciales:
+
+- 10/10 pruebas focalizadas aprobadas, incluidas selección de tags exactos, lotes, duplicados y ejecución real de `--plan` con `MDC_API_KEY=""`.
+- El modo `--plan` terminó con código 0 leyendo el registro y catálogo reales de DATA-30.
+- Se publicaron dos artefactos de metadatos: `data30-common-voice-v27-no-secret-plan` (2.268 bytes) y `data30-common-voice-v27-public-catalog` (1.490 bytes).
+- No se descargó ningún paquete Common Voice ni se incorporaron muestras al entrenamiento.
+
+Esta validación prueba el planificador y el descubrimiento de catálogo, no la adquisición autenticada.

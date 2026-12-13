@@ -133,8 +133,9 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
           factor*item.gradient[h]!;
       }
       if(representation==="transition-delta"){
-        invariant(segmentIndex>0,"transition-delta no puede retropropagar antes del estado inicial cero.");
-        for(let h=0;h<item.gradient.length;h++){
+        // The state before the first fragment is the constant zero vector;
+        // its negative transition-delta gradient has no encoder parameters.
+        if(segmentIndex>0)for(let h=0;h<item.gradient.length;h++){
           targetBySegment[segmentIndex-1]![h]=targetBySegment[segmentIndex-1]![h]!-
             factor*item.gradient[h]!;
         }

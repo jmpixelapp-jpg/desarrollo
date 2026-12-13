@@ -23,12 +23,12 @@ function validReport() {
         baselineWorstDecileCrossEntropy: 6.2,
         macroNextCharacterAccuracyDelta: 0.005
       },
-      calibrationMacroByVariant: variants
+      calibrationMacroByVariant: { ...variants }
     }],
     heldOutCandidateResults: [{
       candidateId: EXTERNAL_V15_CANDIDATE_ID,
       overall: { samples: 5000, crossEntropy: 3.4, perplexity: 30, nextCharacterAccuracy: 0.2 },
-      byVariant: variants
+      byVariant: { ...variants }
     }]
   };
 }

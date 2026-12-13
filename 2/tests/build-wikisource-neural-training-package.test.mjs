@@ -11,20 +11,19 @@ function fixture(overrides = {}) {
     schemaVersion: "1.0.0", documentId: "wikimedia-wikisource-2026-12-09-ws-es-101-202",
     datasetId: "wikimedia-wikisource", datasetVersion: "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works",
     baseLanguage: "es", languageTag: "es", languageTagWasExplicit: true,
-    workLicense: "public-domain", workLicenseEvidenceUrl: "https://es.wikisource.org/wiki/Obra",
     title: "Obra de prueba", creator: "Autor de prueba",
     sourceUrl: "https://es.wikisource.org/wiki/Obra", license: "cc-by-sa-4.0",
     attributionRequired: true, text: sourceText,
     textSha256: "7a8b1e6d",
-    rightsReview: {
-      status: "approved", reviewMethod: "assistant-ai-evidence-review",
-      jurisdiction: "Brazil", reviewerReference: "assistant-ai", reviewedAt: "2026-12-08",
-      evidenceUrl: "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-      confidence: "high"
-    },
     wikisource: {
       pageId: 101, revisionId: 202, contentModel: "wikitext",
       transcriptionLicense: "cc-by-sa-4.0",
+      workLicense: "public-domain", workLicenseEvidenceUrl: "https://es.wikisource.org/wiki/Obra",
+      rightsReview: {
+        status: "approved", reviewMethod: "assistant-ai-evidence-review",
+        jurisdiction: "Brazil", reviewerReference: "assistant-ai", reviewedAt: "2026-12-08",
+        evidenceUrl: "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm", confidence: "high"
+      },
       platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
       siteDefaultTranscriptionLicenseId: "cc-by-sa-4.0",
       transcriptionLicenseEvidenceUrl: "https://es.wikisource.org/wiki/Obra"

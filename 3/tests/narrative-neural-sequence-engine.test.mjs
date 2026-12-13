@@ -88,6 +88,8 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.equal(legacyCalibrated.exportArtifact().decisionThresholds,undefined);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
   assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
+  assert.equal(model.encoderModelVersion,calibrated.encoderModelVersion,
+    "threshold calibration must not change recurrent encoder vectors");
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 

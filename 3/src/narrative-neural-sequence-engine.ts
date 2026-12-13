@@ -1160,6 +1160,15 @@ export class NarrativeNeuralSequenceEngine {
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
       "Umbrales de decisión del checkpoint inválidos.");
+    invariant(artifact.decisionCalibrationWorkHashes===undefined||
+      (Array.isArray(artifact.decisionCalibrationWorkHashes)&&
+       artifact.decisionCalibrationWorkHashes.every(value=>/^[0-9a-f]{8}$/u.test(value))&&
+       new Set(artifact.decisionCalibrationWorkHashes).size===artifact.decisionCalibrationWorkHashes.length&&
+       artifact.decisionCalibrationWorkHashes.every(value=>!artifact.trainingWorkHashes.includes(value))),
+      "Hashes de obras de calibración de umbral inválidos o solapados con train.");
+    invariant(artifact.decisionThresholds===undefined||
+      (Array.isArray(artifact.decisionCalibrationWorkHashes)&&artifact.decisionCalibrationWorkHashes.length>0),
+      "Un checkpoint con umbrales debe registrar las obras independientes usadas para calibrarlos.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&
         (index===0||array[index-1]!<pair)), "Pares de idioma/variante del checkpoint inválidos.");
@@ -1394,8 +1403,10 @@ export class NarrativeNeuralSequenceEngine {
         recurrentWeights[h]![j]!-updateScale*gradRecurrent[h]![j]!;
     }
     const {headRetraining:_staleHeadRetraining,...trainingWithoutOldHeadRetraining}=this.#artifact.training;
+    const {decisionThresholds:_staleThresholds,decisionCalibrationWorkHashes:_staleCalibrationHashes,
+      ...artifactWithoutOldCalibration}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={
-      ...this.#artifact,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,
+      ...artifactWithoutOldCalibration,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,
       headCompatibility:"requires-retraining",
       training:{...trainingWithoutOldHeadRetraining,
         limitations:[...this.#artifact.training.limitations,
@@ -1595,7 +1606,8 @@ export class NarrativeNeuralSequenceEngine {
       sourceEncoderModelVersion:this.encoderModelVersion,updatedEncoderModelVersion:this.encoderModelVersion,
       headTrainingWorkHashes:Object.freeze([...workHashes].sort()),gradientClippedHeadUpdates:gradientClippedHeads
     });
-    const {decisionThresholds:_staleThresholds,...artifactWithoutThresholds}=this.#artifact;
+    const {decisionThresholds:_staleThresholds,decisionCalibrationWorkHashes:_staleCalibrationHashes,
+      ...artifactWithoutThresholds}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={
       ...artifactWithoutThresholds,
       heads,

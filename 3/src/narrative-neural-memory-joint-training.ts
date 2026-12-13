@@ -257,8 +257,8 @@ export function rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
           request.canonicalWorkId.trim()===request.canonicalWorkId),
         "canonicalWorkId vacío o no canónico en la partición "+expectedSplit+".");
       const workKey=request.canonicalWorkId===undefined
-        ? "source-work:" + request.sourceId + ":" + request.workId
-        : "canonical-work:" + request.canonicalWorkId;
+        ? JSON.stringify(["source-work",request.sourceId,request.workId])
+        : JSON.stringify(["canonical-work",request.canonicalWorkId]);
       const previousSplit=workSplits.get(workKey);
       invariant(previousSplit===undefined||previousSplit===expectedSplit,
         "La misma obra/canonicalWorkId aparece en "+previousSplit+" y "+expectedSplit+".");

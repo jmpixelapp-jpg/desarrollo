@@ -4,7 +4,8 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
   resolveMotTrainingPolicy,
-  classifyMotTrainingFailure
+  classifyMotTrainingFailure,
+  classifyMotTrainingFailureDetail
 } from "../scripts/training-source-coverage.mjs";
 
 const rows = [
@@ -138,6 +139,23 @@ test("MOT failure receipts expose a stable diagnostic class without raw source d
     [new Error("unexpected upstream state"), "unclassified-source-error"]
   ];
   for (const [error, expected] of cases) assert.equal(classifyMotTrainingFailure(error), expected);
+});
+
+test("MOT archive diagnostics distinguish structural failures without exposing private details", () => {
+  const cases = [
+    [new Error("el archivo comprimido contiene un tipo de miembro no permitido"), "archive-member-type-rejected"],
+    [new Error("el archivo comprimido contiene una ruta absoluta o traversal"), "archive-path-rejected"],
+    [new Error("no se pudo verificar el tipo, tamaño y ruta del miembro tar"), "archive-listing-invalid"],
+    [new Error("el contenido descomprimido supera el límite de seguridad"), "expanded-size-limit"],
+    [new Error("tar falló al listar /private/staging/source.tgz"), "archive-listing-command-failed"],
+    [new Error("tar falló al extraer /private/staging/source.tgz"), "archive-extraction-command-failed"],
+    [new Error("una ruta de miembro tar excede el límite de longitud"), "archive-member-path-too-long"],
+    [new Error("un fallo estructural sin clasificación específica"), "archive-or-layout-check-failed"]
+  ];
+  for (const [error, expected] of cases) {
+    assert.equal(classifyMotTrainingFailureDetail(error), expected);
+    assert.equal(classifyMotTrainingFailureDetail(error).includes("/private/"), false);
+  }
 });
 
 test("MOT is automatically attempted for real external training and fails open unless explicitly required", () => {

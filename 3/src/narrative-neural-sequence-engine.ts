@@ -338,6 +338,9 @@ export interface NarrativeNeuralWeakLabelEvaluationReport {
   readonly correct: number;
   readonly accuracy: number;
   readonly abstained: number;
+  readonly supportedExamples: number;
+  readonly coverage: number;
+  readonly unsupportedLanguageVariants: readonly string[];
   readonly byTask: Readonly<Record<string, NarrativeNeuralSequenceTaskMetrics>>;
   readonly byTaskLanguageVariant: Readonly<Record<string, NarrativeNeuralSequenceTaskMetrics>>;
   readonly byLanguage: Readonly<Record<string, Metrics>>;
@@ -2008,7 +2011,8 @@ export class NarrativeNeuralSequenceEngine {
     const taskLocaleConfusions=new Map<string,Confusion>();
     const byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},
       byLanguageVariant:Record<string,Metrics>={};
-    let correct=0,abstained=0;
+    let correct=0,abstained=0,supportedExamples=0;
+    const unsupportedLanguageVariants=new Set<string>();
     const addSimple=(target:Record<string,Metrics>,key:string,matched:boolean,wasAbstained:boolean)=>{
       const item=target[key]??{examples:0,correct:0,accuracy:0,abstained:0};
       item.examples+=1;
@@ -2033,28 +2037,32 @@ export class NarrativeNeuralSequenceEngine {
         (example.annotationProvenance.status==="weak"||
           example.annotationProvenance.status==="source-annotation"),
         "La evaluación weak-label solo admite etiquetas externas identificadas como débiles o de fuente.");
-      invariant(this.supportsLanguageVariant(example.language,example.variant),
-        "Evaluación weak-label incluye una variante no entrenada: "+
-        example.language+"/"+example.variant);
+      const supportedVariant=this.supportsLanguageVariant(example.language,example.variant);
+      if(!supportedVariant)unsupportedLanguageVariants.add(example.language+"/"+example.variant);
       const identities=workIdentityHashes(example.provenance);
       invariant(identities.every(identity=>!trainWorks.has(identity)),
         "Fuga train/"+split+" por obra: "+example.provenance.workId);
       invariant(!ids.has(example.id),"ID weak-label duplicado: "+example.id);
       ids.add(example.id);
-      const text=continuityContext.textsById.get(example.id)??example.text;
-      const state=this.advanceMemory(text,example.language,example.variant,undefined,
-        memoryIdentityForExample(example));
-      const prediction=this.predictFromMemoryState(example.task,state,0);
-      const predicted=prediction.abstained?"__abstain__":prediction.label;
-      const matched=!prediction.abstained&&predicted===example.label;
+      let predicted="__abstain__",wasAbstained=true;
+      if(supportedVariant){
+        const text=continuityContext.textsById.get(example.id)??example.text;
+        const state=this.advanceMemory(text,example.language,example.variant,undefined,
+          memoryIdentityForExample(example));
+        const prediction=this.predictFromMemoryState(example.task,state,0);
+        predicted=prediction.abstained?"__abstain__":prediction.label;
+        wasAbstained=prediction.abstained;
+      }
+      const matched=!wasAbstained&&predicted===example.label;
       if(matched)correct+=1;
-      if(prediction.abstained)abstained+=1;
+      if(wasAbstained)abstained+=1;
+      else supportedExamples+=1;
       addConfusion(taskConfusions,example.task,example.label,predicted);
       addConfusion(taskLocaleConfusions,example.task+"/"+example.language+"/"+example.variant,
         example.label,predicted);
-      addSimple(byLanguage,example.language,matched,prediction.abstained);
-      addSimple(byVariant,example.variant,matched,prediction.abstained);
-      addSimple(byLanguageVariant,example.language+"/"+example.variant,matched,prediction.abstained);
+      addSimple(byLanguage,example.language,matched,wasAbstained);
+      addSimple(byVariant,example.variant,matched,wasAbstained);
+      addSimple(byLanguageVariant,example.language+"/"+example.variant,matched,wasAbstained);
     }
     const taskMetrics=(matrix:Confusion):NarrativeNeuralSequenceTaskMetrics=>{
       let examplesCount=0,truePositives=0,abstainedCount=0;
@@ -2087,6 +2095,8 @@ export class NarrativeNeuralSequenceEngine {
     return freeze({
       labelQuality:"weak-label" as const,productionEligible:false as const,split,
       examples:examples.length,correct,accuracy:correct/examples.length,abstained,
+      supportedExamples,coverage:supportedExamples/examples.length,
+      unsupportedLanguageVariants:Object.freeze([...unsupportedLanguageVariants].sort()),
       byTask:Object.freeze(byTask),byTaskLanguageVariant:Object.freeze(byTaskLanguageVariant),
       byLanguage:Object.freeze(byLanguage),byVariant:Object.freeze(byVariant),
       byLanguageVariant:Object.freeze(byLanguageVariant),
@@ -2094,7 +2104,8 @@ export class NarrativeNeuralSequenceEngine {
         "Las métricas comparan el modelo con etiquetas proporcionadas por la fuente; no son human-gold.",
         "No se ajustan umbrales ni se modifica el checkpoint durante esta evaluación.",
         "La calidad de las etiquetas débiles puede limitar o sesgar el resultado.",
-        "Las abstenciones cuentan como errores para el acuerdo de etiqueta; se informan por separado.",
+        "Las variantes no entrenadas y las cabezas sin soporte local cuentan como abstenciones; se informan por separado.",
+        "La cobertura es la fracción de ejemplos con predicción no abstencionista; no equivale a exactitud.",
         "El reporte no demuestra generalización a obras, géneros, idiomas o variantes no representados."
       ])
     });

@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+/**
+ * DATA-30 — credential-free metadata discovery for the official UNPC TEI archives.
+ * It reads only the official download page; it does not download archive bytes,
+ * inspect document text, or admit any record to training.
+ */
+import { pathToFileURL } from "node:url";
+
+export const UNPC_DOWNLOAD_PAGE = "https://www.un.org/dgacm/en/content/uncorpus/Download";
+export const UNPC_LANGUAGES = Object.freeze(["ar", "en", "es", "fr", "ru", "zh"]);
+const ALLOWED_HOSTS = new Set(["www.un.org", "un.org"]);
+const MAX_PAGE_BYTES = 8 * 1024 * 1024;
+const MAX_REDIRECTS = 3;
+const MAX_ARCHIVE_CHUNK_BYTES = 1024 * 1024 * 1024;
+
+function invariant(value, message) {
+  if (!value) throw new Error("DATA-30 UNPC discovery: " + message);
+}
+
+function decodeHtmlAttribute(value) {
+  return value.replace(/&amp;/giu, "&").replace(/&#x2f;/giu, "/")
+    .replace(/&#47;/gu, "/").replace(/&quot;/giu, '"').replace(/&#39;/gu, "'");
+}
+
+export function parseUnpcTeiArchiveLinks(html, pageUrl = UNPC_DOWNLOAD_PAGE) {
+  invariant(typeof html === "string" && html.length > 0 && Buffer.byteLength(html, "utf8") <= MAX_PAGE_BYTES,
+    "la página HTML está vacía o supera el límite.");
+  const page = new URL(pageUrl);
+  invariant(page.protocol === "https:" && ALLOWED_HOSTS.has(page.hostname),
+    "la página de descarga debe ser HTTPS en un host oficial de Naciones Unidas.");
+  const found = new Map(UNPC_LANGUAGES.map(language => [language, new Map()]));
+  const anchorPattern = /<a\\b[^>]*href\\s*=\\s*(?:"([^"]+)"|'([^']+)'|([^\\s>]+))[^>]*>/giu;
+  for (const match of html.matchAll(anchorPattern)) {
+    const rawHref = decodeHtmlAttribute(match[1] ?? match[2] ?? match[3] ?? "");
+    let url;
+    try { url = new URL(rawHref, page); } catch { continue; }
+    if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname) || url.username || url.password ||
+        url.search || url.hash) continue;
+    const filename = decodeURIComponent(url.pathname.split("/").at(-1) ?? "");
+    const fileMatch = /^UNv1\\.0-TEI\\.(ar|en|es|fr|ru|zh)\\.tar\\.gz\\.(\\d{2})$/u.exec(filename);
+    if (!fileMatch) continue;
+    const [, language, chunkText] = fileMatch;
+    const chunk = Number(chunkText);
+    const chunks = found.get(language);
+    invariant(!chunks.has(chunk), "la página contiene un chunk duplicado: " + filename);
+    chunks.set(chunk, { language, chunk, filename, url: url.href });
+  }
+  const missingLanguages = [];
+  const invalidSequences = [];
+  const archives = [];
+  for (const language of UNPC_LANGUAGES) {
+    const chunks = [...found.get(language).values()].sort((a,b) => a.chunk-b.chunk);
+    if (!chunks.length) {
+      missingLanguages.push(language);
+      continue;
+    }
+    if (chunks.some((item,index) => item.chunk !== index)) {
+      invalidSequences.push(language);
+      continue;
+    }
+    archives.push({ language, chunkCount: chunks.length, chunks });
+  }
+  return {
+    schemaVersion: "data30-unpc-tei-discovery/1.0.0",
+    datasetId: "un-parallel-corpus-v1",
+    release: "v1.0",
+    sourcePage: page.href,
+    status: "official-download-links-discovered-metadata-only",
+    metadataOnly: true,
+    downloadPerformed: false,
+    textOrXmlRead: false,
+    trainingAdmitted: false,
+    expectedLanguages: [...UNPC_LANGUAGES],
+    presentLanguages: archives.map(item => item.language),
+    missingLanguages,
+    invalidChunkSequences: invalidSequences,
+    archiveCount: archives.length,
+    chunkCount: archives.reduce((sum,item) => sum + item.chunkCount, 0),
+    archives,
+    limits: {
+      maxPageBytes: MAX_PAGE_BYTES,
+      maxArchiveChunkBytes: MAX_ARCHIVE_CHUNK_BYTES,
+      eachChunkMustBeDownloadedAndSha256PinnedBeforeExtraction: true
+    },
+    disclaimer: "Acknowledge the United Nations and cite Ziemski, Junczys-Dowmunt and Pouliquen (2016).",
+    exclusions: ["UNv1.0.testsets.tar.gz", "all non-TEI files", "all non-official hosts"],
+    nextRequiredSteps: [
+      "HEAD each exact discovered URL and record status, byte length, ETag and Last-Modified where available",
+      "download all chunks of a selected language archive to private staging",
+      "verify aggregate archive integrity and record per-chunk SHA-256",
+      "extract TEI with path traversal, symlink and expansion-ratio limits",
+      "validate document symbol, language, paragraph text, duplicate hashes and publication year",
+      "exclude 2015 development/test documents from training",
+      "admit only after a tested importer and actual optimizer-consumption receipt exist"
+    ]
+  };
+}
+
+async function fetchOfficialPage(fetchImpl = fetch) {
+  let current = new URL(UNPC_DOWNLOAD_PAGE);
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    invariant(current.protocol === "https:" && ALLOWED_HOSTS.has(current.hostname),
+      "redirect fuera de los hosts oficiales de Naciones Unidas.");
+    const response = await fetchImpl(current.href, {
+      redirect: "manual",
+      headers: { Accept: "text/html", "User-Agent": "DATA-30-UNPC-metadata-discovery/1.0" }
+    });
+    if ([301,302,303,307,308].includes(response.status)) {
+      invariant(hop < MAX_REDIRECTS, "se excedió el límite de redirecciones.");
+      const location = response.headers.get("location");
+      invariant(location, "redirección sin Location.");
+      current = new URL(location, current);
+      continue;
+    }
+    invariant(response.ok, "la página oficial respondió HTTP " + response.status + ".");
+    const finalUrl = new URL(response.url || current.href);
+    invariant(finalUrl.protocol === "https:" && ALLOWED_HOSTS.has(finalUrl.hostname),
+      "la respuesta final no procede de un host oficial.");
+    const html = await response.text();
+    invariant(Buffer.byteLength(html, "utf8") <= MAX_PAGE_BYTES, "HTML excede el límite de 8 MiB.");
+    return { html, finalUrl: finalUrl.href };
+  }
+  throw new Error("DATA-30 UNPC discovery: no se pudo resolver la página oficial.");
+}
+
+export async function discoverUnpcTeiArchives({ fetchImpl = fetch } = {}) {
+  const { html, finalUrl } = await fetchOfficialPage(fetchImpl);
+  return parseUnpcTeiArchiveLinks(html, finalUrl);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const report = await discoverUnpcTeiArchives();
+    process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+    if (report.missingLanguages.length || report.invalidChunkSequences.length) process.exitCode = 2;
+  } catch (error) {
+    process.stderr.write(String(error?.stack ?? error) + "\\n");
+    process.exitCode = 1;
+  }
+}

@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión actual:** 0.8.0 / `query-conditioned-bilinear-fact-transition-retrieval-v8-evidence-disjoint-alias-complete-work-isolation`  
+**Versión actual:** 0.9.0 / `query-conditioned-bilinear-fact-transition-retrieval-v9-explicit-unanswerable-null-class`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -18,7 +18,8 @@ Cada grupo de entrenamiento representa una pregunta y un conjunto de hechos cand
 - `factState`: estado oculto de cada hecho candidato, codificado por el mismo RNN y checkpoint.
 - `factId`: identidad del hecho candidato, no una etiqueta textual arbitraria.
 - `evidenceId` y `queryEvidenceId`: referencias opacas a la evidencia exacta de ambos extremos; no se copia texto fuente en los informes.
-- `answer`: exactamente un candidato gold por pregunta.
+- `answer`: marca el hecho gold cuando la pregunta es contestable.
+- `answerable`: `false` representa una pregunta sin respuesta entre los hechos previos candidatos; en ese caso ningún candidato puede marcarse gold. Si se omite, conserva la semántica histórica contestable.
 - `sequenceIndex`: orden del hecho y de la pregunta; todos los candidatos deben preceder a la pregunta.
 - `workId`, `sourceId`, idioma, variante y split: identidad y trazabilidad para impedir fuga entre obras.
 
@@ -28,13 +29,13 @@ El motor entrena una matriz bilineal (q^T W f / \sqrt{d}), aplica softmax sobre 
 
 ## Salvaguardas
 
-- Cada pregunta exige al menos un distractor y exactamente un hecho gold.
+- Cada pregunta exige al menos dos candidatos. Si es contestable, exactamente un hecho es gold; si `answerable=false`, ningún candidato es gold y se supervisa la clase nula.
 - Se rechazan IDs de pregunta/hecho duplicados, evidencia sin identificar y hechos posteriores a la pregunta.
 - Las identidades de obra se forman con `sourceId + workId` y excluyen idioma/variante: traducciones y variantes de una misma obra no pueden repartirse entre train, calibración y test. Se almacenan como SHA-256 UTF-8 de 256 bits, nunca como hashes cortos de 32 bits. La garantía depende de que `sourceId` y `workId` sean identificadores canónicos estables entre traducciones/variantes; no detecta alias no declarados. El evaluador rechaza cualquier identidad de entrenamiento repetida en calibración/test.
 - Corpus externo permanece bloqueado en esta primera versión hasta integrar el paquete completo de derechos, privacidad, transcripción y anotación revisada por obra. No basta un booleano ni una URL.
 - Los datos sintéticos solo se aceptan con `allowSyntheticTestData`; sirven para probar el algoritmo, nunca para afirmar comprensión.
-- La recuperación permite abstenerse mediante un umbral de confianza.
-- Métricas: exactitud top-1, MRR, recall@1/3/5, abstención y cobertura.
+- La clase nula aprendida representa «ningún candidato responde» y es distinta de la abstención por baja confianza (`minimumConfidence`).
+- Métricas: exactitud de decisión (incluida detección no contestable), MRR/recall@1/3/5 sobre preguntas contestables, precisión/recall de `no-answer`, abstención por incertidumbre y cobertura.
 
 ## Integridad de particiones
 
@@ -103,3 +104,12 @@ La cabeza expone ahora `differentiateTrainingGroup(group)`, que calcula la deriv
 La identidad de cada grupo ahora registra siempre el alias local `sourceId + workId` y, cuando se proporciona un `canonicalWorkId` revisado, registra además el alias canónico. Train, calibration y test comparan ambos hashes SHA-256. Esto evita una fuga mixta en la que una partición declare el identificador canónico y otra lo omita, siempre que conserven el mismo par local de fuente/obra. Si los catálogos y los IDs locales también difieren, el identificador canónico debe estar presente y coincidir en todas las particiones; el motor no infiere alias por similitud.
 
 El artefacto cambia a v0.8.0 porque los hashes de entrenamiento/calibración ahora contienen todos los alias declarados. Los artefactos v0.7.0 no se cargan bajo la nueva semántica: no se puede reconstruir retrospectivamente un alias que el artefacto antiguo no guardó.
+
+
+## Clase explícita no contestable (v0.9.0, experimental)
+
+La versión 0.9.0 añade `answerable?: boolean` al grupo. `answerable=false` exige cero candidatos gold; `true` u omitido exige exactamente uno. El artefacto incorpora `noAnswerWeights`, un vector entrenable que puntúa la clase nula a partir del estado de la pregunta. El entrenamiento y la calibración aplican softmax sobre hechos + clase nula y optimizan entropía cruzada sobre la clase correcta.
+
+La inferencia devuelve `noAnswer`, `noAnswerProbability` y `selectedFactId=null` cuando la clase nula supera a los hechos y el nivel de confianza supera el umbral. Esto no se confunde con `abstained`: esa bandera indica que el modelo no contesta por baja confianza según `minimumConfidence`, incluso si la clase nula es la hipótesis principal. La evaluación informa número de preguntas contestables/no contestables y precisión/recall de la clase nula. MRR y recall@K se calculan solo sobre las preguntas contestables, evitando que la métrica de ranking penalice artificialmente una pregunta sin hecho gold.
+
+La prueba algorítmica usa exclusivamente fixtures sintéticos controlados y comprueba que el vector nulo se entrena, detecta consultas sin respuesta entre candidatos, diferencia esa decisión de la abstención por incertidumbre y mantiene disjunción de obras. Esto demuestra el comportamiento del contrato y del optimizador en un patrón construido; no demuestra detección de preguntas no contestables en narraciones humanas ni generalización multilingüe. Esa afirmación requiere evaluación humana independiente, con consultas contestables y no contestables balanceadas por idioma, variante y tipo de ausencia (hecho omitido, evidencia insuficiente, contradicción irresuelta).

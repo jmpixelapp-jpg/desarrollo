@@ -260,7 +260,7 @@ jobs:
             assertNarrativeNeuralExternalTaskSupport
           } from "./3/scripts/narrative-neural-external-work-split.mjs";
           const packagePath = process.env.RUNNER_TEMP + "/comprension30-wikisource-external-package.jsonl";
-          const examples = (await readFile(packagePath,"utf8")).split(/\\r?\\n/u)
+          const examples = (await readFile(packagePath,"utf8")).split(/\r?\n/u)
             .filter(line=>line.trim()).map(line=>JSON.parse(line));
           const missingOffsets = examples.filter(example =>
             !example.continuity || !Number.isSafeInteger(example.continuity.sequenceOffset)).length;
@@ -282,16 +282,16 @@ jobs:
             result = {ready:false,examples:examples.length,sourceWorks:new Set(examples.map(x=>x.provenance?.workId)).size,
               missingOffsets,reason};
           }
-          const summary = "### External-only narrative preflight\\n\\n" +
+          const summary = "### External-only narrative preflight\n\n" +
             "- Training executed: no\\n" +
             "- Source package: " + examples.length + " examples / " +
-              new Set(examples.map(x=>x.provenance?.workId)).size + " source work IDs\\n" +
+              new Set(examples.map(x=>x.provenance?.workId)).size + " source work IDs\n" +
             "- Work-disjoint 70/15/15 split and all-eight-task binary support: " +
-              (ready ? "ready for a separately gated private workflow" : "not ready") + "\\n" +
+              (ready ? "ready for a separately gated private workflow" : "not ready") + "\n" +
             (ready ? "- Works by split: " + JSON.stringify(result.split.worksBySplit) +
-              "\\n- Examples by split: " + JSON.stringify(result.split.examplesBySplit) :
-              "- Blocking evidence: " + reason) + "\\n\\n" +
-            "Weak labels are not human gold; this preflight does not train or evaluate a model.\\n";
+              "\n- Examples by split: " + JSON.stringify(result.split.examplesBySplit) :
+              "- Blocking evidence: " + reason) + "\n\n" +
+            "Weak labels are not human gold; this preflight does not train or evaluate a model.\n";
           await appendFile(process.env.GITHUB_STEP_SUMMARY,summary);
           const splitPackagePath = process.env.RUNNER_TEMP + "/comprension30-wikisource-external-package-split.jsonl";
           if (ready) {

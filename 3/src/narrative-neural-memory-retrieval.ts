@@ -150,8 +150,8 @@ function workIdentity(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "w
   // source-scoped identity so unrelated works with coincident local IDs do
   // not collide. Callers must not infer canonical identity from title/text.
   return group.canonicalWorkId === undefined
-    ? "source-work\\u0000" + group.sourceId + "\\u0000" + group.workId
-    : "canonical-work\\u0000" + group.canonicalWorkId;
+    ? "source-work\u0000" + group.sourceId + "\u0000" + group.workId
+    : "canonical-work\u0000" + group.canonicalWorkId;
 }
 function random(seed: number): () => number {
   let state = seed >>> 0 || 1;

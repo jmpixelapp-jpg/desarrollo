@@ -1189,6 +1189,36 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
 });
 
 
+test("blocks project-original task supervision without human-adjudication evidence",()=>{
+  const encoder=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:9136
+  });
+  const invalidated=NarrativeNeuralSequenceEngine.fromArtifact({
+    ...encoder.exportArtifact(),headCompatibility:"requires-retraining"
+  });
+  const unreviewedTrain=train.map(row=>({
+    ...row,provenance:{...row.provenance,origin:"project-original",rightsVerified:false},
+    annotation:{status:"synthetic-fixture"}
+  }));
+  assert.throws(()=>invalidated.retrainInvalidatedTaskHeads(unreviewedTrain,{epochs:1}),
+    /human-adjudicated, dos revisores independientes/u);
+  const unreviewedCalibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    example("unreviewed-cal-a-"+task,task,"class-a","calibration","unreviewed-cal-a-"+task),
+    example("unreviewed-cal-b-"+task,task,"class-b","calibration","unreviewed-cal-b-"+task)
+  ]).map(row=>({
+    ...row,provenance:{...row.provenance,origin:"project-original",rightsVerified:false},
+    annotation:{status:"synthetic-fixture"}
+  }));
+  assert.throws(()=>invalidated.calibrateDecisionThresholds(unreviewedCalibration),
+    /human-adjudicated, dos revisores independientes/u);
+  const unreviewedTest=holdout.map(row=>({
+    ...row,provenance:{...row.provenance,origin:"project-original",rightsVerified:false},
+    annotation:{status:"synthetic-fixture"}
+  }));
+  assert.throws(()=>invalidated.evaluate(unreviewedTest,"test"),
+    /human-adjudicated, dos revisores independientes/u);
+});
+
 test("reconstructs all eight task heads after retrieval-driven encoder tuning without invalidating retrieval vectors",()=>{
   const trained=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,bpttTokens:64,epochs:2,seed:9137

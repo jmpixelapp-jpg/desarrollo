@@ -560,7 +560,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     let maxTotalBytes = DEFAULT_MAX_TOTAL_ARCHIVE_BYTES;
     if (budgetArgument) {
       const rawBudget = budgetArgument.slice("--max-total-bytes=".length);
-      invariant(/^\\d+$/u.test(rawBudget) && Number.isSafeInteger(Number(rawBudget)) && Number(rawBudget) > 0,
+      invariant(/^\d+$/u.test(rawBudget) && Number.isSafeInteger(Number(rawBudget)) && Number(rawBudget) > 0,
         "--max-total-bytes debe ser un entero positivo seguro expresado en bytes.");
       maxTotalBytes = Number(rawBudget);
     }
@@ -576,10 +576,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             })
             : report;
       })();
-    process.stdout.write(JSON.stringify(output, null, 2) + "\\n");
+    process.stdout.write(JSON.stringify(output, null, 2) + "\n");
     if (output.status === "head-probe-requires-follow-up") process.exitCode = 2;
   } catch (error) {
-    process.stderr.write(String(error?.stack ?? error) + "\\n");
+    process.stderr.write(String(error?.stack ?? error) + "\n");
     process.exitCode = 1;
   }
 }

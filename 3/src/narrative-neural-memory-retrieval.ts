@@ -5,9 +5,10 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.9.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "1.0.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_TEMPORAL_DISTANCE_BUCKETS = 9 as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v9-explicit-unanswerable-null-class" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v10-query-conditioned-temporal-distance-embedding-explicit-unanswerable-null-class" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
@@ -67,6 +68,8 @@ export interface NarrativeMemoryRetrievalArtifact {
   /** SHA-256 identities reserved for calibration and excluded from test. */
   readonly calibrationWorkHashes: readonly string[];
   readonly weights: readonly (readonly number[])[];
+  /** Learned query-conditioned embedding for nine logarithmic evidence-distance buckets. */
+  readonly temporalDistanceWeights: readonly (readonly number[])[];
   /** Query-conditioned null-class vector for questions with no supported answer. */
   readonly noAnswerWeights: readonly number[];
   readonly training: {
@@ -308,7 +311,14 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
   invariant(group.answerable===false?answers===0:answers===1,
     group.answerable===false?"Una pregunta no contestable no puede marcar hechos gold.":"Cada pregunta contestable debe tener exactamente un hecho gold.");
 }
-function logits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonly number[])[]): number[] {
+function temporalDistanceBucket(group: NarrativeMemoryRetrievalGroup,
+  candidate: NarrativeMemoryRetrievalGroup["candidates"][number]): number {
+  const gap = group.querySequenceIndex - candidate.sequenceIndex;
+  invariant(Number.isSafeInteger(gap) && gap > 0, "Distancia de evidencia temporal inválida.");
+  return Math.min(NARRATIVE_MEMORY_RETRIEVAL_TEMPORAL_DISTANCE_BUCKETS - 1, Math.ceil(Math.log2(gap)));
+}
+function logits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonly number[])[],
+  temporalDistanceWeights: readonly (readonly number[])[]): number[] {
   const dimension = weights.length;
   const scale = 1 / Math.sqrt(dimension);
   return group.candidates.map(candidate => {
@@ -317,6 +327,7 @@ function logits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonl
       for (let j = 0; j < dimension; j += 1) {
         score += group.queryState[i]! * weights[i]![j]! * candidate.factState[j]!;
       }
+      score += group.queryState[i]! * temporalDistanceWeights[temporalDistanceBucket(group,candidate)]![i]!;
     }
     return score * scale;
   });
@@ -325,18 +336,18 @@ function noAnswerLogit(group: NarrativeMemoryRetrievalGroup, weights: readonly n
   return group.queryState.reduce((score,value,index)=>score+value*weights[index]!,0);
 }
 function allLogits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonly number[])[],
-  noAnswerWeights: readonly number[]): number[] {
-  return [...logits(group,weights),noAnswerLogit(group,noAnswerWeights)];
+  temporalDistanceWeights: readonly (readonly number[])[], noAnswerWeights: readonly number[]): number[] {
+  return [...logits(group,weights,temporalDistanceWeights),noAnswerLogit(group,noAnswerWeights)];
 }
 function targetIndex(group: NarrativeMemoryRetrievalGroup): number {
   return group.answerable===false?group.candidates.length:
     group.candidates.findIndex(candidate=>candidate.answer);
 }
 function lossFor(groups: readonly NarrativeMemoryRetrievalGroup[], weights: readonly (readonly number[])[],
-  noAnswerWeights: readonly number[]): number {
+  temporalDistanceWeights: readonly (readonly number[])[], noAnswerWeights: readonly number[]): number {
   let loss = 0;
   for (const group of groups) {
-    const probabilities = softmax(allLogits(group,weights,noAnswerWeights));
+    const probabilities = softmax(allLogits(group,weights,temporalDistanceWeights,noAnswerWeights));
     loss -= Math.log(Math.max(probabilities[targetIndex(group)]!,1e-12));
   }
   return loss / groups.length;
@@ -344,22 +355,24 @@ function lossFor(groups: readonly NarrativeMemoryRetrievalGroup[], weights: read
 
 /** Fits scalar temperature on calibration works only; ranking is unchanged. */
 function calibrationNll(groups: readonly NarrativeMemoryRetrievalGroup[],
-  weights: readonly (readonly number[])[], noAnswerWeights: readonly number[], temperature: number): number {
+  weights: readonly (readonly number[])[], temporalDistanceWeights: readonly (readonly number[])[],
+  noAnswerWeights: readonly number[], temperature: number): number {
   let total = 0;
   for (const group of groups) {
-    const probabilities = softmax(allLogits(group,weights,noAnswerWeights).map(value => value / temperature));
+    const probabilities = softmax(allLogits(group,weights,temporalDistanceWeights,noAnswerWeights).map(value => value / temperature));
     const target = targetIndex(group);
     total -= Math.log(Math.max(probabilities[target]!, 1e-12));
   }
   return total / groups.length;
 }
 function fitCalibrationTemperature(groups: readonly NarrativeMemoryRetrievalGroup[],
-  weights: readonly (readonly number[])[], noAnswerWeights: readonly number[]): number {
+  weights: readonly (readonly number[])[], temporalDistanceWeights: readonly (readonly number[])[],
+  noAnswerWeights: readonly number[]): number {
   // Golden-section search in log-space gives a deterministic bounded optimum.
   let low = Math.log(0.05), high = Math.log(20);
   const ratio = (Math.sqrt(5) - 1) / 2;
   let x1 = high - ratio * (high - low), x2 = low + ratio * (high - low);
-  let f1 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x1));
+  let f1 = calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, Math.exp(x1));
   let f2 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x2));
   for (let iteration = 0; iteration < 72; iteration += 1) {
     if (f1 <= f2) {
@@ -411,18 +424,29 @@ export class NarrativeMemoryRetrievalEngine {
     const rng = random(seed);
     const weights = Array.from({ length: hiddenSize }, (_, i) =>
       Array.from({ length: hiddenSize }, (_, j) => (i === j ? 0.05 : 0) + (rng() * 2 - 1) * 0.01));
+    const temporalDistanceWeights = Array.from(
+      {length:NARRATIVE_MEMORY_RETRIEVAL_TEMPORAL_DISTANCE_BUCKETS},
+      () => new Array<number>(hiddenSize).fill(0)
+    );
     const noAnswerWeights = new Array<number>(hiddenSize).fill(0);
-    const initialLoss = lossFor(groups, weights, noAnswerWeights);
+    const initialLoss = lossFor(groups, weights, temporalDistanceWeights, noAnswerWeights);
     for (let epoch = 0; epoch < epochs; epoch += 1) {
       const gradient = Array.from({ length: hiddenSize }, () => new Array<number>(hiddenSize).fill(0));
+      const temporalDistanceGradient = Array.from(
+        {length:NARRATIVE_MEMORY_RETRIEVAL_TEMPORAL_DISTANCE_BUCKETS},
+        () => new Array<number>(hiddenSize).fill(0)
+      );
       const noAnswerGradient = new Array<number>(hiddenSize).fill(0);
       for (const group of groups) {
-        const probabilities = softmax(allLogits(group,weights,noAnswerWeights));
+        const probabilities = softmax(allLogits(group,weights,temporalDistanceWeights,noAnswerWeights));
         const scale = 1 / Math.sqrt(hiddenSize);
         for (let candidateIndex = 0; candidateIndex < group.candidates.length; candidateIndex += 1) {
           const candidate = group.candidates[candidateIndex]!;
           const delta = probabilities[candidateIndex]! - (candidate.answer ? 1 : 0);
+          const distanceBucket = temporalDistanceBucket(group,candidate);
           for (let i = 0; i < hiddenSize; i += 1) {
+            temporalDistanceGradient[distanceBucket]![i] =
+              temporalDistanceGradient[distanceBucket]![i]! + delta * scale * group.queryState[i]!;
             for (let j = 0; j < hiddenSize; j += 1) {
               gradient[i]![j] = gradient[i]![j]! +
                 delta * scale * group.queryState[i]! * candidate.factState[j]!;
@@ -445,7 +469,7 @@ export class NarrativeMemoryRetrievalEngine {
       format: "comprension30-memory-retrieval-model", version: NARRATIVE_MEMORY_RETRIEVAL_VERSION,
       architecture: NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, hiddenSize, encoderModelVersion: encoderModelVersion!,
       candidateRepresentation: candidateRepresentation!, temperature: 1,
-      noAnswerWeights, trainingWorkHashes: [...works].map(sha256).sort(), calibrationWorkHashes: [], weights,
+      temporalDistanceWeights, noAnswerWeights, trainingWorkHashes: [...works].map(sha256).sort(), calibrationWorkHashes: [], weights,
       training: Object.freeze({ queryGroups: groups.length,
         candidateFacts: groups.reduce((sum, group) => sum + group.candidates.length, 0),
         epochs, initialLoss, finalLoss, originCounts: Object.freeze(origins) })
@@ -467,7 +491,11 @@ export class NarrativeMemoryRetrievalEngine {
       artifact.weights.every(row => Array.isArray(row) && row.length === artifact.hiddenSize &&
         row.every(value => Number.isFinite(value) && Math.abs(value) <= 100)) &&
       Array.isArray(artifact.noAnswerWeights)&&artifact.noAnswerWeights.length===artifact.hiddenSize&&
-      artifact.noAnswerWeights.every(value=>Number.isFinite(value)&&Math.abs(value)<=100),
+      artifact.noAnswerWeights.every(value=>Number.isFinite(value)&&Math.abs(value)<=100) &&
+      Array.isArray(artifact.temporalDistanceWeights) &&
+      artifact.temporalDistanceWeights.length===NARRATIVE_MEMORY_RETRIEVAL_TEMPORAL_DISTANCE_BUCKETS &&
+      artifact.temporalDistanceWeights.every(row=>Array.isArray(row)&&row.length===artifact.hiddenSize&&
+        row.every(value=>Number.isFinite(value)&&Math.abs(value)<=100)),
       "Matriz bilineal inválida.");
     invariant(Array.isArray(artifact.trainingWorkHashes) &&
       artifact.trainingWorkHashes.every(value => /^[0-9a-f]{64}$/u.test(value)) &&
@@ -502,7 +530,7 @@ export class NarrativeMemoryRetrievalEngine {
       queryIds.add(group.queryId);
       for(const identity of identities)calibrationWorks.add(identity);
     }
-    const temperature = fitCalibrationTemperature(groups, this.#artifact.weights,this.#artifact.noAnswerWeights);
+    const temperature = fitCalibrationTemperature(groups, this.#artifact.weights,this.#artifact.temporalDistanceWeights,this.#artifact.noAnswerWeights);
     return new NarrativeMemoryRetrievalEngine({
       ...this.#artifact,
       temperature,
@@ -529,7 +557,7 @@ export class NarrativeMemoryRetrievalEngine {
     }
     invariant(Number.isFinite(minimumConfidence) && minimumConfidence >= 0 && minimumConfidence <= 1,
       "minimumConfidence fuera de rango.");
-    const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
+    const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.temporalDistanceWeights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
     const noAnswerProbability=probabilities[group.candidates.length]!;
     const ranked = group.candidates.map((candidate, index) => ({
       factId: candidate.factId, probability: probabilities[index]!
@@ -701,10 +729,12 @@ export class NarrativeMemoryRetrievalEngine {
     const factGradients = group.candidates.map((candidate, index) => {
       const delta = probabilities[index]! - (candidate.answer ? 1 : 0);
       const gradient = new Array<number>(dimension).fill(0);
+      const distanceWeights=this.#artifact.temporalDistanceWeights[temporalDistanceBucket(group,candidate)]!;
       for (let j = 0; j < dimension; j += 1) {
         for (let i = 0; i < dimension; i += 1) {
           queryGradient[i] = queryGradient[i]! + delta * scale *
-            this.#artifact.weights[i]![j]! * candidate.factState[j]!;
+            (this.#artifact.weights[i]![j]! * candidate.factState[j]! +
+              (j===0 ? distanceWeights[i]! : 0));
           gradient[j] = gradient[j]! + delta * scale *
             group.queryState[i]! * this.#artifact.weights[i]![j]!;
         }

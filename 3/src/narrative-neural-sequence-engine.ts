@@ -1197,7 +1197,7 @@ export class NarrativeNeuralSequenceEngine {
     const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
     const gradBias=new Array<number>(hiddenSize).fill(0);
     const gradCarryBias=new Array<number>(hiddenSize).fill(0);
-    let supervisedStates=0,tokenSteps=0,lossSum=0;
+    let supervisedStates=0,tokenSteps=0,lossSum=0,totalOperations=0;
     for(const example of examples){
       invariant(example&&example.split==="train",
         "Solo los grupos del split train pueden producir actualizaciones del encoder.");
@@ -1238,8 +1238,9 @@ export class NarrativeNeuralSequenceEngine {
       invariant(tokens.length<=this.#artifact.bpttTokens&&tokens.length<=2048,
         "La secuencia completa supera el horizonte BPTT del checkpoint; no se permite truncar silenciosamente la señal de recuperación.");
       const operations=tokens.length*hiddenSize*(tokenSize+hiddenSize);
-      invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-        "El presupuesto de BPTT para memoria se ha excedido.");
+      totalOperations+=operations;
+      invariant(Number.isSafeInteger(totalOperations)&&totalOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+        "El presupuesto total de BPTT para memoria se ha excedido.");
       tokenSteps+=tokens.length;
       lossSum+=example.retrievalLoss;
       const tape:Array<{x:number[];state:number[];candidate:number[];carryRate:number[]}>= [];

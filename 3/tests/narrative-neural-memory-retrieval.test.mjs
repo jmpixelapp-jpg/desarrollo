@@ -455,6 +455,10 @@ test("rebuilds retrieval vectors and the retrieval head strictly train→calibra
   assert.equal(result.engine.exportArtifact().calibrationWorkHashes.length,4);
   assert.equal(result.report.testMetrics.queries,4);
   assert.ok(Number.isFinite(result.report.testMetrics.negativeLogLikelihood));
+  assert.equal(result.report.testMetricsByEvidenceDistance.length,1);
+  assert.equal(result.report.testMetricsByEvidenceDistance[0].bucket,"1-4");
+  assert.equal(result.report.testMetricsByEvidenceDistance[0].queries,4);
+  assert.equal(result.report.testMetricsByEvidenceDistance[0].meanSequenceGap,2);
   assert.ok(result.report.calibrationTemperature>0);
   const badSplits={
     train:[{...requests("train",1,"wrong")[0],split:"calibration"},...requests("train",7,"other")],

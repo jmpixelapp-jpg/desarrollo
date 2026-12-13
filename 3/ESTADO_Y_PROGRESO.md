@@ -897,3 +897,5 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se añadió regresión software para rechazo sin override, rechazo por encima de 2.048 y aceptación/persistencia de un flujo de más de 64 tokens con horizonte explícito de 128. El fixture sintético no se usa como entrenamiento ni evaluación.
 - No se ha ejecutado entrenamiento de producción ni se afirma mejora de comprensión. CI pendiente.
 - Siguiente paso: validar el nuevo contrato en Área 3 y las integraciones; luego verificar si el adaptador retrieval puede formar secuencias largas completas sin fragmentación semántica ni contaminación entre obras.
+
+- El orquestador de entrenamiento conjunto expone y transmite el override `bpttTokens`; la prueba de integración comprueba que el horizonte ampliado queda persistido en el encoder devuelto.

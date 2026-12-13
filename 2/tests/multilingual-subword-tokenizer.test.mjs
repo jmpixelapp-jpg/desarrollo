@@ -229,3 +229,23 @@ test("DATA-30 expanded 4096-token BPE vocabulary reduces UTF-8 byte fallback for
     assert.equal(decodeMultilingualSubwordTokens(expanded, ids), item.text);
   }
 });
+
+test("DATA-30 BPE sampling is invariant to upstream shard concatenation order", () => {
+  const documents = [];
+  for (const sourceId of ["AREA2-DATA30-SHARD-A", "AREA2-DATA30-SHARD-B", "tatoeba-cc0"]) {
+    for (let index = 0; index < 30; index += 1) {
+      documents.push({
+        documentId: sourceId + "-" + index,
+        text: "document " + sourceId + " " + index + " with representative multilingual material",
+        language: "en", variant: "en", sourceId
+      });
+    }
+  }
+  const shuffled = [...documents].reverse();
+  const first = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 21 });
+  const second = selectBalancedTokenizerDocuments(shuffled, { maxPerLanguage: 21 });
+  const ids = rows => rows.map(item => item.documentId).sort();
+  assert.deepEqual(ids(first), ids(second),
+    "the chosen tokenizer sample must not depend on source shard concatenation order");
+  assert.equal(new Set(ids(first)).size, first.length);
+});

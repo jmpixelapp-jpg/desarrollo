@@ -40,7 +40,7 @@ No se utilizan corpus narrativos ni datos externos. Las pruebas emplean fixtures
 3. Un único span por capítulo sin offset: aceptación.
 4. Se conserva la regresión existente que ordena por offset de origen y evita fuga de spans futuros.
 
-CI y resultados de integración se registrarán tras ejecutarse. No se afirma mejora de comprensión: la mejora buscada es impedir secuencias ambiguas en el aprendizaje/evaluación longitudinal.
+La primera CI de Área 3 detectó una prueba histórica que construía varios spans del mismo capítulo sin offsets y esperaba el orden de entrada. Se corrigió el fixture para declarar offsets de origen explícitos y se actualizó la profundidad esperada porque ahora el contexto incluye los spans previos del mismo capítulo. No se relajó la validación. La nueva CI y los resultados de integración se registrarán tras ejecutarse. No se afirma mejora de comprensión: la mejora buscada es impedir secuencias ambiguas en el aprendizaje/evaluación longitudinal.
 
 ## Límites
 

@@ -463,6 +463,7 @@ test("v7 caps licensed external optimizer samples per base language and fills re
   for (const variant of ["en","en-GB"]) {
     docs.push({text:("Project-authored English narrative with varied words and punctuation. ").repeat(12),language:"en",variant,split:"train",sourceId:"AREA2-TEST-OWNED-CORPUS"});
     docs.push({text:("Licensed Tatoeba sentence material with different lexical patterns. ").repeat(12),language:"en",variant,split:"train",sourceId:"tatoeba-cc0"});
+    docs.push({text:("Licensed IndicCorp sentence material with distinct lexical patterns. ").repeat(12),language:"en",variant,split:"train",sourceId:"ai4bharat-indiccorp-v2-5k"});
   }
   const samples=makeNeuralCharacterSamples(docs,buildNeuralCharacterVocabulary(docs,128),{
     maxSamples:20,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,

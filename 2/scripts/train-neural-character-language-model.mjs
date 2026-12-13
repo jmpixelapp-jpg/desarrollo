@@ -654,6 +654,9 @@ const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocu
   // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
   maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
 });
+if (subwordTokenizer.training.documents !== tokenizerTrainingDocuments.length) {
+  throw new Error("El tokenizador BPE no conservó todos los documentos de entrenamiento seleccionados.");
+}
 function evaluateTokenizerGroups(tokenizer, documents, keyFor) {
   const groups = new Map();
   for (const document of documents) {

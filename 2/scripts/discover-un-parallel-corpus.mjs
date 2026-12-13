@@ -268,9 +268,13 @@ export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetch
       const temporary = destination + ".part";
       let handle;
       let reader;
+      let destinationReserved = false;
       let total = 0;
       const hash = createHash("sha256");
       try {
+        const reservation = await open(destination, "wx", 0o600);
+        await reservation.close();
+        destinationReserved = true;
         handle = await open(temporary, "wx", 0o600);
         reader = response.body.getReader();
         while (true) {
@@ -291,12 +295,14 @@ export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetch
         await handle.close();
         handle = null;
         await rename(temporary, destination);
+        destinationReserved = false;
       } catch (error) {
         if (reader) {
           try { await reader.cancel("UNPC download rejected"); } catch { /* best effort */ }
         }
         if (handle) await handle.close().catch(() => {});
         await unlink(temporary).catch(() => {});
+        if (destinationReserved) await unlink(destination).catch(() => {});
         throw error;
       }
       results.push({

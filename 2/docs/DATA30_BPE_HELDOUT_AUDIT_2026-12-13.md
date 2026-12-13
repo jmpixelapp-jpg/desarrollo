@@ -83,3 +83,16 @@ Se corrigió la prueba para mover una muestra entre las dos fuentes en el mismo 
 Se inspeccionó el workflow de integración en el SHA `903492b`. Los pasos DATA-101 y DATA-110 tienen condiciones literales `if: false`, con comentarios explícitos de política del propietario: DATA-101 permanece deshabilitado bajo la política de referencia; DATA-110 no está autorizado por la política actual. La exportación y publicación DATA-149 también tienen `if: false`. Por tanto, estos pasos no se activan por falta de secretos ni por una condición accidental de CI. No se modifican ni se eluden estas restricciones.
 
 El workflow sí ejecuta la preparación del workspace privado y las auditorías no invasivas, pero un workspace con 194 espacios no constituye documentos recibidos. La adquisición externa y el consumo por entrenamiento continúan como brechas abiertas. Para habilitarlos se requiere una autorización explícita del propietario del repositorio o una política nueva revisada por este; el desarrollo de auditorías y validadores puede continuar sin ese cambio.
+
+### Resultado del entrenamiento DATA-77 (run 49132339219)
+
+Se descargó y examinó el artefacto agregado `comprension30-data77-neural-training-report` de la ejecución completada con éxito. El informe confirma:
+
+- Dataset `AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS`, release `DATA-77-1940`; 1.940 documentos leídos: 457 train, 187 calibración y 1.296 evaluación.
+- 3.686 ejemplos consumidos por el modelo, de los cuales 3.656 son ejemplos originales y 30 ventanas de evidencia débil añadidas.
+- Cobertura de entrenamiento, calibración y evaluación del corpus original: 30 idiomas y 97 tags (100% según el catálogo del proyecto).
+- **Cobertura externa efectiva: 0/30 idiomas y 0/97 tags; 0 ejemplos, 0 fuentes, 0 obras y ningún manifiesto externo.** El informe lo deja explícito y `externalAdmissionReport` es nulo.
+- Exactitud global de evaluación con etiquetas débiles: 69,91%; no debe interpretarse como comprensión semántica ni como evaluación gold.
+- Recall positivo en evaluación por tarea: carácter 8,77%; memoria 0%; eventos 41,79%; diálogo 45,18%; referencia 60,66%; temporal 56,81%; causal 6,67%; coherencia 41,84%. La fuerte disparidad y el recall nulo en memoria impiden declarar competencia fiable.
+
+La ejecución del entrenamiento finalizó con éxito, pero confirma que el modelo aprendió exclusivamente de supervisión original del proyecto y no de fuentes externas. La cobertura 30/97 corresponde al corpus DATA-77 original y no corrige la brecha de adquisición externa.

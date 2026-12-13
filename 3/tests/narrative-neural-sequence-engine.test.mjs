@@ -73,6 +73,24 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(calibration.filter(row=>
     row.task!=="event"||row.label==="class-a")),
     /ejemplos positivos y negativos para la tarea event/u);
+  const canonicalTrain=train.map((row,index)=>index===0?{
+    ...row,provenance:{...row.provenance,canonicalWorkId:"canonical-task-work-aurora"}
+  }:row);
+  const canonicalModel=NarrativeNeuralSequenceEngine.train(canonicalTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4478
+  });
+  const crossCatalogCalibration=calibration.map((row,index)=>index===0?{
+    ...row,provenance:{...row.provenance,sourceId:"different-task-catalog",
+      workId:"different-task-edition",canonicalWorkId:"canonical-task-work-aurora"}
+  }:row);
+  assert.throws(()=>canonicalModel.calibrateDecisionThresholds(crossCatalogCalibration),
+    /Fuga train\/calibration por obra/u);
+  const omittedCanonicalCalibration=calibration.map((row,index)=>index===0?{
+    ...row,provenance:{...row.provenance,sourceId:canonicalTrain[0].provenance.sourceId,
+      workId:canonicalTrain[0].provenance.workId}
+  }:row);
+  assert.throws(()=>canonicalModel.calibrateDecisionThresholds(omittedCanonicalCalibration),
+    /Fuga train\/calibration por obra/u);
   const calibrated=model.calibrateDecisionThresholds(calibration);
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);

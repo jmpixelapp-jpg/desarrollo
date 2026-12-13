@@ -437,11 +437,22 @@ export async function discoverUnpcTeiArchives({ fetchImpl = fetch } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const probeMode = process.argv.includes("--probe");
-    const downloadMode = process.argv.includes("--download");
+    const cliArgs = process.argv.slice(2);
+    const allowedFlags = new Set(["--probe", "--download"]);
+    for (const argument of cliArgs) {
+      invariant(allowedFlags.has(argument) || argument.startsWith("--output-dir=") ||
+        argument.startsWith("--max-total-bytes="), "argumento CLI desconocido: " + argument);
+    }
+    const occurrences = flag => cliArgs.filter(argument => argument === flag).length;
+    const values = prefix => cliArgs.filter(argument => argument.startsWith(prefix));
+    invariant(occurrences("--probe") <= 1 && occurrences("--download") <= 1 &&
+      values("--output-dir=").length <= 1 && values("--max-total-bytes=").length <= 1,
+      "se detectaron flags CLI duplicados.");
+    const probeMode = occurrences("--probe") === 1;
+    const downloadMode = occurrences("--download") === 1;
     invariant(!(probeMode && downloadMode), "--probe y --download son modos excluyentes.");
-    const outputArgument = process.argv.find(value => value.startsWith("--output-dir="));
-    const budgetArgument = process.argv.find(value => value.startsWith("--max-total-bytes="));
+    const outputArgument = values("--output-dir=")[0];
+    const budgetArgument = values("--max-total-bytes=")[0];
     invariant(!outputArgument || downloadMode,
       "--output-dir solo se admite junto con --download.");
     invariant(!budgetArgument || downloadMode,

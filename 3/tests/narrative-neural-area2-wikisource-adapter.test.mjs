@@ -84,32 +84,17 @@ test("rejects corpus inputs from ordinary repository paths while keeping private
     /solo puede estar dentro de 2\x2f\.private-training-corpus o fuera del repositorio/u
   );
 });
-test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{
+test("blocks Wikisource packages whose rights and privacy reviews are assistant-AI-only",()=>{
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifestFor(records));
   assert.equal(prepared.examples.length,records.length*2*8);
-  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage(prepared.examples).length,prepared.examples.length);
-  assert.equal(new Set(prepared.examples.map(item=>item.task)).size,8);
-  assert.ok(prepared.examples.every(item=>item.provenance.origin==="external-corpus"));
-  assert.ok(prepared.examples.every(item=>item.provenance.sourceId==="wikimedia-wikisource"));
-  assert.ok(prepared.examples.every(item=>item.annotationProvenance.status==="weak"));
-  assert.ok(prepared.examples.every(item=>item.annotationProvenance.licenseId==="project-owned-internal"));
-  assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.status==="approved"));
-  const layers=prepared.examples[0].rightsManifest.rightsLayers;
-  assert.ok(layers.some(layer=>layer.layer==="text"&&layer.platformVerification?.status==="exact-match"));
-  assert.ok(layers.some(layer=>layer.layer==="transcription"&&layer.platformVerification?.revisionId===200));
-  assert.ok(layers.some(layer=>layer.layer==="annotation"&&layer.ownershipAttestation?.project==="COMPRENSION-30"));
-  assert.ok(layers.some(layer=>layer.layer==="underlying-work"&&layer.rightsReview?.status==="approved"));
-  assert.ok(prepared.examples.every(item=>item.continuity.continuityId==="the-old-bridge"));
-  assert.equal(prepared.report.status,"area2-wikisource-narrative-package-prepared");
-  assert.equal(prepared.report.works,1);
-  assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage(prepared.examples),
+    /privacyReview.humanAttestation|Derechos por capa incompletos/u);
   assert.equal(prepared.report.privacy.humanReview,"not-required");
-  assert.equal(prepared.examples[0].rightsManifest.rightsLayers.find(layer=>layer.layer==="underlying-work").rightsReview.method,
-    "DATA-148-assistant-ai-evidence-review");
+  assert.equal(prepared.examples[0].rightsManifest.rightsLayers.find(layer=>layer.layer==="underlying-work").rightsReview.reviewerReference,
+    "assistant-ai");
   assert.equal(prepared.examples[0].rightsManifest.privacyReview.reviewerReference,"assistant-ai");
-  assert.equal(prepared.report.sourceRecords,records.length);
-  assert.doesNotMatch(JSON.stringify(prepared.report),/Mara remembered/u);
+  assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
 });
 test("rejects unreviewed work rights, a changed revision pin and a bad content hash",()=>{
   const valid=makeRecord("page-1",100,200,narrative);

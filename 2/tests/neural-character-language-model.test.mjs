@@ -456,3 +456,22 @@ test("equal-base-language sampling gives each language the same budget across it
   assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
   assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
 });
+
+
+test("v7 caps licensed external optimizer samples per base language and fills remaining capacity with originals",()=>{
+  const docs=[];
+  for (const variant of ["en","en-GB"]) {
+    docs.push({text:("Project-authored English narrative with varied words and punctuation. ").repeat(12),language:"en",variant,split:"train",sourceId:"AREA2-TEST-OWNED-CORPUS"});
+    docs.push({text:("Licensed Tatoeba sentence material with different lexical patterns. ").repeat(12),language:"en",variant,split:"train",sourceId:"tatoeba-cc0"});
+  }
+  const samples=makeNeuralCharacterSamples(docs,buildNeuralCharacterVocabulary(docs,128),{
+    maxSamples:20,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,
+    maxLicensedExternalSamplesPerLanguage:3,
+    samplingStrategy:"round-robin-by-base-language-family-with-external-ceiling-v7",seed:71
+  });
+  const external=samples.filter(sample=>getNeuralCharacterSourceFamily(sample[3])==="licensed-external");
+  const original=samples.filter(sample=>getNeuralCharacterSourceFamily(sample[3])==="project-original");
+  assert.equal(samples.length,20);
+  assert.equal(external.length,3);
+  assert.equal(original.length,17);
+});

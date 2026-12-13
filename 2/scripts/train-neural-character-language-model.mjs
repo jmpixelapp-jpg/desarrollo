@@ -28,9 +28,11 @@ import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
+  assertArea2CommonVoicePreparedRecords,
   assertArea2IndicCorpV2PreparedRecords,
   isTatoebaFreshRetrievalDate
 } from "./external-training-source-policy.mjs";
+import { prepareCommonVoiceNeuralTrainingDocuments } from "./common-voice-neural-training-intake.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
@@ -361,6 +363,31 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   };
 }
 
+let commonVoiceDocuments = [];
+let commonVoiceMetadata = null;
+const commonVoicePreparedPath = process.env.DATA30_COMMON_VOICE_PREPARED;
+const commonVoiceReportPath = process.env.DATA30_COMMON_VOICE_REPORT;
+if (commonVoicePreparedPath || commonVoiceReportPath) {
+  if (!commonVoicePreparedPath || !commonVoiceReportPath) {
+    throw new Error("Common Voice neural training requires both the prepared JSONL and its aggregate receipt.");
+  }
+  assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(commonVoicePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(commonVoiceReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Common Voice v27.0 CC0 prepared");
+  const admitted = prepareCommonVoiceNeuralTrainingDocuments(
+    rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+  );
+  commonVoiceDocuments = admitted.documents;
+  commonVoiceMetadata = admitted.metadata;
+  process.stderr.write(
+    "DATA-30: Common Voice v27.0 CC0 contributes " + commonVoiceDocuments.length +
+    " verified train-only sentences across " + commonVoiceMetadata.languageCount +
+    " base languages and " + commonVoiceMetadata.variantCount + " exact tags.\\n"
+  );
+}
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -617,7 +644,7 @@ function assertIndicCorpTrainingSamples(training, modelName) {
 
 const trainingDocuments = [
   ...ownedTraining, ...supplementTrainingDocuments,
-  ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+  ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
 ];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
@@ -1055,7 +1082,7 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
     seed: 30120826
   });
 }
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
+if (tatoebaDocuments.length > 0 || commonVoiceDocuments.length > 0 || externalDocuments.length > 0 ||
     motDocuments.length > 0 || indicDocuments.length > 0) {
   candidateConfigs.push({
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
@@ -1156,7 +1183,7 @@ for (const config of candidateConfigs) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");
     }
     const requiredExternalSources = new Set([
-      ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+      ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
     ].map(item => item.sourceId));
     const missingExternalSources = [...requiredExternalSources]
       .filter(sourceId => !(candidateModel.training.samplesBySource?.[sourceId] > 0));
@@ -1314,6 +1341,9 @@ const indicCharacterSamples = indicRequested
   ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {}));
+if (commonVoiceDocuments.length > 0 && !sampledSourceIds.has("mozilla-common-voice")) {
+  throw new Error("Common Voice was admitted but contributed no actual autoregressive LM training samples.");
+}
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
@@ -1483,7 +1513,7 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
 const trainOnlyExternalSources = [...new Set(
-  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
+  [...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
 )].sort();
 const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
@@ -1540,15 +1570,22 @@ const report = {
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
+  commonVoiceTrainingDocuments: commonVoiceDocuments.length,
+  commonVoiceLanguageCount: commonVoiceMetadata?.languageCount ?? 0,
+  commonVoiceVariantCount: commonVoiceMetadata?.variantCount ?? 0,
+  commonVoiceDatasetVersion: commonVoiceMetadata?.datasetVersion ?? null,
+  commonVoiceLicense: commonVoiceMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...(commonVoiceDocuments.length > 0 ? ["mozilla-common-voice"] : []),
     ...externalDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...(commonVoiceDocuments.length > 0 ? ["mozilla-common-voice"] : []),
     ...externalDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ]).size,

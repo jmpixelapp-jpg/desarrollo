@@ -1513,6 +1513,31 @@ test("incremental memory rejects a long span using the gate-aware operation budg
     /presupuesto de inferencia secuencial/u);
 });
 
+test("reports observed retention-gate distributions on train only by task and exact locale",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:20261213
+  });
+  const artifact=model.exportArtifact();
+  const diagnostics=artifact.training.stateCarryGateDiagnostics;
+  assert.ok(diagnostics,"newly trained checkpoints must expose observed gate diagnostics");
+  assert.equal(diagnostics.scope,"train-only-post-update");
+  assert.deepEqual(diagnostics.histogramBinEdges,[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1]);
+  assert.equal(diagnostics.overall.tokenSteps,artifact.training.statefulTokensPerEpoch);
+  assert.equal(diagnostics.overall.hiddenValues,diagnostics.overall.tokenSteps*artifact.hiddenSize);
+  assert.equal(diagnostics.overall.histogram.reduce((sum,value)=>sum+value,0),diagnostics.overall.hiddenValues);
+  assert.ok(diagnostics.overall.mean>=0&&diagnostics.overall.mean<=1);
+  assert.ok(diagnostics.overall.min>=0&&diagnostics.overall.max<=1&&diagnostics.overall.min<=diagnostics.overall.max);
+  assert.deepEqual(Object.keys(diagnostics.byTask),[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort());
+  assert.deepEqual(Object.keys(diagnostics.byLanguageVariant),["es/es-ES"]);
+  for(const distribution of [...Object.values(diagnostics.byTask),...Object.values(diagnostics.byLanguageVariant)]){
+    assert.equal(distribution.hiddenValues,distribution.tokenSteps*artifact.hiddenSize);
+    assert.equal(distribution.histogram.reduce((sum,value)=>sum+value,0),distribution.hiddenValues);
+    assert.ok(distribution.mean>=0&&distribution.mean<=1);
+  }
+  assert.equal(JSON.stringify(diagnostics).includes("La narración"),false,
+    "retention diagnostics must not persist source text or excerpts");
+});
+
 test("preflights cumulative inference cost across ordered narrative spans",()=>{
   const first="Mara encontró la llave y la guardó cuidadosamente.";
   const second="Luis dejó la caja junto a la ventana abierta.";

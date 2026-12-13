@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery, estimateNarrativeNeuralMemorySpanCost } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery, estimateNarrativeNeuralMemorySpanCost, NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -387,7 +387,7 @@ test("requires an explicit identity even when starting a new recurrent memory st
   assert.throws(()=>model.advanceMemory("Mara encontró la carta.","es","es-ES",undefined,"   "),/continuityId explícito/u);
 });
 
-test("adds language and variant sentinels once and distinguishes explicit span boundaries from flat text",()=>{
+test("adds locale sentinels once and preserves explicit span boundaries in whole and incremental inference",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5310
   });
@@ -395,6 +395,10 @@ test("adds language and variant sentinels once and distinguishes explicit span b
   const firstChapter="Mara dejó la carta sobre la mesa. Nadie respondió esa noche.";
   const secondChapter="A la mañana siguiente, Mara regresó y encontró la carta abierta.";
   const wholeWork=model.advanceMemory(
+    firstChapter+" "+NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN+" "+secondChapter,
+    "es","es-ES",undefined,continuityId
+  );
+  const flattened=model.advanceMemory(
     firstChapter+" "+secondChapter,"es","es-ES",undefined,continuityId
   );
   const first=model.advanceMemory(firstChapter,"es","es-ES",undefined,continuityId);
@@ -404,7 +408,9 @@ test("adds language and variant sentinels once and distinguishes explicit span b
   assert.equal(first.chaptersSeen,1);
   assert.equal(incremental.chaptersSeen,2);
   assert.equal(wholeWork.chaptersSeen,1);
-  assert.notDeepEqual(incremental.hiddenState,wholeWork.hiddenState,
+  assert.deepEqual(incremental.hiddenState,wholeWork.hiddenState,
+    "The same locale-prefixed token stream, including its reserved boundary, must produce the same state in whole or incremental inference.");
+  assert.notDeepEqual(incremental.hiddenState,flattened.hiddenState,
     "A span boundary must contribute a structural recurrent signal absent from flat whole-work text.");
 });
 

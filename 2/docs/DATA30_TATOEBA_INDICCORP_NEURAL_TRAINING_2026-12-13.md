@@ -51,6 +51,8 @@ Aunque el Transformer obtuvo menor pérdida agregada en el test, no superó el c
 
 Una segunda ejecución reduce la tasa de aprendizaje del Transformer de 0,015 a 0,01 manteniendo corpus, tokenizador, arquitectura, muestras, épocas y semilla. Se busca reducir regresiones regionales. Solo se considerará una mejora si la nueva calibración supera el mismo gate y la evaluación test independiente confirma el resultado.
 
+Además, el siguiente ciclo incorpora automáticamente MOT v1.11 cuando ya existe una fuente externa train-only activa. El importador descarga secuencialmente nueve assets fijados por SHA-256, admite únicamente artículos con `site_language` exacto y URL HTTPS, prepara hasta 512 documentos por idioma para bn, zh, el, fa, ko, pt, th, ur y vi, conserva atribución CC BY 4.0 y elimina el JSONL privado inmediatamente después de cargarlo en memoria. Si los controles de release, licencia, hash o artículo fallan, MOT opcional se omite y el informe registra la clase de fallo; no se relajan los controles. Esta fuente puede ampliar la unión externa de 22 a 27 idiomas base, pero nunca demuestra variantes regionales adicionales.
+
 ## Límites
 
 - Tatoeba cubrió 20 de los 30 idiomas; IndicCorpV2 cubrió cuatro. Ninguna de las dos fuentes, por sí sola, certifica cobertura externa 30/30.

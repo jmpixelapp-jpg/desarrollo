@@ -41,19 +41,26 @@ async function readReviewManifest(reviewManifestPath) {
   const lines = source.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
   const byResponse = new Map();
-  const duplicateResponseIds = new Set();
+  const seenResponseIds = new Set();
+  const blockedResponseIds = new Set();
   const reviewIdOccurrences = new Map();
   let malformed = 0;
   for (const line of lines) {
     try {
       const row = JSON.parse(line);
       if (!row || typeof row !== "object" || Array.isArray(row) ||
-          !Array.isArray(row.reviews) || typeof row.responseId !== "string") {
+          typeof row.responseId !== "string") {
         malformed += 1;
         continue;
       }
-      if (byResponse.has(row.responseId)) {
-        duplicateResponseIds.add(row.responseId);
+      if (seenResponseIds.has(row.responseId)) {
+        blockedResponseIds.add(row.responseId);
+        malformed += 1;
+        continue;
+      }
+      seenResponseIds.add(row.responseId);
+      if (!Array.isArray(row.reviews)) {
+        blockedResponseIds.add(row.responseId);
         malformed += 1;
         continue;
       }
@@ -69,13 +76,13 @@ async function readReviewManifest(reviewManifestPath) {
   }
   // Review IDs identify immutable review acts, not reusable reviewer identities.
   // If an ID is replayed across responses, block every response in that collision.
-  const collidedResponses = new Set(duplicateResponseIds);
+  const collidedResponses = new Set(blockedResponseIds);
   for (const occurrences of reviewIdOccurrences.values()) {
     if (occurrences.length > 1) occurrences.forEach(responseId => collidedResponses.add(responseId));
   }
-  for (const responseId of collidedResponses) byResponse.delete(responseId);
-  // Count the original row too: every row participating in a duplicate key is invalid.
-  malformed += collidedResponses.size;
+  for (const responseId of collidedResponses) {
+    if (byResponse.delete(responseId)) malformed += 1;
+  }
   return { byResponse, malformed };
 }
 

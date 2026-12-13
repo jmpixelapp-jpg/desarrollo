@@ -222,6 +222,17 @@ export async function downloadUnpcArchiveChunks(report, {
     "se requiere un manifiesto UNPC descubierto y no vacío.");
   invariant(Number.isSafeInteger(maxTotalBytes) && maxTotalBytes > 0,
     "maxTotalBytes debe ser un entero positivo seguro.");
+  const seenChunks = new Set();
+  for (const archive of report.archives) {
+    invariant(UNPC_LANGUAGES.includes(archive.language) && Array.isArray(archive.chunks) &&
+      archive.chunks.length > 0, "el manifiesto contiene un idioma o lista de chunks inválido.");
+    invariant(!seenChunks.has(archive.language), "el manifiesto repite un idioma.");
+    seenChunks.add(archive.language);
+    const ordered = [...archive.chunks].sort((a, b) => a.chunk - b.chunk);
+    invariant(ordered.every((chunk, index) => Number.isInteger(chunk.chunk) &&
+      chunk.chunk === index && validateArchiveChunkUrl(chunk.url, archive.language, chunk.chunk)),
+      "el manifiesto contiene chunks duplicados, discontinuos o con URL no canónica.");
+  }
   const root = resolve(outputDirectory);
   await mkdir(root, { recursive: true, mode: 0o700 });
   const results = [];

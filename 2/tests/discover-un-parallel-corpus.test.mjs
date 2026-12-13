@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks, probeUnpcArchiveMetadata, downloadUnpcArchiveChunks } from "../scripts/discover-un-parallel-corpus.mjs";
+import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks, probeUnpcArchiveMetadata, downloadUnpcArchiveChunks, verifyUnpcDownloadReceipt } from "../scripts/discover-un-parallel-corpus.mjs";
 
 const page = (rows) => rows.map(([lang,chunk]) =>
   '<a href="/dgacm/sites/www.un.org.dgacm/files/files/UNCORPUS/UNv1.0-TEI.'+lang+'.tar.gz.'+chunk+'">part</a>'
@@ -464,4 +464,63 @@ test("UNPC chunk acquisition refuses an existing receipt before making network r
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+
+test("UNPC receipt verifier checks every chunk hash without network access", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"],["en","01"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const payloads = [new TextEncoder().encode("chunk zero"), new TextEncoder().encode("chunk one")];
+  try {
+    await downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async url => {
+        const chunk = Number(new URL(url).pathname.slice(-2));
+        const bytes = payloads[chunk];
+        return { ok: true, status: 200, url,
+          body: new ReadableStream({ start(controller) { controller.enqueue(bytes); controller.close(); } }),
+          headers: { get: name => name.toLowerCase() === "content-length" ? String(bytes.byteLength) : null } };
+      }
+    });
+    const verified = await verifyUnpcDownloadReceipt({ inputDirectory: directory });
+    assert.equal(verified.status, "download-receipt-and-chunks-verified");
+    assert.equal(verified.checkedChunkCount, 2);
+    assert.equal(verified.trainingAdmitted, false);
+    assert.ok(verified.results.every(item => item.verified && !item.trainingAdmitted));
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test("UNPC receipt verifier detects a modified archive byte", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const fs = await import("node:fs/promises");
+  try {
+    await downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async url => ({ ok: true, status: 200, url,
+        body: new ReadableStream({ start(controller) { controller.enqueue(new TextEncoder().encode("original")); controller.close(); } }),
+        headers: { get: name => name.toLowerCase() === "content-length" ? "8" : null } })
+    });
+    await fs.writeFile(join(directory, "UNv1.0-TEI.en.tar.gz.00"), "tampered", { mode: 0o600 });
+    await assert.rejects(() => verifyUnpcDownloadReceipt({ inputDirectory: directory }), /SHA-256 o el tamaño real no coincide/u);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test("UNPC receipt verifier rejects a manipulated receipt path", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const fs = await import("node:fs/promises");
+  try {
+    await downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async url => ({ ok: true, status: 200, url,
+        body: new ReadableStream({ start(controller) { controller.enqueue(new TextEncoder().encode("safe")); controller.close(); } }),
+        headers: { get: name => name.toLowerCase() === "content-length" ? "4" : null } })
+    });
+    const receiptPath = join(directory, "data30-unpc-download-receipt.json");
+    const receipt = JSON.parse(await readFile(receiptPath, "utf8"));
+    receipt.results[0].path = join(directory, "..", "outside");
+    await fs.writeFile(receiptPath, JSON.stringify(receipt), { mode: 0o600 });
+    await assert.rejects(() => verifyUnpcDownloadReceipt({ inputDirectory: directory }), /ruta fuera del staging/u);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });

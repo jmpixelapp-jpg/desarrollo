@@ -17,7 +17,7 @@ const narrative="Bentinho remembered the promise and returned to the old house. 
 const hash=text=>createHash("sha256").update(text,"utf8").digest("hex");
 function makeRecord(id,index,text=narrative) {
   const checksum=hash(text);
-  const review=(layer)=>({status:"approved",reviewerReference:"DATA30-reviewer-"+layer,
+  const review=(layer)=>({status: "approved", reviewerType: "human", reviewerReference:"DATA30-reviewer-"+layer,
     reviewedAt:"2026-12-08",method:"independent-per-work-rights-review",
     jurisdiction:"Brazil",evidenceUrl:rightsUrl});
   const layer=(name,license)=>({layer:name,licenseId:license,evidenceUrl:rightsUrl,
@@ -44,7 +44,7 @@ function manifest(records) {
     datasetVersion:"data30-test-release",retrievedAt:"2026-12-08T00:00:00.000Z",
     records:records.map(record=>({sourceRecordId:record.sourceRecordId,workId:"dom-casmurro",
       sequenceIndex:record.continuity.sequenceIndex,sequenceOffset:record.continuity.sequenceOffset,split:"train"})),
-    privacyReviews:[{workId:"dom-casmurro",status:"approved",reviewerReference:"DATA30-privacy-reviewer",
+    privacyReviews:[{workId:"dom-casmurro",status: "approved", reviewerType: "human", reviewerReference:"DATA30-privacy-reviewer",
       reviewedAt:"2026-12-08",evidenceUrl:rightsUrl,method:"human-per-work-privacy-review"}]
   };
 }

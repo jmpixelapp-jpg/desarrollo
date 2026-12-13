@@ -81,3 +81,33 @@ test("rejects v1.5 when no rights-reviewed Wikisource documents were admitted", 
   report.externalUniqueTextDocuments = 0;
   assert.throws(() => verifyExternalV15TrainingReport(report), /Wikisource documents must be admitted/);
 });
+
+test("rejects v1.5 when the per-variant maximum regression exceeds the cap", () => {
+  const report = validReport();
+  report.externalFeedCandidateModels[0].robustCalibration.maxVariantRegressionVsBaseline = 0.251;
+  assert.throws(() => verifyExternalV15TrainingReport(report), /maximum single-variant regression/);
+});
+
+test("rejects v1.5 when worst-decile cross-entropy exceeds the cap", () => {
+  const report = validReport();
+  report.externalFeedCandidateModels[0].robustCalibration.worstDecileCrossEntropy = 6.31;
+  assert.throws(() => verifyExternalV15TrainingReport(report), /worst-decile cross-entropy/);
+});
+
+test("rejects v1.5 when macro next-character accuracy regresses beyond the cap", () => {
+  const report = validReport();
+  report.externalFeedCandidateModels[0].robustCalibration.macroNextCharacterAccuracyDelta = -0.0101;
+  assert.throws(() => verifyExternalV15TrainingReport(report), /macro next-character accuracy/);
+});
+
+test("rejects v1.5 when the candidate did not consume IndicCorp samples", () => {
+  const report = validReport();
+  delete report.externalFeedCandidateModels[0].trainingSamplesBySource["ai4bharat-indiccorp-v2-5k"];
+  assert.throws(() => verifyExternalV15TrainingReport(report), /actual IndicCorp training samples/);
+});
+
+test("rejects v1.5 when the candidate did not consume Tatoeba samples", () => {
+  const report = validReport();
+  delete report.externalFeedCandidateModels[0].trainingSamplesBySource["tatoeba-cc0"];
+  assert.throws(() => verifyExternalV15TrainingReport(report), /actual Tatoeba CC0 training samples/);
+});

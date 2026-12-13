@@ -98,3 +98,8 @@ El descargador ahora inspecciona el directorio de destino antes de la primera so
 ### Control explícito del presupuesto desde CLI
 
 El modo privado acepta ahora `--max-total-bytes=N` para ajustar el presupuesto agregado en bytes. El valor se valida como entero positivo seguro antes de iniciar la descarga. También se rechaza el uso accidental de `--output-dir` o `--max-total-bytes` fuera del modo `--download`; el descubrimiento por defecto y `--probe` siguen sin escribir archivos.
+
+
+### Aislamiento del staging y validación de argumentos CLI
+
+El staging de descarga se comprueba antes de realizar solicitudes de red: debe ser un directorio real, no un enlace simbólico, y no puede permitir acceso de grupo/otros. El presupuesto agregado se puede configurar mediante `--max-total-bytes=N`; se valida como entero positivo seguro. Los argumentos de descarga se rechazan si se usan fuera de `--download), y el CLI valida todos los flags antes de consultar la página oficial. Se añadieron pruebas para directorios compartidos/enlaces simbólicos y para argumentos mal ubicados o inválidos; siguen pendientes de ejecución automatizada.

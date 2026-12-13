@@ -39,13 +39,15 @@ const training = [
 ];
 
 test("defines an original trainable multi-task neural architecture", () => {
-  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ordered-ngram-mlp-multitask-v2");
+  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ordered-ngram-mlp-multitask-sha256-canonical-work-alias-isolation-v3");
   const engine = NarrativeNeuralEngine.train(training, {
     inputSize: 128, hiddenSize: 24, epochs: 30, learningRate: 0.06, seed: 42
   });
   const artifact = engine.exportArtifact();
   assert.equal(artifact.format, "comprension30-neural-model");
   assert.equal(artifact.architecture, NARRATIVE_NEURAL_ARCHITECTURE);
+  assert.equal(artifact.version,"0.3.0");
+  assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
   assert.ok(artifact.training.examplesSeen === training.length);
   assert.ok(artifact.training.finalTrainingLoss >= 0);
   assert.equal(artifact.training.provenanceCounts["synthetic-test"], training.length);
@@ -190,3 +192,47 @@ test("rejects work-level leakage between training and holdout evaluation", () =>
   assert.throws(() => engine.evaluate([leaked]), /Fuga entre entrenamiento y evaluación/u);
   assert.ok(engine.exportArtifact().trainingWorkHashes.length > 0);
 });
+
+test("blocks MLP work leakage across canonical IDs and incomplete canonical metadata aliases",()=>{
+  const canonicalTraining=training.map((row,index)=>index===0?{
+    ...row,provenance:{...row.provenance,canonicalWorkId:"mlp-canonical-aurora"}
+  }:row);
+  const engine=NarrativeNeuralEngine.train(canonicalTraining,{
+    inputSize:128,hiddenSize:24,epochs:3,seed:3203
+  });
+  const canonicalLeak={
+    ...example("mlp-canonical-leak","character","Mara cambió tras recordar la promesa.",
+      "character-centered","test"),
+    provenance:{
+      ...example("mlp-canonical-leak-meta","character","Mara cambió tras recordar la promesa.",
+        "character-centered","test").provenance,
+      sourceId:"different-catalog",workId:"different-edition",
+      canonicalWorkId:"mlp-canonical-aurora"
+    }
+  };
+  assert.throws(()=>engine.evaluate([canonicalLeak]),
+    /Fuga entre entrenamiento y evaluación/u);
+  const mixedMetadataLeak={
+    ...example("mlp-mixed-alias-leak","character","Mara reconoció su pasado.",
+      "character-centered","test"),
+    provenance:{
+      ...example("mlp-mixed-alias-meta","character","Mara reconoció su pasado.",
+        "character-centered","test").provenance,
+      sourceId:canonicalTraining[0].provenance.sourceId,
+      workId:canonicalTraining[0].provenance.workId
+    }
+  };
+  assert.throws(()=>engine.evaluate([mixedMetadataLeak]),
+    /Fuga entre entrenamiento y evaluación/u);
+  const malformedCanonical={
+    ...training[0],provenance:{...training[0].provenance,canonicalWorkId:" "}
+  };
+  assert.throws(()=>NarrativeNeuralEngine.train([
+    malformedCanonical,training[1]
+  ],{inputSize:128,hiddenSize:8,epochs:1}),/canonicalWorkId debe ser/u);
+  const legacy={...engine.exportArtifact(),version:"0.2.0",
+    architecture:"unicode-ordered-ngram-mlp-multitask-v2"};
+  assert.throws(()=>NarrativeNeuralEngine.fromArtifact(legacy),
+    /checkpoint no pertenece a esta arquitectura\/version/u);
+});
+

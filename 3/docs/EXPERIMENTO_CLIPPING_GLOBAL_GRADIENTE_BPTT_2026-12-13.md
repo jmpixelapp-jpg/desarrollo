@@ -68,3 +68,4 @@ Clip=1 recortó 1.038/7.372 pasos; control=1000 recortó 0. La norma máxima fue
 **Decisión:** rechazar clip=1 como configuración predeterminada. Mantener el mecanismo opcional y su telemetría para nuevas pruebas, pero restaurar 1000 como valor predeterminado, equivalente a no clipping para las normas observadas. No promover el checkpoint ni declarar mejora neuronal. Todas las métricas son weak-label, no gold humano.
 
 El reporte cubrió 776 celdas tarea/idioma/variante y 97 pares idioma/variante. La ausencia de gold humano sigue siendo una limitación.
+En esas 776 celdas, clip=1 obtuvo F1 positivo mayor en 69, menor en 175 e igual en 532; en los 97 pares idioma/variante, la exactitud fue mayor en 70, menor en 24 e igual en 3. La regresión no fue uniforme, por lo que se conservan los desgloses en el artefacto agregado.

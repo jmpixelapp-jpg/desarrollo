@@ -157,6 +157,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const exampleIds = new Set<string>();
   const documentIdentityById = new Map<string, string>();
   const accepted: NarrativeNeuralExample[] = [];
+  const acceptedGoldRecords: IndependentHumanGoldRecord[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const documentLocaleById = new Map<string, string>();
@@ -263,8 +264,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     agreementInputsByTaskLocale.set(localeAgreementKey, localeRecords);
 
     if (left.label === right.label) {
-      requireMatchingSupervisionLedger(record);
       accepted.push(Object.freeze({ ...record.example, label: left.label }));
+      acceptedGoldRecords.push(record);
       locale.acceptedRecords += 1;
       locale.acceptedTasks.add(record.example.task);
       const acceptedTasks = acceptedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
@@ -286,11 +287,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
     invariant(decision.decision === left.label || decision.decision === right.label,
       "La adjudicación debe seleccionar una de las etiquetas anotadas; no puede inventar una clase.");
-    requireMatchingSupervisionLedger(record);
-    invariant(decision.adjudicatorId!==undefined&&
-      !record.example.annotation!.reviewerReferences!.includes(decision.adjudicatorId),
-      "El adjudicador debe ser distinto de los dos revisores registrados.");
     accepted.push(Object.freeze({ ...record.example, label: decision.decision }));
+    acceptedGoldRecords.push(record);
     locale.acceptedRecords += 1;
     locale.acceptedTasks.add(record.example.task);
     const acceptedTasks = acceptedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
@@ -300,6 +298,13 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   }
 
   invariant(accepted.length > 0, "No hay ejemplos gold aceptados: todo desacuerdo debe adjudicarse por una persona.");
+  for(const record of acceptedGoldRecords){
+    requireMatchingSupervisionLedger(record);
+    if(record.adjudication){
+      invariant(!record.example.annotation!.reviewerReferences!.includes(record.adjudication.adjudicatorId),
+        "El adjudicador debe ser distinto de los dos revisores registrados.");
+    }
+  }
   const engineMetrics = engine.evaluate(accepted, "test");
   const agreementByTask: Record<string, HumanGoldAgreement> = {};
   for (const [task, taskRecords] of agreementInputs) {

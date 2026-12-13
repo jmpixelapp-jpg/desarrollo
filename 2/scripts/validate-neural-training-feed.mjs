@@ -20,6 +20,10 @@ const str = value => typeof value === "string" && value.trim().length > 0 && val
 const https = value => typeof value === "string" && /^https:\/\//u.test(value);
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const within = (root,path) => { const r=relative(root,path); return r==="" || (r!==".." && !r.startsWith(".."+sep) && !isAbsolute(r)); };
+// Work IDs are scoped by their declared origin/source/release namespace.
+// This prevents unrelated providers reusing a short work ID from being merged
+// into one independence count or causing a false cross-split collision.
+const workIdentity = provenance => JSON.stringify([provenance.origin,provenance.sourceId,provenance.release,provenance.workId]);
 
 export function validateNeuralFeedCatalog(catalog) {
   if (!obj(catalog) || !obj(catalog.languageVariants)) fail("catálogo languageVariants ausente.");
@@ -89,9 +93,10 @@ export function validateNeuralFeedRows(rows,catalogOrPairs) {
       const c=e.continuity;
       if (!obj(c) || c.continuityId!==p.workId || !Number.isSafeInteger(c.sequenceIndex) || c.sequenceIndex<0 || (c.sequenceOffset!==undefined && (!Number.isSafeInteger(c.sequenceOffset) || c.sequenceOffset<0))) fail("línea "+line+": continuidad no corresponde a workId/índice.");
     }
-    const old=workSplits.get(p.workId);
-    if (old && old!==p.split) fail("línea "+line+": fuga entre particiones para la misma obra.");
-    workSplits.set(p.workId,p.split);
+    const identity=workIdentity(p);
+    const old=workSplits.get(identity);
+    if (old && old!==p.split) fail("línea "+line+": fuga entre particiones para la misma obra/procedencia.");
+    workSplits.set(identity,p.split);
     output[p.split].push({...e,annotationProvenance:a,...(p.origin==="external-corpus"?{rightsManifest:row.rightsManifest,...(row.variantReview?{variantReview:row.variantReview}:{})}:{})});
     inc(counts.byTask,e.task); inc(counts.byLanguage,e.language); inc(counts.byVariant,e.variant); inc(counts.bySplit,p.split); inc(counts.byOrigin,p.origin);
     inc(counts.byTaskLanguageVariant,JSON.stringify([e.task,e.language,e.variant]));
@@ -102,7 +107,7 @@ export function validateNeuralFeedRows(rows,catalogOrPairs) {
     let support=localeLabelSplitWorkSets.get(supportKey);
     if(!support){support={examples:0,workIds:new Set()};localeLabelSplitWorkSets.set(supportKey,support);}
     support.examples+=1;
-    support.workIds.add(p.workId);
+    support.workIds.add(identity);
   }
   counts.byTaskLanguageVariantLabelSplit=Object.fromEntries([...localeLabelSplitWorkSets]
     .sort((a,b)=>a[0].localeCompare(b[0]))

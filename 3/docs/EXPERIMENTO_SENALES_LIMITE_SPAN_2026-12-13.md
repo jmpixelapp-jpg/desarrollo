@@ -19,7 +19,7 @@ La hipótesis no afirma que el marcador represente por sí mismo un capítulo, e
 
 ## Cambio funcional
 
-Se añade `<narrative-span-boundary>` como token reservado y se inserta antes de cada span posterior al primero en:
+Se añade `<narrative-span-boundary>` como token reservado y se inserta antes de cada span posterior al primero. El tokenizador conserva ese marcador como una unidad atómica también cuando una obra serializada contiene el marcador explícito, permitiendo comparar la inferencia de una sola secuencia con la inferencia incremental sin perder paridad.
 
 1. entrenamiento recurrente multitarea por obra;
 2. reconstrucción de estados al reentrenar las ocho cabezas;
@@ -57,11 +57,11 @@ La prueba añadida compara dos ejecuciones sobre el mismo encoder y los mismos t
 - dos llamadas consecutivas a `advanceMemory`, que representan dos spans de una misma continuidad;
 - una llamada con el texto plano concatenado.
 
-Exige que la secuencia segmentada produzca dos spans y un estado oculto distinto del texto aplanado. Esta prueba detecta que la señal estructural participa en la inferencia.
+Exige que la secuencia segmentada produzca dos spans, que la inferencia incremental coincida exactamente con la obra serializada que contiene el mismo marcador reservado y que ambas difieran del texto aplanado sin frontera. Esto conserva la verificación de que los centinelas de idioma/variante se aplican una sola vez y detecta que la señal estructural participa en la inferencia.
 
-**Verificado:** en el commit `184a9cb7de900f28fe85fe20f3031fe05774d9ab`, el typecheck y la suite de Área 3 terminaron SUCCESS: 3.114 pruebas, 3.110 PASS, 0 FAIL y 4 omitidas. El primer intento previo había detectado dos contratos obsoletos; no se relajaron las pruebas y se corrigieron sus expectativas para la nueva señal de frontera.
+**Verificado:** en el commit `3a9788c4f65be6ef8ffc11864ba66e604eb26be0`, el typecheck y la suite de Área 3 terminaron SUCCESS: 3.114 pruebas, 3.110 PASS, 0 FAIL y 4 omitidas; la integración Área 2–3 también terminó SUCCESS. El primer intento previo había detectado dos contratos obsoletos; no se relajaron las pruebas y se corrigieron sus expectativas para la nueva señal de frontera. Se añadió después una prueba de paridad entre la secuencia serializada con marcador y la lectura incremental; ese cambio y la preservación del marcador atómico están sometidos a una nueva ejecución de CI.
 
-**Pendiente:** terminar integración Área 2–3 y transversal; revisar que todos los caminos de entrenamiento, replay, reentrenamiento de cabezas, calibración, evaluación e inferencia incluyan exactamente la misma señal; realizar ablación con datos admisibles y particiones por obra.
+**Pendiente:** terminar la nueva integración transversal; revisar que todos los caminos de entrenamiento, replay, reentrenamiento de cabezas, calibración, evaluación e inferencia incluyan exactamente la misma señal; realizar ablación con datos admisibles y particiones por obra.
 
 ## Métricas y límites
 

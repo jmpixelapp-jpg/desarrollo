@@ -12,7 +12,7 @@ import { mapExternalLanguage } from "./prepare-external-training-corpus.mjs";
 export const MDC_CATALOG_URL = "https://mozilladatacollective.com/api/datasets";
 // MDC's API uses compact titles (e.g. "CV 22 Greek") as well as the long web title.
 // Keep the release boundary exact: v26 and v27.1 must not pass as v27.0.
-export const COMMON_VOICE_V27_TITLE = /^(?:Common Voice Scripted Speech 27\.0\s*-\s*|CV 27(?:\.0)?(?:\s+|\s*[-–:]\s*))/u;
+export const COMMON_VOICE_V27_TITLE = /^(?:Common Voice Scripted Speech 27\.0\s*-\s*|CV 27(?:\.0)?(?:\s+|\s*[-–:]\s*)\S)/u;
 export const MAX_CATALOG_PAGES = 100;
 export const PAGE_SIZE = 100;
 

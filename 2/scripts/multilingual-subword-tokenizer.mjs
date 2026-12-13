@@ -1,3 +1,4 @@
+import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
 const BOS = "<BOS>";
 const UNK = "<UNK>";
 const EOS = "<EOS>";
@@ -33,18 +34,39 @@ export function selectBalancedTokenizerDocuments(documents, options = {}) {
     const variants = [...byLanguage.get(language).entries()]
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([, rows]) => {
-        const bySource = new Map();
+        // Balance provenance families before individual source IDs. Without
+        // this hierarchy, many project shards collectively outvote one
+        // licensed external corpus in the tokenizer's language budget.
+        const byFamily = new Map();
         for (const row of rows) {
           const source = row.sourceId ?? "unspecified";
+          const family = getNeuralCharacterSourceFamily(source);
+          if (!byFamily.has(family)) byFamily.set(family, new Map());
+          const bySource = byFamily.get(family);
           if (!bySource.has(source)) bySource.set(source, []);
           bySource.get(source).push(row);
         }
-        const sourceIds = [...bySource.keys()].sort();
+        const familyStreams = new Map();
+        for (const [family, bySource] of [...byFamily].sort(([left], [right]) =>
+          left.localeCompare(right))) {
+          const sourceIds = [...bySource.keys()].sort();
+          const stream = [];
+          for (let cursor = 0; ; cursor += 1) {
+            let added = false;
+            for (const sourceId of sourceIds) {
+              const row = bySource.get(sourceId)[cursor];
+              if (row) { stream.push(row); added = true; }
+            }
+            if (!added) break;
+          }
+          familyStreams.set(family, stream);
+        }
+        const families = [...familyStreams.keys()].sort();
         const interleaved = [];
         for (let cursor = 0; ; cursor += 1) {
           let added = false;
-          for (const sourceId of sourceIds) {
-            const row = bySource.get(sourceId)[cursor];
+          for (const family of families) {
+            const row = familyStreams.get(family)[cursor];
             if (row) { interleaved.push(row); added = true; }
           }
           if (!added) break;

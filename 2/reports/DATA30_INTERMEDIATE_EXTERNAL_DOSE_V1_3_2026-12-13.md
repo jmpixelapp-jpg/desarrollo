@@ -52,6 +52,28 @@ El conjunto reservado no se utiliza para seleccionar hiperparámetros.
 - [Puerta de derechos Wikisource](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49081385506).
 - [Integración de contratos entre áreas](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49081385521).
 
+## Resultado real de la ejecución (artefacto 2026-12-13)
+
+El workflow de adquisición y entrenamiento terminó correctamente: [run 49081385491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49081385491). El artefacto privado publicado contiene el recibo agregado y los checkpoints; se eliminó el texto fuente y el área temporal al finalizar.
+
+La ejecución sí entrenó y evaluó el candidato v1.3, pero **v1.3 no superó la puerta de robustez**:
+
+| Candidato | Muestras optimizador | Externas licenciadas | Originales | Regresiones >0,02 | Máxima regresión | Entropía macro calibración | Exactitud macro calibración |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| v1.3 dosis intermedia | 48.000 | 9.606 | 38.394 | 39/97 (40,21 %) | 0,81893 | 3,67101 | 17,60 % |
+| v1.1 familia equilibrada | 84.511 | 11.622 | 72.889 | 18/97 (18,56 %) | 0,26651 | 3,46279 | 18,83 % |
+| v0.7 capacidad, seleccionado | 94.175 | 1.202 | 92.973 | 9/97 (9,28 %) | 0,10191 | 3,36131 | 21,38 % |
+
+El v1.3 fue rechazado por tres razones claras: 39 variantes superaron el umbral de regresión, la máxima regresión fue 0,81893 (límite 0,25) y la exactitud macro cayó 1,33 puntos porcentuales frente al baseline de calibración. Reducir a la mitad el tope por idioma no corrigió el problema; de hecho, el muestreador todavía consumió 9.606 muestras externas, porque el tope por idioma no equivale a un tope global externo.
+
+El modelo finalmente seleccionado en esta ejecución fue `expanded-external-feed-capacity-v0.7`, con 1.202 muestras licenciadas en el modelo autoregresivo de caracteres. En el test reservado obtuvo entropía cruzada 3,49516, perplexity 32,95541, exactitud de siguiente carácter 19,68 % y 3,03141 bits/byte en 5.000 muestras, 30 idiomas y 97 variantes. La comparación con otros runs solo debe considerarse orientativa cuando no comparten exactamente la misma configuración y split.
+
+**Aclaración de contabilidad:** el campo histórico `externalTrainingExamples` mide únicamente ejemplos de paquetes narrativos externos con derechos revisados (`externalPackagePath`), no Tatoeba ni IndicCorpV2. En esta ejecución vale cero para esa categoría, aunque el optimizador sí consumió 1.202 muestras licenciadas en el modelo seleccionado y 9.606 en el candidato v1.3. Para contabilizar el uso efectivo se deben leer `trainingSamplesBySourceFamily` y `trainingSamplesBySource`, no ese campo aislado.
+
+## Decisión
+
+No promover v1.3 ni aumentar todavía la dosis externa. El siguiente experimento debe modificar la asignación externa por idioma y por fuente (no solo el tope total por idioma), manteniendo una comparación pareada con idéntica arquitectura, semilla, calibración y test reservado. En particular, el registro de v1.3 demuestra que una dosis menor de muestras totales puede tener una fracción externa mayor y producir peores resultados. No se declara mejora global atribuible a v1.3.
+
 ## Estado
 
 Este commit añade un candidato experimental. Aún no hay resultado de entrenamiento atribuible a v1.3. Solo se considerará avance de aprendizaje si el workflow termina, el recibo demuestra su consumo real, supera la puerta de calibración y las métricas reservadas se comparan con el mismo baseline. No se cambia la elegibilidad de producción ni se declara mejora de comprensión.

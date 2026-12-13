@@ -24,7 +24,7 @@ function fixture(overrides = {}) {
     },
     wikisource: {
       pageId: 101, revisionId: 202, contentModel: "wikitext",
-      licenseId: "cc-by-sa-4.0", platformLicenseId: "cc-by-sa-4.0",
+      transcriptionLicense: "cc-by-sa-4.0",
       platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
       siteDefaultTranscriptionLicenseId: "cc-by-sa-4.0",
       transcriptionLicenseEvidenceUrl: "https://es.wikisource.org/wiki/Obra"

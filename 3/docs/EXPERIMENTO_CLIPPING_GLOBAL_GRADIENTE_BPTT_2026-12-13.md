@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-13  
 **Rama de desarrollo:** `main`  
-**Estado:** clipping global implementado; la primera ejecución controlada se detuvo por una referencia obsoleta del script, corregida; reejecución pendiente.
+**Estado:** ablación controlada completada; clip=1 rechazado por regresión y control=1000 conservado como comportamiento predeterminado.
 
 ## Problema observado
 
@@ -18,7 +18,7 @@ No se presupone una mejora de comprensión: el resultado se decidirá con el mis
 
 ## Cambio implementado
 
-- Nuevo parámetro `gradientClipNorm`, por defecto 1 y validado en (0, 1000].
+- Nuevo parámetro `gradientClipNorm`, validado en (0, 1000]; el valor predeterminado vuelve a 1000 para conservar el comportamiento sin recorte observado en el baseline.
 - Cálculo de una única norma L2 sobre todos los gradientes del ejemplo.
 - Escalado conjunto por `min(1, clipNorm / norm)` antes de actualizar cualquier parámetro.
 - Se retrasa la actualización de la cabeza hasta completar BPTT para mantener una sola instantánea de parámetros durante el cálculo del gradiente.
@@ -26,7 +26,7 @@ No se presupone una mejora de comprensión: el resultado se decidirá con el mis
 - Informe reproducible con factor experimental, valores 1/1000, semilla, particiones, split de selección y confirmación de que test no interviene en la selección.
 - Versión de checkpoint RNN 0.6.0 para distinguir el procedimiento de entrenamiento.
 - La primera ejecución con clip 5 completó build, suite y entrenamiento DATA-77, pero no fue una ablación controlada: el perfil elegido aplicó exponentes de clase distintos a cuatro tareas y la memoria siguió sin recuperar positivos. No se atribuye ese resultado al clipping.
-- La siguiente ejecución compara clip 1 frente a un control prácticamente sin clipping (1000), manteniendo iguales semilla, pesos de clase, datos, particiones, tamaño, learning rate y épocas. Calibration elige el candidato; ambos se evalúan una vez en el mismo test para informe, sin seleccionar por test.
+- La ablación comparó clip 1 frente a control 1000 con semilla, pesos de clase, datos, particiones, tamaño, learning rate y épocas idénticos. Calibration eligió el control 1000; ambos se evaluaron una vez en el mismo test, sin seleccionar por test.
 
 ## Archivos
 
@@ -47,6 +47,24 @@ No se presupone una mejora de comprensión: el resultado se decidirá con el mis
 
 No se añaden, descargan ni procesan datos. Se conservan DATA-77 y sus particiones existentes. Los fixtures sintéticos solo verifican el mecanismo de clipping; no se cuentan como corpus ni evaluación de comprensión. No se accede a los 29 registros históricos en cuarentena.
 
-## Decisión provisional
+## Resultado y decisión
 
-Cambio listo para CI y experimento reproducible. Conservar solo si el entrenamiento es estable y no presenta regresiones relevantes. Si el clipping no se activa o empeora el test, revertir o investigar el origen de los gradientes.
+Workflow #2814 completó 3.065 pruebas, entrenamiento, evaluación, auditoría de procedencia y limpieza privada. DATA-77: 3.686 train, 1.496 calibration, 10.368 test, sin datos externos.
+
+| Tarea | F1 positivo clip=1 | F1 positivo control=1000 |
+|---|---:|---:|
+| Personajes | 0,1091 | 0,1538 |
+| Memoria | 0,0364 | 0,0000 |
+| Acontecimientos | 0,0541 | 0,1818 |
+| Diálogo | 0,2134 | 0,2013 |
+| Referencias | 0,4288 | 0,5181 |
+| Temporalidad | 0,1262 | 0,2518 |
+| Causalidad | 0,0476 | 0,0782 |
+| Coherencia | 0,0000 | 0,2027 |
+| **Macro** | **0,1269** | **0,1985** |
+
+Clip=1 recortó 1.038/7.372 pasos; control=1000 recortó 0. La norma máxima fue 38,58 y 20,39 respectivamente. El macro-F1 cayó 7,15 puntos con clip=1 y seis de ocho tareas empeoraron. Memoria mejoró apenas a F1=0,0364, sin recuperar una capacidad útil. Calibration seleccionó control=1000.
+
+**Decisión:** rechazar clip=1 como configuración predeterminada. Mantener el mecanismo opcional y su telemetría para nuevas pruebas, pero restaurar 1000 como valor predeterminado, equivalente a no clipping para las normas observadas. No promover el checkpoint ni declarar mejora neuronal. Todas las métricas son weak-label, no gold humano.
+
+El reporte cubrió 776 celdas tarea/idioma/variante y 97 pares idioma/variante. La ausencia de gold humano sigue siendo una limitación.

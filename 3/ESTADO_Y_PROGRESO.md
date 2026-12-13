@@ -899,3 +899,5 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Siguiente paso: validar el nuevo contrato en Área 3 y las integraciones; luego verificar si el adaptador retrieval puede formar secuencias largas completas sin fragmentación semántica ni contaminación entre obras.
 
 - El orquestador de entrenamiento conjunto expone y transmite el override `bpttTokens`; la prueba de integración comprueba que el horizonte ampliado queda persistido en el encoder devuelto.
+
+- La primera ejecución de Área 3 detectó que la regresión de horizonte había pasado por error los grupos de recuperación al constructor del encoder, en lugar de ejemplos multitarea con IDs/procedencia canónicos. La prueba falló antes de ejercitar BPTT; se corrigió el fixture para construir ejemplos válidos de las ocho tareas. CI del commit corregido pendiente.

@@ -2856,3 +2856,19 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 
 
 - Primera CI: typecheck aprobado; suite 3.119 tests, 3.111 PASS, 4 FAIL y 4 omitidas. Tres fallos eran expectativas obsoletas del helper de contexto (el nuevo marcador consume un token y una ventana de dos tokens no puede representar ambos spans); el cuarto era una expectativa de mayúsculas frente al tokenizador normalizado. Se actualizaron los tests para el contrato correcto y se mantuvo el rechazo de presupuestos imposibles. Nueva CI pendiente.
+
+
+## 2026-12-13 — rechazo de orden ambiguo entre spans del mismo capítulo
+
+- Problema: los comparadores de continuidad recurrían al orden de entrada cuando faltaban offsets; en capítulos con varios spans esto podía convertir el orden del archivo de ejemplos en una falsa cronología.
+- Hipótesis: exigir `sequenceOffset` en todos los spans de un capítulo con más de uno elimina el orden inferido; un único span puede seguir usando `sequenceIndex` sin offset.
+- Cambio: se añadió `orderNarrativeContinuityChunks`, compartido por reconstrucción de contexto y construcción de secuencias de entrenamiento. Rechaza offsets mixtos y múltiples spans sin offsets.
+- Pruebas: rechazo de offsets ausentes/mixtos y aceptación de un span por capítulo sin offset; se conserva la prueba de orden por offset explícito.
+- Datos: fixtures sintéticos solo para contrato; sin entrenamiento, calibración ni evaluación narrativa.
+- Validación: CI pendiente. No se declara mejora de comprensión.
+
+
+- Primera CI: typecheck aprobado; la suite encontró un test histórico que creaba varios spans en el mismo capítulo sin `sequenceOffset`. El nuevo gate lo rechazó correctamente. Se corrigió el fixture con offsets explícitos y se ajustó la profundidad de contexto esperada para incluir spans previos del mismo capítulo. Nueva CI pendiente.
+
+
+- CI final en HEAD `40d3d693a6e240923e6173481841b5c6ac56fe07`: Área 3 SUCCESS (3.121 pruebas, 3.117 PASS, 0 FAIL, 4 omitidas); integración Área 2–3 SUCCESS; integración transversal 1–2–3 SUCCESS. La validación confirma el rechazo de secuencias ambiguas y los contratos; no demuestra mejora de comprensión ni entrenamiento con capítulos humanos.

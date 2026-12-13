@@ -674,6 +674,23 @@ function continuityGroupKey(example: NarrativeNeuralExample): string {
   ]);
 }
 
+/**
+ * Orders spans only from explicit source offsets or a single span per chapter.
+ * Input-array order is not evidence of narrative order; ambiguous chapters fail closed.
+ */
+function orderNarrativeContinuityChunks<T extends { readonly offset?: number; readonly order: number }>(
+  chunks: Iterable<T>
+): T[] {
+  const values=[...chunks];
+  const offsetCount=values.filter(chunk=>chunk.offset!==undefined).length;
+  invariant(offsetCount===0||offsetCount===values.length,
+    "No se pueden mezclar spans con y sin sequenceOffset dentro del mismo capítulo.");
+  invariant(values.length<=1||offsetCount===values.length,
+    "Múltiples spans de un mismo capítulo requieren sequenceOffset explícito para ordenar la continuidad.");
+  return values.sort((a,b)=>
+    a.offset!==undefined&&b.offset!==undefined?a.offset-b.offset:a.order-b.order);
+}
+
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly spansById: ReadonlyMap<string, readonly string[]>;
   readonly groups: number;
@@ -704,8 +721,8 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
     }
   }
-  const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
-    a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
+  const ordered = (chunks: Map<string, Chunk>): Chunk[] =>
+    orderNarrativeContinuityChunks(chunks.values());
   const spansById = new Map<string, readonly string[]>();
   let maximumDepth = 0;
   let depthSum = 0;
@@ -859,8 +876,7 @@ function buildNarrativeNeuralTrainingSequences(
   for (const sequence of groups.values()) {
     const chunks = [...sequence.chapters.entries()]
       .sort(([a],[b])=>a-b)
-      .flatMap(([,chapter])=>[...chapter.values()].sort((a,b)=>
-        a.offset!==undefined&&b.offset!==undefined?a.offset-b.offset:a.order-b.order));
+      .flatMap(([,chapter])=>orderNarrativeContinuityChunks(chapter.values()));
     result.push(Object.freeze({
       key:sequence.key,
       hasContinuity:sequence.hasContinuity,

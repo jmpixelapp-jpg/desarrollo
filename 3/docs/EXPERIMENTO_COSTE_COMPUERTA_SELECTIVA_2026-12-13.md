@@ -4,7 +4,7 @@
 **Área:** 3 — encoder neuronal secuencial propio  
 **Rama:** `research/comprension30-gate-cost-accounting-20261213`  
 **Base:** PR #784 (compuerta de retención condicionada por token y estado).  
-**Estado:** corrección y regresiones implementadas; CI pendiente.
+**Estado:** corrección y regresiones implementadas; CI de Área 3, Área 2–3 y transversal aprobadas.
 
 ## Defecto
 
@@ -37,7 +37,7 @@ El paquete MCM CC0/PD sigue siendo un flujo de entrenamiento privado/manual sepa
 
 ## Validación
 
-CI pendiente. Se requiere TypeScript/build, suite Área 3, integración Área 2–3 y contratos transversales. No integrar la PR aislada de sus bases.
+CI final: Área 3 SUCCESS — 3.120 PASS, 0 FAIL, 4 omitidas; Área 2–3 SUCCESS — Área 2 1.489/1.489, Área 3 3.120/3.120, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.120/3.120, contratos 34/34. Mantener la PR apilada; no integrar aislada de sus bases.
 
 ## Siguiente paso
 

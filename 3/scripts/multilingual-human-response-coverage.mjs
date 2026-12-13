@@ -65,9 +65,9 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
     readReviewManifest(reviewManifestPath),
     admissionLedgerPath ? auditMultilingualCorpusAdmissionLedger(admissionLedgerPath, admissionLedgerAnchorPath) : null
   ]);
-  const activeLedgerResponses = new Set(
+  const ledgerStates = new Map(
     ledgerAudit?.status === "ledger-chain-valid"
-      ? ledgerAudit.responseStates.filter(row => row.status === "active-admission-authorization").map(row => row.responseId)
+      ? ledgerAudit.responseStates.map(row => [row.responseId, row])
       : []
   );
   const auditByLine = new Map(audit.records.map(record => [record.line, record]));
@@ -91,9 +91,30 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
         assessment.status === "adjudicated-awaiting-admission"
       );
       const acceptedReviews = completedReviews.filter(({ assessment }) => assessment.decision === "accept").length;
-      const ledgerActiveAdmissionAuthorizations = assessments.filter(({ receipt, assessment }) =>
-        assessment.decision === "accept" && activeLedgerResponses.has(receipt.responseId)
-      ).length;
+      // A responseId match alone is insufficient: bind the ledger authorization
+      // to the author and exact reviewer panel that actually reviewed these bytes.
+      const ledgerAuthorizations = assessments.map(({ receipt, assessment }) => {
+        const state = ledgerStates.get(receipt.responseId);
+        const authorization = state?.status === "active-admission-authorization"
+          ? state.authorization
+          : null;
+        const reviewRows = reviewManifest.byResponse.get(receipt.responseId) ?? [];
+        const expectedReviewers = reviewRows.map(row => row.reviewerReference).sort();
+        const authorizedReviewers = Array.isArray(authorization?.reviewerReferences)
+          ? [...authorization.reviewerReferences].sort()
+          : [];
+        const reviewersMatch = expectedReviewers.length === authorizedReviewers.length &&
+          expectedReviewers.every((reference, index) => reference === authorizedReviewers[index]);
+        const provenanceMatches = assessment.decision === "accept" &&
+          authorization?.authorReference === receipt.authorReference &&
+          reviewersMatch;
+        return {
+          active: state?.status === "active-admission-authorization",
+          matches: provenanceMatches
+        };
+      });
+      const ledgerActiveAdmissionAuthorizations = ledgerAuthorizations.filter(row => row.active && row.matches).length;
+      const ledgerAuthorizationProvenanceMismatches = ledgerAuthorizations.filter(row => row.active && !row.matches).length;
       return {
         language,
         variantTag,
@@ -103,6 +124,7 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
         independentlyReviewedResponses: completedReviews.length,
         reviewAcceptedAwaitingAdmission: acceptedReviews,
         ledgerActiveAdmissionAuthorizations,
+        ledgerAuthorizationProvenanceMismatches,
         admittedHumanResponses: 0,
         status: completedReviews.length > 0 ? "reviewed-awaiting-admission" :
           verifiedRows.length > 0 ? "awaiting-independent-review" :
@@ -147,6 +169,7 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
       admissionLedgerAnchorStatus: ledgerAudit?.anchorStatus ?? "not-supplied",
       admissionLedgerEventCount: ledgerAudit?.eventCount ?? 0,
       ledgerActiveAdmissionAuthorizations: variants.reduce((sum, row) => sum + row.ledgerActiveAdmissionAuthorizations, 0),
+      ledgerAuthorizationProvenanceMismatches: variants.reduce((sum, row) => sum + row.ledgerAuthorizationProvenanceMismatches, 0),
       ledgerDeniedAdmissionAuthorizations: ledgerAudit?.deniedAdmissionCount ?? 0,
       ledgerRevokedAdmissionAuthorizations: ledgerAudit?.revokedAdmissionCount ?? 0,
       admittedHumanResponses: 0,

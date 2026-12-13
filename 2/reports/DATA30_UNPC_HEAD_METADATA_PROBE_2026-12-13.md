@@ -83,3 +83,8 @@ Se agregó una prueba que conserva intacto un archivo previamente fijado cuando 
 La descarga ahora admite un presupuesto agregado configurable (`maxTotalBytes`), con valor predeterminado de 8 GiB para toda la tanda, además del límite individual de 1 GiB por chunk. Se valida el total declarado antes de abrir el cuerpo cuando Content-Length está disponible y se aplica el límite real mientras se reciben bytes cuando falta o no es fiable. Si cualquier chunk hace superar el presupuesto o falla, se eliminan también los chunks completos creados por esa misma invocación; no se deja una tanda parcial que parezca completa. El recibo exitoso incluye bytes agregados y presupuesto aplicado.
 
 Se añadieron pruebas para el rechazo anticipado por tamaño declarado y para el límite real sin Content-Length, incluida la comprobación de rollback. Las pruebas aún requieren ejecución Node/CI; no se afirma que hayan pasado.
+
+
+### Validación previa del manifiesto de descarga
+
+Antes de realizar cualquier solicitud GET, el descargador verifica que el manifiesto no repita idiomas, que cada archivo tenga al menos un chunk, que la secuencia sea única y contigua desde cero, y que cada URL conserve el nombre canónico de idioma/chunk y el host HTTPS oficial. Esto evita que un manifiesto modificado provoque descargas duplicadas, omisiones o identidades ambiguas. Se incorporó una prueba que demuestra que manifiestos duplicados/discontinuos se rechazan antes de cualquier acceso de red.

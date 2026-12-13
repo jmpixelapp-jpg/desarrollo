@@ -1161,7 +1161,7 @@ for (const config of candidateConfigs) {
     }
   }
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-external-ceiling-v7") {
-    const externalByLanguage = new Map();
+    const externalByLanguage = new Map(expectedLanguages.map(language => [language, 0]));
     for (const [key, count] of Object.entries(candidateModel.training.samplesByLocaleAndSource ?? {})) {
       const separator = key.indexOf("|");
       const locale = key.slice(0, separator);

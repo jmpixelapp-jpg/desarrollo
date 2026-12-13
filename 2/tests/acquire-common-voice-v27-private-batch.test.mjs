@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_TAGS, parseCommonVoiceTagSelection, buildCommonVoiceV27LicenseManifest } from "../scripts/acquire-common-voice-v27-private-batch.mjs";
+import { DEFAULT_TAGS, parseCommonVoiceTagSelection, buildCommonVoiceV27LicenseManifest, buildCommonVoiceV27AcquisitionPlan } from "../scripts/acquire-common-voice-v27-private-batch.mjs";
 
 const approved = [
   {languageTag:"he",baseLanguage:"he",datasetId:"cmu5pryjm010xmi07rcfd1gs1",datasetUrl:"https://mozilladatacollective.com/datasets/cmu5pryjm010xmi07rcfd1gs1",license:"CC0-1.0",release:"v27.0",verifiedAt:"2026-12-08"},
@@ -31,4 +31,34 @@ test("license manifest preserves exact regional tags and official dataset pages"
   assert.deepEqual(manifest.datasets.map(item=>item.languageTag),["he","nb-NO"]);
   assert.ok(manifest.datasets.every(item=>item.license==="CC0-1.0" && item.datasetUrl.startsWith("https://mozilladatacollective.com/datasets/")));
   assert.throws(()=>buildCommonVoiceV27LicenseManifest([{...approved[0],license:"CC-BY-4.0"}],["he"]),/falta la evidencia CC0/u);
+});
+
+
+test("credential-free acquisition plan batches exact CC0 locales without claiming download or training",()=>{
+  const rows=[
+    {...approved[0],packageSizeBytes:150},
+    {...approved[1],packageSizeBytes:250},
+    {...approved[2],packageSizeBytes:350},
+    {...approved[3],packageSizeBytes:450},
+    {...approved[4],packageSizeBytes:550},
+    {...approved[5],packageSizeBytes:650},
+    {...approved[6],packageSizeBytes:750},
+    {languageTag:"en",baseLanguage:"en",datasetId:"oversized",datasetUrl:"https://mozilladatacollective.com/datasets/oversized",license:"CC0-1.0",release:"v27.0",packageSizeBytes:2048}
+  ];
+  const plan=buildCommonVoiceV27AcquisitionPlan(rows,["he","ko","nb-NO","nn-NO","da","vi","hi","en","fr"],{maxDatasetsPerBatch:3,maxArchiveBytes:1024});
+  assert.equal(plan.status,"metadata-plan-only-no-download");
+  assert.equal(plan.cataloguedEligibleTagCount,7);
+  assert.equal(plan.oversizedTagCount,1);
+  assert.equal(plan.missingOrUnverifiedTagCount,1);
+  assert.equal(plan.batches.length,3);
+  assert.deepEqual(plan.batches.map(item=>item.datasetCount),[3,3,1]);
+  assert.equal(plan.acquiredDatasets,0);
+  assert.equal(plan.importedDatasets,0);
+  assert.equal(plan.trainingSamples,0);
+  assert.equal(plan.apiKeyRequiredForActualDownload,true);
+  assert.deepEqual(plan.batches[0].datasets.map(item=>item.languageTag),["he","ko","nb-NO"]);
+});
+
+test("credential-free acquisition plan rejects duplicate registered tags",()=>{
+  assert.throws(()=>buildCommonVoiceV27AcquisitionPlan([approved[0],approved[0]],["he"]),/duplicados/u);
 });

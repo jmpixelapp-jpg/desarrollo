@@ -1,3 +1,12 @@
+## 2026-12-13 — primer entrenamiento con clipping global y corrección del diseño experimental
+
+- RNN 0.6.0 entrenó en DATA-77: 1.940 escritos; 3.686 train (3.656 originales + 30 ventanas); 1.496 calibration; 10.368 test; 0 ejemplos externos. Workflow 49088172285: suite completa, entrenamiento, verificación de procedencia, publicación del agregado y limpieza privada completados con success.
+- Esa ejecución usó el clip predeterminado 5, pero el script aún comparaba perfiles de ponderación de clase diferentes; no aísla causalmente el efecto del clipping. Además, memoria siguió con recall/F1 positivos 0/0. Se conserva como smoke técnico, no como evidencia de mejora neuronal.
+- El resultado confirmó que el cuello de botella de memoria no se resuelve solo con clipping ni con ponderación; no se cambia el estado de capacidad ni se promueve el checkpoint.
+- Se ajustó el siguiente experimento a una ablación de una sola variable: clip L2=1 frente a control 1000, mismos datos, particiones, semilla, modelo, learning rate, épocas y peso de clase. Calibration selecciona; ambos candidatos se evalúan una sola vez en el mismo test para informe, sin usarlo para selección.
+- El reporte agregado y el summary de CI ahora exponen por candidato las normas, pasos recortados y métricas positivas por tarea. El artefacto privado sigue eliminado al finalizar.
+- No se adquirieron ni procesaron nuevos datos. Los 29 registros históricos en cuarentena permanecen intactos.
+
 ## 2026-12-13 — clipping global de gradiente BPTT (experimento pendiente)
 
 - En `main` se implementó clipping L2 global de cada gradiente por ejemplo, incluyendo las ocho cabezas y los parámetros recurrentes compartidos. El parámetro predeterminado es 5 y queda registrado junto con frecuencia, media y máximo de norma sin recortar.

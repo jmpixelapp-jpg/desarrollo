@@ -548,3 +548,35 @@ test("completes the whole post-BPTT lifecycle with cross-task/retrieval work iso
   assert.equal(result.report.retrievalRebuild.testQueries,4);
   assert.equal(result.report.retrievalRebuild.testMetrics.queries,4);
 });
+
+
+test("measures raw no-answer detection independently from confidence-threshold abstention",()=>{
+  const makeUnanswerable=(queryId,workId,split)=>({
+    ...group(queryId,workId,0,split),
+    answerable:false,
+    candidates:group(queryId,workId,0,split).candidates.map(candidate=>({...candidate,answer:false}))
+  });
+  const trainNoAnswer=Array.from({length:16},(_,index)=>
+    makeUnanswerable("no-answer-train-"+index,"no-answer-train-work-"+index,"train"));
+  const calibrationNoAnswer=Array.from({length:4},(_,index)=>
+    makeUnanswerable("no-answer-cal-"+index,"no-answer-cal-work-"+index,"calibration"));
+  const testNoAnswer=Array.from({length:6},(_,index)=>
+    makeUnanswerable("no-answer-test-"+index,"no-answer-test-work-"+index,"test"));
+  const model=NarrativeMemoryRetrievalEngine.train(trainNoAnswer,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:240,learningRate:0.08,seed:99173
+  }).withCalibrationWorks(calibrationNoAnswer);
+  const raw=model.evaluate(testNoAnswer,"test");
+  assert.equal(raw.noAnswerPredicted,6);
+  assert.equal(raw.noAnswerCorrect,6);
+  assert.equal(raw.noAnswerPrecision,1);
+  assert.equal(raw.noAnswerRecall,1);
+  const abstaining=model.evaluate(testNoAnswer,"test",1);
+  assert.equal(abstaining.abstained,6);
+  assert.equal(abstaining.coverage,0);
+  assert.equal(abstaining.noAnswerPredicted,6);
+  assert.equal(abstaining.noAnswerCorrect,6);
+  assert.equal(abstaining.noAnswerPrecision,1);
+  assert.equal(abstaining.noAnswerRecall,1);
+  assert.equal(abstaining.noAnswerAccepted,0);
+  assert.equal(abstaining.decisionAccuracy,0);
+});

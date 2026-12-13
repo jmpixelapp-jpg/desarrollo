@@ -313,11 +313,11 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
 
 test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer without changing training", () => {
   const train = [
-    { language: "en", variant: "en", text: "The archive preserves a careful account of the old bridge. ".repeat(30), split: "train", sourceId: "project-original" },
-    { language: "es", variant: "es", text: "El archivo conserva un relato cuidadoso del puente antiguo. ".repeat(30), split: "train", sourceId: "licensed-external" }
+    { language: "en", variant: "en", text: "The archive preserves a careful account of the old bridge. ".repeat(30), split: "train", sourceId: "AREA2-DATA30-TEST-PROJECT-SOURCE" },
+    { language: "es", variant: "es", text: "El archivo conserva un relato cuidadoso del puente antiguo. ".repeat(30), split: "train", sourceId: "tatoeba-cc0" }
   ];
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 256, maxMergeOperations: 8, minPairFrequency: 2
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
   });
   const encodedDocuments = encodeNeuralSubwordTrainingDocuments(tokenizer, train);
   assert.equal(encodedDocuments.length, train.length);

@@ -1,0 +1,39 @@
+# DATA-30 — endurecimiento de la puerta de entrenamiento externo v1.5
+
+Fecha: 2026-12-13
+
+## Hallazgo
+
+La verificación del workflow `.github/workflows/comprension30-external-narrative-training.yml` comprobaba que el candidato externo v1.5 existiera y que incluyera métricas de calibración para 97 variantes. No exigía explícitamente que el campo `robustCalibration.robustEligible` fuera `true`. Por ello, una ejecución podía publicar como satisfactoria la etapa de verificación aun cuando el candidato estuviera presente pero hubiera fallado los umbrales de regresión.
+
+## Corrección implementada en esta rama
+
+Se agregó `2/scripts/verify-external-v1-5-training-report.mjs`, que rechaza el informe salvo que:
+
+- exista exactamente un candidato `family-balanced-external-feed-external-ceiling-v1.5`;
+- el límite de muestras externas por idioma sea 64;
+- la calibración compare exactamente 97 variantes y declare `robustEligible: true`;
+- el número de variantes regresivas sea entero y no supere 19 de 97;
+- la regresión máxima por variante no supere 0,25;
+- la pérdida de entropía cruzada del peor decil no exceda la referencia en más de 0,1;
+- la variación de exactitud macro del siguiente carácter no sea inferior a -0,01;
+- existan métricas held-out independientes para el candidato, con muestras válidas y cobertura de las 97 variantes.
+
+El workflow invoca ahora esta verificación antes de publicar el informe agregado y repite la condición `robustEligible === true` en su propia puerta de aceptación.
+
+## Pruebas añadidas
+
+`2/tests/verify-external-v1-5-training-report.test.mjs` cubre:
+- aceptación de un informe válido;
+- rechazo cuando la robustez falla;
+- rechazo de cobertura de calibración inferior a 97 variantes;
+- rechazo de cobertura held-out inferior a 97 variantes;
+- rechazo de un número excesivo de regresiones.
+
+Estas pruebas forman parte del descubrimiento automático de `2/scripts/run-project-tests.mjs`, que ejecuta los archivos `.test.mjs` del área 2.
+
+## Límites y estado
+
+Esta corrección endurece la aceptación; no modifica pesos, corpus, muestras ni resultados de entrenamiento. No declara que v1.5 haya mejorado el modelo. La ejecución externa `49093989905` seguía en entrenamiento cuando se inició esta corrección y no debe considerarse validada por este cambio.
+
+La rama se mantiene separada de `data30/external-dose-capped-v1-4` para no alterar ni cancelar el entrenamiento activo. La validación final requiere que CI ejecute las pruebas y una nueva ejecución de entrenamiento con el control reforzado. No se fusiona ni se promueve ningún candidato sin esos resultados.

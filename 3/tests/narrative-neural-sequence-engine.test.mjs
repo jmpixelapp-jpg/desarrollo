@@ -103,6 +103,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   const artifact=model.exportArtifact();
   assert.equal(artifact.architecture,NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE);
   assert.equal(Object.keys(artifact.heads).length,8);
+  assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
   assert.equal(artifact.training.examplesSeen,16);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
@@ -976,7 +977,7 @@ test("propagates later chapter loss into prior chapter tokens inside the bounded
   assert.ok(wideReport.trainingOperations<=1_500_000_000);
 
   const artifact=wide.exportArtifact();
-  assert.equal(artifact.version,"0.11.0");
+  assert.equal(artifact.version,"0.12.0");
   assert.equal(artifact.bpttTokens,wideReport.bpttTokens);
   assert.equal(
     NarrativeNeuralSequenceEngine.fromArtifact(artifact).exportArtifact().bpttTokens,
@@ -1133,7 +1134,7 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
   const clipped=NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:0.01});
   const artifact=clipped.exportArtifact();
   const report=artifact.training;
-  assert.equal(artifact.version,"0.11.0");
+  assert.equal(artifact.version,"0.12.0");
   assert.equal(report.gradientClipNorm,0.01);
   assert.ok(report.gradientClippedWindows>0,"el umbral pequeño debe activar clipping");
   assert.ok(report.gradientNormMax>report.gradientClipNorm);
@@ -1194,7 +1195,7 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact));
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
     ...artifact,training:{...artifact.training,headRetraining:{
-      ...artifact.training.headRetraining,headTrainingWorkHashes:["00000000"]
+      ...artifact.training.headRetraining,headTrainingWorkHashes:["0".repeat(64)]
     }}
   }),/Metadatos de reentrenamiento de cabezas inválidos/u);
   assert.equal(result.report.decisionThresholdsInvalidated,true);

@@ -284,6 +284,7 @@ jobs:
               report.trainingVariants !== 97 || Object.keys(report.trainingSamplesByLocale || {}).length !== 97 ||
               report.indicLicense !== "CC0-1.0" || report.indicLanguageCount !== 4 ||
               report.indicTrainingDocuments < 512 ||
+              report.externalUniqueTextDocuments <= 0 ||
               ["bn", "hi", "ta", "ur"].some(language => !(report.indicTrainingDocumentsByLanguage?.[language] >= 128)) ||
               !(report.indicCharacterModelSamples?.samples > 0) ||
               !["bn", "hi", "ta", "ur"].every(language => report.indicCharacterModelSamples?.byLanguage?.[language] > 0) ||
@@ -291,6 +292,7 @@ jobs:
                 candidate.candidateId === "family-balanced-external-feed-external-ceiling-v1.5" &&
                 candidate.config?.maxLicensedExternalSamplesPerLanguage === 64 &&
                 candidate.trainingSamplesBySource?.["tatoeba-cc0"] > 0 &&
+                candidate.trainingSamplesBySource?.["wikimedia-wikisource"] > 0 &&
                 candidate.trainingSamplesBySource?.["ai4bharat-indiccorp-v2-5k"] > 0 &&
                 candidate.robustCalibration?.variantsCompared === 97 &&
                 candidate.robustCalibration?.robustEligible === true &&

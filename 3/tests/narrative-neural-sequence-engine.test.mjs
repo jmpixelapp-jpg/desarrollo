@@ -1127,3 +1127,47 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:101}),
     /gradientClipNorm/u);
 });
+
+
+test("reconstructs all eight task heads after retrieval-driven encoder tuning without invalidating retrieval vectors",()=>{
+  const trained=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,bpttTokens:64,epochs:2,seed:9137
+  });
+  const invalidated=NarrativeNeuralSequenceEngine.fromArtifact({
+    ...trained.exportArtifact(),headCompatibility:"requires-retraining"
+  });
+  const oldEncoderVersion=invalidated.encoderModelVersion;
+  const oldCheckpointVersion=invalidated.memoryModelVersion;
+  const oldWeights=invalidated.exportArtifact().heads;
+  const result=invalidated.retrainInvalidatedTaskHeads(train,{
+    allowSyntheticTestData:true,epochs:16,learningRate:0.03,gradientClipNorm:5
+  });
+  const artifact=result.engine.exportArtifact();
+  assert.equal(artifact.headCompatibility,"current");
+  assert.equal(result.report.examples,train.length);
+  assert.ok(result.report.finalLoss<result.report.initialLoss);
+  assert.equal(result.report.retrievalHeadRemainsCompatible,true);
+  assert.equal(result.report.decisionThresholdsInvalidated,true);
+  assert.equal(result.engine.encoderModelVersion,oldEncoderVersion,
+    "retraining task heads must not change the recurrent encoder identity");
+  assert.notEqual(result.engine.memoryModelVersion,oldCheckpointVersion,
+    "the complete sequence checkpoint must change after its heads are retrained");
+  assert.equal(artifact.decisionThresholds,undefined,
+    "thresholds fitted to the old heads must be discarded");
+  assert.ok(NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>
+    artifact.heads[task].weights.some((row,index)=>row.some((weight,h)=>weight!==oldWeights[task].weights[index][h]))||
+    artifact.heads[task].bias.some((value,index)=>value!==oldWeights[task].bias[index])));
+  const state=result.engine.createInitialMemoryState("es","es-ES","head-retrain-smoke");
+  assert.equal(result.engine.predictFromMemoryState("memory",state,0).abstained,false);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([invalidated],"es","es-ES"),undefined);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([result.engine],"es","es-ES"),result.engine);
+  assert.throws(()=>invalidated.retrainInvalidatedTaskHeads(holdout,{
+    allowSyntheticTestData:true,epochs:1
+  }),/Partición incorrecta|Finalidad incorrecta/u);
+  assert.throws(()=>invalidated.retrainInvalidatedTaskHeads(train,{
+    epochs:1
+  }),/Datos sintéticos solo permitidos/u);
+  assert.throws(()=>result.engine.retrainInvalidatedTaskHeads(train,{
+    allowSyntheticTestData:true,epochs:1
+  }),/solo pueden reentrenarse después de una invalidación/u);
+});

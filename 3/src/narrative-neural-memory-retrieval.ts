@@ -202,7 +202,7 @@ export function hashNarrativeMemorySourceSequence(input: {
     return {fragmentId:fragment.fragmentId,text:fragment.text,sequenceIndex:fragment.sequenceIndex,candidate,
       ...(candidate?{evidenceId:fragment.evidenceId!,answer:fragment.answer!}:{})};
   });
-  return sha256("comprension30-source-sequence-v1\\u0000"+JSON.stringify({
+  return sha256("comprension30-source-sequence-v1\u0000"+JSON.stringify({
     sourceId:input.sourceId,workId:input.workId,canonicalWorkId:input.canonicalWorkId??null,
     language:input.language,variant:input.variant,continuityId:input.continuityId,
     querySequenceIndex:input.querySequenceIndex,queryText:input.queryText,
@@ -218,8 +218,8 @@ function workIdentities(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | 
   // Always retain the source-scoped identity and, when explicitly curated,
   // add the cross-catalog identity as an alias. Keeping both catches mixed
   // metadata where one split has canonicalWorkId and another omits it.
-  const identities=["source-work\\u0000"+group.sourceId+"\\u0000"+group.workId];
-  if(group.canonicalWorkId!==undefined)identities.push("canonical-work\\u0000"+group.canonicalWorkId);
+  const identities=["source-work\u0000"+group.sourceId+"\u0000"+group.workId];
+  if(group.canonicalWorkId!==undefined)identities.push("canonical-work\u0000"+group.canonicalWorkId);
   return identities;
 }
 function random(seed: number): () => number {

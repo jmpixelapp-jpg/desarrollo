@@ -197,3 +197,17 @@ test("blocks cross-source and cross-language leakage when editions share a canon
     {...train[7],canonicalWorkId:" "}
   ],{allowSyntheticTestData:true,hiddenSize:4}),/canonicalWorkId debe ser/u);
 });
+
+
+test("requires disjoint evidence identities for every candidate and the query",()=>{
+  const duplicateCandidateEvidence={...train[0],candidates:train[0].candidates.map((candidate,index)=>
+    index===1?{...candidate,evidenceId:train[0].candidates[0].evidenceId}:candidate)};
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.train([
+    ...train.slice(0,7),duplicateCandidateEvidence
+  ],{allowSyntheticTestData:true,hiddenSize:4}),/duplicado o solapado con la evidencia de pregunta/u);
+  const queryEvidenceOverlap={...train[0],candidates:train[0].candidates.map((candidate,index)=>
+    index===2?{...candidate,evidenceId:train[0].annotation.queryEvidenceId}:candidate)};
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.train([
+    ...train.slice(0,7),queryEvidenceOverlap
+  ],{allowSyntheticTestData:true,hiddenSize:4}),/duplicado o solapado con la evidencia de pregunta/u);
+});

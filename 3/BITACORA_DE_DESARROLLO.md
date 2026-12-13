@@ -2850,3 +2850,6 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Datos: no se utilizaron corpus, entrenamiento, calibración ni evaluación narrativa. Las pruebas nuevas usan secuencias sintéticas únicamente como fixtures de contrato.
 - Validación: pendiente de CI sobre esta rama. No se afirma mejora de comprensión ni cambio de pesos.
 - Próximo paso: verificar CI y, con secuencias humanas/licenciadas elegibles, comparar recuperación y continuidad con la misma partición y el mismo checkpoint antes de ajustar.
+
+
+- Auditoría de la API de contexto: `sampleNarrativeContextTokens(priorContext, currentText)` recibía dos spans adyacentes, pero los concatenaba sin una frontera explícita. Ahora inserta el marcador entre ambos cuando no existe ya en el punto de unión; las regresiones verifican que ese límite también sobrevive al presupuesto.

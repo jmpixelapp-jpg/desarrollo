@@ -46,3 +46,10 @@ Se endureció el recibo del entrenador para MOT v1.11. Antes, las comprobaciones
 Se añadió una prueba unitaria que cubre el caso correcto de nueve locales y el fallo cerrado cuando falta uno (`ko/ko`). Cambios de código en `2/scripts/training-source-coverage.mjs`, `2/scripts/train-neural-character-language-model.mjs` y `2/tests/training-source-coverage.test.mjs`.
 
 **Estado de ejecución:** el commit `759a2dd` activó CI; la ejecución autoregresiva DATA-30 está en curso. El workflow de smoke se ejecuta explícitamente sobre DATA-77 y no constituye una adquisición MOT. Hasta que exista un recibo de una ejecución con `DATA30_INCLUDE_MOT_TRAINING=true`, no se declara MOT entrenado ni consumido.
+
+
+## Activación desde la ruta DATA-30 Tatoeba (2026-12-13)
+
+El entrenador ahora activa la política de adquisición MOT automáticamente cuando ya recibió documentos externos Tatoeba train-only o un paquete narrativo externo con revisión de derechos. Esto hace que el workflow existente de entrenamiento Tatoeba intente la adquisición SHA-pinned de los nueve assets, sin modificar workflows fuera de `2/` ni requerir secretos. Los smokes DATA-77-only siguen sin descargar MOT. El operador puede desactivar explícitamente el intento con `DATA30_INCLUDE_MOT_TRAINING=false`; `true` continúa forzando el intento obligatorio.
+
+La política unitaria ya cubre: activación cuando existe un feed externo, no activación cuando no existe, opt-out explícito y opt-in obligatorio. El resultado de adquisición/entrenamiento no se considera probado hasta que el workflow Tatoeba termine y el informe incluya documentos admitidos y muestras del optimizador por los nueve locales.

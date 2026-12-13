@@ -54,9 +54,10 @@ function request(overrides = {}) {
 }
 
 test("convierte dos revisiones concordantes y gold adjudicado en estados recurrentes", () => {
-  const input = request();
+  const input = request({ canonicalWorkId: "canonical-work-reviewed-1" });
   const group = encodeReviewedObjectEventMemoryQuery(input);
   assert.equal(group.origin, "project-original");
+  assert.equal(group.canonicalWorkId, "canonical-work-reviewed-1");
   assert.equal(group.annotation.status, "human-adjudicated");
   assert.equal(group.annotation.adjudicationId, "adjudication-1");
   assert.deepEqual(group.candidates.map(item => item.factId),
@@ -129,4 +130,10 @@ test("rechaza preguntas ubicadas antes de los eventos en el documento", () => {
   assert.throws(() => encodeReviewedObjectEventMemoryQuery(request({
     adjudication: { ...request().adjudication, queryEvidence: early }
   })), /snapshot/u);
+});
+
+
+test("rejects malformed canonical work identities at the reviewed-event boundary",()=>{
+  assert.throws(()=>encodeReviewedObjectEventMemoryQuery(request({canonicalWorkId:"  "})),
+    /canonicalWorkId debe ser una identidad canónica/u);
 });

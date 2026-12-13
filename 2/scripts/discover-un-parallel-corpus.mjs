@@ -102,6 +102,98 @@ export function parseUnpcTeiArchiveLinks(html, pageUrl = UNPC_DOWNLOAD_PAGE) {
   };
 }
 
+
+function readHeader(headers, name) {
+  const value = headers?.get?.(name);
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function validateArchiveChunkUrl(value, language, chunk) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error("UNPC archive URL is invalid."); }
+  const expectedName = `UNv1.0-TEI.${language}.tar.gz.${String(chunk).padStart(2, "0")}`;
+  const actualName = (() => {
+    try { return decodeURIComponent(url.pathname.split("/").at(-1) ?? ""); }
+    catch { return null; }
+  })();
+  invariant(url.protocol === "https:" && ALLOWED_HOSTS.has(url.hostname) &&
+    !url.username && !url.password && !url.search && !url.hash && actualName === expectedName,
+    "un chunk no coincide con el nombre esperado o no procede de HTTPS oficial.");
+  return url;
+}
+
+/**
+ * Probe exact discovered chunks using HEAD only. This records server metadata;
+ * it never downloads or reads archive bytes and never creates SHA-256 pins.
+ */
+export async function probeUnpcArchiveMetadata(report, { fetchImpl = fetch } = {}) {
+  invariant(report?.datasetId === "un-parallel-corpus-v1" &&
+    Array.isArray(report.archives) && report.archives.length > 0,
+    "se requiere un manifiesto UNPC descubierto y no vacío.");
+  const results = [];
+  for (const archive of report.archives) {
+    invariant(UNPC_LANGUAGES.includes(archive.language) && Array.isArray(archive.chunks),
+      "el manifiesto contiene un idioma o lista de chunks inválido.");
+    for (const chunk of archive.chunks) {
+      const initial = validateArchiveChunkUrl(chunk.url, archive.language, chunk.chunk);
+      let current = initial;
+      let response = null;
+      for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+        invariant(current.protocol === "https:" && ALLOWED_HOSTS.has(current.hostname),
+          "redirect fuera de los hosts oficiales de Naciones Unidas.");
+        response = await fetchImpl(current.href, {
+          method: "HEAD",
+          redirect: "manual",
+          headers: { Accept: "application/octet-stream", "User-Agent": "DATA-30-UNPC-metadata-probe/1.0" }
+        });
+        if ([301,302,303,307,308].includes(response.status)) {
+          invariant(hop < MAX_REDIRECTS, "se excedió el límite de redirecciones al consultar un archivo.");
+          const location = readHeader(response.headers, "location");
+          invariant(location, "redirección de archivo sin Location.");
+          current = new URL(location, current);
+          continue;
+        }
+        break;
+      }
+      invariant(response, "no se recibió respuesta HEAD para el archivo.");
+      const finalUrl = new URL(response.url || current.href);
+      invariant(finalUrl.protocol === "https:" && ALLOWED_HOSTS.has(finalUrl.hostname),
+        "la respuesta HEAD final no procede de un host oficial.");
+      const rawLength = readHeader(response.headers, "content-length");
+      const validLength = rawLength !== null && /^\\d+$/u.test(rawLength) &&
+        Number.isSafeInteger(Number(rawLength));
+      const contentLength = validLength ? Number(rawLength) : null;
+      const status = response.status === 405 || response.status === 501
+        ? "head-not-supported"
+        : response.ok ? contentLength === null ? "available-size-unknown"
+          : contentLength > MAX_ARCHIVE_CHUNK_BYTES ? "rejected-over-size-limit" : "available"
+          : "http-error";
+      results.push({
+        language: archive.language, chunk: chunk.chunk, filename: chunk.filename,
+        url: initial.href, finalUrl: finalUrl.href, httpStatus: response.status,
+        status, contentLength,
+        etag: readHeader(response.headers, "etag"),
+        lastModified: readHeader(response.headers, "last-modified"),
+        sha256: null, downloaded: false
+      });
+    }
+  }
+  return {
+    schemaVersion: "data30-unpc-head-probe/1.0.0",
+    datasetId: report.datasetId,
+    release: report.release,
+    status: results.every(item => item.status === "available") ? "all-chunks-head-available"
+      : "head-probe-requires-follow-up",
+    metadataOnly: true,
+    downloadPerformed: false,
+    archiveBytesRead: false,
+    sha256Pinned: false,
+    trainingAdmitted: false,
+    checkedChunkCount: results.length,
+    results
+  };
+}
+
 async function readBoundedHtml(response) {
   const declaredLength = response.headers?.get?.("content-length");
   if (declaredLength && /^\d+$/u.test(declaredLength) && Number(declaredLength) > MAX_PAGE_BYTES) {

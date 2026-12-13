@@ -91,7 +91,7 @@ test("revalidates pinned Common Voice v27 dataset IDs against live public detail
     })};
   };
   const report=await discoverCommonVoiceV27({fetchImpl,catalog,pinnedLocales});
-  assert.deepEqual(calls,[pinnedLocales[0].datasetUrl]);
+  assert.deepEqual(calls,["https://mozilladatacollective.com/api/datasets/"+pinnedLocales[0].datasetId]);
   assert.equal(report.pinnedDatasetLookupCount,1);
   assert.equal(report.verifiedPinnedDatasetCount,1);
   assert.equal(report.candidateDatasetCount,1);

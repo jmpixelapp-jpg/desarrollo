@@ -104,9 +104,11 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v12" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-explicit-span-boundary-tokens-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v13" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
+/** Reserved structural token inserted before every span after the first in a work stream. */
+export const NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN = "<narrative-span-boundary>" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -433,21 +435,33 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
-  try {
-    let segmenter = localeSegmenters.get(locale);
-    if (!segmenter) {
-      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-      localeSegmenters.set(locale, segmenter);
+  const tokenizeSegment=(segment:string):string[]=>{
+    const normalized=segment.normalize("NFKC").toLocaleLowerCase("und");
+    try{
+      let segmenter=localeSegmenters.get(locale);
+      if(!segmenter){
+        segmenter=new Intl.Segmenter(locale,{granularity:"word"});
+        localeSegmenters.set(locale,segmenter);
+      }
+      // Native Unicode word boundaries support scripts without whitespace word
+      // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
+      return Array.from(segmenter.segment(normalized),part=>part.segment)
+        .filter(part=>part.trim().length>0);
+    }catch{
+      // Deterministic fallback when a BCP-47 locale is unavailable.
+      return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu)??[];
     }
-    // Native Unicode word boundaries support scripts without whitespace word
-    // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
-    return Array.from(segmenter.segment(normalized), part => part.segment)
-      .filter(part => part.trim().length > 0);
-  } catch {
-    // Deterministic fallback when a BCP-47 locale is unavailable.
-    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+  };
+  // Structural markers survive serialized whole-work inference as one token,
+  // so callers can reproduce the exact incremental token stream.
+  const segments=text.split(NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN);
+  if(segments.length===1)return tokenizeSegment(text);
+  const tokens:string[]=[];
+  for(let index=0;index<segments.length;index++){
+    tokens.push(...tokenizeSegment(segments[index]!));
+    if(index<segments.length-1)tokens.push(NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN);
   }
+  return tokens;
 }
 function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
   const all = tokenizeComplete(text, locale);
@@ -603,8 +617,7 @@ function continuityGroupKey(example: NarrativeNeuralExample): string {
 }
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
-  readonly textsById: ReadonlyMap<string, string>;
-  readonly priorTextsById: ReadonlyMap<string, string>;
+  readonly spansById: ReadonlyMap<string, readonly string[]>;
   readonly groups: number;
   readonly examples: number;
   readonly maximumDepth: number;
@@ -635,15 +648,13 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
-  const textsById = new Map<string, string>();
-  const priorTextsById = new Map<string, string>();
+  const spansById = new Map<string, readonly string[]>();
   let maximumDepth = 0;
   let depthSum = 0;
   let depthCount = 0;
   for (const example of examples) {
     if (!example.continuity) {
-      textsById.set(example.id, example.text);
-      priorTextsById.set(example.id, "");
+      spansById.set(example.id, Object.freeze([example.text]));
       continue;
     }
     const chapters = groups.get(continuityGroupKey(example))!;
@@ -655,21 +666,75 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
         chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
-    priorTextsById.set(example.id, context.join(" "));
+    spansById.set(example.id,Object.freeze([...context,example.text]));
     const depth = context.length + 1;
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
     depthCount += 1;
-    textsById.set(example.id, [...context, example.text].join(" "));
   }
   return Object.freeze({
-    textsById,
-    priorTextsById,
+    spansById,
     groups: groups.size,
     examples: examples.filter(example => example.continuity !== undefined).length,
     maximumDepth,
     meanDepth: depthCount ? depthSum / depthCount : 0
   });
+}
+
+/**
+ * Preflights a complete ordered narrative stream using the same locale and
+ * span-boundary tokens as incremental inference. The budget is cumulative
+ * across the work, not reset at every chapter.
+ */
+export function estimateNarrativeNeuralMemorySpanCost(
+  spans:readonly string[],
+  tokenSize:number,
+  hiddenSize:number,
+  variant:string
+):Readonly<{tokenSteps:number;operations:number}>{
+  invariant(Array.isArray(spans)&&spans.length>0,
+    "Una secuencia de memoria debe contener al menos un span.");
+  invariant(Number.isSafeInteger(tokenSize)&&tokenSize>=8&&tokenSize<=2048&&
+    Number.isSafeInteger(hiddenSize)&&hiddenSize>=8&&hiddenSize<=128,
+    "Dimensiones inválidas para estimar el coste de memoria narrativa.");
+  invariant(typeof variant==="string"&&variant.length>0&&variant.trim()===variant,
+    "La variante debe ser canónica para estimar el coste de memoria.");
+  let tokenSteps=2;
+  for(let index=0;index<spans.length;index++){
+    const span=spans[index]!;
+    invariant(typeof span==="string"&&span.trim().length>0&&
+      span.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
+      "Span vacío o demasiado largo en la secuencia de memoria.");
+    const spanTokens=tokenizeComplete(span,variant);
+    invariant(spanTokens.length>0,"Un span de memoria no contiene tokens.");
+    tokenSteps+=spanTokens.length+(index===0?0:1);
+    const operations=tokenSteps*hiddenSize*(tokenSize+hiddenSize);
+    invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+      "La secuencia completa de memoria excede el presupuesto acumulado de inferencia; dividirla en obras o lotes menores.");
+  }
+  return Object.freeze({
+    tokenSteps,
+    operations:tokenSteps*hiddenSize*(tokenSize+hiddenSize)
+  });
+}
+
+function advanceMemoryOverNarrativeSpans(
+  engine:NarrativeNeuralSequenceEngine,
+  spans:readonly string[],
+  language:string,
+  variant:string,
+  continuityId:string
+):NarrativeNeuralSequenceMemoryState {
+  invariant(Array.isArray(spans)&&spans.length>0,
+    "Una evaluación narrativa debe conservar al menos un span de origen.");
+  const artifact=engine.exportArtifact();
+  estimateNarrativeNeuralMemorySpanCost(spans,artifact.tokenSize,artifact.hiddenSize,variant);
+  let state:NarrativeNeuralSequenceMemoryState|undefined;
+  for(const span of spans){
+    state=engine.advanceMemory(span,language,variant,state,continuityId);
+  }
+  invariant(state!==undefined,"No se pudo reconstruir el estado de memoria de la obra.");
+  return state;
 }
 
 interface NarrativeNeuralTrainingChunk {
@@ -895,6 +960,7 @@ export class NarrativeNeuralSequenceEngine {
             examples[chunk.exampleIndexes[0]!]!.language,
             examples[chunk.exampleIndexes[0]!]!.variant
           ):[]),
+          ...(chunkIndex===0?[]:[NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN]),
           ...tokenizeComplete(chunk.text,examples[chunk.exampleIndexes[0]!]!.variant)
         ].map(token=>tokenVector(token,tokenSize,seed)))
       })))
@@ -1398,7 +1464,9 @@ export class NarrativeNeuralSequenceEngine {
         "Pérdida o secuencia narrativa inválida.");
       const tokens=[...languageConditionTokens(example.language,example.variant)];
       const targets:Array<{readonly tokenIndex:number;readonly gradient:readonly number[]}>= [];
-      for(const segment of example.segments){
+      for(let segmentIndex=0;segmentIndex<example.segments.length;segmentIndex++){
+        const segment=example.segments[segmentIndex]!;
+        if(segmentIndex>0)tokens.push(NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN);
         invariant(segment&&typeof segment.text==="string"&&segment.text.trim().length>0&&
           segment.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
           "Fragmento vacío o demasiado largo en gradiente de memoria.");
@@ -1595,6 +1663,7 @@ export class NarrativeNeuralSequenceEngine {
         const firstExample=examples[chunk.exampleIndexes[0]!]!;
         const tokens=[
           ...(chunkIndex===0?languageConditionTokens(firstExample.language,firstExample.variant):[]),
+          ...(chunkIndex===0?[]:[NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN]),
           ...tokenizeComplete(chunk.text,firstExample.variant)
         ];
         invariant(tokens.length>0&&chunk.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
@@ -1779,6 +1848,7 @@ export class NarrativeNeuralSequenceEngine {
     // locale sentinels again on every chapter shifts the recurrent state distribution.
     const startsWork=previousState===undefined||previousState.chaptersSeen===0;
     const tokens=[...(startsWork?languageConditionTokens(language,variant):[]),
+      ...(startsWork?[]:[NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN]),
       ...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
@@ -1956,8 +2026,9 @@ export class NarrativeNeuralSequenceEngine {
       invariant(head.labels.length === 2, "La calibración por umbral requiere una cabeza binaria: " + example.task);
       const positiveIndex = head.labels.indexOf("signal-present") >= 0 ? head.labels.indexOf("signal-present") : 1;
       const positiveLabel = head.labels[positiveIndex]!;
-      const memoryText = context.textsById.get(example.id) ?? example.text;
-      const state = this.advanceMemory(memoryText, example.language, example.variant, undefined, memoryIdentityForExample(example));
+      const state = advanceMemoryOverNarrativeSpans(this,
+        context.spansById.get(example.id)??[example.text],example.language,example.variant,
+        memoryIdentityForExample(example));
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
         example.task,this.#artifact.training.classLossWeights);
@@ -2059,8 +2130,8 @@ export class NarrativeNeuralSequenceEngine {
       ids.add(example.id);
       let predicted="__abstain__",wasAbstained=true;
       if(supportedVariant){
-        const text=continuityContext.textsById.get(example.id)??example.text;
-        const state=this.advanceMemory(text,example.language,example.variant,undefined,
+        const state=advanceMemoryOverNarrativeSpans(this,
+          continuityContext.spansById.get(example.id)??[example.text],example.language,example.variant,
           memoryIdentityForExample(example));
         const prediction=this.predictFromMemoryState(example.task,state,0);
         predicted=prediction.abstained?"__abstain__":prediction.label;
@@ -2182,8 +2253,8 @@ export class NarrativeNeuralSequenceEngine {
           "La obra no pertenece al conjunto de calibración registrado: "+ex.provenance.workId);
       }
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
-      const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
-      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant,undefined,memoryIdentityForExample(ex));
+      const memoryState=advanceMemoryOverNarrativeSpans(this,
+        continuityContext.spansById.get(ex.id)??[ex.text],ex.language,ex.variant,memoryIdentityForExample(ex));
       const prediction=this.predictFromMemoryState(ex.task,memoryState,0);
       const predicted=prediction.label;
       const wasAbstained=prediction.abstained;

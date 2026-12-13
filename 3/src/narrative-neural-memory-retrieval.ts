@@ -621,6 +621,67 @@ export class NarrativeMemoryRetrievalEngine {
   }
 
   /**
+   * Reports retrieval quality by the source-sequence distance of the gold fact.
+   * Distance is measured in caller-provided sequenceIndex units (not words,
+   * tokens, or elapsed time); unanswerable queries form a separate bucket.
+   * This exposes long-range memory degradation without changing model scores.
+   */
+  evaluateByEvidenceDistance(groups: readonly NarrativeMemoryRetrievalGroup[],
+    split: "calibration" | "test" = "test", minimumConfidence = 0): readonly Readonly<{
+      bucket: "1-4" | "5-8" | "9-16" | "17-32" | "33+" | "unanswerable";
+      queries: number;
+      meanSequenceGap: number | null;
+      metrics: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
+    }>[] {
+    invariant(Array.isArray(groups) && groups.length > 0,
+      "Evaluación por distancia de evidencia vacía.");
+    const queryIds = new Set<string>();
+    const buckets = new Map<string, NarrativeMemoryRetrievalGroup[]>();
+    const gaps = new Map<string, number[]>();
+    for (const group of groups) {
+      invariant(group && typeof group === "object" &&
+        typeof group.queryId === "string" && group.queryId.length > 0 &&
+        !queryIds.has(group.queryId),
+        "queryId vacío o duplicado en evaluación por distancia.");
+      queryIds.add(group.queryId);
+      let bucket: "1-4" | "5-8" | "9-16" | "17-32" | "33+" | "unanswerable";
+      let gap: number | null = null;
+      if (group.answerable === false) {
+        bucket = "unanswerable";
+      } else {
+        const gold = group.candidates?.find((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer);
+        invariant(gold !== undefined,
+          "No se puede medir distancia sin un hecho gold anterior.");
+        gap = group.querySequenceIndex - gold.sequenceIndex;
+        invariant(Number.isSafeInteger(gap) && gap > 0,
+          "Distancia temporal de evidencia inválida.");
+        bucket = gap <= 4 ? "1-4" : gap <= 8 ? "5-8" :
+          gap <= 16 ? "9-16" : gap <= 32 ? "17-32" : "33+";
+      }
+      const items = buckets.get(bucket) ?? [];
+      items.push(group);
+      buckets.set(bucket, items);
+      if (gap !== null) {
+        const values = gaps.get(bucket) ?? [];
+        values.push(gap);
+        gaps.set(bucket, values);
+      }
+    }
+    const order = ["1-4", "5-8", "9-16", "17-32", "33+", "unanswerable"] as const;
+    return Object.freeze(order.filter(bucket => buckets.has(bucket)).map(bucket => {
+      const items = buckets.get(bucket)!;
+      const values = gaps.get(bucket) ?? [];
+      return Object.freeze({
+        bucket, queries: items.length,
+        meanSequenceGap: values.length
+          ? values.reduce((sum, value) => sum + value, 0) / values.length
+          : null,
+        metrics: this.evaluate(items, split, minimumConfidence)
+      });
+    }));
+  }
+
+  /**
    * Computes the exact cross-entropy gradient at the recurrent state boundary.
    * This does not mutate the retrieval head or encoder; callers may feed these
    * gradients into a retained recurrent tape for end-to-end BPTT.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery, estimateNarrativeNeuralMemorySpanCost, NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -387,7 +387,7 @@ test("requires an explicit identity even when starting a new recurrent memory st
   assert.throws(()=>model.advanceMemory("Mara encontró la carta.","es","es-ES",undefined,"   "),/continuityId explícito/u);
 });
 
-test("adds language and variant sentinels once across chapters to match whole-work inference",()=>{
+test("adds locale sentinels once and preserves explicit span boundaries in whole and incremental inference",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5310
   });
@@ -395,6 +395,10 @@ test("adds language and variant sentinels once across chapters to match whole-wo
   const firstChapter="Mara dejó la carta sobre la mesa. Nadie respondió esa noche.";
   const secondChapter="A la mañana siguiente, Mara regresó y encontró la carta abierta.";
   const wholeWork=model.advanceMemory(
+    firstChapter+" "+NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN+" "+secondChapter,
+    "es","es-ES",undefined,continuityId
+  );
+  const flattened=model.advanceMemory(
     firstChapter+" "+secondChapter,"es","es-ES",undefined,continuityId
   );
   const first=model.advanceMemory(firstChapter,"es","es-ES",undefined,continuityId);
@@ -405,7 +409,9 @@ test("adds language and variant sentinels once across chapters to match whole-wo
   assert.equal(incremental.chaptersSeen,2);
   assert.equal(wholeWork.chaptersSeen,1);
   assert.deepEqual(incremental.hiddenState,wholeWork.hiddenState,
-    "El mismo flujo de tokens debe producir el mismo estado con lectura completa o incremental.");
+    "The same locale-prefixed token stream, including its reserved boundary, must produce the same state in whole or incremental inference.");
+  assert.notDeepEqual(incremental.hiddenState,flattened.hiddenState,
+    "A span boundary must contribute a structural recurrent signal absent from flat whole-work text.");
 });
 
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
@@ -1088,8 +1094,8 @@ test("changes earlier token gradients only when later chapters stay in-window",(
     "the probe feature must be absent from both later-chapter input vectors");
 
   const firstChunkTokens=2+sampleNarrativeSequenceTokens(firstText,256,locale).length;
-  const secondChunkTokens=sampleNarrativeSequenceTokens(secondText,256,locale).length;
-  const thirdChunkTokens=sampleNarrativeSequenceTokens(thirdText,256,locale).length;
+  const secondChunkTokens=1+sampleNarrativeSequenceTokens(secondText,256,locale).length;
+  const thirdChunkTokens=1+sampleNarrativeSequenceTokens(thirdText,256,locale).length;
   const narrowHorizon=firstChunkTokens;
   const wideHorizon=firstChunkTokens+secondChunkTokens+thirdChunkTokens;
   assert.ok(narrowHorizon>=8&&wideHorizon<=2048);
@@ -1370,4 +1376,24 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   assert.throws(()=>result.engine.retrainInvalidatedTaskHeads(train,{
     allowSyntheticTestData:true,epochs:1
   }),/solo pueden reentrenarse después de una invalidación/u);
+});
+
+
+test("preflights cumulative inference cost across ordered narrative spans",()=>{
+  const first="Mara encontró la llave y la guardó cuidadosamente.";
+  const second="Luis dejó la caja junto a la ventana abierta.";
+  const cost=estimateNarrativeNeuralMemorySpanCost([first,second],24,12,"es-ES");
+  const expectedTokens=2+
+    sampleNarrativeSequenceTokens(first,256,"es-ES").length+
+    1+sampleNarrativeSequenceTokens(second,256,"es-ES").length;
+  assert.equal(cost.tokenSteps,expectedTokens);
+  assert.equal(cost.operations,expectedTokens*12*(24+12));
+  const longFirst="a ".repeat(30_000),longSecond="b ".repeat(30_000);
+  assert.ok(estimateNarrativeNeuralMemorySpanCost([longFirst],128,128,"es-ES").operations<
+    1_500_000_000);
+  assert.ok(estimateNarrativeNeuralMemorySpanCost([longSecond],128,128,"es-ES").operations<
+    1_500_000_000);
+  assert.throws(()=>estimateNarrativeNeuralMemorySpanCost([
+    longFirst,longSecond
+  ],128,128,"es-ES"),/presupuesto acumulado de inferencia/u);
 });

@@ -57,6 +57,31 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,trainingWorkHashes:["12345678"]}),/Hashes de obras/u);
 });
 
+test("stratifies retrieval quality by gold-evidence distance without mixing unanswerable queries",()=>{
+  const model=NarrativeMemoryRetrievalEngine.train(train,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7789
+  }).withCalibrationWorks(calibrationGroups);
+  const distances=[4,8,16,32,64];
+  const answerable=distances.map((querySequenceIndex,index)=>({
+    ...testGroups[index],
+    querySequenceIndex
+  }));
+  const unanswerable={
+    ...testGroups[5],
+    querySequenceIndex:12,
+    answerable:false,
+    candidates:testGroups[5].candidates.map(candidate=>({...candidate,answer:false}))
+  };
+  const rows=model.evaluateByEvidenceDistance([...answerable,unanswerable],"test");
+  assert.deepEqual(rows.map(row=>row.bucket),["1-4","5-8","9-16","17-32","33+","unanswerable"]);
+  assert.deepEqual(rows.map(row=>row.queries),[1,1,1,1,1,1]);
+  assert.deepEqual(rows.slice(0,5).map(row=>row.meanSequenceGap),[4,5,14,31,64]);
+  assert.equal(rows[5].meanSequenceGap,null);
+  assert.equal(rows[5].metrics.unanswerableQueries,1);
+  assert.throws(()=>model.evaluateByEvidenceDistance([answerable[0],answerable[0]],"test"),
+    /queryId vacío o duplicado/u);
+});
+
 test("rejects future facts, missing hard negatives, multiple gold answers and duplicate candidate IDs",()=>{
   const future={...train[0],candidates:train[0].candidates.map((candidate,index)=>
     index===0?{...candidate,sequenceIndex:5}:candidate)};
@@ -430,6 +455,10 @@ test("rebuilds retrieval vectors and the retrieval head strictly train→calibra
   assert.equal(result.engine.exportArtifact().calibrationWorkHashes.length,4);
   assert.equal(result.report.testMetrics.queries,4);
   assert.ok(Number.isFinite(result.report.testMetrics.negativeLogLikelihood));
+  assert.equal(result.report.testMetricsByEvidenceDistance.length,1);
+  assert.equal(result.report.testMetricsByEvidenceDistance[0].bucket,"1-4");
+  assert.equal(result.report.testMetricsByEvidenceDistance[0].queries,4);
+  assert.equal(result.report.testMetricsByEvidenceDistance[0].meanSequenceGap,2);
   assert.ok(result.report.calibrationTemperature>0);
   const badSplits={
     train:[{...requests("train",1,"wrong")[0],split:"calibration"},...requests("train",7,"other")],
@@ -657,4 +686,29 @@ test("retrieval-driven encoder clipping is invariant to duplicated batch size",(
   assert.equal(a.length,b.length);
   assert.ok(Math.max(...a.map((value,index)=>Math.abs(value-b[index])))<1e-12,
     "duplicating identical queries must not shrink the clipped optimizer update");
+});
+
+
+test("encodes an explicit learned boundary between consecutive narrative spans",()=>{
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+    {id:"span-boundary-a-"+task,task,text:"Mara encontró la llave y la guardó cuidadosamente.",label:"class-a",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"span-boundary-fixture",workId:"span-boundary-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+    {id:"span-boundary-b-"+task,task,text:"Luis dejó la caja junto a la ventana abierta.",label:"class-b",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"span-boundary-fixture",workId:"span-boundary-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+  ]);
+  const encoder=NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:6132026
+  });
+  const continuityId="span-boundary-story";
+  const first=encoder.advanceMemory("Mara encontró la llave y la guardó cuidadosamente.",
+    "es","es-ES",undefined,continuityId);
+  const segmented=encoder.advanceMemory("Luis dejó la caja junto a la ventana abierta.",
+    "es","es-ES",first,continuityId);
+  const flattened=encoder.advanceMemory(
+    "Mara encontró la llave y la guardó cuidadosamente. Luis dejó la caja junto a la ventana abierta.",
+    "es","es-ES",undefined,continuityId);
+  assert.equal(segmented.chaptersSeen,2);
+  assert.equal(flattened.chaptersSeen,1);
+  assert.notDeepEqual(segmented.hiddenState,flattened.hiddenState,
+    "span boundaries must contribute a structural recurrent signal, not collapse into whitespace concatenation");
 });

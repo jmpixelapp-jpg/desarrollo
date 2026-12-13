@@ -599,10 +599,12 @@ test("retrieval BPTT update is invariant to duplicating identical supervision in
     "recurrentCarryInputWeights",
     "recurrentCarryRecurrentWeights"
   ]) {
-    assert.deepEqual(duplicatedArtifact[field], singleArtifact[field],
-      field + " update must be normalized by the number of retrieval sequences");
+    const differences = duplicatedArtifact[field].flat(Infinity).map((value, index) =>
+      Math.abs(value - singleArtifact[field].flat(Infinity)[index]));
+    assert.ok(Math.max(...differences) < 1e-12,
+      field + " update must be normalized by the number of retrieval sequences (allowing floating-point summation noise)");
   }
-  assert.equal(duplicated.report.gradientNorm, single.report.gradientNorm,
+  assert.ok(Math.abs(duplicated.report.gradientNorm - single.report.gradientNorm) < 1e-12,
     "the reported mean gradient norm must not grow when identical supervision is duplicated");
   assert.equal(duplicated.report.meanRetrievalLoss, single.report.meanRetrievalLoss);
 });

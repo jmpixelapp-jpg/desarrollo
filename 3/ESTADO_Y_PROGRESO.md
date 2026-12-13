@@ -866,3 +866,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-13 — clipping de gradientes medio en reentrenamiento multitarea
+
+- Se detectó el mismo defecto de escala que en el ajuste BPTT: cada cabeza acumulaba gradientes por tarea, aplicaba clipping a la suma y después dividía la actualización por el número de ejemplos.
+- Se corrigió para calcular la norma del gradiente medio de cada tarea antes del clipping global de esa cabeza.
+- Regresión: compara el reentrenamiento de las ocho cabezas con el lote original y una duplicación semánticamente idéntica, forzando clipping activo; exige parámetros idénticos dentro de tolerancia.
+- Los duplicados usan fixtures sintéticos únicamente para probar el contrato del optimizador; no constituyen datos de entrenamiento ni evaluación narrativa.
+- Se mantienen los gates de human-adjudicated para datos reales, partición train, separación de obras y recalibración independiente.
+- No se ha ejecutado entrenamiento de producción ni se afirma mejora neuronal. CI del nuevo HEAD pendiente.
+- Siguiente paso: verificar el CI de Área 3 y la integración transversal; después auditar la generación de gradientes retrieval→estado y su horizonte BPTT con secuencias reales admisibles.

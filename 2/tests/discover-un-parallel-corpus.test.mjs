@@ -58,3 +58,13 @@ test("UNPC live discovery fetches only the official page and records no acquisit
   assert.equal(report.textOrXmlRead, false);
   assert.equal(report.chunkCount, 6);
 });
+
+
+test("UNPC live discovery refuses redirects to hosts outside the UN domain", async () => {
+  await assert.rejects(() => discoverUnpcTeiArchives({
+    fetchImpl: async () => ({
+      ok: false, status: 302, url: "https://www.un.org/dgacm/en/content/uncorpus/Download",
+      headers: { get: () => "https://evil.example/archives" }
+    })
+  }), /redirect fuera de los hosts oficiales/u);
+});

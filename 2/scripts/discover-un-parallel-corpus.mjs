@@ -242,8 +242,13 @@ export async function downloadUnpcArchiveChunks(report, {
     "el staging existente debe impedir acceso de grupo y otros (permisos 0700).");
   const results = [];
   const completedPaths = [];
+  const receiptPath = resolve(root, "data30-unpc-download-receipt.json");
+  let receiptHandle;
+  let receiptReserved = false;
   let aggregateBytes = 0;
   try {
+  receiptHandle = await open(receiptPath, "wx", 0o600);
+  receiptReserved = true;
   for (const archive of report.archives) {
     invariant(UNPC_LANGUAGES.includes(archive.language) && Array.isArray(archive.chunks),
       "el manifiesto contiene un idioma o lista de chunks inválido.");
@@ -352,18 +357,26 @@ export async function downloadUnpcArchiveChunks(report, {
       });
     }
   }
+    const receipt = {
+      schemaVersion: "data30-unpc-download-receipt/1.0.0",
+      datasetId: report.datasetId, release: report.release,
+      status: "chunks-downloaded-and-sha256-pinned",
+      downloadPerformed: true, archiveBytesRead: true, sha256Pinned: true,
+      extractionPerformed: false, trainingAdmitted: false,
+      checkedChunkCount: results.length, aggregateBytes, maxTotalBytes,
+      receiptPath, results
+    };
+    await receiptHandle.writeFile(JSON.stringify(receipt, null, 2) + "\n", "utf8");
+    await receiptHandle.sync();
+    await receiptHandle.close();
+    receiptHandle = null;
   } catch (error) {
+    if (receiptHandle) await receiptHandle.close().catch(() => {});
+    if (receiptReserved) await unlink(receiptPath).catch(() => {});
     await Promise.all(completedPaths.map(path => unlink(path).catch(() => {})));
     throw error;
   }
-  return {
-    schemaVersion: "data30-unpc-download-receipt/1.0.0",
-    datasetId: report.datasetId, release: report.release,
-    status: "chunks-downloaded-and-sha256-pinned",
-    downloadPerformed: true, archiveBytesRead: true, sha256Pinned: true,
-    extractionPerformed: false, trainingAdmitted: false,
-    checkedChunkCount: results.length, aggregateBytes, maxTotalBytes, results
-  };
+  return receipt;
 }
 
 async function readBoundedHtml(response) {

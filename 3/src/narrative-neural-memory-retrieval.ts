@@ -19,6 +19,8 @@ export interface NarrativeMemoryRetrievalGroup {
   readonly variant: string;
   /** Exact recurrent checkpoint identity shared by every query/fact vector in this group. */
   readonly encoderModelVersion: string;
+  /** SHA-256 of the exact ordered source fragments and query used to encode this group. */
+  readonly sourceSequenceHash?: string;
   readonly querySequenceIndex: number;
   /** Missing legacy values mean prefix-state; transition-delta is normalized (after-before)/2. */
   readonly candidateRepresentation?: "prefix-state" | "transition-delta";
@@ -153,6 +155,60 @@ function sha256(value: string): string {
   }
   return state.map(word => word.toString(16).padStart(8, "0")).join("");
 }
+export interface NarrativeMemorySourceSequenceFragmentIdentity {
+  readonly fragmentId: string;
+  readonly text: string;
+  readonly sequenceIndex: number;
+  readonly candidate?: boolean;
+  readonly evidenceId?: string;
+  readonly answer?: boolean;
+}
+/** Fingerprints the exact ordered text sequence that generated retrieval states. */
+export function hashNarrativeMemorySourceSequence(input: {
+  readonly sourceId: string;
+  readonly workId: string;
+  readonly canonicalWorkId?: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly continuityId: string;
+  readonly querySequenceIndex: number;
+  readonly queryText: string;
+  readonly queryEvidenceId: string;
+  readonly precedingFragments: readonly NarrativeMemorySourceSequenceFragmentIdentity[];
+}): string {
+  invariant(input&&[input.sourceId,input.workId,input.language,input.variant,input.continuityId,
+    input.queryText,input.queryEvidenceId].every(value=>typeof value==="string"&&value.length>0&&value.trim()===value),
+    "Identidad incompleta para huella de secuencia fuente.");
+  invariant(input.canonicalWorkId===undefined||
+    (typeof input.canonicalWorkId==="string"&&input.canonicalWorkId.length>0&&input.canonicalWorkId.trim()===input.canonicalWorkId),
+    "canonicalWorkId inválido para huella de secuencia fuente.");
+  invariant(Number.isSafeInteger(input.querySequenceIndex)&&input.querySequenceIndex>0&&
+    Array.isArray(input.precedingFragments)&&input.precedingFragments.length>0,
+    "Índice o fragmentos inválidos para huella de secuencia fuente.");
+  let previous=-1;
+  const fragments=input.precedingFragments.map(fragment=>{
+    invariant(fragment&&typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&
+      fragment.fragmentId.trim()===fragment.fragmentId&&typeof fragment.text==="string"&&
+      fragment.text.trim().length>0&&Number.isSafeInteger(fragment.sequenceIndex)&&
+      fragment.sequenceIndex>previous&&fragment.sequenceIndex<input.querySequenceIndex,
+      "Fragmento inválido o fuera de orden para huella de secuencia fuente.");
+    previous=fragment.sequenceIndex;
+    const candidate=fragment.candidate===true;
+    invariant(candidate
+      ?typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
+        fragment.evidenceId.trim()===fragment.evidenceId&&typeof fragment.answer==="boolean"
+      :fragment.evidenceId===undefined&&fragment.answer===undefined,
+      "Metadatos de candidato inconsistentes en huella de secuencia fuente.");
+    return {fragmentId:fragment.fragmentId,text:fragment.text,sequenceIndex:fragment.sequenceIndex,candidate,
+      ...(candidate?{evidenceId:fragment.evidenceId!,answer:fragment.answer!}:{})};
+  });
+  return sha256("comprension30-source-sequence-v1\\u0000"+JSON.stringify({
+    sourceId:input.sourceId,workId:input.workId,canonicalWorkId:input.canonicalWorkId??null,
+    language:input.language,variant:input.variant,continuityId:input.continuityId,
+    querySequenceIndex:input.querySequenceIndex,queryText:input.queryText,
+    queryEvidenceId:input.queryEvidenceId,precedingFragments:fragments
+  }));
+}
 function workIdentity(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "canonicalWorkId">): string {
   // Prefer an explicitly curated cross-source identity. Fall back to the
   // source-scoped identity so unrelated works with coincident local IDs do
@@ -189,6 +245,9 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
     "canonicalWorkId debe ser una identidad canónica no vacía cuando se proporciona.");
   invariant(group.split === split, "Partición incorrecta para el grupo de recuperación.");
   representationOf(group);
+  invariant(group.sourceSequenceHash===undefined||
+    (typeof group.sourceSequenceHash==="string"&&/^[0-9a-f]{64}$/u.test(group.sourceSequenceHash)),
+    "Huella de secuencia fuente inválida.");
   invariant(group.origin === "project-original" || (allowSynthetic && group.origin === "synthetic-test"),
     "Origen no admitido; los datos sintéticos requieren autorización explícita y el corpus externo requiere un adaptador de derechos revisados.");
   invariant(group.annotation && typeof group.annotation.queryEvidenceId === "string" &&

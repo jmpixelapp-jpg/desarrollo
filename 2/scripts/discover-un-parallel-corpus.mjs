@@ -7,7 +7,7 @@
  */
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, open, rename, unlink } from "node:fs/promises";
+import { lstat, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 
 export const UNPC_DOWNLOAD_PAGE = "https://www.un.org/dgacm/en/content/uncorpus/Download";
@@ -377,6 +377,86 @@ export async function downloadUnpcArchiveChunks(report, {
     throw error;
   }
   return receipt;
+}
+
+export async function verifyUnpcDownloadReceipt({ inputDirectory } = {}) {
+  invariant(typeof inputDirectory === "string" && inputDirectory.trim().length > 0,
+    "se requiere un directorio privado con recibo y chunks.");
+  const root = resolve(inputDirectory);
+  const rootInfo = await lstat(root);
+  invariant(rootInfo.isDirectory() && !rootInfo.isSymbolicLink(),
+    "el directorio de verificación debe ser real y no un enlace simbólico.");
+  invariant((rootInfo.mode & 0o077) === 0,
+    "el directorio de verificación debe tener permisos privados 0700.");
+  const receiptPath = resolve(root, "data30-unpc-download-receipt.json");
+  const receiptInfo = await lstat(receiptPath);
+  invariant(receiptInfo.isFile() && !receiptInfo.isSymbolicLink() &&
+    (receiptInfo.mode & 0o077) === 0 && receiptInfo.size > 0 && receiptInfo.size <= MAX_PAGE_BYTES,
+    "el recibo debe ser un archivo regular privado de hasta 8 MiB.");
+  const receipt = JSON.parse(await readFile(receiptPath, "utf8"));
+  invariant(receipt?.schemaVersion === "data30-unpc-download-receipt/1.0.0" &&
+    receipt.datasetId === "un-parallel-corpus-v1" &&
+    receipt.status === "chunks-downloaded-and-sha256-pinned" &&
+    receipt.downloadPerformed === true && receipt.archiveBytesRead === true &&
+    receipt.sha256Pinned === true && receipt.extractionPerformed === false &&
+    receipt.trainingAdmitted === false,
+    "el recibo no corresponde a una adquisición íntegra todavía no admitida.");
+  invariant(Array.isArray(receipt.results) && receipt.results.length > 0 &&
+    receipt.checkedChunkCount === receipt.results.length &&
+    Number.isSafeInteger(receipt.maxTotalBytes) && receipt.maxTotalBytes > 0,
+    "el recibo no contiene un inventario de chunks válido.");
+  let aggregateBytes = 0;
+  const seen = new Set();
+  const verified = [];
+  for (const item of receipt.results) {
+    invariant(UNPC_LANGUAGES.includes(item.language) && Number.isInteger(item.chunk) &&
+      item.chunk >= 0, "el recibo contiene una identidad de chunk inválida.");
+    const expectedFilename = "UNv1.0-TEI." + item.language + ".tar.gz." +
+      String(item.chunk).padStart(2, "0");
+    const identity = item.language + ":" + item.chunk;
+    invariant(!seen.has(identity) && item.filename === expectedFilename &&
+      /^[a-f0-9]{64}$/u.test(item.sha256) && Number.isSafeInteger(item.bytes) &&
+      item.bytes > 0 && item.bytes <= MAX_ARCHIVE_CHUNK_BYTES &&
+      item.downloaded === true && item.trainingAdmitted === false && item.extracted === false,
+      "el recibo contiene un chunk duplicado o metadatos no válidos.");
+    seen.add(identity);
+    const expectedPath = resolve(root, expectedFilename);
+    invariant(item.path === expectedPath &&
+      expectedPath.startsWith(root.endsWith("/") ? root : root + "/"),
+      "el recibo intenta verificar una ruta fuera del staging.");
+    const fileInfo = await lstat(expectedPath);
+    invariant(fileInfo.isFile() && !fileInfo.isSymbolicLink() &&
+      fileInfo.size === item.bytes && (fileInfo.mode & 0o077) === 0,
+      "el chunk no es un archivo privado regular o su tamaño cambió: " + expectedFilename);
+    const handle = await open(expectedPath, "r");
+    const hash = createHash("sha256");
+    const buffer = Buffer.alloc(1024 * 1024);
+    let bytesRead = 0;
+    try {
+      while (true) {
+        const read = await handle.read(buffer, 0, buffer.length, null);
+        if (read.bytesRead === 0) break;
+        bytesRead += read.bytesRead;
+        hash.update(buffer.subarray(0, read.bytesRead));
+      }
+    } finally { await handle.close(); }
+    invariant(bytesRead === item.bytes && hash.digest("hex") === item.sha256,
+      "el SHA-256 o el tamaño real no coincide con el recibo: " + expectedFilename);
+    aggregateBytes += bytesRead;
+    invariant(aggregateBytes <= receipt.maxTotalBytes,
+      "el tamaño agregado verificado excede el presupuesto registrado.");
+    verified.push({ language: item.language, chunk: item.chunk, filename: expectedFilename,
+      bytes: bytesRead, sha256: item.sha256, verified: true, trainingAdmitted: false });
+  }
+  invariant(aggregateBytes === receipt.aggregateBytes,
+    "el total de bytes verificado no coincide con el recibo.");
+  return {
+    schemaVersion: "data30-unpc-verification/1.0.0",
+    datasetId: receipt.datasetId, release: receipt.release,
+    status: "download-receipt-and-chunks-verified",
+    receiptPath, checkedChunkCount: verified.length, aggregateBytes,
+    extractionPerformed: false, trainingAdmitted: false, results: verified
+  };
 }
 
 async function readBoundedHtml(response) {

@@ -468,9 +468,9 @@ test("rebuilds retrieval vectors and the retrieval head strictly train→calibra
 
 
 test("completes the whole post-BPTT lifecycle with cross-task/retrieval work isolation",()=>{
-  const makeTaskExample=(id,task,label,split,workId,origin=split==="calibration"?"project-original":"synthetic-test")=>({
+  const makeTaskExample=(id,task,label,split,workId,origin="synthetic-test")=>({
     id,task,text:"Narración de prueba: "+task+" "+label+" en una secuencia temporal coherente.",
-    label,language:"es",variant:"es-ES",
+    label,language:"es",variant:"es-ES",annotation:{status:"synthetic-fixture"},
     provenance:{origin,sourceId:"post-update-task-fixture",workId,release:"1",licenseId:"project-fixture",
       rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}
   });

@@ -21,6 +21,44 @@ function narrative() {
     goldEvaluation:false, productionEligible:false
   };
 }
+const LANGUAGES=["ar","bn","cs","da","de","el","en","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","pt","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"];
+const LOCALES=LANGUAGES.flatMap((language,index)=>[
+  language+"/"+language,
+  ...(index<7?[language+"/"+language+"-REGION-A",language+"/"+language+"-REGION-B",language+"/"+language+"-REGION-C"]:[
+    language+"/"+language+"-REGION-A",language+"/"+language+"-REGION-B"
+  ])
+]).slice(0,97);
+function subwordModel(kind, overrides={}) {
+  const samplesByLocale=Object.fromEntries(LOCALES.map(locale=>[locale,3]));
+  const samplesByLanguage=Object.fromEntries(LANGUAGES.map(language=>[
+    language,Object.entries(samplesByLocale).filter(([locale])=>locale.startsWith(language+"/")).reduce((sum,[,count])=>sum+count,0)
+  ]));
+  const samplesBySource={"AREA2-DATA30-ORIGINAL":194,"tatoeba-cc0":97};
+  const samplesByLocaleAndSource=Object.fromEntries(LOCALES.flatMap(locale=>[
+    [locale+"|AREA2-DATA30-ORIGINAL",2],[locale+"|tatoeba-cc0",1]
+  ]));
+  const heldOutByLanguage=Object.fromEntries(LANGUAGES.map(language=>[language,{
+    samples:10,crossEntropy:2.1,perplexity:8.166,nextTokenAccuracy:.3,bitsPerByte:3.0
+  }]));
+  const heldOutByVariant=Object.fromEntries(LOCALES.map(locale=>[locale,{
+    samples:5,crossEntropy:2.1,perplexity:8.166,nextTokenAccuracy:.3,bitsPerByte:3.0
+  }]));
+  return {
+    status:kind==="mlp"?"trained-and-evaluated-experimental-bpe-neural-model":"trained-and-evaluated-experimental-bpe-transformer",
+    modelVersion:kind==="mlp"?"0.2.0":"0.1.0-experimental",
+    architecture:kind==="mlp"?"bpe-mlp":"bpe-transformer",
+    tokenizerVersion:"data30-bpe-1.0",
+    trainingDocuments:5000,trainingSamples:291,trainingLanguages:30,trainingVariants:97,
+    trainingSamplesByLanguage:samplesByLanguage,trainingSamplesByLocale:samplesByLocale,
+    trainingSamplesBySource:samplesBySource,trainingSamplesByLocaleAndSource:samplesByLocaleAndSource,
+    evaluation:{samples:500,crossEntropy:2.1,perplexity:8.166,nextTokenAccuracy:.3,bitsPerByte:3.0},
+    heldOutByLanguage,heldOutByVariant,
+    heldOutVariantEvaluationDepth:{adequate:true,variantsWithMinimumSamples:97,minimumSamplesPerVariant:32},
+    generationChecks:LANGUAGES.map(language=>({language,trained:true,generatedTokens:24})),
+    selectedForProduction:false,
+    ...overrides
+  };
+}
 function autoregressive() {
   return {
     status:"trained-and-evaluated-experimental-autoregressive-model",modelVersion:"0.3.0",architecture:"unicode-configurable-context-character-embedding-tanh-softmax-autoregressive-v3",
@@ -30,7 +68,10 @@ function autoregressive() {
     evaluationByLanguage:Object.fromEntries(Array.from({length:30},(_,i)=>["lang-"+i,{}])),evaluationByVariant:Object.fromEntries(Array.from({length:97},(_,i)=>["tag-"+i,{}])),evaluationLocalePairs:97,
     evaluation:{samples:5000,crossEntropy:3.92704,perplexity:50.756491,nextCharacterAccuracy:0.1976},
     macroEvaluationByLanguage:{meanNextCharacterAccuracy:0.189323},macroEvaluationByVariant:{meanNextCharacterAccuracy:0.207474},
-    generationChecks:Array.from({length:30},(_,i)=>({language:"lang-"+i,trained:true,generated:true})),humanGold:false,productionEligible:false,rawTextPublished:false
+    generationChecks:Array.from({length:30},(_,i)=>({language:"lang-"+i,trained:true,generated:true})),
+    subwordNeuralModel:subwordModel("mlp"),subwordTransformer:subwordModel("transformer"),
+    subwordCandidateSelection:{sameSampleBudgetVerified:true,equalBaseLanguageTrainingBudget:true,completeLocaleTrainingCoverage:true},
+    humanGold:false,productionEligible:false,rawTextPublished:false
   };
 }
 const audit = () => auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:autoregressive()});
@@ -86,4 +127,35 @@ test("CLI rejects duplicate, unknown, and missing flags", () => {
 });
 test("CLI rejects a flag without a value", () => {
   assert.throws(()=>parseArgs(["--narrative","n.json","--autoregressive"]),/invalid/u);
+});
+
+
+test("audita ambos modelos BPE con evaluación held-out completa 30/97", () => {
+  const r=audit().auditedComponents.subwordModels;
+  assert.equal(r.sameTrainingDistributionVerified,true);
+  assert.equal(r.mlp.heldOutByLanguage && Object.keys(r.mlp.heldOutByLanguage).length,30);
+  assert.equal(Object.keys(r.transformer.heldOutByVariant).length,97);
+  assert.equal(r.pairedHeldOutComparison.variantsCompared,97);
+  assert.equal(r.pairedHeldOutComparison.variantsRegressedByMoreThan002,0);
+});
+test("rechaza un BPE sin evaluación held-out para una variante", () => {
+  const a=autoregressive(); delete a.subwordTransformer.heldOutByVariant[LOCALES[96]];
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/held-out by 30 languages and 97 variants/u);
+});
+test("rechaza comparación BPE con distribución de entrenamiento distinta", () => {
+  const a=autoregressive(); a.subwordTransformer.trainingSamplesBySource["tatoeba-cc0"]-=1;
+  a.subwordTransformer.trainingSamplesBySource["AREA2-DATA30-ORIGINAL"]+=1;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/difieren en trainingSamplesBySource/u);
+});
+test("rechaza evaluación BPE emparejada con distinto número de objetivos por variante", () => {
+  const a=autoregressive(); a.subwordTransformer.heldOutByVariant[LOCALES[0]].samples=4;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/mismo número de muestras/u);
+});
+test("avisa cuando Transformer empeora bits por byte o demasiadas variantes", () => {
+  const a=autoregressive();
+  a.subwordTransformer.evaluation.bitsPerByte=3.4;
+  for(const locale of LOCALES.slice(0,25))a.subwordTransformer.heldOutByVariant[locale].crossEntropy=2.2;
+  const r=auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a});
+  assert.ok(r.warnings.some(w=>w.code==="bpe-transformer-bits-per-byte-worse"));
+  assert.ok(r.warnings.some(w=>w.code==="bpe-transformer-variant-regression-rate-high"));
 });

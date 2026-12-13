@@ -134,7 +134,7 @@ test("Common Voice acquisition receipt maps verified CC0 rows into train-only ne
     acceptedDocuments: 1, datasetCount: 1,
     sourceTextIncludedInReport: false, audioIncluded: false, speakerIdentifiersIncluded: false,
     sourceFiles: [{
-      languageTag: "en", datasetId: "mozilla-common-voice", archiveSha256: "a".repeat(64),
+      languageTag: "en", baseLanguage: "en", datasetId: "mozilla-common-voice", archiveSha256: "a".repeat(64),
       release: "v27.0", license: "CC0-1.0", datasetUrl: row.sourceUrl
     }]
   };

@@ -118,6 +118,7 @@ export async function discoverCommonVoiceV27({ fetchImpl = fetch, catalog } = {}
   for (let page = 1; page <= MAX_CATALOG_PAGES; page += 1) {
     pagesRead = page;
     const url = new URL(MDC_CATALOG_URL);
+    url.searchParams.set("q", "Common Voice");
     url.searchParams.set("limit", String(PAGE_SIZE));
     url.searchParams.set("page", String(page));
     url.searchParams.set("license", "CC0-1.0");

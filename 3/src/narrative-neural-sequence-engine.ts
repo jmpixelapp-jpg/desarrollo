@@ -1198,7 +1198,6 @@ export class NarrativeNeuralSequenceEngine {
     const gradBias=new Array<number>(hiddenSize).fill(0);
     const gradCarryBias=new Array<number>(hiddenSize).fill(0);
     let supervisedStates=0,tokenSteps=0,lossSum=0;
-    const seenContinuities=new Set<string>();
     for(const example of examples){
       invariant(example&&example.split==="train",
         "Solo los grupos del split train pueden producir actualizaciones del encoder.");
@@ -1215,9 +1214,6 @@ export class NarrativeNeuralSequenceEngine {
       invariant(typeof example.continuityId==="string"&&example.continuityId.length>0&&
         example.continuityId.trim()===example.continuityId,
         "continuityId inválido en gradiente de memoria.");
-      invariant(!seenContinuities.has(example.continuityId),
-        "No se admiten dos secuencias del mismo flujo narrativo en un lote de actualización.");
-      seenContinuities.add(example.continuityId);
       invariant(Number.isFinite(example.retrievalLoss)&&example.retrievalLoss>=0&&
         Array.isArray(example.segments)&&example.segments.length>0&&example.segments.length<=512,
         "Pérdida o secuencia narrativa inválida.");

@@ -20,6 +20,8 @@ export interface NarrativeMemoryQueryRequest {
   readonly queryId: string;
   readonly workId: string;
   readonly sourceId: string;
+  /** Reviewed cross-source identity shared by translations/editions, when available. */
+  readonly canonicalWorkId?: string;
   readonly language: string;
   readonly variant: string;
   readonly continuityId: string;
@@ -55,6 +57,10 @@ export function encodeNarrativeMemoryQuery(
   ] as const) {
     invariant(typeof value === "string" && value.length > 0 && value.trim() === value, label + " no canónico.");
   }
+  invariant(request.canonicalWorkId === undefined ||
+    (typeof request.canonicalWorkId === "string" && request.canonicalWorkId.length > 0 &&
+      request.canonicalWorkId.trim() === request.canonicalWorkId),
+    "canonicalWorkId debe ser una identidad canónica no vacía cuando se proporciona.");
   invariant(engine.supportsLanguageVariant(request.language, request.variant),
     "El checkpoint no admite el idioma/variante solicitado.");
   invariant(Number.isSafeInteger(request.querySequenceIndex) && request.querySequenceIndex > 0,
@@ -105,6 +111,7 @@ export function encodeNarrativeMemoryQuery(
   const queryState = engine.advanceMemory(request.queryText, request.language, request.variant, state, request.continuityId);
   return Object.freeze({
     queryId: request.queryId, workId: request.workId, sourceId: request.sourceId,
+    ...(request.canonicalWorkId === undefined ? {} : { canonicalWorkId: request.canonicalWorkId }),
     language: request.language, variant: request.variant,
     encoderModelVersion: queryState.modelVersion,
     querySequenceIndex: request.querySequenceIndex,

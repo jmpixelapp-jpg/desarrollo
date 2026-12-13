@@ -35,3 +35,9 @@ No se modificó ningún archivo fuera de `2/`. El workflow existente no incluye 
 - Comparación held-out antes/después: pendiente.
 
 No se declara mejora de pérdida, bits por byte, cobertura ni calidad hasta que el entrenamiento completo y la evaluación independiente produzcan resultados comparables. El objetivo del cambio es eliminar el sesgo accidental de orden y hacer reproducible el muestreo antes de volver a medir el modelo.
+
+## Optimización adicional del cálculo de claves (2026-12-13)
+
+Se evita recalcular SHA-256 dentro del comparador de ordenación: cada fila se decora una sola vez con su clave estable, se ordena por esa clave y se retira la decoración antes de continuar el intercalado. Esto reduce el número de operaciones de hash de un patrón potencialmente O(n log n) por variante a exactamente una clave documental por fila seleccionada para ordenar (más el hash del texto incorporado en esa clave). Se añade desempate por índice de entrada únicamente cuando dos filas tienen la misma clave completa; en ese caso comparten idioma, variante, fuente, identificador y hash del texto NFC, por lo que son indistinguibles para el criterio de muestreo disponible.
+
+Commit de optimización: `11df1475ebd085cb3412cac7ccf759300f216b2f`. No se ejecutó todavía la suite completa ni un entrenamiento posterior a esta optimización; por tanto, no se cuantifica una mejora de tiempo real ni una mejora del modelo.

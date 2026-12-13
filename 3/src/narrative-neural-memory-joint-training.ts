@@ -155,6 +155,46 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
     });
     invariant(recomputedSourceHash===group.sourceSequenceHash,
       "La secuencia fuente no coincide exactamente con los textos/IDs que generaron los estados de recuperación.");
+    // A matching source hash and encoder version do not prove that the
+    // supplied vectors were actually produced by this encoder from that
+    // source. Re-encode the exact ordered sequence and reject stale, forged,
+    // or mismatched query/fact states before differentiating the retrieval loss.
+    const reencoded=encodeNarrativeMemoryQuery(encoder,{
+      queryId:group.queryId,
+      workId:group.workId,
+      sourceId:group.sourceId,
+      ...(group.canonicalWorkId===undefined?{}:{canonicalWorkId:group.canonicalWorkId}),
+      language:group.language,
+      variant:group.variant,
+      continuityId:sequence.continuityId,
+      querySequenceIndex:group.querySequenceIndex,
+      queryText:sequence.segments[sequence.segments.length-1]!.text,
+      queryEvidenceId:group.annotation.queryEvidenceId,
+      ...(group.answerable===undefined?{}:{answerable:group.answerable}),
+      split:"train",
+      origin:group.origin,
+      annotation:group.annotation,
+      candidateRepresentation:group.candidateRepresentation??"prefix-state",
+      precedingFragments:sequence.segments.slice(0,-1).map(segment=>({
+        fragmentId:segment.fragmentId!,
+        text:segment.text,
+        sequenceIndex:segment.sequenceIndex,
+        ...(segment.role==="candidate"?{
+          candidate:true,evidenceId:segment.evidenceId!,answer:segment.answer!
+        }:{})
+      }))
+    });
+    const sameVector=(left:readonly number[],right:readonly number[])=>
+      left.length===right.length&&left.every((value,index)=>Object.is(value,right[index]));
+    invariant(sameVector(group.queryState,reencoded.queryState),
+      "El estado de consulta no coincide con la recodificación de la secuencia fuente y el checkpoint declarados.");
+    const reencodedCandidates=new Map(reencoded.candidates.map(candidate=>[candidate.factId,candidate] as const));
+    invariant(group.candidates.length===reencodedCandidates.size&&group.candidates.every(candidate=>{
+      const expected=reencodedCandidates.get(candidate.factId);
+      return expected!==undefined&&candidate.sequenceIndex===expected.sequenceIndex&&
+        candidate.evidenceId===expected.evidenceId&&candidate.answer===expected.answer&&
+        sameVector(candidate.factState,expected.factState);
+    }),"Los estados candidatos no coinciden con la recodificación de la secuencia fuente y el checkpoint declarados.");
     const stateGradient=retrieval.differentiateTrainingGroup(group);
     retrievalLossBefore+=stateGradient.loss;
     const queryIndex=sequence.segments.length-1;

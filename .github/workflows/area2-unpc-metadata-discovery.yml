@@ -54,3 +54,11 @@ jobs:
             trainingAdmitted: report.trainingAdmitted
           }));
           NODE
+
+      - name: Retain public archive-link metadata only
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-unpc-discovery-metadata
+          path: ${{ runner.temp }}/data30-unpc-discovery.json
+          if-no-files-found: error
+          retention-days: 7

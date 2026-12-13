@@ -70,3 +70,46 @@ El tokenizador seleccionó **3.099 documentos**, con **1.577 externos** y **1.52
 ## Integridad, licencias y privacidad
 
 Tatoeba se admitió solo con CC0-1.0. IndicCorpV2 se admitió con su versión y commit fijados, integridad de archivos comprobada y partición train-only. Ninguna fuente externa se añadió al inventario de corpus original DATA-30. La evaluación reservada se mantuvo separada y los recibos agregados no contienen textos fuente, IDs individuales ni hashes de documentos.
+
+
+## Ejecución posterior — dosis externa v1.3 y modelos BPE (run 49081385491)
+
+La ejecución [49081385491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49081385491), commit `fa378ff3e7093dfb3a163cdf84f8f3f53215f342`, terminó en `completed / success`. Se verificaron adquisición fresca CC0, consumo por el optimizador, evaluación reservada, publicación de artefactos agregados y eliminación del staging privado.
+
+### Consumo confirmado por modelo
+
+| Ruta | Documentos disponibles | Muestras externas consumidas | Muestras originales | Total de muestras |
+|---|---:|---:|---:|---:|
+| Tokenizador BPE | 3.099 seleccionados | 1.577 | 1.522 | 3.099 documentos |
+| LM autoregresivo de caracteres seleccionado | 102.099 | 1.202 | 92.973 | 94.175 |
+| BPE MLP | 5.642 | 13.746 | 34.254 | 48.000 |
+| BPE Transformer | 5.642 | 13.746 | 34.254 | 48.000 |
+
+En los modelos BPE, las muestras externas se desglosan en **11.346 Tatoeba CC0** y **2.400 IndicCorpV2**. En el LM de caracteres seleccionado se consumieron **976 Tatoeba** y **226 IndicCorpV2**. Esto distingue documentos disponibles de ejemplos que realmente llegaron a cada optimizador.
+
+### Resultado del candidato de dosis v1.3
+
+El candidato `family-balanced-external-feed-dose-v1.3` consumió 48.000 muestras (9.606 externas y 38.394 originales), pero fue rechazado por la puerta de robustez: **39/97 variantes** con regresión superior a 0,02, regresión máxima **0,81893** y caída de exactitud macro de calibración de **0,01333**. El modelo seleccionado permaneció en `expanded-external-feed-capacity-v0.7`; no se promovió v1.3 ni se declara mejora causada por su dosis externa.
+
+### Evaluación de los modelos BPE
+
+| Modelo | Muestras de evaluación | Entropía cruzada | Perplexity | Exactitud siguiente token | Bits/byte |
+|---|---:|---:|---:|---:|---:|
+| BPE MLP | 3.840 | 5,13912 | 170,56550 | 5,55 % | 3,51487 |
+| BPE Transformer | 3.840 | 4,71955 | 112,11784 | 5,29 % | 3,22791 |
+
+Ambos modelos son experimentales y no elegibles para producción. Sus evaluaciones son de 3.840 muestras (8.100 bytes objetivo), por lo que no deben compararse como si fueran el mismo protocolo de 5.000 muestras del LM de caracteres. Los bits/byte son diagnósticos del mismo conjunto de prueba, pero los tokenizadores y unidades de predicción difieren.
+
+### Confirmación de la ablation IndicCorpV2
+
+La ablación del LM de caracteres mantuvo los mismos hiperparámetros y el mismo test reservado de 5.000 muestras. Con IndicCorpV2: entropía cruzada **3,49516**, bits/byte **3,03141**, exactitud **19,68 %**. Sin IndicCorpV2: entropía cruzada **3,47891**, bits/byte **3,01732**, exactitud **18,26 %**. La fuente mejoró exactitud agregada, pero empeoró entropía y bits/byte; además, solo tamil mejoró en entropía entre los cuatro idiomas objetivo. No hay evidencia de mejora global atribuible a IndicCorpV2.
+
+### Decisión operativa
+
+1. Conservar el candidato v0.7 como selección experimental actual; no aumentar el peso externo por volumen.
+2. Mantener separados los resultados de caracteres y BPE y no proclamar una victoria del Transformer por su menor entropía sin un protocolo de comparación pareado.
+3. Priorizar nuevas fuentes externas sin secretos para los idiomas todavía sin cobertura licenciada y exacta, especialmente los de escritura CJK y los idiomas de baja cobertura.
+4. El siguiente experimento de impacto debe aislar Tatoeba y otras fuentes una por una con el mismo split, semilla, hiperparámetros y presupuesto, además de publicar resultados por idioma/variante.
+5. Se mantienen `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`.
+
+El artefacto de entrenamiento se publicó en GitHub Actions como `data30-tatoeba-cc0-neural-2026-12-12`; contiene checkpoints y métricas agregadas, no el texto fuente privado.

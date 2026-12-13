@@ -552,7 +552,7 @@ test("completes the whole post-BPTT lifecycle with cross-task/retrieval work iso
 
 test("learns an explicit no-answer class instead of forcing every narrative question onto a candidate",()=>{
   const makeNoAnswer=(template,id,split)=>{
-    return {...template,queryId:id,workId:id+"-work",answerable:false,
+    return {...template,queryId:id,workId:id+"-work",split,answerable:false,
       queryState:[-0.5,-0.5,-0.5,-0.5],
       candidates:template.candidates.slice(0,3).map((candidate,index)=>({...candidate,
         factId:id+"-fact-"+index,evidenceId:id+"-evidence-"+index,answer:false}))};

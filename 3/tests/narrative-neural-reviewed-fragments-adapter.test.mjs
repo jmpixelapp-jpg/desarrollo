@@ -87,7 +87,7 @@ test("requires Brazil review for public-domain claims and an exact regional vari
   assert.throws(()=>buildNarrativeExternalExamplesFromReviewedFragments([outside],manifest([outside])),/dominio público requiere/u);
   const regional=makeRecord("regional",0);
   regional.variant="pt-BR";
-  regional.variantReview={status:"approved",languageTag:"pt-BR",method:"human-native-language-review",
+  regional.variantReview={status:"approved",reviewerType:"human",languageTag:"pt-BR",method:"human-native-language-review",
     reviewerReference:"DATA30-variant-reviewer",reviewedAt:"2026-12-08",evidenceUrl:rightsUrl};
   const prepared=buildNarrativeExternalExamplesFromReviewedFragments([regional],manifest([regional]));
   assert.ok(prepared.examples.every(item=>item.variantReview.languageTag==="pt-BR"));

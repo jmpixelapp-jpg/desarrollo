@@ -23,6 +23,11 @@ test("validates the real MASSIVE + Tatoeba union across all 30 base languages wi
   assert.deepEqual(summary.missingBaseLanguages, []);
   assert.equal(summary.massiveIntentBaseLanguageCount, 28);
   assert.equal(summary.massiveExactLocaleCount, 29);
+  assert.equal(summary.massiveSlotHeadTypeCount, 55);
+  assert.ok(summary.massiveSlotHeadTestMicroF1 > 0);
+  assert.equal(summary.massiveSlotHeadSupervisionLocalesBySplit.train, 29);
+  assert.equal(summary.massiveSlotHeadSupervisionLocalesBySplit.validation, 29);
+  assert.equal(summary.massiveSlotHeadSupervisionLocalesBySplit.test, 29);
   assert.equal(summary.tatoebaRepresentedBaseLanguageCount, 20);
   assert.equal(summary.targetVariantCount, 97);
   assert.equal(summary.variantCoverage97Proven, false);
@@ -47,5 +52,38 @@ test("rejects a report that turns base-language presence into 97-variant coverag
   assert.throws(
     () => summarizeExternalCorpusUnionCoverage({ ...inputs, report: broken }),
     /separar explícitamente la cobertura de 97 variantes/u
+  );
+});
+
+test("rejects a MASSIVE slot head without held-out 29-locale supervision evidence", async () => {
+  const inputs = await loadInputs();
+  const broken = structuredClone(inputs.registry);
+  const source = broken.sources.find(item => item.datasetId === "amazon-massive");
+  source.lastImport.neuralTraining.slotHead.supervisionLocalesBySplit.test = 28;
+  assert.throws(
+    () => summarizeExternalCorpusUnionCoverage(inputs = { ...inputs, registry: broken }),
+    /evidencia completa en train\/validation\/test para los 29 locales/u
+  );
+});
+
+test("rejects a MASSIVE slot head whose test set was used for optimization", async () => {
+  const inputs = await loadInputs();
+  const broken = structuredClone(inputs.registry);
+  const source = broken.sources.find(item => item.datasetId === "amazon-massive");
+  source.lastImport.neuralTraining.slotHead.testSetUsedForOptimization = true;
+  assert.throws(
+    () => summarizeExternalCorpusUnionCoverage({ ...inputs, registry: broken }),
+    /evidencia completa en train\/validation\/test para los 29 locales/u
+  );
+});
+
+test("rejects a registry that claims the slot head was not trained", async () => {
+  const inputs = await loadInputs();
+  const broken = structuredClone(inputs.registry);
+  const source = broken.sources.find(item => item.datasetId === "amazon-massive");
+  source.lastImport.neuralTraining.slotHeadTrained = false;
+  assert.throws(
+    () => summarizeExternalCorpusUnionCoverage({ ...inputs, registry: broken }),
+    /salvaguardas de entrenamiento/u
   );
 });

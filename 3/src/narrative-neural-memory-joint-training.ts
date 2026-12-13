@@ -12,8 +12,13 @@ import {
 import {
   NarrativeMemoryRetrievalEngine,
   hashNarrativeMemorySourceSequence,
+  type NarrativeMemoryRetrievalConfig,
   type NarrativeMemoryRetrievalGroup
 } from "./narrative-neural-memory-retrieval.js";
+import {
+  encodeNarrativeMemoryQuery,
+  type NarrativeMemoryQueryRequest
+} from "./narrative-neural-memory-encoder-adapter.js";
 
 export interface NarrativeMemoryJointTrainingSegment {
   readonly role: "context" | "candidate" | "query";
@@ -193,5 +198,69 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
     encoderUpdate:update.report,retrievalHeadInvalidated:true as const,
     multitaskHeadsInvalidated:true as const,
     nextRequiredStep:"reencode-train-calibration-test-and-retrain-retrieval-head" as const
+  })});
+}
+
+
+export interface NarrativeMemoryRetrievalRebuildSplits {
+  readonly train: readonly NarrativeMemoryQueryRequest[];
+  readonly calibration: readonly NarrativeMemoryQueryRequest[];
+  readonly test: readonly NarrativeMemoryQueryRequest[];
+}
+export interface NarrativeMemoryRetrievalRebuildConfig {
+  readonly retrieval?: NarrativeMemoryRetrievalConfig;
+}
+export interface NarrativeMemoryRetrievalRebuildReport {
+  readonly encoderModelVersion: string;
+  readonly trainQueries: number;
+  readonly calibrationQueries: number;
+  readonly testQueries: number;
+  readonly retrievalTrainingLoss: number;
+  readonly calibrationTemperature: number;
+  readonly testMetrics: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
+}
+
+/**
+ * Re-encodes the three retrieval partitions with one updated recurrent encoder,
+ * trains only on train, calibrates only on calibration, and evaluates test last.
+ * The retrieval engine enforces work-level disjointness at both split boundaries.
+ */
+export function rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
+  encoder: NarrativeNeuralSequenceEngine,
+  splits: NarrativeMemoryRetrievalRebuildSplits,
+  config: NarrativeMemoryRetrievalRebuildConfig = {}
+): Readonly<{engine:NarrativeMemoryRetrievalEngine;report:NarrativeMemoryRetrievalRebuildReport}> {
+  invariant(encoder&&splits&&Array.isArray(splits.train)&&splits.train.length>=8&&
+    Array.isArray(splits.calibration)&&splits.calibration.length>0&&
+    Array.isArray(splits.test)&&splits.test.length>0,
+    "La reconstrucción retrieval exige train (mínimo ocho consultas), calibration y test no vacíos.");
+  invariant(splits.train.length<=50000&&splits.calibration.length<=50000&&splits.test.length<=50000,
+    "Una partición de reconstrucción retrieval supera las 50.000 consultas.");
+  const queryIds=new Set<string>();
+  const encodeSplit=(requests:readonly NarrativeMemoryQueryRequest[],expectedSplit:"train"|"calibration"|"test"):
+    NarrativeMemoryRetrievalGroup[]=>requests.map(request=>{
+      invariant(request.split===expectedSplit,
+        "La partición "+expectedSplit+" contiene una solicitud marcada como "+request.split+".");
+      invariant(!queryIds.has(request.queryId),
+        "queryId reutilizado entre las particiones retrieval: "+request.queryId);
+      queryIds.add(request.queryId);
+      const group=encodeNarrativeMemoryQuery(encoder,request);
+      invariant(group.encoderModelVersion===encoder.encoderModelVersion&&
+        typeof group.sourceSequenceHash==="string"&&/^[0-9a-f]{64}$/u.test(group.sourceSequenceHash),
+        "La recodificación no produjo identidad encoder/huella de fuente válida.");
+      return group;
+    });
+  const trainGroups=encodeSplit(splits.train,"train");
+  const calibrationGroups=encodeSplit(splits.calibration,"calibration");
+  const testGroups=encodeSplit(splits.test,"test");
+  const trained=NarrativeMemoryRetrievalEngine.train(trainGroups,config.retrieval);
+  const calibrated=trained.withCalibrationWorks(calibrationGroups);
+  const testMetrics=calibrated.evaluate(testGroups,"test");
+  const artifact=calibrated.exportArtifact();
+  return Object.freeze({engine:calibrated,report:Object.freeze({
+    encoderModelVersion:encoder.encoderModelVersion,
+    trainQueries:trainGroups.length,calibrationQueries:calibrationGroups.length,
+    testQueries:testGroups.length,retrievalTrainingLoss:artifact.training.finalLoss,
+    calibrationTemperature:artifact.temperature,testMetrics
   })});
 }

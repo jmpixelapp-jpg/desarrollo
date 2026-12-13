@@ -980,3 +980,4 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Solo fixtures sintéticos autorizados para pruebas de software; no corpus, no entrenamiento de producto, no checkpoint nuevo y no métrica de comprensión.
 - La admisión CC0/PD y el handoff MCM siguen siendo privados/manuales; la restricción del ciclo en #413 continúa prevaleciendo. No se consumió texto fuente.
 - CI pendiente. PR nueva apilada sobre #784; no integrar aislada de las bases.
+- Validación final PR #785 en HEAD anterior al registro de cierre: Área 3 SUCCESS — 3.124 tests, 3.120 PASS, 0 FAIL, 4 omitidas; Área 2→3 SUCCESS — Área 2 1.489/1.489, Área 3 3.120/3.120, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.120/3.120, contratos compartidos 34/34.

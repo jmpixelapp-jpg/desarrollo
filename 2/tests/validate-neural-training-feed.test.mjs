@@ -37,6 +37,16 @@ test("counts independent works for every task, locale, label and split",()=>{
  ];
  assert.deepEqual(support,{examples:3,independentWorks:2});
 });
+test("scopes independent work identity by origin, source and release",()=>{
+ const secondSource=row({example:{id:"ex-2",provenance:{sourceId:"independent-provider",workId:"work-1"}}});
+ const result=validateNeuralFeedRows([row(),secondSource],pairs);
+ const support=result.counts.byTaskLanguageVariantLabelSplit[
+  JSON.stringify(["event","en","en","signal-present","train"])
+ ];
+ assert.deepEqual(support,{examples:2,independentWorks:2});
+ assert.equal(result.workCount,2);
+});
+
 test("retains external rights and variant attestations on examples for the neural engine",()=>{
  const external=row({example:{language:"en",variant:"en-US",provenance:{origin:"external-corpus",sourceId:"litbank",workId:"litbank-work",release:"v1",licenseId:"CC-BY-4.0",rightsVerified:true,rightsEvidenceUrl:"https://example.org/work-rights"}}});
  external.rightsManifest={

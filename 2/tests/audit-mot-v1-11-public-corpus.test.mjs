@@ -13,7 +13,7 @@ import {
   validateMotTarArchiveListing,
   validateMotArticleMetadata,
   assertMotArticleAuditIntegrity,
-  assertMotAssetAdmissionIntegrity,
+  assertMotAssetAdmissionIntegrity,\n  deduplicateMotTrainingDocuments,
   validateMotDeclaredContentLength,
   summarizeMotParagraphs,
   extractMotTrainingText,
@@ -279,4 +279,20 @@ test("MOT excludes malformed source-URL records while keeping admitted-article g
     invalidJsonDocuments:0,nonArticleJsonDocuments:0,siteLanguageMismatches:1,missingSourceUrls:0,
     metadataReasonCounts:{"invalid-source-url":5,"site-language-mismatch":1}
   }),/errores de contenido\/idioma\/procedencia/u);
+});
+
+
+test("MOT training deterministically excludes exact duplicate texts and retains first provenance", () => {
+  const text = "One identical article body with enough meaningful content.";
+  const hash = sha256MotValue(text);
+  const first = { language: "bn", sourceUrl: "https://example.org/bn/1", text, textSha256: hash };
+  const duplicate = { language: "en", sourceUrl: "https://example.org/en/2", text, textSha256: hash };
+  const distinctText = "A different article body with different content.";
+  const distinct = { language: "en", sourceUrl: "https://example.org/en/3", text: distinctText,
+    textSha256: sha256MotValue(distinctText) };
+  const result = deduplicateMotTrainingDocuments([first, duplicate, distinct]);
+  assert.deepEqual(result.documents, [first, distinct]);
+  assert.equal(result.duplicatesExcluded, 1);
+  assert.throws(() => deduplicateMotTrainingDocuments([{...first,textSha256:"0".repeat(64)}]), /SHA-256 coherentes/u);
+  assert.throws(() => deduplicateMotTrainingDocuments(null), /array/u);
 });

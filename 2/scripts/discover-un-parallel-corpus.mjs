@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 export const UNPC_DOWNLOAD_PAGE = "https://www.un.org/dgacm/en/content/uncorpus/Download";
 export const UNPC_LANGUAGES = Object.freeze(["ar", "en", "es", "fr", "ru", "zh"]);
-const ALLOWED_HOSTS = new Set(["www.un.org", "un.org");
+const ALLOWED_HOSTS = new Set(["www.un.org", "un.org"]);
 const MAX_PAGE_BYTES = 8 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const MAX_ARCHIVE_CHUNK_BYTES = 1024 * 1024 * 1024;

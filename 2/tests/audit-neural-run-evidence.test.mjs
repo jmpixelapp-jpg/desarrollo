@@ -140,7 +140,7 @@ test("audita ambos modelos BPE con evaluación held-out completa 30/97", () => {
 });
 test("rechaza un BPE sin evaluación held-out para una variante", () => {
   const a=autoregressive(); delete a.subwordTransformer.heldOutByVariant[LOCALES[96]];
-  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/held-out by 30 languages and 97 variants/u);
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/requiere evaluación held-out por 30 idiomas y 97 variantes/u);
 });
 test("rechaza comparación BPE con distribución de entrenamiento distinta", () => {
   const a=autoregressive(); a.subwordTransformer.trainingSamplesBySource["tatoeba-cc0"]-=1;

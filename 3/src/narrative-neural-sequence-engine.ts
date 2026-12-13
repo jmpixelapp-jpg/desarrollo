@@ -1157,7 +1157,7 @@ export class NarrativeNeuralSequenceEngine {
       "Compuertas de persistencia recurrente inválidas.");
     const expectedHeadTasks=[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort();
     invariant(artifact.headCompatibility===undefined||artifact.headCompatibility==="current"||
-      artifact.headCompatibility==="requires-retraining", "Estado de compatibilidad de cabezas inválido.");
+      artifact.headCompatibility==="requires-retraining"||artifact.headCompatibility==="requires-calibration", "Estado de compatibilidad de cabezas inválido.");
     invariant(artifact.heads&&typeof artifact.heads==="object"&&
       JSON.stringify(Object.keys(artifact.heads).sort())===JSON.stringify(expectedHeadTasks),
       "El checkpoint debe contener exactamente las ocho cabezas neuronales.");

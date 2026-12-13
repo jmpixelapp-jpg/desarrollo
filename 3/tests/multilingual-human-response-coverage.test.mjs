@@ -110,6 +110,32 @@ async function writeReviewManifest(t, reviews) {
   return filename;
 }
 
+test("bloquea todas las filas cuando el manifiesto repite un responseId", async t => {
+  const manifest = await makeManifest(t, [
+    { overrides: { language: "es", variantTag: "es-MX" } },
+    { overrides: { language: "es", variantTag: "es-MX" } }
+  ]);
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-review-response-id-reuse-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const filename = path.join(root, "reviews.jsonl");
+  const first = [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ];
+  const duplicate = [
+    { ...review("reviewer-1", "reviewer:003"), responseId: "response:0" },
+    { ...review("reviewer-2", "reviewer:004"), responseId: "response:0" }
+  ];
+  await writeFile(filename, [
+    JSON.stringify({ responseId: "response:0", reviews: first }),
+    JSON.stringify({ responseId: "response:0", reviews: duplicate })
+  ].join("\\n") + "\\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, filename);
+  assert.equal(report.summary.independentlyReviewedResponses, 0);
+  assert.equal(report.summary.reviewManifestMalformedRows, 2);
+  assert.equal(report.summary.admittedHumanResponses, 0);
+});
+
 test("bloquea la reutilización del mismo reviewId entre respuestas distintas", async t => {
   const manifest = await makeManifest(t, [
     { overrides: { language: "es", variantTag: "es-MX" } },

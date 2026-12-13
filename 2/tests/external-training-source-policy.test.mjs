@@ -23,7 +23,7 @@ test("DATA-30 admits Wikisource only through per-work and jurisdiction review", 
 
 test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 train-only neural use", () => {
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
-  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /requires a newly retrieved official CC0 snapshot/u);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /valid ISO retrieval date/u);
   const training = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
     datasetVersion: "2026-12-12"
   });

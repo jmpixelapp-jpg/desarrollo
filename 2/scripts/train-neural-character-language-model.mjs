@@ -25,7 +25,7 @@ import {
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
-import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate } from "./neural-training-candidate-policy.mjs";
+import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
   assertArea2IndicCorpV2PreparedRecords,
@@ -1263,22 +1263,10 @@ if (familyBalancedCapacityCandidate) {
 const intermediateDoseCandidate = candidateResults.find(item =>
   item.candidateId === "family-balanced-external-feed-dose-v1.3");
 if (intermediateDoseCandidate) {
-  const training = intermediateDoseCandidate.model.training;
-  const counts = Object.values(training.samplesByLanguage ?? {});
-  const sourceFamilies = training.samplesBySourceFamily ?? {};
-  if (counts.length !== 30 || counts.some(count => !Number.isSafeInteger(count) || count < 1 || count > 1600) ||
-      training.samples > 48000 || !(sourceFamilies["project-original"] > 0) ||
-      !(sourceFamilies["licensed-external"] > 0)) {
-    throw new Error("La dosis intermedia v1.3 debe cubrir los 30 idiomas con <=1.600 muestras por idioma y consumir ambas familias dentro de 48.000 muestras.");
-  }
-  intermediateDoseCandidate.sampleDoseVerification = {
-    verified: true,
-    perLanguageSampleLimit: 1600,
-    globalSampleLimit: 48000,
-    languagesCovered: counts.length,
-    actualSamples: training.samples,
-    actualSamplesBySourceFamily: sourceFamilies
-  };
+  intermediateDoseCandidate.sampleDoseVerification = verifyIntermediateExternalDose(
+    intermediateDoseCandidate.model.training,
+    { expectedLanguages: 30, perLanguageSampleLimit: 1600, globalSampleLimit: 48000 }
+  );
 }
 const baselineVariantLoss = baselineCandidate.calibrationByVariant;
 for (const candidate of candidateResults) {

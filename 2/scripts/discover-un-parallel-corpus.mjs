@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * DATA-30 — credential-free metadata discovery for the official UNPC TEI archives.
- * It reads only the official download page; it does not download archive bytes,
- * inspect document text, or admit any record to training.
+ * Reads only the official download page; it never downloads archive bytes,
+ * inspects document text, or admits any record to training.
  */
 import { pathToFileURL } from "node:url";
 
 export const UNPC_DOWNLOAD_PAGE = "https://www.un.org/dgacm/en/content/uncorpus/Download";
 export const UNPC_LANGUAGES = Object.freeze(["ar", "en", "es", "fr", "ru", "zh"]);
-const ALLOWED_HOSTS = new Set(["www.un.org", "un.org"]);
+const ALLOWED_HOSTS = new Set(["www.un.org", "un.org");
 const MAX_PAGE_BYTES = 8 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const MAX_ARCHIVE_CHUNK_BYTES = 1024 * 1024 * 1024;
@@ -29,7 +29,7 @@ export function parseUnpcTeiArchiveLinks(html, pageUrl = UNPC_DOWNLOAD_PAGE) {
   invariant(page.protocol === "https:" && ALLOWED_HOSTS.has(page.hostname),
     "la página de descarga debe ser HTTPS en un host oficial de Naciones Unidas.");
   const found = new Map(UNPC_LANGUAGES.map(language => [language, new Map()]));
-  const anchorPattern = /<a\\b[^>]*href\\s*=\\s*(?:"([^"]+)"|'([^']+)'|([^\\s>]+))[^>]*>/giu;
+  const anchorPattern = /<a\b[^>]*href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>/giu;
   for (const match of html.matchAll(anchorPattern)) {
     const rawHref = decodeHtmlAttribute(match[1] ?? match[2] ?? match[3] ?? "");
     let url;
@@ -37,7 +37,7 @@ export function parseUnpcTeiArchiveLinks(html, pageUrl = UNPC_DOWNLOAD_PAGE) {
     if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname) || url.username || url.password ||
         url.search || url.hash) continue;
     const filename = decodeURIComponent(url.pathname.split("/").at(-1) ?? "");
-    const fileMatch = /^UNv1\\.0-TEI\\.(ar|en|es|fr|ru|zh)\\.tar\\.gz\\.(\\d{2})$/u.exec(filename);
+    const fileMatch = /^UNv1\.0-TEI\.(ar|en|es|fr|ru|zh)\.tar\.gz\.(\d{2})$/u.exec(filename);
     if (!fileMatch) continue;
     const [, language, chunkText] = fileMatch;
     const chunk = Number(chunkText);
@@ -131,10 +131,10 @@ export async function discoverUnpcTeiArchives({ fetchImpl = fetch } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const report = await discoverUnpcTeiArchives();
-    process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
     if (report.missingLanguages.length || report.invalidChunkSequences.length) process.exitCode = 2;
   } catch (error) {
-    process.stderr.write(String(error?.stack ?? error) + "\\n");
+    process.stderr.write(String(error?.stack ?? error) + "\n");
     process.exitCode = 1;
   }
 }

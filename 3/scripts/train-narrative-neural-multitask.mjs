@@ -227,7 +227,15 @@ const optimizerAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
     trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
   },
-  test:discriminationByTask(candidate.testMetrics)
+  test:discriminationByTask(candidate.testMetrics),
+  testByTaskLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byTaskLanguageVariant).map(([key,metric])=>{
+    const positive=metric.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
+    return [key,{examples:metric.examples,macroF1:metric.macroF1,balancedAccuracy:metric.balancedAccuracy,
+      positiveSupport:positive.support,positivePredicted:positive.predicted,
+      positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
+  })),
+  testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
+    [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
 const model=engine.exportArtifact();
 // Reconcile source-level train labels with the labels actually consumed by the

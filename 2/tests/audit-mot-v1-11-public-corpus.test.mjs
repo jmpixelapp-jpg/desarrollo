@@ -13,6 +13,7 @@ import {
   validateMotTarArchiveListing,
   validateMotArticleMetadata,
   assertMotArticleAuditIntegrity,
+  assertMotAssetAdmissionIntegrity,
   validateMotDeclaredContentLength,
   summarizeMotParagraphs,
   extractMotTrainingText,
@@ -231,6 +232,35 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
     published_at: "2025-05-08T22:28:36Z",
     assets
   }, wrongPin), /mapeo de idioma\/tamaño/u);
+});
+
+
+test("MOT asset admission tolerates only invalid source URLs that were excluded", () => {
+  const pinned = "a".repeat(64);
+  assert.equal(assertMotAssetAdmissionIntegrity({
+    validArticleDocuments: 95,
+    invalidArticleDocuments: 5,
+    invalidSourceUrls: 5,
+    siteLanguageMismatches: 0,
+    missingSourceUrls: 0,
+    archiveSha256: pinned
+  }, pinned), true);
+  for (const invalid of [
+    { invalidArticleDocuments: 6, invalidSourceUrls: 5 },
+    { invalidArticleDocuments: 5, invalidSourceUrls: 5, siteLanguageMismatches: 1 },
+    { invalidArticleDocuments: 5, invalidSourceUrls: 5, missingSourceUrls: 1 },
+    { invalidArticleDocuments: 5, invalidSourceUrls: 5, archiveSha256: "b".repeat(64) }
+  ]) {
+    assert.throws(() => assertMotAssetAdmissionIntegrity({
+      validArticleDocuments: 95,
+      invalidArticleDocuments: 5,
+      invalidSourceUrls: 5,
+      siteLanguageMismatches: 0,
+      missingSourceUrls: 0,
+      archiveSha256: pinned,
+      ...invalid
+    }, pinned), /asset contiene errores/u);
+  }
 });
 
 test("MOT excludes malformed source-URL records while keeping admitted-article gates strict",()=>{

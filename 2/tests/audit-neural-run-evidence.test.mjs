@@ -159,3 +159,21 @@ test("avisa cuando Transformer empeora bits por byte o demasiadas variantes", ()
   assert.ok(r.warnings.some(w=>w.code==="bpe-transformer-bits-per-byte-worse"));
   assert.ok(r.warnings.some(w=>w.code==="bpe-transformer-variant-regression-rate-high"));
 });
+
+test("rechaza una distribución locale/fuente que no concilia por variante", () => {
+  const a=autoregressive(), map=a.subwordNeuralModel.trainingSamplesByLocaleAndSource;
+  map["en/en|AREA2-DATA30-ORIGINAL"]-=1;
+  map["fr/fr|AREA2-DATA30-ORIGINAL"]+=1;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/no concilia muestras de locale\/fuente/u);
+});
+test("rechaza conteos por fuente que no concilian aunque cada locale conserve su total", () => {
+  const a=autoregressive(), map=a.subwordNeuralModel.trainingSamplesByLocaleAndSource;
+  map["en/en|AREA2-DATA30-ORIGINAL"]-=1;
+  map["en/en|tatoeba-cc0"]+=1;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/no concilia muestras por fuente/u);
+});
+test("rechaza 30 claves de idioma que no corresponden al inventario DATA-30", () => {
+  const a=autoregressive(), map=a.subwordNeuralModel.trainingSamplesByLanguage;
+  delete map.en; map.xx=map.ar; delete map.ar;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/exactamente los 30 idiomas DATA-30/u);
+});

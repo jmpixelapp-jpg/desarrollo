@@ -49,3 +49,7 @@ Se añadió `2/scripts/discover-un-parallel-corpus.mjs` y su suite `2/tests/disc
 El descubridor produce exclusivamente un informe de metadatos: `downloadPerformed=false`, `textOrXmlRead=false`, `trainingAdmitted=false`. No descarga archivos ni convierte los enlaces en cobertura. Se integró su prueba en el workflow `area2-external-corpus-intake.yml`. La siguiente fase es obtener tamaños y hashes por chunk, y diseñar la descarga privada por idioma; no se ha declarado adquisición todavía.
 
 Se añadió además el workflow independiente `.github/workflows/area2-unpc-metadata-discovery.yml`, con grupo de concurrencia propio para que sus pruebas y la consulta de enlaces oficiales no queden detrás de los trabajos largos de entrenamiento Tatoeba/Wikisource. El workflow no descarga archivos; verifica los seis idiomas y la continuidad de los chunks. Primera ejecución registrada: 49111963202 (en cola al documentar este cambio).
+
+## Resultado de verificación en vivo
+
+El workflow independiente `area2-unpc-metadata-discovery.yml` terminó correctamente en la ejecución 49112007160. Sus cinco pruebas pasaron y la consulta en vivo detectó seis idiomas oficiales (`ar`, `en`, `es`, `fr`, `ru`, `zh`) en 11 chunks TEI. El recibo mantuvo `downloadPerformed=false` y `trainingAdmitted=false`. Esto verifica los enlaces de la fuente, no tamaños, SHA-256, descargas, documentos ni muestras consumidas.

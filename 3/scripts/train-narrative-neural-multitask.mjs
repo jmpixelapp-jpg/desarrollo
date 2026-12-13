@@ -141,14 +141,31 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// One controlled memory-context ablation: identical model, seed, class weights,
-// epochs and compute budget; only the selection of prior evidence changes.
-// Calibration selects the candidate. Both are scored once on the same test.
-const candidateEpochs=[2,2];
-const candidateContextSamplingProfiles=[
-  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-  {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
-];
+// DATA-77 consists of independent writings. Only compare history strategies
+// when the admitted training partition actually contains prior continuity spans.
+// Otherwise train the recent-tail baseline and explicitly mark the ablation N/A.
+const continuityTrainingExamples=trainingForModel.filter(example=>example.continuity).length;
+const continuityGroups=new Set(trainingForModel.filter(example=>example.continuity)
+  .map(example=>example.continuity.continuityId)).size;
+const continuityExamplesWithPrior=trainingForModel.filter(example=>{
+  const current=example.continuity;
+  if(!current)return false;
+  return trainingForModel.some(other=>{
+    const prior=other.continuity;
+    if(!prior||prior.continuityId!==current.continuityId||other===example)return false;
+    return prior.sequenceIndex<current.sequenceIndex ||
+      (prior.sequenceIndex===current.sequenceIndex&&current.sequenceOffset!==undefined&&
+       prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
+  });
+}).length;
+const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
+const candidateContextSamplingProfiles=contextSamplingExperimentEligible
+  ? [
+      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
+      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
+    ]
+  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
+const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -425,12 +442,19 @@ const report={
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
     trainingSteps:model.training.examplesSeen*model.training.epochs},
+  continuityTrainingExamples,
+  continuityGroups,
+  continuityExamplesWithPrior,
   contextSamplingAblationProtocol:{
+    status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",
     parameter:"priorContextSamplingStrategy",
     candidates:candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy),
     sharedSeed:3012026,
     selectionSplit:"calibration",
     testUsedForSelection:false,
+    continuityTrainingExamples,
+    continuityGroups,
+    continuityExamplesWithPrior,
     trainingExamples:trainingForModel.length,
     calibrationExamples:calibrationSupported.length,
     testExamples:evaluationSupported.length
@@ -450,6 +474,7 @@ const report={
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
+    "La comparación de cobertura de memoria solo se ejecuta cuando hay continuidad previa en train; si no hay metadatos de secuencia, se informa como no aplicable y no se simula continuidad.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),

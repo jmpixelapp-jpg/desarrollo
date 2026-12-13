@@ -80,3 +80,5 @@ El fallo de admisión en la fila 21 correspondía a la entrada polaca `Pan Tadeu
 ### UN Parallel Corpus: descubrimiento en vivo
 
 El workflow independiente `area2-unpc-metadata-discovery.yml` pasó cinco pruebas y confirmó en la página oficial los seis idiomas (`ar`, `en`, `es`, `fr`, `ru`, `zh`) y 11 chunks TEI. El recibo declara `downloadPerformed=false` y `trainingAdmitted=false`: es validación de enlaces oficiales, no adquisición.
+
+La corrección del manifiesto polaco quedó versionada como `2026-12-13-multilingual-wikisource-35-pages-30-languages-33-works-polish-edition-fix`, para que el cambio de página y revisión no reutilice silenciosamente la versión anterior del conjunto. La ejecución con esta versión (#49112572459) permanece en cola detrás de la ejecución antigua (#49112305052).

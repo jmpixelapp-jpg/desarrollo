@@ -536,6 +536,12 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
+/** Stable work-count key; local IDs remain source-scoped, reviewed canonical IDs merge editions. */
+function workSupportIdentity(provenance:Pick<NarrativeNeuralProvenance,"sourceId"|"workId"|"canonicalWorkId">):string {
+  return provenance.canonicalWorkId===undefined
+    ?JSON.stringify(["source-work",provenance.sourceId,provenance.workId])
+    :JSON.stringify(["canonical-work",provenance.canonicalWorkId]);
+}
 function workIdentityHashes(provenance:Pick<NarrativeNeuralProvenance,"sourceId"|"workId"|"canonicalWorkId">):string[]{
   const identities=[
     "comprension30-task-source-work-v2\u0000"+provenance.sourceId+"\u0000"+provenance.workId
@@ -805,7 +811,7 @@ export class NarrativeNeuralSequenceEngine {
       const taskLocaleKey=JSON.stringify([ex.task,ex.language,ex.variant]);
       const localeLabels=taskLocaleLabelWorks.get(taskLocaleKey) ?? new Map<string,Set<string>>();
       const labelWorks=localeLabels.get(ex.label) ?? new Set<string>();
-      labelWorks.add(ex.provenance.workId);
+      labelWorks.add(workSupportIdentity(ex.provenance));
       localeLabels.set(ex.label,labelWorks);
       taskLocaleLabelWorks.set(taskLocaleKey,localeLabels);
       provenanceCounts[ex.provenance.origin]=(provenanceCounts[ex.provenance.origin] ?? 0)+1;
@@ -1532,7 +1538,7 @@ export class NarrativeNeuralSequenceEngine {
       const localeKey=JSON.stringify([example.task,example.language,example.variant]);
       const labelsByWork=taskLocaleLabelWorks.get(localeKey)??new Map<string,Set<string>>();
       const works=labelsByWork.get(example.label)??new Set<string>();
-      works.add(example.provenance.workId);labelsByWork.set(example.label,works);
+      works.add(workSupportIdentity(example.provenance));labelsByWork.set(example.label,works);
       taskLocaleLabelWorks.set(localeKey,labelsByWork);
     }
     invariant(syntheticFixtureExamples===0||syntheticFixtureExamples===examples.length,

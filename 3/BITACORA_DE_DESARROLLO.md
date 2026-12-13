@@ -2869,3 +2869,6 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 
 
 - Primera CI: typecheck aprobado; la suite encontró un test histórico que creaba varios spans en el mismo capítulo sin `sequenceOffset`. El nuevo gate lo rechazó correctamente. Se corrigió el fixture con offsets explícitos y se ajustó la profundidad de contexto esperada para incluir spans previos del mismo capítulo. Nueva CI pendiente.
+
+
+- CI final en HEAD `40d3d693a6e240923e6173481841b5c6ac56fe07`: Área 3 SUCCESS (3.121 pruebas, 3.117 PASS, 0 FAIL, 4 omitidas); integración Área 2–3 SUCCESS; integración transversal 1–2–3 SUCCESS. La validación confirma el rechazo de secuencias ambiguas y los contratos; no demuestra mejora de comprensión ni entrenamiento con capítulos humanos.

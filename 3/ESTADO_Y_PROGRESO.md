@@ -1,3 +1,9 @@
+## 2026-12-13 — descarte de ejecución no informativa de muestreo de memoria
+
+- Workflow #2829 terminó correctamente, pero ejecutó dos candidatos de muestreo con DATA-77 sin continuidad. Las métricas de test fueron exactamente iguales en las ocho tareas (personajes 0,1538; memoria 0; acontecimientos 0,1818; diálogo 0,2013; referencias 0,5181; temporalidad 0,2518; causalidad 0,0782; coherencia 0,2027). La comparación no es evidencia de eficacia: ambas estrategias recibieron la misma entrada.
+- Se corrigió el flujo para contar continuidad real y ejemplos con historial previo. DATA-77 no cumple esa condición, así que el siguiente run debe entrenar solo baseline recent-tail y marcar la ablación como no aplicable.
+- Los errores de tests previos se limitaron a la expresión regular de un mensaje de validación; se corrigió la sensibilidad a mayúsculas y se retiró una prueba que entrenaba con secuencias sintéticas. No se introdujeron datos sintéticos en corpus ni en el entrenamiento DATA-77.
+
 ## 2026-12-13 — DATA-77 no permite evaluar memoria entre capítulos
 
 - La revisión de `annotateArea2OriginalWriting` confirma que DATA-77 crea ocho ejemplos por escrito y usa el identificador del documento como workId, pero no aporta `continuityId`, `sequenceIndex` ni `sequenceOffset`.

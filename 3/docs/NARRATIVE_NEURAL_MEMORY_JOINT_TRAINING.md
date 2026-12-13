@@ -54,3 +54,30 @@ La prueba de integración compara por diferencias finitas centrales la derivada 
 ## Integridad de la secuencia fuente
 
 El grupo de recuperación incorpora `sourceSequenceHash`, calculado por `hashNarrativeMemorySourceSequence()`. La huella vincula los estados de recuperación a los textos e IDs originales que los generaron, incluida la pregunta posterior y las etiquetas de los candidatos. El orquestador de BPTT exige la huella y la vuelve a calcular a partir de la secuencia aportada. Si cambia un texto, ID, índice, etiqueta, evidencia, idioma, variante, continuidad o pregunta, se rechaza la actualización. Los grupos históricos sin huella pueden seguir sirviendo para recuperación heredada, pero no pueden alimentar el nuevo entrenamiento conjunto.
+
+
+## Reconstrucción de las ocho cabezas multitarea
+
+La actualización por BPTT cambia el espacio recurrente y marca `headCompatibility: "requires-retraining"`. Ya existe el método `retrainInvalidatedTaskHeads()` para completar la fase siguiente:
+
+1. Solo acepta ejemplos con `split=train`; las filas de `calibration` o `test` se rechazan.
+2. Requiere que estén presentes las ocho tareas y las mismas dos clases de cada cabeza previa. No cambia la ontología de etiquetas.
+3. Reconstruye una sola secuencia recurrente por obra/edición/idioma/variante/continuidad, en orden de capítulos y spans; los ejemplos que comparten span reutilizan el mismo estado final.
+4. Codifica cada fragmento con el encoder actualizado y mantiene congelados sus pesos durante esta fase.
+5. Reentrena cada cabeza con entropía cruzada ponderada por clase y clipping L2 por cabeza. Se rechaza el resultado si la pérdida train no disminuye.
+6. Actualiza la cobertura por tarea/idioma/variante y añade las obras usadas al registro de entrenamiento para bloquear su entrada posterior en calibration/test.
+7. El artefacto pasa a `headCompatibility: "requires-calibration"`. No puede servir predicciones ni ser seleccionado como checkpoint activo hasta ejecutar `calibrateDecisionThresholds()` únicamente con el split `calibration`.
+
+Los fixtures sintéticos requieren el opt-in `allowSyntheticTestData=true` y solo se usan en pruebas. No se aceptan como datos reales ni como gold humano. Los datos originales admitidos mantienen sus controles de procedencia y, cuando son externos, la revisión de derechos del paquete.
+
+## Separación de identidades del encoder y del checkpoint
+
+`encoderModelVersion` identifica únicamente arquitectura recurrente, tokenización/condicionamiento y pesos del RNN. La cabeza de recuperación se vincula a esta identidad porque solo depende de los vectores que genera el encoder. Reentrenar o calibrar las ocho cabezas no cambia los vectores recurrentes, por lo que no invalida la cabeza de recuperación.
+
+`memoryModelVersion` conserva la identidad exacta del checkpoint completo, incluyendo cabezas y umbrales de calibración. Los estados persistentes se vinculan a esta versión estricta y deben reconstruirse si cambian las cabezas o la calibración. Esto evita mezclar estados y predictores de artefactos distintos.
+
+## Secuencia operativa resultante
+
+`train retrieval groups → differentiate retrieval loss → BPTT encoder → re-encode retrieval splits → retrain retrieval head → retrainInvalidatedTaskHeads(train) → calibrateDecisionThresholds(calibration) → evaluate(test)`
+
+Cada paso debe producir artefactos inmutables versionados. La evaluación test queda al final y nunca produce gradientes ni ajusta umbrales. La integración automatizada cubre contratos y pruebas de software; no sustituye una comparación de comprensión con preguntas/eventos originales adjudicados por personas.

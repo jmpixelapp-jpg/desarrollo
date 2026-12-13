@@ -415,4 +415,24 @@ test("rebuilds retrieval vectors and the retrieval head strictly train→calibra
   assert.throws(()=>rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(encoder,badSplits,{
     retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:20}
   }),/marcada como calibration/u);
+  const trainOverlap=requests("train",8,"overlap-train");
+  const calibrationOverlap=requests("calibration",4,"overlap-cal");
+  trainOverlap[0].canonicalWorkId="same-reviewed-global-work";
+  calibrationOverlap[0].canonicalWorkId="same-reviewed-global-work";
+  assert.throws(()=>rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(encoder,{
+    train:trainOverlap,calibration:calibrationOverlap,test:requests("test",4,"overlap-test")
+  },{retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:20}}),
+  /misma obra\/canonicalWorkId aparece/u);
+  const trainDuplicateQuery=requests("train",8,"duplicate-query-train");
+  const calibrationDuplicateQuery=requests("calibration",4,"duplicate-query-cal");
+  calibrationDuplicateQuery[0].queryId=trainDuplicateQuery[0].queryId;
+  assert.throws(()=>rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(encoder,{
+    train:trainDuplicateQuery,calibration:calibrationDuplicateQuery,test:requests("test",4,"duplicate-query-test")
+  },{retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:20}}),
+  /queryId reutilizado/u);
+  assert.throws(()=>rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(encoder,{
+    train:[null,...requests("train",7,"null-train")],calibration:requests("calibration",4,"null-cal"),
+    test:requests("test",4,"null-test")
+  },{retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:20}}),
+  /solicitud vacía o inválida/u);
 });

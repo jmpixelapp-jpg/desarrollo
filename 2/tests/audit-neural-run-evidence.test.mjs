@@ -193,3 +193,11 @@ test("rechaza recibo de selección que no coincide con las muestras entrenadas",
   a.subwordCandidateSelection.commonSourceSamples["tatoeba-cc0"]+=1;
   assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/recibo de selección BPE no coincide/u);
 });
+
+test("expone la distribución agregada por familias sin publicar texto ni IDs de documentos", () => {
+  const r=audit().auditedComponents.subwordModels;
+  assert.equal(r.mlp.sourceFamilyBalancing,true);
+  assert.deepEqual(r.mlp.trainingSamplesBySourceFamily,{"project-original":194,"licensed-external":97});
+  assert.deepEqual(r.transformer.trainingSamplesBySourceFamily,r.mlp.trainingSamplesBySourceFamily);
+  assert.equal(JSON.stringify(r).includes("utterance"),false);
+});

@@ -329,3 +329,111 @@ test("BPTT parameter gradient for transition-delta matches a central finite diff
   assert.ok(Math.abs(analyticGradient - finiteDifference) < 5e-4,
     "BPTT input-weight derivative must match the derivative of the exact query and transition-delta states");
 });
+
+
+test("BPTT recurrent and retention parameter families match central finite differences", () => {
+  const encoder = makeEncoder();
+  const request = {
+    queryId: "recurrent-finite-difference-query",
+    workId: "recurrent-finite-difference-work",
+    sourceId: "recurrent-finite-difference-source",
+    language: "es",
+    variant: "es-ES",
+    continuityId: "recurrent-finite-difference-continuity",
+    querySequenceIndex: 2,
+    queryText: "¿Quién guardó la llave?",
+    queryEvidenceId: "recurrent-finite-difference-query-evidence",
+    split: "train",
+    origin: "synthetic-test",
+    candidateRepresentation: "transition-delta",
+    annotation: {
+      status: "synthetic-fixture",
+      queryEvidenceId: "recurrent-finite-difference-query-evidence",
+      reviewerReferences: []
+    },
+    precedingFragments: [
+      {
+        fragmentId: "recurrent-finite-difference-key",
+        text: "Mara guardó la llave en el cajón.",
+        sequenceIndex: 0,
+        evidenceId: "recurrent-finite-difference-key-evidence",
+        candidate: true,
+        answer: true
+      },
+      {
+        fragmentId: "recurrent-finite-difference-box",
+        text: "Luis dejó la caja junto a la ventana.",
+        sequenceIndex: 1,
+        evidenceId: "recurrent-finite-difference-box-evidence",
+        candidate: true,
+        answer: false
+      }
+    ]
+  };
+  const queryGradient = [0.13, -0.07, 0.11, -0.05, 0.09, -0.03, 0.08, -0.12];
+  const firstFactGradient = [-0.04, 0.12, -0.08, 0.06, -0.1, 0.03, 0.07, -0.02];
+  const secondFactGradient = [0.09, -0.03, 0.05, -0.11, 0.02, 0.08, -0.06, 0.04];
+  const dot = (left, right) => left.reduce((sum, value, index) => sum + value * right[index], 0);
+  const objective = model => {
+    const group = encodeNarrativeMemoryQuery(model, request);
+    return dot(group.queryState, queryGradient) +
+      dot(group.candidates[0].factState, firstFactGradient) +
+      dot(group.candidates[1].factState, secondFactGradient);
+  };
+  const originalArtifact = encoder.exportArtifact();
+  const parameters = [
+    { field: "recurrentWeights", row: 0, column: 0 },
+    { field: "recurrentCarryInputWeights", row: 0, column: 0 },
+    { field: "recurrentCarryRecurrentWeights", row: 0, column: 0 },
+    { field: "recurrentCarryBias", index: 0 }
+  ];
+  for (const parameter of parameters) {
+    const epsilon = 1e-5;
+    const perturbedObjective = direction => {
+      const artifact = JSON.parse(JSON.stringify(originalArtifact));
+      if (parameter.index === undefined) {
+        artifact[parameter.field][parameter.row][parameter.column] += direction * epsilon;
+      } else {
+        artifact[parameter.field][parameter.index] += direction * epsilon;
+      }
+      return objective(NarrativeNeuralSequenceEngine.fromArtifact(artifact));
+    };
+    const finiteDifference = (perturbedObjective(1) - perturbedObjective(-1)) / (2 * epsilon);
+    const result = encoder.applyTrainingStateGradients([{
+      split: "train",
+      origin: "synthetic-test",
+      annotationStatus: "synthetic-fixture",
+      encoderModelVersion: encoder.encoderModelVersion,
+      language: "es",
+      variant: "es-ES",
+      continuityId: request.continuityId,
+      retrievalLoss: 1,
+      segments: [
+        {
+          text: request.precedingFragments[0].text,
+          endStateGradient: firstFactGradient.map(value => value * 0.5)
+        },
+        {
+          text: request.precedingFragments[1].text,
+          startStateGradient: secondFactGradient.map(value => value * -0.5),
+          endStateGradient: secondFactGradient.map(value => value * 0.5)
+        },
+        { text: request.queryText, endStateGradient: queryGradient }
+      ]
+    }], {
+      allowSyntheticTestData: true,
+      learningRate: 1e-4,
+      gradientClipNorm: 100,
+      bpttTokens: 128
+    });
+    const clippingScale = Math.min(1, 100 / result.report.gradientNorm);
+    const updatedArtifact = result.engine.exportArtifact();
+    const analyticGradient = parameter.index === undefined
+      ? -(updatedArtifact[parameter.field][parameter.row][parameter.column] -
+          originalArtifact[parameter.field][parameter.row][parameter.column]) / (1e-4 * clippingScale)
+      : -(updatedArtifact[parameter.field][parameter.index] -
+          originalArtifact[parameter.field][parameter.index]) / (1e-4 * clippingScale);
+    assert.ok(Math.abs(analyticGradient - finiteDifference) < 1e-3,
+      parameter.field + " BPTT derivative must match central finite differences");
+  }
+});

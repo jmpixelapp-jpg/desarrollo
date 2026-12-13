@@ -332,7 +332,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.2.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.3.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
@@ -424,6 +424,16 @@ const report={
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
     trainingSteps:model.training.examplesSeen*model.training.epochs},
+  optimizerAblationProtocol:{
+    parameter:"gradientClipNorm",
+    candidates:candidateOptimizerProfiles.map(profile=>profile.gradientClipNorm),
+    sharedSeed:3012026,
+    selectionSplit:"calibration",
+    testUsedForSelection:false,
+    trainingExamples:trainingForModel.length,
+    calibrationExamples:calibrationSupported.length,
+    testExamples:evaluationSupported.length
+  },
   optimizerAblationTestByCandidate,
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
@@ -463,6 +473,7 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
+  optimizerAblationProtocol:report.optimizerAblationProtocol,
   optimizerAblationTestByCandidate:report.optimizerAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

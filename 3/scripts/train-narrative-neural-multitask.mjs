@@ -109,12 +109,14 @@ const trainingPairs=new Set(training.map(x=>x.language+"/"+x.variant));
 const calibrationSupported=calibration.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
 const evaluationSupported=evaluation.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
 const evaluationUnsupported=evaluation.filter(x=>!trainingPairs.has(x.language+"/"+x.variant));
-if(!calibrationSupported.length||!evaluationSupported.length)throw new Error("No hay holdout suficiente en pares idioma/variante entrenados.");
+const calibrationForScoring=externalOnly?calibration:calibrationSupported;
+const evaluationForScoring=externalOnly?evaluation:evaluationSupported;
+if(!calibrationForScoring.length||!evaluationForScoring.length)throw new Error("Las particiones calibration/test deben contener ejemplos evaluables.");
 for(const task of tasks){
   const trainLabels=new Set(training.filter(x=>x.task===task).map(x=>x.label));
-  const calibrationExamples=calibrationSupported.filter(x=>x.task===task);
+  const calibrationExamples=calibrationForScoring.filter(x=>x.task===task);
   const calibrationLabels=new Set(calibrationExamples.map(x=>x.label));
-  const testExamples=evaluationSupported.filter(x=>x.task===task);
+  const testExamples=evaluationForScoring.filter(x=>x.task===task);
   const testLabels=new Set(testExamples.map(x=>x.label));
   const exactBinaryLabels=labels=>labels.size===2&&labels.has("signal-present")&&labels.has("signal-absent");
   if(!exactBinaryLabels(trainLabels)||!exactBinaryLabels(calibrationLabels)||!exactBinaryLabels(testLabels)||
@@ -131,10 +133,10 @@ const calibrationLanguages=new Set(calibration.map(x=>x.language));
 const calibrationVariants=new Set(calibration.map(x=>x.variant));
 const evaluationLanguages=new Set(evaluation.map(x=>x.language));
 const evaluationVariants=new Set(evaluation.map(x=>x.variant));
-const modelCalibrationLanguages=new Set(calibrationSupported.map(x=>x.language));
-const modelCalibrationVariants=new Set(calibrationSupported.map(x=>x.variant));
-const modelEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
-const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
+const modelCalibrationLanguages=new Set(calibrationForScoring.map(x=>x.language));
+const modelCalibrationVariants=new Set(calibrationForScoring.map(x=>x.variant));
+const modelEvaluationLanguages=new Set(evaluationForScoring.map(x=>x.language));
+const modelEvaluationVariants=new Set(evaluationForScoring.map(x=>x.variant));
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
 const externalLanguageVariantCounts=externalExamples.reduce((counts,example)=>{
@@ -204,7 +206,7 @@ for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const candidateTraining=candidate.exportArtifact().training;
   const preThresholdMetrics=externalOnly
-    ? candidate.evaluateWeakLabels(calibrationSupported,"calibration")
+    ? candidate.evaluateWeakLabels(calibrationForScoring,"calibration")
     : candidate.evaluate(calibrationSupported,"calibration");
   let selectedCandidate=candidate;
   let metrics=preThresholdMetrics;
@@ -237,7 +239,7 @@ const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
 const metrics=externalOnly
-  ? engine.evaluateWeakLabels(evaluationSupported,"test")
+  ? engine.evaluateWeakLabels(evaluationForScoring,"test")
   : engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 const expectedEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
@@ -411,11 +413,15 @@ const report={
   externalPartitionReport,
   externalTaskSupportReport,
   trainingMode:externalOnly?"external-only-no-DATA-77":"project-plus-admitted-external",
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:externalOnly?"sha256-ranked-whole-work-70-15-15-v1; complete source works are kept in one split":"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:externalOnly?"sha256-ranked-whole-work-language-stratified-70-15-15-v2; complete source works are kept in one split; locale metadata supports in-domain holdouts":"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
-  calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
+  calibrationScoredExamples:calibrationForScoring.length,evaluationScoredExamples:evaluationForScoring.length,
+  calibrationCoverageWeakLabels:externalOnly?thresholdFitCalibrationMetrics.coverage:null,
+  evaluationCoverageWeakLabels:externalOnly?metrics.coverage:null,
+  unsupportedLanguageVariantsByCalibration:externalOnly?thresholdFitCalibrationMetrics.unsupportedLanguageVariants:[],
+  unsupportedLanguageVariantsByEvaluation:externalOnly?metrics.unsupportedLanguageVariants:[],
   trainingComputeBudget:{
     maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
     selectedModelOperations:model.training.trainingOperations,

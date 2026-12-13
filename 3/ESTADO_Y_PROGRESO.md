@@ -910,3 +910,6 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadidas pruebas de conservación de fronteras múltiples, rechazo de presupuesto insuficiente y preservación simultánea en contexto previo/actual.
 - No se modificaron pesos, checkpoints ni datos. Las pruebas son fixtures sintéticos de contrato, no evidencia de comprensión.
 - CI de esta rama pendiente. La mejora confirmada por ahora es de fidelidad de representación bajo muestreo, no de capacidad neuronal demostrada.
+
+
+- Auditoría adicional: el helper de contexto combinaba el texto previo y el actual sin un marcador entre ambos. Se añadió la frontera al punto de unión cuando no estaba serializada, y se actualizaron las expectativas para verificar el flujo segmentado.

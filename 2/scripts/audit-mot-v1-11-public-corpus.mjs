@@ -688,7 +688,8 @@ async function executeMotV111({
       "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
     let preparedTrainingPath = null;
     let preparedDocuments = 0;
-    let preparedByLanguage = {};\n    let duplicateTextDocumentsExcluded = 0;
+    let preparedByLanguage = {};
+    let duplicateTextDocumentsExcluded = 0;
     if (prepareTraining) {
       const languageRows = Object.fromEntries([...selectedByLanguage.entries()]
         .sort(([left], [right]) => left.localeCompare(right))

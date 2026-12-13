@@ -77,3 +77,9 @@ La auditoría de cobertura externa también informó presencia de los 30 idiomas
 La siguiente ejecución de la suite (run `49132114572`) dejó 1 fallo entre 1.484 pruebas de carpeta 2. La prueba que debía demostrar una distribución distinta alteraba solo el mapa locale/fuente, pero la auditoría detectaba antes que el total por fuente no coincidía. El fallo estaba en el fixture, no en el cálculo de producción.
 
 Se corrigió la prueba para mover una muestra entre las dos fuentes en el mismo locale y actualizar simultáneamente los mapas agregados y locale/fuente. Así conserva el total de 291 muestras y los totales por locale, pero cambia el reparto por fuente, que es exactamente la condición que debe rechazar la comparación entre modelos. La corrección está en el commit `8368069`. La suite completa debe volver a ejecutarse antes de considerar resuelta la validación.
+
+### Bloqueo de adquisición confirmado en el workflow (13-12-2026)
+
+Se inspeccionó el workflow de integración en el SHA `903492b`. Los pasos DATA-101 y DATA-110 tienen condiciones literales `if: false`, con comentarios explícitos de política del propietario: DATA-101 permanece deshabilitado bajo la política de referencia; DATA-110 no está autorizado por la política actual. La exportación y publicación DATA-149 también tienen `if: false`. Por tanto, estos pasos no se activan por falta de secretos ni por una condición accidental de CI. No se modifican ni se eluden estas restricciones.
+
+El workflow sí ejecuta la preparación del workspace privado y las auditorías no invasivas, pero un workspace con 194 espacios no constituye documentos recibidos. La adquisición externa y el consumo por entrenamiento continúan como brechas abiertas. Para habilitarlos se requiere una autorización explícita del propietario del repositorio o una política nueva revisada por este; el desarrollo de auditorías y validadores puede continuar sin ese cambio.

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * DATA-30 — credential-free metadata discovery for the official UNPC TEI archives.
- * Reads only the official download page; it never downloads archive bytes,
- * inspects document text, or admits any record to training.
+ * Default execution reads only the official download page. An explicit private
+ * acquisition mode can stream exact archive chunks and pin their hashes; no mode
+ * extracts document text or admits records to training.
  */
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";

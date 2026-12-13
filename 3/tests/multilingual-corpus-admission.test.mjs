@@ -94,3 +94,13 @@ test("acepta fechas UTC válidas en día bisiesto",()=>{
  assert.equal(result.status,"eligible-for-admission");
  assert.equal(result.admittedToCorpus,false);
 });
+
+test("bloquea la admisión si el digest declarado no coincide con las revisiones", () => {
+  const reviews = [
+    review("reviewer-1", "reviewer:pseudo-001"),
+    review("reviewer-2", "reviewer:pseudo-002", "accept")
+  ];
+  reviews[1].responseSha256 = "b".repeat(64);
+  assert.equal(assessMultilingualCorpusAdmission(evidence({ reviews })).status, "blocked");
+  assert.equal(assessMultilingualCorpusAdmission(evidence({ responseSha256: undefined })).status, "blocked");
+});

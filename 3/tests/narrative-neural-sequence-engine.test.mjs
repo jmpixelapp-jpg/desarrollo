@@ -575,6 +575,42 @@ test("samples tokens across the beginning, middle and end of long narrative docu
   assert.ok(sampled.some(token=>{const n=Number(token.slice(5));return n>=70&&n<=130;}));
 });
 
+test("preserves every narrative span boundary when uniformly sampling a long serialized work",()=>{
+  const boundary=NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN;
+  const spans=Array.from({length:4},(_,span)=>
+    Array.from({length:40},(_,index)=>"span"+span+"token"+index).join(" "));
+  const sampled=sampleNarrativeSequenceTokens(spans.join(" "+boundary+" "),8);
+  assert.equal(sampled.length,8);
+  assert.equal(sampled.filter(token=>token===boundary).length,3,
+    "all three chapter/span boundaries must survive the token budget");
+  assert.equal(sampled[0],"span0token0");
+  assert.equal(sampled.at(-1),"span3token39");
+});
+
+test("rejects a token budget that cannot retain all narrative span boundaries",()=>{
+  const boundary=NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN;
+  const spans=Array.from({length:10},(_,index)=>"span"+index);
+  assert.throws(()=>sampleNarrativeSequenceTokens(spans.join(" "+boundary+" "),8),
+    /presupuesto no permite conservar todas las fronteras narrativas/u);
+});
+
+test("preserves boundaries in both prior and current context while sampling",()=>{
+  const boundary=NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN;
+  const prior=[
+    Array.from({length:20},(_,index)=>"priorA"+index).join(" "),
+    Array.from({length:20},(_,index)=>"priorB"+index).join(" ")
+  ].join(" "+boundary+" ");
+  const current=[
+    Array.from({length:40},(_,index)=>"currentA"+index).join(" "),
+    Array.from({length:40},(_,index)=>"currentB"+index).join(" ")
+  ].join(" "+boundary+" ");
+  const sampled=sampleNarrativeContextTokens(prior,current,8);
+  assert.equal(sampled.length,8);
+  assert.equal(sampled.filter(token=>token===boundary).length,2);
+  assert.ok(sampled.indexOf(boundary)<sampled.lastIndexOf(boundary));
+  assert.equal(sampled.at(-1),"currentB39");
+});
+
 test("balances shared recurrent gradients across unevenly represented narrative tasks",()=>{
   const imbalanced=[...train,...Array.from({length:6},(_,index)=>
     example("extra-character-"+index,"character",index%2===0?"class-a":"class-b"))];

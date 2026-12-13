@@ -9,8 +9,8 @@ El importador de Common Voice ya preparaba texto CC0 y perfiles auxiliares, pero
 La adquisición sigue siendo independiente. Para que el entrenador acepte los archivos, el staging debe quedar **fuera del repositorio** y conservar permisos privados. El importador permite fijar su raíz mediante `DATA30_COMMON_VOICE_PRIVATE_ROOT`. Ejemplo de adquisición (la credencial es necesaria únicamente para el endpoint autenticado de Mozilla Data Collective):
 
 ```bash
-DATA30_COMMON_VOICE_PRIVATE_ROOT="$RUNNER_TEMP/data30-common-voice-private" \\
-MDC_API_KEY="$MDC_API_KEY" \\
+DATA30_COMMON_VOICE_PRIVATE_ROOT="$RUNNER_TEMP/data30-common-voice-private" \
+MDC_API_KEY="$MDC_API_KEY" \
 node 2/scripts/acquire-common-voice-v27-private-batch.mjs --tags nn-NO,nb-NO,he,ko,da,vi,hi --run-id batch-01
 ```
 

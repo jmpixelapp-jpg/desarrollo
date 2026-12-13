@@ -149,8 +149,8 @@ test("balanced tokenizer sampling interleaves original and licensed external sou
   );
   const external = selected.filter(item => item.sourceId !== "AREA2-DATA30-PROJECT-ORIGINAL");
   const project = selected.filter(item => item.sourceId === "AREA2-DATA30-PROJECT-ORIGINAL");
-  assert.equal(external.length, 6);
-  assert.equal(project.length, 3);
+  assert.equal(external.length, 5);
+  assert.equal(project.length, 4);
   assert.equal(selected[0].sourceId, "tatoeba-cc0");
   assert.equal(selected[1].sourceId, "AREA2-DATA30-PROJECT-ORIGINAL");
 });

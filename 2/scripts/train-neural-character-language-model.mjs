@@ -42,6 +42,7 @@ import {
   summarizeNeuralCharacterVocabularyCoverage
 } from "./neural-character-language-model.mjs";
 import {
+  encodeNeuralSubwordTrainingDocuments,
   trainNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
@@ -683,11 +684,15 @@ const subwordTrainingVariants = new Set(subwordTrainingDocuments.map(item => ite
 if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97) {
   throw new Error("El entrenamiento subléxico debe conservar cobertura de 30 idiomas y 97 variantes.");
 }
+// Encode the same train-only corpus once for both paired BPE architectures.
+const encodedSubwordTrainingDocuments = encodeNeuralSubwordTrainingDocuments(
+  subwordTokenizer, subwordTrainingDocuments
+);
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
-  balanceSourceFamilies: true
+  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments
 });
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
@@ -764,7 +769,7 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
-  balanceSourceFamilies: true
+  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments
 });
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training

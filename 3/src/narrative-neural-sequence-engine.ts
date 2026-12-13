@@ -224,6 +224,41 @@ export interface NarrativeNeuralSequenceMemoryState {
   /** Generación CAS del repositorio durable; no interviene en el cálculo neuronal. */
   readonly generation?: number;
 }
+export interface NarrativeNeuralSequenceStateGradientSegment {
+  readonly text: string;
+  /** dL/dh at the recurrent state immediately after this segment. */
+  readonly endStateGradient?: readonly number[];
+}
+export interface NarrativeNeuralSequenceStateGradientExample {
+  readonly split: "train";
+  readonly origin: "project-original" | "synthetic-test";
+  readonly annotationStatus: "human-adjudicated" | "synthetic-fixture";
+  readonly encoderModelVersion: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly continuityId: string;
+  readonly retrievalLoss: number;
+  /** Ordered prior narrative fragments followed by the later query segment. */
+  readonly segments: readonly NarrativeNeuralSequenceStateGradientSegment[];
+}
+export interface NarrativeNeuralSequenceStateGradientConfig {
+  readonly learningRate?: number;
+  readonly gradientClipNorm?: number;
+  /** Only software tests may opt into synthetic fixtures. */
+  readonly allowSyntheticTestData?: boolean;
+}
+export interface NarrativeNeuralSequenceStateGradientReport {
+  readonly sequences: number;
+  readonly supervisedStates: number;
+  readonly tokenSteps: number;
+  readonly meanRetrievalLoss: number;
+  readonly gradientNorm: number;
+  readonly gradientClipped: boolean;
+  readonly gradientClipNorm: number;
+  readonly learningRate: number;
+  readonly sourceEncoderModelVersion: string;
+  readonly updatedEncoderModelVersion: string;
+}
 export interface NarrativeNeuralSequencePrediction {
   readonly task: NarrativeNeuralTask;
   readonly label: string;
@@ -1132,6 +1167,163 @@ export class NarrativeNeuralSequenceEngine {
   supportsVariant(variant:string):boolean{return this.#artifact.training.variants.includes(variant);}
   supportsLanguageVariant(language:string,variant:string):boolean{
     return this.#artifact.training.languageVariants.includes(language+"/"+variant);
+  }
+
+  /**
+   * Applies retrieval-loss seeds to recurrent states and backpropagates them
+   * through the actual Elman-RNN weights. Every example is one ordered work
+   * stream (locale sentinels + fragments + query); no calibration/test labels
+   * can enter this update. The full stream must fit the checkpoint BPTT horizon.
+   */
+  applyTrainingStateGradients(
+    examples: readonly NarrativeNeuralSequenceStateGradientExample[],
+    config: NarrativeNeuralSequenceStateGradientConfig = {}
+  ): Readonly<{ engine: NarrativeNeuralSequenceEngine; report: NarrativeNeuralSequenceStateGradientReport }> {
+    invariant(Array.isArray(examples) && examples.length > 0 && examples.length <= 2048,
+      "El lote de gradientes de memoria debe contener entre 1 y 2.048 secuencias.");
+    const learningRate=config.learningRate??0.001;
+    const gradientClipNorm=config.gradientClipNorm??this.#artifact.training.gradientClipNorm??5;
+    invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.05,
+      "learningRate de memoria debe estar entre 0 y 0.05.");
+    invariant(Number.isFinite(gradientClipNorm)&&gradientClipNorm>=0.01&&gradientClipNorm<=100,
+      "gradientClipNorm de memoria debe estar entre 0.01 y 100.");
+    const sourceEncoderModelVersion=this.memoryModelVersion;
+    const hiddenSize=this.#artifact.hiddenSize,tokenSize=this.#artifact.tokenSize;
+    const inputWeights=this.#artifact.inputWeights.map(row=>[...row]);
+    const recurrentWeights=this.#artifact.recurrentWeights.map(row=>[...row]);
+    const recurrentBias=[...this.#artifact.recurrentBias];
+    const recurrentCarryBias=[...this.#artifact.recurrentCarryBias];
+    const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
+    const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
+    const gradBias=new Array<number>(hiddenSize).fill(0);
+    const gradCarryBias=new Array<number>(hiddenSize).fill(0);
+    let supervisedStates=0,tokenSteps=0,lossSum=0;
+    const seenContinuities=new Set<string>();
+    for(const example of examples){
+      invariant(example&&example.split==="train",
+        "Solo los grupos del split train pueden producir actualizaciones del encoder.");
+      invariant(example.origin==="project-original"||
+        (example.origin==="synthetic-test"&&config.allowSyntheticTestData===true),
+        "El ajuste neuronal real solo admite datos originales; fixtures sintéticos requieren autorización explícita de pruebas.");
+      invariant((example.origin==="project-original"&&example.annotationStatus==="human-adjudicated")||
+        (example.origin==="synthetic-test"&&example.annotationStatus==="synthetic-fixture"),
+        "La procedencia y el estado de adjudicación no coinciden.");
+      invariant(example.encoderModelVersion===sourceEncoderModelVersion,
+        "Los gradientes pertenecen a otro checkpoint recurrente; hay que recodificar los estados.");
+      invariant(this.supportsLanguageVariant(example.language,example.variant),
+        "El checkpoint no cubre el idioma/variante del gradiente.");
+      invariant(typeof example.continuityId==="string"&&example.continuityId.length>0&&
+        example.continuityId.trim()===example.continuityId,
+        "continuityId inválido en gradiente de memoria.");
+      invariant(!seenContinuities.has(example.continuityId),
+        "No se admiten dos secuencias del mismo flujo narrativo en un lote de actualización.");
+      seenContinuities.add(example.continuityId);
+      invariant(Number.isFinite(example.retrievalLoss)&&example.retrievalLoss>=0&&
+        Array.isArray(example.segments)&&example.segments.length>0&&example.segments.length<=512,
+        "Pérdida o secuencia narrativa inválida.");
+      const tokens=[...languageConditionTokens(example.language,example.variant)];
+      const targets:Array<{readonly tokenIndex:number;readonly gradient:readonly number[]}>= [];
+      for(const segment of example.segments){
+        invariant(segment&&typeof segment.text==="string"&&segment.text.trim().length>0&&
+          segment.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
+          "Fragmento vacío o demasiado largo en gradiente de memoria.");
+        const segmentTokens=tokenizeComplete(segment.text,example.variant);
+        invariant(segmentTokens.length>0,"Un fragmento de memoria no contiene tokens.");
+        tokens.push(...segmentTokens);
+        if(segment.endStateGradient!==undefined){
+          invariant(Array.isArray(segment.endStateGradient)&&segment.endStateGradient.length===hiddenSize&&
+            segment.endStateGradient.every(value=>Number.isFinite(value)&&Math.abs(value)<=1_000_000),
+            "Gradiente de estado oculto inválido.");
+          targets.push({tokenIndex:tokens.length-1,gradient:segment.endStateGradient});
+          supervisedStates+=1;
+        }
+      }
+      invariant(targets.length>0,"Cada secuencia debe aportar al menos un gradiente de estado.");
+      invariant(tokens.length<=this.#artifact.bpttTokens&&tokens.length<=2048,
+        "La secuencia completa supera el horizonte BPTT del checkpoint; no se permite truncar silenciosamente la señal de recuperación.");
+      const operations=tokens.length*hiddenSize*(tokenSize+hiddenSize);
+      invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+        "El presupuesto de BPTT para memoria se ha excedido.");
+      tokenSteps+=tokens.length;
+      lossSum+=example.retrievalLoss;
+      const tape:Array<{x:number[];state:number[];candidate:number[];carryRate:number[]}>= [];
+      let prior=new Array<number>(hiddenSize).fill(0);
+      for(const token of tokens){
+        const x=tokenVector(token,tokenSize,this.#artifact.seed);
+        const candidate=new Array<number>(hiddenSize);
+        const carryRate=new Array<number>(hiddenSize);
+        const state=new Array<number>(hiddenSize);
+        for(let h=0;h<hiddenSize;h++){
+          let z=recurrentBias[h]!;
+          for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
+          for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*prior[j]!;
+          candidate[h]=Math.tanh(z);
+          carryRate[h]=logistic(recurrentCarryBias[h]!);
+          state[h]=carryRate[h]!*prior[h]!+(1-carryRate[h]!)*candidate[h]!;
+        }
+        tape.push({x,state,candidate,carryRate});
+        prior=state;
+      }
+      const direct=tape.map(()=>new Array<number>(hiddenSize).fill(0));
+      for(const target of targets){
+        for(let h=0;h<hiddenSize;h++)direct[target.tokenIndex]![h]=
+          direct[target.tokenIndex]![h]!+target.gradient[h]!;
+      }
+      let backDelta=new Array<number>(hiddenSize).fill(0);
+      for(let time=tape.length-1;time>=0;time--){
+        const step=tape[time]!;
+        const priorState=time===0?new Array<number>(hiddenSize).fill(0):tape[time-1]!.state;
+        const totalDelta=backDelta.map((value,h)=>value+direct[time]![h]!);
+        const delta=totalDelta.map((value,h)=>
+          value*(1-step.carryRate[h]!)*(1-step.candidate[h]!*step.candidate[h]!));
+        for(let h=0;h<hiddenSize;h++){
+          gradCarryBias[h]=gradCarryBias[h]!+
+            totalDelta[h]!*(priorState[h]!-step.candidate[h]!)*step.carryRate[h]!*(1-step.carryRate[h]!);
+          gradBias[h]=gradBias[h]!+delta[h]!;
+          for(let i=0;i<tokenSize;i++)gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*step.x[i]!;
+          for(let j=0;j<hiddenSize;j++)gradRecurrent[h]![j]=
+            gradRecurrent[h]![j]!+delta[h]!*priorState[j]!;
+        }
+        const priorDelta=new Array<number>(hiddenSize).fill(0);
+        for(let j=0;j<hiddenSize;j++){
+          priorDelta[j]=totalDelta[j]!*step.carryRate[j]!;
+          for(let h=0;h<hiddenSize;h++)priorDelta[j]=
+            priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
+        }
+        backDelta=priorDelta;
+      }
+    }
+    invariant(supervisedStates>0&&tokenSteps>0,"No se acumularon gradientes de recuperación.");
+    let normSquared=0;
+    const addNorm=(values:readonly number[])=>{for(const value of values)normSquared+=value*value;};
+    for(let h=0;h<hiddenSize;h++){
+      addNorm(gradInput[h]!);addNorm(gradRecurrent[h]!);
+    }
+    addNorm(gradBias);addNorm(gradCarryBias);
+    const gradientNorm=Math.sqrt(normSquared);
+    invariant(Number.isFinite(gradientNorm)&&gradientNorm>0,
+      "Gradiente de recuperación nulo o no finito; se rechaza el ajuste.");
+    const scale=Math.min(1,gradientClipNorm/gradientNorm);
+    const updateScale=learningRate/supervisedStates*scale;
+    for(let h=0;h<hiddenSize;h++){
+      recurrentBias[h]=recurrentBias[h]!-updateScale*gradBias[h]!;
+      recurrentCarryBias[h]=recurrentCarryBias[h]!-updateScale*gradCarryBias[h]!;
+      for(let i=0;i<tokenSize;i++)inputWeights[h]![i]=inputWeights[h]![i]!-updateScale*gradInput[h]![i]!;
+      for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=
+        recurrentWeights[h]![j]!-updateScale*gradRecurrent[h]![j]!;
+    }
+    const artifact:NarrativeNeuralSequenceArtifact={
+      ...this.#artifact,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,
+      training:{...this.#artifact.training,
+        limitations:[...this.#artifact.training.limitations,
+          "Se aplicó ajuste supervisado por gradientes de recuperación en estados ocultos mediante BPTT completo dentro del horizonte; el checkpoint de recuperación anterior queda obsoleto y debe reentrenarse con estados recodificados."] }
+    };
+    const engine=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+    const report=Object.freeze({sequences:examples.length,supervisedStates,tokenSteps,
+      meanRetrievalLoss:lossSum/examples.length,gradientNorm,gradientClipped:scale<1,
+      gradientClipNorm,learningRate,sourceEncoderModelVersion,
+      updatedEncoderModelVersion:engine.memoryModelVersion});
+    return Object.freeze({engine,report});
   }
 
   createInitialMemoryState(language:string,variant:string,continuityId:string):NarrativeNeuralSequenceMemoryState{

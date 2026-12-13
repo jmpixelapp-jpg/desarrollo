@@ -943,3 +943,8 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - CI de Área 3 e integraciones transversales pendiente. No se afirma mejora de comprensión neuronal.
 - Limitación: la invariancia probada es para duplicados idénticos agrupados en la misma ventana; no cubre otras unidades de ponderación o ventanas diferentes.
 - Siguiente paso: validar CI y revisar la normalización del gradiente en la ruta retrieval→RNN para mantener semántica coherente por unidad supervisada; luego comparar con secuencias humanas/licenciadas admisibles.
+
+
+- Primera CI de Área 3 del cambio de clipping: TypeScript aprobado; 3.117 pruebas PASS y una regresión nueva falló porque el fixture balanceado no activó el umbral 0,01. No se consideró validación satisfactoria.
+- Ajuste del fixture de software: ahora usa distribución 15:1 por tarea y `classLossWeightExponent=2`, manteniendo cada ejemplo/duplicado en el mismo span fuente. Esto debe activar clipping sin alterar el hecho de que se compara exactamente el mismo gradiente medio. No cambia los datos ni los parámetros de entrenamiento de producción.
+- Nueva ejecución CI pendiente; no se declara la propiedad demostrada hasta que pase la regresión y el workflow completo.

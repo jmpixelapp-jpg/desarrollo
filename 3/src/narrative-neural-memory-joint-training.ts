@@ -237,25 +237,52 @@ export function rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
   invariant(splits.train.length<=50000&&splits.calibration.length<=50000&&splits.test.length<=50000,
     "Una partición de reconstrucción retrieval supera las 50.000 consultas.");
   const queryIds=new Set<string>();
-  const encodeSplit=(requests:readonly NarrativeMemoryQueryRequest[],expectedSplit:"train"|"calibration"|"test"):
-    NarrativeMemoryRetrievalGroup[]=>requests.map(request=>{
+  const workSplits=new Map<string,"train"|"calibration"|"test">();
+  const validateRequestSet=(requests:readonly NarrativeMemoryQueryRequest[],expectedSplit:"train"|"calibration"|"test")=>{
+    for(const request of requests){
+      invariant(request!==null&&typeof request==="object",
+        "La partición "+expectedSplit+" contiene una solicitud vacía o inválida.");
+      invariant(typeof request.queryId==="string"&&request.queryId.length>0&&request.queryId.trim()===request.queryId,
+        "queryId vacío o no canónico en la partición "+expectedSplit+".");
       invariant(request.split===expectedSplit,
-        "La partición "+expectedSplit+" contiene una solicitud marcada como "+request.split+".");
+        "La partición "+expectedSplit+" contiene una solicitud marcada como "+String(request.split)+".");
       invariant(!queryIds.has(request.queryId),
         "queryId reutilizado entre las particiones retrieval: "+request.queryId);
       queryIds.add(request.queryId);
+      invariant(typeof request.sourceId==="string"&&request.sourceId.length>0&&request.sourceId.trim()===request.sourceId&&
+        typeof request.workId==="string"&&request.workId.length>0&&request.workId.trim()===request.workId,
+        "sourceId/workId vacío o no canónico en la partición "+expectedSplit+".");
+      invariant(request.canonicalWorkId===undefined||
+        (typeof request.canonicalWorkId==="string"&&request.canonicalWorkId.length>0&&
+          request.canonicalWorkId.trim()===request.canonicalWorkId),
+        "canonicalWorkId vacío o no canónico en la partición "+expectedSplit+".");
+      const workKey=request.canonicalWorkId===undefined
+        ? "source-work:" + request.sourceId + ":" + request.workId
+        : "canonical-work:" + request.canonicalWorkId;
+      const previousSplit=workSplits.get(workKey);
+      invariant(previousSplit===undefined||previousSplit===expectedSplit,
+        "La misma obra/canonicalWorkId aparece en "+previousSplit+" y "+expectedSplit+".");
+      workSplits.set(workKey,expectedSplit);
+    }
+  };
+  // Preflight every partition before any encoding, optimization or calibration.
+  validateRequestSet(splits.train,"train");
+  validateRequestSet(splits.calibration,"calibration");
+  validateRequestSet(splits.test,"test");
+  const encodeSplit=(requests:readonly NarrativeMemoryQueryRequest[]):
+    NarrativeMemoryRetrievalGroup[]=>requests.map(request=>{
       const group=encodeNarrativeMemoryQuery(encoder,request);
       invariant(group.encoderModelVersion===encoder.encoderModelVersion&&
         typeof group.sourceSequenceHash==="string"&&/^[0-9a-f]{64}$/u.test(group.sourceSequenceHash),
         "La recodificación no produjo identidad encoder/huella de fuente válida.");
       return group;
     });
-  const trainGroups=encodeSplit(splits.train,"train");
-  const calibrationGroups=encodeSplit(splits.calibration,"calibration");
+  const trainGroups=encodeSplit(splits.train);
+  const calibrationGroups=encodeSplit(splits.calibration);
   const trained=NarrativeMemoryRetrievalEngine.train(trainGroups,config.retrieval);
   const calibrated=trained.withCalibrationWorks(calibrationGroups);
   // Do not even encode test requests until training and calibration are frozen.
-  const testGroups=encodeSplit(splits.test,"test");
+  const testGroups=encodeSplit(splits.test);
   const testMetrics=calibrated.evaluate(testGroups,"test");
   const artifact=calibrated.exportArtifact();
   return Object.freeze({engine:calibrated,report:Object.freeze({

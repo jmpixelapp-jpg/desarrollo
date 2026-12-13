@@ -52,7 +52,7 @@ function subwordModel(kind, overrides={}) {
     tokenizerVersion:"data30-bpe-1.0",
     trainingDocuments:5000,trainingSamples:291,trainingLanguages:30,trainingVariants:97,
     trainingSamplesByLanguage:samplesByLanguage,trainingSamplesByLocale:samplesByLocale,
-    trainingSamplesBySource:samplesBySource,trainingSamplesBySourceFamily,trainingSamplesByLocaleAndSource:samplesByLocaleAndSource,trainingSamplesByLocaleAndSourceFamily,
+    trainingSamplesBySource:samplesBySource,trainingSamplesBySourceFamily:samplesBySourceFamily,trainingSamplesByLocaleAndSource:samplesByLocaleAndSource,trainingSamplesByLocaleAndSourceFamily:samplesByLocaleAndSourceFamily,
     sourceFamilyBalancing:true,samplingStrategy:"round-robin-by-base-language-and-source-family-across-variants-v5",
     evaluation:{samples:500,crossEntropy:2.1,perplexity:8.166,nextTokenAccuracy:.3,bitsPerByte:3.0},
     heldOutByLanguage,heldOutByVariant,

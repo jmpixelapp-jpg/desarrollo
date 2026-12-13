@@ -1007,14 +1007,14 @@ test("propagates later chapter loss into prior chapter tokens inside the bounded
   assert.ok(wideReport.trainingOperations<=1_500_000_000);
 
   const artifact=wide.exportArtifact();
-  assert.equal(artifact.version,"0.14.0");
+  assert.equal(artifact.version,"0.15.0");
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
     ...artifact,trainingWorkHashes:["12345678"]
   }),/Hashes de obras inválidos/u);
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
-    ...artifact,version:"0.13.0",
-    architecture:"locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-canonical-work-alias-isolation-v10"
+    ...artifact,version:"0.14.0",
+    architecture:"locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-and-canonical-work-isolation-v11"
   }),/Checkpoint secuencial incompatible/u);
   assert.equal(artifact.bpttTokens,wideReport.bpttTokens);
   assert.equal(
@@ -1172,7 +1172,7 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
   const clipped=NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:0.01});
   const artifact=clipped.exportArtifact();
   const report=artifact.training;
-  assert.equal(artifact.version,"0.14.0");
+  assert.equal(artifact.version,"0.15.0");
   assert.equal(report.gradientClipNorm,0.01);
   assert.ok(report.gradientClippedWindows>0,"el umbral pequeño debe activar clipping");
   assert.ok(report.gradientNormMax>report.gradientClipNorm);
@@ -1267,6 +1267,17 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
     }}
   }),/Metadatos de reentrenamiento de cabezas inválidos/u);
   assert.equal(result.report.decisionThresholdsInvalidated,true);
+  assert.equal(result.report.annotationPolicyVersion,"two-independent-reviewers-v1");
+  assert.equal(result.report.humanAdjudicatedExamples,0);
+  assert.equal(result.report.syntheticFixtureExamples,train.length);
+  assert.match(result.report.annotationLedgerSha256,/^[0-9a-f]{64}$/u);
+  assert.equal(artifact.training.headRetraining.annotationLedgerSha256,result.report.annotationLedgerSha256);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,training:{...artifact.training,headRetraining:{
+      ...artifact.training.headRetraining,syntheticFixtureExamples:train.length-1,
+      humanAdjudicatedExamples:1
+    }}
+  }),/Metadatos de reentrenamiento de cabezas inválidos/u);
   assert.equal(result.engine.encoderModelVersion,oldEncoderVersion,
     "retraining task heads must not change the recurrent encoder identity");
   assert.notEqual(result.engine.memoryModelVersion,oldCheckpointVersion,

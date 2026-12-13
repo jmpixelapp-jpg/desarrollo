@@ -57,6 +57,19 @@ jobs:
       - name: Verify source policy and Tatoeba import tests
         run: node --test 2/tests/discover-un-parallel-corpus.test.mjs 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs 2/tests/training-source-coverage.test.mjs 2/tests/neural-training-candidate-policy.test.mjs 2/tests/audit-mot-v1-11-public-corpus.test.mjs
 
+      - name: Discover official UNPC TEI archive metadata only
+        run: |
+          npm run discover:un-parallel-corpus --prefix 2 > "$RUNNER_TEMP/data30-unpc-discovery.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/data30-unpc-discovery.json", "utf8"));
+          if (report.downloadPerformed || report.textOrXmlRead || report.trainingAdmitted ||
+              report.missingLanguages.length || report.invalidChunkSequences.length || report.archiveCount !== 6) {
+            throw new Error("Official UNPC TEI archive discovery is incomplete or reports an unexpected acquisition state.");
+          }
+          console.log(JSON.stringify({status: report.status, languages: report.presentLanguages, chunks: report.chunkCount}));
+          NODE
+
       - name: Download a fresh official CC0-only export and prepare train-only text
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private

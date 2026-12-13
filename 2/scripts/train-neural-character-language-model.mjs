@@ -317,6 +317,8 @@ for (const [label, documents] of [["train", ownedTraining], ["calibration", cali
 
 let tatoebaDocuments = [];
 let tatoebaMetadata = null;
+let tatoebaDuplicateTrainingTextsRejected = 0;
+let tatoebaCalibrationOrTestOverlapRejected = 0;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
 const indicRequested = isIndicCorpV2TrainingRequested(process.env);
@@ -340,7 +342,16 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   });
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
   if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
-  const seenTatoeba = new Set();
+  const seenTatoebaDocumentIds = new Set();
+  const seenTatoebaTextHashes = new Set();
+  const existingTatoebaTrainingHashes = new Set(
+    [...ownedTraining, ...supplementTrainingDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const heldOutTatoebaHashes = new Set(
+    [...calibrationDocuments, ...heldOut, ...supplementCalibrationDocuments, ...supplementHeldOutDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
   for (const item of rows) {
     if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== receipt.datasetVersion ||
         item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
@@ -349,8 +360,18 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
         !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
       throw new Error("Registro Tatoeba no cumple CC0, integridad, procedencia o mapeo base exacto.");
     }
-    if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
-    seenTatoeba.add(item.documentId);
+    if (seenTatoebaDocumentIds.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
+    seenTatoebaDocumentIds.add(item.documentId);
+    const textHash = sha256(item.text.normalize("NFC"));
+    if (heldOutTatoebaHashes.has(textHash)) {
+      tatoebaCalibrationOrTestOverlapRejected += 1;
+      continue;
+    }
+    if (seenTatoebaTextHashes.has(textHash) || existingTatoebaTrainingHashes.has(textHash)) {
+      tatoebaDuplicateTrainingTextsRejected += 1;
+      continue;
+    }
+    seenTatoebaTextHashes.add(textHash);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
@@ -359,7 +380,10 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   tatoebaMetadata = {
     datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
     sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
-    languageCount: new Set(rows.map(item => item.baseLanguage)).size
+    preparedDocuments: rows.length, admittedDocuments: tatoebaDocuments.length,
+    duplicateTrainingTextsRejected: tatoebaDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: tatoebaCalibrationOrTestOverlapRejected,
+    languageCount: new Set(tatoebaDocuments.map(item => item.language)).size
   };
 }
 
@@ -379,8 +403,39 @@ if (commonVoicePreparedPath || commonVoiceReportPath) {
   const admitted = prepareCommonVoiceNeuralTrainingDocuments(
     rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
   );
-  commonVoiceDocuments = admitted.documents;
-  commonVoiceMetadata = admitted.metadata;
+  const existingCommonVoiceTrainingHashes = new Set(
+    [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const heldOutCommonVoiceHashes = new Set(
+    [...calibrationDocuments, ...heldOut, ...supplementCalibrationDocuments, ...supplementHeldOutDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const seenCommonVoiceHashes = new Set();
+  let commonVoiceDuplicateTrainingTextsRejected = 0;
+  let commonVoiceCalibrationOrTestOverlapRejected = 0;
+  commonVoiceDocuments = admitted.documents.filter(item => {
+    const textHash = sha256(item.text.normalize("NFC"));
+    if (heldOutCommonVoiceHashes.has(textHash)) {
+      commonVoiceCalibrationOrTestOverlapRejected += 1;
+      return false;
+    }
+    if (seenCommonVoiceHashes.has(textHash) || existingCommonVoiceTrainingHashes.has(textHash)) {
+      commonVoiceDuplicateTrainingTextsRejected += 1;
+      return false;
+    }
+    seenCommonVoiceHashes.add(textHash);
+    return true;
+  });
+  commonVoiceMetadata = {
+    ...admitted.metadata,
+    preparedDocuments: admitted.documents.length,
+    admittedDocuments: commonVoiceDocuments.length,
+    duplicateTrainingTextsRejected: commonVoiceDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: commonVoiceCalibrationOrTestOverlapRejected,
+    languageCount: new Set(commonVoiceDocuments.map(item => item.language)).size,
+    variantCount: new Set(commonVoiceDocuments.map(item => item.variant)).size
+  };
   process.stderr.write(
     "DATA-30: Common Voice v27.0 CC0 contributes " + commonVoiceDocuments.length +
     " verified train-only sentences across " + commonVoiceMetadata.languageCount +
@@ -1580,11 +1635,17 @@ const report = {
   supplementHeldOutEvaluation,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
+  tatoebaPreparedDocuments: tatoebaMetadata?.preparedDocuments ?? 0,
+  tatoebaDuplicateTrainingTextsRejected,
+  tatoebaCalibrationOrTestOverlapRejected,
   tatoebaTrainingSamples: model.training.samplesBySource?.["tatoeba-cc0"] ?? 0,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   commonVoiceTrainingDocuments: commonVoiceDocuments.length,
+  commonVoicePreparedDocuments: commonVoiceMetadata?.preparedDocuments ?? 0,
+  commonVoiceDuplicateTrainingTextsRejected: commonVoiceMetadata?.duplicateTrainingTextsRejected ?? 0,
+  commonVoiceCalibrationOrTestOverlapRejected: commonVoiceMetadata?.calibrationOrTestOverlapRejected ?? 0,
   commonVoiceTrainingSamples: model.training.samplesBySource?.["mozilla-common-voice"] ?? 0,
   commonVoiceLanguageCount: commonVoiceMetadata?.languageCount ?? 0,
   commonVoiceVariantCount: commonVoiceMetadata?.variantCount ?? 0,

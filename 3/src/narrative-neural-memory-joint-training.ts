@@ -350,7 +350,6 @@ export function completeNarrativeNeuralPostEncoderUpdate(
   const registerWork=(workId:string,sourceId:string,split:"train"|"calibration"|"test",
     canonicalWorkId?:string)=>{
     const keys=[
-      JSON.stringify(["work-id",workId]),
       JSON.stringify(["source-work",sourceId,workId]),
       ...(canonicalWorkId===undefined?[]:[JSON.stringify(["canonical-work",canonicalWorkId])])
     ];

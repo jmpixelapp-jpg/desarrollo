@@ -19,6 +19,7 @@ Añadir una clase nula entrenable, puntuada por un vector aplicado al estado de 
 - Nuevo campo opcional answerable; false requiere cero hechos gold, mientras que true u omitido requiere exactamente uno.
 - Nuevo vector noAnswerWeights en el artefacto y clase nula adicional en logits, pérdida, entrenamiento, calibración e inferencia.
 - La retropropagación de la cabeza incluye el gradiente de la clase nula sobre el estado de pregunta.
+- El adaptador recurrente expone `answerable=false` y valida que la consulta codificada no tenga ningún candidato gold.
 - La inferencia diferencia noAnswer de abstained por baja confianza; el umbral de confianza también se aplica cuando gana la clase nula.
 - La evaluación separa precisión/recall no contestable de ranking MRR/recall@K en consultas contestables.
 - Se incrementa la versión/arquitectura a 0.9.0 para no cargar silenciosamente checkpoints con semántica anterior.
@@ -26,6 +27,7 @@ Añadir una clase nula entrenable, puntuada por un vector aplicado al estado de 
 ## Archivos modificados
 
 - 3/src/narrative-neural-memory-retrieval.ts
+- 3/src/narrative-neural-memory-encoder-adapter.ts
 - 3/tests/narrative-neural-memory-retrieval.test.mjs
 - 3/docs/NARRATIVE_NEURAL_QUERY_CONDITIONED_MEMORY_RETRIEVAL.md
 - 3/docs/NARRATIVE_NEURAL_UNANSWERABLE_RETRIEVAL_EXPERIMENT.md

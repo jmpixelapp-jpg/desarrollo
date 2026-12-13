@@ -18,7 +18,7 @@ Se incorpora la estrategia experimental `round-robin-by-base-language-family-wit
 - No cambia la política de admisión, licencias, splits ni procedencia.
 - El recibo verifica el techo externo para los 30 idiomas, incluyendo explícitamente cero cuando no hay fuente externa disponible.
 
-El candidato `family-balanced-external-feed-external-ceiling-v1.4` conserva arquitectura, semilla, tasa de aprendizaje y épocas del candidato de familia equilibrada, con un máximo de 3.200 muestras por idioma y un techo externo de 256 por idioma. El máximo teórico externo es 7.680 muestras, pero el valor real depende de la disponibilidad de fuentes y se verificará en el recibo.
+El candidato `family-balanced-external-feed-external-ceiling-v1.4` conserva arquitectura, semilla, tasa de aprendizaje y épocas del candidato de familia equilibrada, con un máximo de 3.200 muestras por idioma, un techo externo de 256 por idioma y un techo de 2.048 por locale para permitir que los originales completen la cuota. El máximo teórico externo es 7.680 muestras, pero el valor real depende de la disponibilidad de fuentes y se verificará en el recibo.
 
 ## Pruebas
 

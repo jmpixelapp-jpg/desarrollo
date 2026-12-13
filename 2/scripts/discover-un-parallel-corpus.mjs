@@ -531,30 +531,32 @@ export async function discoverUnpcTeiArchives({ fetchImpl = fetch } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const cliArgs = process.argv.slice(2);
-    const allowedFlags = new Set(["--probe", "--download"]);
+    const allowedFlags = new Set(["--probe", "--download", "--verify"]);
     for (const argument of cliArgs) {
       invariant(allowedFlags.has(argument) || argument.startsWith("--output-dir=") ||
-        argument.startsWith("--max-total-bytes="), "argumento CLI desconocido: " + argument);
+        argument.startsWith("--input-dir=") || argument.startsWith("--max-total-bytes="),
+      "argumento CLI desconocido: " + argument);
     }
     const occurrences = flag => cliArgs.filter(argument => argument === flag).length;
     const values = prefix => cliArgs.filter(argument => argument.startsWith(prefix));
-    invariant(occurrences("--probe") <= 1 && occurrences("--download") <= 1 &&
-      values("--output-dir=").length <= 1 && values("--max-total-bytes=").length <= 1,
-      "se detectaron flags CLI duplicados.");
+    invariant(["--probe", "--download", "--verify"].every(flag => occurrences(flag) <= 1) &&
+      values("--output-dir=").length <= 1 && values("--input-dir=").length <= 1 &&
+      values("--max-total-bytes=").length <= 1, "se detectaron flags CLI duplicados.");
     const probeMode = occurrences("--probe") === 1;
     const downloadMode = occurrences("--download") === 1;
-    invariant(!(probeMode && downloadMode), "--probe y --download son modos excluyentes.");
+    const verifyMode = occurrences("--verify") === 1;
+    invariant([probeMode, downloadMode, verifyMode].filter(Boolean).length <= 1,
+      "--probe, --download y --verify son modos excluyentes.");
     const outputArgument = values("--output-dir=")[0];
+    const inputArgument = values("--input-dir=")[0];
     const budgetArgument = values("--max-total-bytes=")[0];
-    invariant(!outputArgument || downloadMode,
-      "--output-dir solo se admite junto con --download.");
-    invariant(!budgetArgument || downloadMode,
-      "--max-total-bytes solo se admite junto con --download.");
-    if (downloadMode) {
-      invariant(outputArgument, "--download requiere --output-dir=<directorio-privado>.");
-      invariant(outputArgument.slice("--output-dir=".length).trim().length > 0,
-        "--output-dir no puede estar vacío.");
-    }
+    invariant(!outputArgument || downloadMode, "--output-dir solo se admite junto con --download.");
+    invariant(!inputArgument || verifyMode, "--input-dir solo se admite junto con --verify.");
+    invariant(!budgetArgument || downloadMode, "--max-total-bytes solo se admite junto con --download.");
+    if (downloadMode) invariant(outputArgument && outputArgument.slice(13).trim().length > 0,
+      "--download requiere --output-dir no vacío.");
+    if (verifyMode) invariant(inputArgument && inputArgument.slice(12).trim().length > 0,
+      "--verify requiere --input-dir no vacío.");
     let maxTotalBytes = DEFAULT_MAX_TOTAL_ARCHIVE_BYTES;
     if (budgetArgument) {
       const rawBudget = budgetArgument.slice("--max-total-bytes=".length);
@@ -562,19 +564,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         "--max-total-bytes debe ser un entero positivo seguro expresado en bytes.");
       maxTotalBytes = Number(rawBudget);
     }
-    const report = await discoverUnpcTeiArchives();
-    const output = probeMode
-      ? await probeUnpcArchiveMetadata(report)
-      : downloadMode
-        ? await downloadUnpcArchiveChunks(report, {
-          outputDirectory: outputArgument.slice("--output-dir=".length), maxTotalBytes
-        })
-        : report;
-    process.stdout.write(JSON.stringify(output, null, 2) + "\n");
-    if (report.missingLanguages.length || report.invalidChunkSequences.length ||
-        output.status === "head-probe-requires-follow-up") process.exitCode = 2;
+    const output = verifyMode
+      ? await verifyUnpcDownloadReceipt({ inputDirectory: inputArgument.slice(12) })
+      : await (async () => {
+        const report = await discoverUnpcTeiArchives();
+        return probeMode
+          ? await probeUnpcArchiveMetadata(report)
+          : downloadMode
+            ? await downloadUnpcArchiveChunks(report, {
+              outputDirectory: outputArgument.slice(13), maxTotalBytes
+            })
+            : report;
+      })();
+    process.stdout.write(JSON.stringify(output, null, 2) + "\\n");
+    if (output.status === "head-probe-requires-follow-up") process.exitCode = 2;
   } catch (error) {
-    process.stderr.write(String(error?.stack ?? error) + "\n");
+    process.stderr.write(String(error?.stack ?? error) + "\\n");
     process.exitCode = 1;
   }
 }

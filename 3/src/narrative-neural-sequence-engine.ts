@@ -342,6 +342,10 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
     [example.provenance?.workId,"workId"],[example.provenance?.release,"release"],[example.provenance?.licenseId,"licenseId"]] as const) {
     invariant(typeof value === "string" && value.trim().length > 0 && value === value.trim(), name + " debe ser canónico.");
   }
+  invariant(example.provenance.canonicalWorkId===undefined||
+    (typeof example.provenance.canonicalWorkId==="string"&&example.provenance.canonicalWorkId.length>0&&
+      example.provenance.canonicalWorkId.trim()===example.provenance.canonicalWorkId),
+    "canonicalWorkId debe ser una identidad canónica no vacía cuando se proporciona.");
   invariant(example.text.length > 0 && example.text.length <= 16384, "Texto vacío o superior a 16.384 unidades UTF-16.");
   invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(example.task), "Tarea secuencial no admitida.");
   const tags = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[example.language as CorpusLanguage];

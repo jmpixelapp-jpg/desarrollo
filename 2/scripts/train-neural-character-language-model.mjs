@@ -812,9 +812,12 @@ function subwordMacro(groups) {
     groupsWithByteMetrics: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length
   };
 }
+// Paired robustness probe: keep the exact corpus, tokenizer, sample budget and seed;
+ // lower the attention update rate after the first external-data run exposed
+ // ten calibration-variant regressions, including one above the hard max-delta gate.
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
+  learningRate: 0.01, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
   balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments
 });

@@ -790,6 +790,20 @@ test("learns query-conditioned temporal distance embeddings and propagates their
   const numeric=(lossAt(plus)-lossAt(minus))/(2*epsilon);
   assert.ok(Math.abs(numeric-gradient.queryStateGradient[0])<1e-5,
     "analytic query gradient must include the temporal-distance contribution");
+  const goldCandidate=sample.candidates.find(candidate=>candidate.answer);
+  const factLoss=factState=>{
+    const candidates=sample.candidates.map(candidate=>candidate.factId===goldCandidate.factId
+      ?{...candidate,factState}:candidate);
+    const probability=model.retrieve({...sample,candidates}).ranked
+      .find(candidate=>candidate.factId===goldCandidate.factId).probability;
+    return -Math.log(Math.max(probability,1e-12));
+  };
+  const factPlus=goldCandidate.factState.slice(),factMinus=goldCandidate.factState.slice();
+  factPlus[0]+=epsilon;factMinus[0]-=epsilon;
+  const numericFact=(factLoss(factPlus)-factLoss(factMinus))/(2*epsilon);
+  const analyticFact=gradient.factStateGradients.find(item=>item.factId===goldCandidate.factId).gradient[0];
+  assert.ok(Math.abs(numericFact-analyticFact)<1e-5,
+    "analytic candidate-state gradient must match finite differences");
   const nearProbability=model.retrieve(sample).ranked.find(candidate=>candidate.factId===goldId).probability;
   const far={...sample,querySequenceIndex:260};
   const farProbability=model.retrieve(far).ranked.find(candidate=>candidate.factId===goldId).probability;

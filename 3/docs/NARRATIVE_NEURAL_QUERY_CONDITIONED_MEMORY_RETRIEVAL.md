@@ -140,3 +140,13 @@ La misma función de puntuación se usa en entrenamiento, calibración, inferenc
 La regresión automatizada usa exclusivamente fixtures sintéticos para comprobar que los embeddings se actualizan, que una modificación de distancia cambia la probabilidad con los estados ocultos fijos, que el gradiente analítico de consulta coincide con diferencias finitas y que los artefactos se serializan/rechazan según versión. Estas pruebas verifican el contrato matemático y el software; no son datos de entrenamiento, calibración, gold ni evidencia de comprensión.
 
 No hay todavía comparación de rendimiento con gold humano independiente, ni evidencia de que la nueva representación mejore la recuperación en narraciones reales. La aceptación sigue en cero hasta disponer de preguntas y hechos adjudicados de forma independiente, particionados por obra y evaluados por distancia, tarea, idioma y variante. Debe compararse la versión anterior y la nueva con idénticos splits y condiciones, incluyendo resultados por bandas de distancia y regresiones en preguntas no contestables.
+
+## Gradiente en el estado anterior al fragmento (BPTT retrieval, 2026-12-13)
+
+La representación `transition-delta` del adaptador es `(h_after - h_before) / 2`, donde `h_before` es exactamente el estado entregado a `advanceMemory` antes de procesar el fragmento. La rutina de inferencia inserta internamente el prefijo idioma/variante al comenzar la obra y un token de límite antes de cada fragmento posterior. Por tanto, esos tokens también forman parte de la transición medida.
+
+El primer fragmento resta el estado inicial constante cero, anterior al prefijo lingüístico; ese término negativo no tiene parámetros recurrentes entrenables y no debe sembrarse después del prefijo. Para cada fragmento posterior, `h_before` es el estado final del fragmento anterior, anterior al token de límite. La semilla negativa debe colocarse en ese estado, no después del token de límite. La semilla positiva permanece en el estado final del texto del candidato.
+
+La interfaz del encoder admite `startStateGradient` con la semántica exacta del estado suministrado a `advanceMemory`. BPTT la coloca en el último paso del fragmento anterior (antes del token de límite); el puente conjunto omite el término negativo del primer fragmento y lo aplica a candidatos posteriores. Se conserva el horizonte BPTT completo explícito y se invalidan las cabezas tras actualizar el encoder.
+
+Las regresiones cubren el estado previo al límite de un fragmento posterior, rechazan una semilla inicial sin estado entrenable y prueban la pasada conjunta retrieval→encoder. Los fixtures son sintéticos y solo verifican software; no constituyen gold ni evidencia de comprensión.

@@ -112,6 +112,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
     const candidates=new Map<string,NarrativeMemoryRetrievalGroup["candidates"][number]>(
       group.candidates.map((candidate:NarrativeMemoryRetrievalGroup["candidates"][number])=>[candidate.factId,candidate] as const));
     const targetBySegment=sequence.segments.map(()=>new Array<number>(hiddenSize).fill(0));
+    const startTargetBySegment=sequence.segments.map(()=>new Array<number>(hiddenSize).fill(0));
     let previousIndex=-1;
     const candidateSeen=new Set<string>();
     for(let i=0;i<sequence.segments.length;i++){
@@ -171,11 +172,13 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
         targetBySegment[segmentIndex]![h]=targetBySegment[segmentIndex]![h]!+
           factor*item.gradient[h]!;
       }
-      if(representation==="transition-delta"){
-        // The state before the first fragment is the constant zero vector;
-        // its negative transition-delta gradient has no encoder parameters.
-        if(segmentIndex>0)for(let h=0;h<item.gradient.length;h++){
-          targetBySegment[segmentIndex-1]![h]=targetBySegment[segmentIndex-1]![h]!-
+      if(representation==="transition-delta"&&segmentIndex>0){
+        // The adapter snapshots h_before before advanceMemory inserts the
+        // boundary token. For later segments this is the preceding segment's
+        // final state. The first segment starts from constant zero before
+        // locale conditioning, so its negative term has no encoder gradient.
+        for(let h=0;h<item.gradient.length;h++){
+          startTargetBySegment[segmentIndex]![h]=startTargetBySegment[segmentIndex]![h]!-
             factor*item.gradient[h]!;
         }
       }
@@ -188,6 +191,8 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
       continuityId:sequence.continuityId,retrievalLoss:stateGradient.loss,
       segments:sequence.segments.map((segment,index)=>({
         text:segment.text,
+        ...(startTargetBySegment[index]!.some(value=>value!==0)
+          ?{startStateGradient:Object.freeze(startTargetBySegment[index]!)}:{}),
         ...(targetBySegment[index]!.some(value=>value!==0)
           ?{endStateGradient:Object.freeze(targetBySegment[index]!)}:{})
       }))

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "../scripts/neural-training-candidate-policy.mjs";
 
 test("runs the paired capacity probe when any authorized external feed is active", () => {
-  for (const key of ["tatoebaDocuments", "externalDocuments", "motDocuments", "indicDocuments"]) {
+  for (const key of ["tatoebaDocuments", "commonVoiceDocuments", "externalDocuments", "motDocuments", "indicDocuments"]) {
     assert.equal(shouldRunNeuralCapacityCandidate({ [key]: [{ sourceId: key }] }), true, key);
   }
 });

@@ -208,3 +208,51 @@ test("rejects adjudication when selected source judgments cover a different span
  assert.ok(result.errors.includes("adjudication-source-span-mismatch"));
  assert.equal(result.evaluationGold,null);
 });
+
+
+test("rejects an adjudicated label that none of the independent source judgments supplied", () => {
+  const judgments = independentAnnotations().map((item, index) => ({
+    ...item,
+    label: index === 0 ? "saludo" : "despedida"
+  }));
+  const supportedChoice = validateMultilingualGoldAdjudication(
+    adjudication({ label: "despedida" }), judgments, corpusEvidence, "Hola mundo", guidelineApproval
+  );
+  assert.equal(supportedChoice.valid, true);
+  const inventedChoice = validateMultilingualGoldAdjudication(
+    adjudication({ label: "presentación" }), judgments, corpusEvidence, "Hola mundo", guidelineApproval
+  );
+  assert.equal(inventedChoice.valid, false);
+  assert.ok(inventedChoice.errors.includes("adjudication-label-not-supported-by-source-judgments"));
+  assert.equal(inventedChoice.evaluationGold, null);
+});
+
+
+test("returns an invalid result instead of throwing when source annotation rows are malformed", () => {
+  const judgments = independentAnnotations();
+  const result = validateMultilingualGoldAdjudication(
+    adjudication(),
+    [judgments[0], null, judgments[1]],
+    corpusEvidence,
+    "Hola mundo",
+    guidelineApproval
+  );
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("source-annotation-must-be-object"));
+  assert.equal(result.evaluationGold, null);
+});
+
+test("rejects a selected source annotation whose required fields are malformed", () => {
+  const judgments = independentAnnotations();
+  const malformed = { ...judgments[0], annotatorReference: "" };
+  const result = validateMultilingualGoldAdjudication(
+    adjudication(),
+    [malformed, judgments[1]],
+    corpusEvidence,
+    "Hola mundo",
+    guidelineApproval
+  );
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("adjudication-source-annotation-invalid"));
+  assert.equal(result.evaluationGold, null);
+});

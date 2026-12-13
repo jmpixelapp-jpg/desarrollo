@@ -901,3 +901,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - El orquestador de entrenamiento conjunto expone y transmite el override `bpttTokens`; la prueba de integración comprueba que el horizonte ampliado queda persistido en el encoder devuelto.
 
 - La primera ejecución de Área 3 detectó que la regresión de horizonte había pasado por error los grupos de recuperación al constructor del encoder, en lugar de ejemplos multitarea con IDs/procedencia canónicos. La prueba falló antes de ejercitar BPTT; se corrigió el fixture para construir ejemplos válidos de las ocho tareas. CI del commit corregido pendiente.
+
+
+## 2026-12-13 — integridad de fronteras en muestreo de secuencias
+
+- El muestreador uniforme podía perder marcadores `<narrative-span-boundary>` al reducir obras serializadas; el recorte del contexto previo podía perder los marcadores de spans anteriores.
+- Se cambió la asignación del presupuesto para reservar todas las fronteras antes de seleccionar contenido. El contenido actual se muestrea de forma uniforme; el contexto previo conserva el sufijo más reciente. Los límites imposibles fallan explícitamente.
+- Añadidas pruebas de conservación de fronteras múltiples, rechazo de presupuesto insuficiente y preservación simultánea en contexto previo/actual.
+- No se modificaron pesos, checkpoints ni datos. Las pruebas son fixtures sintéticos de contrato, no evidencia de comprensión.
+- CI de esta rama pendiente. La mejora confirmada por ahora es de fidelidad de representación bajo muestreo, no de capacidad neuronal demostrada.

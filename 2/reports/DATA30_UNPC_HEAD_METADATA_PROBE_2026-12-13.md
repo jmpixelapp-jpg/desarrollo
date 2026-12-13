@@ -113,3 +113,8 @@ El CLI ahora usa una lista permitida de argumentos, rechaza opciones desconocida
 ### Validación de staging vacío y modos incompatibles
 
 Se agregó una comprobación previa para impedir que `--output-dir=` vacío llegue a la fase de red. También se cubrió el uso simultáneo de `--probe` y `--download`; ambos modos se rechazan antes de descubrir URLs. Las pruebas se incorporaron, pero siguen pendientes de ejecución en Node/CI.
+
+
+### Recibo persistente de hashes de adquisición
+
+La descarga privada ahora reserva un recibo JSON exclusivo en el staging antes de iniciar solicitudes de red. Al completar todos los chunks, escribe y sincroniza el recibo con SHA-256, bytes reales, URLs, presupuesto agregado y estados explícitos de extracción/entrenamiento (ambos false). Si cualquier operación falla, elimina el recibo incompleto y los chunks de esa invocación. Un recibo previo nunca se sobrescribe y su presencia detiene la ejecución antes de la red. Esto deja un manifiesto local auditable para una futura fase de verificación/extracción, sin admitir automáticamente los datos al entrenamiento. Se añadieron pruebas para persistencia y protección contra sobrescritura; siguen pendientes de ejecución.

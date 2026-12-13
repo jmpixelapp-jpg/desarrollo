@@ -31,6 +31,8 @@ export interface NarrativeNeuralProvenance {
   readonly sourceId: string;
   /** Stable work-level identity used to keep chapters/segments in one split. */
   readonly workId: string;
+  /** Reviewed identity shared by source catalogs/editions of the same underlying work. */
+  readonly canonicalWorkId?: string;
   readonly release: string;
   readonly licenseId: string;
   readonly rightsVerified: boolean;

@@ -25,7 +25,8 @@ Se añade `<narrative-span-boundary>` como token reservado y se inserta antes de
 2. reconstrucción de estados al reentrenar las ocho cabezas;
 3. inferencia incremental mediante `advanceMemory`;
 4. replay de secuencias para BPTT impulsado por pérdida de recuperación;
-5. reconstrucción de contexto para calibración y evaluación, procesando los spans originales en orden en vez de aplanarlos en una sola cadena.
+5. reconstrucción de contexto para calibración y evaluación, procesando los spans originales en orden en vez de aplanarlos en una sola cadena;
+6. preflight del presupuesto acumulado de inferencia de toda la obra, contando los centinelas de idioma/variante una vez y cada marcador de frontera, antes de ejecutar los spans.
 
 El primer span conserva los centinelas de idioma/variante sin añadir un límite inicial. Los límites posteriores se incluyen en el conteo de tokens, el presupuesto de operaciones y el horizonte BPTT porque forman parte del flujo recurrente real.
 
@@ -48,6 +49,8 @@ No se han leído ni procesado los 29 archivos históricos en cuarentena. No se h
 
 Durante la auditoría de paridad se detectó que `buildContinuityContexts` conservaba el contexto previo como texto concatenado y tres rutas (calibración, evaluación weak-label y evaluación holdout) lo pasaban a `advanceMemory` como un único bloque. Se añadió `spansById` y un recorrido común que procesa cada span secuencialmente; así la evaluación recibe los mismos marcadores que entrenamiento e inferencia incremental. Se eliminaron además los buffers concatenados `textsById`/`priorTextsById` que ya no deben alimentar al encoder, evitando duplicar memoria y reduciendo el riesgo de reintroducir accidentalmente el camino aplanado.
 
+Una segunda auditoría detectó que el límite de operaciones se aplicaba individualmente a cada llamada `advanceMemory`; al procesar una obra span por span, una secuencia enorme podía superar el presupuesto total aunque cada capítulo estuviera individualmente bajo el máximo. Se añadió `estimateNarrativeNeuralMemorySpanCost`, que calcula tokens y operaciones sobre la secuencia completa, incluye los dos centinelas iniciales y los marcadores posteriores, y rechaza la obra antes de ejecutar cualquier span si supera `NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS`. La misma estimación se utiliza como preflight en el recorrido de evaluación.
+
 La prueba añadida compara dos ejecuciones sobre el mismo encoder y los mismos textos:
 
 - dos llamadas consecutivas a `advanceMemory`, que representan dos spans de una misma continuidad;
@@ -61,7 +64,7 @@ Exige que la secuencia segmentada produzca dos spans y un estado oculto distinto
 
 No hay métricas anteriores/posteriores de comprensión narrativa porque no hay un conjunto longitudinal independiente y adjudicado disponible para este experimento. No se ha entrenado un checkpoint de producción. No se afirma una mejora neuronal demostrada.
 
-La prueba de estado distinto solo valida el contrato de representación; no demuestra que el marcador mejore precisión, recall, F1, causalidad, temporalidad, memoria de personajes ni generalización entre idiomas/variantes.
+La prueba de estado distinto solo valida el contrato de representación; no demuestra que el marcador mejore precisión, recall, F1, causalidad, temporalidad, memoria de personajes ni generalización entre idiomas/variantes. Una prueba adicional valida el cálculo de coste de dos spans y que el límite acumulado rechaza dos spans individualmente válidos cuya suma excede el presupuesto. Esto es una garantía de seguridad/coste, no una métrica de comprensión.
 
 ## Criterio de decisión
 

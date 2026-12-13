@@ -607,6 +607,7 @@ function continuityGroupKey(example: NarrativeNeuralExample): string {
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
   readonly priorTextsById: ReadonlyMap<string, string>;
+  readonly spansById: ReadonlyMap<string, readonly string[]>;
   readonly groups: number;
   readonly examples: number;
   readonly maximumDepth: number;
@@ -639,6 +640,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();
   const priorTextsById = new Map<string, string>();
+  const spansById = new Map<string, readonly string[]>();
   let maximumDepth = 0;
   let depthSum = 0;
   let depthCount = 0;
@@ -646,6 +648,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     if (!example.continuity) {
       textsById.set(example.id, example.text);
       priorTextsById.set(example.id, "");
+      spansById.set(example.id, Object.freeze([example.text]));
       continue;
     }
     const chapters = groups.get(continuityGroupKey(example))!;
@@ -658,6 +661,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
         chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
     priorTextsById.set(example.id, context.join(" "));
+    spansById.set(example.id,Object.freeze([...context,example.text]));
     const depth = context.length + 1;
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
@@ -667,11 +671,29 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   return Object.freeze({
     textsById,
     priorTextsById,
+    spansById,
     groups: groups.size,
     examples: examples.filter(example => example.continuity !== undefined).length,
     maximumDepth,
     meanDepth: depthCount ? depthSum / depthCount : 0
   });
+}
+
+function advanceMemoryOverNarrativeSpans(
+  engine:NarrativeNeuralSequenceEngine,
+  spans:readonly string[],
+  language:string,
+  variant:string,
+  continuityId:string
+):NarrativeNeuralSequenceMemoryState {
+  invariant(Array.isArray(spans)&&spans.length>0,
+    "Una evaluación narrativa debe conservar al menos un span de origen.");
+  let state:NarrativeNeuralSequenceMemoryState|undefined;
+  for(const span of spans){
+    state=engine.advanceMemory(span,language,variant,state,continuityId);
+  }
+  invariant(state!==undefined,"No se pudo reconstruir el estado de memoria de la obra.");
+  return state;
 }
 
 interface NarrativeNeuralTrainingChunk {
@@ -1963,8 +1985,9 @@ export class NarrativeNeuralSequenceEngine {
       invariant(head.labels.length === 2, "La calibración por umbral requiere una cabeza binaria: " + example.task);
       const positiveIndex = head.labels.indexOf("signal-present") >= 0 ? head.labels.indexOf("signal-present") : 1;
       const positiveLabel = head.labels[positiveIndex]!;
-      const memoryText = context.textsById.get(example.id) ?? example.text;
-      const state = this.advanceMemory(memoryText, example.language, example.variant, undefined, memoryIdentityForExample(example));
+      const state = advanceMemoryOverNarrativeSpans(this,
+        context.spansById.get(example.id)??[example.text],example.language,example.variant,
+        memoryIdentityForExample(example));
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
         example.task,this.#artifact.training.classLossWeights);
@@ -2066,8 +2089,8 @@ export class NarrativeNeuralSequenceEngine {
       ids.add(example.id);
       let predicted="__abstain__",wasAbstained=true;
       if(supportedVariant){
-        const text=continuityContext.textsById.get(example.id)??example.text;
-        const state=this.advanceMemory(text,example.language,example.variant,undefined,
+        const state=advanceMemoryOverNarrativeSpans(this,
+          continuityContext.spansById.get(example.id)??[example.text],example.language,example.variant,
           memoryIdentityForExample(example));
         const prediction=this.predictFromMemoryState(example.task,state,0);
         predicted=prediction.abstained?"__abstain__":prediction.label;
@@ -2189,8 +2212,8 @@ export class NarrativeNeuralSequenceEngine {
           "La obra no pertenece al conjunto de calibración registrado: "+ex.provenance.workId);
       }
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
-      const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
-      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant,undefined,memoryIdentityForExample(ex));
+      const memoryState=advanceMemoryOverNarrativeSpans(this,
+        continuityContext.spansById.get(ex.id)??[ex.text],ex.language,ex.variant,memoryIdentityForExample(ex));
       const prediction=this.predictFromMemoryState(ex.task,memoryState,0);
       const predicted=prediction.label;
       const wasAbstained=prediction.abstained;

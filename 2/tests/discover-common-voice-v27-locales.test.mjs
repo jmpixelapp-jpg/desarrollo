@@ -50,7 +50,7 @@ test("does not accept malformed or ambiguous compact release labels",()=>{
   const report=normalizeCommonVoiceV27CatalogRows([
     row("cmu12345678901234567890","CV 270 English","en"),
     row("cmu12345678901234567891","CV 27","en"),
-    row("cmu12345678901234567892","CV 27 beta English","en"),
+    row("cmu12345678901234567892","CV 27beta English","en"),
     row("cmu12345678901234567893","CV 27.0.1 English","en")
   ],catalog);
   assert.equal(report.candidateDatasetCount,0);

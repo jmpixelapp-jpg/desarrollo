@@ -9,7 +9,8 @@ import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "../dist/index.js";
 function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix = "") {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
   const chapterIndex = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(task);
-  const workId = split + "-story-" + task + "-" + label.slice(-1) + (workSuffix ? "-" + workSuffix : "");
+  const classKey = label === "signal-present" ? "positive" : label === "signal-absent" ? "negative" : "invalid";
+  const workId = split + "-story-" + task + "-" + classKey + (workSuffix ? "-" + workSuffix : "");
   return {
     id, task, text: "Fixture externo no publicable: " + task + " " + label,
     label, language: "es", variant: "es-ES",
@@ -104,9 +105,9 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
   };
 }
 const packageRows = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
-  externalExample("train-" + task + "-a-0", task, "class-a", "train", 0),
+  externalExample("train-" + task + "-a-0", task, "signal-present", "train", 0),
   externalExample("train-" + task + "-a-1", task, "class-a", "train", 1),
-  externalExample("train-" + task + "-b-0", task, "class-b", "train", 0),
+  externalExample("train-" + task + "-b-0", task, "signal-absent", "train", 0),
   externalExample("train-" + task + "-b-1", task, "class-b", "train", 1),
   externalExample("train-" + task + "-a-2", task, "class-a", "train", 0, "second"),
   externalExample("train-" + task + "-a-3", task, "class-a", "train", 1, "second"),

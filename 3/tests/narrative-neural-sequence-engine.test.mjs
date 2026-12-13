@@ -131,6 +131,11 @@ test("calibrates per-task decision thresholds from calibration only and stores t
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();
+  assert.equal(artifact.version,"0.16.0");
+  assert.equal(artifact.recurrentCarryInputWeights.length,artifact.hiddenSize);
+  assert.equal(artifact.recurrentCarryRecurrentWeights.length,artifact.hiddenSize);
+  assert.ok(artifact.recurrentCarryInputWeights.every(row=>row.length===artifact.tokenSize));
+  assert.ok(artifact.recurrentCarryRecurrentWeights.every(row=>row.length===artifact.hiddenSize));
   assert.equal(artifact.architecture,NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE);
   assert.equal(Object.keys(artifact.heads).length,8);
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
@@ -494,6 +499,12 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   const extremeCarry=JSON.parse(JSON.stringify(model.exportArtifact()));
   extremeCarry.recurrentCarryBias[0]=21;
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extremeCarry),/Compuertas de persistencia recurrente inválidas/u);
+  const malformedCarryInput=JSON.parse(JSON.stringify(model.exportArtifact()));
+  malformedCarryInput.recurrentCarryInputWeights=[[0]];
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(malformedCarryInput),/Proyecciones de entrada de la compuerta de retención inválidas/u);
+  const malformedCarryRecurrent=JSON.parse(JSON.stringify(model.exportArtifact()));
+  malformedCarryRecurrent.recurrentCarryRecurrentWeights=[[0]];
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(malformedCarryRecurrent),/Proyecciones recurrentes de la compuerta de retención inválidas/u);
   const extreme=JSON.parse(JSON.stringify(model.exportArtifact()));
   extreme.heads.event.bias[0]=1e308;
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extreme),/cabeza neuronal secuencial inválida/iu);
@@ -758,6 +769,10 @@ test("trains complete work streams with recurrent state carried across chapter s
   const initialCarryBias=Math.log(0.9/0.1);
   assert.ok(carryBias.some(value=>Math.abs(value-initialCarryBias)>1e-10),
     "La compuerta recurrente debe recibir y aplicar gradiente durante el entrenamiento.");
+  assert.ok(report.stateCarryGateInputWeightL2>0,
+    "La compuerta debe aprender proyecciones condicionadas por el token.");
+  assert.ok(report.stateCarryGateRecurrentWeightL2>0,
+    "La compuerta debe aprender proyecciones condicionadas por el estado previo.");
   assert.equal(report.statefulContinuitySequences,2);
   assert.equal(report.statefulContinuityChunks,16);
   assert.ok(report.statefulTokensPerEpoch>16*8);

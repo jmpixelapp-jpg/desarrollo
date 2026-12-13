@@ -1,3 +1,9 @@
+## 2026-12-13 — desglose lingüístico de la ablación del optimizador
+
+- La comparación clip=1/control=1000 ahora registra métricas por tarea agregada y por cada combinación tarea/idioma/variante, además de métricas por par idioma/variante.
+- El artefacto agregado no contiene texto fuente ni datos personales; los contadores y métricas permiten localizar regresiones multilingües sin confundir presencia de variante con rendimiento.
+- Se incrementa el esquema del informe de entrenamiento a 2.2.0 para identificar el nuevo contrato.
+
 ## 2026-12-13 — corrección de script en la ablación del optimizador
 
 - La ejecución #2806 completó type-check y 3.065/3.065 pruebas, pero el paso de entrenamiento se detuvo antes de entrenar: `trainingComputeBudget` aún referenciaba `candidateClassLossProfiles` tras renombrar el barrido a `candidateOptimizerProfiles`.

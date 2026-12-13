@@ -625,9 +625,29 @@ const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactD
 // Train the tokenizer only on training partitions and cap every exact locale equally.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   // Reuse the full per-language budget already admitted for BPE training.
-  // This improves script/variant representation without letting large languages dominate.
+  // Selection now balances source families before source IDs within each locale.
   maxPerLanguage: 192
 });
+const summarizeTokenizerFamilyCoverage = documents => {
+  const byLanguage = new Map();
+  for (const document of documents) {
+    const family = getNeuralCharacterSourceFamily(document.sourceId ?? "unspecified");
+    if (!byLanguage.has(document.language)) byLanguage.set(document.language, new Map());
+    const counts = byLanguage.get(document.language);
+    counts.set(family, (counts.get(family) ?? 0) + 1);
+  }
+  return Object.fromEntries([...byLanguage].sort(([a], [b]) => a.localeCompare(b)).map(([language, counts]) =>
+    [language, Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b)))]));
+};
+const tokenizerAvailableFamilyCoverage = summarizeTokenizerFamilyCoverage(trainingDocuments);
+const tokenizerSelectedFamilyCoverage = summarizeTokenizerFamilyCoverage(tokenizerTrainingDocuments);
+for (const [language, availableFamilies] of Object.entries(tokenizerAvailableFamilyCoverage)) {
+  const selectedFamilies = tokenizerSelectedFamilyCoverage[language] ?? {};
+  if (availableFamilies["project-original"] > 0 && availableFamilies["licensed-external"] > 0 &&
+      (!(selectedFamilies["project-original"] > 0) || !(selectedFamilies["licensed-external"] > 0))) {
+    throw new Error("El muestreo del tokenizador omitió una familia disponible en " + language + ".");
+  }
+}
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
   // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
   // Keep merge capacity fixed so the added budget primarily buys character IDs,
@@ -1468,6 +1488,16 @@ const baseCandidateIds = new Set([
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingSourceCoverage,
+  tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
+  tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(
+    [...tokenizerTrainingDocuments.reduce((counts, document) => {
+      const family = getNeuralCharacterSourceFamily(document.sourceId ?? "unspecified");
+      counts.set(family, (counts.get(family) ?? 0) + 1);
+      return counts;
+    }, new Map())].sort(([a], [b]) => a.localeCompare(b))
+  ),
+  tokenizerAvailableFamilyCoverage,
+  tokenizerSelectedFamilyCoverage,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,

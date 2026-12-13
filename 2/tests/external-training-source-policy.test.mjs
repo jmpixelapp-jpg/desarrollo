@@ -33,6 +33,19 @@ test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 t
   assert.equal(training.pinnedSnapshot, null);
 });
 
+test("Tatoeba fresh retrieval labels accept future calendar dates and reject impossible or pre-approval dates", () => {
+  const future = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+    datasetVersion: "2027-01-03"
+  });
+  assert.equal(future.release, "2027-01-03");
+  assert.equal(future.pinnedSnapshot, null);
+  for (const datasetVersion of ["2026-12-07", "2026-13-01", "2027-02-30", "2027-1-03"]) {
+    assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+      datasetVersion
+    }), /valid ISO retrieval date/u);
+  }
+});
+
 test("Tatoeba restores the old weekly snapshot only with exact source-date, byte and SHA-256 pins", () => {
   const pinned = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
     datasetVersion: "2026-12-08"

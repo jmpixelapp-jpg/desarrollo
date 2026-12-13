@@ -65,7 +65,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
     "Se requieren encoder, cabeza de recuperación y secuencias fuente alineadas.");
   invariant(groups.length<=2048,"Lote de entrenamiento conjunto demasiado grande.");
   const retrievalArtifact=retrieval.exportArtifact();
-  invariant(retrievalArtifact.encoderModelVersion===encoder.memoryModelVersion,
+  invariant(retrievalArtifact.encoderModelVersion===encoder.encoderModelVersion,
     "La cabeza de recuperación no corresponde al checkpoint actual del encoder.");
   const byQuery=new Map<string,NarrativeMemoryJointTrainingSequence>();
   for(const sequence of sequences){
@@ -79,7 +79,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
   let retrievalLossBefore=0;
   for(const group of groups){
     invariant(group.split==="train","Solo split=train puede producir gradientes del encoder; calibration/test están bloqueados.");
-    invariant(group.encoderModelVersion===encoder.memoryModelVersion,
+    invariant(group.encoderModelVersion===encoder.encoderModelVersion,
       "El grupo usa estados de un checkpoint encoder distinto.");
     invariant(group.origin==="project-original"||
       (group.origin==="synthetic-test"&&config.allowSyntheticTestData===true),

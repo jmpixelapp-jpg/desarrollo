@@ -380,7 +380,7 @@ function requireAdjudicatedSupervision(
     annotation.adjudicationId.trim()===annotation.adjudicationId,
     operation+" requiere anotación human-adjudicated, dos revisores independientes y adjudicationId.");
 }
-function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation"): void {
+function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation", allowSyntheticTestData = false): void {
   invariant(example && typeof example === "object", "Ejemplo secuencial inválido.");
   for (const [value, name] of [[example.id,"id"],[example.text,"text"],[example.label,"label"],
     [example.language,"language"],[example.variant,"variant"],[example.provenance?.sourceId,"sourceId"],
@@ -415,7 +415,8 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
     invariant(example.continuity!==undefined&&Number.isSafeInteger(example.continuity.sequenceOffset),
       "Cada ejemplo externo debe tener orden de span explícito para entrenamiento recurrente por obra.");
   } else if (example.provenance.origin === "synthetic-test") {
-    invariant(split === "evaluation" || example.provenance.purpose === "training", "Finalidad sintética inválida.");
+    invariant(example.provenance.purpose === (split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation") &&
+      (split !== "calibration" || allowSyntheticTestData), "Finalidad sintética inválida.");
   } else invariant(example.provenance.origin === "project-original", "Origen de datos no admitido.");
 }
 const localeSegmenters = new Map<string, Intl.Segmenter>();
@@ -1914,7 +1915,7 @@ export class NarrativeNeuralSequenceEngine {
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
     for (const example of examples) {
-      validate(example, "calibration");
+      validate(example, "calibration", config.allowSyntheticTestData === true);
       requireAdjudicatedSupervision(example,"La calibración de umbrales",config.allowSyntheticTestData===true);
       invariant(this.supportsLanguageVariant(example.language, example.variant),
         "Calibración incluye variante no entrenada: " + example.language + "/" + example.variant);

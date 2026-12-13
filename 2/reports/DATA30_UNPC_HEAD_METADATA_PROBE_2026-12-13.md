@@ -30,3 +30,12 @@ No se ha ejecutado la suite Node ni existe todavía una ejecución CI asociada a
 ## Siguiente fase
 
 Después de ejecutar CI y el sondeo oficial, implementar descarga privada por chunk con límites de bytes reales, cancelación al superar el máximo, SHA-256 calculado sobre bytes recibidos, comparación con manifiesto inmutable y extracción TEI segura. No admitir el corpus hasta completar esas verificaciones.
+
+## Endurecimiento adicional del sondeo
+
+Se cerraron dos casos límite antes de permitir que un sondeo se considere disponible:
+
+- Solo HTTP 200 se clasifica como respuesta completa utilizable. HTTP 206 (Partial Content) queda como `partial-content-untrusted`, aunque incluya Content-Length.
+- La URL final debe conservar exactamente el nombre de archivo esperado para idioma y chunk, además de permanecer en HTTPS y host oficial, sin credenciales, query ni fragmento. Un redirect oficial hacia otro recurso ya no puede hacerse pasar por el archivo original.
+
+Se añadieron pruebas para ambos casos. La suite sigue pendiente de ejecución; estas pruebas describen cobertura incorporada, no resultados ejecutados.

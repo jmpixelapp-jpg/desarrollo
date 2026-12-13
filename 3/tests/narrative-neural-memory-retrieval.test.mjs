@@ -25,8 +25,8 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.equal(artifact.candidateRepresentation,"prefix-state");
   assert.equal(artifact.training.queryGroups,33);
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
-  assert.ok(artifact.trainingWorkHashes.includes("425635266ff98fb880b3dca0633e3b3856c1dd519a87b023c802fd0e113bfbe2"));
-  assert.ok(artifact.trainingWorkHashes.includes("517d012a3c1ea91168619ccbc0d16b7e577c713deab35220ed94ea3ec79f50b6"));
+  assert.ok(artifact.trainingWorkHashes.includes("b6a8400ac09ee5325242a9950a55f011312d52f12a6a4deabe5aa27aa00cce1b"));
+  assert.ok(artifact.trainingWorkHashes.includes("ec945c0dee009352ecdf82194afe035fe73db09c6339b40f7a38a55e34af27ec"));
   assert.ok(artifact.training.finalLoss<artifact.training.initialLoss);
   assert.deepEqual(artifact.calibrationWorkHashes,[]);
   const calibrated=model.withCalibrationWorks(calibrationGroups);

@@ -460,23 +460,31 @@ test("equal-base-language sampling gives each language the same budget across it
 
 test("v7 caps licensed external optimizer samples per base language and fills remaining capacity with originals",()=>{
   const docs=[];
-  for (const variant of ["en","en-GB"]) {
-    docs.push({text:("Project-authored English narrative with varied words and punctuation. ").repeat(12),language:"en",variant,split:"train",sourceId:"AREA2-TEST-OWNED-CORPUS"});
-    docs.push({text:("Licensed Tatoeba sentence material with different lexical patterns. ").repeat(12),language:"en",variant,split:"train",sourceId:"tatoeba-cc0"});
-    docs.push({text:("Licensed IndicCorp sentence material with distinct lexical patterns. ").repeat(12),language:"en",variant,split:"train",sourceId:"ai4bharat-indiccorp-v2-5k"});
+  for (const [language, variants] of [["en",["en","en-GB"]],["fr",["fr","fr-FR"]]]) {
+    for (const variant of variants) {
+      docs.push({text:("Project-authored " + language + " narrative with varied words and punctuation. ").repeat(12),language,variant,split:"train",sourceId:"AREA2-TEST-OWNED-CORPUS"});
+      docs.push({text:("Licensed Tatoeba " + language + " sentence material with different lexical patterns. ").repeat(12),language,variant,split:"train",sourceId:"tatoeba-cc0"});
+      docs.push({text:("Licensed IndicCorp " + language + " sentence material with distinct lexical patterns. ").repeat(12),language,variant,split:"train",sourceId:"ai4bharat-indiccorp-v2-5k"});
+    }
   }
   const samples=makeNeuralCharacterSamples(docs,buildNeuralCharacterVocabulary(docs,128),{
-    maxSamples:20,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,
+    maxSamples:40,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,
     maxLicensedExternalSamplesPerLanguage:3,
     samplingStrategy:"round-robin-by-base-language-family-with-external-ceiling-v7",seed:71
   });
   const external=samples.filter(sample=>getNeuralCharacterSourceFamily(sample[3])==="licensed-external");
   const original=samples.filter(sample=>getNeuralCharacterSourceFamily(sample[3])==="project-original");
-  assert.equal(samples.length,20);
-  assert.equal(external.length,3);
-  assert.equal(original.length,17);
+  assert.equal(samples.length,40);
+  assert.equal(external.length,6);
+  assert.equal(original.length,34);
+  const externalByLanguage = new Map();
+  for (const sample of external) {
+    const language = sample[2].slice(0, sample[2].indexOf("/"));
+    externalByLanguage.set(language, (externalByLanguage.get(language) ?? 0) + 1);
+  }
+  assert.deepEqual([...externalByLanguage.entries()].sort(), [["en",3],["fr",3]]);
   assert.throws(()=>makeNeuralCharacterSamples(docs,buildNeuralCharacterVocabulary(docs,128),{
-    maxSamples:20,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,
+    maxSamples:40,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,
     maxLicensedExternalSamplesPerLanguage:-1,
     samplingStrategy:"round-robin-by-base-language-family-with-external-ceiling-v7"
   }),/maxLicensedExternalSamplesPerLanguage fuera de rango/);

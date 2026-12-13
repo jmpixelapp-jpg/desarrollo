@@ -606,7 +606,8 @@ test("preserves boundaries in both prior and current context while sampling",()=
   ].join(" "+boundary+" ");
   const sampled=sampleNarrativeContextTokens(prior,current,8);
   assert.equal(sampled.length,8);
-  assert.equal(sampled.filter(token=>token===boundary).length,2);
+  assert.equal(sampled.filter(token=>token===boundary).length,3,
+    "prior/current join and both internal span boundaries must be retained");
   assert.ok(sampled.indexOf(boundary)<sampled.lastIndexOf(boundary));
   assert.equal(sampled.at(-1),"currentB39");
 });
@@ -822,13 +823,13 @@ test("keeps the current narrative span intact and fills the remaining window wit
   const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
   const current="alpha beta gamma";
   const sampled=sampleNarrativeContextTokens(prior,current,8);
-  assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
+  assert.deepEqual(sampled,["prior16","prior17","prior18","prior19",NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN,"alpha","beta","gamma"]);
 });
 
 test("preserves recent prior context while sampling a current narrative span larger than the window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);
-  assert.deepEqual(sampled,["old","context","target0","target40","target80","target119","target159","target199"]);
+  assert.deepEqual(sampled,["old","context",NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN,"target0","target50","target100","target149","target199"]);
   assert.equal(sampled.length,8);
   assert.ok(sampled.slice(0,2).every(token=>token==="old"||token==="context"));
   assert.equal(sampled.at(-1),"target199");

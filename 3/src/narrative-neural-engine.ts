@@ -43,6 +43,13 @@ export interface NarrativeNeuralProvenance {
   readonly split: "train" | "calibration" | "test";
 }
 
+export interface NarrativeNeuralSupervisionAnnotation {
+  readonly status: "human-adjudicated" | "weak-label" | "synthetic-fixture";
+  /** Two independent reviewer references are required for human-adjudicated supervision. */
+  readonly reviewerReferences?: readonly string[];
+  /** Stable, auditable adjudication record identifier. */
+  readonly adjudicationId?: string;
+}
 export interface NarrativeNeuralExample {
   readonly id: string;
   readonly task: NarrativeNeuralTask;
@@ -53,6 +60,8 @@ export interface NarrativeNeuralExample {
   /** Ordered chapter/span identity for cross-document recurrent training. */
   readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
   readonly provenance: NarrativeNeuralProvenance;
+  /** Required for supervised head retraining/calibration/test when source data is not synthetic. */
+  readonly annotation?: NarrativeNeuralSupervisionAnnotation;
 }
 
 export interface NarrativeNeuralConfig {

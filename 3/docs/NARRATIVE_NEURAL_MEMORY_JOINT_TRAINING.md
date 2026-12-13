@@ -90,3 +90,14 @@ La calibración de las ocho cabezas registra `decisionCalibrationWorkHashes` en 
 Cuando BPTT modifica el encoder, se eliminan los umbrales y hashes de calibración anteriores junto con las cabezas obsoletas. Tras reentrenar las cabezas también se eliminan; solo una nueva calibración puede volver a habilitar predicciones. Los artefactos históricos que contienen umbrales pero no conservan el conjunto de obras se cargan con esos umbrales descartados y `headCompatibility: "requires-calibration"`, de modo que no se confía en una calibración cuyo aislamiento ya no puede probarse.
 
 La prueba de regresión intenta evaluar en test las mismas obras usadas para calibrar y confirma el rechazo. También comprueba que una calibración no puede cambiar silenciosamente su conjunto de obras.
+
+
+## Reconstrucción automatizada de la cabeza de recuperación
+
+`rebuildNarrativeMemoryRetrievalAfterEncoderUpdate()` automatiza la renovación de recuperación posterior a BPTT. Recibe solicitudes fuente, no vectores antiguos, para las tres particiones:
+
+- `train`: se vuelven a codificar todas las consultas con el `encoderModelVersion` actualizado y se entrena una cabeza nueva.
+- `calibration`: se vuelve a codificar de forma independiente y solo ajusta la temperatura de la cabeza nueva.
+- `test`: se codifica por último y se evalúa una única vez, sin gradientes ni ajuste de parámetros.
+
+El orquestador exige etiquetas de partición correctas, IDs de consulta únicos entre las tres listas y huellas de fuente recién calculadas. La propia cabeza valida que las identidades de obra sean disjuntas entre train/calibration/test. Devuelve el artefacto de recuperación, la versión exacta del encoder, el recuento de consultas, la temperatura calibrada y las métricas del test. No expone los vectores antiguos ni permite reutilizarlos.

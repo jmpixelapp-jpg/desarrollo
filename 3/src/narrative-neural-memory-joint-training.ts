@@ -172,10 +172,11 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
         targetBySegment[segmentIndex]![h]=targetBySegment[segmentIndex]![h]!+
           factor*item.gradient[h]!;
       }
-      if(representation==="transition-delta"){
-        // d(after-before)/2 contributes a negative seed at the exact state
-        // before this candidate text: after locale conditioning for the first
-        // segment, or after its span-boundary token for later segments.
+      if(representation==="transition-delta"&&segmentIndex>0){
+        // The adapter snapshots h_before before advanceMemory inserts the
+        // boundary token. For later segments this is the preceding segment's
+        // final state. The first segment starts from constant zero before
+        // locale conditioning, so its negative term has no encoder gradient.
         for(let h=0;h<item.gradient.length;h++){
           startTargetBySegment[segmentIndex]![h]=startTargetBySegment[segmentIndex]![h]!-
             factor*item.gradient[h]!;

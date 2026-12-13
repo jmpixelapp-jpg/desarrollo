@@ -99,6 +99,8 @@ function auditSubwordModel(model,expectedStatus,label){
  const trainingDocuments=num(model.trainingDocuments,label+" trainingDocuments",1);
  const trainingSamples=num(model.trainingSamples,label+" trainingSamples",1);
  if(model.trainingLanguages!==LANGS||model.trainingVariants!==TAGS)fail(label+" no declara cobertura de entrenamiento 30/97.");
+ if(!sameKeySet(model.trainingSamplesByLanguage,BASE_LANGUAGE_CODES))
+  fail(label+" no declara exactamente los 30 idiomas DATA-30.");
  const byLanguage=sumPositiveRecord(model.trainingSamplesByLanguage,label+" samplesByLanguage",LANGS);
  const byLocale=sumPositiveRecord(model.trainingSamplesByLocale,label+" samplesByLocale",TAGS);
  const bySource=sumPositiveRecord(model.trainingSamplesBySource,label+" samplesBySource",Object.keys(model.trainingSamplesBySource??{}).length);

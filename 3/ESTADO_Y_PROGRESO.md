@@ -1,3 +1,12 @@
+## 2026-12-13 — siguiente experimento: cobertura global más reciente de memoria
+
+- La ablación de clipping quedó cerrada: clip=1 fue rechazado y el control 1000 quedó como default. No repetir esa comparación en cada ciclo.
+- Hallazgo nuevo: `sampleNarrativeContextTokens` conserva únicamente la cola del contexto anterior; con ventanas de 96 tokens y 32 reservados al historial, los capítulos antiguos quedan fuera de los ejemplos de entrenamiento. La inferencia sí procesa capítulos completos y acumula estado, pero cada ejemplo de entrenamiento reinicia el estado.
+- Se añadió una estrategia opcional `global-plus-recent-v2`: divide el presupuesto del historial entre muestreo uniforme del prefijo antiguo y conservación del tramo reciente. `recent-tail-v1` permanece como control y default hasta completar la ablación.
+- La siguiente comparación mantiene DATA-77, semilla, tamaño, épocas, learning rate, ponderación, particiones y clipping=1000; solo cambia la estrategia de selección del historial. Calibration elige; ambos candidatos se evalúan una vez en el mismo test.
+- La versión del checkpoint pasa a 0.7.0 y el informe a 2.4.0. Los tests verifican cobertura antigua/reciente y que la estrategia registrada realmente modifica los ejemplos de entrenamiento.
+- La ablación no resuelve aún el reinicio del estado oculto por ejemplo; si la cobertura global ayuda, la siguiente hipótesis será alinear entrenamiento con el estado recurrente incremental de inferencia mediante BPTT truncado.
+
 ## 2026-12-13 — resultado de ablación BPTT: clipping agresivo rechazado
 
 - Workflow #2814 completó suite completa (3.065 pruebas), entrenamiento DATA-77, auditoría de procedencia, publicación agregada y limpieza del checkpoint privado.

@@ -877,3 +877,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se mantienen los gates de human-adjudicated para datos reales, partición train, separación de obras y recalibración independiente.
 - No se ha ejecutado entrenamiento de producción ni se afirma mejora neuronal. CI del nuevo HEAD pendiente.
 - Siguiente paso: verificar el CI de Área 3 y la integración transversal; después auditar la generación de gradientes retrieval→estado y su horizonte BPTT con secuencias reales admisibles.
+
+
+## 2026-12-13 — ajuste de la regresión de clipping multitarea
+
+- La primera ejecución de CI del cambio de clipping completó type-check, pero falló una aserción de la nueva prueba: el fixture balanceado no activó el clipping mínimo de 0,01. No se aceptó esa ejecución como validación.
+- Se sustituyó por un fixture de software desbalanceado 15:1 por tarea y exponente de ponderación 2 para forzar gradientes medios suficientemente grandes; el lote duplicado conserva exactamente la distribución y la señal.
+- La prueba exige ahora clipping activo en el lote base, igual número de actualizaciones recortadas y parámetros idénticos en las ocho cabezas.
+- Esto sigue siendo una prueba matemática del optimizador con fixtures sintéticos, no entrenamiento ni evaluación narrativa.
+- CI del nuevo HEAD pendiente.

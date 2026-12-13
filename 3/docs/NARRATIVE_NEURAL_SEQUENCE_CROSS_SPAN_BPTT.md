@@ -78,3 +78,15 @@ En el HEAD documental `3989f827a9f4a2cda20b23e7c28ef452f8abafa2`, los tres workf
 - Integración transversal Áreas 1–2–3 #48983534867: SUCCESS; compilación independiente, auditorías, suites de las tres áreas e integración real cruzada.
 
 No se adquirió corpus, no se ejecutó entrenamiento de producto ni se publicó checkpoint/peso con esta modificación. La prueba demuestra una propiedad del algoritmo de gradiente, no que el motor recuerde correctamente personajes, hechos o causas en narraciones reales. La evaluación de calidad requiere datos narrativos de derechos verificados, particiones independientes por obra, etiquetas relacionales con soporte suficiente y resultados por tarea/idioma/variante.
+
+## Estabilidad del optimizador para BPTT largo (v0.11.0)
+
+**Problema:** al ampliar el horizonte BPTT, las pérdidas de varios finales de span pueden acumular gradientes grandes en el encoder recurrente y en distintas cabezas multitarea. El descenso SGD sin límite de norma permite que una sola ventana domine la actualización.
+
+**Hipótesis:** recortar por norma L2 el vector global formado por todos los gradientes del encoder (pesos de entrada, recurrentes, sesgos y compuertas) y de las cabezas conserva la dirección relativa del aprendizaje y limita pasos extremos, especialmente en ventanas con varias pérdidas de capítulo.
+
+**Implementación:** `gradientClipNorm` es configurable (0.01–100; default 5). Se calcula una sola norma sobre el gradiente completo antes de dividir por el número de etiquetas supervisadas y actualizar. Se registran `gradientNormMean`, `gradientNormMax` y `gradientClippedWindows`. Si la norma no es finita, se aborta la actualización. La arquitectura se versiona a 0.11.0.
+
+**Evaluación requerida:** comparar, con la misma semilla, particiones y datos autorizados, clipping desactivado/prácticamente inactivo frente al umbral predeterminado y varios horizontes BPTT; medir pérdida de train, resultados independientes por las ocho tareas, estabilidad de pesos y resultados por locale. Los fixtures sintéticos solo verifican que el mecanismo se activa y que el artefacto conserva sus diagnósticos; no justifican afirmar una mejora de comprensión.
+
+**Límite:** clipping estabiliza el tamaño del paso, pero no resuelve todavía la ausencia de retropropagación directa desde la pérdida bilineal de recuperación hacia los estados del encoder. Esa integración sigue siendo una línea de investigación separada.

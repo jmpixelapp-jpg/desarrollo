@@ -432,6 +432,7 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionLabelQuality:externalOnly?"external-source-weak-labels-not-human-gold":"project-original-weak-supervision",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,trainingOperations:x.trainingOperations,
@@ -503,7 +504,7 @@ await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifac
 await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
-  status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
+  status:externalOnly?"trained-selected-and-weak-label-evaluated-no-gold-calibration":"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
   documents:docs.length,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,
   weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,
   calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,

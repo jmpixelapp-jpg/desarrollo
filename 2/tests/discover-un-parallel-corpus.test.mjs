@@ -328,3 +328,28 @@ test("UNPC chunk acquisition enforces actual aggregate bytes when Content-Length
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test("UNPC chunk acquisition rejects duplicate and non-contiguous manifest identities before network access", async () => {
+  const base = parseUnpcTeiArchiveLinks(page([["en","00"],["en","01"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  let calls = 0;
+  try {
+    const duplicate = structuredClone(base);
+    duplicate.archives[0].chunks[1].chunk = 0;
+    await assert.rejects(() => downloadUnpcArchiveChunks(duplicate, {
+      outputDirectory: directory,
+      fetchImpl: async () => { calls += 1; throw new Error("network must not be called"); }
+    }), /duplicados, discontinuos/u);
+    assert.equal(calls, 0);
+    const repeatedLanguage = structuredClone(base);
+    repeatedLanguage.archives.push(structuredClone(repeatedLanguage.archives[0]));
+    await assert.rejects(() => downloadUnpcArchiveChunks(repeatedLanguage, {
+      outputDirectory: directory,
+      fetchImpl: async () => { calls += 1; throw new Error("network must not be called"); }
+    }), /repite un idioma/u);
+    assert.equal(calls, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

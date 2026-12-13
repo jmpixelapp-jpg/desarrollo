@@ -73,7 +73,6 @@ function auditSubwordModel(model,expectedStatus,label){
  if([byLanguage.total,byLocale.total,bySource.total,byLocaleSource.total].some(total=>total!==trainingSamples))
   fail(label+" los conteos de muestras por idioma, locale y fuente no concilian.");
  if(!byLocale.keys.every(key=>{const parts=key.split("/");return parts.length===2&&/^[a-z]{2,3}$/u.test(parts[0])&&/^[A-Za-z0-9-]+$/u.test(parts[1])&&byLanguage.keys.includes(parts[0]);}))fail(label+" contiene locales fuera del inventario de idiomas.");
-  fail(label+" contiene locales fuera del inventario de idiomas.");
  const evaluation=metricRow(model.evaluation,label+" held-out global");
  if(!obj(model.heldOutByLanguage)||Object.keys(model.heldOutByLanguage).length!==LANGS||
     !obj(model.heldOutByVariant)||Object.keys(model.heldOutByVariant).length!==TAGS)

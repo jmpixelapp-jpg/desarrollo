@@ -1,6 +1,6 @@
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
-export const MULTILINGUAL_LINGUISTIC_REVIEW_VERSION = "0.1.0";
+export const MULTILINGUAL_LINGUISTIC_REVIEW_VERSION = "0.2.0";
 
 export type MultilingualLinguisticDecision = "accept" | "revise" | "reject" | "abstain";
 export type MultilingualLinguisticReviewerRole = "reviewer-1" | "reviewer-2" | "adjudicator";
@@ -15,6 +15,7 @@ export type MultilingualReviewQualityResult = "pass" | "fail" | "uncertain";
 export interface MultilingualLinguisticReviewRecord {
   readonly reviewId: string;
   readonly responseId: string;
+  readonly responseSha256: string;
   readonly language: string;
   readonly variantTag: string;
   readonly reviewerReference: string;
@@ -46,12 +47,13 @@ export interface MultilingualLinguisticReviewAssessment {
 }
 
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,199}$/u;
+const SHA256 = /^[a-f0-9]{64}$/u;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
 const ROLES = new Set<MultilingualLinguisticReviewerRole>(["reviewer-1", "reviewer-2", "adjudicator"]);
 const DECISIONS = new Set<MultilingualLinguisticDecision>(["accept", "revise", "reject", "abstain"]);
 const QUALITY_RESULTS = new Set<MultilingualReviewQualityResult>(["pass", "fail", "uncertain"]);
 const REVIEW_RECORD_KEYS = new Set([
-  "reviewId", "responseId", "language", "variantTag", "reviewerReference", "role",
+  "reviewId", "responseId", "responseSha256", "language", "variantTag", "reviewerReference", "role",
   "decision", "reviewedAt", "guidelineVersion", "evidenceReference",
   "conflictOfInterest", "independentReviewAttestation", "qualityDimensions"
 ]);
@@ -90,7 +92,8 @@ function recordShape(value: unknown): value is MultilingualLinguisticReviewRecor
  */
 export function assessMultilingualLinguisticReviews(
   input: unknown,
-  authorReference?: string
+  authorReference?: string,
+  expectedResponseSha256?: string
 ): MultilingualLinguisticReviewAssessment {
   const rows = Array.isArray(input) ? input : [];
   const reasons: string[] = [];
@@ -117,6 +120,11 @@ export function assessMultilingualLinguisticReviews(
   if (authorReference !== undefined && (!validRef(authorReference) ||
       reviewerRefs.includes(authorReference))) reasons.push("reviewers-must-be-distinct-from-author");
   const responseIds = new Set(validRows.map(row => row.responseId));
+  const responseDigests = new Set(validRows.map(row => row.responseSha256));
+  if (responseDigests.size > 1 || (expectedResponseSha256 !== undefined &&
+      (!SHA256.test(expectedResponseSha256) || validRows.some(row => row.responseSha256 !== expectedResponseSha256)))) {
+    reasons.push("reviews-must-reference-same-response-bytes");
+  }
   const scopes = new Set(validRows.map(row => row.language + "|" + row.variantTag));
   const guidelineVersions = new Set(validRows.map(row => row.guidelineVersion));
   if (responseIds.size > 1) reasons.push("reviews-must-reference-same-response");

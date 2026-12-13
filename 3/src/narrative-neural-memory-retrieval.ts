@@ -373,12 +373,12 @@ function fitCalibrationTemperature(groups: readonly NarrativeMemoryRetrievalGrou
   const ratio = (Math.sqrt(5) - 1) / 2;
   let x1 = high - ratio * (high - low), x2 = low + ratio * (high - low);
   let f1 = calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, Math.exp(x1));
-  let f2 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x2));
+  let f2 = calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, Math.exp(x2));
   for (let iteration = 0; iteration < 72; iteration += 1) {
     if (f1 <= f2) {
       high = x2; x2 = x1; f2 = f1;
       x1 = high - ratio * (high - low);
-      f1 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x1));
+      f1 = calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, Math.exp(x1));
     } else {
       low = x1; x1 = x2; f1 = f2;
       x2 = low + ratio * (high - low);
@@ -387,7 +387,7 @@ function fitCalibrationTemperature(groups: readonly NarrativeMemoryRetrievalGrou
   }
   const candidates = [0.05, 1, 20, Math.exp((low + high) / 2)];
   return candidates.reduce((best, value) =>
-    calibrationNll(groups, weights, noAnswerWeights, value) < calibrationNll(groups, weights, noAnswerWeights, best) ? value : best, candidates[0]!);
+    calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, value) < calibrationNll(groups, weights, noAnswerWeights, best) ? value : best, candidates[0]!);
 }
 
 export class NarrativeMemoryRetrievalEngine {
@@ -461,8 +461,13 @@ export class NarrativeMemoryRetrievalEngine {
         for (let j = 0; j < hiddenSize; j += 1) weights[i]![j] = weights[i]![j]! - step * gradient[i]![j]!;
         noAnswerWeights[i]=noAnswerWeights[i]!-step*noAnswerGradient[i]!;
       }
+      for(let bucket=0;bucket<NARRATIVE_MEMORY_RETRIEVAL_TEMPORAL_DISTANCE_BUCKETS;bucket+=1){
+        for(let i=0;i<hiddenSize;i+=1){
+          temporalDistanceWeights[bucket]![i]=temporalDistanceWeights[bucket]![i]!-step*temporalDistanceGradient[bucket]![i]!;
+        }
+      }
     }
-    const finalLoss = lossFor(groups, weights, noAnswerWeights);
+    const finalLoss = lossFor(groups, weights, temporalDistanceWeights, noAnswerWeights);
     invariant(Number.isFinite(finalLoss) && finalLoss < initialLoss,
       "La cabeza de recuperación no redujo la pérdida de entrenamiento; se rechaza el artefacto.");
     return new NarrativeMemoryRetrievalEngine({
@@ -600,7 +605,7 @@ export class NarrativeMemoryRetrievalEngine {
       invariant(!queryIds.has(group.queryId), "queryId de evaluación duplicado.");
       queryIds.add(group.queryId);
       const result = this.retrieve(group, minimumConfidence);
-      const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
+      const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.temporalDistanceWeights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
       const goldIndex=targetIndex(group);
       const answerable=group.answerable!==false;
       const gold=answerable?group.candidates[goldIndex]!.factId:null;
@@ -730,11 +735,11 @@ export class NarrativeMemoryRetrievalEngine {
       const delta = probabilities[index]! - (candidate.answer ? 1 : 0);
       const gradient = new Array<number>(dimension).fill(0);
       const distanceWeights=this.#artifact.temporalDistanceWeights[temporalDistanceBucket(group,candidate)]!;
-      for (let j = 0; j < dimension; j += 1) {
-        for (let i = 0; i < dimension; i += 1) {
+      for (let i = 0; i < dimension; i += 1) {
+        queryGradient[i] = queryGradient[i]! + delta * scale * distanceWeights[i]!;
+        for (let j = 0; j < dimension; j += 1) {
           queryGradient[i] = queryGradient[i]! + delta * scale *
-            (this.#artifact.weights[i]![j]! * candidate.factState[j]! +
-              (j===0 ? distanceWeights[i]! : 0));
+            this.#artifact.weights[i]![j]! * candidate.factState[j]!;
           gradient[j] = gradient[j]! + delta * scale *
             group.queryState[i]! * this.#artifact.weights[i]![j]!;
         }

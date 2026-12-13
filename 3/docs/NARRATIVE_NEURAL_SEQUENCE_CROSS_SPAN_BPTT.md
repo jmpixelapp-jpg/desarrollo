@@ -95,3 +95,10 @@ No se adquirió corpus, no se ejecutó entrenamiento de producto ni se publicó 
 ## Identidad de obra SHA-256 (v0.12.0)
 
 La identidad de obra usada por las ocho cabezas multitarea deja de usar el hash corto FNV-1a de 32 bits. El encoder secuencial ahora genera SHA-256 de 256 bits sobre un identificador de dominio y el `workId`. Los artefactos validan exactamente 64 dígitos hexadecimales y el checkpoint pasa a versión 0.12.0 / arquitectura v9 para impedir que registros legacy de 32 bits se carguen bajo el nuevo contrato. La protección de train/calibration/test comparte la primitiva SHA-256 con el subsistema de recuperación.
+
+
+## Aislamiento multitarea por aliases canónicos (v0.13.0)
+
+La procedencia `NarrativeNeuralProvenance` admite ahora `canonicalWorkId` revisado. Las ocho cabezas guardan y comparan tres identidades SHA-256 por obra: `workId`, `sourceId + workId` y `canonicalWorkId` cuando existe. Esto detecta traducciones/ediciones con IDs locales distintos cuando comparten canonicalWorkId, así como metadatos mixtos cuando se omite el canonical pero se conserva la identidad local. La calibración registra los tres aliases y test rechaza cualquiera que se solape con train o calibration.
+
+El checkpoint secuencial pasa a **0.13.0 / arquitectura v10** porque el ledger de obras anterior no contenía todos esos aliases. Los artefactos 0.12.0 se rechazan bajo el nuevo contrato, aunque ya almacenasen SHA-256: no se puede recuperar retroactivamente un canonicalWorkId que no estaba declarado.

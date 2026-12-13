@@ -1069,6 +1069,18 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6",
     seed: 30120826
   });
+  candidateConfigs.push({
+    // Optimization-schedule ablation paired with v1.1: same architecture,
+    // documents, source-family quotas, sample ceiling and seed; only the
+    // learning rate is reduced to test whether v1.1's variant regressions
+    // are caused by overly aggressive parameter updates.
+    candidateId: "family-balanced-external-feed-lr-0.02-v1.2",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.02, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6",
+    seed: 30120826
+  });
 }
 if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
   candidateConfigs.push({
@@ -1184,6 +1196,21 @@ if (capacityCandidate) {
   capacityCandidate.pairedTrainingDistributionVerified = pairedDistributionVerified;
   if (!pairedDistributionVerified) {
     throw new Error("La prueba de capacidad requiere muestras y distribución exactas iguales a expanded-external-feed-v0.5.");
+  }
+}
+const familyBalancedScheduleCandidate = candidateResults.find(item =>
+  item.candidateId === "family-balanced-external-feed-lr-0.02-v1.2");
+if (familyBalancedScheduleCandidate) {
+  const familyBalancedReference = candidateResults.find(item =>
+    item.candidateId === "family-balanced-external-feed-v1.1");
+  const pairedDistributionVerified = Boolean(familyBalancedReference) &&
+    hasSameNeuralTrainingSampleDistribution(
+      familyBalancedScheduleCandidate.model.training,
+      familyBalancedReference.model.training
+    );
+  familyBalancedScheduleCandidate.pairedTrainingDistributionVerified = pairedDistributionVerified;
+  if (!pairedDistributionVerified) {
+    throw new Error("La ablación de tasa de aprendizaje v1.2 requiere exactamente la misma distribución de muestras que family-balanced-external-feed-v1.1.");
   }
 }
 const familyBalancedCapacityCandidate = candidateResults.find(item =>

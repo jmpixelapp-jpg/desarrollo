@@ -46,8 +46,14 @@ export function selectBalancedTokenizerDocuments(documents, options = {}) {
         const byFamily = new Map();
         // Stable hash ordering removes upstream file/ID ordering bias.
         // The same input set yields the same sample regardless of shard order.
-        const stableRows = [...rows].sort((left, right) =>
-          stableDocumentOrderKey(left).localeCompare(stableDocumentOrderKey(right)));
+        const stableRows = rows.map((document, inputIndex) => ({
+          document,
+          inputIndex,
+          orderKey: stableDocumentOrderKey(document)
+        })).sort((left, right) =>
+          left.orderKey.localeCompare(right.orderKey) ||
+          left.inputIndex - right.inputIndex)
+          .map(item => item.document);
         for (const row of stableRows) {
           const source = row.sourceId ?? "unspecified";
           const family = getNeuralCharacterSourceFamily(source);

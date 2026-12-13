@@ -5,7 +5,8 @@ import {
   AREA2_EXTERNAL_DATA_POLICY_ID,
   assertArea2ExternalDatasetAllowed,
   assertArea2CommonVoiceLocaleAttestation,
-  assertArea2CommonVoicePreparedRecords
+  assertArea2CommonVoicePreparedRecords,
+  isTatoebaFreshRetrievalDate
 } from "../scripts/external-training-source-policy.mjs";
 
 test("DATA-30 admits Common Voice v27 text-only CC0 training under its current source registry", () => {
@@ -34,6 +35,11 @@ test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 t
 });
 
 test("Tatoeba fresh retrieval labels accept future calendar dates and reject impossible or pre-approval dates", () => {
+  assert.equal(isTatoebaFreshRetrievalDate("2027-01-03"), true);
+  assert.equal(isTatoebaFreshRetrievalDate("2026-12-07"), false);
+  assert.equal(isTatoebaFreshRetrievalDate("2027-02-30"), false);
+  assert.equal(isTatoebaFreshRetrievalDate("2027-1-03"), false);
+
   const future = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
     datasetVersion: "2027-01-03"
   });

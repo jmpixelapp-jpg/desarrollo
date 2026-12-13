@@ -157,8 +157,11 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly crossChunkBpttTokenStepsPerEpoch: number;
   /** Estimated recurrent forward + backward operations over all epochs. */
   readonly trainingOperations: number;
-  /** L2 norm threshold applied to the combined encoder + head gradient per supervised window. */
+  /** L2 norm threshold applied to the mean combined encoder + head gradient per supervised example. */
   readonly gradientClipNorm: number;
+  /** Identifies the batch-size-invariant normalization applied before global clipping. */
+  readonly gradientClippingNormalization: "mean-per-supervised-example-v1";
+  /** Mean/max L2 norm of the mean per-supervised-example gradient, before clipping. */
   readonly gradientNormMean: number;
   readonly gradientNormMax: number;
   readonly gradientClippedWindows: number;
@@ -1147,9 +1150,11 @@ export class NarrativeNeuralSequenceEngine {
               backDelta=priorDelta;
             }
 
-            // Clip the complete update as one vector. Clipping only the recurrent
-            // block or each head independently changes their relative learning signal;
-            // global clipping preserves direction across encoder and all task heads.
+            // Clip the mean gradient, not the accumulated sum. The update below
+            // divides by windowLabels; clipping the sum first makes the effective
+            // threshold shrink with batch size and changes the update when identical
+            // supervision is duplicated. Normalize the norm by the same denominator
+            // while retaining one global vector across encoder and all task heads.
             let gradientNormSquared=0;
             const accumulateNorm=(values:readonly number[])=>{
               for(const value of values)gradientNormSquared+=value*value;
@@ -1164,7 +1169,7 @@ export class NarrativeNeuralSequenceEngine {
               for(const row of gradients.weights)accumulateNorm(row);
               accumulateNorm(gradients.bias);
             }
-            const gradientNorm=Math.sqrt(gradientNormSquared);
+            const gradientNorm=Math.sqrt(gradientNormSquared)/windowLabels;
             invariant(Number.isFinite(gradientNorm),"Norma de gradiente no finita; se aborta la actualización del optimizador.");
             gradientNormSum+=gradientNorm;
             gradientNormMax=Math.max(gradientNormMax,gradientNorm);
@@ -1322,7 +1327,8 @@ export class NarrativeNeuralSequenceEngine {
       statefulContinuitySequences,statefulContinuityChunks,
       statefulTokensPerEpoch,bpttTokens,truncatedBpttSegmentsPerEpoch,
       bpttWindowTokenStepsPerEpoch,crossChunkBpttTokenStepsPerEpoch,trainingOperations,
-      gradientClipNorm,gradientNormMean:gradientWindows?gradientNormSum/gradientWindows:0,
+      gradientClipNorm,gradientClippingNormalization:"mean-per-supervised-example-v1",
+      gradientNormMean:gradientWindows?gradientNormSum/gradientWindows:0,
       gradientNormMax,gradientClippedWindows,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
@@ -1343,7 +1349,7 @@ export class NarrativeNeuralSequenceEngine {
         "BPTT se ejecuta en ventanas de hasta bpttTokens tokens sobre el flujo concatenado de la obra; una pérdida al final de un span puede retropropagar a tokens de spans previos dentro de la misma ventana.",
         "Las ventanas sin finales de span supervisados se descartan sin actualización; al cerrar una ventana, su estado se conserva en el forward pero el gradiente se detiene. No hay BPTT ilimitado ni gradiente a través de los límites entre ventanas.",
         "Las pérdidas de varios spans dentro de una misma ventana comparten un paso de actualización normalizado por el número de etiquetas supervisadas de esa ventana.",
-        "El gradiente conjunto de encoder recurrente y cabezas multitarea se limita por norma L2 global en cada ventana supervisada; se registran norma media/máxima y ventanas recortadas para auditar estabilidad. El recorte estabiliza actualizaciones, pero no demuestra mayor comprensión.",
+        "El gradiente medio conjunto de encoder recurrente y cabezas multitarea (suma dividida por etiquetas supervisadas de la ventana) se limita por norma L2 global; normalizar antes del clipping hace la actualización invariante a duplicar supervisión idéntica dentro de la misma ventana. Se registran normas medias/máximas previas al clipping y ventanas recortadas. El recorte estabiliza actualizaciones, pero no demuestra mayor comprensión.",
         "Las obras se barajan como unidades entre épocas; el orden de capítulos/spans dentro de cada obra se mantiene. Los spans externos exigen offsets de origen explícitos; cuando un ejemplo interno no tiene offsets, el orden dentro del capítulo depende del orden de entrada.",
         "Ejemplos sin metadatos de continuidad se procesan como secuencias independientes y no enseñan recuerdo entre capítulos.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",

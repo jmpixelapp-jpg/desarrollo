@@ -161,10 +161,10 @@ function forward(input: readonly number[], weights: readonly number[][], bias: r
 }
 function workIdentityKeys(pair: NarrativeNeuralRelationPairInput): string[] {
   const identities = [
-    "source-work\\0" + pair.provenance.sourceId + "\\0" + pair.provenance.workId
+    JSON.stringify(["source-work", pair.provenance.sourceId, pair.provenance.workId])
   ];
   if (pair.provenance.canonicalWorkId !== undefined) {
-    identities.push("canonical-work\\0" + pair.provenance.canonicalWorkId);
+    identities.push(JSON.stringify(["canonical-work", pair.provenance.canonicalWorkId]));
   }
   return identities;
 }
@@ -175,7 +175,7 @@ function primaryWorkIdentity(pair: NarrativeNeuralRelationPairInput): string {
 }
 function workHash(identity: string): string {
   // Cryptographic pseudonym: source/work and canonical identities stay private.
-  return createHash("sha256").update("comprension30-work-identity-v2\\0" + identity, "utf8").digest("hex");
+  return createHash("sha256").update("comprension30-work-identity-v2:" + identity, "utf8").digest("hex");
 }
 function validateRights(pairs: readonly PairInputWithRights[]): void {
   const external = pairs.filter(pair => pair.provenance.origin === "external-corpus");

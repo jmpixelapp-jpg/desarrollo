@@ -1797,6 +1797,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
     validateExternalExamples(examples);
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
+    const existingCalibrationWorks=this.#artifact.decisionCalibrationWorkHashes;
+    const calibrationWorkHashes=new Set<string>();
     const referenceByTask = new Map<NarrativeNeuralTask, { positive: number; total: number }>();
     if (referenceExamples !== undefined) {
       invariant(Array.isArray(referenceExamples) && referenceExamples.length > 0,
@@ -1821,8 +1823,10 @@ export class NarrativeNeuralSequenceEngine {
       validate(example, "calibration");
       invariant(this.supportsLanguageVariant(example.language, example.variant),
         "Calibración incluye variante no entrenada: " + example.language + "/" + example.variant);
-      invariant(!trainWorks.has(workHash(example.provenance.workId)),
+      const workIdentityHash=workHash(example.provenance.workId);
+      invariant(!trainWorks.has(workIdentityHash),
         "Fuga train/calibration por obra: " + example.provenance.workId);
+      calibrationWorkHashes.add(workIdentityHash);
       invariant(!ids.has(example.id), "ID de calibración duplicado: " + example.id);
       ids.add(example.id);
       const head = this.#artifact.heads[example.task];
@@ -1845,6 +1849,12 @@ export class NarrativeNeuralSequenceEngine {
       const taskScores = scores.get(example.task) ?? [];
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);
+    }
+    if(existingCalibrationWorks!==undefined){
+      const previous=new Set(existingCalibrationWorks);
+      invariant(previous.size===calibrationWorkHashes.size&&
+        [...previous].every(value=>calibrationWorkHashes.has(value)),
+        "No se puede sustituir el conjunto de obras de calibración ya registrado.");
     }
     // Calibration is enriched with rare positives by the split rebalance.
     // Restore the original DATA-77 development prior so thresholds are not
@@ -1874,6 +1884,7 @@ export class NarrativeNeuralSequenceEngine {
     return new NarrativeNeuralSequenceEngine({
       ...this.#artifact,
       decisionThresholds: Object.freeze(thresholds),
+      decisionCalibrationWorkHashes:Object.freeze([...calibrationWorkHashes].sort()),
       headCompatibility:"current"
     });
   }
@@ -1887,7 +1898,12 @@ export class NarrativeNeuralSequenceEngine {
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
     validateExternalExamples(examples);
-    const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
+    const trainWorks=new Set(this.#artifact.trainingWorkHashes),
+      calibrationWorks=new Set(this.#artifact.decisionCalibrationWorkHashes??[]),ids=new Set<string>();
+    if(split==="test"&&this.#artifact.decisionThresholds!==undefined){
+      invariant(calibrationWorks.size>0,
+        "Debe registrar obras de calibración antes de evaluar test con umbrales calibrados.");
+    }
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};

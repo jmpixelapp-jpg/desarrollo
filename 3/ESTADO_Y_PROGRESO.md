@@ -927,3 +927,6 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 
 
 - Primera CI del guard de offsets: typecheck aprobado; un test histórico de varios spans del mismo capítulo falló porque carecía de `sequenceOffset`. El rechazo era el comportamiento buscado. Se actualizaron los metadatos del fixture con offsets explícitos y la profundidad esperada; nueva CI pendiente.
+
+
+- Validación final del guard de offsets en HEAD `40d3d693a6e240923e6173481841b5c6ac56fe07`: Área 3 3.121 pruebas (3.117 PASS, 0 FAIL, 4 omitidas), integración Área 2–3 SUCCESS e integración transversal SUCCESS. El gate de secuencia ambigua queda validado como software; la memoria longitudinal sigue sin evaluación humana admisible.

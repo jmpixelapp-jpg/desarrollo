@@ -75,6 +75,13 @@ const medianMs = percentile(durations, 0.5);
 const evaluation = evaluateNeuralSubwordLanguageModel(tokenizer, measuredModel, heldOut, {
   maxSamples: 1024, perDocumentLimit: 96
 });
+if (samplesPerEpoch < 100 || evaluation.samples === 0 ||
+    !Number.isFinite(evaluation.crossEntropy) ||
+    !Number.isFinite(evaluation.perplexity) ||
+    !Number.isFinite(evaluation.bitsPerByte) ||
+    evaluation.targetUtf8Bytes <= 0) {
+  throw new Error("Benchmark incompleto: muestras, métricas held-out o bytes UTF-8 no válidos.");
+}
 const report = {
   schemaVersion: "data30-bpe-training-benchmark/1.0.0",
   status: "measured-current-implementation-fixture-only",

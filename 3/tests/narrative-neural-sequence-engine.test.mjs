@@ -95,7 +95,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
-  assert.equal(calibrated.exportArtifact().decisionCalibrationWorkHashes.length,calibration.length*2);
+  assert.equal(calibrated.exportArtifact().decisionCalibrationWorkHashes.length,calibration.length);
   assert.equal(calibrated.evaluate(calibration,"calibration").examples,calibration.length);
   assert.equal(calibrated.evaluate(holdout,"test").examples,holdout.length);
   const calibrationLeak=calibration.map((row,index)=>({...row,id:"calibration-leak-test-"+index,
@@ -995,14 +995,14 @@ test("propagates later chapter loss into prior chapter tokens inside the bounded
   assert.ok(wideReport.trainingOperations<=1_500_000_000);
 
   const artifact=wide.exportArtifact();
-  assert.equal(artifact.version,"0.13.0");
+  assert.equal(artifact.version,"0.14.0");
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
     ...artifact,trainingWorkHashes:["12345678"]
   }),/Hashes de obras inválidos/u);
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
-    ...artifact,version:"0.12.0",
-    architecture:"locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-work-isolation-v9"
+    ...artifact,version:"0.13.0",
+    architecture:"locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-canonical-work-alias-isolation-v10"
   }),/Checkpoint secuencial incompatible/u);
   assert.equal(artifact.bpttTokens,wideReport.bpttTokens);
   assert.equal(
@@ -1160,7 +1160,7 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
   const clipped=NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:0.01});
   const artifact=clipped.exportArtifact();
   const report=artifact.training;
-  assert.equal(artifact.version,"0.13.0");
+  assert.equal(artifact.version,"0.14.0");
   assert.equal(report.gradientClipNorm,0.01);
   assert.ok(report.gradientClippedWindows>0,"el umbral pequeño debe activar clipping");
   assert.ok(report.gradientNormMax>report.gradientClipNorm);
@@ -1209,7 +1209,7 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   assert.equal(result.report.examples,train.length);
   assert.ok(result.report.finalLoss<result.report.initialLoss);
   assert.equal(result.report.retrievalHeadRemainsCompatible,true);
-  assert.equal(artifact.training.headRetraining.headTrainingWorkHashes.length,train.length*2,
+  assert.equal(artifact.training.headRetraining.headTrainingWorkHashes.length,train.length,
     "persisted head-training work provenance");
   const retrievalAfter=encodeNarrativeMemoryQuery(result.engine,retrievalRequest);
   assert.equal(retrievalAfter.encoderModelVersion,retrievalBefore.encoderModelVersion);

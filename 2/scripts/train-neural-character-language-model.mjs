@@ -28,7 +28,8 @@ import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
-  assertArea2IndicCorpV2PreparedRecords
+  assertArea2IndicCorpV2PreparedRecords,
+  isTatoebaFreshRetrievalDate
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
@@ -323,7 +324,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
   if (receipt.datasetId !== "tatoeba-cc0" ||
       typeof receipt.datasetVersion !== "string" ||
-      !/^2026-12-(0[8-9]|1[0-9]|2[0-9]|3[01])$/u.test(receipt.datasetVersion) ||
+      !isTatoebaFreshRetrievalDate(receipt.datasetVersion) ||
       !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
       receipt.licenses?.["cc0-1.0"] !== receipt.acceptedDocuments ||
       typeof receipt.sourceSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(receipt.sourceSha256) ||

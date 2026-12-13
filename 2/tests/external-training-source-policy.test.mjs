@@ -32,6 +32,7 @@ test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 t
   assert.equal(training.license, "CC0-1.0");
   assert.equal(training.operation, "training");
   assert.equal(training.pinnedSnapshot, null);
+  assert.equal(training.snapshotMode, "fresh-official-export");
 });
 
 test("Tatoeba fresh retrieval labels accept future calendar dates and reject impossible or pre-approval dates", () => {
@@ -64,10 +65,17 @@ test("Tatoeba restores the old weekly snapshot only with exact source-date, byte
   assert.equal(pinned.acceptedDocuments, 86954);
   assert.equal(pinned.acceptedLanguageCount, 20);
 
+  const historical = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
+    datasetVersion: "2026-12-08"
+  });
+  assert.equal(historical.snapshotMode, "historical-pinned-reconstruction");
+  assert.deepEqual(historical.pinnedSnapshot, pinned);
+
   const fresh = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import", {
-    datasetVersion: "2026-12-12"
-  }).pinnedSnapshot;
-  assert.equal(fresh, null);
+    datasetVersion: "2026-12-13"
+  });
+  assert.equal(fresh.pinnedSnapshot, null);
+  assert.equal(fresh.snapshotMode, "fresh-official-export");
 });
 
 test("Common Voice requires an exact official per-locale CC0 v27.0 attestation", () => {

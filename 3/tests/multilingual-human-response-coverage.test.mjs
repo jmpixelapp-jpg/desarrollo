@@ -92,7 +92,9 @@ test("resume los 30 idiomas sin mezclar respuestas recibidas y verificadas", asy
 
 function review(role, reviewerReference, decision = "accept", overrides = {}) {
   return {
-    reviewId: "review:" + role, responseId: "response:0", language: "es", variantTag: "es-MX",
+    reviewId: "review:" + role, responseId: "response:0",
+    responseSha256: createHash("sha256").update("respuesta privada").digest("hex"),
+    language: "es", variantTag: "es-MX",
     reviewerReference, role, decision, reviewedAt: "2026-12-01T13:00:00Z",
     guidelineVersion: "guideline:es-mx:v1", evidenceReference: "vault:evidence/" + role,
     conflictOfInterest: false, independentReviewAttestation: true,
@@ -341,4 +343,21 @@ test("no cuenta autorizaciones del ledger si no existe revisión positiva verifi
   const report = await buildMultilingualHumanResponseCoverageReport(manifest, undefined, ledger);
   assert.equal(report.summary.ledgerActiveAdmissionAuthorizations, 0);
   assert.equal(report.summary.admittedHumanResponses, 0);
+});
+
+test("no vincula revisiones aceptadas si su digest no corresponde a los bytes del recibo", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const reviews = await writeReviewManifest(t, [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ]);
+  const source = await (await import("node:fs/promises")).readFile(reviews, "utf8");
+  const parsed = JSON.parse(source);
+  parsed.reviews[0].responseSha256 = "b".repeat(64);
+  await writeFile(reviews, JSON.stringify(parsed) + "\\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews);
+  const target = report.variants.find(row => row.variantTag === "es-MX");
+  assert.equal(target.independentlyReviewedResponses, 0);
+  assert.equal(target.reviewAcceptedAwaitingAdmission, 0);
+  assert.equal(target.admittedHumanResponses, 0);
 });

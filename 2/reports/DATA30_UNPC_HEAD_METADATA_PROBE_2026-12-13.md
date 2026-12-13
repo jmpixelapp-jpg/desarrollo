@@ -88,3 +88,8 @@ Se añadieron pruebas para el rechazo anticipado por tamaño declarado y para el
 ### Validación previa del manifiesto de descarga
 
 Antes de realizar cualquier solicitud GET, el descargador verifica que el manifiesto no repita idiomas, que cada archivo tenga al menos un chunk, que la secuencia sea única y contigua desde cero, y que cada URL conserve el nombre canónico de idioma/chunk y el host HTTPS oficial. Esto evita que un manifiesto modificado provoque descargas duplicadas, omisiones o identidades ambiguas. Se incorporó una prueba que demuestra que manifiestos duplicados/discontinuos se rechazan antes de cualquier acceso de red.
+
+
+### Aislamiento del directorio privado de staging
+
+El descargador ahora inspecciona el directorio de destino antes de la primera solicitud de red. Rechaza enlaces simbólicos y directorios existentes con permisos de grupo/otros; el staging debe ser un directorio real con acceso restringido al propietario (0700). Se agregó una prueba que verifica ambos rechazos y confirma que no se inicia ninguna solicitud de red. Esto protege los archivos descargados y los pins locales frente a ubicaciones de staging compartidas accidentalmente.

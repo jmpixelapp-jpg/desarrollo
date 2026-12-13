@@ -63,8 +63,8 @@ function makeEncoder() {
 test("encoder and memory checkpoint identities use full SHA-256 and change with any recurrent weight", () => {
   const encoder = makeEncoder();
   const artifact = encoder.exportArtifact();
-  assert.match(encoder.encoderModelVersion, /^0\\.16\\.0@[0-9a-f]{64}$/u);
-  assert.match(encoder.memoryModelVersion, /^0\\.16\\.0@[0-9a-f]{64}$/u);
+  assert.match(encoder.encoderModelVersion, /^0\.16\.0@[0-9a-f]{64}$/u);
+  assert.match(encoder.memoryModelVersion, /^0\.16\.0@[0-9a-f]{64}$/u);
   const changed = JSON.parse(JSON.stringify(artifact));
   changed.recurrentBias[0] += 1e-12;
   const changedEncoder = NarrativeNeuralSequenceEngine.fromArtifact(changed);

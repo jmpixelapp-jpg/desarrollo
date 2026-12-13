@@ -474,4 +474,9 @@ test("v7 caps licensed external optimizer samples per base language and fills re
   assert.equal(samples.length,20);
   assert.equal(external.length,3);
   assert.equal(original.length,17);
+  assert.throws(()=>makeNeuralCharacterSamples(docs,buildNeuralCharacterVocabulary(docs,128),{
+    maxSamples:20,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,
+    maxLicensedExternalSamplesPerLanguage:-1,
+    samplingStrategy:"round-robin-by-base-language-family-with-external-ceiling-v7"
+  }),/maxLicensedExternalSamplesPerLanguage fuera de rango/);
 });

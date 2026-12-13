@@ -14,8 +14,6 @@ on:
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/external-training-source-policy.mjs"
       - "2/scripts/train-neural-character-language-model.mjs"
-      - "2/scripts/multilingual-subword-tokenizer.mjs"
-      - "2/tests/multilingual-subword-tokenizer.test.mjs"
       - "2/scripts/neural-training-candidate-policy.mjs"
       - "2/scripts/training-source-coverage.mjs"
       - "2/scripts/discover-un-parallel-corpus.mjs"

@@ -12,6 +12,7 @@ import {
   parseMotTarVerboseListingLine,
   validateMotTarArchiveListing,
   validateMotArticleMetadata,
+  assertMotArticleAuditIntegrity,
   validateMotDeclaredContentLength,
   summarizeMotParagraphs,
   extractMotTrainingText,
@@ -230,4 +231,22 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
     published_at: "2025-05-08T22:28:36Z",
     assets
   }, wrongPin), /mapeo de idioma\/tamaño/u);
+});
+
+test("MOT excludes malformed source-URL records while keeping admitted-article gates strict",()=>{
+  assert.equal(assertMotArticleAuditIntegrity({
+    articleFiles:100,validArticleDocuments:95,invalidArticleDocuments:5,invalidSourceUrls:5,
+    invalidJsonDocuments:0,nonArticleJsonDocuments:0,siteLanguageMismatches:0,missingSourceUrls:0,
+    metadataReasonCounts:{"invalid-source-url":5}
+  }),true);
+  assert.throws(()=>assertMotArticleAuditIntegrity({
+    articleFiles:100,validArticleDocuments:95,invalidArticleDocuments:6,invalidSourceUrls:5,
+    invalidJsonDocuments:1,nonArticleJsonDocuments:0,siteLanguageMismatches:0,missingSourceUrls:0,
+    metadataReasonCounts:{"invalid-source-url":5,"invalid-json":1}
+  }),/errores de contenido\/idioma\/procedencia/u);
+  assert.throws(()=>assertMotArticleAuditIntegrity({
+    articleFiles:100,validArticleDocuments:95,invalidArticleDocuments:5,invalidSourceUrls:5,
+    invalidJsonDocuments:0,nonArticleJsonDocuments:0,siteLanguageMismatches:1,missingSourceUrls:0,
+    metadataReasonCounts:{"invalid-source-url":5,"site-language-mismatch":1}
+  }),/errores de contenido\/idioma\/procedencia/u);
 });

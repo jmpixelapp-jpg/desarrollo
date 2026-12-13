@@ -113,7 +113,7 @@ export function encodeNarrativeMemoryQuery(
     queryId: request.queryId, workId: request.workId, sourceId: request.sourceId,
     ...(request.canonicalWorkId === undefined ? {} : { canonicalWorkId: request.canonicalWorkId }),
     language: request.language, variant: request.variant,
-    encoderModelVersion: queryState.modelVersion,
+    encoderModelVersion: engine.encoderModelVersion,
     sourceSequenceHash: hashNarrativeMemorySourceSequence({
       sourceId:request.sourceId,workId:request.workId,
       ...(request.canonicalWorkId===undefined?{}:{canonicalWorkId:request.canonicalWorkId}),

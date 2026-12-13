@@ -162,6 +162,10 @@ export async function discoverCommonVoiceV27({ fetchImpl = fetch, catalog, pinne
       pinnedDatasetStatuses.push({ languageTag: item.languageTag, datasetId: item.datasetId, status: "not-currently-published" });
       continue;
     }
+    if (response.status === 403) {
+      pinnedDatasetStatuses.push({ languageTag: item.languageTag, datasetId: item.datasetId, status: "inaccessible-private-or-access-restricted" });
+      continue;
+    }
     if (!response.ok) {
       throw new Error("MDC dataset detail HTTP " + response.status + " for locale " + item.languageTag + ".");
     }
@@ -189,6 +193,7 @@ export async function discoverCommonVoiceV27({ fetchImpl = fetch, catalog, pinne
     verifiedPinnedDatasetCount: rows.length,
     unavailablePinnedDatasetCount: pinnedDatasetStatuses.filter(item => item.status === "not-currently-published").length,
     mismatchedPinnedDatasetCount: pinnedDatasetStatuses.filter(item => item.status === "live-metadata-mismatch").length,
+    inaccessiblePinnedDatasetCount: pinnedDatasetStatuses.filter(item => item.status === "inaccessible-private-or-access-restricted").length,
     pinnedDatasetStatuses,
     catalogTotal: pinned.length,
     pagesRead: 0,

@@ -580,3 +580,40 @@ test("measures raw no-answer detection independently from confidence-threshold a
   assert.equal(abstaining.noAnswerAccepted,0);
   assert.equal(abstaining.decisionAccuracy,0);
 });
+
+
+test("retrieval-driven encoder clipping is invariant to duplicated batch size",()=>{
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+    {id:"clip-batch-a-"+task,task,text:"Mara guardó la llave dentro del cajón.",label:"class-a",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"clip-batch-fixture",workId:"clip-batch-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+    {id:"clip-batch-b-"+task,task,text:"Luis dejó la caja junto a la ventana.",label:"class-b",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"clip-batch-fixture",workId:"clip-batch-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+  ]);
+  const encoder=NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:1,seed:99173
+  });
+  const gradientExample={
+    split:"train",origin:"synthetic-test",annotationStatus:"synthetic-fixture",
+    encoderModelVersion:encoder.encoderModelVersion,language:"es",variant:"es-ES",
+    continuityId:"clip-batch-story",retrievalLoss:1.25,
+    segments:[
+      {text:"Mara guardó la llave dentro del cajón.",endStateGradient:[4,-3,2,-1,3,-2,1,-4]},
+      {text:"Luis preguntó dónde estaba la llave.",endStateGradient:[-2,3,-4,1,-3,4,-1,2]}
+    ]
+  };
+  const config={allowSyntheticTestData:true,learningRate:0.001,gradientClipNorm:0.01};
+  const single=encoder.applyTrainingStateGradients([gradientExample],config);
+  const repeated=encoder.applyTrainingStateGradients(Array.from({length:8},()=>gradientExample),config);
+  assert.equal(single.report.gradientClipped,true);
+  assert.equal(repeated.report.gradientClipped,true);
+  assert.ok(Math.abs(single.report.gradientNorm-repeated.report.gradientNorm)<1e-12,
+    "the reported norm must be the mean-batch gradient norm");
+  const flatten=artifact=>[
+    ...artifact.inputWeights.flat(),...artifact.recurrentWeights.flat(),
+    ...artifact.recurrentBias,...artifact.recurrentCarryBias
+  ];
+  const a=flatten(single.engine.exportArtifact()),b=flatten(repeated.engine.exportArtifact());
+  assert.equal(a.length,b.length);
+  assert.ok(Math.max(...a.map((value,index)=>Math.abs(value-b[index])))<1e-12,
+    "duplicating identical queries must not shrink the clipped optimizer update");
+});

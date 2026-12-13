@@ -34,3 +34,12 @@ Después de cualquier actualización del encoder cambia `memoryModelVersion`. La
 Esta implementación hace que la pérdida de recuperación pueda cambiar realmente los pesos recurrentes. No demuestra por sí sola que la comprensión narrativa haya mejorado. Los tests sintéticos comprueban que la ruta de gradiente actualiza los pesos, que ambos tipos de representación se propagan correctamente y que las particiones protegidas se rechazan.
 
 Antes de considerar una mejora real se necesita un conjunto autorizado de preguntas-eventos adjudicadas por humanos, evaluación independiente por obra y por idioma/variante, comparación con el encoder anterior bajo las mismas condiciones y medición de las ocho capacidades. Los textos sintéticos no son datos gold ni pueden convertirse en entrenamiento de producción. La adquisición humana de idiomas/variantes sigue dependiendo de sus paquetes originales revisados.
+
+
+## Invalidación de cabezas multitarea tras ajuste del encoder
+
+El encoder secuencial también contiene ocho cabezas de clasificación (personaje, memoria, acontecimiento, diálogo, referencia, temporalidad, causalidad y coherencia). Un paso de BPTT impulsado por recuperación modifica su espacio oculto y, por tanto, invalida las ocho cabezas aunque sus matrices sigan presentes en el artefacto.
+
+El checkpoint ajustado ahora declara `headCompatibility: "requires-retraining"`. Mientras permanezca ese estado, `predictFromMemoryState` se abstiene en las ocho tareas en lugar de emitir predicciones con cabezas obsoletas. El informe de entrenamiento conjunto marca explícitamente `multitaskHeadsInvalidated: true`.
+
+La cabeza de recuperación anterior también se invalida por `encoderModelVersion`. Para volver a servir predicciones hay que volver a entrenar las ocho cabezas con etiquetas autorizadas sobre el nuevo encoder y entrenar/calibrar la cabeza de recuperación con vectores recodificados. La conservación física de matrices antiguas es solo compatibilidad del formato; no significa que estén habilitadas.

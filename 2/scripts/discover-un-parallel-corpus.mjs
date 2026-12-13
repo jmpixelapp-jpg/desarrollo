@@ -16,6 +16,7 @@ const ALLOWED_HOSTS = new Set(["www.un.org", "un.org"]);
 const MAX_PAGE_BYTES = 8 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const MAX_ARCHIVE_CHUNK_BYTES = 1024 * 1024 * 1024;
+const DEFAULT_MAX_TOTAL_ARCHIVE_BYTES = 8 * 1024 * 1024 * 1024;
 
 function invariant(value, message) {
   if (!value) throw new Error("DATA-30 UNPC discovery: " + message);
@@ -211,15 +212,22 @@ export async function probeUnpcArchiveMetadata(report, { fetchImpl = fetch } = {
  * Streams to disk, enforces the real byte cap, and pins SHA-256 over received bytes.
  * It does not extract TEI or admit documents to training.
  */
-export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetchImpl = fetch } = {}) {
+export async function downloadUnpcArchiveChunks(report, {
+  outputDirectory, fetchImpl = fetch, maxTotalBytes = DEFAULT_MAX_TOTAL_ARCHIVE_BYTES
+} = {}) {
   invariant(typeof outputDirectory === "string" && outputDirectory.trim().length > 0,
     "se requiere un directorio privado de staging.");
   invariant(report?.datasetId === "un-parallel-corpus-v1" &&
     Array.isArray(report.archives) && report.archives.length > 0,
     "se requiere un manifiesto UNPC descubierto y no vacío.");
+  invariant(Number.isSafeInteger(maxTotalBytes) && maxTotalBytes > 0,
+    "maxTotalBytes debe ser un entero positivo seguro.");
   const root = resolve(outputDirectory);
   await mkdir(root, { recursive: true, mode: 0o700 });
   const results = [];
+  const completedPaths = [];
+  let aggregateBytes = 0;
+  try {
   for (const archive of report.archives) {
     invariant(UNPC_LANGUAGES.includes(archive.language) && Array.isArray(archive.chunks),
       "el manifiesto contiene un idioma o lista de chunks inválido.");
@@ -263,6 +271,8 @@ export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetch
           "Content-Length supera el límite de 1 GiB.");
       }
       invariant(response.body?.getReader, "la respuesta no ofrece un stream de bytes verificable.");
+      if (declared !== null) invariant(aggregateBytes + Number(declared) <= maxTotalBytes,
+        "el tamaño declarado acumulado supera el presupuesto total de descarga.");
       const destination = resolve(root, expectedFilename);
       invariant(destination.startsWith(root.endsWith("/") ? root : root + "/") &&
         basename(destination) === expectedFilename, "la ruta de destino sale del staging privado.");
@@ -281,12 +291,16 @@ export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetch
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
+          invariant(value instanceof Uint8Array, "el stream entregó un bloque que no es Uint8Array.");
           total += value.byteLength;
           if (total > MAX_ARCHIVE_CHUNK_BYTES) {
             await reader.cancel("UNPC archive exceeds DATA-30 byte limit");
             throw new Error("el stream supera el límite real de 1 GiB.");
           }
-          invariant(value instanceof Uint8Array, "el stream entregó un bloque que no es Uint8Array.");
+          if (aggregateBytes + total > maxTotalBytes) {
+            await reader.cancel("UNPC archive batch exceeds DATA-30 aggregate byte budget");
+            throw new Error("la descarga acumulada supera el presupuesto total configurado.");
+          }
           hash.update(value);
           let offset = 0;
           while (offset < value.byteLength) {
@@ -312,6 +326,8 @@ export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetch
         if (destinationReserved) await unlink(destination).catch(() => {});
         throw error;
       }
+      aggregateBytes += total;
+      completedPaths.push(destination);
       results.push({
         language: archive.language, chunk: chunk.chunk, filename: expectedFilename,
         url: initial.href, finalUrl: finalUrl.href, bytes: total,
@@ -320,13 +336,17 @@ export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetch
       });
     }
   }
+  } catch (error) {
+    await Promise.all(completedPaths.map(path => unlink(path).catch(() => {})));
+    throw error;
+  }
   return {
     schemaVersion: "data30-unpc-download-receipt/1.0.0",
     datasetId: report.datasetId, release: report.release,
     status: "chunks-downloaded-and-sha256-pinned",
     downloadPerformed: true, archiveBytesRead: true, sha256Pinned: true,
     extractionPerformed: false, trainingAdmitted: false,
-    checkedChunkCount: results.length, results
+    checkedChunkCount: results.length, aggregateBytes, maxTotalBytes, results
   };
 }
 

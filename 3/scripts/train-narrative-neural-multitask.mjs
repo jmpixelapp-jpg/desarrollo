@@ -79,7 +79,7 @@ const privateArtifactRoot=externalExamples.length || process.env.COMPRENSION30_P
 const privateArtifacts=privateArtifactRoot!==undefined;
 const githubRunId=process.env.GITHUB_RUN_ID;
 const githubRunAttempt=process.env.GITHUB_RUN_ATTEMPT??"1";
-if(githubRunId!==undefined&&(!/^\\d+$/u.test(githubRunId)||!/^\\d+$/u.test(githubRunAttempt))){
+if(githubRunId!==undefined&&(!/^\d+$/u.test(githubRunId)||!/^\d+$/u.test(githubRunAttempt))){
   throw new TypeError("GITHUB_RUN_ID/GITHUB_RUN_ATTEMPT no tienen formato seguro.");
 }
 const privateRunNamespace=githubRunId

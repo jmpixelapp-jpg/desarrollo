@@ -270,7 +270,7 @@ export interface NarrativeNeuralSequenceMemoryState {
 }
 export interface NarrativeNeuralSequenceStateGradientSegment {
   readonly text: string;
-  /** dL/dh at the recurrent state immediately before this segment's text (after its boundary token). */
+  /** dL/dh at the state supplied to advanceMemory before it inserts this segment's boundary/locale tokens. */
   readonly startStateGradient?: readonly number[];
   /** dL/dh at the recurrent state immediately after this segment. */
   readonly endStateGradient?: readonly number[];
@@ -1684,14 +1684,17 @@ export class NarrativeNeuralSequenceEngine {
         invariant(segmentTokens.length>0,"Un fragmento de memoria no contiene tokens.");
         tokens.push(...segmentTokens);
         if(segment.startStateGradient!==undefined){
-          invariant(segmentStartTokenIndex>0&&Array.isArray(segment.startStateGradient)&&
+          invariant(segmentIndex>0&&segmentStartTokenIndex>=2&&Array.isArray(segment.startStateGradient)&&
             segment.startStateGradient.length===hiddenSize&&
             segment.startStateGradient.every((value:number)=>Number.isFinite(value)&&Math.abs(value)<=1_000_000),
-            "Gradiente de estado oculto inicial inválido.");
-          // The seed belongs after the locale prefix / span boundary and before
-          // this segment's text. Seeding the preceding segment end would also
-          // backpropagate through the boundary token and is not the same state.
-          targets.push({tokenIndex:segmentStartTokenIndex-1,gradient:segment.startStateGradient});
+            "El gradiente inicial debe apuntar al estado anterior a un fragmento no inicial y ser finito.");
+          // advanceMemory captures the prior state before inserting the span
+          // boundary token. For later segments that exact state is the output
+          // of the preceding segment, two token positions before this segment's
+          // first text token (the intervening position is the boundary token).
+          // The first segment's prior state is the constant zero state before
+          // locale conditioning, so it has no trainable recurrent parameters.
+          targets.push({tokenIndex:segmentStartTokenIndex-2,gradient:segment.startStateGradient});
           supervisedStates+=1;
         }
         if(segment.endStateGradient!==undefined){

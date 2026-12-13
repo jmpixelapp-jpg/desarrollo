@@ -41,3 +41,9 @@ La rama se mantiene separada de `data30/external-dose-capped-v1-4` para no alter
 ## Resultado de CI de la primera iteración
 
 La primera ejecución de la suite encontró un defecto en el fixture de prueba: el objeto de variantes de calibración y el de held-out compartían la misma referencia, de modo que la prueba de ausencia de una variante modificaba ambos conjuntos. Se corrigió el fixture creando copias independientes. La primera pasada ejecutó 1.521 pruebas: 1.520 correctas y una fallida por esa expectativa del fixture, no por el verificador. La nueva revisión debe volver a ejecutar la suite completa antes de aceptar el cambio.
+
+## Control adicional de procedencia y consumo efectivo
+
+En la auditoría del serializador del entrenador se confirmó que cada candidato publica `trainingSamplesBySource`, mientras que el informe agregado publica `externalUniqueTextDocuments`. Se amplió la puerta para impedir que la mera adquisición se confunda con aprendizaje: el candidato v1.5 debe mostrar muestras efectivamente consumidas de Tatoeba CC0, Wikisource y AI4Bharat IndicCorp; además, el informe debe acreditar documentos externos de Wikisource admitidos. Se añadieron dos pruebas negativas para la ausencia de documentos Wikisource y para una fuente admitida que no llega al entrenamiento.
+
+Esto no afirma que el entrenamiento activo ya haya usado esas fuentes. Lo exige como condición de aceptación de la nueva ejecución.

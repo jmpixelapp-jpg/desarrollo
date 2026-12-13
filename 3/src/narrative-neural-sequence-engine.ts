@@ -793,13 +793,13 @@ export function estimateNarrativeNeuralMemorySpanCost(
     const spanTokens=tokenizeComplete(span,variant);
     invariant(spanTokens.length>0,"Un span de memoria no contiene tokens.");
     tokenSteps+=spanTokens.length+(index===0?0:1);
-    const operations=2*tokenSteps*hiddenSize*(tokenSize+hiddenSize);
+    const operations=4*tokenSteps*hiddenSize*(tokenSize+hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "La secuencia completa de memoria excede el presupuesto acumulado de inferencia; dividirla en obras o lotes menores.");
   }
   return Object.freeze({
     tokenSteps,
-    operations:2*tokenSteps*hiddenSize*(tokenSize+hiddenSize)
+    operations:4*tokenSteps*hiddenSize*(tokenSize+hiddenSize)
   });
 }
 
@@ -1813,7 +1813,7 @@ export class NarrativeNeuralSequenceEngine {
         invariant(tokens.length>0&&chunk.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
           "Span vacío o demasiado largo durante el reentrenamiento de cabezas.");
         totalTokens+=tokens.length;
-        totalOperations+=2*tokens.length*this.#artifact.hiddenSize*
+        totalOperations+=4*tokens.length*this.#artifact.hiddenSize*
           (this.#artifact.tokenSize+this.#artifact.hiddenSize);
         invariant(Number.isSafeInteger(totalOperations)&&
           totalOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
@@ -1995,7 +1995,7 @@ export class NarrativeNeuralSequenceEngine {
     const tokens=[...(startsWork?languageConditionTokens(language,variant):[]),
       ...(startsWork?[]:[NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN]),
       ...tokenizeComplete(text,variant)];
-    const operations=2*tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
+    const operations=4*tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){

@@ -1251,7 +1251,7 @@ export class NarrativeNeuralSequenceEngine {
         headRetraining.sourceEncoderModelVersion===headRetraining.updatedEncoderModelVersion&&
         Number.isSafeInteger(headRetraining.gradientClippedHeadUpdates)&&headRetraining.gradientClippedHeadUpdates>=0&&
         Array.isArray(headRetraining.headTrainingWorkHashes)&&headRetraining.headTrainingWorkHashes.length>0&&
-        headRetraining.headTrainingWorkHashes.every(value=>/^[0-9a-f]{8}$/u.test(value)&&
+        headRetraining.headTrainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)&&
           artifact.trainingWorkHashes.includes(value))&&
         new Set(headRetraining.headTrainingWorkHashes).size===headRetraining.headTrainingWorkHashes.length,
         "Metadatos de reentrenamiento de cabezas inválidos o incompatibles con las obras train.");

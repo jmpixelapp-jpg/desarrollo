@@ -2839,3 +2839,14 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Área 3 CI `47652786960`: 2.899/2.899 pruebas aprobadas.
 - El contrato externo ahora exige checksum, release, licencias separadas, permisos de uso, privacidad aprobada, retención, acceso, atribución y revisión específica de variante.
 - No se usó corpus externo: `externalExamples=0`; la adquisición primaria sigue en Área 2.
+
+
+## 2026-12-13 — preservación de fronteras narrativas durante el muestreo
+
+- Problema: el muestreo uniforme de tokens podía descartar los marcadores de frontera introducidos por la arquitectura v13; el recorte del contexto previo también podía eliminarlos.
+- Hipótesis: reservar primero todos los marcadores y muestrear solo el contenido restante preserva la estructura de spans sin aumentar el presupuesto.
+- Cambio: se añadieron muestreadores que preservan todas las fronteras, distribuyen el contenido de forma uniforme en el span actual y conservan por recencia el contenido previo; los presupuestos imposibles se rechazan explícitamente.
+- Archivos: `src/narrative-neural-sequence-engine.ts`, `tests/narrative-neural-sequence-engine.test.mjs`, `docs/EXPERIMENTO_PRESERVACION_FRONTERAS_MUESTREO_2026-12-13.md`, este registro y `ESTADO_Y_PROGRESO.md`.
+- Datos: no se utilizaron corpus, entrenamiento, calibración ni evaluación narrativa. Las pruebas nuevas usan secuencias sintéticas únicamente como fixtures de contrato.
+- Validación: pendiente de CI sobre esta rama. No se afirma mejora de comprensión ni cambio de pesos.
+- Próximo paso: verificar CI y, con secuencias humanas/licenciadas elegibles, comparar recuperación y continuidad con la misma partición y el mismo checkpoint antes de ajustar.

@@ -924,3 +924,6 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - El motor ahora exige offsets para todos los spans de un capítulo si hay más de uno; rechaza mezclas de metadatos y conserva el caso de un span único sin offset.
 - La misma regla se aplica a reconstrucción de contextos y entrenamiento recurrente.
 - Pruebas sintéticas de contrato añadidas; no se usan para entrenamiento ni evaluación narrativa. CI pendiente; sin afirmación de mejora de comprensión.
+
+
+- Primera CI del guard de offsets: typecheck aprobado; un test histórico de varios spans del mismo capítulo falló porque carecía de `sequenceOffset`. El rechazo era el comportamiento buscado. Se actualizaron los metadatos del fixture con offsets explícitos y la profundidad esperada; nueva CI pendiente.

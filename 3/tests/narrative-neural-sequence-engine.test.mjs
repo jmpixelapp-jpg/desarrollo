@@ -91,6 +91,18 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   }:row);
   assert.throws(()=>canonicalModel.calibrateDecisionThresholds(omittedCanonicalCalibration),
     /Fuga train\/calibration por obra/u);
+  const sourceScopedTrain=train.map((row,index)=>index<2?{
+    ...row,provenance:{...row.provenance,sourceId:index===0?"local-catalog-A":"local-catalog-B",
+      workId:"same-local-only-work-id"}
+  }:row);
+  const sourceScopedModel=NarrativeNeuralSequenceEngine.train(sourceScopedTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4479
+  });
+  const unrelatedLocalIdCalibration=calibration.map((row,index)=>index===0?{
+    ...row,provenance:{...row.provenance,sourceId:"local-catalog-C",workId:"same-local-only-work-id"}
+  }:row);
+  assert.doesNotThrow(()=>sourceScopedModel.calibrateDecisionThresholds(unrelatedLocalIdCalibration),
+    "the same local workId in a different source must not collide without a reviewed canonicalWorkId");
   const calibrated=model.calibrateDecisionThresholds(calibration);
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);

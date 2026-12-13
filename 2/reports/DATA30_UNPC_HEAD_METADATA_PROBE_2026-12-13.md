@@ -128,3 +128,8 @@ Se incorporó `verifyUnpcDownloadReceipt`. La verificación no consulta la red: 
 ### CLI offline para verificación reproducible
 
 Se añadió el modo `--verify --input-dir=<directorio-privado>`. Este camino valida el recibo y recalcula hashes sin llamar a la página de Naciones Unidas ni depender de API keys. El parser rechaza el modo sin directorio, los argumentos fuera de su modo y las combinaciones incompatibles antes de cualquier solicitud de red. Pruebas incorporadas; ejecución pendiente.
+
+
+### Correcciones tras la primera ejecución de CI
+
+La primera ejecución real encontró tres defectos de implementación/pruebas: el recibo se declaraba dentro del bloque `try` y no quedaba disponible en el retorno; una prueba comparaba un `Buffer` con un `Uint8Array`; y un test CLI esperaba el mensaje anterior de validación. Se corrigieron los tres puntos. La siguiente ejecución de CI determinará si queda algún fallo adicional.

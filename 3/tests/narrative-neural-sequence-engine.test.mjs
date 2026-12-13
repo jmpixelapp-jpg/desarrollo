@@ -978,6 +978,14 @@ test("propagates later chapter loss into prior chapter tokens inside the bounded
 
   const artifact=wide.exportArtifact();
   assert.equal(artifact.version,"0.12.0");
+  assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,trainingWorkHashes:["12345678"]
+  }),/Hashes de obras inválidos/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,version:"0.11.0",
+    architecture:"locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-v8"
+  }),/Checkpoint secuencial incompatible/u);
   assert.equal(artifact.bpttTokens,wideReport.bpttTokens);
   assert.equal(
     NarrativeNeuralSequenceEngine.fromArtifact(artifact).exportArtifact().bpttTokens,

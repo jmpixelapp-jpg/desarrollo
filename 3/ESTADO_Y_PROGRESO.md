@@ -1,3 +1,12 @@
+## 2026-12-13 — inventario de datos: no hay secuencias multicapítulo admisibles en main
+
+- DATA-95 y DATA-105 son escritos independientes por tag, no capítulos ordenados.
+- LitBank en el repositorio solo contiene un capítulo de Alice; sus derechos están revisados para la muestra, pero no cumple la condición multicapítulo.
+- El manifiesto de intake Wikisource enumera 35 páginas/35 obras sin IDs de continuidad; el catálogo de pins indica `trainingAuthorized=false` y `sourceTextDownloaded=false`. No se adquiere ni procesa.
+- El parser DATA-207 está documentado en una rama distinta; no se trae a main ni se usa como si estuviera integrado.
+- No se encontró en main un paquete de capítulos con derechos verificados, hashes y particiones por obra. El entrenador externo mantiene su gate de al menos dos fragmentos por obra y split.
+- Próximo bloqueo real: disponer de obras multicapítulo con autorización/licencia por página y metadatos de secuencia, sin sintetizar continuidad ni reutilizar los 29 archivos en cuarentena.
+
 ## 2026-12-13 — baseline 0.7.0 completado; memoria de capítulos aún no evaluable
 
 - Workflow #2832 completó 3.066/3.066 pruebas, build, entrenamiento DATA-77, gate de procedencia, publicación agregada y limpieza privada del checkpoint.

@@ -75,7 +75,12 @@ jobs:
               !Array.isArray(report.optimizerAblationTestByCandidate) ||
               report.optimizerAblationTestByCandidate.length !== 2 ||
               report.optimizerAblationTestByCandidate[0].gradientClipNorm !== 1 ||
-              report.optimizerAblationTestByCandidate[1].gradientClipNorm !== 1000) {
+              report.optimizerAblationTestByCandidate[1].gradientClipNorm !== 1000 ||
+              report.optimizerAblationTestByCandidate.some(candidate =>
+                !candidate.testByTaskLanguageVariant ||
+                Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
+                !candidate.testByLanguageVariant ||
+                Object.keys(candidate.testByLanguageVariant).length === 0)) {
             throw new Error("DATA-77-only training report failed provenance, split, gold-status, or optimizer-telemetry checks.");
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
@@ -97,6 +102,8 @@ jobs:
           console.log("## Ablación controlada de clipping (mismo test; selección solo por calibration)");
           for (const candidate of report.optimizerAblationTestByCandidate) {
             console.log("### " + candidate.name + (candidate.selectedByCalibration ? " — seleccionado por calibration" : ""));
+            console.log("Celdas tarea/idioma/variante: " + Object.keys(candidate.testByTaskLanguageVariant).length +
+              "; pares idioma/variante: " + Object.keys(candidate.testByLanguageVariant).length);
             console.log("| Tarea | F1 positivo test | Precisión | Recall | Lift precisión |");
             console.log("|---|---:|---:|---:|---:|");
             for (const [task, metric] of Object.entries(candidate.test)) {

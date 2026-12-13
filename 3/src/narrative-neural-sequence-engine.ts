@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -108,6 +108,8 @@ export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = O
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
 
+export type NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1" | "global-plus-recent-v2";
+
 export interface NarrativeNeuralSequenceConfig {
   readonly tokenSize?: number;
   readonly hiddenSize?: number;
@@ -121,6 +123,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   /** Global L2 norm bound applied to the complete per-example BPTT gradient. */
   readonly gradientClipNorm?: number;
+  /** Controls whether prior narrative evidence is sampled only from the tail or across the full history plus tail. */
+  readonly priorContextSamplingStrategy?: NarrativeNeuralPriorContextSamplingStrategy;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -131,6 +135,7 @@ interface SequenceHead {
 export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
+  readonly priorContextSamplingStrategy: NarrativeNeuralPriorContextSamplingStrategy;
   readonly continuityGroups: number;
   readonly continuityExamples: number;
   readonly maximumContinuityDepth: number;
@@ -290,15 +295,36 @@ function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
   return sampled;
 }
 
+function sampleGlobalPlusRecentPriorTokens(prior: readonly string[], budget: number): string[] {
+  const count=Math.min(prior.length,budget);
+  if(count===0)return [];
+  const recentBudget=Math.min(Math.ceil(count/2),prior.length);
+  const globalBudget=count-recentBudget;
+  const olderLength=prior.length-recentBudget;
+  const selected:string[]=[];
+  if(globalBudget===1)selected.push(prior[0]!);
+  else if(globalBudget>1){
+    for(let index=0;index<globalBudget;index+=1){
+      const sourceIndex=Math.round(index*(olderLength-1)/(globalBudget-1));
+      selected.push(prior[sourceIndex]!);
+    }
+  }
+  selected.push(...prior.slice(-recentBudget));
+  return selected;
+}
+
 export function sampleNarrativeContextTokens(
   priorContext: string,
   currentText: string,
   maxTokens: number,
-  locale = "und"
+  locale = "und",
+  strategy: NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1"
 ): readonly string[] {
   invariant(typeof priorContext === "string" && typeof currentText === "string" &&
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
-    maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
+    maxTokens >= 2 && maxTokens <= 256 &&
+    (strategy==="recent-tail-v1"||strategy==="global-plus-recent-v2"),
+    "Contexto, estrategia o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
   if (prior.length === 0) {
@@ -326,7 +352,10 @@ export function sampleNarrativeContextTokens(
   }
   // If the current chapter is short, let its unused budget carry more history.
   const remainingPriorBudget = maxTokens - selectedCurrent.length;
-  return Object.freeze([...prior.slice(-remainingPriorBudget), ...selectedCurrent]);
+  const selectedPrior=strategy==="recent-tail-v1"
+    ? prior.slice(-remainingPriorBudget)
+    : sampleGlobalPlusRecentPriorTokens(prior,remainingPriorBudget);
+  return Object.freeze([...selectedPrior, ...selectedCurrent]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
@@ -482,6 +511,7 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const gradientClipNorm=config.gradientClipNorm ?? 1000;
+    const priorContextSamplingStrategy=config.priorContextSamplingStrategy ?? "recent-tail-v1";
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
@@ -502,6 +532,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
     invariant(Number.isFinite(gradientClipNorm) && gradientClipNorm>0 && gradientClipNorm<=1000,
       "gradientClipNorm debe ser mayor que 0 y no superar 1000.");
+    invariant(priorContextSamplingStrategy==="recent-tail-v1"||priorContextSamplingStrategy==="global-plus-recent-v2",
+      "priorContextSamplingStrategy no está admitida.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
     invariant(Object.entries(classLossWeightExponentByTask).every(([task,exponent])=>
@@ -565,7 +597,7 @@ export class NarrativeNeuralSequenceEngine {
     const continuityContext=buildContinuityContexts(examples);
     const vectors=examples.map(ex=>[
       ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
+      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
@@ -667,6 +699,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
+      priorContextSamplingStrategy,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
@@ -683,7 +716,7 @@ export class NarrativeNeuralSequenceEngine {
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
+        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y selecciona el contexto previo mediante la estrategia registrada (cola reciente o cobertura global más cola). Si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",

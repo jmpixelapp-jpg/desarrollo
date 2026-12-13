@@ -110,3 +110,17 @@ El encoder secuencial se versionó a **0.12.0 / arquitectura v9**. Los hashes de
 La cabeza de recuperación pasa a **0.8.0**. Cada grupo conserva siempre el alias SHA-256 de `sourceId + workId` y agrega el alias SHA-256 de `canonicalWorkId` cuando existe. Ambos alias se incorporan a los manifiestos de train/calibration/test. Así, un registro con ID canónico y otro sin él siguen colisionando en el alias local si comparten fuente/obra; cuando la edición/catálogo local también cambia, todos los manifiestos deben proporcionar el mismo canonicalWorkId revisado. No se infiere equivalencia entre IDs diferentes por texto o similitud.
 
 La reconstrucción `rebuildNarrativeMemoryRetrievalAfterEncoderUpdate()` preevalúa IDs de consulta y ambos alias de obra para las tres particiones antes de codificar cualquier dato. Además, no codifica la partición test hasta que la cabeza ha sido entrenada en train y calibrada en calibration. Este orden evita incluso incorporar accidentalmente datos de test al paso de preparación antes de congelar el resto del pipeline.
+
+
+## Ciclo post-BPTT de extremo a extremo
+
+`completeNarrativeNeuralPostEncoderUpdate()` ensambla las tres etapas del encoder actualizado con la reconstrucción de recuperación, y aplica una barrera común a las seis particiones:
+
+1. Preevalúa los conjuntos de ejemplos de las ocho cabezas y las tres solicitudes de recuperación. Comprueba IDs únicos, splits declarados, cobertura de las ocho tareas y hashes de obra.
+2. Registra aliases globales de obra entre ambos subsistemas: `workId`, `sourceId + workId` y, para recuperación cuando exista, `canonicalWorkId`. No permite que una obra aparezca en particiones distintas aunque la fuga cruce de las ocho cabezas al subsistema retrieval.
+3. Reentrena las ocho cabezas usando solo task-head train y congela los pesos recurrentes.
+4. Calibra las ocho cabezas usando solo task-head calibration; exige ambas clases en las ocho tareas y deja registrados los hashes de obras.
+5. Reconstruye la cabeza de recuperación usando retrieval train y luego retrieval calibration. El helper no codifica la partición test hasta congelar ambos pasos.
+6. Evalúa retrieval test y, al final, task-head test. Ninguna evaluación modifica parámetros ni umbrales.
+
+Devuelve el encoder con las ocho cabezas calibradas, la cabeza de recuperación compatible con su `encoderModelVersion`, métricas de test separadas y trazabilidad del entrenamiento. Si cualquier alias de obra se cruza entre modalidades o particiones, la operación aborta antes del primer ajuste. La función no crea datos ni elude los requisitos de procedencia: los fixtures sintéticos siguen siendo exclusivos de pruebas.

@@ -1,3 +1,9 @@
+## 2026-12-13 — contrato explícito de la ablación controlada
+
+- El informe de entrenamiento identifica el factor experimental (norma global), los dos valores 1/1000, semilla 3012026, selección por calibration y la declaración `testUsedForSelection=false`.
+- El gate de CI comprueba ese contrato y exige métricas por tarea/idioma/variante para ambos candidatos.
+- La ejecución de entrenamiento final se dispara después de cerrar los cambios de documentación/workflow para evitar que una actualización posterior cancele un run pendiente.
+
 ## 2026-12-13 — desglose lingüístico de la ablación del optimizador
 
 - La comparación clip=1/control=1000 ahora registra métricas por tarea agregada y por cada combinación tarea/idioma/variante, además de métricas por par idioma/variante.

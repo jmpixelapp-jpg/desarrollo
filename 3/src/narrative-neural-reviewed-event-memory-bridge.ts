@@ -77,6 +77,8 @@ export interface NarrativeMemoryReviewedEventBridgeRequest {
   readonly queryId: string;
   readonly workId: string;
   readonly sourceId: string;
+  /** Reviewed cross-source identity shared by translations/editions, when available. */
+  readonly canonicalWorkId?: string;
   readonly variant: string;
   readonly continuityId: string;
   readonly split: "train" | "calibration" | "test";
@@ -237,6 +239,7 @@ export function encodeReviewedObjectEventMemoryQuery(
     queryId: request.queryId,
     workId: request.workId,
     sourceId: request.sourceId,
+    ...(request.canonicalWorkId === undefined ? {} : { canonicalWorkId: request.canonicalWorkId }),
     language: snapshot.language,
     variant: request.variant,
     continuityId: request.continuityId,

@@ -495,11 +495,11 @@
       "baseLanguage": "pl",
       "languageTag": "pl",
       "sourceEdition": "pl",
-      "pageTitle": "Pan Tadeusz",
-      "title": "Pan Tadeusz",
+      "pageTitle": "Pan Tadeusz (wyd. 1834)",
+      "title": "Pan Tadeusz (wyd. 1834)",
       "creator": "Adam Mickiewicz",
       "workLicense": "public-domain",
-      "workLicenseEvidenceUrl": "https://pl.wikisource.org/wiki/Pan_Tadeusz",
+      "workLicenseEvidenceUrl": "https://pl.wikisource.org/wiki/Pan_Tadeusz_%28wyd._1834%29",
       "rightsReview": {
         "status": "approved",
         "reviewMethod": "assistant-ai-evidence-review",
@@ -507,12 +507,12 @@
         "reviewerReference": "assistant-ai",
         "reviewedAt": "2026-12-08",
         "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "Revisión asistida por IA de la obra y edición exactas en https://pl.wikisource.org/wiki/Pan_Tadeusz; autoridad del autor/contribuyentes: https://pl.wikipedia.org/wiki/Adam_Mickiewicz. Adam Mickiewicz murió en 1855; Pan Tadeusz se publicó en 1834. El plazo patrimonial expiró el 31-12-1925 y la obra es de dominio público en Brasil desde el 01-01-1926. La adquisición metadata-only fijó pageId 307047 y revisionId 3446924, y confirmó la capa de transcripción CC BY-SA 4.0. Se conservarán atribución y compartir-igual. Esta evaluación se limita al plazo patrimonial de la obra subyacente y a la edición identificada en Brasil; no es certificación jurídica ni revisión humana independiente.",
-        "reviewBasis": "Revisión asistida por IA de la obra y edición exactas en https://pl.wikisource.org/wiki/Pan_Tadeusz; autoridad del autor/contribuyentes: https://pl.wikipedia.org/wiki/Adam_Mickiewicz. Adam Mickiewicz murió en 1855; Pan Tadeusz se publicó en 1834. El plazo patrimonial expiró el 31-12-1925 y la obra es de dominio público en Brasil desde el 01-01-1926. La adquisición metadata-only fijó pageId 307047 y revisionId 3446924, y confirmó la capa de transcripción CC BY-SA 4.0. Se conservarán atribución y compartir-igual. Esta evaluación se limita al plazo patrimonial de la obra subyacente y a la edición identificada en Brasil; no es certificación jurídica ni revisión humana independiente.",
+        "evidenceReference": "La entrada anterior apuntaba a la página de desambiguación Pan Tadeusz, no a una edición textual. Se sustituye por la edición exacta Pan Tadeusz (wyd. 1834): https://pl.wikisource.org/wiki/Pan_Tadeusz_%28wyd._1834%29. La ficha de la edición identifica a Adam Mickiewicz (1798–1855), la primera edición de 1834 y el texto como dominio público. La duración de derechos de la obra subyacente se considera expirada conforme al art. 41 de la Ley brasileña 9.610/1998 (70 años pos mortem, computados desde el 1 de enero siguiente al fallecimiento). La licencia de la transcripción digital se verifica por separado en la API de Wikisource y queda fijada como CC BY-SA 4.0; se conserva atribución y compartir-igual. No se importa ninguna edición moderna ni traducción. Revisión asistida por IA, no revisión humana independiente ni certificación jurídica. Fuentes: https://pl.wikisource.org/wiki/Pan_Tadeusz_%28wyd._1834%29 ; https://pl.wikisource.org/wiki/Pan_Tadeusz_%28wyd._1834%29/Ksi%C4%99ga_pierwsza ; https://commons.wikimedia.org/wiki/File:Pan_Tadeusz_title_page_of_the_first_edition.jpg",
+        "reviewBasis": "La entrada anterior apuntaba a la página de desambiguación Pan Tadeusz, no a una edición textual. Se sustituye por la edición exacta Pan Tadeusz (wyd. 1834): https://pl.wikisource.org/wiki/Pan_Tadeusz_%28wyd._1834%29. La ficha de la edición identifica a Adam Mickiewicz (1798–1855), la primera edición de 1834 y el texto como dominio público. La duración de derechos de la obra subyacente se considera expirada conforme al art. 41 de la Ley brasileña 9.610/1998 (70 años pos mortem, computados desde el 1 de enero siguiente al fallecimiento). La licencia de la transcripción digital se verifica por separado en la API de Wikisource y queda fijada como CC BY-SA 4.0; se conserva atribución y compartir-igual. No se importa ninguna edición moderna ni traducción. Revisión asistida por IA, no revisión humana independiente ni certificación jurídica. Fuentes: https://pl.wikisource.org/wiki/Pan_Tadeusz_%28wyd._1834%29 ; https://pl.wikisource.org/wiki/Pan_Tadeusz_%28wyd._1834%29/Ksi%C4%99ga_pierwsza ; https://commons.wikimedia.org/wiki/File:Pan_Tadeusz_title_page_of_the_first_edition.jpg",
         "confidence": "high"
       },
-      "expectedPageId": 307047,
-      "expectedRevisionId": 3446924,
+      "expectedPageId": 28685,
+      "expectedRevisionId": 3275836,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     },
     {

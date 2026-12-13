@@ -188,3 +188,6 @@ El ajuste retrieval→RNN acepta ahora `bpttTokens` como override explícito par
 El nuevo horizonte queda persistido en `artifact.bpttTokens`, `training.bpttTokens` y en el informe de la actualización. Como el horizonte forma parte de `encoderModelVersion`, el checkpoint resultante recibe una identidad distinta y obliga a recodificar los vectores de recuperación. Se mantienen el límite agregado de operaciones, la separación por obra, el hash de secuencia y las barreras de train/adjudicación.
 
 La regresión usa un fixture sintético únicamente para contrato de software: confirma que la secuencia larga falla sin override, que un valor fuera del límite falla, y que la ampliación explícita produce un checkpoint con horizonte coherente y BPTT completo. No constituye entrenamiento ni evaluación narrativa.
+
+
+La configuración del orquestador `trainNarrativeMemoryEncoderFromRetrieval()` expone el mismo override `bpttTokens` y lo transmite al motor. Así, el caller de alto nivel puede solicitar una ampliación explícita sin invocar una API interna ni perder la persistencia del horizonte en el checkpoint.

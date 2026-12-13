@@ -61,7 +61,7 @@ test("rejects a MASSIVE slot head without held-out 29-locale supervision evidenc
   const source = broken.sources.find(item => item.datasetId === "amazon-massive");
   source.lastImport.neuralTraining.slotHead.supervisionLocalesBySplit.test = 28;
   assert.throws(
-    () => summarizeExternalCorpusUnionCoverage(inputs = { ...inputs, registry: broken }),
+    () => summarizeExternalCorpusUnionCoverage({ ...inputs, registry: broken }),
     /evidencia completa en train\/validation\/test para los 29 locales/u
   );
 });

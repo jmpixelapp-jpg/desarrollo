@@ -948,3 +948,16 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Primera CI de Área 3 del cambio de clipping: TypeScript aprobado; 3.117 pruebas PASS y una regresión nueva falló porque el fixture balanceado no activó el umbral 0,01. No se consideró validación satisfactoria.
 - Ajuste del fixture de software: ahora usa distribución 15:1 por tarea y `classLossWeightExponent=2`, manteniendo cada ejemplo/duplicado en el mismo span fuente. Esto debe activar clipping sin alterar el hecho de que se compara exactamente el mismo gradiente medio. No cambia los datos ni los parámetros de entrenamiento de producción.
 - Nueva ejecución CI pendiente; no se declara la propiedad demostrada hasta que pase la regresión y el workflow completo.
+
+
+## 2026-12-13 — compuerta selectiva de retención condicionada por token y estado
+
+- Problema arquitectónico: el encoder 0.15.0 tenía una tasa logística por dimensión oculta que dependía solo de un sesgo entrenable; la misma dimensión retenía igual proporción para cualquier token/contexto.
+- Se implementó encoder 0.16.0 con (r_t = sigmoid(c + W_g x_t + U_g h_{t-1})), y (h_t = r_t \odot h_{t-1} + (1-r_t) \odot candidate_t). Las dos proyecciones se inicializan a cero para preservar el prior 0,9 al inicio y aprender selectividad mediante BPTT.
+- La compuerta condicionada se conectó a entrenamiento de ocho cabezas, inferencia incremental, reconstrucción de estados para reentrenamiento y gradientes retrieval→RNN. BPTT deriva ambas proyecciones y propaga el gradiente recurrente de la compuerta al estado anterior.
+- Ambas matrices forman parte de la identidad del encoder/memoria, la validación del checkpoint y la norma global de clipping. Los presupuestos de coste se ajustaron para contar las dos proyecciones.
+- Checkpoints 0.15.0 incompatibles con 0.16.0; requieren reentrenamiento/reconstrucción y calibración. No hay migración silenciosa.
+- Pruebas nuevas: dimensiones inválidas, aprendizaje de ambas proyecciones, invariancia de clipping al duplicar consultas incluyendo ambas matrices y comparación por diferencias finitas para los gradientes de entrada y recurrentes de la compuerta.
+- Datos: solo fixtures sintéticos para pruebas matemáticas de software. No se usó corpus, DATA-77, cuarentena histórica, calibración/test narrativo ni datos privados. No se entrenó checkpoint de producto.
+- CI pendiente. No se declara mejora de comprensión; la hipótesis de retención selectiva requiere comparación 0.15.0 vs 0.16.0 con secuencias admisibles y test por obra reservado.
+- Siguiente paso: completar CI; después medir distribución de (r_t) por tarea, idioma/variante, token y distancia narrativa y comparar recuperación de hechos antiguos/continuidad sin regresiones en las otras seis áreas.

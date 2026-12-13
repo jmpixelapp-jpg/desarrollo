@@ -768,6 +768,38 @@ test("trains complete work streams with recurrent state carried across chapter s
   assert.equal(report.averageTokenCoverage,1);
 });
 
+test("rejects multiple same-chapter spans whose source order is missing or mixed",()=>{
+  const missingOffsets=train.map((row,index)=>({
+    ...row,text:"ambiguous-span-"+index,
+    provenance:{...row.provenance,workId:"ambiguous-missing-offset-work"},
+    continuity:{continuityId:"ambiguous-missing-offset-work",sequenceIndex:0}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(missingOffsets,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:301213
+  }),/Múltiples spans de un mismo capítulo requieren sequenceOffset explícito/u);
+
+  const mixedOffsets=train.map((row,index)=>({
+    ...row,text:"mixed-span-"+index,
+    provenance:{...row.provenance,workId:"ambiguous-mixed-offset-work"},
+    continuity:{continuityId:"ambiguous-mixed-offset-work",sequenceIndex:0,
+      ...(index===0?{sequenceOffset:0}:{})}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(mixedOffsets,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:301214
+  }),/No se pueden mezclar spans con y sin sequenceOffset/u);
+});
+
+test("allows a single span per chapter without a source offset",()=>{
+  const ordered=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"one-span-per-chapter"},
+    continuity:{continuityId:"one-span-per-chapter",sequenceIndex:index}
+  }));
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train(ordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:301215
+  }));
+});
+
 test("unfolds same-chapter spans strictly by source offset without future-span leakage",()=>{
   const orderedTrain=train.map((row,index)=>({
     ...row,

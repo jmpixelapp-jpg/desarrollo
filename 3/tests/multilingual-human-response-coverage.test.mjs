@@ -129,7 +129,7 @@ test("bloquea todas las filas cuando el manifiesto repite un responseId", async 
   await writeFile(filename, [
     JSON.stringify({ responseId: "response:0", reviews: first }),
     JSON.stringify({ responseId: "response:0", reviews: duplicate })
-  ].join("\\n") + "\\n", "utf8");
+  ].join("\n") + "\n", "utf8");
   const report = await buildMultilingualHumanResponseCoverageReport(manifest, filename);
   assert.equal(report.summary.independentlyReviewedResponses, 0);
   assert.equal(report.summary.reviewManifestMalformedRows, 2);

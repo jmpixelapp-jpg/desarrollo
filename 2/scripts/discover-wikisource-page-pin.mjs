@@ -63,13 +63,14 @@ function parseCurlHeaders(raw) {
   const markerIndex = raw.lastIndexOf(marker);
   invariant(markerIndex >= 0, "curl no devolvió un estado HTTP verificable.");
   const status = Number(raw.slice(markerIndex + marker.length).trim());
-  const blocks = raw.slice(0, markerIndex).split(/\r?\n\r?\n/u)
-    .filter(block => /^HTTP\/\d(?:\.\d)?\s/u.test(block));
+  const headerText = raw.slice(0, markerIndex).replaceAll("\r\n", "\n");
+  const blocks = headerText.split("\n\n").filter(block => block.startsWith("HTTP/"));
   const finalBlock = blocks.at(-1) ?? "";
   const headers = new Map();
-  for (const line of finalBlock.split(/\r?\n/u).slice(1)) {
-    const separator = line.indexOf(":");
-    if (separator > 0) headers.set(line.slice(0, separator).trim().toLowerCase(), line.slice(separator + 1).trim());
+  for (const line of finalBlock.split("\n").slice(1)) {
+    const cleanLine = line.replaceAll("\r", "");
+    const separator = cleanLine.indexOf(":");
+    if (separator > 0) headers.set(cleanLine.slice(0, separator).trim().toLowerCase(), cleanLine.slice(separator + 1).trim());
   }
   return { status, headers };
 }

@@ -99,3 +99,29 @@ test("rejects an intermediate-dose receipt without both original and licensed so
     samplesBySourceFamily: { "project-original": 300 }
   }), /familias/u);
 });
+
+
+test("rejects unclassified or extra source families in an intermediate-dose receipt", () => {
+  const samplesByLanguage = Object.fromEntries(
+    Array.from({ length: 30 }, (_, index) => ["lang-" + index, 10])
+  );
+  const base = {
+    samples: 300,
+    samplesByLanguage,
+    samplesBySourceFamily: { "project-original": 150, "licensed-external": 150 }
+  };
+  assert.throws(() => verifyIntermediateExternalDose({
+    ...base,
+    samplesBySourceFamily: {
+      ...base.samplesBySourceFamily,
+      "unreviewed-source": 0
+    }
+  }), /exclusivamente/u);
+  assert.throws(() => verifyIntermediateExternalDose({
+    ...base,
+    samplesBySourceFamily: {
+      "project-original": 150,
+      "licensed-external": 149
+    }
+  }), /exclusivamente/u);
+});

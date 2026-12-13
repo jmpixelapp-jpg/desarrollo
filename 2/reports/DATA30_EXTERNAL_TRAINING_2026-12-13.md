@@ -76,3 +76,16 @@ Idiomas con menor precisión de siguiente carácter en este conjunto: japonés 2
 ## 6. Límites del resultado
 
 El propio recibo declara `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`. No se han demostrado comprensión semántica, traducción, razonamiento ni calidad humana. Las cifras aquí consignadas proceden del reporte agregado y los logs del run; el checkpoint no sustituye una evaluación lingüística independiente.
+
+## 7. Optimización experimental de memoria temporal del BPE-MLP
+
+**Rama:** `data30/reuse-bpe-training-buffers-20261213`  
+**Commits:** `402f56045e5a7749540e108890c0b1af7da0e0fc` (reutilización de buffers); `140726d5a743edebd397a60bbc3742ac000e11ee` (prueba de determinismo); `e39dff8ac8fb4010ad88d9f9cbe16e5e7c39aca3` (benchmark); `ab844e55ceaa84ca0308029387547b277a6b1f13` (comando npm); `d03d4df56590094229b4a85975441ae0b2a9a77d` (integración CI).
+
+- El BPE-MLP reutiliza buffers de activación, logits, probabilidades y gradientes durante entrenamiento y evaluación, en vez de reservarlos en cada muestra.
+- El modelo serializado no almacena los buffers temporales.
+- Se añadió una prueba que repite el entrenamiento con los mismos datos y semilla, exige igualdad exacta del modelo y verifica que no se filtren buffers al objeto serializado.
+- Se añadió `2/scripts/benchmark-neural-subword-training.mjs` y el comando `npm run benchmark:neural-subword`. El benchmark usa una fixture determinista de cuatro idiomas (inglés, español, chino y coreano), un calentamiento y tres ejecuciones medidas. Informa mediana de tiempo, muestras/segundo, pérdida, evaluación fixture y snapshots de memoria del proceso.
+- El workflow `.github/workflows/area-2-3-integration.yml` ejecuta el benchmark después de la suite de DATA-30.
+
+**Estado de medición:** pendiente de completar la ejecución CI del commit `d03d4df`. No se registra todavía una cifra de velocidad o ahorro de memoria. La fixture es sintética y sólo mide el comportamiento del código; no reemplaza la comparación A/B con el commit anterior usando el corpus de entrenamiento real. El PR #790 permanece en borrador y no está integrado en `main`.

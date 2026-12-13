@@ -1117,7 +1117,7 @@ test("propagates later chapter loss into prior chapter tokens inside the bounded
   assert.ok(wideReport.trainingOperations<=1_500_000_000);
 
   const artifact=wide.exportArtifact();
-  assert.equal(artifact.version,"0.15.0");
+  assert.equal(artifact.version,"0.16.0");
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
     ...artifact,trainingWorkHashes:["12345678"]
@@ -1282,7 +1282,7 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
   const clipped=NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:0.01});
   const artifact=clipped.exportArtifact();
   const report=artifact.training;
-  assert.equal(artifact.version,"0.15.0");
+  assert.equal(artifact.version,"0.16.0");
   assert.equal(report.gradientClipNorm,0.01);
   assert.ok(report.gradientClippedWindows>0,"el umbral pequeño debe activar clipping");
   assert.ok(report.gradientNormMax>report.gradientClipNorm);
@@ -1510,7 +1510,7 @@ test("preflights cumulative inference cost across ordered narrative spans",()=>{
     sampleNarrativeSequenceTokens(first,256,"es-ES").length+
     1+sampleNarrativeSequenceTokens(second,256,"es-ES").length;
   assert.equal(cost.tokenSteps,expectedTokens);
-  assert.equal(cost.operations,expectedTokens*12*(24+12));
+  assert.equal(cost.operations,2*expectedTokens*12*(24+12));
   const longFirst="a ".repeat(30_000),longSecond="b ".repeat(30_000);
   assert.ok(estimateNarrativeNeuralMemorySpanCost([longFirst],128,128,"es-ES").operations<
     1_500_000_000);

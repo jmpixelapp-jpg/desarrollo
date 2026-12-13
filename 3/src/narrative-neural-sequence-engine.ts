@@ -799,7 +799,7 @@ export function estimateNarrativeNeuralMemorySpanCost(
   }
   return Object.freeze({
     tokenSteps,
-    operations:tokenSteps*hiddenSize*(tokenSize+hiddenSize)
+    operations:2*tokenSteps*hiddenSize*(tokenSize+hiddenSize)
   });
 }
 
@@ -1815,7 +1815,8 @@ export class NarrativeNeuralSequenceEngine {
           "El presupuesto de codificación para reentrenar cabezas se ha excedido.");
         const vectors=tokens.map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
         recurrentState=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
-          this.#artifact.recurrentBias,this.#artifact.recurrentCarryBias,this.#artifact.hiddenSize,recurrentState);
+          this.#artifact.recurrentBias,this.#artifact.recurrentCarryBias,this.#artifact.recurrentCarryInputWeights,
+          this.#artifact.recurrentCarryRecurrentWeights,this.#artifact.hiddenSize,recurrentState);
         for(const exampleIndex of chunk.exampleIndexes)states[exampleIndex]=[...recurrentState];
       }
     }

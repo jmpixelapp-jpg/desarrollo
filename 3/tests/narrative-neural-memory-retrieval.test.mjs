@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval } from "../dist/index.js";
+import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function group(queryId, workId, key, split="train", origin="synthetic-test") {
   const queryState=Array.from({length:4},(_,i)=>i===key?1:0);
@@ -307,6 +307,8 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
       assert.equal(prediction.label,"");
     }
     assert.equal(result.engine.exportArtifact().headCompatibility,"requires-retraining");
+    assert.throws(()=>result.engine.calibrateDecisionThresholds([]),/cabezas multitarea obsoletas/u);
+    assert.equal(selectNarrativeNeuralSequenceEngineForDocument([result.engine],"es","es-ES"),undefined);
     assert.equal(result.report.encoderUpdate.sequences,8);
     assert.ok(result.report.encoderUpdate.gradientNorm>0);
     assert.notEqual(result.report.encoderUpdate.updatedEncoderModelVersion,encoder.memoryModelVersion);

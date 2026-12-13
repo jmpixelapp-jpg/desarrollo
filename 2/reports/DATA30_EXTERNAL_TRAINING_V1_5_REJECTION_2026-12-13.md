@@ -64,3 +64,9 @@ No se afirma que v1.6 o v1.7 vayan a pasar; son candidatos a medir. La puerta se
 ## Estado
 
 No se promueve v1.5 ni v0.7 a producción. La etapa integrada RNN multitarea tiene su propio informe y debe evaluarse por separado. No se publican pesos ni texto fuente privado.
+
+## Validación de la puerta y corrección de prueba
+
+La primera suite completa del área 2 ejecutada sobre la revisión de la puerta generalizada encontró un único fallo de prueba: la expectativa buscaba el texto antiguo `did not pass`, mientras el nuevo verificador informa `no v1.5-v1.7 candidate passed robust calibration`. El comportamiento del verificador fue el correcto (rechazó un candidato no robusto); se corrigió la expresión regular de la prueba para esperar el mensaje nuevo. Las otras pruebas de esa suite no registraron fallos. La ejecución CI de la revisión posterior está en cola/en curso y debe confirmar el arreglo.
+
+Las 14 pruebas unitarias específicas del verificador se ejecutaron con Node.js 22 en un fixture aislado: 14 correctas, 0 fallidas. Esta comprobación local no sustituye al CI completo.

@@ -1502,6 +1502,17 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
 });
 
 
+test("incremental memory rejects a long span using the gate-aware operation budget",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:128,hiddenSize:128,maxTokens:256,epochs:1,seed:20261213
+  });
+  const tooLong="a ".repeat(20_000);
+  assert.throws(()=>estimateNarrativeNeuralMemorySpanCost([tooLong],128,128,"es-ES"),
+    /presupuesto acumulado de inferencia/u);
+  assert.throws(()=>model.advanceMemory(tooLong,"es","es-ES",undefined,"long-span-budget"),
+    /presupuesto de inferencia secuencial/u);
+});
+
 test("preflights cumulative inference cost across ordered narrative spans",()=>{
   const first="Mara encontró la llave y la guardó cuidadosamente.";
   const second="Luis dejó la caja junto a la ventana abierta.";

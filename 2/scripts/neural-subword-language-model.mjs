@@ -17,10 +17,9 @@ function randomGenerator(seed) {
     return (state >>> 0) / 4294967296;
   };
 }
-function softmax(logits) {
+function softmax(logits, output = new Float64Array(logits.length)) {
   let max = -Infinity;
   for (const value of logits) max = Math.max(max, value);
-  const output = new Float64Array(logits.length);
   let total = 0;
   for (let i = 0; i < logits.length; i += 1) {
     output[i] = Math.exp(Math.max(-40, logits[i] - max));
@@ -282,37 +281,45 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     configuredPerDocumentLimit: perDocumentLimit
   };
 }
-function forward(model, context) {
-  const features = new Float64Array(model.contextLength * model.embeddingSize);
+function createForwardWorkspace(model) {
+  return {
+    features: new Float64Array(model.contextLength * model.embeddingSize),
+    hidden: new Float64Array(model.hiddenSize),
+    logits: new Float64Array(model.vocabularySize),
+    probabilities: new Float64Array(model.vocabularySize)
+  };
+}
+function forward(model, context, workspace = createForwardWorkspace(model)) {
+  const { features, hidden, logits, probabilities } = workspace;
   for (let p = 0; p < context.length; p += 1) {
     const source = context[p] * model.embeddingSize;
     for (let d = 0; d < model.embeddingSize; d += 1) {
       features[p * model.embeddingSize + d] = model.embeddings[source + d];
     }
   }
-  const hidden = new Float64Array(model.hiddenSize);
   for (let h = 0; h < model.hiddenSize; h += 1) {
     let value = model.inputBias[h];
     const offset = h * features.length;
     for (let j = 0; j < features.length; j += 1) value += model.inputWeights[offset + j] * features[j];
     hidden[h] = Math.tanh(value);
   }
-  const logits = new Float64Array(model.vocabularySize);
   for (let token = 0; token < model.vocabularySize; token += 1) {
     let value = model.outputBias[token];
     const offset = token * model.hiddenSize;
     for (let h = 0; h < model.hiddenSize; h += 1) value += model.outputWeights[offset + h] * hidden[h];
     logits[token] = value;
   }
-  return { features, hidden, probabilities: softmax(logits) };
+  softmax(logits, probabilities);
+  return workspace;
 }
-function trainStep(model, sample, learningRate) {
+function trainStep(model, sample, learningRate, workspace) {
   const { context, target } = sample;
-  const pass = forward(model, context);
+  const pass = forward(model, context, workspace);
   const errors = pass.probabilities;
   const loss = -Math.log(Math.max(1e-12, errors[target]));
   errors[target] -= 1;
-  const hiddenGradient = new Float64Array(model.hiddenSize);
+  const hiddenGradient = workspace.hiddenGradient ??= new Float64Array(model.hiddenSize);
+  hiddenGradient.fill(0);
   for (let token = 0; token < model.vocabularySize; token += 1) {
     const gradient = errors[token];
     const offset = token * model.hiddenSize;
@@ -322,7 +329,8 @@ function trainStep(model, sample, learningRate) {
     }
     model.outputBias[token] -= learningRate * gradient;
   }
-  const featureGradient = new Float64Array(pass.features.length);
+  const featureGradient = workspace.featureGradient ??= new Float64Array(pass.features.length);
+  featureGradient.fill(0);
   for (let h = 0; h < model.hiddenSize; h += 1) {
     const gradient = Math.max(-5, Math.min(5, hiddenGradient[h] * (1 - pass.hidden[h] ** 2)));
     const offset = h * pass.features.length;
@@ -342,8 +350,9 @@ function trainStep(model, sample, learningRate) {
 }
 function score(model, samples) {
   let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
+  const workspace = createForwardWorkspace(model);
   for (const sample of samples) {
-    const probabilities = forward(model, sample.context).probabilities;
+    const probabilities = forward(model, sample.context, workspace).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === sample.target) correct += 1;
@@ -435,6 +444,9 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       lossByEpoch: []
     }
   };
+  const trainingWorkspace = createForwardWorkspace(model);
+  trainingWorkspace.hiddenGradient = new Float64Array(model.hiddenSize);
+  trainingWorkspace.featureGradient = new Float64Array(model.contextLength * model.embeddingSize);
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     const order = samples.map((_, index) => index);
     for (let i = order.length - 1; i > 0; i -= 1) {
@@ -442,7 +454,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       [order[i], order[j]] = [order[j], order[i]];
     }
     let loss = 0;
-    for (const index of order) loss += trainStep(model, samples[index], config.learningRate);
+    for (const index of order) loss += trainStep(model, samples[index], config.learningRate, trainingWorkspace);
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();

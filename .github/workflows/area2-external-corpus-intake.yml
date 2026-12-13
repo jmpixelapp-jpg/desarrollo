@@ -14,6 +14,8 @@ on:
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/external-training-source-policy.mjs"
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/training-source-coverage.mjs"
+      - "2/tests/training-source-coverage.test.mjs"
       - "2/data/external-training-sources/registry.json"
       - "2/tests/external-training-source-policy.test.mjs"
 
@@ -47,7 +49,7 @@ jobs:
           npm run build --prefix 3
 
       - name: Verify source policy and Tatoeba import tests
-        run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs
+        run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs 2/tests/training-source-coverage.test.mjs
 
       - name: Download a fresh official CC0-only export and prepare train-only text
         env:

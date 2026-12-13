@@ -1,41 +1,68 @@
 # DATA-185 — métricas de clasificación neuronal MASSIVE por locale
 
-**Fecha:** 2026-12-08  
+**Fecha de actualización:** 2026-12-13  
 **Área:** DATA-30 / motor neuronal auxiliar  
-**Estado de implementación:** código integrado en `main`; pruebas unitarias añadidas; ejecución de entrenamiento real no acreditada por esta ficha.
+**Estado:** adquisición y entrenamiento reales ejecutados; evaluación reservada completada. Modelo experimental, no apto para producción.
 
-## Cambio implementado
+## Ejecución verificable
 
-El entrenador `scripts/train-massive-intent-neural-head.mjs` ya calculaba exactitud por locale, pero no mostraba F1 macro por locale. Esto podía ocultar desequilibrios entre clases y diferencias importantes entre idiomas dentro de una evaluación global.
+- Adquisición MASSIVE 1.1: [workflow 49101912133](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49101912133).
+- Validación posterior del pipeline: [workflow 49102879136](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49102879136), `success`.
+- Licencia: CC BY 4.0; conservar atribución de la fuente.
+- SHA-256 del archivo fuente: `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.
+- Ejemplos admitidos: **479.109**; 29 locales exactos y 28 idiomas base.
+- Particiones conservadas: train 333.906; validation 58.957; test reservado 86.246.
+- Modelo: `data30-massive-intent-mlp-4`; MLP de una capa oculta con embeddings de n-gramas de caracteres; 10 épocas, mejor época 10.
+- SHA-256 del modelo: `eea29ac525b25d999a2b9abebe36b53da751075cebe789bf1380fe334976df4b`.
 
-Se añadió:
+## Cabeza de clasificación de intención
 
-- `summarizeConfusionMatrix(confusion)`, función exportada que valida la matriz y calcula precisión, recall, F1 por clase, F1 macro y número de clases activas.
-- Una matriz de confusión independiente para cada locale durante cada evaluación.
-- Campos `macroF1` y `evaluatedClasses` en `validation.byLocale` y `test.byLocale`, junto a ejemplos y exactitud.
-- Pruebas específicas para el cálculo de F1 macro con clases ausentes y para matrices mal formadas: `tests/massive-intent-neural-head.test.mjs`.
+| Métrica | Test reservado |
+|---|---:|
+| Exactitud | 43,4385 % |
+| F1 macro | 0,393017 |
+| Entropía cruzada | 2,187241 |
+| Ejemplos | 86.246 |
 
-## Alcance del modelo
+Baseline mayoritario, sobre el mismo test: exactitud 7,0276 % y F1 macro 0,002226. El resultado demuestra aprendizaje supervisado útil para esta tarea auxiliar; no equivale a comprensión narrativa ni a capacidad general en los 30 idiomas.
 
-El componente actual es un MLP supervisado auxiliar de clasificación de intención, con embeddings de n-gramas de caracteres, una capa oculta y salida softmax. El entrenamiento conserva las particiones MASSIVE train/validation/test, selección de checkpoint por validación y reporte de test sin usarlo para optimización.
+Desglose por locale: 2.974 ejemplos de test por locale. La exactitud mínima fue 37,4916 % en `ar-SA` y la máxima 52,0847 % en `da-DK`. El F1 macro mínimo fue 0,312653 en `ta-IN` y el máximo 0,480022 en `da-DK`.
 
-MASSIVE 1.1 está bajo CC BY 4.0 y exige atribución. Su mapa de datos cubre 29 locales exactos y 28 idiomas base; no contiene los 30 idiomas objetivo completos. Es adecuado para intención y escenarios conversacionales con etiquetas, no para afirmar comprensión narrativa, memoria de personajes, causalidad, cronología o coherencia literaria. No se amplía su cobertura por inferencia.
+## Cabeza multi-etiqueta de presencia de tipos de slot
 
-## Datos y privacidad
+Se entrenó una segunda cabeza con **55 tipos de slot**, usando los mismos ejemplos supervisados. La evidencia de supervisión confirma ejemplos positivos en los 29 locales en train, validation y test.
 
-El corpus preparado y los artefactos del modelo se mantienen en staging privado. No se publican utterances, identificadores de trabajadores ni juicios de anotadores. El informe conserva atribución, versión, hash del archivo de origen, particiones y métricas agregadas. La modificación no añade texto de entrenamiento al repositorio ni cambia DATA-30 propio, G-DATA-30, G-EXTRACT-30 o la admisión al runtime.
+| Métrica | Validation | Test reservado |
+|---|---:|---:|
+| Micro-F1 | 0,244104 | 0,241455 |
+| Macro-F1 | 0,174980 | 0,172835 |
+| Exact-set accuracy | 0,158539 | 0,165874 |
 
-## Validación y límites
+En test, la precisión micro fue 0,178134, el recall micro 0,374624 y la binary cross-entropy 0,375806. El test no se utilizó para optimización ni calibración.
 
-- Pruebas añadidas: 2 casos de regresión de la función de métricas.
-- CI posterior a estos commits: pendiente de ejecución/confirmación; no declarar tests aprobados hasta observar un workflow completado.
-- Adquisición MASSIVE real y entrenamiento del MLP: no declarados como ejecutados por esta modificación.
-- Common Voice: no se inicia descarga ni se solicita clave/API key; la vía actual del importador requiere `MDC_API_KEY`, por lo que no se usa como dependencia de esta entrega.
+**Límite semántico:** la cabeza predice qué tipos de slot aparecen en una utterance; no localiza límites de spans ni extrae valores. No se reutilizan etiquetas MASSIVE como etiquetas de personajes, eventos, causalidad, cronología o comprensión de narraciones.
 
-## Próximos pasos
+## Cobertura y límites
 
-1. Ejecutar la suite de Área 2 y corregir cualquier regresión.
-2. Ejecutar adquisición MASSIVE 1.1 desde la fuente oficial y comprobar checksum, licencia y conteos por locale.
-3. Entrenar el MLP en el entorno privado y revisar F1 macro global y por locale, recall de clases minoritarias y baseline.
-4. Añadir cabezas independientes para slots/entidades/eventos solo cuando haya corpus y etiquetas compatibles; no extrapolar las etiquetas de intención a comprensión narrativa.
-5. Ampliar corpus narrativos licenciados en los idiomas deficitarios mediante manifiestos por obra, edición, jurisdicción y tag exacto; conservar datos externos separados de originales asistidos por IA.
+- MASSIVE 1.1 cubre 29 locales y 28 idiomas base, no los 30 idiomas base objetivo.
+- Faltan checo (`cs`) y ucraniano (`uk`); no inferir cobertura de 97 variantes.
+- La cobertura exacta del entrenamiento auxiliar no convierte los 29 locales en validación lingüística completa.
+- Es un baseline experimental de clasificación supervisada; no es el modelo narrativo autoregresivo ni demuestra comprensión literaria.
+- No se declara aptitud de producción ni mejora de generación.
+
+## Integridad, privacidad y validación
+
+- Las particiones originales train/validation/test se conservaron.
+- Los informes confirman `testSetUsedForOptimization=false`.
+- Los textos de utterances, identificadores de trabajadores y juicios individuales no se publicaron ni conservaron en el repositorio.
+- Los archivos privados de staging se eliminaron al finalizar el workflow.
+- La validación de la adquisición/entrenador incluyó 31 pruebas focalizadas aprobadas (0 fallidas) en el job de MASSIVE.
+
+## Siguiente prioridad técnica
+
+1. Cerrar el gap de idiomas base ausentes (`cs`, `uk`) con fuentes públicas compatibles y evidencia de entrenamiento real.
+2. Reforzar CJK y otras variantes con menor calidad medida; no asumir que la uniformidad de ejemplos de MASSIVE implica paridad de desempeño.
+3. Para slot extraction, obtener una tarea con spans etiquetados y mantener evaluación independiente; no convertir la predicción de presencia en extracción de entidades.
+4. Mantener los informes por locale y los baselines al comparar futuras arquitecturas.
+
+**Conclusión:** la adquisición y las dos cabezas supervisadas están verificadas. La mejora medida corresponde a clasificación de intención frente al baseline mayoritario. Las métricas de slot muestran una tarea todavía débil y no se deben presentar como comprensión narrativa.

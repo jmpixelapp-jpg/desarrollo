@@ -84,3 +84,10 @@ La prueba de estado distinto solo valida el contrato de representación; no demu
 ## Procedencia y derechos
 
 No se introducen nuevos datos. Los fixtures se limitan a pruebas de software. Cualquier futura fuente externa requiere revisión individual de licencia, titularidad, finalidad, privacidad, procedencia, release y hash según `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`. Los 29 archivos históricos en cuarentena permanecen bloqueados.
+
+
+## Extensión de evaluación: distancia de evidencia (2026-12-13)
+
+Se añade `NarrativeMemoryRetrievalEngine.evaluateByEvidenceDistance`. Agrupa consultas por distancia entre `querySequenceIndex` y el índice del hecho gold (`1–4`, `5–8`, `9–16`, `17–32`, `33+`) y mantiene las consultas no contestables en un grupo separado. Para cada estrato reutiliza las métricas completas existentes de recuperación, calibración, cobertura y abstención. La distancia se expresa en unidades de `sequenceIndex` suministradas por la fuente; no se interpreta como tokens, palabras ni tiempo transcurrido. La función no modifica puntuaciones ni parámetros del modelo: hace visible si la recuperación empeora con la distancia y evita ocultar los casos sin respuesta dentro de una métrica de hechos contestables.
+
+La prueba usa únicamente fixtures sintéticos: verifica límites de estrato, distancia media, separación de no-contestables y rechazo de consultas duplicadas. Es un contrato de evaluación, no evidencia de mejora de memoria ni un resultado sobre narraciones humanas. La nueva prueba está pendiente de CI en el HEAD correspondiente.

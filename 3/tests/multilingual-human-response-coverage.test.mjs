@@ -110,6 +110,33 @@ async function writeReviewManifest(t, reviews) {
   return filename;
 }
 
+test("bloquea la reutilización del mismo reviewId entre respuestas distintas", async t => {
+  const manifest = await makeManifest(t, [
+    { overrides: { language: "es", variantTag: "es-MX" } },
+    { overrides: { language: "es", variantTag: "es-MX" } }
+  ]);
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-review-id-reuse-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const filename = path.join(root, "reviews.jsonl");
+  const first = [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ];
+  const second = [
+    { ...review("reviewer-1", "reviewer:003"), responseId: "response:1" },
+    { ...review("reviewer-2", "reviewer:004"), responseId: "response:1" }
+  ];
+  second[0].reviewId = first[0].reviewId;
+  await writeFile(filename, [
+    JSON.stringify({ responseId: "response:0", reviews: first }),
+    JSON.stringify({ responseId: "response:1", reviews: second })
+  ].join("\n") + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, filename);
+  assert.equal(report.summary.independentlyReviewedResponses, 0);
+  assert.equal(report.summary.reviewManifestMalformedRows, 2);
+  assert.equal(report.variants.find(row => row.variantTag === "es-MX").reviewAcceptedAwaitingAdmission, 0);
+});
+
 test("conecta dos revisiones coincidentes con la variante exacta sin admitir respuestas", async t => {
   const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
   const reviews = await writeReviewManifest(t, [

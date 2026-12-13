@@ -8,8 +8,8 @@
  * El modelo clasifica unidades de evidencia anotadas; no sustituye todavía la
  * extracción de eventos ni demuestra comprensión integral de una obra.
  */
-export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.3.0" as const;
-export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ordered-ngram-mlp-multitask-sha256-canonical-work-alias-isolation-v3" as const;
+export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.4.0" as const;
+export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ordered-ngram-mlp-multitask-sha256-source-scoped-canonical-work-isolation-v4" as const;
 
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
@@ -157,7 +157,6 @@ function randomGenerator(seed: number): () => number {
 }
 function workIdentityHashes(provenance:NarrativeNeuralProvenance):string[]{
   const identities=[
-    "comprension30-mlp-work-v3\u0000"+provenance.workId,
     "comprension30-mlp-source-work-v3\u0000"+provenance.sourceId+"\u0000"+provenance.workId
   ];
   if(provenance.canonicalWorkId!==undefined)

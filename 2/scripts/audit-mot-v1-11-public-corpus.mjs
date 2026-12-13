@@ -48,6 +48,28 @@ export function sha256MotValue(value) {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
 
+/** Deterministically remove exact-text duplicates while retaining the first
+ * source-provenanced record. The caller rechecks minimum per-language volume. */
+export function deduplicateMotTrainingDocuments(documents) {
+  if (!Array.isArray(documents)) throw new TypeError("MOT deduplication requires an array.");
+  const seen = new Set();
+  const uniqueDocuments = [];
+  let duplicatesExcluded = 0;
+  for (const document of documents) {
+    invariant(document && typeof document.text === "string" &&
+      typeof document.textSha256 === "string" &&
+      document.textSha256 === sha256MotValue(document.text),
+      "un documento MOT no tiene texto y SHA-256 coherentes antes de deduplicar.");
+    if (seen.has(document.textSha256)) {
+      duplicatesExcluded += 1;
+      continue;
+    }
+    seen.add(document.textSha256);
+    uniqueDocuments.push(document);
+  }
+  return { documents: uniqueDocuments, duplicatesExcluded };
+}
+
 /**
  * Build a trusted asset-name -> SHA-256 index from the current audited run.
  * Refuse missing, duplicated, substituted or size-mismatched archive receipts.
@@ -666,29 +688,31 @@ async function executeMotV111({
       "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
     let preparedTrainingPath = null;
     let preparedDocuments = 0;
-    let preparedByLanguage = {};
+    let preparedByLanguage = {};\n    let duplicateTextDocumentsExcluded = 0;
     if (prepareTraining) {
       const languageRows = Object.fromEntries([...selectedByLanguage.entries()]
         .sort(([left], [right]) => left.localeCompare(right))
         .map(([language, state]) => [language, state.documents.map(item => item.document)]));
-      preparedByLanguage = Object.fromEntries(Object.entries(languageRows)
-        .map(([language, documents]) => [language, documents.length]));
       invariant(Object.keys(languageRows).length === 9 &&
         Object.values(languageRows).every(documents => documents.length >= 32),
         "el muestreo train-only no produjo al menos 32 artículos verificables por idioma.");
-      const documents = Object.values(languageRows).flat();
-      const seenTextHashes = new Set();
-      for (const document of documents) {
+      const candidates = Object.values(languageRows).flat();
+      for (const document of candidates) {
         invariant(document.split === "train" && document.sourceId === SOURCE_ID &&
           document.datasetVersion === "v1.11" && document.license === "CC-BY-4.0" &&
           document.textSha256 === sha256MotValue(document.text) &&
           document.language === document.variant &&
           typeof document.sourceUrl === "string" && document.sourceUrl.startsWith("https://"),
           "un documento MOT preparado no cumple train-only, licencia, locale o integridad.");
-        invariant(!seenTextHashes.has(document.textSha256),
-          "el muestreo MOT contiene documentos de texto duplicados.");
-        seenTextHashes.add(document.textSha256);
       }
+      const deduplicated = deduplicateMotTrainingDocuments(candidates);
+      const documents = deduplicated.documents;
+      duplicateTextDocumentsExcluded = deduplicated.duplicatesExcluded;
+      preparedByLanguage = Object.fromEntries([...new Set(documents.map(item => item.language))]
+        .sort().map(language => [language, documents.filter(item => item.language === language).length]));
+      invariant(Object.keys(preparedByLanguage).length === 9 &&
+        Object.values(preparedByLanguage).every(count => count >= 32),
+        "la deduplicación exacta dejó menos de 32 artículos train-only en algún idioma MOT.");
       preparedTrainingPath = join(basePrivate, "prepared-training.jsonl");
       await writeFile(preparedTrainingPath,
         documents.map(document => JSON.stringify(document)).join("\n") + "\n",
@@ -712,7 +736,7 @@ async function executeMotV111({
       assets: results,
       totals: total,
       trainingDocumentsPrepared: preparedDocuments,
-      trainingDocumentsPreparedByLanguage: preparedByLanguage,
+      trainingDocumentsPreparedByLanguage: preparedByLanguage,\n      duplicateTextDocumentsExcluded,
       trainingPerformed: false,
       trainingEligibility: prepareTraining ? "admitted-train-only-after-current-run-gates" : "not-requested",
       sourceTextIncluded: false,

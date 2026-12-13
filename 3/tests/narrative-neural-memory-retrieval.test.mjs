@@ -277,7 +277,9 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
           {fragmentId:"key-"+index,text:"Mara guardó la llave en el cajón.",sequenceIndex:0,
             evidenceId:"joint-key-evidence-"+index,candidate:true,answer:index%2===0},
           {fragmentId:"box-"+index,text:"Luis dejó la caja junto a la ventana.",sequenceIndex:1,
-            evidenceId:"joint-box-evidence-"+index,candidate:true,answer:index%2!==0}
+            evidenceId:"joint-box-evidence-"+index,candidate:true,answer:index%2!==0},
+          ...(index%2===0?[{fragmentId:"door-"+index,text:"Ana cerró la puerta al salir.",sequenceIndex:2,
+            evidenceId:"joint-door-evidence-"+index,candidate:true,answer:false}]:[])
         ]
       });
     });
@@ -289,6 +291,7 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
       segments:[
         {role:"candidate",factId:"key-"+index,sequenceIndex:0,text:"Mara guardó la llave en el cajón."},
         {role:"candidate",factId:"box-"+index,sequenceIndex:1,text:"Luis dejó la caja junto a la ventana."},
+        ...(index%2===0?[{role:"candidate",factId:"door-"+index,sequenceIndex:2,text:"Ana cerró la puerta al salir."}]:[]),
         {role:"query",sequenceIndex:3,text:index%2===0?"¿Quién guardó la llave?":"¿Quién dejó la caja?"}
       ]
     }));

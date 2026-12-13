@@ -299,6 +299,7 @@ export interface NarrativeNeuralSequenceStateGradientReport {
   readonly supervisedStates: number;
   readonly tokenSteps: number;
   readonly meanRetrievalLoss: number;
+  /** L2 norm of the mean per-query gradient before global clipping. */
   readonly gradientNorm: number;
   readonly gradientClipped: boolean;
   readonly gradientClipNorm: number;

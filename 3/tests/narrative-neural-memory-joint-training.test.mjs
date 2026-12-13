@@ -210,13 +210,59 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
   const meanLoss = (head, encodedGroups) =>
     encodedGroups.reduce((sum, group) => sum + head.differentiateTrainingGroup(group).loss, 0) / encodedGroups.length;
   const lossBefore = meanLoss(retrieval, groups);
+  const originalArtifact = encoder.exportArtifact();
+  const objectiveForEncoder = model => {
+    const frozenScorer = NarrativeMemoryRetrievalEngine.fromArtifact({
+      ...retrieval.exportArtifact(),
+      encoderModelVersion: model.encoderModelVersion
+    });
+    const encoded = requests.map(request => encodeNarrativeMemoryQuery(model, request));
+    return meanLoss(frozenScorer, encoded);
+  };
+  const parameters = [
+    { field: "inputWeights", row: 0, column: 0 },
+    { field: "recurrentWeights", row: 0, column: 0 },
+    { field: "recurrentCarryRecurrentWeights", row: 0, column: 0 },
+    { field: "recurrentCarryBias", index: 0 }
+  ];
+  const epsilon = 1e-5;
+  const finiteDifferences = parameters.map(parameter => {
+    const perturbedObjective = direction => {
+      const artifact = JSON.parse(JSON.stringify(originalArtifact));
+      if (parameter.index === undefined) {
+        artifact[parameter.field][parameter.row][parameter.column] += direction * epsilon;
+      } else {
+        artifact[parameter.field][parameter.index] += direction * epsilon;
+      }
+      return objectiveForEncoder(NarrativeNeuralSequenceEngine.fromArtifact(artifact));
+    };
+    return (perturbedObjective(1) - perturbedObjective(-1)) / (2 * epsilon);
+  });
+  const learningRate = 1e-4;
   const result = trainNarrativeMemoryEncoderFromRetrieval(
     encoder,
     retrieval,
     groups,
     sequences,
-    { allowSyntheticTestData: true, learningRate: 0.005, bpttTokens: 128 }
+    {
+      allowSyntheticTestData: true,
+      learningRate,
+      gradientClipNorm: 100,
+      bpttTokens: 128
+    }
   );
+  const clippingScale = Math.min(1, 100 / result.report.encoderUpdate.gradientNorm);
+  const updatedArtifact = result.engine.exportArtifact();
+  for (let index = 0; index < parameters.length; index++) {
+    const parameter = parameters[index];
+    const analyticGradient = parameter.index === undefined
+      ? -(updatedArtifact[parameter.field][parameter.row][parameter.column] -
+          originalArtifact[parameter.field][parameter.row][parameter.column]) / (learningRate * clippingScale)
+      : -(updatedArtifact[parameter.field][parameter.index] -
+          originalArtifact[parameter.field][parameter.index]) / (learningRate * clippingScale);
+    assert.ok(Math.abs(analyticGradient - finiteDifferences[index]) < 2e-3,
+      parameter.field + " end-to-end retrieval-loss gradient must match central finite differences");
+  }
   assert.equal(result.report.queries, 8);
   assert.equal(result.report.retrievalHeadInvalidated, true);
   assert.equal(result.report.multitaskHeadsInvalidated, true);

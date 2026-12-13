@@ -22,7 +22,7 @@ El candidato `family-balanced-external-feed-external-ceiling-v1.4` conserva arqu
 
 ## Pruebas
 
-Se añadió una prueba con dos variantes inglesas, originales propios y Tatoeba CC0, que exige 20 muestras totales, como máximo 3 externas y relleno de la cuota restante con originales. También se rechaza un techo negativo. La validación completa de DATA-30 en GitHub Actions está pendiente.
+Se añadió una prueba multiidioma con dos variantes inglesas y dos francesas, originales propios y dos fuentes externas licenciadas (Tatoeba CC0 e IndicCorpV2). Exige 20 muestras por idioma, exactamente 3 externas como máximo por idioma (6 en total), relleno de las cuotas restantes con originales y rechazo de un techo negativo. Esto verifica que el límite no se reinicie por variante ni por identificador de fuente. La primera ejecución de integración que contiene la versión anterior de la prueba completó correctamente; la versión ampliada está pendiente de su propia ejecución en GitHub Actions.
 
 ## Criterio de aceptación
 

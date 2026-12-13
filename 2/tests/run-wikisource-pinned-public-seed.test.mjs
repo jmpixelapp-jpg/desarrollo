@@ -141,6 +141,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
   try {
     const manifestPath = join(directory, "manifest.json");
     const reportPath = join(directory, "report.json");
+    const outputRoot = join(directory, "private-staging");
     await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
     const curlCalls = [];
     const delays = [];

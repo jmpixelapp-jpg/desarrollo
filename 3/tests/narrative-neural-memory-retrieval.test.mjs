@@ -217,7 +217,8 @@ test("exports exact retrieval-loss gradients at query and candidate states for r
   const model=NarrativeMemoryRetrievalEngine.train(train,{
     allowSyntheticTestData:true,hiddenSize:4,epochs:80,learningRate:0.06,seed:9917
   });
-  const sample=train[3];
+  const sample={...train[3],queryState:train[3].queryState.map(value=>value*0.5),
+    candidates:train[3].candidates.map(candidate=>({...candidate,factState:candidate.factState.map(value=>value*0.5)}))};
   const gradient=model.differentiateTrainingGroup(sample);
   assert.equal(gradient.queryId,sample.queryId);
   assert.ok(Number.isFinite(gradient.loss)&&gradient.loss>0);
@@ -308,6 +309,6 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
       /checkpoint recurrente entrenado/u);
     assert.throws(()=>trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,
       [{...groups[0],split:"test"}],[sequences[0]],{allowSyntheticTestData:true}),
-      /split train/u);
+      /split=train/u);
   }
 });

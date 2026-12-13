@@ -55,7 +55,7 @@ jobs:
           npm run build --prefix 3
 
       - name: Verify source policy and Tatoeba import tests
-        run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs 2/tests/training-source-coverage.test.mjs 2/tests/neural-training-candidate-policy.test.mjs 2/tests/audit-mot-v1-11-public-corpus.test.mjs
+        run: node --test 2/tests/discover-un-parallel-corpus.test.mjs 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs 2/tests/training-source-coverage.test.mjs 2/tests/neural-training-candidate-policy.test.mjs 2/tests/audit-mot-v1-11-public-corpus.test.mjs
 
       - name: Download a fresh official CC0-only export and prepare train-only text
         env:

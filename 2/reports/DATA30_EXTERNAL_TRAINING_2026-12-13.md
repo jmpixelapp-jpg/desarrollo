@@ -1,0 +1,78 @@
+# DATA-30 — recibo de entrenamiento externo y evaluación experimental
+
+**Fecha:** 2026-12-13  
+**Ámbito:** exclusivamente carpeta `2/` (DATA-30)  
+**Commit de código evaluado:** `d35606bb353a4cf3b981ff191e7af845e8f144f2`  
+**Workflow:** [DATA-30 fresh Tatoeba CC0 neural training — run 49113325515](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49113325515)  
+**Artefacto:** `data30-tatoeba-cc0-neural-2026-12-12` (3.542.788 bytes; retención hasta 2027-01-12)  
+**Estado:** workflow completado con éxito; modelos experimentales, no aptos para producción.
+
+## 1. Adquisición y corpus realmente admitido
+
+El recibo agregado informa:
+
+- **102.134 documentos** de entrenamiento y **13.951.412 puntos de código Unicode**.
+- 30 idiomas base y 97 etiquetas de variante presentes en el corpus de entrenamiento.
+- 22 IDs de fuentes en la cobertura del corpus, incluidas las tres fuentes externas admitidas.
+- Las fuentes externas fueron separadas como train-only. El split declara DATA-77 development=train, validation=calibration-only y test=held-out; se excluyó solapamiento exacto con calibración/test.
+- El workflow eliminó el texto fuente privado y los artefactos temporales al terminar. El artefacto publicado contiene checkpoints y reporte agregado, no corpus de texto.
+
+| Fuente externa | Documentos admitidos | Idiomas | Ejemplos/muestras del modelo de caracteres |
+|---|---:|---:|---:|
+| Tatoeba CC0, exportación 2026-12-12 | 86.970 | 20 | 497 |
+| Wikisource, páginas revisadas | 35 páginas → 280 ejemplos | 30 | 827 |
+| IndicCorpV2 | 13.607 | 4 | 106 |
+| **Total de documentos de estas fuentes** | **100.612** | — | **1.430** |
+
+IndicCorpV2 por idioma: bengalí 3.332; hindi 3.730; tamil 3.606; urdu 2.939 documentos. Los recuentos de documentos son disponibilidad/admisión al conjunto train-only; la columna de muestras refleja consumo del optimizador del modelo de caracteres y no debe confundirse con documentos.
+
+## 2. Consumo real en los modelos subléxicos BPE
+
+El mismo recibo confirma consumo separado por dos arquitecturas BPE:
+
+- 5.670 documentos seleccionados para el entrenamiento subléxico.
+- 48.000 muestras de entrenamiento por arquitectura.
+- 14.977 muestras de fuentes externas autorizadas (**31,20 %**) y 33.023 muestras del corpus original del proyecto (**68,80 %**).
+- Desglose externo: Tatoeba CC0 **10.529**; Wikisource **2.240**; IndicCorpV2 **2.208** muestras.
+- El tokenizador BPE se entrenó con 3.124 documentos: 1.602 externos y 1.522 originales; 7.229 puntos de código distintos, 3.581 tokens de carácter, 256 tokens de fallback de bytes y 256 operaciones de merge.
+
+| Modelo BPE | Muestras held-out | Perplexity | Precisión siguiente token | Bits/byte |
+|---|---:|---:|---:|---:|
+| BPE-MLP | 3.840 | 162,979 | 6,77 % | 3,5892 |
+| BPE-Transformer experimental | 3.840 | 96,785 | 8,05 % | 3,2220 |
+
+El Transformer BPE obtuvo mejores cifras que el BPE-MLP en estas métricas agregadas. Esto no demuestra superioridad general ni comprensión lingüística; se mantiene el carácter experimental.
+
+## 3. Evaluación reservada del modelo autoregresivo de caracteres
+
+- Modelo `0.3.0`, evaluación held-out: **5.000 muestras**.
+- Entropía cruzada: **3,67019**.
+- Perplexity: **39,2593**.
+- Precisión de siguiente carácter: **20,00 %**.
+- Bits por byte: **3,18322**.
+- Objetivos desconocidos: **51**.
+- Evaluación completa: **30 idiomas y 97 variantes**.
+- Media macro por idioma: entropía cruzada 3,60622; perplexity 88,242; precisión 19,56 %.
+- Media macro por variante: entropía cruzada 3,66060; perplexity 116,179; precisión 19,67 %.
+- Las pruebas de generación informan generación no vacía en 30/30 idiomas; esto no equivale a calidad lingüística validada.
+
+Idiomas con menor precisión de siguiente carácter en este conjunto: japonés 2,34 %, tailandés 2,34 %, chino 9,38 %, rumano 11,72 %, checo 15,63 % y turco 15,63 %. En variantes, japonés `ja-JP` y tailandés `th-TH` registran 1,56 % cada una. Estas tasas son diagnósticos de este conjunto y modelo, no una clasificación general de competencia.
+
+## 4. Fuentes opcionales no incorporadas
+
+- Common Voice 27.0 **no fue consumido** por esta ejecución; el importador existente todavía exige `MDC_API_KEY`. No se contabiliza como dato entrenado.
+- El corpus opcional MOT quedó omitido por la compuerta de seguridad de archivo/layout (`unsafe-archive-or-layout`). El entrenamiento principal continuó con las otras fuentes; no se afirma que MOT haya sido incorporado.
+
+## 5. Interpretación y decisiones
+
+1. Se demostró ingestión, preparación train-only, consumo real por los tres orígenes externos y evaluación reservada.
+2. El mayor volumen externo no se traduce automáticamente en una mejora. No se atribuye una mejora causal frente al run DATA-77 anterior: difieren el conjunto de entrenamiento y el protocolo de evaluación.
+3. La mayor prioridad de adquisición/representación es CJK, especialmente japonés, tailandés y chino, por las métricas bajas y los objetivos desconocidos observados.
+4. Aumentar muestras externas útiles en los idiomas donde hay brecha, sin desplazar el corpus original ni romper el equilibrio por idioma/variante.
+5. Investigar el coste del entrenamiento BPE y optimizarlo sólo con equivalencia determinista y comparación held-out reproducible.
+6. Desbloquear fuentes opcionales sin exigir secretos para el flujo básico; Common Voice sólo se contará tras adquirir, validar licencia/datos y demostrar consumo efectivo.
+7. Mantener separados los recuentos de catálogo, documentos descargados, documentos admitidos y muestras realmente consumidas.
+
+## 6. Límites del resultado
+
+El propio recibo declara `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`. No se han demostrado comprensión semántica, traducción, razonamiento ni calidad humana. Las cifras aquí consignadas proceden del reporte agregado y los logs del run; el checkpoint no sustituye una evaluación lingüística independiente.

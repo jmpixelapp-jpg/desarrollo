@@ -437,3 +437,116 @@ test("BPTT recurrent and retention parameter families match central finite diffe
       parameter.field + " BPTT derivative must match central finite differences");
   }
 });
+
+
+test("retrieval BPTT preserves candidate gradients across a long intervening narrative context", () => {
+  const encoder = makeEncoder();
+  const precedingFragments = [{
+    fragmentId: "long-range-key",
+    text: "Mara guardó la llave en el cajón.",
+    sequenceIndex: 0,
+    evidenceId: "long-range-key-evidence",
+    candidate: true,
+    answer: true
+  }];
+  for (let index = 1; index <= 16; index++) {
+    precedingFragments.push({
+      fragmentId: "long-range-context-" + index,
+      text: "El pasillo permaneció vacío durante la noche número " + index + ".",
+      sequenceIndex: index,
+      candidate: false
+    });
+  }
+  precedingFragments.push({
+    fragmentId: "long-range-box",
+    text: "Luis dejó la caja junto a la ventana.",
+    sequenceIndex: 17,
+    evidenceId: "long-range-box-evidence",
+    candidate: true,
+    answer: false
+  });
+  const request = {
+    queryId: "long-range-query",
+    workId: "long-range-work",
+    sourceId: "long-range-source",
+    language: "es",
+    variant: "es-ES",
+    continuityId: "long-range-continuity",
+    querySequenceIndex: 18,
+    queryText: "¿Quién guardó la llave?",
+    queryEvidenceId: "long-range-query-evidence",
+    split: "train",
+    origin: "synthetic-test",
+    candidateRepresentation: "transition-delta",
+    annotation: {
+      status: "synthetic-fixture",
+      queryEvidenceId: "long-range-query-evidence",
+      reviewerReferences: []
+    },
+    precedingFragments
+  };
+  const queryGradient = [0.13, -0.07, 0.11, -0.05, 0.09, -0.03, 0.08, -0.12];
+  const firstFactGradient = [-0.04, 0.12, -0.08, 0.06, -0.1, 0.03, 0.07, -0.02];
+  const secondFactGradient = [0.09, -0.03, 0.05, -0.11, 0.02, 0.08, -0.06, 0.04];
+  const dot = (left, right) => left.reduce((sum, value, index) => sum + value * right[index], 0);
+  const objective = model => {
+    const group = encodeNarrativeMemoryQuery(model, request);
+    return dot(group.queryState, queryGradient) +
+      dot(group.candidates[0].factState, firstFactGradient) +
+      dot(group.candidates[1].factState, secondFactGradient);
+  };
+  const originalArtifact = encoder.exportArtifact();
+  const epsilon = 1e-5;
+  const finiteDifferenceFor = (field, row, column) => {
+    const perturbedObjective = direction => {
+      const artifact = JSON.parse(JSON.stringify(originalArtifact));
+      artifact[field][row][column] += direction * epsilon;
+      return objective(NarrativeNeuralSequenceEngine.fromArtifact(artifact));
+    };
+    return (perturbedObjective(1) - perturbedObjective(-1)) / (2 * epsilon);
+  };
+  const gradients = [
+    { field: "recurrentWeights", row: 0, column: 0 },
+    { field: "recurrentCarryRecurrentWeights", row: 0, column: 0 }
+  ];
+  const finiteDifferences = gradients.map(parameter =>
+    finiteDifferenceFor(parameter.field, parameter.row, parameter.column));
+  const segments = precedingFragments.map((fragment, index) => ({
+    text: fragment.text,
+    ...(index === 0 ? { endStateGradient: firstFactGradient.map(value => value * 0.5) } : {}),
+    ...(index === 17 ? {
+      startStateGradient: secondFactGradient.map(value => value * -0.5),
+      endStateGradient: secondFactGradient.map(value => value * 0.5)
+    } : {})
+  }));
+  segments.push({ text: request.queryText, endStateGradient: queryGradient });
+  const result = encoder.applyTrainingStateGradients([{
+    split: "train",
+    origin: "synthetic-test",
+    annotationStatus: "synthetic-fixture",
+    encoderModelVersion: encoder.encoderModelVersion,
+    language: "es",
+    variant: "es-ES",
+    continuityId: request.continuityId,
+    retrievalLoss: 1,
+    segments
+  }], {
+    allowSyntheticTestData: true,
+    learningRate: 1e-4,
+    gradientClipNorm: 100,
+    bpttTokens: 512
+  });
+  const clippingScale = Math.min(1, 100 / result.report.gradientNorm);
+  const updatedArtifact = result.engine.exportArtifact();
+  for (let index = 0; index < gradients.length; index++) {
+    const parameter = gradients[index];
+    const analyticGradient = -(
+      updatedArtifact[parameter.field][parameter.row][parameter.column] -
+      originalArtifact[parameter.field][parameter.row][parameter.column]
+    ) / (1e-4 * clippingScale);
+    assert.ok(Math.abs(analyticGradient - finiteDifferences[index]) < 1e-3,
+      parameter.field + " must propagate the early candidate's gradient through all intervening context fragments");
+  }
+  assert.ok(result.report.tokenSteps > 128,
+    "the regression must exercise a sequence beyond the default 128-token BPTT horizon");
+});

@@ -209,6 +209,11 @@ export function hashNarrativeMemorySourceSequence(input: {
     queryEvidenceId:input.queryEvidenceId,precedingFragments:fragments
   }));
 }
+/** Collision-resistant, deterministic identity hash shared by narrative subsystems. */
+export function hashNarrativeNeuralIdentity(value:string):string {
+  invariant(typeof value==="string","La identidad a hashear debe ser texto.");
+  return sha256(value);
+}
 function workIdentity(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "canonicalWorkId">): string {
   // Prefer an explicitly curated cross-source identity. Fall back to the
   // source-scoped identity so unrelated works with coincident local IDs do

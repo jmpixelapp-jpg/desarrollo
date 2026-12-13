@@ -1139,6 +1139,20 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   const oldEncoderVersion=invalidated.encoderModelVersion;
   const oldCheckpointVersion=invalidated.memoryModelVersion;
   const oldWeights=invalidated.exportArtifact().heads;
+  const retrievalRequest={
+    queryId:"head-refresh-query",workId:"head-refresh-work",sourceId:"head-refresh-source",
+    language:"es",variant:"es-ES",continuityId:"head-refresh-work",querySequenceIndex:2,
+    queryText:"¿Quién guardó la llave?",queryEvidenceId:"head-refresh-query-evidence",
+    split:"train",origin:"synthetic-test",
+    annotation:{status:"synthetic-fixture",queryEvidenceId:"head-refresh-query-evidence",reviewerReferences:[]},
+    precedingFragments:[
+      {fragmentId:"head-refresh-key",text:"Mara guardó la llave.",sequenceIndex:0,
+        evidenceId:"head-refresh-key-evidence",candidate:true,answer:true},
+      {fragmentId:"head-refresh-box",text:"Luis dejó la caja.",sequenceIndex:1,
+        evidenceId:"head-refresh-box-evidence",candidate:true,answer:false}
+    ]
+  };
+  const retrievalBefore=encodeNarrativeMemoryQuery(invalidated,retrievalRequest);
   const result=invalidated.retrainInvalidatedTaskHeads(train,{
     allowSyntheticTestData:true,epochs:16,learningRate:0.03,gradientClipNorm:5
   });
@@ -1147,6 +1161,23 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   assert.equal(result.report.examples,train.length);
   assert.ok(result.report.finalLoss<result.report.initialLoss);
   assert.equal(result.report.retrievalHeadRemainsCompatible,true);
+  assert.deepEqual(artifact.training.headRetraining.headTrainingWorkHashes,
+    [...new Set(train.map(item=>parseInt("0",10).toString()).filter(()=>false))],
+    [...artifact.training.headRetraining.headTrainingWorkHashes],
+    "persisted head-training work provenance");
+  const retrievalAfter=encodeNarrativeMemoryQuery(result.engine,retrievalRequest);
+  assert.equal(retrievalAfter.encoderModelVersion,retrievalBefore.encoderModelVersion);
+  assert.deepEqual(retrievalAfter.queryState,retrievalBefore.queryState);
+  assert.deepEqual(retrievalAfter.candidates.map(item=>item.factState),
+    retrievalBefore.candidates.map(item=>item.factState));
+  assert.ok(artifact.training.headRetraining.headTrainingWorkHashes.every(hash=>
+    artifact.trainingWorkHashes.includes(hash)));
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,training:{...artifact.training,headRetraining:{
+      ...artifact.training.headRetraining,headTrainingWorkHashes:["00000000"]
+    }}
+  }),/Metadatos de reentrenamiento de cabezas inválidos/u);
   assert.equal(result.report.decisionThresholdsInvalidated,true);
   assert.equal(result.engine.encoderModelVersion,oldEncoderVersion,
     "retraining task heads must not change the recurrent encoder identity");
@@ -1166,6 +1197,9 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
     ...Array.from({length:6},(_,index)=>example("head-cal-"+task+"-absent-"+index,task,"class-a","calibration","head-cal-work-"+task+"-absent-"+index)),
     ...Array.from({length:2},(_,index)=>example("head-cal-"+task+"-present-"+index,task,"class-b","calibration","head-cal-work-"+task+"-present-"+index))
   ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  assert.throws(()=>invalidated.retrainInvalidatedTaskHeads(calibration,{
+    allowSyntheticTestData:true,epochs:1
+  }),/Partición incorrecta|Finalidad incorrecta/u);
   const calibrated=result.engine.calibrateDecisionThresholds(calibration);
   assert.equal(calibrated.exportArtifact().headCompatibility,"current");
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);

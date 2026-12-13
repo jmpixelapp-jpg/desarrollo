@@ -59,9 +59,15 @@ La prueba añadida compara dos ejecuciones sobre el mismo encoder y los mismos t
 
 Exige que la secuencia segmentada produzca dos spans, que la inferencia incremental coincida exactamente con la obra serializada que contiene el mismo marcador reservado y que ambas difieran del texto aplanado sin frontera. Esto conserva la verificación de que los centinelas de idioma/variante se aplican una sola vez y detecta que la señal estructural participa en la inferencia.
 
-**Verificado:** en el commit `3a9788c4f65be6ef8ffc11864ba66e604eb26be0`, el typecheck y la suite de Área 3 terminaron SUCCESS: 3.114 pruebas, 3.110 PASS, 0 FAIL y 4 omitidas; la integración Área 2–3 también terminó SUCCESS. El primer intento previo había detectado dos contratos obsoletos; no se relajaron las pruebas y se corrigieron sus expectativas para la nueva señal de frontera. Se añadió después una prueba de paridad entre la secuencia serializada con marcador y la lectura incremental; ese cambio y la preservación del marcador atómico están sometidos a una nueva ejecución de CI.
+**Verificado en HEAD `202e291473e4964cd0a1e637b7f9ff77bdc50666`:**
 
-**Pendiente:** terminar la nueva integración transversal; revisar que todos los caminos de entrenamiento, replay, reentrenamiento de cabezas, calibración, evaluación e inferencia incluyan exactamente la misma señal; realizar ablación con datos admisibles y particiones por obra.
+- Área 3: SUCCESS; typecheck/build y 3.114 pruebas, 3.110 PASS, 0 FAIL y 4 omitidas (workflow `49095408236`).
+- Integración Área 2–3: SUCCESS (workflow `49095408132`).
+- Integración transversal Áreas 1–2–3: SUCCESS (workflow `49095408141`); compilación independiente de las tres áreas, auditorías de paquetes lingüísticos, suites de Área 1 (2.445/2.445), Área 2 (1.489/1.489), Área 3 (3.110 PASS, 0 FAIL, 4 omitidas) y 34/34 pruebas de integración real.
+
+El primer intento previo había detectado dos contratos obsoletos; no se relajaron las pruebas y se corrigieron sus expectativas para la nueva señal de frontera. La prueba posterior verifica que la secuencia serializada con marcador y la lectura incremental producen exactamente el mismo estado, mientras que el texto aplanado sin marcador produce otro estado.
+
+**Pendiente:** realizar ablación con datos admisibles y particiones por obra; evaluar en secuencias humanas/licenciadas y gold independiente; medir resultados por tarea, idioma y variante. La CI valida el software y los contratos, no demuestra mejora de comprensión.
 
 ## Métricas y límites
 

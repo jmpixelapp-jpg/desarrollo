@@ -1,4 +1,6 @@
 import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const EXTERNAL_V15_CANDIDATE_ID =
   "family-balanced-external-feed-external-ceiling-v1.5";
@@ -77,6 +79,6 @@ async function main() {
   console.log(JSON.stringify(verifyExternalV15TrainingReport(report)));
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await main();
 }

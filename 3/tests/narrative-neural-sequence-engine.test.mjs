@@ -1286,14 +1286,18 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
 
 test("BPTT mean-gradient clipping is invariant to duplicated labels on the same source span",()=>{
   const continuityId="clip-shared-narrative-work";
-  const rows=(duplicate)=>NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>["class-a","class-b"].flatMap(label=>{
-    const base={...example("clip-"+task+"-"+label,task,label,"train",continuityId),
+  const rows=(duplicate)=>NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:15},(_,index)=>({
+      ...example("clip-"+task+"-class-a-"+index,task,"class-a","train",continuityId),
       text:"Mara conserva la carta y recuerda la promesa durante la tormenta.",
-      continuity:{continuityId,sequenceIndex:0,sequenceOffset:0}};
-    return duplicate?[base,{...base,id:base.id+"-copy"}]:[base];
-  }));
+      continuity:{continuityId,sequenceIndex:0,sequenceOffset:0}
+    })),
+    {...example("clip-"+task+"-class-b",task,"class-b","train",continuityId),
+      text:"Mara conserva la carta y recuerda la promesa durante la tormenta.",
+      continuity:{continuityId,sequenceIndex:0,sequenceOffset:0}}
+  ].flatMap(row=>duplicate?[row,{...row,id:row.id+"-copy"}]:[row]));
   const config={allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,
-    epochs:3,learningRate:0.025,gradientClipNorm:0.01,seed:20261213};
+    epochs:3,learningRate:0.025,gradientClipNorm:0.01,seed:20261213,classLossWeightExponent:2};
   const single=NarrativeNeuralSequenceEngine.train(rows(false),config).exportArtifact();
   const repeated=NarrativeNeuralSequenceEngine.train(rows(true),config).exportArtifact();
   assert.equal(single.training.gradientClippingNormalization,"mean-per-supervised-example-v1");

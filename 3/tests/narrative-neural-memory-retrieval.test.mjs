@@ -603,6 +603,9 @@ test("learns an explicit no-answer class instead of forcing every narrative ques
   assert.equal(result.selectedFactId,null);
   assert.ok(result.noAnswerProbability>0.5);
   assert.equal(result.abstained,false,"a learned no-answer decision is distinct from low-confidence abstention");
+  const uncertain=calibrated.retrieve(noAnswerTest[0],1);
+  assert.equal(uncertain.noAnswer,false);
+  assert.equal(uncertain.abstained,true,"the confidence floor must also apply when the null class wins");
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,noAnswerWeights:[NaN,0,0,0]}),
     /Matriz bilineal inválida/u);
 });

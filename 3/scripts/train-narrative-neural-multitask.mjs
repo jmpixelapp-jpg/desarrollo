@@ -141,20 +141,14 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on a small, calibration-selected sweep.
-// Each candidate gets two complete passes; the lower exponents test whether the
-// previous positive-class overprediction came from overly aggressive weighting.
-// Only calibration selects the candidate; the held-out test is never consulted.
-// External examples increase training support, but one global weighting
-// exponent trades recall between common and rare narrative heads. Keep the
-// 96-token context and compare uniform mild weighting with a task-specific
-// profile that strengthens only character, memory, causality and coherence.
-// Calibration alone chooses between the two equal-compute candidates.
+// One controlled optimizer ablation: identical data, seed, model size, epochs,
+// learning rate and class weighting; only the global gradient-norm bound changes.
+// Calibration chooses the candidate. Both are then scored once on the same
+// held-out test to report the ablation without selecting on test.
 const candidateEpochs=[2,2];
-const candidateClassLossProfiles=[
-  {name:"uniform-mild-0.5",classLossWeightExponent:0.5},
-  {name:"rare-heads-2.0",classLossWeightExponent:0.5,
-    classLossWeightExponentByTask:{character:2,memory:2,causal:2,coherence:2}}
+const candidateOptimizerProfiles=[
+  {name:"global-l2-clip-1",gradientClipNorm:1,classLossWeightExponent:0.5},
+  {name:"unclipped-control-1000",gradientClipNorm:1000,classLossWeightExponent:0.5}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -166,9 +160,9 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
-const configs=candidateClassLossProfiles.map((profile,index)=>({
+const configs=candidateOptimizerProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,gradientClipNorm:5,classLossWeightExponent:profile.classLossWeightExponent,
+  seed:3012026,gradientClipNorm:profile.gradientClipNorm,classLossWeightExponent:profile.classLossWeightExponent,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
@@ -182,7 +176,7 @@ for(const config of configs){
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
+  candidates.push({config,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
@@ -191,7 +185,13 @@ if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partici�
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
-const metrics=engine.evaluate(evaluationSupported,"test");
+const candidateTestMetrics=candidates.map(candidate=>({
+  ...candidate,
+  testMetrics:candidate.engine.evaluate(evaluationSupported,"test")
+}));
+const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===engine);
+if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
+const metrics=selectedCandidate.testMetrics;
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -206,6 +206,8 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
     positivePrevalence:prevalence,
     positivePrecision:positive.precision,
     positiveRecall:positive.recall,
+    positiveF1:positive.precision+positive.recall===0?0:
+      2*positive.precision*positive.recall/(positive.precision+positive.recall),
     positiveF2:positive.precision+positive.recall===0?0:
       5*positive.precision*positive.recall/(4*positive.precision+positive.recall),
     precisionLift:positive.precision-prevalence,
@@ -214,6 +216,19 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
+const optimizerAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
+  name:candidate.config.gradientClipNorm===1?"global-l2-clip-1":"unclipped-control-1000",
+  selectedByCalibration:candidate.engine===engine,
+  gradientClipNorm:candidate.config.gradientClipNorm,
+  calibrationScore:candidate.calibrationScore,
+  optimizer:{
+    gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
+    meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
+    maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
+    trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
+  },
+  test:discriminationByTask(candidate.testMetrics)
+}));
 const model=engine.exportArtifact();
 // Reconcile source-level train labels with the labels actually consumed by the
 // neural engine. External weak labels must never disappear silently between
@@ -401,6 +416,7 @@ const report={
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
     trainingSteps:model.training.examplesSeen*model.training.epochs},
+  optimizerAblationTestByCandidate,
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
@@ -439,5 +455,6 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
+  optimizerAblationTestByCandidate:report.optimizerAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

@@ -17,8 +17,8 @@ node 2/scripts/acquire-common-voice-v27-private-batch.mjs --tags nn-NO,nb-NO,he,
 Una vez que el importador haya producido el JSONL y su recibo agregado en esa raíz, ejecutar el entrenador con ambas rutas:
 
 ```bash
-DATA30_COMMON_VOICE_PREPARED="2/.private-training-corpus/mozilla-common-voice/v27.0-<run-id>/prepared-training.jsonl" \
-DATA30_COMMON_VOICE_REPORT="2/.private-training-corpus/mozilla-common-voice/v27.0-<run-id>/preparation-report.json" \
+DATA30_COMMON_VOICE_PREPARED="$RUNNER_TEMP/data30-common-voice-private/mozilla-common-voice/v27.0-batch-01/prepared-training.jsonl" \
+DATA30_COMMON_VOICE_REPORT="$RUNNER_TEMP/data30-common-voice-private/mozilla-common-voice/v27.0-batch-01/preparation-report.json" \
 COMPRENSION30_PRIVATE_ARTIFACT_DIR="/ruta/privada/de/artefactos" \
 node 2/scripts/train-neural-character-language-model.mjs
 ```

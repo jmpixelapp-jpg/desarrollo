@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión:** 0.7.0 / `query-conditioned-bilinear-fact-transition-retrieval-v7-evidence-disjoint-candidates`  
+**Versión actual:** 0.8.0 / `query-conditioned-bilinear-fact-transition-retrieval-v8-evidence-disjoint-alias-complete-work-isolation`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -96,3 +96,10 @@ La cabeza expone ahora `differentiateTrainingGroup(group)`, que calcula la deriv
 - La prueba automatizada compara las derivadas analíticas de query y fact con diferencias finitas centrales.
 
 **Límite actual:** esta API entrega gradientes en la frontera de los estados ocultos, pero todavía no conserva la cinta de activaciones necesaria para propagarlos a los pesos recurrentes. Por tanto, aún no existe entrenamiento conjunto de retrieval→RNN ni se debe afirmar que la recuperación ya modifica los pesos del encoder. El paso posterior es conectar estos gradientes con una cinta BPTT por fragmento que respete continuidad, orden temporal y límites de ventana.
+
+
+## Aislamiento de obra con alias completos (v0.8.0)
+
+La identidad de cada grupo ahora registra siempre el alias local `sourceId + workId` y, cuando se proporciona un `canonicalWorkId` revisado, registra además el alias canónico. Train, calibration y test comparan ambos hashes SHA-256. Esto evita una fuga mixta en la que una partición declare el identificador canónico y otra lo omita, siempre que conserven el mismo par local de fuente/obra. Si los catálogos y los IDs locales también difieren, el identificador canónico debe estar presente y coincidir en todas las particiones; el motor no infiere alias por similitud.
+
+El artefacto cambia a v0.8.0 porque los hashes de entrenamiento/calibración ahora contienen todos los alias declarados. Los artefactos v0.7.0 no se cargan bajo la nueva semántica: no se puede reconstruir retrospectivamente un alias que el artefacto antiguo no guardó.

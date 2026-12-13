@@ -4,7 +4,8 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
   resolveMotTrainingPolicy,
-  classifyMotTrainingFailure
+  classifyMotTrainingFailure,
+  assertMotTrainingSamples
 } from "../scripts/training-source-coverage.mjs";
 
 const rows = [
@@ -154,4 +155,29 @@ test("MOT is automatically attempted for real external training and fails open u
     enabled: true, required: true, reason: "explicit-opt-in"
   });
   assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
+});
+
+
+test("MOT requires optimizer samples for every admitted base-language locale", () => {
+  const motLanguages = ["bn", "zh", "el", "fa", "ko", "pt", "th", "ur", "vi"];
+  const documents = motLanguages.map(language => ({
+    text: "texto " + language, language, variant: language, split: "train",
+    sourceId: "multilingual-open-text-mot"
+  }));
+  const receipt = {
+    samples: 18,
+    samplesBySource: { "multilingual-open-text-mot": 18 },
+    samplesByLocaleAndSource: Object.fromEntries(motLanguages.map(language => [
+      language + "/" + language + "|multilingual-open-text-mot", 2
+    ]))
+  };
+  const result = assertMotTrainingSamples(documents, receipt, "BPE-MLP");
+  assert.equal(result.samples, 18);
+  assert.equal(result.languages, 9);
+  assert.deepEqual(result.samplesByLanguage, Object.fromEntries(motLanguages.map(language => [language, 2])));
+  const missingLocale = structuredClone(receipt);
+  delete missingLocale.samplesByLocaleAndSource["ko/ko|multilingual-open-text-mot"];
+  missingLocale.samples = 16;
+  missingLocale.samplesBySource["multilingual-open-text-mot"] = 16;
+  assert.throws(() => assertMotTrainingSamples(documents, missingLocale, "BPE-MLP"), /ko\/ko/u);
 });

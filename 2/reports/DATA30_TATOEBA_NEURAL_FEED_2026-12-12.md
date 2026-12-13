@@ -149,3 +149,57 @@ La ejecución externa [49076911220](https://github.com/jmpixelapp-jpg/desarrollo
 **Hallazgo de separación de alcance:** la ejecución autónoma [49077626916](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49077626916) falló en dos pruebas de `3/tests/narrative-neural-memory-retrieval.test.mjs` (2.351 y 2.352), con 3.101/3.103 pruebas aprobadas. Los errores pertenecen al código y las pruebas de Folder 3; no se modificó Folder 3 ni se mezcló ese fallo con el estado de DATA-30. La integración 2→3 indicada arriba sí pasó en su propia ejecución.
 
 **Siguiente prioridad DATA-30:** esperar el recibo privado final de entrenamiento externo, verificar muestras reales de Tatoeba e IndicCorpV2 en el optimizador y revisar las métricas held-out. Después, usar la auditoría de brechas para priorizar idiomas y variantes con soporte insuficiente; no admitir fuentes nuevas sin licencia, procedencia y división train/evaluación verificables.
+
+
+## Resultado de entrenamiento externo real — run 49076911220 (2026-12-13)
+
+El run [49076911220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076911220) terminó con `success`. Completó entrenamiento, comprobación de consumo de fuentes, evaluación held-out, publicación del artefacto y limpieza del staging privado. Artefacto publicado: `data30-tatoeba-cc0-neural-2026-12-12` (3.899.551 bytes; ID 16660986119).
+
+### Consumo comprobado por el optimizador
+
+- Documentos admitidos al conjunto de entrenamiento: **102.099** (86.970 Tatoeba CC0, 13.607 IndicCorpV2 y 457 originales del proyecto).
+- Muestras del modelo autoregresivo de caracteres realmente consumidas: **94.175**.
+- Tatoeba: 86.970 documentos en 20 idiomas; **976 muestras** del optimizador de caracteres.
+- IndicCorpV2: 13.607 documentos en bn/hi/ta/ur; **226 muestras** del optimizador de caracteres.
+- El modelo BPE-MLP consumió 48.000 muestras, entre ellas 11.346 Tatoeba y 2.400 IndicCorpV2; cubrió 30 idiomas y 97 variantes.
+- El Transformer BPE consumió la misma distribución y presupuesto de 48.000 muestras; también evaluó 30 idiomas y 97 variantes.
+
+### Evaluación independiente
+
+Modelo autoregresivo de caracteres, test retenido de 5.000 muestras:
+- Cross-entropy: 3,4952.
+- Perplexity: 32,9554.
+- Next-character accuracy: 19,68%.
+- Bits por byte UTF-8: 3,0314.
+- Macro de evaluación: 30 grupos lingüísticos y 97 grupos de variante.
+- Generación: 30/30 idiomas con salida no vacía.
+
+El modelo BPE-MLP registró 3,5149 bits/byte en su test de 3.840 muestras. El Transformer BPE registró 3,2279 bits/byte, pero **no superó el gate de robustez por variante**: 10 regresiones sobre 97 y una regresión máxima de 0,2637, por encima del límite 0,25. Por ello se conservó BPE-MLP como candidato seleccionado. Ninguno de estos checkpoints es producción elegible ni tiene evaluación gold humana.
+
+### Hallazgo de la ablación IndicCorpV2
+
+La ablación retiró 13.607 documentos IndicCorpV2, conservando los mismos hiperparámetros, las mismas 94.175 muestras de entrenamiento y el mismo test retenido de 5.000 muestras. En el modelo de caracteres:
+- La inclusión de IndicCorpV2 empeoró el bits/byte global en 0,0141 y la cross-entropy global en 0,0162.
+- En el macro de bn/hi/ta/ur, la cross-entropy empeoró 0,0510.
+- Solo ta mejoró; bn, hi y ur empeoraron.
+- Entre 97 variantes, 40 mejoraron y 57 empeoraron.
+
+Esto demuestra consumo real, **no una mejora uniforme**. La prioridad es ajustar la asignación/calidad del material IndicCorp por idioma y ejecutar una ablación equivalente en BPE antes de afirmar que la fuente mejora el motor.
+
+### Diagnóstico de la mezcla de fuentes
+
+El candidato autoregresivo seleccionado usó el muestreador histórico por locale y source ID. En cada locale, las numerosas fuentes originales del proyecto compiten una a una con Tatoeba; por eso Tatoeba aportó solo 976 de las 94.175 muestras aunque tuviera 86.970 documentos. El candidato family-balanced v1.1 elevó el equilibrio entre familias, pero quedó fuera del gate: 18/97 variantes regresaron y la regresión máxima fue 0,2665 (límite 0,25). No se relajó el gate. Próxima experimentación: estabilizar el entrenamiento family-balanced con un calendario de aprendizaje alternativo, conservando el mismo split y el mismo test.
+
+## Optimización del coste de preparación BPE — commit 31080d76
+
+Se añadió `encodeNeuralSubwordTrainingDocuments` y el entrenador comparte el resultado validado entre BPE-MLP y Transformer. Antes, ambos modelos volvían a tokenizar los mismos documentos train y recalcular sus longitudes UTF-8. La caché se valida contra los documentos originales y no cambia el muestreo, las semillas, la inicialización, el orden del optimizador ni la evaluación.
+
+La primera prueba añadida usó un tamaño de vocabulario por debajo del mínimo admitido (256; el contrato exige al menos 300); se corrigió el fixture a 400 y se usaron identificadores de fuente permitidos. En la ejecución [49078396356](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078396356), la prueba nueva pasó y toda la validación volvió a quedar verde:
+- Folder 2: **1.506/1.506** pruebas, 0 fallos, 0 omitidas.
+- Folder 3: **3.064/3.064** pruebas, 0 fallos, 0 omitidas.
+- Integración real 2→3: **19/19** pruebas, 0 fallos, 0 omitidas.
+- Build/type-check de Folder 2 y Folder 3, unión externa 30 idiomas, auditorías de calidad/solapamiento e inventario privado de intake: `success`.
+
+La ejecución [49078078208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078078208) repite la adquisición y el entrenamiento con la caché BPE; al actualizar este informe, la etapa de entrenamiento seguía en curso. La ejecución de smoke [49078078224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078078224) también seguía entrenando. No se atribuye todavía una reducción de tiempo ni se sustituyen los resultados del run anterior por estimaciones.
+
+DATA-101, DATA-110 y DATA-149 quedaron `skipped` en la auditoría de adquisición de esta tanda: no se contabilizan como nuevas adquisiciones. El workspace privado 30 idiomas / 97 variantes / 194 slots fue preparado y auditado, pero permanece como cola pendiente, no como corpus incorporado.

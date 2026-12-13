@@ -53,3 +53,7 @@ La suite negativa se amplió también para los límites de regresión máxima, p
 ## Reejecución de CI tras corregir el fixture
 
 La ejecución sobre el commit intermedio `807ddb3` falló en cinco pruebas porque el fixture todavía no contenía los campos `externalUniqueTextDocuments` y `trainingSamplesBySource` que introdujo el verificador. El fixture actualizado se incorporó después y las 12 pruebas específicas se ejecutaron localmente con Node.js 22: 12 correctas, 0 fallidas. Esta evidencia local no sustituye al CI de GitHub; se requiere una ejecución nueva sobre el head actualizado de la rama.
+
+## Límite de activación del entrenamiento externo en este PR
+
+El workflow de entrenamiento externo se activa para `pull_request` cuando la rama base es `main`. Este PR #778 tiene como base la rama de trabajo `data30/external-dose-capped-v1-4`, por lo que su CI de integración valida build y suites, pero no ejecuta por sí solo el entrenamiento externo. La ejecución externa `49093989905` pertenece al flujo previo de PR #773 y todavía no había terminado en la última consulta. No se atribuye a ella la validación de este nuevo verificador. Para probar la puerta sobre entrenamiento real, los cambios deben incorporarse a la rama del PR #773 o ejecutarse en una revisión cuya base sea `main`; no se realiza esa integración automáticamente para evitar fusionar cambios sin autorización explícita.

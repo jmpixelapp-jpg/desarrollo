@@ -574,6 +574,15 @@ test("learns an explicit no-answer class instead of forcing every narrative ques
   const gradient=model.differentiateTrainingGroup(noAnswerTrain[0]);
   assert.ok(Number.isFinite(gradient.loss));
   assert.ok(gradient.queryStateGradient.every(Number.isFinite));
+  const noAnswerLossAt=(sample)=>-Math.log(Math.max(model.retrieve(sample).noAnswerProbability,1e-12));
+  const epsilon=1e-5;
+  for(let dimension=0;dimension<4;dimension+=1){
+    const perturb=(offset)=>({...noAnswerTrain[0],queryState:noAnswerTrain[0].queryState.map((value,index)=>
+      index===dimension?value+offset:value)});
+    const numeric=(noAnswerLossAt(perturb(epsilon))-noAnswerLossAt(perturb(-epsilon)))/(2*epsilon);
+    assert.ok(Math.abs(numeric-gradient.queryStateGradient[dimension])<1e-5,
+      "no-answer query gradient must match finite differences at dimension "+dimension);
+  }
   assert.throws(()=>model.differentiateTrainingGroup({...noAnswerTrain[0],split:"test"}),
     /split train/u);
   assert.throws(()=>NarrativeMemoryRetrievalEngine.train([

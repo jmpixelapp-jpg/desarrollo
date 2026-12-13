@@ -405,3 +405,18 @@ test("UNPC CLI rejects unknown and duplicate flags before contacting the source"
   assert.equal(duplicate.status, 1);
   assert.match(duplicate.stderr, /flags CLI duplicados/u);
 });
+
+
+test("UNPC CLI rejects empty output directories and conflicting modes before network access", () => {
+  const script = fileURLToPath(new URL("../scripts/discover-un-parallel-corpus.mjs", import.meta.url));
+  const emptyOutput = spawnSync(process.execPath, [
+    script, "--download", "--output-dir="
+  ], { encoding: "utf8" });
+  assert.equal(emptyOutput.status, 1);
+  assert.match(emptyOutput.stderr, /--output-dir no puede estar vacío/u);
+  const conflicting = spawnSync(process.execPath, [
+    script, "--probe", "--download", "--output-dir=/tmp/data30-unpc"
+  ], { encoding: "utf8" });
+  assert.equal(conflicting.status, 1);
+  assert.match(conflicting.stderr, /modos excluyentes/u);
+});

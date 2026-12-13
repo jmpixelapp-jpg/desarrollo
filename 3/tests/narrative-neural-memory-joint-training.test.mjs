@@ -742,6 +742,24 @@ test("joint replay BPTT improves both retained and newly introduced narrative fa
     "replay supervision must not sacrifice the older fact family");
   assert.ok(lossAfterNew < lossBeforeNew,
     "joint replay supervision must also learn the newly introduced fact family");
+  const newOnlyResult = trainNarrativeMemoryEncoderFromRetrieval(
+    encoder, retrieval, groups.slice(4), sequences.slice(4),
+    {
+      allowSyntheticTestData: true,
+      learningRate: 1e-4,
+      gradientClipNorm: 100,
+      bpttTokens: 128
+    }
+  );
+  const newOnlyScorer = NarrativeMemoryRetrievalEngine.fromArtifact({
+    ...retrieval.exportArtifact(),
+    encoderModelVersion: newOnlyResult.engine.encoderModelVersion
+  });
+  const oldGroupsAfterNewOnly = requests.slice(0, 4).map(request =>
+    encodeNarrativeMemoryQuery(newOnlyResult.engine, request));
+  const lossAfterOldWithoutReplay = meanLoss(newOnlyScorer, oldGroupsAfterNewOnly);
+  assert.ok(lossAfterOld < lossAfterOldWithoutReplay,
+    "replaying prior facts must retain them better than learning only the new fact family");
   assert.equal(result.report.queries, 8);
   assert.equal(result.report.retrievalHeadInvalidated, true);
   assert.equal(result.engine.exportArtifact().headCompatibility, "requires-retraining");

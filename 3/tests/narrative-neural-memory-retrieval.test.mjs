@@ -293,8 +293,34 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
       ]
     }));
     const before=encoder.exportArtifact();
+    const retrievalLossAtBias=(offset)=>{
+      const perturbedArtifact=structuredClone(before);
+      perturbedArtifact.recurrentBias[0]+=offset;
+      const perturbedEncoder=NarrativeNeuralSequenceEngine.fromArtifact(perturbedArtifact);
+      let total=0;
+      for(let index=0;index<groups.length;index++){
+        const group=groups[index],sequence=sequences[index];
+        const encoded=encodeNarrativeMemoryQuery(perturbedEncoder,{
+          queryId:group.queryId,workId:group.workId,sourceId:group.sourceId,
+          language:group.language,variant:group.variant,continuityId:sequence.continuityId,
+          querySequenceIndex:group.querySequenceIndex,queryText:sequence.segments.at(-1).text,
+          queryEvidenceId:group.annotation.queryEvidenceId,split:"train",origin:"synthetic-test",
+          annotation:group.annotation,candidateRepresentation:representation,
+          precedingFragments:sequence.segments.slice(0,-1).map(segment=>{
+            const candidate=group.candidates.find(item=>item.factId===segment.factId);
+            return {fragmentId:segment.factId,text:segment.text,sequenceIndex:segment.sequenceIndex,
+              evidenceId:candidate.evidenceId,candidate:true,answer:candidate.answer};
+          })
+        });
+        const ranked=retrieval.retrieve({...encoded,encoderModelVersion:retrieval.exportArtifact().encoderModelVersion});
+        total-=Math.log(ranked.ranked.find(item=>item.factId===group.candidates.find(candidate=>candidate.answer).factId).probability);
+      }
+      return total/groups.length;
+    };
+    const epsilon=1e-3;
+    const finiteDifference=(retrievalLossAtBias(epsilon)-retrievalLossAtBias(-epsilon))/(2*epsilon);
     const result=trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,groups,sequences,{
-      allowSyntheticTestData:true,learningRate:0.001,gradientClipNorm:1
+      allowSyntheticTestData:true,learningRate:0.00001,gradientClipNorm:100
     });
     const after=result.engine.exportArtifact();
     assert.equal(result.report.queries,8);
@@ -312,6 +338,9 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
     assert.equal(result.report.encoderUpdate.sequences,8);
     assert.ok(result.report.encoderUpdate.gradientNorm>0);
     assert.notEqual(result.report.encoderUpdate.updatedEncoderModelVersion,encoder.memoryModelVersion);
+    const gradientFromUpdate=-3*(after.recurrentBias[0]-before.recurrentBias[0])/0.00001;
+    assert.ok(Math.abs(gradientFromUpdate-finiteDifference)<0.002+Math.abs(finiteDifference)*0.05,
+      "BPTT recurrent-bias gradient must match finite differences");
     assert.ok(before.inputWeights.some((row,i)=>row.some((value,j)=>value!==after.inputWeights[i][j]))||
       before.recurrentWeights.some((row,i)=>row.some((value,j)=>value!==after.recurrentWeights[i][j]))||
       before.recurrentBias.some((value,i)=>value!==after.recurrentBias[i]));

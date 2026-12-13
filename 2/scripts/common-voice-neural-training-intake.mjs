@@ -16,10 +16,11 @@ export function prepareCommonVoiceNeuralTrainingDocuments(records, receipt, targ
       receipt.trainingOnly !== true ||
       receipt.licenseManifestValidated !== true ||
       !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments < 1 ||
-      !Number.isSafeInteger(receipt.attestedLocaleCount) || receipt.attestedLocaleCount < 1 ||
+      
       receipt.sourceTextIncludedInReport !== false ||
       receipt.audioIncluded !== false ||
       receipt.speakerIdentifiersIncluded !== false ||
+      !Number.isSafeInteger(receipt.datasetCount) || receipt.datasetCount < 1 ||
       !Array.isArray(receipt.sourceFiles) || receipt.sourceFiles.length < 1) {
     throw new Error("Common Voice receipt does not prove a private, attested v27.0 CC0 text-only import.");
   }
@@ -67,7 +68,7 @@ export function prepareCommonVoiceNeuralTrainingDocuments(records, receipt, targ
     return file.languageTag;
   }));
   if (receiptFiles.size !== receipt.sourceFiles.length ||
-      receipt.sourceFiles.length !== receipt.attestedLocaleCount ||
+      receipt.sourceFiles.length !== receipt.datasetCount ||
       variants.some(tag => !receiptFiles.has(tag))) {
     throw new Error("Common Voice locale-level source attestations do not cover the actual prepared rows.");
   }

@@ -5,9 +5,9 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.8.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.9.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v8-evidence-disjoint-alias-complete-work-isolation" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v9-explicit-unanswerable-null-class" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
@@ -25,6 +25,8 @@ export interface NarrativeMemoryRetrievalGroup {
   /** Missing legacy values mean prefix-state; transition-delta is normalized (after-before)/2. */
   readonly candidateRepresentation?: "prefix-state" | "transition-delta";
   readonly queryState: readonly number[];
+  /** False only when none of the preceding candidate facts answers the query. */
+  readonly answerable?: boolean;
   readonly split: "train" | "calibration" | "test";
   readonly origin: "project-original" | "synthetic-test" | "external-corpus";
   readonly annotation: {
@@ -65,6 +67,8 @@ export interface NarrativeMemoryRetrievalArtifact {
   /** SHA-256 identities reserved for calibration and excluded from test. */
   readonly calibrationWorkHashes: readonly string[];
   readonly weights: readonly (readonly number[])[];
+  /** Query-conditioned null-class vector for questions with no supported answer. */
+  readonly noAnswerWeights: readonly number[];
   readonly training: {
     readonly queryGroups: number;
     readonly candidateFacts: number;
@@ -89,6 +93,8 @@ export interface NarrativeMemoryRetrievalResult {
   readonly selectedFactId: string | null;
   readonly confidence: number;
   readonly abstained: boolean;
+  readonly noAnswer: boolean;
+  readonly noAnswerProbability: number;
 }
 
 function invariant(condition: unknown, message: string): asserts condition {
@@ -298,7 +304,9 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
       "Estado oculto de hecho inválido.");
     if (candidate.answer) answers += 1;
   }
-  invariant(answers === 1, "Cada pregunta debe tener exactamente un hecho gold entre sus candidatos.");
+  invariant(group.answerable===undefined||typeof group.answerable==="boolean", "answerable debe ser booleano cuando se proporciona.");
+  invariant(group.answerable===false?answers===0:answers===1,
+    group.answerable===false?"Una pregunta no contestable no puede marcar hechos gold.":"Cada pregunta contestable debe tener exactamente un hecho gold.");
 }
 function logits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonly number[])[]): number[] {
   const dimension = weights.length;
@@ -313,49 +321,60 @@ function logits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonl
     return score * scale;
   });
 }
-function lossFor(groups: readonly NarrativeMemoryRetrievalGroup[], weights: readonly (readonly number[])[]): number {
+function noAnswerLogit(group: NarrativeMemoryRetrievalGroup, weights: readonly number[]): number {
+  return group.queryState.reduce((score,value,index)=>score+value*weights[index]!,0);
+}
+function allLogits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonly number[])[],
+  noAnswerWeights: readonly number[]): number[] {
+  return [...logits(group,weights),noAnswerLogit(group,noAnswerWeights)];
+}
+function targetIndex(group: NarrativeMemoryRetrievalGroup): number {
+  return group.answerable===false?group.candidates.length:
+    group.candidates.findIndex(candidate=>candidate.answer);
+}
+function lossFor(groups: readonly NarrativeMemoryRetrievalGroup[], weights: readonly (readonly number[])[],
+  noAnswerWeights: readonly number[]): number {
   let loss = 0;
   for (const group of groups) {
-    const probabilities = softmax(logits(group, weights));
-    const target = group.candidates.findIndex((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer);
-    loss -= Math.log(Math.max(probabilities[target]!, 1e-12));
+    const probabilities = softmax(allLogits(group,weights,noAnswerWeights));
+    loss -= Math.log(Math.max(probabilities[targetIndex(group)]!,1e-12));
   }
   return loss / groups.length;
 }
 
 /** Fits scalar temperature on calibration works only; ranking is unchanged. */
 function calibrationNll(groups: readonly NarrativeMemoryRetrievalGroup[],
-  weights: readonly (readonly number[])[], temperature: number): number {
+  weights: readonly (readonly number[])[], noAnswerWeights: readonly number[], temperature: number): number {
   let total = 0;
   for (const group of groups) {
-    const probabilities = softmax(logits(group, weights).map(value => value / temperature));
-    const target = group.candidates.findIndex((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer);
+    const probabilities = softmax(allLogits(group,weights,noAnswerWeights).map(value => value / temperature));
+    const target = targetIndex(group);
     total -= Math.log(Math.max(probabilities[target]!, 1e-12));
   }
   return total / groups.length;
 }
 function fitCalibrationTemperature(groups: readonly NarrativeMemoryRetrievalGroup[],
-  weights: readonly (readonly number[])[]): number {
+  weights: readonly (readonly number[])[], noAnswerWeights: readonly number[]): number {
   // Golden-section search in log-space gives a deterministic bounded optimum.
   let low = Math.log(0.05), high = Math.log(20);
   const ratio = (Math.sqrt(5) - 1) / 2;
   let x1 = high - ratio * (high - low), x2 = low + ratio * (high - low);
-  let f1 = calibrationNll(groups, weights, Math.exp(x1));
-  let f2 = calibrationNll(groups, weights, Math.exp(x2));
+  let f1 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x1));
+  let f2 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x2));
   for (let iteration = 0; iteration < 72; iteration += 1) {
     if (f1 <= f2) {
       high = x2; x2 = x1; f2 = f1;
       x1 = high - ratio * (high - low);
-      f1 = calibrationNll(groups, weights, Math.exp(x1));
+      f1 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x1));
     } else {
       low = x1; x1 = x2; f1 = f2;
       x2 = low + ratio * (high - low);
-      f2 = calibrationNll(groups, weights, Math.exp(x2));
+      f2 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x2));
     }
   }
   const candidates = [0.05, 1, 20, Math.exp((low + high) / 2)];
   return candidates.reduce((best, value) =>
-    calibrationNll(groups, weights, value) < calibrationNll(groups, weights, best) ? value : best, candidates[0]!);
+    calibrationNll(groups, weights, noAnswerWeights, value) < calibrationNll(groups, weights, noAnswerWeights, best) ? value : best, candidates[0]!);
 }
 
 export class NarrativeMemoryRetrievalEngine {
@@ -392,11 +411,13 @@ export class NarrativeMemoryRetrievalEngine {
     const rng = random(seed);
     const weights = Array.from({ length: hiddenSize }, (_, i) =>
       Array.from({ length: hiddenSize }, (_, j) => (i === j ? 0.05 : 0) + (rng() * 2 - 1) * 0.01));
-    const initialLoss = lossFor(groups, weights);
+    const noAnswerWeights = new Array<number>(hiddenSize).fill(0);
+    const initialLoss = lossFor(groups, weights, noAnswerWeights);
     for (let epoch = 0; epoch < epochs; epoch += 1) {
       const gradient = Array.from({ length: hiddenSize }, () => new Array<number>(hiddenSize).fill(0));
+      const noAnswerGradient = new Array<number>(hiddenSize).fill(0);
       for (const group of groups) {
-        const probabilities = softmax(logits(group, weights));
+        const probabilities = softmax(allLogits(group,weights,noAnswerWeights));
         const scale = 1 / Math.sqrt(hiddenSize);
         for (let candidateIndex = 0; candidateIndex < group.candidates.length; candidateIndex += 1) {
           const candidate = group.candidates[candidateIndex]!;
@@ -408,20 +429,23 @@ export class NarrativeMemoryRetrievalEngine {
             }
           }
         }
+        const nullDelta=probabilities[group.candidates.length]!-(group.answerable===false?1:0);
+        for(let i=0;i<hiddenSize;i+=1)noAnswerGradient[i]=noAnswerGradient[i]!+nullDelta*group.queryState[i]!;
       }
       const step = learningRate / groups.length;
       for (let i = 0; i < hiddenSize; i += 1) {
         for (let j = 0; j < hiddenSize; j += 1) weights[i]![j] = weights[i]![j]! - step * gradient[i]![j]!;
+        noAnswerWeights[i]=noAnswerWeights[i]!-step*noAnswerGradient[i]!;
       }
     }
-    const finalLoss = lossFor(groups, weights);
+    const finalLoss = lossFor(groups, weights, noAnswerWeights);
     invariant(Number.isFinite(finalLoss) && finalLoss < initialLoss,
       "La cabeza de recuperación no redujo la pérdida de entrenamiento; se rechaza el artefacto.");
     return new NarrativeMemoryRetrievalEngine({
       format: "comprension30-memory-retrieval-model", version: NARRATIVE_MEMORY_RETRIEVAL_VERSION,
       architecture: NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, hiddenSize, encoderModelVersion: encoderModelVersion!,
       candidateRepresentation: candidateRepresentation!, temperature: 1,
-      trainingWorkHashes: [...works].map(sha256).sort(), calibrationWorkHashes: [], weights,
+      noAnswerWeights, trainingWorkHashes: [...works].map(sha256).sort(), calibrationWorkHashes: [], weights,
       training: Object.freeze({ queryGroups: groups.length,
         candidateFacts: groups.reduce((sum, group) => sum + group.candidates.length, 0),
         epochs, initialLoss, finalLoss, originCounts: Object.freeze(origins) })
@@ -441,7 +465,9 @@ export class NarrativeMemoryRetrievalEngine {
       "Dimensiones o temperatura del artefacto inválidas.");
     invariant(Array.isArray(artifact.weights) && artifact.weights.length === artifact.hiddenSize &&
       artifact.weights.every(row => Array.isArray(row) && row.length === artifact.hiddenSize &&
-        row.every(value => Number.isFinite(value) && Math.abs(value) <= 100)),
+        row.every(value => Number.isFinite(value) && Math.abs(value) <= 100)) &&
+      Array.isArray(artifact.noAnswerWeights)&&artifact.noAnswerWeights.length===artifact.hiddenSize&&
+      artifact.noAnswerWeights.every(value=>Number.isFinite(value)&&Math.abs(value)<=100),
       "Matriz bilineal inválida.");
     invariant(Array.isArray(artifact.trainingWorkHashes) &&
       artifact.trainingWorkHashes.every(value => /^[0-9a-f]{64}$/u.test(value)) &&
@@ -476,7 +502,7 @@ export class NarrativeMemoryRetrievalEngine {
       queryIds.add(group.queryId);
       for(const identity of identities)calibrationWorks.add(identity);
     }
-    const temperature = fitCalibrationTemperature(groups, this.#artifact.weights);
+    const temperature = fitCalibrationTemperature(groups, this.#artifact.weights,this.#artifact.noAnswerWeights);
     return new NarrativeMemoryRetrievalEngine({
       ...this.#artifact,
       temperature,
@@ -503,27 +529,32 @@ export class NarrativeMemoryRetrievalEngine {
     }
     invariant(Number.isFinite(minimumConfidence) && minimumConfidence >= 0 && minimumConfidence <= 1,
       "minimumConfidence fuera de rango.");
-    const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));
+    const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
+    const noAnswerProbability=probabilities[group.candidates.length]!;
     const ranked = group.candidates.map((candidate, index) => ({
       factId: candidate.factId, probability: probabilities[index]!
     })).sort((a, b) => b.probability - a.probability || (a.factId < b.factId ? -1 : a.factId > b.factId ? 1 : 0));
     const best = ranked[0]!;
-    const abstained = best.probability < minimumConfidence;
+    const confidence=Math.max(best.probability,noAnswerProbability);
+    const noAnswer=noAnswerProbability>=best.probability;
+    const abstained = noAnswer||confidence < minimumConfidence;
     return Object.freeze({ queryId: group.queryId, ranked: Object.freeze(ranked),
-      selectedFactId: abstained ? null : best.factId, confidence: best.probability, abstained });
+      selectedFactId: abstained ? null : best.factId, confidence, abstained, noAnswer, noAnswerProbability });
   }
 
   evaluate(groups: readonly NarrativeMemoryRetrievalGroup[], split: "calibration" | "test" = "test",
     minimumConfidence = 0): Readonly<{ queries: number; correct: number; accuracy: number;
       acceptedCorrect: number; selectiveAccuracy: number; decisionAccuracy: number; meanReciprocalRank: number;
       recallAtK: Readonly<Record<string, number>>; negativeLogLikelihood: number; brierScore: number;
-      expectedCalibrationError: number; abstained: number; coverage: number }> {
+      expectedCalibrationError: number; abstained: number; coverage: number;
+      answerableQueries:number; unanswerableQueries:number; noAnswerCorrect:number; noAnswerPrecision:number; noAnswerRecall:number }> {
     invariant(Array.isArray(groups) && groups.length > 0, "Evaluación de recuperación vacía.");
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
     const calibrationWorks = new Set(this.#artifact.calibrationWorkHashes), queryIds = new Set<string>();
     if (split === "test") invariant(calibrationWorks.size > 0,
       "Debe registrar las obras de calibración antes de evaluar el conjunto test.");
-    let top1Correct = 0, acceptedCorrect = 0, covered = 0, reciprocalRank = 0, abstained = 0, negativeLogLikelihood = 0, brierScore = 0;
+    let top1Correct = 0, acceptedCorrect = 0, covered = 0, reciprocalRank = 0, reciprocalRankCount=0, abstained = 0, negativeLogLikelihood = 0, brierScore = 0;
+    let answerableQueries=0,unanswerableQueries=0,noAnswerCorrect=0,noAnswerPredicted=0;
     const confidenceBins = Array.from({length: 10}, () => ({count: 0, confidence: 0, accuracy: 0}));
     const recall: Record<string, number> = { "1": 0, "3": 0, "5": 0 };
     for (const group of groups) {
@@ -540,25 +571,30 @@ export class NarrativeMemoryRetrievalEngine {
       invariant(!queryIds.has(group.queryId), "queryId de evaluación duplicado.");
       queryIds.add(group.queryId);
       const result = this.retrieve(group, minimumConfidence);
-      const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));
-      const goldIndex = group.candidates.findIndex((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer);
-      const gold = group.candidates[goldIndex]!.factId;
-      negativeLogLikelihood -= Math.log(Math.max(probabilities[goldIndex]!, 1e-12));
-      brierScore += probabilities.reduce((sum, probability, index) =>
-        sum + (probability - (index === goldIndex ? 1 : 0)) ** 2, 0);
-      const confidence = Math.max(...probabilities);
+      const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
+      const goldIndex=targetIndex(group);
+      const answerable=group.answerable!==false;
+      const gold=answerable?group.candidates[goldIndex]!.factId:null;
+      negativeLogLikelihood -= Math.log(Math.max(probabilities[goldIndex]!,1e-12));
+      brierScore += probabilities.reduce((sum,probability,index)=>sum+(probability-(index===goldIndex?1:0))**2,0);
+      const confidence=Math.max(...probabilities);
       const bin = confidenceBins[Math.min(9, Math.floor(confidence * 10))]!;
       bin.count += 1; bin.confidence += confidence;
-      bin.accuracy += result.ranked[0]!.factId === gold ? 1 : 0;
-      const rank = result.ranked.findIndex(candidate => candidate.factId === gold) + 1;
-      if (rank === 1) top1Correct += 1;
-      if (result.abstained) abstained += 1;
-      else {
-        covered += 1;
-        if (rank === 1) acceptedCorrect += 1;
-      }
-      reciprocalRank += 1 / rank;
-      for (const k of [1, 3, 5]) if (rank <= k) recall[String(k)] = recall[String(k)]! + 1;
+      const decisionCorrect=answerable?(!result.noAnswer&&result.ranked[0]!.factId===gold):result.noAnswer;
+      bin.accuracy += decisionCorrect ? 1 : 0;
+      let rank=0;
+      if(answerable){
+        answerableQueries+=1;
+        rank=result.ranked.findIndex(candidate=>candidate.factId===gold)+1;
+        if(rank===1)top1Correct+=1;
+        reciprocalRank+=1/rank;reciprocalRankCount+=1;
+        for(const k of [1,3,5])if(rank<=k)recall[String(k)]=recall[String(k)]!+1;
+      }else unanswerableQueries+=1;
+      if(result.noAnswer)noAnswerPredicted+=1;
+      if(!answerable&&result.noAnswer)noAnswerCorrect+=1;
+      if(!answerable&&decisionCorrect)top1Correct+=1;
+      if(result.abstained)abstained+=1;
+      else {covered+=1;if(decisionCorrect)acceptedCorrect+=1;}
     }
     const count = groups.length;
     const expectedCalibrationError = confidenceBins.reduce((sum, bin) => bin.count
@@ -566,10 +602,13 @@ export class NarrativeMemoryRetrievalEngine {
     return Object.freeze({ queries: count, correct: top1Correct, accuracy: top1Correct / count,
       acceptedCorrect, selectiveAccuracy: covered > 0 ? acceptedCorrect / covered : 0,
       decisionAccuracy: acceptedCorrect / count,
-      meanReciprocalRank: reciprocalRank / count,
-      recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, value / count]))),
+      meanReciprocalRank: reciprocalRankCount>0?reciprocalRank/reciprocalRankCount:0,
+      recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, answerableQueries>0?value/answerableQueries:0]))),
       negativeLogLikelihood: negativeLogLikelihood / count, brierScore: brierScore / count,
-      expectedCalibrationError, abstained, coverage: (count - abstained) / count });
+      expectedCalibrationError, abstained, coverage: (count - abstained) / count,
+      answerableQueries,unanswerableQueries,noAnswerCorrect,
+      noAnswerPrecision:noAnswerPredicted>0?noAnswerCorrect/noAnswerPredicted:0,
+      noAnswerRecall:unanswerableQueries>0?noAnswerCorrect/unanswerableQueries:0 });
   }
 
   /**
@@ -585,7 +624,7 @@ export class NarrativeMemoryRetrievalEngine {
       "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
       "Los estados no pertenecen al checkpoint recurrente de la cabeza de recuperación.");
-    const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));
+    const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
     const dimension = this.#artifact.hiddenSize;
     const scale = 1 / Math.sqrt(dimension) / this.#artifact.temperature;
     const queryGradient = new Array<number>(dimension).fill(0);
@@ -602,7 +641,10 @@ export class NarrativeMemoryRetrievalEngine {
       }
       return Object.freeze({ factId: candidate.factId, gradient: Object.freeze(gradient) });
     });
-    const goldIndex = group.candidates.findIndex(candidate => candidate.answer);
+    const nullDelta=probabilities[group.candidates.length]!-(group.answerable===false?1:0);
+    for(let i=0;i<dimension;i+=1)queryGradient[i]=queryGradient[i]!+
+      nullDelta*this.#artifact.noAnswerWeights[i]!/this.#artifact.temperature;
+    const goldIndex=targetIndex(group);
     const loss = -Math.log(Math.max(probabilities[goldIndex]!, 1e-12));
     invariant(Number.isFinite(loss) && queryGradient.every(Number.isFinite) &&
       factGradients.every(item => item.gradient.every(Number.isFinite)),

@@ -66,3 +66,17 @@ Antes de importar habría que obtener el manifiesto completo de origen, la atrib
 Fuente primaria inspeccionada: https://huggingface.co/datasets/lapa-llm/EU-acts-uk-to-langs
 
 Esta evaluación evita sumar millones de filas a los indicadores de DATA-30 sin trazabilidad real.
+
+## 6. Resultados de regresión y correcciones adicionales
+
+### MOT v1.11: duplicados exactos de texto
+
+La adquisición de los nueve assets y la selección train-only terminó, pero la preparación se detenía si dos URLs diferentes producían el mismo cuerpo textual. Se incorporó `deduplicateMotTrainingDocuments`: verifica primero el SHA-256 de cada texto, conserva de forma determinista la primera procedencia y excluye las repeticiones exactas. Después recalcula el volumen por idioma y mantiene el requisito mínimo de 32 artículos en cada uno de los nueve idiomas; si algún idioma queda por debajo, la admisión sigue fallando. El recibo agrega `duplicateTextDocumentsExcluded`. Se añadieron pruebas unitarias. La primera ejecución posterior aún falló por un salto de línea literal en el import de la prueba; ese defecto sintáctico ya fue corregido en un commit posterior, pendiente de revalidación.
+
+### Wikisource: entrada polaca no era una edición textual
+
+El fallo de admisión en la fila 21 correspondía a la entrada polaca `Pan Tadeusz`, que apuntaba a una página de desambiguación y no a una edición textual. Se identificó la edición de 1834 y se creó un descubridor de pins que consulta solo metadatos de la API. El workflow independiente `area2-wikisource-pin-discovery.yml` pasó sus cuatro pruebas y resolvió pageId `28685`, revisionId `3275836`, con licencia de transcripción CC BY-SA 4.0. La entrada del manifiesto se sustituyó por `Pan Tadeusz (wyd. 1834)` con esos pins y evidencia de derechos de la obra subyacente. No se consultó ni publicó texto en la fase de descubrimiento. La nueva ejecución completa debe confirmar extracción, longitud mínima y hash antes de admitir el documento.
+
+### UN Parallel Corpus: descubrimiento en vivo
+
+El workflow independiente `area2-unpc-metadata-discovery.yml` pasó cinco pruebas y confirmó en la página oficial los seis idiomas (`ar`, `en`, `es`, `fr`, `ru`, `zh`) y 11 chunks TEI. El recibo declara `downloadPerformed=false` y `trainingAdmitted=false`: es validación de enlaces oficiales, no adquisición.

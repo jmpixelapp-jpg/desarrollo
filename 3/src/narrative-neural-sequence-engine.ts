@@ -214,6 +214,8 @@ export interface NarrativeNeuralSequenceArtifact {
   /** Fine-tuning the recurrent encoder invalidates every task head until it is retrained. */
   readonly headCompatibility?: "current" | "requires-retraining" | "requires-calibration";
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Work-level identities used to fit decision thresholds; calibration and test must remain disjoint. */
+  readonly decisionCalibrationWorkHashes?: readonly string[];
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
 export interface NarrativeNeuralSequenceMemoryState {
@@ -697,6 +699,7 @@ export class NarrativeNeuralSequenceEngine {
       recurrentBias: artifact.recurrentBias, recurrentCarryBias:artifact.recurrentCarryBias,
       heads: artifact.heads, headCompatibility:artifact.headCompatibility,
       decisionThresholds: artifact.decisionThresholds,
+      decisionCalibrationWorkHashes:artifact.decisionCalibrationWorkHashes,
       classLossWeights:artifact.training.classLossWeights,
       languageVariants:artifact.training.languageVariants,
       taskLanguageVariantLabelWorkSupport: artifact.training.taskLanguageVariantLabelWorkSupport
@@ -1141,6 +1144,13 @@ export class NarrativeNeuralSequenceEngine {
   static fromArtifact(artifact:NarrativeNeuralSequenceArtifact):NarrativeNeuralSequenceEngine{
     invariant(artifact?.format==="comprension30-sequence-neural-model" && artifact.version===NARRATIVE_NEURAL_SEQUENCE_VERSION &&
       artifact.architecture===NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,"Checkpoint secuencial incompatible.");
+    // Legacy calibrated checkpoints did not persist their calibration work set.
+    // They remain loadable, but their thresholds are discarded and inference
+    // abstains until a disjoint calibration split is registered again.
+    if(artifact.decisionThresholds!==undefined&&artifact.decisionCalibrationWorkHashes===undefined){
+      const {decisionThresholds:_legacyThresholds,...uncalibratedArtifact}=artifact;
+      artifact={...uncalibratedArtifact,headCompatibility:"requires-calibration"};
+    }
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256&&

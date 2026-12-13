@@ -669,6 +669,43 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   });
 }
 
+/**
+ * Preflights a complete ordered narrative stream using the same locale and
+ * span-boundary tokens as incremental inference. The budget is cumulative
+ * across the work, not reset at every chapter.
+ */
+export function estimateNarrativeNeuralMemorySpanCost(
+  spans:readonly string[],
+  tokenSize:number,
+  hiddenSize:number,
+  variant:string
+):Readonly<{tokenSteps:number;operations:number}>{
+  invariant(Array.isArray(spans)&&spans.length>0,
+    "Una secuencia de memoria debe contener al menos un span.");
+  invariant(Number.isSafeInteger(tokenSize)&&tokenSize>=8&&tokenSize<=2048&&
+    Number.isSafeInteger(hiddenSize)&&hiddenSize>=8&&hiddenSize<=128,
+    "Dimensiones inválidas para estimar el coste de memoria narrativa.");
+  invariant(typeof variant==="string"&&variant.length>0&&variant.trim()===variant,
+    "La variante debe ser canónica para estimar el coste de memoria.");
+  let tokenSteps=languageConditionTokens("x",variant).length;
+  for(let index=0;index<spans.length;index++){
+    const span=spans[index]!;
+    invariant(typeof span==="string"&&span.trim().length>0&&
+      span.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
+      "Span vacío o demasiado largo en la secuencia de memoria.");
+    const spanTokens=tokenizeComplete(span,variant);
+    invariant(spanTokens.length>0,"Un span de memoria no contiene tokens.");
+    tokenSteps+=spanTokens.length+(index===0?0:1);
+    const operations=tokenSteps*hiddenSize*(tokenSize+hiddenSize);
+    invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+      "La secuencia completa de memoria excede el presupuesto acumulado de inferencia; dividirla en obras o lotes menores.");
+  }
+  return Object.freeze({
+    tokenSteps,
+    operations:tokenSteps*hiddenSize*(tokenSize+hiddenSize)
+  });
+}
+
 function advanceMemoryOverNarrativeSpans(
   engine:NarrativeNeuralSequenceEngine,
   spans:readonly string[],
@@ -678,6 +715,8 @@ function advanceMemoryOverNarrativeSpans(
 ):NarrativeNeuralSequenceMemoryState {
   invariant(Array.isArray(spans)&&spans.length>0,
     "Una evaluación narrativa debe conservar al menos un span de origen.");
+  const artifact=engine.exportArtifact();
+  estimateNarrativeNeuralMemorySpanCost(spans,artifact.tokenSize,artifact.hiddenSize,variant);
   let state:NarrativeNeuralSequenceMemoryState|undefined;
   for(const span of spans){
     state=engine.advanceMemory(span,language,variant,state,continuityId);

@@ -86,9 +86,9 @@ export function prepareNarrativeNeuralRelationExamples(
     invariant(!ids.has(example.id), "Identificador de par duplicado: " + example.id);
     ids.add(example.id);
     const identities = [
-      "source-work\\u0000" + example.provenance.sourceId + "\\u0000" + example.provenance.workId,
+      JSON.stringify(["source-work", example.provenance.sourceId, example.provenance.workId]),
       ...(example.provenance.canonicalWorkId === undefined ? [] :
-        ["canonical-work\\u0000" + example.provenance.canonicalWorkId])
+        [JSON.stringify(["canonical-work", example.provenance.canonicalWorkId])])
     ];
     for (const identity of identities) {
       const priorSplit = workSplits.get(identity);

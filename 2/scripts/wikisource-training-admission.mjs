@@ -28,3 +28,19 @@ export function admitWikisourceTrainingDocuments(rows,{expectedLanguages,expecte
   invariant(byLanguage.size===30&&expectedLanguages.every(language=>byLanguage.has(language)),"no hay páginas únicas para los 30 idiomas base.");
   return {documents,datasetVersion:rows[0].datasetVersion,licenseCounts:rows.reduce((counts,row)=>{counts[row.license]=(counts[row.license]??0)+1;return counts;},{}),byLanguage:Object.fromEntries([...byLanguage].sort(([a],[b])=>a.localeCompare(b)))};
 }
+
+export function assertWikisourceOptimizerSamples(documents, training, modelName = "model") {
+  const sourceId = "wikimedia-wikisource";
+  const samplesBySource = training?.samplesBySource ?? {};
+  const samplesByLocaleAndSource = training?.samplesByLocaleAndSource ?? {};
+  const languages = [...new Set(documents.map(item => item.language))].sort();
+  const samplesByLanguage = Object.fromEntries(languages.map(language => {
+    const key = language + "/" + language + "|" + sourceId;
+    return [language, samplesByLocaleAndSource[key] ?? 0];
+  }));
+  const missing = Object.entries(samplesByLanguage).filter(([, count]) => !(count > 0)).map(([language]) => language);
+  if (!documents.length || !(samplesBySource[sourceId] > 0) || missing.length) {
+    throw new Error(modelName + " no consumió muestras reales de Wikisource para todos los idiomas admitidos: " + missing.join(", "));
+  }
+  return { samples: samplesBySource[sourceId], samplesByLanguage };
+}

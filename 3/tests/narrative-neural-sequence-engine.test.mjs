@@ -1239,6 +1239,43 @@ test("blocks project-original task supervision without human-adjudication eviden
     /human-adjudicated, dos revisores independientes/u);
 });
 
+test("task-head clipping is invariant to duplicated batch size",()=>{
+  const headExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:15},(_,index)=>example(
+      "clip-head-a-"+task+"-"+index,task,"class-a","train","clip-head-a-work-"+task+"-"+index)),
+    example("clip-head-b-"+task,task,"class-b","train","clip-head-b-work-"+task)
+  ]);
+  const base=NarrativeNeuralSequenceEngine.train(headExamples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,
+    epochs:2,seed:91371,classLossWeightExponent:2
+  });
+  const invalidated=NarrativeNeuralSequenceEngine.fromArtifact({
+    ...base.exportArtifact(),headCompatibility:"requires-retraining"
+  });
+  const duplicated=headExamples.map((row,index)=>({
+    ...row,id:row.id+"-duplicate-"+index,
+    provenance:{...row.provenance,workId:row.provenance.workId}
+  }));
+  const config={allowSyntheticTestData:true,epochs:16,learningRate:0.03,gradientClipNorm:0.01};
+  const single=invalidated.retrainInvalidatedTaskHeads(headExamples,config);
+  const repeated=invalidated.retrainInvalidatedTaskHeads([...headExamples,...duplicated],config);
+  assert.ok(single.report.gradientClippedHeadUpdates>0,
+    "the imbalanced fixture must exercise active gradient clipping");
+  assert.equal(single.report.gradientClippedHeadUpdates,repeated.report.gradientClippedHeadUpdates);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    const a=single.engine.exportArtifact().heads[task],b=repeated.engine.exportArtifact().heads[task];
+    assert.deepEqual(a.labels,b.labels);
+    for(let output=0;output<a.labels.length;output++){
+      for(let hidden=0;hidden<a.weights[output].length;hidden++){
+        assert.ok(Math.abs(a.weights[output][hidden]-b.weights[output][hidden])<1e-12,
+          "duplicating task examples must preserve mean-gradient updates: "+task);
+      }
+      assert.ok(Math.abs(a.bias[output]-b.bias[output])<1e-12,
+        "duplicating task examples must preserve mean-bias updates: "+task);
+    }
+  }
+});
+
 test("reconstructs all eight task heads after retrieval-driven encoder tuning without invalidating retrieval vectors",()=>{
   const trained=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,bpttTokens:64,epochs:2,seed:9137

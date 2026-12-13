@@ -170,3 +170,12 @@ El pipeline de paquetes externos puede entrenar con anotaciones de fuente verifi
 El informe marca explícitamente labelQuality: weak-label y productionEligible: false. Compara predicciones con las etiquetas suministradas por la fuente, desglosa resultados por tarea y pareja idioma/variante y enumera sus limitaciones. No actualiza pesos, no ajusta umbrales y no convierte esas etiquetas en adjudicación humana. El pipeline declara thresholdCalibration: not-performed-weak-labels-are-not-human-gold; por tanto, la salida no debe describirse como calibración probabilística ni como validación de comprensión.
 
 La calibración de umbrales y la evaluación gold permanecen reservadas a datos con anotación humana adjudicada, dos revisores independientes y un identificador de adjudicación verificable. Las métricas weak-label son evidencia auxiliar de acuerdo con la fuente, no una medida de verdad narrativa. La partición externa mantiene obras completas disjuntas y estratifica por el par idioma/variante solo cuando existen varias obras para ese par; nunca usa texto ni etiquetas para asignar. Los pares no representados en entrenamiento y las cabezas sin soporte local cuentan como abstenciones en los diagnósticos, con cobertura reportada por separado.
+
+
+## Invariancia de clipping en el reentrenamiento de las ocho cabezas
+
+El reentrenamiento de cada cabeza optimiza una pérdida media por tarea. El clipping global de esa cabeza debe aplicarse a la norma del gradiente medio, no a la suma de gradientes antes de dividir por el número de ejemplos. La implementación normaliza la norma por el tamaño del subconjunto de la tarea antes de decidir el clipping; la actualización conserva el mismo promedio.
+
+La regresión de software compara el reentrenamiento con el lote original y con una duplicación exacta de sus ejemplos (IDs de fixture distintos, misma señal y procedencia). Con clipping activo, las ocho matrices y sesgos deben coincidir dentro de tolerancia numérica. Los fixtures sintéticos solo prueban invariancia matemática del optimizador: no son datos de entrenamiento ni evaluación narrativa.
+
+Esta corrección no acredita mejora de comprensión, no modifica las anotaciones, no habilita datos no adjudicados y no altera calibración/test.

@@ -76,6 +76,11 @@ jobs:
               report.optimizerAblationTestByCandidate.length !== 2 ||
               report.optimizerAblationTestByCandidate[0].gradientClipNorm !== 1 ||
               report.optimizerAblationTestByCandidate[1].gradientClipNorm !== 1000 ||
+              report.optimizerAblationProtocol?.parameter !== "gradientClipNorm" ||
+              report.optimizerAblationProtocol?.selectionSplit !== "calibration" ||
+              report.optimizerAblationProtocol?.testUsedForSelection !== false ||
+              report.optimizerAblationProtocol?.sharedSeed !== 3012026 ||
+              report.optimizerAblationProtocol?.candidates?.join(",") !== "1,1000" ||
               report.optimizerAblationTestByCandidate.some(candidate =>
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
@@ -100,6 +105,8 @@ jobs:
           console.log("| Norma gradiente media / máxima (antes de clipping) | " + report.optimizer.meanGradientNorm.toFixed(6) + " / " + report.optimizer.maximumGradientNorm.toFixed(6) + " |");
           console.log("");
           console.log("## Ablación controlada de clipping (mismo test; selección solo por calibration)");
+          console.log("Protocolo: " + report.optimizerAblationProtocol.selectionSplit +
+            "; test usado para seleccionar: " + report.optimizerAblationProtocol.testUsedForSelection);
           for (const candidate of report.optimizerAblationTestByCandidate) {
             console.log("### " + candidate.name + (candidate.selectedByCalibration ? " — seleccionado por calibration" : ""));
             console.log("Celdas tarea/idioma/variante: " + Object.keys(candidate.testByTaskLanguageVariant).length +

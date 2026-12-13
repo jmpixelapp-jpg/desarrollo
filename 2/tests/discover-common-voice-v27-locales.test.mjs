@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeCommonVoiceV27CatalogRows } from "../scripts/discover-common-voice-v27-locales.mjs";
+import { discoverCommonVoiceV27, normalizeCommonVoiceV27CatalogRows } from "../scripts/discover-common-voice-v27-locales.mjs";
 
 const catalog = {
   targets: [{baseLanguage:"en",languageTag:"en"},{baseLanguage:"en",languageTag:"en-US"},
@@ -70,4 +70,24 @@ test("rejects non-official dataset URLs and never infers regional tags",()=>{
   assert.deepEqual(report.missingTargetTags, ["en", "en-US", "pt", "pt-BR"]);
   assert.deepEqual(report.aliasOnlyLanguages, ["en"]);
   assert.equal(report.exclusions.invalidDatasetIdentity,1);
+});
+
+
+test("searches the public MDC catalog for Common Voice before exact release filtering",async()=>{
+  const urls=[];
+  const fetchImpl=async input=>{
+    const url=new URL(input);
+    urls.push(url);
+    return {ok:true,json:async()=>({items:[
+      row("cmu12345678901234567890","Common Voice Scripted Speech 27.0 - English","en")
+    ],total:1})};
+  };
+  const report=await discoverCommonVoiceV27({fetchImpl,catalog});
+  assert.equal(urls.length,1);
+  assert.equal(urls[0].searchParams.get("q"),"Common Voice");
+  assert.equal(urls[0].searchParams.get("license"),"CC0-1.0");
+  assert.equal(urls[0].searchParams.get("task"),null);
+  assert.equal(report.candidateDatasetCount,1);
+  assert.deepEqual(report.presentTargetTags,["en"]);
+  assert.equal(report.downloadPerformed,false);
 });

@@ -970,3 +970,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La nueva prueba de diferencias finitas para W_g y U_g pasó en CI; también pasaron los controles de checkpoint, entrenamiento multitarea, inferencia y ajuste retrieval→RNN.
 - No hay entrenamiento de comprensión con esta arquitectura todavía: el workflow DATA-77 está deshabilitado explícitamente por clasificar los escritos como sintéticos; el paquete narrativo admisible DATA-148 sigue pendiente en issue #405. No se usaron corpus ni los 29 archivos históricos en cuarentena y no se generó checkpoint.
 - PR #784 permanece draft y apilada sobre #783/#781. No integrar aislada ni declarar mejora de comprensión hasta tener entrenamiento con datos narrativos admisibles y comparación independiente por obra.
+
+
+## 2026-12-13 — presupuesto de operaciones completo para compuerta selectiva
+
+- Auditoría posterior a encoder 0.16.0 encontró tres fórmulas de coste que aún contaban una sola pareja de proyecciones recurrentes: preflight de secuencias de memoria, reconstrucción de estados para reentrenar cabezas e inferencia incremental por capítulo.
+- Se centralizó el coste por token en `recurrentGateAndCandidateOperations`, que cuenta las proyecciones de entrada y recurrentes tanto del candidato como de la compuerta. El helper se usa en preflight, entrenamiento BPTT, ajuste retrieval→RNN, reentrenamiento de cabezas e inferencia incremental.
+- La regresión del preflight ahora exige el factor de coste completo y una prueba nueva comprueba que una secuencia larga se rechaza antes del forward tanto por el estimador como por `advanceMemory`.
+- Solo fixtures sintéticos autorizados para pruebas de software; no corpus, no entrenamiento de producto, no checkpoint nuevo y no métrica de comprensión.
+- La admisión CC0/PD y el handoff MCM siguen siendo privados/manuales; la restricción del ciclo en #413 continúa prevaleciendo. No se consumió texto fuente.
+- CI pendiente. PR nueva apilada sobre #784; no integrar aislada de las bases.
+- Validación final PR #785 en HEAD anterior al registro de cierre: Área 3 SUCCESS — 3.124 tests, 3.120 PASS, 0 FAIL, 4 omitidas; Área 2→3 SUCCESS — Área 2 1.489/1.489, Área 3 3.120/3.120, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.120/3.120, contratos compartidos 34/34.

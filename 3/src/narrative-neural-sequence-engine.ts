@@ -605,6 +605,10 @@ function tokenVector(token: string, size: number, seed: number): number[] {
 function logistic(value:number):number {
   return value>=0?1/(1+Math.exp(-value)):Math.exp(value)/(1+Math.exp(value));
 }
+/** Counts candidate and retention-gate input/recurrent projections for each token. */
+function recurrentGateAndCandidateOperations(tokenSteps:number,tokenSize:number,hiddenSize:number):number {
+  return 4*tokenSteps*hiddenSize*(tokenSize+hiddenSize);
+}
 function softmax(logits: readonly number[]): number[] {
   const max = Math.max(...logits);
   const exps = logits.map(x=>Math.exp(Math.max(-40,Math.min(40,x-max))));
@@ -793,13 +797,13 @@ export function estimateNarrativeNeuralMemorySpanCost(
     const spanTokens=tokenizeComplete(span,variant);
     invariant(spanTokens.length>0,"Un span de memoria no contiene tokens.");
     tokenSteps+=spanTokens.length+(index===0?0:1);
-    const operations=2*tokenSteps*hiddenSize*(tokenSize+hiddenSize);
+    const operations=recurrentGateAndCandidateOperations(tokenSteps,tokenSize,hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "La secuencia completa de memoria excede el presupuesto acumulado de inferencia; dividirla en obras o lotes menores.");
   }
   return Object.freeze({
     tokenSteps,
-    operations:2*tokenSteps*hiddenSize*(tokenSize+hiddenSize)
+    operations:recurrentGateAndCandidateOperations(tokenSteps,tokenSize,hiddenSize)
   });
 }
 
@@ -1089,8 +1093,8 @@ export class NarrativeNeuralSequenceEngine {
     const sampledExamples=0;
     const totalTokens=statefulTokensPerEpoch;
     const retainedTokens=statefulTokensPerEpoch;
-    const trainingOperations=(statefulTokensPerEpoch+bpttWindowTokenStepsPerEpoch)*
-      4*hiddenSize*(tokenSize+hiddenSize)*epochs;
+    const trainingOperations=recurrentGateAndCandidateOperations(
+      statefulTokensPerEpoch+bpttWindowTokenStepsPerEpoch,tokenSize,hiddenSize)*epochs;
     invariant(Number.isSafeInteger(trainingOperations)&&
       trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El presupuesto de forward+BPTT excede el máximo; reducir epochs/tamaño o preparar spans más pequeños.");
@@ -1610,7 +1614,7 @@ export class NarrativeNeuralSequenceEngine {
       invariant(targets.length>0,"Cada secuencia debe aportar al menos un gradiente de estado.");
       invariant(tokens.length<=bpttTokens&&tokens.length<=2048,
         "La secuencia completa supera el horizonte BPTT solicitado; no se permite truncar silenciosamente la señal de recuperación.");
-      const operations=4*tokens.length*hiddenSize*(tokenSize+hiddenSize);
+      const operations=recurrentGateAndCandidateOperations(tokens.length,tokenSize,hiddenSize);
       totalOperations+=operations;
       invariant(Number.isSafeInteger(totalOperations)&&totalOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
         "El presupuesto total de BPTT para memoria se ha excedido.");
@@ -1813,8 +1817,8 @@ export class NarrativeNeuralSequenceEngine {
         invariant(tokens.length>0&&chunk.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
           "Span vacío o demasiado largo durante el reentrenamiento de cabezas.");
         totalTokens+=tokens.length;
-        totalOperations+=2*tokens.length*this.#artifact.hiddenSize*
-          (this.#artifact.tokenSize+this.#artifact.hiddenSize);
+        totalOperations+=recurrentGateAndCandidateOperations(
+          tokens.length,this.#artifact.tokenSize,this.#artifact.hiddenSize);
         invariant(Number.isSafeInteger(totalOperations)&&
           totalOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
           "El presupuesto de codificación para reentrenar cabezas se ha excedido.");
@@ -1995,7 +1999,8 @@ export class NarrativeNeuralSequenceEngine {
     const tokens=[...(startsWork?languageConditionTokens(language,variant):[]),
       ...(startsWork?[]:[NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN]),
       ...tokenizeComplete(text,variant)];
-    const operations=2*tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
+    const operations=recurrentGateAndCandidateOperations(
+      tokens.length,this.#artifact.tokenSize,this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){

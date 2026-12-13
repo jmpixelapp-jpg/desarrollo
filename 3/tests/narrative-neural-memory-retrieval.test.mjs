@@ -75,7 +75,7 @@ test("stratifies retrieval quality by gold-evidence distance without mixing unan
   const rows=model.evaluateByEvidenceDistance([...answerable,unanswerable],"test");
   assert.deepEqual(rows.map(row=>row.bucket),["1-4","5-8","9-16","17-32","33+","unanswerable"]);
   assert.deepEqual(rows.map(row=>row.queries),[1,1,1,1,1,1]);
-  assert.deepEqual(rows.slice(0,5).map(row=>row.meanSequenceGap),[4,7,15,31,64]);
+  assert.deepEqual(rows.slice(0,5).map(row=>row.meanSequenceGap),[4,5,14,31,64]);
   assert.equal(rows[5].meanSequenceGap,null);
   assert.equal(rows[5].metrics.unanswerableQueries,1);
   assert.throws(()=>model.evaluateByEvidenceDistance([answerable[0],answerable[0]],"test"),

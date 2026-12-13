@@ -90,3 +90,8 @@ No se adquirió corpus, no se ejecutó entrenamiento de producto ni se publicó 
 **Evaluación requerida:** comparar, con la misma semilla, particiones y datos autorizados, clipping desactivado/prácticamente inactivo frente al umbral predeterminado y varios horizontes BPTT; medir pérdida de train, resultados independientes por las ocho tareas, estabilidad de pesos y resultados por locale. Los fixtures sintéticos solo verifican que el mecanismo se activa y que el artefacto conserva sus diagnósticos; no justifican afirmar una mejora de comprensión.
 
 **Límite:** clipping estabiliza el tamaño del paso, pero no resuelve todavía la ausencia de retropropagación directa desde la pérdida bilineal de recuperación hacia los estados del encoder. Esa integración sigue siendo una línea de investigación separada.
+
+
+## Identidad de obra SHA-256 (v0.12.0)
+
+La identidad de obra usada por las ocho cabezas multitarea deja de usar el hash corto FNV-1a de 32 bits. El encoder secuencial ahora genera SHA-256 de 256 bits sobre un identificador de dominio y el `workId`. Los artefactos validan exactamente 64 dígitos hexadecimales y el checkpoint pasa a versión 0.12.0 / arquitectura v9 para impedir que registros legacy de 32 bits se carguen bajo el nuevo contrato. La protección de train/calibration/test comparte la primitiva SHA-256 con el subsistema de recuperación.

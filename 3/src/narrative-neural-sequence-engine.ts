@@ -1706,6 +1706,11 @@ export class NarrativeNeuralSequenceEngine {
       recurrentCarryInputWeights,recurrentCarryRecurrentWeights,bpttTokens,
       headCompatibility:"requires-retraining",
       training:{...trainingWithoutOldHeadRetraining,bpttTokens,
+        stateCarryRateMean:recurrentCarryBias.reduce((sum,value)=>sum+logistic(value),0)/hiddenSize,
+        stateCarryRateMin:Math.min(...recurrentCarryBias.map(logistic)),
+        stateCarryRateMax:Math.max(...recurrentCarryBias.map(logistic)),
+        stateCarryGateInputWeightL2:Math.sqrt(recurrentCarryInputWeights.flat().reduce((sum,value)=>sum+value*value,0)),
+        stateCarryGateRecurrentWeightL2:Math.sqrt(recurrentCarryRecurrentWeights.flat().reduce((sum,value)=>sum+value*value,0)),
         limitations:[...this.#artifact.training.limitations,
           "Se aplicó ajuste supervisado por gradientes de recuperación en estados ocultos mediante BPTT completo dentro del horizonte explícito; el checkpoint de recuperación anterior queda obsoleto y debe reentrenarse con estados recodificados."] }
     };

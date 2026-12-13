@@ -21,7 +21,7 @@ const documents = [];
 for (const [language, variant, sentence] of FIXTURE) {
   for (let index = 0; index < 4; index += 1) {
     documents.push({
-      language, variant, split: "train", sourceId: "DATA30-BENCHMARK-FIXTURE",
+      language, variant, split: "train", sourceId: "unspecified", provenance: { kind: "synthetic-test-fixture", source: "benchmark-inline-fixture" },
       text: Array.from({ length: 48 }, (_, offset) => sentence + "Record " + index + "-" + offset + ". ").join("")
     });
   }

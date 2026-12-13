@@ -38,8 +38,98 @@ function auditLanguageModel(r){
  const e=r.evaluation;if(!obj(e))fail("missing character LM evaluation");
  return {modelVersion:r.modelVersion,training:{documents:num(r.trainingDocuments,"LM documents",1),projectOriginalDocuments:num(r.projectOriginalTrainingDocuments,"project documents"),wikisourceExamples:num(r.externalTrainingExamples,"Wikisource examples"),tatoebaDocuments:num(r.tatoebaTrainingDocuments,"Tatoeba documents"),tatoebaLanguages:num(r.tatoebaLanguageCount,"Tatoeba languages"),tatoebaLicense:r.tatoebaLicense,samples:num(r.trainingSamples,"LM samples",1),characters:num(r.trainingCharacters,"LM characters",1),epochs:num(r.epochs,"LM epochs",1),languages:LANGS,tags:TAGS},evaluation:{samples:num(e.samples,"LM eval samples",1),crossEntropy:Number(e.crossEntropy.toFixed(6)),perplexity:Number(e.perplexity.toFixed(6)),nextCharacterAccuracy:pct(e.nextCharacterAccuracy,"next-character accuracy"),macroByLanguage:pct(r.macroEvaluationByLanguage.meanNextCharacterAccuracy,"language macro"),macroByTag:pct(r.macroEvaluationByVariant.meanNextCharacterAccuracy,"tag macro")},generationChecks:r.generationChecks.length,humanGold:false,productionEligible:false};
 }
+
+function sumPositiveRecord(value,label,expectedCount){
+ if(!obj(value)||Object.keys(value).length!==expectedCount)fail(label+" debe contener exactamente "+expectedCount+" entradas.");
+ const entries=Object.entries(value);
+ let total=0;
+ for(const [key,count] of entries){
+  if(typeof key!=="string"||!key||!Number.isSafeInteger(count)||count<=0)fail(label+" contiene una clave o conteo inválido.");
+  total+=count;
+ }
+ return {total,count:entries.length,keys:entries.map(([key])=>key).sort()};
+}
+function metricRow(row,label){
+ if(!obj(row))fail(label+" ausente.");
+ const samples=num(row.samples,label+" samples",1);
+ if(typeof row.crossEntropy!=="number"||!Number.isFinite(row.crossEntropy)||row.crossEntropy<=0)fail(label+" crossEntropy inválida.");
+ if(typeof row.perplexity!=="number"||!Number.isFinite(row.perplexity)||row.perplexity<1)fail(label+" perplexity inválida.");
+ pct(row.nextTokenAccuracy,label+" nextTokenAccuracy");
+ if(typeof row.bitsPerByte!=="number"||!Number.isFinite(row.bitsPerByte)||row.bitsPerByte<=0)fail(label+" bitsPerByte inválido.");
+ return {samples,crossEntropy:Number(row.crossEntropy.toFixed(6)),perplexity:Number(row.perplexity.toFixed(6)),
+  nextTokenAccuracy:Number(row.nextTokenAccuracy.toFixed(6)),bitsPerByte:Number(row.bitsPerByte.toFixed(6))};
+}
+function auditSubwordModel(model,expectedStatus,label){
+ if(!obj(model)||model.status!==expectedStatus||model.selectedForProduction!==false)fail(label+" debe permanecer experimental y no apto para producción.");
+ if(typeof model.modelVersion!=="string"||!model.modelVersion||typeof model.architecture!=="string"||!model.architecture||
+    typeof model.tokenizerVersion!=="string"||!model.tokenizerVersion)fail(label+" carece de identidad de modelo/tokenizador.");
+ const trainingDocuments=num(model.trainingDocuments,label+" trainingDocuments",1);
+ const trainingSamples=num(model.trainingSamples,label+" trainingSamples",1);
+ if(model.trainingLanguages!==LANGS||model.trainingVariants!==TAGS)fail(label+" no declara cobertura de entrenamiento 30/97.");
+ const byLanguage=sumPositiveRecord(model.trainingSamplesByLanguage,label+" samplesByLanguage",LANGS);
+ const byLocale=sumPositiveRecord(model.trainingSamplesByLocale,label+" samplesByLocale",TAGS);
+ const bySource=sumPositiveRecord(model.trainingSamplesBySource,label+" samplesBySource",Object.keys(model.trainingSamplesBySource??{}).length);
+ const byLocaleSource=sumPositiveRecord(model.trainingSamplesByLocaleAndSource,label+" samplesByLocaleAndSource",Object.keys(model.trainingSamplesByLocaleAndSource??{}).length);
+ if([byLanguage.total,byLocale.total,bySource.total,byLocaleSource.total].some(total=>total!==trainingSamples))
+  fail(label+" los conteos de muestras por idioma, locale y fuente no concilian.");
+ if(!byLocale.keys.every(key=>/^[a-z]{2,3}\\/[A-Za-z0-9-]+$/u.test(key)&&byLanguage.keys.includes(key.split("/")[0])))
+  fail(label+" contiene locales fuera del inventario de idiomas.");
+ const evaluation=metricRow(model.evaluation,label+" held-out global");
+ if(!obj(model.heldOutByLanguage)||Object.keys(model.heldOutByLanguage).length!==LANGS||
+    !obj(model.heldOutByVariant)||Object.keys(model.heldOutByVariant).length!==TAGS)
+  fail(label+" requiere evaluación held-out por 30 idiomas y 97 variantes.");
+ const heldOutByLanguage=Object.fromEntries(Object.entries(model.heldOutByLanguage).map(([key,row])=>
+  [key,metricRow(row,label+" held-out "+key)]));
+ const heldOutByVariant=Object.fromEntries(Object.entries(model.heldOutByVariant).map(([key,row])=>
+  [key,metricRow(row,label+" held-out "+key)]));
+ if(!Array.isArray(model.generationChecks)||model.generationChecks.length!==LANGS||
+    model.generationChecks.some(row=>!row?.trained||!Number.isSafeInteger(row.generatedTokens)||row.generatedTokens<=0))
+  fail(label+" debe generar tokens en los 30 idiomas.");
+ const depth=model.heldOutVariantEvaluationDepth;
+ if(!obj(depth)||typeof depth.adequate!=="boolean")fail(label+" carece del diagnóstico de profundidad held-out por variante.");
+ return {modelVersion:model.modelVersion,architecture:model.architecture,tokenizerVersion:model.tokenizerVersion,
+  trainingDocuments,trainingSamples,trainingSamplesBySource:model.trainingSamplesBySource,
+  trainingSamplesByLanguage:model.trainingSamplesByLanguage,trainingSamplesByLocale:model.trainingSamplesByLocale,
+  evaluation,generationChecks:model.generationChecks.length,heldOutByLanguage,heldOutByVariant,
+  heldOutVariantEvaluationDepth:depth,selectedForProduction:false};
+}
+function sameRecord(left,right){
+ if(!obj(left)||!obj(right))return false;
+ const canonical=value=>JSON.stringify(Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b))));
+ return canonical(left)===canonical(right);
+}
+function auditSubwordModels(report){
+ const mlp=auditSubwordModel(report.subwordNeuralModel,"trained-and-evaluated-experimental-bpe-neural-model","BPE-MLP");
+ const transformer=auditSubwordModel(report.subwordTransformer,"trained-and-evaluated-experimental-bpe-transformer","BPE-Transformer");
+ if(mlp.tokenizerVersion!==transformer.tokenizerVersion)fail("BPE-MLP y Transformer no comparten tokenizador.");
+ const selection=report.subwordCandidateSelection;
+ if(!obj(selection)||selection.sameSampleBudgetVerified!==true||selection.equalBaseLanguageTrainingBudget!==true||
+    selection.completeLocaleTrainingCoverage!==true)fail("la comparación BPE no acredita presupuesto y distribución de entrenamiento emparejados.");
+ for(const key of ["trainingSamplesByLanguage","trainingSamplesBySource","trainingSamplesByLocale","trainingSamplesByLocaleAndSource"])
+  if(!sameRecord(report.subwordNeuralModel[key],report.subwordTransformer[key]))
+   fail("BPE-MLP y Transformer difieren en "+key+".");
+ const variants=Object.keys(mlp.heldOutByVariant);
+ const deltas=variants.map(variant=>{
+  const a=mlp.heldOutByVariant[variant],b=transformer.heldOutByVariant[variant];
+  if(a.samples!==b.samples)fail("BPE held-out no usa el mismo número de muestras en "+variant+".");
+  return {variant,crossEntropyDelta:Number((b.crossEntropy-a.crossEntropy).toFixed(6)),
+   bitsPerByteDelta:Number((b.bitsPerByte-a.bitsPerByte).toFixed(6))};
+ });
+ const regressions=deltas.filter(item=>item.crossEntropyDelta>0.02);
+ return {sameTrainingDistributionVerified:true,tokenizerVersion:mlp.tokenizerVersion,
+  mlp,transformer,pairedHeldOutComparison:{
+   commonHeldOutSamples:mlp.evaluation.samples,
+   crossEntropyDelta:Number((transformer.evaluation.crossEntropy-mlp.evaluation.crossEntropy).toFixed(6)),
+   bitsPerByteDelta:Number((transformer.evaluation.bitsPerByte-mlp.evaluation.bitsPerByte).toFixed(6)),
+   nextTokenAccuracyDelta:Number((transformer.evaluation.nextTokenAccuracy-mlp.evaluation.nextTokenAccuracy).toFixed(6)),
+   variantsCompared:deltas.length,variantsRegressedByMoreThan002:regressions.length,
+   variantRegressionRate:Number((regressions.length/deltas.length).toFixed(6)),
+   perVariantDeltas:deltas
+  }};
+}
+
 export function auditNeuralRunEvidence({narrativeReport,autoregressiveReport}){
- const n=auditNarrative(narrativeReport),a=auditLanguageModel(autoregressiveReport),warnings=[],add=(code,message)=>warnings.push({code,message});
+ const n=auditNarrative(narrativeReport),a=auditLanguageModel(autoregressiveReport),b=auditSubwordModels(autoregressiveReport),warnings=[],add=(code,message)=>warnings.push({code,message});
  if(n.external.coverage.exactTags<TAGS)add("external-exact-variant-coverage-incomplete","External narrative corpus covers "+n.external.coverage.exactTags+"/97 exact tags; combined 30/97 includes project-original data.");
  if(n.external.splits.test===0)add("external-held-out-evaluation-absent","No external examples in test; generalization to unseen works is not measured.");
  if(n.external.sourceCount<2||n.external.providers.length<2)add("external-source-diversity-low","External narrative supervision has only one provider.");
@@ -48,8 +138,12 @@ export function auditNeuralRunEvidence({narrativeReport,autoregressiveReport}){
  for(const [t,x] of Object.entries(n.evaluation.byTask))if(x.positiveSupport>0&&x.positiveRecall<.1)add("positive-recall-critical-"+t,t+" positive recall is below 10%.");
  if(n.external.lowestVolumeLocales.some(x=>x.examples<30))add("external-locale-volume-low","At least one external locale has fewer than 30 examples.");
  if(a.evaluation.nextCharacterAccuracy<.3)add("autoregressive-next-character-accuracy-low","Next-character accuracy is below 30%; the LM remains experimental.");
- add("human-gold-evaluation-unavailable","The audited runs do not include an independent human-gold evaluation.");add("production-gate-closed","Both models remain experimental and not production-eligible.");
- return {schemaVersion:"data30-neural-run-evidence/1.0.0",status:"experimental-with-evidence-gaps",auditedComponents:{narrativeRnn:n,autoregressiveCharacterModel:a},warnings,nextPriorities:["Hold out external works for independent evaluation.","Acquire exact regional tags; do not infer them from base languages.","Increase data for the least represented locales.","Improve memory, causality and coherence positive recall.","Keep human-original, synthetic, weak-label, derived and external provenance separate."],privacy:{rawTextIncluded:false,sourceUrlsIncluded:false,sourceRecordIdsIncluded:false,documentHashesIncluded:false}};
+ if(!b.mlp.heldOutVariantEvaluationDepth.adequate)add("bpe-mlp-heldout-depth-inadequate","BPE-MLP held-out samples are too shallow for robust per-variant comparison.");
+ if(!b.transformer.heldOutVariantEvaluationDepth.adequate)add("bpe-transformer-heldout-depth-inadequate","BPE-Transformer held-out samples are too shallow for robust per-variant comparison.");
+ if(b.pairedHeldOutComparison.bitsPerByteDelta>0)add("bpe-transformer-bits-per-byte-worse","BPE-Transformer has worse held-out bits/byte than BPE-MLP on the paired sample set.");
+ if(b.pairedHeldOutComparison.variantRegressionRate>.2)add("bpe-transformer-variant-regression-rate-high","BPE-Transformer regresses by more than 0.02 cross-entropy on over 20% of exact variants.");
+ add("human-gold-evaluation-unavailable","The audited runs do not include an independent human-gold evaluation.");add("production-gate-closed","All audited models remain experimental and not production-eligible.");
+ return {schemaVersion:"data30-neural-run-evidence/1.0.0",status:"experimental-with-evidence-gaps",auditedComponents:{narrativeRnn:n,autoregressiveCharacterModel:a,subwordModels:b},warnings,nextPriorities:["Hold out external works for independent evaluation.","Acquire exact regional tags; do not infer them from base languages.","Increase data for the least represented locales.","Compare BPE architectures on identical held-out samples and inspect per-variant regressions.","Improve memory, causality and coherence positive recall.","Keep human-original, synthetic, weak-label, derived and external provenance separate."],privacy:{rawTextIncluded:false,sourceUrlsIncluded:false,sourceRecordIdsIncluded:false,documentHashesIncluded:false}};
 }
 export function parseArgs(argv){
  const allowed=new Set(["narrative","autoregressive","output"]),a={};

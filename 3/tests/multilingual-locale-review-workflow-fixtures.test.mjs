@@ -21,7 +21,7 @@ test("776 fixtures sintéticos cubren exactamente ocho escenarios para cada una 
 
 test("cada fixture ejecuta el evaluador real y coincide con el estado y decisión esperados", () => {
   for (const fixture of fixtures) {
-    const result = assessMultilingualLinguisticReviews(fixture.reviews);
+    const result = assessMultilingualLinguisticReviews(fixture.reviews.map(review => ({ ...review, responseSha256: "a".repeat(64) })));
     assert.equal(result.status, fixture.expected.status, fixture.fixtureId);
     assert.equal(result.decision, fixture.expected.decision, fixture.fixtureId);
     assert.equal(result.countsAsHumanCorpus, false, fixture.fixtureId);

@@ -2866,3 +2866,6 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Pruebas: rechazo de offsets ausentes/mixtos y aceptación de un span por capítulo sin offset; se conserva la prueba de orden por offset explícito.
 - Datos: fixtures sintéticos solo para contrato; sin entrenamiento, calibración ni evaluación narrativa.
 - Validación: CI pendiente. No se declara mejora de comprensión.
+
+
+- Primera CI: typecheck aprobado; la suite encontró un test histórico que creaba varios spans en el mismo capítulo sin `sequenceOffset`. El nuevo gate lo rechazó correctamente. Se corrigió el fixture con offsets explícitos y se ajustó la profundidad de contexto esperada para incluir spans previos del mismo capítulo. Nueva CI pendiente.

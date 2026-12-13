@@ -537,9 +537,9 @@ export class NarrativeMemoryRetrievalEngine {
     const best = ranked[0]!;
     const confidence=Math.max(best.probability,noAnswerProbability);
     const noAnswer=noAnswerProbability>=best.probability;
-    const abstained = noAnswer||confidence < minimumConfidence;
+    const abstained = !noAnswer&&confidence < minimumConfidence;
     return Object.freeze({ queryId: group.queryId, ranked: Object.freeze(ranked),
-      selectedFactId: abstained ? null : best.factId, confidence, abstained, noAnswer, noAnswerProbability });
+      selectedFactId: noAnswer||abstained ? null : best.factId, confidence, abstained, noAnswer, noAnswerProbability });
   }
 
   evaluate(groups: readonly NarrativeMemoryRetrievalGroup[], split: "calibration" | "test" = "test",
@@ -601,7 +601,7 @@ export class NarrativeMemoryRetrievalEngine {
       ? sum + (bin.count / count) * Math.abs(bin.accuracy / bin.count - bin.confidence / bin.count) : sum, 0);
     return Object.freeze({ queries: count, correct: top1Correct, accuracy: top1Correct / count,
       acceptedCorrect, selectiveAccuracy: covered > 0 ? acceptedCorrect / covered : 0,
-      decisionAccuracy: acceptedCorrect / count,
+      decisionAccuracy: (acceptedCorrect+noAnswerCorrect) / count,
       meanReciprocalRank: reciprocalRankCount>0?reciprocalRank/reciprocalRankCount:0,
       recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, answerableQueries>0?value/answerableQueries:0]))),
       negativeLogLikelihood: negativeLogLikelihood / count, brierScore: brierScore / count,

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { understandMultilingualProject } from "../dist/multilingual-project-understanding.js";
+import { makeNarrativeNeuralSequenceEngine } from "./narrative-neural-test-fixtures.mjs";
 
 const snap=(documentId,text,language="es",revision=1)=>({
  projectId:"project-a",documentId,revision,language,text,sourceFormat:"txt"
@@ -33,6 +34,40 @@ test("runs complete document analysis and cross-document character recurrence wi
  assert.deepEqual(report.continuity.recurringCharacters[0].occurrences.map(x=>x.evidence.documentId),["chapter-1","chapter-2"]);
  assert.ok(report.documents.every(x=>x.projectId==="project-a"));
  assert.ok(report.documents.every(x=>x.sentenceUnits.units.every(unit=>unit.evidence.documentId===x.documentId)));
+});
+
+test("runs neural memory across chapters by explicit sequence index, not input array order", () => {
+ const engine=makeNarrativeNeuralSequenceEngine();
+ const chapter1=snap("chapter-1","Mara encontró una carta y recordó la promesa.");
+ const chapter2=snap("chapter-2","Al día siguiente Mara regresó a la casa.");
+ const report=understandMultilingualProject({projectId:"project-a",documents:[
+  {snapshot:chapter2,neuralSequence:{engine,variant:"es-ES",continuityId:"novel-17",sequenceIndex:2}},
+  {snapshot:chapter1,neuralSequence:{engine,variant:"es-ES",continuityId:"novel-17",sequenceIndex:1}}
+ ]});
+ const byId=new Map(report.documents.map(item=>[item.documentId,item]));
+ assert.deepEqual(report.documents.map(item=>item.documentId),["chapter-2","chapter-1"]);
+ assert.equal(byId.get("chapter-1").neuralSequence?.memoryState?.chaptersSeen,1);
+ assert.equal(byId.get("chapter-2").neuralSequence?.memoryState?.chaptersSeen,2);
+ assert.equal(byId.get("chapter-2").neuralSequence?.memoryState?.continuityId,"project-a::novel-17");
+ assert.equal(Object.keys(byId.get("chapter-2").neuralSequence?.predictions??{}).length,8);
+ assert.ok(report.documents.every(item=>item.neuralSequence?.productionEligible===false));
+});
+
+test("rejects ambiguous neural chapter order and mixed model variants", () => {
+ const engine=makeNarrativeNeuralSequenceEngine();
+ const a=snap("chapter-1","Mara encontró una carta.");
+ const b=snap("chapter-2","Mara regresó a casa.","es",2);
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[
+  {snapshot:a,neuralSequence:{engine,variant:"es-ES",continuityId:"novel-17",sequenceIndex:1}},
+  {snapshot:b,neuralSequence:{engine,variant:"es-ES",continuityId:"novel-17",sequenceIndex:1}}
+ ]}),/sequenceIndex duplicado/u);
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[
+  {snapshot:a,neuralSequence:{engine,variant:"es-ES",continuityId:"novel-17",sequenceIndex:1}},
+  {snapshot:b,neuralSequence:{engine,variant:"es-MX",continuityId:"novel-17",sequenceIndex:2}}
+ ]}),/motor, idioma y variante/u);
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[
+  {snapshot:a,neuralSequence:{engine,variant:"es-ES",continuityId:"novel-17"}}
+ ]}),/sequenceIndex/u);
 });
 
 test("excludes ambiguous character mentions from cross-document recurrence",()=>{

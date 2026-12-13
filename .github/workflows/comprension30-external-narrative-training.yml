@@ -42,8 +42,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-wikisource-neural-training
-  cancel-in-progress: false
+  # Private per-run staging/checkpoints are isolated; cancel stale runs on this
+  # same PR while allowing independent branches and main to train concurrently.
+  group: comprension30-wikisource-neural-training-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   acquire-admit-train:
@@ -120,8 +122,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/area2-wikisource-private"
           chmod 700 "$RUNNER_TEMP/area2-wikisource-private"
 
+      # Tatoeba is sentence/character-LM material, not narrative evidence for the RNN.
+      # Keep that independent Area 2 experiment manual so it cannot delay the COMPRENSIÓN-30 PR training cycle.
       - name: Acquire pinned Tatoeba CC0 sentences in isolated private staging
         id: tatoeba
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
@@ -242,7 +247,7 @@ jobs:
 
       - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
         id: train_language_model
-        if: ${{ always() && steps.tatoeba.outcome == 'success' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && steps.tatoeba.outcome == 'success' }}
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ steps.external_package.outcome == 'success' && format('{0}/comprension30-wikisource-external-package.jsonl', runner.temp) || '' }}
           COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl

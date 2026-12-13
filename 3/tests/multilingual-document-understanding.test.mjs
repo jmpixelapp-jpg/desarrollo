@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
 import { NARRATIVE_SIGNAL_LEXICONS } from "../dist/narrative-signal-analysis.js";
+import { makeNarrativeNeuralSequenceEngine } from "./narrative-neural-test-fixtures.mjs";
 
 const snap = (language, text, overrides = {}) => ({
   projectId: "p", documentId: "d", revision: 7, language, text, sourceFormat: "txt", ...overrides
@@ -26,6 +27,21 @@ test("runs one integrated pass directly from a complete Spanish text", () => {
   assert.ok(report.narrativeSignals.eventCandidates.some(item => item.kind === "speech"));
   assert.ok(report.narrativeSignals.eventCandidates.some(item => item.kind === "action" && item.status === "candidate"));
   assert.equal(text.slice(report.dialogues.candidates[0].quoteEvidence.start, report.dialogues.candidates[0].quoteEvidence.end), "“Ella no puede volver porque llueve”");
+});
+
+test("injects the trained sequence RNN into document inference without promoting candidates to facts", () => {
+  const engine = makeNarrativeNeuralSequenceEngine();
+  const report = understandMultilingualDocument(
+    snap("es", "Mara encontró la carta y recordó la promesa."),
+    { neuralSequence: { engine, variant: "es-ES", continuityId: "novel-17" } }
+  );
+  assert.equal(report.neuralSequence?.projectId, "p");
+  assert.equal(report.neuralSequence?.documentId, "d");
+  assert.equal(Object.keys(report.neuralSequence?.predictions ?? {}).length, 8);
+  assert.equal(report.neuralSequence?.memoryState?.continuityId, "p::novel-17");
+  assert.equal(report.neuralSequence?.productionEligible, false);
+  assert.ok(report.narrativeSignals.signals.length > 0);
+  assert.ok(report.limitations.some(item => item.includes("ocho predicciones neuronales")));
 });
 
 test("preserves evidence offsets against the exact source revision", () => {

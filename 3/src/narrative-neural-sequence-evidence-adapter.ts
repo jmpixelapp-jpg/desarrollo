@@ -94,6 +94,8 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   readonly variant: string;
   readonly engine: NarrativeNeuralSequenceEngine;
   readonly previousState?: NarrativeNeuralSequenceMemoryState;
+  /** Stable identifier shared only by chapters of the same narrative work. */
+  readonly continuityId?: string;
   readonly threshold?: number;
 }): NarrativeNeuralDocumentPredictionReport {
   if (!input || !input.snapshot || !(input.engine instanceof NarrativeNeuralSequenceEngine)) {
@@ -114,8 +116,20 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new RangeError("Umbral fuera de rango.");
   }
+  if (input.continuityId !== undefined &&
+      (typeof input.continuityId !== "string" || input.continuityId.length === 0 ||
+       input.continuityId.trim() !== input.continuityId || input.continuityId.length > 400)) {
+    throw new TypeError("continuityId debe identificar una obra narrativa de forma estable.");
+  }
+  if (input.previousState && input.continuityId === undefined) {
+    throw new TypeError("La memoria entre documentos requiere continuityId explícito.");
+  }
+  // Namespace the caller's work key by project so state cannot cross projects.
+  const continuityScope = input.continuityId === undefined
+    ? undefined
+    : snapshot.projectId + "::" + input.continuityId;
   const batch = input.engine.predictAllForDocument(
-    snapshot.text, snapshot.language, input.variant, threshold, input.previousState
+    snapshot.text, snapshot.language, input.variant, threshold, input.previousState, continuityScope
   );
   const predictions = batch.predictions;
   return Object.freeze({
@@ -133,6 +147,7 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
     limitations: Object.freeze([
       "La inferencia clasifica el documento completo; no sustituye los extractores de entidades, eventos ni spans.",
       "Las ocho cabezas comparten una única pasada recurrente y el estado puede continuar entre capítulos.",
+      "La memoria entre documentos exige un continuityId estable; el ámbito se aísla por proyecto y no se infiere del idioma.",
       "La variante debe declararse explícitamente y la falta de entrenamiento exacto produce abstención.",
       "Las salidas son candidatas experimentales; no modifican canon, identidad, cronología ni texto original."
     ])

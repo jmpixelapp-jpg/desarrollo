@@ -52,11 +52,11 @@ test("carries the shared state into the next chapter without resetting narrative
   const engine=model();
   const first=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-1","Mara encuentra la carta y recuerda su promesa."),
-    variant:"es-ES",engine,threshold:0
+    variant:"es-ES",engine,continuityId:"story-1",threshold:0
   });
   const second=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-2","Al amanecer Mara vuelve a la casa y habla con Luis.",1),
-    variant:"es-ES",engine,previousState:first.memoryState,threshold:0
+    variant:"es-ES",engine,continuityId:"story-1",previousState:first.memoryState,threshold:0
   });
   assert.equal(first.memoryState.chaptersSeen,1);
   assert.equal(second.memoryState.chaptersSeen,2);

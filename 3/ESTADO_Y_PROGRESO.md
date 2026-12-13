@@ -1,3 +1,13 @@
+## 2026-12-11 — aislamiento explícito de memoria recurrente por obra (experimento pendiente)
+
+- Diagnóstico: `advanceMemory` aceptaba estados previos solo por versión, idioma y variante; el adaptador documental podía continuar memoria entre obras distintas del mismo idioma/variante sin comprobar identidad narrativa.
+- Corrección experimental: estado recurrente con `continuityId`; continuar exige la misma clave explícita. El adaptador exige esa clave al recibir `previousState` y la delimita por `projectId`.
+- Regresiones nuevas: continuación dentro de una obra, rechazo de otra obra, rechazo de estado sin ámbito y rechazo de reutilización entre proyectos.
+- Documento: [EXPERIMENTO_AISLAMIENTO_MEMORIA_POR_OBRA_2026-12-11.md](docs/EXPERIMENTO_AISLAMIENTO_MEMORIA_POR_OBRA_2026-12-11.md).
+- Esto corrige contaminación potencial de memoria en inferencia; no modifica pesos ni demuestra aprendizaje. CI y evaluación siguen pendientes.
+- La ejecución externa anterior (#482 / run 48784275196) terminó CANCELLED sin jobs ni artefactos; no produjo entrenamiento que pueda atribuirse al cambio de contexto.
+- Próximo gate: CI de Área 3 y entrenamiento privado con ejemplos de continuidad train-only; comparar baseline/candidato en el mismo test por tarea, idioma y variante. Mantener `goldEvaluation=false` y `productionEligible=false`.
+
 ## 2026-12-11 — baseline reproducible tras la corrección de contexto; candidato aún no validado
 
 - CI Área 3: workflow 48784275212 (#8464) SUCCESS; TypeScript, build y 3.064/3.064 pruebas aprobadas, incluidas las cuatro regresiones nuevas y la expectativa heredada corregida.

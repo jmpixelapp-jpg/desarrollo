@@ -34,6 +34,29 @@ test("discovers only exact Common Voice Scripted Speech v27.0 CC0 target locales
   assert.equal(report.catalogFieldPresence.locale,6);
 });
 
+test("accepts compact MDC v27 titles while excluding other releases",()=>{
+  const report=normalizeCommonVoiceV27CatalogRows([
+    row("cmu12345678901234567896","CV 27 Arabic","en"),
+    row("cmu12345678901234567897","CV 27.0 - English","en-US"),
+    row("cmu12345678901234567898","CV 26 English","en"),
+    row("cmu12345678901234567899","CV 27.1 English","en")
+  ],catalog);
+  assert.equal(report.candidateDatasetCount,2);
+  assert.deepEqual(report.presentTargetTags,["en","en-US"]);
+  assert.equal(report.exclusions.wrongReleaseOrTitle,2);
+});
+
+test("does not accept malformed or ambiguous compact release labels",()=>{
+  const report=normalizeCommonVoiceV27CatalogRows([
+    row("cmu12345678901234567890","CV 270 English","en"),
+    row("cmu12345678901234567891","CV 27","en"),
+    row("cmu12345678901234567892","CV 27 beta English","en"),
+    row("cmu12345678901234567893","CV 27.0.1 English","en")
+  ],catalog);
+  assert.equal(report.candidateDatasetCount,0);
+  assert.equal(report.exclusions.wrongReleaseOrTitle,4);
+});
+
 test("rejects non-official dataset URLs and never infers regional tags",()=>{
   const invalid=row("cmu12345678901234567890","Common Voice Scripted Speech 27.0 - English","en");
   const wrongUrl={...invalid,datasetUrl:"https://example.org/datasets/cmu12345678901234567890"};

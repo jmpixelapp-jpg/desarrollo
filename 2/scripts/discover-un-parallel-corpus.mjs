@@ -36,7 +36,13 @@ export function parseUnpcTeiArchiveLinks(html, pageUrl = UNPC_DOWNLOAD_PAGE) {
     try { url = new URL(rawHref, page); } catch { continue; }
     if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname) || url.username || url.password ||
         url.search || url.hash) continue;
-    const filename = decodeURIComponent(url.pathname.split("/").at(-1) ?? "");
+    let filename;
+    try {
+      filename = decodeURIComponent(url.pathname.split("/").at(-1) ?? "");
+    } catch {
+      // A malformed percent-encoded path is an invalid candidate, not a fatal page error.
+      continue;
+    }
     const fileMatch = /^UNv1\.0-TEI\.(ar|en|es|fr|ru|zh)\.tar\.gz\.(\d{2})$/u.exec(filename);
     if (!fileMatch) continue;
     const [, language, chunkText] = fileMatch;
@@ -98,7 +104,7 @@ export function parseUnpcTeiArchiveLinks(html, pageUrl = UNPC_DOWNLOAD_PAGE) {
 
 async function readBoundedHtml(response) {
   const declaredLength = response.headers?.get?.("content-length");
-  if (declaredLength && /^\\d+$/u.test(declaredLength) && Number(declaredLength) > MAX_PAGE_BYTES) {
+  if (declaredLength && /^\d+$/u.test(declaredLength) && Number(declaredLength) > MAX_PAGE_BYTES) {
     throw new Error("DATA-30 UNPC discovery: Content-Length supera el límite de 8 MiB.");
   }
   if (response.body?.getReader) {

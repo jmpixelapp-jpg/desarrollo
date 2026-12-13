@@ -108,4 +108,11 @@ El checkpoint secuencial pasa a **0.13.0 / arquitectura v10** porque el ledger d
 
 La procedencia de las ocho tareas admite `canonicalWorkId` revisado. El ledger almacena SHA-256 de `sourceId + workId` y agrega SHA-256 de `canonicalWorkId` cuando existe. No almacena `workId` aislado: ese identificador puede ser local a un catálogo y coincidir legítimamente con el de una obra diferente en otra fuente. La canonicalización explícita permite detectar ediciones/catálogos distintos de la misma obra, y la identidad local permite detectar metadatos mixtos cuando se omite el canonical ID pero se conserva la fuente/obra.
 
-El checkpoint secuencial actual pasa a **0.14.0 / arquitectura v11**. Se rechazan los checkpoints 0.12.0 y 0.13.0 porque sus ledgers tenían semánticas distintas: el primero carecía de canonical IDs y el segundo incluía workIds sin namespace.
+El checkpoint secuencial actual pasa a **0.15.0 / arquitectura v12**. Se rechazan los checkpoints 0.12.0 y 0.13.0 porque sus ledgers tenían semánticas distintas: el primero carecía de canonical IDs y el segundo incluía workIds sin namespace.
+
+
+## Auditoría del ledger de adjudicación (v0.15.0)
+
+El estado del último reentrenamiento de cabezas persiste la política `two-independent-reviewers-v1`, recuentos separados de ejemplos adjudicados y fixtures y una huella SHA-256 del ledger de anotaciones. No almacena nombres/referencias de revisores ni IDs de adjudicación en el checkpoint. La huella permite correlación con el ledger privado, pero no se presenta como anonimización.
+
+Los fixtures sintéticos no pueden mezclarse en el mismo lote con ejemplos de procedencia original; el estado del checkpoint valida que los recuentos humanos/sintéticos sean mutuamente excluyentes.

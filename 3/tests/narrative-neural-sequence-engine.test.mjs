@@ -189,13 +189,33 @@ test("abstains when a task lacks one or more classes in the exact locale and pre
     ...example("pt-memory-only","memory","class-a","train","pt-memory-work"),
     language:"pt",variant:"pt-BR"
   };
-  const model=NarrativeNeuralSequenceEngine.train([...train,sparseLocaleExample],{
+  const sameLocalIdOtherSource={
+    ...sparseLocaleExample,id:"pt-memory-other-catalog",
+    text:"Outra narración breve sobre memória.",
+    provenance:{...sparseLocaleExample.provenance,sourceId:"pt-other-catalog"}
+  };
+  const canonicalEditionA={
+    ...sparseLocaleExample,id:"pt-memory-canonical-a",workId:"pt-canonical-edition-a",
+    text:"Primeira edição de uma obra canónica.",
+    provenance:{...sparseLocaleExample.provenance,sourceId:"pt-catalog-a",workId:"pt-canonical-edition-a",
+      canonicalWorkId:"pt-canonical-work"}
+  };
+  const canonicalEditionB={
+    ...sparseLocaleExample,id:"pt-memory-canonical-b",workId:"pt-canonical-edition-b",
+    text:"Segunda edição de uma obra canónica.",
+    provenance:{...sparseLocaleExample.provenance,sourceId:"pt-catalog-b",workId:"pt-canonical-edition-b",
+      canonicalWorkId:"pt-canonical-work"}
+  };
+  const model=NarrativeNeuralSequenceEngine.train([
+    ...train,sparseLocaleExample,sameLocalIdOtherSource,canonicalEditionA,canonicalEditionB
+  ],{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:7812
   });
   const key=JSON.stringify(["memory","pt","pt-BR"]);
   const artifact=model.exportArtifact();
   assert.equal(model.supportsLanguageVariant("pt","pt-BR"),true);
-  assert.deepEqual(artifact.training.taskLanguageVariantLabelWorkSupport[key],{"class-a":1});
+  assert.deepEqual(artifact.training.taskLanguageVariantLabelWorkSupport[key],{"class-a":3},
+    "two identical local IDs across sources count as two works; two editions with one reviewed canonical ID count as one");
   assert.equal(model.predictForDocument(
     "memory","A personagem recorda a carta.","pt","pt-BR",0,undefined,"pt-memory-story"
   ).abstained,true);

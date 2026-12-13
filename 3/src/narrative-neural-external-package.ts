@@ -31,7 +31,6 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
   readonly variantReview?: { readonly status: "approved"; readonly reviewerType: "human"; readonly reviewerReference: string; readonly reviewedAt: string; readonly method: string; readonly evidenceUrl: string };
   readonly annotationProvenance: {
     readonly status: "weak" | "source-annotation";
-    readonly reviewerType: "human";
     readonly method: string;
     readonly licenseId: string;
     readonly rightsVerified: boolean;
@@ -209,7 +208,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       typeof annotation.method !== "string" || !annotation.method.trim() ||
       !annotation.licenseId || !permittedAnnotationLicense(annotation.licenseId) || annotation.rightsVerified !== true ||
       typeof annotation.rightsEvidenceUrl !== "string" || !/^https:\/\//u.test(annotation.rightsEvidenceUrl) ||
-      !hasHumanReviewAttestation(annotation) || !datePattern.test(annotation.reviewedAt) ||
+      !annotation.reviewerReference?.trim() || !datePattern.test(annotation.reviewedAt) ||
       manifest.annotationLicenseId !== annotation.licenseId) {
       throw new TypeError("Procedencia/licencia de las etiquetas externas no verificada en línea " + (i + 1) + ".");
     }

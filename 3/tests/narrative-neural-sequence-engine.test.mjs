@@ -1240,21 +1240,27 @@ test("blocks project-original task supervision without human-adjudication eviden
 });
 
 test("task-head clipping is invariant to duplicated batch size",()=>{
-  const base=NarrativeNeuralSequenceEngine.train(train,{
-    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:91371
+  const headExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:15},(_,index)=>example(
+      "clip-head-a-"+task+"-"+index,task,"class-a","train","clip-head-a-work-"+task+"-"+index)),
+    example("clip-head-b-"+task,task,"class-b","train","clip-head-b-work-"+task)
+  ]);
+  const base=NarrativeNeuralSequenceEngine.train(headExamples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,
+    epochs:2,seed:91371,classLossWeightExponent:2
   });
   const invalidated=NarrativeNeuralSequenceEngine.fromArtifact({
     ...base.exportArtifact(),headCompatibility:"requires-retraining"
   });
-  const duplicated=train.map((row,index)=>({
+  const duplicated=headExamples.map((row,index)=>({
     ...row,id:row.id+"-duplicate-"+index,
     provenance:{...row.provenance,workId:row.provenance.workId}
   }));
   const config={allowSyntheticTestData:true,epochs:16,learningRate:0.03,gradientClipNorm:0.01};
-  const single=invalidated.retrainInvalidatedTaskHeads(train,config);
-  const repeated=invalidated.retrainInvalidatedTaskHeads([...train,...duplicated],config);
+  const single=invalidated.retrainInvalidatedTaskHeads(headExamples,config);
+  const repeated=invalidated.retrainInvalidatedTaskHeads([...headExamples,...duplicated],config);
   assert.ok(single.report.gradientClippedHeadUpdates>0,
-    "the fixture must exercise active gradient clipping");
+    "the imbalanced fixture must exercise active gradient clipping");
   assert.equal(single.report.gradientClippedHeadUpdates,repeated.report.gradientClippedHeadUpdates);
   for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
     const a=single.engine.exportArtifact().heads[task],b=repeated.engine.exportArtifact().heads[task];

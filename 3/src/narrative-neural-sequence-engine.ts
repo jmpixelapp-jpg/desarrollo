@@ -527,8 +527,14 @@ export function sampleNarrativeContextTokens(
   invariant(typeof priorContext === "string" && typeof currentText === "string" &&
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
-  const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
+  const currentTokens = tokenizeComplete(currentText, locale);
+  // The two arguments represent adjacent spans. Add their structural boundary
+  // unless the serialized input already carries it at either side of the join.
+  const current = prior.length > 0 && prior.at(-1) !== NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN &&
+    currentTokens[0] !== NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN
+    ? [NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN, ...currentTokens]
+    : currentTokens;
   if (prior.length === 0) {
     return Object.freeze(current.length <= maxTokens
       ? current

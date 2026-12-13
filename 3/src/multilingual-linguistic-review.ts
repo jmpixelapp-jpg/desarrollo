@@ -70,6 +70,7 @@ function recordShape(value: unknown): value is MultilingualLinguisticReviewRecor
   const row = value as Partial<MultilingualLinguisticReviewRecord>;
   if (!Object.keys(row).every(key => REVIEW_RECORD_KEYS.has(key))) return false;
   return validRef(row.reviewId) && validRef(row.responseId) &&
+    typeof row.responseSha256 === "string" && SHA256.test(row.responseSha256) &&
     typeof row.language === "string" && Object.hasOwn(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE, row.language) &&
     typeof row.variantTag === "string" &&
     TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[row.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE].includes(row.variantTag) &&

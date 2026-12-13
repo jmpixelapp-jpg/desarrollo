@@ -5,9 +5,11 @@
  */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdir, writeFile } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { mapExternalLanguage } from "./prepare-external-training-corpus.mjs";
+
+const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 
 export const MDC_CATALOG_URL = "https://mozilladatacollective.com/api/datasets";
 // MDC's API uses compact titles (e.g. "CV 22 Greek") as well as the long web title.
@@ -109,32 +111,94 @@ export function normalizeCommonVoiceV27CatalogRows(rows, catalog) {
   };
 }
 
-export async function discoverCommonVoiceV27({ fetchImpl = fetch, catalog } = {}) {
+export async function loadPinnedCommonVoiceV27Locales(
+  registryPath = resolve(SCRIPT_DIRECTORY, "../data/external-training-sources/registry.json")
+) {
+  const info = await lstat(registryPath);
+  if (info.isSymbolicLink() || !info.isFile() || info.size <= 0 || info.size > 8 * 1024 * 1024) {
+    throw new Error("The external source registry must be a bounded regular file.");
+  }
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  if (registry?.schemaVersion !== "1.0.0" ||
+      registry?.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES") {
+    throw new Error("The external source registry identity is invalid.");
+  }
+  const source = registry.sources?.find(item => item.datasetId === "mozilla-common-voice");
+  const pinned = source?.releaseDiscovery?.verifiedPublishedLocales;
+  if (source?.verifiedRelease !== "v27.0" || source?.license !== "CC0-1.0" ||
+      !Array.isArray(pinned) || pinned.length === 0) {
+    throw new Error("The pinned Common Voice v27.0 locale evidence is missing.");
+  }
+  const ids = new Set();
+  for (const item of pinned) {
+    if (!item || typeof item.languageTag !== "string" ||
+        typeof item.title !== "string" || !COMMON_VOICE_V27_TITLE.test(item.title) ||
+        typeof item.datasetId !== "string" || !/^[A-Za-z0-9_-]{12,64}$/u.test(item.datasetId) ||
+        ids.has(item.datasetId) || item.license !== "CC0-1.0" || item.release !== "v27.0" ||
+        item.datasetUrl !== "https://mozilladatacollective.com/datasets/" + item.datasetId) {
+      throw new Error("The pinned Common Voice v27.0 registry contains invalid or duplicate metadata.");
+    }
+    ids.add(item.datasetId);
+  }
+  return pinned;
+}
+
+/** Revalidate pinned public dataset IDs against the live, unauthenticated detail endpoint. */
+export async function discoverCommonVoiceV27({ fetchImpl = fetch, catalog, pinnedLocales } = {}) {
   if (typeof fetchImpl !== "function") throw new TypeError("fetch implementation required.");
   const targetCatalog = catalog ?? await loadArea2SourceCorpusTargetCatalog();
-  const allRows = [];
-  let total = null;
-  let pagesRead = 0;
-  for (let page = 1; page <= MAX_CATALOG_PAGES; page += 1) {
-    pagesRead = page;
-    const url = new URL(MDC_CATALOG_URL);
-    url.searchParams.set("limit", String(PAGE_SIZE));
-    url.searchParams.set("page", String(page));
-    url.searchParams.set("license", "CC0-1.0");
-    url.searchParams.set("sort", "newest");
-    const response = await fetchImpl(url, { headers: { "Accept": "application/json", "User-Agent": "DATA-30-Common-Voice-Catalog-Discovery/1.0" } });
-    if (!response.ok) throw new Error("Mozilla Data Collective catalog HTTP " + response.status + ".");
-    const payload = await response.json();
-    if (!isRecord(payload) || !Array.isArray(payload.items)) {
-      throw new Error("MDC catalog response does not match the documented { items, total } schema.");
-    }
-    allRows.push(...payload.items);
-    if (Number.isSafeInteger(payload.total) && payload.total >= 0) total = payload.total;
-    if ((total !== null && allRows.length >= total) || payload.items.length < PAGE_SIZE) break;
-    if (page === MAX_CATALOG_PAGES) throw new RangeError("MDC catalog exceeded the configured page safety limit.");
+  const pinned = pinnedLocales ?? await loadPinnedCommonVoiceV27Locales();
+  if (!Array.isArray(pinned) || pinned.length === 0) {
+    throw new TypeError("The pinned Common Voice v27.0 locale list is required.");
   }
-  const report = normalizeCommonVoiceV27CatalogRows(allRows, targetCatalog);
-  return { ...report, catalogTotal: total, pagesRead };
+  const rows = [];
+  const pinnedDatasetStatuses = [];
+  for (const item of pinned) {
+    const url = MDC_CATALOG_URL + "/" + encodeURIComponent(item.datasetId);
+    const response = await fetchImpl(url, {
+      headers: { "Accept": "application/json", "User-Agent": "DATA-30-Common-Voice-Catalog-Discovery/1.0" }
+    });
+    if (response.status === 404 || response.status === 410) {
+      pinnedDatasetStatuses.push({ languageTag: item.languageTag, datasetId: item.datasetId, status: "not-currently-published" });
+      continue;
+    }
+    if (response.status === 403) {
+      pinnedDatasetStatuses.push({ languageTag: item.languageTag, datasetId: item.datasetId, status: "inaccessible-private-or-access-restricted" });
+      continue;
+    }
+    if (!response.ok) {
+      throw new Error("MDC dataset detail HTTP " + response.status + " for locale " + item.languageTag + ".");
+    }
+    const detail = await response.json();
+    const matchesPinnedEvidence = isRecord(detail) &&
+      detail.id === item.datasetId &&
+      detail.name === item.title &&
+      detail.locale === item.languageTag &&
+      detail.licenseAbbreviation === "CC0-1.0" &&
+      detail.task === "ASR" &&
+      detail.format === "MP3" &&
+      detail.datasetUrl === item.datasetUrl;
+    if (!matchesPinnedEvidence) {
+      pinnedDatasetStatuses.push({ languageTag: item.languageTag, datasetId: item.datasetId, status: "live-metadata-mismatch" });
+      continue;
+    }
+    rows.push(detail);
+    pinnedDatasetStatuses.push({ languageTag: item.languageTag, datasetId: item.datasetId, status: "live-metadata-verified" });
+  }
+  const report = normalizeCommonVoiceV27CatalogRows(rows, targetCatalog);
+  return {
+    ...report,
+    catalogRowCount: rows.length,
+    pinnedDatasetLookupCount: pinned.length,
+    verifiedPinnedDatasetCount: rows.length,
+    unavailablePinnedDatasetCount: pinnedDatasetStatuses.filter(item => item.status === "not-currently-published").length,
+    mismatchedPinnedDatasetCount: pinnedDatasetStatuses.filter(item => item.status === "live-metadata-mismatch").length,
+    inaccessiblePinnedDatasetCount: pinnedDatasetStatuses.filter(item => item.status === "inaccessible-private-or-access-restricted").length,
+    pinnedDatasetStatuses,
+    catalogTotal: pinned.length,
+    pagesRead: 0,
+    discoveryMethod: "live-public-dataset-detail-revalidation-of-pinned-v27-ids",
+  };
 }
 
 async function main() {

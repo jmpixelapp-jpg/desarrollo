@@ -1,6 +1,17 @@
 name: DATA-30 — Common Voice v27 public locale catalog discovery
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/scripts/discover-common-voice-v27-locales.mjs"
+      - "2/tests/discover-common-voice-v27-locales.test.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/acquire-common-voice-v27-private-batch.mjs"
+      - "2/tests/acquire-common-voice-v27-private-batch.test.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-common-voice-v27-catalog.yml"
   push:
     branches: [main]
     paths:
@@ -34,6 +45,17 @@ jobs:
         run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
       - name: Run focused catalog-discovery and private intake regression tests
         run: node --test 2/tests/discover-common-voice-v27-locales.test.mjs 2/tests/acquire-common-voice-v27-private-batch.test.mjs
+      - name: Build credential-free exact-locale acquisition plan
+        run: |
+          mkdir -p "$RUNNER_TEMP/data30-common-voice-v27-plan"
+          node 2/scripts/acquire-common-voice-v27-private-batch.mjs --plan > "$RUNNER_TEMP/data30-common-voice-v27-plan/acquisition-plan.json"
+      - name: Publish metadata-only acquisition plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-common-voice-v27-no-secret-plan
+          path: ${{ runner.temp }}/data30-common-voice-v27-plan/acquisition-plan.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Discover public CC0 v27.0 locale metadata
         run: |
           mkdir -p 2/.private-training-corpus/catalog-discovery

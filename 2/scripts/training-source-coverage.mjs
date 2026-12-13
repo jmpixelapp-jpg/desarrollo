@@ -206,3 +206,44 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     bySource
   };
 }
+
+
+/**
+ * Require every admitted MOT base-language/locale to contribute real samples
+ * to the optimizer. A positive source-level total alone can hide locale drops.
+ */
+export function assertMotTrainingSamples(documents, training, modelName = "neural model") {
+  const sourceId = "multilingual-open-text-mot";
+  if (!Array.isArray(documents) || documents.length === 0) {
+    throw new TypeError("MOT requiere documentos admitidos antes de comprobar el optimizador.");
+  }
+  documents.forEach((item, index) => {
+    assertDocument(item, index);
+    if (item.sourceId !== sourceId || item.variant !== item.language) {
+      throw new TypeError("El lote MOT debe conservar la fuente y el locale base exactos.");
+    }
+  });
+  if (!training || typeof training !== "object" ||
+      !Number.isSafeInteger(training.samples) || training.samples < 1 ||
+      !training.samplesBySource || typeof training.samplesBySource !== "object" ||
+      !training.samplesByLocaleAndSource || typeof training.samplesByLocaleAndSource !== "object") {
+    throw new TypeError(modelName + " no contiene un recibo verificable de muestras MOT.");
+  }
+  const expected = new Set(documents.map(item => item.language + "/" + item.variant));
+  const samplesByLanguage = {};
+  let total = 0;
+  for (const locale of [...expected].sort()) {
+    const key = locale + "|" + sourceId;
+    const count = training.samplesByLocaleAndSource[key];
+    if (!Number.isSafeInteger(count) || count <= 0) {
+      throw new Error(modelName + " no consumió muestras MOT para " + locale + ".");
+    }
+    const language = locale.slice(0, locale.indexOf("/"));
+    samplesByLanguage[language] = (samplesByLanguage[language] ?? 0) + count;
+    total += count;
+  }
+  if (training.samplesBySource[sourceId] !== total) {
+    throw new Error(modelName + " no concilia el total de muestras MOT por locale y fuente.");
+  }
+  return { sourceId, samples: total, languages: Object.keys(samplesByLanguage).length, samplesByLanguage };
+}

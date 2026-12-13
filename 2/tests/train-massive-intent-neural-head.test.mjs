@@ -163,6 +163,9 @@ function validSlotReceiptFixture() {
     status: "trained-from-real-public-supervised-data",
     task: "multi-label-slot-type-presence-classification",
     testSetUsedForOptimization: false, storesUtteranceText: false, storesWorkerIdentifiers: false,
+    slotSupervisionLocaleCountBySplit: {train:29, validation:29, test:29},
+    examplesWithSlotsByLocaleAndSplit: Object.fromEntries(locales.map(locale => [locale, {train:1, validation:1, test:1}])),
+    positiveSlotLabelsByLocaleAndSplit: Object.fromEntries(locales.map(locale => [locale, {train:1, validation:1, test:1}])),
     sourceArchiveSha256: "a".repeat(64), slotTypeCount: labels.length,
     sourceSplitCounts: {train:29, validation:29, test:29},
     trainingExamples: 29, trainingPositiveSlotLabels: 29, trainingEpochs: 3, bestEpoch: 2,
@@ -207,6 +210,12 @@ test("slot receipt requires per-slot validation calibration and full independent
   const wrongSplit = structuredClone(report);
   wrongSplit.sourceSplitCounts.test += 1;
   assert.throws(() => validateSlotPresenceTrainingReceipt(wrongSplit, model, splits), /source partitions/u);
+  const missingLocaleSupervision = structuredClone(report);
+  missingLocaleSupervision.examplesWithSlotsByLocaleAndSplit["ja-JP"].test = 0;
+  assert.throws(() => validateSlotPresenceTrainingReceipt(missingLocaleSupervision, model, splits), /slot supervision is missing/u);
+  const missingLocaleCoverage = structuredClone(report);
+  missingLocaleCoverage.slotSupervisionLocaleCountBySplit.validation = 28;
+  assert.throws(() => validateSlotPresenceTrainingReceipt(missingLocaleCoverage, model, splits), /does not contain slot supervision/u);
   const leakedTest = structuredClone(report);
   leakedTest.testSetUsedForOptimization = true;
   assert.throws(() => validateSlotPresenceTrainingReceipt(leakedTest, model, splits), /held-out-test boundary/u);

@@ -49,12 +49,15 @@ function loadRegistry() {
   return registry;
 }
 
-export function isTatoebaFreshRetrievalDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+export function isTatoebaFreshRetrievalDate(value, now = new Date()) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value) ||
+      !(now instanceof Date) || !Number.isFinite(now.getTime())) return false;
   const date = new Date(value + "T00:00:00.000Z");
+  const todayUtc = now.toISOString().slice(0, 10);
   return Number.isFinite(date.getTime()) &&
     date.toISOString().slice(0, 10) === value &&
-    value >= "2026-12-08";
+    value >= "2026-12-08" &&
+    value <= todayUtc;
 }
 
 /** Admit only a source family whose current registry status permits this exact operation. */
@@ -111,8 +114,8 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     const versionIsCalendarDate = versionDate !== null &&
       Number.isFinite(versionDate.getTime()) &&
       versionDate.toISOString().slice(0, 10) === version;
-    if (!versionIsCalendarDate || version < "2026-12-08") {
-      throw new Error("Tatoeba requires a valid ISO retrieval date on or after 2026-12-08.");
+    if (!versionIsCalendarDate || !isTatoebaFreshRetrievalDate(version)) {
+      throw new Error("Tatoeba requires a valid ISO retrieval date on or after 2026-12-08 and not in the future.");
     }
     const previousImport = source.lastImport?.datasetVersion === version ? source.lastImport : null;
     let pinnedSnapshot = null;

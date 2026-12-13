@@ -13,7 +13,8 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
   resolveMotTrainingPolicy,
-  classifyMotTrainingFailure
+  classifyMotTrainingFailure,
+  assertMotTrainingSamples
 } from "./training-source-coverage.mjs";
 import {
   prepareMotV111TrainingCorpus,
@@ -383,10 +384,14 @@ if (externalPackagePath) {
 }
 // MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
 // Do not make every IndicCorp-only smoke repeat that expensive acquisition.
-// Keep the optional path available when a rights-reviewed narrative package is
-// already present; operators can also request a mandatory MOT-only attempt.
+// The DATA-30 Tatoeba lane requires MOT by default: a failed archive/license
+// gate must fail that training run rather than silently report Tatoeba-only
+// success. Lightweight DATA-77-only smokes remain outside this acquisition.
+// An explicit operator opt-out is still supported for controlled diagnostics.
+const requestedMotTraining = process.env.DATA30_INCLUDE_MOT_TRAINING ??
+  (tatoebaDocuments.length > 0 ? "true" : undefined);
 const motTrainingPolicy = resolveMotTrainingPolicy({
-  requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
+  requestedValue: requestedMotTraining,
   externalCorpusPresent: Boolean(externalPackagePath)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
@@ -729,9 +734,9 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
     throw new Error("El entrenamiento BPE externo requiere al menos 5.000 muestras reales y contribución de Tatoeba CC0 y Wikisource.");
   }
 }
-if (motDocuments.length > 0 && !(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
-  throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
-}
+const motMlpSamples = motDocuments.length > 0
+  ? assertMotTrainingSamples(motDocuments, subwordModel.training, "BPE-MLP")
+  : { samples: 0, languages: 0, samplesByLanguage: {} };
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
@@ -838,9 +843,9 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
     transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
   throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
 }
-if (motDocuments.length > 0 && !(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
-  throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
-}
+const motTransformerSamples = motDocuments.length > 0
+  ? assertMotTrainingSamples(motDocuments, transformerModel.training, "BPE Transformer")
+  : { samples: 0, languages: 0, samplesByLanguage: {} };
 function summarizeVariantEvaluationDepth(groups, minimumSamples = 32) {
   const values = Object.values(groups);
   const counts = values.map(item => item.samples).sort((a, b) => a - b);
@@ -1320,9 +1325,9 @@ if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
 if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
   throw new Error("Wikisource fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
-if (motDocuments.length > 0 && !(model.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
-  throw new Error("MOT fue admitido pero no aportó muestras reales al modelo autoregresivo de caracteres.");
-}
+const motCharacterSamples = motDocuments.length > 0
+  ? assertMotTrainingSamples(motDocuments, model.training, "autoregressive character LM")
+  : { samples: 0, languages: 0, samplesByLanguage: {} };
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
 // Evaluate every calibrated candidate on the held-out test only after selection.
@@ -1565,6 +1570,11 @@ const report = {
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  motOptimizerSamples: {
+    characterLm: motCharacterSamples,
+    subwordMlp: motMlpSamples,
+    transformer: motTransformerSamples
+  },
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

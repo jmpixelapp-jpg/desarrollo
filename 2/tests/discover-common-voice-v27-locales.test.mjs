@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeCommonVoiceV27CatalogRows } from "../scripts/discover-common-voice-v27-locales.mjs";
+import { discoverCommonVoiceV27, normalizeCommonVoiceV27CatalogRows } from "../scripts/discover-common-voice-v27-locales.mjs";
 
 const catalog = {
   targets: [{baseLanguage:"en",languageTag:"en"},{baseLanguage:"en",languageTag:"en-US"},
@@ -70,4 +70,67 @@ test("rejects non-official dataset URLs and never infers regional tags",()=>{
   assert.deepEqual(report.missingTargetTags, ["en", "en-US", "pt", "pt-BR"]);
   assert.deepEqual(report.aliasOnlyLanguages, ["en"]);
   assert.equal(report.exclusions.invalidDatasetIdentity,1);
+});
+
+
+
+test("revalidates pinned Common Voice v27 dataset IDs against live public details",async()=>{
+  const pinnedLocales=[{
+    languageTag:"en",title:"Common Voice Scripted Speech 27.0 - English",
+    datasetId:"cmu12345678901234567890",
+    datasetUrl:"https://mozilladatacollective.com/datasets/cmu12345678901234567890",
+    license:"CC0-1.0",release:"v27.0"
+  }];
+  const calls=[];
+  const fetchImpl=async input=>{
+    calls.push(String(input));
+    return {ok:true,status:200,json:async()=>({
+      id:pinnedLocales[0].datasetId,name:pinnedLocales[0].title,locale:"en",
+      licenseAbbreviation:"CC0-1.0",task:"ASR",format:"MP3",
+      datasetUrl:pinnedLocales[0].datasetUrl,sizeBytes:1234
+    })};
+  };
+  const report=await discoverCommonVoiceV27({fetchImpl,catalog,pinnedLocales});
+  assert.deepEqual(calls,["https://mozilladatacollective.com/api/datasets/"+pinnedLocales[0].datasetId]);
+  assert.equal(report.pinnedDatasetLookupCount,1);
+  assert.equal(report.verifiedPinnedDatasetCount,1);
+  assert.equal(report.candidateDatasetCount,1);
+  assert.deepEqual(report.presentTargetTags,["en"]);
+  assert.equal(report.discoveryMethod,"live-public-dataset-detail-revalidation-of-pinned-v27-ids");
+  assert.equal(report.downloadPerformed,false);
+});
+
+test("does not count pinned Common Voice metadata when live detail fields differ",async()=>{
+  const pinnedLocales=[{
+    languageTag:"en",title:"Common Voice Scripted Speech 27.0 - English",
+    datasetId:"cmu12345678901234567890",
+    datasetUrl:"https://mozilladatacollective.com/datasets/cmu12345678901234567890",
+    license:"CC0-1.0",release:"v27.0"
+  }];
+  const fetchImpl=async()=>({ok:true,status:200,json:async()=>({
+    id:pinnedLocales[0].datasetId,name:"Common Voice Scripted Speech 26.0 - English",locale:"en",
+    licenseAbbreviation:"CC0-1.0",task:"ASR",format:"MP3",
+    datasetUrl:pinnedLocales[0].datasetUrl,sizeBytes:1234
+  })});
+  const report=await discoverCommonVoiceV27({fetchImpl,catalog,pinnedLocales});
+  assert.equal(report.verifiedPinnedDatasetCount,0);
+  assert.equal(report.mismatchedPinnedDatasetCount,1);
+  assert.equal(report.candidateDatasetCount,0);
+  assert.deepEqual(report.missingTargetTags,["en","en-US","pt","pt-BR"]);
+});
+
+
+test("records HTTP 403 as inaccessible metadata instead of treating it as a public dataset",async()=>{
+  const pinnedLocales=[{
+    languageTag:"en",title:"Common Voice Scripted Speech 27.0 - English",
+    datasetId:"cmu12345678901234567890",
+    datasetUrl:"https://mozilladatacollective.com/datasets/cmu12345678901234567890",
+    license:"CC0-1.0",release:"v27.0"
+  }];
+  const fetchImpl=async()=>({ok:false,status:403,json:async()=>({})});
+  const report=await discoverCommonVoiceV27({fetchImpl,catalog,pinnedLocales});
+  assert.equal(report.inaccessiblePinnedDatasetCount,1);
+  assert.equal(report.verifiedPinnedDatasetCount,0);
+  assert.equal(report.candidateDatasetCount,0);
+  assert.equal(report.pinnedDatasetStatuses[0].status,"inaccessible-private-or-access-restricted");
 });

@@ -491,6 +491,22 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
       }
     }
   }
+  const slotExamplesByLocale = report.examplesWithSlotsByLocaleAndSplit;
+  const positiveLabelsByLocale = report.positiveSlotLabelsByLocaleAndSplit;
+  const expectedLocaleCount = locales.length;
+  for (const split of ["train", "validation", "test"]) {
+    if (report.slotSupervisionLocaleCountBySplit?.[split] !== expectedLocaleCount) {
+      fail(split + " does not contain slot supervision in every exact locale.");
+    }
+    for (const locale of expectedLocales) {
+      const examples = slotExamplesByLocale?.[locale]?.[split];
+      const positiveLabels = positiveLabelsByLocale?.[locale]?.[split];
+      if (!isCount(examples) || examples < 1 || examples > expectedSplitCounts[split] ||
+          !isCount(positiveLabels) || positiveLabels < examples) {
+        fail(split + " slot supervision is missing or inconsistent for locale " + locale + ".");
+      }
+    }
+  }
   const calibration = report.thresholdCalibration;
   const modelThresholdMap = model.decisionThresholdsBySlot;
   const reportThresholdMap = report.decisionThresholdsBySlot;

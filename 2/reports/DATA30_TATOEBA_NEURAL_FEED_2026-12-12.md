@@ -97,3 +97,14 @@ La revisión del helper compartido `isTatoebaFreshRetrievalDate` encontró que s
 Corrección aplicada en `2/scripts/external-training-source-policy.mjs`: la expresión ahora está anclada al inicio y al final y usa la clase de dígitos correcta (`/^\\d{4}-\\d{2}-\\d{2}$/u`). Los tests existentes en `2/tests/external-training-source-policy.test.mjs` ya cubren fecha futura válida, fecha anterior al corte, fecha imposible y formato no rellenado. Commits: `579db5199460e09331b05d4ab694a1d3acb27850` y `6d6ca1bc196df6c1b1f8e43e71f75e820c285723`.
 
 La corrección está enviada, pero su validez funcional queda pendiente de la ejecución CI posterior; no se declara todavía aprobado el entrenamiento ni consumidas muestras Tatoeba/IndicCorpV2.
+
+
+## Regresión de política detectada en CI y corrección final — 2026-12-13
+
+La suite global de Folder 2 en la ejecución de integración [49076911274](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076911274), commit `6d6ca1bc196df6c1b1f8e43e71f75e820c285723`, terminó con 1 fallo de 1.505 pruebas. El caso `DATA-30 permits only the source-specific Common Voice and Wikisource intake paths` todavía esperaba el mensaje anterior de la política Tatoeba, aunque el validador ya emitía `valid ISO retrieval date on or after 2026-12-08`. Las otras 1.504 pruebas de esa ejecución pasaron.
+
+Corrección aplicada exclusivamente en `2/tests/own-development-policy.test.mjs`: se alineó la expectativa de `assert.rejects` con el mensaje actual de la política. Commit: `786cf94f9fc28de55db9ea9082d629681fb17444`.
+
+**Validación pendiente:** el commit nuevo debe ejecutar de nuevo la suite global. La compilación de Folder 2 y la auditoría de presencia de los 30 idiomas pasaron en la ejecución anterior, pero no sustituyen esa suite completa.
+
+**Entrenamiento:** en paralelo, la ejecución [49076911220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076911220) completó la descarga CC0 de Tatoeba y la preparación train-only; el paso de entrenamiento autoregresivo con Tatoeba e IndicCorpV2 seguía en ejecución al consultar. No había artefactos publicados y seguían pendientes la verificación de muestras consumidas por fuente, las métricas held-out y los checkpoints. Por tanto, no se contabilizan todavía muestras como aprendizaje demostrado ni mejora de métricas.

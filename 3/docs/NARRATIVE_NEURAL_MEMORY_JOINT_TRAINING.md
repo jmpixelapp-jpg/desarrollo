@@ -105,7 +105,7 @@ El orquestador exige etiquetas de partición correctas, IDs de consulta únicos 
 
 ## Versiones de identidad y hashes resistentes a colisiones
 
-El encoder secuencial se versionó a **0.14.0 / arquitectura v11**. Los hashes de obras que protegen train/calibration/test para las ocho cabezas usan SHA-256 de 256 bits y conservan identidad local solo como `sourceId + workId`; no se usa `workId` aislado porque puede ser local a un catálogo. Los artefactos con el formato anterior se rechazan por versión; sus hashes antiguos no se reinterpretan como SHA-256.
+El encoder secuencial se versionó a **0.15.0 / arquitectura v12**. Los hashes de obras que protegen train/calibration/test para las ocho cabezas usan SHA-256 de 256 bits y conservan identidad local solo como `sourceId + workId`; no se usa `workId` aislado porque puede ser local a un catálogo. Los artefactos con el formato anterior se rechazan por versión; sus hashes antiguos no se reinterpretan como SHA-256.
 
 La cabeza de recuperación pasa a **0.8.0**. Cada grupo conserva siempre el alias SHA-256 de `sourceId + workId` y agrega el alias SHA-256 de `canonicalWorkId` cuando existe. Ambos alias se incorporan a los manifiestos de train/calibration/test. Así, un registro con ID canónico y otro sin él siguen colisionando en el alias local si comparten fuente/obra; cuando la edición/catálogo local también cambia, todos los manifiestos deben proporcionar el mismo canonicalWorkId revisado. No se infiere equivalencia entre IDs diferentes por texto o similitud.
 
@@ -153,3 +153,10 @@ Las etapas `retrainInvalidatedTaskHeads()`, `calibrateDecisionThresholds()` y `e
 `completeNarrativeNeuralPostEncoderUpdate()` prevalida los seis conjuntos (task-head train/calibration/test y retrieval train/calibration/test), incluidos splits/finalidades, IDs, aliases de obra y adjudicación, antes del primer paso de optimización. Los métodos de retraining, calibration y evaluación vuelven a validar la misma condición en sus fronteras públicas.
 
 El repositorio contiene textos semilla asistidos con titularidad/revisión lingüística humana pendiente y prompts originales de elicitación que todavía no contienen respuestas humanas. Ninguno de esos materiales se puede elevar a gold por este código. Los fixtures de pruebas solo verifican las barreras. Hasta recibir anotaciones humanas originales con consentimiento/procedencia y adjudicación documentada, el ciclo real permanece bloqueado deliberadamente.
+
+
+## Ledger de adjudicación del reentrenamiento
+
+El checkpoint y el informe de `retrainInvalidatedTaskHeads()` guardan la política `two-independent-reviewers-v1`, el número de ejemplos human-adjudicated, el número de fixtures sintéticos y un SHA-256 de compromiso del ledger de anotaciones. El artefacto no serializa referencias de revisores ni IDs individuales de adjudicación; conserva solo el digest para correlación con el ledger privado de origen. Ese digest es una huella de integridad, no un mecanismo de anonimización.
+
+Un lote de reentrenamiento no puede mezclar fixtures sintéticos con ejemplos originales adjudicados. Los metadatos de checkpoints que declaren simultáneamente ejemplos humanos y fixtures se rechazan. Para fixtures se persiste cero ejemplos adjudicados y para una ejecución real se exige que todos los ejemplos estén adjudicados.

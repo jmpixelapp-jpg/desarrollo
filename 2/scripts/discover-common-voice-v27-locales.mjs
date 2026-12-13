@@ -9,6 +9,8 @@ import { lstat, readFile } from "node:fs/promises";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { mapExternalLanguage } from "./prepare-external-training-corpus.mjs";
 
+const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
+
 export const MDC_CATALOG_URL = "https://mozilladatacollective.com/api/datasets";
 // MDC's API uses compact titles (e.g. "CV 22 Greek") as well as the long web title.
 // Keep the release boundary exact: v26 and v27.1 must not pass as v27.0.

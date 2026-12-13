@@ -89,3 +89,11 @@ La ejecución de integración `49076625506` detectó una expectativa antigua en 
 Corrección aplicada en `2/tests/own-development-policy.test.mjs`: se actualizó la expresión esperada a `valid ISO retrieval date`. Commit: `7298697b64a97aab3334766597a2816aeb5f9fdc`.
 
 Esta regresión fue identificada en la suite global de Folder 2; el resto de los casos observados alrededor del fallo continuaban pasando. La corrección aún debe confirmarse mediante una nueva ejecución completa. La suite global no se considera aprobada hasta que CI termine sin fallos.
+
+## Defecto real en validador de fecha ISO y corrección — 2026-12-13
+
+La revisión del helper compartido `isTatoebaFreshRetrievalDate` encontró que su expresión regular contenía una barra invertida duplicada antes de `d`. En JavaScript eso buscaba literalmente `\\d` en lugar de dígitos, por lo que rechazaba fechas válidas y hacía fallar los casos nuevos que debían cubrir fechas futuras y fechas inválidas.
+
+Corrección aplicada en `2/scripts/external-training-source-policy.mjs`: la expresión ahora está anclada al inicio y al final y usa la clase de dígitos correcta (`/^\\d{4}-\\d{2}-\\d{2}$/u`). Los tests existentes en `2/tests/external-training-source-policy.test.mjs` ya cubren fecha futura válida, fecha anterior al corte, fecha imposible y formato no rellenado. Commits: `579db5199460e09331b05d4ab694a1d3acb27850` y `6d6ca1bc196df6c1b1f8e43e71f75e820c285723`.
+
+La corrección está enviada, pero su validez funcional queda pendiente de la ejecución CI posterior; no se declara todavía aprobado el entrenamiento ni consumidas muestras Tatoeba/IndicCorpV2.

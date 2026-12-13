@@ -73,7 +73,7 @@ test("rejects non-official dataset URLs and never infers regional tags",()=>{
 });
 
 
-test("searches the public MDC catalog for Common Voice before exact release filtering",async()=>{
+test("filters the public MDC catalog by exact target locales and ASR audio format before release filtering",async()=>{
   const urls=[];
   const fetchImpl=async input=>{
     const url=new URL(input);
@@ -84,9 +84,10 @@ test("searches the public MDC catalog for Common Voice before exact release filt
   };
   const report=await discoverCommonVoiceV27({fetchImpl,catalog});
   assert.equal(urls.length,1);
-  assert.equal(urls[0].searchParams.get("q"),"CV 27");
+  assert.deepEqual(urls[0].searchParams.getAll("locale"),["en","en-US","pt","pt-BR"]);
   assert.equal(urls[0].searchParams.get("license"),"CC0-1.0");
-  assert.equal(urls[0].searchParams.get("task"),null);
+  assert.equal(urls[0].searchParams.get("task"),"ASR");
+  assert.equal(urls[0].searchParams.get("format"),"MP3");
   assert.equal(report.candidateDatasetCount,1);
   assert.deepEqual(report.presentTargetTags,["en"]);
   assert.equal(report.downloadPerformed,false);

@@ -34,6 +34,9 @@ test("partitions complete external works deterministically into disjoint train/c
   assert.deepEqual(first.report.worksBySplit,{train:14,calibration:3,test:3});
   assert.deepEqual(first.report.examplesBySplit,{train:28,calibration:6,test:6});
   assert.equal(first.report.noWorkCrossesPartitions,true);
+  assert.equal(first.report.languageVariantUsedForAssignment,true);
+  assert.deepEqual(first.report.languageVariantOverlap.calibrationWithTrain,["es/es-ES"]);
+  assert.deepEqual(first.report.languageVariantOverlap.testWithTrain,["es/es-ES"]);
   const splitByWork=new Map();
   for(const example of first.examples){
     const split=splitByWork.get(example.provenance.workId);
@@ -58,6 +61,7 @@ test("whole-work split is independent of text and labels and preserves source ex
   assert.equal(second.examples[0].label,"y");
   assert.equal(second.report.labelsUsedForAssignment,false);
   assert.equal(second.report.textUsedForAssignment,false);
+  assert.equal(second.report.languageVariantUsedForAssignment,true);
 });
 
 test("rejects external packages with too few independent works or invalid work identity",()=>{

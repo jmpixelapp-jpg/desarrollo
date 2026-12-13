@@ -486,7 +486,8 @@ let motMetadata = {
   duplicateTrainingTextsRejected: 0,
   calibrationOrTestOverlapRejected: 0,
   assetSha256: {},
-  admittedDocumentsByLanguage: {}
+  admittedDocumentsByLanguage: {},
+  failureDetail: null
 };
 if (includeMotTraining) {
 try {
@@ -594,8 +595,28 @@ motMetadata = {
   if (motTrainingPolicy.required) throw error;
   motMetadata.status = "skipped-optional-source-gate";
   motMetadata.failureClass = classifyMotTrainingFailure(error);
+  const motFailureMessage = typeof error?.message === "string" ? error.message : String(error ?? "");
+  motMetadata.failureDetail = /tipo de miembro no permitido|symlink|hardlink|device/iu.test(motFailureMessage)
+    ? "archive-member-type-rejected"
+    : /ruta absoluta o traversal/iu.test(motFailureMessage)
+      ? "archive-path-rejected"
+      : /no se pudo verificar el tipo, tamaño y ruta|listados simple y verbose no concilian/iu.test(motFailureMessage)
+        ? "archive-listing-invalid"
+        : /contenido descomprimido supera|asset excede límite de descompresión/iu.test(motFailureMessage)
+          ? "expanded-size-limit"
+          : /tar falló al listar/iu.test(motFailureMessage)
+            ? "archive-listing-command-failed"
+            : /tar falló/iu.test(motFailureMessage)
+              ? "archive-extraction-command-failed"
+              : /ruta de miembro tar excede/iu.test(motFailureMessage)
+                ? "archive-member-path-too-long"
+                : motMetadata.failureClass === "unsafe-archive-or-layout"
+                  ? "archive-or-layout-check-failed"
+                  : motMetadata.failureClass;
   process.stderr.write(
-    "MOT opcional no superó sus controles de adquisición; el entrenamiento continúa con las demás fuentes autorizadas.\n"
+    "MOT opcional omitido por controles de seguridad: " +
+    motMetadata.failureClass + "/" + motMetadata.failureDetail +
+    "; el entrenamiento continúa con las demás fuentes autorizadas.\\n"
   );
 }
 }
@@ -1687,6 +1708,7 @@ const report = {
   motTrainingPolicy: motTrainingPolicy.reason,
   motTrainingStatus: motMetadata.status,
   motTrainingFailureClass: motMetadata.failureClass ?? null,
+  motTrainingFailureDetail: motMetadata.failureDetail ?? null,
   motDatasetVersion: motMetadata.datasetVersion,
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,

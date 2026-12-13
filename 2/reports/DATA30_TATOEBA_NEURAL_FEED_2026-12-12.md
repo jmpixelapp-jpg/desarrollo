@@ -50,3 +50,19 @@ Se consultó el estado real de GitHub Actions después de la implementación:
 **Estado verificable:** la integración de código y las pruebas generales están validadas; el consumo de Tatoeba CC0 e IndicCorpV2 por el optimizador sigue **pendiente de evidencia de ejecución**. No se contabilizan documentos ni muestras de esas fuentes como aprendizaje completado y no se declara mejora de pérdida, bits por byte o perplejidad.
 
 **Siguiente acción técnica:** conseguir una ejecución completa del workflow `area2-external-corpus-intake.yml` y conservar su artefacto agregado. La aceptación requiere comprobar los contadores de muestras por fuente, las cuatro lenguas IndicCorpV2 y las métricas held-out 30/97 antes de comparar con la línea base. El texto privado debe seguir fuera de Git y eliminarse al terminar.
+
+
+## Ejecución de recuperación — 2026-12-13
+
+La ampliación de la política de fecha se probó en GitHub Actions. La primera ejecución detectó una aserción de prueba obsoleta (30/31 pruebas aprobadas); se actualizó la expectativa para el nuevo mensaje de validación y se generó una segunda ejecución.
+
+Ejecución de entrenamiento: [49076028062](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076028062), commit `36268b00f6ee33ec40c000041bcbaeee5d93cbd9`.
+
+Evidencia consultada durante la ejecución:
+- Instalación de dependencias: correcta.
+- Suite de política e importación Tatoeba: correcta.
+- Descarga del export oficial CC0 y preparación train-only: correcta.
+- Entrenamiento autoregresivo con Tatoeba e IndicCorpV2: en ejecución al momento de esta actualización.
+- Verificación de consumo por fuente, evaluación held-out y publicación de checkpoints: pendientes.
+
+**No se contabilizan todavía muestras entrenadas ni mejora de métricas.** El éxito de descarga/preparación no sustituye la evidencia de consumo del optimizador. Actualizar este informe cuando la ejecución termine, con contadores por fuente, cobertura IndicCorpV2, evaluación independiente y artefactos agregados.

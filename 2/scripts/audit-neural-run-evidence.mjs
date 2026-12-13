@@ -142,7 +142,10 @@ function auditSubwordModel(model,expectedStatus,label){
  if(!obj(depth)||typeof depth.adequate!=="boolean")fail(label+" carece del diagnóstico de profundidad held-out por variante.");
  return {modelVersion:model.modelVersion,architecture:model.architecture,tokenizerVersion:model.tokenizerVersion,
   trainingDocuments,trainingSamples,trainingSamplesBySource:model.trainingSamplesBySource,
+  trainingSamplesBySourceFamily:model.trainingSamplesBySourceFamily,
   trainingSamplesByLanguage:model.trainingSamplesByLanguage,trainingSamplesByLocale:model.trainingSamplesByLocale,
+  trainingSamplesByLocaleAndSourceFamily:model.trainingSamplesByLocaleAndSourceFamily,
+  sourceFamilyBalancing:model.sourceFamilyBalancing,samplingStrategy:model.samplingStrategy,
   evaluation,generationChecks:model.generationChecks.length,heldOutByLanguage,heldOutByVariant,
   heldOutVariantEvaluationDepth:depth,selectedForProduction:false};
 }

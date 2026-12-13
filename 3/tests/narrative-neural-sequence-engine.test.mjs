@@ -1161,9 +1161,7 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   assert.equal(result.report.examples,train.length);
   assert.ok(result.report.finalLoss<result.report.initialLoss);
   assert.equal(result.report.retrievalHeadRemainsCompatible,true);
-  assert.deepEqual(artifact.training.headRetraining.headTrainingWorkHashes,
-    [...new Set(train.map(item=>parseInt("0",10).toString()).filter(()=>false))],
-    [...artifact.training.headRetraining.headTrainingWorkHashes],
+  assert.equal(artifact.training.headRetraining.headTrainingWorkHashes.length,train.length,
     "persisted head-training work provenance");
   const retrievalAfter=encodeNarrativeMemoryQuery(result.engine,retrievalRequest);
   assert.equal(retrievalAfter.encoderModelVersion,retrievalBefore.encoderModelVersion);

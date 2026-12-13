@@ -148,6 +148,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     const result = await runWikisourcePinnedPublicSeed({
       manifestPath,
       reportPath,
+      outputRoot,
       curlImpl: url => {
         curlCalls.push(url);
         const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
@@ -161,6 +162,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       sleepImpl: async ms => { delays.push(ms); },
       prepareImpl: async options => {
         prepareCalls += 1;
+        assert.equal(options.outputRoot, outputRoot);
         for (const page of pages) {
           const bare = await options.fetchImpl(buildWikisourceBareUrl(page));
           const html = await options.fetchImpl(buildWikisourceRevisionHtmlUrl(page));
@@ -188,6 +190,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     assert.deepEqual(result.expectedByLanguage, { cs: 1, uk: 1 });
     assert.equal(result.report.pagesPrepared, 2);
     assert.equal(result.metadataSummary.length, 2);
+    assert.equal(result.privateTextPath, join(outputRoot, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl"));
     const reportText = await readFile(reportPath, "utf8");
     assert.equal(reportText.includes("private source text"), false);
     assert.equal(JSON.parse(reportText).privacy.sourceTextIncluded, false);

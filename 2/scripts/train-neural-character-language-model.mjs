@@ -384,14 +384,15 @@ if (externalPackagePath) {
 }
 // MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
 // Do not make every IndicCorp-only smoke repeat that expensive acquisition.
-// Run the SHA-pinned MOT acquisition when a real external training feed is
-// already present (Tatoeba or a rights-reviewed narrative package). This keeps
-// lightweight DATA-77-only smokes free of the ~2.8 GB archive scan while making
-// the DATA-30 Tatoeba training lane exercise MOT without repository secrets.
-// Explicit DATA30_INCLUDE_MOT_TRAINING=false remains an operator opt-out.
+// The DATA-30 Tatoeba lane requires MOT by default: a failed archive/license
+// gate must fail that training run rather than silently report Tatoeba-only
+// success. Lightweight DATA-77-only smokes remain outside this acquisition.
+// An explicit operator opt-out is still supported for controlled diagnostics.
+const requestedMotTraining = process.env.DATA30_INCLUDE_MOT_TRAINING ??
+  (tatoebaDocuments.length > 0 ? "true" : undefined);
 const motTrainingPolicy = resolveMotTrainingPolicy({
-  requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
-  externalCorpusPresent: Boolean(externalPackagePath) || tatoebaDocuments.length > 0
+  requestedValue: requestedMotTraining,
+  externalCorpusPresent: Boolean(externalPackagePath)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
 let motDocuments = [];

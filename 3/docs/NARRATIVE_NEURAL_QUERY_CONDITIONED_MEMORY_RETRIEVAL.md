@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión:** 0.5.0 / `query-conditioned-bilinear-fact-transition-retrieval-v5-work-level-split-isolation`  
+**Versión:** 0.6.0 / `query-conditioned-bilinear-fact-transition-retrieval-v6-canonical-work-split-isolation`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -71,3 +71,10 @@ No se debe entrenar el modelo de producto con esta cabeza hasta completar la rev
 ## Aislamiento por obra entre idiomas y variantes (v0.5.0)
 
 La identidad de partición ya no incluye `language` ni `variant`. Una traducción, locale o variante del mismo par `sourceId/workId` comparte hash de obra y queda confinada a una sola partición. Esto evita la fuga más directa entre idiomas cuando el identificador de obra se conserva. No resuelve alias: el protocolo de anotación debe mantener `sourceId` y `workId` estables para todas las ediciones de una misma obra.
+
+
+## Identidad canónica entre fuentes, ediciones y traducciones (v0.6.0)
+
+La identidad de partición admite `canonicalWorkId`, un identificador estable y revisado que debe compartirse entre traducciones y ediciones de una misma obra aunque procedan de catálogos distintos. Cuando existe, tiene prioridad sobre el par local `sourceId + workId`; por tanto, un cambio de fuente, release, idioma o variante no permite que esa misma obra aparezca en train y test.
+
+Si no se proporciona `canonicalWorkId`, se conserva la identidad local `sourceId + workId` para evitar colisiones entre IDs locales coincidentes. Esta alternativa no detecta alias ni copias de la misma obra registradas con IDs distintos. El motor no intenta inferir identidades a partir de títulos, texto o similitud: la canonicalización debe venir de metadatos revisados. La versión 0.6.0 invalida artefactos previos para que no se mezclen semánticas de partición.

@@ -4,6 +4,7 @@ export const MULTILINGUAL_CORPUS_ADMISSION_VERSION = "0.1.0";
 
 export interface MultilingualCorpusAdmissionEvidence {
   readonly responseId: string;
+  readonly responseSha256: string;
   readonly language: string;
   readonly variantTag: string;
   readonly bytesVerified: true;
@@ -64,7 +65,7 @@ export function assessMultilingualCorpusAdmission(
   if (row.sourceIsThirdPartyMaterial !== false) reasons.push("third-party-material-prohibited");
   if (row.translatedFromSharedSeed !== false) reasons.push("shared-seed-translation-prohibited");
   if (row.privatePayloadIncluded !== false) reasons.push("private-payload-must-remain-outside-ledger");
-  const review = assessMultilingualLinguisticReviews(row.reviews, row.authorReference);
+  const review = assessMultilingualLinguisticReviews(row.reviews, row.authorReference, row.responseSha256);
   if (review.status !== "two-reviewer-agreement-awaiting-admission" &&
       review.status !== "adjudicated-awaiting-admission") {
     reasons.push("final-positive-linguistic-review-required");

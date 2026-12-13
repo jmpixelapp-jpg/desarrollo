@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  EXTERNAL_V15_CANDIDATE_ID,
+  verifyExternalV15TrainingReport
+} from "../scripts/verify-external-v1-5-training-report.mjs";
+
+function validReport() {
+  const variants = Object.fromEntries(Array.from({ length: 97 }, (_, index) => [
+    `locale-${index + 1}`,
+    { samples: 20, crossEntropy: 3.2, perplexity: 24.5, nextCharacterAccuracy: 0.21 }
+  ]));
+  return {
+    externalFeedCandidateModels: [{
+      candidateId: EXTERNAL_V15_CANDIDATE_ID,
+      config: { maxLicensedExternalSamplesPerLanguage: 64 },
+      robustCalibration: {
+        variantsCompared: 97,
+        robustEligible: true,
+        variantRegressionCountVsBaseline: 9,
+        maxVariantRegressionVsBaseline: 0.12,
+        worstDecileCrossEntropy: 6.1,
+        baselineWorstDecileCrossEntropy: 6.2,
+        macroNextCharacterAccuracyDelta: 0.005
+      },
+      calibrationMacroByVariant: variants
+    }],
+    heldOutCandidateResults: [{
+      candidateId: EXTERNAL_V15_CANDIDATE_ID,
+      overall: { samples: 5000, crossEntropy: 3.4, perplexity: 30, nextCharacterAccuracy: 0.2 },
+      byVariant: variants
+    }]
+  };
+}
+
+test("accepts v1.5 only with robust 97-variant calibration and independent held-out metrics", () => {
+  const result = verifyExternalV15TrainingReport(validReport());
+  assert.equal(result.variantsCompared, 97);
+  assert.equal(result.heldOutVariants, 97);
+  assert.equal(result.heldOutSamples, 5000);
+});
+
+test("rejects v1.5 when robust calibration explicitly fails", () => {
+  const report = validReport();
+  report.externalFeedCandidateModels[0].robustCalibration.robustEligible = false;
+  assert.throws(() => verifyExternalV15TrainingReport(report), /did not pass/);
+});
+
+test("rejects a candidate that reports fewer than 97 calibrated variants", () => {
+  const report = validReport();
+  delete report.externalFeedCandidateModels[0].calibrationMacroByVariant["locale-97"];
+  assert.throws(() => verifyExternalV15TrainingReport(report), /exactly 97 variants/);
+});
+
+test("rejects missing held-out variant evidence", () => {
+  const report = validReport();
+  delete report.heldOutCandidateResults[0].byVariant["locale-97"];
+  assert.throws(() => verifyExternalV15TrainingReport(report), /cover all 97 variants/);
+});
+
+test("rejects a v1.5 candidate with an excessive variant regression count", () => {
+  const report = validReport();
+  report.externalFeedCandidateModels[0].robustCalibration.variantRegressionCountVsBaseline = 20;
+  assert.throws(() => verifyExternalV15TrainingReport(report), /regression count/);
+});

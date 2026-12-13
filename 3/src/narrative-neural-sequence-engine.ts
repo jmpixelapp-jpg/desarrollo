@@ -338,7 +338,10 @@ export interface NarrativeNeuralWeakLabelEvaluationReport {
   readonly correct: number;
   readonly accuracy: number;
   readonly abstained: number;
-  readonly byTask: Readonly<Record<string, Metrics>>;
+  readonly byTask: Readonly<Record<string, NarrativeNeuralSequenceTaskMetrics>>;
+  readonly byTaskLanguageVariant: Readonly<Record<string, NarrativeNeuralSequenceTaskMetrics>>;
+  readonly byLanguage: Readonly<Record<string, Metrics>>;
+  readonly byVariant: Readonly<Record<string, Metrics>>;
   readonly byLanguageVariant: Readonly<Record<string, Metrics>>;
   readonly limitations: readonly string[];
 }
@@ -1999,9 +2002,28 @@ export class NarrativeNeuralSequenceEngine {
     const trainWorks=new Set(this.#artifact.trainingWorkHashes);
     const ids=new Set<string>();
     const continuityContext=buildContinuityContexts(examples);
-    const byTask:Record<string,Metrics>={}
-    const byLanguageVariant:Record<string,Metrics>={};
+    const labels=["signal-present","signal-absent"];
+    type Confusion=Map<string,Map<string,number>>;
+    const taskConfusions=new Map<string,Confusion>();
+    const taskLocaleConfusions=new Map<string,Confusion>();
+    const byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},
+      byLanguageVariant:Record<string,Metrics>={};
     let correct=0,abstained=0;
+    const addSimple=(target:Record<string,Metrics>,key:string,matched:boolean,wasAbstained:boolean)=>{
+      const item=target[key]??{examples:0,correct:0,accuracy:0,abstained:0};
+      item.examples+=1;
+      if(matched)item.correct+=1;
+      if(wasAbstained)item.abstained+=1;
+      item.accuracy=item.correct/item.examples;
+      target[key]=item;
+    };
+    const addConfusion=(target:Map<string,Confusion>,key:string,gold:string,predicted:string)=>{
+      const matrix=target.get(key)??new Map<string,Map<string,number>>();
+      const row=matrix.get(gold)??new Map<string,number>();
+      row.set(predicted,(row.get(predicted)??0)+1);
+      matrix.set(gold,row);
+      target.set(key,matrix);
+    };
     for(const example of examples){
       validate(example,split==="calibration"?"calibration":"evaluation");
       invariant(example.provenance.origin==="external-corpus"&&
@@ -2021,28 +2043,56 @@ export class NarrativeNeuralSequenceEngine {
       const state=this.advanceMemory(text,example.language,example.variant,undefined,
         memoryIdentityForExample(example));
       const prediction=this.predictFromMemoryState(example.task,state,0);
-      const matched=!prediction.abstained&&prediction.label===example.label;
+      const predicted=prediction.abstained?"__abstain__":prediction.label;
+      const matched=!prediction.abstained&&predicted===example.label;
       if(matched)correct+=1;
       if(prediction.abstained)abstained+=1;
-      const update=(target:Record<string,Metrics>,key:string)=>{
-        const item=target[key]??{examples:0,correct:0,accuracy:0,abstained:0};
-        item.examples+=1;
-        if(matched)item.correct+=1;
-        if(prediction.abstained)item.abstained+=1;
-        item.accuracy=item.correct/item.examples;
-        target[key]=item;
-      };
-      update(byTask,example.task);
-      update(byLanguageVariant,example.language+"/"+example.variant);
+      addConfusion(taskConfusions,example.task,example.label,predicted);
+      addConfusion(taskLocaleConfusions,example.task+"/"+example.language+"/"+example.variant,
+        example.label,predicted);
+      addSimple(byLanguage,example.language,matched,prediction.abstained);
+      addSimple(byVariant,example.variant,matched,prediction.abstained);
+      addSimple(byLanguageVariant,example.language+"/"+example.variant,matched,prediction.abstained);
     }
+    const taskMetrics=(matrix:Confusion):NarrativeNeuralSequenceTaskMetrics=>{
+      let examplesCount=0,truePositives=0,abstainedCount=0;
+      const byLabel:Record<string,NarrativeNeuralSequenceClassMetrics>={};
+      const recalls:number[]=[],f1s:number[]=[];
+      for(const label of labels){
+        const row=matrix.get(label)??new Map<string,number>();
+        const support=[...row.values()].reduce((sum,count)=>sum+count,0);
+        examplesCount+=support;
+        const predicted=[...matrix.values()].reduce((sum,counts)=>sum+(counts.get(label)??0),0);
+        const tp=row.get(label)??0;
+        truePositives+=tp;
+        const precision=predicted?tp/predicted:0;
+        const recall=support?tp/support:0;
+        const f1=precision+recall?2*precision*recall/(precision+recall):0;
+        recalls.push(recall);f1s.push(f1);
+        byLabel[label]=Object.freeze({support,predicted,truePositive:tp,precision,recall,f1});
+      }
+      for(const row of matrix.values())abstainedCount+=row.get("__abstain__")??0;
+      const accuracy=examplesCount?truePositives/examplesCount:0;
+      return Object.freeze({
+        examples:examplesCount,correct:truePositives,accuracy,abstained:abstainedCount,
+        macroF1:f1s.reduce((sum,value)=>sum+value,0)/labels.length,
+        balancedAccuracy:recalls.reduce((sum,value)=>sum+value,0)/labels.length,
+        byLabel:Object.freeze(byLabel)
+      });
+    };
+    const byTask=Object.fromEntries([...taskConfusions].map(([key,matrix])=>[key,taskMetrics(matrix)]));
+    const byTaskLanguageVariant=Object.fromEntries([...taskLocaleConfusions].map(([key,matrix])=>[key,taskMetrics(matrix)]));
     return freeze({
       labelQuality:"weak-label" as const,productionEligible:false as const,split,
       examples:examples.length,correct,accuracy:correct/examples.length,abstained,
-      byTask:Object.freeze(byTask),byLanguageVariant:Object.freeze(byLanguageVariant),
+      byTask:Object.freeze(byTask),byTaskLanguageVariant:Object.freeze(byTaskLanguageVariant),
+      byLanguage:Object.freeze(byLanguage),byVariant:Object.freeze(byVariant),
+      byLanguageVariant:Object.freeze(byLanguageVariant),
       limitations:Object.freeze([
         "Las métricas comparan el modelo con etiquetas proporcionadas por la fuente; no son human-gold.",
         "No se ajustan umbrales ni se modifica el checkpoint durante esta evaluación.",
         "La calidad de las etiquetas débiles puede limitar o sesgar el resultado.",
+        "Las abstenciones cuentan como errores para el acuerdo de etiqueta; se informan por separado.",
         "El reporte no demuestra generalización a obras, géneros, idiomas o variantes no representados."
       ])
     });

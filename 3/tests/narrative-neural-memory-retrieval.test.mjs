@@ -57,6 +57,31 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,trainingWorkHashes:["12345678"]}),/Hashes de obras/u);
 });
 
+test("stratifies retrieval quality by gold-evidence distance without mixing unanswerable queries",()=>{
+  const model=NarrativeMemoryRetrievalEngine.train(train,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7789
+  }).withCalibrationWorks(calibrationGroups);
+  const distances=[4,8,16,32,64];
+  const answerable=distances.map((querySequenceIndex,index)=>({
+    ...testGroups[index],
+    querySequenceIndex
+  }));
+  const unanswerable={
+    ...testGroups[5],
+    querySequenceIndex:12,
+    answerable:false,
+    candidates:testGroups[5].candidates.map(candidate=>({...candidate,answer:false}))
+  };
+  const rows=model.evaluateByEvidenceDistance([...answerable,unanswerable],"test");
+  assert.deepEqual(rows.map(row=>row.bucket),["1-4","5-8","9-16","17-32","33+","unanswerable"]);
+  assert.deepEqual(rows.map(row=>row.queries),[1,1,1,1,1,1]);
+  assert.deepEqual(rows.slice(0,5).map(row=>row.meanSequenceGap),[4,7,15,31,64]);
+  assert.equal(rows[5].meanSequenceGap,null);
+  assert.equal(rows[5].metrics.unanswerableQueries,1);
+  assert.throws(()=>model.evaluateByEvidenceDistance([answerable[0],answerable[0]],"test"),
+    /queryId vacío o duplicado/u);
+});
+
 test("rejects future facts, missing hard negatives, multiple gold answers and duplicate candidate IDs",()=>{
   const future={...train[0],candidates:train[0].candidates.map((candidate,index)=>
     index===0?{...candidate,sequenceIndex:5}:candidate)};

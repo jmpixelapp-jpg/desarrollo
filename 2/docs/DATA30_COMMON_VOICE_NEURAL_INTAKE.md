@@ -9,8 +9,8 @@ El importador de Common Voice ya preparaba texto CC0 y perfiles auxiliares, pero
 La adquisición sigue siendo independiente. Una vez que `acquire-common-voice-v27-private-batch.mjs` haya producido el JSONL y su recibo agregado dentro del staging privado, ejecutar el entrenador con ambas rutas:
 
 ```bash
-DATA30_COMMON_VOICE_PREPARED="2/.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl" \
-DATA30_COMMON_VOICE_REPORT="2/.private-training-corpus/mozilla-common-voice/v27.0-multi/preparation-report.json" \
+DATA30_COMMON_VOICE_PREPARED="2/.private-training-corpus/mozilla-common-voice/v27.0-<run-id>/prepared-training.jsonl" \
+DATA30_COMMON_VOICE_REPORT="2/.private-training-corpus/mozilla-common-voice/v27.0-<run-id>/preparation-report.json" \
 COMPRENSION30_PRIVATE_ARTIFACT_DIR="/ruta/privada/de/artefactos" \
 node 2/scripts/train-neural-character-language-model.mjs
 ```

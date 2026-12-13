@@ -207,6 +207,9 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
       }
     ]
   }));
+  const meanLoss = (head, encodedGroups) =>
+    encodedGroups.reduce((sum, group) => sum + head.differentiateTrainingGroup(group).loss, 0) / encodedGroups.length;
+  const lossBefore = meanLoss(retrieval, groups);
   const result = trainNarrativeMemoryEncoderFromRetrieval(
     encoder,
     retrieval,
@@ -221,4 +224,15 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
     "transition-delta must supervise positive end states and negative pre-fragment states");
   assert.notEqual(result.engine.encoderModelVersion, encoder.encoderModelVersion);
   assert.equal(result.engine.exportArtifact().headCompatibility, "requires-retraining");
+  // Test-only frozen scorer: version is rebound solely to measure whether one
+  // sufficiently small encoder step moves the original retrieval objective
+  // downhill. This stale head is invalid for production and is not retained.
+  const frozenScorer = NarrativeMemoryRetrievalEngine.fromArtifact({
+    ...retrieval.exportArtifact(),
+    encoderModelVersion: result.engine.encoderModelVersion
+  });
+  const updatedGroups = requests.map(request => encodeNarrativeMemoryQuery(result.engine, request));
+  const lossAfter = meanLoss(frozenScorer, updatedGroups);
+  assert.ok(lossAfter < lossBefore,
+    "one-step retrieval-driven BPTT should reduce the frozen retrieval objective on its training fixtures");
 });

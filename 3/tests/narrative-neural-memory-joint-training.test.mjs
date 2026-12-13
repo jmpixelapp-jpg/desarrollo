@@ -635,3 +635,114 @@ test("retrieval BPTT preserves candidate gradients across a long intervening nar
     "the regression must exercise a sequence beyond the default 128-token BPTT horizon");
 });
 
+
+
+test("joint replay BPTT improves both retained and newly introduced narrative facts", () => {
+  const encoder = makeEncoder();
+  const requests = Array.from({ length: 8 }, (_, index) => {
+    const isNew = index >= 4;
+    const workId = "replay-work-" + index;
+    return {
+      queryId: "replay-query-" + index,
+      workId,
+      sourceId: "replay-source-fixture",
+      language: "es",
+      variant: "es-ES",
+      continuityId: workId,
+      querySequenceIndex: 2,
+      queryText: isNew ? "¿Quién dejó la caja junto a la ventana?" : "¿Quién guardó la llave?",
+      queryEvidenceId: "replay-query-evidence-" + index,
+      split: "train",
+      origin: "synthetic-test",
+      candidateRepresentation: "transition-delta",
+      annotation: {
+        status: "synthetic-fixture",
+        queryEvidenceId: "replay-query-evidence-" + index,
+        reviewerReferences: []
+      },
+      precedingFragments: [
+        {
+          fragmentId: "replay-key-" + index,
+          text: "Mara guardó la llave en el cajón número " + index + ".",
+          sequenceIndex: 0,
+          evidenceId: "replay-key-evidence-" + index,
+          candidate: true,
+          answer: !isNew
+        },
+        {
+          fragmentId: "replay-box-" + index,
+          text: "Luis dejó la caja junto a la ventana número " + index + ".",
+          sequenceIndex: 1,
+          evidenceId: "replay-box-evidence-" + index,
+          candidate: true,
+          answer: isNew
+        }
+      ]
+    };
+  });
+  const groups = requests.map(request => encodeNarrativeMemoryQuery(encoder, request));
+  const retrieval = NarrativeMemoryRetrievalEngine.train(groups, {
+    allowSyntheticTestData: true,
+    hiddenSize: 8,
+    epochs: 8,
+    learningRate: 0.02,
+    seed: 20261215
+  });
+  const sequences = requests.map((request, index) => ({
+    queryId: request.queryId,
+    continuityId: request.continuityId,
+    segments: [
+      {
+        role: "candidate",
+        text: request.precedingFragments[0].text,
+        sequenceIndex: 0,
+        fragmentId: "replay-key-" + index,
+        factId: "replay-key-" + index,
+        evidenceId: "replay-key-evidence-" + index,
+        answer: index < 4
+      },
+      {
+        role: "candidate",
+        text: request.precedingFragments[1].text,
+        sequenceIndex: 1,
+        fragmentId: "replay-box-" + index,
+        factId: "replay-box-" + index,
+        evidenceId: "replay-box-evidence-" + index,
+        answer: index >= 4
+      },
+      { role: "query", text: request.queryText, sequenceIndex: 2 }
+    ]
+  }));
+  const meanLoss = (head, encodedGroups) =>
+    encodedGroups.reduce((sum, group) => sum + head.differentiateTrainingGroup(group).loss, 0) /
+    encodedGroups.length;
+  const oldGroups = groups.slice(0, 4);
+  const newGroups = groups.slice(4);
+  const lossBeforeOld = meanLoss(retrieval, oldGroups);
+  const lossBeforeNew = meanLoss(retrieval, newGroups);
+  const result = trainNarrativeMemoryEncoderFromRetrieval(
+    encoder, retrieval, groups, sequences,
+    {
+      allowSyntheticTestData: true,
+      learningRate: 1e-4,
+      gradientClipNorm: 100,
+      bpttTokens: 128
+    }
+  );
+  // Rebind the frozen test scorer only to measure representation drift. The
+  // stale scorer is never retained as a production-compatible retrieval head.
+  const frozenScorer = NarrativeMemoryRetrievalEngine.fromArtifact({
+    ...retrieval.exportArtifact(),
+    encoderModelVersion: result.engine.encoderModelVersion
+  });
+  const updatedGroups = requests.map(request => encodeNarrativeMemoryQuery(result.engine, request));
+  const lossAfterOld = meanLoss(frozenScorer, updatedGroups.slice(0, 4));
+  const lossAfterNew = meanLoss(frozenScorer, updatedGroups.slice(4));
+  assert.ok(lossAfterOld < lossBeforeOld,
+    "replay supervision must not sacrifice the older fact family");
+  assert.ok(lossAfterNew < lossBeforeNew,
+    "joint replay supervision must also learn the newly introduced fact family");
+  assert.equal(result.report.queries, 8);
+  assert.equal(result.report.retrievalHeadInvalidated, true);
+  assert.equal(result.engine.exportArtifact().headCompatibility, "requires-retraining");
+});

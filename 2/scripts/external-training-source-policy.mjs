@@ -139,6 +139,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     return Object.freeze({
       policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: version,
       license: "CC0-1.0", operation, historicalArtifactsReusable: false,
+      snapshotMode: pinnedSnapshot ? "historical-pinned-reconstruction" : "fresh-official-export",
       pinnedSnapshot
     });
   }

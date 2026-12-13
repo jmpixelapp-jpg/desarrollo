@@ -30,7 +30,7 @@ Si se usa otro directorio privado, se deben pasar las rutas reales producidas po
 ## Pruebas
 
 ```bash
-node --test 2/tests/common-voice-neural-training-intake.test.mjs
+node --test 2/tests/external-training-source-policy.test.mjs
 ```
 
 La prueba está además dentro del descubrimiento normal de `npm --prefix 2 test` porque el ejecutor del proyecto recoge los archivos `*.test.mjs` bajo `2/tests`.

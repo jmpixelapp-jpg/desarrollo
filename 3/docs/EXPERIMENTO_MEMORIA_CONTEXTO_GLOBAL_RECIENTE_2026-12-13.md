@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-13  
 **Rama:** `main`  
-**Estado:** cambio implementado; CI y ablación DATA-77 pendientes.
+**Estado:** estrategia implementada y cubierta por pruebas unitarias; DATA-77 no es apto para la ablación porque no contiene metadatos de continuidad. No se ejecuta una comparación de modelos.
 
 ## Problema observado
 
@@ -23,16 +23,15 @@ Conservar una fracción de evidencia de todo el historial previo, además del tr
 - `recent-tail-v1` permanece como default hasta que calibration/test respalden el cambio.
 - Versión del checkpoint: 0.7.0. No cambia la arquitectura de inferencia ni se introducen datos.
 
-## Diseño experimental
+## Elegibilidad de datos y decisión experimental
 
-Dos candidatos con idénticos datos, semilla 3012026, tokenSize 24, hiddenSize 16, maxTokens 96, dos épocas, learning rate 0,025, ponderación de clase 0,5 y clipping 1000. Solo cambia la estrategia de historial.
+La función `annotateArea2OriginalWriting` produce ocho ejemplos por escrito con un `workId` por documento, pero no añade `continuityId`, `sequenceIndex` ni `sequenceOffset`. Por tanto, `buildContinuityContexts` no recibe historial previo en DATA-77 y ambas estrategias producirían la misma entrada. Ejecutar dos candidatos aquí sería un experimento inválido.
 
-- Train: 3.686 ejemplos.
-- Calibration: 1.496 ejemplos.
-- Test: 10.368 ejemplos.
-- DATA-77: 1.940 escritos originales; cero ejemplos externos.
-- Calibration selecciona el candidato. Cada candidato se evalúa una sola vez en el mismo test; test no participa en selección.
-- Se comparan ocho tareas y 776 celdas tarea/idioma/variante, además de 97 pares idioma/variante.
+El script ahora cuenta ejemplos con continuidad y ejemplos que realmente tienen un fragmento previo. Si no hay historial previo, entrena solo el baseline `recent-tail-v1` y marca la ablación como `not-applicable-no-prior-context`; no afirma haber comparado estrategias. Solo habilitará los dos candidatos cuando la partición train contenga continuidad real.
+
+- DATA-77: 1.940 escritos originales, 3.686 train, 1.496 calibration, 10.368 test, cero ejemplos externos.
+- No se crean ni se incorporan capítulos sintéticos. Los tests de unidad solo verifican la selección de tokens; no constituyen entrenamiento ni evaluación narrativa.
+- Cuando haya un paquete real de secuencias con derechos comprobados y metadatos de continuidad, calibration seleccionará y ambos candidatos se evaluarán una vez en el mismo test.
 
 ## Validación
 
@@ -47,4 +46,4 @@ Esta ablación solo corrige la cobertura del contexto previo. El entrenamiento s
 
 ## Decisión
 
-Conservar `global-plus-recent-v2` solo si calibration la selecciona y test no muestra regresiones importantes en las ocho tareas ni en idiomas/variantes. Si no, mantener `recent-tail-v1` y estudiar entrenamiento con estado recurrente incremental.
+Conservar `recent-tail-v1` como default. `global-plus-recent-v2` queda disponible como estrategia experimental, no como mejora demostrada. No se promueve ningún checkpoint. El siguiente paso es localizar o admitir legalmente secuencias narrativas reales con capítulos y procedencia verificable; sin ellas, investigar el estado recurrente incremental solo con pruebas de software y sin afirmar aprendizaje de memoria.

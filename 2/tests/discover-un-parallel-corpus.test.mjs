@@ -283,7 +283,7 @@ test("UNPC chunk acquisition refuses to overwrite a previously staged file", asy
         headers: { get: name => name.toLowerCase() === "content-length" ? "3" : null }
       })
     }), /EEXIST/u);
-    assert.deepEqual(await readFile(join(directory, filename)), original);
+    assert.equal(await readFile(join(directory, filename), "utf8"), "existing pinned bytes");
     assert.deepEqual(await readdir(directory), [filename]);
   } finally {
     await rm(directory, { recursive: true, force: true });
@@ -413,7 +413,7 @@ test("UNPC CLI rejects empty output directories and conflicting modes before net
     script, "--download", "--output-dir="
   ], { encoding: "utf8" });
   assert.equal(emptyOutput.status, 1);
-  assert.match(emptyOutput.stderr, /--output-dir no puede estar vacío/u);
+  assert.match(emptyOutput.stderr, /--download requiere --output-dir no vacío/u);
   const conflicting = spawnSync(process.execPath, [
     script, "--probe", "--download", "--output-dir=/tmp/data30-unpc"
   ], { encoding: "utf8" });

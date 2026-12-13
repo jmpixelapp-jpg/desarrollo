@@ -1114,7 +1114,6 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
   const report=artifact.training;
   assert.equal(artifact.version,"0.11.0");
   assert.equal(report.gradientClipNorm,0.01);
-  assert.ok(report.gradientWindows>0 || report.gradientClippedWindows>=0);
   assert.ok(report.gradientClippedWindows>0,"el umbral pequeño debe activar clipping");
   assert.ok(report.gradientNormMax>report.gradientClipNorm);
   assert.ok(Number.isFinite(report.gradientNormMean)&&report.gradientNormMean>0);

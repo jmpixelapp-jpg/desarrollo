@@ -131,7 +131,8 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
     invariant(candidateSeen.size===candidates.size,
       "La secuencia fuente no contiene todos los hechos candidatos etiquetados.");
     const recomputedSourceHash=hashNarrativeMemorySourceSequence({
-      sourceId:group.sourceId,workId:group.workId,canonicalWorkId:group.canonicalWorkId,
+      sourceId:group.sourceId,workId:group.workId,
+      ...(group.canonicalWorkId===undefined?{}:{canonicalWorkId:group.canonicalWorkId}),
       language:group.language,variant:group.variant,continuityId:sequence.continuityId,
       querySequenceIndex:group.querySequenceIndex,queryText:sequence.segments[sequence.segments.length-1]!.text,
       queryEvidenceId:group.annotation.queryEvidenceId,

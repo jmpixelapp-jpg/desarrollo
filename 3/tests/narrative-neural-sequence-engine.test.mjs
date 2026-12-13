@@ -1143,7 +1143,7 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
     allowSyntheticTestData:true,epochs:16,learningRate:0.03,gradientClipNorm:5
   });
   const artifact=result.engine.exportArtifact();
-  assert.equal(artifact.headCompatibility,"current");
+  assert.equal(artifact.headCompatibility,"requires-calibration");
   assert.equal(result.report.examples,train.length);
   assert.ok(result.report.finalLoss<result.report.initialLoss);
   assert.equal(result.report.retrievalHeadRemainsCompatible,true);
@@ -1158,9 +1158,19 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
     artifact.heads[task].weights.some((row,index)=>row.some((weight,h)=>weight!==oldWeights[task].weights[index][h]))||
     artifact.heads[task].bias.some((value,index)=>value!==oldWeights[task].bias[index])));
   const state=result.engine.createInitialMemoryState("es","es-ES","head-retrain-smoke");
-  assert.equal(result.engine.predictFromMemoryState("memory",state,0).abstained,false);
+  assert.equal(result.engine.predictFromMemoryState("memory",state,0).abstained,true,
+    "newly retrained task heads must abstain until their thresholds are calibrated");
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([invalidated],"es","es-ES"),undefined);
-  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([result.engine],"es","es-ES"),result.engine);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([result.engine],"es","es-ES"),undefined);
+  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>example("head-cal-"+task+"-absent-"+index,task,"class-a","calibration","head-cal-work-"+task+"-absent-"+index)),
+    ...Array.from({length:2},(_,index)=>example("head-cal-"+task+"-present-"+index,task,"class-b","calibration","head-cal-work-"+task+"-present-"+index))
+  ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  const calibrated=result.engine.calibrateDecisionThresholds(calibration);
+  assert.equal(calibrated.exportArtifact().headCompatibility,"current");
+  assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
+  assert.equal(calibrated.encoderModelVersion,oldEncoderVersion);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([calibrated],"es","es-ES"),calibrated);
   assert.throws(()=>invalidated.retrainInvalidatedTaskHeads(holdout,{
     allowSyntheticTestData:true,epochs:1
   }),/Partición incorrecta|Finalidad incorrecta/u);

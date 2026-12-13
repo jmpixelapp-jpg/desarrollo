@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-13  
 **Rama de desarrollo:** `main`  
-**Estado:** clipping global implementado; primera ejecución técnica completada, ablación controlada pendiente.
+**Estado:** clipping global implementado; la primera ejecución controlada se detuvo por una referencia obsoleta del script, corregida; reejecución pendiente.
 
 ## Problema observado
 

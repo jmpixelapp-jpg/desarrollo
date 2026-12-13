@@ -30,9 +30,9 @@ function primaryWorkIdentity(provenance) {
 }
 function workIdentities(provenance) {
   return [
-    "source-work\\0" + provenance.sourceId + "\\0" + provenance.workId,
+    JSON.stringify(["source-work", provenance.sourceId, provenance.workId]),
     ...(provenance.canonicalWorkId === undefined ? [] :
-      ["canonical-work\\0" + provenance.canonicalWorkId])
+      [JSON.stringify(["canonical-work", provenance.canonicalWorkId])])
   ];
 }
 function workCount(rows) {

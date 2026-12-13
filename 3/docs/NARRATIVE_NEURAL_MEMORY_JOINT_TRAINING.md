@@ -1,0 +1,36 @@
+# COMPRENSIÓN-30 — entrenamiento conjunto de recuperación y memoria recurrente
+
+## Objetivo
+
+La cabeza bilineal de recuperación recibe estados ocultos producidos por el RNN. Antes de este cambio, la cabeza aprendía sus pesos, pero su pérdida no podía actualizar el encoder. Esta implementación conecta explícitamente la pérdida de recuperación con los pesos de entrada, recurrentes, sesgos y compuertas de persistencia del Elman-RNN.
+
+## Flujo implementado
+
+1. `NarrativeMemoryRetrievalEngine.differentiateTrainingGroup()` calcula la entropía cruzada y sus gradientes exactos respecto a `queryState` y cada `factState`.
+2. `trainNarrativeMemoryEncoderFromRetrieval()` valida que cada grupo pertenezca a `train`, que use el checkpoint actual y que tenga adjudicación humana cuando el origen es `project-original`.
+3. El llamador aporta la secuencia fuente ordenada: fragmentos de contexto/hecho seguidos por la pregunta posterior. Se validan IDs de hechos, índices temporales y correspondencia con los candidatos etiquetados.
+4. Para `prefix-state`, el gradiente del hecho se aplica al estado al final de su fragmento.
+5. Para `transition-delta`, como el estado candidato es `(after-before)/2`, el gradiente se divide por dos: positivo en el estado posterior y negativo en el anterior. El estado inicial cero es constante y no recibe actualización.
+6. `NarrativeNeuralSequenceEngine.applyTrainingStateGradients()` reconstruye el flujo con los mismos tokens de idioma/variante, conserva la cinta de activaciones y ejecuta BPTT inverso a través de todos los tokens del flujo, dentro del horizonte BPTT configurado en el checkpoint.
+7. Los gradientes de todas las secuencias se acumulan, se recortan conjuntamente por norma L2 y actualizan los pesos del encoder. El ajuste devuelve un nuevo checkpoint y un informe auditable.
+
+## Barreras contra contaminación
+
+- Solo se admiten grupos `split=train`; calibración y test se rechazan antes de derivar gradientes.
+- El grupo, la cabeza y el encoder deben declarar el mismo `encoderModelVersion`.
+- El entrenamiento real exige `origin=project-original` y `annotation.status=human-adjudicated`; fixtures sintéticos solo se permiten con `allowSyntheticTestData=true` en pruebas.
+- Se conserva el orden causal de los fragmentos y se exige que la pregunta sea el último segmento.
+- Cada candidato etiquetado debe corresponder a un fragmento fuente único con el mismo `factId` y `sequenceIndex`.
+- No se permite truncar silenciosamente la cinta: si el flujo excede el horizonte BPTT del checkpoint, se rechaza el ejemplo.
+- Hay límite agregado de operaciones, límite de tamaño del lote y clipping global.
+- Los pesos se actualizan en un nuevo artefacto inmutable; el checkpoint anterior no se muta.
+
+## Invalidación de la cabeza
+
+Después de cualquier actualización del encoder cambia `memoryModelVersion`. La cabeza bilineal anterior queda deliberadamente obsoleta y no puede usarse con los estados nuevos. Es obligatorio volver a codificar los grupos de train/calibration/test con el nuevo encoder, entrenar otra cabeza de recuperación y recalibrarla usando exclusivamente el split calibration. No se deben reutilizar los vectores antiguos ni recalibrar con test.
+
+## Límites y evaluación necesaria
+
+Esta implementación hace que la pérdida de recuperación pueda cambiar realmente los pesos recurrentes. No demuestra por sí sola que la comprensión narrativa haya mejorado. Los tests sintéticos comprueban que la ruta de gradiente actualiza los pesos, que ambos tipos de representación se propagan correctamente y que las particiones protegidas se rechazan.
+
+Antes de considerar una mejora real se necesita un conjunto autorizado de preguntas-eventos adjudicadas por humanos, evaluación independiente por obra y por idioma/variante, comparación con el encoder anterior bajo las mismas condiciones y medición de las ocho capacidades. Los textos sintéticos no son datos gold ni pueden convertirse en entrenamiento de producción. La adquisición humana de idiomas/variantes sigue dependiendo de sus paquetes originales revisados.

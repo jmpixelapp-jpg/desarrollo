@@ -76,8 +76,7 @@ export async function buildControlledAdmissionSnapshot({
       translatedFromSharedSeed: receipt.translatedFromSharedSeed,
       privatePayloadIncluded: receipt.privatePayloadIncluded,
       authorReference: receipt.authorReference,
-      reviews,
-      responseSha256: receipt.responseSha256
+      reviews
     }, {
       authorizationId: authorization.authorizationId,
       responseId: state.responseId,

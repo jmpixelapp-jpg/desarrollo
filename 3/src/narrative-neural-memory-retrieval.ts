@@ -5,9 +5,9 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.7.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.8.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v7-evidence-disjoint-candidates" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v8-evidence-disjoint-alias-complete-work-isolation" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
@@ -214,13 +214,13 @@ export function hashNarrativeNeuralIdentity(value:string):string {
   invariant(typeof value==="string","La identidad a hashear debe ser texto.");
   return sha256(value);
 }
-function workIdentity(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "canonicalWorkId">): string {
-  // Prefer an explicitly curated cross-source identity. Fall back to the
-  // source-scoped identity so unrelated works with coincident local IDs do
-  // not collide. Callers must not infer canonical identity from title/text.
-  return group.canonicalWorkId === undefined
-    ? "source-work\u0000" + group.sourceId + "\u0000" + group.workId
-    : "canonical-work\u0000" + group.canonicalWorkId;
+function workIdentities(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "canonicalWorkId">): readonly string[] {
+  // Always retain the source-scoped identity and, when explicitly curated,
+  // add the cross-catalog identity as an alias. Keeping both catches mixed
+  // metadata where one split has canonicalWorkId and another omits it.
+  const identities=["source-work\\u0000"+group.sourceId+"\\u0000"+group.workId];
+  if(group.canonicalWorkId!==undefined)identities.push("canonical-work\\u0000"+group.canonicalWorkId);
+  return identities;
 }
 function random(seed: number): () => number {
   let state = seed >>> 0 || 1;
@@ -380,7 +380,7 @@ export class NarrativeMemoryRetrievalEngine {
     for (const group of groups) {
       validateGroup(group, hiddenSize, "train", config.allowSyntheticTestData === true);
       invariant(!ids.has(group.queryId), "queryId de entrenamiento duplicado.");
-      ids.add(group.queryId); works.add(workIdentity(group)); origins[group.origin] = (origins[group.origin] ?? 0) + 1;
+      ids.add(group.queryId); for(const identity of workIdentities(group))works.add(identity); origins[group.origin] = (origins[group.origin] ?? 0) + 1;
       invariant(encoderModelVersion === undefined || encoderModelVersion === group.encoderModelVersion,
         "No se pueden mezclar estados ocultos de checkpoints recurrentes distintos.");
       encoderModelVersion = group.encoderModelVersion;
@@ -469,11 +469,12 @@ export class NarrativeMemoryRetrievalEngine {
         "Calibración y entrenamiento deben usar el mismo checkpoint recurrente.");
       invariant(representationOf(group) === this.#artifact.candidateRepresentation,
         "Calibración y entrenamiento deben usar la misma representación de candidatos.");
-      const identity = sha256(workIdentity(group));
-      invariant(!trainingWorks.has(identity), "Fuga de obra entre entrenamiento y calibración.");
+      const identities=workIdentities(group).map(sha256);
+      invariant(identities.every(identity=>!trainingWorks.has(identity)),
+        "Fuga de obra entre entrenamiento y calibración.");
       invariant(!queryIds.has(group.queryId), "queryId de calibración duplicado.");
       queryIds.add(group.queryId);
-      calibrationWorks.add(identity);
+      for(const identity of identities)calibrationWorks.add(identity);
     }
     const temperature = fitCalibrationTemperature(groups, this.#artifact.weights);
     return new NarrativeMemoryRetrievalEngine({
@@ -489,15 +490,15 @@ export class NarrativeMemoryRetrievalEngine {
       "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
       "Los estados de pregunta/hecho no pertenecen al checkpoint recurrente entrenado por esta cabeza.");
-    const identity = sha256(workIdentity(group));
+    const identities=workIdentities(group).map(sha256);
     if (group.split === "test") {
-      invariant(!this.#artifact.trainingWorkHashes.includes(identity),
+      invariant(identities.every(identity=>!this.#artifact.trainingWorkHashes.includes(identity)),
         "Fuga de obra entre entrenamiento y test.");
-      invariant(!this.#artifact.calibrationWorkHashes.includes(identity),
+      invariant(identities.every(identity=>!this.#artifact.calibrationWorkHashes.includes(identity)),
         "Fuga de obra entre calibración y test.");
     }
     if (group.split === "calibration" && this.#artifact.calibrationWorkHashes.length > 0) {
-      invariant(this.#artifact.calibrationWorkHashes.includes(identity),
+      invariant(identities.every(identity=>this.#artifact.calibrationWorkHashes.includes(identity)),
         "La obra no pertenece al conjunto de calibración registrado.");
     }
     invariant(Number.isFinite(minimumConfidence) && minimumConfidence >= 0 && minimumConfidence <= 1,
@@ -527,11 +528,14 @@ export class NarrativeMemoryRetrievalEngine {
     const recall: Record<string, number> = { "1": 0, "3": 0, "5": 0 };
     for (const group of groups) {
       validateGroup(group, this.#artifact.hiddenSize, split, group.origin === "synthetic-test");
-      const identity = sha256(workIdentity(group));
-      invariant(!trainWorks.has(identity), "Fuga de obra entre entrenamiento y evaluación.");
-      if (split === "test") invariant(!calibrationWorks.has(identity), "Fuga de obra entre calibración y test.");
+      const identities=workIdentities(group).map(sha256);
+      invariant(identities.every(identity=>!trainWorks.has(identity)),
+        "Fuga de obra entre entrenamiento y evaluación.");
+      if (split === "test") invariant(identities.every(identity=>!calibrationWorks.has(identity)),
+        "Fuga de obra entre calibración y test.");
       if (split === "calibration" && calibrationWorks.size > 0) {
-        invariant(calibrationWorks.has(identity), "La obra no pertenece al conjunto de calibración registrado.");
+        invariant(identities.every(identity=>calibrationWorks.has(identity)),
+          "La obra no pertenece al conjunto de calibración registrado.");
       }
       invariant(!queryIds.has(group.queryId), "queryId de evaluación duplicado.");
       queryIds.add(group.queryId);

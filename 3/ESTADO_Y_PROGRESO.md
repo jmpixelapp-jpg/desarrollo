@@ -5,6 +5,7 @@
 - Clip L2=1 recortó 1.038/7.372 pasos; control 1000 recortó 0. Macro-F1 positivo weak-label: 0,1269 vs 0,1985. Seis de ocho tareas empeoraron con clip=1; memoria solo subió de 0 a 0,0364. Calibration eligió el control 1000.
 - Decisión: rechazar clipping agresivo. El mecanismo permanece opcional e instrumentado, pero el valor predeterminado se restaura a 1000 (sin recorte observado). No hay mejora de comprensión demostrada ni checkpoint promovido.
 - Desglose por candidato: 776 celdas tarea/idioma/variante y 97 pares idioma/variante. Todas las métricas son weak-label; falta evaluación gold humana.
+- Comparación local: clip=1 fue mejor en F1 positivo en 69/776 celdas, peor en 175 e igual en 532; la exactitud por par idioma/variante fue mejor en 70/97, peor en 24 e igual en 3. El artefacto conserva los detalles para no ocultar regresiones específicas.
 
 ## 2026-12-13 — contrato explícito de la ablación controlada
 

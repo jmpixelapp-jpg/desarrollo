@@ -70,3 +70,9 @@ El recibo registra bytes, URL inicial/final, tamaño real, SHA-256 y ruta privad
 ### Frontera que sigue pendiente
 
 Los pins generados son hashes de integridad de bytes descargados, no pins de publicación verificados contra un manifiesto independiente firmado. Antes de admitir el corpus se necesita revisar términos/licencia de cada release, validar el formato y los checksums oficiales si existen, extraer tar.gz con límites de rutas, symlinks, expansión y número de archivos, validar TEI/XML y filtrar conjuntos de evaluación. El recibo actual no equivale a adquisición real ni a entrenamiento hasta que el modo se ejecute y se publique evidencia.
+
+### Salvaguardas de escritura adicionales
+
+La escritura por bloques ahora maneja escrituras parciales del sistema de archivos hasta completar cada bloque y falla si no hay progreso. Antes de descargar se reserva el nombre de destino mediante creación exclusiva; si ya existe un chunk, se rechaza sin sobrescribirlo. La reserva se elimina si falla la descarga y el archivo final solo aparece tras completar y sincronizar el temporal.
+
+Se agregó una prueba que conserva intacto un archivo previamente fijado cuando se intenta descargar el mismo nombre. También se verifica que la descarga incompleta no deje restos. Estas pruebas están añadidas, no ejecutadas todavía.

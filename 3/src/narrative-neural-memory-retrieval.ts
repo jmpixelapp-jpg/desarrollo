@@ -5,14 +5,16 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.5.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.6.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v5-work-level-split-isolation" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v6-canonical-work-split-isolation" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
   readonly workId: string;
   readonly sourceId: string;
+  /** Stable identity shared by translations/editions across source catalogs, when known. */
+  readonly canonicalWorkId?: string;
   readonly language: string;
   readonly variant: string;
   /** Exact recurrent checkpoint identity shared by every query/fact vector in this group. */
@@ -143,8 +145,13 @@ function sha256(value: string): string {
   }
   return state.map(word => word.toString(16).padStart(8, "0")).join("");
 }
-function workIdentity(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "language" | "variant">): string {
-  return [group.sourceId, group.workId].join("\u0000");
+function workIdentity(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "canonicalWorkId">): string {
+  // Prefer an explicitly curated cross-source identity. Fall back to the
+  // source-scoped identity so unrelated works with coincident local IDs do
+  // not collide. Callers must not infer canonical identity from title/text.
+  return group.canonicalWorkId === undefined
+    ? "source-work\\u0000" + group.sourceId + "\\u0000" + group.workId
+    : "canonical-work\\u0000" + group.canonicalWorkId;
 }
 function random(seed: number): () => number {
   let state = seed >>> 0 || 1;
@@ -168,6 +175,10 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
     [group.language, "language"], [group.variant, "variant"], [group.encoderModelVersion, "encoderModelVersion"]] as const) {
     invariant(typeof value === "string" && value.length > 0 && value.trim() === value, name + " no canónico.");
   }
+  invariant(group.canonicalWorkId === undefined ||
+    (typeof group.canonicalWorkId === "string" && group.canonicalWorkId.length > 0 &&
+      group.canonicalWorkId.trim() === group.canonicalWorkId),
+    "canonicalWorkId debe ser una identidad canónica no vacía cuando se proporciona.");
   invariant(group.split === split, "Partición incorrecta para el grupo de recuperación.");
   representationOf(group);
   invariant(group.origin === "project-original" || (allowSynthetic && group.origin === "synthetic-test"),

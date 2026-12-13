@@ -189,7 +189,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
     invariant(sameVector(group.queryState,reencoded.queryState),
       "El estado de consulta no coincide con la recodificación de la secuencia fuente y el checkpoint declarados.");
     const reencodedCandidates=new Map(reencoded.candidates.map(candidate=>[candidate.factId,candidate] as const));
-    invariant(group.candidates.length===reencodedCandidates.size&&group.candidates.every(candidate=>{
+    invariant(group.candidates.length===reencodedCandidates.size&&group.candidates.every((candidate:NarrativeMemoryRetrievalGroup["candidates"][number])=>{
       const expected=reencodedCandidates.get(candidate.factId);
       return expected!==undefined&&candidate.sequenceIndex===expected.sequenceIndex&&
         candidate.evidenceId===expected.evidenceId&&candidate.answer===expected.answer&&

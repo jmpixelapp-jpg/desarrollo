@@ -24,7 +24,8 @@ Se añade `<narrative-span-boundary>` como token reservado y se inserta antes de
 1. entrenamiento recurrente multitarea por obra;
 2. reconstrucción de estados al reentrenar las ocho cabezas;
 3. inferencia incremental mediante `advanceMemory`;
-4. replay de secuencias para BPTT impulsado por pérdida de recuperación.
+4. replay de secuencias para BPTT impulsado por pérdida de recuperación;
+5. reconstrucción de contexto para calibración y evaluación, procesando los spans originales en orden en vez de aplanarlos en una sola cadena.
 
 El primer span conserva los centinelas de idioma/variante sin añadir un límite inicial. Los límites posteriores se incluyen en el conteo de tokens, el presupuesto de operaciones y el horizonte BPTT porque forman parte del flujo recurrente real.
 
@@ -45,6 +46,8 @@ No se han leído ni procesado los 29 archivos históricos en cuarentena. No se h
 
 ## Verificación
 
+Durante la auditoría de paridad se detectó que `buildContinuityContexts` conservaba el contexto previo como texto concatenado y tres rutas (calibración, evaluación weak-label y evaluación holdout) lo pasaban a `advanceMemory` como un único bloque. Se añadió `spansById` y un recorrido común que procesa cada span secuencialmente; así la evaluación recibe los mismos marcadores que entrenamiento e inferencia incremental.
+
 La prueba añadida compara dos ejecuciones sobre el mismo encoder y los mismos textos:
 
 - dos llamadas consecutivas a `advanceMemory`, que representan dos spans de una misma continuidad;
@@ -52,7 +55,7 @@ La prueba añadida compara dos ejecuciones sobre el mismo encoder y los mismos t
 
 Exige que la secuencia segmentada produzca dos spans y un estado oculto distinto del texto aplanado. Esta prueba detecta que la señal estructural participa en la inferencia.
 
-**Pendiente:** ejecutar typecheck, suite de Área 3 e integración transversal en CI; revisar que todos los caminos de entrenamiento, replay, reentrenamiento de cabezas e inferencia incluyan exactamente la misma señal; realizar ablación con datos admisibles y particiones por obra.
+**Pendiente:** ejecutar typecheck, suite de Área 3 e integración transversal en CI; revisar que todos los caminos de entrenamiento, replay, reentrenamiento de cabezas, calibración, evaluación e inferencia incluyan exactamente la misma señal; realizar ablación con datos admisibles y particiones por obra.
 
 ## Métricas y límites
 

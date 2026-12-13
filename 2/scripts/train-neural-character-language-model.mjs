@@ -1141,7 +1141,7 @@ if (tatoebaDocuments.length > 0 || commonVoiceDocuments.length > 0 || externalDo
     seed: 30120826
   });
 }
-if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
+if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, commonVoiceDocuments, externalDocuments, motDocuments, indicDocuments })) {
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
     // exact sample limits, seed, epochs, learning rate and sampling strategy.

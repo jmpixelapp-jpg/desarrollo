@@ -764,3 +764,39 @@ test("encodes an explicit learned boundary between consecutive narrative spans",
   assert.notDeepEqual(segmented.hiddenState,flattened.hiddenState,
     "span boundaries must contribute a structural recurrent signal, not collapse into whitespace concatenation");
 });
+
+
+test("learns query-conditioned temporal distance embeddings and propagates their exact query gradient",()=>{
+  const model=NarrativeMemoryRetrievalEngine.train(train,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:160,learningRate:0.08,seed:7781
+  });
+  const artifact=model.exportArtifact();
+  assert.equal(artifact.version,"1.0.0");
+  assert.equal(artifact.temporalDistanceWeights.length,9);
+  assert.ok(artifact.temporalDistanceWeights.every(row=>row.length===4));
+  assert.ok(artifact.temporalDistanceWeights.some(row=>row.some(value=>Math.abs(value)>1e-10)),
+    "training must update at least one query-conditioned temporal bucket");
+  const sample={...train[1],split:"train"};
+  const gradient=model.differentiateTrainingGroup(sample);
+  const goldId=sample.candidates.find(candidate=>candidate.answer).factId;
+  const lossAt=queryState=>{
+    const result=model.retrieve({...sample,queryState});
+    const probability=result.ranked.find(candidate=>candidate.factId===goldId).probability;
+    return -Math.log(Math.max(probability,1e-12));
+  };
+  const epsilon=1e-5;
+  const plus=sample.queryState.slice(),minus=sample.queryState.slice();
+  plus[0]+=epsilon;minus[0]-=epsilon;
+  const numeric=(lossAt(plus)-lossAt(minus))/(2*epsilon);
+  assert.ok(Math.abs(numeric-gradient.queryStateGradient[0])<1e-5,
+    "analytic query gradient must include the temporal-distance contribution");
+  const nearProbability=model.retrieve(sample).ranked.find(candidate=>candidate.factId===goldId).probability;
+  const far={...sample,querySequenceIndex:260};
+  const farProbability=model.retrieve(far).ranked.find(candidate=>candidate.factId===goldId).probability;
+  assert.notEqual(farProbability,nearProbability,
+    "retrieval scores must respond to evidence distance, not only to fact/query vectors");
+  assert.deepEqual(NarrativeMemoryRetrievalEngine.fromArtifact(artifact).exportArtifact().temporalDistanceWeights,
+    artifact.temporalDistanceWeights);
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,version:"0.9.0"}),
+    /incompatible/u);
+});

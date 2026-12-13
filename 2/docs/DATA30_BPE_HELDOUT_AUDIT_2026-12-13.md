@@ -71,3 +71,9 @@ La ejecución `49131762676` encontró dos fallos en pruebas negativas del audito
 La ejecución anterior registró 3.066 pruebas en total: 3.064 aprobadas y 2 fallidas. Las pruebas de integración 2→3 aprobaron (19/19). Los cambios correctivos están en los commits `734f2a7` y `2879cd7`; GitHub Actions abrió nuevas ejecuciones para el último commit, aún pendientes al documentar este cambio.
 
 La auditoría de cobertura externa también informó presencia de los 30 idiomas base, pero cobertura exacta de 97 variantes incompleta y entrenamiento narrativo externo no demostrado por esa auditoría. El workspace de intake creó plantillas vacías (0 documentos de corpus; 194 espacios sin recibir). DATA-101 y DATA-110 fueron omitidos en ese workflow. Estos resultados no equivalen a adquisición ni a consumo de datos por el motor.
+
+### Segunda corrección de la prueba de distribución (13-12-2026)
+
+La siguiente ejecución de la suite (run `49132114572`) dejó 1 fallo entre 1.484 pruebas de carpeta 2. La prueba que debía demostrar una distribución distinta alteraba solo el mapa locale/fuente, pero la auditoría detectaba antes que el total por fuente no coincidía. El fallo estaba en el fixture, no en el cálculo de producción.
+
+Se corrigió la prueba para mover una muestra entre las dos fuentes en el mismo locale y actualizar simultáneamente los mapas agregados y locale/fuente. Así conserva el total de 291 muestras y los totales por locale, pero cambia el reparto por fuente, que es exactamente la condición que debe rechazar la comparación entre modelos. La corrección está en el commit `8368069`. La suite completa debe volver a ejecutarse antes de considerar resuelta la validación.

@@ -1,9 +1,9 @@
-# DATA-30 — resultado real del entrenamiento externo v1.5
+# DATA-30 — resultado real del entrenamiento externo v1.5 y siguiente experimento
 
 Fecha de análisis: 2026-12-13
 Ejecución: [49093989905](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49093989905)
 Commit entrenado: `45a0e7137cd92bd3d9005a4f9d4eba6d4be9b0f4`
-Artefacto privado agregado: `16669191999` (se analizaron solo métricas agregadas; no se publican textos fuente).
+Artefacto agregado: `16669191999` (se analizaron solo métricas agregadas; no se publican textos fuente).
 
 ## Adquisición y uso efectivo
 
@@ -15,11 +15,11 @@ Artefacto privado agregado: `16669191999` (se analizaron solo métricas agregada
 
 El candidato usó 94.759 muestras de entrenamiento en total, incluyendo corpus original del proyecto. Las tres fuentes externas aparecen en `trainingSamplesBySource`; esto acredita consumo, no cobertura externa homogénea en los 30 idiomas.
 
-La cobertura agregada del conjunto de entrenamiento fue de 30 idiomas y 97 etiquetas de variante. Tatoeba aportó 20 idiomas; Wikisource aportó los 30; IndicCorp aportó bengalí, hindi, tamil y urdu. No se debe interpretar la cobertura agregada como si cada fuente cubriera por separado los 30 idiomas/97 variantes.
+La cobertura agregada del conjunto de entrenamiento fue de 30 idiomas y 97 etiquetas de variante. Tatoeba aportó 20 idiomas; Wikisource aportó 30; IndicCorp aportó bengalí, hindi, tamil y urdu. No se debe interpretar la cobertura agregada como si cada fuente cubriera por separado los 30 idiomas/97 variantes.
 
 MOT v1.11 no fue admitido en esta ejecución: el control de seguridad de archivo/layout lo clasificó como `unsafe-archive-or-layout`. No se contó como dato adquirido ni entrenado.
 
-## Resultado de v1.5: rechazado
+## Resultado v1.5: rechazado
 
 El candidato `family-balanced-external-feed-external-ceiling-v1.5` comparó las 97 variantes, pero `robustCalibration.robustEligible` fue `false`.
 
@@ -39,18 +39,28 @@ Como referencia, el candidato v0.7 del mismo informe obtuvo held-out CE 3,49557 
 ## Causa exacta del fallo de workflow y corrección
 
 El paso de verificación falló por dos defectos del control, no por falta de datos:
-1. El workflow comparaba `indicLicense` con `CC0-1.0`, mientras el informe normaliza ese valor como `cc0-1.0`.
+1. El workflow comparaba `indicLicense` con `CC0-1.0`, mientras el informe registra `cc0-1.0`.
 2. El control medía la longitud de `calibrationMacroByVariant`, que es un resumen macro de cinco campos, en vez de comprobar `calibrationByVariant`, que contiene las 97 métricas individuales.
 
 Se añadió `2/scripts/verify-external-v1-5-training-report.mjs` y sus pruebas. El workflow ahora:
 - normaliza la licencia IndicCorp antes de comparar;
-- valida las 97 entradas de `calibrationByVariant`;
+- valida las 97 entradas reales de `calibrationByVariant`;
 - exige consumo efectivo de Tatoeba, Wikisource e IndicCorp;
-- exige `robustEligible === true` y 97 variantes en held-out;
-- verifica los límites de regresión y exactitud antes de permitir que la etapa pase.
+- permite elegir solo entre los candidatos experimentales controlados v1.5, v1.6 y v1.7;
+- exige robustez verdadera y held-out independiente en 97 variantes.
 
-La nueva puerta debe rechazar correctamente el informe histórico v1.5: la prueba de aceptación usa una fixture robusta; el informe real no es robusto y debe fallar.
+La nueva puerta debe rechazar correctamente el informe histórico v1.5, porque no pasa robustez. No se deben cambiar las condiciones para convertir el resultado actual en aprobado.
+
+## Siguiente experimento v1.6/v1.7
+
+Se agregaron dos experimentos pareados, sin cambiar seed, épocas, tasa de aprendizaje ni presupuesto total:
+- v1.6: arquitectura embedding 16 / hidden 32, techo externo 256 por idioma.
+- v1.7: la misma arquitectura, techo externo 128 por idioma.
+
+La motivación es verificable en la ejecución previa: el candidato de mayor capacidad v0.9 tuvo 22/97 regresiones, peor decil 6,29559 y delta de exactitud macro +0,00807, pero su máxima regresión individual 0,31259 superó el límite 0,25. v1.4 con arquitectura menor y techo 256 redujo la máxima regresión a 0,24042 y mantuvo el peor decil, pero tuvo 26/97 variantes regresivas. Los experimentos nuevos combinan la capacidad de v0.9 con los techos de dosis externa para comprobar si pueden cumplir simultáneamente todos los umbrales.
+
+No se afirma que v1.6 o v1.7 vayan a pasar; son candidatos a medir. La puerta selecciona solo un candidato que realmente pase robustez y tenga held-out independiente. Si ninguno pasa, la ejecución queda rechazada.
 
 ## Estado
 
-No se promueve v1.5 ni v0.7 a producción. La ejecución también estaba entrenando el RNN multitarea integrado cuando se generó este análisis; sus resultados requieren el informe independiente de esa etapa. La nueva revisión de workflow y las pruebas quedan sujetas al CI de GitHub. No se publican pesos ni texto fuente privado.
+No se promueve v1.5 ni v0.7 a producción. La etapa integrada RNN multitarea tiene su propio informe y debe evaluarse por separado. No se publican pesos ni texto fuente privado.

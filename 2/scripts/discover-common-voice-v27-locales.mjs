@@ -24,6 +24,10 @@ export function normalizeCommonVoiceV27CatalogRows(rows, catalog) {
     throw new TypeError("The exact DATA-30 target catalog is required.");
   }
   const candidates = [];
+  const expectedFields = ["id", "name", "locale", "licenseAbbreviation", "task", "format", "datasetUrl"];
+  const catalogFieldPresence = Object.fromEntries(expectedFields.map(field => [
+    field, rows.filter(row => isRecord(row) && Object.hasOwn(row, field)).length
+  ]));
   const excluded = { wrongReleaseOrTitle: 0, wrongLicense: 0, wrongTaskOrFormat: 0,
     invalidDatasetIdentity: 0, localeOutsideTargetCatalog: 0 };
   for (const row of rows) {
@@ -88,6 +92,7 @@ export function normalizeCommonVoiceV27CatalogRows(rows, catalog) {
     duplicateTargetTags: Object.entries(byTag).filter(([,ids]) => ids.length > 1).map(([tag]) => tag),
     byTargetTag: byTag,
     exclusions: excluded,
+    catalogFieldPresence,
     candidates,
     limitations: [
       "Catalog presence is not a download receipt or proof of sentence count.",

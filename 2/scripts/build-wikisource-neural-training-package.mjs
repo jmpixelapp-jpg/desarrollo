@@ -63,17 +63,17 @@ export function buildWikisourceNeuralTrainingPackage(records, {
   const examples = [];
   for (const [index, record] of records.entries()) {
     invariant(record?.datasetId === SOURCE_ID && record.datasetVersion === datasetVersion &&
-      record.license && record.workLicense === "public-domain" &&
+      record.license && record.wikisource?.workLicense === "public-domain" &&
       record.languageTag === record.baseLanguage && record.languageTagWasExplicit === true &&
       typeof record.text === "string" && record.text.trim() &&
       record.textSha256 === sha256(record.text) &&
-      isHttps(record.sourceUrl) && isHttps(record.workLicenseEvidenceUrl),
+      isHttps(record.sourceUrl) && isHttps(record.wikisource.workLicenseEvidenceUrl),
       "registro sin licencia, idioma base exacto, procedencia o hash válido en la fila " + (index + 1) + ".");
-    invariant(record.rightsReview?.status === "approved" &&
-      record.rightsReview.reviewMethod === "assistant-ai-evidence-review" &&
-      record.rightsReview.confidence === "high" &&
-      record.rightsReview.jurisdiction === "Brazil" &&
-      isHttps(record.rightsReview.evidenceUrl),
+    invariant(record.wikisource.rightsReview?.status === "approved" &&
+      record.wikisource.rightsReview.reviewMethod === "assistant-ai-evidence-review" &&
+      record.wikisource.rightsReview.confidence === "high" &&
+      record.wikisource.rightsReview.jurisdiction === "Brazil" &&
+      isHttps(record.wikisource.rightsReview.evidenceUrl),
       "falta la revisión IA de derechos y jurisdicción declarada en la fila " + (index + 1) + ".");
     invariant(record.wikisource?.contentModel === "wikitext" &&
       Number.isSafeInteger(record.wikisource.pageId) && Number.isSafeInteger(record.wikisource.revisionId) &&
@@ -89,13 +89,14 @@ export function buildWikisourceNeuralTrainingPackage(records, {
       ? `${record.creator}, “${record.title}”, ${record.sourceUrl}, ${record.license}.`
       : undefined;
     const platform = buildPlatformVerification(record);
+    const rightsReview = record.wikisource.rightsReview;
     const review = {
       status: "approved",
-      reviewerReference: record.rightsReview.reviewerReference,
-      reviewedAt: record.rightsReview.reviewedAt,
-      method: record.rightsReview.reviewMethod,
-      jurisdiction: record.rightsReview.jurisdiction,
-      evidenceUrl: record.rightsReview.evidenceUrl
+      reviewerReference: rightsReview.reviewerReference,
+      reviewedAt: rightsReview.reviewedAt,
+      method: rightsReview.reviewMethod,
+      jurisdiction: rightsReview.jurisdiction,
+      evidenceUrl: rightsReview.evidenceUrl
     };
     const textLayer = rightsLayer("text", record.license, record.wikisource.transcriptionLicenseEvidenceUrl, {
       attributionRequired, ...(attributionRequired ? { attributionText } : {}),
@@ -109,7 +110,7 @@ export function buildWikisourceNeuralTrainingPackage(records, {
     });
     const rightsLayers = [
       {
-        layer: "underlying-work", licenseId: "public-domain", evidenceUrl: record.workLicenseEvidenceUrl,
+        layer: "underlying-work", licenseId: "public-domain", evidenceUrl: record.wikisource.workLicenseEvidenceUrl,
         rightsReview: review, permissions: { ...PERMISSIONS }, attributionRequired: false
       },
       textLayer,
@@ -138,7 +139,7 @@ export function buildWikisourceNeuralTrainingPackage(records, {
         provenance: {
           origin: "external-corpus", sourceId: SOURCE_ID, workId,
           release: datasetVersion, licenseId: record.license, rightsVerified: true,
-          rightsEvidenceUrl: record.workLicenseEvidenceUrl, jurisdiction: record.rightsReview.jurisdiction,
+          rightsEvidenceUrl: record.workLicenseEvidenceUrl, jurisdiction: rightsReview.jurisdiction,
           purpose: "training", split: "train"
         },
         rightsManifest: {
@@ -150,7 +151,7 @@ export function buildWikisourceNeuralTrainingPackage(records, {
           permissions: { ...PERMISSIONS },
           privacyReview: {
             status: "approved", reviewerReference: "assistant-ai",
-            reviewedAt: record.rightsReview.reviewedAt,
+            reviewedAt: rightsReview.reviewedAt,
             evidenceUrl: ANNOTATION_EVIDENCE, method: "automated-contact-redaction-and-metadata-exclusion"
           },
           retention: "ephemeral-CI-training-staging-only",

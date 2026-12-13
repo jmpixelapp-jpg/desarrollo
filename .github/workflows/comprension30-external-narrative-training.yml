@@ -29,6 +29,14 @@ on:
     branches: [main]
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/prepare-indiccorp-v2-training-corpus.mjs"
+      - "2/scripts/indiccorp-v2-training-mode.mjs"
+      - "2/scripts/neural-training-candidate-policy.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/tests/neural-character-language-model.test.mjs"
+      - "2/tests/indiccorp-v2-training-corpus.test.mjs"
       - "3/scripts/create-wikisource-sequence-manifest.mjs"
       - "3/scripts/prepare-narrative-neural-external-package.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
@@ -267,6 +275,17 @@ jobs:
               report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
               report.evaluationDocuments <= 0 || report.trainingLanguages !== 30 ||
               report.trainingVariants !== 97 || Object.keys(report.trainingSamplesByLocale || {}).length !== 97 ||
+              report.indicLicense !== "CC0-1.0" || report.indicLanguageCount !== 4 ||
+              report.indicTrainingDocuments < 512 ||
+              ["bn", "hi", "ta", "ur"].some(language => !(report.indicTrainingDocumentsByLanguage?.[language] >= 128)) ||
+              !(report.indicCharacterModelSamples?.samples > 0) ||
+              !["bn", "hi", "ta", "ur"].every(language => report.indicCharacterModelSamples?.byLanguage?.[language] > 0) ||
+              !report.externalFeedCandidateModels?.some(candidate =>
+                candidate.candidateId === "family-balanced-external-feed-external-ceiling-v1.5" &&
+                candidate.config?.maxLicensedExternalSamplesPerLanguage === 64 &&
+                candidate.trainingSamplesBySource?.["tatoeba-cc0"] > 0 &&
+                candidate.trainingSamplesBySource?.["ai4bharat-indiccorp-v2-5k"] > 0 &&
+                candidate.calibrationMacroByVariant && Object.keys(candidate.calibrationMacroByVariant).length === 97) ||
               Object.keys(report.evaluationByLanguage || {}).length !== 30 ||
               Object.keys(report.evaluationByVariant || {}).length !== 97 || report.evaluationLocalePairs !== 97 ||
               [...Object.values(report.evaluationByLanguage), ...Object.values(report.evaluationByVariant)].some(metric =>

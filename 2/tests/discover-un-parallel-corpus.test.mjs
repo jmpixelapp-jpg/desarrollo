@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks, probeUnpcArchiveMetadata, downloadUnpcArchiveChunks } from "../scripts/discover-un-parallel-corpus.mjs";
 
 const page = (rows) => rows.map(([lang,chunk]) =>
@@ -378,4 +380,17 @@ test("UNPC chunk acquisition refuses symlink and group/world-accessible staging 
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
+});
+
+
+test("UNPC CLI rejects misplaced or invalid download options before contacting the source", () => {
+  const script = fileURLToPath(new URL("../scripts/discover-un-parallel-corpus.mjs", import.meta.url));
+  const misplaced = spawnSync(process.execPath, [script, "--output-dir=/tmp/data30-unpc"], { encoding: "utf8" });
+  assert.equal(misplaced.status, 1);
+  assert.match(misplaced.stderr, /--output-dir solo se admite junto con --download/u);
+  const invalidBudget = spawnSync(process.execPath, [
+    script, "--download", "--output-dir=/tmp/data30-unpc", "--max-total-bytes=not-a-number"
+  ], { encoding: "utf8" });
+  assert.equal(invalidBudget.status, 1);
+  assert.match(invalidBudget.stderr, /--max-total-bytes debe ser un entero positivo/u);
 });

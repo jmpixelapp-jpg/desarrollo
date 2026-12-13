@@ -649,7 +649,7 @@ test("joint replay BPTT improves both retained and newly introduced narrative fa
       language: "es",
       variant: "es-ES",
       continuityId: workId,
-      querySequenceIndex: 2,
+      querySequenceIndex: 10,
       queryText: isNew ? "¿Quién dejó la caja junto a la ventana?" : "¿Quién guardó la llave?",
       queryEvidenceId: "replay-query-evidence-" + index,
       split: "train",
@@ -669,10 +669,16 @@ test("joint replay BPTT improves both retained and newly introduced narrative fa
           candidate: true,
           answer: !isNew
         },
+        ...Array.from({ length: 8 }, (_, contextIndex) => ({
+          fragmentId: "replay-context-" + index + "-" + contextIndex,
+          text: "El corredor permaneció en silencio durante la escena " + contextIndex + ".",
+          sequenceIndex: contextIndex + 1,
+          candidate: false
+        })),
         {
           fragmentId: "replay-box-" + index,
           text: "Luis dejó la caja junto a la ventana número " + index + ".",
-          sequenceIndex: 1,
+          sequenceIndex: 9,
           evidenceId: "replay-box-evidence-" + index,
           candidate: true,
           answer: isNew
@@ -692,25 +698,18 @@ test("joint replay BPTT improves both retained and newly introduced narrative fa
     queryId: request.queryId,
     continuityId: request.continuityId,
     segments: [
-      {
-        role: "candidate",
-        text: request.precedingFragments[0].text,
-        sequenceIndex: 0,
-        fragmentId: "replay-key-" + index,
-        factId: "replay-key-" + index,
-        evidenceId: "replay-key-evidence-" + index,
-        answer: index < 4
-      },
-      {
-        role: "candidate",
-        text: request.precedingFragments[1].text,
-        sequenceIndex: 1,
-        fragmentId: "replay-box-" + index,
-        factId: "replay-box-" + index,
-        evidenceId: "replay-box-evidence-" + index,
-        answer: index >= 4
-      },
-      { role: "query", text: request.queryText, sequenceIndex: 2 }
+      ...request.precedingFragments.map(fragment => ({
+        role: fragment.candidate ? "candidate" : "context",
+        text: fragment.text,
+        sequenceIndex: fragment.sequenceIndex,
+        fragmentId: fragment.fragmentId,
+        ...(fragment.candidate ? {
+          factId: fragment.fragmentId,
+          evidenceId: fragment.evidenceId,
+          answer: fragment.answer
+        } : {})
+      })),
+      { role: "query", text: request.queryText, sequenceIndex: 10 }
     ]
   }));
   const meanLoss = (head, encodedGroups) =>

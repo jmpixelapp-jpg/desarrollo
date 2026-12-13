@@ -114,8 +114,8 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     const versionIsCalendarDate = versionDate !== null &&
       Number.isFinite(versionDate.getTime()) &&
       versionDate.toISOString().slice(0, 10) === version;
-    if (!versionIsCalendarDate || version < "2026-12-08") {
-      throw new Error("Tatoeba requires a valid ISO retrieval date on or after 2026-12-08.");
+    if (!versionIsCalendarDate || !isTatoebaFreshRetrievalDate(version)) {
+      throw new Error("Tatoeba requires a valid ISO retrieval date on or after 2026-12-08 and not in the future.");
     }
     const previousImport = source.lastImport?.datasetVersion === version ? source.lastImport : null;
     let pinnedSnapshot = null;

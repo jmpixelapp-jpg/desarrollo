@@ -35,18 +35,16 @@ test("DATA-30 keeps PleIAs full-text blocked while admitting fresh Tatoeba CC0 t
   assert.equal(training.snapshotMode, "fresh-official-export");
 });
 
-test("Tatoeba fresh retrieval labels accept future calendar dates and reject impossible or pre-approval dates", () => {
-  assert.equal(isTatoebaFreshRetrievalDate("2027-01-03"), true);
-  assert.equal(isTatoebaFreshRetrievalDate("2026-12-07"), false);
-  assert.equal(isTatoebaFreshRetrievalDate("2027-02-30"), false);
-  assert.equal(isTatoebaFreshRetrievalDate("2027-1-03"), false);
+test("Tatoeba fresh retrieval labels reject future dates, impossible dates and pre-approval dates", () => {
+  const now = new Date("2026-12-13T09:00:00.000Z");
+  assert.equal(isTatoebaFreshRetrievalDate("2026-12-13", now), true);
+  assert.equal(isTatoebaFreshRetrievalDate("2026-12-12", now), true);
+  assert.equal(isTatoebaFreshRetrievalDate("2027-01-03", now), false);
+  assert.equal(isTatoebaFreshRetrievalDate("2026-12-07", now), false);
+  assert.equal(isTatoebaFreshRetrievalDate("2027-02-30", now), false);
+  assert.equal(isTatoebaFreshRetrievalDate("2027-1-03", now), false);
 
-  const future = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
-    datasetVersion: "2027-01-03"
-  });
-  assert.equal(future.release, "2027-01-03");
-  assert.equal(future.pinnedSnapshot, null);
-  for (const datasetVersion of ["2026-12-07", "2026-13-01", "2027-02-30", "2027-1-03"]) {
+  for (const datasetVersion of ["2026-12-07", "2026-13-01", "2027-02-30", "2027-1-03", "2099-01-03"]) {
     assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
       datasetVersion
     }), /valid ISO retrieval date/u);

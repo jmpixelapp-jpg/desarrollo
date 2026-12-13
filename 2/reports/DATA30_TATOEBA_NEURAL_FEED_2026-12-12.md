@@ -108,3 +108,22 @@ Corrección aplicada exclusivamente en `2/tests/own-development-policy.test.mjs`
 **Validación pendiente:** el commit nuevo debe ejecutar de nuevo la suite global. La compilación de Folder 2 y la auditoría de presencia de los 30 idiomas pasaron en la ejecución anterior, pero no sustituyen esa suite completa.
 
 **Entrenamiento:** en paralelo, la ejecución [49076911220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076911220) completó la descarga CC0 de Tatoeba y la preparación train-only; el paso de entrenamiento autoregresivo con Tatoeba e IndicCorpV2 seguía en ejecución al consultar. No había artefactos publicados y seguían pendientes la verificación de muestras consumidas por fuente, las métricas held-out y los checkpoints. Por tanto, no se contabilizan todavía muestras como aprendizaje demostrado ni mejora de métricas.
+
+
+## Validación de recuperación de la suite Folder 2 — 2026-12-13
+
+La ejecución [49077284587](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49077284587), sobre el commit `786cf94f9fc28de55db9ea9082d629681fb17444`, terminó correctamente. Evidencia de los pasos del job:
+
+- Type-check/build independiente de Folder 2: `success`.
+- Auditoría de unión de corpus externos para 30 idiomas base: `success`.
+- Preparación del workspace privado de intake 30 idiomas / 97 tags / 194 espacios: `success`.
+- Auditoría de disponibilidad, integridad y estado pendiente del intake: `success`.
+- Auditoría de calidad del corpus original y casi-duplicados por idioma: `success`.
+- Auditoría de solapamiento de corpus externos: `success`.
+- Suite Folder 2: **1.505 pruebas aprobadas, 0 fallos, 0 omitidas**.
+- Auditoría del corpus QA asistido por IA 30/97: `success`.
+- Suite Folder 3 e integración real 2→3: `success` (evidencia complementaria; no modifica el alcance de DATA-30).
+
+Los pasos DATA-101 CJK, DATA-110 y la cola DATA-149 quedaron `skipped`; no se contabilizan como adquisición realizada.
+
+**Entrenamiento externo:** la ejecución [49076911220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076911220) seguía con el paso de entrenamiento autoregresivo en curso. La política, tests de importación, descarga Tatoeba CC0 y preparación train-only estaban en `success`; la verificación de consumo por fuente, métricas held-out y publicación de checkpoints aún no habían comenzado. La API no mostraba artefactos. Por tanto, la suite aprobada valida el código de Folder 2, pero no sustituye evidencia de aprendizaje neuronal con esos corpus.

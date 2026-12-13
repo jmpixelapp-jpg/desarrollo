@@ -159,3 +159,25 @@ test("UNPC HEAD probe refuses external redirects and oversized chunks", async ()
   assert.ok(oversized.results.every(item => item.status === "rejected-over-size-limit"));
   assert.equal(oversized.downloadPerformed, false);
 });
+
+
+test("UNPC HEAD probe rejects partial responses and redirects that change the archive identity", async () => {
+  const html = page([["ar","00"],["en","00"],["es","00"],["fr","00"],["ru","00"],["zh","00"]]);
+  const discovered = await discoverUnpcTeiArchives({
+    fetchImpl: async url => ({ok:true,status:200,url,text:async()=>html,headers:{get:()=>null}})
+  });
+  const partial = await probeUnpcArchiveMetadata(discovered, {
+    fetchImpl: async url => ({
+      ok:true,status:206,url,
+      headers:{get:name => name.toLowerCase() === "content-length" ? "1024" : null}
+    })
+  });
+  assert.equal(partial.status, "head-probe-requires-follow-up");
+  assert.ok(partial.results.every(item => item.status === "partial-content-untrusted"));
+  await assert.rejects(() => probeUnpcArchiveMetadata(discovered, {
+    fetchImpl: async url => ({
+      ok:true,status:200,url:"https://www.un.org/other/archive.tar.gz",
+      headers:{get:()=>null}
+    })
+  }), /no conserva el archivo esperado/u);
+});

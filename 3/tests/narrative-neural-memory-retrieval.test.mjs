@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval, selectNarrativeNeuralSequenceEngineForDocument, rebuildNarrativeMemoryRetrievalAfterEncoderUpdate } from "../dist/index.js";
+import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval, selectNarrativeNeuralSequenceEngineForDocument, rebuildNarrativeMemoryRetrievalAfterEncoderUpdate, hashNarrativeNeuralIdentity } from "../dist/index.js";
 
 function group(queryId, workId, key, split="train", origin="synthetic-test") {
   const queryState=Array.from({length:4},(_,i)=>i===key?1:0);
@@ -207,10 +207,11 @@ test("blocks cross-source and cross-language leakage when editions share a canon
     {...train[7],canonicalWorkId:" "}
   ],{allowSyntheticTestData:true,hiddenSize:4}),/canonicalWorkId debe ser/u);
   const canonicalWorkHashes=model.exportArtifact().trainingWorkHashes;
-  assert.ok(canonicalWorkHashes.includes(
-    "canonical-work-aurora"===canonicalTraining[0].canonicalWorkId
-      ? canonicalWorkHashes.find(value=>value!==undefined)
-      : ""));
+  const separator=String.fromCharCode(0);
+  assert.ok(canonicalWorkHashes.includes(hashNarrativeNeuralIdentity(
+    "source-work"+separator+canonicalTraining[0].sourceId+separator+canonicalTraining[0].workId)));
+  assert.ok(canonicalWorkHashes.includes(hashNarrativeNeuralIdentity(
+    "canonical-work"+separator+"canonical-work-aurora")));
   const oldRetrievalArtifact={...model.exportArtifact(),version:"0.7.0",
     architecture:"query-conditioned-bilinear-fact-transition-retrieval-v7-evidence-disjoint-candidates"};
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact(oldRetrievalArtifact),

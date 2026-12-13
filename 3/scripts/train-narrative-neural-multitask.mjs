@@ -203,13 +203,19 @@ const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const candidateTraining=candidate.exportArtifact().training;
-  const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
-  const projectPriorExamples=training.filter(example=>example.provenance.origin==="project-original");
-  const calibratedCandidate=candidate.calibrateDecisionThresholds(
-    calibrationSupported,
-    projectPriorExamples.length?projectPriorExamples:undefined
-  );
-  const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
+  const preThresholdMetrics=externalOnly
+    ? candidate.evaluateWeakLabels(calibrationSupported,"calibration")
+    : candidate.evaluate(calibrationSupported,"calibration");
+  let selectedCandidate=candidate;
+  let metrics=preThresholdMetrics;
+  if(!externalOnly){
+    const projectPriorExamples=training.filter(example=>example.provenance.origin==="project-original");
+    selectedCandidate=candidate.calibrateDecisionThresholds(
+      calibrationSupported,
+      projectPriorExamples.length?projectPriorExamples:undefined
+    );
+    metrics=selectedCandidate.evaluate(calibrationSupported,"calibration");
+  }
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({
     config,metrics,preThresholdMetrics,calibrationScore,
@@ -219,7 +225,7 @@ for(const config of configs){
     crossChunkBpttTokenStepsPerEpoch:candidateTraining.crossChunkBpttTokenStepsPerEpoch
   });
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
-    selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
+    selected={engine:selectedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
 }
 const hyperparameterSelectionOperations=candidates.reduce((sum,candidate)=>sum+candidate.trainingOperations,0);
@@ -230,7 +236,9 @@ if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partici�
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
-const metrics=engine.evaluate(evaluationSupported,"test");
+const metrics=externalOnly
+  ? engine.evaluateWeakLabels(evaluationSupported,"test")
+  : engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 const expectedEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
 const expectedEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
@@ -439,9 +447,13 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
-    thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
-    fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
+  decisionThresholdCalibration:externalOnly
+    ? {status:"not-performed",method:"not-performed-weak-labels-are-not-human-gold",
+      split:"calibration-weak-label-diagnostic-only",thresholds:null,
+      fitAccuracyWeakLabels:null,fitByTaskWeakLabels:null,fitMetricsAreInSample:false}
+    : {status:"performed",method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+      thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+      fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,

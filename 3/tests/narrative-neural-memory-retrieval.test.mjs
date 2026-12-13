@@ -658,3 +658,28 @@ test("retrieval-driven encoder clipping is invariant to duplicated batch size",(
   assert.ok(Math.max(...a.map((value,index)=>Math.abs(value-b[index])))<1e-12,
     "duplicating identical queries must not shrink the clipped optimizer update");
 });
+
+
+test("encodes an explicit learned boundary between consecutive narrative spans",()=>{
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+    {id:"span-boundary-a-"+task,task,text:"Mara encontró la llave y la guardó cuidadosamente.",label:"class-a",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"span-boundary-fixture",workId:"span-boundary-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+    {id:"span-boundary-b-"+task,task,text:"Luis dejó la caja junto a la ventana abierta.",label:"class-b",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"span-boundary-fixture",workId:"span-boundary-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+  ]);
+  const encoder=NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:6132026
+  });
+  const continuityId="span-boundary-story";
+  const first=encoder.advanceMemory("Mara encontró la llave y la guardó cuidadosamente.",
+    "es","es-ES",undefined,continuityId);
+  const segmented=encoder.advanceMemory("Luis dejó la caja junto a la ventana abierta.",
+    "es","es-ES",first,continuityId);
+  const flattened=encoder.advanceMemory(
+    "Mara encontró la llave y la guardó cuidadosamente. Luis dejó la caja junto a la ventana abierta.",
+    "es","es-ES",undefined,continuityId);
+  assert.equal(segmented.chaptersSeen,2);
+  assert.equal(flattened.chaptersSeen,1);
+  assert.notDeepEqual(segmented.hiddenState,flattened.hiddenState,
+    "span boundaries must contribute a structural recurrent signal, not collapse into whitespace concatenation");
+});

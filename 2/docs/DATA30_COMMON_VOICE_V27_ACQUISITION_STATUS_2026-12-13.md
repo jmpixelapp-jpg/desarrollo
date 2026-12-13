@@ -38,3 +38,19 @@ No contar ninguno de esos 33 locales como corpus adquirido, preparado ni entrena
 No descargar los paquetes completos de 375.64 GB como paso inicial. La siguiente implementación debe investigar y validar una ruta oficial de adquisición de texto por locale que evite descargar audio innecesario. Si la fuente solo permite un paquete completo, aplicar límites explícitos y comenzar con los paquetes menores, sin declarar cobertura hasta completar los recibos y la validación del optimizador.
 
 Este documento registra un estado de catálogo, no una nueva incorporación de datos ni una mejora de modelo.
+
+## Revalidación en vivo de los 33 IDs (2026-12-13)
+
+Workflow: [49101227478](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49101227478). El descubridor dejó de inferir disponibilidad desde el listado y consultó individualmente el endpoint público de detalle para cada ID fijado en el registro.
+
+- IDs consultados: **33**.
+- Fichas verificadas con metadatos coincidentes: **0**.
+- Respuestas HTTP 403: **33**.
+- Respuestas 404/410: **0**.
+- Metadatos discordantes: **0**.
+- Descargas, importaciones y muestras de entrenamiento: **0**.
+- Pruebas focalizadas del descubridor e intake: **14/14 correctas**.
+
+El HTTP 403 se registra como `inaccessible-private-or-access-restricted`; no se interpreta como prueba de que el dataset haya desaparecido ni como permiso para descargarlo. La API de Mozilla documenta 403 para datasets privados a otra organización. La causa exacta de acceso debe resolverse en la plataforma por el titular del dataset; DATA-30 no intentará eludirla ni requiere introducir una clave en el repositorio.
+
+**Decisión:** congelar la incorporación de esos 33 IDs hasta que exista acceso autorizado y verificable. Mantenerlos como evidencia histórica de catálogo, no como cobertura disponible. Priorizar en paralelo fuentes CC0/público dominio con acceso de texto realmente abierto para los idiomas con menor cobertura. La revalidación en vivo se repetirá antes de cualquier futura descarga.

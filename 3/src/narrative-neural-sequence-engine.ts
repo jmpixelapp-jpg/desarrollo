@@ -1388,9 +1388,11 @@ export class NarrativeNeuralSequenceEngine {
 
     const ids=new Set<string>(),workHashes=new Set<string>();
     const examplesByTask=new Map<NarrativeNeuralTask,NarrativeNeuralExample[]>();
+    const exampleIndicesByTask=new Map<NarrativeNeuralTask,number[]>();
     const taskLabelCounts=new Map<NarrativeNeuralTask,Map<string,number>>();
     const taskLocaleLabelWorks=new Map<string,Map<string,Set<string>>>();
-    for(const example of examples){
+    for(let exampleIndex=0;exampleIndex<examples.length;exampleIndex++){
+      const example=examples[exampleIndex]!;
       validate(example,"train");
       invariant(this.supportsLanguageVariant(example.language,example.variant),
         "El nuevo entrenamiento de cabezas incluye un idioma/variante no soportado por el encoder: "+
@@ -1402,6 +1404,8 @@ export class NarrativeNeuralSequenceEngine {
       workHashes.add(workHash(example.provenance.workId));
       const taskExamples=examplesByTask.get(example.task)??[];
       taskExamples.push(example);examplesByTask.set(example.task,taskExamples);
+      const taskIndices=exampleIndicesByTask.get(example.task)??[];
+      taskIndices.push(exampleIndex);exampleIndicesByTask.set(example.task,taskIndices);
       const counts=taskLabelCounts.get(example.task)??new Map<string,number>();
       counts.set(example.label,(counts.get(example.label)??0)+1);taskLabelCounts.set(example.task,counts);
       const localeKey=JSON.stringify([example.task,example.language,example.variant]);
@@ -1486,12 +1490,12 @@ export class NarrativeNeuralSequenceEngine {
     let gradientClippedHeads=0;
     for(let epoch=0;epoch<epochs;epoch++){
       for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
-        const taskExamples=examplesByTask.get(task)!;
+        const taskIndices=exampleIndicesByTask.get(task)!;
         const head=heads[task]!;
         const gradWeights=head.labels.map(()=>new Array<number>(hiddenSize).fill(0));
         const gradBias=new Array<number>(head.labels.length).fill(0);
-        for(const example of taskExamples){
-          const exampleIndex=examples.indexOf(example);
+        for(const exampleIndex of taskIndices){
+          const example=examples[exampleIndex]!;
           const state=states[exampleIndex]!;
           const probabilities=softmax(head.weights.map((row,output)=>row.reduce((sum,weight,h)=>
             sum+weight*state[h]!,head.bias[output]!)));
@@ -1510,7 +1514,7 @@ export class NarrativeNeuralSequenceEngine {
         invariant(Number.isFinite(norm),"Gradiente de cabeza no finito en "+task+".");
         const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;
         if(scale<1)gradientClippedHeads+=1;
-        const updateScale=learningRate/taskExamples.length*scale;
+        const updateScale=learningRate/taskIndices.length*scale;
         for(let output=0;output<head.labels.length;output++){
           head.bias[output]=head.bias[output]!-updateScale*gradBias[output]!;
           for(let h=0;h<hiddenSize;h++)head.weights[output]![h]=

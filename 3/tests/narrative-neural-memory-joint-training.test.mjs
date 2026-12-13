@@ -236,3 +236,96 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
   assert.ok(lossAfter < lossBefore,
     "one-step retrieval-driven BPTT should reduce the frozen retrieval objective on its training fixtures");
 });
+
+
+test("BPTT parameter gradient for transition-delta matches a central finite difference", () => {
+  const encoder = makeEncoder();
+  const request = {
+    queryId: "finite-difference-query",
+    workId: "finite-difference-work",
+    sourceId: "finite-difference-source",
+    language: "es",
+    variant: "es-ES",
+    continuityId: "finite-difference-continuity",
+    querySequenceIndex: 2,
+    queryText: "¿Quién guardó la llave?",
+    queryEvidenceId: "finite-difference-query-evidence",
+    split: "train",
+    origin: "synthetic-test",
+    candidateRepresentation: "transition-delta",
+    annotation: {
+      status: "synthetic-fixture",
+      queryEvidenceId: "finite-difference-query-evidence",
+      reviewerReferences: []
+    },
+    precedingFragments: [
+      {
+        fragmentId: "finite-difference-key",
+        text: "Mara guardó la llave en el cajón.",
+        sequenceIndex: 0,
+        evidenceId: "finite-difference-key-evidence",
+        candidate: true,
+        answer: true
+      },
+      {
+        fragmentId: "finite-difference-box",
+        text: "Luis dejó la caja junto a la ventana.",
+        sequenceIndex: 1,
+        evidenceId: "finite-difference-box-evidence",
+        candidate: true,
+        answer: false
+      }
+    ]
+  };
+  const queryGradient = [0.13, -0.07, 0.11, -0.05, 0.09, -0.03, 0.08, -0.12];
+  const firstFactGradient = [-0.04, 0.12, -0.08, 0.06, -0.1, 0.03, 0.07, -0.02];
+  const secondFactGradient = [0.09, -0.03, 0.05, -0.11, 0.02, 0.08, -0.06, 0.04];
+  const dot = (left, right) => left.reduce((sum, value, index) => sum + value * right[index], 0);
+  const objective = model => {
+    const group = encodeNarrativeMemoryQuery(model, request);
+    return dot(group.queryState, queryGradient) +
+      dot(group.candidates[0].factState, firstFactGradient) +
+      dot(group.candidates[1].factState, secondFactGradient);
+  };
+  const originalArtifact = encoder.exportArtifact();
+  const epsilon = 1e-5;
+  const perturbedObjective = direction => {
+    const artifact = JSON.parse(JSON.stringify(originalArtifact));
+    artifact.inputWeights[0][0] += direction * epsilon;
+    return objective(NarrativeNeuralSequenceEngine.fromArtifact(artifact));
+  };
+  const finiteDifference = (perturbedObjective(1) - perturbedObjective(-1)) / (2 * epsilon);
+  const result = encoder.applyTrainingStateGradients([{
+    split: "train",
+    origin: "synthetic-test",
+    annotationStatus: "synthetic-fixture",
+    encoderModelVersion: encoder.encoderModelVersion,
+    language: "es",
+    variant: "es-ES",
+    continuityId: request.continuityId,
+    retrievalLoss: 1,
+    segments: [
+      {
+        text: request.precedingFragments[0].text,
+        endStateGradient: firstFactGradient.map(value => value * 0.5)
+      },
+      {
+        text: request.precedingFragments[1].text,
+        startStateGradient: secondFactGradient.map(value => value * -0.5),
+        endStateGradient: secondFactGradient.map(value => value * 0.5)
+      },
+      { text: request.queryText, endStateGradient: queryGradient }
+    ]
+  }], {
+    allowSyntheticTestData: true,
+    learningRate: 1e-4,
+    gradientClipNorm: 100,
+    bpttTokens: 128
+  });
+  const clippingScale = Math.min(1, 100 / result.report.gradientNorm);
+  const analyticGradient = -(
+    result.engine.exportArtifact().inputWeights[0][0] - originalArtifact.inputWeights[0][0]
+  ) / (1e-4 * clippingScale);
+  assert.ok(Math.abs(analyticGradient - finiteDifference) < 5e-4,
+    "BPTT input-weight derivative must match the derivative of the exact query and transition-delta states");
+});

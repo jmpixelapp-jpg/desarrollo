@@ -93,6 +93,10 @@ export function normalizeCommonVoiceV27CatalogRows(rows, catalog) {
     byTargetTag: byTag,
     exclusions: excluded,
     catalogFieldPresence,
+    catalogNameExamples: rows.filter(row => isRecord(row)).slice(0, 5).map(row => ({
+      name: typeof row.name === "string" ? row.name.slice(0, 160) : null,
+      locale: typeof row.locale === "string" ? row.locale.slice(0, 24) : null
+    })),
     candidates,
     limitations: [
       "Catalog presence is not a download receipt or proof of sentence count.",

@@ -49,7 +49,7 @@ test("accepts v1.5 only with robust 97-variant calibration and independent held-
 test("rejects v1.5 when robust calibration explicitly fails", () => {
   const report = validReport();
   report.externalFeedCandidateModels[0].robustCalibration.robustEligible = false;
-  assert.throws(() => verifyExternalV15TrainingReport(report), /did not pass/);
+  assert.throws(() => verifyExternalV15TrainingReport(report), /no v1.5-v1.7 candidate passed/);
 });
 
 test("rejects a candidate that reports fewer than 97 calibrated variants", () => {

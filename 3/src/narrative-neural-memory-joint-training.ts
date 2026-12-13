@@ -412,7 +412,8 @@ export function completeNarrativeNeuralPostEncoderUpdate(
       "La calibración multitarea requiere clases positivas y negativas para "+task+".");
   }
   const headTraining=invalidatedEncoder.retrainInvalidatedTaskHeads(taskSplits.train,config.taskHeads);
-  const calibrated=headTraining.engine.calibrateDecisionThresholds(taskSplits.calibration);
+  const calibrated=headTraining.engine.calibrateDecisionThresholds(taskSplits.calibration,undefined,
+    config.taskHeads?.allowSyntheticTestData===true?{allowSyntheticTestData:true}:{});
   // Retrieval train and calibration are completed before the helper touches
   // test requests. It returns only after retrieval test has been evaluated.
   const retrievalRebuild=rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(

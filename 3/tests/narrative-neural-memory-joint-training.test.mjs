@@ -60,6 +60,22 @@ function makeEncoder() {
   });
 }
 
+test("encoder and memory checkpoint identities use full SHA-256 and change with any recurrent weight", () => {
+  const encoder = makeEncoder();
+  const artifact = encoder.exportArtifact();
+  assert.match(encoder.encoderModelVersion, /^0\\.16\\.0@[0-9a-f]{64}$/u);
+  assert.match(encoder.memoryModelVersion, /^0\\.16\\.0@[0-9a-f]{64}$/u);
+  const changed = JSON.parse(JSON.stringify(artifact));
+  changed.recurrentBias[0] += 1e-12;
+  const changedEncoder = NarrativeNeuralSequenceEngine.fromArtifact(changed);
+  assert.notEqual(changedEncoder.encoderModelVersion, encoder.encoderModelVersion,
+    "a recurrent-weight change must invalidate retrieval states even when numerically tiny");
+  assert.notEqual(changedEncoder.memoryModelVersion, encoder.memoryModelVersion,
+    "the complete sequence checkpoint identity must also change");
+  assert.equal(NarrativeNeuralSequenceEngine.fromArtifact(artifact).encoderModelVersion,
+    encoder.encoderModelVersion, "identical artifacts must have deterministic identities");
+});
+
 test("BPTT routes a transition start-state seed to exactly the preceding fragment end, before the boundary token", () => {
   const encoder = makeEncoder();
   const before = encoder.exportArtifact();

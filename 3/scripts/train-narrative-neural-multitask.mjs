@@ -141,14 +141,13 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// One controlled optimizer ablation: identical data, seed, model size, epochs,
-// learning rate and class weighting; only the global gradient-norm bound changes.
-// Calibration chooses the candidate. Both are then scored once on the same
-// held-out test to report the ablation without selecting on test.
+// One controlled memory-context ablation: identical model, seed, class weights,
+// epochs and compute budget; only the selection of prior evidence changes.
+// Calibration selects the candidate. Both are scored once on the same test.
 const candidateEpochs=[2,2];
-const candidateOptimizerProfiles=[
-  {name:"global-l2-clip-1",gradientClipNorm:1,classLossWeightExponent:0.5},
-  {name:"unclipped-control-1000",gradientClipNorm:1000,classLossWeightExponent:0.5}
+const candidateContextSamplingProfiles=[
+  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
+  {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
 ];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -160,9 +159,10 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
-const configs=candidateOptimizerProfiles.map((profile,index)=>({
+const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,gradientClipNorm:profile.gradientClipNorm,classLossWeightExponent:profile.classLossWeightExponent,
+  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
+  priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
@@ -216,12 +216,13 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
-const optimizerAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
-  name:candidate.config.gradientClipNorm===1?"global-l2-clip-1":"unclipped-control-1000",
+const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
+  name:candidate.config.priorContextSamplingStrategy,
   selectedByCalibration:candidate.engine===engine,
-  gradientClipNorm:candidate.config.gradientClipNorm,
+  priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   calibrationScore:candidate.calibrationScore,
   optimizer:{
+    gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,
     gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
@@ -332,7 +333,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.3.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.4.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
@@ -384,7 +385,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateOptimizerProfiles,optimizerAblation:"global-l2-clip-1-vs-control-1000",windowPolicy:"preserve-96-token-context-with-global-gradient-norm-control"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
@@ -424,9 +425,9 @@ const report={
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
     trainingSteps:model.training.examplesSeen*model.training.epochs},
-  optimizerAblationProtocol:{
-    parameter:"gradientClipNorm",
-    candidates:candidateOptimizerProfiles.map(profile=>profile.gradientClipNorm),
+  contextSamplingAblationProtocol:{
+    parameter:"priorContextSamplingStrategy",
+    candidates:candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy),
     sharedSeed:3012026,
     selectionSplit:"calibration",
     testUsedForSelection:false,
@@ -434,8 +435,9 @@ const report={
     calibrationExamples:calibrationSupported.length,
     testExamples:evaluationSupported.length
   },
-  optimizerAblationTestByCandidate,
+  contextSamplingAblationTestByCandidate,
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
+    priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
   provenance:externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":
@@ -473,7 +475,7 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
-  optimizerAblationProtocol:report.optimizerAblationProtocol,
-  optimizerAblationTestByCandidate:report.optimizerAblationTestByCandidate,
+  contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
+  contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

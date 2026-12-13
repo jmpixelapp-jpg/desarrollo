@@ -97,3 +97,12 @@ test("UNPC live discovery cancels an HTML stream as soon as it exceeds the byte 
   }), /HTML excede el límite de 8 MiB/u);
   assert.equal(cancelled, true);
 });
+
+
+test("UNPC discovery ignores malformed percent-encoded filenames without aborting valid candidates", () => {
+  const malformed = '<a href="/dgacm/files/UNv1.0-TEI.%E0%A4%A.tar.gz.00">malformed</a>';
+  const valid = page([["ar","00"],["en","00"],["es","00"],["fr","00"],["ru","00"],["zh","00"]]);
+  const report = parseUnpcTeiArchiveLinks(malformed + valid);
+  assert.deepEqual(report.presentLanguages, ["ar","en","es","fr","ru","zh"]);
+  assert.deepEqual(report.missingLanguages, []);
+});

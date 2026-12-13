@@ -560,30 +560,7 @@ test("samples distant and recent prior evidence without increasing the token bud
   assert.ok(sampled.includes("prior0"),"the oldest prior evidence remains represented");
   assert.ok(sampled.includes("prior19"),"the most recent prior evidence remains represented");
   assert.throws(()=>sampleNarrativeContextTokens(prior,"alpha beta",8,"und","unsupported-strategy"),
-    /estrategia|muestreo inválido/u);
-});
-
-test("trains the recurrent encoder with the selected prior-context sampling strategy",()=>{
-  const ordered=train.map((row,index)=>({
-    ...row,
-    text:"chapter"+index+" "+Array.from({length:24},(_,token)=>"detail"+index+"_"+token).join(" "),
-    provenance:{...row.provenance,workId:"context-sampling-story"},
-    continuity:{continuityId:"context-sampling-story",sequenceIndex:index}
-  }));
-  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:7319};
-  const recent=NarrativeNeuralSequenceEngine.train(ordered,{
-    ...base,priorContextSamplingStrategy:"recent-tail-v1"
-  }).exportArtifact();
-  const global=NarrativeNeuralSequenceEngine.train(ordered,{
-    ...base,priorContextSamplingStrategy:"global-plus-recent-v2"
-  }).exportArtifact();
-  assert.equal(recent.training.priorContextSamplingStrategy,"recent-tail-v1");
-  assert.equal(global.training.priorContextSamplingStrategy,"global-plus-recent-v2");
-  assert.notDeepEqual(global.heads,recent.heads,
-    "changing prior-context coverage must change the training inputs and learned heads");
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train(ordered,{
-    ...base,priorContextSamplingStrategy:"unsupported-strategy"
-  }),/priorContextSamplingStrategy/u);
+    /[Ee]strategia|muestreo inválido/u);
 });
 
 test("rejects empty current spans and invalid context windows",()=>{

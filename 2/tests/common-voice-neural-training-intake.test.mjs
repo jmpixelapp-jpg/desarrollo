@@ -14,7 +14,7 @@ const row = {
 };
 const receipt = {
   datasetId: "mozilla-common-voice", datasetVersion: "v27.0", trainingOnly: true,
-  licenseManifestValidated: true, acceptedDocuments: 1, attestedLocaleCount: 1,
+  acceptedDocuments: 1, datasetCount: 1,
   sourceTextIncludedInReport: false, audioIncluded: false, speakerIdentifiersIncluded: false,
   sourceFiles: [{
     languageTag: "en", datasetId: "mozilla-common-voice", archiveSha256: "a".repeat(64),

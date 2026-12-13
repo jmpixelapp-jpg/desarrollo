@@ -40,3 +40,13 @@ El workflow [49100167846](https://github.com/jmpixelapp-jpg/desarrollo/actions/r
 - No se descargó ningún paquete Common Voice ni se incorporaron muestras al entrenamiento.
 
 Esta validación prueba el planificador y el descubrimiento de catálogo, no la adquisición autenticada.
+
+## Endurecimiento de identidad del catálogo
+
+La revisión posterior cerró tres ambigüedades del planificador:
+
+- Rechaza tags objetivo duplicados o con espacios; no los normaliza silenciosamente.
+- Exige que la URL oficial termine exactamente en el mismo `datasetId` registrado, con ID de formato restringido.
+- Comprueba que el `baseLanguage` del registro concuerde con el tag (incluidas las variantes noruegas `nb-NO` y `nn-NO`).
+
+Se añadieron pruebas para metadatos URL/ID manipulados y tags duplicados/malformados. La CI de la nueva revisión está ejecutándose; no se declara aprobada hasta que termine.

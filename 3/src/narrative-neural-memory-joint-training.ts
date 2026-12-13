@@ -225,6 +225,7 @@ export interface NarrativeMemoryRetrievalRebuildReport {
   readonly retrievalTrainingLoss: number;
   readonly calibrationTemperature: number;
   readonly testMetrics: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
+  readonly testMetricsByEvidenceDistance: ReturnType<NarrativeMemoryRetrievalEngine["evaluateByEvidenceDistance"]>;
 }
 
 /**
@@ -293,12 +294,13 @@ export function rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
   // Do not even encode test requests until training and calibration are frozen.
   const testGroups=encodeSplit(splits.test);
   const testMetrics=calibrated.evaluate(testGroups,"test");
+  const testMetricsByEvidenceDistance=calibrated.evaluateByEvidenceDistance(testGroups,"test");
   const artifact=calibrated.exportArtifact();
   return Object.freeze({engine:calibrated,report:Object.freeze({
     encoderModelVersion:encoder.encoderModelVersion,
     trainQueries:trainGroups.length,calibrationQueries:calibrationGroups.length,
     testQueries:testGroups.length,retrievalTrainingLoss:artifact.training.finalLoss,
-    calibrationTemperature:artifact.temperature,testMetrics
+    calibrationTemperature:artifact.temperature,testMetrics,testMetricsByEvidenceDistance
   })});
 }
 

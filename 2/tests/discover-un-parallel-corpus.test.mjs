@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks, probeUnpcArchiveMetadata } from "../scripts/discover-un-parallel-corpus.mjs";
+import { createHash } from "node:crypto";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { discoverUnpcTeiArchives, parseUnpcTeiArchiveLinks, probeUnpcArchiveMetadata, downloadUnpcArchiveChunks } from "../scripts/discover-un-parallel-corpus.mjs";
 
 const page = (rows) => rows.map(([lang,chunk]) =>
   '<a href="/dgacm/sites/www.un.org.dgacm/files/files/UNCORPUS/UNv1.0-TEI.'+lang+'.tar.gz.'+chunk+'">part</a>'
@@ -180,4 +184,82 @@ test("UNPC HEAD probe rejects partial responses and redirects that change the ar
       headers:{get:()=>null}
     })
   }), /no conserva el archivo esperado/u);
+});
+
+
+test("UNPC chunk acquisition streams bytes to private staging and pins the received SHA-256", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const bytes = new TextEncoder().encode("UNPC test archive bytes");
+  try {
+    const result = await downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async (url, options) => ({
+        ok: true, status: 200, url,
+        body: new ReadableStream({
+          start(controller) {
+            controller.enqueue(bytes.slice(0, 7));
+            controller.enqueue(bytes.slice(7));
+            controller.close();
+          }
+        }),
+        headers: { get: name => name.toLowerCase() === "content-length" ? String(bytes.byteLength) : null }
+      })
+    });
+    assert.equal(result.downloadPerformed, true);
+    assert.equal(result.sha256Pinned, true);
+    assert.equal(result.extractionPerformed, false);
+    assert.equal(result.trainingAdmitted, false);
+    assert.equal(result.checkedChunkCount, 1);
+    assert.equal(result.results[0].sha256, createHash("sha256").update(bytes).digest("hex"));
+    assert.deepEqual(await readFile(result.results[0].path), bytes);
+    assert.deepEqual(await readdir(directory), ["UNv1.0-TEI.en.tar.gz.00"]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("UNPC chunk acquisition rejects incomplete bodies and removes partial staging files", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  try {
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async url => ({
+        ok: true, status: 200, url,
+        body: new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array([1,2,3])); controller.close(); } }),
+        headers: { get: name => name.toLowerCase() === "content-length" ? "9" : null }
+      })
+    }), /no coinciden con Content-Length/u);
+    assert.deepEqual(await readdir(directory), []);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("UNPC chunk acquisition rejects unsafe redirects and oversized declared files before reading bodies", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  try {
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async url => ({
+        ok: false, status: 302, url,
+        headers: { get: name => name.toLowerCase() === "location" ? "https://evil.example/file" : null }
+      })
+    }), /redirect fuera de los hosts oficiales/u);
+    let bodyOpened = false;
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async url => ({
+        ok: true, status: 200, url,
+        headers: { get: name => name.toLowerCase() === "content-length" ? String(1024*1024*1024+1) : null },
+        get body() { bodyOpened = true; return new ReadableStream(); }
+      })
+    }), /Content-Length supera el límite/u);
+    assert.equal(bodyOpened, false);
+    assert.deepEqual(await readdir(directory), []);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

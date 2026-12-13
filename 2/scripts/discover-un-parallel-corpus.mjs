@@ -244,6 +244,7 @@ export async function downloadUnpcArchiveChunks(report, {
   const completedPaths = [];
   const receiptPath = resolve(root, "data30-unpc-download-receipt.json");
   let receiptHandle;
+  let receipt;
   let receiptReserved = false;
   let aggregateBytes = 0;
   try {
@@ -357,7 +358,7 @@ export async function downloadUnpcArchiveChunks(report, {
       });
     }
   }
-    const receipt = {
+    receipt = {
       schemaVersion: "data30-unpc-download-receipt/1.0.0",
       datasetId: report.datasetId, release: report.release,
       status: "chunks-downloaded-and-sha256-pinned",

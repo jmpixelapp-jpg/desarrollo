@@ -1571,6 +1571,7 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   commonVoiceTrainingDocuments: commonVoiceDocuments.length,
+  commonVoiceTrainingSamples: model.training.samplesBySource?.["mozilla-common-voice"] ?? 0,
   commonVoiceLanguageCount: commonVoiceMetadata?.languageCount ?? 0,
   commonVoiceVariantCount: commonVoiceMetadata?.variantCount ?? 0,
   commonVoiceDatasetVersion: commonVoiceMetadata?.datasetVersion ?? null,

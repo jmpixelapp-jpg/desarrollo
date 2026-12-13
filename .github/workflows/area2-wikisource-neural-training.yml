@@ -1,0 +1,118 @@
+name: DATA-30 Wikisource pinned 30-language neural training
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "2/scripts/wikisource-training-admission.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/tests/wikisource-training-admission.test.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - ".github/workflows/area2-wikisource-neural-training.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-wikisource-neural-training-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acquire-and-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATASET_VERSION: "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works"
+      DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
+      COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/area2-wikisource-neural
+      COMPRENSION30_WIKISOURCE_PREPARED: ${{ runner.temp }}/area2-wikisource-private/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl
+      COMPRENSION30_WIKISOURCE_REPORT: ${{ runner.temp }}/wikisource-report.json
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install dependencies and build model library
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm install --prefix 3 --no-package-lock --no-audit --no-fund
+          npm run build --prefix 3
+      - name: Test pinned acquisition and strict optimizer admission
+        working-directory: 2
+        run: |
+          node --test tests/run-wikisource-pinned-public-seed.test.mjs tests/wikisource-training-admission.test.mjs tests/training-source-coverage.test.mjs
+      - name: Create ephemeral private staging
+        run: |
+          mkdir -p "$DATA148_PRIVATE_ROOT" "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+          chmod 700 "$DATA148_PRIVATE_ROOT" "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
+      - name: Acquire exact pinned pages and prepare licensed train-only text
+        working-directory: 2
+        run: |
+          node scripts/run-wikisource-pinned-public-seed.mjs --report "$COMPRENSION30_WIKISOURCE_REPORT"
+      - name: Verify acquisition receipt and train the three neural optimizers
+        env:
+          DATA30_INCLUDE_MOT_TRAINING: "false"
+        run: node 2/scripts/train-neural-character-language-model.mjs
+      - name: Verify actual Wikisource optimizer consumption and independent evaluation
+        run: |
+          REPORT="$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT, "utf8"));
+          const languages = ["ar","bn","cs","da","de","el","en","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","pt","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"];
+          if (report.wikisourceTrainingStatus !== "admitted-to-training-input" ||
+              report.wikisourcePreparedDocuments !== 35 ||
+              report.wikisourceTrainingDocuments !== 35 ||
+              report.wikisourceLanguageCount !== 30 ||
+              !languages.every(language => report.wikisourceTrainingDocumentsByLanguage?.[language] > 0)) {
+            throw new Error("Wikisource no acreditó las 35 páginas fijadas y cobertura de los 30 idiomas.");
+          }
+          for (const model of ["characterLm","subwordMlp","transformer"]) {
+            const receipt = report.wikisourceOptimizerSamples?.[model];
+            if (!receipt || receipt.samples <= 0 ||
+                !languages.every(language => receipt.samplesByLanguage?.[language] > 0)) {
+              throw new Error("Wikisource no llegó al optimizador " + model + " en los 30 idiomas.");
+            }
+          }
+          if (report.evaluationLocalePairs !== 97 ||
+              Object.keys(report.evaluationByLanguage ?? {}).length !== 30 ||
+              Object.keys(report.evaluationByVariant ?? {}).length !== 97 ||
+              !Number.isFinite(report.evaluation?.bitsPerByte) ||
+              !Number.isFinite(report.evaluation?.perplexity) ||
+              report.evaluation.samples <= 0) {
+            throw new Error("Evaluación independiente incompleta en 30 idiomas y 97 variantes.");
+          }
+          if (report.rawTextPublished !== false || report.productionEligible !== false || report.humanGold !== false) {
+            throw new Error("El entrenamiento experimental no debe publicar texto ni declarar estado de producción.");
+          }
+          console.log(JSON.stringify({
+            status: report.status,
+            wikisourceTrainingStatus: report.wikisourceTrainingStatus,
+            documents: report.wikisourceTrainingDocuments,
+            byLanguage: report.wikisourceTrainingDocumentsByLanguage,
+            optimizerSamples: report.wikisourceOptimizerSamples,
+            heldOutBitsPerByte: report.evaluation.bitsPerByte,
+            heldOutPerplexity: report.evaluation.perplexity,
+            heldOutSamples: report.evaluation.samples
+          }, null, 2));
+          NODE
+      - name: Publish checkpoints and aggregate-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-wikisource-neural-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/area2-wikisource-neural/data30-multilingual-subword-tokenizer.json
+            ${{ runner.temp }}/area2-wikisource-neural/data30-neural-subword-language-model.json
+            ${{ runner.temp }}/area2-wikisource-neural/data30-neural-subword-transformer.json
+            ${{ runner.temp }}/area2-wikisource-neural/data30-best-bpe-neural-model.json
+            ${{ runner.temp }}/area2-wikisource-neural/comprension30-neural-char-lm.json
+            ${{ runner.temp }}/area2-wikisource-neural/comprension30-neural-char-lm-report.json
+            ${{ runner.temp }}/wikisource-report.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private source text and temporary model artifacts
+        if: always()
+        run: rm -rf "$DATA148_PRIVATE_ROOT" "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"

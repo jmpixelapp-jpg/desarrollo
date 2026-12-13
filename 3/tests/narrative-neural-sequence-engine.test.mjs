@@ -955,7 +955,7 @@ test("propagates later chapter loss into prior chapter tokens inside the bounded
   assert.ok(wideReport.trainingOperations<=1_500_000_000);
 
   const artifact=wide.exportArtifact();
-  assert.equal(artifact.version,"0.10.0");
+  assert.equal(artifact.version,"0.11.0");
   assert.equal(artifact.bpttTokens,wideReport.bpttTokens);
   assert.equal(
     NarrativeNeuralSequenceEngine.fromArtifact(artifact).exportArtifact().bpttTokens,
@@ -1104,4 +1104,27 @@ test("retrieval adapter snapshots real recurrent states once in causal order",()
   assert.throws(()=>encodeNarrativeMemoryQuery(model,{...request,precedingFragments:[
     request.precedingFragments[0],{...request.precedingFragments[2],evidenceId:"evidence-key"}
   ]}),/evidencia única/u);
+});
+
+
+test("clips the combined recurrent and multitask-head gradient and reports optimizer stability",()=>{
+  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:2,seed:88103};
+  const clipped=NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:0.01});
+  const artifact=clipped.exportArtifact();
+  const report=artifact.training;
+  assert.equal(artifact.version,"0.11.0");
+  assert.equal(report.gradientClipNorm,0.01);
+  assert.ok(report.gradientWindows>0 || report.gradientClippedWindows>=0);
+  assert.ok(report.gradientClippedWindows>0,"el umbral pequeño debe activar clipping");
+  assert.ok(report.gradientNormMax>report.gradientClipNorm);
+  assert.ok(Number.isFinite(report.gradientNormMean)&&report.gradientNormMean>0);
+  assert.ok(report.gradientClippedWindows<=report.truncatedBpttSegmentsPerEpoch*report.epochs);
+  for(const row of artifact.inputWeights)for(const value of row)assert.ok(Number.isFinite(value));
+  for(const row of artifact.recurrentWeights)for(const value of row)assert.ok(Number.isFinite(value));
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+  assert.equal(restored.exportArtifact().training.gradientClippedWindows,report.gradientClippedWindows);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:0.009}),
+    /gradientClipNorm/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:101}),
+    /gradientClipNorm/u);
 });

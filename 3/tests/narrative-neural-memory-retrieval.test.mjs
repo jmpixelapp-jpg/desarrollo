@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval, selectNarrativeNeuralSequenceEngineForDocument, rebuildNarrativeMemoryRetrievalAfterEncoderUpdate } from "../dist/index.js";
 
 function group(queryId, workId, key, split="train", origin="synthetic-test") {
   const queryState=Array.from({length:4},(_,i)=>i===key?1:0);
@@ -362,4 +362,57 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
       [{...groups[0],sourceSequenceHash:undefined},...groups.slice(1)],sequences,
       {allowSyntheticTestData:true}),/huella de la secuencia fuente original/u);
   }
+});
+
+
+test("rebuilds retrieval vectors and the retrieval head strictly train→calibration→test",()=>{
+  const encoderExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+    {id:"rebuild-encoder-a-"+task,task,text:"Mara protegió la llave secreta en la casa antigua.",label:"class-a",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"rebuild-encoder",workId:"rebuild-encoder-work-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+    {id:"rebuild-encoder-b-"+task,task,text:"Luis escondió la caja de herramientas en el patio.",label:"class-b",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"rebuild-encoder",workId:"rebuild-encoder-work-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+  ]);
+  const encoder=NarrativeNeuralSequenceEngine.train(encoderExamples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:77123
+  });
+  const requests=(split,count,prefix)=>Array.from({length:count},(_,index)=>{
+    const id=prefix+"-"+index,workId="rebuild-work-"+id;
+    return {
+      queryId:"rebuild-query-"+id,workId,sourceId:"rebuild-source-v1",
+      language:"es",variant:"es-ES",continuityId:workId,querySequenceIndex:2,
+      queryText:"¿Quién protegió la llave secreta?",
+      queryEvidenceId:"rebuild-question-evidence-"+id,split,origin:"synthetic-test",
+      annotation:{status:"synthetic-fixture",queryEvidenceId:"rebuild-question-evidence-"+id,reviewerReferences:[]},
+      precedingFragments:[
+        {fragmentId:"rebuild-key-"+id,text:"Mara protegió la llave secreta en la casa antigua.",sequenceIndex:0,
+          evidenceId:"rebuild-key-evidence-"+id,candidate:true,answer:true},
+        {fragmentId:"rebuild-box-"+id,text:"Luis escondió la caja de herramientas en el patio.",sequenceIndex:1,
+          evidenceId:"rebuild-box-evidence-"+id,candidate:true,answer:false}
+      ]
+    };
+  });
+  const result=rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(encoder,{
+    train:requests("train",16,"train"),
+    calibration:requests("calibration",4,"cal"),
+    test:requests("test",4,"test")
+  },{
+    retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:160,learningRate:0.08,seed:77124}
+  });
+  assert.equal(result.report.encoderModelVersion,encoder.encoderModelVersion);
+  assert.equal(result.report.trainQueries,16);
+  assert.equal(result.report.calibrationQueries,4);
+  assert.equal(result.report.testQueries,4);
+  assert.equal(result.engine.exportArtifact().encoderModelVersion,encoder.encoderModelVersion);
+  assert.equal(result.engine.exportArtifact().training.queryGroups,16);
+  assert.equal(result.engine.exportArtifact().calibrationWorkHashes.length,4);
+  assert.equal(result.report.testMetrics.queries,4);
+  assert.ok(Number.isFinite(result.report.testMetrics.negativeLogLikelihood));
+  assert.ok(result.report.calibrationTemperature>0);
+  const badSplits={
+    train:[{...requests("train",1,"wrong")[0],split:"calibration"},...requests("train",7,"other")],
+    calibration:requests("calibration",4,"bad-cal"),test:requests("test",4,"bad-test")
+  };
+  assert.throws(()=>rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(encoder,badSplits,{
+    retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:20}
+  }),/marcada como calibration/u);
 });

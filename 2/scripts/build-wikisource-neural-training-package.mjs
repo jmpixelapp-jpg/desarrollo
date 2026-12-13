@@ -27,7 +27,7 @@ function buildPlatformVerification(record) {
   const page = record.wikisource;
   invariant(page && Number.isSafeInteger(page.pageId) && Number.isSafeInteger(page.revisionId),
     "faltan pageId/revisionId exactos.");
-  const pageSpecific = page.platformLicenseId !== record.license;
+  const pageSpecific = page.transcriptionLicense !== page.siteDefaultTranscriptionLicenseId;
   return {
     status: "exact-match",
     method: pageSpecific ? "page-specific-dc-rights-manually-reviewed" : "mediawiki-rest-page-license-metadata",
@@ -77,7 +77,7 @@ export function buildWikisourceNeuralTrainingPackage(records, {
       "falta la revisión IA de derechos y jurisdicción declarada en la fila " + (index + 1) + ".");
     invariant(record.wikisource?.contentModel === "wikitext" &&
       Number.isSafeInteger(record.wikisource.pageId) && Number.isSafeInteger(record.wikisource.revisionId) &&
-      record.wikisource.licenseId === record.license &&
+      record.wikisource.transcriptionLicense === record.license &&
       isHttps(record.wikisource.transcriptionLicenseEvidenceUrl),
       "faltan pins o evidencia de licencia de transcripción en la fila " + (index + 1) + ".");
     const workId = record.documentId;

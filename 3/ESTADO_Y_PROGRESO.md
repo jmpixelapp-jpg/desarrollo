@@ -913,3 +913,6 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 
 
 - Auditoría adicional: el helper de contexto combinaba el texto previo y el actual sin un marcador entre ambos. Se añadió la frontera al punto de unión cuando no estaba serializada, y se actualizaron las expectativas para verificar el flujo segmentado.
+
+
+- Primera CI de la rama: typecheck aprobado; suite 3.119 tests, 3.111 PASS, 4 FAIL, 4 omitidas. Los cuatro fallos se aislaron a tres expectativas de contexto anteriores al marcador y una expectativa de capitalización incompatible con la normalización del tokenizador. Se actualizaron las pruebas para exigir frontera explícita y rechazo de ventana insuficiente; no se debilitó el código.

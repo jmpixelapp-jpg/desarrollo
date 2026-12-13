@@ -373,7 +373,7 @@ export function completeNarrativeNeuralPostEncoderUpdate(
         provenance.workId.trim()===provenance.workId&&typeof provenance.sourceId==="string"&&
         provenance.sourceId.length>0&&provenance.sourceId.trim()===provenance.sourceId,
         "Falta identidad fuente/obra en ejemplo multitarea "+example.id+".");
-      registerWork(provenance.workId,provenance.sourceId,split);
+      registerWork(provenance.workId,provenance.sourceId,split,provenance.canonicalWorkId);
     }
   };
   registerTaskRows(taskSplits.train,"train");

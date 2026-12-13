@@ -192,6 +192,16 @@ test("blocks cross-source and cross-language leakage when editions share a canon
     canonicalWorkId:"canonical-work-aurora"
   };
   assert.throws(()=>calibrated.evaluate([translatedCopy],"test"),/Fuga de obra entre entrenamiento y evaluación/u);
+  const {canonicalWorkId:_canonical,...sameLocalWorkWithoutCanonical}=canonicalTraining[0];
+  assert.throws(()=>calibrated.evaluate([{
+    ...sameLocalWorkWithoutCanonical,queryId:"mixed-canonical-metadata-test",
+    split:"test",annotation:{...sameLocalWorkWithoutCanonical.annotation,
+      queryEvidenceId:"mixed-canonical-question",reviewerReferences:[]},
+    candidates:sameLocalWorkWithoutCanonical.candidates.map((candidate,index)=>({
+      ...candidate,evidenceId:"mixed-canonical-evidence-"+index
+    }))
+  }],"test"),/Fuga de obra entre entrenamiento y evaluación/u,
+  "the source-work alias must still block leakage when only one side supplies canonicalWorkId");
   assert.throws(()=>NarrativeMemoryRetrievalEngine.train([
     ...train.slice(0,7),
     {...train[7],canonicalWorkId:" "}

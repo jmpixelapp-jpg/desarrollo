@@ -251,6 +251,8 @@ export interface NarrativeNeuralSequenceStateGradientExample {
 export interface NarrativeNeuralSequenceStateGradientConfig {
   readonly learningRate?: number;
   readonly gradientClipNorm?: number;
+  /** Explicitly expand full-BPTT horizon; 8..2048 tokens, never silently truncated. */
+  readonly bpttTokens?: number;
   /** Only software tests may opt into synthetic fixtures. */
   readonly allowSyntheticTestData?: boolean;
 }
@@ -298,6 +300,8 @@ export interface NarrativeNeuralSequenceStateGradientReport {
   readonly sequences: number;
   readonly supervisedStates: number;
   readonly tokenSteps: number;
+  /** Exact full-gradient horizon used for this encoder update. */
+  readonly bpttTokens: number;
   readonly meanRetrievalLoss: number;
   /** L2 norm of the mean per-query gradient before global clipping. */
   readonly gradientNorm: number;
@@ -1355,6 +1359,9 @@ export class NarrativeNeuralSequenceEngine {
       "El lote de gradientes de memoria debe contener entre 1 y 2.048 secuencias.");
     const learningRate=config.learningRate??0.001;
     const gradientClipNorm=config.gradientClipNorm??this.#artifact.training.gradientClipNorm??5;
+    const bpttTokens=config.bpttTokens??this.#artifact.bpttTokens;
+    invariant(Number.isSafeInteger(bpttTokens)&&bpttTokens>=this.#artifact.bpttTokens&&bpttTokens<=2048,
+      "bpttTokens debe ampliar explícitamente el horizonte actual y no superar 2.048.");
     invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.05,
       "learningRate de memoria debe estar entre 0 y 0.05.");
     invariant(Number.isFinite(gradientClipNorm)&&gradientClipNorm>=0.01&&gradientClipNorm<=100,
@@ -1407,8 +1414,8 @@ export class NarrativeNeuralSequenceEngine {
         }
       }
       invariant(targets.length>0,"Cada secuencia debe aportar al menos un gradiente de estado.");
-      invariant(tokens.length<=this.#artifact.bpttTokens&&tokens.length<=2048,
-        "La secuencia completa supera el horizonte BPTT del checkpoint; no se permite truncar silenciosamente la señal de recuperación.");
+      invariant(tokens.length<=bpttTokens&&tokens.length<=2048,
+        "La secuencia completa supera el horizonte BPTT solicitado; no se permite truncar silenciosamente la señal de recuperación.");
       const operations=tokens.length*hiddenSize*(tokenSize+hiddenSize);
       totalOperations+=operations;
       invariant(Number.isSafeInteger(totalOperations)&&totalOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
@@ -1489,13 +1496,14 @@ export class NarrativeNeuralSequenceEngine {
       ...artifactWithoutOldCalibration}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={
       ...artifactWithoutOldCalibration,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,
+      bpttTokens,
       headCompatibility:"requires-retraining",
-      training:{...trainingWithoutOldHeadRetraining,
+      training:{...trainingWithoutOldHeadRetraining,bpttTokens,
         limitations:[...this.#artifact.training.limitations,
-          "Se aplicó ajuste supervisado por gradientes de recuperación en estados ocultos mediante BPTT completo dentro del horizonte; el checkpoint de recuperación anterior queda obsoleto y debe reentrenarse con estados recodificados."] }
+          "Se aplicó ajuste supervisado por gradientes de recuperación en estados ocultos mediante BPTT completo dentro del horizonte explícito; el checkpoint de recuperación anterior queda obsoleto y debe reentrenarse con estados recodificados."] }
     };
     const engine=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
-    const report=Object.freeze({sequences:examples.length,supervisedStates,tokenSteps,
+    const report=Object.freeze({sequences:examples.length,supervisedStates,tokenSteps,bpttTokens,
       meanRetrievalLoss:lossSum/examples.length,gradientNorm,gradientClipped:scale<1,
       gradientClipNorm,learningRate,sourceEncoderModelVersion,
       updatedEncoderModelVersion:engine.encoderModelVersion});

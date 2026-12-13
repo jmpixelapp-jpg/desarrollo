@@ -43,6 +43,8 @@ export interface NarrativeMemoryJointTrainingSequence {
 export interface NarrativeMemoryJointTrainingConfig {
   readonly learningRate?: number;
   readonly gradientClipNorm?: number;
+  /** Explicit full-BPTT horizon expansion, persisted by the updated encoder. */
+  readonly bpttTokens?: number;
   /** Software fixtures only; never enable for a production training run. */
   readonly allowSyntheticTestData?: boolean;
 }
@@ -195,6 +197,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
   const update=encoder.applyTrainingStateGradients(gradientExamples,{
     ...(config.learningRate===undefined?{}:{learningRate:config.learningRate}),
     ...(config.gradientClipNorm===undefined?{}:{gradientClipNorm:config.gradientClipNorm}),
+    ...(config.bpttTokens===undefined?{}:{bpttTokens:config.bpttTokens}),
     ...(config.allowSyntheticTestData===undefined?{}:{allowSyntheticTestData:config.allowSyntheticTestData})
   });
   return Object.freeze({engine:update.engine,report:Object.freeze({

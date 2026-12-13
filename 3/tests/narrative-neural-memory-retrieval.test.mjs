@@ -343,9 +343,12 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
     const epsilon=1e-3;
     const finiteDifference=(retrievalLossAtBias(epsilon)-retrievalLossAtBias(-epsilon))/(2*epsilon);
     const result=trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,groups,sequences,{
-      allowSyntheticTestData:true,learningRate:0.00001,gradientClipNorm:100
+      allowSyntheticTestData:true,learningRate:0.00001,gradientClipNorm:100,bpttTokens:128
     });
     const after=result.engine.exportArtifact();
+    assert.equal(result.report.encoderUpdate.bpttTokens,128);
+    assert.equal(after.bpttTokens,128);
+    assert.equal(after.training.bpttTokens,128);
     assert.equal(result.report.queries,8);
     assert.equal(result.report.retrievalHeadInvalidated,true);
     assert.equal(result.report.multitaskHeadsInvalidated,true);
@@ -581,6 +584,44 @@ test("measures raw no-answer detection independently from confidence-threshold a
   assert.equal(abstaining.decisionAccuracy,0);
 });
 
+
+test("retrieval BPTT explicitly expands its full gradient horizon and persists it in the checkpoint",()=>{
+  const encoderExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+    {id:"long-bptt-a-"+task,task,text:"Mara encontró la llave y la guardó cuidadosamente.",label:"class-a",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"long-bptt-encoder",workId:"long-bptt-work-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+    {id:"long-bptt-b-"+task,task,text:"Luis dejó la caja junto a la ventana abierta.",label:"class-b",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"long-bptt-encoder",workId:"long-bptt-work-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+  ]);
+  const encoder=NarrativeNeuralSequenceEngine.train(encoderExamples,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:91372
+  });
+  const gradientExample={
+    split:"train",origin:"synthetic-test",annotationStatus:"synthetic-fixture",
+    encoderModelVersion:encoder.encoderModelVersion,language:"es",variant:"es-ES",
+    continuityId:"long-bptt-work",retrievalLoss:0.7,
+    segments:[
+      {text:Array.from({length:90},()=>"Mara").join(" ")},
+      {text:"Luis preguntó dónde estaba la llave.",endStateGradient:[4,-3,2,-1,3,-2,1,-4]}
+    ]
+  };
+  assert.throws(()=>encoder.applyTrainingStateGradients([gradientExample],{
+    allowSyntheticTestData:true
+  }),/supera el horizonte BPTT solicitado/u);
+  assert.throws(()=>encoder.applyTrainingStateGradients([gradientExample],{
+    allowSyntheticTestData:true,bpttTokens:2049
+  }),/ampliar explícitamente el horizonte actual/u);
+  const tuned=encoder.applyTrainingStateGradients([gradientExample],{
+    allowSyntheticTestData:true,bpttTokens:128,learningRate:0.001,gradientClipNorm:0.01
+  });
+  const artifact=tuned.engine.exportArtifact();
+  assert.ok(tuned.report.tokenSteps>64&&tuned.report.tokenSteps<=128);
+  assert.equal(tuned.report.bpttTokens,128);
+  assert.equal(artifact.bpttTokens,128);
+  assert.equal(artifact.training.bpttTokens,128);
+  assert.notEqual(tuned.report.updatedEncoderModelVersion,encoder.encoderModelVersion);
+  assert.equal(artifact.headCompatibility,"requires-retraining");
+  assert.equal(tuned.report.gradientClipped,true);
+});
 
 test("retrieval-driven encoder clipping is invariant to duplicated batch size",()=>{
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[

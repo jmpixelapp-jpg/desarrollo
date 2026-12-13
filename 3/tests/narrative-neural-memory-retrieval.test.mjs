@@ -338,7 +338,7 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
     assert.equal(result.report.encoderUpdate.sequences,8);
     assert.ok(result.report.encoderUpdate.gradientNorm>0);
     assert.notEqual(result.report.encoderUpdate.updatedEncoderModelVersion,encoder.memoryModelVersion);
-    const gradientFromUpdate=-3*(after.recurrentBias[0]-before.recurrentBias[0])/0.00001;
+    const gradientFromUpdate=-8*(after.recurrentBias[0]-before.recurrentBias[0])/0.00001;
     assert.ok(Math.abs(gradientFromUpdate-finiteDifference)<0.002+Math.abs(finiteDifference)*0.05,
       "BPTT recurrent-bias gradient must match finite differences");
     assert.ok(before.inputWeights.some((row,i)=>row.some((value,j)=>value!==after.inputWeights[i][j]))||

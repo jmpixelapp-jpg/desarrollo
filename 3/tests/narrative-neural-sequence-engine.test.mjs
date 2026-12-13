@@ -4,7 +4,7 @@ import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRA
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
-    label,language:"es",variant:"es-ES",
+    label,language:"es",variant:"es-ES",annotation:{status:"synthetic-fixture"},
     provenance:{origin:"synthetic-test",sourceId:"sequence-fixture-v1",workId,release:"1.0.0",licenseId:"project-fixture",
       rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}};
 }
@@ -67,11 +67,11 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"class-a","calibration","calibration-work-"+task+"-absent-"+index)),
     ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"class-b","calibration","calibration-work-"+task+"-present-"+index))
-  ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
-  assert.throws(()=>model.calibrateDecisionThresholds(calibration.filter(row=>row.task!=="event")),
+  ]);
+  assert.throws(()=>model.calibrateDecisionThresholds(calibration.filter(row=>row.task!=="event"),undefined,{allowSyntheticTestData:true}),
     /ejemplos positivos y negativos para la tarea event/u);
   assert.throws(()=>model.calibrateDecisionThresholds(calibration.filter(row=>
-    row.task!=="event"||row.label==="class-a")),
+    row.task!=="event"||row.label==="class-a"),undefined,{allowSyntheticTestData:true}),
     /ejemplos positivos y negativos para la tarea event/u);
   const canonicalTrain=train.map((row,index)=>index===0?{
     ...row,provenance:{...row.provenance,canonicalWorkId:"canonical-task-work-aurora"}
@@ -83,13 +83,13 @@ test("calibrates per-task decision thresholds from calibration only and stores t
     ...row,provenance:{...row.provenance,sourceId:"different-task-catalog",
       workId:"different-task-edition",canonicalWorkId:"canonical-task-work-aurora"}
   }:row);
-  assert.throws(()=>canonicalModel.calibrateDecisionThresholds(crossCatalogCalibration),
+  assert.throws(()=>canonicalModel.calibrateDecisionThresholds(crossCatalogCalibration,undefined,{allowSyntheticTestData:true}),
     /Fuga train\/calibration por obra/u);
   const omittedCanonicalCalibration=calibration.map((row,index)=>index===0?{
     ...row,provenance:{...row.provenance,sourceId:canonicalTrain[0].provenance.sourceId,
       workId:canonicalTrain[0].provenance.workId}
   }:row);
-  assert.throws(()=>canonicalModel.calibrateDecisionThresholds(omittedCanonicalCalibration),
+  assert.throws(()=>canonicalModel.calibrateDecisionThresholds(omittedCanonicalCalibration,undefined,{allowSyntheticTestData:true}),
     /Fuga train\/calibration por obra/u);
   const sourceScopedTrain=train.map((row,index)=>index<2?{
     ...row,provenance:{...row.provenance,sourceId:index===0?"local-catalog-A":"local-catalog-B",
@@ -101,9 +101,9 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   const unrelatedLocalIdCalibration=calibration.map((row,index)=>index===0?{
     ...row,provenance:{...row.provenance,sourceId:"local-catalog-C",workId:"same-local-only-work-id"}
   }:row);
-  assert.doesNotThrow(()=>sourceScopedModel.calibrateDecisionThresholds(unrelatedLocalIdCalibration),
+  assert.doesNotThrow(()=>sourceScopedModel.calibrateDecisionThresholds(unrelatedLocalIdCalibration,undefined,{allowSyntheticTestData:true}),
     "the same local workId in a different source must not collide without a reviewed canonicalWorkId");
-  const calibrated=model.calibrateDecisionThresholds(calibration);
+  const calibrated=model.calibrateDecisionThresholds(calibration,undefined,{allowSyntheticTestData:true});
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
@@ -115,7 +115,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>calibrated.evaluate(calibrationLeak,"test"),/Fuga calibration\/test por obra/u);
   const replacementCalibration=calibration.map((row,index)=>({...row,
     provenance:{...row.provenance,workId:"replacement-calibration-work-"+index}}));
-  assert.throws(()=>calibrated.calibrateDecisionThresholds(replacementCalibration),
+  assert.throws(()=>calibrated.calibrateDecisionThresholds(replacementCalibration,undefined,{allowSyntheticTestData:true}),
     /No se puede sustituir el conjunto de obras de calibración/u);
   const {decisionCalibrationWorkHashes:_legacyHashes,...legacyCalibratedArtifact}=calibrated.exportArtifact();
   const legacyCalibrated=NarrativeNeuralSequenceEngine.fromArtifact(legacyCalibratedArtifact);
@@ -927,11 +927,11 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:6},(_,index)=>example("prior-cal-"+task+"-absent-"+index,task,"class-a","calibration","prior-cal-absent-"+task+"-"+index)),
     ...Array.from({length:2},(_,index)=>example("prior-cal-"+task+"-present-"+index,task,"class-b","calibration","prior-cal-present-"+task+"-"+index))
-  ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  ]);
   const reference=train.map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
-  const calibrated=model.calibrateDecisionThresholds(calibration,reference);
+  const calibrated=model.calibrateDecisionThresholds(calibration,reference,{allowSyntheticTestData:true});
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
-  assert.throws(()=>model.calibrateDecisionThresholds(calibration,train),/prevalencia.*DATA-77/u);
+  assert.throws(()=>model.calibrateDecisionThresholds(calibration,train,{allowSyntheticTestData:true}),/prevalencia.*DATA-77/u);
 });
 
 
@@ -1254,11 +1254,11 @@ test("reconstructs all eight task heads after retrieval-driven encoder tuning wi
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:6},(_,index)=>example("head-cal-"+task+"-absent-"+index,task,"class-a","calibration","head-cal-work-"+task+"-absent-"+index)),
     ...Array.from({length:2},(_,index)=>example("head-cal-"+task+"-present-"+index,task,"class-b","calibration","head-cal-work-"+task+"-present-"+index))
-  ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  ]);
   assert.throws(()=>invalidated.retrainInvalidatedTaskHeads(calibration,{
     allowSyntheticTestData:true,epochs:1
   }),/Partición incorrecta|Finalidad incorrecta/u);
-  const calibrated=result.engine.calibrateDecisionThresholds(calibration);
+  const calibrated=result.engine.calibrateDecisionThresholds(calibration,undefined,{allowSyntheticTestData:true});
   assert.equal(calibrated.exportArtifact().headCompatibility,"current");
   assert.equal(Object.keys(calibrated.exportArtifact().decisionThresholds).length,8);
   assert.equal(calibrated.encoderModelVersion,oldEncoderVersion);

@@ -13,7 +13,12 @@ export function admitWikisourceTrainingDocuments(rows,{expectedLanguages,expecte
     const language=row?.baseLanguage,variant=row?.languageTag;
     invariant(row?.datasetId==="wikimedia-wikisource"&&typeof row.datasetVersion==="string"&&row.datasetVersion===datasetVersion&&/^[a-z0-9-]{8,100}$/u.test(row.datasetVersion),"dataset/versión inválidos en fila "+(index+1)+".");
     invariant(typeof language==="string"&&expectedLanguages.includes(language)&&variant===language&&expectedVariants.includes(variant)&&row.languageTagWasExplicit===true,"idioma/tag fuera del catálogo o sin revisión exacta en fila "+(index+1)+".");
-    invariant(typeof row.text==="string"&&Array.from(row.text).length>=500&&/^[a-f0-9]{64}$/u.test(row.textSha256)&&sha256(row.text)===row.textSha256,"texto o SHA-256 inválido en fila "+(index+1)+".");
+    const textIsString=typeof row.text==="string";
+    const textCodePoints=textIsString?Array.from(row.text).length:0;
+    const hashFormatValid=typeof row.textSha256==="string"&&/^[a-f0-9]{64}$/u.test(row.textSha256);
+    const hashMatches=textIsString&&hashFormatValid&&sha256(row.text)===row.textSha256;
+    invariant(textIsString&&textCodePoints>=500&&hashFormatValid&&hashMatches,
+      "texto o SHA-256 inválido en fila "+(index+1)+" (codePoints="+textCodePoints+", minimum=500, hashFormatValid="+hashFormatValid+", hashMatches="+hashMatches+").");
     let sourceUrl;
     try { sourceUrl = new URL(row.sourceUrl); } catch { sourceUrl = null; }
     invariant(sourceUrl?.protocol==="https:"&&sourceUrl.hostname===language+".wikisource.org"&&!sourceUrl.username&&!sourceUrl.password&&typeof row.sourceRecordId==="string"&&row.sourceRecordId.length>0,"procedencia HTTPS de la edición fijada/ID ausente en fila "+(index+1)+".");

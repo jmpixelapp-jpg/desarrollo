@@ -48,6 +48,7 @@ export function hasSameNeuralTrainingSampleDistribution(left, right) {
  */
 export function verifyIntermediateExternalDose(training, {
   expectedLanguages = 30,
+  expectedLanguageCodes = null,
   perLanguageSampleLimit = 1600,
   globalSampleLimit = expectedLanguages * perLanguageSampleLimit
 } = {}) {
@@ -63,8 +64,12 @@ export function verifyIntermediateExternalDose(training, {
   if (!byLanguage || typeof byLanguage !== "object" || Array.isArray(byLanguage)) {
     throw new TypeError("samplesByLanguage debe ser un objeto.");
   }
+  const languageCodes = Object.keys(byLanguage).sort();
   const counts = Object.values(byLanguage);
-  if (Object.keys(byLanguage).length !== expectedLanguages ||
+  const expectedCodesValid = expectedLanguageCodes === null ||
+    (Array.isArray(expectedLanguageCodes) && expectedLanguageCodes.length === expectedLanguages &&
+     [...expectedLanguageCodes].sort().every((code, index) => code === languageCodes[index]));
+  if (languageCodes.length !== expectedLanguages || !expectedCodesValid ||
       counts.some(count => !Number.isSafeInteger(count) || count < 1 || count > perLanguageSampleLimit)) {
     throw new Error("La dosis intermedia debe cubrir todos los idiomas con muestras dentro del límite.");
   }

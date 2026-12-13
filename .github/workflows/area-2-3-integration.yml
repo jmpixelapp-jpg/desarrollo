@@ -137,6 +137,10 @@ jobs:
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm test --prefix 2
 
+      - name: Fetch pinned pre-optimization DATA-30 baseline for A/B benchmark
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: git fetch --no-tags --depth=1 origin 824d36dc9ebc2d0576f94722057d14e334473b9d
+
       - name: Benchmark DATA-30 BPE MLP with deterministic multilingual fixture
         id: bpe_benchmark
         if: ${{ always() && steps.build_area2.outcome == 'success' }}

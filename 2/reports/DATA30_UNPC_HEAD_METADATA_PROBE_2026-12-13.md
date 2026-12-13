@@ -123,3 +123,8 @@ La descarga privada ahora reserva un recibo JSON exclusivo en el staging antes d
 ### Verificación offline del recibo y los chunks
 
 Se incorporó `verifyUnpcDownloadReceipt`. La verificación no consulta la red: valida el directorio y el recibo como archivos privados, el esquema y estados del recibo, identidades únicas de idioma/chunk, nombres canónicos, rutas confinadas al staging, tamaño individual y agregado, y recalcula SHA-256 leyendo cada archivo por bloques de 1 MiB. Un cambio de bytes, tamaño, ruta o tipo de archivo detiene la verificación. El resultado mantiene extracción y admisión al entrenamiento en false. Se agregaron pruebas de verificación válida, archivo alterado y ruta manipulada; pendientes de ejecución.
+
+
+### CLI offline para verificación reproducible
+
+Se añadió el modo `--verify --input-dir=<directorio-privado>`. Este camino valida el recibo y recalcula hashes sin llamar a la página de Naciones Unidas ni depender de API keys. El parser rechaza el modo sin directorio, los argumentos fuera de su modo y las combinaciones incompatibles antes de cualquier solicitud de red. Pruebas incorporadas; ejecución pendiente.

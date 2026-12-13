@@ -1495,8 +1495,33 @@ export class NarrativeNeuralSequenceEngine {
       invariant(Array.isArray(allowed)&&allowed.includes(variant)&&artifact.training.languages.includes(language)&&
         artifact.training.variants.includes(variant), "Par idioma/variante no admitido en checkpoint: "+pair);
     }
+    const gateDiagnostics=artifact.training.stateCarryGateDiagnostics;
+    if(gateDiagnostics!==undefined){
+      const validDistribution=(value:NarrativeNeuralRetentionGateDistribution)=>value!==null&&
+        typeof value==="object"&&Number.isSafeInteger(value.tokenSteps)&&value.tokenSteps>0&&
+        Number.isSafeInteger(value.hiddenValues)&&value.hiddenValues===value.tokenSteps*artifact.hiddenSize&&
+        Number.isFinite(value.mean)&&value.mean>=0&&value.mean<=1&&
+        Number.isFinite(value.min)&&value.min>=0&&value.min<=1&&
+        Number.isFinite(value.max)&&value.max>=value.min&&value.max<=1&&
+        Array.isArray(value.histogram)&&value.histogram.length===10&&
+        value.histogram.every(count=>Number.isSafeInteger(count)&&count>=0)&&
+        value.histogram.reduce((sum,count)=>sum+count,0)===value.hiddenValues;
+      invariant(gateDiagnostics.scope==="train-only-post-update"&&
+        Array.isArray(gateDiagnostics.histogramBinEdges)&&
+        JSON.stringify(gateDiagnostics.histogramBinEdges)==="[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1]"&&
+        validDistribution(gateDiagnostics.overall)&&
+        gateDiagnostics.byTask!==null&&typeof gateDiagnostics.byTask==="object"&&
+        !Array.isArray(gateDiagnostics.byTask)&&
+        Object.entries(gateDiagnostics.byTask).every(([task,stats])=>
+          NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&validDistribution(stats))&&
+        gateDiagnostics.byLanguageVariant!==null&&typeof gateDiagnostics.byLanguageVariant==="object"&&
+        !Array.isArray(gateDiagnostics.byLanguageVariant)&&
+        Object.entries(gateDiagnostics.byLanguageVariant).every(([locale,stats])=>
+          artifact.training.languageVariants.includes(locale)&&validDistribution(stats)),
+        "Diagnósticos agregados de compuerta de retención inválidos.");
+    }
     const h=artifact.hiddenSize,t=artifact.tokenSize;
-    // Reject finite-but-extreme checkpoint values too: they can overflow dot products
+    // Reject finite-but-extreme checkpoint values too: they can overflow dot products they can overflow dot products
     // and turn softmax probabilities into NaN during inference.
     const boundedWeight=(value:number)=>Number.isFinite(value)&&Math.abs(value)<=1_000_000;
     invariant(Array.isArray(artifact.inputWeights)&&artifact.inputWeights.length===h&&artifact.inputWeights.every(r=>r.length===t&&r.every(boundedWeight)),

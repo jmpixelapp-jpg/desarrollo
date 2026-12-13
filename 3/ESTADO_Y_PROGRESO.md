@@ -1,3 +1,11 @@
+## 2026-12-13 — baseline 0.7.0 completado; memoria de capítulos aún no evaluable
+
+- Workflow #2832 completó 3.066/3.066 pruebas, build, entrenamiento DATA-77, gate de procedencia, publicación agregada y limpieza privada del checkpoint.
+- RNN 0.7.0 usó 3.686 train, 1.496 calibration y 10.368 test; seed 3012026, 2 épocas, tokenSize 24, hiddenSize 16, maxTokens 96, LR 0,025, classLossWeightExponent 0,5 y clipping 1000.
+- El informe detectó 0 ejemplos con metadatos de continuidad, 0 grupos y 0 ejemplos con historial previo. Entrenó un único baseline recent-tail y marcó la comparación como `not-applicable-no-prior-context`.
+- Las ocho métricas F1 weak-label son idénticas al baseline anterior: personaje 0,1538; memoria 0; acontecimiento 0,1818; diálogo 0,2013; referencia 0,5181; temporal 0,2518; causalidad 0,0782; coherencia 0,2027. No se declara mejora.
+- La estrategia global-plus-recent queda implementada y cubierta por pruebas de función, pero no se ha entrenado ni evaluado en narraciones con capítulos reales. No se añadieron datos sintéticos ni corpus externos.
+
 ## 2026-12-13 — descarte de ejecución no informativa de muestreo de memoria
 
 - Workflow #2829 terminó correctamente, pero ejecutó dos candidatos de muestreo con DATA-77 sin continuidad. Las métricas de test fueron exactamente iguales en las ocho tareas (personajes 0,1538; memoria 0; acontecimientos 0,1818; diálogo 0,2013; referencias 0,5181; temporalidad 0,2518; causalidad 0,0782; coherencia 0,2027). La comparación no es evidencia de eficacia: ambas estrategias recibieron la misma entrada.

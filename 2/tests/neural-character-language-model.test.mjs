@@ -526,3 +526,37 @@ test("v1.5 lower external dose caps each base language at 64 and fills the rest 
     "fr|project-original": 136
   });
 });
+
+test("v1.7 external dose cap allows 128 licensed samples per base language", () => {
+  const docs = [];
+  for (const language of ["en", "fr"]) {
+    docs.push({
+      text: ("Project-authored " + language + " source with varied words and punctuation. ").repeat(30),
+      language, variant: language, split: "train", sourceId: "AREA2-TEST-OWNED-CORPUS", sampleLimit: 300
+    });
+    docs.push({
+      text: ("Licensed Tatoeba " + language + " source with independent lexical patterns. ").repeat(30),
+      language, variant: language, split: "train", sourceId: "tatoeba-cc0", sampleLimit: 300
+    });
+  }
+  const vocabulary = buildNeuralCharacterVocabulary(docs, 128);
+  const samples = makeNeuralCharacterSamples(docs, vocabulary, {
+    maxSamples: 600, perDocumentLimit: 300, perLocaleSampleLimit: 300,
+    perLanguageSampleLimit: 300, maxLicensedExternalSamplesPerLanguage: 128,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7"
+  });
+  const byLanguageAndFamily = new Map();
+  for (const sample of samples) {
+    const language = sample[2].slice(0, sample[2].indexOf("/"));
+    const family = getNeuralCharacterSourceFamily(sample[3]);
+    const key = language + "|" + family;
+    byLanguageAndFamily.set(key, (byLanguageAndFamily.get(key) ?? 0) + 1);
+  }
+  assert.equal(samples.length, 600);
+  assert.deepEqual(Object.fromEntries([...byLanguageAndFamily].sort()), {
+    "en|licensed-external": 128,
+    "en|project-original": 172,
+    "fr|licensed-external": 128,
+    "fr|project-original": 172
+  });
+});

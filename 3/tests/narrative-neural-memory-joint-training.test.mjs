@@ -60,7 +60,7 @@ function makeEncoder() {
   });
 }
 
-test("BPTT propagates a start-state seed through locale conditioning before the first fragment", () => {
+test("BPTT routes a transition start-state seed to the state before the span-boundary token", () => {
   const encoder = makeEncoder();
   const before = encoder.exportArtifact();
   const result = encoder.applyTrainingStateGradients([{
@@ -70,12 +70,15 @@ test("BPTT propagates a start-state seed through locale conditioning before the 
     encoderModelVersion: encoder.encoderModelVersion,
     language: "es",
     variant: "es-ES",
-    continuityId: "start-state-locale-prefix",
+    continuityId: "start-state-before-boundary",
     retrievalLoss: 1,
-    segments: [{
-      text: "Mara guardó la llave en el cajón.",
-      startStateGradient: [1, -0.7, 0.4, -0.2, 0.8, -0.5, 0.3, -0.9]
-    }]
+    segments: [
+      { text: "Mara guardó la llave en el cajón." },
+      {
+        text: "Después cerró la puerta.",
+        startStateGradient: [1, -0.7, 0.4, -0.2, 0.8, -0.5, 0.3, -0.9]
+      }
+    ]
   }], {
     allowSyntheticTestData: true,
     learningRate: 0.01,
@@ -84,8 +87,30 @@ test("BPTT propagates a start-state seed through locale conditioning before the 
   const after = result.engine.exportArtifact();
   assert.equal(result.report.supervisedStates, 1);
   assert.notDeepEqual(after.inputWeights, before.inputWeights,
-    "a pre-fragment seed must backpropagate through the locale-conditioning prefix");
+    "the pre-boundary seed must backpropagate through the preceding fragment");
   assert.notEqual(result.report.updatedEncoderModelVersion, encoder.encoderModelVersion);
+});
+
+test("BPTT rejects a first-fragment start seed because the adapter subtracts the constant pre-locale zero state", () => {
+  const encoder = makeEncoder();
+  assert.throws(() => encoder.applyTrainingStateGradients([{
+    split: "train",
+    origin: "synthetic-test",
+    annotationStatus: "synthetic-fixture",
+    encoderModelVersion: encoder.encoderModelVersion,
+    language: "es",
+    variant: "es-ES",
+    continuityId: "invalid-first-fragment-start-seed",
+    retrievalLoss: 1,
+    segments: [{
+      text: "Mara guardó la llave en el cajón.",
+      startStateGradient: [1, 0, 0, 0, 0, 0, 0, 0]
+    }]
+  }], {
+    allowSyntheticTestData: true,
+    learningRate: 0.01,
+    bpttTokens: 128
+  }), /estado anterior a un fragmento no inicial/u);
 });
 
 test("joint retrieval BPTT routes transition-delta negative gradients to both exact pre-fragment states", () => {

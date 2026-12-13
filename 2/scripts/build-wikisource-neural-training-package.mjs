@@ -139,7 +139,7 @@ export function buildWikisourceNeuralTrainingPackage(records, {
         provenance: {
           origin: "external-corpus", sourceId: SOURCE_ID, workId,
           release: datasetVersion, licenseId: record.license, rightsVerified: true,
-          rightsEvidenceUrl: record.workLicenseEvidenceUrl, jurisdiction: rightsReview.jurisdiction,
+          rightsEvidenceUrl: record.wikisource.workLicenseEvidenceUrl, jurisdiction: rightsReview.jurisdiction,
           purpose: "training", split: "train"
         },
         rightsManifest: {
@@ -147,7 +147,7 @@ export function buildWikisourceNeuralTrainingPackage(records, {
           provider: "Wikisource", title: record.title, authorOrRightsholder: record.creator,
           sourceUrl: record.sourceUrl, release: datasetVersion, retrievedAt,
           checksumSha256: record.textSha256, textLicenseId: record.license,
-          annotationLicenseId: "project-owned-internal", jurisdiction: record.rightsReview.jurisdiction,
+          annotationLicenseId: "project-owned-internal", jurisdiction: rightsReview.jurisdiction,
           permissions: { ...PERMISSIONS },
           privacyReview: {
             status: "approved", reviewerReference: "assistant-ai",
@@ -163,7 +163,7 @@ export function buildWikisourceNeuralTrainingPackage(records, {
           status: "weak", method: "deterministic-project-owned-multilingual-weak-signal-v1",
           licenseId: "project-owned-internal", rightsVerified: true,
           rightsEvidenceUrl: ANNOTATION_EVIDENCE,
-          reviewerReference: "assistant-ai", reviewedAt: record.rightsReview.reviewedAt
+          reviewerReference: "assistant-ai", reviewedAt: rightsReview.reviewedAt
         }
       });
     }

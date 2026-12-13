@@ -37,9 +37,10 @@ No se usan datos narrativos, corpus externos, fixtures de entrenamiento ni evalu
 
 1. Secuencia larga con cuatro spans y tres fronteras: exige conservar las tres fronteras, el primer token y el último token bajo un presupuesto de ocho.
 2. Diez spans bajo el mismo presupuesto: exige rechazo porque las nueve fronteras no caben.
-3. Contexto previo y actual con fronteras independientes: exige conservar ambas fronteras y el final del span actual.
+3. Contexto previo y actual con fronteras independientes: exige conservar todas las fronteras internas y la frontera añadida en la unión, además del final del span actual.
+4. Ventana de solo dos tokens: exige rechazo cuando no puede representar simultáneamente evidencia previa, frontera y contenido actual.
 
-La ejecución CI se registrará aquí cuando termine. No se declara mejora de comprensión: estas pruebas demuestran únicamente que la representación estructural no se pierde durante el muestreo.
+La primera ejecución de CI pasó typecheck, pero encontró tres expectativas antiguas en `narrative-neural-context-preservation.test.mjs` (el marcador consume presupuesto y una ventana de dos tokens es insuficiente) y una aserción sensible a mayúsculas en el nuevo fixture. Se actualizaron las expectativas para el contrato estructural, sin relajar el código ni ocultar la frontera. La nueva ejecución CI se registrará aquí cuando termine. No se declara mejora de comprensión: estas pruebas demuestran únicamente que la representación estructural no se pierde durante el muestreo.
 
 ## Comparación y límites
 

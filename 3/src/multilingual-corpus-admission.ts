@@ -4,6 +4,7 @@ export const MULTILINGUAL_CORPUS_ADMISSION_VERSION = "0.1.0";
 
 export interface MultilingualCorpusAdmissionEvidence {
   readonly responseId: string;
+  readonly responseSha256: string;
   readonly language: string;
   readonly variantTag: string;
   readonly bytesVerified: true;
@@ -36,6 +37,7 @@ export interface MultilingualCorpusAdmissionAssessment {
 }
 
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,199}$/u;
+const SHA256 = /^[a-f0-9]{64}$/u;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
 function validRef(value: unknown): value is string {
   return typeof value === "string" && REF.test(value);
@@ -58,13 +60,14 @@ export function assessMultilingualCorpusAdmission(
     ? evidence as Partial<MultilingualCorpusAdmissionEvidence> : {};
   const reasons: string[] = [];
   if (!validRef(row.responseId)) reasons.push("valid-response-id-required");
+  if (typeof row.responseSha256 !== "string" || !SHA256.test(row.responseSha256)) reasons.push("valid-response-sha256-required");
   if (!validRef(row.authorReference)) reasons.push("valid-author-reference-required");
   if (row.bytesVerified !== true) reasons.push("private-response-bytes-must-be-verified");
   if (row.consentStatus !== "granted") reasons.push("current-explicit-consent-required");
   if (row.sourceIsThirdPartyMaterial !== false) reasons.push("third-party-material-prohibited");
   if (row.translatedFromSharedSeed !== false) reasons.push("shared-seed-translation-prohibited");
   if (row.privatePayloadIncluded !== false) reasons.push("private-payload-must-remain-outside-ledger");
-  const review = assessMultilingualLinguisticReviews(row.reviews, row.authorReference);
+  const review = assessMultilingualLinguisticReviews(row.reviews, row.authorReference, row.responseSha256);
   if (review.status !== "two-reviewer-agreement-awaiting-admission" &&
       review.status !== "adjudicated-awaiting-admission") {
     reasons.push("final-positive-linguistic-review-required");

@@ -5,6 +5,7 @@ import { assessMultilingualLinguisticReviews } from "../dist/multilingual-lingui
 const makeReview = (role, reviewerReference, decision, overrides = {}) => ({
   reviewId: "review:" + role,
   responseId: "response:es-mx:001",
+  responseSha256: "a".repeat(64),
   language: "es",
   variantTag: "es-MX",
   reviewerReference,
@@ -142,4 +143,13 @@ test("rechaza campos privados o no declarados en registros de revisión", () => 
     assert.equal(JSON.stringify(result).includes("private@example"), false);
     assert.equal(JSON.stringify(result).includes("texto privado"), false);
   }
+});
+
+test("bloquea revisiones que apuntan a bytes distintos o a un digest no coincidente", () => {
+  const differentReviews = pair();
+  differentReviews[1] = makeReview("reviewer-2", "reviewer:002", "accept", {
+    responseSha256: "b".repeat(64)
+  });
+  assert.ok(assessMultilingualLinguisticReviews(differentReviews).reasons.includes("reviews-must-reference-same-response-bytes"));
+  assert.ok(assessMultilingualLinguisticReviews(pair(), undefined, "b".repeat(64)).reasons.includes("reviews-must-reference-same-response-bytes"));
 });

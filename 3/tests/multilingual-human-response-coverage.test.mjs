@@ -92,7 +92,9 @@ test("resume los 30 idiomas sin mezclar respuestas recibidas y verificadas", asy
 
 function review(role, reviewerReference, decision = "accept", overrides = {}) {
   return {
-    reviewId: "review:" + role, responseId: "response:0", language: "es", variantTag: "es-MX",
+    reviewId: "review:" + role, responseId: "response:0",
+    responseSha256: createHash("sha256").update("respuesta privada").digest("hex"),
+    language: "es", variantTag: "es-MX",
     reviewerReference, role, decision, reviewedAt: "2026-12-01T13:00:00Z",
     guidelineVersion: "guideline:es-mx:v1", evidenceReference: "vault:evidence/" + role,
     conflictOfInterest: false, independentReviewAttestation: true,
@@ -109,6 +111,79 @@ async function writeReviewManifest(t, reviews) {
   await writeFile(filename, JSON.stringify({ responseId: "response:0", reviews }) + "\n", "utf8");
   return filename;
 }
+
+test("bloquea todas las filas cuando el manifiesto repite un responseId", async t => {
+  const manifest = await makeManifest(t, [
+    { overrides: { language: "es", variantTag: "es-MX" } },
+    { overrides: { language: "es", variantTag: "es-MX" } }
+  ]);
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-review-response-id-reuse-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const filename = path.join(root, "reviews.jsonl");
+  const first = [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ];
+  const duplicate = [
+    { ...review("reviewer-1", "reviewer:003"), responseId: "response:0" },
+    { ...review("reviewer-2", "reviewer:004"), responseId: "response:0" }
+  ];
+  await writeFile(filename, [
+    JSON.stringify({ responseId: "response:0", reviews: first }),
+    JSON.stringify({ responseId: "response:0", reviews: duplicate })
+  ].join("\n") + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, filename);
+  assert.equal(report.summary.independentlyReviewedResponses, 0);
+  assert.equal(report.summary.reviewManifestMalformedRows, 2);
+  assert.equal(report.summary.admittedHumanResponses, 0);
+});
+
+test("bloquea una respuesta si una fila duplicada tiene estructura inválida", async t => {
+  const manifest = await makeManifest(t, [
+    { overrides: { language: "es", variantTag: "es-MX" } }
+  ]);
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-review-malformed-duplicate-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const filename = path.join(root, "reviews.jsonl");
+  const validReviews = [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ];
+  await writeFile(filename, [
+    JSON.stringify({ responseId: "response:0", reviews: validReviews }),
+    JSON.stringify({ responseId: "response:0", reviews: "not-an-array" })
+  ].join("\n") + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, filename);
+  assert.equal(report.summary.independentlyReviewedResponses, 0);
+  assert.equal(report.summary.reviewManifestMalformedRows, 2);
+});
+
+test("bloquea la reutilización del mismo reviewId entre respuestas distintas", async t => {
+  const manifest = await makeManifest(t, [
+    { overrides: { language: "es", variantTag: "es-MX" } },
+    { overrides: { language: "es", variantTag: "es-MX" } }
+  ]);
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-review-id-reuse-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const filename = path.join(root, "reviews.jsonl");
+  const first = [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ];
+  const second = [
+    { ...review("reviewer-1", "reviewer:003"), responseId: "response:1" },
+    { ...review("reviewer-2", "reviewer:004"), responseId: "response:1" }
+  ];
+  second[0].reviewId = first[0].reviewId;
+  await writeFile(filename, [
+    JSON.stringify({ responseId: "response:0", reviews: first }),
+    JSON.stringify({ responseId: "response:1", reviews: second })
+  ].join("\n") + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, filename);
+  assert.equal(report.summary.independentlyReviewedResponses, 0);
+  assert.equal(report.summary.reviewManifestMalformedRows, 2);
+  assert.equal(report.variants.find(row => row.variantTag === "es-MX").reviewAcceptedAwaitingAdmission, 0);
+});
 
 test("conecta dos revisiones coincidentes con la variante exacta sin admitir respuestas", async t => {
   const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
@@ -185,6 +260,67 @@ test("cruza ledger íntegro con bytes y revisión aceptada por responseId", asyn
   assert.equal(report.summary.admittedHumanResponses, 0);
 });
 
+test("no vincula una autorización del ledger a una respuesta si no coincide la autoría", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const reviews = await writeReviewManifest(t, [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ]);
+  const { computeAdmissionLedgerEventHash } = await import("../scripts/multilingual-corpus-admission-ledger.mjs");
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-admission-mismatch-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const ledger = path.join(root, "ledger.jsonl");
+  const row = {
+    eventId: "event:001", sequence: 1, previousEventHash: "0".repeat(64),
+    eventType: "admission-authorized", responseId: "response:0",
+    occurredAt: "2026-12-01T14:00:00Z",
+    payload: {
+      authorizationId: "authorization:001", authorizedByReference: "officer:001",
+      authorReference: "vault:authors/someone-else",
+      reviewerReferences: ["reviewer:001", "reviewer:002"],
+      rationaleReference: "vault:rationale/001", policyVersion: "policy:v1",
+      prerequisitesSatisfied: true, decision: "admit", authorizedAt: "2026-12-01T14:00:00Z"
+    }
+  };
+  row.eventHash = computeAdmissionLedgerEventHash(row);
+  await writeFile(ledger, JSON.stringify(row) + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews, ledger);
+  const target = report.variants.find(item => item.variantTag === "es-MX");
+  assert.equal(report.summary.admissionLedgerStatus, "ledger-chain-valid");
+  assert.equal(target.ledgerActiveAdmissionAuthorizations, 0);
+  assert.equal(target.ledgerAuthorizationProvenanceMismatches, 1);
+});
+
+test("no vincula una autorización del ledger a una respuesta si el panel de revisores es distinto", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const reviews = await writeReviewManifest(t, [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ]);
+  const { computeAdmissionLedgerEventHash } = await import("../scripts/multilingual-corpus-admission-ledger.mjs");
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-admission-reviewer-mismatch-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const ledger = path.join(root, "ledger.jsonl");
+  const row = {
+    eventId: "event:001", sequence: 1, previousEventHash: "0".repeat(64),
+    eventType: "admission-authorized", responseId: "response:0",
+    occurredAt: "2026-12-01T14:00:00Z",
+    payload: {
+      authorizationId: "authorization:001", authorizedByReference: "officer:001",
+      authorReference: "vault:authors/pseudo-0001",
+      reviewerReferences: ["reviewer:001", "reviewer:099"],
+      rationaleReference: "vault:rationale/001", policyVersion: "policy:v1",
+      prerequisitesSatisfied: true, decision: "admit", authorizedAt: "2026-12-01T14:00:00Z"
+    }
+  };
+  row.eventHash = computeAdmissionLedgerEventHash(row);
+  await writeFile(ledger, JSON.stringify(row) + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews, ledger);
+  const target = report.variants.find(item => item.variantTag === "es-MX");
+  assert.equal(target.ledgerActiveAdmissionAuthorizations, 0);
+  assert.equal(target.ledgerAuthorizationProvenanceMismatches, 1);
+});
+
 test("no cuenta autorizaciones del ledger si no existe revisión positiva verificada", async t => {
   const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
   const root = await mkdtemp(path.join(os.tmpdir(), "human-admission-empty-review-"));
@@ -207,4 +343,21 @@ test("no cuenta autorizaciones del ledger si no existe revisión positiva verifi
   const report = await buildMultilingualHumanResponseCoverageReport(manifest, undefined, ledger);
   assert.equal(report.summary.ledgerActiveAdmissionAuthorizations, 0);
   assert.equal(report.summary.admittedHumanResponses, 0);
+});
+
+test("no vincula revisiones aceptadas si su digest no corresponde a los bytes del recibo", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const reviews = await writeReviewManifest(t, [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ]);
+  const source = await (await import("node:fs/promises")).readFile(reviews, "utf8");
+  const parsed = JSON.parse(source);
+  parsed.reviews[0].responseSha256 = "b".repeat(64);
+  await writeFile(reviews, JSON.stringify(parsed) + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews);
+  const target = report.variants.find(row => row.variantTag === "es-MX");
+  assert.equal(target.independentlyReviewedResponses, 0);
+  assert.equal(target.reviewAcceptedAwaitingAdmission, 0);
+  assert.equal(target.admittedHumanResponses, 0);
 });

@@ -54,7 +54,7 @@ export async function buildControlledAdmissionSnapshot({
       throw new Error("Bytes no verificados para autorización activa: " + state.responseId + ".");
     }
     const reviews = reviewsById.get(state.responseId);
-    const reviewAssessment = assessMultilingualLinguisticReviews(reviews, receipt.authorReference);
+    const reviewAssessment = assessMultilingualLinguisticReviews(reviews, receipt.authorReference, receipt.responseSha256);
     if (reviewAssessment.decision !== "accept" ||
         !["two-reviewer-agreement-awaiting-admission", "adjudicated-awaiting-admission"].includes(reviewAssessment.status)) {
       throw new Error("Revisión positiva completa ausente: " + state.responseId + " (" + reviewAssessment.status + "; " + reviewAssessment.reasons.join(",") + "; decision=" + reviewAssessment.decision + ").");
@@ -67,6 +67,7 @@ export async function buildControlledAdmissionSnapshot({
     }
     const assessment = assessMultilingualCorpusAdmission({
       responseId: receipt.responseId,
+      responseSha256: receipt.responseSha256,
       language: receipt.language,
       variantTag: receipt.variantTag,
       bytesVerified: true,

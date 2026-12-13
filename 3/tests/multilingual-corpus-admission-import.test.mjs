@@ -28,7 +28,7 @@ async function fixture(t, options = {}) {
   const responseManifestPath = path.join(root, "responses.jsonl");
   await writeFile(responseManifestPath, JSON.stringify({ receipt, responseFile: "responses/one.bin" }) + "\n");
   const reviews = [
-    { reviewId: "review:one", responseId: receipt.responseId, language: "es", variantTag: "es-MX",
+    { reviewId: "review:one", responseId: receipt.responseId, responseSha256: receipt.responseSha256, language: "es", variantTag: "es-MX",
       reviewerReference: "reviewer:pseudo-001", role: "reviewer-1", decision: "accept",
       reviewedAt: "2026-12-01T13:00:00Z", guidelineVersion: "guideline:es-mx:v1",
       evidenceReference: "vault:evidence/one", conflictOfInterest: false, independentReviewAttestation: true,
@@ -36,7 +36,7 @@ async function fixture(t, options = {}) {
     naturalness: "pass", orthography: "pass", grammar: "pass", lexicalFit: "pass",
     pragmatics: "pass", regionalFit: "pass", originality: "pass", privacy: "pass"
   } },
-    { reviewId: "review:two", responseId: receipt.responseId, language: "es", variantTag: "es-MX",
+    { reviewId: "review:two", responseId: receipt.responseId, responseSha256: receipt.responseSha256, language: "es", variantTag: "es-MX",
       reviewerReference: "reviewer:pseudo-002", role: "reviewer-2", decision: "accept",
       reviewedAt: "2026-12-01T13:05:00Z", guidelineVersion: "guideline:es-mx:v1",
       evidenceReference: "vault:evidence/two", conflictOfInterest: false, independentReviewAttestation: true,

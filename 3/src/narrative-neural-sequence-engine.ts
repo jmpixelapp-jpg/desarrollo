@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.10.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.11.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +103,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-v7" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-v8" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -123,6 +123,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly classLossWeightExponent?: number;
   /** Optional per-head override; each value is selected against calibration only. */
   readonly classLossWeightExponentByTask?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Global L2 clipping threshold applied to all recurrent and head gradients per BPTT window. */
+  readonly gradientClipNorm?: number;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -152,6 +154,11 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly crossChunkBpttTokenStepsPerEpoch: number;
   /** Estimated recurrent forward + backward operations over all epochs. */
   readonly trainingOperations: number;
+  /** L2 norm threshold applied to the combined encoder + head gradient per supervised window. */
+  readonly gradientClipNorm: number;
+  readonly gradientNormMean: number;
+  readonly gradientNormMax: number;
+  readonly gradientClippedWindows: number;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly continuityGroups: number;
   readonly continuityExamples: number;
@@ -622,6 +629,7 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const bpttTokens=config.bpttTokens ?? Math.min(512,maxTokens*2);
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
+    const gradientClipNorm=config.gradientClipNorm ?? 5;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const suppliedTaskExponents=config.classLossWeightExponentByTask ?? {};
     invariant(suppliedTaskExponents && typeof suppliedTaskExponents === "object" &&
@@ -641,6 +649,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(bpttTokens) && bpttTokens>=8 && bpttTokens<=2048, "bpttTokens debe estar entre 8 y 2.048.");
     invariant(Number.isSafeInteger(epochs) && epochs>=1 && epochs<=100, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
+    invariant(Number.isFinite(gradientClipNorm) && gradientClipNorm>=0.01 && gradientClipNorm<=100,
+      "gradientClipNorm debe estar entre 0.01 y 100.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
     invariant(Object.entries(classLossWeightExponentByTask).every(([task,exponent])=>
@@ -762,6 +772,7 @@ export class NarrativeNeuralSequenceEngine {
       trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El presupuesto de forward+BPTT excede el máximo; reducir epochs/tamaño o preparar spans más pequeños.");
     let finalLoss=0;
+    let gradientNormSum=0,gradientNormMax=0,gradientWindows=0,gradientClippedWindows=0;
     let crossChunkBpttTokenStepsPerEpoch=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       // Shuffle complete works only. Chapter/span order inside each work is preserved.
@@ -831,7 +842,31 @@ export class NarrativeNeuralSequenceEngine {
               backDelta=priorDelta;
             }
 
-            const updateScale=learningRate/windowLabels;
+            // Clip the complete update as one vector. Clipping only the recurrent
+            // block or each head independently changes their relative learning signal;
+            // global clipping preserves direction across encoder and all task heads.
+            let gradientNormSquared=0;
+            const accumulateNorm=(values:readonly number[])=>{
+              for(const value of values)gradientNormSquared+=value*value;
+            };
+            for(let h=0;h<hiddenSize;h+=1){
+              accumulateNorm(gradInput[h]!);
+              accumulateNorm(gradRecurrent[h]!);
+            }
+            accumulateNorm(gradRecurrentBias);
+            accumulateNorm(gradRecurrentCarryBias);
+            for(const gradients of windowHeadGradients.values()){
+              for(const row of gradients.weights)accumulateNorm(row);
+              accumulateNorm(gradients.bias);
+            }
+            const gradientNorm=Math.sqrt(gradientNormSquared);
+            invariant(Number.isFinite(gradientNorm),"Norma de gradiente no finita; se aborta la actualización del optimizador.");
+            gradientNormSum+=gradientNorm;
+            gradientNormMax=Math.max(gradientNormMax,gradientNorm);
+            gradientWindows+=1;
+            const gradientScale=gradientNorm>gradientClipNorm?gradientClipNorm/gradientNorm:1;
+            if(gradientScale<1)gradientClippedWindows+=1;
+            const updateScale=learningRate/windowLabels*gradientScale;
             for(let h=0;h<hiddenSize;h+=1){
               recurrentBias[h]=recurrentBias[h]!-updateScale*gradRecurrentBias[h]!;
               recurrentCarryBias[h]=recurrentCarryBias[h]!-updateScale*gradRecurrentCarryBias[h]!;
@@ -982,6 +1017,8 @@ export class NarrativeNeuralSequenceEngine {
       statefulContinuitySequences,statefulContinuityChunks,
       statefulTokensPerEpoch,bpttTokens,truncatedBpttSegmentsPerEpoch,
       bpttWindowTokenStepsPerEpoch,crossChunkBpttTokenStepsPerEpoch,trainingOperations,
+      gradientClipNorm,gradientNormMean:gradientWindows?gradientNormSum/gradientWindows:0,
+      gradientNormMax,gradientClippedWindows,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
@@ -1001,6 +1038,7 @@ export class NarrativeNeuralSequenceEngine {
         "BPTT se ejecuta en ventanas de hasta bpttTokens tokens sobre el flujo concatenado de la obra; una pérdida al final de un span puede retropropagar a tokens de spans previos dentro de la misma ventana.",
         "Las ventanas sin finales de span supervisados se descartan sin actualización; al cerrar una ventana, su estado se conserva en el forward pero el gradiente se detiene. No hay BPTT ilimitado ni gradiente a través de los límites entre ventanas.",
         "Las pérdidas de varios spans dentro de una misma ventana comparten un paso de actualización normalizado por el número de etiquetas supervisadas de esa ventana.",
+        "El gradiente conjunto de encoder recurrente y cabezas multitarea se limita por norma L2 global en cada ventana supervisada; se registran norma media/máxima y ventanas recortadas para auditar estabilidad. El recorte estabiliza actualizaciones, pero no demuestra mayor comprensión.",
         "Las obras se barajan como unidades entre épocas; el orden de capítulos/spans dentro de cada obra se mantiene. Los spans externos exigen offsets de origen explícitos; cuando un ejemplo interno no tiene offsets, el orden dentro del capítulo depende del orden de entrada.",
         "Ejemplos sin metadatos de continuidad se procesan como secuencias independientes y no enseñan recuerdo entre capítulos.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",

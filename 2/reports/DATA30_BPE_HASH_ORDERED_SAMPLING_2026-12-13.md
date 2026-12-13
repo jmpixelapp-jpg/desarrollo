@@ -22,9 +22,9 @@ El selector de documentos del tokenizador BPE equilibraba presupuestos por idiom
 
 La lógica del caso se ejecutó aisladamente en Node.js: **21 seleccionados, conjunto idéntico al invertir el orden de entrada y sin duplicados**. Esto valida la propiedad algorítmica del selector; no sustituye la ejecución de la suite completa del repositorio.
 
-## Integración de CI
+## Integración y límites de ejecución
 
-Se amplió `.github/workflows/area2-external-corpus-intake.yml` para que cambios en el selector BPE y su prueba entren en el conjunto de rutas que debe ejecutar el workflow de adquisición y entrenamiento neural Tatoeba/IndicCorp/MOT.
+No se modificó ningún archivo fuera de `2/`. El workflow existente no incluye actualmente el selector BPE entre sus rutas de activación automática, por lo que esta modificación no ha iniciado por sí sola una nueva ejecución de entrenamiento.
 
 ## Estado de evidencia
 

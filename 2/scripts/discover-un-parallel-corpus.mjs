@@ -5,6 +5,9 @@
  * inspects document text, or admits any record to training.
  */
 import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import { mkdir, open, rename, unlink } from "node:fs/promises";
+import { basename, resolve } from "node:path";
 
 export const UNPC_DOWNLOAD_PAGE = "https://www.un.org/dgacm/en/content/uncorpus/Download";
 export const UNPC_LANGUAGES = Object.freeze(["ar", "en", "es", "fr", "ru", "zh"]);
@@ -198,6 +201,119 @@ export async function probeUnpcArchiveMetadata(report, { fetchImpl = fetch } = {
     trainingAdmitted: false,
     checkedChunkCount: results.length,
     results
+  };
+}
+
+
+/**
+ * Download exact official archive chunks into private staging.
+ * Streams to disk, enforces the real byte cap, and pins SHA-256 over received bytes.
+ * It does not extract TEI or admit documents to training.
+ */
+export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetchImpl = fetch } = {}) {
+  invariant(typeof outputDirectory === "string" && outputDirectory.trim().length > 0,
+    "se requiere un directorio privado de staging.");
+  invariant(report?.datasetId === "un-parallel-corpus-v1" &&
+    Array.isArray(report.archives) && report.archives.length > 0,
+    "se requiere un manifiesto UNPC descubierto y no vacío.");
+  const root = resolve(outputDirectory);
+  await mkdir(root, { recursive: true, mode: 0o700 });
+  const results = [];
+  for (const archive of report.archives) {
+    invariant(UNPC_LANGUAGES.includes(archive.language) && Array.isArray(archive.chunks),
+      "el manifiesto contiene un idioma o lista de chunks inválido.");
+    for (const chunk of archive.chunks) {
+      const initial = validateArchiveChunkUrl(chunk.url, archive.language, chunk.chunk);
+      let current = initial;
+      let response = null;
+      for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+        invariant(current.protocol === "https:" && ALLOWED_HOSTS.has(current.hostname),
+          "redirect fuera de los hosts oficiales de Naciones Unidas.");
+        response = await fetchImpl(current.href, {
+          method: "GET", redirect: "manual",
+          headers: { Accept: "application/octet-stream", "User-Agent": "DATA-30-UNPC-private-acquisition/1.0" }
+        });
+        if ([301,302,303,307,308].includes(response.status)) {
+          invariant(hop < MAX_REDIRECTS, "se excedió el límite de redirecciones al descargar un archivo.");
+          const location = readHeader(response.headers, "location");
+          invariant(location, "redirección de descarga sin Location.");
+          current = new URL(location, current);
+          continue;
+        }
+        break;
+      }
+      invariant(response, "no se recibió respuesta para el archivo.");
+      invariant(response.status === 200 && response.ok,
+        "la descarga requiere HTTP 200 completo; se recibió " + response.status + ".");
+      const finalUrl = new URL(response.url || current.href);
+      const expectedFilename = "UNv1.0-TEI." + archive.language + ".tar.gz." + String(chunk.chunk).padStart(2, "0");
+      let finalFilename = null;
+      try { finalFilename = decodeURIComponent(finalUrl.pathname.split("/").at(-1) ?? ""); }
+      catch { /* invalid final path */ }
+      invariant(finalUrl.protocol === "https:" && ALLOWED_HOSTS.has(finalUrl.hostname) &&
+        !finalUrl.username && !finalUrl.password && !finalUrl.search && !finalUrl.hash &&
+        finalFilename === expectedFilename,
+        "la URL final no conserva la identidad del chunk oficial esperado.");
+      const declared = readHeader(response.headers, "content-length");
+      if (declared !== null) {
+        invariant(/^\d+$/u.test(declared) && Number.isSafeInteger(Number(declared)),
+          "Content-Length inválido en la descarga.");
+        invariant(Number(declared) <= MAX_ARCHIVE_CHUNK_BYTES,
+          "Content-Length supera el límite de 1 GiB.");
+      }
+      invariant(response.body?.getReader, "la respuesta no ofrece un stream de bytes verificable.");
+      const destination = resolve(root, expectedFilename);
+      invariant(destination.startsWith(root.endsWith("/") ? root : root + "/") &&
+        basename(destination) === expectedFilename, "la ruta de destino sale del staging privado.");
+      const temporary = destination + ".part";
+      let handle;
+      let reader;
+      let total = 0;
+      const hash = createHash("sha256");
+      try {
+        handle = await open(temporary, "wx", 0o600);
+        reader = response.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > MAX_ARCHIVE_CHUNK_BYTES) {
+            await reader.cancel("UNPC archive exceeds DATA-30 byte limit");
+            throw new Error("el stream supera el límite real de 1 GiB.");
+          }
+          hash.update(value);
+          await handle.write(value);
+        }
+        invariant(total > 0, "el archivo descargado está vacío.");
+        if (declared !== null) invariant(total === Number(declared),
+          "los bytes recibidos no coinciden con Content-Length.");
+        await handle.sync();
+        await handle.close();
+        handle = null;
+        await rename(temporary, destination);
+      } catch (error) {
+        if (reader) {
+          try { await reader.cancel("UNPC download rejected"); } catch { /* best effort */ }
+        }
+        if (handle) await handle.close().catch(() => {});
+        await unlink(temporary).catch(() => {});
+        throw error;
+      }
+      results.push({
+        language: archive.language, chunk: chunk.chunk, filename: expectedFilename,
+        url: initial.href, finalUrl: finalUrl.href, bytes: total,
+        sha256: hash.digest("hex"), downloaded: true,
+        path: destination, trainingAdmitted: false, extracted: false
+      });
+    }
+  }
+  return {
+    schemaVersion: "data30-unpc-download-receipt/1.0.0",
+    datasetId: report.datasetId, release: report.release,
+    status: "chunks-downloaded-and-sha256-pinned",
+    downloadPerformed: true, archiveBytesRead: true, sha256Pinned: true,
+    extractionPerformed: false, trainingAdmitted: false,
+    checkedChunkCount: results.length, results
   };
 }
 

@@ -1665,7 +1665,10 @@ export class NarrativeNeuralSequenceEngine {
         }
         let normSquared=gradBias.reduce((sum,value)=>sum+value*value,0);
         for(const row of gradWeights)for(const value of row)normSquared+=value*value;
-        const norm=Math.sqrt(normSquared);
+        // The per-task objective is a mean over that task's examples.
+        // Clip the mean gradient, not the accumulated sum, so duplicating an
+        // equivalent batch cannot change the clipping decision or update size.
+        const norm=Math.sqrt(normSquared)/taskIndices.length;
         invariant(Number.isFinite(norm),"Gradiente de cabeza no finito en "+task+".");
         const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;
         if(scale<1)gradientClippedHeads+=1;

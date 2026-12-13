@@ -1409,6 +1409,23 @@ const indicCharacterSamples = indicRequested
   ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {}));
+const summarizeSourceSamplesByLocale = (documents, sourceId) => Object.fromEntries(
+  [...new Set(documents.map(item => item.language + "/" + item.variant))].sort()
+    .map(locale => [locale, model.training.samplesByLocaleAndSource?.[locale + "|" + sourceId] ?? 0])
+);
+const sourceSamplesByLocale = {
+  tatoeba: summarizeSourceSamplesByLocale(tatoebaDocuments, "tatoeba-cc0"),
+  commonVoice: summarizeSourceSamplesByLocale(commonVoiceDocuments, "mozilla-common-voice"),
+  mot: summarizeSourceSamplesByLocale(motDocuments, "multilingual-open-text-mot"),
+  indicCorpV2: summarizeSourceSamplesByLocale(indicDocuments, INDICCORP_V2_SOURCE_ID)
+};
+for (const [source, localeCounts] of Object.entries(sourceSamplesByLocale)) {
+  const missingLocales = Object.entries(localeCounts).filter(([, count]) => !(count > 0)).map(([locale]) => locale);
+  if (missingLocales.length > 0) {
+    throw new Error("La fuente externa " + source + " fue admitida pero no aportó muestras al LM en todos sus locales: " +
+      missingLocales.join(", "));
+  }
+}
 if (commonVoiceDocuments.length > 0 && !sampledSourceIds.has("mozilla-common-voice")) {
   throw new Error("Common Voice was admitted but contributed no actual autoregressive LM training samples.");
 }
@@ -1639,6 +1656,7 @@ const report = {
   tatoebaDuplicateTrainingTextsRejected,
   tatoebaCalibrationOrTestOverlapRejected,
   tatoebaTrainingSamples: model.training.samplesBySource?.["tatoeba-cc0"] ?? 0,
+  tatoebaTrainingSamplesByLocale: sourceSamplesByLocale.tatoeba,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
@@ -1647,6 +1665,7 @@ const report = {
   commonVoiceDuplicateTrainingTextsRejected: commonVoiceMetadata?.duplicateTrainingTextsRejected ?? 0,
   commonVoiceCalibrationOrTestOverlapRejected: commonVoiceMetadata?.calibrationOrTestOverlapRejected ?? 0,
   commonVoiceTrainingSamples: model.training.samplesBySource?.["mozilla-common-voice"] ?? 0,
+  commonVoiceTrainingSamplesByLocale: sourceSamplesByLocale.commonVoice,
   commonVoiceLanguageCount: commonVoiceMetadata?.languageCount ?? 0,
   commonVoiceVariantCount: commonVoiceMetadata?.variantCount ?? 0,
   commonVoiceDatasetVersion: commonVoiceMetadata?.datasetVersion ?? null,
@@ -1672,6 +1691,7 @@ const report = {
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,
   motTrainingSamples: model.training.samplesBySource?.["multilingual-open-text-mot"] ?? 0,
+  motTrainingSamplesByLocale: sourceSamplesByLocale.mot,
   motTrainingSamplesByLocale: Object.fromEntries(Object.entries(model.training.samplesByLocaleAndSource ?? {})
     .filter(([key]) => key.endsWith("|multilingual-open-text-mot"))
     .sort(([left], [right]) => left.localeCompare(right))),
@@ -1688,6 +1708,7 @@ const report = {
   indicLicense: indicMetadata.license,
   indicTrainingDocuments: indicMetadata.admittedDocuments,
   indicTrainingSamples: model.training.samplesBySource?.[INDICCORP_V2_SOURCE_ID] ?? 0,
+  indicTrainingSamplesByLocale: sourceSamplesByLocale.indicCorpV2,
   indicPreparedDocuments: indicMetadata.preparedDocuments,
   indicLanguageCount: indicMetadata.languageCount,
   indicFileIntegrity: indicMetadata.files,

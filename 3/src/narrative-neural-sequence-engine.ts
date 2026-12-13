@@ -9,7 +9,7 @@ import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralProvenance, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.13.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.14.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -104,7 +104,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-canonical-work-alias-isolation-v10" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-and-canonical-work-isolation-v11" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -507,7 +507,6 @@ function freeze<T>(value: T): T {
 }
 function workIdentityHashes(provenance:Pick<NarrativeNeuralProvenance,"sourceId"|"workId"|"canonicalWorkId">):string[]{
   const identities=[
-    "comprension30-task-work-v2\u0000"+provenance.workId,
     "comprension30-task-source-work-v2\u0000"+provenance.sourceId+"\u0000"+provenance.workId
   ];
   if(provenance.canonicalWorkId!==undefined)

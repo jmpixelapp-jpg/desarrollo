@@ -622,7 +622,7 @@ export async function prepareWikisourceTrainingCorpus({
         workLicenseEvidenceUrl: spec.workLicenseEvidenceUrl,
         transcriptionLicense,
         transcriptionLicenseEvidence: licenseResolution.evidenceKind,
-        rightsReview: spec.rightsReview,
+        rightsReview: { ...spec.rightsReview, reviewAssurance: "assistant-ai-reviewed-not-human-or-legal-certification" },
         reviewedSourcePin: {
           expectedPageId: spec.expectedPageId,
           expectedRevisionId: spec.expectedRevisionId,

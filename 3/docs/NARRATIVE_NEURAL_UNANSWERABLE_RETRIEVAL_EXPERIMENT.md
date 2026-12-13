@@ -44,7 +44,7 @@ Solo fixtures sintéticos preexistentes y nuevos fixtures sintéticos de prueba,
 
 ## Métricas anteriores y posteriores
 
-No se atribuye mejora neuronal demostrada. La versión anterior no admitía consultas no contestables en el contrato, por lo que no existe una comparación válida de exactitud sobre esa tarea. La nueva prueba verifica que el optimizador puede aprender el patrón controlado y que la clase nula se detecta en fixtures sintéticos. Los resultados finales de CI se añadirán tras completarse.
+No se atribuye mejora neuronal demostrada. La versión anterior no admitía consultas no contestables en el contrato, por lo que no existe una comparación válida de exactitud sobre esa tarea. La nueva prueba verifica que el optimizador puede aprender el patrón controlado y que la clase nula se detecta en fixtures sintéticos. En la ejecución de CI del commit 7c87aa5 (antes del último ajuste del umbral), la prueba nueva alcanzó y superó las comprobaciones de métricas del conjunto sintético (8/8 consultas no contestables correctas, precisión y recall de no-answer ≥0,75). Falló únicamente la comprobación final del umbral porque la probabilidad softmax podía redondearse a 1; se cambió la condición para abstenerse también en igualdad (`confidence <= minimumConfidence`). Ese último ajuste aún necesita una nueva ejecución de CI. La suite global de esa ejecución también falló en pruebas heredadas del ciclo de adjudicación de la rama base, ajenas a esta cabeza: fixtures sin adjudicación, sin opt-in sintético o con finalidad/split inválidos. No se relajaron esas puertas.
 
 ## Regresiones y limitaciones
 

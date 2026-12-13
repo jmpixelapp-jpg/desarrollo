@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-13  
 **Rama:** `research/comprension30-span-boundary-signals-20261213`  
 **Base:** PR #776, commit `b9545e3de01dd8478c7dd2d89aaf8ba3f30aeb5b`  
-**Estado:** implementación y prueba de contrato añadidas; CI y evaluación narrativa pendientes.
+**Estado:** implementación y pruebas de contrato añadidas; CI de Área 3 aprobada; integración transversal y evaluación narrativa pendientes.
 
 ## Problema observado
 
@@ -36,6 +36,7 @@ Se incrementa la identidad de arquitectura a v13 para impedir que checkpoints en
 
 - `3/src/narrative-neural-sequence-engine.ts`
 - `3/tests/narrative-neural-memory-retrieval.test.mjs`
+- `3/tests/narrative-neural-sequence-engine.test.mjs`
 
 Este documento registra el experimento; no se han incorporado corpus ni textos de terceros.
 
@@ -58,7 +59,9 @@ La prueba añadida compara dos ejecuciones sobre el mismo encoder y los mismos t
 
 Exige que la secuencia segmentada produzca dos spans y un estado oculto distinto del texto aplanado. Esta prueba detecta que la señal estructural participa en la inferencia.
 
-**Pendiente:** ejecutar typecheck, suite de Área 3 e integración transversal en CI; revisar que todos los caminos de entrenamiento, replay, reentrenamiento de cabezas, calibración, evaluación e inferencia incluyan exactamente la misma señal; realizar ablación con datos admisibles y particiones por obra.
+**Verificado:** en el commit `184a9cb7de900f28fe85fe20f3031fe05774d9ab`, el typecheck y la suite de Área 3 terminaron SUCCESS: 3.114 pruebas, 3.110 PASS, 0 FAIL y 4 omitidas. El primer intento previo había detectado dos contratos obsoletos; no se relajaron las pruebas y se corrigieron sus expectativas para la nueva señal de frontera.
+
+**Pendiente:** terminar integración Área 2–3 y transversal; revisar que todos los caminos de entrenamiento, replay, reentrenamiento de cabezas, calibración, evaluación e inferencia incluyan exactamente la misma señal; realizar ablación con datos admisibles y particiones por obra.
 
 ## Métricas y límites
 

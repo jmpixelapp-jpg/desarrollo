@@ -10,7 +10,10 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 import { mapExternalLanguage } from "./prepare-external-training-corpus.mjs";
 
 export const MDC_CATALOG_URL = "https://mozilladatacollective.com/api/datasets";
-export const COMMON_VOICE_V27_TITLE = /^Common Voice Scripted Speech 27\.0 - /u;
+// MDC's public API uses compact titles such as its documented `CV 22 Greek` example,
+// while the human-facing catalogue uses `Common Voice Scripted Speech 27.0 - ...`.
+// Accept both exact v27 spellings; do not admit v26/v27.1 or infer a locale from title text.
+export const COMMON_VOICE_V27_TITLE = /^(?:Common Voice Scripted Speech 27\.0\s*-\s*|CV 27(?:\.0)?(?:\s+|\s*[-–:]\s*))/u;
 export const MAX_CATALOG_PAGES = 100;
 export const PAGE_SIZE = 100;
 

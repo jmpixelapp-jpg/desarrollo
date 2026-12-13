@@ -1382,7 +1382,12 @@ test("preflights cumulative inference cost across ordered narrative spans",()=>{
     1+sampleNarrativeSequenceTokens(second,256,"es-ES").length;
   assert.equal(cost.tokenSteps,expectedTokens);
   assert.equal(cost.operations,expectedTokens*12*(24+12));
+  const longFirst="a ".repeat(30_000),longSecond="b ".repeat(30_000);
+  assert.ok(estimateNarrativeNeuralMemorySpanCost([longFirst],128,128,"es-ES").operations<
+    1_500_000_000);
+  assert.ok(estimateNarrativeNeuralMemorySpanCost([longSecond],128,128,"es-ES").operations<
+    1_500_000_000);
   assert.throws(()=>estimateNarrativeNeuralMemorySpanCost([
-    "a ".repeat(30_000),"b ".repeat(30_000)
+    longFirst,longSecond
   ],128,128,"es-ES"),/presupuesto acumulado de inferencia/u);
 });

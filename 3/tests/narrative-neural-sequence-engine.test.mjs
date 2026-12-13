@@ -68,6 +68,11 @@ test("calibrates per-task decision thresholds from calibration only and stores t
     ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"class-a","calibration","calibration-work-"+task+"-absent-"+index)),
     ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"class-b","calibration","calibration-work-"+task+"-present-"+index))
   ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  assert.throws(()=>model.calibrateDecisionThresholds(calibration.filter(row=>row.task!=="event")),
+    /ejemplos positivos y negativos para la tarea event/u);
+  assert.throws(()=>model.calibrateDecisionThresholds(calibration.filter(row=>
+    row.task!=="event"||row.label==="class-a")),
+    /ejemplos positivos y negativos para la tarea event/u);
   const calibrated=model.calibrateDecisionThresholds(calibration);
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);

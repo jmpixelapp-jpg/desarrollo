@@ -7,7 +7,7 @@
  */
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
-import { mkdir, open, rename, unlink } from "node:fs/promises";
+import { lstat, mkdir, open, rename, unlink } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 
 export const UNPC_DOWNLOAD_PAGE = "https://www.un.org/dgacm/en/content/uncorpus/Download";
@@ -235,6 +235,11 @@ export async function downloadUnpcArchiveChunks(report, {
   }
   const root = resolve(outputDirectory);
   await mkdir(root, { recursive: true, mode: 0o700 });
+  const stagingInfo = await lstat(root);
+  invariant(stagingInfo.isDirectory() && !stagingInfo.isSymbolicLink(),
+    "el staging debe ser un directorio real, no un enlace simbólico.");
+  invariant((stagingInfo.mode & 0o077) === 0,
+    "el staging existente debe impedir acceso de grupo y otros (permisos 0700).");
   const results = [];
   const completedPaths = [];
   let aggregateBytes = 0;

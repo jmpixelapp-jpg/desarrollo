@@ -81,3 +81,12 @@ Los fixtures sintéticos requieren el opt-in `allowSyntheticTestData=true` y sol
 `train retrieval groups → differentiate retrieval loss → BPTT encoder → re-encode retrieval splits → retrain retrieval head → retrainInvalidatedTaskHeads(train) → calibrateDecisionThresholds(calibration) → evaluate(test)`
 
 Cada paso debe producir artefactos inmutables versionados. La evaluación test queda al final y nunca produce gradientes ni ajusta umbrales. La integración automatizada cubre contratos y pruebas de software; no sustituye una comparación de comprensión con preguntas/eventos originales adjudicados por personas.
+
+
+## Aislamiento persistente de calibración y test para las ocho tareas
+
+La calibración de las ocho cabezas registra `decisionCalibrationWorkHashes` en el artefacto. El conjunto es inmutable después de registrarse: una segunda calibración solo puede reutilizar exactamente las mismas obras. `evaluate(..., "calibration")` verifica pertenencia al conjunto registrado y `evaluate(..., "test")` rechaza cualquier obra que aparezca en él, además de bloquear la intersección con train.
+
+Cuando BPTT modifica el encoder, se eliminan los umbrales y hashes de calibración anteriores junto con las cabezas obsoletas. Tras reentrenar las cabezas también se eliminan; solo una nueva calibración puede volver a habilitar predicciones. Los artefactos históricos que contienen umbrales pero no conservan el conjunto de obras se cargan con esos umbrales descartados y `headCompatibility: "requires-calibration"`, de modo que no se confía en una calibración cuyo aislamiento ya no puede probarse.
+
+La prueba de regresión intenta evaluar en test las mismas obras usadas para calibrar y confirma el rechazo. También comprueba que una calibración no puede cambiar silenciosamente su conjunto de obras.

@@ -60,3 +60,14 @@ En paralelo terminó correctamente el workflow de entrenamiento DATA-77. El info
 El artefacto agregado se publicó en la ejecución de CI y el checkpoint privado fue eliminado al finalizar el trabajo. La lectura de métricas se limita a los agregados; no se incorporan textos ni identificadores de documentos a esta documentación.
 
 **Próxima condición de aceptación:** la nueva suite de carpeta 2 debe pasar; después debe verificarse por separado la admisión y consumo efectivo de ejemplos externos, con procedencia y partición train-only explícitas, y evaluación comparable antes/después. La cobertura del catálogo de fuentes por sí sola no cuenta como entrenamiento.
+
+## Correcciones tras la ejecución de integración (13-12-2026)
+
+La ejecución `49131762676` encontró dos fallos en pruebas negativas del auditor BPE, no fallos de compilación ni de los modelos:
+
+- La prueba de distribución distinta restaba una muestra a una pareja locale/fuente cuyo valor era 1. El auditor rechazaba correctamente el conteo cero antes de alcanzar la comparación entre modelos. Se cambió el fixture para redistribuir una muestra entre dos locales, manteniendo conteos positivos y el total global, de modo que la prueba mida realmente una distribución desigual.
+- La prueba de inventario de idiomas alteraba una clave pero dejaba desbalanceados los totales. El auditor validaba primero los totales y ocultaba el diagnóstico de inventario. Ahora comprueba primero que el mapa contenga exactamente los 30 códigos DATA-30, antes de conciliar los conteos.
+
+La ejecución anterior registró 3.066 pruebas en total: 3.064 aprobadas y 2 fallidas. Las pruebas de integración 2→3 aprobaron (19/19). Los cambios correctivos están en los commits `734f2a7` y `2879cd7`; GitHub Actions abrió nuevas ejecuciones para el último commit, aún pendientes al documentar este cambio.
+
+La auditoría de cobertura externa también informó presencia de los 30 idiomas base, pero cobertura exacta de 97 variantes incompleta y entrenamiento narrativo externo no demostrado por esa auditoría. El workspace de intake creó plantillas vacías (0 documentos de corpus; 194 espacios sin recibir). DATA-101 y DATA-110 fueron omitidos en ese workflow. Estos resultados no equivalen a adquisición ni a consumo de datos por el motor.

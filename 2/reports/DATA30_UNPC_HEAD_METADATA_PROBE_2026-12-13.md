@@ -118,3 +118,8 @@ Se agregó una comprobación previa para impedir que `--output-dir=` vacío lleg
 ### Recibo persistente de hashes de adquisición
 
 La descarga privada ahora reserva un recibo JSON exclusivo en el staging antes de iniciar solicitudes de red. Al completar todos los chunks, escribe y sincroniza el recibo con SHA-256, bytes reales, URLs, presupuesto agregado y estados explícitos de extracción/entrenamiento (ambos false). Si cualquier operación falla, elimina el recibo incompleto y los chunks de esa invocación. Un recibo previo nunca se sobrescribe y su presencia detiene la ejecución antes de la red. Esto deja un manifiesto local auditable para una futura fase de verificación/extracción, sin admitir automáticamente los datos al entrenamiento. Se añadieron pruebas para persistencia y protección contra sobrescritura; siguen pendientes de ejecución.
+
+
+### Verificación offline del recibo y los chunks
+
+Se incorporó `verifyUnpcDownloadReceipt`. La verificación no consulta la red: valida el directorio y el recibo como archivos privados, el esquema y estados del recibo, identidades únicas de idioma/chunk, nombres canónicos, rutas confinadas al staging, tamaño individual y agregado, y recalcula SHA-256 leyendo cada archivo por bloques de 1 MiB. Un cambio de bytes, tamaño, ruta o tipo de archivo detiene la verificación. El resultado mantiene extracción y admisión al entrenamiento en false. Se agregaron pruebas de verificación válida, archivo alterado y ruta manipulada; pendientes de ejecución.

@@ -581,8 +581,12 @@ export class NarrativeMemoryRetrievalEngine {
       const confidence=Math.max(...probabilities);
       const bin = confidenceBins[Math.min(9, Math.floor(confidence * 10))]!;
       bin.count += 1; bin.confidence += confidence;
+      // Calibration measures the raw argmax class, independently of the later
+      // confidence-threshold abstention policy.
+      const predictedNoAnswer=probabilities[group.candidates.length]!>=Math.max(...probabilities.slice(0,group.candidates.length));
+      const rawClassCorrect=answerable?(!predictedNoAnswer&&result.ranked[0]!.factId===gold):predictedNoAnswer;
       const decisionCorrect=answerable?(!result.noAnswer&&result.ranked[0]!.factId===gold):result.noAnswer;
-      bin.accuracy += decisionCorrect ? 1 : 0;
+      bin.accuracy += rawClassCorrect ? 1 : 0;
       let rank=0;
       if(answerable){
         answerableQueries+=1;

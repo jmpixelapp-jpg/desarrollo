@@ -886,3 +886,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La prueba exige ahora clipping activo en el lote base, igual número de actualizaciones recortadas y parámetros idénticos en las ocho cabezas.
 - Esto sigue siendo una prueba matemática del optimizador con fixtures sintéticos, no entrenamiento ni evaluación narrativa.
 - CI del nuevo HEAD pendiente.
+
+
+## 2026-12-13 — ampliación explícita del horizonte BPTT retrieval→RNN
+
+- Se añadió un override explícito `bpttTokens` a las actualizaciones de gradiente retrieval→RNN. El valor predeterminado conserva el horizonte del checkpoint; solo permite ampliarlo hasta 2.048 tokens.
+- La secuencia completa sigue recorriendo una única cinta de activaciones y un backward completo. No se introdujo truncamiento por segmentos ni detach de estados.
+- El horizonte efectivo se persiste en el artefacto, en el informe de entrenamiento y por tanto en la identidad `encoderModelVersion`, forzando recodificación de todos los vectores.
+- Se mantienen el presupuesto total de operaciones, validación `split=train`, adjudicación humana, huella de secuencia y aislamiento por continuidad.
+- Se añadió regresión software para rechazo sin override, rechazo por encima de 2.048 y aceptación/persistencia de un flujo de más de 64 tokens con horizonte explícito de 128. El fixture sintético no se usa como entrenamiento ni evaluación.
+- No se ha ejecutado entrenamiento de producción ni se afirma mejora de comprensión. CI pendiente.
+- Siguiente paso: validar el nuevo contrato en Área 3 y las integraciones; luego verificar si el adaptador retrieval puede formar secuencias largas completas sin fragmentación semántica ni contaminación entre obras.

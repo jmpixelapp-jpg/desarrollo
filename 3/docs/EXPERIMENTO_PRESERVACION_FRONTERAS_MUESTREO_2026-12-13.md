@@ -17,7 +17,7 @@ Si el presupuesto se asigna primero a todas las fronteras estructurales y solo d
 
 - Añade muestreo uniforme que reserva cada marcador de frontera antes de seleccionar contenido.
 - Añade muestreo por recencia del contexto previo que conserva todos sus marcadores.
-- Reasigna el presupuesto del contexto teniendo en cuenta fronteras de ambos lados.
+- Reasigna el presupuesto del contexto teniendo en cuenta fronteras de ambos lados y añade el marcador de separación entre `priorContext` y `currentText` cuando ambos representan spans adyacentes y el límite no está ya serializado.
 - Rechaza presupuestos insuficientes en lugar de aplanar silenciosamente la secuencia.
 - Conserva el comportamiento previo de muestreo cuando no existen marcadores estructurales.
 

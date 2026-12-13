@@ -1997,7 +1997,8 @@ export class NarrativeNeuralSequenceEngine {
     validateExternalExamples(examples);
     const trainWorks=new Set(this.#artifact.trainingWorkHashes);
     const ids=new Set<string>();
-    const byTask:Record<string,Metrics>={};
+    const continuityContext=buildContinuityContexts(examples);
+    const byTask:Record<string,Metrics>={}
     const byLanguageVariant:Record<string,Metrics>={};
     let correct=0,abstained=0;
     for(const example of examples){
@@ -2015,7 +2016,7 @@ export class NarrativeNeuralSequenceEngine {
         "Fuga train/"+split+" por obra: "+example.provenance.workId);
       invariant(!ids.has(example.id),"ID weak-label duplicado: "+example.id);
       ids.add(example.id);
-      const text=buildContinuityContexts(examples).textsById.get(example.id)??example.text;
+      const text=continuityContext.textsById.get(example.id)??example.text;
       const state=this.advanceMemory(text,example.language,example.variant,undefined,
         memoryIdentityForExample(example));
       const prediction=this.predictFromMemoryState(example.task,state,0);

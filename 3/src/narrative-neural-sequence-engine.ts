@@ -1305,7 +1305,9 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isFinite(gradientNorm)&&gradientNorm>0,
       "Gradiente de recuperación nulo o no finito; se rechaza el ajuste.");
     const scale=Math.min(1,gradientClipNorm/gradientNorm);
-    const updateScale=learningRate/supervisedStates*scale;
+    // Each query contributes one retrieval loss; average by query count, not
+    // by the number of state taps (which varies with candidate count).
+    const updateScale=learningRate/examples.length*scale;
     for(let h=0;h<hiddenSize;h++){
       recurrentBias[h]=recurrentBias[h]!-updateScale*gradBias[h]!;
       recurrentCarryBias[h]=recurrentCarryBias[h]!-updateScale*gradCarryBias[h]!;

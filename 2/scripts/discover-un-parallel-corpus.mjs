@@ -285,8 +285,14 @@ export async function downloadUnpcArchiveChunks(report, { outputDirectory, fetch
             await reader.cancel("UNPC archive exceeds DATA-30 byte limit");
             throw new Error("el stream supera el límite real de 1 GiB.");
           }
+          invariant(value instanceof Uint8Array, "el stream entregó un bloque que no es Uint8Array.");
           hash.update(value);
-          await handle.write(value);
+          let offset = 0;
+          while (offset < value.byteLength) {
+            const written = await handle.write(value, offset, value.byteLength - offset);
+            invariant(written.bytesWritten > 0, "la escritura privada no avanzó.");
+            offset += written.bytesWritten;
+          }
         }
         invariant(total > 0, "el archivo descargado está vacío.");
         if (declared !== null) invariant(total === Number(declared),

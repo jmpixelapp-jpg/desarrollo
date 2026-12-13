@@ -35,7 +35,7 @@
 
 ## 2026-12-13 — clipping global de gradiente BPTT (experimento pendiente)
 
-- En `main` se implementó clipping L2 global de cada gradiente por ejemplo, incluyendo las ocho cabezas y los parámetros recurrentes compartidos. El parámetro predeterminado actual es 1 y queda registrado junto con frecuencia, media y máximo de norma sin recortar.
+- En `main` se implementó clipping L2 global de cada gradiente por ejemplo, incluyendo las ocho cabezas y los parámetros recurrentes compartidos. El parámetro predeterminado actual es 1000 y queda registrado junto con frecuencia, media y máximo de norma sin recortar.
 - La actualización de la cabeza se aplazó hasta terminar BPTT, de modo que todas las derivadas se calculen sobre la misma instantánea de parámetros; antes se actualizaba la cabeza antes de terminar de formar los gradientes recurrentes.
 - Versión de checkpoint RNN: 0.6.0. No cambian corpus, particiones, etiquetas, arquitectura de inferencia ni presupuesto de entrenamiento.
 - Hipótesis: limitar gradientes extremos de ejemplos minoritarios ponderados reduce interferencia entre tareas. No está demostrada; CI y entrenamiento DATA-77 comparativo pendientes.

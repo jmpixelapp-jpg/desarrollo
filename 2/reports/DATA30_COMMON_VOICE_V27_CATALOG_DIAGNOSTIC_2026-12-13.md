@@ -33,3 +33,17 @@ Se añadió `catalogFieldPresence` al informe del descubridor. Cuenta, sin revel
 ## Próximo paso
 
 Reejecutar el descubrimiento con el diagnóstico de presencia de campos. Si los campos esperados no están presentes, adaptar el parser al esquema público real mediante evidencia de catálogo y tests; si sí están presentes, inspeccionar el formato real de nombres/versiones y corregir únicamente el filtro exacto. No habilitar descargas con API key ni inferir tags regionales.
+
+## Resultado tras corregir el parser y repetir el catálogo
+
+El workflow se ejecutó de nuevo después de integrar el soporte de títulos compactos: [run 49089440492](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49089440492). La ejecución terminó correctamente y el artefacto confirma:
+
+- 139 filas y 139 registros con todos los campos esperados (`id`, `name`, `locale`, `licenseAbbreviation`, `task`, `format`, `datasetUrl`).
+- 0 candidatos Common Voice v27.0.
+- 139 exclusiones por `wrongReleaseOrTitle`.
+- 0 datasets, 0 idiomas y 0 variantes exactas identificados.
+- Ninguna descarga, texto ni audio leído.
+
+Los cinco primeros nombres devueltos corresponden a colecciones de audiolibros de Indonesia y encuestas/colecciones del DANE de Colombia, no a Common Voice v27.0. Por tanto, el problema observado en esta consulta ya no es un campo ausente: el catálogo CC0 consultado no contiene títulos que coincidan con los dos formatos v27 admitidos. No se debe forzar la aceptación de datasets ajenos a Common Voice ni inferir su release a partir del locale.
+
+**Decisión:** Common Voice v27 permanece en estado metadata-only sin datasets elegibles en el catálogo consultado. No se cuenta como adquisición ni como entrenamiento. El cambio del parser es inocuo y conserva su utilidad ante títulos compactos futuros, pero no aumenta la cobertura actual. Priorizar otras fuentes que sí puedan descargarse y verificarse sin API keys.

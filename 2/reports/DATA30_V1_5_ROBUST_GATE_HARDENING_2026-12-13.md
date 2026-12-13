@@ -37,3 +37,7 @@ Estas pruebas forman parte del descubrimiento automático de `2/scripts/run-proj
 Esta corrección endurece la aceptación; no modifica pesos, corpus, muestras ni resultados de entrenamiento. No declara que v1.5 haya mejorado el modelo. La ejecución externa `49093989905` seguía en entrenamiento cuando se inició esta corrección y no debe considerarse validada por este cambio.
 
 La rama se mantiene separada de `data30/external-dose-capped-v1-4` para no alterar ni cancelar el entrenamiento activo. La validación final requiere que CI ejecute las pruebas y una nueva ejecución de entrenamiento con el control reforzado. No se fusiona ni se promueve ningún candidato sin esos resultados.
+
+## Resultado de CI de la primera iteración
+
+La primera ejecución de la suite encontró un defecto en el fixture de prueba: el objeto de variantes de calibración y el de held-out compartían la misma referencia, de modo que la prueba de ausencia de una variante modificaba ambos conjuntos. Se corrigió el fixture creando copias independientes. La primera pasada ejecutó 1.521 pruebas: 1.520 correctas y una fallida por esa expectativa del fixture, no por el verificador. La nueva revisión debe volver a ejecutar la suite completa antes de aceptar el cambio.

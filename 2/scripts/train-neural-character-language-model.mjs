@@ -33,6 +33,7 @@ import {
   isTatoebaFreshRetrievalDate
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
+import { admitWikisourceTrainingDocuments } from "./wikisource-training-admission.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -382,6 +383,56 @@ if (externalPackagePath) {
     });
   }
 }
+
+let wikisourceDocuments = [];
+let wikisourceMetadata = { status: "not-requested", preparedDocuments: 0, admittedDocuments: 0, languageCount: 0, byLanguage: {}, licenseCounts: {} };
+const wikisourcePreparedPath = process.env.COMPRENSION30_WIKISOURCE_PREPARED;
+const wikisourceReportPath = process.env.COMPRENSION30_WIKISOURCE_REPORT;
+if (wikisourcePreparedPath || wikisourceReportPath) {
+  if (!wikisourcePreparedPath || !wikisourceReportPath) throw new Error("Wikisource requiere el preparado y su recibo agregado.");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikisourcePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikisourceReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  if (receipt.status !== "prepared-external-candidates-not-independent-rights-certification" ||
+      receipt.datasetId !== "wikimedia-wikisource" ||
+      !Number.isSafeInteger(receipt.pagesPrepared) || receipt.pagesPrepared <= 0 ||
+      receipt.languageCount !== 30 ||
+      receipt.privacy?.sourceTextIncluded !== false ||
+      receipt.privacy?.individualDocumentIdsIncluded !== false ||
+      receipt.privacy?.individualHashesIncluded !== false) {
+    throw new Error("El recibo Wikisource no acredita adquisición privada y agregada para los 30 idiomas.");
+  }
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikisource preparado");
+  if (rows.length !== receipt.pagesPrepared ||
+      expectedLanguages.some(language => !(receipt.byLanguage?.[language] > 0))) {
+    throw new Error("Las filas Wikisource no concilian con el recibo por idioma.");
+  }
+  const existingTrainingHashes = new Set(
+    [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments]
+      .map(item => sha256(item.text))
+  );
+  const heldOutTextHashes = new Set(
+    [...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments]
+      .map(item => sha256(item.text))
+  );
+  const admitted = admitWikisourceTrainingDocuments(rows, {
+    expectedLanguages, expectedVariants, existingTrainingHashes, heldOutHashes: heldOutTextHashes
+  });
+  if (admitted.documents.length !== receipt.pagesPrepared ||
+      Object.entries(admitted.byLanguage).some(([language, count]) => count !== receipt.byLanguage[language])) {
+    throw new Error("La admisión Wikisource no concilia con las páginas preparadas y sus idiomas.");
+  }
+  wikisourceDocuments = admitted.documents;
+  wikisourceMetadata = {
+    status: "admitted-to-training-input",
+    datasetVersion: admitted.datasetVersion,
+    preparedDocuments: rows.length,
+    admittedDocuments: wikisourceDocuments.length,
+    languageCount: Object.keys(admitted.byLanguage).length,
+    byLanguage: admitted.byLanguage,
+    licenseCounts: admitted.licenseCounts
+  };
+}
 // MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
 // Do not make every IndicCorp-only smoke repeat that expensive acquisition.
 // The DATA-30 Tatoeba lane requires MOT by default: a failed archive/license
@@ -443,7 +494,7 @@ if (motRows.length !== motReport.trainingDocumentsPrepared) {
   throw new Error("El número de artículos MOT preparados no coincide con su recibo agregado.");
 }
 const existingTrainingTextHashes = new Set(
-  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments]
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments, ...wikisourceDocuments]
     .map(item => sha256(item.text.normalize("NFC")))
 );
 const heldOutTextHashes = new Set(
@@ -622,7 +673,7 @@ function assertIndicCorpTrainingSamples(training, modelName) {
 
 const trainingDocuments = [
   ...ownedTraining, ...supplementTrainingDocuments,
-  ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+  ...tatoebaDocuments, ...externalDocuments, ...wikisourceDocuments, ...motDocuments, ...indicDocuments
 ];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
@@ -1547,14 +1598,23 @@ const report = {
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
+  wikisourceTrainingStatus: wikisourceMetadata.status,
+  wikisourceDatasetVersion: wikisourceMetadata.datasetVersion ?? null,
+  wikisourcePreparedDocuments: wikisourceMetadata.preparedDocuments,
+  wikisourceTrainingDocuments: wikisourceMetadata.admittedDocuments,
+  wikisourceLanguageCount: wikisourceMetadata.languageCount,
+  wikisourceTrainingDocumentsByLanguage: wikisourceMetadata.byLanguage,
+  wikisourceLicenseCounts: wikisourceMetadata.licenseCounts,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
+    ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []),
     ...indicDocuments.map(item => item.sourceId)
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
+    ...(wikisourceDocuments.length > 0 ? ["wikimedia-wikisource"] : []),
     ...indicDocuments.map(item => item.sourceId)
   ]).size,
   motTrainingPolicy: motTrainingPolicy.reason,

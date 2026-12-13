@@ -76,10 +76,22 @@ export function summarizeExternalCorpusUnionCoverage({ registry, report }) {
   invariant(massiveReceipt.unsupportedTargetBaseLanguages?.length === 2 &&
     sameArray(massiveReceipt.unsupportedTargetBaseLanguages, ["cs", "uk"]),
   "El conjunto de idiomas aún no cubiertos por MASSIVE debe ser cs y uk.");
+  const slotHead = massiveModel?.slotHead;
   invariant(massiveModel && massiveModel.status === "trained-from-real-public-supervised-data" &&
-    massiveModel.testSetUsedForOptimization === false && massiveModel.slotHeadTrained === false &&
+    massiveModel.testSetUsedForOptimization === false && massiveModel.slotHeadTrained === true &&
     massiveModel.rawUtterancesStored === false && massiveModel.workerIdentifiersUsed === false,
   "El recibo del modelo MASSIVE no conserva las salvaguardas de entrenamiento.");
+  invariant(slotHead && slotHead.task === "multi-label-slot-type-presence-classification" &&
+    slotHead.slotTypeCount === 55 && slotHead.trainingExamples === massiveReceipt.recordsBySplit.train &&
+    slotHead.validation?.examples === massiveReceipt.recordsBySplit.validation &&
+    slotHead.test?.examples === massiveReceipt.recordsBySplit.test &&
+    slotHead.testSetUsedForOptimization === false &&
+    slotHead.supervisionLocalesBySplit?.train === 29 &&
+    slotHead.supervisionLocalesBySplit?.validation === 29 &&
+    slotHead.supervisionLocalesBySplit?.test === 29 &&
+    Number.isFinite(slotHead.test?.microF1) && slotHead.test.microF1 >= 0 && slotHead.test.microF1 <= 1 &&
+    Number.isFinite(slotHead.test?.macroF1) && slotHead.test.macroF1 >= 0 && slotHead.test.macroF1 <= 1,
+  "La cabeza MASSIVE de presencia de slots carece de evidencia completa en train/validation/test para los 29 locales.");
   invariant(massiveReport && massiveReport.totalRecords === massiveReceipt.acceptedDocuments &&
     massiveReport.sourceArchiveSha256 === massiveReceipt.sourceArchiveSha256 &&
     massiveReport.model?.modelId === massiveModel.modelId &&
@@ -119,6 +131,10 @@ export function summarizeExternalCorpusUnionCoverage({ registry, report }) {
     massiveTestExamples: massiveReceipt.recordsBySplit.test,
     massiveTestAccuracy: massiveModel.test.accuracy,
     massiveTestMacroF1: massiveModel.test.macroF1,
+    massiveSlotHeadTypeCount: slotHead.slotTypeCount,
+    massiveSlotHeadTestMicroF1: slotHead.test.microF1,
+    massiveSlotHeadTestMacroF1: slotHead.test.macroF1,
+    massiveSlotHeadSupervisionLocalesBySplit: slotHead.supervisionLocalesBySplit,
     tatoebaRepresentedBaseLanguageCount: tatoebaRepresented.length,
     tatoebaTrainedBaseLanguages: tatoebaTrained,
     tatoebaLowVolumeBaseLanguages: tatoebaLow,

@@ -4,7 +4,7 @@
 **Área:** 3 — encoder neuronal secuencial propio  
 **Rama:** `research/comprension30-selective-carry-gate-20261213`  
 **Base:** PR #783 (clipping BPTT normalizado por gradiente medio), sobre PR #781 y las mejoras de frontera/horizonte.  
-**Estado:** implementación y pruebas añadidas; CI pendiente. Sin entrenamiento narrativo real ni checkpoint de producto.
+**Estado:** implementación y pruebas añadidas; CI de Área 3, Área 2–3 y transversal aprobadas. Sin entrenamiento narrativo real ni checkpoint de producto.
 
 ## Problema observado
 
@@ -48,12 +48,12 @@ Esto permite que las ocho cabezas y la pérdida de recuperación enseñen al mis
 
 ## Datos y condiciones
 
-No se usaron corpus externos, DATA-77, los 29 archivos históricos en cuarentena, datos privados, calibración, test ni etiquetas de weak-label para afirmar rendimiento. No se ejecutó entrenamiento de producto ni se produjo un checkpoint. Los fixtures sintéticos se limitan a pruebas matemáticas/estructurales.
+No se usaron corpus externos, DATA-77, los 29 archivos históricos en cuarentena, datos privados, calibración, test ni etiquetas de weak-label para afirmar rendimiento. El workflow de entrenamiento DATA-77 está deshabilitado explícitamente porque esos escritos se clasifican como sintéticos; no se deben usar para entrenar el modelo de comprensión. El handoff narrativo admisible DATA-148 sigue pendiente en el issue #405. No se ejecutó entrenamiento de producto ni se produjo un checkpoint. Los fixtures sintéticos se limitan a pruebas matemáticas/estructurales.
 
 ## Resultados y límites
 
-- Primera CI Área 3: type-check aprobado; 3.116 pruebas PASS y 3 FAIL por expectativas antiguas del test (versión 0.15.0 y coste estimado previo a la segunda proyección). La nueva prueba de diferencias finitas de ambas proyecciones pasó. Se actualizaron las tres expectativas; segunda CI: 3.118 PASS y 1 FAIL en el fixture de presupuesto, porque el caso largo excedía correctamente el coste ampliado. Se redujo la longitud del fixture para permanecer dentro del mismo límite de operaciones. Tercera CI pendiente.
-- Integraciones Área 2–3 y transversal de la revisión corregida: pendientes; no se declara la implementación validada hasta completar los tres workflows.
+- Primera CI Área 3: type-check aprobado; 3.116 pruebas PASS y 3 FAIL por expectativas antiguas del test (versión 0.15.0 y coste estimado previo a la segunda proyección). La nueva prueba de diferencias finitas de ambas proyecciones pasó. Se actualizaron las tres expectativas; segunda CI: 3.118 PASS y 1 FAIL en el fixture de presupuesto, porque el caso largo excedía correctamente el coste ampliado. Se redujo la longitud del fixture para permanecer dentro del mismo límite de operaciones. Tercera CI: SUCCESS — 3.119 PASS, 0 FAIL, 4 omitidas.
+- Integración Área 2–3: SUCCESS — Área 2 1.489/1.489, Área 3 3.119/3.119, integración 19/19. Integración transversal: SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.119/3.119, contratos 34/34. Los tres workflows obligatorios están verdes.
 - No hay comparación de comprensión humana ni por idioma/variante. No se declara mejora neuronal demostrada.
 - La hipótesis es arquitectónica: la compuerta ahora tiene capacidad de retención selectiva. Que aprenda una política útil requiere entrenamiento con secuencias narrativas admisibles y comparación independiente.
 - La tasa de retención puede saturarse; se deben observar distribución real de tasas por token, normas, gradientes y estabilidad en los siguientes entrenamientos. El sesgo inicial 0,9 se conserva solo como prior.
@@ -61,8 +61,8 @@ No se usaron corpus externos, DATA-77, los 29 archivos históricos en cuarentena
 
 ## Decisión provisional
 
-Conservar solo si las pruebas de gradiente por diferencias finitas y todos los gates de CI pasan. No integrar mientras los workflows obligatorios estén rojos. El checkpoint anterior requiere reentrenamiento completo y recalibración/reconstrucción de recuperación por cambio de encoder.
+Conservar como implementación experimental: las pruebas de gradiente por diferencias finitas y los tres workflows obligatorios pasan. Mantener PR en draft y no integrar el stack mientras las PR base no se hayan resuelto. El checkpoint anterior requiere reentrenamiento completo y recalibración/reconstrucción de recuperación por cambio de encoder.
 
 ## Siguiente paso técnico
 
-Con CI verde, instrumentar durante un entrenamiento admisible la distribución de `r_t` por tarea, idioma/variante, tipo de token y distancia temporal; comparar la versión 0.15.0 y 0.16.0 sobre exactamente las mismas obras retenidas, sin ajustar en test. Priorizar recuperación de hechos distantes y continuidad de personajes; comprobar simultáneamente causalidad, temporalidad, referencias, diálogo, coherencia y abstención.
+Cuando llegue un paquete DATA-148 admisible y privado, instrumentar durante un entrenamiento la distribución de `r_t` por tarea, idioma/variante, tipo de token y distancia temporal; comparar la versión 0.15.0 y 0.16.0 sobre exactamente las mismas obras retenidas, sin ajustar en test. Priorizar recuperación de hechos distantes y continuidad de personajes; comprobar simultáneamente causalidad, temporalidad, referencias, diálogo, coherencia y abstención.

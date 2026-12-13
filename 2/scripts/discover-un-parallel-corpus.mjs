@@ -269,7 +269,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const output = process.argv.includes("--probe")
       ? await probeUnpcArchiveMetadata(report)
       : report;
-    process.stdout.write(JSON.stringify(output, null, 2) + "\\n");
+    process.stdout.write(JSON.stringify(output, null, 2) + "\n");
     if (report.missingLanguages.length || report.invalidChunkSequences.length ||
         output.status === "head-probe-requires-follow-up") process.exitCode = 2;
   } catch (error) {

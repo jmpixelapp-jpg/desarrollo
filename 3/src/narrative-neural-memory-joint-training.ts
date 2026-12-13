@@ -252,9 +252,10 @@ export function rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
     });
   const trainGroups=encodeSplit(splits.train,"train");
   const calibrationGroups=encodeSplit(splits.calibration,"calibration");
-  const testGroups=encodeSplit(splits.test,"test");
   const trained=NarrativeMemoryRetrievalEngine.train(trainGroups,config.retrieval);
   const calibrated=trained.withCalibrationWorks(calibrationGroups);
+  // Do not even encode test requests until training and calibration are frozen.
+  const testGroups=encodeSplit(splits.test,"test");
   const testMetrics=calibrated.evaluate(testGroups,"test");
   const artifact=calibrated.exportArtifact();
   return Object.freeze({engine:calibrated,report:Object.freeze({

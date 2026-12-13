@@ -164,7 +164,7 @@ test("Common Voice neural intake rejects missing receipts, locale drift, text ta
     acceptedDocuments: 1, datasetCount: 1,
     sourceTextIncludedInReport: false, audioIncluded: false, speakerIdentifiersIncluded: false,
     sourceFiles: [{
-      languageTag: "en", datasetId: "mozilla-common-voice", archiveSha256: "a".repeat(64),
+      languageTag: "en", baseLanguage: "en", datasetId: "mozilla-common-voice", archiveSha256: "a".repeat(64),
       release: "v27.0", license: "CC0-1.0", datasetUrl: row.sourceUrl
     }]
   };
@@ -191,7 +191,7 @@ test("Common Voice neural intake requires source-file attestations to cover ever
     acceptedDocuments: 1, datasetCount: 1,
     sourceTextIncludedInReport: false, audioIncluded: false, speakerIdentifiersIncluded: false,
     sourceFiles: [{
-      languageTag: "en", datasetId: "mozilla-common-voice", archiveSha256: "a".repeat(64),
+      languageTag: "en", baseLanguage: "en", datasetId: "mozilla-common-voice", archiveSha256: "a".repeat(64),
       release: "v27.0", license: "CC0-1.0", datasetUrl: row.sourceUrl
     }]
   };

@@ -1,3 +1,11 @@
+## 2026-12-13 — clipping del gradiente retrieval→RNN independiente del tamaño de lote
+
+- Revisión de `trainNarrativeMemoryEncoderFromRetrieval` y `applyTrainingStateGradients`: la función objetivo promedia pérdidas por consulta, pero el clipping se calculaba sobre la suma de gradientes antes de dividir por el número de consultas. Con clipping activo, duplicar consultas idénticas reducía la actualización por consulta.
+- Corrección en la rama `research/comprension30-joint-bptt-batch-invariant-20261213`: calcular la norma L2 del gradiente medio del lote y aplicar clipping global a esa media. Se mantiene acumulación conjunta de input weights, recurrent weights, bias y carry gates.
+- Regresión de software compara una consulta frente a ocho copias idénticas con clipping activo; verifica norma y parámetros actualizados invariantes. Solo fixtures sintéticos de software, sin corpus ni evaluación narrativa.
+- PR #774 apilada sobre PR #769. CI de Área 3 completado: TypeScript correcto, 3.106 pruebas aprobadas, 0 fallidas y 4 omitidas. Integraciones 1–2–3 y 2–3 pendientes al registrar esta entrada.
+- No se ejecutó entrenamiento de producción ni se declara mejora de comprensión. Siguiente paso: confirmar integraciones del stack y, tras incorporar el cambio, medir en consultas originales adjudicadas si el encoder ajustado reduce pérdida retrieval y mejora recuperación por distancia/idioma sin regresiones en las ocho cabezas.
+
 ## 2026-12-12 — RNN v0.10.0: BPTT real entre spans, con horizonte limitado
 
 - PR #753: `research/comprension30-cross-span-truncated-bptt-20261212`, apilado sobre #752. No modifica `main`; continúa abierto como borrador.

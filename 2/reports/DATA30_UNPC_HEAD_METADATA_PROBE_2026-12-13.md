@@ -103,3 +103,8 @@ El modo privado acepta ahora `--max-total-bytes=N` para ajustar el presupuesto a
 ### Aislamiento del staging y validación de argumentos CLI
 
 El staging de descarga se comprueba antes de realizar solicitudes de red: debe ser un directorio real, no un enlace simbólico, y no puede permitir acceso de grupo/otros. El presupuesto agregado se puede configurar mediante `--max-total-bytes=N`; se valida como entero positivo seguro. Los argumentos de descarga se rechazan si se usan fuera de `--download), y el CLI valida todos los flags antes de consultar la página oficial. Se añadieron pruebas para directorios compartidos/enlaces simbólicos y para argumentos mal ubicados o inválidos; siguen pendientes de ejecución automatizada.
+
+
+### Rechazo de flags desconocidos y duplicados
+
+El CLI ahora usa una lista permitida de argumentos, rechaza opciones desconocidas y detecta flags o parámetros repetidos antes de consultar la fuente oficial. Así, errores tipográficos como `--dowload` no pueden degradarse silenciosamente a un descubrimiento normal ni inducir a creer que se ejecutó una descarga. Se agregaron pruebas de preflight para ambos casos; su ejecución sigue pendiente.

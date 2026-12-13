@@ -981,3 +981,15 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La admisión CC0/PD y el handoff MCM siguen siendo privados/manuales; la restricción del ciclo en #413 continúa prevaleciendo. No se consumió texto fuente.
 - CI pendiente. PR nueva apilada sobre #784; no integrar aislada de las bases.
 - Validación final PR #785 en HEAD anterior al registro de cierre: Área 3 SUCCESS — 3.124 tests, 3.120 PASS, 0 FAIL, 4 omitidas; Área 2→3 SUCCESS — Área 2 1.489/1.489, Área 3 3.120/3.120, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.120/3.120, contratos compartidos 34/34.
+
+## 2026-12-13 — observabilidad de la tasa real de retención selectiva
+
+- La compuerta 0.16.0 ya aprendía tasas condicionadas por token/estado, pero el informe solo mostraba el prior del sesgo y las normas de las proyecciones; eso no permitía detectar saturación o retención casi constante.
+- La pasada final post-update sobre las obras train ahora agrega la tasa sigmoid real sin repetir el forward: distribución global, por tarea supervisada y por par exacto idioma/variante.
+- Cada distribución informa tokenSteps, hiddenValues, media, mínimo, máximo e histograma de diez intervalos. No se guardan tokens, texto, IDs de obra ni citas.
+- El alcance se marca explícitamente `train-only-post-update`; los spans multi-etiqueta se cuentan en cada tarea correspondiente, pero una sola vez en el total global. No se consulta calibration/test.
+- El bloque es opcional para conservar carga de checkpoints 0.16.0 anteriores; cuando existe, el validador verifica el esquema, límites, conteos e histogramas. Pruebas positivas y de corrupción añadidas.
+- Solo fixtures sintéticos para pruebas de software. Sin corpus, entrenamiento de producto ni checkpoint. CI pendiente; PR apilada sobre #785.
+- Auditoría adicional de frescura: el ajuste retrieval→RNN cambia las matrices de compuerta; por ello ahora elimina los diagnósticos train-only asociados al encoder anterior. Se añadió una prueba para impedir que el checkpoint conserve histogramas obsoletos tras modificar pesos.
+- Validación final PR #787: Área 3 SUCCESS — 3.125 tests, 3.121 PASS, 0 FAIL, 4 omitidas; Área 2→3 SUCCESS — Área 2 1.489/1.489, Área 3 3.121/3.121, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.121/3.121, contratos compartidos 34/34.
+- La prueba confirma que el total global de gate rates concilia con todos los token steps train; histogramas, tareas y locale exacto concilian; el validador rechaza histogramas alterados y retrieval→RNN invalida métricas obsoletas.

@@ -135,6 +135,29 @@ interface SequenceHead {
   readonly weights: number[][];
   readonly bias: number[];
 }
+export interface NarrativeNeuralRetentionGateDistribution {
+  /** Number of recurrent token steps represented in this aggregate. */
+  readonly tokenSteps:number;
+  /** Number of token × hidden-dimension retention rates represented. */
+  readonly hiddenValues:number;
+  readonly mean:number;
+  readonly min:number;
+  readonly max:number;
+  /** Ten counts for [0,.1), [.1,.2), ... [.9,1]. */
+  readonly histogram:readonly number[];
+}
+export interface NarrativeNeuralRetentionGateDiagnostics {
+  /** The final post-update forward pass over training works only; never calibration or test. */
+  readonly scope:"train-only-post-update";
+  readonly histogramBinEdges:readonly number[];
+  readonly overall:NarrativeNeuralRetentionGateDistribution;
+  readonly byTask:Readonly<Record<string,NarrativeNeuralRetentionGateDistribution>>;
+  readonly byLanguageVariant:Readonly<Record<string,NarrativeNeuralRetentionGateDistribution>>;
+}
+interface MutableRetentionGateDistribution {
+  tokenSteps:number; hiddenValues:number; sum:number; min:number; max:number; histogram:number[];
+}
+
 export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   /** Ordered source-work streams processed with recurrent state carried between spans. */
@@ -145,6 +168,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly stateCarryGateRecurrentWeightL2: number;
   readonly stateCarryRateMin: number;
   readonly stateCarryRateMax: number;
+  /** Observed token-conditioned retention rates on a post-update pass over train works only. */
+  readonly stateCarryGateDiagnostics?: NarrativeNeuralRetentionGateDiagnostics;
   readonly statefulContinuitySequences: number;
   /** Unique narrative spans presented in temporal/source order. */
   readonly statefulContinuityChunks: number;
@@ -1323,11 +1348,27 @@ export class NarrativeNeuralSequenceEngine {
     }
     let correct=0;
     const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
+    const retentionOverall=createRetentionGateDistribution();
+    const retentionByTask=new Map<string,MutableRetentionGateDistribution>(
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>[task,createRetentionGateDistribution()])
+    );
+    const retentionByLocale=new Map<string,MutableRetentionGateDistribution>(
+      [...new Set(examples.map(example=>example.language+"/"+example.variant))]
+        .map(locale=>[locale,createRetentionGateDistribution()])
+    );
     for(const sequence of preparedSequences){
       let recurrentState=new Array<number>(hiddenSize).fill(0);
       for(const chunk of sequence.chunks){
+        const chunkExamples=chunk.exampleIndexes.map(index=>examples[index]!);
+        const tasksForChunk=[...new Set(chunkExamples.map(example=>example.task))];
+        const localeForChunk=chunkExamples[0]!.language+"/"+chunkExamples[0]!.variant;
         recurrentState=thisForward(chunk.vectors,inputWeights,recurrentWeights,recurrentBias,
-          recurrentCarryBias,recurrentCarryInputWeights,recurrentCarryRecurrentWeights,hiddenSize,recurrentState);
+          recurrentCarryBias,recurrentCarryInputWeights,recurrentCarryRecurrentWeights,hiddenSize,recurrentState,
+          rates=>{
+            addRetentionGateRates(retentionOverall,rates);
+            addRetentionGateRates(retentionByLocale.get(localeForChunk)!,rates);
+            for(const task of tasksForChunk)addRetentionGateRates(retentionByTask.get(task)!,rates);
+          });
         const finalState=recurrentState;
         for(const exampleIndex of chunk.exampleIndexes){
           const example=examples[exampleIndex]!,head=heads[example.task]!;
@@ -1362,6 +1403,17 @@ export class NarrativeNeuralSequenceEngine {
       stateCarryGateRecurrentWeightL2:Math.sqrt(recurrentCarryRecurrentWeights.flat().reduce((sum,value)=>sum+value*value,0)),
       stateCarryRateMin:Math.min(...recurrentCarryBias.map(logistic)),
       stateCarryRateMax:Math.max(...recurrentCarryBias.map(logistic)),
+      stateCarryGateDiagnostics:Object.freeze({
+        scope:"train-only-post-update" as const,
+        histogramBinEdges:Object.freeze([0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1]),
+        overall:freezeRetentionGateDistribution(retentionOverall),
+        byTask:Object.freeze(Object.fromEntries([...retentionByTask.entries()]
+          .filter(([,stats])=>stats.hiddenValues>0).sort(([a],[b])=>a<b?-1:a>b?1:0)
+          .map(([task,stats])=>[task,freezeRetentionGateDistribution(stats)]))),
+        byLanguageVariant:Object.freeze(Object.fromEntries([...retentionByLocale.entries()]
+          .filter(([,stats])=>stats.hiddenValues>0).sort(([a],[b])=>a<b?-1:a>b?1:0)
+          .map(([locale,stats])=>[locale,freezeRetentionGateDistribution(stats)])))
+      }),
       statefulContinuitySequences,statefulContinuityChunks,
       statefulTokensPerEpoch,bpttTokens,truncatedBpttSegmentsPerEpoch,
       bpttWindowTokenStepsPerEpoch,crossChunkBpttTokenStepsPerEpoch,trainingOperations,
@@ -1443,8 +1495,33 @@ export class NarrativeNeuralSequenceEngine {
       invariant(Array.isArray(allowed)&&allowed.includes(variant)&&artifact.training.languages.includes(language)&&
         artifact.training.variants.includes(variant), "Par idioma/variante no admitido en checkpoint: "+pair);
     }
+    const gateDiagnostics=artifact.training.stateCarryGateDiagnostics;
+    if(gateDiagnostics!==undefined){
+      const validDistribution=(value:NarrativeNeuralRetentionGateDistribution)=>value!==null&&
+        typeof value==="object"&&Number.isSafeInteger(value.tokenSteps)&&value.tokenSteps>0&&
+        Number.isSafeInteger(value.hiddenValues)&&value.hiddenValues===value.tokenSteps*artifact.hiddenSize&&
+        Number.isFinite(value.mean)&&value.mean>=0&&value.mean<=1&&
+        Number.isFinite(value.min)&&value.min>=0&&value.min<=1&&
+        Number.isFinite(value.max)&&value.max>=value.min&&value.max<=1&&
+        Array.isArray(value.histogram)&&value.histogram.length===10&&
+        value.histogram.every(count=>Number.isSafeInteger(count)&&count>=0)&&
+        value.histogram.reduce((sum,count)=>sum+count,0)===value.hiddenValues;
+      invariant(gateDiagnostics.scope==="train-only-post-update"&&
+        Array.isArray(gateDiagnostics.histogramBinEdges)&&
+        JSON.stringify(gateDiagnostics.histogramBinEdges)==="[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1]"&&
+        validDistribution(gateDiagnostics.overall)&&
+        gateDiagnostics.byTask!==null&&typeof gateDiagnostics.byTask==="object"&&
+        !Array.isArray(gateDiagnostics.byTask)&&
+        Object.entries(gateDiagnostics.byTask).every(([task,stats])=>
+          NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&validDistribution(stats))&&
+        gateDiagnostics.byLanguageVariant!==null&&typeof gateDiagnostics.byLanguageVariant==="object"&&
+        !Array.isArray(gateDiagnostics.byLanguageVariant)&&
+        Object.entries(gateDiagnostics.byLanguageVariant).every(([locale,stats])=>
+          artifact.training.languageVariants.includes(locale)&&validDistribution(stats)),
+        "Diagnósticos agregados de compuerta de retención inválidos.");
+    }
     const h=artifact.hiddenSize,t=artifact.tokenSize;
-    // Reject finite-but-extreme checkpoint values too: they can overflow dot products
+    // Reject finite-but-extreme checkpoint values too: they can overflow dot products they can overflow dot products
     // and turn softmax probabilities into NaN during inference.
     const boundedWeight=(value:number)=>Number.isFinite(value)&&Math.abs(value)<=1_000_000;
     invariant(Array.isArray(artifact.inputWeights)&&artifact.inputWeights.length===h&&artifact.inputWeights.every(r=>r.length===t&&r.every(boundedWeight)),
@@ -1702,7 +1779,8 @@ export class NarrativeNeuralSequenceEngine {
       for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=
         recurrentWeights[h]![j]!-updateScale*gradRecurrent[h]![j]!;
     }
-    const {headRetraining:_staleHeadRetraining,...trainingWithoutOldHeadRetraining}=this.#artifact.training;
+    const {headRetraining:_staleHeadRetraining,stateCarryGateDiagnostics:_staleGateDiagnostics,
+      ...trainingWithoutOldHeadRetraining}=this.#artifact.training;
     const {decisionThresholds:_staleThresholds,decisionCalibrationWorkHashes:_staleCalibrationHashes,
       ...artifactWithoutOldCalibration}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={
@@ -2478,12 +2556,34 @@ export function selectNarrativeNeuralSequenceEngineForDocument(
   const candidates=external.length?external:project.length?project:eligible;
   return [...candidates].sort((a,b)=>b.exportArtifact().training.examplesSeen-a.exportArtifact().training.examplesSeen)[0];
 }
+function createRetentionGateDistribution():MutableRetentionGateDistribution {
+  return {tokenSteps:0,hiddenValues:0,sum:0,min:Infinity,max:-Infinity,histogram:new Array<number>(10).fill(0)};
+}
+function addRetentionGateRates(stats:MutableRetentionGateDistribution,rates:readonly number[]):void {
+  stats.tokenSteps+=1;
+  for(const rate of rates){
+    stats.hiddenValues+=1;
+    stats.sum+=rate;
+    stats.min=Math.min(stats.min,rate);
+    stats.max=Math.max(stats.max,rate);
+    stats.histogram[Math.min(9,Math.floor(rate*10))]!+=1;
+  }
+}
+function freezeRetentionGateDistribution(stats:MutableRetentionGateDistribution):NarrativeNeuralRetentionGateDistribution {
+  invariant(stats.tokenSteps>0&&stats.hiddenValues>0&&Number.isFinite(stats.min)&&Number.isFinite(stats.max),
+    "No se observaron tasas de retención para el diagnóstico.");
+  return Object.freeze({tokenSteps:stats.tokenSteps,hiddenValues:stats.hiddenValues,
+    mean:stats.sum/stats.hiddenValues,min:stats.min,max:stats.max,
+    histogram:Object.freeze([...stats.histogram])});
+}
 function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],
   recurrentCarryBias:number[],recurrentCarryInputWeights:number[][],
-  recurrentCarryRecurrentWeights:number[][],hiddenSize:number,initialState?:readonly number[]):number[]{
+  recurrentCarryRecurrentWeights:number[][],hiddenSize:number,initialState?:readonly number[],
+  onCarryRates?:(rates:readonly number[])=>void):number[]{
   let state=initialState?Array.from(initialState):new Array<number>(hiddenSize).fill(0);
   for(const x of vectors){
     const next=new Array<number>(hiddenSize);
+    const observedRates=onCarryRates?new Array<number>(hiddenSize):undefined;
     for(let h=0;h<hiddenSize;h+=1){
       let z=bias[h]!;
       for(let i=0;i<x.length;i+=1)z+=input[h]![i]!*x[i]!;
@@ -2493,8 +2593,10 @@ function thisForward(vectors:readonly number[][],input:number[][],recurrent:numb
       for(let i=0;i<x.length;i+=1)gateZ+=recurrentCarryInputWeights[h]![i]!*x[i]!;
       for(let j=0;j<hiddenSize;j+=1)gateZ+=recurrentCarryRecurrentWeights[h]![j]!*state[j]!;
       const carryRate=logistic(gateZ);
+      if(observedRates)observedRates[h]=carryRate;
       next[h]=carryRate*state[h]!+(1-carryRate)*candidate;
     }
+    if(observedRates)onCarryRates!(observedRates);
     state=next;
   }
   return state;

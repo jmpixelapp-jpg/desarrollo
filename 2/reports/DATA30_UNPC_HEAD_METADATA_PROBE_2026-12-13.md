@@ -133,3 +133,10 @@ Se añadió el modo `--verify --input-dir=<directorio-privado>`. Este camino val
 ### Correcciones tras la primera ejecución de CI
 
 La primera ejecución real encontró tres defectos de implementación/pruebas: el recibo se declaraba dentro del bloque `try` y no quedaba disponible en el retorno; una prueba comparaba un `Buffer` con un `Uint8Array`; y un test CLI esperaba el mensaje anterior de validación. Se corrigieron los tres puntos. La siguiente ejecución de CI determinará si queda algún fallo adicional.
+
+
+### Resultado de CI confirmado — 2026-12-13
+
+La ejecución de GitHub Actions `49129063124` terminó correctamente en el commit `04e432b12255942c85adcfd9dcf5fee206a74f9b`. Ejecutó las 28 pruebas de `discover-un-parallel-corpus.test.mjs`: 28 aprobadas, 0 fallidas. El mismo workflow consultó los enlaces oficiales UNPC y confirmó seis idiomas (ar, en, es, fr, ru, zh), seis archivos de idioma y once chunks; la ejecución fue estrictamente metadata-only (`downloadPerformed=false`, `trainingAdmitted=false`). El informe de metadatos quedó publicado como artefacto de Actions con retención de siete días.
+
+En paralelo, la ejecución de entrenamiento `49129063190` completó correctamente la instalación, la política de fuentes, las pruebas de importación, la consulta de metadatos UNPC y la descarga/preparación de un nuevo export CC0 de Tatoeba. Al momento de actualizar este informe, el paso de entrenamiento autoregresivo con Tatoeba e IndicCorpV2 seguía en curso; todavía no se atribuyen métricas ni mejoras a esa ejecución.

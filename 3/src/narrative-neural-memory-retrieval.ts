@@ -649,7 +649,7 @@ export class NarrativeMemoryRetrievalEngine {
       if (group.answerable === false) {
         bucket = "unanswerable";
       } else {
-        const gold = group.candidates?.find(candidate => candidate.answer);
+        const gold = group.candidates?.find((candidate: NarrativeMemoryRetrievalGroup["candidates"][number]) => candidate.answer);
         invariant(gold !== undefined,
           "No se puede medir distancia sin un hecho gold anterior.");
         gap = group.querySequenceIndex - gold.sequenceIndex;

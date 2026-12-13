@@ -5,6 +5,7 @@
 - Workflow: `DATA-30 fresh Tatoeba CC0 neural training`
 - Run: `49082955409`
 - Resultado: `success`
+- Repetición determinista independiente del mismo pipeline: [run 49083794954](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49083794954), `success`; reprodujo 94.175 muestras de LM y 3,031408 bits/byte.
 - Fecha de recuperación Tatoeba: `2026-12-12`
 - SHA-256 del export Tatoeba CC0: `f0638ae2554c98fd1d9ffcd0c0036f1da2c3d38514b25c6d3cf1208b149fa5dc`
 - IndicCorpV2: commit `cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb`, CC0-1.0; verificación de árbol y blobs inmutables.

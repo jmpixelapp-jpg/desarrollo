@@ -29,6 +29,18 @@ export function verifyExternalV15TrainingReport(report) {
 
   requireCondition(candidate.config?.maxLicensedExternalSamplesPerLanguage === 64,
     "external per-language ceiling must be 64");
+  requireCondition(Number.isInteger(report.externalUniqueTextDocuments) &&
+    report.externalUniqueTextDocuments > 0,
+    "rights-reviewed Wikisource documents must be admitted to the training corpus");
+  requireCondition(Number.isFinite(candidate.trainingSamplesBySource?.["wikimedia-wikisource"]) &&
+    candidate.trainingSamplesBySource["wikimedia-wikisource"] > 0,
+    "the v1.5 model must consume actual Wikisource training samples");
+  requireCondition(Number.isFinite(candidate.trainingSamplesBySource?.["tatoeba-cc0"]) &&
+    candidate.trainingSamplesBySource["tatoeba-cc0"] > 0,
+    "the v1.5 model must consume actual Tatoeba CC0 training samples");
+  requireCondition(Number.isFinite(candidate.trainingSamplesBySource?.["ai4bharat-indiccorp-v2-5k"]) &&
+    candidate.trainingSamplesBySource["ai4bharat-indiccorp-v2-5k"] > 0,
+    "the v1.5 model must consume actual IndicCorp training samples");
   requireCondition(candidate.robustCalibration?.variantsCompared === 97,
     "robust calibration must compare all 97 variants");
   requireCondition(candidate.robustCalibration?.robustEligible === true,

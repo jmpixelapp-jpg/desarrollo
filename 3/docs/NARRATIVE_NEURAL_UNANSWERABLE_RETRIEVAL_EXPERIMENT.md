@@ -48,6 +48,8 @@ No se atribuye mejora neuronal demostrada. La versión anterior no admitía cons
 
 ## Regresiones y limitaciones
 
+- La rama base avanzó durante el ciclo y su TypeScript detectó una referencia a `NarrativeNeuralSupervisionAnnotation` sin importarla; se añadió la importación del tipo existente para poder validar la rama dependiente. No altera la arquitectura ni los datos.
+
 - Cambio de formato de artefacto: 0.8.0 no es compatible con 0.9.0; requiere reentrenamiento/exportación.
 - La clase nula solo puede aprender ausencia cuando hay ejemplos no contestables representativos y anotados.
 - El vector nulo puede confundirse con baja confianza en distribuciones fuera de entrenamiento; por eso las dos salidas se miden por separado.

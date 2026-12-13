@@ -135,6 +135,9 @@ test("trains and evaluates the recurrent model from a rights-verified external p
   assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 64);
   assert.equal(result.report.calibration.examples, 32);
   assert.equal(result.report.evaluation.examples, 32);
+  assert.equal(result.report.calibration.labelQuality, "weak-label");
+  assert.equal(result.report.evaluation.labelQuality, "weak-label");
+  assert.equal(result.report.thresholdCalibration, "not-performed-weak-labels-are-not-human-gold");
   assert.equal(result.report.privacy.rawTextWritten, false);
   assert.doesNotMatch(JSON.stringify(result.report), /Fixture externo no publicable/u);
 });

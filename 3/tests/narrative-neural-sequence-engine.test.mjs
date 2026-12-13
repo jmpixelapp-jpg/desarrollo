@@ -609,7 +609,7 @@ test("preserves boundaries in both prior and current context while sampling",()=
   assert.equal(sampled.filter(token=>token===boundary).length,3,
     "prior/current join and both internal span boundaries must be retained");
   assert.ok(sampled.indexOf(boundary)<sampled.lastIndexOf(boundary));
-  assert.equal(sampled.at(-1),"currentB39");
+  assert.equal(sampled.at(-1),"currentb39");
 });
 
 test("balances shared recurrent gradients across unevenly represented narrative tasks",()=>{

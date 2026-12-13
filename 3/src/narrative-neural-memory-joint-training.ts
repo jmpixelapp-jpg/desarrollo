@@ -72,7 +72,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
   const gradientExamples:NarrativeNeuralSequenceStateGradientExample[]=[];
   let retrievalLossBefore=0;
   for(const group of groups){
-    invariant(group.split==="train","Calibración/test no pueden producir gradientes del encoder.");
+    invariant(group.split==="train","Solo split=train puede producir gradientes del encoder; calibration/test están bloqueados.");
     invariant(group.encoderModelVersion===encoder.memoryModelVersion,
       "El grupo usa estados de un checkpoint encoder distinto.");
     invariant(group.origin==="project-original"||

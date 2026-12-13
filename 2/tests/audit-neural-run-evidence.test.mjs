@@ -34,6 +34,8 @@ function subwordModel(kind, overrides={}) {
     language,Object.entries(samplesByLocale).filter(([locale])=>locale.startsWith(language+"/")).reduce((sum,[,count])=>sum+count,0)
   ]));
   const samplesBySource={"AREA2-DATA30-ORIGINAL":194,"tatoeba-cc0":97};
+  const samplesBySourceFamily={"project-original":194,"licensed-external":97};
+  const samplesByLocaleAndSourceFamily=Object.fromEntries(LOCALES.flatMap(locale=>[[locale+"|project-original",2],[locale+"|licensed-external",1]]));
   const samplesByLocaleAndSource=Object.fromEntries(LOCALES.flatMap(locale=>[
     [locale+"|AREA2-DATA30-ORIGINAL",2],[locale+"|tatoeba-cc0",1]
   ]));
@@ -50,7 +52,7 @@ function subwordModel(kind, overrides={}) {
     tokenizerVersion:"data30-bpe-1.0",
     trainingDocuments:5000,trainingSamples:291,trainingLanguages:30,trainingVariants:97,
     trainingSamplesByLanguage:samplesByLanguage,trainingSamplesByLocale:samplesByLocale,
-    trainingSamplesBySource:samplesBySource,trainingSamplesByLocaleAndSource:samplesByLocaleAndSource,
+    trainingSamplesBySource:samplesBySource,trainingSamplesBySourceFamily,trainingSamplesByLocaleAndSource:samplesByLocaleAndSource,trainingSamplesByLocaleAndSourceFamily,\n    sourceFamilyBalancing:true,samplingStrategy:"round-robin-by-base-language-and-source-family-across-variants-v5",
     evaluation:{samples:500,crossEntropy:2.1,perplexity:8.166,nextTokenAccuracy:.3,bitsPerByte:3.0},
     heldOutByLanguage,heldOutByVariant,
     heldOutVariantEvaluationDepth:{adequate:true,variantsWithMinimumSamples:97,minimumSamplesPerVariant:32},
@@ -70,7 +72,7 @@ function autoregressive() {
     macroEvaluationByLanguage:{meanNextCharacterAccuracy:0.189323},macroEvaluationByVariant:{meanNextCharacterAccuracy:0.207474},
     generationChecks:Array.from({length:30},(_,i)=>({language:"lang-"+i,trained:true,generated:true})),
     subwordNeuralModel:subwordModel("mlp"),subwordTransformer:subwordModel("transformer"),
-    subwordCandidateSelection:{sameSampleBudgetVerified:true,equalBaseLanguageTrainingBudget:true,completeLocaleTrainingCoverage:true},
+    subwordCandidateSelection:{sameSampleBudgetVerified:true,equalBaseLanguageTrainingBudget:true,completeLocaleTrainingCoverage:true,\n      commonTrainingSamples:291,commonBaseLanguageSamples:subwordModel("mlp").trainingSamplesByLanguage,\n      commonSourceSamples:subwordModel("mlp").trainingSamplesBySource,\n      commonLocaleSourceSamples:subwordModel("mlp").trainingSamplesByLocaleAndSource,\n      selectedCandidateId:"bpe-mlp",selectedForProduction:false},
     humanGold:false,productionEligible:false,rawTextPublished:false
   };
 }

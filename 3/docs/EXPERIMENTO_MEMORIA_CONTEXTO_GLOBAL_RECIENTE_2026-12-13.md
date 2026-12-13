@@ -27,7 +27,7 @@ Conservar una fracción de evidencia de todo el historial previo, además del tr
 
 La función `annotateArea2OriginalWriting` produce ocho ejemplos por escrito con un `workId` por documento, pero no añade `continuityId`, `sequenceIndex` ni `sequenceOffset`. Por tanto, `buildContinuityContexts` no recibe historial previo en DATA-77 y ambas estrategias producirían la misma entrada. Ejecutar dos candidatos aquí sería un experimento inválido.
 
-El script ahora cuenta ejemplos con continuidad y ejemplos que realmente tienen un fragmento previo. Si no hay historial previo, entrena solo el baseline `recent-tail-v1` y marca la ablación como `not-applicable-no-prior-context`; no afirma haber comparado estrategias. Solo habilitará los dos candidatos cuando la partición train contenga continuidad real.
+El primer run #2829 ejecutó por error ambos candidatos antes de añadir la comprobación de elegibilidad. Sus métricas de test fueron exactamente idénticas en las ocho tareas, confirmando que DATA-77 no aportó historial previo a ninguna entrada; esa ejecución no constituye una comparación válida. El script ahora cuenta ejemplos con continuidad y ejemplos que realmente tienen un fragmento previo. Si no hay historial previo, entrena solo el baseline `recent-tail-v1` y marca la ablación como `not-applicable-no-prior-context`; solo habilitará dos candidatos cuando train contenga continuidad real.
 
 - DATA-77: 1.940 escritos originales, 3.686 train, 1.496 calibration, 10.368 test, cero ejemplos externos.
 - No se crean ni se incorporan capítulos sintéticos. Los tests de unidad solo verifican la selección de tokens; no constituyen entrenamiento ni evaluación narrativa.

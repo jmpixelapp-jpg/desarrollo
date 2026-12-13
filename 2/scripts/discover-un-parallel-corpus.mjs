@@ -96,6 +96,44 @@ export function parseUnpcTeiArchiveLinks(html, pageUrl = UNPC_DOWNLOAD_PAGE) {
   };
 }
 
+async function readBoundedHtml(response) {
+  const declaredLength = response.headers?.get?.("content-length");
+  if (declaredLength && /^\\d+$/u.test(declaredLength) && Number(declaredLength) > MAX_PAGE_BYTES) {
+    throw new Error("DATA-30 UNPC discovery: Content-Length supera el límite de 8 MiB.");
+  }
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_PAGE_BYTES) {
+          await reader.cancel("HTML exceeds DATA-30 page limit");
+          throw new Error("DATA-30 UNPC discovery: HTML excede el límite de 8 MiB.");
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  }
+  // Test doubles and non-streaming fetch adapters may expose text() only.
+  const html = await response.text();
+  invariant(Buffer.byteLength(html, "utf8") <= MAX_PAGE_BYTES,
+    "HTML excede el límite de 8 MiB.");
+  return html;
+}
+
 async function fetchOfficialPage(fetchImpl = fetch) {
   let current = new URL(UNPC_DOWNLOAD_PAGE);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
@@ -116,8 +154,7 @@ async function fetchOfficialPage(fetchImpl = fetch) {
     const finalUrl = new URL(response.url || current.href);
     invariant(finalUrl.protocol === "https:" && ALLOWED_HOSTS.has(finalUrl.hostname),
       "la respuesta final no procede de un host oficial.");
-    const html = await response.text();
-    invariant(Buffer.byteLength(html, "utf8") <= MAX_PAGE_BYTES, "HTML excede el límite de 8 MiB.");
+    const html = await readBoundedHtml(response);
     return { html, finalUrl: finalUrl.href };
   }
   throw new Error("DATA-30 UNPC discovery: no se pudo resolver la página oficial.");

@@ -1,3 +1,11 @@
+## 2026-12-13 — DATA-77 no permite evaluar memoria entre capítulos
+
+- La revisión de `annotateArea2OriginalWriting` confirma que DATA-77 crea ocho ejemplos por escrito y usa el identificador del documento como workId, pero no aporta `continuityId`, `sequenceIndex` ni `sequenceOffset`.
+- En consecuencia, el motor no construye `priorTextsById` para esos ejemplos. Comparar `recent-tail-v1` y `global-plus-recent-v2` con DATA-77 produciría entradas idénticas y no mediría memoria narrativa.
+- El script ahora comprueba la existencia de ejemplos con historial previo. Si no existen, ejecuta solo el baseline y registra la ablación como no aplicable. No se añaden capítulos sintéticos ni se atribuye mejora.
+- La nueva estrategia de muestreo global+reciente queda implementada y probada a nivel de función. El entrenamiento con datos sintéticos de continuidad se retiró; las pruebas unitarias no se incorporan al corpus.
+- Próximo paso: disponer de secuencias reales de capítulos con derechos y procedencia admitidos, o continuar la investigación de estado recurrente incremental sin entrenar ni evaluar comprensión hasta tener datos aptos.
+
 ## 2026-12-13 — siguiente experimento: cobertura global más reciente de memoria
 
 - La ablación de clipping quedó cerrada: clip=1 fue rechazado y el control 1000 quedó como default. No repetir esa comparación en cada ciclo.

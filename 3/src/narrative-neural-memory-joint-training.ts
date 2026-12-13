@@ -11,6 +11,7 @@ import {
 } from "./narrative-neural-sequence-engine.js";
 import {
   NarrativeMemoryRetrievalEngine,
+  hashNarrativeMemorySourceSequence,
   type NarrativeMemoryRetrievalGroup
 } from "./narrative-neural-memory-retrieval.js";
 
@@ -18,7 +19,11 @@ export interface NarrativeMemoryJointTrainingSegment {
   readonly role: "context" | "candidate" | "query";
   readonly text: string;
   readonly sequenceIndex: number;
+  /** Stable source-fragment ID; required for context and candidate segments. */
+  readonly fragmentId?: string;
   readonly factId?: string;
+  readonly evidenceId?: string;
+  readonly answer?: boolean;
 }
 export interface NarrativeMemoryJointTrainingSequence {
   readonly queryId: string;
@@ -84,6 +89,8 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
       "La procedencia no coincide con el estado de adjudicación.");
     const sequence=byQuery.get(group.queryId);
     invariant(sequence!==undefined,"Falta la secuencia fuente exacta de la pregunta "+group.queryId+".");
+    invariant(typeof group.sourceSequenceHash==="string"&&/^[0-9a-f]{64}$/u.test(group.sourceSequenceHash),
+      "El grupo de recuperación no contiene huella de la secuencia fuente original.");
     invariant(sequence.segments.length>=3&&sequence.segments.length<=512,
       "La secuencia debe incluir hechos anteriores y una pregunta posterior.");
     invariant(sequence.segments[sequence.segments.length-1]!.role==="query"&&
@@ -104,20 +111,37 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
       previousIndex=segment.sequenceIndex;
       if(segment.role==="query"){
         invariant(i===sequence.segments.length-1&&segment.sequenceIndex===group.querySequenceIndex&&
-          segment.factId===undefined,"La pregunta debe aparecer una sola vez al final.");
+          segment.fragmentId===undefined&&segment.factId===undefined&&segment.evidenceId===undefined&&
+          segment.answer===undefined,"La pregunta debe aparecer una sola vez al final.");
       }else if(segment.role==="candidate"){
-        invariant(typeof segment.factId==="string"&&candidates.has(segment.factId)&&
-          !candidateSeen.has(segment.factId),"Candidato fuente sin correspondencia única en la etiqueta.");
+        invariant(typeof segment.factId==="string"&&segment.fragmentId===segment.factId&&
+          candidates.has(segment.factId)&&!candidateSeen.has(segment.factId)&&
+          typeof segment.evidenceId==="string"&&typeof segment.answer==="boolean",
+          "Candidato fuente sin correspondencia única en la etiqueta.");
         const candidate=candidates.get(segment.factId)!;
-        invariant(candidate.sequenceIndex===segment.sequenceIndex,"El índice del candidato no coincide con la fuente.");
+        invariant(candidate.sequenceIndex===segment.sequenceIndex&&candidate.evidenceId===segment.evidenceId&&
+          candidate.answer===segment.answer,"El índice, evidencia o etiqueta del candidato no coincide con la fuente.");
         candidateSeen.add(segment.factId);
       }else{
-        invariant(segment.role==="context"&&segment.factId===undefined,
-          "Un fragmento contextual no puede declarar factId.");
+        invariant(segment.role==="context"&&typeof segment.fragmentId==="string"&&
+          segment.fragmentId.length>0&&segment.factId===undefined&&segment.evidenceId===undefined&&
+          segment.answer===undefined,"Un fragmento contextual requiere ID propio y no puede declarar etiquetas.");
       }
     }
     invariant(candidateSeen.size===candidates.size,
       "La secuencia fuente no contiene todos los hechos candidatos etiquetados.");
+    const recomputedSourceHash=hashNarrativeMemorySourceSequence({
+      sourceId:group.sourceId,workId:group.workId,canonicalWorkId:group.canonicalWorkId,
+      language:group.language,variant:group.variant,continuityId:sequence.continuityId,
+      querySequenceIndex:group.querySequenceIndex,queryText:sequence.segments[sequence.segments.length-1]!.text,
+      queryEvidenceId:group.annotation.queryEvidenceId,
+      precedingFragments:sequence.segments.slice(0,-1).map(segment=>({
+        fragmentId:segment.fragmentId!,text:segment.text,sequenceIndex:segment.sequenceIndex,
+        ...(segment.role==="candidate"?{candidate:true,evidenceId:segment.evidenceId!,answer:segment.answer!}:{})
+      }))
+    });
+    invariant(recomputedSourceHash===group.sourceSequenceHash,
+      "La secuencia fuente no coincide exactamente con los textos/IDs que generaron los estados de recuperación.");
     const stateGradient=retrieval.differentiateTrainingGroup(group);
     retrievalLossBefore+=stateGradient.loss;
     const queryIndex=sequence.segments.length-1;

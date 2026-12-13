@@ -208,11 +208,19 @@ export function validateMultilingualGoldAdjudication(
 
   let selected: MultilingualGoldAnnotation[] = [];
   if (Array.isArray(annotations) && Array.isArray(value.sourceAnnotationIds)) {
+    // Reject malformed rows before indexing. A null/array row must invalidate the
+    // submission rather than crash validation or be silently treated as missing data.
+    const objectAnnotations = annotations.filter((annotation): annotation is MultilingualGoldAnnotation =>
+      annotation !== null && typeof annotation === "object" && !Array.isArray(annotation)
+    );
+    if (objectAnnotations.length !== annotations.length) {
+      errors.push("source-annotation-must-be-object");
+    }
     // Reject ambiguous source rows before indexing: Map would silently keep the last duplicate.
-    if (new Set(annotations.map(annotation => annotation.annotationId)).size !== annotations.length) {
+    if (new Set(objectAnnotations.map(annotation => annotation.annotationId)).size !== objectAnnotations.length) {
       errors.push("source-annotation-ids-not-unique");
     }
-    const byId = new Map(annotations.map(annotation => [annotation.annotationId, annotation]));
+    const byId = new Map(objectAnnotations.map(annotation => [annotation.annotationId, annotation]));
     selected = value.sourceAnnotationIds.map(id => byId.get(id)).filter((item): item is MultilingualGoldAnnotation => item !== undefined);
     if (selected.length !== value.sourceAnnotationIds.length) errors.push("adjudication-source-annotation-not-found");
     const reviewerIds = new Set<string>();

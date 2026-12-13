@@ -55,10 +55,16 @@ export function prepareCommonVoiceNeuralTrainingDocuments(records, receipt, targ
   }
   const languages = [...new Set(documents.map(item => item.language))].sort();
   const variants = [...new Set(documents.map(item => item.variant))].sort();
+  const targetBaseByTag = new Map();
+  for (const [baseLanguage, tags] of Object.entries(targetTagsByLanguage ?? {})) {
+    if (!Array.isArray(tags)) throw new Error("Common Voice target locale catalog is malformed.");
+    for (const tag of tags) targetBaseByTag.set(tag, baseLanguage);
+  }
   const receiptFiles = new Set(receipt.sourceFiles.map(file => {
     if (!file || typeof file.languageTag !== "string" ||
         typeof file.archiveSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(file.archiveSha256) ||
         file.datasetId !== "mozilla-common-voice" || file.release !== "v27.0" ||
+        targetBaseByTag.get(file.languageTag) !== file.baseLanguage ||
         file.license !== "CC0-1.0" ||
         typeof file.datasetUrl !== "string" || !/^https:\/\/mozilladatacollective\.com\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(file.datasetUrl)) {
       throw new Error("Common Voice receipt contains an unverified locale input-file manifest.");

@@ -73,6 +73,14 @@ export interface NarrativeMemoryRetrievalArtifact {
   };
 }
 
+export interface NarrativeMemoryRetrievalStateGradient {
+  readonly queryId: string;
+  readonly loss: number;
+  /** d(cross-entropy)/d(queryState), ready to seed recurrent BPTT. */
+  readonly queryStateGradient: readonly number[];
+  /** d(cross-entropy)/d(candidate.factState), keyed by the original factId. */
+  readonly factStateGradients: readonly { readonly factId: string; readonly gradient: readonly number[] }[];
+}
 export interface NarrativeMemoryRetrievalResult {
   readonly queryId: string;
   readonly ranked: readonly { readonly factId: string; readonly probability: number }[];
@@ -494,6 +502,46 @@ export class NarrativeMemoryRetrievalEngine {
       recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, value / count]))),
       negativeLogLikelihood: negativeLogLikelihood / count, brierScore: brierScore / count,
       expectedCalibrationError, abstained, coverage: (count - abstained) / count });
+  }
+
+  /**
+   * Computes the exact cross-entropy gradient at the recurrent state boundary.
+   * This does not mutate the retrieval head or encoder; callers may feed these
+   * gradients into a retained recurrent tape for end-to-end BPTT.
+   * Only training groups are accepted to prevent accidental test-set gradients.
+   */
+  differentiateTrainingGroup(group: NarrativeMemoryRetrievalGroup): NarrativeMemoryRetrievalStateGradient {
+    invariant(group?.split === "train", "Solo se permiten gradientes de grupos del split train.");
+    validateGroup(group, this.#artifact.hiddenSize, "train", group.origin === "synthetic-test");
+    invariant(representationOf(group) === this.#artifact.candidateRepresentation,
+      "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
+    invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
+      "Los estados no pertenecen al checkpoint recurrente de la cabeza de recuperación.");
+    const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));
+    const dimension = this.#artifact.hiddenSize;
+    const scale = 1 / Math.sqrt(dimension) / this.#artifact.temperature;
+    const queryGradient = new Array<number>(dimension).fill(0);
+    const factGradients = group.candidates.map((candidate, index) => {
+      const delta = probabilities[index]! - (candidate.answer ? 1 : 0);
+      const gradient = new Array<number>(dimension).fill(0);
+      for (let j = 0; j < dimension; j += 1) {
+        for (let i = 0; i < dimension; i += 1) {
+          queryGradient[i] = queryGradient[i]! + delta * scale *
+            this.#artifact.weights[i]![j]! * candidate.factState[j]!;
+          gradient[j] = gradient[j]! + delta * scale *
+            group.queryState[i]! * this.#artifact.weights[i]![j]!;
+        }
+      }
+      return Object.freeze({ factId: candidate.factId, gradient: Object.freeze(gradient) });
+    });
+    const goldIndex = group.candidates.findIndex(candidate => candidate.answer);
+    const loss = -Math.log(Math.max(probabilities[goldIndex]!, 1e-12));
+    invariant(Number.isFinite(loss) && queryGradient.every(Number.isFinite) &&
+      factGradients.every(item => item.gradient.every(Number.isFinite)),
+      "Gradiente de recuperación no finito.");
+    return Object.freeze({ queryId: group.queryId, loss,
+      queryStateGradient: Object.freeze(queryGradient),
+      factStateGradients: Object.freeze(factGradients) });
   }
 
   exportArtifact(): NarrativeMemoryRetrievalArtifact { return this.#artifact; }

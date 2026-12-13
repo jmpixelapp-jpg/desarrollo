@@ -124,3 +124,10 @@ La reconstrucción `rebuildNarrativeMemoryRetrievalAfterEncoderUpdate()` preeval
 6. Evalúa retrieval test y, al final, task-head test. Ninguna evaluación modifica parámetros ni umbrales.
 
 Devuelve el encoder con las ocho cabezas calibradas, la cabeza de recuperación compatible con su `encoderModelVersion`, métricas de test separadas y trazabilidad del entrenamiento. Si cualquier alias de obra se cruza entre modalidades o particiones, la operación aborta antes del primer ajuste. La función no crea datos ni elude los requisitos de procedencia: los fixtures sintéticos siguen siendo exclusivos de pruebas.
+
+
+## Canonicalización de obra en las ocho cabezas multitarea (v0.13.0)
+
+`NarrativeNeuralProvenance` incorpora `canonicalWorkId` opcional y revisado. Las obras del encoder secuencial se registran mediante SHA-256 de `workId`, `sourceId + workId` y, cuando existe, `canonicalWorkId`. Los mismos aliases se guardan para task-head calibration y se bloquean contra test. Esto cierra el caso de una traducción/edición en otro catálogo con distinto ID local cuando ambas particiones declaran el canonical ID; también cierra omisiones mixtas si el par fuente/obra sigue siendo el mismo.
+
+El ciclo `completeNarrativeNeuralPostEncoderUpdate()` incorpora esos aliases de procedencia al preflight cruzado de las ocho tareas y retrieval, antes de cualquier actualización. Los artefactos secuenciales 0.12.0 se rechazan porque sus ledgers no incluían los aliases canónicos.

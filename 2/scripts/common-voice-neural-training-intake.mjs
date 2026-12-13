@@ -66,7 +66,7 @@ export function prepareCommonVoiceNeuralTrainingDocuments(records, receipt, targ
     return file.languageTag;
   }));
   if (receiptFiles.size !== receipt.inputFiles.length ||
-      receipt.inputFiles.length !== receipt.attestedLocaleCount ||
+      receipt.inputFiles.length > receipt.attestedLocaleCount ||
       variants.some(tag => !receiptFiles.has(tag))) {
     throw new Error("Common Voice locale-level source attestations do not cover the actual prepared rows.");
   }

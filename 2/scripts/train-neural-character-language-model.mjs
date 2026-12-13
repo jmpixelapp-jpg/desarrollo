@@ -1265,7 +1265,7 @@ const intermediateDoseCandidate = candidateResults.find(item =>
 if (intermediateDoseCandidate) {
   intermediateDoseCandidate.sampleDoseVerification = verifyIntermediateExternalDose(
     intermediateDoseCandidate.model.training,
-    { expectedLanguages: 30, perLanguageSampleLimit: 1600, globalSampleLimit: 48000 }
+    { expectedLanguages: 30, expectedLanguageCodes: expectedLanguages, perLanguageSampleLimit: 1600, globalSampleLimit: 48000 }
   );
 }
 const baselineVariantLoss = baselineCandidate.calibrationByVariant;

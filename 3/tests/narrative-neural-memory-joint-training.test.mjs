@@ -692,15 +692,16 @@ test("retrieval BPTT preserves candidate gradients across a long intervening nar
 test("joint replay BPTT improves both retained and newly introduced narrative facts", () => {
   const encoder = makeEncoder();
   const requests = Array.from({ length: 8 }, (_, index) => {
-    const isNew = index >= 4;
-    const workId = "replay-work-" + index;
+    const isNew = index % 2 === 1;
+    const workIndex = Math.floor(index / 2);
+    const workId = "replay-work-" + workIndex;
     return {
       queryId: "replay-query-" + index,
       workId,
       sourceId: "replay-source-fixture",
       language: "es",
       variant: "es-ES",
-      continuityId: workId,
+      continuityId: "replay-continuity-" + workIndex,
       querySequenceIndex: 10,
       queryText: isNew ? "¿Quién dejó la caja junto a la ventana?" : "¿Quién guardó la llave?",
       queryEvidenceId: "replay-query-evidence-" + index,
@@ -714,24 +715,24 @@ test("joint replay BPTT improves both retained and newly introduced narrative fa
       },
       precedingFragments: [
         {
-          fragmentId: "replay-key-" + index,
-          text: "Mara guardó la llave en el cajón número " + index + ".",
+          fragmentId: "replay-key-" + workIndex,
+          text: "Mara guardó la llave en el cajón número " + workIndex + ".",
           sequenceIndex: 0,
-          evidenceId: "replay-key-evidence-" + index,
+          evidenceId: "replay-key-evidence-" + workIndex,
           candidate: true,
           answer: !isNew
         },
         ...Array.from({ length: 8 }, (_, contextIndex) => ({
-          fragmentId: "replay-context-" + index + "-" + contextIndex,
+          fragmentId: "replay-context-" + workIndex + "-" + contextIndex,
           text: "El corredor permaneció en silencio durante la escena " + contextIndex + ".",
           sequenceIndex: contextIndex + 1,
           candidate: false
         })),
         {
-          fragmentId: "replay-box-" + index,
-          text: "Luis dejó la caja junto a la ventana número " + index + ".",
+          fragmentId: "replay-box-" + workIndex,
+          text: "Luis dejó la caja junto a la ventana número " + workIndex + ".",
           sequenceIndex: 9,
-          evidenceId: "replay-box-evidence-" + index,
+          evidenceId: "replay-box-evidence-" + workIndex,
           candidate: true,
           answer: isNew
         }
@@ -767,8 +768,8 @@ test("joint replay BPTT improves both retained and newly introduced narrative fa
   const meanLoss = (head, encodedGroups) =>
     encodedGroups.reduce((sum, group) => sum + head.differentiateTrainingGroup(group).loss, 0) /
     encodedGroups.length;
-  const oldGroups = groups.slice(0, 4);
-  const newGroups = groups.slice(4);
+  const oldGroups = groups.filter((_, index) => index % 2 === 0);
+  const newGroups = groups.filter((_, index) => index % 2 === 1);
   const lossBeforeOld = meanLoss(retrieval, oldGroups);
   const lossBeforeNew = meanLoss(retrieval, newGroups);
   const result = trainNarrativeMemoryEncoderFromRetrieval(
@@ -787,14 +788,14 @@ test("joint replay BPTT improves both retained and newly introduced narrative fa
     encoderModelVersion: result.engine.encoderModelVersion
   });
   const updatedGroups = requests.map(request => encodeNarrativeMemoryQuery(result.engine, request));
-  const lossAfterOld = meanLoss(frozenScorer, updatedGroups.slice(0, 4));
-  const lossAfterNew = meanLoss(frozenScorer, updatedGroups.slice(4));
+  const lossAfterOld = meanLoss(frozenScorer, updatedGroups.filter((_, index) => index % 2 === 0));
+  const lossAfterNew = meanLoss(frozenScorer, updatedGroups.filter((_, index) => index % 2 === 1));
   assert.ok(lossAfterOld < lossBeforeOld,
     "replay supervision must not sacrifice the older fact family");
   assert.ok(lossAfterNew < lossBeforeNew,
     "joint replay supervision must also learn the newly introduced fact family");
   const newOnlyResult = trainNarrativeMemoryEncoderFromRetrieval(
-    encoder, retrieval, groups.slice(4), sequences.slice(4),
+    encoder, retrieval, newGroups, sequences.filter((_, index) => index % 2 === 1),
     {
       allowSyntheticTestData: true,
       learningRate: 1e-4,
@@ -806,7 +807,7 @@ test("joint replay BPTT improves both retained and newly introduced narrative fa
     ...retrieval.exportArtifact(),
     encoderModelVersion: newOnlyResult.engine.encoderModelVersion
   });
-  const oldGroupsAfterNewOnly = requests.slice(0, 4).map(request =>
+  const oldGroupsAfterNewOnly = requests.filter((_, index) => index % 2 === 0).map(request =>
     encodeNarrativeMemoryQuery(newOnlyResult.engine, request));
   const lossAfterOldWithoutReplay = meanLoss(newOnlyScorer, oldGroupsAfterNewOnly);
   assert.ok(lossAfterOld < lossAfterOldWithoutReplay,

@@ -14,8 +14,14 @@ on:
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/external-training-source-policy.mjs"
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/build-wikisource-neural-training-package.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/data/external-training-sources/registry.json"
       - "2/tests/external-training-source-policy.test.mjs"
+      - "2/tests/build-wikisource-neural-training-package.test.mjs"
+      - "2/tests/run-wikisource-pinned-public-seed.test.mjs"
 
 permissions:
   contents: read
@@ -47,7 +53,7 @@ jobs:
           npm run build --prefix 3
 
       - name: Verify source policy and Tatoeba import tests
-        run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs
+        run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs 2/tests/build-wikisource-neural-training-package.test.mjs 2/tests/run-wikisource-pinned-public-seed.test.mjs
 
       - name: Download a fresh official CC0-only export and prepare train-only text
         env:

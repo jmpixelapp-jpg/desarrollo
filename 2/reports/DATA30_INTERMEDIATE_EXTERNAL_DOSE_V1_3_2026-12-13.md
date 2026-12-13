@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-13  
 **Ámbito:** `2/`  
-**Cambio:** `fa378ff3e7093dfb3a163cdf84f8f3f53215f342`
+**Cambios:** `fa378ff3e7093dfb3a163cdf84f8f3f53215f342` (candidato) y `734739a6395cf06cb6327a501768bf75f5e1a932` (guardas de consumo)
 
 ## Motivación
 
@@ -20,7 +20,7 @@ Nuevo candidato `family-balanced-external-feed-dose-v1.3`:
 - Tope de 1.600 muestras por idioma base, frente a 3.200 del v1.1.
 - Presupuesto global máximo de 96.000 muestras y máximo 1.024 por variante.
 
-La dosis por idioma se reduce a la mitad manteniendo el resto de condiciones constantes. El número real de muestras externas dependerá de la disponibilidad por idioma y se verificará en el recibo; no se presupone un valor.
+La dosis por idioma se reduce a la mitad manteniendo el resto de condiciones constantes. El número real de muestras externas dependerá de la disponibilidad por idioma y se verificará en el recibo; no se presupone un valor. Se añadió una guarda ejecutable que exige 30 idiomas con 1–1.600 muestras por idioma, un total máximo de 48.000 muestras y presencia real de ambas familias de procedencia.
 
 ## Puertas de aceptación
 

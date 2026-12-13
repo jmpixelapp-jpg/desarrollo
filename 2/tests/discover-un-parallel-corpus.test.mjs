@@ -420,3 +420,48 @@ test("UNPC CLI rejects empty output directories and conflicting modes before net
   assert.equal(conflicting.status, 1);
   assert.match(conflicting.stderr, /modos excluyentes/u);
 });
+
+
+test("UNPC chunk acquisition persists a complete hash receipt beside the downloaded archives", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const bytes = new TextEncoder().encode("durable receipt fixture");
+  try {
+    const result = await downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async url => ({
+        ok: true, status: 200, url,
+        body: new ReadableStream({ start(controller) { controller.enqueue(bytes); controller.close(); } }),
+        headers: { get: name => name.toLowerCase() === "content-length" ? String(bytes.byteLength) : null }
+      })
+    });
+    const receiptText = await readFile(join(directory, "data30-unpc-download-receipt.json"), "utf8");
+    const receipt = JSON.parse(receiptText);
+    assert.equal(result.receiptPath, join(directory, "data30-unpc-download-receipt.json"));
+    assert.equal(receipt.trainingAdmitted, false);
+    assert.equal(receipt.extractionPerformed, false);
+    assert.equal(receipt.results[0].sha256, createHash("sha256").update(bytes).digest("hex"));
+    assert.ok(receiptText.endsWith("\n"));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("UNPC chunk acquisition refuses an existing receipt before making network requests", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const receiptPath = join(directory, "data30-unpc-download-receipt.json");
+  const fs = await import("node:fs/promises");
+  await fs.writeFile(receiptPath, "previous receipt", { flag: "wx" });
+  let calls = 0;
+  try {
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async () => { calls += 1; throw new Error("network must not be called"); }
+    }), /EEXIST/u);
+    assert.equal(calls, 0);
+    assert.equal(await readFile(receiptPath, "utf8"), "previous receipt");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

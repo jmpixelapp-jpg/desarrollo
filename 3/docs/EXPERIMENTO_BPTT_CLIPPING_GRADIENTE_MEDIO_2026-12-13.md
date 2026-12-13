@@ -33,13 +33,14 @@ Calcular la norma del gradiente medio —norma L2 del gradiente conjunto dividid
 
 ## Datos, particiones y configuración
 
-No se utilizaron corpus narrativos, paquetes externos, datos históricos en cuarentena, calibración ni test. La regresión emplea fixtures sintéticos solo para verificar una propiedad matemática del optimizador y activa `allowSyntheticTestData` exclusivamente en la prueba.
+No se utilizaron corpus narrativos, paquetes externos, datos históricos en cuarentena, calibración ni test. La regresión emplea fixtures sintéticos solo para verificar una propiedad matemática del optimizador y activa `allowSyntheticTestData` exclusivamente en la prueba. Para activar clipping con el umbral mínimo permitido, cada tarea usa una distribución 15:1 de clases y `classLossWeightExponent=2`; las copias duplican todas las filas exactamente.
 
-Configuración de la regresión: semilla `20261213`, `tokenSize=24`, `hiddenSize=8`, `maxTokens=16`, `bpttTokens=64`, `epochs=3`, `learningRate=0.025`, `gradientClipNorm=0.01`. Se comparan el lote original y el mismo lote duplicado exactamente, agrupado en un mismo span de continuidad.
+Configuración de la regresión: semilla `20261213`, `tokenSize=24`, `hiddenSize=8`, `maxTokens=16`, `bpttTokens=64`, `epochs=3`, `learningRate=0.025`, `gradientClipNorm=0.01`, `classLossWeightExponent=2`. Se comparan el lote original y el mismo lote duplicado exactamente, agrupado en un mismo span de continuidad.
 
 ## Validación y resultados
 
-- CI de Área 3 y workflows transversales: pendientes.
+- Primera CI de Área 3: TypeScript aprobado; 3.117 pruebas aprobadas y una nueva regresión fallida porque el fixture balanceado no activaba clipping con el umbral 0,01. Se cambió a un fixture desbalanceado 15:1 con ponderación de clase explícita para probar la propiedad bajo clipping activo. La nueva CI está pendiente.
+- Workflows transversales de esta revisión: pendientes.
 - La nueva prueba debe verificar igualdad numérica de input/recurrent weights, recurrent/carry bias y pesos/bias de las ocho cabezas con tolerancia (10^{-12}), además de igualdad de normas y número de ventanas recortadas.
 - No se ha ejecutado entrenamiento con narraciones humanas o corpus externos admitidos.
 - No hay métricas anteriores/posteriores de comprensión ni cambio de checkpoint de producción. No se declara mejora neuronal demostrada.

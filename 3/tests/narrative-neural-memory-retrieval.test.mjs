@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery } from "../dist/index.js";
+import { NarrativeMemoryRetrievalEngine, NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, encodeNarrativeMemoryQuery, trainNarrativeMemoryEncoderFromRetrieval } from "../dist/index.js";
 
 function group(queryId, workId, key, split="train", origin="synthetic-test") {
   const queryState=Array.from({length:4},(_,i)=>i===key?1:0);
@@ -249,4 +249,65 @@ test("exports exact retrieval-loss gradients at query and candidate states for r
   assert.ok(gradient.factStateGradients.some(item=>item.gradient.some(value=>Math.abs(value)>1e-9)));
   assert.throws(()=>model.differentiateTrainingGroup({...sample,split:"test"}),
     /split train/u);
+});
+
+
+test("backpropagates retrieval loss through ordered recurrent fragments and invalidates the old retrieval head",()=>{
+  const encoder=NarrativeNeuralSequenceEngine.train(
+    NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+      {id:"joint-a-"+task,task,text:"Mara encontró la llave y la guardó cuidadosamente.",label:"class-a",language:"es",variant:"es-ES",
+        provenance:{origin:"synthetic-test",sourceId:"joint-encoder-v1",workId:"joint-encoder-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+      {id:"joint-b-"+task,task,text:"Luis dejó la caja junto a la ventana abierta.",label:"class-b",language:"es",variant:"es-ES",
+        provenance:{origin:"synthetic-test",sourceId:"joint-encoder-v1",workId:"joint-encoder-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+    ]),
+    {allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:8821}
+  );
+  for(const representation of ["prefix-state","transition-delta"]){
+    const groups=Array.from({length:8},(_,index)=>{
+      const workId="joint-"+representation+"-work-"+index;
+      return encodeNarrativeMemoryQuery(encoder,{
+        queryId:"joint-"+representation+"-query-"+index,workId,sourceId:"joint-fixture-v1",
+        language:"es",variant:"es-ES",continuityId:workId,querySequenceIndex:3,
+        queryText:index%2===0?"¿Quién guardó la llave?":"¿Quién dejó la caja?",
+        queryEvidenceId:"joint-"+representation+"-question-"+index,split:"train",origin:"synthetic-test",
+        candidateRepresentation:representation,
+        annotation:{status:"synthetic-fixture",queryEvidenceId:"joint-"+representation+"-question-"+index,reviewerReferences:[]},
+        precedingFragments:[
+          {fragmentId:"key-"+index,text:"Mara guardó la llave en el cajón.",sequenceIndex:0,
+            evidenceId:"joint-key-evidence-"+index,candidate:true,answer:index%2===0},
+          {fragmentId:"box-"+index,text:"Luis dejó la caja junto a la ventana.",sequenceIndex:1,
+            evidenceId:"joint-box-evidence-"+index,candidate:true,answer:index%2!==0}
+        ]
+      });
+    });
+    const retrieval=NarrativeMemoryRetrievalEngine.train(groups,{
+      allowSyntheticTestData:true,hiddenSize:8,epochs:12,learningRate:0.04,seed:8822
+    });
+    const sequences=groups.map((group,index)=>({
+      queryId:group.queryId,continuityId:group.workId,
+      segments:[
+        {role:"candidate",factId:"key-"+index,sequenceIndex:0,text:"Mara guardó la llave en el cajón."},
+        {role:"candidate",factId:"box-"+index,sequenceIndex:1,text:"Luis dejó la caja junto a la ventana."},
+        {role:"query",sequenceIndex:3,text:index%2===0?"¿Quién guardó la llave?":"¿Quién dejó la caja?"}
+      ]
+    }));
+    const before=encoder.exportArtifact();
+    const result=trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,groups,sequences,{
+      allowSyntheticTestData:true,learningRate:0.001,gradientClipNorm:1
+    });
+    const after=result.engine.exportArtifact();
+    assert.equal(result.report.queries,8);
+    assert.equal(result.report.retrievalHeadInvalidated,true);
+    assert.equal(result.report.encoderUpdate.sequences,8);
+    assert.ok(result.report.encoderUpdate.gradientNorm>0);
+    assert.notEqual(result.report.encoderUpdate.updatedEncoderModelVersion,encoder.memoryModelVersion);
+    assert.ok(before.inputWeights.some((row,i)=>row.some((value,j)=>value!==after.inputWeights[i][j]))||
+      before.recurrentWeights.some((row,i)=>row.some((value,j)=>value!==after.recurrentWeights[i][j]))||
+      before.recurrentBias.some((value,i)=>value!==after.recurrentBias[i]));
+    assert.throws(()=>retrieval.retrieve({...groups[0],encoderModelVersion:result.engine.memoryModelVersion}),
+      /checkpoint recurrente entrenado/u);
+    assert.throws(()=>trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,
+      [{...groups[0],split:"test"}],[sequences[0]],{allowSyntheticTestData:true}),
+      /split train/u);
+  }
 });

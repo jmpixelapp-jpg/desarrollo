@@ -609,3 +609,36 @@ test("learns an explicit no-answer class instead of forcing every narrative ques
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,noAnswerWeights:[NaN,0,0,0]}),
     /Matriz bilineal inválida/u);
 });
+
+
+test("encodes an unanswerable question through the real recurrent memory adapter",()=>{
+  const encoder=NarrativeNeuralSequenceEngine.train(
+    NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+      {id:"null-adapter-a-"+task,task,text:"Mara guardó una llave en el cajón.",label:"class-a",language:"es",variant:"es-ES",
+        provenance:{origin:"synthetic-test",sourceId:"null-adapter-encoder-v1",workId:"null-adapter-a-"+index,release:"1",licenseId:"project-fixture",rightsVerified:false,purpose:"training",split:"train"}},
+      {id:"null-adapter-b-"+task,task,text:"Luis dejó una caja junto a la ventana.",label:"class-b",language:"es",variant:"es-ES",
+        provenance:{origin:"synthetic-test",sourceId:"null-adapter-encoder-v1",workId:"null-adapter-b-"+index,release:"1",licenseId:"project-fixture",rightsVerified:false,purpose:"training",split:"train"}}
+    ]),
+    {allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:991302}
+  );
+  const request={
+    queryId:"null-adapter-query",workId:"null-adapter-work",sourceId:"null-adapter-source",
+    language:"es",variant:"es-ES",continuityId:"null-adapter-work",querySequenceIndex:3,
+    queryText:"¿Quién conservó el anillo?",queryEvidenceId:"null-adapter-query-evidence",
+    split:"train",origin:"synthetic-test",answerable:false,
+    annotation:{status:"synthetic-fixture",queryEvidenceId:"null-adapter-query-evidence",reviewerReferences:[]},
+    precedingFragments:[
+      {fragmentId:"null-adapter-key",text:"Mara guardó la llave en el cajón.",sequenceIndex:0,
+        evidenceId:"null-adapter-key-evidence",candidate:true,answer:false},
+      {fragmentId:"null-adapter-box",text:"Luis dejó la caja junto a la ventana.",sequenceIndex:1,
+        evidenceId:"null-adapter-box-evidence",candidate:true,answer:false}
+    ]
+  };
+  const encoded=encodeNarrativeMemoryQuery(encoder,request);
+  assert.equal(encoded.answerable,false);
+  assert.equal(encoded.candidates.length,2);
+  assert.equal(encoded.candidates.filter(candidate=>candidate.answer).length,0);
+  assert.ok(encoded.sourceSequenceHash&&/^[0-9a-f]{64}$/u.test(encoded.sourceSequenceHash));
+  assert.throws(()=>encodeNarrativeMemoryQuery(encoder,{...request,answerable:true}),
+    /exactamente una respuesta gold/u);
+});

@@ -76,7 +76,11 @@ export function buildCommonVoiceV27AcquisitionPlan(approvedLocales, targetTags, 
     "el tamaño máximo de lote debe estar entre 1 y 7.");
   invariant(Number.isSafeInteger(maxArchiveBytes) && maxArchiveBytes > 0,
     "el límite de bytes por archivo no es válido.");
-  const exactTargets = [...new Set(targetTags)].sort();
+  invariant(targetTags.every(tag => typeof tag === "string" && tag.trim() === tag && tag.length > 0),
+    "los tags objetivo deben ser strings exactos no vacíos.");
+  invariant(new Set(targetTags).size === targetTags.length,
+    "la lista de tags objetivo contiene duplicados.");
+  const exactTargets = [...targetTags].sort();
   const byTag = new Map();
   for (const item of approvedLocales) {
     if (!item || typeof item.languageTag !== "string" || byTag.has(item.languageTag)) {
@@ -88,9 +92,12 @@ export function buildCommonVoiceV27AcquisitionPlan(approvedLocales, targetTags, 
   for (const languageTag of exactTargets) {
     const item = byTag.get(languageTag);
     if (!item || item.release !== "v27.0" || item.license !== "CC0-1.0" ||
-        typeof item.datasetId !== "string" ||
-        !/^https:\/\/mozilladatacollective\.com\/datasets\/[A-Za-z0-9_-]+$/u.test(item.datasetUrl ?? "") ||
-        !Number.isSafeInteger(item.packageSizeBytes) || item.packageSizeBytes <= 0) {
+        typeof item.datasetId !== "string" || !/^[A-Za-z0-9_-]+$/u.test(item.datasetId) ||
+        item.datasetUrl !== "https://mozilladatacollective.com/datasets/" + item.datasetId ||
+        !/^[a-z]{2,3}(?:-[A-Z]{2})?$/u.test(item.languageTag ?? "") ||
+        !Number.isSafeInteger(item.packageSizeBytes) || item.packageSizeBytes <= 0 ||
+        typeof item.baseLanguage !== "string" ||
+        item.baseLanguage !== (item.languageTag === "nb-NO" || item.languageTag === "nn-NO" ? "no" : item.languageTag.split("-")[0])) {
       missing.push(languageTag);
       continue;
     }

@@ -1,0 +1,47 @@
+name: DATA-30 Wikisource exact edition pin discovery
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/area2-wikisource-pin-discovery.yml"
+      - "2/scripts/discover-wikisource-page-pin.mjs"
+      - "2/tests/discover-wikisource-page-pin.test.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-wikisource-pin-discovery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: Resolve Polish exact-edition metadata without reading text
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+
+      - name: Run metadata discovery regression tests
+        run: node --test 2/tests/discover-wikisource-page-pin.test.mjs
+
+      - name: Resolve the exact public-domain Polish edition page pin
+        run: |
+          node 2/scripts/discover-wikisource-page-pin.mjs --language pl --title "Pan Tadeusz (wyd. 1834)" > "$RUNNER_TEMP/data30-wikisource-pl-pin.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const pin = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/data30-wikisource-pl-pin.json", "utf8"));
+          if (pin.language !== "pl" || pin.canonicalTitle !== "Pan Tadeusz (wyd. 1834)" ||
+              !Number.isSafeInteger(pin.pageId) || !Number.isSafeInteger(pin.revisionId) ||
+              pin.pageHtmlFetched || pin.pageTextRead || pin.trainingAdmitted) {
+            throw new Error("The exact Polish Wikisource edition pin is incomplete or the discovery read page text.");
+          }
+          console.log(JSON.stringify(pin));
+          NODE

@@ -394,3 +394,14 @@ test("UNPC CLI rejects misplaced or invalid download options before contacting t
   assert.equal(invalidBudget.status, 1);
   assert.match(invalidBudget.stderr, /--max-total-bytes debe ser un entero positivo/u);
 });
+
+
+test("UNPC CLI rejects unknown and duplicate flags before contacting the source", () => {
+  const script = fileURLToPath(new URL("../scripts/discover-un-parallel-corpus.mjs", import.meta.url));
+  const unknown = spawnSync(process.execPath, [script, "--dowload"], { encoding: "utf8" });
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /argumento CLI desconocido/u);
+  const duplicate = spawnSync(process.execPath, [script, "--probe", "--probe"], { encoding: "utf8" });
+  assert.equal(duplicate.status, 1);
+  assert.match(duplicate.stderr, /flags CLI duplicados/u);
+});

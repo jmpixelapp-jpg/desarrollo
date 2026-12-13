@@ -383,6 +383,7 @@ test("BPTT recurrent and retention parameter families match central finite diffe
   const originalArtifact = encoder.exportArtifact();
   const parameters = [
     { field: "recurrentWeights", row: 0, column: 0 },
+    { field: "recurrentBias", index: 0 },
     { field: "recurrentCarryInputWeights", row: 0, column: 0 },
     { field: "recurrentCarryRecurrentWeights", row: 0, column: 0 },
     { field: "recurrentCarryBias", index: 0 }

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { buildWikisourceNeuralTrainingPackage } from "../scripts/build-wikisource-neural-training-package.mjs";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../../3/dist/narrative-neural-external-package.js";
 
@@ -34,7 +35,6 @@ function fixture(overrides = {}) {
 
 test("converts exact pinned Wikisource text into validated train-only weak-label examples", () => {
   const record = fixture();
-  const { createHash } = await import("node:crypto");
   record.textSha256 = createHash("sha256").update(record.text, "utf8").digest("hex");
   const examples = buildWikisourceNeuralTrainingPackage([record], {
     datasetVersion: record.datasetVersion,
@@ -54,7 +54,6 @@ test("rejects text hash drift and regional tags without exact variant review", (
   assert.throws(() => buildWikisourceNeuralTrainingPackage([record], {
     datasetVersion: record.datasetVersion
   }), /hash válido/u);
-  const { createHash } = await import("node:crypto");
   record.textSha256 = createHash("sha256").update(record.text, "utf8").digest("hex");
   record.languageTag = "es-MX";
   assert.throws(() => buildWikisourceNeuralTrainingPackage([record], {

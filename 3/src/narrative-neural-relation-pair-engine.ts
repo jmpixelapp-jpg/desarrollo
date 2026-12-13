@@ -170,8 +170,8 @@ function workIdentityKeys(pair: NarrativeNeuralRelationPairInput): string[] {
 }
 function primaryWorkIdentity(pair: NarrativeNeuralRelationPairInput): string {
   return pair.provenance.canonicalWorkId === undefined
-    ? "source-work\\0" + pair.provenance.sourceId + "\\0" + pair.provenance.workId
-    : "canonical-work\\0" + pair.provenance.canonicalWorkId;
+    ? JSON.stringify(["source-work", pair.provenance.sourceId, pair.provenance.workId])
+    : JSON.stringify(["canonical-work", pair.provenance.canonicalWorkId]);
 }
 function workHash(identity: string): string {
   // Cryptographic pseudonym: source/work and canonical identities stay private.

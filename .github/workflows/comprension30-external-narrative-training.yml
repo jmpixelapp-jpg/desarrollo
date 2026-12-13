@@ -254,7 +254,7 @@ jobs:
         if: ${{ always() && steps.external_package.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
-          import { readFile, appendFile } from "node:fs/promises";
+          import { readFile, appendFile, writeFile } from "node:fs/promises";
           import {
             partitionNarrativeNeuralExternalExamplesByWork,
             assertNarrativeNeuralExternalTaskSupport

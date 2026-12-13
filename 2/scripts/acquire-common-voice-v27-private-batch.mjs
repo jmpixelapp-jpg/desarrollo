@@ -356,7 +356,7 @@ async function main() {
       source.releaseDiscovery?.verifiedPublishedLocales ?? [],
       catalog.targets.map(item=>item.languageTag)
     );
-    process.stdout.write(JSON.stringify(plan,null,2)+"\\n");
+    process.stdout.write(JSON.stringify(plan,null,2)+"\n");
     return;
   }
   const report=await acquireCommonVoiceV27Batch(args);

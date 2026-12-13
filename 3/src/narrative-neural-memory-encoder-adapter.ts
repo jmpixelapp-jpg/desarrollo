@@ -4,7 +4,7 @@
  * candidato se captura al terminar su fragmento, antes de procesar la pregunta.
  */
 import type { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
-import type { NarrativeMemoryRetrievalGroup } from "./narrative-neural-memory-retrieval.js";
+import { hashNarrativeMemorySourceSequence, type NarrativeMemoryRetrievalGroup } from "./narrative-neural-memory-retrieval.js";
 
 export interface NarrativeMemorySourceFragment {
   readonly fragmentId: string;
@@ -114,6 +114,12 @@ export function encodeNarrativeMemoryQuery(
     ...(request.canonicalWorkId === undefined ? {} : { canonicalWorkId: request.canonicalWorkId }),
     language: request.language, variant: request.variant,
     encoderModelVersion: queryState.modelVersion,
+    sourceSequenceHash: hashNarrativeMemorySourceSequence({
+      sourceId:request.sourceId,workId:request.workId,canonicalWorkId:request.canonicalWorkId,
+      language:request.language,variant:request.variant,continuityId:request.continuityId,
+      querySequenceIndex:request.querySequenceIndex,queryText:request.queryText,
+      queryEvidenceId:request.queryEvidenceId,precedingFragments:ordered
+    }),
     querySequenceIndex: request.querySequenceIndex,
     queryState: Object.freeze([...queryState.hiddenState]),
     split: request.split, origin: request.origin, annotation: request.annotation, candidateRepresentation,

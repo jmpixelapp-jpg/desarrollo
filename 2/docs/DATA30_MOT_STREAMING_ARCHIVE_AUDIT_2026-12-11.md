@@ -56,3 +56,15 @@ La política unitaria ya cubre: activación cuando existe un feed externo, no ac
 
 
 La obligatoriedad en la ruta Tatoeba se aplica mediante `requestedMotTraining`: si el operador no fija una opción y el preparado Tatoeba está presente, se resuelve como `true` (política requerida). La ejecución de entrenamiento solo se considerará aprobada si se completa la auditoría y se verifican muestras por locale en los tres optimizadores; el código de comprobación está ya integrado.
+
+
+## Gates de ejecución Tatoeba/MOT y evidencia del optimizador (2026-12-13)
+
+Se endureció `.github/workflows/area2-external-corpus-intake.yml` para fijar explícitamente `DATA30_INCLUDE_MOT_TRAINING=true` en el paso de entrenamiento. La verificación posterior ahora exige simultáneamente:
+
+- MOT con estado `admitted-to-training-input`, licencia `CC-BY-4.0`, nueve idiomas y al menos 32 documentos train-only admitidos por cada idioma.
+- Muestras del optimizador estrictamente positivas en cada uno de los nueve idiomas para LM de caracteres, BPE-MLP y BPE Transformer.
+- Evaluación reservada completa en 30 idiomas y 97 variantes, además de los controles previos Tatoeba CC0 e IndicCorpV2.
+- Pruebas de `training-source-coverage` ejecutadas en la prevalidación del workflow; la ruta de disparo también incluye el helper y su suite de pruebas.
+
+El cambio de workflow y prevalidación está en el commit `4147c8bf3bca2711e14d3105168a0c3bcc311cfa`. La ejecución nueva `49107671140` está pendiente por la concurrencia del workflow; la ejecución previa `49106877821` aún está entrenando con un commit anterior a la obligatoriedad MOT. Por ello no se atribuyen todavía muestras entrenadas ni mejora al corpus MOT.

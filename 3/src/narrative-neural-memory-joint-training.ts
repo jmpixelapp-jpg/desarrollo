@@ -256,13 +256,15 @@ export function rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
         (typeof request.canonicalWorkId==="string"&&request.canonicalWorkId.length>0&&
           request.canonicalWorkId.trim()===request.canonicalWorkId),
         "canonicalWorkId vacío o no canónico en la partición "+expectedSplit+".");
-      const workKey=request.canonicalWorkId===undefined
-        ? JSON.stringify(["source-work",request.sourceId,request.workId])
-        : JSON.stringify(["canonical-work",request.canonicalWorkId]);
-      const previousSplit=workSplits.get(workKey);
-      invariant(previousSplit===undefined||previousSplit===expectedSplit,
-        "La misma obra/canonicalWorkId aparece en "+previousSplit+" y "+expectedSplit+".");
-      workSplits.set(workKey,expectedSplit);
+      const workKeys=[JSON.stringify(["source-work",request.sourceId,request.workId])];
+      if(request.canonicalWorkId!==undefined)
+        workKeys.push(JSON.stringify(["canonical-work",request.canonicalWorkId]));
+      for(const workKey of workKeys){
+        const previousSplit=workSplits.get(workKey);
+        invariant(previousSplit===undefined||previousSplit===expectedSplit,
+          "La misma obra/canonicalWorkId aparece en "+previousSplit+" y "+expectedSplit+".");
+        workSplits.set(workKey,expectedSplit);
+      }
     }
   };
   // Preflight every partition before any encoding, optimization or calibration.

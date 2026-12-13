@@ -7,7 +7,7 @@ Estado: **candidato de adquisición; todavía no descargado ni integrado al entr
 
 La fuente oficial de DGACM describe el UN Parallel Corpus v1.0 como documentos oficiales y parlamentarios de Naciones Unidas en dominio público, publicados en seis idiomas oficiales: árabe, chino, inglés, francés, ruso y español. Los archivos conservan estructura TEI, organización por idioma/año/símbolo de publicación y archivos de alineación entre versiones. Esto puede aportar texto documental y alineación paralela en seis idiomas del catálogo DATA-30.
 
-La página oficial ofrece archivos TEI separados por idioma (en, fr, es, ru, zh, ar), archivos de enlaces de alineación, bitextos por pares y un subconjunto totalmente alineado en seis idiomas. También publica conjuntos de desarrollo y prueba separados, procedentes de documentos de 2015.
+La página oficial ofrece archivos TEI separados por idioma (en, fr, es, ru, zh, ar), archivos de enlaces de alineación, bitextos por pares y un subconjunto totalmente alineado en seis idiomas. También publica conjuntos de desarrollo y prueba separados, procedentes de documentos de 2015. La ficha oficial informa 799.276 documentos, 1.727.539 pares de documentos alineados y, en el subconjunto de seis vías, 86.307 documentos y 11.365.709 líneas. Estas cifras describen la publicación, no la adquisición local de DATA-30.
 
 ## Derechos y atribución
 
@@ -36,7 +36,7 @@ El artículo de presentación declara que los documentos son registros oficiales
 
 - Descarga DGACM: https://www.un.org/dgacm/en/content/uncorpus/Download
 - Descripción del corpus: https://www.un.org/dgacm/en/node/5471
-- Ziemski, Junczys-Dowmunt y Pouliquen (2016), *The United Nations Parallel Corpus*, LREC 2016: https://aclanthology.org/2016.lrec-1.239/
+- Ziemski, Junczys-Dowmunt y Pouliquen (2016), *The United Nations Parallel Corpus*, LREC 2016: https://aclanthology.org/L16-1561/
 
 ## Estado del registro
 

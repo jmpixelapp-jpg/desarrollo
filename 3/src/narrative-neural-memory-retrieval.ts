@@ -548,14 +548,14 @@ export class NarrativeMemoryRetrievalEngine {
       acceptedCorrect: number; selectiveAccuracy: number; decisionAccuracy: number; meanReciprocalRank: number;
       recallAtK: Readonly<Record<string, number>>; negativeLogLikelihood: number; brierScore: number;
       expectedCalibrationError: number; abstained: number; coverage: number;
-      answerableQueries:number; unanswerableQueries:number; noAnswerCorrect:number; noAnswerPrecision:number; noAnswerRecall:number }> {
+      answerableQueries:number; unanswerableQueries:number; noAnswerPredicted:number; noAnswerAccepted:number; noAnswerCorrect:number; noAnswerPrecision:number; noAnswerRecall:number }> {
     invariant(Array.isArray(groups) && groups.length > 0, "Evaluación de recuperación vacía.");
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
     const calibrationWorks = new Set(this.#artifact.calibrationWorkHashes), queryIds = new Set<string>();
     if (split === "test") invariant(calibrationWorks.size > 0,
       "Debe registrar las obras de calibración antes de evaluar el conjunto test.");
     let top1Correct = 0, acceptedCorrect = 0, covered = 0, reciprocalRank = 0, reciprocalRankCount=0, abstained = 0, negativeLogLikelihood = 0, brierScore = 0;
-    let answerableQueries=0,unanswerableQueries=0,noAnswerCorrect=0,noAnswerPredicted=0;
+    let answerableQueries=0,unanswerableQueries=0,noAnswerCorrect=0,noAnswerPredicted=0,noAnswerAccepted=0;
     const confidenceBins = Array.from({length: 10}, () => ({count: 0, confidence: 0, accuracy: 0}));
     const recall: Record<string, number> = { "1": 0, "3": 0, "5": 0 };
     for (const group of groups) {
@@ -595,8 +595,12 @@ export class NarrativeMemoryRetrievalEngine {
         reciprocalRank+=1/rank;reciprocalRankCount+=1;
         for(const k of [1,3,5])if(rank<=k)recall[String(k)]=recall[String(k)]!+1;
       }else unanswerableQueries+=1;
-      if(result.noAnswer)noAnswerPredicted+=1;
-      if(!answerable&&result.noAnswer)noAnswerCorrect+=1;
+      // Count raw argmax class decisions independently from confidence abstention.
+      // `result.noAnswer` is an accepted decision and therefore excludes abstentions;
+      // it must not be used to measure the underlying no-answer classifier.
+      if(predictedNoAnswer)noAnswerPredicted+=1;
+      if(!answerable&&predictedNoAnswer)noAnswerCorrect+=1;
+      if(result.noAnswer)noAnswerAccepted+=1;
       if(!answerable&&decisionCorrect)top1Correct+=1;
       if(result.abstained)abstained+=1;
       else {covered+=1;if(decisionCorrect)acceptedCorrect+=1;}
@@ -611,7 +615,7 @@ export class NarrativeMemoryRetrievalEngine {
       recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, answerableQueries>0?value/answerableQueries:0]))),
       negativeLogLikelihood: negativeLogLikelihood / count, brierScore: brierScore / count,
       expectedCalibrationError, abstained, coverage: (count - abstained) / count,
-      answerableQueries,unanswerableQueries,noAnswerCorrect,
+      answerableQueries,unanswerableQueries,noAnswerPredicted,noAnswerAccepted,noAnswerCorrect,
       noAnswerPrecision:noAnswerPredicted>0?noAnswerCorrect/noAnswerPredicted:0,
       noAnswerRecall:unanswerableQueries>0?noAnswerCorrect/unanswerableQueries:0 });
   }

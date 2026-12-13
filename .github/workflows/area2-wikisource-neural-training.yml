@@ -10,6 +10,7 @@ on:
       - "2/scripts/train-neural-character-language-model.mjs"
       - "2/scripts/neural-training-candidate-policy.mjs"
       - "2/tests/wikisource-training-admission.test.mjs"
+      - "2/tests/neural-training-candidate-policy.test.mjs"
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - ".github/workflows/area2-wikisource-neural-training.yml"
 

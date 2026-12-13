@@ -295,9 +295,9 @@ jobs:
           await appendFile(process.env.GITHUB_STEP_SUMMARY,summary);
           const splitPackagePath = process.env.RUNNER_TEMP + "/comprension30-wikisource-external-package-split.jsonl";
           if (ready) {
-            await writeFile(splitPackagePath, splitExamples.map(example => JSON.stringify(example)).join("\\n") + "\\n", {encoding:"utf8",mode:0o600,flag:"wx"});
+            await writeFile(splitPackagePath, splitExamples.map(example => JSON.stringify(example)).join("\n") + "\n", {encoding:"utf8",mode:0o600,flag:"wx"});
           }
-          await appendFile(process.env.GITHUB_OUTPUT, "ready=" + (ready ? "true" : "false") + "\\n");
+          await appendFile(process.env.GITHUB_OUTPUT, "ready=" + (ready ? "true" : "false") + "\n");
           console.log(JSON.stringify({...result, splitPackageReady:ready, splitPackagePath:ready ? "<private-runner-temp>" : null}));
           NODE
 
@@ -372,8 +372,7 @@ jobs:
         if: ${{ always() && steps.train.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
-          import { copyFile, readdir } from "node:fs/promises";
+          import { readFile, copyFile, readdir } from "node:fs/promises";
           const privateRoot = process.env.RUNNER_TEMP + "/comprension30-private-artifacts";
           const runDirs = await readdir(privateRoot, {withFileTypes:true});
           const reportCandidates = [];

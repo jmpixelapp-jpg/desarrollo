@@ -111,3 +111,20 @@ test("rejects v1.5 when the candidate did not consume Tatoeba samples", () => {
   delete report.externalFeedCandidateModels[0].trainingSamplesBySource["tatoeba-cc0"];
   assert.throws(() => verifyExternalV15TrainingReport(report), /actual Tatoeba CC0 training samples/);
 });
+
+test("selects a robust v1.6 capacity candidate when v1.5 is not the accepted candidate", () => {
+  const report = validReport();
+  const candidateId = "family-balanced-external-feed-capacity-ceiling-v1.6";
+  report.externalFeedCandidateModels[0].candidateId = candidateId;
+  report.externalFeedCandidateModels[0].config.maxLicensedExternalSamplesPerLanguage = 256;
+  report.heldOutCandidateResults[0].candidateId = candidateId;
+  const result = verifyExternalV15TrainingReport(report);
+  assert.equal(result.candidateId, candidateId);
+  assert.equal(result.externalPerLanguageCeiling, 256);
+});
+
+test("rejects a report when every controlled candidate fails robust calibration", () => {
+  const report = validReport();
+  report.externalFeedCandidateModels[0].robustCalibration.robustEligible = false;
+  assert.throws(() => verifyExternalV15TrainingReport(report), /no v1.5-v1.7 candidate passed/);
+});

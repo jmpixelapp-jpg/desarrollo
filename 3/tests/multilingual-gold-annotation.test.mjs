@@ -201,6 +201,23 @@ test("rejects ambiguous source collections with duplicate annotation identifiers
   assert.equal(result.evaluationGold, null);
 });
 
+test("rejects source judgments produced under a different guideline version", () => {
+  const judgments = independentAnnotations().map(item => ({
+    ...item,
+    guidelineVersion: "gold-es-legacy-v0"
+  }));
+  const result = validateMultilingualGoldAdjudication(
+    adjudication(),
+    judgments,
+    corpusEvidence,
+    "Hola mundo",
+    guidelineApproval
+  );
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("adjudication-source-guideline-version-mismatch"));
+  assert.equal(result.evaluationGold, null);
+});
+
 test("rejects adjudication when selected source judgments cover a different span",()=>{
  const judgments=independentAnnotations().map(item=>({...item,spanStartUtf16:1,spanEndUtf16:4}));
  const result=validateMultilingualGoldAdjudication(adjudication(),judgments,corpusEvidence,"Hola mundo",guidelineApproval);

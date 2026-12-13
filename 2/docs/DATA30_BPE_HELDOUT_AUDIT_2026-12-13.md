@@ -44,3 +44,19 @@ La validación ahora también reconstruye y concilia los mapas de muestras por:
 Además, se compara la distribución por familias entre MLP y Transformer y se contrasta el recibo de selección con los mapas de muestras que ambos modelos declaran haber consumido. Las pruebas negativas incluyen redistribuciones que mantienen el total global pero alteran la atribución por locale o fuente, así como recibos de selección inconsistentes.
 
 La corrección de una prueba de ausencia de variante se alineó con el diagnóstico real de rechazo del auditor. Las ejecuciones anteriores que fallaron se conservan como evidencia; no se ocultan ni se reinterpretan como exitosas.
+
+
+## Hallazgo de CI y entrenamiento — 2026-12-13
+
+La primera ejecución completa de la suite de carpeta 2 detectó un defecto del auditor agregado: la conciliación locale/familia iteraba el objeto resumen devuelto por el validador, en vez del mapa original `trainingSamplesByLocale`. Eso hacía que varios tests BPE fallaran antes de alcanzar sus aserciones específicas. Se corrigió la fuente de iteración para reconstruir los totales desde el mapa de muestras real. El cambio queda pendiente de una nueva ejecución completa de CI.
+
+En paralelo terminó correctamente el workflow de entrenamiento DATA-77. El informe agregado privado indica:
+- 1.940 documentos originales leídos; 457 documentos de entrenamiento, 187 de calibración y 1.296 de evaluación.
+- 3.686 ejemplos consumidos por el modelo; 3.656 originales y 30 ventanas adicionales de evidencia débil derivadas solo del texto de entrenamiento.
+- **Cero ejemplos externos consumidos** (`externalExamples: 0`), cero fuentes externas y cero obras externas. Por tanto, este entrenamiento no prueba integración de corpus externo ni mejora atribuible a nuevas adquisiciones.
+- La evaluación reservada usa etiquetas débiles, no gold humano. Recall positivo por tarea: memoria 0%; causal aproximadamente 6,7%; carácter 8,8%; referencia 60,7%. Estos valores identifican trabajo pendiente y no certifican comprensión.
+- El modelo permanece experimental y no apto para producción.
+
+El artefacto agregado se publicó en la ejecución de CI y el checkpoint privado fue eliminado al finalizar el trabajo. La lectura de métricas se limita a los agregados; no se incorporan textos ni identificadores de documentos a esta documentación.
+
+**Próxima condición de aceptación:** la nueva suite de carpeta 2 debe pasar; después debe verificarse por separado la admisión y consumo efectivo de ejemplos externos, con procedencia y partición train-only explícitas, y evaluación comparable antes/después. La cobertura del catálogo de fuentes por sí sola no cuenta como entrenamiento.

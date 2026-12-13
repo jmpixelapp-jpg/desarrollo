@@ -114,7 +114,7 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
       const assessments = verifiedRows.map(({ receipt }) => ({
         receipt,
         assessment: assessMultilingualLinguisticReviews(
-          reviewManifest.byResponse.get(receipt.responseId), receipt.authorReference
+          reviewManifest.byResponse.get(receipt.responseId), receipt.authorReference, receipt.responseSha256
         )
       }));
       const completedReviews = assessments.filter(({ assessment }) =>

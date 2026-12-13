@@ -442,11 +442,25 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const downloadMode = process.argv.includes("--download");
     invariant(!(probeMode && downloadMode), "--probe y --download son modos excluyentes.");
     const outputArgument = process.argv.find(value => value.startsWith("--output-dir="));
+    const budgetArgument = process.argv.find(value => value.startsWith("--max-total-bytes="));
+    invariant(!outputArgument || downloadMode,
+      "--output-dir solo se admite junto con --download.");
+    invariant(!budgetArgument || downloadMode,
+      "--max-total-bytes solo se admite junto con --download.");
     if (downloadMode) invariant(outputArgument, "--download requiere --output-dir=<directorio-privado>.");
+    let maxTotalBytes = DEFAULT_MAX_TOTAL_ARCHIVE_BYTES;
+    if (budgetArgument) {
+      const rawBudget = budgetArgument.slice("--max-total-bytes=".length);
+      invariant(/^\\d+$/u.test(rawBudget) && Number.isSafeInteger(Number(rawBudget)) && Number(rawBudget) > 0,
+        "--max-total-bytes debe ser un entero positivo seguro expresado en bytes.");
+      maxTotalBytes = Number(rawBudget);
+    }
     const output = probeMode
       ? await probeUnpcArchiveMetadata(report)
       : downloadMode
-        ? await downloadUnpcArchiveChunks(report, { outputDirectory: outputArgument.slice("--output-dir=".length) })
+        ? await downloadUnpcArchiveChunks(report, {
+          outputDirectory: outputArgument.slice("--output-dir=".length), maxTotalBytes
+        })
         : report;
     process.stdout.write(JSON.stringify(output, null, 2) + "\n");
     if (report.missingLanguages.length || report.invalidChunkSequences.length ||

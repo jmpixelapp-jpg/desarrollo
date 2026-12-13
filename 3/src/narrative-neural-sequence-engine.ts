@@ -209,6 +209,8 @@ export interface NarrativeNeuralSequenceArtifact {
   /** Per-hidden-unit trainable logistic retention gate. */
   readonly recurrentCarryBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
+  /** Fine-tuning the recurrent encoder invalidates every task head until it is retrained. */
+  readonly headCompatibility?: "current" | "requires-retraining";
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
@@ -1120,6 +1122,8 @@ export class NarrativeNeuralSequenceEngine {
       artifact.recurrentCarryBias.every(value=>Number.isFinite(value)&&Math.abs(value)<=20),
       "Compuertas de persistencia recurrente inválidas.");
     const expectedHeadTasks=[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort();
+    invariant(artifact.headCompatibility===undefined||artifact.headCompatibility==="current"||
+      artifact.headCompatibility==="requires-retraining", "Estado de compatibilidad de cabezas inválido.");
     invariant(artifact.heads&&typeof artifact.heads==="object"&&
       JSON.stringify(Object.keys(artifact.heads).sort())===JSON.stringify(expectedHeadTasks),
       "El checkpoint debe contener exactamente las ocho cabezas neuronales.");
@@ -1311,6 +1315,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     const artifact:NarrativeNeuralSequenceArtifact={
       ...this.#artifact,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,
+      headCompatibility:"requires-retraining",
       training:{...this.#artifact.training,
         limitations:[...this.#artifact.training.limitations,
           "Se aplicó ajuste supervisado por gradientes de recuperación en estados ocultos mediante BPTT completo dentro del horizonte; el checkpoint de recuperación anterior queda obsoleto y debe reentrenarse con estados recodificados."] }
@@ -1381,6 +1386,10 @@ export class NarrativeNeuralSequenceEngine {
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
+    if(this.#artifact.headCompatibility==="requires-retraining"){
+      return Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),
+        modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
+    }
     const localeSupportKey=JSON.stringify([task,state.language,state.variant]);
     const labelWorkCounts=this.#artifact.training.taskLanguageVariantLabelWorkSupport?.[localeSupportKey];
     // A global task head is not sufficient evidence for every locale. Never

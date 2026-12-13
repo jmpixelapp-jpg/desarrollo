@@ -1115,6 +1115,28 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
   candidateConfigs.push({
+    // v1.6 pairs the larger 16/32 architecture with the v1.4 external ceiling.
+    // This isolates model capacity from the smaller 8/16 v1.4 architecture.
+    candidateId: "family-balanced-external-feed-capacity-ceiling-v1.6",
+    maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 2048, perLanguageSampleLimit: 3200,
+    maxLicensedExternalSamplesPerLanguage: 256,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7",
+    seed: 30120826
+  });
+  candidateConfigs.push({
+    // v1.7 tests whether the larger architecture remains stable at a 128
+    // licensed-external sample ceiling per base language.
+    candidateId: "family-balanced-external-feed-capacity-ceiling-v1.7",
+    maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 2048, perLanguageSampleLimit: 3200,
+    maxLicensedExternalSamplesPerLanguage: 128,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7",
+    seed: 30120826
+  });
+  candidateConfigs.push({
     // Paired architecture probe: exactly v1.1's family-balanced sample
     // distribution and schedule, with v0.7's doubled embedding/hidden widths.
     candidateId: "family-balanced-external-feed-capacity-v0.9",

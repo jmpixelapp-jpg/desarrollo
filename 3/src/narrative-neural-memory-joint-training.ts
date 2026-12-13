@@ -10,7 +10,7 @@ import {
   type NarrativeNeuralSequenceStateGradientExample
 } from "./narrative-neural-sequence-engine.js";
 import {
-  NarrativeNeuralMemoryRetrievalEngine,
+  NarrativeMemoryRetrievalEngine,
   type NarrativeMemoryRetrievalGroup
 } from "./narrative-neural-memory-retrieval.js";
 
@@ -68,6 +68,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
       "queryId de secuencia conjunta vacío o duplicado.");
     byQuery.set(sequence.queryId,sequence);
   }
+  const hiddenSize=encoder.exportArtifact().hiddenSize;
   const gradientExamples:NarrativeNeuralSequenceStateGradientExample[]=[];
   let retrievalLossBefore=0;
   for(const group of groups){
@@ -87,10 +88,11 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
     invariant(sequence.segments[sequence.segments.length-1]!.role==="query"&&
       sequence.segments[sequence.segments.length-1]!.sequenceIndex===group.querySequenceIndex,
       "El último segmento debe ser la pregunta en el índice temporal declarado.");
-    invariant(sequence.continuityId.length>0&&sequence.continuityId.trim()===sequence.continuityId,
+    invariant(typeof sequence.continuityId==="string"&&sequence.continuityId.length>0&&sequence.continuityId.trim()===sequence.continuityId,
       "continuityId inválido.");
-    const candidates=new Map(group.candidates.map(candidate=>[candidate.factId,candidate]));
-    const targetBySegment=sequence.segments.map(()=>new Array<number>(encoder.exportArtifact().hiddenSize).fill(0));
+    const candidates=new Map<string,NarrativeMemoryRetrievalGroup["candidates"][number]>(
+      group.candidates.map(candidate=>[candidate.factId,candidate]));
+    const targetBySegment=sequence.segments.map(()=>new Array<number>(hiddenSize).fill(0));
     let previousIndex=-1;
     const candidateSeen=new Set<string>();
     for(let i=0;i<sequence.segments.length;i++){

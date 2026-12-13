@@ -1117,7 +1117,7 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
     seed: 30120826
   });
 }
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
+if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 || wikisourceDocuments.length > 0 ||
     motDocuments.length > 0 || indicDocuments.length > 0) {
   candidateConfigs.push({
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
@@ -1176,7 +1176,7 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
 }
-if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
+if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, wikisourceDocuments, motDocuments, indicDocuments })) {
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
     // exact sample limits, seed, epochs, learning rate and sampling strategy.
@@ -1218,7 +1218,7 @@ for (const config of candidateConfigs) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");
     }
     const requiredExternalSources = new Set([
-      ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+      ...tatoebaDocuments, ...externalDocuments, ...wikisourceDocuments, ...motDocuments, ...indicDocuments
     ].map(item => item.sourceId));
     const missingExternalSources = [...requiredExternalSources]
       .filter(sourceId => !(candidateModel.training.samplesBySource?.[sourceId] > 0));

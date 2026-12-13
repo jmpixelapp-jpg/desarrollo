@@ -42,8 +42,11 @@ test("no-answer retrieval gradients match finite differences for query and every
   const sample = {
     ...makeGroup(0),
     queryId: "null-gradient-unanswerable",
+    queryState: makeGroup(0).queryState.map(value => value * 0.5),
     answerable: false,
-    candidates: makeGroup(0).candidates.map(candidate => ({ ...candidate, answer: false }))
+    candidates: makeGroup(0).candidates.map(candidate => ({
+      ...candidate, answer: false, factState: candidate.factState.map(value => value * 0.5)
+    }))
   };
   const gradient = model.differentiateTrainingGroup(sample);
   const epsilon = 1e-5;

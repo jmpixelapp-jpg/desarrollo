@@ -74,7 +74,7 @@ jobs:
         if: ${{ hashFiles('2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
         run: |
           node --input-type=module <<'NODE'
-          import { readFile, appendFile } from "node:fs/promises";
+          import { readFile, appendFile, writeFile } from "node:fs/promises";
           const path = "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json";
           const manifest = JSON.parse(await readFile(path, "utf8"));
           const pages = Array.isArray(manifest.pages) ? manifest.pages : [];
@@ -264,11 +264,12 @@ jobs:
             .filter(line=>line.trim()).map(line=>JSON.parse(line));
           const missingOffsets = examples.filter(example =>
             !example.continuity || !Number.isSafeInteger(example.continuity.sequenceOffset)).length;
-          let ready = false, result, reason;
+          let ready = false, result, reason, splitExamples = [];
           try {
             if (missingOffsets) throw new Error("External spans missing canonical source offsets: " + missingOffsets);
             const partition = partitionNarrativeNeuralExternalExamplesByWork(examples);
             const support = assertNarrativeNeuralExternalTaskSupport(partition.examples);
+            splitExamples = partition.examples;
             ready = true;
             result = {
               ready,
@@ -292,7 +293,12 @@ jobs:
               "- Blocking evidence: " + reason) + "\\n\\n" +
             "Weak labels are not human gold; this preflight does not train or evaluate a model.\\n";
           await appendFile(process.env.GITHUB_STEP_SUMMARY,summary);
-          console.log(JSON.stringify(result));
+          const splitPackagePath = process.env.RUNNER_TEMP + "/comprension30-wikisource-external-package-split.jsonl";
+          if (ready) {
+            await writeFile(splitPackagePath, splitExamples.map(example => JSON.stringify(example)).join("\\n") + "\\n", {encoding:"utf8",mode:0o600,flag:"wx"});
+          }
+          await appendFile(process.env.GITHUB_OUTPUT, "ready=" + (ready ? "true" : "false") + "\\n");
+          console.log(JSON.stringify({...result, splitPackageReady:ready, splitPackagePath:ready ? "<private-runner-temp>" : null}));
           NODE
 
       # DATA-77 is AI-assisted synthetic writing and cannot be used for model training.
@@ -352,23 +358,36 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # Do not mix synthetic DATA-77 with authentic external material; an external-only trainer is required.
-      - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text (disabled)
+      # External-only mode is mandatory: DATA-77 is AI-assisted writing and is never loaded.
+      - name: Train external-only COMPRENSIÓN-30 RNN with rights-reviewed source works
         id: train
-        if: false
+        if: ${{ steps.external_preflight.outputs.ready == 'true' }}
         env:
-          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
+          COMPRENSION30_EXTERNAL_ONLY: "true"
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package-split.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
         run: node 3/scripts/train-narrative-neural-multitask.mjs
 
-      - name: Verify combined external source rights, train-only split and weak-label metrics
+      - name: Verify external-only training, work-disjoint weak-label diagnostics and private checkpoint
         if: ${{ always() && steps.train.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
-          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
+          import { copyFile, readdir } from "node:fs/promises";
+          const privateRoot = process.env.RUNNER_TEMP + "/comprension30-private-artifacts";
+          const runDirs = await readdir(privateRoot, {withFileTypes:true});
+          const reportCandidates = [];
+          for (const entry of runDirs) {
+            if (!entry.isDirectory()) continue;
+            const candidate = privateRoot + "/" + entry.name + "/comprension30-neural-training-report.json";
+            try { await readFile(candidate); reportCandidates.push(candidate); } catch {}
+          }
+          if (reportCandidates.length !== 1) throw new Error("Expected exactly one run-scoped private training report");
+          const reportPath = reportCandidates[0];
+          const report = JSON.parse(await readFile(reportPath, "utf8"));
           const sumCounts = counts => Object.values(counts ?? {}).reduce((sum,count) => sum + count, 0);
-          if (!Number.isSafeInteger(report.trainingExamplesOriginal) ||
+          if (report.trainingMode !== "external-only-no-DATA-77" ||
+              !Number.isSafeInteger(report.trainingExamplesOriginal) ||
               !Number.isSafeInteger(report.weakEvidenceWindowsAdded) ||
               !Number.isSafeInteger(report.trainingExamples) ||
               report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
@@ -376,20 +395,52 @@ jobs:
               report.augmentedLabelExampleCount !== report.trainingExamples ||
               sumCounts(report.augmentedTrainingExamplesByTaskAndLabel) !== report.trainingExamples ||
               sumCounts(report.taskLabelCounts) !== report.trainingExamples) {
-            throw new Error("Training examples, added weak-evidence windows, label totals and RNN-consumed examples do not reconcile");
+            throw new Error("External-only training totals or DATA-77 exclusion did not reconcile");
           }
-          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
-          if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
-          if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
+          const splits = report.externalExamplesBySplit ?? {};
+          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 10 ||
+              !Number.isSafeInteger(splits.train) || !Number.isSafeInteger(splits.calibration) || !Number.isSafeInteger(splits.test) ||
+              splits.train <= 0 || splits.calibration <= 0 || splits.test <= 0 ||
+              splits.train + splits.calibration + splits.test !== report.externalExamples ||
+              report.externalEvaluationExamples !== splits.test ||
+              report.externalPartitionReport?.noWorkCrossesPartitions !== true) {
+            throw new Error("External examples must occupy non-empty work-disjoint train/calibration/test splits");
+          }
+          if (report.goldEvaluation !== false || report.productionEligible !== false ||
+              report.decisionThresholdCalibration?.status !== "not-performed" ||
+              report.decisionThresholdCalibration?.method !== "not-performed-weak-labels-are-not-human-gold" ||
+              report.decisionThresholdCalibration?.thresholds !== null) {
+            throw new Error("Weak-label external training cannot claim human gold, threshold calibration or production readiness");
+          }
           const sources = report.externalSourceManifests ?? [];
-          if (sources.length !== report.externalWorkCount || sources.some(source => source.sourceId !== "wikimedia-wikisource")) throw new Error("Only per-work Wikisource manifests admitted by the PD/CC0 and explicit assistant-AI evidence gate may enter this run");
-          if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97) throw new Error("Training coverage accounting changed unexpectedly");
+          if (sources.length !== report.externalWorkCount || sources.some(source => source.sourceId !== "wikimedia-wikisource")) throw new Error("Only per-work Wikisource manifests admitted by the rights and privacy gate may enter this run");
+          if (report.trainingCoverage?.languages <= 0 || report.trainingCoverage?.languages > 30 ||
+              report.trainingCoverage?.variants <= 0 || report.trainingCoverage?.variants > 97 ||
+              report.trainingCoverage?.missingVariantTags?.length !== 97 - report.trainingCoverage.variants) {
+            throw new Error("External training coverage must report only exact observed language/variant pairs");
+          }
+          if (report.externalTaskSupportReport?.status !== "all-eight-tasks-have-binary-label-support-from-independent-works") {
+            throw new Error("External-only preflight did not verify independent binary support for all eight tasks");
+          }
           for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
             const positive = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-present"];
-            if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
-            console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted);
+            const negative = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-absent"];
+            if (!positive || !negative || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support) ||
+                !Number.isFinite(negative.recall) || !Number.isFinite(negative.support)) throw new Error("Missing weak-label binary metrics for " + task);
+            console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support +
+              "; negative recall=" + negative.recall + " support=" + negative.support);
           }
-          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
+          await copyFile(reportPath, privateRoot + "/comprension30-neural-training-report.json");
+          console.log(JSON.stringify({modelVersion:report.modelVersion,trainingMode:report.trainingMode,
+            externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,
+            externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,
+            externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,
+            trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,
+            modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,
+            evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,
+            selectedHyperparameters:report.selectedHyperparameters,decisionThresholdCalibration:report.decisionThresholdCalibration,
+            evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,
+            productionEligible:report.productionEligible}));
           NODE
 
       - name: Publish privacy-safe aggregate training report only

@@ -203,3 +203,19 @@ La primera prueba añadida usó un tamaño de vocabulario por debajo del mínimo
 La ejecución [49078078208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078078208) repite la adquisición y el entrenamiento con la caché BPE; al actualizar este informe, la etapa de entrenamiento seguía en curso. La ejecución de smoke [49078078224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078078224) también seguía entrenando. No se atribuye todavía una reducción de tiempo ni se sustituyen los resultados del run anterior por estimaciones.
 
 DATA-101, DATA-110 y DATA-149 quedaron `skipped` en la auditoría de adquisición de esta tanda: no se contabilizan como nuevas adquisiciones. El workspace privado 30 idiomas / 97 variantes / 194 slots fue preparado y auditado, pero permanece como cola pendiente, no como corpus incorporado.
+
+
+## Ablación de tasa de aprendizaje family-balanced v1.2 — commit 928fe795
+
+Se añadió el candidato experimental `family-balanced-external-feed-lr-0.02-v1.2`. Conserva exactamente la arquitectura, el presupuesto máximo de muestras, los documentos, el muestreo v6 por familia, los límites por idioma/variante y la semilla de `family-balanced-external-feed-v1.1`; cambia únicamente la tasa de aprendizaje de 0,035 a 0,02. Ambos candidatos deben producir una distribución de entrenamiento idéntica, verificada con `hasSameNeuralTrainingSampleDistribution`; el pipeline falla si la comparación no es pareada.
+
+La selección sigue usando únicamente calibración. La evaluación held-out no participa en selección. El gate de robustez por variante se mantiene sin relajación y ningún candidato se marca como elegible para producción.
+
+Ejecuciones iniciadas por el commit:
+- Entrenamiento Tatoeba CC0: [49078797134](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078797134) — pendiente de iniciar en el último chequeo.
+- Smoke DATA-77: [49078797152](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078797152) — pendiente de iniciar en el último chequeo.
+- Contratos de integración: [49078797128](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078797128) — en cola.
+- Integración narrativa: [49078797169](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078797169) — inicializando.
+- La ejecución previa [49078078208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078078208) seguía entrenando el candidato anterior; no se interrumpió ni se le atribuyen resultados de v1.2.
+
+Este experimento prueba una hipótesis de optimización; no presupone que la tasa inferior vaya a mejorar. Se documentarán métricas por idioma y variante cuando termine el run.

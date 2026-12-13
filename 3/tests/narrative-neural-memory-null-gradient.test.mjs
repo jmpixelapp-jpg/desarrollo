@@ -12,7 +12,7 @@ function makeGroup(index, split = "train") {
     variant: "es-ES",
     encoderModelVersion: "null-gradient-rnn-v1",
     querySequenceIndex: 5,
-    queryState: [0.7, -0.3, 0.2, 0.5],
+    queryState: Array.from({ length: 4 }, (_, dimension) => dimension === key ? 1 : 0),
     split,
     origin: "synthetic-test",
     annotation: {
@@ -25,12 +25,7 @@ function makeGroup(index, split = "train") {
       evidenceId: "null-gradient-evidence-" + index + "-" + candidateIndex,
       sequenceIndex: candidateIndex,
       answer: candidateIndex === key,
-      factState: [
-        candidateIndex === 0 ? 0.8 : 0.1,
-        candidateIndex === 1 ? 0.7 : -0.2,
-        candidateIndex === 2 ? 0.6 : 0.3,
-        candidateIndex === 3 ? 0.9 : -0.1
-      ]
+      factState: Array.from({ length: 4 }, (_, dimension) => dimension === candidateIndex ? 1 : 0)
     }))
   };
 }

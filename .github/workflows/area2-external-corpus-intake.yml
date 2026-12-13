@@ -59,7 +59,7 @@ jobs:
 
       - name: Discover official UNPC TEI archive metadata only
         run: |
-          npm run discover:un-parallel-corpus --prefix 2 > "$RUNNER_TEMP/data30-unpc-discovery.json"
+          node 2/scripts/discover-un-parallel-corpus.mjs > "$RUNNER_TEMP/data30-unpc-discovery.json"
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/data30-unpc-discovery.json", "utf8"));

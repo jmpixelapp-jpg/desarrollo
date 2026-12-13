@@ -105,7 +105,7 @@ El orquestador exige etiquetas de partición correctas, IDs de consulta únicos 
 
 ## Versiones de identidad y hashes resistentes a colisiones
 
-El encoder secuencial se versionó a **0.12.0 / arquitectura v9**. Los hashes de obras que protegen train/calibration/test para las ocho cabezas ahora usan SHA-256 de 256 bits en lugar del hash corto de 32 bits. Los artefactos con el formato anterior se rechazan por versión; sus hashes antiguos no se reinterpretan como SHA-256.
+El encoder secuencial se versionó a **0.14.0 / arquitectura v11**. Los hashes de obras que protegen train/calibration/test para las ocho cabezas usan SHA-256 de 256 bits y conservan identidad local solo como `sourceId + workId`; no se usa `workId` aislado porque puede ser local a un catálogo. Los artefactos con el formato anterior se rechazan por versión; sus hashes antiguos no se reinterpretan como SHA-256.
 
 La cabeza de recuperación pasa a **0.8.0**. Cada grupo conserva siempre el alias SHA-256 de `sourceId + workId` y agrega el alias SHA-256 de `canonicalWorkId` cuando existe. Ambos alias se incorporan a los manifiestos de train/calibration/test. Así, un registro con ID canónico y otro sin él siguen colisionando en el alias local si comparten fuente/obra; cuando la edición/catálogo local también cambia, todos los manifiestos deben proporcionar el mismo canonicalWorkId revisado. No se infiere equivalencia entre IDs diferentes por texto o similitud.
 
@@ -131,3 +131,10 @@ Devuelve el encoder con las ocho cabezas calibradas, la cabeza de recuperación 
 `NarrativeNeuralProvenance` incorpora `canonicalWorkId` opcional y revisado. Las obras del encoder secuencial se registran mediante SHA-256 de `workId`, `sourceId + workId` y, cuando existe, `canonicalWorkId`. Los mismos aliases se guardan para task-head calibration y se bloquean contra test. Esto cierra el caso de una traducción/edición en otro catálogo con distinto ID local cuando ambas particiones declaran el canonical ID; también cierra omisiones mixtas si el par fuente/obra sigue siendo el mismo.
 
 El ciclo `completeNarrativeNeuralPostEncoderUpdate()` incorpora esos aliases de procedencia al preflight cruzado de las ocho tareas y retrieval, antes de cualquier actualización. Los artefactos secuenciales 0.12.0 se rechazan porque sus ledgers no incluían los aliases canónicos.
+
+
+## Motor neuronal MLP de referencia (v0.4.0)
+
+El motor no secuencial `NarrativeNeuralEngine` comparte el contrato `NarrativeNeuralProvenance`. También fue alineado con el mismo aislamiento: sus artefactos v0.4.0 almacenan SHA-256 de `sourceId + workId` y, cuando existe, `canonicalWorkId`. Un `workId` aislado no se considera global porque puede repetirse legítimamente entre catálogos. La evaluación rechaza los aliases que aparezcan en entrenamiento y conserva la separación de obras.
+
+Su arquitectura pasa a `unicode-ordered-ngram-mlp-multitask-sha256-source-scoped-canonical-work-isolation-v4`; los artefactos v0.3.0 anteriores se rechazan porque incluían un alias local sin namespace que podía producir falsos positivos de fuga. Se añadieron regresiones para IDs locales coincidentes en fuentes distintas, canonical IDs compartidos y metadatos no canónicos.

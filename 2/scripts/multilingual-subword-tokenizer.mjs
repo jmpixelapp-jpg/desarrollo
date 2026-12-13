@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
 const BOS = "<BOS>";
 const UNK = "<UNK>";
@@ -7,6 +8,11 @@ function codepoints(value) { return Array.from(value); }
 function hex(value) { return Array.from(value).map(char => char.codePointAt(0).toString(16)).join("-"); }
 function pairKey(left, right) { return left + "\u0001" + right; }
 function invariant(condition, message) { if (!condition) throw new TypeError(message); }
+function stableDocumentOrderKey(document) {
+  const textHash = createHash("sha256").update(document.text.normalize("NFC"), "utf8").digest("hex");
+  const identity = [document.language, document.variant, document.sourceId ?? "unspecified", document.documentId ?? document.sourceRecordId ?? "", textHash].join("\u0000");
+  return createHash("sha256").update("DATA30-BPE-SAMPLE-v1\u0000" + identity, "utf8").digest("hex") + "\u0000" + identity;
+}
 
 
 /**
@@ -38,7 +44,11 @@ export function selectBalancedTokenizerDocuments(documents, options = {}) {
         // this hierarchy, many project shards collectively outvote one
         // licensed external corpus in the tokenizer's language budget.
         const byFamily = new Map();
-        for (const row of rows) {
+        // Stable hash ordering removes upstream file/ID ordering bias.
+        // The same input set yields the same sample regardless of shard order.
+        const stableRows = [...rows].sort((left, right) =>
+          stableDocumentOrderKey(left).localeCompare(stableDocumentOrderKey(right)));
+        for (const row of stableRows) {
           const source = row.sourceId ?? "unspecified";
           const family = getNeuralCharacterSourceFamily(source);
           if (!byFamily.has(family)) byFamily.set(family, new Map());

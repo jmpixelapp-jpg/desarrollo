@@ -33,7 +33,7 @@ import {
   isTatoebaFreshRetrievalDate
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
-import { admitWikisourceTrainingDocuments } from "./wikisource-training-admission.mjs";
+import { admitWikisourceTrainingDocuments, assertWikisourceOptimizerSamples } from "./wikisource-training-admission.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -785,6 +785,9 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
     throw new Error("El entrenamiento BPE externo requiere al menos 5.000 muestras reales y contribución de Tatoeba CC0 y Wikisource.");
   }
 }
+const wikisourceMlpSamples = wikisourceDocuments.length > 0
+  ? assertWikisourceOptimizerSamples(wikisourceDocuments, subwordModel.training, "BPE-MLP")
+  : { samples: 0, samplesByLanguage: {} };
 const motMlpSamples = motDocuments.length > 0
   ? assertMotTrainingSamples(motDocuments, subwordModel.training, "BPE-MLP")
   : { samples: 0, languages: 0, samplesByLanguage: {} };
@@ -894,6 +897,9 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
     transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
   throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
 }
+const wikisourceTransformerSamples = wikisourceDocuments.length > 0
+  ? assertWikisourceOptimizerSamples(wikisourceDocuments, transformerModel.training, "BPE Transformer")
+  : { samples: 0, samplesByLanguage: {} };
 const motTransformerSamples = motDocuments.length > 0
   ? assertMotTrainingSamples(motDocuments, transformerModel.training, "BPE Transformer")
   : { samples: 0, languages: 0, samplesByLanguage: {} };
@@ -1376,6 +1382,9 @@ if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
 if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource")) {
   throw new Error("Wikisource fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
+const wikisourceCharacterSamples = wikisourceDocuments.length > 0
+  ? assertWikisourceOptimizerSamples(wikisourceDocuments, model.training, "autoregressive character LM")
+  : { samples: 0, samplesByLanguage: {} };
 const motCharacterSamples = motDocuments.length > 0
   ? assertMotTrainingSamples(motDocuments, model.training, "autoregressive character LM")
   : { samples: 0, languages: 0, samplesByLanguage: {} };
@@ -1634,6 +1643,11 @@ const report = {
     characterLm: motCharacterSamples,
     subwordMlp: motMlpSamples,
     transformer: motTransformerSamples
+  },
+  wikisourceOptimizerSamples: {
+    characterLm: wikisourceCharacterSamples,
+    subwordMlp: wikisourceMlpSamples,
+    transformer: wikisourceTransformerSamples
   },
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,

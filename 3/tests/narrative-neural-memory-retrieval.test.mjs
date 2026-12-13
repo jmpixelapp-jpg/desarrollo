@@ -289,9 +289,9 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
     const sequences=groups.map((group,index)=>({
       queryId:group.queryId,continuityId:group.workId,
       segments:[
-        {role:"candidate",factId:"key-"+index,sequenceIndex:0,text:"Mara guardó la llave en el cajón."},
-        {role:"candidate",factId:"box-"+index,sequenceIndex:1,text:"Luis dejó la caja junto a la ventana."},
-        ...(index%2===0?[{role:"candidate",factId:"door-"+index,sequenceIndex:2,text:"Ana cerró la puerta al salir."}]:[]),
+        {role:"candidate",factId:"key-"+index,fragmentId:"key-"+index,evidenceId:groups[index].candidates.find(item=>item.factId==="key-"+index).evidenceId,answer:groups[index].candidates.find(item=>item.factId==="key-"+index).answer,sequenceIndex:0,text:"Mara guardó la llave en el cajón."},
+        {role:"candidate",factId:"box-"+index,fragmentId:"box-"+index,evidenceId:groups[index].candidates.find(item=>item.factId==="box-"+index).evidenceId,answer:groups[index].candidates.find(item=>item.factId==="box-"+index).answer,sequenceIndex:1,text:"Luis dejó la caja junto a la ventana."},
+        ...(index%2===0?[{role:"candidate",factId:"door-"+index,fragmentId:"door-"+index,evidenceId:groups[index].candidates.find(item=>item.factId==="door-"+index).evidenceId,answer:groups[index].candidates.find(item=>item.factId==="door-"+index).answer,sequenceIndex:2,text:"Ana cerró la puerta al salir."}]:[]),
         {role:"query",sequenceIndex:3,text:index%2===0?"¿Quién guardó la llave?":"¿Quién dejó la caja?"}
       ]
     }));
@@ -352,5 +352,14 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
     assert.throws(()=>trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,
       [{...groups[0],split:"test"}],[sequences[0]],{allowSyntheticTestData:true}),
       /split=train/u);
+    const mismatched=sequences.map((sequence,index)=>index===0?{
+      ...sequence,segments:sequence.segments.map((segment,segmentIndex)=>segmentIndex===0
+        ?{...segment,text:"Mara nunca encontró la llave."}:segment)
+    }:sequence);
+    assert.throws(()=>trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,groups,mismatched,
+      {allowSyntheticTestData:true}),/no coincide exactamente/u);
+    assert.throws(()=>trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,
+      [{...groups[0],sourceSequenceHash:undefined},...groups.slice(1)],sequences,
+      {allowSyntheticTestData:true}),/huella de la secuencia fuente original/u);
   }
 });

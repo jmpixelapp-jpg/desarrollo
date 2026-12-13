@@ -45,6 +45,18 @@ El primer run #2829 ejecutó por error ambos candidatos antes de añadir la comp
 
 Esta ablación solo corrige la cobertura del contexto previo. El entrenamiento sigue reiniciando el estado oculto para cada ejemplo, mientras que la inferencia acumula estado capítulo a capítulo. Esa discrepancia permanece como siguiente problema técnico, no se considera resuelta por este cambio.
 
+## Inventario de datos de continuidad disponible en main
+
+Se revisaron metadatos, sin descargar ni procesar textos fuente adicionales:
+
+- DATA-95: 97 microcrónicas independientes, una por tag; no son capítulos de una obra.
+- DATA-105: 97 relatos independientes, uno por tag; tampoco constituyen secuencias.
+- LitBank: muestra licenciada CC BY 4.0 y obra subyacente revisada para Brasil/EE. UU., pero solo incluye el capítulo 1 de una obra; no satisface el requisito de secuencias multicapítulo.
+- Manifiesto Wikisource de intake: 35 páginas y 35 títulos/obras, sin `workId`, `chapterOrder` ni metadatos de continuidad. El catálogo de pins declara `trainingAuthorized=false`, `sourceTextDownloaded=false` y revisión pendiente de licencia por página; no es admisible para entrenamiento.
+- El parser DATA-207 aparece documentado en otra rama, no en main; no se importa ni se usa.
+
+El entrenador externo existente exige al menos dos fragmentos ordenados por obra en train, calibration y test, además de diversidad entre obras. No se relajan esos requisitos ni se infiere continuidad a partir de títulos parecidos.
+
 ## Decisión
 
 Conservar `recent-tail-v1` como default. `global-plus-recent-v2` queda disponible como estrategia experimental, no como mejora demostrada. No se promueve ningún checkpoint. El siguiente paso es localizar o admitir legalmente secuencias narrativas reales con capítulos y procedencia verificable; sin ellas, investigar el estado recurrente incremental solo con pruebas de software y sin afirmar aprendizaje de memoria.

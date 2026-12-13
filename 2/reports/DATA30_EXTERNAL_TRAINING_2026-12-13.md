@@ -87,5 +87,6 @@ El propio recibo declara `humanGold=false`, `productionEligible=false` y `rawTex
 - Se añadió una prueba que repite el entrenamiento con los mismos datos y semilla, exige igualdad exacta del modelo y verifica que no se filtren buffers al objeto serializado.
 - Se añadió `2/scripts/benchmark-neural-subword-training.mjs` y el comando `npm run benchmark:neural-subword`. El benchmark usa una fixture determinista de cuatro idiomas (inglés, español, chino y coreano), un calentamiento y tres ejecuciones medidas. Informa mediana de tiempo, muestras/segundo, pérdida, evaluación fixture y snapshots de memoria del proceso.
 - El workflow `.github/workflows/area-2-3-integration.yml` ejecuta el benchmark después de la suite de DATA-30.
+- Si el benchmark termina correctamente, CI conserva su salida JSON como artefacto `data30-bpe-training-benchmark` durante 30 días, sin publicar textos del corpus.
 
 **Estado de medición:** pendiente de completar la ejecución CI del commit `d03d4df`. No se registra todavía una cifra de velocidad o ahorro de memoria. La fixture es sintética y sólo mide el comportamiento del código; no reemplaza la comparación A/B con el commit anterior usando el corpus de entrenamiento real. El PR #790 permanece en borrador y no está integrado en `main`.

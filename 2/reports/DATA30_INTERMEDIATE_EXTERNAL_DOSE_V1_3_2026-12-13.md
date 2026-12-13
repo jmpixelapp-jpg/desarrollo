@@ -74,6 +74,6 @@ El modelo finalmente seleccionado en esta ejecución fue `expanded-external-feed
 
 No promover v1.3 ni aumentar todavía la dosis externa. El siguiente experimento debe modificar la asignación externa por idioma y por fuente (no solo el tope total por idioma), manteniendo una comparación pareada con idéntica arquitectura, semilla, calibración y test reservado. En particular, el registro de v1.3 demuestra que una dosis menor de muestras totales puede tener una fracción externa mayor y producir peores resultados. No se declara mejora global atribuible a v1.3.
 
-## Estado
+## Estado actualizado
 
-Este commit añade un candidato experimental. Aún no hay resultado de entrenamiento atribuible a v1.3. Solo se considerará avance de aprendizaje si el workflow termina, el recibo demuestra su consumo real, supera la puerta de calibración y las métricas reservadas se comparan con el mismo baseline. No se cambia la elegibilidad de producción ni se declara mejora de comprensión.
+El workflow terminó correctamente y produjo un recibo de entrenamiento atribuible a v1.3. El candidato consumió 9.606 muestras externas, pero **falló la puerta de calibración y fue rechazado** (39/97 variantes con regresión superior a 0,02; regresión máxima 0,81893). El modelo seleccionado siguió siendo v0.7, con 1.202 muestras licenciadas. Por tanto, v1.3 constituye un experimento real y una evaluación negativa útil, no una mejora del aprendizaje ni un cambio de elegibilidad para producción. No se declara mejora de comprensión.

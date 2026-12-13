@@ -269,6 +269,10 @@ jobs:
             if (missingOffsets) throw new Error("External spans missing canonical source offsets: " + missingOffsets);
             const partition = partitionNarrativeNeuralExternalExamplesByWork(examples);
             const support = assertNarrativeNeuralExternalTaskSupport(partition.examples);
+            if (!partition.report.languageVariantOverlap?.calibrationWithTrain?.length ||
+                !partition.report.languageVariantOverlap?.testWithTrain?.length) {
+              throw new Error("Whole-work holdouts need at least one exact language/variant pair represented in train and each weak-label diagnostic split.");
+            }
             splitExamples = partition.examples;
             ready = true;
             result = {
@@ -402,8 +406,14 @@ jobs:
               splits.train <= 0 || splits.calibration <= 0 || splits.test <= 0 ||
               splits.train + splits.calibration + splits.test !== report.externalExamples ||
               report.externalEvaluationExamples !== splits.test ||
-              report.externalPartitionReport?.noWorkCrossesPartitions !== true) {
+              report.externalPartitionReport?.noWorkCrossesPartitions !== true ||
+              !report.externalPartitionReport?.languageVariantOverlap?.calibrationWithTrain?.length ||
+              !report.externalPartitionReport?.languageVariantOverlap?.testWithTrain?.length) {
             throw new Error("External examples must occupy non-empty work-disjoint train/calibration/test splits");
+          }
+          if (!(report.calibrationCoverageWeakLabels > 0) || !(report.evaluationCoverageWeakLabels > 0) ||
+              report.calibrationScoredExamples !== splits.calibration || report.evaluationScoredExamples !== splits.test) {
+            throw new Error("Weak-label diagnostics must report non-zero prediction coverage and all work-disjoint holdout examples, counting unsupported variants as abstentions");
           }
           if (report.goldEvaluation !== false || report.productionEligible !== false ||
               report.decisionThresholdCalibration?.status !== "not-performed" ||
@@ -437,6 +447,9 @@ jobs:
             trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,
             modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,
             evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,
+            calibrationCoverageWeakLabels:report.calibrationCoverageWeakLabels,evaluationCoverageWeakLabels:report.evaluationCoverageWeakLabels,
+            unsupportedLanguageVariantsByCalibration:report.unsupportedLanguageVariantsByCalibration,
+            unsupportedLanguageVariantsByEvaluation:report.unsupportedLanguageVariantsByEvaluation,
             selectedHyperparameters:report.selectedHyperparameters,decisionThresholdCalibration:report.decisionThresholdCalibration,
             evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,
             productionEligible:report.productionEligible}));

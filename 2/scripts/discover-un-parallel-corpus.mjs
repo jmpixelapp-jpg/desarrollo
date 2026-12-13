@@ -395,9 +395,16 @@ export async function discoverUnpcTeiArchives({ fetchImpl = fetch } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const report = await discoverUnpcTeiArchives();
-    const output = process.argv.includes("--probe")
+    const probeMode = process.argv.includes("--probe");
+    const downloadMode = process.argv.includes("--download");
+    invariant(!(probeMode && downloadMode), "--probe y --download son modos excluyentes.");
+    const outputArgument = process.argv.find(value => value.startsWith("--output-dir="));
+    if (downloadMode) invariant(outputArgument, "--download requiere --output-dir=<directorio-privado>.");
+    const output = probeMode
       ? await probeUnpcArchiveMetadata(report)
-      : report;
+      : downloadMode
+        ? await downloadUnpcArchiveChunks(report, { outputDirectory: outputArgument.slice("--output-dir=".length) })
+        : report;
     process.stdout.write(JSON.stringify(output, null, 2) + "\n");
     if (report.missingLanguages.length || report.invalidChunkSequences.length ||
         output.status === "head-probe-requires-follow-up") process.exitCode = 2;

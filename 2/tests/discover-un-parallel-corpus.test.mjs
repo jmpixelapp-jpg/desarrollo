@@ -353,3 +353,29 @@ test("UNPC chunk acquisition rejects duplicate and non-contiguous manifest ident
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test("UNPC chunk acquisition refuses symlink and group/world-accessible staging directories", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const parent = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const actual = join(parent, "actual");
+  const linked = join(parent, "linked");
+  await mkdir(actual, { mode: 0o700 });
+  try {
+    await symlink(actual, linked);
+    let calls = 0;
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: linked,
+      fetchImpl: async () => { calls += 1; throw new Error("network must not be called"); }
+    }), /directorio real, no un enlace simbólico/u);
+    assert.equal(calls, 0);
+    await chmod(actual, 0o755);
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: actual,
+      fetchImpl: async () => { calls += 1; throw new Error("network must not be called"); }
+    }), /permisos 0700/u);
+    assert.equal(calls, 0);
+  } finally {
+    await rm(parent, { recursive: true, force: true });
+  }
+});

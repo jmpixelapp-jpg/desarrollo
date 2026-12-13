@@ -115,7 +115,8 @@ export function encodeNarrativeMemoryQuery(
     language: request.language, variant: request.variant,
     encoderModelVersion: queryState.modelVersion,
     sourceSequenceHash: hashNarrativeMemorySourceSequence({
-      sourceId:request.sourceId,workId:request.workId,canonicalWorkId:request.canonicalWorkId,
+      sourceId:request.sourceId,workId:request.workId,
+      ...(request.canonicalWorkId===undefined?{}:{canonicalWorkId:request.canonicalWorkId}),
       language:request.language,variant:request.variant,continuityId:request.continuityId,
       querySequenceIndex:request.querySequenceIndex,queryText:request.queryText,
       queryEvidenceId:request.queryEvidenceId,precedingFragments:ordered

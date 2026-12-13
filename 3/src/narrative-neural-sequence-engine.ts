@@ -1228,7 +1228,7 @@ export class NarrativeNeuralSequenceEngine {
         tokens.push(...segmentTokens);
         if(segment.endStateGradient!==undefined){
           invariant(Array.isArray(segment.endStateGradient)&&segment.endStateGradient.length===hiddenSize&&
-            segment.endStateGradient.every(value=>Number.isFinite(value)&&Math.abs(value)<=1_000_000),
+            segment.endStateGradient.every((value:number)=>Number.isFinite(value)&&Math.abs(value)<=1_000_000),
             "Gradiente de estado oculto inválido.");
           targets.push({tokenIndex:tokens.length-1,gradient:segment.endStateGradient});
           supervisedStates+=1;

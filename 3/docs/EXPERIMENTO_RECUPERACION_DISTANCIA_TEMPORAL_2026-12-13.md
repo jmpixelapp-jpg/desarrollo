@@ -75,12 +75,12 @@ Configuración reproducible de la prueba nueva:
 - El gradiente analítico de consulta, incluido el término temporal, coincide con diferencias finitas centrales (tolerancia 10^-5).
 - El artefacto 1.0.0 se restaura y el artefacto 0.9.0 se rechaza.
 
-**CI observado en el commit de código inicial 6923169bb196e3dc81ca39d96ed6a7bfde5831cb:**
-- Área 3: SUCCESS; TypeScript tsc --noEmit; 3.128 tests, 3.124 PASS, 0 FAIL, 4 omitidas.
+**CI del commit de código inicial `6923169bb196e3dc81ca39d96ed6a7bfde5831cb`:**
+- Área 3: SUCCESS; TypeScript `tsc --noEmit`; 3.128 tests, 3.124 PASS, 0 FAIL, 4 omitidas.
 - Integración Área 2–3: SUCCESS; Área 2 1.489/1.489, Área 3 3.124/3.128, integración 19/19.
-- Integración transversal: pendiente al momento de registrar esta nota; debe actualizarse tras la conclusión de CI.
+- Integración transversal: SUCCESS; Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.124/3.128, contratos compartidos 34/34.
 
-La actualización posterior de esta nota y del documento de arquitectura no cambia el código ni las pruebas. CI debe comprobar también el commit final de la rama.
+**CI del commit final de documentación `adf5c5622160835452193f068396b76b39b15a8d`:** los tres workflows concluyeron SUCCESS: Área 3 (3.124 PASS, 0 FAIL), Área 2–3 (Área 2 1.489/1.489, Área 3 3.124/3.128, integración 19/19) e integración transversal (Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.124/3.128, contratos compartidos 34/34).
 
 ## 8. Regresiones, limitaciones y controles
 

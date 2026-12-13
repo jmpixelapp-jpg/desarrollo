@@ -72,6 +72,20 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
+  assert.equal(calibrated.exportArtifact().decisionCalibrationWorkHashes.length,calibration.length);
+  assert.equal(calibrated.evaluate(calibration,"calibration").examples,calibration.length);
+  assert.equal(calibrated.evaluate(holdout,"test").examples,holdout.length);
+  const calibrationLeak=calibration.map((row,index)=>({...row,id:"calibration-leak-test-"+index,
+    provenance:{...row.provenance,split:"test",purpose:"evaluation"}}));
+  assert.throws(()=>calibrated.evaluate(calibrationLeak,"test"),/Fuga calibration\/test por obra/u);
+  const replacementCalibration=calibration.map((row,index)=>({...row,
+    provenance:{...row.provenance,workId:"replacement-calibration-work-"+index}}));
+  assert.throws(()=>calibrated.calibrateDecisionThresholds(replacementCalibration),
+    /No se puede sustituir el conjunto de obras de calibración/u);
+  const {decisionCalibrationWorkHashes:_legacyHashes,...legacyCalibratedArtifact}=calibrated.exportArtifact();
+  const legacyCalibrated=NarrativeNeuralSequenceEngine.fromArtifact(legacyCalibratedArtifact);
+  assert.equal(legacyCalibrated.exportArtifact().headCompatibility,"requires-calibration");
+  assert.equal(legacyCalibrated.exportArtifact().decisionThresholds,undefined);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
   assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);

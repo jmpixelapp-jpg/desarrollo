@@ -53,3 +53,16 @@ OPUS SUMMA declara CC0 y contiene un par inglés-ucraniano; la página consultad
 - No se declara que MOT haya superado la auditoría corregida.
 - No se declara mejora de bits/byte, perplejidad, exactitud o robustez por variante.
 - Los textos externos siguen siendo train-only y no pasan a ser corpus propio DATA-30.
+
+
+## 5. Evaluación adicional: EU Acts Ukrainian → 24 idiomas
+
+Se inspeccionó el dataset `lapa-llm/EU-acts-uk-to-langs` en Hugging Face. Su ficha declara CC BY 4.0, 3.056.791 filas y 24 idiomas destino, con ucraniano como idioma fuente. Entre los destinos presentes aparecen idiomas DATA-30 como inglés, checo, danés, alemán, griego, español, francés, italiano, neerlandés, polaco, portugués, rumano y sueco.
+
+**Decisión: candidato no admitido todavía.** La vista del dataset muestra únicamente `source_lang`, `target_lang` y `text`; el campo `text` concatena segmentos etiquetados de ambos idiomas. En la estructura visible no hay URL de la obra original, identificador documental de origen ni evidencia de licencia a nivel de segmento. La licencia CC BY 4.0 declarada para el dataset no basta por sí sola para verificar las condiciones de reutilización y atribución de cada texto subyacente.
+
+Antes de importar habría que obtener el manifiesto completo de origen, la atribución aplicable a cada acto y un esquema que permita separar ambos segmentos sin inferirlos de forma ambigua. Hasta entonces: cero documentos admitidos y cero muestras de entrenamiento atribuidas a esta fuente.
+
+Fuente primaria inspeccionada: https://huggingface.co/datasets/lapa-llm/EU-acts-uk-to-langs
+
+Esta evaluación evita sumar millones de filas a los indicadores de DATA-30 sin trazabilidad real.

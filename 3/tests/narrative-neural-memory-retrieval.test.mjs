@@ -299,6 +299,14 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
     const after=result.engine.exportArtifact();
     assert.equal(result.report.queries,8);
     assert.equal(result.report.retrievalHeadInvalidated,true);
+    assert.equal(result.report.multitaskHeadsInvalidated,true);
+    const updatedState=result.engine.createInitialMemoryState("es","es-ES","post-joint-inference");
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      const prediction=result.engine.predictFromMemoryState(task,updatedState);
+      assert.equal(prediction.abstained,true,"stale task head must abstain: "+task);
+      assert.equal(prediction.label,"");
+    }
+    assert.equal(result.engine.exportArtifact().headCompatibility,"requires-retraining");
     assert.equal(result.report.encoderUpdate.sequences,8);
     assert.ok(result.report.encoderUpdate.gradientNorm>0);
     assert.notEqual(result.report.encoderUpdate.updatedEncoderModelVersion,encoder.memoryModelVersion);

@@ -1157,9 +1157,11 @@ export class NarrativeNeuralSequenceEngine {
       Number.isSafeInteger(artifact.bpttTokens)&&artifact.bpttTokens>=8&&artifact.bpttTokens<=2048,"Dimensiones secuenciales inválidas.");
     invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
-    invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
-      NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
-      "Umbrales de decisión del checkpoint inválidos.");
+    invariant(artifact.decisionThresholds===undefined ||
+      Object.keys(artifact.decisionThresholds).length===NARRATIVE_NEURAL_SEQUENCE_TASKS.length&&
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>Number.isFinite(artifact.decisionThresholds?.[task])&&
+        artifact.decisionThresholds![task]!>=0&&artifact.decisionThresholds![task]!<=1),
+      "Los umbrales calibrados deben cubrir las ocho tareas con probabilidades válidas.");
     invariant(artifact.decisionCalibrationWorkHashes===undefined||
       (Array.isArray(artifact.decisionCalibrationWorkHashes)&&
        artifact.decisionCalibrationWorkHashes.every(value=>/^[0-9a-f]{8}$/u.test(value))&&
@@ -1169,6 +1171,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(artifact.decisionThresholds===undefined||
       (Array.isArray(artifact.decisionCalibrationWorkHashes)&&artifact.decisionCalibrationWorkHashes.length>0),
       "Un checkpoint con umbrales debe registrar las obras independientes usadas para calibrarlos.");
+    invariant(artifact.decisionCalibrationWorkHashes===undefined||artifact.decisionThresholds!==undefined,
+      "No se pueden registrar obras de calibración sin umbrales calibrados.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&
         (index===0||array[index-1]!<pair)), "Pares de idioma/variante del checkpoint inválidos.");
@@ -1878,6 +1882,8 @@ export class NarrativeNeuralSequenceEngine {
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
       const rows = scores.get(task) ?? [];
+      invariant(rows.length>0&&rows.some(row=>row.positive)&&rows.some(row=>!row.positive),
+        "La calibración necesita ejemplos positivos y negativos para la tarea "+task+".");
       thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
 
     }

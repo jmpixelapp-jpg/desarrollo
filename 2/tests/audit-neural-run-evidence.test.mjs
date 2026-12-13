@@ -52,7 +52,8 @@ function subwordModel(kind, overrides={}) {
     tokenizerVersion:"data30-bpe-1.0",
     trainingDocuments:5000,trainingSamples:291,trainingLanguages:30,trainingVariants:97,
     trainingSamplesByLanguage:samplesByLanguage,trainingSamplesByLocale:samplesByLocale,
-    trainingSamplesBySource:samplesBySource,trainingSamplesBySourceFamily,trainingSamplesByLocaleAndSource:samplesByLocaleAndSource,trainingSamplesByLocaleAndSourceFamily,\n    sourceFamilyBalancing:true,samplingStrategy:"round-robin-by-base-language-and-source-family-across-variants-v5",
+    trainingSamplesBySource:samplesBySource,trainingSamplesBySourceFamily,trainingSamplesByLocaleAndSource:samplesByLocaleAndSource,trainingSamplesByLocaleAndSourceFamily,
+    sourceFamilyBalancing:true,samplingStrategy:"round-robin-by-base-language-and-source-family-across-variants-v5",
     evaluation:{samples:500,crossEntropy:2.1,perplexity:8.166,nextTokenAccuracy:.3,bitsPerByte:3.0},
     heldOutByLanguage,heldOutByVariant,
     heldOutVariantEvaluationDepth:{adequate:true,variantsWithMinimumSamples:97,minimumSamplesPerVariant:32},
@@ -72,7 +73,8 @@ function autoregressive() {
     macroEvaluationByLanguage:{meanNextCharacterAccuracy:0.189323},macroEvaluationByVariant:{meanNextCharacterAccuracy:0.207474},
     generationChecks:Array.from({length:30},(_,i)=>({language:"lang-"+i,trained:true,generated:true})),
     subwordNeuralModel:subwordModel("mlp"),subwordTransformer:subwordModel("transformer"),
-    subwordCandidateSelection:{sameSampleBudgetVerified:true,equalBaseLanguageTrainingBudget:true,completeLocaleTrainingCoverage:true,\n      commonTrainingSamples:291,commonBaseLanguageSamples:subwordModel("mlp").trainingSamplesByLanguage,\n      commonSourceSamples:subwordModel("mlp").trainingSamplesBySource,\n      commonLocaleSourceSamples:subwordModel("mlp").trainingSamplesByLocaleAndSource,\n      selectedCandidateId:"bpe-mlp",selectedForProduction:false},
+    subwordCandidateSelection:{sameSampleBudgetVerified:true,equalBaseLanguageTrainingBudget:true,completeLocaleTrainingCoverage:true,
+      commonTrainingSamples:291,commonBaseLanguageSamples:subwordModel("mlp").trainingSamplesByLanguage,\n      commonSourceSamples:subwordModel("mlp").trainingSamplesBySource,\n      commonLocaleSourceSamples:subwordModel("mlp").trainingSamplesByLocaleAndSource,\n      selectedCandidateId:"bpe-mlp",selectedForProduction:false},
     humanGold:false,productionEligible:false,rawTextPublished:false
   };
 }

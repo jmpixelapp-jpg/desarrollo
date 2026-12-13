@@ -160,3 +160,11 @@ El repositorio contiene textos semilla asistidos con titularidad/revisión ling�
 El checkpoint y el informe de `retrainInvalidatedTaskHeads()` guardan la política `two-independent-reviewers-v1`, el número de ejemplos human-adjudicated, el número de fixtures sintéticos y un SHA-256 de compromiso del ledger de anotaciones. El artefacto no serializa referencias de revisores ni IDs individuales de adjudicación; conserva solo el digest para correlación con el ledger privado de origen. Ese digest es una huella de integridad, no un mecanismo de anonimización.
 
 Un lote de reentrenamiento no puede mezclar fixtures sintéticos con ejemplos originales adjudicados. Los metadatos de checkpoints que declaren simultáneamente ejemplos humanos y fixtures se rechazan. Para fixtures se persiste cero ejemplos adjudicados y para una ejecución real se exige que todos los ejemplos estén adjudicados.
+
+## Diagnóstico de etiquetas débiles externas (sin promoción a gold)
+
+El pipeline de paquetes externos puede entrenar con anotaciones de fuente verificadas como auxiliares, pero sus particiones calibration y test no se pueden pasar por la evaluación human-gold. NarrativeNeuralSequenceEngine.evaluateWeakLabels() ofrece un diagnóstico separado que exige origen external-corpus, derechos revisados y annotationProvenance.status débil/de fuente.
+
+El informe marca explícitamente labelQuality: weak-label y productionEligible: false. Compara predicciones con las etiquetas suministradas por la fuente, desglosa resultados por tarea y pareja idioma/variante y enumera sus limitaciones. No actualiza pesos, no ajusta umbrales y no convierte esas etiquetas en adjudicación humana. El pipeline declara thresholdCalibration: not-performed-weak-labels-are-not-human-gold; por tanto, la salida no debe describirse como calibración probabilística ni como validación de comprensión.
+
+La calibración de umbrales y la evaluación gold permanecen reservadas a datos con anotación humana adjudicada, dos revisores independientes y un identificador de adjudicación verificable. Las métricas weak-label son evidencia auxiliar de acuerdo con la fuente, no una medida de verdad narrativa.

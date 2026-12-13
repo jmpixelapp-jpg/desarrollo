@@ -78,11 +78,16 @@ export function verifyIntermediateExternalDose(training, {
     throw new Error("El total de muestras no concilia con el desglose por idioma o supera el límite global.");
   }
   const families = training.samplesBySourceFamily;
-  if (!families || typeof families !== "object" || Array.isArray(families) ||
+  const familyKeys = families && typeof families === "object" && !Array.isArray(families)
+    ? Object.keys(families).sort()
+    : [];
+  const expectedFamilyKeys = ["licensed-external", "project-original"];
+  if (familyKeys.length !== expectedFamilyKeys.length ||
+      familyKeys.some((key, index) => key !== expectedFamilyKeys[index]) ||
       !Number.isSafeInteger(families["project-original"]) || families["project-original"] < 1 ||
       !Number.isSafeInteger(families["licensed-external"]) || families["licensed-external"] < 1 ||
-      Object.values(families).reduce((sum, count) => sum + count, 0) !== actualSamples) {
-    throw new Error("La dosis intermedia debe conciliar las familias originales y externas autorizadas.");
+      families["project-original"] + families["licensed-external"] !== actualSamples) {
+    throw new Error("La dosis intermedia debe conciliar exclusivamente las familias originales y externas autorizadas.");
   }
   return {
     verified: true,

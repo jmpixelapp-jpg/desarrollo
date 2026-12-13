@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-13  
 **Rama de desarrollo:** `main`  
-**Estado:** cambio implementado; validación CI y entrenamiento comparativo pendientes.
+**Estado:** clipping global implementado; primera ejecución técnica completada, ablación controlada pendiente.
 
 ## Problema observado
 
@@ -18,12 +18,14 @@ No se presupone una mejora de comprensión: el resultado se decidirá con el mis
 
 ## Cambio implementado
 
-- Nuevo parámetro `gradientClipNorm`, por defecto 5 y validado en (0, 1000].
+- Nuevo parámetro `gradientClipNorm`, por defecto 1 y validado en (0, 1000].
 - Cálculo de una única norma L2 sobre todos los gradientes del ejemplo.
 - Escalado conjunto por `min(1, clipNorm / norm)` antes de actualizar cualquier parámetro.
 - Se retrasa la actualización de la cabeza hasta completar BPTT para mantener una sola instantánea de parámetros durante el cálculo del gradiente.
 - Telemetría: clipping norm, pasos recortados, media y máximo de la norma previa al clipping.
 - Versión de checkpoint RNN 0.6.0 para distinguir el procedimiento de entrenamiento.
+- La primera ejecución con clip 5 completó build, suite y entrenamiento DATA-77, pero no fue una ablación controlada: el perfil elegido aplicó exponentes de clase distintos a cuatro tareas y la memoria siguió sin recuperar positivos. No se atribuye ese resultado al clipping.
+- La siguiente ejecución compara clip 1 frente a un control prácticamente sin clipping (1000), manteniendo iguales semilla, pesos de clase, datos, particiones, tamaño, learning rate y épocas. Calibration elige el candidato; ambos se evalúan una vez en el mismo test para informe, sin seleccionar por test.
 
 ## Archivos
 
@@ -34,11 +36,11 @@ No se presupone una mejora de comprensión: el resultado se decidirá con el mis
 ## Diseño de validación
 
 1. CI completo de Área 3.
-2. Entrenamiento DATA-77 con el workflow existente, que conserva las particiones train/calibration/test, semilla 3012026, dos candidatos y selección solo mediante calibration.
-3. Comparar los informes por tarea en el mismo test: precision, recall, F1, F2, falsos positivos, falsos negativos y lift frente a prevalencia.
-4. Examinar las ocho tareas y los 30 idiomas/97 variantes presentes; no aceptar mejora agregada si oculta regresiones.
-5. Comparar telemetría de norma y frecuencia de clipping entre candidatos. Si el clipping nunca se activa, la hipótesis queda sin soporte práctico.
-6. No ajustar hiperparámetros usando test. Las métricas automáticas siguen siendo weak-label; no sustituyen gold humano.
+2. Entrenamiento DATA-77 con las mismas particiones train/calibration/test, semilla 3012026, 2 épocas por candidato, tokenSize 24, hiddenSize 16, learningRate 0,025 y classLossWeightExponent 0,5.
+3. Comparación controlada: global L2 clip=1 frente a control clip=1000; el resto de parámetros y datos son idénticos.
+4. Calibration selecciona el candidato; cada candidato se evalúa una vez en el mismo test y se informa precision, recall, F1, F2 y lift por las ocho tareas.
+5. Examinar idiomas y variantes disponibles; no aceptar mejora agregada si oculta regresiones.
+6. Test no participa en selección ni ajuste. Esta ejecución es una ablación weak-label; no sustituye gold humano.
 
 ## Datos y derechos
 

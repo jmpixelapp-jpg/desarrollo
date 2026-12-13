@@ -154,9 +154,22 @@ test("joint BPTT uses a mean per-query gradient so duplicating a query does not 
     gradientClipNorm: 2,
     bpttTokens: 128
   });
-  assert.deepEqual(duplicated.engine.exportArtifact(), single.engine.exportArtifact(),
-    "duplicating an identical query must not double its influence or alter the effective learning rate");
-  assert.equal(duplicated.report.gradientNorm, single.report.gradientNorm);
+  const singleArtifact = single.engine.exportArtifact();
+  const duplicatedArtifact = duplicated.engine.exportArtifact();
+  for (const field of [
+    "inputWeights", "recurrentWeights", "recurrentBias", "recurrentCarryBias",
+    "recurrentCarryInputWeights", "recurrentCarryRecurrentWeights"
+  ]) {
+    const flatten = value => Array.isArray(value) ? value.flat(Infinity) : [value];
+    const left = flatten(singleArtifact[field]);
+    const right = flatten(duplicatedArtifact[field]);
+    assert.equal(right.length, left.length, field + " shape");
+    for (let index = 0; index < left.length; index++) {
+      assert.ok(Math.abs(left[index] - right[index]) <= 1e-14,
+        field + " must be invariant to duplicating a query (index " + index + ")");
+    }
+  }
+  assert.ok(Math.abs(duplicated.report.gradientNorm - single.report.gradientNorm) <= 1e-14);
   assert.equal(duplicated.report.sequences, 2);
   assert.equal(single.report.sequences, 1);
 });

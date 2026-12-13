@@ -1078,7 +1078,7 @@ test("retrieval adapter snapshots real recurrent states once in causal order",()
     ]
   };
   const group=encodeNarrativeMemoryQuery(model,request);
-  assert.equal(group.encoderModelVersion,model.memoryModelVersion);
+  assert.equal(group.encoderModelVersion,model.encoderModelVersion);
   assert.equal(group.candidateRepresentation,"prefix-state");
   assert.equal(group.candidates.length,2);
   assert.equal(group.candidates[0].factId,"fact-key");

@@ -1,4 +1,4 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -409,14 +409,16 @@ if (externalPackagePath) {
   }
 }
 // MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
-// Do not make every IndicCorp-only smoke repeat that expensive acquisition.
-// Keep the optional path available when a rights-reviewed narrative package is
-// already present; operators can also request a mandatory MOT-only attempt.
+// Keep no-external-data smoke runs fast, but include MOT automatically when a
+// real external train source is already active. Operators can still force or
+// disable the scan explicitly through DATA30_INCLUDE_MOT_TRAINING.
 const motTrainingPolicy = resolveMotTrainingPolicy({
   requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
-  externalCorpusPresent: Boolean(externalPackagePath)
+  externalCorpusPresent: Boolean(externalPackagePath || tatoebaDocuments.length > 0 ||
+    commonVoiceDocuments.length > 0 || indicRequested)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
+let motPreparedPathForCleanup = null;
 let motDocuments = [];
 let motMetadata = {
   status: "not-requested",
@@ -437,6 +439,7 @@ const motAcquisition = await prepareMotV111TrainingCorpus({
   maxDocumentsPerLanguage: 512
 });
 const motReport = motAcquisition.report;
+motPreparedPathForCleanup = motAcquisition.preparedTrainingPath;
 // Build the verified asset index before checking any prepared row. The old
 // ordering consulted motMetadata.assetSha256 while it was still an empty
 // placeholder and therefore rejected every otherwise-valid MOT article.
@@ -461,6 +464,9 @@ const motRows = parseJsonl(
   await readFile(motAcquisition.preparedTrainingPath, "utf8"),
   "MOT v1.11 train-only preparado"
 );
+// Keep article text only in memory for this run; remove the private JSONL immediately.
+await rm(motPreparedPathForCleanup, { force: true });
+motPreparedPathForCleanup = null;
 if (motRows.length !== motReport.trainingDocumentsPrepared) {
   throw new Error("El número de artículos MOT preparados no coincide con su recibo agregado.");
 }
@@ -525,6 +531,10 @@ motMetadata = {
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };
 } catch (error) {
+  if (motPreparedPathForCleanup) {
+    await rm(motPreparedPathForCleanup, { force: true });
+    motPreparedPathForCleanup = null;
+  }
   motDocuments = [];
   if (motTrainingPolicy.required) throw error;
   motMetadata.status = "skipped-optional-source-gate";

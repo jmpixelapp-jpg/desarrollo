@@ -60,3 +60,14 @@ La ejecución [49100438614](https://github.com/jmpixelapp-jpg/desarrollo/actions
 - Artefactos publicados: [plan sin credenciales](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49100438614/artifacts/16670134057) y [catálogo público](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49100438614/artifacts/16670134058).
 
 La salida sigue siendo un plan de metadatos. No contiene texto fuente y no incrementa los contadores de adquisición, importación ni entrenamiento.
+
+## Regresión completa Folder 2 → Folder 3
+
+El workflow [49100234182](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49100234182) terminó con `success`:
+
+- Folder 2: build y type-check correctos; auditoría de unión de corpus externos para 30 idiomas correcta; **1.517/1.517 pruebas aprobadas**.
+- Folder 3: build y type-check correctos; auditoría de corpus original/QA para 30 idiomas y 97 variantes correcta; **3.066/3.066 pruebas aprobadas**.
+- Integración real entre Folder 2 y Folder 3: **19/19 pruebas aprobadas**.
+- Auditorías de duplicados próximos y solapamiento entre fuentes externas correctas.
+
+Los pasos DATA-101 (minería CJK), DATA-110 y DATA-149 aparecieron como `skipped` en esta ejecución. No se contabilizan como trabajo ejecutado ni se afirma que hayan añadido corpus en esta tanda.

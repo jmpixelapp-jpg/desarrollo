@@ -435,21 +435,33 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
-  try {
-    let segmenter = localeSegmenters.get(locale);
-    if (!segmenter) {
-      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-      localeSegmenters.set(locale, segmenter);
+  const tokenizeSegment=(segment:string):string[]=>{
+    const normalized=segment.normalize("NFKC").toLocaleLowerCase("und");
+    try{
+      let segmenter=localeSegmenters.get(locale);
+      if(!segmenter){
+        segmenter=new Intl.Segmenter(locale,{granularity:"word"});
+        localeSegmenters.set(locale,segmenter);
+      }
+      // Native Unicode word boundaries support scripts without whitespace word
+      // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
+      return Array.from(segmenter.segment(normalized),part=>part.segment)
+        .filter(part=>part.trim().length>0);
+    }catch{
+      // Deterministic fallback when a BCP-47 locale is unavailable.
+      return normalized.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu)??[];
     }
-    // Native Unicode word boundaries support scripts without whitespace word
-    // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
-    return Array.from(segmenter.segment(normalized), part => part.segment)
-      .filter(part => part.trim().length > 0);
-  } catch {
-    // Deterministic fallback when a BCP-47 locale is unavailable.
-    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+  };
+  // Structural markers survive serialized whole-work inference as one token,
+  // so callers can reproduce the exact incremental token stream.
+  const segments=text.split(NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN);
+  if(segments.length===1)return tokenizeSegment(text);
+  const tokens:string[]=[];
+  for(let index=0;index<segments.length;index++){
+    tokens.push(...tokenizeSegment(segments[index]!));
+    if(index<segments.length-1)tokens.push(NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN);
   }
+  return tokens;
 }
 function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
   const all = tokenizeComplete(text, locale);

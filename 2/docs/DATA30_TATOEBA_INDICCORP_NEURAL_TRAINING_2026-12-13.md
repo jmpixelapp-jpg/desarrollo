@@ -34,7 +34,7 @@ Evaluación test fija: 5.000 muestras, 8.317 bytes objetivo, 30 idiomas y 97 var
 
 El candidato v0.7 mejoró aproximadamente 6,7 % frente a la referencia v0.3 en bits por byte sobre el mismo test. Exactitud de siguiente carácter del candidato: 19,68 %. La cobertura de test fue 30/30 idiomas y 97/97 variantes. El candidato sigue siendo experimental.
 
-Consumo efectivo en el candidato v0.7: Tatoeba 976 muestras e IndicCorpV2 226 muestras. Esto demuestra que ambas fuentes llegaron al optimizador, pero también deja una oportunidad clara para aumentar su peso en el LM de caracteres sin deteriorar el test. La mera cifra de 86.970 documentos Tatoeba no implica que todos se convirtieran en muestras.
+Consumo efectivo en el candidato v0.7: Tatoeba 976 muestras e IndicCorpV2 226 muestras. Esto demuestra que ambas fuentes llegaron al optimizador, pero también deja una oportunidad clara para aumentar su peso en el LM de caracteres sin deteriorar el test. La mera cifra de 86.970 documentos Tatoeba no implica que todos se convirtieran en muestras. La ablación de dosis externa v1.1 consumió 13.746 muestras externas (11.346 Tatoeba y 2.400 IndicCorpV2), pero obtuvo 3,085106 bits/byte: mejor que la referencia, aunque peor que 3,031408 del candidato v0.7. Por eso no se seleccionó la dosis externa mayor solo por consumir más corpus.
 
 ## Tokenizador BPE y modelos subléxicos
 

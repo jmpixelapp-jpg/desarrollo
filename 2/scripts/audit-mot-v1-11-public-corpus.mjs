@@ -160,6 +160,21 @@ export function assertMotArticleAuditIntegrity(counts) {
   return true;
 }
 
+/**
+ * An asset may contain records with malformed source URLs only when they are
+ * exactly the records excluded by the per-directory audit. No malformed URL
+ * is rewritten or admitted; all other provenance/content failures stay fatal.
+ */
+export function assertMotAssetAdmissionIntegrity(item, expectedSha256) {
+  invariant(item && item.validArticleDocuments > 0 &&
+    item.invalidArticleDocuments === item.invalidSourceUrls &&
+    item.siteLanguageMismatches === 0 &&
+    item.missingSourceUrls === 0 &&
+    item.archiveSha256 === expectedSha256,
+    "el asset contiene errores distintos de URLs inválidas excluidas o no coincide con su pin SHA-256.");
+  return true;
+}
+
 export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   if (!data || typeof data !== "object" || Array.isArray(data) ||
       data.content_type !== "article") {
@@ -645,11 +660,9 @@ async function executeMotV111({
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
     invariant(languages.length === 9 &&
-      results.every(item => item.validArticleDocuments > 0 &&
-        item.invalidArticleDocuments === 0 &&
-        item.siteLanguageMismatches === 0 &&
-        item.invalidSourceUrls === 0 &&
-        item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
+      results.every(item => assertMotAssetAdmissionIntegrity(
+        item, MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256
+      )),
       "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
     let preparedTrainingPath = null;
     let preparedDocuments = 0;

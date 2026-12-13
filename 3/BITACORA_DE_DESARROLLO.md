@@ -2853,3 +2853,6 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 
 
 - Auditoría de la API de contexto: `sampleNarrativeContextTokens(priorContext, currentText)` recibía dos spans adyacentes, pero los concatenaba sin una frontera explícita. Ahora inserta el marcador entre ambos cuando no existe ya en el punto de unión; las regresiones verifican que ese límite también sobrevive al presupuesto.
+
+
+- Primera CI: typecheck aprobado; suite 3.119 tests, 3.111 PASS, 4 FAIL y 4 omitidas. Tres fallos eran expectativas obsoletas del helper de contexto (el nuevo marcador consume un token y una ventana de dos tokens no puede representar ambos spans); el cuarto era una expectativa de mayúsculas frente al tokenizador normalizado. Se actualizaron los tests para el contrato correcto y se mantuvo el rechazo de presupuestos imposibles. Nueva CI pendiente.

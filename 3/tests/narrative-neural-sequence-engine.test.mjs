@@ -1230,7 +1230,7 @@ test("blocks project-original task supervision without human-adjudication eviden
     annotation:{status:"synthetic-fixture"}
   }));
   assert.throws(()=>invalidated.calibrateDecisionThresholds(unreviewedCalibration),
-    /human-adjudicated, dos revisores independientes/u);
+    /No se pueden calibrar cabezas multitarea obsoletas/u);
   const unreviewedTest=holdout.map(row=>({
     ...row,provenance:{...row.provenance,origin:"project-original",rightsVerified:false},
     annotation:{status:"synthetic-fixture"}

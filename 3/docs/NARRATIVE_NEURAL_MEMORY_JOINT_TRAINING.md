@@ -179,3 +179,12 @@ El reentrenamiento de cada cabeza optimiza una pérdida media por tarea. El clip
 La regresión de software compara el reentrenamiento con el lote original y con una duplicación exacta de sus ejemplos (IDs de fixture distintos, misma señal y procedencia). Con clipping activo, las ocho matrices y sesgos deben coincidir dentro de tolerancia numérica. Los fixtures sintéticos solo prueban invariancia matemática del optimizador: no son datos de entrenamiento ni evaluación narrativa.
 
 Esta corrección no acredita mejora de comprensión, no modifica las anotaciones, no habilita datos no adjudicados y no altera calibración/test.
+
+
+## Ampliación explícita del horizonte completo de BPTT
+
+El ajuste retrieval→RNN acepta ahora `bpttTokens` como override explícito para una actualización. Por defecto conserva el horizonte del checkpoint; una ampliación solo se admite entre el horizonte actual y 2.048 tokens. No existe truncamiento por ventanas ni detach del estado: se conserva la cinta de activaciones completa y la retropropagación atraviesa todos los tokens de la secuencia.
+
+El nuevo horizonte queda persistido en `artifact.bpttTokens`, `training.bpttTokens` y en el informe de la actualización. Como el horizonte forma parte de `encoderModelVersion`, el checkpoint resultante recibe una identidad distinta y obliga a recodificar los vectores de recuperación. Se mantienen el límite agregado de operaciones, la separación por obra, el hash de secuencia y las barreras de train/adjudicación.
+
+La regresión usa un fixture sintético únicamente para contrato de software: confirma que la secuencia larga falla sin override, que un valor fuera del límite falla, y que la ampliación explícita produce un checkpoint con horizonte coherente y BPTT completo. No constituye entrenamiento ni evaluación narrativa.

@@ -41,6 +41,7 @@ async function readReviewManifest(reviewManifestPath) {
   const lines = source.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
   const byResponse = new Map();
+  const reviewIdOccurrences = new Map();
   let malformed = 0;
   for (const line of lines) {
     try {
@@ -49,8 +50,23 @@ async function readReviewManifest(reviewManifestPath) {
           !Array.isArray(row.reviews) || typeof row.responseId !== "string" ||
           byResponse.has(row.responseId)) { malformed += 1; continue; }
       byResponse.set(row.responseId, row.reviews);
+      for (const review of row.reviews) {
+        if (!review || typeof review !== "object" || Array.isArray(review) ||
+            typeof review.reviewId !== "string") continue;
+        const occurrences = reviewIdOccurrences.get(review.reviewId) ?? [];
+        occurrences.push(row.responseId);
+        reviewIdOccurrences.set(review.reviewId, occurrences);
+      }
     } catch { malformed += 1; }
   }
+  // Review IDs identify immutable review acts, not reusable reviewer identities.
+  // If an ID is replayed across responses, block every response in that collision.
+  const collidedResponses = new Set();
+  for (const occurrences of reviewIdOccurrences.values()) {
+    if (occurrences.length > 1) occurrences.forEach(responseId => collidedResponses.add(responseId));
+  }
+  for (const responseId of collidedResponses) byResponse.delete(responseId);
+  malformed += collidedResponses.size;
   return { byResponse, malformed };
 }
 

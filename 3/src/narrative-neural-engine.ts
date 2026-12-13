@@ -173,6 +173,10 @@ function validateExample(example: NarrativeNeuralExample): void {
     invariant(typeof value === "string" && value.trim().length > 0 && value === value.trim(),
       name + " debe ser una cadena canónica no vacía.");
   }
+  invariant(example.provenance.canonicalWorkId===undefined||
+    (typeof example.provenance.canonicalWorkId==="string"&&example.provenance.canonicalWorkId.length>0&&
+      example.provenance.canonicalWorkId.trim()===example.provenance.canonicalWorkId),
+    "canonicalWorkId debe ser una identidad canónica no vacía cuando se proporciona.");
   invariant(example.text.length <= 16_384, "La unidad supera el límite de 16.384 unidades UTF-16.");
   invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(example.task),
     "Tarea neuronal no admitida.");

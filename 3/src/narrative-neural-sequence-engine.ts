@@ -328,6 +328,20 @@ export interface NarrativeNeuralSequenceTaskMetrics extends Metrics {
   readonly balancedAccuracy: number;
   readonly byLabel: Readonly<Record<string, NarrativeNeuralSequenceClassMetrics>>;
 }
+
+/** Diagnostic agreement with source-provided labels; never human gold or production evidence. */
+export interface NarrativeNeuralWeakLabelEvaluationReport {
+  readonly labelQuality: "weak-label";
+  readonly productionEligible: false;
+  readonly split: "calibration" | "test";
+  readonly examples: number;
+  readonly correct: number;
+  readonly accuracy: number;
+  readonly abstained: number;
+  readonly byTask: Readonly<Record<string, Metrics>>;
+  readonly byLanguageVariant: Readonly<Record<string, Metrics>>;
+  readonly limitations: readonly string[];
+}
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
 }
@@ -1969,6 +1983,66 @@ export class NarrativeNeuralSequenceEngine {
       decisionThresholds: Object.freeze(thresholds),
       decisionCalibrationWorkHashes:Object.freeze([...calibrationWorkHashes].sort()),
       headCompatibility:"current"
+    });
+  }
+
+  /**
+   * Compares predictions with source-provided weak labels without promoting
+   * them to human gold. This diagnostic deliberately does not fit thresholds,
+   * alter weights, or authorize production.
+   */
+  evaluateWeakLabels(examples:readonly NarrativeNeuralExample[],
+    split:"calibration"|"test"="test"):NarrativeNeuralWeakLabelEvaluationReport{
+    invariant(Array.isArray(examples)&&examples.length>0,"Evaluación weak-label vacía.");
+    validateExternalExamples(examples);
+    const trainWorks=new Set(this.#artifact.trainingWorkHashes);
+    const ids=new Set<string>();
+    const byTask:Record<string,Metrics>={};
+    const byLanguageVariant:Record<string,Metrics>={};
+    let correct=0,abstained=0;
+    for(const example of examples){
+      validate(example,split==="calibration"?"calibration":"evaluation");
+      invariant(example.provenance.origin==="external-corpus"&&
+        example.annotationProvenance!==undefined&&
+        (example.annotationProvenance.status==="weak"||
+          example.annotationProvenance.status==="source-annotation"),
+        "La evaluación weak-label solo admite etiquetas externas identificadas como débiles o de fuente.");
+      invariant(this.supportsLanguageVariant(example.language,example.variant),
+        "Evaluación weak-label incluye una variante no entrenada: "+
+        example.language+"/"+example.variant);
+      const identities=workIdentityHashes(example.provenance);
+      invariant(identities.every(identity=>!trainWorks.has(identity)),
+        "Fuga train/"+split+" por obra: "+example.provenance.workId);
+      invariant(!ids.has(example.id),"ID weak-label duplicado: "+example.id);
+      ids.add(example.id);
+      const text=buildContinuityContexts(examples).textsById.get(example.id)??example.text;
+      const state=this.advanceMemory(text,example.language,example.variant,undefined,
+        memoryIdentityForExample(example));
+      const prediction=this.predictFromMemoryState(example.task,state,0);
+      const matched=!prediction.abstained&&prediction.label===example.label;
+      if(matched)correct+=1;
+      if(prediction.abstained)abstained+=1;
+      const update=(target:Record<string,Metrics>,key:string)=>{
+        const item=target[key]??{examples:0,correct:0,accuracy:0,abstained:0};
+        item.examples+=1;
+        if(matched)item.correct+=1;
+        if(prediction.abstained)item.abstained+=1;
+        item.accuracy=item.correct/item.examples;
+        target[key]=item;
+      };
+      update(byTask,example.task);
+      update(byLanguageVariant,example.language+"/"+example.variant);
+    }
+    return freeze({
+      labelQuality:"weak-label" as const,productionEligible:false as const,split,
+      examples:examples.length,correct,accuracy:correct/examples.length,abstained,
+      byTask:Object.freeze(byTask),byLanguageVariant:Object.freeze(byLanguageVariant),
+      limitations:Object.freeze([
+        "Las métricas comparan el modelo con etiquetas proporcionadas por la fuente; no son human-gold.",
+        "No se ajustan umbrales ni se modifica el checkpoint durante esta evaluación.",
+        "La calidad de las etiquetas débiles puede limitar o sesgar el resultado.",
+        "El reporte no demuestra generalización a obras, géneros, idiomas o variantes no representados."
+      ])
     });
   }
 

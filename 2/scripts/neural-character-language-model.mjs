@@ -268,18 +268,21 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           familySamples.set(family, samples);
         }
 
-        const families = [...familySamples.keys()].sort();
         const externalCeiling = options.maxLicensedExternalSamplesPerLanguage ?? desiredLanguageQuota;
-        let selectedLicensedExternal = 0;
+        if (strategy === "round-robin-by-base-language-family-with-external-ceiling-v7" &&
+            familySamples.has("licensed-external")) {
+          // Truncate the external family stream before round-robin selection so
+          // the ceiling applies to the whole base language, not each locale.
+          familySamples.set("licensed-external",
+            familySamples.get("licensed-external").slice(0, externalCeiling));
+        }
+        const families = [...familySamples.keys()].sort();
         for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
           let added = false;
           for (const family of families) {
             const sample = familySamples.get(family)[cursor];
             if (!sample) continue;
-            if (strategy === "round-robin-by-base-language-family-with-external-ceiling-v7" &&
-                family === "licensed-external" && selectedLicensedExternal >= externalCeiling) continue;
             interleaved.push(sample);
-            if (family === "licensed-external") selectedLicensedExternal += 1;
             added = true;
             if (interleaved.length >= desiredLanguageQuota) break;
           }

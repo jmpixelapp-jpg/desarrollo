@@ -1097,7 +1097,7 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     candidateId: "family-balanced-external-feed-external-ceiling-v1.4",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
-    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    perLocaleSampleLimit: 2048, perLanguageSampleLimit: 3200,
     maxLicensedExternalSamplesPerLanguage: 256,
     samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7",
     seed: 30120826

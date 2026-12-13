@@ -6,9 +6,14 @@
  * Solo grupos originales con adjudicación humana pueden actualizar el modelo.
  */
 import {
+  NARRATIVE_NEURAL_SEQUENCE_TASKS,
   NarrativeNeuralSequenceEngine,
-  type NarrativeNeuralSequenceStateGradientExample
+  type NarrativeNeuralSequenceHeadRetrainingConfig,
+  type NarrativeNeuralSequenceHeadRetrainingReport,
+  type NarrativeNeuralSequenceStateGradientExample,
+  type NarrativeNeuralSequenceTaskMetrics
 } from "./narrative-neural-sequence-engine.js";
+import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 import {
   NarrativeMemoryRetrievalEngine,
   hashNarrativeMemorySourceSequence,
@@ -293,4 +298,123 @@ export function rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
     testQueries:testGroups.length,retrievalTrainingLoss:artifact.training.finalLoss,
     calibrationTemperature:artifact.temperature,testMetrics
   })});
+}
+
+
+export interface NarrativeNeuralPostEncoderUpdateSplits {
+  readonly taskHeads: {
+    readonly train: readonly NarrativeNeuralExample[];
+    readonly calibration: readonly NarrativeNeuralExample[];
+    readonly test: readonly NarrativeNeuralExample[];
+  };
+  readonly retrieval: NarrativeMemoryRetrievalRebuildSplits;
+}
+export interface NarrativeNeuralPostEncoderUpdateConfig {
+  readonly taskHeads?: NarrativeNeuralSequenceHeadRetrainingConfig;
+  readonly retrieval?: NarrativeMemoryRetrievalConfig;
+}
+export interface NarrativeNeuralPostEncoderUpdateReport {
+  readonly encoderModelVersion: string;
+  readonly taskHeadRetraining: NarrativeNeuralSequenceHeadRetrainingReport;
+  readonly taskHeadTestMetrics: ReturnType<NarrativeNeuralSequenceEngine["evaluate"]>;
+  readonly retrievalRebuild: NarrativeMemoryRetrievalRebuildReport;
+}
+
+/**
+ * Completes the post-BPTT lifecycle as one isolated operation:
+ * task-head train → task-head calibration → retrieval train → retrieval
+ * calibration → retrieval test → task-head test. Test inputs are not encoded
+ * or evaluated until every train/calibration stage is frozen.
+ */
+export function completeNarrativeNeuralPostEncoderUpdate(
+  invalidatedEncoder: NarrativeNeuralSequenceEngine,
+  splits: NarrativeNeuralPostEncoderUpdateSplits,
+  config: NarrativeNeuralPostEncoderUpdateConfig = {}
+): Readonly<{
+  engine:NarrativeNeuralSequenceEngine;
+  retrieval:NarrativeMemoryRetrievalEngine;
+  report:NarrativeNeuralPostEncoderUpdateReport;
+}> {
+  invariant(invalidatedEncoder&&splits?.taskHeads&&splits?.retrieval,
+    "El ciclo post-encoder requiere el checkpoint invalidado y las seis particiones.");
+  const taskSplits=splits.taskHeads;
+  invariant(Array.isArray(taskSplits.train)&&taskSplits.train.length>=16&&
+    Array.isArray(taskSplits.calibration)&&taskSplits.calibration.length>0&&
+    Array.isArray(taskSplits.test)&&taskSplits.test.length>0,
+    "Las particiones multitarea requieren train (mínimo 16), calibration y test.");
+  const seenTaskIds=new Set<string>();
+  const workSplit=new Map<string,"train"|"calibration"|"test">();
+  const registerWork=(workId:string,sourceId:string,split:"train"|"calibration"|"test",
+    canonicalWorkId?:string)=>{
+    const keys=[
+      JSON.stringify(["work-id",workId]),
+      JSON.stringify(["source-work",sourceId,workId]),
+      ...(canonicalWorkId===undefined?[]:[JSON.stringify(["canonical-work",canonicalWorkId])])
+    ];
+    for(const key of keys){
+      const previous=workSplit.get(key);
+      invariant(previous===undefined||previous===split,
+        "Una misma obra/alias aparece en particiones "+previous+" y "+split+" entre tareas y recuperación.");
+      workSplit.set(key,split);
+    }
+  };
+  const registerTaskRows=(rows:readonly NarrativeNeuralExample[],split:"train"|"calibration"|"test")=>{
+    for(const example of rows){
+      invariant(example&&typeof example==="object"&&typeof example.id==="string"&&
+        example.id.length>0&&example.id.trim()===example.id,
+        "Ejemplo multitarea vacío o con ID inválido en "+split+".");
+      invariant(!seenTaskIds.has(example.id),"ID de ejemplo multitarea duplicado entre particiones: "+example.id);
+      seenTaskIds.add(example.id);
+      const provenance=example.provenance;
+      invariant(provenance&&typeof provenance.workId==="string"&&provenance.workId.length>0&&
+        provenance.workId.trim()===provenance.workId&&typeof provenance.sourceId==="string"&&
+        provenance.sourceId.length>0&&provenance.sourceId.trim()===provenance.sourceId,
+        "Falta identidad fuente/obra en ejemplo multitarea "+example.id+".");
+      registerWork(provenance.workId,provenance.sourceId,split);
+    }
+  };
+  registerTaskRows(taskSplits.train,"train");
+  registerTaskRows(taskSplits.calibration,"calibration");
+  registerTaskRows(taskSplits.test,"test");
+  const registerRetrievalRows=(requests:readonly NarrativeMemoryQueryRequest[],split:"train"|"calibration"|"test")=>{
+    for(const request of requests){
+      invariant(request&&typeof request==="object"&&typeof request.workId==="string"&&
+        request.workId.length>0&&request.workId.trim()===request.workId&&
+        typeof request.sourceId==="string"&&request.sourceId.length>0&&request.sourceId.trim()===request.sourceId,
+        "Falta identidad fuente/obra en solicitud retrieval "+split+".");
+      registerWork(request.workId,request.sourceId,split,request.canonicalWorkId);
+    }
+  };
+  registerRetrievalRows(splits.retrieval.train,"train");
+  registerRetrievalRows(splits.retrieval.calibration,"calibration");
+  registerRetrievalRows(splits.retrieval.test,"test");
+  for(const split of ["calibration","test"] as const){
+    const rows=taskSplits[split];
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      invariant(rows.some(row=>row.task===task),
+        "La partición "+split+" carece de ejemplos para la tarea "+task+".");
+    }
+  }
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    const rows=taskSplits.calibration.filter(row=>row.task===task);
+    const labels=new Set(rows.map(row=>row.label));
+    invariant(labels.size>=2,
+      "La calibración multitarea requiere clases positivas y negativas para "+task+".");
+  }
+  const headTraining=invalidatedEncoder.retrainInvalidatedTaskHeads(taskSplits.train,config.taskHeads);
+  const calibrated=headTraining.engine.calibrateDecisionThresholds(taskSplits.calibration);
+  // Retrieval train and calibration are completed before the helper touches
+  // test requests. It returns only after retrieval test has been evaluated.
+  const retrievalRebuild=rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
+    calibrated,splits.retrieval,{retrieval:config.retrieval}
+  );
+  const taskHeadTestMetrics=calibrated.evaluate(taskSplits.test,"test");
+  invariant(retrievalRebuild.report.encoderModelVersion===calibrated.encoderModelVersion,
+    "Las cabezas de tarea y recuperación no comparten la misma versión del encoder.");
+  return Object.freeze({engine:calibrated,retrieval:retrievalRebuild.engine,
+    report:Object.freeze({
+      encoderModelVersion:calibrated.encoderModelVersion,
+      taskHeadRetraining:headTraining.report,taskHeadTestMetrics,
+      retrievalRebuild:retrievalRebuild.report
+    })});
 }

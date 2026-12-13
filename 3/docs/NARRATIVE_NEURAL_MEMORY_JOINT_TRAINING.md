@@ -14,6 +14,8 @@ La cabeza bilineal de recuperación recibe estados ocultos producidos por el RNN
 6. `NarrativeNeuralSequenceEngine.applyTrainingStateGradients()` reconstruye el flujo con los mismos tokens de idioma/variante, conserva la cinta de activaciones y ejecuta BPTT inverso a través de todos los tokens del flujo, dentro del horizonte BPTT configurado en el checkpoint.
 7. Los gradientes de todas las secuencias se acumulan, se promedian por pregunta (no por cantidad de estados candidatos, que puede variar entre preguntas), se recortan conjuntamente por norma L2 y actualizan los pesos del encoder. El ajuste devuelve un nuevo checkpoint y un informe auditable.
 
+La norma de clipping se calcula sobre el gradiente medio del lote, no sobre la suma sin normalizar. Así, repetir una misma consulta o dividir/acumular un lote equivalente no cambia la magnitud efectiva de la actualización ni activa clipping solo por aumentar el tamaño del lote. Una prueba de regresión compara un ejemplo frente a ocho copias idénticas bajo clipping activo.
+
 ## Barreras contra contaminación
 
 - Solo se admiten grupos `split=train`; calibración y test se rechazan antes de derivar gradientes.

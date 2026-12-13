@@ -267,7 +267,10 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
+          import { verifyExternalV15TrainingReport } from "./2/scripts/verify-external-v1-5-training-report.mjs";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
+          const v15Gate = verifyExternalV15TrainingReport(report);
+          console.log("DATA-30 v1.5 robust calibration and held-out gate: " + JSON.stringify(v15Gate));
           if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
               report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
               report.tatoebaTrainingDocuments <= 0 || report.tatoebaLanguageCount <= 0 ||
@@ -289,6 +292,8 @@ jobs:
                 candidate.config?.maxLicensedExternalSamplesPerLanguage === 64 &&
                 candidate.trainingSamplesBySource?.["tatoeba-cc0"] > 0 &&
                 candidate.trainingSamplesBySource?.["ai4bharat-indiccorp-v2-5k"] > 0 &&
+                candidate.robustCalibration?.variantsCompared === 97 &&
+                candidate.robustCalibration?.robustEligible === true &&
                 candidate.calibrationMacroByVariant && Object.keys(candidate.calibrationMacroByVariant).length === 97) ||
               Object.keys(report.evaluationByLanguage || {}).length !== 30 ||
               Object.keys(report.evaluationByVariant || {}).length !== 97 || report.evaluationLocalePairs !== 97 ||

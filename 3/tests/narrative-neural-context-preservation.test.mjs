@@ -11,10 +11,12 @@ test("keeps recent prior-chapter evidence when the current chapter exceeds the f
   const selected = sampleNarrativeContextTokens(prior, current, 12, "en");
 
   assert.equal(selected.length, 12);
-  assert.deepEqual(selected.slice(0, 4), ["priorword37", "priorword38", "priorword39", "priorword40"]);
+  assert.deepEqual(selected.slice(0, 4), ["priorword38", "priorword39", "priorword40", "<narrative-span-boundary>"]);
   assert.equal(selected[4], "currentword1");
   assert.equal(selected.at(-1), "currentword120");
-  assert.ok(selected.every(token => token.startsWith("priorword") || token.startsWith("currentword")));
+  assert.equal(selected.filter(token => token === "<narrative-span-boundary>").length, 1);
+  assert.ok(selected.every(token => token === "<narrative-span-boundary>" ||
+    token.startsWith("priorword") || token.startsWith("currentword")));
 });
 
 test("uses the whole window for current-chapter text when no prior context exists", () => {
@@ -32,22 +34,19 @@ test("allocates unused current-chapter budget to the tail of prior context", () 
 
   assert.equal(selected.length, 12);
   assert.deepEqual(selected.slice(0, 7), [
-    "priorword14", "priorword15", "priorword16", "priorword17",
-    "priorword18", "priorword19", "priorword20"
+    "priorword15", "priorword16", "priorword17", "priorword18",
+    "priorword19", "priorword20", "<narrative-span-boundary>"
   ]);
   assert.deepEqual(selected.slice(7), [
     "currentword1", "currentword2", "currentword3", "currentword4", "currentword5"
   ]);
 });
 
-test("respects the minimum two-token context window with prior evidence", () => {
-  const selected = sampleNarrativeContextTokens(
+test("rejects a two-token window that cannot encode prior evidence, a span boundary and current content", () => {
+  assert.throws(() => sampleNarrativeContextTokens(
     "priorword1 priorword2",
     "currentword1 currentword2 currentword3",
     2,
     "en"
-  );
-  assert.equal(selected.length, 2);
-  assert.equal(selected[0], "priorword2");
-  assert.equal(selected[1], "currentword3");
+  ), /presupuesto no permite conservar las fronteras y contenido/u);
 });

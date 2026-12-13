@@ -335,6 +335,25 @@ function validateExternalExamples(examples: readonly NarrativeNeuralExample[]): 
   const external = examples.filter(example => example.provenance?.origin === "external-corpus");
   if (external.length > 0) validateNarrativeNeuralRightsReviewedExternalPackage(external);
 }
+function requireAdjudicatedSupervision(
+  example:NarrativeNeuralExample,
+  operation:string,
+  allowSyntheticTestData=false
+):void {
+  const annotation: NarrativeNeuralSupervisionAnnotation|undefined=example.annotation;
+  if(example.provenance.origin==="synthetic-test"){
+    invariant(allowSyntheticTestData&&annotation?.status==="synthetic-fixture",
+      operation+" solo admite fixtures sintéticos marcados explícitamente y con allowSyntheticTestData=true.");
+    return;
+  }
+  invariant(annotation?.status==="human-adjudicated"&&
+    Array.isArray(annotation.reviewerReferences)&&annotation.reviewerReferences.length>=2&&
+    annotation.reviewerReferences.every(value=>typeof value==="string"&&value.length>0&&value.trim()===value)&&
+    new Set(annotation.reviewerReferences).size===annotation.reviewerReferences.length&&
+    typeof annotation.adjudicationId==="string"&&annotation.adjudicationId.length>0&&
+    annotation.adjudicationId.trim()===annotation.adjudicationId,
+    operation+" requiere anotación human-adjudicated, dos revisores independientes y adjudicationId.");
+}
 function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation"): void {
   invariant(example && typeof example === "object", "Ejemplo secuencial inválido.");
   for (const [value, name] of [[example.id,"id"],[example.text,"text"],[example.label,"label"],
@@ -1466,6 +1485,7 @@ export class NarrativeNeuralSequenceEngine {
     for(let exampleIndex=0;exampleIndex<examples.length;exampleIndex++){
       const example=examples[exampleIndex]!;
       validate(example,"train");
+      requireAdjudicatedSupervision(example,"El reentrenamiento de cabezas",config.allowSyntheticTestData===true);
       invariant(this.supportsLanguageVariant(example.language,example.variant),
         "El nuevo entrenamiento de cabezas incluye un idioma/variante no soportado por el encoder: "+
         example.language+"/"+example.variant);
@@ -1806,7 +1826,8 @@ export class NarrativeNeuralSequenceEngine {
 
   calibrateDecisionThresholds(
     examples: readonly NarrativeNeuralExample[],
-    referenceExamples?: readonly NarrativeNeuralExample[]
+    referenceExamples?: readonly NarrativeNeuralExample[],
+    config: Readonly<{allowSyntheticTestData?:boolean}> = {}
   ): NarrativeNeuralSequenceEngine {
     invariant(this.#artifact.headCompatibility!=="requires-retraining",
       "No se pueden calibrar cabezas multitarea obsoletas; deben reentrenarse sobre el encoder actualizado.");
@@ -1837,6 +1858,7 @@ export class NarrativeNeuralSequenceEngine {
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
     for (const example of examples) {
       validate(example, "calibration");
+      requireAdjudicatedSupervision(example,"La calibración de umbrales",config.allowSyntheticTestData===true);
       invariant(this.supportsLanguageVariant(example.language, example.variant),
         "Calibración incluye variante no entrenada: " + example.language + "/" + example.variant);
       const workIdentityHashesForExample=workIdentityHashes(example.provenance);
@@ -1945,6 +1967,7 @@ export class NarrativeNeuralSequenceEngine {
     };
     for(const ex of examples){
       validate(ex,split==="calibration"?"calibration":"evaluation");
+      requireAdjudicatedSupervision(ex,"La evaluación de cabezas multitarea",true);
       invariant(this.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
       const workIdentityHashesForExample=workIdentityHashes(ex.provenance);

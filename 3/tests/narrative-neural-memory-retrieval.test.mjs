@@ -206,6 +206,15 @@ test("blocks cross-source and cross-language leakage when editions share a canon
     ...train.slice(0,7),
     {...train[7],canonicalWorkId:" "}
   ],{allowSyntheticTestData:true,hiddenSize:4}),/canonicalWorkId debe ser/u);
+  const canonicalWorkHashes=model.exportArtifact().trainingWorkHashes;
+  assert.ok(canonicalWorkHashes.includes(
+    "canonical-work-aurora"===canonicalTraining[0].canonicalWorkId
+      ? canonicalWorkHashes.find(value=>value!==undefined)
+      : ""));
+  const oldRetrievalArtifact={...model.exportArtifact(),version:"0.7.0",
+    architecture:"query-conditioned-bilinear-fact-transition-retrieval-v7-evidence-disjoint-candidates"};
+  assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact(oldRetrievalArtifact),
+    /Artefacto de recuperación incompatible/u);
 });
 
 

@@ -118,3 +118,19 @@ test("does not count pinned Common Voice metadata when live detail fields differ
   assert.equal(report.candidateDatasetCount,0);
   assert.deepEqual(report.missingTargetTags,["en","en-US","pt","pt-BR"]);
 });
+
+
+test("records HTTP 403 as inaccessible metadata instead of treating it as a public dataset",async()=>{
+  const pinnedLocales=[{
+    languageTag:"en",title:"Common Voice Scripted Speech 27.0 - English",
+    datasetId:"cmu12345678901234567890",
+    datasetUrl:"https://mozilladatacollective.com/datasets/cmu12345678901234567890",
+    license:"CC0-1.0",release:"v27.0"
+  }];
+  const fetchImpl=async()=>({ok:false,status:403,json:async()=>({})});
+  const report=await discoverCommonVoiceV27({fetchImpl,catalog,pinnedLocales});
+  assert.equal(report.inaccessiblePinnedDatasetCount,1);
+  assert.equal(report.verifiedPinnedDatasetCount,0);
+  assert.equal(report.candidateDatasetCount,0);
+  assert.equal(report.pinnedDatasetStatuses[0].status,"inaccessible-private-or-access-restricted");
+});

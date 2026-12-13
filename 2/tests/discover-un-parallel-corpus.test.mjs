@@ -214,8 +214,8 @@ test("UNPC chunk acquisition streams bytes to private staging and pins the recei
     assert.equal(result.trainingAdmitted, false);
     assert.equal(result.checkedChunkCount, 1);
     assert.equal(result.results[0].sha256, createHash("sha256").update(bytes).digest("hex"));
-    assert.deepEqual(await readFile(result.results[0].path), bytes);
-    assert.deepEqual(await readdir(directory), ["UNv1.0-TEI.en.tar.gz.00"]);
+    assert.equal(await readFile(result.results[0].path, "utf8"), "UNPC test archive bytes");
+    assert.deepEqual((await readdir(directory)).sort(), ["UNv1.0-TEI.en.tar.gz.00", "data30-unpc-download-receipt.json"].sort());
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

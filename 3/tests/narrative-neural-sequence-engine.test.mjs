@@ -1221,7 +1221,7 @@ test("blocks project-original task supervision without human-adjudication eviden
     annotation:{status:"synthetic-fixture"}
   }));
   assert.throws(()=>invalidated.retrainInvalidatedTaskHeads(unreviewedTrain,{epochs:1}),
-    /No se pueden calibrar cabezas multitarea obsoletas/u);
+    /human-adjudicated, dos revisores independientes/u);
   const unreviewedCalibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     example("unreviewed-cal-a-"+task,task,"class-a","calibration","unreviewed-cal-a-"+task),
     example("unreviewed-cal-b-"+task,task,"class-b","calibration","unreviewed-cal-b-"+task)

@@ -155,12 +155,12 @@ test("connects real recurrent encoder snapshots to retrieval training, calibrati
   const training=Array.from({length:8},(_,index)=>makeGroup(index,"train"));
   const calibration=Array.from({length:2},(_,index)=>makeGroup(index,"calibration"));
   const heldOut=Array.from({length:2},(_,index)=>makeGroup(index,"test"));
-  assert.ok(training.every(group=>group.encoderModelVersion===encoder.memoryModelVersion));
+  assert.ok(training.every(group=>group.encoderModelVersion===encoder.encoderModelVersion));
   assert.ok(training.every(group=>group.queryState.length===8&&group.candidates.every(candidate=>candidate.factState.length===8)));
   const retrieval=NarrativeMemoryRetrievalEngine.train(training,{
     allowSyntheticTestData:true,hiddenSize:8,epochs:100,learningRate:0.05,seed:8813
   });
-  assert.equal(retrieval.exportArtifact().encoderModelVersion,encoder.memoryModelVersion);
+  assert.equal(retrieval.exportArtifact().encoderModelVersion,encoder.encoderModelVersion);
   assert.ok(retrieval.exportArtifact().training.finalLoss<retrieval.exportArtifact().training.initialLoss);
   const calibrated=retrieval.withCalibrationWorks(calibration);
   assert.equal(calibrated.exportArtifact().calibrationWorkHashes.length,2);
@@ -340,14 +340,14 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
     assert.equal(selectNarrativeNeuralSequenceEngineForDocument([result.engine],"es","es-ES"),undefined);
     assert.equal(result.report.encoderUpdate.sequences,8);
     assert.ok(result.report.encoderUpdate.gradientNorm>0);
-    assert.notEqual(result.report.encoderUpdate.updatedEncoderModelVersion,encoder.memoryModelVersion);
+    assert.notEqual(result.report.encoderUpdate.updatedEncoderModelVersion,encoder.encoderModelVersion);
     const gradientFromUpdate=-8*(after.recurrentBias[0]-before.recurrentBias[0])/0.00001;
     assert.ok(Math.abs(gradientFromUpdate-finiteDifference)<0.002+Math.abs(finiteDifference)*0.05,
       "BPTT recurrent-bias gradient must match finite differences");
     assert.ok(before.inputWeights.some((row,i)=>row.some((value,j)=>value!==after.inputWeights[i][j]))||
       before.recurrentWeights.some((row,i)=>row.some((value,j)=>value!==after.recurrentWeights[i][j]))||
       before.recurrentBias.some((value,i)=>value!==after.recurrentBias[i]));
-    assert.throws(()=>retrieval.retrieve({...groups[0],encoderModelVersion:result.engine.memoryModelVersion}),
+    assert.throws(()=>retrieval.retrieve({...groups[0],encoderModelVersion:result.engine.encoderModelVersion}),
       /checkpoint recurrente entrenado/u);
     assert.throws(()=>trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,
       [{...groups[0],split:"test"}],[sequences[0]],{allowSyntheticTestData:true}),

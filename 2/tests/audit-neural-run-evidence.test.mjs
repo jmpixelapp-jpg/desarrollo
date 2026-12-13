@@ -74,7 +74,10 @@ function autoregressive() {
     generationChecks:Array.from({length:30},(_,i)=>({language:"lang-"+i,trained:true,generated:true})),
     subwordNeuralModel:subwordModel("mlp"),subwordTransformer:subwordModel("transformer"),
     subwordCandidateSelection:{sameSampleBudgetVerified:true,equalBaseLanguageTrainingBudget:true,completeLocaleTrainingCoverage:true,
-      commonTrainingSamples:291,commonBaseLanguageSamples:subwordModel("mlp").trainingSamplesByLanguage,\n      commonSourceSamples:subwordModel("mlp").trainingSamplesBySource,\n      commonLocaleSourceSamples:subwordModel("mlp").trainingSamplesByLocaleAndSource,\n      selectedCandidateId:"bpe-mlp",selectedForProduction:false},
+      commonTrainingSamples:291,commonBaseLanguageSamples:subwordModel("mlp").trainingSamplesByLanguage,
+      commonSourceSamples:subwordModel("mlp").trainingSamplesBySource,
+      commonLocaleSourceSamples:subwordModel("mlp").trainingSamplesByLocaleAndSource,
+      selectedCandidateId:"bpe-mlp",selectedForProduction:false},
     humanGold:false,productionEligible:false,rawTextPublished:false
   };
 }

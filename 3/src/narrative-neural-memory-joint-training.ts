@@ -360,6 +360,23 @@ export function completeNarrativeNeuralPostEncoderUpdate(
       workSplit.set(key,split);
     }
   };
+  const validateSupervision=(origin:string,annotation:unknown,operation:string)=>{
+    const record=annotation as {
+      status?:string;reviewerReferences?:readonly string[];adjudicationId?:string
+    }|undefined;
+    if(origin==="synthetic-test"){
+      invariant(config.taskHeads?.allowSyntheticTestData===true&&record?.status==="synthetic-fixture",
+        operation+" solo admite fixtures sintéticos marcados y con allowSyntheticTestData=true.");
+      return;
+    }
+    invariant(record?.status==="human-adjudicated"&&Array.isArray(record.reviewerReferences)&&
+      record.reviewerReferences.length>=2&&
+      record.reviewerReferences.every(value=>typeof value==="string"&&value.length>0&&value.trim()===value)&&
+      new Set(record.reviewerReferences).size===record.reviewerReferences.length&&
+      typeof record.adjudicationId==="string"&&record.adjudicationId.length>0&&
+      record.adjudicationId.trim()===record.adjudicationId,
+      operation+" requiere anotación human-adjudicated, dos revisores independientes y adjudicationId.");
+  };
   const registerTaskRows=(rows:readonly NarrativeNeuralExample[],split:"train"|"calibration"|"test")=>{
     for(const example of rows){
       invariant(example&&typeof example==="object"&&typeof example.id==="string"&&
@@ -368,10 +385,13 @@ export function completeNarrativeNeuralPostEncoderUpdate(
       invariant(!seenTaskIds.has(example.id),"ID de ejemplo multitarea duplicado entre particiones: "+example.id);
       seenTaskIds.add(example.id);
       const provenance=example.provenance;
-      invariant(provenance&&typeof provenance.workId==="string"&&provenance.workId.length>0&&
+      invariant(provenance&&provenance.split===split&&
+        provenance.purpose===(split==="train"?"training":split==="calibration"?"calibration":"evaluation")&&
+        typeof provenance.workId==="string"&&provenance.workId.length>0&&
         provenance.workId.trim()===provenance.workId&&typeof provenance.sourceId==="string"&&
         provenance.sourceId.length>0&&provenance.sourceId.trim()===provenance.sourceId,
-        "Falta identidad fuente/obra en ejemplo multitarea "+example.id+".");
+        "Falta identidad fuente/obra o split/finalidad no coincide en ejemplo multitarea "+example.id+".");
+      validateSupervision(provenance.origin,example.annotation,"Ejemplo multitarea "+example.id);
       registerWork(provenance.workId,provenance.sourceId,split,provenance.canonicalWorkId);
     }
   };
@@ -385,6 +405,7 @@ export function completeNarrativeNeuralPostEncoderUpdate(
         typeof request.workId==="string"&&request.workId.length>0&&request.workId.trim()===request.workId&&
         typeof request.sourceId==="string"&&request.sourceId.length>0&&request.sourceId.trim()===request.sourceId,
         "Solicitud retrieval sin ID, split o identidad fuente/obra válidos en "+split+".");
+      validateSupervision(request.origin,request.annotation,"Solicitud retrieval "+request.queryId);
       invariant(!retrievalQueryIds.has(request.queryId),
         "queryId retrieval duplicado entre particiones: "+request.queryId);
       retrievalQueryIds.add(request.queryId);

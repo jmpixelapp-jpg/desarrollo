@@ -60,6 +60,7 @@ jobs:
       - name: Train autoregressive models with Tatoeba and IndicCorpV2 in the actual feed
         env:
           DATA30_ENABLE_INDICCORP_V2_TRAINING: "1"
+          DATA30_INCLUDE_MOT_TRAINING: "true"
         run: |
           export COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/area2-tatoeba-neural"
           export COMPRENSION30_TATOEBA_PREPARED="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/prepared-training.jsonl"
@@ -84,6 +85,21 @@ jobs:
               !["bn", "hi", "ta", "ur"].every(language => report.indicTrainingDocumentsByLanguage?.[language] > 0)) {
             throw new Error("IndicCorpV2 must contribute actual train-only records in bn, hi, ta and ur.");
           }
+          const motLanguages = ["bn", "zh", "el", "fa", "ko", "pt", "th", "ur", "vi"];
+          if (report.motTrainingStatus !== "admitted-to-training-input" ||
+              report.motLicense !== "CC-BY-4.0" ||
+              report.motLanguageCount !== motLanguages.length ||
+              report.motTrainingDocuments <= 0 ||
+              !motLanguages.every(language => report.motTrainingDocumentsByLanguage?.[language] >= 32)) {
+            throw new Error("MOT v1.11 must pass current-run archive/license/article gates and admit at least 32 train-only documents in each of its nine languages.");
+          }
+          for (const modelName of ["characterLm", "subwordMlp", "transformer"]) {
+            const evidence = report.motOptimizerSamples?.[modelName];
+            if (!evidence || evidence.samples <= 0 ||
+                !motLanguages.every(language => evidence.samplesByLanguage?.[language] > 0)) {
+              throw new Error("MOT samples must reach the " + modelName + " optimizer for all nine base languages.");
+            }
+          }
           if (report.evaluationLocalePairs !== 97 ||
               Object.keys(report.evaluationByLanguage ?? {}).length !== 30 ||
               Object.keys(report.evaluationByVariant ?? {}).length !== 97 ||
@@ -104,6 +120,10 @@ jobs:
             tatoebaOptimizerSamples: sourceSamples["tatoeba-cc0"],
             indicDocuments: report.indicTrainingDocuments,
             indicByLanguage: report.indicTrainingDocumentsByLanguage,
+            motStatus: report.motTrainingStatus,
+            motDocuments: report.motTrainingDocuments,
+            motByLanguage: report.motTrainingDocumentsByLanguage,
+            motOptimizerSamples: report.motOptimizerSamples,
             heldOutBitsPerByte: report.evaluation.bitsPerByte,
             heldOutPerplexity: report.evaluation.perplexity,
             heldOutLocalePairs: report.evaluationLocalePairs

@@ -365,8 +365,11 @@ export function completeNarrativeNeuralPostEncoderUpdate(
       status?:string;reviewerReferences?:readonly string[];adjudicationId?:string
     }|undefined;
     if(origin==="synthetic-test"){
-      invariant(config.taskHeads?.allowSyntheticTestData===true&&record?.status==="synthetic-fixture",
-        operation+" solo admite fixtures sintéticos marcados y con allowSyntheticTestData=true.");
+      invariant(config.taskHeads?.allowSyntheticTestData===true&&record?.status==="synthetic-fixture"&&
+        (record.reviewerReferences===undefined||
+          Array.isArray(record.reviewerReferences)&&record.reviewerReferences.length===0)&&
+        record.adjudicationId===undefined,
+        operation+" solo admite fixtures sintéticos marcados, sin metadatos de revisión humana y con allowSyntheticTestData=true.");
       return;
     }
     invariant(record?.status==="human-adjudicated"&&Array.isArray(record.reviewerReferences)&&

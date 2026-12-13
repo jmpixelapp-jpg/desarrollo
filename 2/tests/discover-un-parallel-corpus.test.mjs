@@ -287,3 +287,44 @@ test("UNPC chunk acquisition refuses to overwrite a previously staged file", asy
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test("UNPC chunk acquisition enforces an aggregate budget and rolls back earlier chunks", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"],["en","01"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const bytes = new Uint8Array([1,2,3,4]);
+  try {
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      maxTotalBytes: 6,
+      fetchImpl: async url => ({
+        ok: true, status: 200, url,
+        body: new ReadableStream({ start(controller) { controller.enqueue(bytes); controller.close(); } }),
+        headers: { get: name => name.toLowerCase() === "content-length" ? "4" : null }
+      })
+    }), /tamaño declarado acumulado supera/u);
+    assert.deepEqual(await readdir(directory), []);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("UNPC chunk acquisition enforces actual aggregate bytes when Content-Length is absent", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"],["en","01"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const bytes = new Uint8Array([1,2,3,4]);
+  try {
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      maxTotalBytes: 6,
+      fetchImpl: async url => ({
+        ok: true, status: 200, url,
+        body: new ReadableStream({ start(controller) { controller.enqueue(bytes); controller.close(); } }),
+        headers: { get: () => null }
+      })
+    }), /descarga acumulada supera/u);
+    assert.deepEqual(await readdir(directory), []);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

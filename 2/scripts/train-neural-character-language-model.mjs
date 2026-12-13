@@ -1080,6 +1080,18 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
   candidateConfigs.push({
+    // Intermediate external-data dose: preserve the exact same architecture,
+    // learning rate, epochs, seed and v6 sampler, but cap each base language
+    // at 1,600 samples (half of v1.1's 3,200). This tests whether the
+    // 11.6k-external-sample regression was caused by excessive source exposure.
+    candidateId: "family-balanced-external-feed-dose-v1.3",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 1600,
+    samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6",
+    seed: 30120826
+  });
+  candidateConfigs.push({
     // Paired architecture probe: exactly v1.1's family-balanced sample
     // distribution and schedule, with v0.7's doubled embedding/hidden widths.
     candidateId: "family-balanced-external-feed-capacity-v0.9",

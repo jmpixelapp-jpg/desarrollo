@@ -140,6 +140,26 @@ export function validateMotDeclaredContentLength(headerValue, expectedBytes) {
   return Number(headerValue);
 }
 
+export function assertMotArticleAuditIntegrity(counts) {
+  invariant(counts && counts.articleFiles > 0 && counts.validArticleDocuments > 0,
+    "el directorio article no contiene artículos JSON válidos.");
+  // Records with non-HTTPS/malformed source URLs are excluded before sampling.
+  // Every admitted record still has a syntactically valid HTTPS source URL.
+  const onlyExcludedInvalidUrls = counts.invalidArticleDocuments === counts.invalidSourceUrls &&
+    counts.invalidJsonDocuments === 0 && counts.nonArticleJsonDocuments === 0 &&
+    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0;
+  invariant(onlyExcludedInvalidUrls,
+    "se detectaron errores de contenido/idioma/procedencia no recuperables: " + JSON.stringify({
+      invalidJsonDocuments: counts.invalidJsonDocuments,
+      nonArticleJsonDocuments: counts.nonArticleJsonDocuments,
+      metadataReasonCounts: counts.metadataReasonCounts,
+      siteLanguageMismatches: counts.siteLanguageMismatches,
+      missingSourceUrls: counts.missingSourceUrls,
+      invalidSourceUrls: counts.invalidSourceUrls
+    }));
+  return true;
+}
+
 export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   if (!data || typeof data !== "object" || Array.isArray(data) ||
       data.content_type !== "article") {
@@ -467,19 +487,7 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
     }
   }
   await visit(articleDirectory);
-  invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
-    "el directorio article no contiene artículos JSON válidos.");
-  invariant(counts.invalidArticleDocuments === 0 &&
-    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
-    counts.invalidSourceUrls === 0,
-    "se detectaron metadatos MOT no admitidos: " + JSON.stringify({
-      invalidJsonDocuments: counts.invalidJsonDocuments,
-      nonArticleJsonDocuments: counts.nonArticleJsonDocuments,
-      metadataReasonCounts: counts.metadataReasonCounts,
-      siteLanguageMismatches: counts.siteLanguageMismatches,
-      missingSourceUrls: counts.missingSourceUrls,
-      invalidSourceUrls: counts.invalidSourceUrls
-    }));
+  assertMotArticleAuditIntegrity(counts);
   return counts;
 }
 

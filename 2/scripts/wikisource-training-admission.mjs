@@ -7,21 +7,32 @@ export function admitWikisourceTrainingDocuments(rows,{expectedLanguages,expecte
   invariant(Array.isArray(rows)&&rows.length>0,"corpus vacío.");
   invariant(Array.isArray(expectedLanguages)&&expectedLanguages.length===30,"catálogo de 30 idiomas requerido.");
   invariant(Array.isArray(expectedVariants)&&expectedVariants.length===97,"catálogo de 97 variantes requerido.");
-  const documents=[],seen=new Set(),byLanguage=new Map();
+  const documents=[],seen=new Set(),byLanguage=new Map(),seenDocumentIds=new Set(),seenPageRevisions=new Set();
+  const datasetVersion=rows[0]?.datasetVersion;
   for(const [index,row] of rows.entries()) {
     const language=row?.baseLanguage,variant=row?.languageTag;
-    invariant(row?.datasetId==="wikimedia-wikisource"&&typeof row.datasetVersion==="string"&&/^[a-z0-9-]{8,100}$/u.test(row.datasetVersion),"dataset/versión inválidos en fila "+(index+1)+".");
+    invariant(row?.datasetId==="wikimedia-wikisource"&&typeof row.datasetVersion==="string"&&row.datasetVersion===datasetVersion&&/^[a-z0-9-]{8,100}$/u.test(row.datasetVersion),"dataset/versión inválidos en fila "+(index+1)+".");
     invariant(typeof language==="string"&&expectedLanguages.includes(language)&&variant===language&&expectedVariants.includes(variant)&&row.languageTagWasExplicit===true,"idioma/tag fuera del catálogo o sin revisión exacta en fila "+(index+1)+".");
     invariant(typeof row.text==="string"&&Array.from(row.text).length>=500&&/^[a-f0-9]{64}$/u.test(row.textSha256)&&sha256(row.text)===row.textSha256,"texto o SHA-256 inválido en fila "+(index+1)+".");
-    invariant(typeof row.sourceUrl==="string"&&row.sourceUrl.startsWith("https://")&&typeof row.sourceRecordId==="string"&&row.sourceRecordId.length>0,"procedencia HTTPS/ID ausente en fila "+(index+1)+".");
+    let sourceUrl;
+    try { sourceUrl = new URL(row.sourceUrl); } catch { sourceUrl = null; }
+    invariant(sourceUrl?.protocol==="https:"&&sourceUrl.hostname===language+".wikisource.org"&&!sourceUrl.username&&!sourceUrl.password&&typeof row.sourceRecordId==="string"&&row.sourceRecordId.length>0,"procedencia HTTPS de la edición fijada/ID ausente en fila "+(index+1)+".");
     invariant(ALLOWED_LICENSES.has(row.license)&&(row.wikisource?.workLicense==="public-domain"||row.wikisource?.workLicense==="cc0-1.0"),"licencia de obra/transcripción no admitida en fila "+(index+1)+".");
     invariant(row.wikisource?.rightsReview?.status==="approved"&&row.wikisource.rightsReview.reviewMethod==="assistant-ai-evidence-review"&&row.wikisource.rightsReview.reviewAssurance==="assistant-ai-reviewed-not-human-or-legal-certification"&&typeof row.wikisource.rightsReview.evidenceUrl==="string"&&row.wikisource.rightsReview.evidenceUrl.startsWith("https://"),"revisión IA/evidencia incompleta en fila "+(index+1)+".");
-    invariant(row.wikisource?.reviewedSourcePin?.status==="exact-match"&&Number.isSafeInteger(row.wikisource?.pageId)&&row.wikisource.pageId>0&&Number.isSafeInteger(row.wikisource?.revisionId)&&row.wikisource.revisionId>0&&row.wikisource?.sourceEdition===language,"pin de página/revisión/edición inválido en fila "+(index+1)+".");
-    if(row.attributionRequired) invariant(row.attribution&&row.attribution.creator===row.creator&&row.attribution.title===row.title&&row.attribution.sourceUrl===row.sourceUrl&&row.attribution.license===row.license,"atribución incompleta en fila "+(index+1)+".");
+    const pin=row.wikisource?.reviewedSourcePin;
+    invariant(pin?.status==="exact-match"&&Number.isSafeInteger(row.wikisource?.pageId)&&row.wikisource.pageId>0&&Number.isSafeInteger(row.wikisource?.revisionId)&&row.wikisource.revisionId>0&&pin.expectedPageId===row.wikisource.pageId&&pin.expectedRevisionId===row.wikisource.revisionId&&pin.expectedTranscriptionLicenseId===row.license&&row.wikisource?.sourceEdition===language,"pin de página/revisión/licencia/edición inválido en fila "+(index+1)+".");
+    const attributionRequired=["cc-by-3.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(row.license);
+    invariant(row.attributionRequired===attributionRequired,"indicador de atribución incorrecto en fila "+(index+1)+".");
+    if(attributionRequired) invariant(row.attribution&&row.attribution.creator===row.creator&&row.attribution.title===row.title&&row.attribution.sourceUrl===row.sourceUrl&&row.attribution.license===row.license,"atribución incompleta en fila "+(index+1)+".");
     const hash=row.textSha256;
     invariant(!heldOutHashes.has(hash),"solapamiento con calibración/test.");
     invariant(!seen.has(hash)&&!existingTrainingHashes.has(hash),"texto duplicado.");
     seen.add(hash);
+    invariant(typeof row.documentId==="string"&&row.documentId.length>0&&!seenDocumentIds.has(row.documentId),"documentId ausente o duplicado.");
+    const pageRevisionKey=language+":"+row.wikisource.pageId+":"+row.wikisource.revisionId;
+    invariant(!seenPageRevisions.has(pageRevisionKey),"pageId/revisionId duplicado.");
+    seenDocumentIds.add(row.documentId);
+    seenPageRevisions.add(pageRevisionKey);
     documents.push({text:row.text,language,variant,split:"train",documentId:row.documentId,sourceId:"wikimedia-wikisource",sampleLimit:8});
     byLanguage.set(language,(byLanguage.get(language)??0)+1);
   }

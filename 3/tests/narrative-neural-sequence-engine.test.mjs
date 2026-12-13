@@ -575,6 +575,43 @@ test("samples tokens across the beginning, middle and end of long narrative docu
   assert.ok(sampled.some(token=>{const n=Number(token.slice(5));return n>=70&&n<=130;}));
 });
 
+test("preserves every narrative span boundary when uniformly sampling a long serialized work",()=>{
+  const boundary=NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN;
+  const spans=Array.from({length:4},(_,span)=>
+    Array.from({length:40},(_,index)=>"span"+span+"token"+index).join(" "));
+  const sampled=sampleNarrativeSequenceTokens(spans.join(" "+boundary+" "),8);
+  assert.equal(sampled.length,8);
+  assert.equal(sampled.filter(token=>token===boundary).length,3,
+    "all three chapter/span boundaries must survive the token budget");
+  assert.equal(sampled[0],"span0token0");
+  assert.equal(sampled.at(-1),"span3token39");
+});
+
+test("rejects a token budget that cannot retain all narrative span boundaries",()=>{
+  const boundary=NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN;
+  const spans=Array.from({length:10},(_,index)=>"span"+index);
+  assert.throws(()=>sampleNarrativeSequenceTokens(spans.join(" "+boundary+" "),8),
+    /presupuesto no permite conservar todas las fronteras narrativas/u);
+});
+
+test("preserves boundaries in both prior and current context while sampling",()=>{
+  const boundary=NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN;
+  const prior=[
+    Array.from({length:20},(_,index)=>"priorA"+index).join(" "),
+    Array.from({length:20},(_,index)=>"priorB"+index).join(" ")
+  ].join(" "+boundary+" ");
+  const current=[
+    Array.from({length:40},(_,index)=>"currentA"+index).join(" "),
+    Array.from({length:40},(_,index)=>"currentB"+index).join(" ")
+  ].join(" "+boundary+" ");
+  const sampled=sampleNarrativeContextTokens(prior,current,8);
+  assert.equal(sampled.length,8);
+  assert.equal(sampled.filter(token=>token===boundary).length,3,
+    "prior/current join and both internal span boundaries must be retained");
+  assert.ok(sampled.indexOf(boundary)<sampled.lastIndexOf(boundary));
+  assert.equal(sampled.at(-1),"currentb39");
+});
+
 test("balances shared recurrent gradients across unevenly represented narrative tasks",()=>{
   const imbalanced=[...train,...Array.from({length:6},(_,index)=>
     example("extra-character-"+index,"character",index%2===0?"class-a":"class-b"))];
@@ -786,13 +823,13 @@ test("keeps the current narrative span intact and fills the remaining window wit
   const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
   const current="alpha beta gamma";
   const sampled=sampleNarrativeContextTokens(prior,current,8);
-  assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
+  assert.deepEqual(sampled,["prior16","prior17","prior18","prior19",NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN,"alpha","beta","gamma"]);
 });
 
 test("preserves recent prior context while sampling a current narrative span larger than the window",()=>{
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
   const sampled=sampleNarrativeContextTokens("old context",current,8);
-  assert.deepEqual(sampled,["old","context","target0","target40","target80","target119","target159","target199"]);
+  assert.deepEqual(sampled,["old","context",NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN,"target0","target50","target100","target149","target199"]);
   assert.equal(sampled.length,8);
   assert.ok(sampled.slice(0,2).every(token=>token==="old"||token==="context"));
   assert.equal(sampled.at(-1),"target199");

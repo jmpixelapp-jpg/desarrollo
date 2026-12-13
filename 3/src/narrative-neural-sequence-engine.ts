@@ -463,16 +463,59 @@ function tokenizeComplete(text: string, locale = "und"): string[] {
   }
   return tokens;
 }
-function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
-  const all = tokenizeComplete(text, locale);
-  if (all.length <= maxTokens) return all;
-  // Uniform ordered sampling spans the whole document instead of dropping its middle.
-  const sampled: string[] = [];
-  for (let i = 0; i < maxTokens; i += 1) {
-    const index = Math.round(i * (all.length - 1) / (maxTokens - 1));
-    sampled.push(all[index]!);
+/**
+ * Down-samples lexical content without ever dropping structural span boundaries.
+ * If the boundary metadata alone exhausts the budget, fail closed rather than
+ * silently converting a segmented narrative into an apparently flat sequence.
+ */
+function sampleTokensPreservingNarrativeBoundaries(tokens: readonly string[], maxTokens: number): string[] {
+  invariant(Number.isSafeInteger(maxTokens) && maxTokens >= 1,
+    "Presupuesto de tokens inválido para conservar fronteras narrativas.");
+  if (tokens.length <= maxTokens) return [...tokens];
+  const boundaryIndices: number[] = [];
+  const contentIndices: number[] = [];
+  for (let index = 0; index < tokens.length; index += 1) {
+    if (tokens[index] === NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN) boundaryIndices.push(index);
+    else contentIndices.push(index);
   }
-  return sampled;
+  invariant(boundaryIndices.length < maxTokens,
+    "El presupuesto no permite conservar todas las fronteras narrativas y al menos un token de contenido.");
+  const contentBudget = maxTokens - boundaryIndices.length;
+  const selected = new Set<number>(boundaryIndices);
+  if (contentIndices.length <= contentBudget) {
+    for (const index of contentIndices) selected.add(index);
+  } else if (contentBudget === 1) {
+    selected.add(contentIndices[Math.floor((contentIndices.length - 1) / 2)]!);
+  } else {
+    for (let index = 0; index < contentBudget; index += 1) {
+      const sourceIndex = Math.round(index * (contentIndices.length - 1) / (contentBudget - 1));
+      selected.add(contentIndices[sourceIndex]!);
+    }
+  }
+  return tokens.filter((_token, index) => selected.has(index));
+}
+
+/** Keeps the most recent prior content while retaining every prior span boundary. */
+function sampleRecentTokensPreservingNarrativeBoundaries(tokens: readonly string[], maxTokens: number): string[] {
+  invariant(Number.isSafeInteger(maxTokens) && maxTokens >= 0,
+    "Presupuesto de contexto previo inválido.");
+  if (tokens.length <= maxTokens) return [...tokens];
+  const boundaryIndices: number[] = [];
+  const contentIndices: number[] = [];
+  for (let index = 0; index < tokens.length; index += 1) {
+    if (tokens[index] === NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN) boundaryIndices.push(index);
+    else contentIndices.push(index);
+  }
+  invariant(boundaryIndices.length < maxTokens,
+    "El presupuesto de contexto previo no permite conservar todas las fronteras narrativas y contenido.");
+  const contentBudget = maxTokens - boundaryIndices.length;
+  const selected = new Set<number>(boundaryIndices);
+  for (const index of contentIndices.slice(-contentBudget)) selected.add(index);
+  return tokens.filter((_token, index) => selected.has(index));
+}
+
+function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
+  return sampleTokensPreservingNarrativeBoundaries(tokenizeComplete(text, locale), maxTokens);
 }
 
 export function sampleNarrativeContextTokens(
@@ -484,34 +527,49 @@ export function sampleNarrativeContextTokens(
   invariant(typeof priorContext === "string" && typeof currentText === "string" &&
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
-  const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
+  const currentTokens = tokenizeComplete(currentText, locale);
+  // The two arguments represent adjacent spans. Add their structural boundary
+  // unless the serialized input already carries it at either side of the join.
+  const current = prior.length > 0 && prior.at(-1) !== NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN &&
+    currentTokens[0] !== NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN
+    ? [NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN, ...currentTokens]
+    : currentTokens;
   if (prior.length === 0) {
     return Object.freeze(current.length <= maxTokens
       ? current
       : tokenize(currentText, maxTokens, locale));
   }
 
-  // Reserve up to one third of the window for the most recent prior context.
-  // Previously, prior chapters were discarded whenever the current chapter
-  // alone filled the window, silently removing continuity from long examples.
-  const priorBudget = Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 3)));
-  const currentBudget = maxTokens - priorBudget;
-  let selectedCurrent: string[];
-  if (current.length <= currentBudget) {
-    selectedCurrent = current;
-  } else if (currentBudget === 1) {
-    selectedCurrent = [current[current.length - 1]!];
-  } else {
-    selectedCurrent = [];
-    for (let index = 0; index < currentBudget; index += 1) {
-      const sourceIndex = Math.round(index * (current.length - 1) / (currentBudget - 1));
-      selectedCurrent.push(current[sourceIndex]!);
-    }
+  // Reserve space for every structural boundary in both prior and current spans.
+  // A boundary that cannot fit is a hard budget error, never a silently dropped cue.
+  const priorBoundaries=prior.filter(token=>token===NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN).length;
+  const currentBoundaries=current.filter(token=>token===NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN).length;
+  const priorContent=prior.length-priorBoundaries;
+  const currentContent=current.length-currentBoundaries;
+  const priorMinimum=prior.length===0?0:priorBoundaries+(priorContent>0?1:0);
+  const currentMinimum=current.length===0?0:currentBoundaries+(currentContent>0?1:0);
+  invariant(priorMinimum+currentMinimum<=maxTokens,
+    "El presupuesto no permite conservar las fronteras y contenido de ambos contextos narrativos.");
+
+  // Reserve up to one third of the content budget for recent history, after
+  // accounting for structural markers which must survive sampling.
+  const contentBudget=maxTokens-priorBoundaries-currentBoundaries;
+  const preferredPriorContentBudget=priorContent===0||contentBudget<=1
+    ?0:Math.min(priorContent,Math.max(1,Math.floor(contentBudget/3)));
+  let priorBudget=Math.min(prior.length,
+    Math.max(priorMinimum,preferredPriorContentBudget+priorBoundaries),
+    maxTokens-currentMinimum);
+  let currentBudget=maxTokens-priorBudget;
+  if(currentBudget<currentMinimum){
+    priorBudget=maxTokens-currentMinimum;
+    currentBudget=currentMinimum;
   }
-  // If the current chapter is short, let its unused budget carry more history.
-  const remainingPriorBudget = maxTokens - selectedCurrent.length;
-  return Object.freeze([...prior.slice(-remainingPriorBudget), ...selectedCurrent]);
+  const selectedCurrent=sampleTokensPreservingNarrativeBoundaries(current,currentBudget);
+  // If the current span is short, unused capacity flows back to recent history.
+  const remainingPriorBudget=maxTokens-selectedCurrent.length;
+  const selectedPrior=sampleRecentTokensPreservingNarrativeBoundaries(prior,remainingPriorBudget);
+  return Object.freeze([...selectedPrior,...selectedCurrent]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);

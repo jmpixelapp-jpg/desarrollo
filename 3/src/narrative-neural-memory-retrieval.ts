@@ -536,8 +536,9 @@ export class NarrativeMemoryRetrievalEngine {
     })).sort((a, b) => b.probability - a.probability || (a.factId < b.factId ? -1 : a.factId > b.factId ? 1 : 0));
     const best = ranked[0]!;
     const confidence=Math.max(best.probability,noAnswerProbability);
-    const noAnswer=noAnswerProbability>=best.probability;
-    const abstained = !noAnswer&&confidence < minimumConfidence;
+    const noAnswerCandidate=noAnswerProbability>=best.probability;
+    const abstained = confidence < minimumConfidence;
+    const noAnswer=noAnswerCandidate&&!abstained;
     return Object.freeze({ queryId: group.queryId, ranked: Object.freeze(ranked),
       selectedFactId: noAnswer||abstained ? null : best.factId, confidence, abstained, noAnswer, noAnswerProbability });
   }

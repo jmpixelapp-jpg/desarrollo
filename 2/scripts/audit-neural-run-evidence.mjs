@@ -137,10 +137,21 @@ function auditSubwordModels(report){
  if(mlp.tokenizerVersion!==transformer.tokenizerVersion)fail("BPE-MLP y Transformer no comparten tokenizador.");
  const selection=report.subwordCandidateSelection;
  if(!obj(selection)||selection.sameSampleBudgetVerified!==true||selection.equalBaseLanguageTrainingBudget!==true||
-    selection.completeLocaleTrainingCoverage!==true)fail("la comparación BPE no acredita presupuesto y distribución de entrenamiento emparejados.");
- for(const key of ["trainingSamplesByLanguage","trainingSamplesBySource","trainingSamplesByLocale","trainingSamplesByLocaleAndSource"])
+    selection.completeLocaleTrainingCoverage!==true||selection.selectedForProduction!==false||
+    !["bpe-mlp","bpe-transformer"].includes(selection.selectedCandidateId))
+  fail("la comparación BPE no acredita presupuesto, distribución y selección experimental emparejados.");
+ if(selection.commonTrainingSamples!==report.subwordNeuralModel.trainingSamples||
+    !sameRecord(selection.commonBaseLanguageSamples,report.subwordNeuralModel.trainingSamplesByLanguage)||
+    !sameRecord(selection.commonSourceSamples,report.subwordNeuralModel.trainingSamplesBySource)||
+    !sameRecord(selection.commonLocaleSourceSamples,report.subwordNeuralModel.trainingSamplesByLocaleAndSource))
+  fail("el recibo de selección BPE no coincide con las muestras realmente declaradas por el entrenador.");
+ for(const key of ["trainingSamplesByLanguage","trainingSamplesBySource","trainingSamplesByLocale","trainingSamplesByLocaleAndSource","trainingSamplesBySourceFamily","trainingSamplesByLocaleAndSourceFamily"])
   if(!sameRecord(report.subwordNeuralModel[key],report.subwordTransformer[key]))
    fail("BPE-MLP y Transformer difieren en "+key+".");
+ if(report.subwordNeuralModel.sourceFamilyBalancing!==true||report.subwordTransformer.sourceFamilyBalancing!==true||
+    typeof report.subwordNeuralModel.samplingStrategy!=="string"||
+    report.subwordNeuralModel.samplingStrategy!==report.subwordTransformer.samplingStrategy)
+  fail("BPE-MLP y Transformer no acreditan la misma estrategia de balanceo por familia de fuentes.");
  const variants=Object.keys(mlp.heldOutByVariant);
  const deltas=variants.map(variant=>{
   const a=mlp.heldOutByVariant[variant],b=transformer.heldOutByVariant[variant];

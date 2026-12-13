@@ -66,3 +66,17 @@ Evidencia consultada durante la ejecución:
 - Verificación de consumo por fuente, evaluación held-out y publicación de checkpoints: pendientes.
 
 **No se contabilizan todavía muestras entrenadas ni mejora de métricas.** El éxito de descarga/preparación no sustituye la evidencia de consumo del optimizador. Actualizar este informe cuando la ejecución termine, con contadores por fuente, cobertura IndicCorpV2, evaluación independiente y artefactos agregados.
+
+
+## Corrección de fecha en el límite del entrenador — 2026-12-13
+
+La inspección del entrenador detectó una segunda validación independiente que seguía aceptando únicamente fechas de diciembre de 2026, aunque la política de adquisición ya admitía fechas calendario posteriores. Esa discrepancia habría bloqueado un recibo Tatoeba válido en una futura ejecución aunque la descarga y la política lo aceptaran.
+
+Corrección aplicada exclusivamente en `2/`:
+- `scripts/external-training-source-policy.mjs`: expone `isTatoebaFreshRetrievalDate`, validación compartida de fecha ISO real desde `2026-12-08`.
+- `scripts/train-neural-character-language-model.mjs`: valida el recibo con esa misma función, eliminando el patrón rígido limitado a diciembre de 2026.
+- `tests/external-training-source-policy.test.mjs`: prueba fechas futuras válidas, fechas previas, fechas imposibles y formato inválido en el límite compartido.
+
+Commits: `bcca8f6a1e89afca22bee89fb3cd60c5e2a3b188`, `7bab131078de46aa6383f6a97c91493795aa7fb8`, `0380d731670284ec99c0fe4c5f88ac2fafdb6bc7`.
+
+La ejecución nueva del workflow de entrenamiento asociada al commit final es [49076643747](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076643747); quedó en cola al consultar su estado. La ejecución anterior [49076028062](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076028062) seguía entrenando y aún no había publicado métricas ni artefactos. Por tanto, esta corrección mejora la consistencia de la política, pero todavía no demuestra consumo de Tatoeba/IndicCorpV2 ni mejora de métricas.

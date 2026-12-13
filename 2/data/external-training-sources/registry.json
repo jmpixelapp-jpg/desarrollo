@@ -1394,6 +1394,46 @@
       "productRuntimeIntake": false,
       "evaluationUse": false,
       "trainingEligibility": "train-only-after-commit-tree-blob-and-record-gates"
+    },
+    {
+      "datasetId": "un-parallel-corpus-v1",
+      "datasetUrl": "https://www.un.org/dgacm/en/content/uncorpus/Download",
+      "use": "candidate auxiliary multilingual parallel training only; not DATA-30 owned corpus",
+      "status": "candidate-public-domain-six-language-archive-pinning-required",
+      "claimedLicense": "public-domain",
+      "licenseBasis": "UN official corpus paper states corpus comprises official UN records and other parliamentary documents in the public domain; corpus disclaimer requires acknowledgement of the United Nations and states no other restrictions apply",
+      "languages": [
+        "ar",
+        "zh",
+        "en",
+        "fr",
+        "ru",
+        "es"
+      ],
+      "requires": [
+        "retrieve only official UN DGACM Download page archive links",
+        "pin every archive part by exact URL, byte length and SHA-256 before parsing",
+        "preserve publication symbol/document identity and language code from TEI source structure",
+        "verify document-level language and non-empty TEI text for each of the six languages",
+        "preserve alignment link files separately; do not concatenate translated parallel versions as one monolingual document",
+        "retain United Nations acknowledgement and source citation in every derived training package",
+        "exclude the official 2015 development/test documents from training; keep them held out for evaluation",
+        "private staging, aggregate-only CI report, no raw text artifacts",
+        "do not infer regional language variants from the six official language labels"
+      ],
+      "restrictions": [
+        "metadata candidate only until all official archive parts are pinned and the importer is tested",
+        "no claim of acquired documents or optimizer consumption before an actual receipt confirms it",
+        "do not count as original project writing or DATA-30 owned-corpus coverage",
+        "honor the corpus disclaimer and acknowledgement requirement"
+      ],
+      "officialEvidence": {
+        "downloadPage": "https://www.un.org/dgacm/en/content/uncorpus/Download",
+        "corpusDescription": "https://www.un.org/dgacm/en/node/5471",
+        "publication": "Ziemski, Junczys-Dowmunt and Pouliquen (2016), The United Nations Parallel Corpus, LREC 2016"
+      },
+      "acquisitionAdapter": null,
+      "acquisitionMode": "not-yet-acquired; archive pinning and TEI importer implementation required"
     }
   ],
   "storage": {

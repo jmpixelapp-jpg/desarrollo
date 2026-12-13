@@ -586,7 +586,13 @@ test("measures raw no-answer detection independently from confidence-threshold a
 
 
 test("retrieval BPTT explicitly expands its full gradient horizon and persists it in the checkpoint",()=>{
-  const encoder=NarrativeNeuralSequenceEngine.train(train,{
+  const encoderExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,index)=>[
+    {id:"long-bptt-a-"+task,task,text:"Mara encontró la llave y la guardó cuidadosamente.",label:"class-a",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"long-bptt-encoder",workId:"long-bptt-work-a-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}},
+    {id:"long-bptt-b-"+task,task,text:"Luis dejó la caja junto a la ventana abierta.",label:"class-b",language:"es",variant:"es-ES",
+      provenance:{origin:"synthetic-test",sourceId:"long-bptt-encoder",workId:"long-bptt-work-b-"+index,release:"1",licenseId:"fixture",rightsVerified:false,purpose:"training",split:"train"}}
+  ]);
+  const encoder=NarrativeNeuralSequenceEngine.train(encoderExamples,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:91372
   });
   const gradientExample={

@@ -34,7 +34,7 @@ La implementación añade pruebas de unidad en `2/tests/acquire-common-voice-v27
 
 El workflow [49100167846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49100167846) se ejecutó en el pull request sin credenciales:
 
-- 10/10 pruebas focalizadas aprobadas, incluidas selección de tags exactos, lotes, duplicados y ejecución real de `--plan` con `MDC_API_KEY=""`.
+- 12/12 pruebas focalizadas aprobadas, incluidas selección de tags exactos, lotes, duplicados y ejecución real de `--plan` con `MDC_API_KEY=""`.
 - El modo `--plan` terminó con código 0 leyendo el registro y catálogo reales de DATA-30.
 - Se publicaron dos artefactos de metadatos: `data30-common-voice-v27-no-secret-plan` (2.268 bytes) y `data30-common-voice-v27-public-catalog` (1.490 bytes).
 - No se descargó ningún paquete Common Voice ni se incorporaron muestras al entrenamiento.
@@ -50,3 +50,13 @@ La revisión posterior cerró tres ambigüedades del planificador:
 - Comprueba que el `baseLanguage` del registro concuerde con el tag (incluidas las variantes noruegas `nb-NO` y `nn-NO`).
 
 Se añadieron pruebas para metadatos URL/ID manipulados y tags duplicados/malformados. La CI de la nueva revisión está ejecutándose; no se declara aprobada hasta que termine.
+
+## Resultado CI de la revisión endurecida
+
+La ejecución [49100438614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49100438614) terminó con `success`:
+
+- 12 pruebas focalizadas: 12 aprobadas, 0 fallidas.
+- Incluye ejecución CLI con `MDC_API_KEY=""`, rechazo de tags duplicados/malformados y rechazo de URL/ID de dataset incongruentes.
+- Artefactos publicados: [plan sin credenciales](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49100438614/artifacts/16670134057) y [catálogo público](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49100438614/artifacts/16670134058).
+
+La salida sigue siendo un plan de metadatos. No contiene texto fuente y no incrementa los contadores de adquisición, importación ni entrenamiento.

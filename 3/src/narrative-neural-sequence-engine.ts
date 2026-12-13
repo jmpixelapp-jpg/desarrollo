@@ -5,10 +5,11 @@
  */
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
+import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.11.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.12.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +104,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-v8" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-work-isolation-v9" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -500,7 +501,7 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+function workHash(workId: string): string { return hashNarrativeNeuralIdentity("comprension30-task-work-v1\\u0000"+workId); }
 
 /** A narrative chain is local to its source edition and exact language variant. */
 /** Stable local identity for a single evaluation/inference pass over one source work. */
@@ -1155,7 +1156,7 @@ export class NarrativeNeuralSequenceEngine {
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256&&
       Number.isSafeInteger(artifact.bpttTokens)&&artifact.bpttTokens>=8&&artifact.bpttTokens<=2048,"Dimensiones secuenciales inválidas.");
-    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
+    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{64}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
     invariant(artifact.decisionThresholds===undefined ||
       Object.keys(artifact.decisionThresholds).length===NARRATIVE_NEURAL_SEQUENCE_TASKS.length&&
@@ -1164,7 +1165,7 @@ export class NarrativeNeuralSequenceEngine {
       "Los umbrales calibrados deben cubrir las ocho tareas con probabilidades válidas.");
     invariant(artifact.decisionCalibrationWorkHashes===undefined||
       (Array.isArray(artifact.decisionCalibrationWorkHashes)&&
-       artifact.decisionCalibrationWorkHashes.every(value=>/^[0-9a-f]{8}$/u.test(value))&&
+       artifact.decisionCalibrationWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value))&&
        new Set(artifact.decisionCalibrationWorkHashes).size===artifact.decisionCalibrationWorkHashes.length&&
        artifact.decisionCalibrationWorkHashes.every(value=>!artifact.trainingWorkHashes.includes(value))),
       "Hashes de obras de calibración de umbral inválidos o solapados con train.");

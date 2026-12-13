@@ -229,6 +229,12 @@ export function validateMultilingualGoldAdjudication(
       reviewerIds.add(annotation.annotatorReference);
     }
     if (reviewerIds.size < 2) errors.push("adjudication-requires-two-independent-annotators");
+    // The adjudicator may resolve the disagreement, but must not invent a label
+    // unsupported by every independent source judgment.
+    const sourceLabels = new Set(selected.map(annotation => annotation.label));
+    if (nonEmpty(value.label) && !sourceLabels.has(value.label)) {
+      errors.push("adjudication-label-not-supported-by-source-judgments");
+    }
     if (nonEmpty(value.adjudicatorReference) && reviewerIds.has(value.adjudicatorReference)) {
       errors.push("adjudicator-is-source-annotator");
     }

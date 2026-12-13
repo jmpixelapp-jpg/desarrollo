@@ -11,9 +11,15 @@ function validReport() {
     { samples: 20, crossEntropy: 3.2, perplexity: 24.5, nextCharacterAccuracy: 0.21 }
   ]));
   return {
+    externalUniqueTextDocuments: 120,
     externalFeedCandidateModels: [{
       candidateId: EXTERNAL_V15_CANDIDATE_ID,
       config: { maxLicensedExternalSamplesPerLanguage: 64 },
+      trainingSamplesBySource: {
+        "wikimedia-wikisource": 120,
+        "tatoeba-cc0": 80,
+        "ai4bharat-indiccorp-v2-5k": 64
+      },
       robustCalibration: {
         variantsCompared: 97,
         robustEligible: true,
@@ -62,4 +68,16 @@ test("rejects a v1.5 candidate with an excessive variant regression count", () =
   const report = validReport();
   report.externalFeedCandidateModels[0].robustCalibration.variantRegressionCountVsBaseline = 20;
   assert.throws(() => verifyExternalV15TrainingReport(report), /regression count/);
+});
+
+test("rejects v1.5 when Wikisource documents were admitted but not consumed", () => {
+  const report = validReport();
+  delete report.externalFeedCandidateModels[0].trainingSamplesBySource["wikimedia-wikisource"];
+  assert.throws(() => verifyExternalV15TrainingReport(report), /actual Wikisource training samples/);
+});
+
+test("rejects v1.5 when no rights-reviewed Wikisource documents were admitted", () => {
+  const report = validReport();
+  report.externalUniqueTextDocuments = 0;
+  assert.throws(() => verifyExternalV15TrainingReport(report), /Wikisource documents must be admitted/);
 });

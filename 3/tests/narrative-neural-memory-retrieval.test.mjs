@@ -343,9 +343,12 @@ test("backpropagates retrieval loss through ordered recurrent fragments and inva
     const epsilon=1e-3;
     const finiteDifference=(retrievalLossAtBias(epsilon)-retrievalLossAtBias(-epsilon))/(2*epsilon);
     const result=trainNarrativeMemoryEncoderFromRetrieval(encoder,retrieval,groups,sequences,{
-      allowSyntheticTestData:true,learningRate:0.00001,gradientClipNorm:100
+      allowSyntheticTestData:true,learningRate:0.00001,gradientClipNorm:100,bpttTokens:128
     });
     const after=result.engine.exportArtifact();
+    assert.equal(result.report.encoderUpdate.bpttTokens,128);
+    assert.equal(after.bpttTokens,128);
+    assert.equal(after.training.bpttTokens,128);
     assert.equal(result.report.queries,8);
     assert.equal(result.report.retrievalHeadInvalidated,true);
     assert.equal(result.report.multitaskHeadsInvalidated,true);

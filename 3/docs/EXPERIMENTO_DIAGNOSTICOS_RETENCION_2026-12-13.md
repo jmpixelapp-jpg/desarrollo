@@ -4,7 +4,7 @@
 **Área:** 3 — encoder neuronal secuencial propio  
 **Rama:** `research/comprension30-retention-gate-diagnostics-20261213`  
 **Base:** PR #785 (presupuesto completo de la compuerta selectiva).  
-**Estado:** instrumentación y validación de esquema añadidas; CI pendiente.
+**Estado:** instrumentación y validación de esquema añadidas; CI de Área 3, Área 2–3 y transversal aprobadas.
 
 ## Problema
 
@@ -39,4 +39,4 @@ Solo fixtures sintéticos autorizados para pruebas de software. No se usó corpu
 
 ## Validación y siguiente paso
 
-CI pendiente. Cuando haya un paquete narrativo CC0/PD admitido y runner privado, usar estas estadísticas para comparar 0.15.0 y 0.16.0 por obra, tarea, idioma/variante y distancia de capítulo. Investigar especialmente saturación de la compuerta, sin usar test para ajustar parámetros.
+CI final: Área 3 SUCCESS — 3.121 PASS, 0 FAIL, 4 omitidas; Área 2–3 SUCCESS — Área 2 1.489/1.489, Área 3 3.121/3.121, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.121/3.121, contratos compartidos 34/34. Cuando haya un paquete narrativo CC0/PD admitido y runner privado, usar estas estadísticas para comparar 0.15.0 y 0.16.0 por obra, tarea, idioma/variante y distancia de capítulo. Investigar especialmente saturación de la compuerta, sin usar test para ajustar parámetros.

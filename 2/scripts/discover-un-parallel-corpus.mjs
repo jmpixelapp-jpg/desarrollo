@@ -437,7 +437,6 @@ export async function discoverUnpcTeiArchives({ fetchImpl = fetch } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const report = await discoverUnpcTeiArchives();
     const probeMode = process.argv.includes("--probe");
     const downloadMode = process.argv.includes("--download");
     invariant(!(probeMode && downloadMode), "--probe y --download son modos excluyentes.");
@@ -455,6 +454,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         "--max-total-bytes debe ser un entero positivo seguro expresado en bytes.");
       maxTotalBytes = Number(rawBudget);
     }
+    const report = await discoverUnpcTeiArchives();
     const output = probeMode
       ? await probeUnpcArchiveMetadata(report)
       : downloadMode

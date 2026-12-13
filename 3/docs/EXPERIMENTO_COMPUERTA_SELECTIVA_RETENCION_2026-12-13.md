@@ -1,0 +1,67 @@
+# Experimento COMPRENSIÓN-30 — compuerta selectiva de retención condicionada por token y contexto
+
+**Fecha:** 2026-12-13  
+**Área:** 3 — encoder neuronal secuencial propio  
+**Rama:** `research/comprension30-selective-carry-gate-20261213`  
+**Base:** PR #783 (clipping BPTT normalizado por gradiente medio), sobre PR #781 y las mejoras de frontera/horizonte.  
+**Estado:** implementación y pruebas añadidas; CI pendiente. Sin entrenamiento narrativo real ni checkpoint de producto.
+
+## Problema observado
+
+El encoder secuencial 0.15.0 usaba una tasa de retención por dimensión oculta:
+`r_h = sigmoid(c_h)`.
+Aunque el sesgo `c_h` era entrenable, la tasa no dependía del token actual ni del estado previo. Cada dimensión retenía la misma proporción de memoria para nombres propios, conectores, negaciones, cambios de escena y tokens poco informativos. El motor podía aprender una retención global, pero no decidir qué contenido merece conservarse en cada paso.
+
+## Hipótesis
+
+Una compuerta logística condicionada por el embedding actual `x_t` y el estado previo `h_(t-1)` permite aprender retención selectiva:
+`r_t = sigmoid(c + W_g x_t + U_g h_(t-1))`  
+`h_t = r_t ⊙ h_(t-1) + (1-r_t) ⊙ tanh(b + W x_t + U h_(t-1))`.
+
+Esto permite que las ocho cabezas y la pérdida de recuperación enseñen al mismo encoder cuándo conservar o actualizar cada dimensión, en vez de usar un factor fijo por dimensión. Las proyecciones `W_g` y `U_g` se inicializan en cero para preservar exactamente el prior de retención 0,9 al comenzar; luego aprenden por BPTT. No se añade ningún modelo ni dependencia de terceros.
+
+## Cambio funcional
+
+- Versión del checkpoint: `0.16.0`; arquitectura identificada como `input-conditioned-retention-gate` v14. Los checkpoints 0.15.0 no son compatibles con esta arquitectura y deben reentrenarse; no se reinterpretan silenciosamente.
+- Añade `recurrentCarryInputWeights` (hidden × token) y `recurrentCarryRecurrentWeights` (hidden × hidden).
+- Forward de entrenamiento, inferencia incremental, reconstrucción de estados para reentrenar cabezas y ajuste retrieval→RNN usan la misma compuerta condicionada.
+- BPTT deriva los gradientes de ambas proyecciones y propaga `U_gᵀ dgate` al estado anterior. Los dos bloques se incluyen en la norma global y en clipping, tanto en el entrenamiento multitarea como en el ajuste por recuperación.
+- La identidad del encoder y del estado de memoria incluye ambas matrices: una actualización de compuerta invalida correctamente vectores/estados anteriores.
+- La validación del checkpoint comprueba dimensiones, finitud y límites de ambas matrices.
+- El informe registra normas L2 de las proyecciones aprendidas. `stateCarryRateMean` conserva el nombre histórico, pero ahora se documenta expresamente como el prior sigmoid del sesgo, no como media observada de la tasa condicionada.
+- Se actualizan los presupuestos de operaciones para contar las dos proyecciones del forward y sus gradientes en BPTT.
+
+## Archivos modificados
+
+- `3/src/narrative-neural-sequence-engine.ts`
+- `3/tests/narrative-neural-sequence-engine.test.mjs`
+- `3/tests/narrative-neural-memory-retrieval.test.mjs`
+- `3/docs/EXPERIMENTO_COMPUERTA_SELECTIVA_RETENCION_2026-12-13.md`
+- `3/ESTADO_Y_PROGRESO.md`
+
+## Pruebas añadidas
+
+- Entrenamiento exige que ambas proyecciones condicionadas reciban gradiente y que sus normas reportadas sean positivas.
+- El validador rechaza matrices de compuerta con dimensiones inválidas.
+- La prueba de invariancia del clipping por duplicación incluye ahora ambas matrices nuevas.
+- Una prueba de diferencias finitas compara la derivada analítica BPTT con la derivada numérica de la salida recurrente respecto de un peso de entrada de compuerta y un peso recurrente de compuerta. Usa únicamente un fixture sintético explícitamente autorizado para prueba de software, no como corpus ni evaluación narrativa.
+
+## Datos y condiciones
+
+No se usaron corpus externos, DATA-77, los 29 archivos históricos en cuarentena, datos privados, calibración, test ni etiquetas de weak-label para afirmar rendimiento. No se ejecutó entrenamiento de producto ni se produjo un checkpoint. Los fixtures sintéticos se limitan a pruebas matemáticas/estructurales.
+
+## Resultados y límites
+
+- CI pendiente; no se declara la implementación validada hasta completar type-check, suite Área 3, integración Área 2–3 y contratos transversales.
+- No hay comparación de comprensión humana ni por idioma/variante. No se declara mejora neuronal demostrada.
+- La hipótesis es arquitectónica: la compuerta ahora tiene capacidad de retención selectiva. Que aprenda una política útil requiere entrenamiento con secuencias narrativas admisibles y comparación independiente.
+- La tasa de retención puede saturarse; se deben observar distribución real de tasas por token, normas, gradientes y estabilidad en los siguientes entrenamientos. El sesgo inicial 0,9 se conserva solo como prior.
+- El cambio añade parámetros y operaciones; el presupuesto de entrenamiento se ajustó para reflejarlo.
+
+## Decisión provisional
+
+Conservar solo si las pruebas de gradiente por diferencias finitas y todos los gates de CI pasan. No integrar mientras los workflows obligatorios estén rojos. El checkpoint anterior requiere reentrenamiento completo y recalibración/reconstrucción de recuperación por cambio de encoder.
+
+## Siguiente paso técnico
+
+Con CI verde, instrumentar durante un entrenamiento admisible la distribución de `r_t` por tarea, idioma/variante, tipo de token y distancia temporal; comparar la versión 0.15.0 y 0.16.0 sobre exactamente las mismas obras retenidas, sin ajustar en test. Priorizar recuperación de hechos distantes y continuidad de personajes; comprobar simultáneamente causalidad, temporalidad, referencias, diálogo, coherencia y abstención.

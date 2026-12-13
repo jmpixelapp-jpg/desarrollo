@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assessMultilingualCorpusAdmission } from "../dist/multilingual-corpus-admission.js";
 
 const review = (role, reviewerReference, decision = "accept") => ({
-  reviewId: "review:" + role, responseId: "response:es-mx:001", language: "es", variantTag: "es-MX",
+  reviewId: "review:" + role, responseId: "response:es-mx:001", responseSha256: "a".repeat(64), language: "es", variantTag: "es-MX",
   reviewerReference, role, decision, reviewedAt: "2026-12-01T13:00:00Z",
   guidelineVersion: "guideline:es-mx:v1", evidenceReference: "vault:evidence/" + role,
   conflictOfInterest: false, independentReviewAttestation: true,
@@ -13,7 +13,7 @@ const review = (role, reviewerReference, decision = "accept") => ({
   }
 });
 const evidence = (overrides = {}) => ({
-  responseId: "response:es-mx:001", language: "es", variantTag: "es-MX",
+  responseId: "response:es-mx:001", responseSha256: "a".repeat(64), language: "es", variantTag: "es-MX",
   bytesVerified: true, consentStatus: "granted", sourceIsThirdPartyMaterial: false,
   translatedFromSharedSeed: false, privatePayloadIncluded: false,
   authorReference: "author:pseudo-001",

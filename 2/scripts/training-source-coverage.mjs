@@ -1,8 +1,7 @@
 /**
- * MOT is automatically attempted only when a rights-reviewed narrative
- * package is already supplied; IndicCorp-only smokes do not trigger its
- * heavyweight nine-archive scan. Explicit opt-in makes MOT failure fatal,
- * while automatic inclusion is fail-open for the other admitted source.
+ * MOT is automatically attempted whenever at least one external training
+ * source is active (Tatoeba, Common Voice, IndicCorpV2 or a reviewed package).
+ * Automatic inclusion is fail-open; explicit opt-in makes MOT failure fatal.
  */
 /**
  * Convert private MOT acquisition exceptions into aggregate, non-sensitive

@@ -501,7 +501,7 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hashNarrativeNeuralIdentity("comprension30-task-work-v1\\u0000"+workId); }
+function workHash(workId: string): string { return hashNarrativeNeuralIdentity("comprension30-task-work-v1\u0000"+workId); }
 
 /** A narrative chain is local to its source edition and exact language variant. */
 /** Stable local identity for a single evaluation/inference pass over one source work. */

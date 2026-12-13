@@ -263,3 +263,27 @@ test("UNPC chunk acquisition rejects unsafe redirects and oversized declared fil
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test("UNPC chunk acquisition refuses to overwrite a previously staged file", async () => {
+  const report = parseUnpcTeiArchiveLinks(page([["en","00"]]));
+  const directory = await mkdtemp(join(tmpdir(), "data30-unpc-"));
+  const filename = "UNv1.0-TEI.en.tar.gz.00";
+  const original = new TextEncoder().encode("existing pinned bytes");
+  try {
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(join(directory, filename), original, { flag: "wx" });
+    await assert.rejects(() => downloadUnpcArchiveChunks(report, {
+      outputDirectory: directory,
+      fetchImpl: async url => ({
+        ok: true, status: 200, url,
+        body: new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array([9,8,7])); controller.close(); } }),
+        headers: { get: name => name.toLowerCase() === "content-length" ? "3" : null }
+      })
+    }), /EEXIST/u);
+    assert.deepEqual(await readFile(join(directory, filename)), original);
+    assert.deepEqual(await readdir(directory), [filename]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

@@ -83,3 +83,16 @@ Si no se proporciona `canonicalWorkId`, se conserva la identidad local `sourceId
 ## Disyunción de evidencia por candidato (v0.7.0)
 
 Cada candidato de una pregunta debe tener un `evidenceId` propio, distinto del de los demás candidatos y distinto de `queryEvidenceId`. Esto impide que dos IDs de hecho reutilicen accidentalmente el mismo fragmento de evidencia o que la respuesta se filtre mediante la identidad compartida entre evidencia de consulta y candidato. La regla es de integridad de supervisión, no un mecanismo de extracción semántica: los IDs siguen siendo opacos y deben apuntar a spans revisados independientes. El cambio no altera la función bilineal ni los pesos; invalida artefactos anteriores por versionado para mantener explícito el contrato de entrenamiento.
+
+
+## Gradientes de recuperación en la frontera del encoder (v0.7.1)
+
+La cabeza expone ahora `differentiateTrainingGroup(group)`, que calcula la derivada exacta de la entropía cruzada con respecto al estado de la pregunta y al estado de cada candidato. Devuelve `queryStateGradient` y gradientes de `factState` asociados a sus `factId`, además de la pérdida observada.
+
+- Solo acepta grupos del split `train`; rechaza explícitamente calibration/test para impedir usar etiquetas de evaluación como señal de entrenamiento.
+- Comprueba dimensiones, representación de estados y versión exacta del checkpoint recurrente.
+- Incluye la temperatura calibrada en la derivada de logits.
+- No muta la cabeza, el encoder ni el grupo; los vectores devueltos son semillas para una futura cinta BPTT del encoder.
+- La prueba automatizada compara las derivadas analíticas de query y fact con diferencias finitas centrales.
+
+**Límite actual:** esta API entrega gradientes en la frontera de los estados ocultos, pero todavía no conserva la cinta de activaciones necesaria para propagarlos a los pesos recurrentes. Por tanto, aún no existe entrenamiento conjunto de retrieval→RNN ni se debe afirmar que la recuperación ya modifica los pesos del encoder. El paso posterior es conectar estos gradientes con una cinta BPTT por fragmento que respete continuidad, orden temporal y límites de ventana.

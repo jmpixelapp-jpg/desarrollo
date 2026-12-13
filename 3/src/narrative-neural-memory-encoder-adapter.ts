@@ -4,7 +4,7 @@
  * candidato se captura al terminar su fragmento, antes de procesar la pregunta.
  */
 import type { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
-import type { NarrativeMemoryRetrievalGroup } from "./narrative-neural-memory-retrieval.js";
+import { hashNarrativeMemorySourceSequence, type NarrativeMemoryRetrievalGroup } from "./narrative-neural-memory-retrieval.js";
 
 export interface NarrativeMemorySourceFragment {
   readonly fragmentId: string;
@@ -20,6 +20,8 @@ export interface NarrativeMemoryQueryRequest {
   readonly queryId: string;
   readonly workId: string;
   readonly sourceId: string;
+  /** Reviewed cross-source identity shared by translations/editions, when available. */
+  readonly canonicalWorkId?: string;
   readonly language: string;
   readonly variant: string;
   readonly continuityId: string;
@@ -55,6 +57,10 @@ export function encodeNarrativeMemoryQuery(
   ] as const) {
     invariant(typeof value === "string" && value.length > 0 && value.trim() === value, label + " no canónico.");
   }
+  invariant(request.canonicalWorkId === undefined ||
+    (typeof request.canonicalWorkId === "string" && request.canonicalWorkId.length > 0 &&
+      request.canonicalWorkId.trim() === request.canonicalWorkId),
+    "canonicalWorkId debe ser una identidad canónica no vacía cuando se proporciona.");
   invariant(engine.supportsLanguageVariant(request.language, request.variant),
     "El checkpoint no admite el idioma/variante solicitado.");
   invariant(Number.isSafeInteger(request.querySequenceIndex) && request.querySequenceIndex > 0,
@@ -105,8 +111,16 @@ export function encodeNarrativeMemoryQuery(
   const queryState = engine.advanceMemory(request.queryText, request.language, request.variant, state, request.continuityId);
   return Object.freeze({
     queryId: request.queryId, workId: request.workId, sourceId: request.sourceId,
+    ...(request.canonicalWorkId === undefined ? {} : { canonicalWorkId: request.canonicalWorkId }),
     language: request.language, variant: request.variant,
-    encoderModelVersion: queryState.modelVersion,
+    encoderModelVersion: engine.encoderModelVersion,
+    sourceSequenceHash: hashNarrativeMemorySourceSequence({
+      sourceId:request.sourceId,workId:request.workId,
+      ...(request.canonicalWorkId===undefined?{}:{canonicalWorkId:request.canonicalWorkId}),
+      language:request.language,variant:request.variant,continuityId:request.continuityId,
+      querySequenceIndex:request.querySequenceIndex,queryText:request.queryText,
+      queryEvidenceId:request.queryEvidenceId,precedingFragments:ordered
+    }),
     querySequenceIndex: request.querySequenceIndex,
     queryState: Object.freeze([...queryState.hiddenState]),
     split: request.split, origin: request.origin, annotation: request.annotation, candidateRepresentation,

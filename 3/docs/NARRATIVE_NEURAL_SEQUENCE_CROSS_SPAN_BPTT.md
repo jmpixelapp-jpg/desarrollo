@@ -78,3 +78,41 @@ En el HEAD documental `3989f827a9f4a2cda20b23e7c28ef452f8abafa2`, los tres workf
 - Integración transversal Áreas 1–2–3 #48983534867: SUCCESS; compilación independiente, auditorías, suites de las tres áreas e integración real cruzada.
 
 No se adquirió corpus, no se ejecutó entrenamiento de producto ni se publicó checkpoint/peso con esta modificación. La prueba demuestra una propiedad del algoritmo de gradiente, no que el motor recuerde correctamente personajes, hechos o causas en narraciones reales. La evaluación de calidad requiere datos narrativos de derechos verificados, particiones independientes por obra, etiquetas relacionales con soporte suficiente y resultados por tarea/idioma/variante.
+
+## Estabilidad del optimizador para BPTT largo (v0.11.0)
+
+**Problema:** al ampliar el horizonte BPTT, las pérdidas de varios finales de span pueden acumular gradientes grandes en el encoder recurrente y en distintas cabezas multitarea. El descenso SGD sin límite de norma permite que una sola ventana domine la actualización.
+
+**Hipótesis:** recortar por norma L2 el vector global formado por todos los gradientes del encoder (pesos de entrada, recurrentes, sesgos y compuertas) y de las cabezas conserva la dirección relativa del aprendizaje y limita pasos extremos, especialmente en ventanas con varias pérdidas de capítulo.
+
+**Implementación:** `gradientClipNorm` es configurable (0.01–100; default 5). Se calcula una sola norma sobre el gradiente completo antes de dividir por el número de etiquetas supervisadas y actualizar. Se registran `gradientNormMean`, `gradientNormMax` y `gradientClippedWindows`. Si la norma no es finita, se aborta la actualización. La arquitectura se versiona a 0.11.0.
+
+**Evaluación requerida:** comparar, con la misma semilla, particiones y datos autorizados, clipping desactivado/prácticamente inactivo frente al umbral predeterminado y varios horizontes BPTT; medir pérdida de train, resultados independientes por las ocho tareas, estabilidad de pesos y resultados por locale. Los fixtures sintéticos solo verifican que el mecanismo se activa y que el artefacto conserva sus diagnósticos; no justifican afirmar una mejora de comprensión.
+
+**Límite:** clipping estabiliza el tamaño del paso, pero no resuelve todavía la ausencia de retropropagación directa desde la pérdida bilineal de recuperación hacia los estados del encoder. Esa integración sigue siendo una línea de investigación separada.
+
+
+## Identidad de obra SHA-256 (v0.12.0, histórico)
+
+La identidad de obra usada por las ocho cabezas multitarea deja de usar el hash corto FNV-1a de 32 bits. El encoder secuencial ahora genera SHA-256 de 256 bits sobre un identificador de dominio y el `workId`. Los artefactos validan exactamente 64 dígitos hexadecimales y el checkpoint pasa a versión 0.12.0 / arquitectura v9 para impedir que registros legacy de 32 bits se carguen bajo el nuevo contrato. La protección de train/calibration/test comparte la primitiva SHA-256 con el subsistema de recuperación.
+
+
+## Aislamiento multitarea por aliases canónicos (v0.13.0, histórico)
+
+La procedencia `NarrativeNeuralProvenance` admite ahora `canonicalWorkId` revisado. Las ocho cabezas guardan y comparan tres identidades SHA-256 por obra: `workId`, `sourceId + workId` y `canonicalWorkId` cuando existe. Esto detecta traducciones/ediciones con IDs locales distintos cuando comparten canonicalWorkId, así como metadatos mixtos cuando se omite el canonical pero se conserva la identidad local. La calibración registra los tres aliases y test rechaza cualquiera que se solape con train o calibration.
+
+El checkpoint secuencial pasa a **0.13.0 / arquitectura v10** porque el ledger de obras anterior no contenía todos esos aliases. Los artefactos 0.12.0 se rechazan bajo el nuevo contrato, aunque ya almacenasen SHA-256: no se puede recuperar retroactivamente un canonicalWorkId que no estaba declarado.
+
+
+## Identidad de obra con namespace de fuente (v0.14.0)
+
+La procedencia de las ocho tareas admite `canonicalWorkId` revisado. El ledger almacena SHA-256 de `sourceId + workId` y agrega SHA-256 de `canonicalWorkId` cuando existe. No almacena `workId` aislado: ese identificador puede ser local a un catálogo y coincidir legítimamente con el de una obra diferente en otra fuente. La canonicalización explícita permite detectar ediciones/catálogos distintos de la misma obra, y la identidad local permite detectar metadatos mixtos cuando se omite el canonical ID pero se conserva la fuente/obra.
+
+El checkpoint secuencial actual pasa a **0.15.0 / arquitectura v12**. Se rechazan los checkpoints 0.12.0 y 0.13.0 porque sus ledgers tenían semánticas distintas: el primero carecía de canonical IDs y el segundo incluía workIds sin namespace.
+
+
+## Auditoría del ledger de adjudicación (v0.15.0)
+
+El estado del último reentrenamiento de cabezas persiste la política `two-independent-reviewers-v1`, recuentos separados de ejemplos adjudicados y fixtures y una huella SHA-256 del ledger de anotaciones. No almacena nombres/referencias de revisores ni IDs de adjudicación en el checkpoint. La huella permite correlación con el ledger privado, pero no se presenta como anonimización.
+
+Los fixtures sintéticos no pueden mezclarse en el mismo lote con ejemplos de procedencia original; el estado del checkpoint valida que los recuentos humanos/sintéticos sean mutuamente excluyentes.

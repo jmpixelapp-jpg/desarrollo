@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión:** 0.5.0 / `query-conditioned-bilinear-fact-transition-retrieval-v5-work-level-split-isolation`  
+**Versión actual:** 0.8.0 / `query-conditioned-bilinear-fact-transition-retrieval-v8-evidence-disjoint-alias-complete-work-isolation`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -71,3 +71,35 @@ No se debe entrenar el modelo de producto con esta cabeza hasta completar la rev
 ## Aislamiento por obra entre idiomas y variantes (v0.5.0)
 
 La identidad de partición ya no incluye `language` ni `variant`. Una traducción, locale o variante del mismo par `sourceId/workId` comparte hash de obra y queda confinada a una sola partición. Esto evita la fuga más directa entre idiomas cuando el identificador de obra se conserva. No resuelve alias: el protocolo de anotación debe mantener `sourceId` y `workId` estables para todas las ediciones de una misma obra.
+
+
+## Identidad canónica entre fuentes, ediciones y traducciones (v0.6.0)
+
+La identidad de partición admite `canonicalWorkId`, un identificador estable y revisado que debe compartirse entre traducciones y ediciones de una misma obra aunque procedan de catálogos distintos. Cuando existe, tiene prioridad sobre el par local `sourceId + workId`; por tanto, un cambio de fuente, release, idioma o variante no permite que esa misma obra aparezca en train y test.
+
+Si no se proporciona `canonicalWorkId`, se conserva la identidad local `sourceId + workId` para evitar colisiones entre IDs locales coincidentes. Esta alternativa no detecta alias ni copias de la misma obra registradas con IDs distintos. El motor no intenta inferir identidades a partir de títulos, texto o similitud: la canonicalización debe venir de metadatos revisados. La versión 0.6.0 invalida artefactos previos para que no se mezclen semánticas de partición.
+
+
+## Disyunción de evidencia por candidato (v0.7.0)
+
+Cada candidato de una pregunta debe tener un `evidenceId` propio, distinto del de los demás candidatos y distinto de `queryEvidenceId`. Esto impide que dos IDs de hecho reutilicen accidentalmente el mismo fragmento de evidencia o que la respuesta se filtre mediante la identidad compartida entre evidencia de consulta y candidato. La regla es de integridad de supervisión, no un mecanismo de extracción semántica: los IDs siguen siendo opacos y deben apuntar a spans revisados independientes. El cambio no altera la función bilineal ni los pesos; invalida artefactos anteriores por versionado para mantener explícito el contrato de entrenamiento.
+
+
+## Gradientes de recuperación en la frontera del encoder (v0.7.1)
+
+La cabeza expone ahora `differentiateTrainingGroup(group)`, que calcula la derivada exacta de la entropía cruzada con respecto al estado de la pregunta y al estado de cada candidato. Devuelve `queryStateGradient` y gradientes de `factState` asociados a sus `factId`, además de la pérdida observada.
+
+- Solo acepta grupos del split `train`; rechaza explícitamente calibration/test para impedir usar etiquetas de evaluación como señal de entrenamiento.
+- Comprueba dimensiones, representación de estados y versión exacta del checkpoint recurrente.
+- Incluye la temperatura calibrada en la derivada de logits.
+- No muta la cabeza, el encoder ni el grupo; los vectores devueltos son semillas para una futura cinta BPTT del encoder.
+- La prueba automatizada compara las derivadas analíticas de query y fact con diferencias finitas centrales.
+
+**Límite actual:** esta API entrega gradientes en la frontera de los estados ocultos, pero todavía no conserva la cinta de activaciones necesaria para propagarlos a los pesos recurrentes. Por tanto, aún no existe entrenamiento conjunto de retrieval→RNN ni se debe afirmar que la recuperación ya modifica los pesos del encoder. El paso posterior es conectar estos gradientes con una cinta BPTT por fragmento que respete continuidad, orden temporal y límites de ventana.
+
+
+## Aislamiento de obra con alias completos (v0.8.0)
+
+La identidad de cada grupo ahora registra siempre el alias local `sourceId + workId` y, cuando se proporciona un `canonicalWorkId` revisado, registra además el alias canónico. Train, calibration y test comparan ambos hashes SHA-256. Esto evita una fuga mixta en la que una partición declare el identificador canónico y otra lo omita, siempre que conserven el mismo par local de fuente/obra. Si los catálogos y los IDs locales también difieren, el identificador canónico debe estar presente y coincidir en todas las particiones; el motor no infiere alias por similitud.
+
+El artefacto cambia a v0.8.0 porque los hashes de entrenamiento/calibración ahora contienen todos los alias declarados. Los artefactos v0.7.0 no se cargan bajo la nueva semántica: no se puede reconstruir retrospectivamente un alias que el artefacto antiguo no guardó.

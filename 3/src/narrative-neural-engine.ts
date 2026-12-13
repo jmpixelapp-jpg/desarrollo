@@ -8,11 +8,12 @@
  * El modelo clasifica unidades de evidencia anotadas; no sustituye todavía la
  * extracción de eventos ni demuestra comprensión integral de una obra.
  */
-export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.2.0" as const;
-export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ordered-ngram-mlp-multitask-v2" as const;
+export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.4.0" as const;
+export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ordered-ngram-mlp-multitask-sha256-source-scoped-canonical-work-isolation-v4" as const;
 
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
+import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval.js";
 
 export type NarrativeNeuralTask =
   | "character"
@@ -31,6 +32,8 @@ export interface NarrativeNeuralProvenance {
   readonly sourceId: string;
   /** Stable work-level identity used to keep chapters/segments in one split. */
   readonly workId: string;
+  /** Reviewed identity shared by source catalogs/editions of the same underlying work. */
+  readonly canonicalWorkId?: string;
   readonly release: string;
   readonly licenseId: string;
   readonly rightsVerified: boolean;
@@ -40,6 +43,13 @@ export interface NarrativeNeuralProvenance {
   readonly split: "train" | "calibration" | "test";
 }
 
+export interface NarrativeNeuralSupervisionAnnotation {
+  readonly status: "human-adjudicated" | "weak-label" | "synthetic-fixture";
+  /** Two independent reviewer references are required for human-adjudicated supervision. */
+  readonly reviewerReferences?: readonly string[];
+  /** Stable, auditable adjudication record identifier. */
+  readonly adjudicationId?: string;
+}
 export interface NarrativeNeuralExample {
   readonly id: string;
   readonly task: NarrativeNeuralTask;
@@ -50,6 +60,8 @@ export interface NarrativeNeuralExample {
   /** Ordered chapter/span identity for cross-document recurrent training. */
   readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
   readonly provenance: NarrativeNeuralProvenance;
+  /** Required for supervised head retraining/calibration/test when source data is not synthetic. */
+  readonly annotation?: NarrativeNeuralSupervisionAnnotation;
 }
 
 export interface NarrativeNeuralConfig {
@@ -152,6 +164,14 @@ function randomGenerator(seed: number): () => number {
     return (state >>> 0) / 4294967296;
   };
 }
+function workIdentityHashes(provenance:NarrativeNeuralProvenance):string[]{
+  const identities=[
+    "comprension30-mlp-source-work-v3\u0000"+provenance.sourceId+"\u0000"+provenance.workId
+  ];
+  if(provenance.canonicalWorkId!==undefined)
+    identities.push("comprension30-mlp-canonical-work-v3\u0000"+provenance.canonicalWorkId);
+  return identities.map(hashNarrativeNeuralIdentity);
+}
 function validateExample(example: NarrativeNeuralExample): void {
   invariant(example && typeof example === "object", "Cada ejemplo debe ser un objeto.");
   for (const [value, name] of [[example.id, "id"], [example.text, "text"],
@@ -161,6 +181,10 @@ function validateExample(example: NarrativeNeuralExample): void {
     invariant(typeof value === "string" && value.trim().length > 0 && value === value.trim(),
       name + " debe ser una cadena canónica no vacía.");
   }
+  invariant(example.provenance.canonicalWorkId===undefined||
+    (typeof example.provenance.canonicalWorkId==="string"&&example.provenance.canonicalWorkId.length>0&&
+      example.provenance.canonicalWorkId.trim()===example.provenance.canonicalWorkId),
+    "canonicalWorkId debe ser una identidad canónica no vacía cuando se proporciona.");
   invariant(example.text.length <= 16_384, "La unidad supera el límite de 16.384 unidades UTF-16.");
   invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(example.task),
     "Tarea neuronal no admitida.");
@@ -293,7 +317,7 @@ export class NarrativeNeuralEngine {
       "Dimensiones del checkpoint fuera de rango.");
     invariant(Number.isSafeInteger(artifact.encoderSeed), "Semilla del checkpoint inválida.");
     invariant(Array.isArray(artifact.trainingWorkHashes) &&
-      artifact.trainingWorkHashes.every(hash => typeof hash === "string" && /^[0-9a-f]{8}$/u.test(hash)) &&
+      artifact.trainingWorkHashes.every(hash => typeof hash === "string" && /^[0-9a-f]{64}$/u.test(hash)) &&
       new Set(artifact.trainingWorkHashes).size === artifact.trainingWorkHashes.length,
       "Hashes de obras de entrenamiento inválidos.");
     invariant(Array.isArray(artifact.encoderWeights) && artifact.encoderWeights.length === artifact.hiddenSize &&
@@ -337,7 +361,7 @@ export class NarrativeNeuralEngine {
     invariant(examples.length * inputSize * hiddenSize * epochs <= 1_500_000_000,
       "Se superó el presupuesto computacional del entrenamiento; reduzca ejemplos, dimensiones o épocas.");
     const ids = new Set<string>();
-    const trainingWorkHashes = [...new Set(examples.map(example => stableHash(example.provenance.workId).toString(16).padStart(8, "0")))].sort();
+    const trainingWorkHashes = [...new Set(examples.flatMap(example=>workIdentityHashes(example.provenance)))].sort();
     for (const example of examples) {
       validateExample(example);
       invariant(example.provenance.split === "train" && example.provenance.purpose === "training",
@@ -490,8 +514,8 @@ export class NarrativeNeuralEngine {
     for (const example of examples) {
       validateExample(example);
       invariant(example.provenance.split !== "train", "La evaluación no admite ejemplos de entrenamiento.");
-      const workHash = stableHash(example.provenance.workId).toString(16).padStart(8, "0");
-      invariant(!trainingWorkHashes.has(workHash),
+      const identities=workIdentityHashes(example.provenance);
+      invariant(identities.every(identity=>!trainingWorkHashes.has(identity)),
         "Fuga entre entrenamiento y evaluación: la obra " + example.provenance.workId + " ya aparece en entrenamiento.");
       invariant(!ids.has(example.id), "ID de evaluación duplicado: " + example.id);
       ids.add(example.id);

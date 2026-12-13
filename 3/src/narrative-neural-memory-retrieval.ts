@@ -5,18 +5,22 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.5.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.8.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v5-work-level-split-isolation" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v8-evidence-disjoint-alias-complete-work-isolation" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
   readonly workId: string;
   readonly sourceId: string;
+  /** Stable identity shared by translations/editions across source catalogs, when known. */
+  readonly canonicalWorkId?: string;
   readonly language: string;
   readonly variant: string;
   /** Exact recurrent checkpoint identity shared by every query/fact vector in this group. */
   readonly encoderModelVersion: string;
+  /** SHA-256 of the exact ordered source fragments and query used to encode this group. */
+  readonly sourceSequenceHash?: string;
   readonly querySequenceIndex: number;
   /** Missing legacy values mean prefix-state; transition-delta is normalized (after-before)/2. */
   readonly candidateRepresentation?: "prefix-state" | "transition-delta";
@@ -71,6 +75,14 @@ export interface NarrativeMemoryRetrievalArtifact {
   };
 }
 
+export interface NarrativeMemoryRetrievalStateGradient {
+  readonly queryId: string;
+  readonly loss: number;
+  /** d(cross-entropy)/d(queryState), ready to seed recurrent BPTT. */
+  readonly queryStateGradient: readonly number[];
+  /** d(cross-entropy)/d(candidate.factState), keyed by the original factId. */
+  readonly factStateGradients: readonly { readonly factId: string; readonly gradient: readonly number[] }[];
+}
 export interface NarrativeMemoryRetrievalResult {
   readonly queryId: string;
   readonly ranked: readonly { readonly factId: string; readonly probability: number }[];
@@ -143,8 +155,72 @@ function sha256(value: string): string {
   }
   return state.map(word => word.toString(16).padStart(8, "0")).join("");
 }
-function workIdentity(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "language" | "variant">): string {
-  return [group.sourceId, group.workId].join("\u0000");
+export interface NarrativeMemorySourceSequenceFragmentIdentity {
+  readonly fragmentId: string;
+  readonly text: string;
+  readonly sequenceIndex: number;
+  readonly candidate?: boolean;
+  readonly evidenceId?: string;
+  readonly answer?: boolean;
+}
+/** Fingerprints the exact ordered text sequence that generated retrieval states. */
+export function hashNarrativeMemorySourceSequence(input: {
+  readonly sourceId: string;
+  readonly workId: string;
+  readonly canonicalWorkId?: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly continuityId: string;
+  readonly querySequenceIndex: number;
+  readonly queryText: string;
+  readonly queryEvidenceId: string;
+  readonly precedingFragments: readonly NarrativeMemorySourceSequenceFragmentIdentity[];
+}): string {
+  invariant(input&&[input.sourceId,input.workId,input.language,input.variant,input.continuityId,
+    input.queryText,input.queryEvidenceId].every(value=>typeof value==="string"&&value.length>0&&value.trim()===value),
+    "Identidad incompleta para huella de secuencia fuente.");
+  invariant(input.canonicalWorkId===undefined||
+    (typeof input.canonicalWorkId==="string"&&input.canonicalWorkId.length>0&&input.canonicalWorkId.trim()===input.canonicalWorkId),
+    "canonicalWorkId inválido para huella de secuencia fuente.");
+  invariant(Number.isSafeInteger(input.querySequenceIndex)&&input.querySequenceIndex>0&&
+    Array.isArray(input.precedingFragments)&&input.precedingFragments.length>0,
+    "Índice o fragmentos inválidos para huella de secuencia fuente.");
+  let previous=-1;
+  const fragments=input.precedingFragments.map(fragment=>{
+    invariant(fragment&&typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&
+      fragment.fragmentId.trim()===fragment.fragmentId&&typeof fragment.text==="string"&&
+      fragment.text.trim().length>0&&Number.isSafeInteger(fragment.sequenceIndex)&&
+      fragment.sequenceIndex>previous&&fragment.sequenceIndex<input.querySequenceIndex,
+      "Fragmento inválido o fuera de orden para huella de secuencia fuente.");
+    previous=fragment.sequenceIndex;
+    const candidate=fragment.candidate===true;
+    invariant(candidate
+      ?typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
+        fragment.evidenceId.trim()===fragment.evidenceId&&typeof fragment.answer==="boolean"
+      :fragment.evidenceId===undefined&&fragment.answer===undefined,
+      "Metadatos de candidato inconsistentes en huella de secuencia fuente.");
+    return {fragmentId:fragment.fragmentId,text:fragment.text,sequenceIndex:fragment.sequenceIndex,candidate,
+      ...(candidate?{evidenceId:fragment.evidenceId!,answer:fragment.answer!}:{})};
+  });
+  return sha256("comprension30-source-sequence-v1\u0000"+JSON.stringify({
+    sourceId:input.sourceId,workId:input.workId,canonicalWorkId:input.canonicalWorkId??null,
+    language:input.language,variant:input.variant,continuityId:input.continuityId,
+    querySequenceIndex:input.querySequenceIndex,queryText:input.queryText,
+    queryEvidenceId:input.queryEvidenceId,precedingFragments:fragments
+  }));
+}
+/** Collision-resistant, deterministic identity hash shared by narrative subsystems. */
+export function hashNarrativeNeuralIdentity(value:string):string {
+  invariant(typeof value==="string","La identidad a hashear debe ser texto.");
+  return sha256(value);
+}
+function workIdentities(group: Pick<NarrativeMemoryRetrievalGroup, "sourceId" | "workId" | "canonicalWorkId">): readonly string[] {
+  // Always retain the source-scoped identity and, when explicitly curated,
+  // add the cross-catalog identity as an alias. Keeping both catches mixed
+  // metadata where one split has canonicalWorkId and another omits it.
+  const identities=["source-work\u0000"+group.sourceId+"\u0000"+group.workId];
+  if(group.canonicalWorkId!==undefined)identities.push("canonical-work\u0000"+group.canonicalWorkId);
+  return identities;
 }
 function random(seed: number): () => number {
   let state = seed >>> 0 || 1;
@@ -168,8 +244,15 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
     [group.language, "language"], [group.variant, "variant"], [group.encoderModelVersion, "encoderModelVersion"]] as const) {
     invariant(typeof value === "string" && value.length > 0 && value.trim() === value, name + " no canónico.");
   }
+  invariant(group.canonicalWorkId === undefined ||
+    (typeof group.canonicalWorkId === "string" && group.canonicalWorkId.length > 0 &&
+      group.canonicalWorkId.trim() === group.canonicalWorkId),
+    "canonicalWorkId debe ser una identidad canónica no vacía cuando se proporciona.");
   invariant(group.split === split, "Partición incorrecta para el grupo de recuperación.");
   representationOf(group);
+  invariant(group.sourceSequenceHash===undefined||
+    (typeof group.sourceSequenceHash==="string"&&/^[0-9a-f]{64}$/u.test(group.sourceSequenceHash)),
+    "Huella de secuencia fuente inválida.");
   invariant(group.origin === "project-original" || (allowSynthetic && group.origin === "synthetic-test"),
     "Origen no admitido; los datos sintéticos requieren autorización explícita y el corpus externo requiere un adaptador de derechos revisados.");
   invariant(group.annotation && typeof group.annotation.queryEvidenceId === "string" &&
@@ -196,13 +279,17 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
   invariant(Array.isArray(group.candidates) && group.candidates.length >= 2,
     "Cada pregunta necesita al menos dos hechos candidatos, incluido un distractor.");
   const ids = new Set<string>();
+  const evidenceIds = new Set<string>();
   let answers = 0;
   for (const candidate of group.candidates) {
     invariant(candidate && typeof candidate.factId === "string" && candidate.factId.length > 0 &&
       candidate.factId.trim() === candidate.factId && typeof candidate.evidenceId === "string" &&
-      candidate.evidenceId.length > 0 && candidate.evidenceId.trim() === candidate.evidenceId && !ids.has(candidate.factId),
-      "ID de hecho/evidencia candidato vacío, no canónico o duplicado.");
+      candidate.evidenceId.length > 0 && candidate.evidenceId.trim() === candidate.evidenceId &&
+      !ids.has(candidate.factId) && !evidenceIds.has(candidate.evidenceId) &&
+      candidate.evidenceId !== group.annotation.queryEvidenceId,
+      "ID de hecho/evidencia candidato vacío, no canónico, duplicado o solapado con la evidencia de pregunta.");
     ids.add(candidate.factId);
+    evidenceIds.add(candidate.evidenceId);
     invariant(Number.isSafeInteger(candidate.sequenceIndex) && candidate.sequenceIndex >= 0 &&
       candidate.sequenceIndex < group.querySequenceIndex,
       "Un hecho candidato no precede a la pregunta; no se permite recuperar información futura.");
@@ -293,7 +380,7 @@ export class NarrativeMemoryRetrievalEngine {
     for (const group of groups) {
       validateGroup(group, hiddenSize, "train", config.allowSyntheticTestData === true);
       invariant(!ids.has(group.queryId), "queryId de entrenamiento duplicado.");
-      ids.add(group.queryId); works.add(workIdentity(group)); origins[group.origin] = (origins[group.origin] ?? 0) + 1;
+      ids.add(group.queryId); for(const identity of workIdentities(group))works.add(identity); origins[group.origin] = (origins[group.origin] ?? 0) + 1;
       invariant(encoderModelVersion === undefined || encoderModelVersion === group.encoderModelVersion,
         "No se pueden mezclar estados ocultos de checkpoints recurrentes distintos.");
       encoderModelVersion = group.encoderModelVersion;
@@ -382,11 +469,12 @@ export class NarrativeMemoryRetrievalEngine {
         "Calibración y entrenamiento deben usar el mismo checkpoint recurrente.");
       invariant(representationOf(group) === this.#artifact.candidateRepresentation,
         "Calibración y entrenamiento deben usar la misma representación de candidatos.");
-      const identity = sha256(workIdentity(group));
-      invariant(!trainingWorks.has(identity), "Fuga de obra entre entrenamiento y calibración.");
+      const identities=workIdentities(group).map(sha256);
+      invariant(identities.every(identity=>!trainingWorks.has(identity)),
+        "Fuga de obra entre entrenamiento y calibración.");
       invariant(!queryIds.has(group.queryId), "queryId de calibración duplicado.");
       queryIds.add(group.queryId);
-      calibrationWorks.add(identity);
+      for(const identity of identities)calibrationWorks.add(identity);
     }
     const temperature = fitCalibrationTemperature(groups, this.#artifact.weights);
     return new NarrativeMemoryRetrievalEngine({
@@ -402,15 +490,15 @@ export class NarrativeMemoryRetrievalEngine {
       "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
       "Los estados de pregunta/hecho no pertenecen al checkpoint recurrente entrenado por esta cabeza.");
-    const identity = sha256(workIdentity(group));
+    const identities=workIdentities(group).map(sha256);
     if (group.split === "test") {
-      invariant(!this.#artifact.trainingWorkHashes.includes(identity),
+      invariant(identities.every(identity=>!this.#artifact.trainingWorkHashes.includes(identity)),
         "Fuga de obra entre entrenamiento y test.");
-      invariant(!this.#artifact.calibrationWorkHashes.includes(identity),
+      invariant(identities.every(identity=>!this.#artifact.calibrationWorkHashes.includes(identity)),
         "Fuga de obra entre calibración y test.");
     }
     if (group.split === "calibration" && this.#artifact.calibrationWorkHashes.length > 0) {
-      invariant(this.#artifact.calibrationWorkHashes.includes(identity),
+      invariant(identities.every(identity=>this.#artifact.calibrationWorkHashes.includes(identity)),
         "La obra no pertenece al conjunto de calibración registrado.");
     }
     invariant(Number.isFinite(minimumConfidence) && minimumConfidence >= 0 && minimumConfidence <= 1,
@@ -440,11 +528,14 @@ export class NarrativeMemoryRetrievalEngine {
     const recall: Record<string, number> = { "1": 0, "3": 0, "5": 0 };
     for (const group of groups) {
       validateGroup(group, this.#artifact.hiddenSize, split, group.origin === "synthetic-test");
-      const identity = sha256(workIdentity(group));
-      invariant(!trainWorks.has(identity), "Fuga de obra entre entrenamiento y evaluación.");
-      if (split === "test") invariant(!calibrationWorks.has(identity), "Fuga de obra entre calibración y test.");
+      const identities=workIdentities(group).map(sha256);
+      invariant(identities.every(identity=>!trainWorks.has(identity)),
+        "Fuga de obra entre entrenamiento y evaluación.");
+      if (split === "test") invariant(identities.every(identity=>!calibrationWorks.has(identity)),
+        "Fuga de obra entre calibración y test.");
       if (split === "calibration" && calibrationWorks.size > 0) {
-        invariant(calibrationWorks.has(identity), "La obra no pertenece al conjunto de calibración registrado.");
+        invariant(identities.every(identity=>calibrationWorks.has(identity)),
+          "La obra no pertenece al conjunto de calibración registrado.");
       }
       invariant(!queryIds.has(group.queryId), "queryId de evaluación duplicado.");
       queryIds.add(group.queryId);
@@ -479,6 +570,46 @@ export class NarrativeMemoryRetrievalEngine {
       recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, value / count]))),
       negativeLogLikelihood: negativeLogLikelihood / count, brierScore: brierScore / count,
       expectedCalibrationError, abstained, coverage: (count - abstained) / count });
+  }
+
+  /**
+   * Computes the exact cross-entropy gradient at the recurrent state boundary.
+   * This does not mutate the retrieval head or encoder; callers may feed these
+   * gradients into a retained recurrent tape for end-to-end BPTT.
+   * Only training groups are accepted to prevent accidental test-set gradients.
+   */
+  differentiateTrainingGroup(group: NarrativeMemoryRetrievalGroup): NarrativeMemoryRetrievalStateGradient {
+    invariant(group?.split === "train", "Solo se permiten gradientes de grupos del split train.");
+    validateGroup(group, this.#artifact.hiddenSize, "train", group.origin === "synthetic-test");
+    invariant(representationOf(group) === this.#artifact.candidateRepresentation,
+      "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
+    invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
+      "Los estados no pertenecen al checkpoint recurrente de la cabeza de recuperación.");
+    const probabilities = softmax(logits(group, this.#artifact.weights).map(value => value / this.#artifact.temperature));
+    const dimension = this.#artifact.hiddenSize;
+    const scale = 1 / Math.sqrt(dimension) / this.#artifact.temperature;
+    const queryGradient = new Array<number>(dimension).fill(0);
+    const factGradients = group.candidates.map((candidate, index) => {
+      const delta = probabilities[index]! - (candidate.answer ? 1 : 0);
+      const gradient = new Array<number>(dimension).fill(0);
+      for (let j = 0; j < dimension; j += 1) {
+        for (let i = 0; i < dimension; i += 1) {
+          queryGradient[i] = queryGradient[i]! + delta * scale *
+            this.#artifact.weights[i]![j]! * candidate.factState[j]!;
+          gradient[j] = gradient[j]! + delta * scale *
+            group.queryState[i]! * this.#artifact.weights[i]![j]!;
+        }
+      }
+      return Object.freeze({ factId: candidate.factId, gradient: Object.freeze(gradient) });
+    });
+    const goldIndex = group.candidates.findIndex(candidate => candidate.answer);
+    const loss = -Math.log(Math.max(probabilities[goldIndex]!, 1e-12));
+    invariant(Number.isFinite(loss) && queryGradient.every(Number.isFinite) &&
+      factGradients.every(item => item.gradient.every(Number.isFinite)),
+      "Gradiente de recuperación no finito.");
+    return Object.freeze({ queryId: group.queryId, loss,
+      queryStateGradient: Object.freeze(queryGradient),
+      factStateGradients: Object.freeze(factGradients) });
   }
 
   exportArtifact(): NarrativeMemoryRetrievalArtifact { return this.#artifact; }

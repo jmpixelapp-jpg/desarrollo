@@ -322,4 +322,5 @@ export * from "./narrative-neural-human-gold-evaluation.js";
 
 export * from "./narrative-neural-memory-retrieval.js";
 export * from "./narrative-neural-memory-encoder-adapter.js";
+export * from "./narrative-neural-memory-joint-training.js";
 export * from "./narrative-neural-reviewed-event-memory-bridge.js";

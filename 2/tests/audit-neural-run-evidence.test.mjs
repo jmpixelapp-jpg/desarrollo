@@ -151,10 +151,10 @@ test("rechaza un BPE sin evaluación held-out para una variante", () => {
 });
 test("rechaza comparación BPE con distribución de entrenamiento distinta", () => {
   const a=autoregressive();
-  a.subwordTransformer.trainingSamplesBySource["tatoeba-cc0"]-=1;
-  a.subwordTransformer.trainingSamplesBySource["AREA2-DATA30-ORIGINAL"]+=1;
   a.subwordTransformer.trainingSamplesByLocaleAndSource["en/en|tatoeba-cc0"]-=1;
   a.subwordTransformer.trainingSamplesByLocaleAndSource["en/en|AREA2-DATA30-ORIGINAL"]+=1;
+  a.subwordTransformer.trainingSamplesByLocaleAndSource["fr/fr|AREA2-DATA30-ORIGINAL"]-=1;
+  a.subwordTransformer.trainingSamplesByLocaleAndSource["fr/fr|tatoeba-cc0"]+=1;
   assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/difieren en trainingSamplesBySource/u);
 });
 test("rechaza evaluación BPE emparejada con distinto número de objetivos por variante", () => {

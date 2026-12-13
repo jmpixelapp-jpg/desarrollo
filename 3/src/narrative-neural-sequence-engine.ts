@@ -2048,7 +2048,8 @@ export class NarrativeNeuralSequenceEngine {
     });
   }
 
-  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{
+  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test",
+    config:Readonly<{allowSyntheticTestData?:boolean}>={}):Readonly<{
     examples:number;correct:number;accuracy:number;abstained:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
@@ -2063,7 +2064,9 @@ export class NarrativeNeuralSequenceEngine {
       invariant(calibrationWorks.size>0,
         "Debe registrar obras de calibración antes de evaluar test con umbrales calibrados.");
     }
-    for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
+    const allowSyntheticCalibration=split==="calibration"&&config.allowSyntheticTestData===true;
+    for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation",
+      split==="test"||allowSyntheticCalibration);
     const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
@@ -2086,7 +2089,8 @@ export class NarrativeNeuralSequenceEngine {
     };
     for(const ex of examples){
       validate(ex,split==="calibration"?"calibration":"evaluation");
-      requireAdjudicatedSupervision(ex,"La evaluación de cabezas multitarea",true);
+      requireAdjudicatedSupervision(ex,"La evaluación de cabezas multitarea",
+        split==="test"||allowSyntheticCalibration);
       invariant(this.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
       const workIdentityHashesForExample=workIdentityHashes(ex.provenance);

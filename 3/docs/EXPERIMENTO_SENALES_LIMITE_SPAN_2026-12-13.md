@@ -1,0 +1,71 @@
+# Experimento COMPRENSIÓN-30 — señales explícitas de límite entre spans
+
+**Fecha:** 2026-12-13  
+**Rama:** `research/comprension30-span-boundary-signals-20261213`  
+**Base:** PR #776, commit `b9545e3de01dd8478c7dd2d89aaf8ba3f30aeb5b`  
+**Estado:** implementación y prueba de contrato añadidas; CI y evaluación narrativa pendientes.
+
+## Problema observado
+
+El encoder recurrente conservaba el estado entre spans/capítulos, pero concatenaba sus secuencias de tokens sin introducir una señal estructural de frontera. Por tanto, el modelo recibía el mismo flujo de tokens para dos spans consecutivos y para un texto plano equivalente concatenado, aunque en la narración los spans tienen límites que pueden coincidir con cambios de capítulo, escena o unidad discursiva.
+
+La memoria persistente por sí sola no informa al RNN de que comenzó una nueva unidad narrativa.
+
+## Hipótesis
+
+Introducir un token estructural reservado antes de cada span posterior al primero permite al RNN aprender una transición de estado condicionada por el límite, diferenciando el flujo segmentado de una concatenación textual plana. Esto podría mejorar continuidad y recuperación cuando la segmentación de origen aporta estructura narrativa útil.
+
+La hipótesis no afirma que el marcador represente por sí mismo un capítulo, escena o evento: la semántica de la segmentación depende del contrato de entrada y debe evaluarse por separado.
+
+## Cambio funcional
+
+Se añade `<narrative-span-boundary>` como token reservado y se inserta antes de cada span posterior al primero en:
+
+1. entrenamiento recurrente multitarea por obra;
+2. reconstrucción de estados al reentrenar las ocho cabezas;
+3. inferencia incremental mediante `advanceMemory`;
+4. replay de secuencias para BPTT impulsado por pérdida de recuperación.
+
+El primer span conserva los centinelas de idioma/variante sin añadir un límite inicial. Los límites posteriores se incluyen en el conteo de tokens, el presupuesto de operaciones y el horizonte BPTT porque forman parte del flujo recurrente real.
+
+Se incrementa la identidad de arquitectura a v13 para impedir que checkpoints entrenados sin esta señal se interpreten como si la hubieran procesado. Los estados y vectores antiguos deben recodificarse; no se reutilizan como compatibles.
+
+## Archivos modificados
+
+- `3/src/narrative-neural-sequence-engine.ts`
+- `3/tests/narrative-neural-memory-retrieval.test.mjs`
+
+Este documento registra el experimento; no se han incorporado corpus ni textos de terceros.
+
+## Datos y particiones
+
+La nueva prueba utiliza exclusivamente fixtures sintéticos marcados `synthetic-test` y `synthetic-fixture`, con `allowSyntheticTestData=true`, para comprobar el contrato de software. No son entrenamiento de producción, calibración, evaluación narrativa ni evidencia humana gold.
+
+No se han leído ni procesado los 29 archivos históricos en cuarentena. No se ha descargado ni incorporado corpus externo.
+
+## Verificación
+
+La prueba añadida compara dos ejecuciones sobre el mismo encoder y los mismos textos:
+
+- dos llamadas consecutivas a `advanceMemory`, que representan dos spans de una misma continuidad;
+- una llamada con el texto plano concatenado.
+
+Exige que la secuencia segmentada produzca dos spans y un estado oculto distinto del texto aplanado. Esta prueba detecta que la señal estructural participa en la inferencia.
+
+**Pendiente:** ejecutar typecheck, suite de Área 3 e integración transversal en CI; revisar que todos los caminos de entrenamiento, replay, reentrenamiento de cabezas e inferencia incluyan exactamente la misma señal; realizar ablación con datos admisibles y particiones por obra.
+
+## Métricas y límites
+
+No hay métricas anteriores/posteriores de comprensión narrativa porque no hay un conjunto longitudinal independiente y adjudicado disponible para este experimento. No se ha entrenado un checkpoint de producción. No se afirma una mejora neuronal demostrada.
+
+La prueba de estado distinto solo valida el contrato de representación; no demuestra que el marcador mejore precisión, recall, F1, causalidad, temporalidad, memoria de personajes ni generalización entre idiomas/variantes.
+
+## Criterio de decisión
+
+- **Conservar provisionalmente** si typecheck, tests y CI pasan y el replay BPTT coincide con la secuencia de inferencia.
+- **No declarar mejora de comprensión** hasta una ablación controlada con obras humanas/licenciadas admisibles, gold independiente, misma semilla/particiones y resultados por tarea e idioma/variante.
+- **Siguiente paso:** ejecutar auditoría de paridad de secuencia completa (train → adapter → joint BPTT → post-update re-encoding) y después la ablación segmentado frente a aplanado sobre datos elegibles, sin usar test para ajustar.
+
+## Procedencia y derechos
+
+No se introducen nuevos datos. Los fixtures se limitan a pruebas de software. Cualquier futura fuente externa requiere revisión individual de licencia, titularidad, finalidad, privacidad, procedencia, release y hash según `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`. Los 29 archivos históricos en cuarentena permanecen bloqueados.

@@ -1,3 +1,9 @@
+## 2026-12-13 — corrección de script en la ablación del optimizador
+
+- La ejecución #2806 completó type-check y 3.065/3.065 pruebas, pero el paso de entrenamiento se detuvo antes de entrenar: `trainingComputeBudget` aún referenciaba `candidateClassLossProfiles` tras renombrar el barrido a `candidateOptimizerProfiles`.
+- No hubo checkpoint ni métricas nuevas; el workflow ejecutó la limpieza privada. No se atribuye resultado neuronal a esta ejecución.
+- Se corrigió el manifiesto del presupuesto para registrar el nuevo barrido de clipping (1 vs 1000) y su política de ventana, sin cambiar el presupuesto computacional.
+
 ## 2026-12-13 — primer entrenamiento con clipping global y corrección del diseño experimental
 
 - RNN 0.6.0 entrenó en DATA-77: 1.940 escritos; 3.686 train (3.656 originales + 30 ventanas); 1.496 calibration; 10.368 test; 0 ejemplos externos. Workflow 49088172285: suite completa, entrenamiento, verificación de procedencia, publicación del agregado y limpieza privada completados con success.

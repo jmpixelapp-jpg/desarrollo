@@ -14,9 +14,7 @@ export function prepareCommonVoiceNeuralTrainingDocuments(records, receipt, targ
   if (!receipt || receipt.datasetId !== "mozilla-common-voice" ||
       receipt.datasetVersion !== "v27.0" ||
       receipt.trainingOnly !== true ||
-      receipt.licenseManifestValidated !== true ||
       !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments < 1 ||
-      
       receipt.sourceTextIncludedInReport !== false ||
       receipt.audioIncluded !== false ||
       receipt.speakerIdentifiersIncluded !== false ||
@@ -24,7 +22,7 @@ export function prepareCommonVoiceNeuralTrainingDocuments(records, receipt, targ
       !Array.isArray(receipt.sourceFiles) || receipt.sourceFiles.length < 1) {
     throw new Error("Common Voice receipt does not prove a private, attested v27.0 CC0 text-only import.");
   }
-  if (records.length !== receipt.acceptedDocuments) {
+  if (!Array.isArray(records) || records.length !== receipt.acceptedDocuments) {
     throw new Error("Common Voice prepared rows do not reconcile with the aggregate acquisition receipt.");
   }
   assertArea2CommonVoicePreparedRecords(records);

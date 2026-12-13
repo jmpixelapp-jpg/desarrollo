@@ -133,7 +133,7 @@ test("DATA-30 allocates direct character tokens across Latin, non-Latin and comm
 test("balanced tokenizer sampling interleaves original and licensed external sources", () => {
   const documents = [];
   for (let index = 0; index < 20; index += 1) {
-    documents.push({ text: "original source document " + index, language: "en", variant: "en", sourceId: "project-original" });
+    documents.push({ text: "original source document " + index, language: "en", variant: "en", sourceId: "AREA2-DATA30-PROJECT-ORIGINAL" });
   }
   for (let index = 0; index < 20; index += 1) {
     documents.push({ text: "licensed external document " + index, language: "en", variant: "en", sourceId: "tatoeba-cc0" });
@@ -145,15 +145,51 @@ test("balanced tokenizer sampling interleaves original and licensed external sou
   assert.equal(selected.length, 9);
   assert.deepEqual(
     [...new Set(selected.map(item => item.sourceId))].sort(),
-    ["project-original", "tatoeba-cc0", "wikimedia-wikisource"]
+    ["AREA2-DATA30-PROJECT-ORIGINAL", "tatoeba-cc0", "wikimedia-wikisource"]
   );
-  assert.deepEqual(
-    selected.slice(0, 6).map(item => item.sourceId),
-    ["project-original", "tatoeba-cc0", "wikimedia-wikisource",
-      "project-original", "tatoeba-cc0", "wikimedia-wikisource"]
-  );
+  const external = selected.filter(item => item.sourceId !== "AREA2-DATA30-PROJECT-ORIGINAL");
+  const project = selected.filter(item => item.sourceId === "AREA2-DATA30-PROJECT-ORIGINAL");
+  assert.equal(external.length, 6);
+  assert.equal(project.length, 3);
+  assert.equal(selected[0].sourceId, "tatoeba-cc0");
+  assert.equal(selected[1].sourceId, "AREA2-DATA30-PROJECT-ORIGINAL");
 });
 
+
+
+test("tokenizer selection balances source families before numerous project shards", () => {
+  const documents = [];
+  for (const sourceId of [
+    "AREA2-DATA30-SHARD-A",
+    "AREA2-DATA30-SHARD-B",
+    "AREA2-DATA30-SHARD-C"
+  ]) {
+    for (let index = 0; index < 12; index += 1) {
+      documents.push({
+        text: "project shard " + sourceId + " document " + index,
+        language: "en", variant: "en", sourceId
+      });
+    }
+  }
+  for (let index = 0; index < 36; index += 1) {
+    documents.push({
+      text: "licensed external Tatoeba sentence " + index,
+      language: "en", variant: "en", sourceId: "tatoeba-cc0"
+    });
+  }
+  const selected = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 24 });
+  const byFamily = selected.reduce((counts, item) => {
+    const family = item.sourceId.startsWith("AREA2-") ? "project-original" : "licensed-external";
+    counts[family] = (counts[family] ?? 0) + 1;
+    return counts;
+  }, {});
+  assert.equal(selected.length, 24);
+  assert.deepEqual(byFamily, { "licensed-external": 12, "project-original": 12 });
+  for (const sourceId of ["AREA2-DATA30-SHARD-A", "AREA2-DATA30-SHARD-B",
+    "AREA2-DATA30-SHARD-C", "tatoeba-cc0"]) {
+    assert.ok(selected.some(item => item.sourceId === sourceId));
+  }
+});
 
 test("DATA-30 expanded 4096-token BPE vocabulary reduces UTF-8 byte fallback for CJK scripts", () => {
   const han = Array.from({ length: 1800 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");

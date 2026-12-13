@@ -48,9 +48,12 @@ export function toNarrativeNeuralRelationExample(
   invariant(provenance && provenance.rightsVerified === true &&
     typeof provenance.sourceId === "string" && provenance.sourceId.length > 0 &&
     typeof provenance.workId === "string" && provenance.workId.length > 0 &&
+    (provenance.canonicalWorkId === undefined ||
+      (typeof provenance.canonicalWorkId === "string" && provenance.canonicalWorkId.length > 0 &&
+        provenance.canonicalWorkId.trim() === provenance.canonicalWorkId)) &&
     typeof provenance.release === "string" && provenance.release.length > 0 &&
     typeof provenance.licenseId === "string" && provenance.licenseId.length > 0,
-    "La relación requiere procedencia y derechos verificados.");
+    "La relación requiere procedencia, identidad canónica válida cuando exista y derechos verificados.");
   invariant((provenance.purpose === "training" && provenance.split === "train") ||
     (provenance.purpose === "calibration" && provenance.split === "calibration") ||
     (provenance.purpose === "evaluation" && provenance.split === "test"),
@@ -82,10 +85,17 @@ export function prepareNarrativeNeuralRelationExamples(
     const example = toNarrativeNeuralRelationExample(pair);
     invariant(!ids.has(example.id), "Identificador de par duplicado: " + example.id);
     ids.add(example.id);
-    const priorSplit = workSplits.get(example.provenance.workId);
-    invariant(priorSplit === undefined || priorSplit === example.provenance.split,
-      "Una misma obra aparece en más de un split: " + example.provenance.workId);
-    workSplits.set(example.provenance.workId, example.provenance.split);
+    const identities = [
+      JSON.stringify(["source-work", example.provenance.sourceId, example.provenance.workId]),
+      ...(example.provenance.canonicalWorkId === undefined ? [] :
+        [JSON.stringify(["canonical-work", example.provenance.canonicalWorkId])])
+    ];
+    for (const identity of identities) {
+      const priorSplit = workSplits.get(identity);
+      invariant(priorSplit === undefined || priorSplit === example.provenance.split,
+        "Una misma identidad de obra aparece en más de un split.");
+      workSplits.set(identity, example.provenance.split);
+    }
     return example;
   });
   return Object.freeze(examples);

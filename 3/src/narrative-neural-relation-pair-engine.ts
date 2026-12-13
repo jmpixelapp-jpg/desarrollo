@@ -20,7 +20,7 @@ import {
   type NarrativeNeuralExternalExample
 } from "./narrative-neural-external-package.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.2.0" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -159,12 +159,23 @@ function forward(input: readonly number[], weights: readonly number[][], bias: r
   return weights.map((row, index) =>
     Math.tanh(row.reduce((sum, value, column) => sum + value * input[column]!, bias[index]!)));
 }
-function workKey(pair: NarrativeNeuralRelationPairInput): string {
-  return pair.provenance.workId;
+function workIdentityKeys(pair: NarrativeNeuralRelationPairInput): string[] {
+  const identities = [
+    JSON.stringify(["source-work", pair.provenance.sourceId, pair.provenance.workId])
+  ];
+  if (pair.provenance.canonicalWorkId !== undefined) {
+    identities.push(JSON.stringify(["canonical-work", pair.provenance.canonicalWorkId]));
+  }
+  return identities;
 }
-function workHash(workId: string): string {
-  // Cryptographic pseudonym: collision-resistant split isolation without storing raw work IDs.
-  return createHash("sha256").update("comprension30-work-id\\0" + workId, "utf8").digest("hex");
+function primaryWorkIdentity(pair: NarrativeNeuralRelationPairInput): string {
+  return pair.provenance.canonicalWorkId === undefined
+    ? JSON.stringify(["source-work", pair.provenance.sourceId, pair.provenance.workId])
+    : JSON.stringify(["canonical-work", pair.provenance.canonicalWorkId]);
+}
+function workHash(identity: string): string {
+  // Cryptographic pseudonym: source/work and canonical identities stay private.
+  return createHash("sha256").update("comprension30-work-identity-v2:" + identity, "utf8").digest("hex");
 }
 function validateRights(pairs: readonly PairInputWithRights[]): void {
   const external = pairs.filter(pair => pair.provenance.origin === "external-corpus");
@@ -330,9 +341,9 @@ export class NarrativeNeuralRelationPairEngine {
       version: NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
       featureSize, hiddenSize, seed, inputWeights, inputBias, heads,
       languageVariants,
-      trainingWorkHashes: [...new Set(input.map(workKey))].map(workHash).sort(),
+      trainingWorkHashes: [...new Set(input.flatMap(workIdentityKeys))].map(workHash).sort(),
       trainingExamples: input.length,
-      trainingWorkCount: new Set(input.map(workKey)).size,
+      trainingWorkCount: new Set(input.map(primaryWorkIdentity)).size,
       epochs, learningRate,
       limitations: [
         "El modelo aprende relaciones explícitas entre pares anotados; no sustituye la interpretación de una narración completa.",
@@ -390,8 +401,8 @@ export class NarrativeNeuralRelationPairEngine {
       invariant(!this.#artifact.languageVariants.includes(pair.language + "/" + pair.variant) ||
         this.#artifact.heads[pair.task] !== undefined,
         "El checkpoint carece de cabeza para la tarea evaluada.");
-      invariant(!trainingWorkHashes.has(workHash(pair.provenance.workId)),
-        "Fuga de obra: una narración de evaluación ya apareció en entrenamiento.");
+      invariant(workIdentityKeys(pair).every(identity => !trainingWorkHashes.has(workHash(identity))),
+        "Fuga de obra: una identidad de obra o edición de evaluación ya apareció en entrenamiento.");
       const prediction = this.predict(pair.task, pair.sourceEventText, pair.targetEventText, pair.language, pair.variant);
       invariant(!prediction.abstained, "El modelo debe abstenerse ante un par idioma/variante no entrenado.");
       (results[pair.task] ??= []).push({ expected: pair.relationLabel, predicted: prediction.label });

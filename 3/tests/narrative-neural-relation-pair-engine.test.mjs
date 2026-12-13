@@ -4,6 +4,7 @@ import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_MODEL_VERSION
 } from "../dist/narrative-neural-relation-pair-engine.js";
+import { prepareNarrativeNeuralRelationExamples } from "../dist/narrative-neural-relation-pair-adapter.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
@@ -118,4 +119,31 @@ test("rejects an evaluation work that was already used for training",()=>{
   const leaked=[pair("leak-test","causal","La lluvia empezó.","El camino se mojó.","cause-before",
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
+});
+
+test("rejects one canonical work split across editions and partitions",()=>{
+  const training=pair("canonical-train","causal","La lluvia comenzó.","El camino se mojó.",
+    "cause-before","edition-one","train");
+  training.provenance.canonicalWorkId="canonical-work-identity";
+  const evaluation=pair("canonical-test","causal","La lluvia comenzó.","El camino se mojó.",
+    "cause-before","edition-two","test");
+  evaluation.provenance={
+    ...evaluation.provenance,sourceId:"independent-source",
+    canonicalWorkId:"canonical-work-identity"
+  };
+  assert.throws(()=>prepareNarrativeNeuralRelationExamples([training,evaluation]),
+    /identidad de obra aparece en más de un split/u);
+});
+
+test("rejects canonical-work overlap at model evaluation across source IDs",()=>{
+  const rows=trainingRows();
+  rows[0].provenance.canonicalWorkId="canonical-shared-work";
+  const engine=NarrativeNeuralRelationPairEngine.train(rows,{epochs:1,seed:20261213});
+  const leaked=pair("canonical-leak","causal","La lluvia empezó.","El camino se mojó.",
+    "cause-before","different-edition","test");
+  leaked.provenance={
+    ...leaked.provenance,sourceId:"different-source",
+    canonicalWorkId:"canonical-shared-work"
+  };
+  assert.throws(()=>engine.evaluate([leaked],"evaluation"),/Fuga de obra/u);
 });

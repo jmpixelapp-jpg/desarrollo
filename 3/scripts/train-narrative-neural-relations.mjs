@@ -23,8 +23,20 @@ function countBy(rows, selector) {
     return result;
   }, {});
 }
+function primaryWorkIdentity(provenance) {
+  return provenance.canonicalWorkId === undefined
+    ? JSON.stringify(["source-work", provenance.sourceId, provenance.workId])
+    : JSON.stringify(["canonical-work", provenance.canonicalWorkId]);
+}
+function workIdentities(provenance) {
+  return [
+    JSON.stringify(["source-work", provenance.sourceId, provenance.workId]),
+    ...(provenance.canonicalWorkId === undefined ? [] :
+      [JSON.stringify(["canonical-work", provenance.canonicalWorkId])])
+  ];
+}
 function workCount(rows) {
-  return new Set(rows.map(row => row.provenance.workId)).size;
+  return new Set(rows.map(row => primaryWorkIdentity(row.provenance))).size;
 }
 function classWorkSupport(rows, scopeOf = () => "global") {
   const scopes = new Map();
@@ -33,7 +45,7 @@ function classWorkSupport(rows, scopeOf = () => "global") {
     const tasks = scopes.get(scope) ?? new Map();
     const labels = tasks.get(row.task) ?? new Map();
     const works = labels.get(row.relationLabel) ?? new Set();
-    works.add(row.provenance.workId);
+    works.add(primaryWorkIdentity(row.provenance));
     labels.set(row.relationLabel, works);
     tasks.set(row.task, labels);
     scopes.set(scope, tasks);
@@ -53,10 +65,12 @@ function assertSplitIsolation(splits) {
     ids.add(row.id);
     invariant(typeof row.provenance?.workId === "string" && row.provenance.workId.trim().length > 0,
       "Cada par requiere un ID privado de obra para particionar por historia completa.");
-    const prior = workSplit.get(row.provenance.workId);
-    invariant(prior === undefined || prior === split,
-      "Fuga de obra entre particiones " + prior + "/" + split + ": " + row.provenance.workId);
-    workSplit.set(row.provenance.workId, split);
+    for (const identity of workIdentities(row.provenance)) {
+      const prior = workSplit.get(identity);
+      invariant(prior === undefined || prior === split,
+        "Fuga de identidad de obra entre particiones " + prior + "/" + split + ".");
+      workSplit.set(identity, split);
+    }
   }
 }
 function assertClassWorkSupport(rows, split, minimumWorks = 2) {

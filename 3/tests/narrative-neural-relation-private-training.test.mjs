@@ -96,7 +96,7 @@ test("rejects cross-partition story leakage before fitting the model",async()=>{
     await writeFile(input,rows.map(row=>JSON.stringify(row)).join("\n")+"\n",{mode:0o600});
     await assert.rejects(()=>trainNarrativeRelationsFromPrivatePackage({
       inputPath:input,outputDirectory:path.join(root,"artifacts"),root:path.resolve(process.cwd(),"..")
-    }),/Fuga de obra entre particiones/u);
+    }),/Fuga de (?:identidad de )?obra entre particiones/u);
   } finally {
     await rm(root,{recursive:true,force:true});
   }

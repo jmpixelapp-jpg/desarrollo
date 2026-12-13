@@ -39,14 +39,14 @@ const training = [
 ];
 
 test("defines an original trainable multi-task neural architecture", () => {
-  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ordered-ngram-mlp-multitask-sha256-canonical-work-alias-isolation-v3");
+  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ordered-ngram-mlp-multitask-sha256-source-scoped-canonical-work-isolation-v4");
   const engine = NarrativeNeuralEngine.train(training, {
     inputSize: 128, hiddenSize: 24, epochs: 30, learningRate: 0.06, seed: 42
   });
   const artifact = engine.exportArtifact();
   assert.equal(artifact.format, "comprension30-neural-model");
   assert.equal(artifact.architecture, NARRATIVE_NEURAL_ARCHITECTURE);
-  assert.equal(artifact.version,"0.3.0");
+  assert.equal(artifact.version,"0.4.0");
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
   assert.ok(artifact.training.examplesSeen === training.length);
   assert.ok(artifact.training.finalTrainingLoss >= 0);
@@ -224,14 +224,28 @@ test("blocks MLP work leakage across canonical IDs and incomplete canonical meta
   };
   assert.throws(()=>engine.evaluate([mixedMetadataLeak]),
     /Fuga entre entrenamiento y evaluación/u);
+  const sameLocalIds=[
+    {...training[0],provenance:{...training[0].provenance,sourceId:"catalog-A",workId:"shared-local-id"}},
+    {...training[1],provenance:{...training[1].provenance,sourceId:"catalog-B",workId:"shared-local-id"}},
+    ...training.slice(2)
+  ];
+  const sourceScoped=NarrativeNeuralEngine.train(sameLocalIds,{
+    inputSize:128,hiddenSize:24,epochs:2,seed:3204
+  });
+  const unrelatedCatalogTest=example("mlp-unrelated-catalog","character",
+    "Mara reflexionó sobre su futuro.", "character-centered","test");
+  unrelatedCatalogTest.provenance.sourceId="catalog-C";
+  unrelatedCatalogTest.provenance.workId="shared-local-id";
+  assert.doesNotThrow(()=>sourceScoped.evaluate([unrelatedCatalogTest]),
+    "local work IDs must remain scoped by sourceId when no reviewed canonicalWorkId exists");
   const malformedCanonical={
     ...training[0],provenance:{...training[0].provenance,canonicalWorkId:" "}
   };
   assert.throws(()=>NarrativeNeuralEngine.train([
     malformedCanonical,training[1]
   ],{inputSize:128,hiddenSize:8,epochs:1}),/canonicalWorkId debe ser/u);
-  const legacy={...engine.exportArtifact(),version:"0.2.0",
-    architecture:"unicode-ordered-ngram-mlp-multitask-v2"};
+  const legacy={...engine.exportArtifact(),version:"0.3.0",
+    architecture:"unicode-ordered-ngram-mlp-multitask-sha256-canonical-work-alias-isolation-v3"};
   assert.throws(()=>NarrativeNeuralEngine.fromArtifact(legacy),
     /checkpoint no pertenece a esta arquitectura\/version/u);
 });

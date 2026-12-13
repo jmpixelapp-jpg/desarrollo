@@ -137,6 +137,10 @@ jobs:
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm test --prefix 2
 
+      - name: Benchmark DATA-30 BPE MLP with deterministic multilingual fixture
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: node 2/scripts/benchmark-neural-subword-training.mjs
+
       - name: Audit original AI-assisted QA corpus (30 languages / 97 variants)
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm run audit:assistant-corpus --prefix 2

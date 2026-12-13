@@ -916,3 +916,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 
 
 - Primera CI de la rama: typecheck aprobado; suite 3.119 tests, 3.111 PASS, 4 FAIL, 4 omitidas. Los cuatro fallos se aislaron a tres expectativas de contexto anteriores al marcador y una expectativa de capitalización incompatible con la normalización del tokenizador. Se actualizaron las pruebas para exigir frontera explícita y rechazo de ventana insuficiente; no se debilitó el código.
+
+
+## 2026-12-13 — integridad del orden de spans de continuidad
+
+- La ordenación basada en `sequenceOffset` caía al orden de entrada cuando algún span carecía de offset. Para múltiples spans de un mismo capítulo, ese orden no demuestra cronología.
+- El motor ahora exige offsets para todos los spans de un capítulo si hay más de uno; rechaza mezclas de metadatos y conserva el caso de un span único sin offset.
+- La misma regla se aplica a reconstrucción de contextos y entrenamiento recurrente.
+- Pruebas sintéticas de contrato añadidas; no se usan para entrenamiento ni evaluación narrativa. CI pendiente; sin afirmación de mejora de comprensión.

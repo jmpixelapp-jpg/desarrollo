@@ -1260,6 +1260,26 @@ if (familyBalancedCapacityCandidate) {
     throw new Error("La prueba de capacidad v0.9 requiere la misma distribución exacta que family-balanced-external-feed-v1.1.");
   }
 }
+const intermediateDoseCandidate = candidateResults.find(item =>
+  item.candidateId === "family-balanced-external-feed-dose-v1.3");
+if (intermediateDoseCandidate) {
+  const training = intermediateDoseCandidate.model.training;
+  const counts = Object.values(training.samplesByLanguage ?? {});
+  const sourceFamilies = training.samplesBySourceFamily ?? {};
+  if (counts.length !== 30 || counts.some(count => !Number.isSafeInteger(count) || count < 1 || count > 1600) ||
+      training.samples > 48000 || !(sourceFamilies["project-original"] > 0) ||
+      !(sourceFamilies["licensed-external"] > 0)) {
+    throw new Error("La dosis intermedia v1.3 debe cubrir los 30 idiomas con <=1.600 muestras por idioma y consumir ambas familias dentro de 48.000 muestras.");
+  }
+  intermediateDoseCandidate.sampleDoseVerification = {
+    verified: true,
+    perLanguageSampleLimit: 1600,
+    globalSampleLimit: 48000,
+    languagesCovered: counts.length,
+    actualSamples: training.samples,
+    actualSamplesBySourceFamily: sourceFamilies
+  };
+}
 const baselineVariantLoss = baselineCandidate.calibrationByVariant;
 for (const candidate of candidateResults) {
   const deltas = Object.entries(candidate.calibrationByVariant).map(([variant, metric]) =>

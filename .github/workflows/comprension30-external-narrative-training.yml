@@ -288,8 +288,8 @@ jobs:
               !(report.indicCharacterModelSamples?.samples > 0) ||
               !["bn", "hi", "ta", "ur"].every(language => report.indicCharacterModelSamples?.byLanguage?.[language] > 0) ||
               !report.externalFeedCandidateModels?.some(candidate =>
-                candidate.candidateId === "family-balanced-external-feed-external-ceiling-v1.5" &&
-                candidate.config?.maxLicensedExternalSamplesPerLanguage === 64 &&
+                ["family-balanced-external-feed-external-ceiling-v1.5", "family-balanced-external-feed-capacity-ceiling-v1.6", "family-balanced-external-feed-capacity-ceiling-v1.7"].includes(candidate.candidateId) &&
+                [64, 128, 256].includes(candidate.config?.maxLicensedExternalSamplesPerLanguage) &&
                 candidate.trainingSamplesBySource?.["tatoeba-cc0"] > 0 &&
                 candidate.trainingSamplesBySource?.["ai4bharat-indiccorp-v2-5k"] > 0 &&
                 candidate.robustCalibration?.variantsCompared === 97 && candidate.robustCalibration?.robustEligible === true && candidate.trainingSamplesBySource?.["wikimedia-wikisource"] > 0 && candidate.calibrationByVariant && Object.keys(candidate.calibrationByVariant).length === 97) ||

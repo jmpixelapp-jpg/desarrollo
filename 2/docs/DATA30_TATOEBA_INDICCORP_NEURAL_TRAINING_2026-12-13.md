@@ -20,7 +20,7 @@ La adquisición y preparación Tatoeba terminó, los dos datasets se conectaron 
 | IndicCorpV2 CC0 | 13.607 | bn, hi, ta, ur |
 | Total de documentos externos | 100.577 | Unión de ambas fuentes |
 
-IndicCorpV2 por idioma: bengalí 3.332; hindi 3.730; tamil 3.606; urdu 2.939. Los documentos admitidos no se deben confundir con muestras del optimizador: los topes de muestreo hacen que los contadores sean distintos.
+IndicCorpV2 por idioma: bengalí 3.332; hindi 3.730; tamil 3.606; urdu 2.939. La unión aporta 22 de los 30 idiomas base. Quedan sin documento externo en esta ejecución: coreano (ko), turco (tr), persa (fa), indonesio (id), vietnamita (vi), griego (el), rumano (ro) y tailandés (th). La cobertura de evaluación 30/97 procede del corpus completo de DATA-77, no de estas fuentes externas. Los documentos admitidos no se deben confundir con muestras del optimizador: los topes de muestreo hacen que los contadores sean distintos.
 
 ## LM autoregresivo de caracteres
 

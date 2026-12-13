@@ -4,6 +4,7 @@
  * It reads page metadata only; it never retrieves page HTML or text.
  */
 import { pathToFileURL } from "node:url";
+import { execFileSync } from "node:child_process";
 
 const EDITION = /^[a-z]{2,3}$/u;
 const MAX_METADATA_BYTES = 1024 * 1024;
@@ -57,8 +58,64 @@ export function normalizeWikisourcePinMetadata(metadata, language, requestedTitl
   };
 }
 
+function parseCurlHeaders(raw) {
+  const marker = "\\n__DATA30_HTTP_STATUS__";
+  const markerIndex = raw.lastIndexOf(marker);
+  invariant(markerIndex >= 0, "curl no devolvió un estado HTTP verificable.");
+  const status = Number(raw.slice(markerIndex + marker.length).trim());
+  const blocks = raw.slice(0, markerIndex).split(/\\r?\\n\\r?\\n/u)
+    .filter(block => /^HTTP\\/\\d(?:\\.\\d)?\\s/u.test(block));
+  const finalBlock = blocks.at(-1) ?? "";
+  const headers = new Map();
+  for (const line of finalBlock.split(/\\r?\\n/u).slice(1)) {
+    const separator = line.indexOf(":");
+    if (separator > 0) headers.set(line.slice(0, separator).trim().toLowerCase(), line.slice(separator + 1).trim());
+  }
+  return { status, headers };
+}
+
+async function curlMetadataFetch(url) {
+  const original = new URL(url);
+  let current = new URL(original);
+  for (let hop = 0; hop <= 3; hop += 1) {
+    const headerOutput = execFileSync("curl", [
+      "--silent", "--show-error", "--connect-timeout", "15", "--max-time", "45",
+      "--max-redirs", "0", "--dump-header", "-", "--output", "/dev/null",
+      "--write-out", "\\n__DATA30_HTTP_STATUS__%{http_code}",
+      "--header", "Accept: application/json",
+      "--user-agent", "DATA-30-Wikisource-Pin-Discovery/1.0",
+      current.href
+    ], { encoding: "utf8", maxBuffer: 128 * 1024 });
+    const { status, headers } = parseCurlHeaders(headerOutput);
+    if ([301,302,303,307,308].includes(status)) {
+      invariant(hop < 3, "se excedió el límite de redirecciones.");
+      const location = headers.get("location");
+      invariant(location, "redirección sin Location.");
+      const next = new URL(location, current);
+      invariant(next.protocol === "https:" && next.origin === original.origin,
+        "redirección fuera de la edición Wikisource exacta.");
+      current = next;
+      continue;
+    }
+    if (status !== 200) {
+      return { ok: false, status, url: current.href, headers: { get: name => headers.get(name.toLowerCase()) }, text: async () => "" };
+    }
+    const body = execFileSync("curl", [
+      "--fail", "--silent", "--show-error", "--connect-timeout", "15", "--max-time", "45",
+      "--max-filesize", String(MAX_METADATA_BYTES),
+      "--header", "Accept: application/json",
+      "--user-agent", "DATA-30-Wikisource-Pin-Discovery/1.0",
+      current.href
+    ], { encoding: "utf8", maxBuffer: MAX_METADATA_BYTES + 1 });
+    return { ok: true, status, url: current.href,
+      headers: { get: name => headers.get(name.toLowerCase()) ?? null },
+      text: async () => body };
+  }
+  throw new Error("DATA-30 Wikisource pin discovery: no se pudo resolver el endpoint de metadatos.");
+}
+
 export async function discoverWikisourcePagePin({
-  language, pageTitle, fetchImpl = fetch
+  language, pageTitle, fetchImpl = curlMetadataFetch
 } = {}) {
   invariant(typeof fetchImpl === "function", "se requiere una implementación fetch.");
   const url = buildWikisourceBareMetadataUrl(language, pageTitle);

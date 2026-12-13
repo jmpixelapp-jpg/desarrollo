@@ -328,6 +328,26 @@ export interface NarrativeNeuralSequenceTaskMetrics extends Metrics {
   readonly balancedAccuracy: number;
   readonly byLabel: Readonly<Record<string, NarrativeNeuralSequenceClassMetrics>>;
 }
+
+/** Diagnostic agreement with source-provided labels; never human gold or production evidence. */
+export interface NarrativeNeuralWeakLabelEvaluationReport {
+  readonly labelQuality: "weak-label";
+  readonly productionEligible: false;
+  readonly split: "calibration" | "test";
+  readonly examples: number;
+  readonly correct: number;
+  readonly accuracy: number;
+  readonly abstained: number;
+  readonly supportedExamples: number;
+  readonly coverage: number;
+  readonly unsupportedLanguageVariants: readonly string[];
+  readonly byTask: Readonly<Record<string, NarrativeNeuralSequenceTaskMetrics>>;
+  readonly byTaskLanguageVariant: Readonly<Record<string, NarrativeNeuralSequenceTaskMetrics>>;
+  readonly byLanguage: Readonly<Record<string, Metrics>>;
+  readonly byVariant: Readonly<Record<string, Metrics>>;
+  readonly byLanguageVariant: Readonly<Record<string, Metrics>>;
+  readonly limitations: readonly string[];
+}
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
 }
@@ -366,7 +386,7 @@ function requireAdjudicatedSupervision(
     annotation.adjudicationId.trim()===annotation.adjudicationId,
     operation+" requiere anotación human-adjudicated, dos revisores independientes y adjudicationId.");
 }
-function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation"): void {
+function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation", allowSyntheticTestData = false): void {
   invariant(example && typeof example === "object", "Ejemplo secuencial inválido.");
   for (const [value, name] of [[example.id,"id"],[example.text,"text"],[example.label,"label"],
     [example.language,"language"],[example.variant,"variant"],[example.provenance?.sourceId,"sourceId"],
@@ -401,7 +421,8 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
     invariant(example.continuity!==undefined&&Number.isSafeInteger(example.continuity.sequenceOffset),
       "Cada ejemplo externo debe tener orden de span explícito para entrenamiento recurrente por obra.");
   } else if (example.provenance.origin === "synthetic-test") {
-    invariant(split === "evaluation" || example.provenance.purpose === "training", "Finalidad sintética inválida.");
+    invariant(example.provenance.purpose === (split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation") &&
+      (split !== "calibration" || allowSyntheticTestData), "Finalidad sintética inválida.");
   } else invariant(example.provenance.origin === "project-original", "Origen de datos no admitido.");
 }
 const localeSegmenters = new Map<string, Intl.Segmenter>();
@@ -1900,7 +1921,7 @@ export class NarrativeNeuralSequenceEngine {
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
     for (const example of examples) {
-      validate(example, "calibration");
+      validate(example, "calibration", config.allowSyntheticTestData === true);
       requireAdjudicatedSupervision(example,"La calibración de umbrales",config.allowSyntheticTestData===true);
       invariant(this.supportsLanguageVariant(example.language, example.variant),
         "Calibración incluye variante no entrenada: " + example.language + "/" + example.variant);
@@ -1972,7 +1993,126 @@ export class NarrativeNeuralSequenceEngine {
     });
   }
 
-  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{
+  /**
+   * Compares predictions with source-provided weak labels without promoting
+   * them to human gold. This diagnostic deliberately does not fit thresholds,
+   * alter weights, or authorize production.
+   */
+  evaluateWeakLabels(examples:readonly NarrativeNeuralExample[],
+    split:"calibration"|"test"="test"):NarrativeNeuralWeakLabelEvaluationReport{
+    invariant(Array.isArray(examples)&&examples.length>0,"Evaluación weak-label vacía.");
+    validateExternalExamples(examples);
+    const trainWorks=new Set(this.#artifact.trainingWorkHashes);
+    const ids=new Set<string>();
+    const continuityContext=buildContinuityContexts(examples);
+    const labels=["signal-present","signal-absent"];
+    type Confusion=Map<string,Map<string,number>>;
+    const taskConfusions=new Map<string,Confusion>();
+    const taskLocaleConfusions=new Map<string,Confusion>();
+    const byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},
+      byLanguageVariant:Record<string,Metrics>={};
+    let correct=0,abstained=0,supportedExamples=0;
+    const unsupportedLanguageVariants=new Set<string>();
+    const addSimple=(target:Record<string,Metrics>,key:string,matched:boolean,wasAbstained:boolean)=>{
+      const item=target[key]??{examples:0,correct:0,accuracy:0,abstained:0};
+      item.examples+=1;
+      if(matched)item.correct+=1;
+      if(wasAbstained)item.abstained+=1;
+      item.accuracy=item.correct/item.examples;
+      target[key]=item;
+    };
+    const addConfusion=(target:Map<string,Confusion>,key:string,gold:string,predicted:string)=>{
+      const matrix=target.get(key)??new Map<string,Map<string,number>>();
+      const row=matrix.get(gold)??new Map<string,number>();
+      row.set(predicted,(row.get(predicted)??0)+1);
+      matrix.set(gold,row);
+      target.set(key,matrix);
+    };
+    for(const example of examples){
+      validate(example,split==="calibration"?"calibration":"evaluation");
+      invariant(labels.includes(example.label),
+        "La evaluación weak-label requiere exactamente signal-present/signal-absent.");
+      invariant(example.provenance.origin==="external-corpus"&&
+        example.annotationProvenance!==undefined&&
+        (example.annotationProvenance.status==="weak"||
+          example.annotationProvenance.status==="source-annotation"),
+        "La evaluación weak-label solo admite etiquetas externas identificadas como débiles o de fuente.");
+      const supportedVariant=this.supportsLanguageVariant(example.language,example.variant);
+      if(!supportedVariant)unsupportedLanguageVariants.add(example.language+"/"+example.variant);
+      const identities=workIdentityHashes(example.provenance);
+      invariant(identities.every(identity=>!trainWorks.has(identity)),
+        "Fuga train/"+split+" por obra: "+example.provenance.workId);
+      invariant(!ids.has(example.id),"ID weak-label duplicado: "+example.id);
+      ids.add(example.id);
+      let predicted="__abstain__",wasAbstained=true;
+      if(supportedVariant){
+        const text=continuityContext.textsById.get(example.id)??example.text;
+        const state=this.advanceMemory(text,example.language,example.variant,undefined,
+          memoryIdentityForExample(example));
+        const prediction=this.predictFromMemoryState(example.task,state,0);
+        predicted=prediction.abstained?"__abstain__":prediction.label;
+        wasAbstained=prediction.abstained;
+      }
+      const matched=!wasAbstained&&predicted===example.label;
+      if(matched)correct+=1;
+      if(wasAbstained)abstained+=1;
+      else supportedExamples+=1;
+      addConfusion(taskConfusions,example.task,example.label,predicted);
+      addConfusion(taskLocaleConfusions,example.task+"/"+example.language+"/"+example.variant,
+        example.label,predicted);
+      addSimple(byLanguage,example.language,matched,wasAbstained);
+      addSimple(byVariant,example.variant,matched,wasAbstained);
+      addSimple(byLanguageVariant,example.language+"/"+example.variant,matched,wasAbstained);
+    }
+    const taskMetrics=(matrix:Confusion):NarrativeNeuralSequenceTaskMetrics=>{
+      let examplesCount=0,truePositives=0,abstainedCount=0;
+      const byLabel:Record<string,NarrativeNeuralSequenceClassMetrics>={};
+      const recalls:number[]=[],f1s:number[]=[];
+      for(const label of labels){
+        const row=matrix.get(label)??new Map<string,number>();
+        const support=[...row.values()].reduce((sum,count)=>sum+count,0);
+        examplesCount+=support;
+        const predicted=[...matrix.values()].reduce((sum,counts)=>sum+(counts.get(label)??0),0);
+        const tp=row.get(label)??0;
+        truePositives+=tp;
+        const precision=predicted?tp/predicted:0;
+        const recall=support?tp/support:0;
+        const f1=precision+recall?2*precision*recall/(precision+recall):0;
+        recalls.push(recall);f1s.push(f1);
+        byLabel[label]=Object.freeze({support,predicted,truePositive:tp,precision,recall,f1});
+      }
+      for(const row of matrix.values())abstainedCount+=row.get("__abstain__")??0;
+      const accuracy=examplesCount?truePositives/examplesCount:0;
+      return Object.freeze({
+        examples:examplesCount,correct:truePositives,accuracy,abstained:abstainedCount,
+        macroF1:f1s.reduce((sum,value)=>sum+value,0)/labels.length,
+        balancedAccuracy:recalls.reduce((sum,value)=>sum+value,0)/labels.length,
+        byLabel:Object.freeze(byLabel)
+      });
+    };
+    const byTask=Object.fromEntries([...taskConfusions].map(([key,matrix])=>[key,taskMetrics(matrix)]));
+    const byTaskLanguageVariant=Object.fromEntries([...taskLocaleConfusions].map(([key,matrix])=>[key,taskMetrics(matrix)]));
+    return freeze({
+      labelQuality:"weak-label" as const,productionEligible:false as const,split,
+      examples:examples.length,correct,accuracy:correct/examples.length,abstained,
+      supportedExamples,coverage:supportedExamples/examples.length,
+      unsupportedLanguageVariants:Object.freeze([...unsupportedLanguageVariants].sort()),
+      byTask:Object.freeze(byTask),byTaskLanguageVariant:Object.freeze(byTaskLanguageVariant),
+      byLanguage:Object.freeze(byLanguage),byVariant:Object.freeze(byVariant),
+      byLanguageVariant:Object.freeze(byLanguageVariant),
+      limitations:Object.freeze([
+        "Las métricas comparan el modelo con etiquetas proporcionadas por la fuente; no son human-gold.",
+        "No se ajustan umbrales ni se modifica el checkpoint durante esta evaluación.",
+        "La calidad de las etiquetas débiles puede limitar o sesgar el resultado.",
+        "Las variantes no entrenadas y las cabezas sin soporte local cuentan como abstenciones; se informan por separado.",
+        "La cobertura es la fracción de ejemplos con predicción no abstencionista; no equivale a exactitud.",
+        "El reporte no demuestra generalización a obras, géneros, idiomas o variantes no representados."
+      ])
+    });
+  }
+
+  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test",
+    config:Readonly<{allowSyntheticTestData?:boolean}>={}):Readonly<{
     examples:number;correct:number;accuracy:number;abstained:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
@@ -1987,7 +2127,9 @@ export class NarrativeNeuralSequenceEngine {
       invariant(calibrationWorks.size>0,
         "Debe registrar obras de calibración antes de evaluar test con umbrales calibrados.");
     }
-    for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
+    const allowSyntheticCalibration=split==="calibration"&&config.allowSyntheticTestData===true;
+    for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation",
+      split==="test"||allowSyntheticCalibration);
     const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
@@ -2009,8 +2151,10 @@ export class NarrativeNeuralSequenceEngine {
       target[key]=item;
     };
     for(const ex of examples){
-      validate(ex,split==="calibration"?"calibration":"evaluation");
-      requireAdjudicatedSupervision(ex,"La evaluación de cabezas multitarea",true);
+      validate(ex,split==="calibration"?"calibration":"evaluation",
+        split==="test"||allowSyntheticCalibration);
+      requireAdjudicatedSupervision(ex,"La evaluación de cabezas multitarea",
+        split==="test"||allowSyntheticCalibration);
       invariant(this.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
       const workIdentityHashesForExample=workIdentityHashes(ex.provenance);

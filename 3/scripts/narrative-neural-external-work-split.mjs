@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 
-export const NARRATIVE_NEURAL_EXTERNAL_WORK_SPLIT_VERSION = "sha256-ranked-whole-work-70-15-15-v1";
+export const NARRATIVE_NEURAL_EXTERNAL_WORK_SPLIT_VERSION = "sha256-ranked-whole-work-language-stratified-70-15-15-v2";
 
 /**
  * Assign complete source works to disjoint development/calibration/test splits.
- * The partition depends only on stable work IDs, never on text or weak labels.
+ * Locale metadata is stratified where repeated works permit in-domain holdout;
+ * assignments never inspect text or weak labels.
  */
 export function partitionNarrativeNeuralExternalExamplesByWork(examples) {
   if (!Array.isArray(examples) || examples.length === 0) {
@@ -20,19 +21,63 @@ export function partitionNarrativeNeuralExternalExamplesByWork(examples) {
   if (workIds.length < 10) {
     throw new RangeError("El holdout externo requiere al menos diez obras independientes.");
   }
+  const localeByWork=new Map();
+  const worksByLocale=new Map();
+  for(const example of examples){
+    const language=example?.language,variant=example?.variant??language,workId=example?.provenance?.workId;
+    if(typeof language!=="string"||!language.trim()||typeof variant!=="string"||!variant.trim()){
+      throw new TypeError("Cada obra externa debe declarar idioma y variante canónicos para estratificar holdouts.");
+    }
+    const locale=language+"/"+variant;
+    const prior=localeByWork.get(workId);
+    if(prior!==undefined&&prior!==locale){
+      throw new TypeError("Una obra externa no puede mezclar pares idioma/variante: "+workId);
+    }
+    localeByWork.set(workId,locale);
+    if(!worksByLocale.has(locale))worksByLocale.set(locale,[]);
+    if(!worksByLocale.get(locale).includes(workId))worksByLocale.get(locale).push(workId);
+  }
   const ranked = workIds.map(workId => ({
     workId,
-    order: createHash("sha256").update("COMPRENSION30-EXTERNAL-WORK-SPLIT-v1\\0" + workId, "utf8").digest("hex")
+    order: createHash("sha256").update("COMPRENSION30-EXTERNAL-WORK-SPLIT-v2\\0" + workId, "utf8").digest("hex")
   })).sort((a,b) => a.order.localeCompare(b.order) || a.workId.localeCompare(b.workId));
   const trainEnd = Math.floor(ranked.length * 0.70);
-  const calibrationEnd = trainEnd + Math.max(1, Math.round(ranked.length * 0.15));
-  if (trainEnd < 2 || calibrationEnd >= ranked.length || ranked.length - calibrationEnd < 1) {
+  const calibrationCount = Math.max(1, Math.round(ranked.length * 0.15));
+  const testCount = ranked.length-trainEnd-calibrationCount;
+  if (trainEnd < 2 || calibrationCount < 1 || testCount < 1) {
     throw new RangeError("No hay suficientes obras para train/calibration/test separados.");
   }
-  const splitByWork = new Map();
-  for (let index = 0; index < ranked.length; index += 1) {
-    splitByWork.set(ranked[index].workId,
-      index < trainEnd ? "train" : index < calibrationEnd ? "calibration" : "test");
+  const rankByWork=new Map(ranked.map(item=>[item.workId,item.order]));
+  const localeGroups=[...worksByLocale].map(([locale,ids])=>({
+    locale,workIds:[...ids].sort((a,b)=>rankByWork.get(a).localeCompare(rankByWork.get(b))||a.localeCompare(b)),
+    order:createHash("sha256").update("COMPRENSION30-LOCALE-STRATUM-v1\\0"+locale,"utf8").digest("hex")
+  })).filter(group=>group.workIds.length>=2)
+    .sort((a,b)=>a.order.localeCompare(b.order)||a.locale.localeCompare(b.locale));
+  const splitByWork=new Map();
+  let reservedCalibration=false,reservedTest=false;
+  for(const group of localeGroups){
+    const [first,second,third]=group.workIds;
+    if(splitByWork.size<trainEnd&&!splitByWork.has(first))splitByWork.set(first,"train");
+    if(second&&!reservedCalibration){splitByWork.set(second,"calibration");reservedCalibration=true;}
+    else if(second&&!reservedTest){splitByWork.set(second,"test");reservedTest=true;}
+    if(third&&!reservedTest){splitByWork.set(third,"test");reservedTest=true;}
+    else if(third&&!reservedCalibration){splitByWork.set(third,"calibration");reservedCalibration=true;}
+  }
+  const forcedCounts={train:0,calibration:0,test:0};
+  for(const split of splitByWork.values())forcedCounts[split]+=1;
+  if(forcedCounts.train>trainEnd||forcedCounts.calibration>calibrationCount||forcedCounts.test>testCount){
+    throw new RangeError("La estratificación de pares idioma/variante excede los tamaños de partición.");
+  }
+  let trainRemaining=trainEnd-forcedCounts.train;
+  let calibrationRemaining=calibrationCount-forcedCounts.calibration;
+  for(const item of ranked){
+    if(splitByWork.has(item.workId))continue;
+    if(trainRemaining>0){splitByWork.set(item.workId,"train");trainRemaining-=1;}
+    else if(calibrationRemaining>0){splitByWork.set(item.workId,"calibration");calibrationRemaining-=1;}
+    else splitByWork.set(item.workId,"test");
+  }
+  if(splitByWork.size!==ranked.length||trainRemaining!==0||calibrationRemaining!==0){
+    throw new Error("La partición estratificada no asignó todas las obras a los tamaños previstos.");
   }
   const purposeBySplit = { train:"training", calibration:"calibration", test:"evaluation" };
   const partitioned = examples.map(example => {
@@ -60,6 +105,15 @@ export function partitionNarrativeNeuralExternalExamplesByWork(examples) {
       worksBySplit:Object.freeze(worksBySplit),
       examplesBySplit:Object.freeze(examplesBySplit),
       noWorkCrossesPartitions:true,
+      languageVariantUsedForAssignment:true,
+      languageVariantOverlap:Object.freeze({
+        calibrationWithTrain:Object.freeze([...new Set([...localeByWork].filter(([work,locale])=>
+          splitByWork.get(work)==="calibration"&&[...localeByWork].some(([other,otherLocale])=>
+            otherLocale===locale&&splitByWork.get(other)==="train")).map(([,locale])=>locale))].sort()),
+        testWithTrain:Object.freeze([...new Set([...localeByWork].filter(([work,locale])=>
+          splitByWork.get(work)==="test"&&[...localeByWork].some(([other,otherLocale])=>
+            otherLocale===locale&&splitByWork.get(other)==="train")).map(([,locale])=>locale))].sort())
+      }),
       labelsUsedForAssignment:false,
       textUsedForAssignment:false
     })

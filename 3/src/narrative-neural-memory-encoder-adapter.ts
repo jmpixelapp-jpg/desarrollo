@@ -28,6 +28,8 @@ export interface NarrativeMemoryQueryRequest {
   readonly querySequenceIndex: number;
   readonly queryText: string;
   readonly queryEvidenceId: string;
+  /** False when no preceding candidate fact answers this query. */
+  readonly answerable?: boolean;
   readonly split: "train" | "calibration" | "test";
   readonly origin: "project-original" | "synthetic-test";
   readonly annotation: NarrativeMemoryRetrievalGroup["annotation"];
@@ -93,9 +95,14 @@ export function encodeNarrativeMemoryQuery(
   const candidateRepresentation = request.candidateRepresentation ?? "prefix-state";
   invariant(candidateRepresentation === "prefix-state" || candidateRepresentation === "transition-delta",
     "candidateRepresentation no admitida.");
+  invariant(request.answerable===undefined||typeof request.answerable==="boolean",
+    "answerable debe ser booleano cuando se proporciona.");
   const candidateFragments = ordered.filter(fragment => fragment.candidate === true);
-  invariant(candidateFragments.length >= 2 && candidateFragments.filter(fragment => fragment.answer === true).length === 1,
-    "Se requieren al menos dos hechos candidatos y exactamente una respuesta gold.");
+  const answerCount=candidateFragments.filter(fragment => fragment.answer === true).length;
+  invariant(candidateFragments.length >= 2 && (request.answerable===false?answerCount===0:answerCount===1),
+    request.answerable===false
+      ?"Una pregunta no contestable requiere al menos dos candidatos y cero respuestas gold."
+      :"Se requieren al menos dos hechos candidatos y exactamente una respuesta gold.");
   let state = engine.createInitialMemoryState(request.language, request.variant, request.continuityId);
   const factStates = new Map<string, readonly number[]>();
   for (const fragment of ordered) {
@@ -123,6 +130,7 @@ export function encodeNarrativeMemoryQuery(
     }),
     querySequenceIndex: request.querySequenceIndex,
     queryState: Object.freeze([...queryState.hiddenState]),
+    ...(request.answerable===undefined?{}:{answerable:request.answerable}),
     split: request.split, origin: request.origin, annotation: request.annotation, candidateRepresentation,
     candidates: Object.freeze(candidateFragments.map(fragment => Object.freeze({
       factId: fragment.fragmentId, evidenceId: fragment.evidenceId!, sequenceIndex: fragment.sequenceIndex,

@@ -9,7 +9,8 @@ import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "../dist/index.js";
 function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix = "") {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
   const chapterIndex = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(task);
-  const workId = split + "-story-" + task + "-" + label.slice(-1) + (workSuffix ? "-" + workSuffix : "");
+  const classKey = label === "signal-present" ? "positive" : label === "signal-absent" ? "negative" : "invalid";
+  const workId = split + "-story-" + task + "-" + classKey + (workSuffix ? "-" + workSuffix : "");
   return {
     id, task, text: "Fixture externo no publicable: " + task + " " + label,
     label, language: "es", variant: "es-ES",
@@ -104,22 +105,22 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
   };
 }
 const packageRows = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
-  externalExample("train-" + task + "-a-0", task, "class-a", "train", 0),
-  externalExample("train-" + task + "-a-1", task, "class-a", "train", 1),
-  externalExample("train-" + task + "-b-0", task, "class-b", "train", 0),
-  externalExample("train-" + task + "-b-1", task, "class-b", "train", 1),
-  externalExample("train-" + task + "-a-2", task, "class-a", "train", 0, "second"),
-  externalExample("train-" + task + "-a-3", task, "class-a", "train", 1, "second"),
-  externalExample("train-" + task + "-b-2", task, "class-b", "train", 0, "second"),
-  externalExample("train-" + task + "-b-3", task, "class-b", "train", 1, "second"),
-  externalExample("cal-" + task + "-a-0", task, "class-a", "calibration", 0),
-  externalExample("cal-" + task + "-a-1", task, "class-a", "calibration", 1),
-  externalExample("cal-" + task + "-b-0", task, "class-b", "calibration", 0),
-  externalExample("cal-" + task + "-b-1", task, "class-b", "calibration", 1),
-  externalExample("test-" + task + "-a-0", task, "class-a", "test", 0),
-  externalExample("test-" + task + "-a-1", task, "class-a", "test", 1),
-  externalExample("test-" + task + "-b-0", task, "class-b", "test", 0),
-  externalExample("test-" + task + "-b-1", task, "class-b", "test", 1)
+  externalExample("train-" + task + "-a-0", task, "signal-present", "train", 0),
+  externalExample("train-" + task + "-a-1", task, "signal-present", "train", 1),
+  externalExample("train-" + task + "-b-0", task, "signal-absent", "train", 0),
+  externalExample("train-" + task + "-b-1", task, "signal-absent", "train", 1),
+  externalExample("train-" + task + "-a-2", task, "signal-present", "train", 0, "second"),
+  externalExample("train-" + task + "-a-3", task, "signal-present", "train", 1, "second"),
+  externalExample("train-" + task + "-b-2", task, "signal-absent", "train", 0, "second"),
+  externalExample("train-" + task + "-b-3", task, "signal-absent", "train", 1, "second"),
+  externalExample("cal-" + task + "-a-0", task, "signal-present", "calibration", 0),
+  externalExample("cal-" + task + "-a-1", task, "signal-present", "calibration", 1),
+  externalExample("cal-" + task + "-b-0", task, "signal-absent", "calibration", 0),
+  externalExample("cal-" + task + "-b-1", task, "signal-absent", "calibration", 1),
+  externalExample("test-" + task + "-a-0", task, "signal-present", "test", 0),
+  externalExample("test-" + task + "-a-1", task, "signal-present", "test", 1),
+  externalExample("test-" + task + "-b-0", task, "signal-absent", "test", 0),
+  externalExample("test-" + task + "-b-1", task, "signal-absent", "test", 1)
 ]);
 
 test("trains and evaluates the recurrent model from a rights-verified external package", () => {
@@ -135,6 +136,9 @@ test("trains and evaluates the recurrent model from a rights-verified external p
   assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 64);
   assert.equal(result.report.calibration.examples, 32);
   assert.equal(result.report.evaluation.examples, 32);
+  assert.equal(result.report.calibration.labelQuality, "weak-label");
+  assert.equal(result.report.evaluation.labelQuality, "weak-label");
+  assert.equal(result.report.thresholdCalibration, "not-performed-weak-labels-are-not-human-gold");
   assert.equal(result.report.privacy.rawTextWritten, false);
   assert.doesNotMatch(JSON.stringify(result.report), /Fixture externo no publicable/u);
 });
@@ -228,7 +232,7 @@ test("requires each training class to span multiple works and every evaluation s
   assert.throws(()=>trainNarrativeSequenceFromExternalPackage(oneWorkPerClass),/clase .* requiere ejemplos de al menos dos obras/u);
 
   const missingHoldoutClass=packageRows.filter(row=>!(
-    row.provenance.split==="test"&&row.task==="causal"&&row.label==="class-b"
+    row.provenance.split==="test"&&row.task==="causal"&&row.label==="signal-absent"
   ));
   assert.throws(()=>trainNarrativeSequenceFromExternalPackage(missingHoldoutClass),/no cubre exactamente las clases de causal/u);
 });

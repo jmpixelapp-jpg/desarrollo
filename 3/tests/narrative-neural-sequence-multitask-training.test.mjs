@@ -5,7 +5,7 @@ import { trainNarrativeSequenceEngineAcrossAllTasks, NARRATIVE_NEURAL_SEQUENCE_T
 function example(id, task, label, split, workId) {
   return {
     id, task, text: "La narración conecta " + task + " con " + label + " a través de los capítulos.",
-    label, language: "es", variant: "es-ES",
+    label, language: "es", variant: "es-ES", annotation: { status: "synthetic-fixture" },
     provenance: {
       origin: "synthetic-test", sourceId: "sequence-runner-fixture-v1", workId,
       release: "1.0.0", licenseId: "project-fixture", rightsVerified: false,

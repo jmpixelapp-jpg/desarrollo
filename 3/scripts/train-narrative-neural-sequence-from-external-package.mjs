@@ -168,8 +168,8 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertNarrativeSequences(holdout, "test");
 
   const model = NarrativeNeuralSequenceEngine.train(training, config);
-  const calibrationMetrics = model.evaluate(calibration, "calibration");
-  const evaluation = model.evaluate(holdout, "test");
+  const calibrationMetrics = model.evaluateWeakLabels(calibration, "calibration");
+  const evaluation = model.evaluateWeakLabels(holdout, "test");
   const sourceSummaries = new Map();
   for (const example of accepted) {
     const manifest = example.rightsManifest;
@@ -235,6 +235,7 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
     calibration: calibrationMetrics,
     evaluation,
     labelQuality: "external-weak-or-source-annotation-not-project-gold",
+    thresholdCalibration: "not-performed-weak-labels-are-not-human-gold",
     productionEligible: false,
     privacy: {
       rawTextWritten: false,

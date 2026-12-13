@@ -79,7 +79,7 @@ const privateArtifactRoot=externalExamples.length || process.env.COMPRENSION30_P
 const privateArtifacts=privateArtifactRoot!==undefined;
 const githubRunId=process.env.GITHUB_RUN_ID;
 const githubRunAttempt=process.env.GITHUB_RUN_ATTEMPT??"1";
-if(githubRunId!==undefined&&(!/^\\d+$/u.test(githubRunId)||!/^\\d+$/u.test(githubRunAttempt))){
+if(githubRunId!==undefined&&(!/^\d+$/u.test(githubRunId)||!/^\d+$/u.test(githubRunAttempt))){
   throw new TypeError("GITHUB_RUN_ID/GITHUB_RUN_ATTEMPT no tienen formato seguro.");
 }
 const privateRunNamespace=githubRunId
@@ -109,12 +109,14 @@ const trainingPairs=new Set(training.map(x=>x.language+"/"+x.variant));
 const calibrationSupported=calibration.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
 const evaluationSupported=evaluation.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
 const evaluationUnsupported=evaluation.filter(x=>!trainingPairs.has(x.language+"/"+x.variant));
-if(!calibrationSupported.length||!evaluationSupported.length)throw new Error("No hay holdout suficiente en pares idioma/variante entrenados.");
+const calibrationForScoring=externalOnly?calibration:calibrationSupported;
+const evaluationForScoring=externalOnly?evaluation:evaluationSupported;
+if(!calibrationForScoring.length||!evaluationForScoring.length)throw new Error("Las particiones calibration/test deben contener ejemplos evaluables.");
 for(const task of tasks){
   const trainLabels=new Set(training.filter(x=>x.task===task).map(x=>x.label));
-  const calibrationExamples=calibrationSupported.filter(x=>x.task===task);
+  const calibrationExamples=calibrationForScoring.filter(x=>x.task===task);
   const calibrationLabels=new Set(calibrationExamples.map(x=>x.label));
-  const testExamples=evaluationSupported.filter(x=>x.task===task);
+  const testExamples=evaluationForScoring.filter(x=>x.task===task);
   const testLabels=new Set(testExamples.map(x=>x.label));
   const exactBinaryLabels=labels=>labels.size===2&&labels.has("signal-present")&&labels.has("signal-absent");
   if(!exactBinaryLabels(trainLabels)||!exactBinaryLabels(calibrationLabels)||!exactBinaryLabels(testLabels)||
@@ -131,10 +133,10 @@ const calibrationLanguages=new Set(calibration.map(x=>x.language));
 const calibrationVariants=new Set(calibration.map(x=>x.variant));
 const evaluationLanguages=new Set(evaluation.map(x=>x.language));
 const evaluationVariants=new Set(evaluation.map(x=>x.variant));
-const modelCalibrationLanguages=new Set(calibrationSupported.map(x=>x.language));
-const modelCalibrationVariants=new Set(calibrationSupported.map(x=>x.variant));
-const modelEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
-const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
+const modelCalibrationLanguages=new Set(calibrationForScoring.map(x=>x.language));
+const modelCalibrationVariants=new Set(calibrationForScoring.map(x=>x.variant));
+const modelEvaluationLanguages=new Set(evaluationForScoring.map(x=>x.language));
+const modelEvaluationVariants=new Set(evaluationForScoring.map(x=>x.variant));
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
 const externalLanguageVariantCounts=externalExamples.reduce((counts,example)=>{
@@ -203,13 +205,19 @@ const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const candidateTraining=candidate.exportArtifact().training;
-  const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
-  const projectPriorExamples=training.filter(example=>example.provenance.origin==="project-original");
-  const calibratedCandidate=candidate.calibrateDecisionThresholds(
-    calibrationSupported,
-    projectPriorExamples.length?projectPriorExamples:undefined
-  );
-  const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
+  const preThresholdMetrics=externalOnly
+    ? candidate.evaluateWeakLabels(calibrationForScoring,"calibration")
+    : candidate.evaluate(calibrationSupported,"calibration");
+  let selectedCandidate=candidate;
+  let metrics=preThresholdMetrics;
+  if(!externalOnly){
+    const projectPriorExamples=training.filter(example=>example.provenance.origin==="project-original");
+    selectedCandidate=candidate.calibrateDecisionThresholds(
+      calibrationSupported,
+      projectPriorExamples.length?projectPriorExamples:undefined
+    );
+    metrics=selectedCandidate.evaluate(calibrationSupported,"calibration");
+  }
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({
     config,metrics,preThresholdMetrics,calibrationScore,
@@ -219,7 +227,7 @@ for(const config of configs){
     crossChunkBpttTokenStepsPerEpoch:candidateTraining.crossChunkBpttTokenStepsPerEpoch
   });
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
-    selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
+    selected={engine:selectedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
 }
 const hyperparameterSelectionOperations=candidates.reduce((sum,candidate)=>sum+candidate.trainingOperations,0);
@@ -230,10 +238,12 @@ if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partici�
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
-const metrics=engine.evaluate(evaluationSupported,"test");
+const metrics=externalOnly
+  ? engine.evaluateWeakLabels(evaluationForScoring,"test")
+  : engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
-const expectedEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
-const expectedEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
+const expectedEvaluationLanguages=new Set(evaluationForScoring.map(x=>x.language));
+const expectedEvaluationVariants=new Set(evaluationForScoring.map(x=>x.variant));
 if(Object.keys(metrics.byLanguage).length!==expectedEvaluationLanguages.size||
   Object.keys(metrics.byVariant).length!==expectedEvaluationVariants.size){
   throw new Error("El test puntuado no cubre exactamente los pares idioma/variante admitidos.");
@@ -325,11 +335,11 @@ const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
   trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
   trainingNegative:trainingForModel.filter(x=>x.task===task&&x.label==="signal-absent").length,
-  calibrationPositive:calibrationSupported.filter(x=>x.task===task&&x.label==="signal-present").length,
-  evaluationPositive:evaluationSupported.filter(x=>x.task===task&&x.label==="signal-present").length
+  calibrationPositive:calibrationForScoring.filter(x=>x.task===task&&x.label==="signal-present").length,
+  evaluationPositive:evaluationForScoring.filter(x=>x.task===task&&x.label==="signal-present").length
 }]));
 const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap(task=>{
-  const pairs=[...new Set([...training,...calibrationSupported,...evaluationSupported]
+  const pairs=[...new Set([...training,...calibrationForScoring,...evaluationForScoring]
     .filter(example=>example.task===task)
     .map(example=>example.language+"/"+example.variant))].sort();
   return pairs.map(pair=>{
@@ -350,7 +360,7 @@ const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap
   });
 }));
 const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
-  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
+  task,calibrationForScoring.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
@@ -403,11 +413,15 @@ const report={
   externalPartitionReport,
   externalTaskSupportReport,
   trainingMode:externalOnly?"external-only-no-DATA-77":"project-plus-admitted-external",
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:externalOnly?"sha256-ranked-whole-work-70-15-15-v1; complete source works are kept in one split":"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:externalOnly?"sha256-ranked-whole-work-language-stratified-70-15-15-v2; complete source works are kept in one split; locale metadata supports in-domain holdouts":"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
-  calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
+  calibrationScoredExamples:calibrationForScoring.length,evaluationScoredExamples:evaluationForScoring.length,
+  calibrationCoverageWeakLabels:externalOnly?thresholdFitCalibrationMetrics.coverage:null,
+  evaluationCoverageWeakLabels:externalOnly?metrics.coverage:null,
+  unsupportedLanguageVariantsByCalibration:externalOnly?thresholdFitCalibrationMetrics.unsupportedLanguageVariants:[],
+  unsupportedLanguageVariantsByEvaluation:externalOnly?metrics.unsupportedLanguageVariants:[],
   trainingComputeBudget:{
     maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
     selectedModelOperations:model.training.trainingOperations,
@@ -424,6 +438,7 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionLabelQuality:externalOnly?"external-source-weak-labels-not-human-gold":"project-original-weak-supervision",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,trainingOperations:x.trainingOperations,
@@ -439,9 +454,13 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
-    thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
-    fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
+  decisionThresholdCalibration:externalOnly
+    ? {status:"not-performed",method:"not-performed-weak-labels-are-not-human-gold",
+      split:"calibration-weak-label-diagnostic-only",thresholds:null,
+      fitAccuracyWeakLabels:null,fitByTaskWeakLabels:null,fitMetricsAreInSample:false}
+    : {status:"performed",method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+      thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+      fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
@@ -491,7 +510,7 @@ await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifac
 await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
-  status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
+  status:externalOnly?"trained-selected-and-weak-label-evaluated-no-gold-calibration":"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
   documents:docs.length,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,
   weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,
   calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,

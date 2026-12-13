@@ -108,7 +108,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.equal(Object.keys(thresholds).length,8);
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.equal(calibrated.exportArtifact().decisionCalibrationWorkHashes.length,calibration.length);
-  assert.equal(calibrated.evaluate(calibration,"calibration").examples,calibration.length);
+  assert.equal(calibrated.evaluate(calibration,"calibration",{allowSyntheticTestData:true}).examples,calibration.length);
   assert.equal(calibrated.evaluate(holdout,"test").examples,holdout.length);
   const calibrationLeak=calibration.map((row,index)=>({...row,id:"calibration-leak-test-"+index,
     provenance:{...row.provenance,split:"test",purpose:"evaluation"}}));
@@ -298,7 +298,7 @@ test("evaluates long holdout documents through the same recurrent memory path us
 const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("cal-"+task+"-a",task,"class-a","calibration","calibration-work-a"),
   example("cal-"+task+"-b",task,"class-b","calibration","calibration-work-b")
-]));
+]);
 test("refuses to score holdout variants absent from the training checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:47});
   const unsupported=holdout.map(item=>({...item,language:"en",variant:"en-US"}));
@@ -307,7 +307,7 @@ test("refuses to score holdout variants absent from the training checkpoint",()=
 
 test("keeps validation calibration separate from training and final test",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:48});
-  assert.equal(model.evaluate(calibration,"calibration").examples,16);
+  assert.equal(model.evaluate(calibration,"calibration",{allowSyntheticTestData:true}).examples,16);
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(calibration,{allowSyntheticTestData:true}),/Partición incorrecta/u);
 });
 test("processes full narrative text in ordered recurrent chunks rather than truncating at one window",()=>{
@@ -1230,7 +1230,7 @@ test("blocks project-original task supervision without human-adjudication eviden
     annotation:{status:"synthetic-fixture"}
   }));
   assert.throws(()=>invalidated.calibrateDecisionThresholds(unreviewedCalibration),
-    /human-adjudicated, dos revisores independientes/u);
+    /No se pueden calibrar cabezas multitarea obsoletas/u);
   const unreviewedTest=holdout.map(row=>({
     ...row,provenance:{...row.provenance,origin:"project-original",rightsVerified:false},
     annotation:{status:"synthetic-fixture"}

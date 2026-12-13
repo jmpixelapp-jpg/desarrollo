@@ -66,3 +66,17 @@ En test, la precisión micro fue 0,178134, el recall micro 0,374624 y la binary 
 4. Mantener los informes por locale y los baselines al comparar futuras arquitecturas.
 
 **Conclusión:** la adquisición y las dos cabezas supervisadas están verificadas. La mejora medida corresponde a clasificación de intención frente al baseline mayoritario. Las métricas de slot muestran una tarea todavía débil y no se deben presentar como comprensión narrativa.
+
+
+## Reejecución reproducible en PR #779 (2026-12-13)
+
+Workflow [49105898395](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49105898395): **success**. La adquisición, el entrenamiento, la verificación del modelo/recibo, la publicación del artefacto agregado y la eliminación del staging privado terminaron correctamente.
+
+- Archivo fuente: 40.251.390 bytes; SHA-256 `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.
+- Train/validation/test: 333.906 / 58.957 / 86.246 ejemplos; el test no se usó para optimización.
+- Reejecución de intención: accuracy 0,434385; macro-F1 0,393017; cross-entropy 2,187241; baseline mayoritario accuracy 0,070276 y macro-F1 0,002226.
+- Reejecución de presencia de tipos de slot (55 clases): test macro-F1 0,172835; micro-F1 0,241455; exact-set accuracy 0,165874; 86.246 ejemplos.
+- Pesos de modelo experimentales: SHA-256 `eea29ac525b25d999a2b9abebe36b53da751075cebe789bf1380fe334976df4b`, 8.139.380 bytes.
+- Artefacto agregado: [data30-massive-1.1-aggregate-report](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49105898395/artifacts/16672239240), digest `sha256:74ac511074f6bf780c87c01ed288918873d1639ec5cf39e3d6e5d145f1d042ea`.
+
+La reejecución confirma reproducibilidad del pipeline y del baseline supervisado. No demuestra mejora respecto a un modelo MASSIVE anterior; la comparación válida sigue siendo contra el baseline mayoritario y no se extiende a comprensión narrativa, spans ni a los dos idiomas base ausentes de MASSIVE.

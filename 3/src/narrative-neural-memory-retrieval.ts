@@ -382,12 +382,12 @@ function fitCalibrationTemperature(groups: readonly NarrativeMemoryRetrievalGrou
     } else {
       low = x1; x1 = x2; f1 = f2;
       x2 = low + ratio * (high - low);
-      f2 = calibrationNll(groups, weights, noAnswerWeights, Math.exp(x2));
+      f2 = calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, Math.exp(x2));
     }
   }
   const candidates = [0.05, 1, 20, Math.exp((low + high) / 2)];
   return candidates.reduce((best, value) =>
-    calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, value) < calibrationNll(groups, weights, noAnswerWeights, best) ? value : best, candidates[0]!);
+    calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, value) < calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, best) ? value : best, candidates[0]!);
 }
 
 export class NarrativeMemoryRetrievalEngine {
@@ -727,7 +727,7 @@ export class NarrativeMemoryRetrievalEngine {
       "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
       "Los estados no pertenecen al checkpoint recurrente de la cabeza de recuperación.");
-    const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
+    const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.temporalDistanceWeights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
     const dimension = this.#artifact.hiddenSize;
     const scale = 1 / Math.sqrt(dimension) / this.#artifact.temperature;
     const queryGradient = new Array<number>(dimension).fill(0);

@@ -185,7 +185,8 @@ export async function runWikisourcePinnedPublicSeed({
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
   delayMs = 3_000,
-  sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms))
+  sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms)),
+  outputRoot = process.env.DATA148_PRIVATE_ROOT || undefined
 } = {}) {
   invariant(typeof curlImpl === "function" && typeof prepareImpl === "function" &&
     typeof sleepImpl === "function" && Number.isSafeInteger(delayMs) && delayMs >= 0 && delayMs <= 10_000,
@@ -224,7 +225,8 @@ export async function runWikisourcePinnedPublicSeed({
     delayMs: 0,
     maxPages: manifest.pages.length,
     catalog: await catalogLoader(),
-    fetchImpl: createPinnedSnapshotFetch(snapshots)
+    fetchImpl: createPinnedSnapshotFetch(snapshots),
+    outputRoot
   });
 
   const expectedByLanguage = expectedLanguageCounts(manifest);
@@ -246,7 +248,10 @@ export async function runWikisourcePinnedPublicSeed({
     report,
     metadataSummary,
     expectedByLanguage,
-    privateTextPath: resolve(".private-training-corpus/wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
+    privateTextPath: resolve(
+      outputRoot ?? resolve(HERE, "../.private-training-corpus"),
+      "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl"
+    )
   };
 }
 

@@ -52,7 +52,8 @@ No se usaron corpus externos, DATA-77, los 29 archivos históricos en cuarentena
 
 ## Resultados y límites
 
-- CI pendiente; no se declara la implementación validada hasta completar type-check, suite Área 3, integración Área 2–3 y contratos transversales.
+- Primera CI Área 3: type-check aprobado; 3.116 pruebas PASS y 3 FAIL por expectativas antiguas del test (versión 0.15.0 y coste estimado previo a la segunda proyección). La nueva prueba de diferencias finitas de ambas proyecciones pasó. Se actualizaron las tres expectativas; la nueva CI de la revisión corregida está pendiente.
+- Integraciones Área 2–3 y transversal de la revisión corregida: pendientes; no se declara la implementación validada hasta completar los tres workflows.
 - No hay comparación de comprensión humana ni por idioma/variante. No se declara mejora neuronal demostrada.
 - La hipótesis es arquitectónica: la compuerta ahora tiene capacidad de retención selectiva. Que aprenda una política útil requiere entrenamiento con secuencias narrativas admisibles y comparación independiente.
 - La tasa de retención puede saturarse; se deben observar distribución real de tasas por token, normas, gradientes y estabilidad en los siguientes entrenamientos. El sesgo inicial 0,9 se conserva solo como prior.

@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-13  
 **Rama:** `main`  
-**Estado:** estrategia implementada y cubierta por pruebas unitarias; DATA-77 no es apto para la ablación porque no contiene metadatos de continuidad. No se ejecuta una comparación de modelos.
+**Estado:** estrategia implementada y cubierta por pruebas unitarias; workflow #2832 completó el baseline, pero DATA-77 no es apto para la ablación porque no contiene metadatos de continuidad. No se ejecutó una comparación de modelos.
 
 ## Problema observado
 
@@ -27,10 +27,11 @@ Conservar una fracción de evidencia de todo el historial previo, además del tr
 
 La función `annotateArea2OriginalWriting` produce ocho ejemplos por escrito con un `workId` por documento, pero no añade `continuityId`, `sequenceIndex` ni `sequenceOffset`. Por tanto, `buildContinuityContexts` no recibe historial previo en DATA-77 y ambas estrategias producirían la misma entrada. Ejecutar dos candidatos aquí sería un experimento inválido.
 
-El primer run #2829 ejecutó por error ambos candidatos antes de añadir la comprobación de elegibilidad. Sus métricas de test fueron exactamente idénticas en las ocho tareas, confirmando que DATA-77 no aportó historial previo a ninguna entrada; esa ejecución no constituye una comparación válida. El script ahora cuenta ejemplos con continuidad y ejemplos que realmente tienen un fragmento previo. Si no hay historial previo, entrena solo el baseline `recent-tail-v1` y marca la ablación como `not-applicable-no-prior-context`; solo habilitará dos candidatos cuando train contenga continuidad real.
+El primer run #2829 ejecutó por error ambos candidatos antes de añadir la comprobación de elegibilidad. Sus métricas de test fueron exactamente idénticas en las ocho tareas, confirmando que DATA-77 no aportó historial previo a ninguna entrada; esa ejecución no constituye una comparación válida. El script ahora cuenta ejemplos con continuidad y ejemplos que realmente tienen un fragmento previo. En workflow #2832 encontró 0/3.686 ejemplos con continuidad y 0 con historial previo; entrenó un solo baseline `recent-tail-v1` y marcó la ablación como `not-applicable-no-prior-context`. Solo habilitará dos candidatos cuando train contenga continuidad real.
 
 - DATA-77: 1.940 escritos originales, 3.686 train, 1.496 calibration, 10.368 test, cero ejemplos externos.
 - No se crean ni se incorporan capítulos sintéticos. Los tests de unidad solo verifican la selección de tokens; no constituyen entrenamiento ni evaluación narrativa.
+- Workflow #2832: 3.066/3.066 pruebas aprobadas; entrenamiento, auditoría de procedencia, publicación agregada y limpieza privada completados. RNN 0.7.0 conservó exactamente el baseline F1 weak-label anterior (memoria 0, causalidad 0,0782); no hay mejora de comprensión.
 - Cuando haya un paquete real de secuencias con derechos comprobados y metadatos de continuidad, calibration seleccionará y ambos candidatos se evaluarán una vez en el mismo test.
 
 ## Validación

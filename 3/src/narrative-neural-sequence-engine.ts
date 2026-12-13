@@ -7,9 +7,9 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-ta
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
-import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
+import type { NarrativeNeuralExample, NarrativeNeuralProvenance, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.12.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.13.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -104,7 +104,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-work-isolation-v9" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-canonical-work-alias-isolation-v10" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -501,7 +501,15 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hashNarrativeNeuralIdentity("comprension30-task-work-v1\u0000"+workId); }
+function workIdentityHashes(provenance:Pick<NarrativeNeuralProvenance,"sourceId"|"workId"|"canonicalWorkId">):string[]{
+  const identities=[
+    "comprension30-task-work-v2\\u0000"+provenance.workId,
+    "comprension30-task-source-work-v2\\u0000"+provenance.sourceId+"\\u0000"+provenance.workId
+  ];
+  if(provenance.canonicalWorkId!==undefined)
+    identities.push("comprension30-task-canonical-work-v2\\u0000"+provenance.canonicalWorkId);
+  return identities.map(hashNarrativeNeuralIdentity);
+}
 
 /** A narrative chain is local to its source edition and exact language variant. */
 /** Stable local identity for a single evaluation/inference pass over one source work. */
@@ -756,7 +764,7 @@ export class NarrativeNeuralSequenceEngine {
     for (const ex of examples) {
       validate(ex,"train");
       invariant(!ids.has(ex.id),"ID de entrenamiento duplicado: "+ex.id); ids.add(ex.id);
-      workHashes.add(workHash(ex.provenance.workId));
+      for(const identity of workIdentityHashes(ex.provenance))workHashes.add(identity);
       const set=labels.get(ex.task) ?? new Set<string>(); set.add(ex.label); labels.set(ex.task,set);
       taskCounts[ex.task]=(taskCounts[ex.task] ?? 0)+1;
       labelCounts[ex.task+":"+ex.label]=(labelCounts[ex.task+":"+ex.label] ?? 0)+1;
@@ -1462,7 +1470,7 @@ export class NarrativeNeuralSequenceEngine {
         "Los fixtures sintéticos solo se permiten con allowSyntheticTestData=true en pruebas.");
       invariant(!ids.has(example.id),"ID duplicado al reentrenar cabezas: "+example.id);
       ids.add(example.id);
-      workHashes.add(workHash(example.provenance.workId));
+      for(const identity of workIdentityHashes(example.provenance))workHashes.add(identity);
       const taskExamples=examplesByTask.get(example.task)??[];
       taskExamples.push(example);examplesByTask.set(example.task,taskExamples);
       const taskIndices=exampleIndicesByTask.get(example.task)??[];
@@ -1828,10 +1836,10 @@ export class NarrativeNeuralSequenceEngine {
       validate(example, "calibration");
       invariant(this.supportsLanguageVariant(example.language, example.variant),
         "Calibración incluye variante no entrenada: " + example.language + "/" + example.variant);
-      const workIdentityHash=workHash(example.provenance.workId);
-      invariant(!trainWorks.has(workIdentityHash),
+      const workIdentityHashesForExample=workIdentityHashes(example.provenance);
+      invariant(workIdentityHashesForExample.every(identity=>!trainWorks.has(identity)),
         "Fuga train/calibration por obra: " + example.provenance.workId);
-      calibrationWorkHashes.add(workIdentityHash);
+      for(const identity of workIdentityHashesForExample)calibrationWorkHashes.add(identity);
       invariant(!ids.has(example.id), "ID de calibración duplicado: " + example.id);
       ids.add(example.id);
       const head = this.#artifact.heads[example.task];
@@ -1936,14 +1944,15 @@ export class NarrativeNeuralSequenceEngine {
       validate(ex,split==="calibration"?"calibration":"evaluation");
       invariant(this.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
-      const workIdentityHash=workHash(ex.provenance.workId);
-      invariant(!trainWorks.has(workIdentityHash),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
+      const workIdentityHashesForExample=workIdentityHashes(ex.provenance);
+      invariant(workIdentityHashesForExample.every(identity=>!trainWorks.has(identity)),
+        "Fuga train/"+split+" por obra: "+ex.provenance.workId);
       if(split==="test"&&calibrationWorks.size>0){
-        invariant(!calibrationWorks.has(workIdentityHash),
+        invariant(workIdentityHashesForExample.every(identity=>!calibrationWorks.has(identity)),
           "Fuga calibration/test por obra: "+ex.provenance.workId);
       }
       if(split==="calibration"&&calibrationWorks.size>0){
-        invariant(calibrationWorks.has(workIdentityHash),
+        invariant(workIdentityHashesForExample.every(identity=>calibrationWorks.has(identity)),
           "La obra no pertenece al conjunto de calibración registrado: "+ex.provenance.workId);
       }
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);

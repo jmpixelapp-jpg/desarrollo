@@ -26,7 +26,7 @@ on:
   # Run the same rights gate and real train-only RNN experiment on relevant PRs
   # so model changes are measured before merge, not only after reaching main.
   pull_request:
-    branches: [main]
+    branches: [main, research/comprension30-canonical-work-identity-20261213]
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "3/scripts/create-wikisource-sequence-manifest.mjs"

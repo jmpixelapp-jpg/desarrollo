@@ -37,6 +37,7 @@ export interface NarrativeMemoryJointTrainingReport {
   readonly retrievalLossBefore: number;
   readonly encoderUpdate: ReturnType<NarrativeNeuralSequenceEngine["applyTrainingStateGradients"]>["report"];
   readonly retrievalHeadInvalidated: true;
+  readonly multitaskHeadsInvalidated: true;
   readonly nextRequiredStep: "reencode-train-calibration-test-and-retrain-retrieval-head";
 }
 function invariant(condition: unknown, message: string): asserts condition {
@@ -165,6 +166,7 @@ export function trainNarrativeMemoryEncoderFromRetrieval(
   return Object.freeze({engine:update.engine,report:Object.freeze({
     queries:groups.length,retrievalLossBefore:retrievalLossBefore/groups.length,
     encoderUpdate:update.report,retrievalHeadInvalidated:true as const,
+    multitaskHeadsInvalidated:true as const,
     nextRequiredStep:"reencode-train-calibration-test-and-retrain-retrieval-head" as const
   })});
 }

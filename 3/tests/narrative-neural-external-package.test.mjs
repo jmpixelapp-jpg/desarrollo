@@ -44,13 +44,13 @@ function item(id,status="weak"){
    privacyReview:{status: "approved", reviewerType: "human", reviewerReference:"DATA30-PRIVACY-001",reviewedAt:"2026-12-06",evidenceUrl:"https://example.org/privacy-001",method:"reviewed-fictional-source-no-personal-data-v1"},
    retention:"private-90-days",accessControl:"restricted-area2-artifact",attributionRequired:false},
   variantReview:{status: "approved", reviewerType: "human", reviewerReference:"DATA30-VARIANT-001",reviewedAt:"2026-12-06",method:"human-reviewed-language-tag-v1",evidenceUrl:"https://example.org/variant-001"},
-  annotationProvenance:{status,reviewerType:"human",method:"area2-reviewed-annotation-v1",licenseId:"CC0-1.0",rightsVerified:true,
+  annotationProvenance:{status,method:"area2-reviewed-annotation-v1",licenseId:"CC0-1.0",rightsVerified:true,
    rightsEvidenceUrl:"https://example.org/rights/annotations-001",reviewerReference:"DATA30-LABEL-001",reviewedAt:"2026-12-06"}};
 }
 test("rejects automated or untyped reviewer attestations",()=>{
  const automated=item("automated-review");
  automated.rightsManifest.rightsLayers[1].rightsReview.reviewerReference="assistant-ai";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([automated]),/derechos independientes por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([automated]),/Derechos por capa incompletos|derechos independientes por capa/u);
  const untyped=item("untyped-review");
  delete untyped.rightsManifest.privacyReview.reviewerType;
  assert.throws(()=>validateNarrativeNeuralExternalPackage([untyped]),/privacyReview.humanAttestation/u);

@@ -980,3 +980,13 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Solo fixtures sintéticos autorizados para pruebas de software; no corpus, no entrenamiento de producto, no checkpoint nuevo y no métrica de comprensión.
 - La admisión CC0/PD y el handoff MCM siguen siendo privados/manuales; la restricción del ciclo en #413 continúa prevaleciendo. No se consumió texto fuente.
 - CI pendiente. PR nueva apilada sobre #784; no integrar aislada de las bases.
+
+
+## 2026-12-13 — observabilidad de la tasa real de retención selectiva
+
+- La compuerta 0.16.0 ya aprendía tasas condicionadas por token/estado, pero el informe solo mostraba el prior del sesgo y las normas de las proyecciones; eso no permitía detectar saturación o retención casi constante.
+- La pasada final post-update sobre las obras train ahora agrega la tasa sigmoid real sin repetir el forward: distribución global, por tarea supervisada y por par exacto idioma/variante.
+- Cada distribución informa tokenSteps, hiddenValues, media, mínimo, máximo e histograma de diez intervalos. No se guardan tokens, texto, IDs de obra ni citas.
+- El alcance se marca explícitamente `train-only-post-update`; los spans multi-etiqueta se cuentan en cada tarea correspondiente, pero una sola vez en el total global. No se consulta calibration/test.
+- El bloque es opcional para conservar carga de checkpoints 0.16.0 anteriores; cuando existe, el validador verifica el esquema, límites, conteos e histogramas. Pruebas positivas y de corrupción añadidas.
+- Solo fixtures sintéticos para pruebas de software. Sin corpus, entrenamiento de producto ni checkpoint. CI pendiente; PR apilada sobre #785.

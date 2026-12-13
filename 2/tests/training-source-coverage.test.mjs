@@ -154,6 +154,9 @@ test("MOT is automatically attempted for real external training and fails open u
   assert.deepEqual(resolveMotTrainingPolicy({ requestedValue: "true", externalCorpusPresent: false }), {
     enabled: true, required: true, reason: "explicit-opt-in"
   });
+  assert.deepEqual(resolveMotTrainingPolicy({ requestedValue: "true", externalCorpusPresent: true }), {
+    enabled: true, required: true, reason: "explicit-opt-in"
+  });
   assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
 });
 
@@ -180,4 +183,10 @@ test("MOT requires optimizer samples for every admitted base-language locale", (
   missingLocale.samples = 16;
   missingLocale.samplesBySource["multilingual-open-text-mot"] = 16;
   assert.throws(() => assertMotTrainingSamples(documents, missingLocale, "BPE-MLP"), /ko\/ko/u);
+  const wrongSource = structuredClone(documents);
+  wrongSource[0].sourceId = "tatoeba-cc0";
+  assert.throws(() => assertMotTrainingSamples(wrongSource, receipt, "BPE-MLP"), /fuente y el locale/u);
+  const wrongTotal = structuredClone(receipt);
+  wrongTotal.samplesBySource["multilingual-open-text-mot"] = 17;
+  assert.throws(() => assertMotTrainingSamples(documents, wrongTotal, "BPE-MLP"), /no concilia/u);
 });

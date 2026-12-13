@@ -48,6 +48,37 @@ function encodeDocuments(tokenizer, documents) {
     return { ...document, tokenIds, tokenByteLengths };
   });
 }
+
+/**
+ * Encode one training corpus once and reuse it across paired BPE architectures.
+ * Sample selection, initialization, optimizer order, and evaluation are unchanged.
+ */
+export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
+  assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback",
+    "Tokenizador BPE DATA-30 inválido.");
+  assert(Array.isArray(documents) && documents.every(item =>
+    item && item.split === "train" && typeof item.text === "string" &&
+    typeof item.language === "string" && typeof item.variant === "string"),
+  "Solo se pueden codificar documentos train con idioma y variante.");
+  return encodeDocuments(tokenizer, documents);
+}
+
+function resolveEncodedDocuments(tokenizer, documents, supplied) {
+  if (supplied === undefined) return encodeDocuments(tokenizer, documents);
+  assert(Array.isArray(supplied) && supplied.length === documents.length,
+    "El cache BPE no coincide con el número de documentos.");
+  for (let index = 0; index < documents.length; index += 1) {
+    const source = documents[index];
+    const encoded = supplied[index];
+    assert(encoded && encoded.text === source.text &&
+      encoded.language === source.language && encoded.variant === source.variant &&
+      encoded.split === source.split && encoded.sourceId === source.sourceId &&
+      Array.isArray(encoded.tokenIds) && Array.isArray(encoded.tokenByteLengths) &&
+      encoded.tokenIds.length === encoded.tokenByteLengths.length,
+    "El cache BPE no corresponde al documento train original.");
+  }
+  return supplied;
+}
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, balanceSourceFamilies = false) {
   const byLocale = new Map();
   for (const document of encoded) {
@@ -360,7 +391,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate inválido.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
-  const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
+  const encodedDocuments = resolveEncodedDocuments(tokenizer, trainingDocuments, options.encodedDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
     config.balanceSourceFamilies);
@@ -701,7 +732,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 4, "epochs inválidos.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
-  const encodedDocuments = encodeDocuments(tokenizer, trainingDocuments);
+  const encodedDocuments = resolveEncodedDocuments(tokenizer, trainingDocuments, options.encodedDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
     config.balanceSourceFamilies);

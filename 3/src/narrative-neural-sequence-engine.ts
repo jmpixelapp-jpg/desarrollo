@@ -503,11 +503,11 @@ function freeze<T>(value: T): T {
 }
 function workIdentityHashes(provenance:Pick<NarrativeNeuralProvenance,"sourceId"|"workId"|"canonicalWorkId">):string[]{
   const identities=[
-    "comprension30-task-work-v2\\u0000"+provenance.workId,
-    "comprension30-task-source-work-v2\\u0000"+provenance.sourceId+"\\u0000"+provenance.workId
+    "comprension30-task-work-v2\u0000"+provenance.workId,
+    "comprension30-task-source-work-v2\u0000"+provenance.sourceId+"\u0000"+provenance.workId
   ];
   if(provenance.canonicalWorkId!==undefined)
-    identities.push("comprension30-task-canonical-work-v2\\u0000"+provenance.canonicalWorkId);
+    identities.push("comprension30-task-canonical-work-v2\u0000"+provenance.canonicalWorkId);
   return identities.map(hashNarrativeNeuralIdentity);
 }
 

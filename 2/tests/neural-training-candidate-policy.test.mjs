@@ -61,6 +61,12 @@ test("accepts an exact 30-language intermediate-dose receipt with both source fa
   assert.equal(receipt.verified, true);
   assert.equal(receipt.languagesCovered, 30);
   assert.equal(receipt.actualSamples, 48000);
+  assert.throws(() => verifyIntermediateExternalDose({
+    samples: 48000,
+    samplesByLanguage,
+    samplesBySourceFamily: { "project-original": 24000, "licensed-external": 24000 }
+  }, { expectedLanguageCodes: Array.from({ length: 30 }, (_, index) => "wrong-" + index) }),
+  /todos los idiomas/u);
 });
 
 test("rejects a missing language, an exceeded cap, and an inconsistent total", () => {

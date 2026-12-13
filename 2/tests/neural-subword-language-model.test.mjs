@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import {
+  encodeNeuralSubwordTrainingDocuments,
   trainNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
@@ -307,4 +308,44 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
     assert.ok(Math.abs(sourceCounts[0] - sourceCounts[1]) <= 1,
       "sources should stay interleaved within each exact locale");
   }
+});
+
+
+test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer without changing training", () => {
+  const train = [
+    { language: "en", variant: "en", text: "The archive preserves a careful account of the old bridge. ".repeat(30), split: "train", sourceId: "project-original" },
+    { language: "es", variant: "es", text: "El archivo conserva un relato cuidadoso del puente antiguo. ".repeat(30), split: "train", sourceId: "licensed-external" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 256, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const encodedDocuments = encodeNeuralSubwordTrainingDocuments(tokenizer, train);
+  assert.equal(encodedDocuments.length, train.length);
+  assert.ok(encodedDocuments.every(item => item.tokenIds.length === item.tokenByteLengths.length));
+  const shared = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    maxSamples: 256, perDocumentLimit: 64, perLocaleSampleLimit: 64, seed: 991
+  };
+  for (const [trainModel, learningRate] of [
+    [trainNeuralSubwordLanguageModel, 0.02],
+    [trainNeuralSubwordTransformer, 0.01]
+  ]) {
+    const regular = trainModel(tokenizer, train, { ...shared, learningRate, balanceSourceFamilies: true });
+    const cached = trainModel(tokenizer, train, {
+      ...shared, learningRate, balanceSourceFamilies: true, encodedDocuments
+    });
+    assert.deepEqual(cached.training, regular.training);
+    assert.deepEqual(cached.embeddings, regular.embeddings);
+    assert.deepEqual(cached.outputWeights, regular.outputWeights);
+    assert.deepEqual(cached.outputBias, regular.outputBias);
+    assert.deepEqual(cached.training.lossByEpoch, regular.training.lossByEpoch);
+  }
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, encodedDocuments: encodedDocuments.slice(1)
+  }), /número de documentos/u);
+  const mismatched = encodedDocuments.map(item => ({ ...item }));
+  mismatched[0].text = "different source";
+  assert.throws(() => trainNeuralSubwordTransformer(tokenizer, train, {
+    ...shared, encodedDocuments: mismatched
+  }), /no corresponde/u);
 });

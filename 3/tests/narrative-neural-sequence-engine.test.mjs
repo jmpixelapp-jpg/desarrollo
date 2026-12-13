@@ -387,7 +387,7 @@ test("requires an explicit identity even when starting a new recurrent memory st
   assert.throws(()=>model.advanceMemory("Mara encontró la carta.","es","es-ES",undefined,"   "),/continuityId explícito/u);
 });
 
-test("adds language and variant sentinels once across chapters to match whole-work inference",()=>{
+test("adds language and variant sentinels once and distinguishes explicit span boundaries from flat text",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5310
   });
@@ -404,8 +404,8 @@ test("adds language and variant sentinels once across chapters to match whole-wo
   assert.equal(first.chaptersSeen,1);
   assert.equal(incremental.chaptersSeen,2);
   assert.equal(wholeWork.chaptersSeen,1);
-  assert.deepEqual(incremental.hiddenState,wholeWork.hiddenState,
-    "El mismo flujo de tokens debe producir el mismo estado con lectura completa o incremental.");
+  assert.notDeepEqual(incremental.hiddenState,wholeWork.hiddenState,
+    "A span boundary must contribute a structural recurrent signal absent from flat whole-work text.");
 });
 
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
@@ -1088,8 +1088,8 @@ test("changes earlier token gradients only when later chapters stay in-window",(
     "the probe feature must be absent from both later-chapter input vectors");
 
   const firstChunkTokens=2+sampleNarrativeSequenceTokens(firstText,256,locale).length;
-  const secondChunkTokens=sampleNarrativeSequenceTokens(secondText,256,locale).length;
-  const thirdChunkTokens=sampleNarrativeSequenceTokens(thirdText,256,locale).length;
+  const secondChunkTokens=1+sampleNarrativeSequenceTokens(secondText,256,locale).length;
+  const thirdChunkTokens=1+sampleNarrativeSequenceTokens(thirdText,256,locale).length;
   const narrowHorizon=firstChunkTokens;
   const wideHorizon=firstChunkTokens+secondChunkTokens+thirdChunkTokens;
   assert.ok(narrowHorizon>=8&&wideHorizon<=2048);

@@ -10,8 +10,7 @@ import {
   NarrativeNeuralSequenceEngine,
   type NarrativeNeuralSequenceHeadRetrainingConfig,
   type NarrativeNeuralSequenceHeadRetrainingReport,
-  type NarrativeNeuralSequenceStateGradientExample,
-  type NarrativeNeuralSequenceTaskMetrics
+  type NarrativeNeuralSequenceStateGradientExample
 } from "./narrative-neural-sequence-engine.js";
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 import {
@@ -340,10 +339,14 @@ export function completeNarrativeNeuralPostEncoderUpdate(
   const taskSplits=splits.taskHeads;
   invariant(Array.isArray(taskSplits.train)&&taskSplits.train.length>=16&&
     Array.isArray(taskSplits.calibration)&&taskSplits.calibration.length>0&&
-    Array.isArray(taskSplits.test)&&taskSplits.test.length>0,
+    Array.isArray(taskSplits.test)&&taskSplits.test.length>0&&
+    Array.isArray(splits.retrieval.train)&&splits.retrieval.train.length>=8&&
+    Array.isArray(splits.retrieval.calibration)&&splits.retrieval.calibration.length>0&&
+    Array.isArray(splits.retrieval.test)&&splits.retrieval.test.length>0,
     "Las particiones multitarea requieren train (mínimo 16), calibration y test.");
   const seenTaskIds=new Set<string>();
   const workSplit=new Map<string,"train"|"calibration"|"test">();
+  const retrievalQueryIds=new Set<string>();
   const registerWork=(workId:string,sourceId:string,split:"train"|"calibration"|"test",
     canonicalWorkId?:string)=>{
     const keys=[
@@ -378,10 +381,18 @@ export function completeNarrativeNeuralPostEncoderUpdate(
   registerTaskRows(taskSplits.test,"test");
   const registerRetrievalRows=(requests:readonly NarrativeMemoryQueryRequest[],split:"train"|"calibration"|"test")=>{
     for(const request of requests){
-      invariant(request&&typeof request==="object"&&typeof request.workId==="string"&&
-        request.workId.length>0&&request.workId.trim()===request.workId&&
+      invariant(request&&typeof request==="object"&&typeof request.queryId==="string"&&
+        request.queryId.length>0&&request.queryId.trim()===request.queryId&&request.split===split&&
+        typeof request.workId==="string"&&request.workId.length>0&&request.workId.trim()===request.workId&&
         typeof request.sourceId==="string"&&request.sourceId.length>0&&request.sourceId.trim()===request.sourceId,
-        "Falta identidad fuente/obra en solicitud retrieval "+split+".");
+        "Solicitud retrieval sin ID, split o identidad fuente/obra válidos en "+split+".");
+      invariant(!retrievalQueryIds.has(request.queryId),
+        "queryId retrieval duplicado entre particiones: "+request.queryId);
+      retrievalQueryIds.add(request.queryId);
+      invariant(request.canonicalWorkId===undefined||
+        (typeof request.canonicalWorkId==="string"&&request.canonicalWorkId.length>0&&
+          request.canonicalWorkId.trim()===request.canonicalWorkId),
+        "canonicalWorkId inválido en solicitud retrieval "+request.queryId+".");
       registerWork(request.workId,request.sourceId,split,request.canonicalWorkId);
     }
   };
@@ -406,7 +417,7 @@ export function completeNarrativeNeuralPostEncoderUpdate(
   // Retrieval train and calibration are completed before the helper touches
   // test requests. It returns only after retrieval test has been evaluated.
   const retrievalRebuild=rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
-    calibrated,splits.retrieval,{retrieval:config.retrieval}
+    calibrated,splits.retrieval,config.retrieval===undefined?{}:{retrieval:config.retrieval}
   );
   const taskHeadTestMetrics=calibrated.evaluate(taskSplits.test,"test");
   invariant(retrievalRebuild.report.encoderModelVersion===calibrated.encoderModelVersion,

@@ -266,7 +266,7 @@ export interface NarrativeNeuralSequenceHeadRetrainingCheckpoint {
   readonly trainingAccuracy: number;
   readonly sourceEncoderModelVersion: string;
   readonly updatedEncoderModelVersion: string;
-  readonly trainingWorkHashes: readonly string[];
+  readonly headTrainingWorkHashes: readonly string[];
   readonly gradientClippedHeadUpdates: number;
 }
 export interface NarrativeNeuralSequenceHeadRetrainingReport {
@@ -1365,10 +1365,11 @@ export class NarrativeNeuralSequenceEngine {
       for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=
         recurrentWeights[h]![j]!-updateScale*gradRecurrent[h]![j]!;
     }
+    const {headRetraining:_staleHeadRetraining,...trainingWithoutOldHeadRetraining}=this.#artifact.training;
     const artifact:NarrativeNeuralSequenceArtifact={
       ...this.#artifact,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,
       headCompatibility:"requires-retraining",
-      training:{...this.#artifact.training,
+      training:{...trainingWithoutOldHeadRetraining,
         limitations:[...this.#artifact.training.limitations,
           "Se aplicó ajuste supervisado por gradientes de recuperación en estados ocultos mediante BPTT completo dentro del horizonte; el checkpoint de recuperación anterior queda obsoleto y debe reentrenarse con estados recodificados."] }
     };
@@ -1376,7 +1377,7 @@ export class NarrativeNeuralSequenceEngine {
     const report=Object.freeze({sequences:examples.length,supervisedStates,tokenSteps,
       meanRetrievalLoss:lossSum/examples.length,gradientNorm,gradientClipped:scale<1,
       gradientClipNorm,learningRate,sourceEncoderModelVersion,
-      updatedEncoderModelVersion:engine.memoryModelVersion});
+      updatedEncoderModelVersion:engine.encoderModelVersion});
     return Object.freeze({engine,report});
   }
 
@@ -1564,7 +1565,7 @@ export class NarrativeNeuralSequenceEngine {
     const checkpointReport:NarrativeNeuralSequenceHeadRetrainingCheckpoint=Object.freeze({
       examples:examples.length,epochs,initialLoss,finalLoss,trainingAccuracy:correct/examples.length,
       sourceEncoderModelVersion:this.encoderModelVersion,updatedEncoderModelVersion:this.encoderModelVersion,
-      trainingWorkHashes:Object.freeze(trainingWorkHashes),gradientClippedHeadUpdates:gradientClippedHeads
+      headTrainingWorkHashes:Object.freeze([...workHashes].sort()),gradientClippedHeadUpdates:gradientClippedHeads
     });
     const {decisionThresholds:_staleThresholds,...artifactWithoutThresholds}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={

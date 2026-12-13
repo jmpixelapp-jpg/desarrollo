@@ -90,3 +90,18 @@ El propio recibo declara `humanGold=false`, `productionEligible=false` y `rawTex
 - Si el benchmark termina correctamente, CI conserva su salida JSON como artefacto `data30-bpe-training-benchmark` durante 30 días, sin publicar textos del corpus.
 
 **Estado de medición:** la primera ejecución CI detectó correctamente que el identificador de la fixture sintética no estaba admitido por la política de procedencia; el benchmark falló cerrado y no produjo métricas. Se corrigió usando `sourceId: unspecified` y metadatos explícitos de fixture sintética, sin promoverla a fuente original ni externa. La suite completa de DATA-30 pasó antes de ese fallo. La nueva ejecución debe confirmar la corrección. No se registra todavía una cifra de velocidad o ahorro de memoria. La fixture sólo mide el comportamiento del código; no reemplaza la comparación A/B con el commit anterior usando el corpus de entrenamiento real. El PR #790 permanece en borrador y no está integrado en `main`.
+
+
+### Comparación A/B reproducible añadida
+
+El benchmark se amplió para comparar el código optimizado contra el entrenador exacto del commit base `824d36dc9ebc2d0576f94722057d14e334473b9d`. CI descarga ese commit de forma superficial y el script importa su módulo temporalmente, sin modificar la fuente ni incorporarla al paquete.
+
+- Ambos brazos usan el mismo tokenizador, 16 documentos sintéticos, cuatro idiomas (EN/ES/ZH/KO), la misma configuración, semilla y presupuesto de muestras.
+- Cada brazo recibe un calentamiento y siete mediciones, alternando el orden para reducir sesgo por calentamiento/JIT.
+- El benchmark exige igualdad exacta de huella del modelo, cantidad de muestras y métricas held-out antes de informar tiempos.
+- Informa mediana, p10/p90, muestras/segundo y delta de heap observado por brazo. El delta de heap es una observación ruidosa, no un perfil de asignaciones ni memoria máxima.
+- La comparación sigue siendo una microprueba sintética; no sustituye el perfil con corpus real ni prueba competencia lingüística.
+
+**Commit de ampliación A/B:** `05d08c4d6e58c543c1419b6cd19dac901d4951da`.  
+**Commit de CI para obtener el baseline fijado:** `8c75bcf2559328a1cde02dfe7179b4da6d7e817f`.  
+La nueva ejecución de CI debe validar la importación del baseline, la equivalencia exacta y las mediciones antes de registrar cualquier mejora.

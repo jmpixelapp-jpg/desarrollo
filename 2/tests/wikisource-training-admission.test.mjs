@@ -17,6 +17,6 @@ test("exige recibos de muestras Wikisource en cada idioma para cada optimizador"
  const accepted=assertWikisourceOptimizerSamples(docs,receipt,"test model");
  assert.equal(accepted.samples,360);
  assert.equal(Object.keys(accepted.samplesByLanguage).length,30);
- assert.throws(()=>assertWikisourceOptimizerSamples(docs,{...receipt,samplesBySource:{} }),/test model no consumió/u);
+ assert.throws(()=>assertWikisourceOptimizerSamples(docs,{...receipt,samplesBySource:{}},"test model"),/test model no consumió/u);
  assert.throws(()=>assertWikisourceOptimizerSamples(docs,{...receipt,samplesByLocaleAndSource:{...samplesByLocaleAndSource,"cs/cs|wikimedia-wikisource":0}},"test model"),/cs/u);
 });

@@ -8,6 +8,7 @@ on:
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
       - "2/scripts/run-wikisource-pinned-public-seed.mjs"
       - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/scripts/neural-training-candidate-policy.mjs"
       - "2/tests/wikisource-training-admission.test.mjs"
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - ".github/workflows/area2-wikisource-neural-training.yml"
@@ -40,7 +41,7 @@ jobs:
       - name: Test pinned acquisition and strict optimizer admission
         working-directory: 2
         run: |
-          node --test tests/run-wikisource-pinned-public-seed.test.mjs tests/wikisource-training-admission.test.mjs tests/training-source-coverage.test.mjs
+          node --test tests/run-wikisource-pinned-public-seed.test.mjs tests/wikisource-training-admission.test.mjs tests/training-source-coverage.test.mjs tests/neural-training-candidate-policy.test.mjs
       - name: Create ephemeral private staging
         env:
           DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private

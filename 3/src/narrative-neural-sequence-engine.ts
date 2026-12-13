@@ -1929,7 +1929,16 @@ export class NarrativeNeuralSequenceEngine {
       validate(ex,split==="calibration"?"calibration":"evaluation");
       invariant(this.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
-      invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
+      const workIdentityHash=workHash(ex.provenance.workId);
+      invariant(!trainWorks.has(workIdentityHash),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
+      if(split==="test"&&calibrationWorks.size>0){
+        invariant(!calibrationWorks.has(workIdentityHash),
+          "Fuga calibration/test por obra: "+ex.provenance.workId);
+      }
+      if(split==="calibration"&&calibrationWorks.size>0){
+        invariant(calibrationWorks.has(workIdentityHash),
+          "La obra no pertenece al conjunto de calibración registrado: "+ex.provenance.workId);
+      }
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
       const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant,undefined,memoryIdentityForExample(ex));

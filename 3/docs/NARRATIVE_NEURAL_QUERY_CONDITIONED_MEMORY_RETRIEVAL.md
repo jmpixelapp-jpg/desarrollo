@@ -2,7 +2,7 @@
 
 **Área:** COMPRENSIÓN-30  
 **Componente:** `NarrativeMemoryRetrievalEngine`  
-**Versión:** 0.6.0 / `query-conditioned-bilinear-fact-transition-retrieval-v6-canonical-work-split-isolation`  
+**Versión:** 0.7.0 / `query-conditioned-bilinear-fact-transition-retrieval-v7-evidence-disjoint-candidates`  
 **Estado:** cabeza entrenable implementada; validación CI y evaluación narrativa real pendientes.
 
 ## Problema
@@ -78,3 +78,8 @@ La identidad de partición ya no incluye `language` ni `variant`. Una traducció
 La identidad de partición admite `canonicalWorkId`, un identificador estable y revisado que debe compartirse entre traducciones y ediciones de una misma obra aunque procedan de catálogos distintos. Cuando existe, tiene prioridad sobre el par local `sourceId + workId`; por tanto, un cambio de fuente, release, idioma o variante no permite que esa misma obra aparezca en train y test.
 
 Si no se proporciona `canonicalWorkId`, se conserva la identidad local `sourceId + workId` para evitar colisiones entre IDs locales coincidentes. Esta alternativa no detecta alias ni copias de la misma obra registradas con IDs distintos. El motor no intenta inferir identidades a partir de títulos, texto o similitud: la canonicalización debe venir de metadatos revisados. La versión 0.6.0 invalida artefactos previos para que no se mezclen semánticas de partición.
+
+
+## Disyunción de evidencia por candidato (v0.7.0)
+
+Cada candidato de una pregunta debe tener un `evidenceId` propio, distinto del de los demás candidatos y distinto de `queryEvidenceId`. Esto impide que dos IDs de hecho reutilicen accidentalmente el mismo fragmento de evidencia o que la respuesta se filtre mediante la identidad compartida entre evidencia de consulta y candidato. La regla es de integridad de supervisión, no un mecanismo de extracción semántica: los IDs siguen siendo opacos y deben apuntar a spans revisados independientes. El cambio no altera la función bilineal ni los pesos; invalida artefactos anteriores por versionado para mantener explícito el contrato de entrenamiento.

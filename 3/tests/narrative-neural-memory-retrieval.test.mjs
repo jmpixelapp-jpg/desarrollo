@@ -520,7 +520,8 @@ test("completes the whole post-BPTT lifecycle with cross-task/retrieval work iso
   const leakingRetrieval={
     ...retrievalSplits,
     train:retrievalSplits.train.map((request,index)=>index===0
-      ?{...request,workId:taskCalibration[0].provenance.workId}:request)
+      ?{...request,sourceId:taskCalibration[0].provenance.sourceId,
+        workId:taskCalibration[0].provenance.workId}:request)
   };
   assert.throws(()=>completeNarrativeNeuralPostEncoderUpdate(invalidated,{
     taskHeads:{train:taskTrain,calibration:taskCalibration,test:taskTest},

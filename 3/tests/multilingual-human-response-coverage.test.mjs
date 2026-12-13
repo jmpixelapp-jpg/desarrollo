@@ -354,7 +354,7 @@ test("no vincula revisiones aceptadas si su digest no corresponde a los bytes de
   const source = await (await import("node:fs/promises")).readFile(reviews, "utf8");
   const parsed = JSON.parse(source);
   parsed.reviews[0].responseSha256 = "b".repeat(64);
-  await writeFile(reviews, JSON.stringify(parsed) + "\\n", "utf8");
+  await writeFile(reviews, JSON.stringify(parsed) + "\n", "utf8");
   const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews);
   const target = report.variants.find(row => row.variantTag === "es-MX");
   assert.equal(target.independentlyReviewedResponses, 0);

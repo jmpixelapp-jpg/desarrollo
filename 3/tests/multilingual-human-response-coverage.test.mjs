@@ -136,6 +136,26 @@ test("bloquea todas las filas cuando el manifiesto repite un responseId", async 
   assert.equal(report.summary.admittedHumanResponses, 0);
 });
 
+test("bloquea una respuesta si una fila duplicada tiene estructura inválida", async t => {
+  const manifest = await makeManifest(t, [
+    { overrides: { language: "es", variantTag: "es-MX" } }
+  ]);
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-review-malformed-duplicate-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const filename = path.join(root, "reviews.jsonl");
+  const validReviews = [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ];
+  await writeFile(filename, [
+    JSON.stringify({ responseId: "response:0", reviews: validReviews }),
+    JSON.stringify({ responseId: "response:0", reviews: "not-an-array" })
+  ].join("\n") + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, filename);
+  assert.equal(report.summary.independentlyReviewedResponses, 0);
+  assert.equal(report.summary.reviewManifestMalformedRows, 2);
+});
+
 test("bloquea la reutilización del mismo reviewId entre respuestas distintas", async t => {
   const manifest = await makeManifest(t, [
     { overrides: { language: "es", variantTag: "es-MX" } },

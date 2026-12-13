@@ -93,3 +93,8 @@ Antes de realizar cualquier solicitud GET, el descargador verifica que el manifi
 ### Aislamiento del directorio privado de staging
 
 El descargador ahora inspecciona el directorio de destino antes de la primera solicitud de red. Rechaza enlaces simbólicos y directorios existentes con permisos de grupo/otros; el staging debe ser un directorio real con acceso restringido al propietario (0700). Se agregó una prueba que verifica ambos rechazos y confirma que no se inicia ninguna solicitud de red. Esto protege los archivos descargados y los pins locales frente a ubicaciones de staging compartidas accidentalmente.
+
+
+### Control explícito del presupuesto desde CLI
+
+El modo privado acepta ahora `--max-total-bytes=N` para ajustar el presupuesto agregado en bytes. El valor se valida como entero positivo seguro antes de iniciar la descarga. También se rechaza el uso accidental de `--output-dir` o `--max-total-bytes` fuera del modo `--download`; el descubrimiento por defecto y `--probe` siguen sin escribir archivos.

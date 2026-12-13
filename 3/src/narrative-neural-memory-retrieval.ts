@@ -5,9 +5,9 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.6.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "0.7.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v6-canonical-work-split-isolation" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v7-evidence-disjoint-candidates" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
@@ -207,13 +207,17 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
   invariant(Array.isArray(group.candidates) && group.candidates.length >= 2,
     "Cada pregunta necesita al menos dos hechos candidatos, incluido un distractor.");
   const ids = new Set<string>();
+  const evidenceIds = new Set<string>();
   let answers = 0;
   for (const candidate of group.candidates) {
     invariant(candidate && typeof candidate.factId === "string" && candidate.factId.length > 0 &&
       candidate.factId.trim() === candidate.factId && typeof candidate.evidenceId === "string" &&
-      candidate.evidenceId.length > 0 && candidate.evidenceId.trim() === candidate.evidenceId && !ids.has(candidate.factId),
-      "ID de hecho/evidencia candidato vacío, no canónico o duplicado.");
+      candidate.evidenceId.length > 0 && candidate.evidenceId.trim() === candidate.evidenceId &&
+      !ids.has(candidate.factId) && !evidenceIds.has(candidate.evidenceId) &&
+      candidate.evidenceId !== group.annotation.queryEvidenceId,
+      "ID de hecho/evidencia candidato vacío, no canónico, duplicado o solapado con la evidencia de pregunta.");
     ids.add(candidate.factId);
+    evidenceIds.add(candidate.evidenceId);
     invariant(Number.isSafeInteger(candidate.sequenceIndex) && candidate.sequenceIndex >= 0 &&
       candidate.sequenceIndex < group.querySequenceIndex,
       "Un hecho candidato no precede a la pregunta; no se permite recuperar información futura.");

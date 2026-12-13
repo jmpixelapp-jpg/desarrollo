@@ -360,12 +360,12 @@ export function completeNarrativeNeuralPostEncoderUpdate(
       workSplit.set(key,split);
     }
   };
-  const validateSupervision=(origin:string,annotation:unknown,operation:string)=>{
+  const validateSupervision=(origin:string,annotation:unknown,operation:string,allowSyntheticTestData:boolean)=>{
     const record=annotation as {
       status?:string;reviewerReferences?:readonly string[];adjudicationId?:string
     }|undefined;
     if(origin==="synthetic-test"){
-      invariant(config.taskHeads?.allowSyntheticTestData===true&&record?.status==="synthetic-fixture"&&
+      invariant(allowSyntheticTestData&&record?.status==="synthetic-fixture"&&
         (record.reviewerReferences===undefined||
           Array.isArray(record.reviewerReferences)&&record.reviewerReferences.length===0)&&
         record.adjudicationId===undefined,
@@ -394,7 +394,8 @@ export function completeNarrativeNeuralPostEncoderUpdate(
         provenance.workId.trim()===provenance.workId&&typeof provenance.sourceId==="string"&&
         provenance.sourceId.length>0&&provenance.sourceId.trim()===provenance.sourceId,
         "Falta identidad fuente/obra o split/finalidad no coincide en ejemplo multitarea "+example.id+".");
-      validateSupervision(provenance.origin,example.annotation,"Ejemplo multitarea "+example.id);
+      validateSupervision(provenance.origin,example.annotation,"Ejemplo multitarea "+example.id,
+        config.taskHeads?.allowSyntheticTestData===true);
       registerWork(provenance.workId,provenance.sourceId,split,provenance.canonicalWorkId);
     }
   };
@@ -408,7 +409,8 @@ export function completeNarrativeNeuralPostEncoderUpdate(
         typeof request.workId==="string"&&request.workId.length>0&&request.workId.trim()===request.workId&&
         typeof request.sourceId==="string"&&request.sourceId.length>0&&request.sourceId.trim()===request.sourceId,
         "Solicitud retrieval sin ID, split o identidad fuente/obra válidos en "+split+".");
-      validateSupervision(request.origin,request.annotation,"Solicitud retrieval "+request.queryId);
+      validateSupervision(request.origin,request.annotation,"Solicitud retrieval "+request.queryId,
+        config.retrieval?.allowSyntheticTestData===true);
       invariant(!retrievalQueryIds.has(request.queryId),
         "queryId retrieval duplicado entre particiones: "+request.queryId);
       retrievalQueryIds.add(request.queryId);

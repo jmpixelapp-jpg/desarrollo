@@ -46,7 +46,7 @@ No se han leído ni procesado los 29 archivos históricos en cuarentena. No se h
 
 ## Verificación
 
-Durante la auditoría de paridad se detectó que `buildContinuityContexts` conservaba el contexto previo como texto concatenado y tres rutas (calibración, evaluación weak-label y evaluación holdout) lo pasaban a `advanceMemory` como un único bloque. Se añadió `spansById` y un recorrido común que procesa cada span secuencialmente; así la evaluación recibe los mismos marcadores que entrenamiento e inferencia incremental.
+Durante la auditoría de paridad se detectó que `buildContinuityContexts` conservaba el contexto previo como texto concatenado y tres rutas (calibración, evaluación weak-label y evaluación holdout) lo pasaban a `advanceMemory` como un único bloque. Se añadió `spansById` y un recorrido común que procesa cada span secuencialmente; así la evaluación recibe los mismos marcadores que entrenamiento e inferencia incremental. Se eliminaron además los buffers concatenados `textsById`/`priorTextsById` que ya no deben alimentar al encoder, evitando duplicar memoria y reduciendo el riesgo de reintroducir accidentalmente el camino aplanado.
 
 La prueba añadida compara dos ejecuciones sobre el mismo encoder y los mismos textos:
 

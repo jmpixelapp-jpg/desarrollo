@@ -59,15 +59,15 @@ export function normalizeWikisourcePinMetadata(metadata, language, requestedTitl
 }
 
 function parseCurlHeaders(raw) {
-  const marker = "\\n__DATA30_HTTP_STATUS__";
+  const marker = "\n__DATA30_HTTP_STATUS__";
   const markerIndex = raw.lastIndexOf(marker);
   invariant(markerIndex >= 0, "curl no devolvió un estado HTTP verificable.");
   const status = Number(raw.slice(markerIndex + marker.length).trim());
-  const blocks = raw.slice(0, markerIndex).split(/\\r?\\n\\r?\\n/u)
-    .filter(block => /^HTTP\\/\\d(?:\\.\\d)?\\s/u.test(block));
+  const blocks = raw.slice(0, markerIndex).split(/\r?\n\r?\n/u)
+    .filter(block => /^HTTP\/\d(?:\.\d)?\s/u.test(block));
   const finalBlock = blocks.at(-1) ?? "";
   const headers = new Map();
-  for (const line of finalBlock.split(/\\r?\\n/u).slice(1)) {
+  for (const line of finalBlock.split(/\r?\n/u).slice(1)) {
     const separator = line.indexOf(":");
     if (separator > 0) headers.set(line.slice(0, separator).trim().toLowerCase(), line.slice(separator + 1).trim());
   }
@@ -81,7 +81,7 @@ async function curlMetadataFetch(url) {
     const headerOutput = execFileSync("curl", [
       "--silent", "--show-error", "--connect-timeout", "15", "--max-time", "45",
       "--max-redirs", "0", "--dump-header", "-", "--output", "/dev/null",
-      "--write-out", "\\n__DATA30_HTTP_STATUS__%{http_code}",
+      "--write-out", "\n__DATA30_HTTP_STATUS__%{http_code}",
       "--header", "Accept: application/json",
       "--user-agent", "DATA-30-Wikisource-Pin-Discovery/1.0",
       current.href

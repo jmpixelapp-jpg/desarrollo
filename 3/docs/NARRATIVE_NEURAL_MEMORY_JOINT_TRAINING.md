@@ -12,7 +12,7 @@ La cabeza bilineal de recuperación recibe estados ocultos producidos por el RNN
 4. Para `prefix-state`, el gradiente del hecho se aplica al estado al final de su fragmento.
 5. Para `transition-delta`, como el estado candidato es `(after-before)/2`, el gradiente se divide por dos: positivo en el estado posterior y negativo en el anterior. El estado inicial cero es constante y no recibe actualización.
 6. `NarrativeNeuralSequenceEngine.applyTrainingStateGradients()` reconstruye el flujo con los mismos tokens de idioma/variante, conserva la cinta de activaciones y ejecuta BPTT inverso a través de todos los tokens del flujo, dentro del horizonte BPTT configurado en el checkpoint.
-7. Los gradientes de todas las secuencias se acumulan, se recortan conjuntamente por norma L2 y actualizan los pesos del encoder. El ajuste devuelve un nuevo checkpoint y un informe auditable.
+7. Los gradientes de todas las secuencias se acumulan, se promedian por pregunta (no por cantidad de estados candidatos, que puede variar entre preguntas), se recortan conjuntamente por norma L2 y actualizan los pesos del encoder. El ajuste devuelve un nuevo checkpoint y un informe auditable.
 
 ## Barreras contra contaminación
 
@@ -43,3 +43,8 @@ El encoder secuencial también contiene ocho cabezas de clasificación (personaj
 El checkpoint ajustado ahora declara `headCompatibility: "requires-retraining"`. Mientras permanezca ese estado, `predictFromMemoryState` se abstiene en las ocho tareas en lugar de emitir predicciones con cabezas obsoletas. El informe de entrenamiento conjunto marca explícitamente `multitaskHeadsInvalidated: true`.
 
 La cabeza de recuperación anterior también se invalida por `encoderModelVersion`. Para volver a servir predicciones hay que volver a entrenar las ocho cabezas con etiquetas autorizadas sobre el nuevo encoder y entrenar/calibrar la cabeza de recuperación con vectores recodificados. La conservación física de matrices antiguas es solo compatibilidad del formato; no significa que estén habilitadas.
+
+
+## Comprobación numérica de BPTT
+
+La prueba de integración compara por diferencias finitas centrales la derivada de la pérdida media de recuperación respecto a un sesgo recurrente con la actualización producida por el optimizador. La prueba incluye lotes con distinto número de candidatos por pregunta, para detectar normalizaciones erróneas por cantidad de estados supervisados. Se ejecuta para `prefix-state` y `transition-delta`. También verifica que las ocho cabezas multitarea quedan en abstención, que no se pueden calibrar mientras estén obsoletas y que el selector de checkpoints no las recomienda.

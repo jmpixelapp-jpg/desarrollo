@@ -684,7 +684,8 @@ export class NarrativeNeuralSequenceEngine {
       version:artifact.version,architecture:artifact.architecture,tokenSize:artifact.tokenSize,
       hiddenSize:artifact.hiddenSize,maxTokens:artifact.maxTokens,bpttTokens:artifact.bpttTokens,seed:artifact.seed,
       inputWeights:artifact.inputWeights,recurrentWeights:artifact.recurrentWeights,
-      recurrentBias:artifact.recurrentBias,recurrentCarryBias:artifact.recurrentCarryBias
+      recurrentBias:artifact.recurrentBias,recurrentCarryBias:artifact.recurrentCarryBias,
+      languageVariants:artifact.training.languageVariants
     });
     const encoderForward=hash(encoderIdentity).toString(16).padStart(8,"0");
     const encoderReverse=hash(encoderIdentity.split("").reverse().join("")+":"+encoderIdentity.length).toString(16).padStart(8,"0");
@@ -696,6 +697,8 @@ export class NarrativeNeuralSequenceEngine {
       recurrentBias: artifact.recurrentBias, recurrentCarryBias:artifact.recurrentCarryBias,
       heads: artifact.heads, headCompatibility:artifact.headCompatibility,
       decisionThresholds: artifact.decisionThresholds,
+      classLossWeights:artifact.training.classLossWeights,
+      languageVariants:artifact.training.languageVariants,
       taskLanguageVariantLabelWorkSupport: artifact.training.taskLanguageVariantLabelWorkSupport
     });
     const forward = hash(identity).toString(16).padStart(8, "0");

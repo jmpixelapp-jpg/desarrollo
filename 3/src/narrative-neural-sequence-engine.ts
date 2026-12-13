@@ -605,8 +605,6 @@ function continuityGroupKey(example: NarrativeNeuralExample): string {
 }
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
-  readonly textsById: ReadonlyMap<string, string>;
-  readonly priorTextsById: ReadonlyMap<string, string>;
   readonly spansById: ReadonlyMap<string, readonly string[]>;
   readonly groups: number;
   readonly examples: number;
@@ -638,16 +636,12 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
-  const textsById = new Map<string, string>();
-  const priorTextsById = new Map<string, string>();
   const spansById = new Map<string, readonly string[]>();
   let maximumDepth = 0;
   let depthSum = 0;
   let depthCount = 0;
   for (const example of examples) {
     if (!example.continuity) {
-      textsById.set(example.id, example.text);
-      priorTextsById.set(example.id, "");
       spansById.set(example.id, Object.freeze([example.text]));
       continue;
     }
@@ -660,17 +654,13 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
         chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
-    priorTextsById.set(example.id, context.join(" "));
     spansById.set(example.id,Object.freeze([...context,example.text]));
     const depth = context.length + 1;
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
     depthCount += 1;
-    textsById.set(example.id, [...context, example.text].join(" "));
   }
   return Object.freeze({
-    textsById,
-    priorTextsById,
     spansById,
     groups: groups.size,
     examples: examples.filter(example => example.continuity !== undefined).length,

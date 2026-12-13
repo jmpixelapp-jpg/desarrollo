@@ -238,6 +238,20 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
       ]
     };
   });
+  for (let workIndex = 0; workIndex < 4; workIndex++) {
+    const oldQuery = requests[workIndex * 2];
+    const newQuery = requests[workIndex * 2 + 1];
+    assert.equal(oldQuery.workId, newQuery.workId);
+    assert.equal(oldQuery.continuityId, newQuery.continuityId);
+    assert.deepEqual(
+      oldQuery.precedingFragments.map(({ fragmentId, text, sequenceIndex }) =>
+        ({ fragmentId, text, sequenceIndex })),
+      newQuery.precedingFragments.map(({ fragmentId, text, sequenceIndex }) =>
+        ({ fragmentId, text, sequenceIndex })),
+      "old and new queries must share the exact same source facts and intervening context"
+    );
+    assert.equal(oldQuery.precedingFragments.filter(fragment => !fragment.candidate).length, 8);
+  }
   const groups = requests.map(request => encodeNarrativeMemoryQuery(encoder, request));
   const retrieval = NarrativeMemoryRetrievalEngine.train(groups, {
     allowSyntheticTestData: true,

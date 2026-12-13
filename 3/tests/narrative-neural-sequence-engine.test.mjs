@@ -1284,6 +1284,41 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
 });
 
 
+test("BPTT mean-gradient clipping is invariant to duplicated labels on the same source span",()=>{
+  const continuityId="clip-shared-narrative-work";
+  const rows=(duplicate)=>NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>["class-a","class-b"].flatMap(label=>{
+    const base={...example("clip-"+task+"-"+label,task,label,"train",continuityId),
+      text:"Mara conserva la carta y recuerda la promesa durante la tormenta.",
+      continuity:{continuityId,sequenceIndex:0,sequenceOffset:0}};
+    return duplicate?[base,{...base,id:base.id+"-copy"}]:[base];
+  }));
+  const config={allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,
+    epochs:3,learningRate:0.025,gradientClipNorm:0.01,seed:20261213};
+  const single=NarrativeNeuralSequenceEngine.train(rows(false),config).exportArtifact();
+  const repeated=NarrativeNeuralSequenceEngine.train(rows(true),config).exportArtifact();
+  assert.equal(single.training.gradientClippingNormalization,"mean-per-supervised-example-v1");
+  assert.equal(repeated.training.gradientClippingNormalization,"mean-per-supervised-example-v1");
+  assert.ok(single.training.gradientClippedWindows>0,"the shared-span fixture must activate clipping");
+  assert.equal(single.training.gradientClippedWindows,repeated.training.gradientClippedWindows);
+  assert.ok(Math.abs(single.training.gradientNormMean-repeated.training.gradientNormMean)<1e-12);
+  const compare=(left,right,label)=>{
+    assert.equal(left.length,right.length,label+" row count");
+    for(let row=0;row<left.length;row++){
+      assert.equal(left[row].length,right[row].length,label+" column count");
+      for(let column=0;column<left[row].length;column++)
+        assert.ok(Math.abs(left[row][column]-right[row][column])<1e-12,label+" must be invariant to duplicate labels");
+    }
+  };
+  compare(single.inputWeights,repeated.inputWeights,"input weights");
+  compare(single.recurrentWeights,repeated.recurrentWeights,"recurrent weights");
+  compare([single.recurrentBias],[repeated.recurrentBias],"recurrent bias");
+  compare([single.recurrentCarryBias],[repeated.recurrentCarryBias],"carry bias");
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    compare(single.heads[task].weights,repeated.heads[task].weights,task+" head weights");
+    compare([single.heads[task].bias],[repeated.heads[task].bias],task+" head bias");
+  }
+});
+
 test("blocks project-original task supervision without human-adjudication evidence",()=>{
   const encoder=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:8,maxTokens:16,bpttTokens:64,epochs:2,seed:9136

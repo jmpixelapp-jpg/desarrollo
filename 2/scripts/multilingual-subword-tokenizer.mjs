@@ -225,14 +225,22 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     merges.push(merge);
     tokenText[merged] = (tokenText[merge.left] ?? "") + (tokenText[merge.right] ?? "");
     for (const sequence of sequences) {
-      const updated = [];
-      for (let index = 0; index < sequence.length; index += 1) {
-        if (index + 1 < sequence.length && sequence[index] === merge.left && sequence[index + 1] === merge.right) {
-          updated.push(merged);
-          index += 1;
-        } else updated.push(sequence[index]);
+      // Compact in place: spreading a long Unicode sequence into splice()
+      // exceeds the JavaScript argument limit on real multilingual corpora.
+      let writeIndex = 0;
+      for (let readIndex = 0; readIndex < sequence.length; readIndex += 1) {
+        if (readIndex + 1 < sequence.length &&
+            sequence[readIndex] === merge.left &&
+            sequence[readIndex + 1] === merge.right) {
+          sequence[writeIndex] = merged;
+          writeIndex += 1;
+          readIndex += 1;
+        } else {
+          sequence[writeIndex] = sequence[readIndex];
+          writeIndex += 1;
+        }
       }
-      sequence.splice(0, sequence.length, ...updated);
+      sequence.length = writeIndex;
     }
   }
 

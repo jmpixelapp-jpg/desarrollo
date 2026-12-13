@@ -1,0 +1,167 @@
+/**
+ * COMPRENSIÓN-30 — entrenamiento conjunto retrieval→encoder.
+ *
+ * Reconstituye el flujo ordenado que produjo cada estado de memoria, deriva
+ * la pérdida de recuperación en query/fact states y aplica BPTT al encoder.
+ * Solo grupos originales con adjudicación humana pueden actualizar el modelo.
+ */
+import {
+  NarrativeNeuralSequenceEngine,
+  type NarrativeNeuralSequenceStateGradientExample
+} from "./narrative-neural-sequence-engine.js";
+import {
+  NarrativeNeuralMemoryRetrievalEngine,
+  type NarrativeMemoryRetrievalGroup
+} from "./narrative-neural-memory-retrieval.js";
+
+export interface NarrativeMemoryJointTrainingSegment {
+  readonly role: "context" | "candidate" | "query";
+  readonly text: string;
+  readonly sequenceIndex: number;
+  readonly factId?: string;
+}
+export interface NarrativeMemoryJointTrainingSequence {
+  readonly queryId: string;
+  readonly continuityId: string;
+  /** Full ordered source history, ending with the later query. */
+  readonly segments: readonly NarrativeMemoryJointTrainingSegment[];
+}
+export interface NarrativeMemoryJointTrainingConfig {
+  readonly learningRate?: number;
+  readonly gradientClipNorm?: number;
+  /** Software fixtures only; never enable for a production training run. */
+  readonly allowSyntheticTestData?: boolean;
+}
+export interface NarrativeMemoryJointTrainingReport {
+  readonly queries: number;
+  readonly retrievalLossBefore: number;
+  readonly encoderUpdate: ReturnType<NarrativeNeuralSequenceEngine["applyTrainingStateGradients"]>["report"];
+  readonly retrievalHeadInvalidated: true;
+  readonly nextRequiredStep: "reencode-train-calibration-test-and-retrain-retrieval-head";
+}
+function invariant(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new TypeError(message);
+}
+
+/**
+ * One joint step from adjudicated retrieval supervision to the actual RNN.
+ * The caller must provide the exact original fragments used to encode each
+ * retrieval group; sequence indices and fact IDs are checked against labels.
+ */
+export function trainNarrativeMemoryEncoderFromRetrieval(
+  encoder: NarrativeNeuralSequenceEngine,
+  retrieval: NarrativeNeuralMemoryRetrievalEngine,
+  groups: readonly NarrativeMemoryRetrievalGroup[],
+  sequences: readonly NarrativeMemoryJointTrainingSequence[],
+  config: NarrativeMemoryJointTrainingConfig = {}
+): Readonly<{ engine: NarrativeNeuralSequenceEngine; report: NarrativeMemoryJointTrainingReport }> {
+  invariant(encoder&&retrieval&&Array.isArray(groups)&&groups.length>0&&groups.length===sequences.length,
+    "Se requieren encoder, cabeza de recuperación y secuencias fuente alineadas.");
+  invariant(groups.length<=2048,"Lote de entrenamiento conjunto demasiado grande.");
+  const retrievalArtifact=retrieval.exportArtifact();
+  invariant(retrievalArtifact.encoderModelVersion===encoder.memoryModelVersion,
+    "La cabeza de recuperación no corresponde al checkpoint actual del encoder.");
+  const byQuery=new Map<string,NarrativeMemoryJointTrainingSequence>();
+  for(const sequence of sequences){
+    invariant(sequence&&typeof sequence.queryId==="string"&&sequence.queryId.length>0&&
+      sequence.queryId.trim()===sequence.queryId&&!byQuery.has(sequence.queryId),
+      "queryId de secuencia conjunta vacío o duplicado.");
+    byQuery.set(sequence.queryId,sequence);
+  }
+  const gradientExamples:NarrativeNeuralSequenceStateGradientExample[]=[];
+  let retrievalLossBefore=0;
+  for(const group of groups){
+    invariant(group.split==="train","Calibración/test no pueden producir gradientes del encoder.");
+    invariant(group.encoderModelVersion===encoder.memoryModelVersion,
+      "El grupo usa estados de un checkpoint encoder distinto.");
+    invariant(group.origin==="project-original"||
+      (group.origin==="synthetic-test"&&config.allowSyntheticTestData===true),
+      "El entrenamiento conjunto real requiere datos originales.");
+    invariant((group.origin==="project-original"&&group.annotation.status==="human-adjudicated")||
+      (group.origin==="synthetic-test"&&group.annotation.status==="synthetic-fixture"),
+      "La procedencia no coincide con el estado de adjudicación.");
+    const sequence=byQuery.get(group.queryId);
+    invariant(sequence!==undefined,"Falta la secuencia fuente exacta de la pregunta "+group.queryId+".");
+    invariant(sequence.segments.length>=3&&sequence.segments.length<=512,
+      "La secuencia debe incluir hechos anteriores y una pregunta posterior.");
+    invariant(sequence.segments[sequence.segments.length-1]!.role==="query"&&
+      sequence.segments[sequence.segments.length-1]!.sequenceIndex===group.querySequenceIndex,
+      "El último segmento debe ser la pregunta en el índice temporal declarado.");
+    invariant(sequence.continuityId.length>0&&sequence.continuityId.trim()===sequence.continuityId,
+      "continuityId inválido.");
+    const candidates=new Map(group.candidates.map(candidate=>[candidate.factId,candidate]));
+    const targetBySegment=sequence.segments.map(()=>new Array<number>(encoder.exportArtifact().hiddenSize).fill(0));
+    let previousIndex=-1;
+    const candidateSeen=new Set<string>();
+    for(let i=0;i<sequence.segments.length;i++){
+      const segment=sequence.segments[i]!;
+      invariant(segment&&typeof segment.text==="string"&&segment.text.trim().length>0&&
+        Number.isSafeInteger(segment.sequenceIndex)&&segment.sequenceIndex>previousIndex,
+        "Fragmentos vacíos o fuera de orden temporal.");
+      previousIndex=segment.sequenceIndex;
+      if(segment.role==="query"){
+        invariant(i===sequence.segments.length-1&&segment.sequenceIndex===group.querySequenceIndex&&
+          segment.factId===undefined,"La pregunta debe aparecer una sola vez al final.");
+      }else if(segment.role==="candidate"){
+        invariant(typeof segment.factId==="string"&&candidates.has(segment.factId)&&
+          !candidateSeen.has(segment.factId),"Candidato fuente sin correspondencia única en la etiqueta.");
+        const candidate=candidates.get(segment.factId)!;
+        invariant(candidate.sequenceIndex===segment.sequenceIndex,"El índice del candidato no coincide con la fuente.");
+        candidateSeen.add(segment.factId);
+      }else{
+        invariant(segment.role==="context"&&segment.factId===undefined,
+          "Un fragmento contextual no puede declarar factId.");
+      }
+    }
+    invariant(candidateSeen.size===candidates.size,
+      "La secuencia fuente no contiene todos los hechos candidatos etiquetados.");
+    const stateGradient=retrieval.differentiateTrainingGroup(group);
+    retrievalLossBefore+=stateGradient.loss;
+    const queryIndex=sequence.segments.length-1;
+    for(let h=0;h<targetBySegment[queryIndex]!.length;h++){
+      targetBySegment[queryIndex]![h]=targetBySegment[queryIndex]![h]!+
+        stateGradient.queryStateGradient[h]!;
+    }
+    const representation=group.candidateRepresentation??"prefix-state";
+    for(const item of stateGradient.factStateGradients){
+      const segmentIndex=sequence.segments.findIndex(segment=>
+        segment.role==="candidate"&&segment.factId===item.factId);
+      invariant(segmentIndex>=0,"No se encontró el segmento fuente del gradiente candidato.");
+      const factor=representation==="transition-delta"?0.5:1;
+      for(let h=0;h<item.gradient.length;h++){
+        targetBySegment[segmentIndex]![h]=targetBySegment[segmentIndex]![h]!+
+          factor*item.gradient[h]!;
+      }
+      if(representation==="transition-delta"){
+        invariant(segmentIndex>0,"transition-delta no puede retropropagar antes del estado inicial cero.");
+        for(let h=0;h<item.gradient.length;h++){
+          targetBySegment[segmentIndex-1]![h]=targetBySegment[segmentIndex-1]![h]!-
+            factor*item.gradient[h]!;
+        }
+      }
+    }
+    gradientExamples.push({
+      split:"train",origin:group.origin,
+      annotationStatus:group.annotation.status,
+      encoderModelVersion:group.encoderModelVersion,
+      language:group.language,variant:group.variant,
+      continuityId:sequence.continuityId,retrievalLoss:stateGradient.loss,
+      segments:sequence.segments.map((segment,index)=>({
+        text:segment.text,
+        ...(targetBySegment[index]!.some(value=>value!==0)
+          ?{endStateGradient:Object.freeze(targetBySegment[index]!)}:{})
+      }))
+    });
+  }
+  invariant(byQuery.size===groups.length,"Se proporcionaron secuencias fuente sin grupo de recuperación correspondiente.");
+  const update=encoder.applyTrainingStateGradients(gradientExamples,{
+    ...(config.learningRate===undefined?{}:{learningRate:config.learningRate}),
+    ...(config.gradientClipNorm===undefined?{}:{gradientClipNorm:config.gradientClipNorm}),
+    ...(config.allowSyntheticTestData===undefined?{}:{allowSyntheticTestData:config.allowSyntheticTestData})
+  });
+  return Object.freeze({engine:update.engine,report:Object.freeze({
+    queries:groups.length,retrievalLossBefore:retrievalLossBefore/groups.length,
+    encoderUpdate:update.report,retrievalHeadInvalidated:true as const,
+    nextRequiredStep:"reencode-train-calibration-test-and-retrain-retrieval-head" as const
+  })});
+}

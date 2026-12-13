@@ -9,7 +9,7 @@ import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralProvenance, NarrativeNeuralSupervisionAnnotation, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.14.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.15.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -104,7 +104,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-and-canonical-work-isolation-v11" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v12" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -270,6 +270,11 @@ export interface NarrativeNeuralSequenceHeadRetrainingCheckpoint {
   readonly sourceEncoderModelVersion: string;
   readonly updatedEncoderModelVersion: string;
   readonly headTrainingWorkHashes: readonly string[];
+  readonly annotationPolicyVersion: "two-independent-reviewers-v1";
+  readonly humanAdjudicatedExamples: number;
+  readonly syntheticFixtureExamples: number;
+  /** SHA-256 commitment to the private annotation/adjudication ledger; raw reviewer references are not stored. */
+  readonly annotationLedgerSha256: string;
   readonly gradientClippedHeadUpdates: number;
 }
 export interface NarrativeNeuralSequenceHeadRetrainingReport {
@@ -280,6 +285,10 @@ export interface NarrativeNeuralSequenceHeadRetrainingReport {
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string,{readonly examples:number;readonly correct:number;readonly accuracy:number}>>;
   readonly gradientClippedHeadUpdates: number;
+  readonly annotationPolicyVersion: "two-independent-reviewers-v1";
+  readonly humanAdjudicatedExamples: number;
+  readonly syntheticFixtureExamples: number;
+  readonly annotationLedgerSha256: string;
   readonly sourceEncoderModelVersion: string;
   readonly updatedEncoderModelVersion: string;
   readonly decisionThresholdsInvalidated: true;
@@ -1283,6 +1292,12 @@ export class NarrativeNeuralSequenceEngine {
         typeof headRetraining.sourceEncoderModelVersion==="string"&&headRetraining.sourceEncoderModelVersion.length>0&&
         headRetraining.sourceEncoderModelVersion===headRetraining.updatedEncoderModelVersion&&
         Number.isSafeInteger(headRetraining.gradientClippedHeadUpdates)&&headRetraining.gradientClippedHeadUpdates>=0&&
+        headRetraining.annotationPolicyVersion==="two-independent-reviewers-v1"&&
+        Number.isSafeInteger(headRetraining.humanAdjudicatedExamples)&&headRetraining.humanAdjudicatedExamples>=0&&
+        Number.isSafeInteger(headRetraining.syntheticFixtureExamples)&&headRetraining.syntheticFixtureExamples>=0&&
+        headRetraining.humanAdjudicatedExamples+headRetraining.syntheticFixtureExamples===headRetraining.examples&&
+        (headRetraining.syntheticFixtureExamples===0||headRetraining.humanAdjudicatedExamples===0)&&
+        typeof headRetraining.annotationLedgerSha256==="string"&&/^[0-9a-f]{64}$/u.test(headRetraining.annotationLedgerSha256)&&
         Array.isArray(headRetraining.headTrainingWorkHashes)&&headRetraining.headTrainingWorkHashes.length>0&&
         headRetraining.headTrainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)&&
           artifact.trainingWorkHashes.includes(value))&&
@@ -1485,10 +1500,21 @@ export class NarrativeNeuralSequenceEngine {
     const exampleIndicesByTask=new Map<NarrativeNeuralTask,number[]>();
     const taskLabelCounts=new Map<NarrativeNeuralTask,Map<string,number>>();
     const taskLocaleLabelWorks=new Map<string,Map<string,Set<string>>>();
+    let humanAdjudicatedExamples=0,syntheticFixtureExamples=0;
+    const annotationLedgerEntries:Array<{
+      exampleId:string;status:string;adjudicationId:string|null;reviewerReferences:readonly string[]
+    }>=[];
     for(let exampleIndex=0;exampleIndex<examples.length;exampleIndex++){
       const example=examples[exampleIndex]!;
       validate(example,"train");
       requireAdjudicatedSupervision(example,"El reentrenamiento de cabezas",config.allowSyntheticTestData===true);
+      if(example.provenance.origin==="synthetic-test")syntheticFixtureExamples++;
+      else humanAdjudicatedExamples++;
+      annotationLedgerEntries.push({
+        exampleId:example.id,status:example.annotation!.status,
+        adjudicationId:example.annotation!.adjudicationId??null,
+        reviewerReferences:Object.freeze([...(example.annotation!.reviewerReferences??[])].sort())
+      });
       invariant(this.supportsLanguageVariant(example.language,example.variant),
         "El nuevo entrenamiento de cabezas incluye un idioma/variante no soportado por el encoder: "+
         example.language+"/"+example.variant);
@@ -1509,6 +1535,11 @@ export class NarrativeNeuralSequenceEngine {
       works.add(example.provenance.workId);labelsByWork.set(example.label,works);
       taskLocaleLabelWorks.set(localeKey,labelsByWork);
     }
+    invariant(syntheticFixtureExamples===0||syntheticFixtureExamples===examples.length,
+      "No se permite mezclar fixtures sintéticos con ejemplos originales/adjudicados en un mismo reentrenamiento.");
+    const annotationLedgerSha256=hashNarrativeNeuralIdentity(JSON.stringify(
+      annotationLedgerEntries.sort((a,b)=>a.exampleId<b.exampleId?-1:a.exampleId>b.exampleId?1:0)
+    ));
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
       const head=this.#artifact.heads[task]!;
       const taskExamples=examplesByTask.get(task)??[];
@@ -1643,7 +1674,10 @@ export class NarrativeNeuralSequenceEngine {
     const checkpointReport:NarrativeNeuralSequenceHeadRetrainingCheckpoint=Object.freeze({
       examples:examples.length,epochs,initialLoss,finalLoss,trainingAccuracy:correct/examples.length,
       sourceEncoderModelVersion:this.encoderModelVersion,updatedEncoderModelVersion:this.encoderModelVersion,
-      headTrainingWorkHashes:Object.freeze([...workHashes].sort()),gradientClippedHeadUpdates:gradientClippedHeads
+      headTrainingWorkHashes:Object.freeze([...workHashes].sort()),
+      annotationPolicyVersion:"two-independent-reviewers-v1" as const,
+      humanAdjudicatedExamples,syntheticFixtureExamples,annotationLedgerSha256,
+      gradientClippedHeadUpdates:gradientClippedHeads
     });
     const {decisionThresholds:_staleThresholds,decisionCalibrationWorkHashes:_staleCalibrationHashes,
       ...artifactWithoutThresholds}=this.#artifact;

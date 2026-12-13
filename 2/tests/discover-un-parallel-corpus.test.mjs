@@ -524,3 +524,14 @@ test("UNPC receipt verifier rejects a manipulated receipt path", async () => {
     await assert.rejects(() => verifyUnpcDownloadReceipt({ inputDirectory: directory }), /ruta fuera del staging/u);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
+
+
+test("UNPC CLI rejects verification without an input directory before network access", () => {
+  const script = fileURLToPath(new URL("../scripts/discover-un-parallel-corpus.mjs", import.meta.url));
+  const missing = spawnSync(process.execPath, [script, "--verify"], { encoding: "utf8" });
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /--verify requiere --input-dir no vacío/u);
+  const misplaced = spawnSync(process.execPath, [script, "--input-dir=/tmp/data30-unpc"], { encoding: "utf8" });
+  assert.equal(misplaced.status, 1);
+  assert.match(misplaced.stderr, /--input-dir solo se admite junto con --verify/u);
+});

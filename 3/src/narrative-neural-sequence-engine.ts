@@ -270,6 +270,8 @@ export interface NarrativeNeuralSequenceMemoryState {
 }
 export interface NarrativeNeuralSequenceStateGradientSegment {
   readonly text: string;
+  /** dL/dh at the recurrent state immediately before this segment's text (after its boundary token). */
+  readonly startStateGradient?: readonly number[];
   /** dL/dh at the recurrent state immediately after this segment. */
   readonly endStateGradient?: readonly number[];
 }
@@ -1674,16 +1676,28 @@ export class NarrativeNeuralSequenceEngine {
       for(let segmentIndex=0;segmentIndex<example.segments.length;segmentIndex++){
         const segment=example.segments[segmentIndex]!;
         if(segmentIndex>0)tokens.push(NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN);
+        const segmentStartTokenIndex=tokens.length;
         invariant(segment&&typeof segment.text==="string"&&segment.text.trim().length>0&&
           segment.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
           "Fragmento vacío o demasiado largo en gradiente de memoria.");
         const segmentTokens=tokenizeComplete(segment.text,example.variant);
         invariant(segmentTokens.length>0,"Un fragmento de memoria no contiene tokens.");
         tokens.push(...segmentTokens);
+        if(segment.startStateGradient!==undefined){
+          invariant(segmentStartTokenIndex>0&&Array.isArray(segment.startStateGradient)&&
+            segment.startStateGradient.length===hiddenSize&&
+            segment.startStateGradient.every((value:number)=>Number.isFinite(value)&&Math.abs(value)<=1_000_000),
+            "Gradiente de estado oculto inicial inválido.");
+          // The seed belongs after the locale prefix / span boundary and before
+          // this segment's text. Seeding the preceding segment end would also
+          // backpropagate through the boundary token and is not the same state.
+          targets.push({tokenIndex:segmentStartTokenIndex-1,gradient:segment.startStateGradient});
+          supervisedStates+=1;
+        }
         if(segment.endStateGradient!==undefined){
           invariant(Array.isArray(segment.endStateGradient)&&segment.endStateGradient.length===hiddenSize&&
             segment.endStateGradient.every((value:number)=>Number.isFinite(value)&&Math.abs(value)<=1_000_000),
-            "Gradiente de estado oculto inválido.");
+            "Gradiente de estado oculto final inválido.");
           targets.push({tokenIndex:tokens.length-1,gradient:segment.endStateGradient});
           supervisedStates+=1;
         }

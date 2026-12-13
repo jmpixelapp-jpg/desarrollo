@@ -219,3 +219,40 @@ Ejecuciones iniciadas por el commit:
 - La ejecución previa [49078078208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078078208) seguía entrenando el candidato anterior; no se interrumpió ni se le atribuyen resultados de v1.2.
 
 Este experimento prueba una hipótesis de optimización; no presupone que la tasa inferior vaya a mejorar. Se documentarán métricas por idioma y variante cuando termine el run.
+
+
+## Smoke de DATA-77 con IndicCorpV2 — run 49078078224
+
+El run [49078078224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078078224) terminó en `success`, incluidas ambas arquitecturas autoregresivas, calibración, evaluación held-out, generación en 30 idiomas y limpieza del staging privado. Es un smoke de DATA-77 + IndicCorpV2, **no contiene Tatoeba**.
+
+- 15.129 documentos de entrenamiento; 6.295.748 puntos de código Unicode.
+- 81.441 muestras de optimizador, con 30 idiomas base y 97 tags exactos.
+- 4.096 muestras del modelo de caracteres proceden de IndicCorpV2; 77.345 de corpus originales del proyecto.
+- Test retenido: 5.000 muestras; cross-entropy 3,4687; perplexity 32,0957; next-character accuracy 19,82%; bits/byte 3,0085.
+- Generación comprobada: 30/30 idiomas.
+- `humanGold=false` y `productionEligible=false`.
+
+### Ablación controlada IndicCorpV2 en el smoke
+
+Con los mismos hiperparámetros seleccionados y el mismo test:
+- Con IndicCorpV2: cross-entropy 3,4687 y 3,0085 bits/byte.
+- Sin IndicCorpV2: cross-entropy 3,4819 y 3,0199 bits/byte.
+- Diferencia global a favor de incluir IndicCorpV2: 0,0132 de cross-entropy y 0,0114 bits/byte.
+- Macro de bn/hi/ta/ur: mejora 0,0229 de cross-entropy; solo Hindi mejoró individualmente, mientras Bengali, Tamil y Urdu retrocedieron.
+- De 97 variantes, 58 mejoraron y 39 retrocedieron.
+
+La contribución global es positiva en esta ablación, pero no uniforme por idioma/variante. Esto no justifica afirmar mejora general en Bengali, Tamil o Urdu. La siguiente iteración debe aumentar la calidad y diversidad por idioma, no simplemente subir la cuota global de IndicCorpV2.
+
+### Hallazgo de capacidad y robustez
+
+En esta ejecución el candidato family-balanced de capacidad ampliada v0.9 quedó dentro del gate de robustez: 4 regresiones de 97 variantes (4,12%) y regresión máxima 0,0421, muy por debajo del límite 0,25. El candidato family-balanced v1.1 de capacidad menor no pasó: 13/97 regresiones y máximo 0,2587. La ablación de capacidad conserva exactamente la misma distribución de muestras que v1.1; esto apunta a que la mayor capacidad ayuda a estabilizar la distribución equilibrada. La selección sigue limitada por calibración y el test se usa solo para medir.
+
+## Cobertura de fuentes nuevas: estado verificado
+
+- El manifiesto de Wikisource `2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works` contiene 35 páginas fijadas y evidencia de revisión por obra para los 30 idiomas base. La ejecución [49078797162](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078797162) estaba descargando y verificando esos trabajos al último chequeo; hasta completar los checks no se cuenta como texto adquirido ni entrenado.
+- El catálogo público Common Voice v27.0 registra 33 locales y cubre los 30 idiomas base, pero los 33 paquetes figuran `downloaded=false` e `imported=false`. El catálogo no es recibo de adquisición.
+- El run combinado [49078078222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078078222) falló antes de continuar con la adquisición Tatoeba porque el snapshot histórico esperado no coincide con el export oficial actual (diferencia de 49 bytes y SHA-256 distinto). El run DATA-30 independiente usa descarga fresca CC0 y no se ve afectado por esa comprobación histórica; no se modificó ningún workflow fuera de `2/`.
+
+## Nueva ablación de tasa de aprendizaje
+
+La ejecución [49078797134](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49078797134) incluye el nuevo candidato v1.2 con tasa 0,02, pareado contra v1.1 a 0,035. En el último chequeo seguía en cola detrás de entrenamientos activos. No se atribuye todavía ningún resultado a v1.2.

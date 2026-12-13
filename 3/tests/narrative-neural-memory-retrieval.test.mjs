@@ -211,3 +211,42 @@ test("requires disjoint evidence identities for every candidate and the query",(
     ...train.slice(0,7),queryEvidenceOverlap
   ],{allowSyntheticTestData:true,hiddenSize:4}),/duplicado o solapado con la evidencia de pregunta/u);
 });
+
+
+test("exports exact retrieval-loss gradients at query and candidate states for recurrent BPTT",()=>{
+  const model=NarrativeMemoryRetrievalEngine.train(train,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:80,learningRate:0.06,seed:9917
+  });
+  const sample=train[3];
+  const gradient=model.differentiateTrainingGroup(sample);
+  assert.equal(gradient.queryId,sample.queryId);
+  assert.ok(Number.isFinite(gradient.loss)&&gradient.loss>0);
+  assert.equal(gradient.queryStateGradient.length,4);
+  assert.equal(gradient.factStateGradients.length,sample.candidates.length);
+  const epsilon=1e-5;
+  const lossFor=(group)=>{
+    const result=model.retrieve(group);
+    const gold=group.candidates.find(candidate=>candidate.answer).factId;
+    const probability=result.ranked.find(item=>item.factId===gold).probability;
+    return -Math.log(Math.max(probability,1e-12));
+  };
+  const perturbedQuery=(index,offset)=>({...sample,queryState:sample.queryState.map((v,i)=>i===index?v+offset:v)});
+  for(let i=0;i<4;i++){
+    const numeric=(lossFor(perturbedQuery(i,epsilon))-lossFor(perturbedQuery(i,-epsilon)))/(2*epsilon);
+    assert.ok(Math.abs(numeric-gradient.queryStateGradient[i])<1e-5,
+      "query gradient must match finite differences at dimension "+i);
+  }
+  const candidateGradient=gradient.factStateGradients.find(item=>item.factId===sample.candidates[0].factId);
+  const perturbedFact=(index,offset)=>({...sample,candidates:sample.candidates.map(candidate=>
+    candidate.factId!==sample.candidates[0].factId?candidate:{...candidate,
+      factState:candidate.factState.map((v,i)=>i===index?v+offset:v)})});
+  for(let i=0;i<4;i++){
+    const numeric=(lossFor(perturbedFact(i,epsilon))-lossFor(perturbedFact(i,-epsilon)))/(2*epsilon);
+    assert.ok(Math.abs(numeric-candidateGradient.gradient[i])<1e-5,
+      "candidate gradient must match finite differences at dimension "+i);
+  }
+  assert.ok(gradient.queryStateGradient.some(value=>Math.abs(value)>1e-9));
+  assert.ok(gradient.factStateGradients.some(item=>item.gradient.some(value=>Math.abs(value)>1e-9)));
+  assert.throws(()=>model.differentiateTrainingGroup({...sample,split:"test"}),
+    /split train/u);
+});

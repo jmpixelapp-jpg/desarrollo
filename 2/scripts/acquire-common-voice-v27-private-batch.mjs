@@ -65,6 +65,65 @@ export function buildCommonVoiceV27LicenseManifest(approvedLocales, selectedTags
   };
 }
 
+
+/** Build a credential-free metadata plan; this never downloads or counts data as acquired. */
+export function buildCommonVoiceV27AcquisitionPlan(approvedLocales, targetTags, {
+  maxDatasetsPerBatch = 7, maxArchiveBytes = MAX_ARCHIVE_BYTES
+} = {}) {
+  invariant(Array.isArray(approvedLocales) && Array.isArray(targetTags),
+    "el plan requiere locales registrados y tags objetivo exactos.");
+  invariant(Number.isSafeInteger(maxDatasetsPerBatch) && maxDatasetsPerBatch >= 1 && maxDatasetsPerBatch <= 7,
+    "el tamaño máximo de lote debe estar entre 1 y 7.");
+  invariant(Number.isSafeInteger(maxArchiveBytes) && maxArchiveBytes > 0,
+    "el límite de bytes por archivo no es válido.");
+  const exactTargets = [...new Set(targetTags)].sort();
+  const byTag = new Map();
+  for (const item of approvedLocales) {
+    if (!item || typeof item.languageTag !== "string" || byTag.has(item.languageTag)) {
+      throw new Error("El catálogo Common Voice contiene tags ausentes o duplicados.");
+    }
+    byTag.set(item.languageTag, item);
+  }
+  const eligible = [], oversized = [], missing = [];
+  for (const languageTag of exactTargets) {
+    const item = byTag.get(languageTag);
+    if (!item || item.release !== "v27.0" || item.license !== "CC0-1.0" ||
+        typeof item.datasetId !== "string" ||
+        !/^https:\/\/mozilladatacollective\.com\/datasets\/[A-Za-z0-9_-]+$/u.test(item.datasetUrl ?? "") ||
+        !Number.isSafeInteger(item.packageSizeBytes) || item.packageSizeBytes <= 0) {
+      missing.push(languageTag);
+      continue;
+    }
+    const candidate = {
+      languageTag, baseLanguage: item.baseLanguage, datasetId: item.datasetId,
+      datasetUrl: item.datasetUrl, license: item.license, release: item.release,
+      packageSizeBytes: item.packageSizeBytes
+    };
+    if (item.packageSizeBytes > maxArchiveBytes) oversized.push(candidate);
+    else eligible.push(candidate);
+  }
+  const bySize = (a,b) => a.packageSizeBytes-b.packageSizeBytes || a.languageTag.localeCompare(b.languageTag);
+  eligible.sort(bySize);
+  oversized.sort(bySize);
+  const batches = [];
+  for (let i=0;i<eligible.length;i+=maxDatasetsPerBatch) {
+    const datasets=eligible.slice(i,i+maxDatasetsPerBatch);
+    batches.push({batch:batches.length+1,datasets,datasetCount:datasets.length,
+      estimatedArchiveBytes:datasets.reduce((sum,item)=>sum+item.packageSizeBytes,0)});
+  }
+  return {
+    schemaVersion:"data30-common-voice-v27-acquisition-plan/1.0.0",
+    status:"metadata-plan-only-no-download", provider:"Mozilla Data Collective", release:"v27.0",
+    licenseRequired:"CC0-1.0", targetTagCount:exactTargets.length,
+    cataloguedEligibleTagCount:eligible.length, oversizedTagCount:oversized.length,
+    missingOrUnverifiedTagCount:missing.length, maxArchiveBytesPerDataset:maxArchiveBytes,
+    maxDatasetsPerBatch, estimatedEligibleArchiveBytes:eligible.reduce((sum,item)=>sum+item.packageSizeBytes,0),
+    batches, oversized, missingTargetTags:missing,
+    acquiredDatasets:0, importedDatasets:0, trainingSamples:0, apiKeyRequiredForActualDownload:true,
+    privacy:{sourceTextIncluded:false,audioIncluded:false,speakerMetadataIncluded:false}
+  };
+}
+
 async function safeRegistry() {
   const path = resolve(HERE, "../data/external-training-sources/registry.json");
   const info = await lstat(path);
@@ -275,6 +334,7 @@ function parseArgs(argv) {
   for (let i=0;i<argv.length;i+=1) {
     const arg=argv[i], value=argv[i+1];
     if (arg === "--help") { result.help=true; break; }
+    if (arg === "--plan") { result.plan=true; continue; }
     if (!value || value.startsWith("--")) throw new Error("Falta valor para " + arg + ".");
     if (arg === "--tags") result.tags=value;
     else if (arg === "--run-id") result.runId=value;
@@ -286,7 +346,17 @@ function parseArgs(argv) {
 async function main() {
   const args=parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("MDC_API_KEY=<secret> node acquire-common-voice-v27-private-batch.mjs --tags nn-NO,nb-NO,he,ko,da,vi,hi --run-id pilot-01\n");
+    process.stdout.write("node acquire-common-voice-v27-private-batch.mjs --plan\nMDC_API_KEY=<secret> node acquire-common-voice-v27-private-batch.mjs --tags nn-NO,nb-NO,he,ko,da,vi,hi --run-id pilot-01\n");
+    return;
+  }
+  if (args.plan) {
+    const source=await safeRegistry();
+    const catalog=await loadArea2SourceCorpusTargetCatalog();
+    const plan=buildCommonVoiceV27AcquisitionPlan(
+      source.releaseDiscovery?.verifiedPublishedLocales ?? [],
+      catalog.targets.map(item=>item.languageTag)
+    );
+    process.stdout.write(JSON.stringify(plan,null,2)+"\\n");
     return;
   }
   const report=await acquireCommonVoiceV27Batch(args);

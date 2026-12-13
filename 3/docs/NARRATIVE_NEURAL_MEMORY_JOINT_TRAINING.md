@@ -101,3 +101,12 @@ La prueba de regresión intenta evaluar en test las mismas obras usadas para cal
 - `test`: se codifica por último y se evalúa una única vez, sin gradientes ni ajuste de parámetros.
 
 El orquestador exige etiquetas de partición correctas, IDs de consulta únicos entre las tres listas y huellas de fuente recién calculadas. La propia cabeza valida que las identidades de obra sean disjuntas entre train/calibration/test. Devuelve el artefacto de recuperación, la versión exacta del encoder, el recuento de consultas, la temperatura calibrada y las métricas del test. No expone los vectores antiguos ni permite reutilizarlos.
+
+
+## Versiones de identidad y hashes resistentes a colisiones
+
+El encoder secuencial se versionó a **0.12.0 / arquitectura v9**. Los hashes de obras que protegen train/calibration/test para las ocho cabezas ahora usan SHA-256 de 256 bits en lugar del hash corto de 32 bits. Los artefactos con el formato anterior se rechazan por versión; sus hashes antiguos no se reinterpretan como SHA-256.
+
+La cabeza de recuperación pasa a **0.8.0**. Cada grupo conserva siempre el alias SHA-256 de `sourceId + workId` y agrega el alias SHA-256 de `canonicalWorkId` cuando existe. Ambos alias se incorporan a los manifiestos de train/calibration/test. Así, un registro con ID canónico y otro sin él siguen colisionando en el alias local si comparten fuente/obra; cuando la edición/catálogo local también cambia, todos los manifiestos deben proporcionar el mismo canonicalWorkId revisado. No se infiere equivalencia entre IDs diferentes por texto o similitud.
+
+La reconstrucción `rebuildNarrativeMemoryRetrievalAfterEncoderUpdate()` preevalúa IDs de consulta y ambos alias de obra para las tres particiones antes de codificar cualquier dato. Además, no codifica la partición test hasta que la cabeza ha sido entrenada en train y calibrada en calibration. Este orden evita incluso incorporar accidentalmente datos de test al paso de preparación antes de congelar el resto del pipeline.

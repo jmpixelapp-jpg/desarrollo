@@ -322,9 +322,9 @@ export function sampleNarrativeContextTokens(
 ): readonly string[] {
   invariant(typeof priorContext === "string" && typeof currentText === "string" &&
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
-    maxTokens >= 2 && maxTokens <= 256 &&
-    (strategy==="recent-tail-v1"||strategy==="global-plus-recent-v2"),
-    "Contexto, estrategia o límite de muestreo inválido.");
+    maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
+  invariant(strategy==="recent-tail-v1"||strategy==="global-plus-recent-v2",
+    "Estrategia de muestreo de contexto inválida.");
   const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
   if (prior.length === 0) {

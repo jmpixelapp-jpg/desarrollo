@@ -210,7 +210,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentCarryBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   /** Fine-tuning the recurrent encoder invalidates every task head until it is retrained. */
-  readonly headCompatibility?: "current" | "requires-retraining";
+  readonly headCompatibility?: "current" | "requires-retraining" | "requires-calibration";
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
@@ -1548,7 +1548,7 @@ export class NarrativeNeuralSequenceEngine {
     const artifact:NarrativeNeuralSequenceArtifact={
       ...artifactWithoutThresholds,
       heads,
-      headCompatibility:"current",
+      headCompatibility:"requires-calibration",
       trainingWorkHashes:[...new Set([...this.#artifact.trainingWorkHashes,...workHashes])].sort(),
       training:{
         ...this.#artifact.training,
@@ -1628,7 +1628,7 @@ export class NarrativeNeuralSequenceEngine {
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
-    if(this.#artifact.headCompatibility==="requires-retraining"){
+    if(this.#artifact.headCompatibility==="requires-retraining"||this.#artifact.headCompatibility==="requires-calibration"){
       return Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),
         modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
     }
@@ -1809,7 +1809,8 @@ export class NarrativeNeuralSequenceEngine {
     }
     return new NarrativeNeuralSequenceEngine({
       ...this.#artifact,
-      decisionThresholds: Object.freeze(thresholds)
+      decisionThresholds: Object.freeze(thresholds),
+      headCompatibility:"current"
     });
   }
 
@@ -1916,7 +1917,8 @@ export function selectNarrativeNeuralSequenceEngineForDocument(
 ): NarrativeNeuralSequenceEngine | undefined {
   if (!Array.isArray(engines) || !variant) return undefined;
   const eligible=engines.filter(engine=>engine.supportsLanguageVariant(language,variant)&&
-    engine.exportArtifact().headCompatibility!=="requires-retraining");
+    engine.exportArtifact().headCompatibility!=="requires-retraining"&&
+    engine.exportArtifact().headCompatibility!=="requires-calibration");
   if(eligible.length===0)return undefined;
   const external=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["external-corpus"]??0)>0);
   const project=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["project-original"]??0)>0);

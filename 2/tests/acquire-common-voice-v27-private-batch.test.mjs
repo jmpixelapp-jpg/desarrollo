@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { DEFAULT_TAGS, parseCommonVoiceTagSelection, buildCommonVoiceV27LicenseManifest, buildCommonVoiceV27AcquisitionPlan } from "../scripts/acquire-common-voice-v27-private-batch.mjs";
 
 const approved = [
@@ -61,4 +63,22 @@ test("credential-free acquisition plan batches exact CC0 locales without claimin
 
 test("credential-free acquisition plan rejects duplicate registered tags",()=>{
   assert.throws(()=>buildCommonVoiceV27AcquisitionPlan([approved[0],approved[0]],["he"]),/duplicados/u);
+});
+
+
+test("Common Voice --plan CLI runs from the real DATA-30 registry without an API key",()=>{
+  const script=fileURLToPath(new URL("../scripts/acquire-common-voice-v27-private-batch.mjs",import.meta.url));
+  const result=spawnSync(process.execPath,[script,"--plan"],{
+    encoding:"utf8",
+    env:{...process.env,MDC_API_KEY:""}
+  });
+  assert.equal(result.status,0,result.stderr);
+  const plan=JSON.parse(result.stdout);
+  assert.equal(plan.status,"metadata-plan-only-no-download");
+  assert.equal(plan.targetTagCount,97);
+  assert.equal(plan.acquiredDatasets,0);
+  assert.equal(plan.importedDatasets,0);
+  assert.equal(plan.trainingSamples,0);
+  assert.equal(plan.apiKeyRequiredForActualDownload,true);
+  assert.equal(plan.privacy.sourceTextIncluded,false);
 });

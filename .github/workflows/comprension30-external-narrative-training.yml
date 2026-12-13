@@ -456,6 +456,7 @@ jobs:
         run: |
           rm -rf "$RUNNER_TEMP/area2-wikisource-private" "$RUNNER_TEMP/area2-tatoeba-private"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl"
+          rm -f "$RUNNER_TEMP/comprension30-wikisource-external-package-split.jsonl"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"
           rm -rf "$RUNNER_TEMP/comprension30-private-artifacts"

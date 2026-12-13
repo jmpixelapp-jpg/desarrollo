@@ -1486,6 +1486,8 @@ export class NarrativeNeuralSequenceEngine {
     examples: readonly NarrativeNeuralExample[],
     referenceExamples?: readonly NarrativeNeuralExample[]
   ): NarrativeNeuralSequenceEngine {
+    invariant(this.#artifact.headCompatibility!=="requires-retraining",
+      "No se pueden calibrar cabezas multitarea obsoletas; deben reentrenarse sobre el encoder actualizado.");
     invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
     validateExternalExamples(examples);
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
@@ -1671,7 +1673,8 @@ export function selectNarrativeNeuralSequenceEngineForDocument(
   engines: readonly NarrativeNeuralSequenceEngine[], language: string, variant: string | undefined
 ): NarrativeNeuralSequenceEngine | undefined {
   if (!Array.isArray(engines) || !variant) return undefined;
-  const eligible=engines.filter(engine=>engine.supportsLanguageVariant(language,variant));
+  const eligible=engines.filter(engine=>engine.supportsLanguageVariant(language,variant)&&
+    engine.exportArtifact().headCompatibility!=="requires-retraining");
   if(eligible.length===0)return undefined;
   const external=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["external-corpus"]??0)>0);
   const project=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["project-original"]??0)>0);

@@ -160,7 +160,7 @@ export async function probeUnpcArchiveMetadata(report, { fetchImpl = fetch } = {
       invariant(finalUrl.protocol === "https:" && ALLOWED_HOSTS.has(finalUrl.hostname),
         "la respuesta HEAD final no procede de un host oficial.");
       const rawLength = readHeader(response.headers, "content-length");
-      const validLength = rawLength !== null && /^\\d+$/u.test(rawLength) &&
+      const validLength = rawLength !== null && /^\d+$/u.test(rawLength) &&
         Number.isSafeInteger(Number(rawLength));
       const contentLength = validLength ? Number(rawLength) : null;
       const status = response.status === 405 || response.status === 501
@@ -266,8 +266,12 @@ export async function discoverUnpcTeiArchives({ fetchImpl = fetch } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const report = await discoverUnpcTeiArchives();
-    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-    if (report.missingLanguages.length || report.invalidChunkSequences.length) process.exitCode = 2;
+    const output = process.argv.includes("--probe")
+      ? await probeUnpcArchiveMetadata(report)
+      : report;
+    process.stdout.write(JSON.stringify(output, null, 2) + "\\n");
+    if (report.missingLanguages.length || report.invalidChunkSequences.length ||
+        output.status === "head-probe-requires-follow-up") process.exitCode = 2;
   } catch (error) {
     process.stderr.write(String(error?.stack ?? error) + "\n");
     process.exitCode = 1;

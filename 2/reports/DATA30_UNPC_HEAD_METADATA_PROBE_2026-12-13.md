@@ -76,3 +76,10 @@ Los pins generados son hashes de integridad de bytes descargados, no pins de pub
 La escritura por bloques ahora maneja escrituras parciales del sistema de archivos hasta completar cada bloque y falla si no hay progreso. Antes de descargar se reserva el nombre de destino mediante creación exclusiva; si ya existe un chunk, se rechaza sin sobrescribirlo. La reserva se elimina si falla la descarga y el archivo final solo aparece tras completar y sincronizar el temporal.
 
 Se agregó una prueba que conserva intacto un archivo previamente fijado cuando se intenta descargar el mismo nombre. También se verifica que la descarga incompleta no deje restos. Estas pruebas están añadidas, no ejecutadas todavía.
+
+
+### Presupuesto agregado de adquisición y rollback
+
+La descarga ahora admite un presupuesto agregado configurable (`maxTotalBytes`), con valor predeterminado de 8 GiB para toda la tanda, además del límite individual de 1 GiB por chunk. Se valida el total declarado antes de abrir el cuerpo cuando Content-Length está disponible y se aplica el límite real mientras se reciben bytes cuando falta o no es fiable. Si cualquier chunk hace superar el presupuesto o falla, se eliminan también los chunks completos creados por esa misma invocación; no se deja una tanda parcial que parezca completa. El recibo exitoso incluye bytes agregados y presupuesto aplicado.
+
+Se añadieron pruebas para el rechazo anticipado por tamaño declarado y para el límite real sin Content-Length, incluida la comprobación de rollback. Las pruebas aún requieren ejecución Node/CI; no se afirma que hayan pasado.

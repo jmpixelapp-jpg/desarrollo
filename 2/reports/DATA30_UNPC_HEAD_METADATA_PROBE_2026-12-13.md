@@ -39,3 +39,34 @@ Se cerraron dos casos límite antes de permitir que un sondeo se considere dispo
 - La URL final debe conservar exactamente el nombre de archivo esperado para idioma y chunk, además de permanecer en HTTPS y host oficial, sin credenciales, query ni fragmento. Un redirect oficial hacia otro recurso ya no puede hacerse pasar por el archivo original.
 
 Se añadieron pruebas para ambos casos. La suite sigue pendiente de ejecución; estas pruebas describen cobertura incorporada, no resultados ejecutados.
+
+## Adquisición privada por chunks y pins SHA-256
+
+Se incorporó `downloadUnpcArchiveChunks(report, { outputDirectory, fetchImpl })` y el modo explícito de CLI `--download --output-dir=<directorio-privado>`.
+
+Controles implementados:
+
+- Descarga secuencial de cada chunk oficial por HTTPS con redirecciones manuales y allowlist de hosts.
+- Respuesta HTTP 200 completa obligatoria; se rechazan respuestas parciales y errores HTTP.
+- Validación de identidad del archivo final tras redirecciones (idioma + número de chunk).
+- Rechazo anticipado de Content-Length inválido o superior a 1 GiB.
+- Lectura incremental del stream a disco, con límite real de bytes recibidos de 1 GiB aunque el servidor omita o falsee Content-Length.
+- Comparación entre bytes recibidos y Content-Length cuando está presente.
+- SHA-256 calculado incrementalmente sobre los bytes efectivamente recibidos.
+- Staging con permisos restrictivos, archivos temporales `.part`, escritura exclusiva y publicación atómica del chunk completo. Los archivos ya existentes no se sobrescriben.
+- Si falla un chunk, se elimina su archivo parcial; no se extrae TEI ni se admite texto al entrenamiento.
+
+El recibo registra bytes, URL inicial/final, tamaño real, SHA-256 y ruta privada por chunk. Mantiene explícitamente `extractionPerformed=false` y `trainingAdmitted=false`. El modo de descarga es opt-in; el descubrimiento por defecto sigue siendo solo metadatos y `--probe` sigue siendo HEAD-only.
+
+### Pruebas incorporadas
+
+- Descarga simulada fragmentada y comparación del SHA-256 contra el hash independiente del fixture.
+- Confirmación de bytes escritos y ausencia de archivos auxiliares.
+- Rechazo de cuerpo truncado/inconsistente con Content-Length y limpieza del parcial.
+- Rechazo de redirección a host externo.
+- Rechazo de Content-Length mayor a 1 GiB antes de abrir el stream.
+- La suite todavía debe ejecutarse en Node/CI; no se afirma que estas pruebas hayan pasado.
+
+### Frontera que sigue pendiente
+
+Los pins generados son hashes de integridad de bytes descargados, no pins de publicación verificados contra un manifiesto independiente firmado. Antes de admitir el corpus se necesita revisar términos/licencia de cada release, validar el formato y los checksums oficiales si existen, extraer tar.gz con límites de rutas, symlinks, expansión y número de archivos, validar TEI/XML y filtrar conjuntos de evaluación. El recibo actual no equivale a adquisición real ni a entrenamiento hasta que el modo se ejecute y se publique evidencia.

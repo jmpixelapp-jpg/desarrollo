@@ -2026,6 +2026,8 @@ export class NarrativeNeuralSequenceEngine {
     };
     for(const example of examples){
       validate(example,split==="calibration"?"calibration":"evaluation");
+      invariant(labels.includes(example.label),
+        "La evaluación weak-label requiere exactamente signal-present/signal-absent.");
       invariant(example.provenance.origin==="external-corpus"&&
         example.annotationProvenance!==undefined&&
         (example.annotationProvenance.status==="weak"||

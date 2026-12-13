@@ -84,7 +84,7 @@ test("searches the public MDC catalog for Common Voice before exact release filt
   };
   const report=await discoverCommonVoiceV27({fetchImpl,catalog});
   assert.equal(urls.length,1);
-  assert.equal(urls[0].searchParams.get("q"),"Common Voice");
+  assert.equal(urls[0].searchParams.get("q"),"CV 27");
   assert.equal(urls[0].searchParams.get("license"),"CC0-1.0");
   assert.equal(urls[0].searchParams.get("task"),null);
   assert.equal(report.candidateDatasetCount,1);

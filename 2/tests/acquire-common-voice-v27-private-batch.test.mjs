@@ -82,3 +82,14 @@ test("Common Voice --plan CLI runs from the real DATA-30 registry without an API
   assert.equal(plan.apiKeyRequiredForActualDownload,true);
   assert.equal(plan.privacy.sourceTextIncluded,false);
 });
+
+
+test("credential-free plan rejects duplicate or malformed target tags",()=>{
+  assert.throws(()=>buildCommonVoiceV27AcquisitionPlan(approved,["he","he"]),/duplicados/u);
+  assert.throws(()=>buildCommonVoiceV27AcquisitionPlan(approved,[" he "]),/exactos/u);
+});
+
+test("credential-free plan rejects dataset URL and ID mismatch",()=>{
+  const forged={...approved[0],datasetUrl:"https://mozilladatacollective.com/datasets/another-id"};
+  assert.equal(buildCommonVoiceV27AcquisitionPlan([forged],[forged.languageTag]).missingOrUnverifiedTagCount,1);
+});

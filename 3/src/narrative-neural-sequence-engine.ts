@@ -192,6 +192,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly sampledExamples: number;
   readonly averageTokenCoverage: number;
   readonly limitations: readonly string[];
+  /** Auditable metadata for the latest post-BPTT task-head retraining pass. */
+  readonly headRetraining?: NarrativeNeuralSequenceHeadRetrainingCheckpoint;
 }
 export interface NarrativeNeuralSequenceArtifact {
   readonly format: "comprension30-sequence-neural-model";
@@ -256,6 +258,17 @@ export interface NarrativeNeuralSequenceHeadRetrainingConfig {
   /** Software fixtures only; production retraining must use admissible project/or rights-reviewed sources. */
   readonly allowSyntheticTestData?: boolean;
 }
+export interface NarrativeNeuralSequenceHeadRetrainingCheckpoint {
+  readonly examples: number;
+  readonly epochs: number;
+  readonly initialLoss: number;
+  readonly finalLoss: number;
+  readonly trainingAccuracy: number;
+  readonly sourceEncoderModelVersion: string;
+  readonly updatedEncoderModelVersion: string;
+  readonly trainingWorkHashes: readonly string[];
+  readonly gradientClippedHeadUpdates: number;
+}
 export interface NarrativeNeuralSequenceHeadRetrainingReport {
   readonly examples: number;
   readonly epochs: number;
@@ -263,7 +276,7 @@ export interface NarrativeNeuralSequenceHeadRetrainingReport {
   readonly finalLoss: number;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string,{readonly examples:number;readonly correct:number;readonly accuracy:number}>>;
-  readonly gradientClippedHeads: number;
+  readonly gradientClippedHeadUpdates: number;
   readonly sourceEncoderModelVersion: string;
   readonly updatedEncoderModelVersion: string;
   readonly decisionThresholdsInvalidated: true;
@@ -1544,16 +1557,23 @@ export class NarrativeNeuralSequenceEngine {
           .map(([label,works])=>[label,works.size]))
       ])
     );
+    const trainingWorkHashes=[...new Set([...this.#artifact.trainingWorkHashes,...workHashes])].sort();
+    const checkpointReport:NarrativeNeuralSequenceHeadRetrainingCheckpoint=Object.freeze({
+      examples:examples.length,epochs,initialLoss,finalLoss,trainingAccuracy:correct/examples.length,
+      sourceEncoderModelVersion:this.encoderModelVersion,updatedEncoderModelVersion:this.encoderModelVersion,
+      trainingWorkHashes:Object.freeze(trainingWorkHashes),gradientClippedHeadUpdates:gradientClippedHeads
+    });
     const {decisionThresholds:_staleThresholds,...artifactWithoutThresholds}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={
       ...artifactWithoutThresholds,
       heads,
       headCompatibility:"requires-calibration",
-      trainingWorkHashes:[...new Set([...this.#artifact.trainingWorkHashes,...workHashes])].sort(),
+      trainingWorkHashes,
       training:{
         ...this.#artifact.training,
         classLossWeights:Object.freeze(classLossWeights),
         taskLanguageVariantLabelWorkSupport:Object.freeze(taskLanguageVariantLabelWorkSupport),
+        headRetraining:checkpointReport,
         limitations:[...this.#artifact.training.limitations,
           "Las ocho cabezas multitarea fueron reentrenadas sobre estados reconstruidos con el encoder recurrente actualizado; los umbrales anteriores se eliminaron y requieren calibración independiente."]
       }
@@ -1562,9 +1582,9 @@ export class NarrativeNeuralSequenceEngine {
     invariant(engine.encoderModelVersion===this.encoderModelVersion,
       "El reentrenamiento de cabezas modificó inesperadamente la identidad del encoder.");
     const report=Object.freeze({
-      examples:examples.length,epochs,initialLoss,finalLoss,trainingAccuracy:correct/examples.length,
-      trainingAccuracyByTask:Object.freeze(accuracyByTask),gradientClippedHeads,
-      sourceEncoderModelVersion:this.encoderModelVersion,updatedEncoderModelVersion:engine.encoderModelVersion,
+      ...checkpointReport,
+      trainingAccuracyByTask:Object.freeze(accuracyByTask),
+      gradientClippedHeadUpdates:gradientClippedHeads,
       decisionThresholdsInvalidated:true as const,retrievalHeadRemainsCompatible:true as const
     });
     return Object.freeze({engine,report});

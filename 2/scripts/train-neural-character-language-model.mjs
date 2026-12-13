@@ -1692,9 +1692,6 @@ const report = {
   motTrainingDocuments: motMetadata.admittedDocuments,
   motTrainingSamples: model.training.samplesBySource?.["multilingual-open-text-mot"] ?? 0,
   motTrainingSamplesByLocale: sourceSamplesByLocale.mot,
-  motTrainingSamplesByLocale: Object.fromEntries(Object.entries(model.training.samplesByLocaleAndSource ?? {})
-    .filter(([key]) => key.endsWith("|multilingual-open-text-mot"))
-    .sort(([left], [right]) => left.localeCompare(right))),
   motPreparedDocuments: motMetadata.preparedDocuments,
   motValidArticleDocumentsAvailable: motMetadata.validArticleDocuments,
   motLanguageCount: motMetadata.languageCount,

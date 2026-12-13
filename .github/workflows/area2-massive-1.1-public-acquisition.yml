@@ -91,6 +91,22 @@ jobs:
           if (!neural.localeSampleWeights || Object.keys(neural.localeSampleWeights).length !== 29 || Object.values(neural.localeSampleWeights).some(weight => !Number.isFinite(weight) || weight <= 0 || weight > 4)) throw new Error('Locale-balanced training weights missing or invalid');
           if (!neural.test.byBaseLanguage || Object.keys(neural.test.byBaseLanguage).length !== 28 || Object.values(neural.test.byBaseLanguage).some(metric => !Number.isSafeInteger(metric.examples) || metric.examples <= 0 || !Array.isArray(metric.localeTags) || metric.localeTags.length === 0)) throw new Error('Per-base-language test metrics missing or incomplete');
           if (modelPayload.parameters?.classCount !== neural.intentClassCount) throw new Error('Model parameter class count mismatch');
+          const slots = neural.slotTypePresence;
+          const slotModel = modelPayload.slotTypePresence;
+          if (!slots || slots.status !== 'trained-from-real-public-supervised-data' ||
+              slots.task !== 'multi-label-slot-type-presence-classification' ||
+              slots.trainingExamples !== report.counts.bySplit.train ||
+              slots.test?.examples !== report.counts.bySplit.test ||
+              slots.testSetUsedForOptimization !== false ||
+              !Number.isSafeInteger(slots.slotTypeCount) || slots.slotTypeCount < 2 ||
+              slotModel?.parameters?.slotCount !== slots.slotTypeCount ||
+              !Array.isArray(slotModel.slotLabels) || slotModel.slotLabels.length !== slots.slotTypeCount ||
+              !slots.test.byLocale || Object.keys(slots.test.byLocale).length !== 29 ||
+              !slots.test.byBaseLanguage || Object.keys(slots.test.byBaseLanguage).length !== 28 ||
+              !slots.slotSupervisionLocaleCountBySplit ||
+              ['train','validation','test'].some(split => slots.slotSupervisionLocaleCountBySplit[split] !== 29)) {
+            throw new Error('Real MASSIVE slot-presence training, held-out evaluation or 29-locale supervision receipt missing');
+          }
           if (!Array.isArray(neural.posteriorCorrectionCalibration) || neural.posteriorCorrectionCalibration.length !== 5 || !Number.isFinite(neural.posteriorCorrectionExponent) || neural.posteriorCorrectionExponent < 0 || neural.posteriorCorrectionExponent > 1 || modelPayload.posteriorCorrectionExponent !== neural.posteriorCorrectionExponent || !modelPayload.classWeights) throw new Error('Validation posterior calibration missing or model mismatch');
           console.log(JSON.stringify({status:report.status,records:report.counts.total,locales:report.targetExactLocaleCount,baseLanguages:report.targetBaseLanguageCount,bytes:prepared.size,sourceSha256:report.sourceArchiveSha256,license:report.license,neuralTrainingExamples:neural.trainingExamples,validationAccuracy:neural.validation.accuracy,testAccuracy:neural.test.accuracy,testMacroF1:neural.test.macroF1,testBaseLanguages:Object.keys(neural.test.byBaseLanguage).length,localeBalancedTraining:true,modelBytes:model.size},null,2));
           NODE

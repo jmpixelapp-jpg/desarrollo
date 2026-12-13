@@ -41,3 +41,9 @@ El artículo de presentación declara que los documentos son registros oficiales
 ## Estado del registro
 
 El candidato está incorporado en 2/data/external-training-sources/registry.json como un-parallel-corpus-v1, con estado candidate-public-domain-six-language-archive-pinning-required. No existe todavía adaptador de adquisición ni autorización automática de entrenamiento. La admisión queda bloqueada hasta implementar y probar el flujo descrito.
+
+## Implementación de descubrimiento de archivos (2026-12-13)
+
+Se añadió `2/scripts/discover-un-parallel-corpus.mjs` y su suite `2/tests/discover-un-parallel-corpus.test.mjs`. El descubridor consulta únicamente la página oficial DGACM, admite únicamente enlaces HTTPS de hosts `un.org`, reconoce los nombres exactos `UNv1.0-TEI.{ar,en,es,fr,ru,zh}.tar.gz.NN`, exige secuencias de chunks contiguas y excluye archivos de evaluación y hosts ajenos. El comando disponible es `npm run discover:un-parallel-corpus --prefix 2`.
+
+El descubridor produce exclusivamente un informe de metadatos: `downloadPerformed=false`, `textOrXmlRead=false`, `trainingAdmitted=false`. No descarga archivos ni convierte los enlaces en cobertura. Se integró su prueba en el workflow `area2-external-corpus-intake.yml`. La siguiente fase es obtener tamaños y hashes por chunk, y diseñar la descarga privada por idioma; no se ha declarado adquisición todavía.

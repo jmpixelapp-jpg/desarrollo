@@ -687,7 +687,7 @@ export function estimateNarrativeNeuralMemorySpanCost(
     "Dimensiones inválidas para estimar el coste de memoria narrativa.");
   invariant(typeof variant==="string"&&variant.length>0&&variant.trim()===variant,
     "La variante debe ser canónica para estimar el coste de memoria.");
-  let tokenSteps=languageConditionTokens("x",variant).length;
+  let tokenSteps=2;
   for(let index=0;index<spans.length;index++){
     const span=spans[index]!;
     invariant(typeof span==="string"&&span.trim().length>0&&

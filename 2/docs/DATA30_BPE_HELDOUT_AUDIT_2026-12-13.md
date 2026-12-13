@@ -31,3 +31,16 @@ La auditoría emite advertencias explícitas cuando la profundidad held-out por 
 ## Interpretación
 
 Este cambio fortalece la evaluación; no añade corpus, no ejecuta entrenamiento y no demuestra una mejora del modelo. Los resultados BPE deben seguir siendo experimentales, con particiones reservadas y procedencia separada. La CI debe confirmar la suite antes de considerar integrado el cambio.
+
+## Segunda ampliación de la auditoría
+
+La validación ahora también reconstruye y concilia los mapas de muestras por:
+- los 30 códigos base del inventario DATA-30;
+- los 97 locales exactos;
+- cada fuente individual y cada pareja locale/fuente;
+- las familias `project-original` y `licensed-external`;
+- cada pareja locale/familia de fuente.
+
+Además, se compara la distribución por familias entre MLP y Transformer y se contrasta el recibo de selección con los mapas de muestras que ambos modelos declaran haber consumido. Las pruebas negativas incluyen redistribuciones que mantienen el total global pero alteran la atribución por locale o fuente, así como recibos de selección inconsistentes.
+
+La corrección de una prueba de ausencia de variante se alineó con el diagnóstico real de rechazo del auditor. Las ejecuciones anteriores que fallaron se conservan como evidencia; no se ocultan ni se reinterpretan como exitosas.

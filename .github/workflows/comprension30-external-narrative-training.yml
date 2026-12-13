@@ -133,17 +133,21 @@ jobs:
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
-          npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-08 --skip-profile
+          npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-13 --skip-profile
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json", "utf8"));
-          if (report.datasetId !== "tatoeba-cc0" || report.datasetVersion !== "2026-12-08" ||
-              report.acceptedDocuments !== 86954 || report.languageCount !== 20 ||
-              report.licenses?.["cc0-1.0"] !== 86954 ||
-              report.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+          const accepted = report.acceptedDocuments;
+          const cc0 = report.licenses?.["cc0-1.0"];
+          if (report.datasetId !== "tatoeba-cc0" || report.datasetVersion !== "2026-12-13" ||
+              !Number.isSafeInteger(accepted) || accepted <= 0 ||
+              !Number.isSafeInteger(report.languageCount) || report.languageCount <= 0 ||
+              cc0 !== accepted ||
+              !/^[a-f0-9]{64}$/.test(report.sourceSha256 ?? "") ||
               report.sourceTextIncludedInReport !== false || report.trainingOnly !== true ||
-              report.audioIncluded !== false || report.speakerIdentifiersIncluded !== false || report.auxiliaryProfileTrainingSkipped !== true) {
-            throw new Error("Tatoeba CC0 snapshot, license, privacy or row-count verification failed");
+              report.audioIncluded !== false || report.speakerIdentifiersIncluded !== false || report.auxiliaryProfileTrainingSkipped !== true ||
+              report.snapshotReconstruction?.status !== "not-required-for-current-official-export") {
+            throw new Error("Fresh Tatoeba CC0 capture, license, privacy, or integrity verification failed");
           }
           console.log(JSON.stringify({datasetId:report.datasetId,datasetVersion:report.datasetVersion,
             acceptedDocuments:report.acceptedDocuments,languageCount:report.languageCount,

@@ -643,9 +643,19 @@ function buildNarrativeNeuralTrainingSequences(
 
 export class NarrativeNeuralSequenceEngine {
   readonly #artifact: NarrativeNeuralSequenceArtifact;
+  readonly #encoderModelVersion: string;
   readonly #memoryModelVersion: string;
   private constructor(artifact: NarrativeNeuralSequenceArtifact) {
     this.#artifact = freeze(artifact);
+    const encoderIdentity=JSON.stringify({
+      version:artifact.version,architecture:artifact.architecture,tokenSize:artifact.tokenSize,
+      hiddenSize:artifact.hiddenSize,maxTokens:artifact.maxTokens,bpttTokens:artifact.bpttTokens,seed:artifact.seed,
+      inputWeights:artifact.inputWeights,recurrentWeights:artifact.recurrentWeights,
+      recurrentBias:artifact.recurrentBias,recurrentCarryBias:artifact.recurrentCarryBias
+    });
+    const encoderForward=hash(encoderIdentity).toString(16).padStart(8,"0");
+    const encoderReverse=hash(encoderIdentity.split("").reverse().join("")+":"+encoderIdentity.length).toString(16).padStart(8,"0");
+    this.#encoderModelVersion=artifact.version+"@"+encoderForward+encoderReverse;
     const identity = JSON.stringify({
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, bpttTokens: artifact.bpttTokens, seed: artifact.seed,
@@ -658,6 +668,9 @@ export class NarrativeNeuralSequenceEngine {
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
     this.#memoryModelVersion = artifact.version + "@" + forward + reverse;
   }
+  /** Identity of recurrent tokenization/weights only; task-head changes do not invalidate retrieval vectors. */
+  get encoderModelVersion(): string { return this.#encoderModelVersion; }
+  /** Exact sequence checkpoint identity, including heads and calibration metadata. */
   get memoryModelVersion(): string { return this.#memoryModelVersion; }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {
@@ -1191,7 +1204,7 @@ export class NarrativeNeuralSequenceEngine {
       "learningRate de memoria debe estar entre 0 y 0.05.");
     invariant(Number.isFinite(gradientClipNorm)&&gradientClipNorm>=0.01&&gradientClipNorm<=100,
       "gradientClipNorm de memoria debe estar entre 0.01 y 100.");
-    const sourceEncoderModelVersion=this.memoryModelVersion;
+    const sourceEncoderModelVersion=this.encoderModelVersion;
     const hiddenSize=this.#artifact.hiddenSize,tokenSize=this.#artifact.tokenSize;
     const inputWeights=this.#artifact.inputWeights.map(row=>[...row]);
     const recurrentWeights=this.#artifact.recurrentWeights.map(row=>[...row]);

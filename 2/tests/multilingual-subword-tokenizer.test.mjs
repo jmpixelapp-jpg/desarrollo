@@ -229,3 +229,15 @@ test("DATA-30 expanded 4096-token BPE vocabulary reduces UTF-8 byte fallback for
     assert.equal(decodeMultilingualSubwordTokens(expanded, ids), item.text);
   }
 });
+
+
+test("DATA-30 BPE compacts very long Unicode sequences without argument spreading", () => {
+  const longText = "ab".repeat(150_000);
+  const tokenizer = trainMultilingualSubwordTokenizer([
+    { text: longText, language: "en", variant: "en", sourceId: "stress-long-sequence" }
+  ], { maxVocabulary: 300, maxMergeOperations: 1, minPairFrequency: 2 });
+  assert.equal(tokenizer.training.mergeOperations, 1);
+  assert.ok(tokenizer.vocabulary.length <= 300);
+  const encoded = encodeMultilingualSubwordText(tokenizer, longText, { addSpecialTokens: false });
+  assert.equal(decodeMultilingualSubwordTokens(tokenizer, encoded), longText);
+});

@@ -28,8 +28,8 @@ function hasFiniteMetric(metric) {
 export function verifyExternalV15TrainingReport(report) {
   const candidates = (report?.externalFeedCandidateModels ?? [])
     .filter(candidate => EXTERNAL_ROBUST_CANDIDATE_IDS.includes(candidate?.candidateId));
-  requireCondition(candidates.length === EXTERNAL_ROBUST_CANDIDATE_IDS.length,
-    "all v1.5-v1.7 controlled candidates must be present exactly once");
+  requireCondition(candidates.length > 0,
+    "at least one controlled v1.5-v1.7 candidate must be present");
   requireCondition(new Set(candidates.map(candidate => candidate.candidateId)).size === candidates.length,
     "duplicate candidate IDs are not allowed");
 

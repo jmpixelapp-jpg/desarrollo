@@ -107,6 +107,26 @@ function auditSubwordModel(model,expectedStatus,label){
   fail(label+" los conteos de muestras por idioma, locale y fuente no concilian.");
  if(!byLocale.keys.every(key=>{const parts=key.split("/");return parts.length===2&&/^[a-z]{2,3}$/u.test(parts[0])&&/^[A-Za-z0-9-]+$/u.test(parts[1])&&byLanguage.keys.includes(parts[0]);}))fail(label+" contiene locales fuera del inventario de idiomas.");
  auditTrainingDistribution(model,label,trainingSamples);
+ if(model.sourceFamilyBalancing!==true||typeof model.samplingStrategy!=="string"||!model.samplingStrategy)
+  fail(label+" no acredita balanceo por familias de fuentes.");
+ const byFamily=sumPositiveRecord(model.trainingSamplesBySourceFamily,label+" samplesBySourceFamily",Object.keys(model.trainingSamplesBySourceFamily??{}).length);
+ const byLocaleFamily=sumPositiveRecord(model.trainingSamplesByLocaleAndSourceFamily,label+" samplesByLocaleAndSourceFamily",Object.keys(model.trainingSamplesByLocaleAndSourceFamily??{}).length);
+ if(byFamily.total!==trainingSamples||byLocaleFamily.total!==trainingSamples||
+    !byFamily.keys.includes("project-original")||!byFamily.keys.includes("licensed-external"))
+  fail(label+" no concilia familias originales y externas en el entrenamiento.");
+ const familyLocaleTotals=Object.fromEntries(byFamily.keys.map(family=>[family,0]));
+ const localeFamilyTotals=Object.fromEntries(byLocale.keys.map(locale=>[locale,0]));
+ for(const [pair,count] of Object.entries(model.trainingSamplesByLocaleAndSourceFamily)){
+  const split=pair.indexOf("|");
+  if(split<1||split===pair.length-1)fail(label+" contiene una clave locale/familia inválida.");
+  const locale=pair.slice(0,split),family=pair.slice(split+1);
+  if(!(locale in localeFamilyTotals)||!(family in familyLocaleTotals))fail(label+" contiene una pareja locale/familia fuera de los recibos.");
+  localeFamilyTotals[locale]+=count;familyLocaleTotals[family]+=count;
+ }
+ for(const [locale,count] of Object.entries(byLocale))if(localeFamilyTotals[locale]!==count)
+  fail(label+" no concilia muestras por locale/familia para "+locale+".");
+ for(const [family,count] of Object.entries(model.trainingSamplesBySourceFamily))if(familyLocaleTotals[family]!==count)
+  fail(label+" no concilia muestras por familia para "+family+".");
  const evaluation=metricRow(model.evaluation,label+" held-out global");
  if(!obj(model.heldOutByLanguage)||Object.keys(model.heldOutByLanguage).length!==LANGS||
     !obj(model.heldOutByVariant)||Object.keys(model.heldOutByVariant).length!==TAGS)

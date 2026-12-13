@@ -181,3 +181,15 @@ test("rechaza 30 claves de idioma que no corresponden al inventario DATA-30", ()
   delete map.en; map.xx=map.ar; delete map.ar;
   assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/exactamente los 30 idiomas DATA-30/u);
 });
+
+test("rechaza familias de fuentes que no concilian por locale", () => {
+  const a=autoregressive(), map=a.subwordNeuralModel.trainingSamplesByLocaleAndSourceFamily;
+  map["en/en|project-original"]-=1;
+  map["fr/fr|project-original"]+=1;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/no concilia muestras por locale\/familia/u);
+});
+test("rechaza recibo de selección que no coincide con las muestras entrenadas", () => {
+  const a=autoregressive();
+  a.subwordCandidateSelection.commonSourceSamples["tatoeba-cc0"]+=1;
+  assert.throws(()=>auditNeuralRunEvidence({narrativeReport:narrative(),autoregressiveReport:a}),/recibo de selección BPE no coincide/u);
+});

@@ -471,7 +471,7 @@ if (motRows.length !== motReport.trainingDocumentsPrepared) {
   throw new Error("El número de artículos MOT preparados no coincide con su recibo agregado.");
 }
 const existingTrainingTextHashes = new Set(
-  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments]
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments]
     .map(item => sha256(item.text.normalize("NFC")))
 );
 const heldOutTextHashes = new Set(
@@ -571,7 +571,7 @@ const indicReport = indicAcquisition.report;
 const indicRows = indicAcquisition.documents;
 assertArea2IndicCorpV2PreparedRecords(indicRows, { minDocumentsPerLanguage: 128 });
 const preIndicTrainingTextHashes = new Set(
-  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments, ...motDocuments]
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments, ...motDocuments]
     .map(item => sha256(item.text.normalize("NFC")))
 );
 const indicHeldOutTextHashes = new Set(

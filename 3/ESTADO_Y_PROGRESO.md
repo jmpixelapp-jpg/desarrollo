@@ -964,3 +964,4 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 
 - Primera CI de la compuerta selectiva: TypeScript aprobado; 3.116 PASS y 3 FAIL por expectativas obsoletas de versión 0.15.0 y coste de inferencia anterior a la nueva proyección. La nueva prueba de diferencias finitas para las dos proyecciones pasó. Se corrigieron las expectativas; CI de la revisión actual sigue pendiente.
 - Se corrigió también el informe tras el ajuste retrieval→RNN para recalcular las medias/rangos de sesgo y las normas L2 de ambas proyecciones; se añadió una aserción de consistencia del informe.
+- Segunda CI de la compuerta selectiva: 3.118 PASS y 1 FAIL; el caso largo de estimación de coste superaba correctamente el presupuesto tras duplicar las proyecciones. Se redujo el fixture de 30.000 a 20.000 tokens para probar un caso largo admisible sin elevar el límite. Nueva CI pendiente.

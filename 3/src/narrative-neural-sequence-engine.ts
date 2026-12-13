@@ -342,8 +342,11 @@ function requireAdjudicatedSupervision(
 ):void {
   const annotation: NarrativeNeuralSupervisionAnnotation|undefined=example.annotation;
   if(example.provenance.origin==="synthetic-test"){
-    invariant(allowSyntheticTestData&&annotation?.status==="synthetic-fixture",
-      operation+" solo admite fixtures sintéticos marcados explícitamente y con allowSyntheticTestData=true.");
+    invariant(allowSyntheticTestData&&annotation?.status==="synthetic-fixture"&&
+      (annotation.reviewerReferences===undefined||
+        Array.isArray(annotation.reviewerReferences)&&annotation.reviewerReferences.length===0)&&
+      annotation.adjudicationId===undefined,
+      operation+" solo admite fixtures sintéticos marcados explícitamente, sin metadatos de revisión humana y con allowSyntheticTestData=true.");
     return;
   }
   invariant(annotation?.status==="human-adjudicated"&&

@@ -80,3 +80,12 @@ Corrección aplicada exclusivamente en `2/`:
 Commits: `bcca8f6a1e89afca22bee89fb3cd60c5e2a3b188`, `7bab131078de46aa6383f6a97c91493795aa7fb8`, `0380d731670284ec99c0fe4c5f88ac2fafdb6bc7`.
 
 La ejecución nueva del workflow de entrenamiento asociada al commit final es [49076643747](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076643747); quedó en cola al consultar su estado. La ejecución anterior [49076028062](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076028062) seguía entrenando y aún no había publicado métricas ni artefactos. Por tanto, esta corrección mejora la consistencia de la política, pero todavía no demuestra consumo de Tatoeba/IndicCorpV2 ni mejora de métricas.
+
+
+## Regresión de suite global y corrección — 2026-12-13
+
+La ejecución de integración `49076625506` detectó una expectativa antigua en `tests/own-development-policy.test.mjs`: el test todavía esperaba el mensaje previo de Tatoeba, aunque la política ya informa la validación ISO compartida. La lógica de admisión no falló; falló la expectativa textual del test.
+
+Corrección aplicada en `2/tests/own-development-policy.test.mjs`: se actualizó la expresión esperada a `valid ISO retrieval date`. Commit: `7298697b64a97aab3334766597a2816aeb5f9fdc`.
+
+Esta regresión fue identificada en la suite global de Folder 2; el resto de los casos observados alrededor del fallo continuaban pasando. La corrección aún debe confirmarse mediante una nueva ejecución completa. La suite global no se considera aprobada hasta que CI termine sin fallos.

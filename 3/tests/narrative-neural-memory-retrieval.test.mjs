@@ -450,6 +450,15 @@ test("rebuilds retrieval vectors and the retrieval head strictly train→calibra
     train:trainDuplicateQuery,calibration:calibrationDuplicateQuery,test:requests("test",4,"duplicate-query-test")
   },{retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:20}}),
   /queryId reutilizado/u);
+  const mixedMetadataTrain=requests("train",8,"mixed-metadata-train");
+  const mixedMetadataCalibration=requests("calibration",4,"mixed-metadata-cal");
+  mixedMetadataTrain[0].canonicalWorkId="mixed-metadata-canonical-work";
+  mixedMetadataCalibration[0].workId=mixedMetadataTrain[0].workId;
+  assert.throws(()=>rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(encoder,{
+    train:mixedMetadataTrain,calibration:mixedMetadataCalibration,test:requests("test",4,"mixed-metadata-test")
+  },{retrieval:{allowSyntheticTestData:true,hiddenSize:8,epochs:20}}),
+  /misma obra\/canonicalWorkId aparece/u,
+  "source-work alias must prevent leakage if canonicalWorkId is omitted from one split");
   assert.throws(()=>rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(encoder,{
     train:[null,...requests("train",7,"null-train")],calibration:requests("calibration",4,"null-cal"),
     test:requests("test",4,"null-test")

@@ -68,3 +68,32 @@ test("UNPC live discovery refuses redirects to hosts outside the UN domain", asy
     })
   }), /redirect fuera de los hosts oficiales/u);
 });
+
+
+test("UNPC live discovery rejects oversized HTML from Content-Length before reading its body", async () => {
+  let bodyRead = false;
+  await assert.rejects(() => discoverUnpcTeiArchives({
+    fetchImpl: async url => ({
+      ok: true, status: 200, url,
+      headers: { get: name => name.toLowerCase() === "content-length" ? String(8 * 1024 * 1024 + 1) : null },
+      text: async () => { bodyRead = true; return ""; }
+    })
+  }), /Content-Length supera el límite/u);
+  assert.equal(bodyRead, false);
+});
+
+test("UNPC live discovery cancels an HTML stream as soon as it exceeds the byte cap", async () => {
+  let cancelled = false;
+  const oversized = new Uint8Array(8 * 1024 * 1024 + 1);
+  const body = new ReadableStream({
+    start(controller) { controller.enqueue(oversized); },
+    cancel() { cancelled = true; }
+  });
+  await assert.rejects(() => discoverUnpcTeiArchives({
+    fetchImpl: async url => ({
+      ok: true, status: 200, url, body,
+      headers: { get: () => null }
+    })
+  }), /HTML excede el límite de 8 MiB/u);
+  assert.equal(cancelled, true);
+});

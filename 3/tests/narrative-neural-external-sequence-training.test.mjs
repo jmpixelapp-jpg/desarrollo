@@ -31,7 +31,7 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
       rightsLayers: [{
         layer: "text", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/text",
         rightsReview: {
-          status: "approved", reviewerReference: "fixture-rights-reviewer-text",
+          status: "approved", reviewerType: "human", reviewerReference: "fixture-rights-reviewer-text",
           reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
           jurisdiction: "test-jurisdiction", evidenceUrl: "https://example.org/rights/text"
         },
@@ -44,7 +44,7 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
       {
         layer: "underlying-work", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/work",
         rightsReview: {
-          status: "approved", reviewerReference: "fixture-rights-reviewer-underlying-work",
+          status: "approved", reviewerType: "human", reviewerReference: "fixture-rights-reviewer-underlying-work",
           reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
           jurisdiction: "test-jurisdiction", evidenceUrl: "https://example.org/rights/work"
         },
@@ -57,7 +57,7 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
       {
         layer: "transcription", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/transcription",
         rightsReview: {
-          status: "approved", reviewerReference: "fixture-rights-reviewer-transcription",
+          status: "approved", reviewerType: "human", reviewerReference: "fixture-rights-reviewer-transcription",
           reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
           jurisdiction: "test-jurisdiction", evidenceUrl: "https://example.org/rights/transcription"
         },
@@ -70,7 +70,7 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
       {
         layer: "annotation", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/annotations",
         rightsReview: {
-          status: "approved", reviewerReference: "fixture-rights-reviewer-annotation",
+          status: "approved", reviewerType: "human", reviewerReference: "fixture-rights-reviewer-annotation",
           reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
           jurisdiction: "test-jurisdiction", evidenceUrl: "https://example.org/rights/annotations"
         },
@@ -86,14 +86,14 @@ function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix =
         evaluation: true, commercialUse: true, redistribution: false
       },
       privacyReview: {
-        status: "approved", reviewerReference: "fixture-reviewer", reviewedAt: "2026-12-07",
+        status: "approved", reviewerType: "human", reviewerReference: "fixture-reviewer", reviewedAt: "2026-12-07",
         evidenceUrl: "https://example.org/privacy", method: "fixture privacy review"
       },
       retention: "temporary-test-fixture", accessControl: "private-test",
       attributionRequired: false
     },
     variantReview: {
-      status: "approved", reviewerReference: "fixture-locale-reviewer", reviewedAt: "2026-12-07",
+      status: "approved", reviewerType: "human", reviewerReference: "fixture-locale-reviewer", reviewedAt: "2026-12-07",
       method: "fixture-only validation", evidenceUrl: "https://example.org/variant"
     },
     annotationProvenance: {

@@ -25,8 +25,8 @@ function countBy(rows, selector) {
 }
 function primaryWorkIdentity(provenance) {
   return provenance.canonicalWorkId === undefined
-    ? "source-work\\0" + provenance.sourceId + "\\0" + provenance.workId
-    : "canonical-work\\0" + provenance.canonicalWorkId;
+    ? JSON.stringify(["source-work", provenance.sourceId, provenance.workId])
+    : JSON.stringify(["canonical-work", provenance.canonicalWorkId]);
 }
 function workIdentities(provenance) {
   return [

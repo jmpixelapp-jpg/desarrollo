@@ -127,3 +127,25 @@ La ejecución [49077284587](https://github.com/jmpixelapp-jpg/desarrollo/actions
 Los pasos DATA-101 CJK, DATA-110 y la cola DATA-149 quedaron `skipped`; no se contabilizan como adquisición realizada.
 
 **Entrenamiento externo:** la ejecución [49076911220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076911220) seguía con el paso de entrenamiento autoregresivo en curso. La política, tests de importación, descarga Tatoeba CC0 y preparación train-only estaban en `success`; la verificación de consumo por fuente, métricas held-out y publicación de checkpoints aún no habían comenzado. La API no mostraba artefactos. Por tanto, la suite aprobada valida el código de Folder 2, pero no sustituye evidencia de aprendizaje neuronal con esos corpus.
+
+
+## Segunda validación independiente de Folder 2 e integración 2→3 — 2026-12-13
+
+La ejecución [49077596990](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49077596990), sobre el commit `4c6219de6c338e9000f9c42e0441a5d9ca9fa7a2`, terminó sus comprobaciones de Folder 2 y de integración con éxito:
+
+- Build/type-check independiente de Folder 2: `success`.
+- Auditoría de unión de corpus externos (30 idiomas base): `success`.
+- Suite Folder 2: **1.505 pruebas aprobadas, 0 fallos, 0 omitidas** (31,9 s).
+- Auditoría del corpus original y casi-duplicados: `success`.
+- Auditoría de solapamiento de corpus externos: `success`.
+- Auditoría del corpus QA asistido por IA 30/97: `success`.
+- Suite Folder 3: **3.064 pruebas aprobadas, 0 fallos, 0 omitidas**.
+- Integración real Folder 2 → Folder 3: **19 pruebas aprobadas, 0 fallos, 0 omitidas**.
+
+Los pasos DATA-101 y DATA-110 volvieron a quedar `skipped`; no se suman como datos adquiridos. El workspace de intake 30 idiomas / 97 tags / 194 slots se preparó y auditó, pero la cola privada no se publica ni se considera una adquisición completada.
+
+La ejecución externa [49076911220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49076911220) continuaba activa al consultar: descarga y preparación de Tatoeba correctas; entrenamiento autoregresivo en curso; comprobación de muestras por fuente, métricas held-out y checkpoints pendientes; sin artefactos publicados. El trabajo de entrenamiento no se considera terminado.
+
+**Hallazgo de separación de alcance:** la ejecución autónoma [49077626916](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49077626916) falló en dos pruebas de `3/tests/narrative-neural-memory-retrieval.test.mjs` (2.351 y 2.352), con 3.101/3.103 pruebas aprobadas. Los errores pertenecen al código y las pruebas de Folder 3; no se modificó Folder 3 ni se mezcló ese fallo con el estado de DATA-30. La integración 2→3 indicada arriba sí pasó en su propia ejecución.
+
+**Siguiente prioridad DATA-30:** esperar el recibo privado final de entrenamiento externo, verificar muestras reales de Tatoeba e IndicCorpV2 en el optimizador y revisar las métricas held-out. Después, usar la auditoría de brechas para priorizar idiomas y variantes con soporte insuficiente; no admitir fuentes nuevas sin licencia, procedencia y división train/evaluación verificables.

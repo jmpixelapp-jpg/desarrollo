@@ -50,6 +50,9 @@ Se añadió una prueba unitaria que cubre el caso correcto de nueve locales y el
 
 ## Activación desde la ruta DATA-30 Tatoeba (2026-12-13)
 
-El entrenador ahora activa la política de adquisición MOT automáticamente cuando ya recibió documentos externos Tatoeba train-only o un paquete narrativo externo con revisión de derechos. Esto hace que el workflow existente de entrenamiento Tatoeba intente la adquisición SHA-pinned de los nueve assets, sin modificar workflows fuera de `2/` ni requerir secretos. Los smokes DATA-77-only siguen sin descargar MOT. El operador puede desactivar explícitamente el intento con `DATA30_INCLUDE_MOT_TRAINING=false`; `true` continúa forzando el intento obligatorio.
+El entrenador ahora exige la adquisición MOT SHA-pinned cuando recibe documentos externos Tatoeba train-only: el workflow de Tatoeba no puede declarar éxito silencioso si falla el pin, la licencia, el idioma, la URL o la preparación de cualquiera de los nueve assets. No se modifican workflows fuera de `2/` ni se requieren secretos. Los smokes DATA-77-only siguen sin descargar MOT. El operador puede desactivar explícitamente el intento para diagnósticos controlados con `DATA30_INCLUDE_MOT_TRAINING=false`; `true` también fuerza el intento obligatorio.
 
 La política unitaria ya cubre: activación cuando existe un feed externo, no activación cuando no existe, opt-out explícito y opt-in obligatorio. El resultado de adquisición/entrenamiento no se considera probado hasta que el workflow Tatoeba termine y el informe incluya documentos admitidos y muestras del optimizador por los nueve locales.
+
+
+La obligatoriedad en la ruta Tatoeba se aplica mediante `requestedMotTraining`: si el operador no fija una opción y el preparado Tatoeba está presente, se resuelve como `true` (política requerida). La ejecución de entrenamiento solo se considerará aprobada si se completa la auditoría y se verifican muestras por locale en los tres optimizadores; el código de comprobación está ya integrado.

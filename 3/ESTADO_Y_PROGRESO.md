@@ -961,3 +961,6 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Datos: solo fixtures sintéticos para pruebas matemáticas de software. No se usó corpus, DATA-77, cuarentena histórica, calibración/test narrativo ni datos privados. No se entrenó checkpoint de producto.
 - CI pendiente. No se declara mejora de comprensión; la hipótesis de retención selectiva requiere comparación 0.15.0 vs 0.16.0 con secuencias admisibles y test por obra reservado.
 - Siguiente paso: completar CI; después medir distribución de (r_t) por tarea, idioma/variante, token y distancia narrativa y comparar recuperación de hechos antiguos/continuidad sin regresiones en las otras seis áreas.
+
+- Primera CI de la compuerta selectiva: TypeScript aprobado; 3.116 PASS y 3 FAIL por expectativas obsoletas de versión 0.15.0 y coste de inferencia anterior a la nueva proyección. La nueva prueba de diferencias finitas para las dos proyecciones pasó. Se corrigieron las expectativas; CI de la revisión actual sigue pendiente.
+- Se corrigió también el informe tras el ajuste retrieval→RNN para recalcular las medias/rangos de sesgo y las normas L2 de ambas proyecciones; se añadió una aserción de consistencia del informe.

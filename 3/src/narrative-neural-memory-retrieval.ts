@@ -586,7 +586,7 @@ export class NarrativeMemoryRetrievalEngine {
       if(answerable){
         answerableQueries+=1;
         rank=result.ranked.findIndex(candidate=>candidate.factId===gold)+1;
-        if(rank===1)top1Correct+=1;
+        if(decisionCorrect)top1Correct+=1;
         reciprocalRank+=1/rank;reciprocalRankCount+=1;
         for(const k of [1,3,5])if(rank<=k)recall[String(k)]=recall[String(k)]!+1;
       }else unanswerableQueries+=1;
@@ -601,7 +601,7 @@ export class NarrativeMemoryRetrievalEngine {
       ? sum + (bin.count / count) * Math.abs(bin.accuracy / bin.count - bin.confidence / bin.count) : sum, 0);
     return Object.freeze({ queries: count, correct: top1Correct, accuracy: top1Correct / count,
       acceptedCorrect, selectiveAccuracy: covered > 0 ? acceptedCorrect / covered : 0,
-      decisionAccuracy: (acceptedCorrect+noAnswerCorrect) / count,
+      decisionAccuracy: acceptedCorrect / count,
       meanReciprocalRank: reciprocalRankCount>0?reciprocalRank/reciprocalRankCount:0,
       recallAtK: Object.freeze(Object.fromEntries(Object.entries(recall).map(([key, value]) => [key, answerableQueries>0?value/answerableQueries:0]))),
       negativeLogLikelihood: negativeLogLikelihood / count, brierScore: brierScore / count,

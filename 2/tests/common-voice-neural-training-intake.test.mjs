@@ -16,9 +16,9 @@ const receipt = {
   datasetId: "mozilla-common-voice", datasetVersion: "v27.0", trainingOnly: true,
   licenseManifestValidated: true, acceptedDocuments: 1, attestedLocaleCount: 1,
   sourceTextIncludedInReport: false, audioIncluded: false, speakerIdentifiersIncluded: false,
-  inputFiles: [{
-    languageTag: "en", sha256: "a".repeat(64), license: "CC0-1.0",
-    datasetUrl: row.sourceUrl
+  sourceFiles: [{
+    languageTag: "en", datasetId: "mozilla-common-voice", archiveSha256: "a".repeat(64),
+    release: "v27.0", license: "CC0-1.0", datasetUrl: row.sourceUrl
   }]
 };
 const catalog = { en: ["en", "en-US"] };

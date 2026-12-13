@@ -720,6 +720,9 @@ test("input- and state-conditioned retention gate gradients match finite differe
   });
   assert.equal(tuned.report.gradientClipped,false,"finite-difference check must use the unclipped gradient");
   const updated=tuned.engine.exportArtifact();
+  const l2=matrix=>Math.sqrt(matrix.flat().reduce((sum,value)=>sum+value*value,0));
+  assert.ok(Math.abs(updated.training.stateCarryGateInputWeightL2-l2(updated.recurrentCarryInputWeights))<1e-12);
+  assert.ok(Math.abs(updated.training.stateCarryGateRecurrentWeightL2-l2(updated.recurrentCarryRecurrentWeights))<1e-12);
   const checks=["recurrentCarryInputWeights","recurrentCarryRecurrentWeights"];
   for(const name of checks){
     let selected={row:0,column:0,analytic:0};

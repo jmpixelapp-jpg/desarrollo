@@ -930,3 +930,16 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 
 
 - Validación final del guard de offsets en HEAD `40d3d693a6e240923e6173481841b5c6ac56fe07`: Área 3 3.121 pruebas (3.117 PASS, 0 FAIL, 4 omitidas), integración Área 2–3 SUCCESS e integración transversal SUCCESS. El gate de secuencia ambigua queda validado como software; la memoria longitudinal sigue sin evaluación humana admisible.
+
+
+## 2026-12-13 — clipping BPTT normalizado por gradiente medio
+
+- Auditoría del optimizador secuencial: la pérdida de cada ventana se promedia por `windowLabels`, pero el clipping se aplicaba a la norma del gradiente sumado antes de esa división. El umbral efectivo variaba con la cantidad de etiquetas, aun cuando el gradiente medio fuera idéntico.
+- Se cambió la norma usada por el clipping a `sqrt(sum(g²)) / windowLabels`; la actualización conserva `learningRate / windowLabels`. El clipping global mantiene en un solo vector encoder recurrente, carry gate y las ocho cabezas.
+- El checkpoint informa `gradientClippingNormalization: "mean-per-supervised-example-v1"`; las normas media/máxima ahora describen el gradiente medio previo al clipping.
+- Nueva regresión: mismo span de origen con dos etiquetas por tarea frente a duplicación exacta de todas las etiquetas dentro del mismo span; con semilla/configuración iguales exige igualdad de parámetros en encoder y ocho cabezas a tolerancia 1e-12, además de clipping activo.
+- Configuración de software: seed 20261213, tokenSize 24, hiddenSize 8, maxTokens 16, bpttTokens 64, epochs 3, learningRate 0.025, gradientClipNorm 0.01. Fixtures sintéticos solo para prueba del optimizador; no son datos narrativos de entrenamiento/calibración/test.
+- No se usaron corpus externos ni los 29 archivos históricos en cuarentena. No se ejecutó entrenamiento ni se modificó checkpoint de producción.
+- CI de Área 3 e integraciones transversales pendiente. No se afirma mejora de comprensión neuronal.
+- Limitación: la invariancia probada es para duplicados idénticos agrupados en la misma ventana; no cubre otras unidades de ponderación o ventanas diferentes.
+- Siguiente paso: validar CI y revisar la normalización del gradiente en la ruta retrieval→RNN para mantener semántica coherente por unidad supervisada; luego comparar con secuencias humanas/licenciadas admisibles.

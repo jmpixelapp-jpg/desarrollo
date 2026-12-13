@@ -138,3 +138,18 @@ El ciclo `completeNarrativeNeuralPostEncoderUpdate()` incorpora esos aliases de 
 El motor no secuencial `NarrativeNeuralEngine` comparte el contrato `NarrativeNeuralProvenance`. También fue alineado con el mismo aislamiento: sus artefactos v0.4.0 almacenan SHA-256 de `sourceId + workId` y, cuando existe, `canonicalWorkId`. Un `workId` aislado no se considera global porque puede repetirse legítimamente entre catálogos. La evaluación rechaza los aliases que aparezcan en entrenamiento y conserva la separación de obras.
 
 Su arquitectura pasa a `unicode-ordered-ngram-mlp-multitask-sha256-source-scoped-canonical-work-isolation-v4`; los artefactos v0.3.0 anteriores se rechazan porque incluían un alias local sin namespace que podía producir falsos positivos de fuga. Se añadieron regresiones para IDs locales coincidentes en fuentes distintas, canonical IDs compartidos y metadatos no canónicos.
+
+
+## Puerta obligatoria de adjudicación humana para las ocho tareas
+
+El contrato `NarrativeNeuralExample` incorpora metadatos opcionales `annotation` con estados `human-adjudicated`, `weak-label` y `synthetic-fixture`. La opción opcional existe para que los pipelines heredados puedan representar datos débiles sin afirmarlos como gold; no basta para usarlos en el ciclo post-BPTT.
+
+Las etapas `retrainInvalidatedTaskHeads()`, `calibrateDecisionThresholds()` y `evaluate()` aplican reglas distintas por origen:
+
+- Para `project-original` y `external-corpus`, train, calibration y test requieren `annotation.status="human-adjudicated"`, al menos dos referencias de revisores independientes (sin duplicados) y un `adjudicationId` no vacío. Los ejemplos externos también pasan la revisión de derechos/paquete.
+- Para `synthetic-test`, el reentrenamiento y la calibración solo aceptan datos cuando el llamador opta explícitamente por `allowSyntheticTestData=true` y marca `annotation.status="synthetic-fixture"`. Los fixtures no pueden incluir referencias de revisores ni `adjudicationId`; de ese modo no pueden presentarse como evidencia humana.
+- Las etiquetas `weak-label` no se aceptan para reentrenar/calibrar/evaluar las ocho cabezas del ciclo. Pueden seguir existiendo en otros pipelines de desarrollo, pero no cuentan como gold.
+
+`completeNarrativeNeuralPostEncoderUpdate()` prevalida los seis conjuntos (task-head train/calibration/test y retrieval train/calibration/test), incluidos splits/finalidades, IDs, aliases de obra y adjudicación, antes del primer paso de optimización. Los métodos de retraining, calibration y evaluación vuelven a validar la misma condición en sus fronteras públicas.
+
+El repositorio contiene textos semilla asistidos con titularidad/revisión lingüística humana pendiente y prompts originales de elicitación que todavía no contienen respuestas humanas. Ninguno de esos materiales se puede elevar a gold por este código. Los fixtures de pruebas solo verifican las barreras. Hasta recibir anotaciones humanas originales con consentimiento/procedencia y adjudicación documentada, el ciclo real permanece bloqueado deliberadamente.

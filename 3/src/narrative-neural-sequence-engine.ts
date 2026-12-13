@@ -104,9 +104,11 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v12" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-learned-gated-stateful-work-stream-elman-rnn-explicit-span-boundary-tokens-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v13" as const;
 /** Initial per-unit retention gate; training learns an independent gate bias for every hidden dimension. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.9 as const;
+/** Reserved structural token inserted before every span after the first in a work stream. */
+export const NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN = "<narrative-span-boundary>" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -895,6 +897,7 @@ export class NarrativeNeuralSequenceEngine {
             examples[chunk.exampleIndexes[0]!]!.language,
             examples[chunk.exampleIndexes[0]!]!.variant
           ):[]),
+          ...(chunkIndex===0?[]:[NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN]),
           ...tokenizeComplete(chunk.text,examples[chunk.exampleIndexes[0]!]!.variant)
         ].map(token=>tokenVector(token,tokenSize,seed)))
       })))
@@ -1398,7 +1401,9 @@ export class NarrativeNeuralSequenceEngine {
         "Pérdida o secuencia narrativa inválida.");
       const tokens=[...languageConditionTokens(example.language,example.variant)];
       const targets:Array<{readonly tokenIndex:number;readonly gradient:readonly number[]}>= [];
-      for(const segment of example.segments){
+      for(let segmentIndex=0;segmentIndex<example.segments.length;segmentIndex++){
+        const segment=example.segments[segmentIndex]!;
+        if(segmentIndex>0)tokens.push(NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN);
         invariant(segment&&typeof segment.text==="string"&&segment.text.trim().length>0&&
           segment.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
           "Fragmento vacío o demasiado largo en gradiente de memoria.");
@@ -1595,6 +1600,7 @@ export class NarrativeNeuralSequenceEngine {
         const firstExample=examples[chunk.exampleIndexes[0]!]!;
         const tokens=[
           ...(chunkIndex===0?languageConditionTokens(firstExample.language,firstExample.variant):[]),
+          ...(chunkIndex===0?[]:[NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN]),
           ...tokenizeComplete(chunk.text,firstExample.variant)
         ];
         invariant(tokens.length>0&&chunk.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,
@@ -1779,6 +1785,7 @@ export class NarrativeNeuralSequenceEngine {
     // locale sentinels again on every chapter shifts the recurrent state distribution.
     const startsWork=previousState===undefined||previousState.chaptersSeen===0;
     const tokens=[...(startsWork?languageConditionTokens(language,variant):[]),
+      ...(startsWork?[]:[NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN]),
       ...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,

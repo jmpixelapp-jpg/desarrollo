@@ -20,7 +20,7 @@ export function prepareCommonVoiceNeuralTrainingDocuments(records, receipt, targ
       receipt.sourceTextIncludedInReport !== false ||
       receipt.audioIncluded !== false ||
       receipt.speakerIdentifiersIncluded !== false ||
-      !Array.isArray(receipt.inputFiles) || receipt.inputFiles.length < 1) {
+      !Array.isArray(receipt.sourceFiles) || receipt.sourceFiles.length < 1) {
     throw new Error("Common Voice receipt does not prove a private, attested v27.0 CC0 text-only import.");
   }
   if (records.length !== receipt.acceptedDocuments) {
@@ -56,11 +56,12 @@ export function prepareCommonVoiceNeuralTrainingDocuments(records, receipt, targ
   }
   const languages = [...new Set(documents.map(item => item.language))].sort();
   const variants = [...new Set(documents.map(item => item.variant))].sort();
-  const receiptFiles = new Set(receipt.inputFiles.map(file => {
+  const receiptFiles = new Set(receipt.sourceFiles.map(file => {
     if (!file || typeof file.languageTag !== "string" ||
-        typeof file.sha256 !== "string" || !/^[a-f0-9]{64}$/u.test(file.sha256) ||
+        typeof file.archiveSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(file.archiveSha256) ||
+        file.datasetId !== "mozilla-common-voice" || file.release !== "v27.0" ||
         file.license !== "CC0-1.0" ||
-        typeof file.datasetUrl !== "string" || !file.datasetUrl.startsWith("https://mozilladatacollective.com/datasets/")) {
+        typeof file.datasetUrl !== "string" || !/^https:\/\/mozilladatacollective\.com\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(file.datasetUrl)) {
       throw new Error("Common Voice receipt contains an unverified locale input-file manifest.");
     }
     return file.languageTag;

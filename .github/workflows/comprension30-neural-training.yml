@@ -62,7 +62,7 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          if (report.schemaVersion !== "2.3.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          if (report.schemaVersion !== "2.4.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
@@ -70,18 +70,20 @@ jobs:
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||
+              report.optimizer.gradientClipNorm !== 1000 ||
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
-              !Array.isArray(report.optimizerAblationTestByCandidate) ||
-              report.optimizerAblationTestByCandidate.length !== 2 ||
-              report.optimizerAblationTestByCandidate[0].gradientClipNorm !== 1 ||
-              report.optimizerAblationTestByCandidate[1].gradientClipNorm !== 1000 ||
-              report.optimizerAblationProtocol?.parameter !== "gradientClipNorm" ||
-              report.optimizerAblationProtocol?.selectionSplit !== "calibration" ||
-              report.optimizerAblationProtocol?.testUsedForSelection !== false ||
-              report.optimizerAblationProtocol?.sharedSeed !== 3012026 ||
-              report.optimizerAblationProtocol?.candidates?.join(",") !== "1,1000" ||
-              report.optimizerAblationTestByCandidate.some(candidate =>
+              !Array.isArray(report.contextSamplingAblationTestByCandidate) ||
+              report.contextSamplingAblationTestByCandidate.length !== 2 ||
+              report.contextSamplingAblationTestByCandidate[0].priorContextSamplingStrategy !== "recent-tail-v1" ||
+              report.contextSamplingAblationTestByCandidate[1].priorContextSamplingStrategy !== "global-plus-recent-v2" ||
+              report.contextSamplingAblationTestByCandidate.some(candidate => candidate.optimizer.gradientClipNorm !== 1000) ||
+              report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
+              report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
+              report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
+              report.contextSamplingAblationProtocol?.sharedSeed !== 3012026 ||
+              report.contextSamplingAblationProtocol?.candidates?.join(",") !== "recent-tail-v1,global-plus-recent-v2" ||
+              report.contextSamplingAblationTestByCandidate.some(candidate =>
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
                 !candidate.testByLanguageVariant ||
@@ -104,10 +106,10 @@ jobs:
           console.log("| Pasos recortados / pasos totales | " + report.optimizer.gradientClippedSteps + " / " + report.optimizer.trainingSteps + " |");
           console.log("| Norma gradiente media / máxima (antes de clipping) | " + report.optimizer.meanGradientNorm.toFixed(6) + " / " + report.optimizer.maximumGradientNorm.toFixed(6) + " |");
           console.log("");
-          console.log("## Ablación controlada de clipping (mismo test; selección solo por calibration)");
-          console.log("Protocolo: " + report.optimizerAblationProtocol.selectionSplit +
-            "; test usado para seleccionar: " + report.optimizerAblationProtocol.testUsedForSelection);
-          for (const candidate of report.optimizerAblationTestByCandidate) {
+          console.log("## Ablación controlada de memoria de contexto previo (mismo test; selección solo por calibration)");
+          console.log("Protocolo: " + report.contextSamplingAblationProtocol.selectionSplit +
+            "; test usado para seleccionar: " + report.contextSamplingAblationProtocol.testUsedForSelection);
+          for (const candidate of report.contextSamplingAblationTestByCandidate) {
             console.log("### " + candidate.name + (candidate.selectedByCalibration ? " — seleccionado por calibration" : ""));
             console.log("Celdas tarea/idioma/variante: " + Object.keys(candidate.testByTaskLanguageVariant).length +
               "; pares idioma/variante: " + Object.keys(candidate.testByLanguageVariant).length);
@@ -118,10 +120,8 @@ jobs:
                 metric.positivePrecision.toFixed(4) + " | " + metric.positiveRecall.toFixed(4) + " | " +
                 metric.precisionLift.toFixed(4) + " |");
             }
-            console.log("| Pasos recortados | " + candidate.optimizer.gradientClippedSteps + " / " +
-              candidate.optimizer.trainingSteps + " | Norma media / máxima | " +
-              candidate.optimizer.meanGradientNorm.toFixed(6) + " / " +
-              candidate.optimizer.maximumGradientNorm.toFixed(6) + " |");
+            console.log("| Clipping fijo | " + candidate.optimizer.gradientClipNorm + " | Pasos recortados | " +
+              candidate.optimizer.gradientClippedSteps + " / " + candidate.optimizer.trainingSteps + " |");
           }
           console.log("");
           console.log("| Tarea | Recall positivo test | Precisión positiva test | Lift de precisión |");

@@ -16,6 +16,7 @@ import {
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
 import {
+  MOT_V111_ASSETS,
   prepareMotV111TrainingCorpus,
   buildMotAssetSha256Index
 } from "./audit-mot-v1-11-public-corpus.mjs";
@@ -502,9 +503,24 @@ motMetadata = {
   if (motTrainingPolicy.required) throw error;
   motMetadata.status = "skipped-optional-source-gate";
   motMetadata.failureClass = classifyMotTrainingFailure(error);
-  process.stderr.write(
-    "MOT opcional no superó sus controles de adquisición; el entrenamiento continúa con las demás fuentes autorizadas.\n"
-  );
+  const allowedFailureStages = new Set([
+    "staging", "download", "tar-listing", "archive-extraction",
+    "article-directory-discovery", "article-validation"
+  ]);
+  motMetadata.failureStage = allowedFailureStages.has(error?.motStage) ? error.motStage : "unknown";
+  motMetadata.failureAsset = MOT_V111_ASSETS.some(item => item.asset === error?.motAsset)
+    ? error.motAsset : null;
+  motMetadata.failureErrorName = typeof error?.name === "string" && /^[A-Za-z][A-Za-z0-9]{0,39}$/u.test(error.name)
+    ? error.name : "Error";
+  motMetadata.failureErrorCode = typeof error?.code === "string" && /^[A-Z0-9_]{1,24}$/u.test(error.code)
+    ? error.code : null;
+  process.stderr.write("MOT optional-source diagnostic: " + JSON.stringify({
+    failureClass: motMetadata.failureClass,
+    failureStage: motMetadata.failureStage,
+    failureAsset: motMetadata.failureAsset,
+    failureErrorName: motMetadata.failureErrorName,
+    failureErrorCode: motMetadata.failureErrorCode
+  }) + "\n");
 }
 }
 if (indicRequested) {
@@ -1612,6 +1628,10 @@ const report = {
   motTrainingPolicy: motTrainingPolicy.reason,
   motTrainingStatus: motMetadata.status,
   motTrainingFailureClass: motMetadata.failureClass ?? null,
+  motTrainingFailureStage: motMetadata.failureStage ?? null,
+  motTrainingFailureAsset: motMetadata.failureAsset ?? null,
+  motTrainingFailureErrorName: motMetadata.failureErrorName ?? null,
+  motTrainingFailureErrorCode: motMetadata.failureErrorCode ?? null,
   motDatasetVersion: motMetadata.datasetVersion,
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,

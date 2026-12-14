@@ -16,7 +16,8 @@ import {
   summarizeMotParagraphs,
   extractMotTrainingText,
   sha256MotValue,
-  buildMotAssetSha256Index
+  buildMotAssetSha256Index,
+  withMotAuditStage
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT SHA-256 helper produces deterministic UTF-8 digests for article selection and integrity", () => {
@@ -230,4 +231,20 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
     published_at: "2025-05-08T22:28:36Z",
     assets
   }, wrongPin), /mapeo de idioma\/tamaño/u);
+});
+
+test("MOT stage diagnostics attach only a pinned asset and an allowlisted audit stage", async () => {
+  await assert.rejects(withMotAuditStage("ben_voabangla.tgz", "tar-listing", async () => {
+    const error = new Error("archive rejected");
+    error.code = "TAR_INVALID";
+    throw error;
+  }), error => {
+    assert.equal(error.motAsset, "ben_voabangla.tgz");
+    assert.equal(error.motStage, "tar-listing");
+    assert.equal(error.code, "TAR_INVALID");
+    return true;
+  });
+  assert.equal(await withMotAuditStage("ben_voabangla.tgz", "download", async () => 42), 42);
+  await assert.rejects(withMotAuditStage("unknown.tgz", "download", async () => 42), /diagnóstico MOT inválido/u);
+  await assert.rejects(withMotAuditStage("ben_voabangla.tgz", "not-a-stage", async () => 42), /diagnóstico MOT inválido/u);
 });

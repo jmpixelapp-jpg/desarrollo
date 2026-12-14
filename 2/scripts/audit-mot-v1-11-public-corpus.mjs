@@ -116,6 +116,26 @@ export function validateMotReleaseMetadata(release, source) {
   return true;
 }
 
+const MOT_AUDIT_STAGES = new Set([
+  "staging", "download", "tar-listing", "archive-extraction",
+  "article-directory-discovery", "article-validation"
+]);
+
+/** Attach only pinned asset/stage metadata to a failure; never echo archive content. */
+export async function withMotAuditStage(asset, stage, operation) {
+  invariant(MOT_V111_ASSETS.some(item => item.asset === asset) &&
+    MOT_AUDIT_STAGES.has(stage) && typeof operation === "function",
+    "contexto de diagnóstico MOT inválido.");
+  try {
+    return await operation();
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error("MOT operation failed with a non-Error value.");
+    failure.motAsset = asset;
+    failure.motStage = stage;
+    throw failure;
+  }
+}
+
 export function validateSafeMotTarMember(name) {
   if (typeof name !== "string" || name.length === 0 || name.includes("\0") ||
       name.includes("\\") || name.startsWith("/") || /^[a-z]:/iu.test(name)) return false;
@@ -532,18 +552,24 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
 async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
   const archivePath = join(privateRoot, spec.asset);
   const extractionPath = join(privateRoot, spec.asset.replace(/\.tgz$/u, ""));
-  await mkdir(extractionPath, { recursive: true, mode: 0o700 });
-  const receipt = await downloadAsset(releaseAsset, archivePath, spec.sha256);
+  await withMotAuditStage(spec.asset, "staging", () =>
+    mkdir(extractionPath, { recursive: true, mode: 0o700 }));
+  const receipt = await withMotAuditStage(spec.asset, "download", () =>
+    downloadAsset(releaseAsset, archivePath, spec.sha256));
   // Stream the verbose listing: full tar paths for millions of files can exceed
   // spawnSync's 256 MiB output buffer even when the archive itself is valid.
-  const tar = await validateMotTarArchiveListing(archivePath);
-  invariant(tar.uncompressedBytes <= MAX_TOTAL_UNCOMPRESSED_BYTES,
-    "asset excede límite de descompresión.");
-  runTar([
+  const tar = await withMotAuditStage(spec.asset, "tar-listing", async () => {
+    const listing = await validateMotTarArchiveListing(archivePath);
+    invariant(listing.uncompressedBytes <= MAX_TOTAL_UNCOMPRESSED_BYTES,
+      "asset excede límite de descompresión.");
+    return listing;
+  });
+  await withMotAuditStage(spec.asset, "archive-extraction", () => runTar([
     "-xzf", archivePath, "-C", extractionPath,
     "--no-same-owner", "--no-same-permissions", "--no-overwrite-dir"
-  ], "extracción de " + spec.asset);
-  const articleDirectories = await walkArticleDirectories(extractionPath);
+  ], "extracción de " + spec.asset));
+  const articleDirectories = await withMotAuditStage(spec.asset, "article-directory-discovery", () =>
+    walkArticleDirectories(extractionPath));
   invariant(articleDirectories.length > 0,
     "no se encontró directorio article en " + spec.asset + ".");
   const aggregate = {
@@ -560,8 +586,8 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
     unicodeCodePoints: 0
   };
   for (const directory of articleDirectories) {
-    const result = await auditArticleDirectory(directory, spec.siteLanguageCode,
-      data => onValidArticle?.(spec, data));
+    const result = await withMotAuditStage(spec.asset, "article-validation", () =>
+      auditArticleDirectory(directory, spec.siteLanguageCode, data => onValidArticle?.(spec, data)));
     for (const key of Object.keys(aggregate)) aggregate[key] += result[key];
   }
   invariant(aggregate.validArticleDocuments > 0,

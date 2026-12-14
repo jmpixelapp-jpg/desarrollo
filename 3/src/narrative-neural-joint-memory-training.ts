@@ -171,15 +171,19 @@ export function trainNarrativeNeuralJointMemory(
     const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   };
-  const calibrationRows=calibration.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
-    probability:scoreWithUpdatedEncoder(record,fragment),answer:fragment.answer
-  })));
-  const baselineCalibrationRows=calibration.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
-    probability:positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant),
-    answer:fragment.answer
-  })));
-  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationRows);
-  const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationRows);
+  const calibrationQueryRows=calibration.map(record=>{
+    const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithUpdatedEncoder(record,fragment));
+    return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
+  });
+  const baselineCalibrationQueryRows=calibration.map(record=>{
+    const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>
+      positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant));
+    return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
+  });
+  // No-answer is a query-level decision: calibrate on each query's best candidate,
+  // not on individual candidate pairs, otherwise two-candidate queries skew recall.
+  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
+  const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
@@ -199,6 +203,7 @@ export function trainNarrativeNeuralJointMemory(
   const finalLoss=nll(testRows),baselineLoss=nll(baselineRows);
   const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number)=>{
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
+    let answerableTop1Correct=0,reciprocalRankSum=0;
     for(const record of test){
       const ranked:Array<{id:string;probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const text=pairText(fragment.text,record.query.text);
@@ -212,12 +217,19 @@ export function trainNarrativeNeuralJointMemory(
       }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>b.probability-a.probability);
       const gold=ranked.find((item:{id:string;probability:number;answer:boolean})=>item.answer);
       const predicted=ranked[0]!.probability>=threshold;
-      if(gold){answerableTotal++;if(predicted)answerableFound++;}
-      else {noAnswerTotal++;if(!predicted)noAnswerCorrect++;}
+      if(gold){
+        answerableTotal++;
+        const rank=ranked.findIndex(item=>item.id===gold.id)+1;
+        reciprocalRankSum+=rank>0?1/rank:0;
+        if(rank===1)answerableTop1Correct++;
+        if(predicted)answerableFound++;
+      }else {noAnswerTotal++;if(!predicted)noAnswerCorrect++;}
       if(gold?predicted&&ranked[0]!.id===gold.id:!predicted)correct++;
     }
     return Object.freeze({queryAccuracy:correct/test.length,
       answerableRecall:answerableTotal?answerableFound/answerableTotal:0,
+      answerableTop1Accuracy:answerableTotal?answerableTop1Correct/answerableTotal:0,
+      meanReciprocalRank:answerableTotal?reciprocalRankSum/answerableTotal:0,
       noAnswerRecall:noAnswerTotal?noAnswerCorrect/noAnswerTotal:0});
   };
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);

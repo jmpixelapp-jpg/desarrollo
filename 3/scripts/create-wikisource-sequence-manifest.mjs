@@ -137,6 +137,29 @@ function deriveWorkSequence(record) {
   return { workId, workTitle, sequenceIndex, sequenceBaseOffset: sequenceIndex * 1_000_000_000 };
 }
 
+function assignWorkLevelSplits(workGroups) {
+  const byLanguage = new Map();
+  for (const group of workGroups.values()) {
+    const groups = byLanguage.get(group.baseLanguage) ?? [];
+    groups.push(group);
+    byLanguage.set(group.baseLanguage, groups);
+  }
+  const splitByWork = new Map();
+  for (const groups of byLanguage.values()) {
+    const ordered = [...groups].sort((left, right) =>
+      sha256(left.workId).localeCompare(sha256(right.workId)) ||
+      left.workId.localeCompare(right.workId)
+    );
+    // Hold out one complete work only when another work in the same base
+    // language remains in training, preserving a supported language pair.
+    const heldOutWorkId = ordered.length > 1 ? ordered[0].workId : null;
+    for (const group of ordered) {
+      splitByWork.set(group.workId, group.workId === heldOutWorkId ? "test" : "train");
+    }
+  }
+  return splitByWork;
+}
+
 export function createWikisourceSequenceManifest(records, retrievedAt = new Date().toISOString()) {
   if (!Array.isArray(records) || records.length < 2 || records.length > 10000) {
     throw new RangeError("Se requieren entre 2 y 10.000 fragmentos Wikisource.");
@@ -206,6 +229,11 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     });
   }
   if (datasetVersions.size !== 1) fail("los registros pertenecen a más de una versión de DATA-148.");
+  const splitByWork = assignWorkLevelSplits(workGroups);
+  for (const assignment of assignments) {
+    assignment.split = splitByWork.get(assignment.workId);
+    if (!assignment.split) fail("una obra quedó sin partición de entrenamiento/evaluación.");
+  }
   const privacyReviews = [...workGroups.values()].map(group => {
     const redactions = group.records.reduce((summary, record) => {
       const item = record.contactRedactions ?? {};
@@ -216,6 +244,8 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     }, { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
     return {
       workId: group.workId,
+      baseLanguage: group.baseLanguage,
+      split: splitByWork.get(group.workId),
       status: "approved",
       method: PRIVACY_METHOD,
       assurance: PRIVACY_ASSURANCE,
@@ -238,7 +268,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     retrievedAt: retrievedDate,
     records: Object.freeze(assignments),
     privacyReviews: Object.freeze(privacyReviews),
-    policy: "train-only auxiliary examples; chapters from the same work share continuity; DATA-77 remains a separate weak-label project evaluation split",
+    policy: "external train/test split by complete work; held-out works retain a same-language training work; DATA-77 supplies separate weak-label calibration and project evaluation",
     annotationStatus: "project-generated-weak-labels-not-human-gold"
   });
 }
@@ -261,6 +291,10 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     if ((Number.isSafeInteger(item.totalMatches) ? item.totalMatches : 0) > 0) summary.recordsWithRedactions += 1;
     return summary;
   }, { recordsWithRedactions: 0, emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
+  const splitCounts = (items, key) => items.reduce((counts, item) => {
+    counts[item[key]] = (counts[item[key]] ?? 0) + 1;
+    return counts;
+  }, { train: 0, calibration: 0, test: 0 });
   const reportData = {
     status: "sequence-manifest-ready-for-rights-reviewed-adapter",
     datasetId: manifest.datasetId,
@@ -268,8 +302,10 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     sourceRecords: records.length,
     works: manifest.privacyReviews.length,
     languages: [...new Set(records.map(record => record.baseLanguage))].sort(),
-    assignmentsBySplit: { train: manifest.records.length, calibration: 0, test: 0 },
-    worksBySplit: { train: manifest.privacyReviews.length, calibration: 0, test: 0 },
+    assignmentsBySplit: splitCounts(manifest.records, "split"),
+    worksBySplit: splitCounts(manifest.privacyReviews, "split"),
+    splitPolicy: "deterministic-one-held-out-work-per-multi-work-language; complete-work-isolation",
+    heldOutLanguages: [...new Set(manifest.privacyReviews.filter(work => work.split === "test").map(work => work.baseLanguage))].sort(),
     privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0, redactions: contactRedactions },
     annotationStatus: manifest.annotationStatus,
     rawTextIncluded: false

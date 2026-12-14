@@ -12,6 +12,8 @@ El artefacto se descargó y abrió para inspección. Tamaño: **3.571.907 bytes*
 
 Contiene seis JSON: checkpoint de caracteres, informe agregado, tokenizer multilingüe, modelo neural BPE, Transformer BPE y alias `data30-best-bpe-neural-model.json`. No contiene paquetes de corpus, JSONL de textos fuente, archivos Tatoeba/Wikisource ni archivos de preparación. El informe registra `rawTextPublished=false`.
 
+También se validaron las dimensiones de los vectores de pesos contra las configuraciones declaradas y se comprobó que no contienen valores no finitos: modelo de caracteres (5 vectores numéricos), BPE-MLP (5) y Transformer BPE (11). El tokenizer tiene 4.096 entradas, 256 merges y 256 tokens de fallback de bytes. Las dimensiones y la integridad numérica coinciden; esto no evalúa por sí solo la calidad lingüística de los pesos.
+
 | Archivo | Bytes | SHA-256 |
 |---|---:|---|
 | `comprension30-neural-char-lm.json` | 2.225.740 | `7050eca6eee82db299e9412e4ed20ef05380b6952a80cefbb31e4cf3f927a744` |

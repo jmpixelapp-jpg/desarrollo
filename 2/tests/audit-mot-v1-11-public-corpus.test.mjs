@@ -13,6 +13,7 @@ import {
   parseMotTarVerboseListingLine,
   validateMotTarArchiveListing,
   validateMotArticleMetadata,
+  auditMotArticleDirectory,
   isMotNonArticleRecord,
   validateMotDeclaredContentLength,
   summarizeMotParagraphs,
@@ -177,6 +178,63 @@ test("MOT article admission requires exact article type, exact ISO-639-3 and HTT
   assert.equal(validateMotArticleMetadata({ ...valid, url: "http://www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
   assert.equal(validateMotArticleMetadata({ ...valid, url: "https://user:pass@www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
   assert.equal(validateMotArticleMetadata({ ...valid, url: "" }, "cmn").reason, "missing-source-url");
+});
+
+
+test("MOT directory audit excludes non-article JSON but counts and admits valid articles", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-mot-article-filter-"));
+  const paragraphs = ["A sufficiently long public-domain article paragraph. ".repeat(4)];
+  const valid = {
+    content_type: "article",
+    site_language: "tha",
+    url: "https://www.voathai.com/a/example/123.html",
+    time_published: "2025-05-01T12:00:00Z",
+    paragraphs
+  };
+  try {
+    await writeFile(join(root, "valid.json"), JSON.stringify(valid), "utf8");
+    await writeFile(join(root, "video.json"), JSON.stringify({
+      content_type: "video",
+      site_language: "wrong",
+      url: "not-a-training-url"
+    }), "utf8");
+    const admitted = [];
+    const result = await auditMotArticleDirectory(root, "tha", item => admitted.push(item.url));
+    assert.equal(result.articleFiles, 2);
+    assert.equal(result.validArticleDocuments, 1);
+    assert.equal(result.nonArticleJsonDocuments, 1);
+    assert.equal(result.invalidArticleDocuments, 0);
+    assert.equal(result.validHttpsSourceUrls, 1);
+    assert.deepEqual(admitted, [valid.url]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("MOT directory audit remains fail-closed for wrong-language articles and malformed JSON", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-mot-article-strict-"));
+  const valid = {
+    content_type: "article",
+    site_language: "cmn",
+    url: "https://www.voachinese.com/a/example/123.html",
+    paragraphs: ["A sufficiently long article paragraph. ".repeat(5)]
+  };
+  try {
+    await writeFile(join(root, "valid.json"), JSON.stringify(valid), "utf8");
+    await writeFile(join(root, "wrong-language.json"), JSON.stringify({
+      ...valid,
+      site_language: "kor",
+      url: "https://www.voakorea.com/a/example/123.html"
+    }), "utf8");
+    await assert.rejects(auditMotArticleDirectory(root, "cmn"), /metadatos MOT no admitidos/u);
+    await rm(root, { recursive: true, force: true });
+    await mkdir(root, { recursive: true });
+    await writeFile(join(root, "valid.json"), JSON.stringify(valid), "utf8");
+    await writeFile(join(root, "malformed.json"), "{not-json", "utf8");
+    await assert.rejects(auditMotArticleDirectory(root, "cmn"), /metadatos MOT no admitidos/u);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("MOT paragraph extraction accepts UTF-8 strings and rejects malformed/short payloads", () => {

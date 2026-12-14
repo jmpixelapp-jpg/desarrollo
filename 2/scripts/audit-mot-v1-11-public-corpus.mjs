@@ -458,7 +458,7 @@ async function walkArticleDirectories(root) {
   return found;
 }
 
-async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode, onValidArticle) {
+export async function auditMotArticleDirectory(articleDirectory, expectedSiteLanguageCode, onValidArticle) {
   const counts = {
     articleFiles: 0,
     validArticleDocuments: 0,
@@ -630,7 +630,7 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle, downl
   };
   for (const directory of articleDirectories) {
     const result = await withMotAuditStage(spec.asset, "article-validation", () =>
-      auditArticleDirectory(directory, spec.siteLanguageCode, data => onValidArticle?.(spec, data)));
+      auditMotArticleDirectory(directory, spec.siteLanguageCode, data => onValidArticle?.(spec, data)));
     for (const key of Object.keys(aggregate)) aggregate[key] += result[key];
   }
   invariant(aggregate.validArticleDocuments > 0,

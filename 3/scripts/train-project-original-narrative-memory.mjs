@@ -112,7 +112,7 @@ if(memoryRecords.length<10||memoryCounts.train<8||memoryClasses.calibration.answ
 const joint=trainNarrativeNeuralJointMemory(initialEncoder,memoryRecords,{
   allowWeakLabels:true,
   retrieval:{epochs:80,learningRate:0.03,seed:301215,allowWeakLabels:true},
-  encoder:{learningRate:0.1,gradientClipNorm:5,bpttTokens:2048,allowWeakLabels:true}
+  encoder:{learningRate:0.05,gradientClipNorm:5,bpttTokens:2048,allowWeakLabels:true}
 });
 const report={
   schemaVersion:"1.0.0",

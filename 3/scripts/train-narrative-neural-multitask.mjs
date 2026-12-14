@@ -515,7 +515,7 @@ const contextSamplingCandidateOptimizerMetricsIdentical=new Set(
   contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))
 ).size<=1;
 const report={
-  schemaVersion:"2.7.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.8.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),
   sourceRelease:externalOnly?"external-manifest-pinned":(externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940"),
   externalExamples:externalExamples.length,
@@ -574,7 +574,10 @@ const report={
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,memoryAblationBaselineOperations:memoryAblationBaselineEpochs>0?cueOnlyTrainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*memoryAblationBaselineEpochs:0,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length+(memoryAblationBaselineEpochs>0?1:0),candidateEpochs,memoryAblationBaselineEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-94-prior-current-tokens-plus-2-language-conditioning-tokens"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
-  calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
+  calibrationDiscriminationByTask,evaluationDiscriminationByTask,
+  calibrationRankingByTask:thresholdFitCalibrationMetrics.byTaskScoreDiscrimination,
+  calibrationRankingByTaskLanguageVariant:thresholdFitCalibrationMetrics.byTaskLanguageVariantScoreDiscrimination,
+  trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
@@ -603,6 +606,8 @@ const report={
     fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
+  evaluationRankingByTask:metrics.byTaskScoreDiscrimination,
+  evaluationRankingByTaskLanguageVariant:metrics.byTaskLanguageVariantScoreDiscrimination,
   evaluationPositiveSupportByTask,evaluationTasksWithPositiveSupport:tasks.length-evaluationTasksWithoutPositiveSupport.length,
   evaluationTasksWithoutPositiveSupport,evaluationTasksWithInsufficientPositiveSupport,
   evaluationTasksWithAdequatePositiveSupport:tasks.length-evaluationTasksWithInsufficientPositiveSupport.length,

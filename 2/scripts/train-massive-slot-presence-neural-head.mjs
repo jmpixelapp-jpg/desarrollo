@@ -495,6 +495,7 @@ export async function trainMassiveSlotPresenceHead({
   const trainingFingerprint = checkpointStore
     ? sha256(JSON.stringify({
       task: "slot-presence", checkpointFingerprint, checkpointId,
+      architecture: "one-hidden-layer-character-ngram-embedding-multilabel-slot-presence-mlp-v1",
       slotLabels: meta.slotLabels, locales: meta.locales, splitCounts: meta.counts,
       learningRate, seed, epochSchedule: "sqrt-decay-v1"
     }))

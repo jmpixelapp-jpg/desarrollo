@@ -192,9 +192,55 @@ jobs:
           await import("node:fs/promises").then(({appendFile})=>appendFile(process.env.GITHUB_ENV,"COMPRENSION30_AREA2_RAW="+rawPath+"\n"));
           NODE
 
+      - name: Derive original release work split lock
+        id: legacy_split_lock
+        if: ${{ steps.verify_acquisition.outcome == 'success' }}
+        run: |
+          node 3/scripts/derive-wikisource-legacy-work-splits.mjs \
+            --prepared "$COMPRENSION30_AREA2_RAW" \
+            --legacy-manifest "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08-v1.json" \
+            --current-manifest "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json" \
+            --output "$RUNNER_TEMP/comprension30-legacy-split-lock.json"
+
+      - name: Apply original work splits before extending the corpus
+        id: apply_legacy_split_lock
+        if: ${{ steps.legacy_split_lock.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const rawPath = process.env.COMPRENSION30_AREA2_RAW;
+          const lock = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-legacy-split-lock.json", "utf8"));
+          const currentManifest = JSON.parse(await readFile("2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", "utf8"));
+          if (lock.status !== "legacy-work-split-lock-derived" ||
+              lock.sourceRecords !== 35 || lock.works !== 33 || lock.pinnedWorkCount !== 33 ||
+              lock.calibrationWorkId !== currentManifest.splitPolicy.preferredCalibrationWorkId ||
+              lock.rawTextIncluded !== false) {
+            throw new Error("Legacy work split lock is not valid or does not preserve the pinned calibration work.");
+          }
+          const pageSplits = new Map(lock.pageAssignments.map(item => [item.pageId, item.split]));
+          const lines = (await readFile(rawPath, "utf8")).split(/\\r?\\n/u).filter(Boolean);
+          let applied = 0;
+          const records = lines.map(line => {
+            const record = JSON.parse(line);
+            const pageId = record.wikisource?.pageId;
+            if (pageSplits.has(pageId)) {
+              record.preassignedSplit = pageSplits.get(pageId);
+              applied += 1;
+            } else {
+              record.preassignedSplit = null;
+            }
+            return JSON.stringify(record);
+          });
+          if (applied !== 35 || records.length !== 45) {
+            throw new Error("Expected to pin all 35 legacy pages while leaving exactly 10 new pages unassigned.");
+          }
+          await writeFile(rawPath, records.join("\\n") + "\\n", { mode: 0o600 });
+          console.log(JSON.stringify({ status: "legacy-splits-applied", applied, newUnassigned: records.length - applied }));
+          NODE
+
       - name: Create work-separated train/calibration/test sequence manifest and per-work contact privacy screens
         id: sequence_manifest
-        if: ${{ steps.verify_acquisition.outcome == 'success' }}
+        if: ${{ steps.apply_legacy_split_lock.outcome == 'success' }}
         env:
           DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
         run: |

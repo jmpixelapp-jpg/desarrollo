@@ -65,6 +65,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
   assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
+  assert.ok(result.report.finalRetrievalTrainingLoss < result.report.initialRetrievalTrainingLoss,
+    "La adaptación recurrente debe reducir la pérdida supervisada de recuperación.");
+  assert.ok(result.report.encoderUpdate.meanGradientNorm>0);
   assert.equal(result.report.baselineTest.queries,1);
   assert.equal(result.report.test.queries,1);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));

@@ -376,7 +376,7 @@ const contextSamplingCandidateOptimizerMetricsIdentical=new Set(
   contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))
 ).size<=1;
 const report={
-  schemaVersion:"2.5.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.6.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),
   sourceRelease:externalOnly?"external-manifest-pinned":(externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940"),
   externalExamples:externalExamples.length,

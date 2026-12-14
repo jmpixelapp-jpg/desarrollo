@@ -598,7 +598,23 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
-    // Reuse immutable-in-practice token vectors across examples. Repeated words and\n    // locale markers are common in multilingual batches; caching avoids rebuilding\n    // the same Unicode hash/ngram vector for every occurrence. A hard cap bounds\n    // auxiliary memory for unusually high-vocabulary corpora.\n    const tokenVectorCache=new Map<string,number[]>();\n    const tokenVectorCacheLimit=65_536;\n    let tokenVectorCacheHits=0;\n    const vectorize=(token:string):number[]=>{\n      const cached=tokenVectorCache.get(token);\n      if(cached){tokenVectorCacheHits+=1;return cached;}\n      const vector=tokenVector(token,tokenSize,seed);\n      if(tokenVectorCache.size<tokenVectorCacheLimit)tokenVectorCache.set(token,vector);\n      return vector;\n    };\n    const vectors=examples.map(ex=>[\n      ...languageConditionTokens(ex.language,ex.variant),\n      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)\n    ].map(vectorize));
+    // Reuse token vectors across examples. Repeated words and locale markers
+    // are common in multilingual batches; caching avoids rebuilding the same
+    // Unicode hash/ngram vector for every occurrence. A hard cap bounds memory.
+    const tokenVectorCache=new Map<string,number[]>();
+    const tokenVectorCacheLimit=65_536;
+    let tokenVectorCacheHits=0;
+    const vectorize=(token:string):number[]=>{
+      const cached=tokenVectorCache.get(token);
+      if(cached){tokenVectorCacheHits+=1;return cached;}
+      const vector=tokenVector(token,tokenSize,seed);
+      if(tokenVectorCache.size<tokenVectorCacheLimit)tokenVectorCache.set(token,vector);
+      return vector;
+    };
+    const vectors=examples.map(ex=>[
+      ...languageConditionTokens(ex.language,ex.variant),
+      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)
+    ].map(vectorize));
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);

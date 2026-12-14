@@ -362,7 +362,7 @@ export function trainNarrativeNeuralJointMemory(
       sequenceTokenSteps:trained.report.sequenceTokenSteps,maximumSequenceTokens:trained.report.maximumSequenceTokens,
       truncatedSequences:trained.report.truncatedSequences,estimatedOperations:trained.report.estimatedOperations}),
     thresholdSelection:Object.freeze({
-      method:"query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search",
+      method:"query-level-dual-recall-floor-exact-boundary-search",
       objective:"minimum-answerable-recall-0.80; minimum-unanswerable-recall-0.20; exact-score-and-margin-boundaries; balanced-accuracy-primary; macro-positive-F2-negative-F1-tie-break",
       selectionSplit:"calibration",testUsedForSelection:false,minimumAnswerableRecall,minimumUnanswerableRecall,
       baseline:Object.freeze(baselineDecisionCalibration),

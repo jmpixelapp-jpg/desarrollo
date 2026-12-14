@@ -18,7 +18,7 @@ async function loadRightsReviewedExternalPackage(filename){
   const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);
   const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
-  const lines=source.split(/\r?\n/u);
+  const lines=source.split(/\r\n|[\n\r]/u);
   if(lines.at(-1)==="")lines.pop();
   if(lines.length===0||lines.some(line=>!line.trim()))throw new TypeError("El JSONL externo está vacío o contiene líneas vacías.");
   const rows=lines.map((line,index)=>{
@@ -500,6 +500,8 @@ const report={
   calibrationAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
+  calibrationByTaskWeakLabelRule:thresholdFitCalibrationMetrics.byTaskAnnotationRule,
+  calibrationByTaskWeakLabelRuleLanguageVariant:thresholdFitCalibrationMetrics.byTaskAnnotationRuleLanguageVariant,
   decisionThresholdCalibration:{method:"per-task, exact language-variant; 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     minimumScopedSupport:{positive:5,negative:5},fallbackThreshold:0.5,
     thresholds:model.decisionThresholds,
@@ -511,6 +513,8 @@ const report={
   evaluationTasksWithoutPositiveSupport,evaluationTasksWithInsufficientPositiveSupport,
   evaluationTasksWithAdequatePositiveSupport:tasks.length-evaluationTasksWithInsufficientPositiveSupport.length,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
+  evaluationByTaskWeakLabelRule:metrics.byTaskAnnotationRule,
+  evaluationByTaskWeakLabelRuleLanguageVariant:metrics.byTaskAnnotationRuleLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
   trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},

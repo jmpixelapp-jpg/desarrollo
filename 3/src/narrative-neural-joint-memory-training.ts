@@ -9,7 +9,7 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
   readonly annotation:{readonly status:string;readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
   readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
-    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean}[];
+    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test"}[];
   readonly query:{readonly text:string;readonly sequenceIndex:number};
 }
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
@@ -137,9 +137,19 @@ export function trainNarrativeNeuralJointMemory(
     if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
       "La supervisión débil externa requiere opt-in explícito y regla trazable.");
     invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.text==="string"&&fragment.text.trim().length>0&&
-      typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0),
-      "Fragmentos de memoria inválidos.");
+      typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
+      (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
+      (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split)),
+      "Fragmentos de memoria inválidos o distractor fuera de su partición.");
     invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
+    for(const fragment of record.fragments){
+      const sourceWorkId=fragment.sourceWorkId??record.workId;
+      const sourceSplit=fragment.sourceSplit??record.split;
+      const knownSourceSplit=workSplits.get(sourceWorkId);
+      invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceWorkId);
+      workSplits.set(sourceWorkId,sourceSplit);
+      if(fragment.answer)invariant(sourceWorkId===record.workId,"La evidencia positiva debe proceder de la misma obra que la consulta.");
+    }
   }
   const training=records.filter(x=>x.split==="train"),calibration=records.filter(x=>x.split==="calibration"),test=records.filter(x=>x.split==="test");
   invariant(training.length>=2&&calibration.length>=1&&test.length>=1,"Se requieren particiones train, calibration y test no vacías.");

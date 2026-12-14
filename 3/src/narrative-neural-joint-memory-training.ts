@@ -32,7 +32,8 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly rightsVerified?: boolean;
   readonly rightsEvidenceUrl?: string;
   readonly annotation: {
-    readonly status: "human-adjudicated" | "synthetic-fixture";
+    readonly status: "human-adjudicated" | "weak-label" | "synthetic-fixture";
+    readonly ruleId?: string;
     readonly queryEvidenceId: string;
     readonly reviewerReferences: readonly string[];
     readonly adjudicationId?: string;
@@ -42,6 +43,8 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly answerable?: boolean;
 }
 export interface NarrativeNeuralJointMemoryConfig {
+  /** Weak lexical/structural labels require all three explicit opt-ins and remain non-gold. */
+  readonly allowWeakLabels?: boolean;
   readonly retrieval?: NarrativeMemoryRetrievalConfig;
   readonly encoder?: NarrativeNeuralSequenceStateGradientConfig;
 }
@@ -49,11 +52,13 @@ export interface NarrativeNeuralJointMemoryReport {
   readonly status: "joint-retrieval-to-encoder-bptt-completed";
   readonly goldEvaluation: boolean;
   readonly productionEligible: false;
+  readonly labelQuality: "human-adjudicated" | "weak-label" | "synthetic-fixture";
   readonly classificationHeads: "invalidated-requires-retraining";
   readonly trainingQueries: number;
   readonly calibrationQueries: number;
   readonly testQueries: number;
   readonly humanAdjudicatedTrainingQueries: number;
+  readonly weakLabelTrainingQueries: number;
   readonly syntheticFixtureTrainingQueries: number;
   readonly initialEncoderModelVersion: string;
   readonly updatedEncoderModelVersion: string;
@@ -78,7 +83,7 @@ function invariant(condition: unknown, message: string): asserts condition {
 function canonical(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
 }
-function validateRecord(record: NarrativeNeuralJointMemoryRecord, allowSynthetic: boolean): void {
+function validateRecord(record: NarrativeNeuralJointMemoryRecord, allowSynthetic: boolean,allowWeakLabels=false): void {
   invariant(record && typeof record === "object", "Registro de memoria conjunta inválido.");
   for (const [value, name] of [[record.queryId,"queryId"],[record.sourceId,"sourceId"],
     [record.workId,"workId"],[record.language,"language"],[record.variant,"variant"],
@@ -101,12 +106,21 @@ function validateRecord(record: NarrativeNeuralJointMemoryRecord, allowSynthetic
       "La memoria real exige dos revisiones humanas independientes y adjudicación registrada.");
   }else if(record.origin==="external-corpus"){
     invariant(record.rightsVerified===true&&canonical(record.rightsEvidenceUrl)&&
-      record.rightsEvidenceUrl.startsWith("https://")&&record.annotation.status==="human-adjudicated"&&
-      Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length>=2&&
-      record.annotation.reviewerReferences.every(canonical)&&
-      new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length&&
-      canonical(record.annotation.adjudicationId),
-      "El corpus externo exige derechos verificados, evidencia HTTPS y adjudicación humana independiente.");
+      record.rightsEvidenceUrl.startsWith("https://"),
+      "El corpus externo exige derechos verificados y evidencia HTTPS.");
+    if(record.annotation.status==="weak-label"){
+      invariant(allowWeakLabels&&canonical(record.annotation.ruleId)&&
+        Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length===0&&
+        record.annotation.adjudicationId===undefined,
+        "La supervisión débil externa requiere opt-in explícito y regla trazable; no puede presentarse como gold.");
+    }else{
+      invariant(record.annotation.status==="human-adjudicated"&&
+        Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length>=2&&
+        record.annotation.reviewerReferences.every(canonical)&&
+        new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length&&
+        canonical(record.annotation.adjudicationId),
+        "El corpus externo gold exige adjudicación humana independiente.");
+    }
   }else{
     invariant(record.annotation.status==="synthetic-fixture"&&
       Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length===0,
@@ -184,7 +198,9 @@ function encodeRecord(engine:NarrativeNeuralSequenceEngine,record:NarrativeNeura
   });
   const gradientExampleBase={
     split:"train" as const,origin:record.origin,
-    annotationStatus:record.annotation.status,encoderModelVersion:engine.encoderModelVersion,
+    annotationStatus:record.annotation.status,
+    ...(record.annotation.ruleId?{annotationRuleId:record.annotation.ruleId}:{}),
+    encoderModelVersion:engine.encoderModelVersion,
     ...(record.origin==="external-corpus"?{rightsVerified:record.rightsVerified,rightsEvidenceUrl:record.rightsEvidenceUrl}:{}),
     language:record.language,variant:record.variant,continuityId:record.continuityId
   };
@@ -213,10 +229,12 @@ export function trainNarrativeNeuralJointMemory(
 ):NarrativeNeuralJointMemoryResult{
   const allowSynthetic=config.encoder?.allowSyntheticTestData===true||
     config.retrieval?.allowSyntheticTestData===true;
+  const allowWeak=config.allowWeakLabels===true&&config.encoder?.allowWeakLabels===true&&
+    config.retrieval?.allowWeakLabels===true;
   invariant(Array.isArray(records)&&records.length>=10&&records.length<=2048,
     "Se requieren entre 10 y 2.048 preguntas para entrenamiento, calibración y test conjuntos.");
   const ids=new Set<string>();
-  for(const record of records){validateRecord(record,allowSynthetic);invariant(!ids.has(record.queryId),"queryId duplicado.");ids.add(record.queryId);}
+  for(const record of records){validateRecord(record,allowSynthetic,allowWeak);invariant(!ids.has(record.queryId),"queryId duplicado.");ids.add(record.queryId);}
   assertWorkSeparated(records);
   const trainRecords=records.filter(record=>record.split==="train");
   const calibrationRecords=records.filter(record=>record.split==="calibration");
@@ -227,7 +245,7 @@ export function trainNarrativeNeuralJointMemory(
   const initialTrain=initial.filter(item=>item.group.split==="train").map(item=>item.group);
   const initialHead=NarrativeMemoryRetrievalEngine.train(initialTrain,{
     ...config.retrieval,hiddenSize:initialEncoder.exportArtifact().hiddenSize,
-    allowSyntheticTestData:allowSynthetic
+    allowSyntheticTestData:allowSynthetic,allowWeakLabels:allowWeak
   });
   const initialLoss=initialHead.exportArtifact().training.finalLoss;
   const initialCalibration=initial.filter(item=>item.group.split==="calibration").map(item=>item.group);
@@ -248,24 +266,36 @@ export function trainNarrativeNeuralJointMemory(
     ];
     return {...item.gradientExampleBase,retrievalLoss:differentiated.loss,segments};
   });
-  const updated=initialEncoder.applyTrainingStateGradients(gradients,config.encoder??{});
+  const updated=initialEncoder.applyTrainingStateGradients(gradients,{...config.encoder,allowWeakLabels:allowWeak});
   const reencoded=records.map(record=>encodeRecord(updated.engine,record));
   const finalTrain=reencoded.filter(item=>item.group.split==="train").map(item=>item.group);
   const finalCalibration=reencoded.filter(item=>item.group.split==="calibration").map(item=>item.group);
   const finalTest=reencoded.filter(item=>item.group.split==="test").map(item=>item.group);
   const finalHead=NarrativeMemoryRetrievalEngine.train(finalTrain,{
     ...config.retrieval,hiddenSize:updated.engine.exportArtifact().hiddenSize,
-    allowSyntheticTestData:allowSynthetic
+    allowSyntheticTestData:allowSynthetic,allowWeakLabels:allowWeak
   }).withCalibrationWorks(finalCalibration);
   const calibrationMetrics=finalHead.evaluate(finalCalibration,"calibration");
   const testMetrics=finalHead.evaluate(finalTest,"test");
   const goldEvaluation=testRecords.every(record=>(record.origin==="project-original"||record.origin==="external-corpus")&&
     record.annotation.status==="human-adjudicated");
+  const labelQuality=trainRecords[0]!.annotation.status as "human-adjudicated"|"weak-label"|"synthetic-fixture";
+  const limitations=[
+    "La cabeza final se vuelve a entrenar después de actualizar el encoder; los estados de la versión anterior nunca se reutilizan.",
+    "Calibration y test no producen gradientes ni actualizaciones del encoder.",
+    "La actualización del encoder invalida las ocho cabezas de clasificación; no deben usarse hasta reentrenarlas con ejemplos humanos adjudicados independientes.",
+    "La evaluación gold solo se declara cuando todas las preguntas test tienen anotación humana adjudicada; los fixtures siguen siendo sintéticos.",
+    "productionEligible permanece false hasta superar evaluación humana independiente, cobertura y controles de despliegue."
+  ];
+  if(labelQuality==="weak-label")limitations.unshift(
+    "La recuperación se entrenó con una regla débil trazable; sus resultados miden ajuste al proxy léxico, no comprensión semántica ni evaluación gold."
+  );
   const report:NarrativeNeuralJointMemoryReport=Object.freeze({
-    status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation,productionEligible:false,
+    status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation,productionEligible:false,labelQuality,
     classificationHeads:"invalidated-requires-retraining",
     trainingQueries:trainRecords.length,calibrationQueries:calibrationRecords.length,testQueries:testRecords.length,
     humanAdjudicatedTrainingQueries:trainRecords.filter(record=>record.annotation.status==="human-adjudicated").length,
+    weakLabelTrainingQueries:trainRecords.filter(record=>record.annotation.status==="weak-label").length,
     syntheticFixtureTrainingQueries:trainRecords.filter(record=>record.origin==="synthetic-test").length,
     initialEncoderModelVersion:initialEncoder.encoderModelVersion,
     updatedEncoderModelVersion:updated.engine.encoderModelVersion,
@@ -279,13 +309,7 @@ export function trainNarrativeNeuralJointMemory(
       recallAt1:testMetrics.recallAtK["1"]!-baselineTestMetrics.recallAtK["1"]!,
       coverage:testMetrics.coverage-baselineTestMetrics.coverage
     }),
-    limitations:Object.freeze([
-      "La cabeza final se vuelve a entrenar después de actualizar el encoder; los estados de la versión anterior nunca se reutilizan.",
-      "Calibration y test no producen gradientes ni actualizaciones del encoder.",
-      "La actualización del encoder invalida las ocho cabezas de clasificación; no deben usarse hasta reentrenarlas con ejemplos humanos adjudicados independientes.",
-      "La evaluación gold solo se declara cuando todas las preguntas test tienen anotación humana adjudicada; los fixtures siguen siendo sintéticos.",
-      "productionEligible permanece false hasta superar evaluación humana independiente, cobertura y controles de despliegue."
-    ])
+    limitations:Object.freeze(limitations)
   });
   return Object.freeze({encoder:updated.engine,retrieval:finalHead,report});
 }

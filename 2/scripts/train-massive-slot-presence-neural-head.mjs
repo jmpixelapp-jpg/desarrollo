@@ -211,10 +211,11 @@ async function loadTypedDataset(inputPath, meta, extractCharacterFeatures) {
   return { ids, featureCounts, slotTargets, splits, locales };
 }
 
-function rowFeatures(data, index) {
+function rowFeatures(data, index, reusableBuffer = null) {
   const count = data.featureCounts[index];
   const offset = index * FEATURE_LIMIT;
-  const features = new Array(count);
+  const features = reusableBuffer ?? new Array(count);
+  features.length = count;
   for (let j = 0; j < count; j += 1) features[j] = data.ids[offset + j];
   return features;
 }
@@ -588,6 +589,8 @@ export async function trainMassiveSlotPresenceHead({
     epochsCompleted = priorCheckpoint.nextEpoch;
     startEpoch = priorCheckpoint.nextEpoch;
   }
+  // Reuse one feature array for every training row instead of allocating one per example.
+  const trainingFeatureBuffer = [];
   for (let epoch = startEpoch; epoch < epochs && staleEpochs < 2; epoch += 1) {
     const random = seededRandom(seed + 1 + epoch);
     for (let i = trainIndices.length - 1; i > 0; i -= 1) {
@@ -599,7 +602,7 @@ export async function trainMassiveSlotPresenceHead({
     for (const index of trainIndices) {
       const localeId = data.locales[index];
       const offset = index * model.slotCount;
-      epochLoss += trainOne(rowFeatures(data, index), data.slotTargets, offset, model, epochRate,
+      epochLoss += trainOne(rowFeatures(data, index, trainingFeatureBuffer), data.slotTargets, offset, model, epochRate,
         positiveWeights, localeWeights[localeId], slotDeltas, deltaHidden, deltaInput);
     }
     epochsCompleted = epoch + 1;
@@ -709,6 +712,7 @@ export async function trainMassiveSlotPresenceHead({
     bestEpoch,
     learningRate,
     seed,
+    trainingAllocationOptimization: { reusedFeatureBuffer: true, perExampleFeatureArrayAllocationsAvoided: true },
     trainingCheckpoint: {
       enabled: Boolean(checkpointStore),
       resumedFromEpoch: startEpoch,

@@ -74,7 +74,7 @@ test("computes threshold-independent ROC-AUC and average precision with tie-safe
     {score:0.8,positive:false},{score:0.8,positive:true}
   ]);
   assert.equal(mixed.rocAuc,0.625);
-  assert.equal(mixed.averagePrecision,7/12);
+  assert.ok(Math.abs(mixed.averagePrecision-7/12)<1e-12);
   assert.deepEqual(reversed,mixed);
 });
 

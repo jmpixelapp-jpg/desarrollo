@@ -7,9 +7,10 @@
  * held-out evaluation split. Private source text and model artifacts stay in 2/.
  */
 import { spawn } from "node:child_process";
-import { chmod, lstat, mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { access, chmod, lstat, mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isTatoebaFreshRetrievalDate } from "./external-training-source-policy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const AREA2_ROOT = resolve(HERE, "..");
@@ -22,7 +23,6 @@ const EXTERNAL_PREPARER = join(HERE, "prepare-external-training-corpus.mjs");
 const WIKISOURCE_RUNNER = join(HERE, "run-wikisource-pinned-public-seed.mjs");
 const WIKISOURCE_PACKAGER = join(HERE, "build-wikisource-neural-training-package.mjs");
 const NEURAL_TRAINER = join(HERE, "train-neural-character-language-model.mjs");
-const MAX_CHILD_OUTPUT_BYTES = 64 * 1024 * 1024;
 const EXPECTED_LANGUAGES = 30;
 const EXPECTED_VARIANTS = 97;
 const INDIC_LANGUAGES = ["bn", "hi", "ta", "ur"];
@@ -51,8 +51,9 @@ export function validateDatasetVersion(value) {
 export function validateTatoebaTrainingReceipt(receipt, preparedBytes) {
   invariant(receipt && receipt.datasetId === "tatoeba-cc0" &&
     typeof receipt.datasetVersion === "string" &&
-    validateDatasetVersion(receipt.datasetVersion) === receipt.datasetVersion,
-    "recibo Tatoeba sin identificador o fecha fresca.");
+    validateDatasetVersion(receipt.datasetVersion) === receipt.datasetVersion &&
+    isTatoebaFreshRetrievalDate(receipt.datasetVersion),
+    "recibo Tatoeba sin identificador o fecha de recuperación reciente.");
   invariant(Number.isSafeInteger(receipt.acceptedDocuments) && receipt.acceptedDocuments > 0,
     "Tatoeba no preparó documentos elegibles.");
   invariant(receipt.licenses?.["cc0-1.0"] === receipt.acceptedDocuments,
@@ -204,6 +205,65 @@ function errorSummary(error) {
   };
 }
 
+
+async function pathExists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch (error) {
+    if (error?.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+function runExternalProcess(command, args, { cwd = REPOSITORY_ROOT, env = process.env } = {}) {
+  return new Promise((resolvePromise, rejectPromise) => {
+    const child = spawn(command, args, { cwd, env, stdio: ["ignore", "ignore", "ignore"] });
+    let settled = false;
+    const rejectOnce = error => {
+      if (settled) return;
+      settled = true;
+      rejectPromise(error);
+    };
+    child.once("error", error => rejectOnce(error));
+    child.once("close", (exitCode, signal) => {
+      if (settled) return;
+      settled = true;
+      if (exitCode === 0) resolvePromise({ exitCode: 0 });
+      else {
+        const error = new Error("El proceso de preparación de DATA-30 terminó sin éxito.");
+        error.name = "SubprocessError";
+        error.code = "SUBPROCESS_EXIT";
+        error.exitCode = Number.isSafeInteger(exitCode) ? exitCode : null;
+        error.signal = typeof signal === "string" ? signal : null;
+        rejectPromise(error);
+      }
+    });
+  });
+}
+
+export async function ensureTrainingPrerequisites({
+  runProcess = runExternalProcess,
+  environment = process.env
+} = {}) {
+  if (!(await pathExists(join(AREA2_ROOT, "node_modules")))) {
+    await runProcess("npm", [
+      "install", "--prefix", "2", "--no-package-lock", "--no-audit", "--no-fund"
+    ], { cwd: REPOSITORY_ROOT, env: environment });
+  }
+  if (!(await pathExists(join(REPOSITORY_ROOT, "3/node_modules")))) {
+    await runProcess("npm", [
+      "install", "--prefix", "3", "--no-package-lock", "--no-audit", "--no-fund"
+    ], { cwd: REPOSITORY_ROOT, env: environment });
+  }
+  if (!(await pathExists(join(REPOSITORY_ROOT, "3/dist/index.js")))) {
+    await runProcess("npm", ["run", "build", "--prefix", "3"], {
+      cwd: REPOSITORY_ROOT, env: environment
+    });
+  }
+  return Object.freeze({ area2DependenciesReady: true, area3ContractsBuilt: true });
+}
+
 function runNodeScript(scriptPath, args, { cwd = REPOSITORY_ROOT, env = process.env } = {}) {
   return new Promise((resolvePromise, rejectPromise) => {
     const child = spawn(process.execPath, [scriptPath, ...args], {
@@ -339,6 +399,7 @@ export async function runIndependentNeuralTraining({
   acquireWikisourceImpl = acquireWikisource,
   runTrainerImpl = trainNeuralModel,
   runCommand = runNodeScript,
+  ensurePrerequisites = ensureTrainingPrerequisites,
   progress = () => {}
 } = {}) {
   validateDatasetVersion(datasetVersion);
@@ -355,6 +416,7 @@ export async function runIndependentNeuralTraining({
   invariant(isWithin(canonicalPrivateRoot, runDirectory),
     "el directorio de ejecución debe permanecer dentro del staging privado.");
   await ensurePrivateDirectory(runDirectory);
+  await ensurePrerequisites({ environment });
   const artifactDirectory = join(runDirectory, "model-artifacts");
   const emit = event => {
     try { progress(Object.freeze(event)); } catch { /* progress cannot change source admission */ }

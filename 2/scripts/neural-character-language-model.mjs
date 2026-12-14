@@ -109,7 +109,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     "round-robin-by-base-language-exact-locale-and-source-v3",
     "round-robin-by-exact-locale-and-source-family-v4",
     "round-robin-by-base-language-and-source-family-across-variants-v5",
-    "round-robin-by-base-language-family-with-available-sample-cap-v6"
+    "round-robin-by-base-language-family-with-available-sample-cap-v6",
+    "round-robin-by-base-language-weighted-source-family-v7"
   ].includes(strategy), "samplingStrategy no admitida.");
   assert(Number.isSafeInteger(perLanguageSampleLimit) && perLanguageSampleLimit >= 1 &&
     perLanguageSampleLimit <= 100000, "perLanguageSampleLimit fuera de rango.");
@@ -368,7 +369,6 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
           strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
           strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
           strategy === "round-robin-by-base-language-weighted-source-family-v7",
-    "round-robin-by-base-language-weighted-source-family-v7",
         baseLanguages: languages.length,
         globalLanguageSampleBudget: globalLanguageBudget,
         configuredPerLanguageSampleLimit: perLanguageSampleLimit,

@@ -161,18 +161,15 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Per-task class-weighting hypothesis informed by prior diagnostic deficits.
-// Checkpoint and decision-threshold selection in this run use calibration only.
-const classLossWeightExponentByTask=Object.freeze({
-  character:1.0,memory:1.0,event:1.0,dialogue:0.5,
-  reference:0.5,temporal:1.2,causal:1.0,coherence:1.0
-});
+// Keep the established global exponent after the per-task override experiment
+// reduced macro-F1 and balanced accuracy. Only checkpoint/threshold selection
+// changes in this iteration, and those decisions use calibration data only.
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponentByTask},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2",classLossWeightExponentByTask}
+      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
+      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
     ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponentByTask}];
+  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -486,7 +483,8 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"manual-per-task-positive-recall-rebalance-hypothesis; checkpoint-selection-uses-calibration",exponent:model.training.classLossWeightExponent,
+  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression",
+    overrideStatus:"disabled-after-lower-macro-f1-and-balanced-accuracy",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,

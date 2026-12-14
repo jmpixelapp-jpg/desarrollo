@@ -427,13 +427,14 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     for (const span of spans) {
       for (const task of TASKS) {
         const cuePresent = hasNarrativeWeakSignal(task, span.text);
-        const crossChapterAnchorPresent = task === "memory" && priorText.length > 0 &&
+        const hasPriorChapter = task === "memory" && priorText.length > 0;
+        const crossChapterAnchorPresent = hasPriorChapter &&
           hasCrossChapterLexicalAnchor(priorText, span.text);
         const present = cuePresent || crossChapterAnchorPresent;
+        // Every prior-context example shares one rule ID so its positive and
+        // negative metrics remain comparable; first/unknown-order pages use cue-only.
         const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
-          cuePresent && crossChapterAnchorPresent ? "memory-cue-and-cross-chapter-lexical-anchor-v1" :
-          crossChapterAnchorPresent ? "cross-chapter-lexical-anchor-v1" :
-          cuePresent ? "memory-cue-v2" : "memory-negative-v2";
+          hasPriorChapter ? "memory-prior-context-lexical-anchor-v1" : "memory-cue-v2";
         const example = {
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
           task, text: span.text, label: present ? "signal-present" : "signal-absent",
@@ -561,8 +562,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold",
     memoryWeakLabeling: {
-      method: "memory cue OR distinctive lexical anchor repeated from the nearest preceding explicitly ordered chapter",
-      ruleVersion: "memory-cue-plus-cross-chapter-lexical-anchor-v1",
+      method: "for explicit prior chapters, memory cue OR distinctive lexical anchor repeated from the nearest preceding chapter; cue-only when no prior chapter is known",
+      ruleVersion: "memory-cue-plus-prior-chapter-lexical-anchor-v1",
       semanticEntityResolution: false,
       humanGold: false,
       sourceTextSynthesized: false,

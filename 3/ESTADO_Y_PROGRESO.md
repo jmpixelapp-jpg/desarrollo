@@ -993,3 +993,16 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Auditoría adicional de frescura: el ajuste retrieval→RNN cambia las matrices de compuerta; por ello ahora elimina los diagnósticos train-only asociados al encoder anterior. Se añadió una prueba para impedir que el checkpoint conserve histogramas obsoletos tras modificar pesos.
 - Validación final PR #787: Área 3 SUCCESS — 3.125 tests, 3.121 PASS, 0 FAIL, 4 omitidas; Área 2→3 SUCCESS — Área 2 1.489/1.489, Área 3 3.121/3.121, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.121/3.121, contratos compartidos 34/34.
 - La prueba confirma que el total global de gate rates concilia con todos los token steps train; histogramas, tareas y locale exacto concilian; el validador rechaza histogramas alterados y retrieval→RNN invalida métricas obsoletas.
+
+
+## 2026-12-14 — case-folding por locale en el RNN secuencial 0.16.1
+
+- **Problema observado:** el tokenizador principal de la RNN secuencial 0.16.0 segmentaba con la variante exacta, pero normalizaba cada fragmento mediante `toLocaleLowerCase("und")`. La ruta recurrente podía perder distinciones ortográficas antes de construir embeddings, incluso cuando `Intl.Segmenter` recibía `tr-TR`.
+- **Hipótesis:** canonicalizar el tag BCP-47 y aplicar el casing del locale real antes de segmentar preserva las formas léxicas que el encoder convierte en tokens y evita colisiones innecesarias en la representación Unicode hasheada.
+- **Cambio funcional:** `tokenizeComplete` ahora usa `Intl.getCanonicalLocales`, `toLocaleLowerCase(canonicalLocale)` y caché de segmentadores por locale canonicalizado. Si el locale no es válido, conserva fallback `und`; si falla el segmentador nativo, aplica el fallback Unicode a la cadena ya plegada con el locale válido.
+- **Alcance:** la misma ruta sirve al entrenamiento, muestreo de contexto previo, memoria recurrente incremental, BPTT e inferencia. No se cambian dimensiones, parámetros, pérdidas ni arquitectura matemática.
+- **Compatibilidad:** versión del checkpoint incrementada de 0.16.0 a 0.16.1; los artefactos previos se rechazan para evitar reutilizar pesos aprendidos sobre otra normalización de entrada.
+- **Pruebas añadidas:** `IĞDIR İZMİR` → `ığdır izmir` para `tr-TR` y tag equivalente `TR-tr`; se conserva prueba de fallback determinista con locale inválido y escrituras árabe/china.
+- **Datos y experimento:** solo fixtures de software; no se usó corpus, no se entrenó checkpoint ni se ejecutó evaluación narrativa. La prueba demuestra normalización/tokenización correcta, no mejora de comprensión.
+- **Estado de validación:** cambios publicados en rama experimental apilada sobre PR #795; CI aún no disponible para el nuevo HEAD. Mantener draft hasta que pasen type-check, suite Área 3 e integraciones aplicables.
+- **Siguiente paso:** validar CI; luego, cuando exista evaluación independiente admisible para turco y otros locales con casing especial, comparar mismo checkpoint/datos/semilla antes y después, además de comprobar ausencia de regresiones en los 30 idiomas y 97 variantes.

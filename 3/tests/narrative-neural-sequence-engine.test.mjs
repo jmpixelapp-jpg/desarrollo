@@ -77,6 +77,27 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
+test("measures whether alternative prior-context sampling changes actual training token sequences",()=>{
+  const longPrior="El capítulo anterior conserva la memoria de los personajes y sus decisiones. ".repeat(24);
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example(task+"-past",task,"signal-absent"),text:longPrior,
+      continuity:{continuityId:"continuity-"+task,sequenceIndex:0,sequenceOffset:0}},
+    {...example(task+"-present",task,"signal-present"),text:"La escena actual modifica el estado narrativo.",
+      continuity:{continuityId:"continuity-"+task,sequenceIndex:0,sequenceOffset:10000}}
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:56,
+    priorContextSamplingStrategy:"recent-tail-v1"
+  });
+  const diversity=model.exportArtifact().training.priorContextSamplingDiversity;
+  assert.equal(diversity.comparisonStrategy,"global-plus-recent-v2");
+  assert.equal(diversity.examplesCompared,16);
+  assert.equal(diversity.examplesWithPrior,8);
+  assert.equal(diversity.examplesWithDifferentTokenSequences,8);
+  assert.ok(diversity.differingTokenPositions>0);
+  assert.ok(diversity.maximumPriorTokenCount>10);
+});
+
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();

@@ -428,3 +428,5 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se añaden pruebas para consumo completo, ausencia de un idioma en un optimizador y contadores de muestra no conciliados. Informe: [MOT v1.11 — recibo de consumo por optimizador](reports/DATA30_MOT_PER_LANGUAGE_RESILIENT_INTAKE_2026-12-14.md).
 
 - El ledger por fuente/locale también concilia con el total global de muestras de cada optimizador; las fuentes opcionales sin documentos se etiquetan como no solicitadas, no como fallos de consumo.
+
+- Cuando MOT aporta datos, se compara adicionalmente el LM autoregresivo con y sin MOT usando los mismos hiperparámetros y exactamente el mismo test 30/97; el informe separa el efecto global, los nueve idiomas MOT admitidos y las 97 variantes. Es una ablación del LM de caracteres, no una mejora presupuesta para todos los modelos.

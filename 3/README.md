@@ -11,7 +11,7 @@
 
 La autorización transversal del propietario, aplicable a todo el proyecto (áreas 1, 2 y 3), permite utilizar **datos de corpus externos** para desarrollo, adquisición responsable, procesamiento, entrenamiento de componentes propios, calibración, regresión y evaluación, sujeto a los derechos, licencias, privacidad y términos de cada fuente y release. Esta política de Área 3 concreta ese permiso para sus flujos y no implica que el Área 3 sea la única área autorizada. No autoriza incorporar software, código, bibliotecas, APIs, servicios funcionales, motores, modelos preentrenados ni pesos de terceros. La autorización general no aprueba automáticamente ninguna fuente ni release.
 
-AGENTS.md regula RUNTIME-30 (Área 1); no debe extrapolarse como política de Área 3. La adquisición primaria y los contratos de DATA-30 siguen bajo responsabilidad de Área 2. Área 3 documenta sus necesidades y consume datos cuya admisión y uso estén justificados.
+AGENTS.md contiene reglas específicas de RUNTIME-30 (Área 1); no deben extrapolarse como límites de Área 3. DATA-30 conserva la adquisición primaria y custodia de paquetes compartidos. Área 3 puede investigar, seleccionar y utilizar corpus externos admitidos para sus componentes propios, conforme a `PROJECT_PERMISSIONS.md` y su política específica. La adquisición primaria compartida corresponde a DATA-30; Área 3 solo realiza adquisición directa cuando un contrato/ficha de fuente y la política aplicable se la asignen expresamente. Cuando use el circuito compartido, coordina con Área 2 sin duplicarlo ni modificar su carpeta.
 
 ## Objetivo funcional: siete capacidades
 

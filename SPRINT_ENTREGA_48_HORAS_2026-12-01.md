@@ -1,6 +1,8 @@
-# ORDEN VIGENTE DE PRIORIDADES — 30 IDIOMAS PRIMERO
+> **ARCHIVO HISTÓRICO — SPRINT 2026-12-01 a 2026-12-03 (plazo vencido):** este documento conserva prioridades, hitos y reglas del sprint original. No es una orden operativa vigente. Las órdenes de ejecución estrictamente secuencial y las prohibiciones generales de datos externos quedaron supersedidas. Hoy RUNTIME-30, DATA-30 y COMPRENSIÓN-30 trabajan en paralelo; RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 solo ordena la integración/aceptación dependiente. El uso de textos externos se rige por `PROJECT_PERMISSIONS.md`, la política específica de cada área y los derechos/términos del release. Fuente operativa: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
 
-La entrega de las tres áreas debe seguir estrictamente: **1) RUNTIME-30 en Carpeta 1; 2) DATA-30 en Carpeta 2; 3) COMPRENSIÓN-30 en Carpeta 3.** La especificación vinculante es [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). El alcance general del producto (idiomas ficticios, mundos, mapas, personajes, animales, objetos, imágenes, interacciones, cronologías y tramas) permanece documentado, pero no desplaza este orden prioritario. No se puede declarar el programa completo mientras estos tres recorridos no estén implementados e integrados.
+# ORDEN DE PRIORIDADES DEL SPRINT ORIGINAL — ARCHIVO HISTÓRICO
+
+La secuencia indicada en el plan original se conserva únicamente como orden de integración/aceptación dependiente, no como orden de inicio del desarrollo. La autoridad vigente es [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md) y la [arquitectura maestra](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md): las tres áreas desarrollan en paralelo y ningún gate detiene tareas independientes.
 
 ---
 
@@ -43,12 +45,12 @@ Además se añadió un ejecutable `3/scripts/analyze-own-language-sample-drafts.
 
 **Trabajo nuevo en Carpeta 3:** se amplió `style-metrics` a los 30 códigos base usando `Intl.Segmenter` cuando está disponible, con fallback conservador y puntuación terminal CJK/árabe/índica. Se añadió un test de integración que procesa los 90 borradores originales de Carpeta 1. CI de esa modificación pendiente en #4201.
 
-## Orden de ejecución no negociable
+## Orden de integración previsto en el sprint original (histórico; no secuencia de desarrollo)
 
-1. **Carpeta 1 — soporte real de los 30 idiomas:** resolver los fallos de CI, ejecutar la suite completa y verificar por idioma los recursos originales. No basta con que los códigos estén en el catálogo.
-2. **Carpeta 2 — datos originales:** crear y almacenar muestras originales del proyecto en los 30 idiomas, ejecutar la ingesta y auditoría, y registrar conteos y estados por idioma. Los textos generados por IA son sintéticos y no se etiquetan como datos humanos.
-3. **Carpeta 3 — interpretación:** conectar la ingesta validada con los analizadores, ejecutar pruebas por idioma y guardar informes de resultados.
-4. **Integración y entrega:** ejecutar los workflows completos, corregir regresiones, publicar instrucciones de ejecución y declarar con precisión lo que está listo y lo que no.
+1. **RUNTIME-30:** aceptar el runtime cuando cumpla sus criterios por idioma; su desarrollo y pruebas independientes continúan en paralelo.
+2. **DATA-30:** aceptar la adquisición/preparación según sus propios criterios y derechos de fuente; no espera a que RUNTIME-30 cierre para desarrollar productores independientes.
+3. **COMPRENSIÓN-30:** aceptar la comprensión según sus propios criterios de evidencia; desarrolla en paralelo con contratos y entradas disponibles.
+4. **Integración:** conectar progresivamente contratos y datos reales; solo espera una dependencia concreta cuando la integración la requiera.
 
 ## Bloqueo técnico confirmado al inicio
 
@@ -57,7 +59,7 @@ En GitHub Actions, ejecución de integración #4171 (commit `c65439d6a5324fdb8a8
 ## Reglas de control
 
 - Exactamente los 30 idiomas base fijados por el proyecto; no ampliar el alcance a 97 variantes durante este sprint.
-- No introducir textos, corpus ni código de terceros. El contenido lingüístico de prueba será original del proyecto.
+- Regla histórica del sprint: «No introducir textos, corpus ni código de terceros». Ya no constituye prohibición general de datos externos. El uso actual de textos/corpus se rige por `PROJECT_PERMISSIONS.md`, derechos/licencias por fuente y release, y políticas específicas de cada área. El código/modelos de terceros no quedan autorizados por un permiso de datos.
 - No presentar muestras sintéticas como corpus humano o empírico.
 - No marcar idiomas como completos por aparecer en catálogos o manifiestos.
 - Cada avance debe incluir cambio de código/datos, prueba ejecutada y evidencia de resultado. Documentación sin avance técnico no cuenta como cierre.

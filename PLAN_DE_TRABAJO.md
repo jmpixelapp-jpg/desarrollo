@@ -1,3 +1,5 @@
+> **ALCANCE DEL ARCHIVO — 2026-12-06:** este archivo raíz conserva un plan heredado de DATA-30. El plan operativo detallado de esa área está en `2/PLAN_DE_TRABAJO.md`; los estados, cifras y órdenes fechados del cuerpo se leen como snapshots históricos y no sustituyen los planes/estados actuales de cada área ni las políticas rectoras. Para permisos de datos externos prevalecen `PROJECT_PERMISSIONS.md` y DATA-159; para secuencia de trabajo, `DESARROLLO_PARALELO_3_AREAS.md`.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente y de forma continua. Ninguna espera el cierre o gate de otra para iniciar/continuar tareas independientes. RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan la aceptación de su propia área y la integración que realmente dependa de una entrada faltante. Las órdenes históricas de espera o bloqueo quedan sustituidas como instrucciones operativas. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
 
 ---
@@ -6,7 +8,7 @@
 
 # PRIORIDAD REASIGNADA — DATA-30 (PREVALECE SOBRE EL HISTORIAL)
 
-La misión vigente de Carpeta 2 es desarrollar DATA-30 simultáneamente con RUNTIME-30 y COMPRENSIÓN-30: adquirir, preparar, almacenar y versionar escritos en los 30 idiomas. La implementación del runtime general pertenece a Carpeta 1; la comprensión lingüística/literaria pertenece a Carpeta 3. Los apartados históricos de este plan que asignen RUNTIME-30 o comprensión narrativa a Carpeta 2 quedan como antecedentes y guía de módulos heredados pendientes de migración. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [matriz de reubicación](docs/REUBICACION_RESPONSABILIDADES.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+La misión vigente de Carpeta 2 es desarrollar DATA-30 simultáneamente con RUNTIME-30 y COMPRENSIÓN-30: adquirir, preparar, almacenar y versionar escritos en los 30 idiomas. La implementación del runtime general pertenece a Carpeta 1; la comprensión lingüística/literaria pertenece a Carpeta 3. Los apartados históricos de este plan que asignen RUNTIME-30 o comprensión narrativa a Carpeta 2 quedan como antecedentes y guía de módulos heredados pendientes de migración. Ver [plan operativo](2/RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [matriz de reubicación](2/docs/REUBICACION_RESPONSABILIDADES.md) y [arquitectura maestra](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ---
 
@@ -16,7 +18,7 @@ Este plan es vivo. Marcar una tarea como terminada exige implementación comprob
 
 ## PRIORIDAD MÁXIMA ACTUAL — HACER FUNCIONAR EL PROGRAMA EN LOS 30 IDIOMAS
 
-La orden explícita del propietario es sumar los 30 idiomas de forma tangible y hacer que el programa procese texto real en ellos. Esta tarea tiene precedencia sobre el backlog secundario. Seguir el mandato completo de docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md.
+La orden explícita del propietario es sumar los 30 idiomas de forma tangible y hacer que el programa procese texto real en ellos. Esta tarea tiene precedencia sobre el backlog secundario. Seguir el mandato completo de 2/docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md.
 
 **RUNTIME-30: 0/30 aceptados** al 2026-12-01. Inglés, español y portugués cuentan solo como prototipos parciales; los otros 27 no tienen recorrido integrado demostrado. No contar tipos, enums, perfiles, manifests, tests de aceptación de código o funciones aisladas.
 
@@ -35,7 +37,7 @@ Para cada idioma:
 
 Latinos y vietnamita (en, es, pt, fr, de, it, nl, tr, pl, sv, id, vi, ro, cs, da, no); cirílico/griego (ru, uk, el); CJK/coreano (zh, ja, ko); RTL (ar, ur, fa, he); índicos (hi, bn, ta); tailandés (th). Cada idioma se valida individualmente; el grupo no se suma de una sola vez.
 
-No dedicar sesiones completas a nuevas auditorías auxiliares, versionados o cambios de metadatos mientras el runtime esté por debajo de 30/30, salvo que un defecto impida el funcionamiento o la verificación de datos. No esperar corpus externo para implementar el runtime, y no usar contenido/programas de terceros. Fixtures propios sirven para comprobar código, pero no son corpus ni gold.
+No dedicar sesiones completas a nuevas auditorías auxiliares, versionados o cambios de metadatos mientras el runtime esté por debajo de 30/30, salvo que un defecto impida el funcionamiento o la verificación de datos. No esperar corpus externo para implementar el runtime. Los datos externos pueden utilizarse conforme a `PROJECT_PERMISSIONS.md` y a los derechos/términos de cada fuente/release; no copiar ni incorporar programas, código, bibliotecas, modelos o pesos funcionales de terceros. Fixtures propios sirven para comprobar código, pero no son corpus humano ni gold.
 
 G-DATA-30, G-EXTRACT-30 e interpretación permanecen como contadores independientes. RUNTIME-30 acredita implementación funcional básica, no validez lingüística empírica integral ni interpretación correcta.
 
@@ -67,7 +69,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 
 ## Prioridad rectora — 2-MULTI-30-DATA-FIRST-01
 
-**P0 actual:** terminar la obtención de datos en los 30 idiomas antes de pasar a interpretar esos datos. La próxima sesión debe leer docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Los recursos lingüísticos de Área 1 (G-DATA-30) y la extracción real de señales por Área 2 (G-EXTRACT-30) son puertas distintas y ambas deben superarse.
+**P0 actual:** terminar la obtención de datos en los 30 idiomas antes de pasar a interpretar esos datos. La próxima sesión debe leer 2/docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Los recursos lingüísticos de Área 1 (G-DATA-30) y la extracción real de señales por Área 2 (G-EXTRACT-30) son puertas distintas y ambas deben superarse.
 
 ## Regla transversal del propietario — desarrollo propio
 
@@ -220,7 +222,7 @@ Persisten la autenticación de procedencia en el host, los productores reales li
 
 ## Programa multilingüe P0 — 30 idiomas: adquirir primero, interpretar después
 
-Documento rector obligatorio: [`docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md). La lista canónica, las señales DATA-01…DATA-12, la definición de las puertas y sus criterios de aceptación están en ese documento y en [`docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`](docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md).
+Documento rector obligatorio: [`docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](2/docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md). La lista canónica, las señales DATA-01…DATA-12, la definición de las puertas y sus criterios de aceptación están en ese documento y en [`2/docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`](2/docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md).
 
 **Orden vinculante: G-DATA-30 → G-EXTRACT-30 → interpretación.** No invertir, mezclar ni saltar fases. La interpretación multilingüe no se prioriza hasta que ambas puertas estén superadas individualmente en los 30 idiomas.
 

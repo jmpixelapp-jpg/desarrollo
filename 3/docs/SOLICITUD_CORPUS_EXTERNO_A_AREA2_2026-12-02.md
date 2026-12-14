@@ -1,6 +1,6 @@
 # Solicitud de paquetes de corpus externos a Área 2 — COMPRENSIÓN-30
 
-> **SOLICITUD HISTÓRICA — CONTEXTO VIGENTE ACLARADO:** esta solicitud documentó la petición original de paquetes externos. La autorización del propietario para COMPRENSIÓN-30 fue reafirmada el 2026-12-06 y permite el uso de datos externos para entrenamiento/evaluación de componentes propios, sujeto a derechos por fuente. Consultar [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). Esta ficha no demuestra que Área 2 haya entregado paquetes.
+> **SOLICITUD HISTÓRICA — CONTEXTO VIGENTE ACLARADO:** esta solicitud documentó la petición original de paquetes externos. La autorización del propietario para COMPRENSIÓN-30 fue reafirmada el 2026-12-06 y permite el uso de datos externos para entrenamiento/evaluación de componentes propios, sujeto a derechos por fuente. Consultar [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). Esta ficha no demuestra que Área 2 haya entregado paquetes. La solicitud a DATA-30 documenta el circuito de paquetes compartidos elegido en esa fecha; no constituye una regla exclusiva ni impide adquisiciones directas que se asignen expresamente a Área 3 mediante contrato/ficha de fuente y política aplicable.
 
 
 **Fecha:** 2026-12-02  

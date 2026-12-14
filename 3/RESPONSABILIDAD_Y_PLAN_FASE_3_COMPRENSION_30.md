@@ -23,4 +23,4 @@ Cada interpretación debe ser trazable: idioma, documento/revisión, versión de
 
 ## Límites
 
-No adquiere fuentes (Área 2) ni implementa el runtime lingüístico base (Área 1).
+DATA-30 (Área 2) conserva la adquisición primaria y custodia de paquetes compartidos. Área 3 puede investigar, seleccionar y utilizar corpus externos admitidos; solo realiza adquisición directa cuando un contrato/ficha de fuente y la política aplicable se la asignen expresamente. No duplica el intake compartido ni implementa el runtime lingüístico base (Área 1).

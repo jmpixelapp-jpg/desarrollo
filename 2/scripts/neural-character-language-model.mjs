@@ -109,7 +109,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     "round-robin-by-exact-locale-and-source-family-v4",
     "round-robin-by-base-language-and-source-family-across-variants-v5",
     "round-robin-by-base-language-family-with-available-sample-cap-v6",
-    "round-robin-by-base-language-family-weighted-1-to-9-v7"
+    "round-robin-by-base-language-family-weighted-1-to-9-v7",
+    "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8"
   ].includes(strategy), "samplingStrategy no admitida.");
   assert(Number.isSafeInteger(perLanguageSampleLimit) && perLanguageSampleLimit >= 1 &&
     perLanguageSampleLimit <= 100000, "perLanguageSampleLimit fuera de rango.");
@@ -148,7 +149,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     if (strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
         strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-        strategy === "round-robin-by-base-language-family-weighted-1-to-9-v7") {
+        strategy === "round-robin-by-base-language-family-weighted-1-to-9-v7" ||
+        strategy === "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8") {
       const families = new Map();
       for (const sourceId of [...sourceBuckets.keys()].sort()) {
         const family = getNeuralCharacterSourceFamily(sourceId);
@@ -171,15 +173,37 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         familySamples.set(family, samples);
       }
       const familyIds = [...familySamples.keys()].sort();
-      for (let cursor = 0; ; cursor += 1) {
-        let added = false;
-        for (const family of familyIds) {
-          const sample = familySamples.get(family)[cursor];
-          if (!sample) continue;
-          interleaved.push(sample);
-          added = true;
+      if (strategy === "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8") {
+        // v8 applies the dose inside each exact locale. External material
+        // available only for "en" must not displace the originals used to
+        // represent en-US/en-GB, and the same isolation applies to every tag.
+        const familyWeights = { "licensed-external": 1, "project-original": 9 };
+        const weightedFamilySchedule = familyIds.flatMap(family =>
+          Array.from({ length: familyWeights[family] ?? 1 }, () => family));
+        const familyCursors = new Map(familyIds.map(family => [family, 0]));
+        while (true) {
+          let added = false;
+          for (const family of weightedFamilySchedule) {
+            const cursor = familyCursors.get(family);
+            const sample = familySamples.get(family)[cursor];
+            if (!sample) continue;
+            familyCursors.set(family, cursor + 1);
+            interleaved.push(sample);
+            added = true;
+          }
+          if (!added) break;
         }
-        if (!added) break;
+      } else {
+        for (let cursor = 0; ; cursor += 1) {
+          let added = false;
+          for (const family of familyIds) {
+            const sample = familySamples.get(family)[cursor];
+            if (!sample) continue;
+            interleaved.push(sample);
+            added = true;
+          }
+          if (!added) break;
+        }
       }
     } else {
       const sources = [...sourceBuckets.keys()].sort();
@@ -400,16 +424,21 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     samples: selected,
     diagnostics: {
       samplingStrategy: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+        strategy === "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
         strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6"
         ? strategy
         : "deterministic-round-robin-by-locale-and-source-with-per-locale-ceiling-v2",
       sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+        strategy === "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
         strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6",
       baseLanguages: new Set(locales.map(locale => locale.slice(0, locale.indexOf("/")))).size,
       globalLocaleBudget,
-      localeQuota
+      localeQuota,
+      sourceFamilyWeightSchedule: strategy === "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8"
+        ? { "licensed-external": 1, "project-original": 9 }
+        : null
     }
   };
 }

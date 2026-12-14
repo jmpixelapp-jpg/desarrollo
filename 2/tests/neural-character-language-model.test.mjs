@@ -416,6 +416,56 @@ test("v7 weights licensed external samples at 1:9 without duplicating samples", 
   assert.equal(model.training.sourceFamilyBalancing, true);
 });
 
+test("v8 weights source families inside exact locales without leaking a base-language feed into regional variants", () => {
+  const documents = [];
+  const variants = {
+    en: ["en", "en-GB", "en-US"],
+    es: ["es", "es-ES"]
+  };
+  for (const [language, tags] of Object.entries(variants)) {
+    for (const variant of tags) {
+      const sourceIds = variant === language
+        ? ["AREA2-DATA30-TEST-PROJECT-SOURCE", "tatoeba-cc0"]
+        : ["AREA2-DATA30-TEST-PROJECT-SOURCE"];
+      for (const sourceId of sourceIds) {
+        for (let index = 0; index < 8; index += 1) {
+          documents.push({
+            text: (language + " " + variant + " " + sourceId +
+              " exact locale training passage with sufficient context. ").repeat(8) + index,
+            language, variant, split: "train", sourceId, sampleLimit: 64
+          });
+        }
+      }
+    }
+  }
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
+    maxSamples: 100, perDocumentLimit: 64, perLocaleSampleLimit: 20,
+    perLanguageSampleLimit: 100, contextLength: 4, epochs: 1, seed: 30121217,
+    samplingStrategy: "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8"
+  });
+  assert.equal(model.training.samples, 100);
+  assert.deepEqual(model.training.samplesBySourceFamily, {
+    "licensed-external": 4, "project-original": 96
+  });
+  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 4);
+  assert.deepEqual(model.training.samplesByLocaleAndSource, {
+    "en/en|AREA2-DATA30-TEST-PROJECT-SOURCE": 18,
+    "en/en|tatoeba-cc0": 2,
+    "en/en-GB|AREA2-DATA30-TEST-PROJECT-SOURCE": 20,
+    "en/en-US|AREA2-DATA30-TEST-PROJECT-SOURCE": 20,
+    "es/es|AREA2-DATA30-TEST-PROJECT-SOURCE": 18,
+    "es/es|tatoeba-cc0": 2,
+    "es/es-ES|AREA2-DATA30-TEST-PROJECT-SOURCE": 20
+  });
+  assert.equal(model.training.samplingDiagnostics.samplingStrategy,
+    "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8");
+  assert.equal(model.training.samplingDiagnostics.sourceFamilyBalancing, true);
+  assert.deepEqual(model.training.samplingDiagnostics.sourceFamilyWeightSchedule, {
+    "licensed-external": 1, "project-original": 9
+  });
+});
+
 test("v7 backfills unused external quota with original samples", () => {
   const documents = [
     { text: "one short CC0 sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0", sampleLimit: 2 },

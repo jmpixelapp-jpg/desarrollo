@@ -1145,6 +1145,18 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
   candidateConfigs.push({
+    // v1.5 keeps v0.3's 48k sample budget and model capacity, but applies
+    // the 1:9 family dose inside each exact locale rather than pooling across
+    // regional variants. A source available only for "en" cannot displace
+    // samples used to train en-US, en-GB, pt-BR, and other exact tags.
+    candidateId: "family-balanced-exact-locale-external-dose-v1.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 48000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 512,
+    samplingStrategy: "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8",
+    seed: 30120826
+  });
+  candidateConfigs.push({
     // Paired architecture probe: exactly v1.1's family-balanced sample
     // distribution and schedule, with v0.7's doubled embedding/hidden widths.
     candidateId: "family-balanced-external-feed-capacity-v0.9",
@@ -1205,7 +1217,8 @@ for (const config of candidateConfigs) {
   }
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7") {
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
     if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");

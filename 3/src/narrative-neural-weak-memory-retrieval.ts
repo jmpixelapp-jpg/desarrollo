@@ -30,6 +30,8 @@ export interface NarrativeNeuralWeakMemoryRetrievalConfig {
   readonly maxPriorFragments?:number;
   readonly maxTokensPerSpan?:number;
   readonly maxQueriesPerSplit?:Readonly<{train?:number;calibration?:number;test?:number}>;
+  /** Explicit opt-in for weak labels derived only from the project's own original writing. */
+  readonly allowProjectOriginalWeakLabels?:boolean;
 }
 interface Span {
   readonly fragmentId:string;
@@ -49,7 +51,9 @@ interface WorkSequence {
   readonly variant:string;
   readonly continuityId:string;
   readonly split:"train"|"calibration"|"test";
-  readonly rightsEvidenceUrl:string;
+  readonly origin:"project-original"|"external-corpus";
+  readonly rightsVerified:true;
+  readonly rightsEvidenceUrl?:string;
   readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset?:number;order:number}>;
   ambiguous:boolean;
 }
@@ -94,10 +98,19 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     "maxTokensPerSpan fuera de rango.");
   const groups=new Map<string,WorkSequence>();
   for(const example of examples){
-    if(example.provenance.origin!=="external-corpus"||example.continuity===undefined)continue;
-    invariant(example.provenance.rightsVerified===true&&typeof example.provenance.rightsEvidenceUrl==="string"&&
-      example.provenance.rightsEvidenceUrl.startsWith("https://"),
-      "La generación de memoria débil exige derechos revisados y evidencia HTTPS por obra.");
+    if(example.continuity===undefined)continue;
+    if(example.provenance.origin==="external-corpus"){
+      invariant(example.provenance.rightsVerified===true&&typeof example.provenance.rightsEvidenceUrl==="string"&&
+        example.provenance.rightsEvidenceUrl.startsWith("https://"),
+        "La generación de memoria débil externa exige derechos revisados y evidencia HTTPS por obra.");
+    }else if(example.provenance.origin==="project-original"){
+      if(config.allowProjectOriginalWeakLabels!==true)continue;
+      invariant(example.provenance.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&
+        example.provenance.release==="DATA-77-1940"&&
+        example.provenance.licenseId==="project-created-internal"&&
+        example.provenance.rightsVerified===true,
+        "La memoria débil interna solo admite la colección original del proyecto con procedencia y derechos internos verificados.");
+    }else continue;
     invariant(example.provenance.sequenceOrderKnown!==false&&
       Number.isSafeInteger(example.continuity.sequenceIndex)&&
       (example.continuity.sequenceOffset===undefined||
@@ -109,7 +122,9 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       group={sourceId:example.provenance.sourceId,workId:example.provenance.workId,
         ...(example.provenance.canonicalWorkId?{canonicalWorkId:example.provenance.canonicalWorkId}:{}),
         language:example.language,variant:example.variant,continuityId:example.continuity.continuityId,
-        split:example.provenance.split,rightsEvidenceUrl:example.provenance.rightsEvidenceUrl,
+        split:example.provenance.split,origin:example.provenance.origin as "project-original"|"external-corpus",
+        rightsVerified:true,
+        ...(example.provenance.rightsEvidenceUrl?{rightsEvidenceUrl:example.provenance.rightsEvidenceUrl}:{}),
         spans:new Map(),ambiguous:false};
       groups.set(key,group);
     }
@@ -173,7 +188,8 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         sourceId:group.sourceId,workId:group.workId,
         ...(group.canonicalWorkId?{canonicalWorkId:group.canonicalWorkId}:{}),
         language:group.language,variant:group.variant,continuityId:group.continuityId,
-        split:group.split,origin:"external-corpus",rightsVerified:true,rightsEvidenceUrl:group.rightsEvidenceUrl,
+        split:group.split,origin:group.origin,rightsVerified:group.rightsVerified,
+        ...(group.rightsEvidenceUrl?{rightsEvidenceUrl:group.rightsEvidenceUrl}:{}),
         annotation:Object.freeze({status:"weak-label",ruleId:RULE_ID,
           queryEvidenceId:query.evidenceId,reviewerReferences:Object.freeze([])}),
         fragments:Object.freeze(fragments),

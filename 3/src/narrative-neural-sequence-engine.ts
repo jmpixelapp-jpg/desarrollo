@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -191,7 +191,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
-  /** Pair-specific thresholds; unsupported pairs fall back to the calibrated task threshold. */
+  /** Pair-specific thresholds; missing pairs/tasks deliberately use the neutral 0.5 threshold. */
   readonly decisionThresholdsByLanguageVariant?: Readonly<Record<string, Readonly<Partial<Record<NarrativeNeuralTask, number>>>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
@@ -278,19 +278,33 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  let canonicalLocale: string | null = null;
   try {
-    let segmenter = localeSegmenters.get(locale);
+    canonicalLocale = Intl.getCanonicalLocales(locale)[0] ?? null;
+  } catch {
+    canonicalLocale = null;
+  }
+  const normalizedText = text.normalize("NFKC");
+  const normalized = canonicalLocale
+    ? normalizedText.toLocaleLowerCase(canonicalLocale)
+    : normalizedText.toLowerCase();
+  if (!canonicalLocale) {
+    // Invalid BCP-47 tags keep the deterministic Unicode fallback rather than
+    // silently switching to generic Intl segmentation under "und".
+    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+  }
+  try {
+    let segmenter = localeSegmenters.get(canonicalLocale);
     if (!segmenter) {
-      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-      localeSegmenters.set(locale, segmenter);
+      segmenter = new Intl.Segmenter(canonicalLocale, { granularity: "word" });
+      localeSegmenters.set(canonicalLocale, segmenter);
     }
     // Native Unicode word boundaries support scripts without whitespace word
     // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
     return Array.from(segmenter.segment(normalized), part => part.segment)
       .filter(part => part.trim().length > 0);
   } catch {
-    // Deterministic fallback when a BCP-47 locale is unavailable.
+    // Deterministic fallback when a valid locale's native segmenter is unavailable.
     return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
@@ -324,13 +338,17 @@ function sampleGlobalPlusRecentPriorTokens(prior: readonly string[], budget: num
   return selected;
 }
 
-export function sampleNarrativeContextTokens(
+export interface NarrativeNeuralSampledContextParts {
+  readonly priorTokens: readonly string[];
+  readonly currentTokens: readonly string[];
+}
+export function sampleNarrativeContextParts(
   priorContext: string,
   currentText: string,
   maxTokens: number,
   locale = "und",
   strategy: NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1"
-): readonly string[] {
+): NarrativeNeuralSampledContextParts {
   invariant(typeof priorContext === "string" && typeof currentText === "string" &&
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
@@ -339,9 +357,10 @@ export function sampleNarrativeContextTokens(
   const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
   if (prior.length === 0) {
-    return Object.freeze(current.length <= maxTokens
+    const selectedCurrent = current.length <= maxTokens
       ? current
-      : tokenize(currentText, maxTokens, locale));
+      : tokenize(currentText, maxTokens, locale);
+    return Object.freeze({ priorTokens: Object.freeze([]), currentTokens: Object.freeze(selectedCurrent) });
   }
 
   // Reserve up to one third of the window for the most recent prior context.
@@ -366,7 +385,20 @@ export function sampleNarrativeContextTokens(
   const selectedPrior=strategy==="recent-tail-v1"
     ? prior.slice(-remainingPriorBudget)
     : sampleGlobalPlusRecentPriorTokens(prior,remainingPriorBudget);
-  return Object.freeze([...selectedPrior, ...selectedCurrent]);
+  return Object.freeze({
+    priorTokens: Object.freeze(selectedPrior),
+    currentTokens: Object.freeze(selectedCurrent)
+  });
+}
+export function sampleNarrativeContextTokens(
+  priorContext: string,
+  currentText: string,
+  maxTokens: number,
+  locale = "und",
+  strategy: NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1"
+): readonly string[] {
+  const parts = sampleNarrativeContextParts(priorContext, currentText, maxTokens, locale, strategy);
+  return Object.freeze([...parts.priorTokens, ...parts.currentTokens]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
@@ -908,7 +940,7 @@ export class NarrativeNeuralSequenceEngine {
     const pairKey=state.language+"/"+state.variant;
     const pairThresholds=this.#artifact.decisionThresholdsByLanguageVariant;
     const decisionThreshold=pairThresholds!==undefined
-      ? pairThresholds[pairKey]?.[task] ?? this.#artifact.decisionThresholds?.[task] ?? 0.5
+      ? pairThresholds[pairKey]?.[task] ?? 0.5
       : this.#artifact.decisionThresholds?.[task] ?? 0.5;
     const positiveIndex=head.labels.indexOf("signal-present");
     const negativeIndex=head.labels.indexOf("signal-absent");
@@ -1119,6 +1151,8 @@ export class NarrativeNeuralSequenceEngine {
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byTaskAnnotationRule:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byTaskAnnotationRuleLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byLanguage:Readonly<Record<string,Metrics>>;byVariant:Readonly<Record<string,Metrics>>;
     byLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
@@ -1128,8 +1162,11 @@ export class NarrativeNeuralSequenceEngine {
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
+    const byTaskAnnotationRule:Record<string,Metrics>={},byTaskAnnotationRuleLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
     const taskLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
+    const taskAnnotationRuleConfusions=new Map<string,Map<string,Map<string,number>>>();
+    const taskAnnotationRuleLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
     let correct=0;
     const add=(target:Record<string,Metrics>,key:string,matched:boolean)=>{
       const item=target[key]??{examples:0,correct:0,accuracy:0};item.examples+=1;if(matched)item.correct+=1;item.accuracy=item.correct/item.examples;target[key]=item;
@@ -1152,6 +1189,20 @@ export class NarrativeNeuralSequenceEngine {
       const groupGoldRow=groupMatrix.get(ex.label)??new Map<string,number>();
       groupGoldRow.set(predicted,(groupGoldRow.get(predicted)??0)+1);
       groupMatrix.set(ex.label,groupGoldRow);taskLanguageVariantConfusions.set(groupKey,groupMatrix);
+      const ruleId=ex.annotationProvenance?.ruleId??"unspecified";
+      const taskRuleKey=ex.task+"/"+ruleId;
+      const taskRuleLanguageVariantKey=taskRuleKey+"/"+ex.language+"/"+ex.variant;
+      add(byTaskAnnotationRule,taskRuleKey,matched);
+      add(byTaskAnnotationRuleLanguageVariant,taskRuleLanguageVariantKey,matched);
+      const taskRuleMatrix=taskAnnotationRuleConfusions.get(taskRuleKey)??new Map<string,Map<string,number>>();
+      const taskRuleGoldRow=taskRuleMatrix.get(ex.label)??new Map<string,number>();
+      taskRuleGoldRow.set(predicted,(taskRuleGoldRow.get(predicted)??0)+1);
+      taskRuleMatrix.set(ex.label,taskRuleGoldRow);taskAnnotationRuleConfusions.set(taskRuleKey,taskRuleMatrix);
+      const taskRuleLanguageVariantMatrix=taskAnnotationRuleLanguageVariantConfusions.get(taskRuleLanguageVariantKey)??new Map<string,Map<string,number>>();
+      const taskRuleLanguageVariantGoldRow=taskRuleLanguageVariantMatrix.get(ex.label)??new Map<string,number>();
+      taskRuleLanguageVariantGoldRow.set(predicted,(taskRuleLanguageVariantGoldRow.get(predicted)??0)+1);
+      taskRuleLanguageVariantMatrix.set(ex.label,taskRuleLanguageVariantGoldRow);
+      taskAnnotationRuleLanguageVariantConfusions.set(taskRuleLanguageVariantKey,taskRuleLanguageVariantMatrix);
       const taskMatrix=taskConfusions.get(ex.task)??new Map<string,Map<string,number>>();
       const goldRow=taskMatrix.get(ex.label)??new Map<string,number>();
       goldRow.set(predicted,(goldRow.get(predicted)??0)+1);
@@ -1181,8 +1232,18 @@ export class NarrativeNeuralSequenceEngine {
     for(const [key,base] of Object.entries(byTaskLanguageVariant)){
       detailedByTaskLanguageVariant[key]=detail(base,taskLanguageVariantConfusions.get(key)!);
     }
+    const detailedByTaskAnnotationRule:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [key,base] of Object.entries(byTaskAnnotationRule)){
+      detailedByTaskAnnotationRule[key]=detail(base,taskAnnotationRuleConfusions.get(key)!);
+    }
+    const detailedByTaskAnnotationRuleLanguageVariant:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [key,base] of Object.entries(byTaskAnnotationRuleLanguageVariant)){
+      detailedByTaskAnnotationRuleLanguageVariant[key]=detail(base,taskAnnotationRuleLanguageVariantConfusions.get(key)!);
+    }
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
       byTask:detailedByTask,byTaskLanguageVariant:detailedByTaskLanguageVariant,
+      byTaskAnnotationRule:detailedByTaskAnnotationRule,
+      byTaskAnnotationRuleLanguageVariant:detailedByTaskAnnotationRuleLanguageVariant,
       byLanguage,byVariant,byLanguageVariant});
   }
 

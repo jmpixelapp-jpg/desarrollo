@@ -6,6 +6,8 @@ export interface NarrativeNeuralWeakMemoryFragment {
   readonly candidate: boolean;
   readonly evidenceId: string;
   readonly answer: boolean;
+  readonly sourceWorkId: string;
+  readonly sourceSplit: "train"|"calibration"|"test";
 }
 export interface NarrativeNeuralWeakMemoryRecord {
   readonly queryId: string;
@@ -33,6 +35,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly generatedBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly answerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly unanswerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
+  readonly crossWorkDistractorsBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly ambiguousQueries: number;
   readonly goldEvaluation: false;
   readonly productionEligible: false;
@@ -43,7 +46,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalOptions {
   readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
 }
 type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
-const RULE="prior-context-lexical-anchor-or-unique-entity-reference-v5";
+const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v6";
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
   const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
@@ -95,8 +98,9 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     if(!group){group={first:ex,items:[]};groups.set(key,group);}
     group.items.push({example:ex,inputOrder:index});
   }
-  const candidates:Array<NarrativeNeuralWeakMemoryRecord>=[];
-  let ambiguousQueries=0;
+  type SpanItem={item:{example:NarrativeNeuralExample;inputOrder:number};workId:string};
+  const prepared:Array<{group:WorkGroup;ordered:Array<{example:NarrativeNeuralExample;inputOrder:number}>}>=[];
+  const spanPools=new Map<string,SpanItem[]>();
   for(const group of groups.values()){
     const sorted=[...group.items].sort((a,b)=>{
       const x=a.example.continuity!,y=b.example.continuity!;
@@ -106,45 +110,77 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       if(y.sequenceOffset!==undefined)return 1;
       return a.inputOrder-b.inputOrder;
     });
-    // The eight task labels repeat the same paragraph. Deduplicate source spans
-    // before candidate generation so task multiplicity cannot create ambiguity.
-    const ordered=sorted.filter((item,index)=>{
+    // Eight task labels repeat each paragraph. Deduplicate spans before
+    // constructing query/candidate pairs.
+    const seenSpans=new Set<string>();
+    const ordered=sorted.filter(item=>{
       const c=item.example.continuity!;
       const key=c.sequenceIndex+":"+(c.sequenceOffset??"none")+":"+item.example.text;
-      if(sorted.slice(0,index).some(previous=>{
-        const p=previous.example.continuity!;
-        return p.sequenceIndex+":"+(p.sequenceOffset??"none")+":"+previous.example.text===key;
-      }))return false;
-      return true;
+      if(seenSpans.has(key))return false;
+      seenSpans.add(key);return true;
     });
-    for(let queryIndex=2;queryIndex<ordered.length;queryIndex++){
+    prepared.push({group,ordered});
+    const first=group.first,p=first.provenance;
+    const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");
+    const pool=spanPools.get(poolKey)??[];
+    for(const item of ordered)pool.push({item,workId:p.workId});
+    spanPools.set(poolKey,pool);
+  }
+  const candidates:Array<NarrativeNeuralWeakMemoryRecord>=[];
+  let ambiguousQueries=0;
+  for(const preparedGroup of prepared){
+    const {group,ordered}=preparedGroup;
+    const first=group.first,p=first.provenance;
+    const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");
+    const pool=spanPools.get(poolKey)??[];
+    for(let queryIndex=1;queryIndex<ordered.length;queryIndex++){
       const queryItem=ordered[queryIndex]!;
       const prior=ordered.slice(0,queryIndex);
       const queryTokens=new Set(tokens(queryItem.example.text,queryItem.example.variant));
       if(queryTokens.size===0)continue;
-      const priorTokenSets=prior.map(item=>new Set(tokens(item.example.text,item.example.variant)));
-      const documentFrequency=new Map<string,number>();
-      for(const tokenSet of priorTokenSets)for(const token of tokenSet)documentFrequency.set(token,(documentFrequency.get(token)??0)+1);
-      const scored=prior.map((item,index)=>{
-        const tokenSet=priorTokenSets[index]!;
-        const overlap=[...queryTokens].filter(token=>tokenSet.has(token));
-        const score=overlap.reduce((sum,token)=>sum+Math.log((prior.length+1)/((documentFrequency.get(token)??0)+1))+1,0);
-        return {item,overlap,score};
-      }).sort((a,b)=>b.score-a.score);
-      const best=scored[0]!,runnerUp=scored[1]!;
-      const hasAnchor=best.score>0;
-      const uniqueAnchor=hasAnchor&&(!runnerUp||runnerUp.score===0||
-        (best.score>=runnerUp.score*1.25&&best.score-runnerUp.score>=0.5));
-      if(hasAnchor&&!uniqueAnchor){ambiguousQueries+=1;continue;}
-      const answerable=uniqueAnchor;
-      const answerItem=answerable?best.item:undefined;
-      const distractor=answerable
-        ?scored.find(candidate=>candidate.item!==answerItem)?.item
-        :prior.find(item=>item!==answerItem);
-      if(!distractor)continue;
-      const selected=answerable?[answerItem!,distractor]:[prior[0]!,prior[1]!];
-      const first=group.first;
-      const p=first.provenance;
+      let answerable=false;
+      let selected:SpanItem[]=[];
+      if(prior.length===1){
+        // Two-span works still yield a valid retrieval task: the only prior
+        // paragraph is the possible evidence, while the distractor comes from
+        // another work in the same split, language and exact variant.
+        const priorItem=prior[0]!;
+        const priorTokens=new Set(tokens(priorItem.example.text,priorItem.example.variant));
+        answerable=[...queryTokens].some(token=>priorTokens.has(token));
+        const distractor=pool.find(candidate=>{
+          if(candidate.workId===p.workId)return false;
+          const candidateTokens=new Set(tokens(candidate.item.example.text,candidate.item.example.variant));
+          return ![...queryTokens].some(token=>candidateTokens.has(token));
+        });
+        if(!distractor)continue;
+        selected=[{item:{example:priorItem,inputOrder:priorItem.inputOrder},workId:p.workId},distractor];
+      }else{
+        const priorTokenSets=prior.map(item=>new Set(tokens(item.example.text,item.example.variant)));
+        const documentFrequency=new Map<string,number>();
+        for(const tokenSet of priorTokenSets)for(const token of tokenSet)documentFrequency.set(token,(documentFrequency.get(token)??0)+1);
+        const scored=prior.map((item,index)=>{
+          const tokenSet=priorTokenSets[index]!;
+          const overlap=[...queryTokens].filter(token=>tokenSet.has(token));
+          const score=overlap.reduce((sum,token)=>sum+Math.log((prior.length+1)/((documentFrequency.get(token)??0)+1))+1,0);
+          return {item,score};
+        }).sort((a,b)=>b.score-a.score);
+        const best=scored[0]!,runnerUp=scored[1]!;
+        const hasAnchor=best.score>0;
+        const uniqueAnchor=hasAnchor&&(!runnerUp||runnerUp.score===0||
+          (best.score>=runnerUp.score*1.25&&best.score-runnerUp.score>=0.5));
+        if(hasAnchor&&!uniqueAnchor){ambiguousQueries+=1;continue;}
+        answerable=uniqueAnchor;
+        if(answerable){
+          const distractor=scored.find(candidate=>candidate.item!==best.item);
+          if(!distractor)continue;
+          selected=[
+            {item:{example:best.item,inputOrder:best.item.inputOrder},workId:p.workId},
+            {item:{example:distractor.item,inputOrder:distractor.item.inputOrder},workId:p.workId}
+          ];
+        }else{
+          selected=prior.slice(0,2).map(item=>({item:{example:item,inputOrder:item.inputOrder},workId:p.workId}));
+        }
+      }
       const sequence=queryItem.example.continuity!.sequenceIndex;
       const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence;
       candidates.push(Object.freeze({
@@ -155,10 +191,11 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         ...(p.origin==="project-original"?{licenseId:p.licenseId}:{}),
         annotation:Object.freeze({status:"weak-label",ruleId:RULE,
           queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
-        fragments:Object.freeze(selected.map((item,index)=>Object.freeze({
-          fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:item.example.text,
-          sequenceIndex:item.example.continuity!.sequenceIndex,candidate:true,
-          evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&item===answerItem
+        fragments:Object.freeze(selected.map((span,index)=>Object.freeze({
+          fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:span.item.example.text,
+          sequenceIndex:span.item.example.continuity!.sequenceIndex,candidate:true,
+          evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&index===0,
+          sourceWorkId:span.workId,sourceSplit:p.split as Split
         }))),
         query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence+1}),
         answerable
@@ -169,6 +206,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   const generatedBySplit={train:0,calibration:0,test:0};
   const answerableBySplit={train:0,calibration:0,test:0};
   const unanswerableBySplit={train:0,calibration:0,test:0};
+  const crossWorkDistractorsBySplit={train:0,calibration:0,test:0};
   for(const split of ["train","calibration","test"] as const){
     const splitItems=candidates.filter(x=>x.split===split);
     const limit=options.maxQueriesPerSplit?.[split]??Number.MAX_SAFE_INTEGER;
@@ -176,11 +214,13 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     for(const record of stableSample(splitItems,limit)){
       records.push(record);generatedBySplit[split]+=1;
       if(record.answerable)answerableBySplit[split]+=1;else unanswerableBySplit[split]+=1;
+      if(record.fragments.some(fragment=>fragment.sourceWorkId!==record.workId))crossWorkDistractorsBySplit[split]+=1;
     }
   }
   return Object.freeze({records:Object.freeze(records),report:Object.freeze({
     generatedBySplit:Object.freeze(generatedBySplit),answerableBySplit:Object.freeze(answerableBySplit),
-    unanswerableBySplit:Object.freeze(unanswerableBySplit),ambiguousQueries,
+    unanswerableBySplit:Object.freeze(unanswerableBySplit),
+    crossWorkDistractorsBySplit:Object.freeze(crossWorkDistractorsBySplit),ambiguousQueries,
     goldEvaluation:false as const,productionEligible:false as const,rawTextPublished:false as const
   })});
 }

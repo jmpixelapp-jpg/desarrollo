@@ -36,6 +36,8 @@ export interface NarrativeNeuralProvenance {
   readonly rightsVerified: boolean;
   readonly rightsEvidenceUrl?: string;
   readonly jurisdiction?: string;
+  /** Versioned weak-label rule used when the example's task label is context-derived. */
+  readonly weakLabelRuleId?: string;
   readonly purpose: "training" | "calibration" | "evaluation";
   readonly split: "train" | "calibration" | "test";
 }
@@ -174,6 +176,12 @@ function validateExample(example: NarrativeNeuralExample): void {
   invariant(["train", "calibration", "test"].includes(example.provenance.split), "Partición no admitida.");
   invariant(example.provenance.purpose === "training" || example.provenance.purpose === "calibration" ||
     example.provenance.purpose === "evaluation", "Finalidad de datos no admitida.");
+  if (example.provenance.weakLabelRuleId !== undefined) {
+    invariant(typeof example.provenance.weakLabelRuleId === "string" &&
+      example.provenance.weakLabelRuleId.trim().length > 0 &&
+      example.provenance.weakLabelRuleId === example.provenance.weakLabelRuleId.trim(),
+      "Identificador de regla weak-label inválido.");
+  }
   if (example.provenance.origin === "external-corpus") {
     invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
       typeof example.provenance.rightsEvidenceUrl === "string" &&

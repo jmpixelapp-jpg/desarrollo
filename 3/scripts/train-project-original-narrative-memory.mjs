@@ -167,6 +167,8 @@ const report={
     testQueries:joint.report.testQueries,
     initialRetrievalTrainingLoss:joint.report.initialRetrievalTrainingLoss,
     finalRetrievalTrainingLoss:joint.report.finalRetrievalTrainingLoss,
+    baselineNoAnswerThreshold:joint.report.baselineNoAnswerThreshold,
+    finalNoAnswerThreshold:joint.report.finalNoAnswerThreshold,
     baselineCalibration:joint.report.baselineCalibration,
     baselineTest:joint.report.baselineTest,
     calibration:joint.report.calibration,

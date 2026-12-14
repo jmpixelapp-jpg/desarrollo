@@ -43,7 +43,7 @@ export function buildNarrativeMemoryCueOnlyAblation(
     }
     seenIds.add(example.id);
     if (example.task !== "memory" ||
-        example.annotationProvenance?.ruleId !== "memory-prior-context-lexical-anchor-v2") continue;
+        example.annotationProvenance?.ruleId !== "memory-prior-context-lexical-anchor-v3") continue;
     eligibleExamples += 1;
     if (example.label === "signal-present") combinedPositiveExamples += 1;
     const cueOnlyLabel: NarrativeWeakLabel = signalDetector("memory", example.text)

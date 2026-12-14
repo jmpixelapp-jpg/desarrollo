@@ -1594,3 +1594,11 @@ test("preserves locale-sensitive casing when Intl.Segmenter is unavailable", () 
     Intl.Segmenter = originalSegmenter;
   }
 });
+
+
+test("applies Turkic casing rules to Azerbaijani variants as well as Turkish", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("I İ", 8, "az-Latn"),
+    ["ı", "i"]
+  );
+});

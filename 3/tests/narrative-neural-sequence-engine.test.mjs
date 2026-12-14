@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, sampleNarrativeContextParts, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -77,7 +77,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
-test("uses scoped thresholds when available and global task fallback when pair calibration is underpowered",()=>{
+test("calibrates thresholds per language-variant and uses neutral fallback outside calibration coverage",()=>{
   const languages=[["es","es-ES"],["pt","pt-BR"],["fr","fr-FR"]];
   const pairedTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>languages.flatMap(([language,variant])=>
     ["signal-absent","signal-present"].map((label,index)=>{
@@ -103,8 +103,8 @@ test("uses scoped thresholds when available and global task fallback when pair c
       )
     ),
     // The French pair is represented in calibration but has only four
-    // positives. It must fall back to the global task threshold rather than
-    // fit an unstable pair threshold from a small positive sample.
+    // positives. It must still fall back to 0.5 rather than fit an unstable
+    // threshold from a small positive sample.
     ...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
       ["signal-absent","signal-present"].flatMap(label=>
         Array.from({length:label==="signal-present"?4:6},(_,index)=>{
@@ -133,8 +133,7 @@ test("uses scoped thresholds when available and global task fallback when pair c
   const uncalibratedPrediction=scoped.predictFromMemoryState("memory",uncalibratedState,0);
   const uncalibratedPositive=uncalibratedPrediction.alternatives.find(item=>item.label==="signal-present");
   assert.equal(uncalibratedPrediction.label,
-    uncalibratedPositive.probability>=deliberatelyConflictingGlobal.decisionThresholds.memory
-      ?"signal-present":"signal-absent");
+    uncalibratedPositive.probability>=0.5?"signal-present":"signal-absent");
   const calibratedState=scoped.advanceMemory("La narración recuerda una carta.", "es","es-ES");
   const calibratedPrediction=scoped.predictFromMemoryState("memory",calibratedState,0);
   const calibratedPositive=calibratedPrediction.alternatives.find(item=>item.label==="signal-present");
@@ -662,6 +661,25 @@ test("preserves recent prior context while sampling a current narrative span lar
   assert.equal(sampled.at(-1),"target199");
 });
 
+test("exposes the exact prior/current tokens used by the inference context sampler", () => {
+  const parts = sampleNarrativeContextParts(
+    "old alpha beta gamma recent",
+    "new story continues",
+    6,
+    "en",
+    "recent-tail-v1"
+  );
+  assert.deepEqual(parts.priorTokens, ["beta", "gamma", "recent"]);
+  assert.deepEqual(parts.currentTokens, ["new", "story", "continues"]);
+  assert.deepEqual(
+    sampleNarrativeContextTokens("old alpha beta gamma recent", "new story continues", 6, "en", "recent-tail-v1"),
+    [...parts.priorTokens, ...parts.currentTokens]
+  );
+  const noPrior = sampleNarrativeContextParts("", "new story continues", 6, "en", "recent-tail-v1");
+  assert.deepEqual(noPrior.priorTokens, []);
+  assert.deepEqual(noPrior.currentTokens, ["new", "story", "continues"]);
+});
+
 test("samples distant and recent prior evidence without increasing the token budget",()=>{
   const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
   const sampled=sampleNarrativeContextTokens(prior,"alpha beta gamma",8,"und","global-plus-recent-v2");
@@ -697,6 +715,31 @@ test("reports per-task macro-F1, balanced accuracy and per-label confusion count
   }
 });
 
+
+test("reports weak-label metrics separately by annotation rule and exact language variant", () => {
+  const engine = NarrativeNeuralSequenceEngine.train(train, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 16, epochs: 1, seed: 4491
+  });
+  const cue = {
+    ...example("test-memory-cue-rule", "memory", "signal-absent", "test", "memory-cue-work"),
+    annotationProvenance: { status: "weak", method: "fixture memory cue", ruleId: "memory-cue-v2" }
+  };
+  const lexicalAnchor = {
+    ...example("test-memory-anchor-rule", "memory", "signal-present", "test", "memory-anchor-work"),
+    annotationProvenance: {
+      status: "weak", method: "fixture cross-chapter lexical anchor",
+      ruleId: "cross-chapter-lexical-anchor-v2"
+    }
+  };
+  const metrics = engine.evaluate([cue, lexicalAnchor], "test");
+  assert.equal(metrics.byTask.memory.examples, 2);
+  assert.equal(metrics.byTaskAnnotationRule["memory/memory-cue-v2"].examples, 1);
+  assert.equal(metrics.byTaskAnnotationRule["memory/cross-chapter-lexical-anchor-v2"].examples, 1);
+  assert.equal(
+    metrics.byTaskAnnotationRuleLanguageVariant["memory/cross-chapter-lexical-anchor-v2/es/es-ES"].examples,
+    1
+  );
+});
 
 test("includes predicted-only classes in macro-F1 while balancing recall over gold classes",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
@@ -849,4 +892,24 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
+});
+
+
+test("uses canonical locale casing before recurrent tokenization", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR İZMİR", 8, "tr-TR"),
+    ["ığdır", "izmir"]
+  );
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR İZMİR", 8, "TR-tr"),
+    ["ığdır", "izmir"]
+  );
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("I\u0301LGAS", 8, "lt-LT"),
+    ["i\u0307\u0301lgas"]
+  );
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR", 8, "not_a_valid_locale"),
+    ["iğdir"]
+  );
 });

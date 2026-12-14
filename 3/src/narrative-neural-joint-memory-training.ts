@@ -36,6 +36,28 @@ class JointMemoryRetriever {
     const logit=this.#artifact.weights.reduce((sum,w,index)=>sum+w*(hiddenState[index]??0),this.#artifact.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   }
+  retrieve(
+    encoder:NarrativeNeuralSequenceEngine,
+    query:string,
+    candidates:readonly {readonly id:string;readonly text:string}[],
+    language:string,
+    variant:string
+  ):Readonly<{ranked:readonly {id:string;score:number}[];answerable:boolean;abstained:boolean;selectedId:string|null}>{
+    invariant(encoder.encoderModelVersion===this.#artifact.encoderModelVersion,
+      "El recuperador y el codificador deben compartir la misma versión neuronal.");
+    invariant(typeof query==="string"&&query.trim().length>0&&Array.isArray(candidates)&&candidates.length>0&&
+      candidates.every(item=>typeof item.id==="string"&&item.id.length>0&&typeof item.text==="string"&&item.text.trim().length>0)&&
+      new Set(candidates.map(item=>item.id)).size===candidates.length,
+      "Consulta o candidatos de memoria inválidos.");
+    const ranked=candidates.map(candidate=>{
+      const state=encoder.advanceMemory(pairText(candidate.text,query),language,variant);
+      return Object.freeze({id:candidate.id,score:this.score(state.hiddenState)});
+    }).sort((a,b)=>b.score-a.score||(a.id<b.id?-1:a.id>b.id?1:0));
+    const best=ranked[0]!;
+    const answerable=best.score>=this.#artifact.noAnswerThreshold;
+    return Object.freeze({ranked:Object.freeze(ranked),answerable,abstained:!answerable,
+      selectedId:answerable?best.id:null});
+  }
 }
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
 function pairText(fragment:string,query:string):string{return fragment+" [QUERY] "+query;}
@@ -161,6 +183,31 @@ export function trainNarrativeNeuralJointMemory(
     answer:fragment.answer
   })));
   const finalLoss=nll(testRows),baselineLoss=nll(baselineRows);
+  const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number)=>{
+    let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
+    for(const record of test){
+      const ranked=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
+        const text=pairText(fragment.text,record.query.text);
+        let probability:number;
+        if(final){
+          const state=source.advanceMemory(text,record.language,record.variant);
+          const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
+          probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
+        }else probability=positiveProbability(source,text,record.language,record.variant);
+        return {id:fragment.fragmentId,probability,answer:fragment.answer};
+      }).sort((a,b)=>b.probability-a.probability);
+      const gold=ranked.find(item=>item.answer);
+      const predicted=ranked[0]!.probability>=threshold;
+      if(gold){answerableTotal++;if(predicted)answerableFound++;}
+      else {noAnswerTotal++;if(!predicted)noAnswerCorrect++;}
+      if(gold?predicted&&ranked[0]!.id===gold.id:!predicted)correct++;
+    }
+    return Object.freeze({queryAccuracy:correct/test.length,
+      answerableRecall:answerableTotal?answerableFound/answerableTotal:0,
+      noAnswerRecall:noAnswerTotal?noAnswerCorrect/noAnswerTotal:0});
+  };
+  const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
+  const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality:weak?"weak-label":"human-adjudicated",
@@ -174,8 +221,8 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
-    baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
-    test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
+    baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
+    test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
     pairedTestDelta:Object.freeze({negativeLogLikelihood:finalLoss-baselineLoss})
   });
   return Object.freeze({encoder,retrieval,report});

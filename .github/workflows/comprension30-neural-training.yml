@@ -32,7 +32,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Isolate independent PR experiments; DATA-30 runs must not replace a
+  # pending COMPRENSIÓN-30 training job (and vice versa).
+  group: comprension30-neural-training-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:

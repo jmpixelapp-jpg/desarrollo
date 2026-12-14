@@ -57,7 +57,7 @@ test("prefers class-balanced recall and macro-F1 over deceptively high accuracy"
   assert.ok(compareNarrativeNeuralCalibrationScores(improved, collapsed) > 0);
 });
 
-test("uses balanced accuracy, macro-F1, macro accuracy and micro accuracy as deterministic tie-breakers", () => {
+test("uses positive F2 and recall first, then balanced accuracy and accuracy tie-breakers", () => {
   const highBalanced = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.8), Array(8).fill(0.6)));
   const highF1 = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.6), Array(8).fill(0.8)));
   assert.equal(highBalanced.macroTaskBalancedF1, highF1.macroTaskBalancedF1);
@@ -91,6 +91,18 @@ test("prioritizes positive-class F2 and recall over raw accuracy when selecting 
   assert.ok(positiveRecovery.macroTaskPositiveF2 > highAccuracyCollapsed.macroTaskPositiveF2);
   assert.ok(positiveRecovery.macroTaskBalancedF1 > highAccuracyCollapsed.macroTaskBalancedF1);
   assert.ok(compareNarrativeNeuralCalibrationScores(positiveRecovery, highAccuracyCollapsed) > 0);
+});
+
+test("positive evidence recall outranks a higher balanced-F1 score when the objectives conflict",()=>{
+  const recallFirst=scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.7),0.7,Array(8).fill(0.6),Array(8).fill(0.4)
+  ));
+  const balancedF1First=scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.7),0.7,Array(8).fill(0.8),Array(8).fill(0.8)
+  ));
+  assert.ok(recallFirst.macroTaskPositiveF2>balancedF1First.macroTaskPositiveF2);
+  assert.ok(balancedF1First.macroTaskBalancedF1>recallFirst.macroTaskBalancedF1);
+  assert.ok(compareNarrativeNeuralCalibrationScores(recallFirst,balancedF1First)>0);
 });
 
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {

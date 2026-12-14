@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-14  
 **Ámbito:** exclusivamente `2/`  
-**Commit de código actual al redactar:** `98dace5c93f9b6177b81a84bd8e4312f82b0b3da`  
+**Commit actual al actualizar este informe:** `32647e8f9c3ad90e68e545b1937b1019f2d90118`  
 **Estado:** las suites de carpeta 2 e integración han pasado; la nueva ejecución con fuentes externas está en curso/cola y todavía no tiene recibo final.
 
 ## 1. Cambios implementados
@@ -16,7 +16,8 @@
 
 - Run [49230683045 — integración Área 2–3](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49230683045): correcto. La suite de adquisición/políticas pasó **1.528/1.528**; la suite completa de carpeta 2 pasó **3.066/3.066**; la integración de contratos 2→3 pasó **19/19**.
 - Run [49230683100 — contratos compartidos](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49230683100): correcto. Compilación y suites de las tres áreas, más pruebas de integración, completadas sin fallos.
-- El test que había fallado en un intento anterior era una regresión del propio clasificador (se había omitido la categoría `site-language-gate-failed`). Se restauró esa clasificación y la siguiente ejecución completa pasó. La ejecución fallida permanece en el historial.
+- Runs [49231835743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49231835743) y [49231921707](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49231921707): ambos correctos tras ampliar los diagnósticos TAR. Cada uno pasó 1.528/1.528 pruebas de adquisición/políticas, 3.066/3.066 de la suite de carpeta 2 y 19/19 de integración 2→3.
+- Una ejecución intermedia [49231476429](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49231476429) falló antes de iniciar el entrenamiento por una expresión regular mal escapada en el clasificador TAR (`Invalid regular expression flags`). Se corrigió con la clase `[/]`; las dos ejecuciones posteriores anteriores pasaron las suites completas. El fallo permanece documentado y no se presenta como aprobado.
 
 ## 3. Evidencia de entrenamiento real disponible
 
@@ -43,9 +44,12 @@ Como control separado, [49229922133](https://github.com/jmpixelapp-jpg/desarroll
 
 ## 4. Adquisición y entrenamiento que aún no deben contabilizarse
 
-- [49229922154 — Tatoeba CC0 + Wikisource + IndicCorpV2](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49229922154): descarga y preparación terminaron correctamente; la fase de entrenamiento seguía en ejecución al redactar. No se cuenta como entrenamiento completo hasta que terminen la conciliación de fuentes, la evaluación held-out, la publicación del recibo y la limpieza de textos privados.
-- [49231476413 — nueva ejecución externa](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49231476413): en cola al redactar. Se activó por el cambio del recibo por idioma del LM de caracteres y usará la clasificación MOT ampliada y las nuevas compuertas BPE por idioma.
-- MOT no se considera incorporado hasta que el auditor de archivo, los hashes, el control CC BY 4.0, la deduplicación, la separación train-only y los nueve idiomas pasen y los optimizadores informen muestras reales. Una ejecución histórica lo omitió por fallo de archivo/layout; este informe no lo cuenta como entrenado.
+- [49229922154 — Tatoeba CC0 + Wikisource + IndicCorpV2](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49229922154), sobre el commit `3e8da33`: descarga/preparación de las dos primeras fuentes terminaron correctamente; el entrenamiento seguía ejecutándose al último sondeo. No cuenta como nuevo modelo completado hasta terminar conciliación, held-out, artefactos y limpieza.
+- [49231921522 — reintento externo actualizado](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49231921522), sobre el commit `32647e8`: quedó en cola detrás del entrenamiento externo anterior. Usa el clasificador MOT ya corregido y el recibo de muestras MOT por idioma y locale del LM de caracteres.
+- [49231921544 — smoke DATA-77](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49231921544), también sobre `32647e8`: estaba ejecutando entrenamiento de ambos candidatos al último sondeo. El smoke intermedio `49231476429` que falló era el problema de sintaxis descrito arriba, no una degradación de las métricas del modelo.
+- [49231921707 — integración Área 2–3](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49231921707): terminado correctamente en el commit actual.
+- MOT no se considera incorporado hasta que el auditor de archivo, los hashes, el control CC BY 4.0, la deduplicación, la separación train-only y los nueve idiomas pasen y los optimizadores informen muestras reales. Los recibos ahora distinguen documentos admitidos, documentos de tokenizador/BPE, muestras de BPE-MLP/Transformer y muestras del LM de caracteres por idioma y tag exacto. Una ejecución histórica lo omitió por fallo de archivo/layout; este informe no lo cuenta como entrenado.
+- PleIAs sigue bloqueado y excluido del entrenamiento: el shard auditado de 388.062.153 bytes tiene un único row group de 46.374 filas; el endpoint de filas informó una lectura requerida de 808.219.040 bytes frente a un límite de 300.000.000. El informe de metadatos [47458650614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47458650614) no leyó la columna de texto ni creó documentos. En la muestra acotada no se encontraron filas PD/CC0 de Open Culture suficientes para habilitar ese shard. No se fuerza su descarga o extracción.
 - Common Voice no se contabiliza: el flujo disponible aún depende de credenciales privadas y no se usó en estas ejecuciones.
 - El corpus DATA-163 PD/CC0 de seis idiomas está autorizado solo para pruebas técnicas privadas, no para entrenamiento. Se mantiene excluido.
 

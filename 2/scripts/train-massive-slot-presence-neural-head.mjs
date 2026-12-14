@@ -550,10 +550,18 @@ export function evaluateSlotThresholdValidationGuard(candidateMetrics, pooledMet
 
 function evaluate(data, model, splitCode, threshold = 0.5, includeBreakdown = true) {
   const slotCount = model.slotCount;
+  const invalidThresholds = Array.isArray(threshold)
+    ? threshold.flatMap((value, index) =>
+      Number.isFinite(value) && value > 0 && value < 1 ? [] : [{
+        index, slot: model.slotLabels[index] ?? null, value: value ?? null
+      }])
+    : [];
   invariant((Array.isArray(threshold) && threshold.length === slotCount &&
     threshold.every(value => Number.isFinite(value) && value > 0 && value < 1)) ||
     (!Array.isArray(threshold) && Number.isFinite(threshold) && threshold > 0 && threshold < 1),
-    "umbral de decisión global o por slot inválido.");
+    "umbral de decisión global o por slot inválido; " +
+    JSON.stringify({ slotCount, thresholdType: Array.isArray(threshold) ? "array" : typeof threshold,
+      thresholdLength: Array.isArray(threshold) ? threshold.length : null, invalidThresholds: invalidThresholds.slice(0, 12) }));
   const thresholds = Array.isArray(threshold) ? threshold : Array(slotCount).fill(threshold);
   const tp = Array(slotCount).fill(0);
   const fp = Array(slotCount).fill(0);

@@ -28,9 +28,18 @@ export interface NarrativeNeuralJointMemoryArtifact {
   readonly noAnswerThreshold:number;
   readonly training:Readonly<{labelQuality:string;queries:number;supervision:"train-only"}>;
 }
-class JointMemoryRetriever {
+export class NarrativeNeuralJointMemoryRetriever {
   readonly #artifact:NarrativeNeuralJointMemoryArtifact;
-  constructor(artifact:NarrativeNeuralJointMemoryArtifact){this.#artifact=Object.freeze(artifact);}
+  constructor(artifact:NarrativeNeuralJointMemoryArtifact){
+    invariant(artifact?.format==="comprension30-joint-narrative-memory"&&
+      typeof artifact.encoderModelVersion==="string"&&artifact.encoderModelVersion.length>0&&
+      Array.isArray(artifact.weights)&&artifact.weights.length>0&&artifact.weights.every(value=>Number.isFinite(value))&&
+      Number.isFinite(artifact.bias)&&Number.isFinite(artifact.noAnswerThreshold)&&artifact.noAnswerThreshold>=0&&artifact.noAnswerThreshold<=1&&
+      artifact.training?.supervision==="train-only"&&
+      ["weak-label","human-adjudicated","synthetic-fixture"].includes(artifact.training.labelQuality),
+      "Artefacto de recuperación neuronal inválido.");
+    this.#artifact=Object.freeze({...artifact,weights:Object.freeze([...artifact.weights]),training:Object.freeze({...artifact.training})});
+  }
   exportArtifact():NarrativeNeuralJointMemoryArtifact{return this.#artifact;}
   score(hiddenState:readonly number[]):number{
     const logit=this.#artifact.weights.reduce((sum,w,index)=>sum+w*(hiddenState[index]??0),this.#artifact.bias);
@@ -95,6 +104,21 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
   }
   return best;
 }
+export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
+export function loadNarrativeNeuralJointMemory(
+  encoderArtifact:NarrativeNeuralMemoryEncoderArtifact,
+  retrievalArtifact:NarrativeNeuralJointMemoryArtifact
+):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever}>{
+  const encoder=NarrativeNeuralSequenceEngine.fromArtifact(encoderArtifact);
+  invariant(encoder.classificationHeadsCompatible===false,
+    "El codificador de memoria debe declarar sus cabezas de clasificación invalidadas.");
+  invariant(retrievalArtifact.encoderModelVersion===encoder.encoderModelVersion,
+    "El recuperador y el codificador pertenecen a versiones neuronales distintas.");
+  invariant(retrievalArtifact.weights.length===encoderArtifact.hiddenSize,
+    "La dimensión de la cabeza de recuperación no coincide con el codificador.");
+  return Object.freeze({encoder,retrieval:new NarrativeNeuralJointMemoryRetriever(retrievalArtifact)});
+}
+
 export function trainNarrativeNeuralJointMemory(
   baseEncoder:NarrativeNeuralSequenceEngine,
   records:readonly NarrativeNeuralJointMemoryRecord[],
@@ -190,7 +214,7 @@ export function trainNarrativeNeuralJointMemory(
     noAnswerThreshold:finalNoAnswerThreshold,training:Object.freeze({labelQuality,
       queries:training.length,supervision:"train-only"})
   });
-  const retrieval=new JointMemoryRetriever(retrievalArtifact);
+  const retrieval=new NarrativeNeuralJointMemoryRetriever(retrievalArtifact);
   const testRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
     const text=pairText(fragment.text,record.query.text);
     const state=encoder.advanceMemory(text,record.language,record.variant);

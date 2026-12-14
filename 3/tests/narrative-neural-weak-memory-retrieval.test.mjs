@@ -48,7 +48,7 @@ test("weak memory generator resolves one named-entity candidate for a later pron
   const rows=[
     example("entity-reference-work","train",0,"Mara esconde la llave bajo el puente antiguo.",0),
     example("entity-reference-work","train",1,"La tormenta cubre el valle al amanecer.",128),
-    example("entity-reference-work","train",2,"Ella recuerda dónde dejó la llave cuando regresa.",256)
+    example("entity-reference-work","train",2,"Ella regresó cuando amaneció.",256)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(rows);
   assert.equal(result.records.length,1);
@@ -61,7 +61,7 @@ test("weak memory generator rejects ambiguous pronoun references to multiple nam
   const rows=[
     example("ambiguous-entity-reference","train",0,"Mara guarda la llave de bronce.",0),
     example("ambiguous-entity-reference","train",1,"Lucía vigila la puerta de madera.",128),
-    example("ambiguous-entity-reference","train",2,"Ella recuerda dónde escondió la llave.",256)
+    example("ambiguous-entity-reference","train",2,"Ella regresó cuando amaneció.",256)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(rows);
   assert.equal(result.records.length,0);

@@ -145,6 +145,9 @@ test("does not create narrative continuity for pages whose chapter order is unkn
   const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([first, second], manifest);
   assert.equal(prepared.examples.length, 2 * 2 * 8);
   assert.ok(prepared.examples.every(item => item.continuity === undefined));
+  assert.ok(prepared.examples.every(item => item.provenance.sequenceOrderKnown === false));
+  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage(prepared.examples).length,
+    prepared.examples.length);
   assert.equal(prepared.report.continuityEvidence, null);
   assert.equal(prepared.report.memoryContinuityEvaluation.status,
     "not-evaluable-missing-structural-continuity-evidence");

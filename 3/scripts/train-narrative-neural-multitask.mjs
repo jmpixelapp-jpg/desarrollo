@@ -89,7 +89,7 @@ const cueOnlyTrainingForModel=trainingForModel.map(example=>{
   return cueOnlyLabel===undefined?example:Object.freeze({
     ...example,
     label:cueOnlyLabel,
-    annotationProvenance:Object.freeze({...example.annotationProvenance,ruleId:"memory-cue-only-ablation-v1"})
+    annotationProvenance:Object.freeze({...example.annotationProvenance,method:"COMPRENSION-30 paired cue-only memory ablation reconstructed from the same source text",ruleId:"memory-cue-only-ablation-v1"})
   });
 });
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);

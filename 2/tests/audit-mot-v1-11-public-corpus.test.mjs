@@ -128,6 +128,7 @@ test("MOT training keeps languages above the quality floor and excludes only und
 test("MOT asset failures are recorded by sanitized stage class without leaking source paths or text", () => {
   const stages = {
     download: "source-download-failed",
+    "private-staging": "private-staging-failed",
     "archive-listing": "archive-structure-validation-failed",
     extraction: "archive-extraction-failed",
     "article-discovery": "article-layout-not-found",

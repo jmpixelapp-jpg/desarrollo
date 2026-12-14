@@ -984,3 +984,15 @@ No hay evidencia de mejora neuronal por la nueva regla hasta completar la ablaci
 - El trainer rechaza la ablación si el presupuesto reportado no coincide con maxTokens-2 del candidato recent-tail-v1. Así no se comparan etiquetas creadas con una ventana mayor que la que realmente ve el RNN.
 - RuleId, method y ablation helper pasan a v4 para impedir mezclar etiquetas v3 (96 tokens de texto) con v4 (94 + 2 tokens de idioma).
 - El run externo v3 iniciado antes de esta corrección no debe tratarse como resultado definitivo de v4; el workflow serializado volverá a ejecutar la versión actual cuando termine.
+
+
+## 2026-12-14 — ablación externa de tres épocas rechazada
+
+- Workflow #49218798279: SUCCESS. Rights gate, adquisición fijada, work split lock, paquete privado, entrenamiento externo-only, evaluación, publicación agregada y eliminación de corpus/checkpoint privados completados. Área 3 (#49218798268), integración Área 2→3 (#49218798358) e integración transversal (#49218798226): SUCCESS.
+- Mismos 2.495 train, 179 calibration, 232 test, 35 obras, mismos work splits, seed 3012026 y parámetros; única variable experimental: epochs 2→3. La ejecución de tres épocas consumió 1.379.635.200/1.500.000.000 operaciones y conservó maxTokens=96.
+- Train loss mejoró 0,66232→0,65712 y accuracy train weak-label 0,70982→0,72385; accuracy test weak-label empeoró 0,53879→0,50000. Macro-task balanced F1 de calibration subió 0,67226→0,68694, pero no transfirió al test.
+- Memoria siguió sin aprender positivos: recall/F1 0 en ambos modelos, balanced accuracy 0,47222. La ablación de etiquetas (71 positivos combinados frente a 14 cue-only) tampoco cambió las predicciones en los mismos 52 ejemplos de test.
+- La comparación recent-tail-v1/global-plus-recent-v2 modificó secuencias en 652/664 ejemplos con historial y 13.324 posiciones, pero produjo métricas de test y optimizador idénticas.
+- Decisión: revertir la configuración a dos épocas; no promover ni declarar mejora neuronal. Informe reproducible: `docs/EXPERIMENTO_EPOCH3_EXTERNAL_HOLDOUT_2026-12-14.md`.
+- Se añade prueba del presupuesto real externo: 2.495 ejemplos, tres bloques de tres épocas y ventana 96 equivalen a 1.379.635.200 operaciones, dentro del máximo 1.500.000.000.
+- Siguiente cuello de botella: la representación recurrente de memoria no generaliza a obras no vistas; calibration solo cubre ja/ja mientras test cubre bn/bn, th/th y zh/zh. Próximo experimento propuesto: ROC-AUC y average precision por tarea/idioma para distinguir mala representación de mala calibración; después probar recuperación neuronal explícita. No ajustar con test. Falta gold humano y cobertura de 97 variantes.

@@ -428,6 +428,14 @@ test("DATA-30 BPE checkpoints reject changed source text, tokenizer or optimizer
   });
   assert.ok(checkpoint);
 
+  const changedTokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 4, minPairFrequency: 2
+  });
+  assert.notDeepEqual(changedTokenizer.vocabulary, tokenizer.vocabulary);
+  assert.throws(() => trainNeuralSubwordLanguageModel(changedTokenizer, train, {
+    ...options, checkpointId: "bpe-mlp-fingerprint-test", resumeCheckpoint: checkpoint
+  }), /no coincide/u);
+
   const changedText = train.map((item, index) => index === 0
     ? { ...item, text: item.text + " changed source material" } : item);
   assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, changedText, {

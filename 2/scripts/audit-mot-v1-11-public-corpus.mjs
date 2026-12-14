@@ -53,29 +53,39 @@ export function sha256MotValue(value) {
  * Refuse missing, duplicated, substituted or size-mismatched archive receipts.
  */
 export function buildMotAssetSha256Index(report) {
-  invariant(report && Array.isArray(report.assets) &&
-    report.assets.length >= 1 && report.assets.length <= MOT_V111_ASSETS.length,
-    "el recibo MOT debe contener al menos un asset auditado y no superar los nueve registrados.");
-  const byAsset = new Map();
-  for (const item of report.assets) {
-    invariant(item && typeof item.asset === "string" && !byAsset.has(item.asset),
-      "el recibo MOT contiene un asset ausente o duplicado.");
-    byAsset.set(item.asset, item);
+  invariant(report && Array.isArray(report.verifiedArchiveAssets) &&
+    report.verifiedArchiveAssets.length === MOT_V111_ASSETS.length &&
+    Array.isArray(report.assets) && report.assets.length >= 1 &&
+    report.assets.length <= MOT_V111_ASSETS.length,
+    "el recibo MOT debe probar los nueve hashes globales y contener al menos un asset apto para entrenamiento.");
+  const verifiedByAsset = new Map();
+  for (const item of report.verifiedArchiveAssets) {
+    invariant(item && typeof item.asset === "string" && !verifiedByAsset.has(item.asset),
+      "el recibo de hashes MOT contiene un asset ausente o duplicado.");
+    verifiedByAsset.set(item.asset, item);
   }
-  const hashes = {};
-  for (const [asset, item] of byAsset) {
-    const expected = MOT_V111_ASSETS.find(candidate => candidate.asset === asset);
-    invariant(expected &&
+  const verifiedHashes = {};
+  for (const expected of MOT_V111_ASSETS) {
+    const item = verifiedByAsset.get(expected.asset);
+    invariant(item &&
       item.archiveSha256 === expected.sha256 &&
       item.compressedBytes === expected.sizeBytes &&
       item.siteLanguageCode === expected.siteLanguageCode &&
       item.baseLanguage === expected.baseLanguage &&
       item.languageTag === expected.languageTag &&
       item.license === "CC-BY-4.0",
-      "el recibo del asset MOT no coincide con el pin de integridad/licencia de " + asset + ".");
-    hashes[asset] = item.archiveSha256;
+      "no coinciden los nueve pins globales de integridad/licencia MOT para " + expected.asset + ".");
+    verifiedHashes[expected.asset] = item.archiveSha256;
   }
-  return hashes;
+  const trainingAssets = new Map();
+  for (const item of report.assets) {
+    invariant(item && typeof item.asset === "string" && !trainingAssets.has(item.asset) &&
+      verifiedHashes[item.asset] &&
+      item.archiveSha256 === verifiedHashes[item.asset],
+      "el asset MOT seleccionado no forma parte de los nueve archivos cuyo SHA-256 fue verificado.");
+    trainingAssets.set(item.asset, item);
+  }
+  return Object.fromEntries([...trainingAssets].map(([asset, item]) => [asset, item.archiveSha256]));
 }
 
 function invariant(value, message) {
@@ -560,6 +570,14 @@ export function selectMotTrainingReadyAssets(assets, preparedByLanguage, minimum
   return { readyAssets, insufficientAssets };
 }
 
+function wrapMotAssetStageError(stage, error) {
+  const wrapped = new Error("MOT asset failed during " + stage + ".");
+  wrapped.name = "MotAssetStageError";
+  wrapped.code = stage;
+  wrapped.cause = error;
+  return wrapped;
+}
+
 export function classifyMotAssetFailure(error) {
   switch (error?.code) {
     case "download": return "source-download-failed";
@@ -571,13 +589,14 @@ export function classifyMotAssetFailure(error) {
   }
 }
 
-async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
+async function auditAsset(spec, privateRoot, onValidArticle, receipt) {
   const archivePath = join(privateRoot, spec.asset);
   const extractionPath = join(privateRoot, spec.asset.replace(/\.tgz$/u, ""));
   let stage = "download";
   try {
     await mkdir(extractionPath, { recursive: true, mode: 0o700 });
-    const receipt = await downloadAsset(releaseAsset, archivePath, spec.sha256);
+    invariant(receipt && receipt.sha256 === spec.sha256 && receipt.bytes === spec.sizeBytes,
+      "el asset no tiene un recibo de descarga con el pin exacto.");
     stage = "archive-listing";
     // Stream the verbose listing: full tar paths for millions of files can exceed
     // spawnSync's 256 MiB output buffer even when the archive itself is valid.
@@ -633,11 +652,7 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
   } catch (error) {
     // The original exception remains available to internal debugging, while
     // public receipts expose only a stage code, never paths or source content.
-    const wrapped = new Error("MOT asset failed during " + stage + ".");
-    wrapped.name = "MotAssetStageError";
-    wrapped.code = stage;
-    wrapped.cause = error;
-    throw wrapped;
+    throw wrapMotAssetStageError(stage, error);
   }
 }
 
@@ -668,11 +683,52 @@ async function executeMotV111({
       ? (spec, data) => addDeterministicMotCandidate(
           selectedByLanguage, spec, data, source, maxDocumentsPerLanguage)
       : undefined;
-    const results = [];
     const failedAssets = [];
+    const verifiedReceipts = new Map();
+
+    // Registry policy requires every immutable archive hash to pass before
+    // any archive is extracted. Perform the complete nine-asset preflight first.
     for (const spec of MOT_V111_ASSETS) {
       try {
-        results.push(await auditAsset(spec, apiAssets.get(spec.asset), privateRoot, collect));
+        const archivePath = join(privateRoot, spec.asset);
+        const receipt = await downloadAsset(apiAssets.get(spec.asset), archivePath, spec.sha256);
+        verifiedReceipts.set(spec.asset, receipt);
+      } catch (error) {
+        const wrapped = wrapMotAssetStageError("download", error);
+        failedAssets.push({
+          asset: spec.asset,
+          baseLanguage: spec.baseLanguage,
+          languageTag: spec.languageTag,
+          stage: wrapped.code,
+          failureClass: classifyMotAssetFailure(wrapped)
+        });
+      }
+    }
+    if (verifiedReceipts.size !== MOT_V111_ASSETS.length) {
+      const error = new Error(
+        "los nueve archivos MOT deben superar sus pins SHA-256 antes de iniciar cualquier extracción."
+      );
+      error.code = "all-nine-sha256-preflight-failed";
+      error.failedAssets = failedAssets;
+      throw error;
+    }
+    const verifiedArchiveAssets = MOT_V111_ASSETS.map(spec => ({
+      asset: spec.asset,
+      siteLanguageCode: spec.siteLanguageCode,
+      baseLanguage: spec.baseLanguage,
+      languageTag: spec.languageTag,
+      license: "CC-BY-4.0",
+      compressedBytes: verifiedReceipts.get(spec.asset).bytes,
+      archiveSha256: verifiedReceipts.get(spec.asset).sha256,
+      downloadHost: verifiedReceipts.get(spec.asset).finalHost
+    }));
+
+    const results = [];
+    for (const spec of MOT_V111_ASSETS) {
+      try {
+        results.push(await auditAsset(
+          spec, privateRoot, collect, verifiedReceipts.get(spec.asset)
+        ));
       } catch (error) {
         // An asset may have yielded candidate paragraphs before a later file
         // failed validation. Never let those partial rows survive the asset gate.
@@ -781,6 +837,7 @@ async function executeMotV111({
       targetLanguages: trainingLanguages,
       targetLanguageTags: trainingAssets.map(item => item.languageTag),
       expectedLanguageCount: MOT_V111_ASSETS.length,
+      verifiedArchiveAssets,
       auditedAssets: results,
       assets: trainingAssets,
       failedAssets,

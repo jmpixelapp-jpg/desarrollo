@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, sampleNarrativeContextParts, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { calculateNarrativeNeuralSequenceRankingMetrics, correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, sampleNarrativeContextParts, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -48,6 +48,51 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-a",task,"class-a","test","holdout-work-a"),
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
+
+test("computes threshold-independent ROC-AUC and average precision with tie-safe ranking",()=>{
+  const perfect=calculateNarrativeNeuralSequenceRankingMetrics([
+    {score:0.9,positive:true},{score:0.8,positive:true},
+    {score:0.2,positive:false},{score:0.1,positive:false}
+  ]);
+  assert.equal(perfect.rocAuc,1);
+  assert.equal(perfect.averagePrecision,1);
+  assert.equal(perfect.status,"evaluable-weak-label-ranking");
+
+  const tied=calculateNarrativeNeuralSequenceRankingMetrics([
+    {score:0.5,positive:true},{score:0.5,positive:false},
+    {score:0.5,positive:true},{score:0.5,positive:false}
+  ]);
+  assert.equal(tied.rocAuc,0.5);
+  assert.equal(tied.averagePrecision,0.5);
+
+  const mixed=calculateNarrativeNeuralSequenceRankingMetrics([
+    {score:0.8,positive:true},{score:0.8,positive:false},
+    {score:0.2,positive:true},{score:0.1,positive:false}
+  ]);
+  const reversed=calculateNarrativeNeuralSequenceRankingMetrics([
+    {score:0.1,positive:false},{score:0.2,positive:true},
+    {score:0.8,positive:false},{score:0.8,positive:true}
+  ]);
+  assert.equal(mixed.rocAuc,0.625);
+  assert.equal(mixed.averagePrecision,7/12);
+  assert.deepEqual(reversed,mixed);
+});
+
+test("marks ranking metrics non-evaluable when either class has no support",()=>{
+  const noPositive=calculateNarrativeNeuralSequenceRankingMetrics([
+    {score:0.8,positive:false},{score:0.2,positive:false}
+  ]);
+  assert.equal(noPositive.rocAuc,null);
+  assert.equal(noPositive.averagePrecision,null);
+  assert.equal(noPositive.status,"not-evaluable-no-positive-support");
+  const noNegative=calculateNarrativeNeuralSequenceRankingMetrics([
+    {score:0.8,positive:true},{score:0.2,positive:true}
+  ]);
+  assert.equal(noNegative.rocAuc,null);
+  assert.equal(noNegative.averagePrecision,null);
+  assert.equal(noNegative.status,"not-evaluable-no-negative-support");
+  assert.throws(()=>calculateNarrativeNeuralSequenceRankingMetrics([{score:1.1,positive:true}]),/ranking inválida/u);
+});
 
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(
@@ -236,6 +281,12 @@ test("evaluates holdout by task, language and variant without reusing training w
   assert.equal(metrics.byTask.event.examples,2);
   assert.equal(metrics.byLanguageVariant["es/es-ES"].examples,16);
   assert.equal(metrics.byTaskLanguageVariant["event/es/es-ES"].examples,2);
+  assert.equal(metrics.byTaskScoreDiscrimination.event.examples,2);
+  assert.equal(metrics.byTaskScoreDiscrimination.event.positiveSupport,1);
+  assert.equal(metrics.byTaskScoreDiscrimination.event.positiveLabel,"class-b");
+  assert.equal(metrics.byTaskLanguageVariantScoreDiscrimination["event/es/es-ES"].examples,2);
+  assert.ok(Number.isFinite(metrics.byTaskScoreDiscrimination.event.rocAuc));
+  assert.ok(Number.isFinite(metrics.byTaskScoreDiscrimination.event.averagePrecision));
   assert.ok(Number.isFinite(metrics.byTaskLanguageVariant["event/es/es-ES"].macroF1));
   assert.ok(Number.isFinite(metrics.byTaskLanguageVariant["event/es/es-ES"].balancedAccuracy));
   assert.equal(metrics.byTaskLanguageVariant["event/es/es-ES"].byLabel["class-a"].support+

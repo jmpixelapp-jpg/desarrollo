@@ -1,6 +1,6 @@
 /**
  * Project-owned weak supervision for lexical continuity across explicitly
- * ordered chapters. Inputs are the exact tokens selected by the model sampler.
+ * ordered prior narrative context. Inputs are the exact tokens selected by the model sampler.
  *
  * This is a lexical-recurrence proxy, not semantic entity resolution or human gold.
  * It operates only on source text already admitted by the repository rights gate.
@@ -27,7 +27,7 @@ function normalizeToken(token: string, locale: string): string {
 
 /**
  * Returns true only when sampled current tokens repeat a distinctive token
- * from sampled prior context. Word boundaries come from the engine's own
+ * from the exact sampled prior context used by the recurrent encoder. Word boundaries come from the engine's own
  * Intl.Segmenter tokenizer, so CJK/Thai do not need whitespace assumptions.
  */
 export function hasPriorContextLexicalAnchor(

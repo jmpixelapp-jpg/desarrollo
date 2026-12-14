@@ -6,6 +6,7 @@ import { getNeuralCharacterSourceFamily } from "./neural-character-language-mode
 
 const BOS = 0;
 const EOS = 2;
+const UTF8_ENCODER = new TextEncoder();
 
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
@@ -42,7 +43,7 @@ function encodeDocuments(tokenizer, documents) {
       if (symbol === "<BOS>" || symbol === "<UNK>" || symbol === "<EOS>") return 0;
       const rendered = tokenizer.tokenText?.[symbol];
       assert(typeof rendered === "string", "El token BPE carece de representación UTF-8 verificable.");
-      return new TextEncoder().encode(rendered).length;
+      return UTF8_ENCODER.encode(rendered).length;
     });
     return { ...document, tokenIds, tokenByteLengths };
   });

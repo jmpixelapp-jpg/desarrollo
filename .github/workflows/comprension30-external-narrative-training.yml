@@ -407,6 +407,24 @@ jobs:
             console.warn("::warning::" + warning);
             await appendFile(process.env.GITHUB_STEP_SUMMARY, "\n### Underpowered task support\n\n" + warning + "\n");
           }
+          const memoryAblation = report.memoryWeakLabelAblation;
+          if (!memoryAblation || memoryAblation.status !== "paired-ablation-ready" ||
+              !memoryAblation.baseline || !memoryAblation.candidate ||
+              memoryAblation.testUsedForSelection !== false ||
+              memoryAblation.comparison?.identicalTestSet !== true ||
+              memoryAblation.comparison?.identicalTrainingExampleIds !== true ||
+              memoryAblation.comparison?.baselineTrainingExamples !== memoryAblation.comparison?.candidateTrainingExamples ||
+              !Number.isSafeInteger(memoryAblation.training?.sameSeed) ||
+              memoryAblation.training?.sameHyperparameters !== true) {
+            throw new Error("Memory ablation must compare cue-only and cue-plus-anchor training on identical examples, seed, hyperparameters and held-out test.");
+          }
+          if (memoryAblation.baseline.memory?.examples !== memoryAblation.comparison.testExamples ||
+              memoryAblation.candidate.memory?.examples !== memoryAblation.comparison.candidateTestExamples) {
+            throw new Error("Memory ablation task metrics do not reconcile with the held-out test split.");
+          }
+          console.log("Memory cue-only baseline vs cue-plus-anchor candidate:",
+            JSON.stringify({training:memoryAblation.training,comparison:memoryAblation.comparison,
+              baseline:memoryAblation.baseline.memory,candidate:memoryAblation.candidate.memory}));
           if (report.contextSamplingAblationProtocol?.status === "compared-no-input-diversity") {
             const warning = "The two prior-context strategies produced identical token sequences for all training examples; this ablation does not demonstrate an effective memory-sampling difference.";
             console.warn("::warning::" + warning);

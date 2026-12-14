@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08-v1.json"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/scripts/neural-character-language-model.mjs"
@@ -15,6 +16,7 @@ on:
       - "2/tests/wikisource-training-corpus.test.mjs"
       - "2/data/external-training-sources/registry.json"
       - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/derive-wikisource-legacy-work-splits.mjs"
       - "3/scripts/prepare-narrative-neural-external-package.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/src/narrative-neural-engine.ts"
@@ -29,7 +31,9 @@ on:
     branches: [main]
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08-v1.json"
       - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/derive-wikisource-legacy-work-splits.mjs"
       - "3/scripts/prepare-narrative-neural-external-package.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/src/narrative-neural-sequence-engine.ts"
@@ -405,6 +409,15 @@ jobs:
           rm -f "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"
           rm -rf "$RUNNER_TEMP/comprension30-private-artifacts"
+
+      - name: Publish privacy-safe legacy work split lock
+        if: always() && steps.legacy_split_lock.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-legacy-work-split-lock
+          path: ${{ runner.temp }}/comprension30-legacy-split-lock.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Publish metadata-only candidate discovery report
         if: always() && steps.candidate_metadata.outcome == 'success'

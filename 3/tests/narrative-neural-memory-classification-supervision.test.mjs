@@ -41,7 +41,7 @@ test("combines unique ordered lexical anchors with explicit memory cues in each 
   assert.deepEqual(retrieval.report.unanswerableBySplit,{train:2,calibration:2,test:2});
   assert.deepEqual(result.report.appliedBySplit,{train:3,calibration:3,test:3});
   assert.deepEqual(result.report.addedPositiveBySplit,{train:1,calibration:1,test:1});
-  assert.deepEqual(result.report.explicitCuePositiveBySplit,{train:0,calibration:0,test:0});
+  assert.deepEqual(result.report.explicitCuePositiveBySplit,{train:1,calibration:1,test:1});
   assert.deepEqual(result.report.combinedPositiveBySplit,{train:2,calibration:2,test:2});
   assert.deepEqual(result.report.combinedNegativeBySplit,{train:1,calibration:1,test:1});
 

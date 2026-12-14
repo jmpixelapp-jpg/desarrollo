@@ -341,12 +341,12 @@ async function acquireWikisource({ privateRoot, runDirectory, runCommand = runNo
   return { preparedPath, reportPath, packagePath, report, manifest, summary, packageBytes: packageInfo.size };
 }
 
-function createTrainerEnvironment({ environment, privateRoot, artifactDirectory, tatoeba, wikisource, includeIndic }) {
+function createTrainerEnvironment({ environment, privateRoot, artifactDirectory, tatoeba, wikisource, includeIndic, includeMotV111 }) {
   const trainerEnvironment = {
     ...environment,
     AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: privateRoot,
     COMPRENSION30_PRIVATE_ARTIFACT_DIR: artifactDirectory,
-    DATA30_INCLUDE_MOT_TRAINING: "false",
+    DATA30_INCLUDE_MOT_TRAINING: includeMotV111 ? "optional" : "false",
     DATA30_ENABLE_INDICCORP_V2_TRAINING: includeIndic ? "1" : "0",
     DATA30_OPTIONAL_INDICCORP_V2_TRAINING: includeIndic ? "1" : "0"
   };
@@ -394,6 +394,7 @@ export async function runIndependentNeuralTraining({
   includeTatoeba = true,
   includeWikisource = true,
   includeIndicCorpV2 = true,
+  includeMotV111 = true,
   environment = process.env,
   acquireTatoebaImpl = acquireTatoeba,
   acquireWikisourceImpl = acquireWikisource,
@@ -404,7 +405,8 @@ export async function runIndependentNeuralTraining({
 } = {}) {
   validateDatasetVersion(datasetVersion);
   invariant(typeof includeTatoeba === "boolean" &&
-    typeof includeWikisource === "boolean" && typeof includeIndicCorpV2 === "boolean",
+    typeof includeWikisource === "boolean" && typeof includeIndicCorpV2 === "boolean" &&
+    typeof includeMotV111 === "boolean",
     "las opciones de fuentes deben ser booleanas.");
   invariant(typeof progress === "function" && typeof runCommand === "function",
     "las dependencias de progreso/subproceso no son válidas.");
@@ -462,7 +464,8 @@ export async function runIndependentNeuralTraining({
     artifactDirectory,
     tatoeba,
     wikisource,
-    includeIndic: includeIndicCorpV2
+    includeIndic: includeIndicCorpV2,
+    includeMotV111
   });
   emit({
     event: "neural-training-started",
@@ -470,7 +473,8 @@ export async function runIndependentNeuralTraining({
     sourceIds: [
       ...(tatoeba ? ["tatoeba-cc0"] : []),
       ...(wikisource ? ["wikimedia-wikisource"] : []),
-      ...(includeIndicCorpV2 ? ["ai4bharat-indiccorp-v2-5k"] : [])
+      ...(includeIndicCorpV2 ? ["ai4bharat-indiccorp-v2-5k"] : []),
+      ...(includeMotV111 ? ["multilingual-open-text-mot"] : [])
     ]
   });
   const training = await runTrainerImpl({
@@ -479,9 +483,11 @@ export async function runIndependentNeuralTraining({
     runCommand,
     runId: safeRunId
   });
+  const motAdmitted = training.report.motTrainingStatus === "admitted-to-training-input";
   const expectedSources = [
     ...(tatoeba ? ["tatoeba-cc0"] : []),
-    ...(wikisource ? ["wikimedia-wikisource"] : [])
+    ...(wikisource ? ["wikimedia-wikisource"] : []),
+    ...(motAdmitted ? ["multilingual-open-text-mot"] : [])
   ];
   const neuralSummary = validateNeuralTrainingReport(training.report, { expectedSources });
   const report = {
@@ -529,6 +535,26 @@ export async function runIndependentNeuralTraining({
         documentsByLanguage: training.report.indicTrainingDocumentsByLanguage ?? {},
         optimizerSamplesByModel: training.report.indicModelSamplesBySource ?? {},
         optimizerSamplesByLanguage: training.report.indicModelSamplesByLanguage ?? {}
+      },
+      motV111: {
+        requested: includeMotV111,
+        policy: training.report.motTrainingPolicy ?? null,
+        status: training.report.motTrainingStatus ?? (includeMotV111 ? "unknown" : "not-requested"),
+        failureClass: training.report.motTrainingFailureClass ?? null,
+        failureStage: training.report.motTrainingFailureStage ?? null,
+        failureAsset: training.report.motTrainingFailureAsset ?? null,
+        failureErrorName: training.report.motTrainingFailureErrorName ?? null,
+        failureErrorCode: training.report.motTrainingFailureErrorCode ?? null,
+        datasetVersion: training.report.motDatasetVersion ?? null,
+        license: training.report.motLicense ?? null,
+        documentsPrepared: training.report.motPreparedDocuments ?? 0,
+        documentsAdmitted: training.report.motTrainingDocuments ?? 0,
+        validArticlesAvailable: training.report.motValidArticleDocumentsAvailable ?? 0,
+        languageCount: training.report.motLanguageCount ?? 0,
+        documentsByLanguage: training.report.motTrainingDocumentsByLanguage ?? {},
+        optimizerSamplesByLanguageAndModel: training.report.motModelSamplesByLanguage ?? {},
+        characterOptimizerSamples: training.report.motCharacterSamplesTotal ?? 0,
+        assetSha256: training.report.motAssetSha256 ?? {}
       }
     },
     neuralTraining: neuralSummary,
@@ -566,7 +592,7 @@ export async function runIndependentNeuralTraining({
 }
 
 function parseArguments(argv) {
-  const args = { datasetVersion: null, runId: null, includeTatoeba: true, includeWikisource: true, includeIndicCorpV2: true };
+  const args = { datasetVersion: null, runId: null, includeTatoeba: true, includeWikisource: true, includeIndicCorpV2: true, includeMotV111: true };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === "--dataset-version" || argument === "--run-id") {
@@ -578,6 +604,7 @@ function parseArguments(argv) {
     } else if (argument === "--skip-tatoeba") args.includeTatoeba = false;
     else if (argument === "--skip-wikisource") args.includeWikisource = false;
     else if (argument === "--skip-indiccorp-v2") args.includeIndicCorpV2 = false;
+    else if (argument === "--skip-mot-v1-11") args.includeMotV111 = false;
     else throw new Error("Argumento no reconocido: " + argument);
   }
   if (args.datasetVersion) validateDatasetVersion(args.datasetVersion);

@@ -314,7 +314,7 @@ export function validateVariantReview(review, languageTag, index) {
 
 function validatePageSpec(page, index, catalog) {
   if (!isPlainRecord(page)) fail("la entrada " + index + " no es un objeto plano.");
-  const { baseLanguage, languageTag, pageTitle, title, creator, workLicense,
+  const { baseLanguage, languageTag, pageTitle, title, creator, workTitle, chapterOrder, workLicense,
     workLicenseEvidenceUrl, rightsReview, expectedPageId, expectedRevisionId,
     expectedTranscriptionLicenseId, declaredTranscriptionLicenseId, licenseEvidenceUrl } = page;
   if (typeof baseLanguage !== "string" || !catalog.packages.has(baseLanguage) ||
@@ -346,6 +346,12 @@ function validatePageSpec(page, index, catalog) {
       typeof creator !== "string" || !creator.trim() || creator.length > 1_000) {
     fail("la entrada " + index + " debe incluir título de página, obra y creador válidos.");
   }
+  const normalizedWorkTitle = workTitle === undefined || workTitle === null ? null : String(workTitle).normalize("NFC").trim();
+  const normalizedChapterOrder = chapterOrder === undefined || chapterOrder === null ? null : chapterOrder;
+  if ((normalizedWorkTitle !== null && !normalizedWorkTitle) ||
+      (normalizedChapterOrder !== null && (!Number.isSafeInteger(normalizedChapterOrder) || normalizedChapterOrder < 1))) {
+    fail("la entrada " + index + " debe declarar workTitle no vacío y chapterOrder entero positivo cuando use metadatos de capítulo explícitos.");
+  }
   if (!ALLOWED_WORK_LICENSES.has(workLicense) || !isHttps(workLicenseEvidenceUrl)) {
     fail("la entrada " + index + " debe declarar una licencia admitida y evidencia HTTPS específica de la obra.");
   }
@@ -372,7 +378,8 @@ function validatePageSpec(page, index, catalog) {
   }
   return {
     baseLanguage, languageTag, sourceEdition, variantReview, pageTitle,
-    title: title.trim(), creator: creator.trim(), workLicense, workLicenseEvidenceUrl,
+    title: title.trim(), creator: creator.trim(), workTitle: normalizedWorkTitle,
+    chapterOrder: normalizedChapterOrder, workLicense, workLicenseEvidenceUrl,
     expectedPageId, expectedRevisionId, expectedTranscriptionLicenseId: normalizedExpectedLicense,
     declaredTranscriptionLicenseId: normalizedDeclaredLicense,
     licenseEvidenceUrl: licenseEvidenceUrl ?? null,
@@ -513,10 +520,17 @@ export async function prepareWikisourceTrainingCorpus({
   let manifest;
   try { manifest = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(manifestPath))); }
   catch { fail("el manifiesto no es JSON UTF-8 válido."); }
-  if (!isPlainRecord(manifest) || manifest.schemaVersion !== "1.0.0" ||
+  if (!isPlainRecord(manifest) || !["1.0.0","1.1.0"].includes(manifest.schemaVersion) ||
       manifest.datasetId !== WIKISOURCE_DATASET_ID || !Array.isArray(manifest.pages) ||
       manifest.pages.length === 0 || manifest.pages.length > maxPages) {
-    fail("el manifiesto debe declarar schemaVersion 1.0.0, datasetId wikimedia-wikisource y páginas acotadas.");
+    fail("el manifiesto debe declarar schemaVersion 1.0.0/1.1.0, datasetId wikimedia-wikisource y páginas acotadas.");
+  }
+  const preferredCalibrationWorkId = manifest.splitPolicy?.preferredCalibrationWorkId ?? null;
+  if (manifest.schemaVersion === "1.1.0" &&
+      (!isPlainRecord(manifest.splitPolicy) ||
+       typeof preferredCalibrationWorkId !== "string" ||
+       !/^wikisource-work-[a-f0-9]{24}$/u.test(preferredCalibrationWorkId))) {
+    fail("schemaVersion 1.1.0 requiere splitPolicy.preferredCalibrationWorkId fijado.");
   }
   const specs = manifest.pages.map((page, index) => validatePageSpec(page, index + 1, catalog));
   const ids = new Set();
@@ -594,6 +608,9 @@ export async function prepareWikisourceTrainingCorpus({
       collection: "wikisource-page-html-extract",
       title: spec.title,
       creator: spec.creator,
+      workTitle: spec.workTitle,
+      chapterOrder: spec.chapterOrder,
+      preferredCalibrationWorkId: manifest.splitPolicy?.preferredCalibrationWorkId ?? null,
       sourceRecordId,
       sourceUrl: sourcePageUrl(spec.sourceEdition, spec.pageTitle),
       license: transcriptionLicense,

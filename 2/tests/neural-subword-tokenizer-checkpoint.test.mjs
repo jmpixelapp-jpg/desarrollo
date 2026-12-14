@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { chmodSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
+import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
 import {
   createMultilingualTokenizerCheckpoint,
   restoreMultilingualTokenizerCheckpoint
@@ -86,4 +90,24 @@ test("BPE tokenizer cache rejects malformed tokenizer artifacts", () => {
   assert.throws(() => restoreMultilingualTokenizerCheckpoint(malformed, documents, config),
     /vocabulario/u);
   assert.equal(restoreMultilingualTokenizerCheckpoint(null, documents, config), null);
+});
+
+
+test("BPE tokenizer cache survives a private atomic store save/read cycle", t => {
+  const root = mkdtempSync(join(tmpdir(), "data30-tokenizer-cache-"));
+  chmodSync(root, 0o700);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const store = createNeuralTrainingCheckpointStore(join(root, "checkpoints"));
+  const documents = fixture();
+  const tokenizer = trainMultilingualSubwordTokenizer(documents, config);
+  const checkpoint = createMultilingualTokenizerCheckpoint(tokenizer, documents, config);
+
+  const saved = store.save("multilingual-bpe-tokenizer-v0-3", checkpoint);
+  assert.equal(saved.replaced, false);
+  const loaded = store.load("multilingual-bpe-tokenizer-v0-3");
+  const restored = restoreMultilingualTokenizerCheckpoint(loaded, documents, config);
+
+  assert.deepEqual(restored.vocabulary, tokenizer.vocabulary);
+  assert.deepEqual(restored.merges, tokenizer.merges);
+  assert.deepEqual(restored.tokenText, tokenizer.tokenText);
 });

@@ -205,18 +205,25 @@ jobs:
           node --input-type=module <<'NODE'
           import { appendFile, readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
+          const sourceManifest = JSON.parse(await readFile("2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", "utf8"));
+          const expectedCalibrationWorkId = sourceManifest.splitPolicy?.preferredCalibrationWorkId;
           const assignmentTotal = Object.values(report.assignmentsBySplit ?? {}).reduce((sum, count) => sum + count, 0);
           const workTotal = Object.values(report.worksBySplit ?? {}).reduce((sum, count) => sum + count, 0);
           if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" ||
+              report.schemaVersion !== "1.1.0" ||
               report.sourceRecords !== 45 || report.works !== 34 ||
+              report.calibrationWorkId !== expectedCalibrationWorkId ||
+              report.preferredCalibrationWorkId !== expectedCalibrationWorkId ||
+              report.calibrationLanguage !== "ja" ||
+              JSON.stringify(report.heldOutLanguages) !== JSON.stringify(["bn","th","zh"]) ||
+              report.assignmentsBySplit.train !== 32 || report.assignmentsBySplit.calibration !== 1 ||
+              report.assignmentsBySplit.test !== 12 ||
+              report.worksBySplit.train !== 30 || report.worksBySplit.calibration !== 1 ||
+              report.worksBySplit.test !== 3 ||
               assignmentTotal !== report.sourceRecords || workTotal !== report.works ||
-              report.assignmentsBySplit.train <= 0 || report.assignmentsBySplit.calibration <= 0 ||
-              report.assignmentsBySplit.test <= 0 ||
-              report.worksBySplit.train < 2 || report.worksBySplit.calibration < 1 ||
-              report.worksBySplit.test < 2 ||
               report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 ||
               !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) {
-            throw new Error("Sequence manifest must provide complete-work train/calibration/test isolation, at least one calibration work, two test works and privacy accounting.");
+            throw new Error("Sequence manifest must preserve the previous calibration work, keep it out of test, add the Bengali work to independent test, and maintain complete-work/privacy accounting.");
           }
           console.log(JSON.stringify(report));
           NODE

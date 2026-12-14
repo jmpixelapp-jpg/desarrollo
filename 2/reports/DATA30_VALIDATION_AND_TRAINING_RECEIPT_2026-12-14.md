@@ -141,3 +141,26 @@ Este candidato todavía no tiene resultado de calibración ni test en corpus rea
 ## 9. Estado de la adquisición Wikipedia tras la corrección
 
 El run 49202472332 anterior utilizó la consulta MediaWiki defectuosa y su recibo declaró `invalidparammix`: **0 documentos y 0 muestras Wikipedia**. El arreglo de separar `siteinfo.rightsinfo` de la consulta de páginas está implementado y cubierto por pruebas, pero no forma parte del código ejecutado por ese run. El smoke actual debe mostrar consultas siteinfo, 30 idiomas representados y muestras mayores que cero en cada optimizador antes de que Wikipedia se contabilice como entrenada.
+
+## 10. Muestreo ponderado v7: corrección y validación de código
+
+**Commit de implementación:** `7be7f8206f272a13c19df64634969a5d00afc33b`  
+**Commit correctivo:** `50f7b27986e24e0319614c4247f30cd02614c4e0`  
+**Workflow de integración 2→3:** [run 49206976039](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49206976039), `success`.
+
+La primera revisión de v7 introdujo dos defectos de ensamblado del código: faltó añadir el identificador a la lista permitida de estrategias y quedó una cadena duplicada en el objeto de diagnósticos. El run de esa revisión falló al cargar el módulo (cuatro archivos de pruebas no pudieron importarlo). El commit correctivo añadió el identificador al whitelist y retiró la cadena duplicada.
+
+En el commit correctivo la integración 2→3 terminó con:
+
+| Comprobación | Resultado |
+|---|---:|
+| Build/type-check de Folder 2 y Folder 3 | Correcto |
+| Auditoría de unión de corpus e integridad | Correcta |
+| Suite Folder 2 | **1.530/1.530**, 0 fallos |
+| Suite Folder 3 | **3.066/3.066**, 0 fallos |
+| Integración Folder 2 → Folder 3 | **19/19**, 0 fallos |
+| Workflow | `success` |
+
+La prueba v7 exige en una fixture controlada 25 ejemplos de fuentes externas y 75 ejemplos originales del proyecto sobre 100 muestras, conserva la cobertura del idioma y verifica el peso de fuentes `licensed-external: 1`, `project-original: 3`. También pasaron las pruebas de determinismo/serialización de buffers del LM de caracteres y del Transformer.
+
+**Límite:** este resultado valida implementación, muestreo sintético de prueba y contratos; no demuestra aún que el candidato v1.4 haya sido entrenado con corpus reales ni que mejore el test reservado. El smoke de DATA-30 sobre el commit `50f7b279` estaba pendiente por concurrencia de un entrenamiento autoregresivo anterior. La selección de v1.4 seguirá supeditada al filtro de calibración sobre las 97 variantes y a una evaluación held-out independiente.

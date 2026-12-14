@@ -36,3 +36,8 @@ Siguiente cuello de botella: ampliar obras elegibles con derechos revisados y di
 - Auditoría del agregado: el campo `thresholdTransfer` describía todavía el fallback global antiguo, aunque `NarrativeNeuralSequenceEngine` ya usaba 0,5 para pares sin umbral local cuando existe un mapa segmentado. Es una discrepancia de metadatos, no una razón para reinterpretar el test como mejora.
 - Corrección de trazabilidad en el trainer: el informe distinguirá neutral fallback 0,5 cuando existe mapa segmentado, y fallback global solo en checkpoints sin dicho mapa; documentará además si los umbrales globales se aplicaron realmente. El comentario de contrato del checkpoint se alinea con el comportamiento ejecutado.
 - La suite y las integraciones del commit previo pasaron; esta corrección documental/de generación de informe requiere su propia CI. No cambia pesos, datos, etiquetas, splits ni hiperparámetros.
+
+
+## Diagnóstico de horizonte temporal de BPTT — siguiente experimento
+
+Se añade al informe de entrenamiento `temporalGradientNormByLag`: norma media de la señal de gradiente local por distancia de token a la posición de predicción (lag 0, 1, 2–3, 4–7, 8–15 y 16+), número de posiciones observadas y razón respecto a lag 0. El valor se mide durante la retropropagación real, antes de actualizar parámetros. Es diagnóstico, no mecanismo de memoria ni métrica de comprensión: no permite inferir por sí solo retención semántica. Sirve para comprobar si la señal de aprendizaje se extingue con la distancia y para justificar —o descartar— cambios posteriores en el horizonte de BPTT. La prueba verifica cobertura, finitud y consistencia de conteos.

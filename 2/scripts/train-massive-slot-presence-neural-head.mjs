@@ -326,22 +326,102 @@ export function chooseSlotThresholdFromCounts(candidates, truePositive, falsePos
   return ranked[0];
 }
 
+/**
+ * Select a slot threshold by equal-weight macro-F1 across base languages.
+ * Sparse language/slot pairs are excluded from the macro objective; the caller
+ * may retain its pooled threshold if too few languages have enough positives.
+ */
+export function chooseSlotThresholdByBaseLanguage(candidates, countsByBaseLanguage, {
+  minPositiveSupport = 5,
+  minBaseLanguages = 4
+} = {}) {
+  invariant(Array.isArray(candidates) && candidates.length > 0 &&
+    candidates.every(value => Number.isFinite(value) && value > 0 && value < 1) &&
+    countsByBaseLanguage && typeof countsByBaseLanguage === "object" &&
+    !Array.isArray(countsByBaseLanguage) &&
+    Number.isSafeInteger(minPositiveSupport) && minPositiveSupport >= 1 &&
+    Number.isSafeInteger(minBaseLanguages) && minBaseLanguages >= 1,
+    "parámetros de calibración macro por idioma inválidos.");
+  const languages = Object.entries(countsByBaseLanguage);
+  invariant(languages.length > 0, "faltan conteos por idioma base.");
+  const normalized = languages.map(([language, rows]) => {
+    invariant(language.length > 0 && Array.isArray(rows) && rows.length === candidates.length &&
+      rows.every(row => row && [row.tp, row.fp, row.fn].every(value =>
+        Number.isSafeInteger(value) && value >= 0)),
+      "conteos por idioma base inválidos: " + language);
+    const support = rows[0].tp + rows[0].fn;
+    invariant(rows.every(row => row.tp + row.fn === support),
+      "el soporte positivo cambia entre umbrales para " + language);
+    return { language, rows, support };
+  });
+  const eligible = normalized.filter(row => row.support >= minPositiveSupport);
+  const scored = candidates.map((threshold, index) => {
+    let macroF1 = 0;
+    let tp = 0, fp = 0, fn = 0;
+    for (const group of normalized) {
+      const row = group.rows[index];
+      tp += row.tp; fp += row.fp; fn += row.fn;
+    }
+    for (const group of eligible) {
+      const row = group.rows[index];
+      const precision = row.tp / (row.tp + row.fp || 1);
+      const recall = row.tp / (row.tp + row.fn || 1);
+      macroF1 += precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
+    }
+    const precision = tp / (tp + fp || 1);
+    const recall = tp / (tp + fn || 1);
+    const pooledF1 = precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
+    return {
+      threshold, macroBaseLanguageF1: eligible.length ? macroF1 / eligible.length : null,
+      eligibleBaseLanguageCount: eligible.length,
+      truePositive: tp, falsePositive: fp, falseNegative: fn,
+      precision, recall, pooledF1
+    };
+  }).sort((a, b) =>
+    (b.macroBaseLanguageF1 ?? -1) - (a.macroBaseLanguageF1 ?? -1) ||
+    b.pooledF1 - a.pooledF1 || b.precision - a.precision || b.threshold - a.threshold
+  );
+  const selected = eligible.length >= minBaseLanguages;
+  return {
+    selected,
+    eligibleBaseLanguageCount: eligible.length,
+    minPositiveSupport,
+    minBaseLanguages,
+    candidate: selected ? {
+      ...scored[0],
+      f1: scored[0].macroBaseLanguageF1
+    } : null
+  };
+}
+
 function calibrateSlotThresholds(data, model, candidates) {
   const slotCount = model.slotCount;
   const counts = model.slotLabels.map(() => candidates.map(() => ({ tp: 0, fp: 0, fn: 0 })));
+  const baseCountsBySlot = model.slotLabels.map(() => new Map());
+  const baseLanguageByLocale = model.locales.map(locale => LOCALE_TO_TARGET[locale]?.[0]);
+  invariant(baseLanguageByLocale.every(language => typeof language === "string"),
+    "locale de validación sin idioma base.");
   let examples = 0;
   for (let index = 0; index < data.splits.length; index += 1) {
     if (data.splits[index] !== 1) continue;
     const probabilities = forward(rowFeatures(data, index), model).probabilities;
     const offset = index * slotCount;
+    const baseLanguage = baseLanguageByLocale[data.locales[index]];
     for (let slot = 0; slot < slotCount; slot += 1) {
       const actual = data.slotTargets[offset + slot] === 1;
       const values = counts[slot];
+      let baseValues = baseCountsBySlot[slot].get(baseLanguage);
+      if (!baseValues) {
+        baseValues = candidates.map(() => ({ tp: 0, fp: 0, fn: 0 }));
+        baseCountsBySlot[slot].set(baseLanguage, baseValues);
+      }
       for (let candidate = 0; candidate < candidates.length; candidate += 1) {
         const predicted = probabilities[slot] >= candidates[candidate];
-        if (actual && predicted) values[candidate].tp += 1;
-        else if (predicted) values[candidate].fp += 1;
-        else if (actual) values[candidate].fn += 1;
+        const targetCounts = values[candidate];
+        const languageCounts = baseValues[candidate];
+        if (actual && predicted) { targetCounts.tp += 1; languageCounts.tp += 1; }
+        else if (predicted) { targetCounts.fp += 1; languageCounts.fp += 1; }
+        else if (actual) { targetCounts.fn += 1; languageCounts.fn += 1; }
       }
     }
     examples += 1;
@@ -349,7 +429,7 @@ function calibrateSlotThresholds(data, model, candidates) {
   const bySlot = model.slotLabels.map((slot, index) => {
     const slotCounts = counts[index];
     const support = slotCounts[0].tp + slotCounts[0].fn;
-    const selected = support > 0
+    const pooled = support > 0
       ? chooseSlotThresholdFromCounts(
         candidates,
         slotCounts.map(value => value.tp),
@@ -358,15 +438,138 @@ function calibrateSlotThresholds(data, model, candidates) {
       )
       : { threshold: 0.5, truePositive: 0, falsePositive: 0, falseNegative: 0,
         precision: 0, recall: 0, f1: 0 };
-    return { slot, support, ...selected };
+    const macro = chooseSlotThresholdByBaseLanguage(
+      candidates,
+      Object.fromEntries(baseCountsBySlot[index]),
+      { minPositiveSupport: 5, minBaseLanguages: 4 }
+    );
+    const selected = macro.selected ? macro.candidate : { ...pooled, f1: pooled.f1 };
+    return {
+      slot, support,
+      ...selected,
+      pooledThreshold: pooled.threshold,
+      pooledF1: pooled.f1,
+      selectionMethod: macro.selected
+        ? "equal-weight-macro-f1-over-base-languages"
+        : "pooled-f1-fallback-insufficient-language-support",
+      eligibleBaseLanguageCount: macro.eligibleBaseLanguageCount,
+      minPositiveSupportForLanguage: macro.minPositiveSupport,
+      minBaseLanguagesForSelection: macro.minBaseLanguages
+    };
   });
   const active = bySlot.filter(value => value.support > 0);
+  const macroCalibrated = bySlot.filter(value => value.support > 0 &&
+    Number.isFinite(value.macroBaseLanguageF1));
   return {
     examples,
     thresholdsBySlot: Object.fromEntries(bySlot.map(value => [value.slot, value.threshold])),
+    baselineThresholdsBySlot: Object.fromEntries(bySlot.map(value => [value.slot, value.pooledThreshold])),
     bySlot,
     validationMacroF1: active.length
-      ? active.reduce((sum, value) => sum + value.f1, 0) / active.length : 0
+      ? active.reduce((sum, value) => sum + value.f1, 0) / active.length : 0,
+    validationMacroBaseLanguageF1: macroCalibrated.length
+      ? macroCalibrated.reduce((sum, value) => sum + value.macroBaseLanguageF1, 0) / macroCalibrated.length
+      : null,
+    baseLanguageBalancedSlotCount: macroCalibrated.length,
+    slotCountUsingPooledFallback: bySlot.filter(value =>
+      value.selectionMethod === "pooled-f1-fallback-insufficient-language-support").length
+  };
+}
+
+/**
+ * Validation-only gate for replacing pooled slot thresholds. A threshold set
+ * is accepted only when equal-weight base-language macro-F1 improves and the
+ * aggregate/locale metrics stay within fixed non-regression tolerances.
+ * The held-out test is never passed to this function.
+ */
+export function summarizeSlotThresholdGuardMetrics(metrics) {
+  invariant(metrics && typeof metrics === "object" &&
+    metrics.byBaseLanguage && typeof metrics.byBaseLanguage === "object" &&
+    metrics.byLocale && typeof metrics.byLocale === "object" &&
+    Object.keys(metrics.byBaseLanguage).length > 0 &&
+    Object.keys(metrics.byLocale).length > 0,
+    "métricas de validación por idioma/locale incompletas.");
+  const mean = (groups, field) => {
+    const values = Object.values(groups)
+      .filter(group => group && Number.isSafeInteger(group.examples) && group.examples > 0)
+      .map(group => group[field]);
+    invariant(values.length > 0 && values.every(value =>
+      Number.isFinite(value) && value >= 0 && value <= 1),
+      "métricas macro de validación inválidas.");
+    return values.reduce((sum, value) => sum + value, 0) / values.length;
+  };
+  for (const field of ["macroF1", "microF1", "exactSetAccuracy"]) {
+    invariant(Number.isFinite(metrics[field]) && metrics[field] >= 0 && metrics[field] <= 1,
+      "métrica agregada de validación inválida: " + field);
+  }
+  return {
+    macroBaseLanguageF1: mean(metrics.byBaseLanguage, "macroF1"),
+    macroLocaleF1: mean(metrics.byLocale, "macroF1"),
+    macroF1: metrics.macroF1,
+    microF1: metrics.microF1,
+    exactSetAccuracy: metrics.exactSetAccuracy
+  };
+}
+
+/**
+ * Choose a complete slot->threshold map after the validation-only guard.
+ * Keep the map shape intact: the pooled fallback is also a keyed object,
+ * never an array indexed by slot labels.
+ */
+export function selectSlotThresholdMap(validationGuard, proposedThresholdsBySlot, pooledThresholdsBySlot) {
+  invariant(validationGuard && typeof validationGuard.accepted === "boolean",
+    "falta decisión booleana de la compuerta de validación.");
+  const isMap = value => value && typeof value === "object" && !Array.isArray(value);
+  invariant(isMap(proposedThresholdsBySlot) && isMap(pooledThresholdsBySlot),
+    "los umbrales propuestos y agrupados deben ser mapas por slot.");
+  const keys = Object.keys(proposedThresholdsBySlot).sort();
+  invariant(keys.length > 0 && JSON.stringify(keys) === JSON.stringify(Object.keys(pooledThresholdsBySlot).sort()),
+    "los mapas de umbral no cubren los mismos slots.");
+  for (const key of keys) {
+    for (const map of [proposedThresholdsBySlot, pooledThresholdsBySlot]) {
+      const value = map[key];
+      invariant(Number.isFinite(value) && value > 0 && value < 1,
+        "umbral inválido para slot " + key + ".");
+    }
+  }
+  const selected = validationGuard.accepted ? proposedThresholdsBySlot : pooledThresholdsBySlot;
+  return Object.fromEntries(keys.map(key => [key, selected[key]]));
+}
+
+export function evaluateSlotThresholdValidationGuard(candidateMetrics, pooledMetrics, {
+  globalMacroF1Tolerance = 0.00025,
+  microF1Tolerance = 0.00025,
+  localeMacroF1Tolerance = 0.0005,
+  exactSetAccuracyTolerance = 0.0005
+} = {}) {
+  const candidate = summarizeSlotThresholdGuardMetrics(candidateMetrics);
+  const pooled = summarizeSlotThresholdGuardMetrics(pooledMetrics);
+  const tolerances = {
+    globalMacroF1: globalMacroF1Tolerance,
+    microF1: microF1Tolerance,
+    localeMacroF1: localeMacroF1Tolerance,
+    exactSetAccuracy: exactSetAccuracyTolerance
+  };
+  invariant(Object.values(tolerances).every(value =>
+    Number.isFinite(value) && value >= 0 && value <= 0.02),
+    "tolerancias de no-regresión inválidas.");
+  const deltas = Object.fromEntries(Object.keys(candidate).map(key =>
+    [key, candidate[key] - pooled[key]]
+  ));
+  const reasons = [];
+  if (deltas.macroBaseLanguageF1 <= 1e-10) reasons.push("base-language-macro-did-not-improve");
+  if (deltas.macroF1 < -globalMacroF1Tolerance) reasons.push("global-macro-f1-regression");
+  if (deltas.microF1 < -microF1Tolerance) reasons.push("micro-f1-regression");
+  if (deltas.localeMacroF1 < -localeMacroF1Tolerance) reasons.push("locale-macro-f1-regression");
+  if (deltas.exactSetAccuracy < -exactSetAccuracyTolerance) reasons.push("exact-set-accuracy-regression");
+  return {
+    accepted: reasons.length === 0,
+    strategy: "validation-base-language-macro-with-global-non-regression-gate",
+    candidate,
+    pooledBaseline: pooled,
+    deltas,
+    tolerances,
+    reasons
   };
 }
 
@@ -557,11 +760,41 @@ export async function trainMassiveSlotPresenceHead({
     0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98
   ];
   const thresholdCalibration = calibrateSlotThresholds(data, bestModel, thresholdCandidates);
-  const decisionThresholdsBySlot = bestModel.slotLabels.map(slot =>
-    thresholdCalibration.thresholdsBySlot[slot]
+  const proposedThresholdsBySlot = { ...thresholdCalibration.thresholdsBySlot };
+  const pooledThresholdsBySlot = { ...thresholdCalibration.baselineThresholdsBySlot };
+  const proposedThresholds = bestModel.slotLabels.map(slot => proposedThresholdsBySlot[slot]);
+  const pooledThresholds = bestModel.slotLabels.map(slot => pooledThresholdsBySlot[slot]);
+
+  // Compare proposed thresholds with the pooled control on validation only.
+  // Reject a locally balanced calibration when the full-language objective
+  // improves at the expense of material global/locale F1 or exact-set quality.
+  const proposedValidation = evaluate(data, bestModel, 1, proposedThresholds, true);
+  const pooledValidation = evaluate(data, bestModel, 1, pooledThresholds, true);
+  const validationGuard = evaluateSlotThresholdValidationGuard(proposedValidation, pooledValidation);
+  const selectedThresholdsBySlot = selectSlotThresholdMap(
+    validationGuard, proposedThresholdsBySlot, pooledThresholdsBySlot
   );
-  const validation = evaluate(data, bestModel, 1, decisionThresholdsBySlot, true);
+  const decisionThresholdsBySlot = bestModel.slotLabels.map(slot => selectedThresholdsBySlot[slot]);
+  const validation = validationGuard.accepted ? proposedValidation : pooledValidation;
   const test = evaluate(data, bestModel, 2, decisionThresholdsBySlot, true);
+  // The pooled comparator is retained for transparent reporting; the test
+  // remains diagnostic only and is never consulted by the selection guard.
+  const pooledThresholdBaseline = {
+    validation: pooledValidation,
+    test: evaluate(data, bestModel, 2, pooledThresholds, true)
+  };
+  thresholdCalibration.proposedThresholdsBySlot = proposedThresholdsBySlot;
+  thresholdCalibration.thresholdsBySlot = selectedThresholdsBySlot;
+  thresholdCalibration.validationGuard = validationGuard;
+  for (const row of thresholdCalibration.bySlot) {
+    row.proposedThreshold = row.threshold;
+    row.proposalSelectionMethod = row.selectionMethod;
+    row.threshold = selectedThresholdsBySlot[row.slot];
+    if (!validationGuard.accepted &&
+        row.proposalSelectionMethod === "equal-weight-macro-f1-over-base-languages") {
+      row.selectionMethod = "pooled-f1-fallback-validation-guard";
+    }
+  }
   const acquisition = JSON.parse(await readFile(resolve(dirname(inputPath), "massive-1.1-acquisition-report.json"), "utf8"));
   invariant(typeof acquisition.sourceArchiveSha256 === "string" &&
     /^[a-f0-9]{64}$/u.test(acquisition.sourceArchiveSha256),
@@ -581,6 +814,15 @@ export async function trainMassiveSlotPresenceHead({
     slotLabels: bestModel.slotLabels,
     locales: bestModel.locales,
     decisionThresholdsBySlot: thresholdCalibration.thresholdsBySlot,
+    decisionThresholdSelection: {
+      strategy: "equal-weight-macro-f1-over-base-languages-with-pooled-validation-guard",
+      minPositiveSupportPerBaseLanguage: 5,
+      minBaseLanguages: 4,
+      globalMacroF1Tolerance: 0.00025,
+      microF1Tolerance: 0.00025,
+      localeMacroF1Tolerance: 0.0005,
+      exactSetAccuracyTolerance: 0.0005
+    },
     positiveWeights: trainingWeightsBySlot,
     parameters: {
       slotCount: bestModel.slotCount,
@@ -625,12 +867,26 @@ export async function trainMassiveSlotPresenceHead({
     validationHistory,
     thresholdCalibration: {
       candidateThresholds: thresholdCandidates,
+      selectionStrategy: "equal-weight-macro-f1-over-base-languages-with-pooled-validation-guard",
+      minPositiveSupportPerBaseLanguage: 5,
+      minBaseLanguages: 4,
+      validationGuard: thresholdCalibration.validationGuard,
+      proposedThresholdsBySlot: thresholdCalibration.proposedThresholdsBySlot,
+      globalMacroF1Tolerance: 0.00025,
+      microF1Tolerance: 0.00025,
+      localeMacroF1Tolerance: 0.0005,
+      exactSetAccuracyTolerance: 0.0005,
       validationMacroF1: thresholdCalibration.validationMacroF1,
+      validationMacroBaseLanguageF1: thresholdCalibration.validationMacroBaseLanguageF1,
+      baseLanguageBalancedSlotCount: thresholdCalibration.baseLanguageBalancedSlotCount,
+      slotCountUsingPooledFallback: thresholdCalibration.slotCountUsingPooledFallback,
+      baselineThresholdsBySlot: thresholdCalibration.baselineThresholdsBySlot,
       bySlot: thresholdCalibration.bySlot
     },
     decisionThresholdsBySlot: thresholdCalibration.thresholdsBySlot,
     validation,
     test,
+    pooledThresholdBaseline,
     testSetUsedForOptimization: false,
     storesUtteranceText: false,
     storesWorkerIdentifiers: false,

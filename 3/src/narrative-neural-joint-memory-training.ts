@@ -28,7 +28,9 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly variant: string;
   readonly continuityId: string;
   readonly split: "train" | "calibration" | "test";
-  readonly origin: "project-original" | "synthetic-test";
+  readonly origin: "project-original" | "external-corpus" | "synthetic-test";
+  readonly rightsVerified?: boolean;
+  readonly rightsEvidenceUrl?: string;
   readonly annotation: {
     readonly status: "human-adjudicated" | "synthetic-fixture";
     readonly queryEvidenceId: string;
@@ -93,6 +95,14 @@ function validateRecord(record: NarrativeNeuralJointMemoryRecord, allowSynthetic
       new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length&&
       canonical(record.annotation.adjudicationId),
       "La memoria real exige dos revisiones humanas independientes y adjudicación registrada.");
+  }else if(record.origin==="external-corpus"){
+    invariant(record.rightsVerified===true&&canonical(record.rightsEvidenceUrl)&&
+      record.rightsEvidenceUrl.startsWith("https://")&&record.annotation.status==="human-adjudicated"&&
+      Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length>=2&&
+      record.annotation.reviewerReferences.every(canonical)&&
+      new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length&&
+      canonical(record.annotation.adjudicationId),
+      "El corpus externo exige derechos verificados, evidencia HTTPS y adjudicación humana independiente.");
   }else{
     invariant(record.annotation.status==="synthetic-fixture"&&
       Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length===0,
@@ -164,11 +174,14 @@ function encodeRecord(engine:NarrativeNeuralSequenceEngine,record:NarrativeNeura
     sourceSequenceHash,candidateRepresentation:"prefix-state",
     querySequenceIndex:record.query.sequenceIndex,queryState:queryState.hiddenState,
     ...(record.answerable===undefined?{}:{answerable:record.answerable}),
-    split:record.split,origin:record.origin,annotation:record.annotation,candidates:Object.freeze(candidates)
+    split:record.split,origin:record.origin,annotation:record.annotation,
+    ...(record.origin==="external-corpus"?{rightsVerified:record.rightsVerified,rightsEvidenceUrl:record.rightsEvidenceUrl}:{}),
+    candidates:Object.freeze(candidates)
   });
   const gradientExampleBase={
     split:"train" as const,origin:record.origin,
     annotationStatus:record.annotation.status,encoderModelVersion:engine.encoderModelVersion,
+    ...(record.origin==="external-corpus"?{rightsVerified:record.rightsVerified,rightsEvidenceUrl:record.rightsEvidenceUrl}:{}),
     language:record.language,variant:record.variant,continuityId:record.continuityId
   };
   return Object.freeze({group,gradientExampleBase,segmentTexts:Object.freeze(segmentTexts)});
@@ -242,7 +255,7 @@ export function trainNarrativeNeuralJointMemory(
   const report:NarrativeNeuralJointMemoryReport=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation,productionEligible:false,
     trainingQueries:trainRecords.length,calibrationQueries:calibrationRecords.length,testQueries:testRecords.length,
-    humanAdjudicatedTrainingQueries:trainRecords.filter(record=>record.origin==="project-original").length,
+    humanAdjudicatedTrainingQueries:trainRecords.filter(record=>record.annotation.status==="human-adjudicated").length,
     syntheticFixtureTrainingQueries:trainRecords.filter(record=>record.origin==="synthetic-test").length,
     initialEncoderModelVersion:initialEncoder.encoderModelVersion,
     updatedEncoderModelVersion:updated.engine.encoderModelVersion,

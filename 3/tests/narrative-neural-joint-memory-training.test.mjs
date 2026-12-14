@@ -178,10 +178,10 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.estimatedOperations>0);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.report.queryDecisionHead.fitSplit,"train");
+  const retrievalArtifact=result.retrieval.exportArtifact();
   assert.equal(retrievalArtifact.queryDecisionHead.format,"comprension30-memory-query-decision-head-v2");
   assert.equal(retrievalArtifact.queryDecisionHead.featureNames.length,25);
   assert.equal(result.report.queryDecisionHead.training.queries,8);
-  const retrievalArtifact=result.retrieval.exportArtifact();
   assert.equal(result.report.queryDecisionHead.training.mode,"single-class-prior");
   assert.equal(result.retrieval.exportArtifact().queryDecisionHead.training.mode,"single-class-prior");
   assert.equal(retrievalArtifact.queryDecisionHead.training.fitSplit,"train");

@@ -341,6 +341,21 @@ test("writes sequence manifests inside an explicitly configured private runner w
   }
 });
 
+test("still rejects duplicate explicit positive chapter indexes within a work", () => {
+  const first = record(711);
+  const second = record(712);
+  for (const item of [first, second]) {
+    item.baseLanguage = "bn";
+    item.creator = "Historical Author";
+    item.title = "Ordered historical work";
+    item.workTitle = "Ordered historical work";
+    item.chapterOrder = 2;
+    item.sourceUrl = "https://bn.wikisource.org/wiki/Ordered_historical_work";
+  }
+  assert.throws(() => createWikisourceSequenceManifest([first, second], "2026-12-14"),
+    /índice de capítulo duplicado/u);
+});
+
 test("keeps multiple unnumbered source pages in one work without inventing chapter order", () => {
   const first = record(701);
   const second = record(702);

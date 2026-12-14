@@ -49,26 +49,32 @@ async function loadRightsReviewedExternalPackage(filename){
   };
 }
 
-const shards=(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
-if(shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
-const docs=[];
-for(const shard of shards){
-  const raw=await readFile(join(corpusDir,shard),"utf8");
-  for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
-}
-if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
-const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
-const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
-const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
+const externalOnly=process.env.COMPRENSION30_EXTERNAL_ONLY==="true";
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
+if(externalOnly&&!externalPackagePath)throw new Error("El modo externo exclusivo requiere un paquete narrativo privado admitido.");
+const shards=externalOnly?[]:(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
+if(!externalOnly&&shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
+const docs=[];
+if(!externalOnly){
+  for(const shard of shards){
+    const raw=await readFile(join(corpusDir,shard),"utf8");
+    for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
+  }
+  if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
+}
+const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
+const splitDocs=externalOnly?[]:rebalanceArea2OriginalWritingSplits(docs);
+const projectExamples=externalOnly?[]:splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
+if(externalOnly&&projectExamples.length!==0)throw new Error("El modo externo exclusivo no puede consumir ejemplos de DATA-77.");
 const externalAdmissionReport=externalAdmission.report;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
-const examples=[...projectExamples,...externalExamples];
+const examples=externalOnly?externalExamples:[...projectExamples,...externalExamples];
+if(externalOnly&&externalExamples.length===0)throw new Error("El modo externo exclusivo requiere ejemplos narrativos reales admitidos.");
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
@@ -137,7 +143,13 @@ for(const example of externalExamples){
 }
 const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
 if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
-if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
+if(externalOnly){
+  if(trainingLanguages.size!==30||trainingVariants.size<30||
+    calibrationLanguages.size<1||evaluationLanguages.size<2||
+    calibrationSupported.length===0||evaluationSupported.length===0){
+    throw new Error("El experimento externo requiere train en 30 idiomas base y calibration/test independientes en pares idioma-variante entrenados.");
+  }
+}else if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
@@ -189,7 +201,7 @@ for(const config of configs){
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
     calibrationSupported,
-    training.filter(example=>example.provenance.origin==="project-original")
+    externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
@@ -210,7 +222,11 @@ const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===
 if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
 const metrics=selectedCandidate.testMetrics;
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
-if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
+if(externalOnly
+  ? (Object.keys(metrics.byLanguage).length<1||Object.keys(metrics.byVariant).length<1)
+  : (Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)){
+  throw new Error("El test puntuado no cubre los pares idioma/variante requeridos por el modo de entrenamiento.");
+}
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => {
@@ -351,8 +367,8 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
 ]));
 const report={
   schemaVersion:"2.5.0",model:model.architecture,modelVersion:model.version,
-  sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
-  sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
+  sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),
+  sourceRelease:externalOnly?"external-manifest-pinned":(externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940"),
   externalExamples:externalExamples.length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
@@ -397,7 +413,9 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:externalOnly
+    ?"rights-reviewed-external-work-separated-train-calibration-test-v1; DATA-77 excluded; test works never enter training or calibration"
+    :"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,

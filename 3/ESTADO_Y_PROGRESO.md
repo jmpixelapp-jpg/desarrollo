@@ -930,3 +930,30 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-14 — continuidad léxica intercapítulo y normalización por variante
+
+### Evidencia baseline
+
+- Run externo-only 49206614313; informe agregado 16715576375; motor 0.8.0; 61 páginas / 35 obras; 31 obras train, 1 calibration y 3 test.
+- 2.324 ejemplos train, 174 calibration y 198 test. DATA-77 excluido (documentsRead=0).
+- Cobertura: 30/30 idiomas base, pero 30/97 tags exactos. Los 198 ejemplos test proceden de solo tres pares idioma/variante.
+- Memory train: 30 positivos / 117 negativos. Memory test: 18 ejemplos, 4 positivos (todos th/th), recall positivo 0/4. El modelo no predijo ningún positivo Memory.
+- Accuracy micro test weak-label: 49,49 %. No es gold humano ni demuestra comprensión narrativa; cinco tareas tienen soporte positivo insuficiente y solo tres alcanzan el mínimo establecido.
+
+### Cambios funcionales
+
+- El generador de etiquetas de memoria ahora usa el mismo muestreador de contexto del motor (96 tokens, recent-tail-v1) y compara los tokens previos/actuales seleccionados, no ventanas de texto arbitrarias.
+- Sampler y anclas reciben el tag BCP-47 exacto de la variante, no solo el idioma base.
+- El anclaje léxico aplica casing locale-aware, canonicaliza tags, conserva marcas combinantes y cuenta longitud mediante puntos Unicode excluyendo marcas (evita umbrales incorrectos por UTF-16 en Han suplementario).
+- El tokenizador recurrente usa el mismo case-folding por locale antes de Intl.Segmenter, cachea por tag canonicalizado y mantiene fallback Unicode determinista.
+- Versión de checkpoint: 0.8.0 → 0.8.1. Versión de supervisión débil: v1 → v2; los ruleId de ancla también pasan a v2 para impedir mezclar métricas con etiquetas anteriores.
+- Se añadieron regresiones para turco, lituano, tags equivalentes, fallback inválido y caracteres Han suplementarios.
+
+### Validación y límites
+
+- La implementación equivalente en la rama de revisión r2 superó Área 3: workflow 49211614408 (run 9414), type-check SUCCESS y 3.096/3.096 pruebas aprobadas.
+- Los cambios se portaron al head activo de PR #820, que está apilado sobre research/comprension30-wikisource-heldout-work-splits-20261213. El head portado aún no tiene una ejecución independiente de CI; no se atribuye al head #820 el resultado del head r2.
+- No se ha ejecutado el entrenamiento externo-only con las etiquetas v2 ni la comparación baseline/candidato. No se declara mejora neuronal. Las etiquetas son recurrencia léxica débil, no resolución semántica ni gold humano.
+- Próximo paso: cuando la rama base apilada esté integrada o el workflow de entrenamiento pueda ejecutarse sobre el head actual, repetir las 61 páginas con mismos splits, seed y configuración; comparar soporte, recall/precision por tarea, obra e idioma/variante, y comprobar regresiones en las ocho tareas. Mantener PR #820 en draft.

@@ -66,11 +66,12 @@ function pageSpec(overrides = {}) {
   };
 }
 
-async function manifestFile(root, pages) {
+async function manifestFile(root, pages, options = {}) {
   const path = join(root, "manifest.json");
   const manifest = {
-    schemaVersion: "1.0.0",
+    schemaVersion: options.schemaVersion ?? "1.0.0",
     datasetId: "wikimedia-wikisource",
+    ...(options.splitPolicy ? { splitPolicy: options.splitPolicy } : {}),
     pages
   };
   const { writeFile } = await import("node:fs/promises");
@@ -330,6 +331,33 @@ function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense =
   };
   return { fetchImpl, calls };
 }
+
+test("DATA-148 preserves explicit chapter order and pinned calibration policy in prepared records", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-wikisource-split-policy-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const preferredCalibrationWorkId = "wikisource-work-" + "a".repeat(24);
+  const manifestPath = await manifestFile(root, [
+    pageSpec({ workTitle: "A Sample Work", chapterOrder: 1 })
+  ], {
+    schemaVersion: "1.1.0",
+    splitPolicy: { preferredCalibrationWorkId }
+  });
+  const { fetchImpl } = createFetch();
+  await prepareWikisourceTrainingCorpus({
+    manifestPath,
+    datasetVersion: "2026-12-14",
+    outputRoot: join(root, "private"),
+    catalog,
+    fetchImpl,
+    minCodePoints: 40,
+    delayMs: 0
+  });
+  const outputPath = join(root, "private", "wikimedia-wikisource", "2026-12-14", "prepared-training.jsonl");
+  const [prepared] = (await readFile(outputPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  assert.equal(prepared.workTitle, "A Sample Work");
+  assert.equal(prepared.chapterOrder, 1);
+  assert.equal(prepared.preferredCalibrationWorkId, preferredCalibrationWorkId);
+});
 
 test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SHA-256", async t => {
   const root = await mkdtemp(join(tmpdir(), "data148-wikisource-"));

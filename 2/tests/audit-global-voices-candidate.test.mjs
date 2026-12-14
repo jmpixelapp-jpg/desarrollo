@@ -143,12 +143,8 @@ test("Global Voices ZIP auditor verifies decompressed CRC32", () => {
   const archive = buildZip([{ name: "doc.xml", content: validXml }]);
   const eocd = archive.length - 22;
   const centralOffset = archive.readUInt32LE(eocd + 16);
-  const localOffset = archive.readUInt32LE(centralOffset + 42);
-  const nameLength = archive.readUInt16LE(localOffset + 26);
-  const extraLength = archive.readUInt16LE(localOffset + 28);
-  const dataOffset = localOffset + 30 + nameLength + extraLength;
-  archive[dataOffset] ^= 0x01;
-  assert.throws(() => readSafeZipEntries(archive), /CRC32|inflate|invalid/u);
+  archive.writeUInt32LE(0xdeadbeef, centralOffset + 16);
+  assert.throws(() => readSafeZipEntries(archive), /CRC32/u);
 });
 
 test("Global Voices candidate audit returns aggregate-only evidence without admitting source text", async () => {

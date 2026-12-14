@@ -134,23 +134,24 @@ function initializeModel(classCount, seed = 30082026) {
   return { embed, w1, b1, w2, b2, classCount };
 }
 
-function forward(features, model) {
+function forward(features, model, scratch = null) {
   const { embed, w1, b1, w2, b2, classCount } = model;
-  const x = new Float32Array(EMBEDDING_DIM);
+  const x = scratch?.x ?? new Float32Array(EMBEDDING_DIM);
+  x.fill(0);
   const count = features.length;
   for (const id of features) {
     const offset = id * EMBEDDING_DIM;
     for (let d = 0; d < EMBEDDING_DIM; d += 1) x[d] += embed[offset + d] / count;
   }
-  const h = new Float32Array(HIDDEN_DIM);
-  const pre = new Float32Array(HIDDEN_DIM);
+  const h = scratch?.h ?? new Float32Array(HIDDEN_DIM);
+  const pre = scratch?.pre ?? new Float32Array(HIDDEN_DIM);
   for (let j = 0; j < HIDDEN_DIM; j += 1) {
     let sum = b1[j];
     for (let d = 0; d < EMBEDDING_DIM; d += 1) sum += x[d] * w1[d * HIDDEN_DIM + j];
     pre[j] = sum;
     h[j] = sum > 0 ? sum : 0;
   }
-  const logits = new Float32Array(classCount);
+  const logits = scratch?.probabilities ?? new Float32Array(classCount);
   let max = -Infinity;
   for (let c = 0; c < classCount; c += 1) {
     let sum = b2[c];
@@ -164,7 +165,9 @@ function forward(features, model) {
     denom += logits[c];
   }
   for (let c = 0; c < classCount; c += 1) logits[c] /= denom;
-  return { x, h, pre, probabilities: logits };
+  const result = scratch?.output ?? {};
+  result.x = x; result.h = h; result.pre = pre; result.probabilities = logits;
+  return result;
 }
 
 export function correctClassWeightedProbabilities(intentLabels, probabilities, classWeights, exponent = 1) {
@@ -201,7 +204,7 @@ export function predictIntent(text, model) {
 }
 
 function trainOne(features, target, model, learningRate, sampleWeight = 1, scratch = null) {
-  const out = forward(features, model);
+  const out = forward(features, model, scratch);
   const { embed, w1, b1, w2, b2, classCount } = model;
   const delta2 = applySampleWeightToSoftmaxGradient(out.probabilities, target, sampleWeight);
   const deltaH = scratch?.deltaH ?? new Float32Array(HIDDEN_DIM);
@@ -650,6 +653,11 @@ export async function trainMassiveIntentHead({
   // Reuse per-example feature/gradient buffers to avoid millions of temporary allocations.
   const trainingFeatureBuffer = [];
   const trainingGradientScratch = {
+    x: new Float32Array(EMBEDDING_DIM),
+    h: new Float32Array(HIDDEN_DIM),
+    pre: new Float32Array(HIDDEN_DIM),
+    probabilities: new Float32Array(meta.intentLabels.length),
+    output: {},
     deltaH: new Float32Array(HIDDEN_DIM),
     deltaX: new Float32Array(EMBEDDING_DIM)
   };
@@ -734,7 +742,7 @@ export async function trainMassiveIntentHead({
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     trainingCheckpoint:{enabled:true,resumedFromEpoch:startEpoch,completedEpochs:epochsCompleted,fingerprint:trainingFingerprint},
-    trainingAllocationOptimization:{reusedFeatureBuffer:true,reusedGradientBuffers:true,perExampleFeatureArrayAllocationsAvoided:true,perExampleGradientArrayAllocationsAvoided:true},
+    trainingAllocationOptimization:{reusedFeatureBuffer:true,reusedForwardBuffers:true,reusedGradientBuffers:true,reusedForwardResultObject:true,perExampleFeatureArrayAllocationsAvoided:true,perExampleForwardTypedArrayAllocationsAvoided:true,perExampleGradientArrayAllocationsAvoided:true},
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
     slotTypePresence: slotTypePresence.report,
     limitations:[

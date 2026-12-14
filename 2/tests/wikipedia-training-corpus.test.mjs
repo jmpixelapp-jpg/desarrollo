@@ -161,6 +161,56 @@ test("acquires private article introductions across all 30 languages and recheck
   }
 });
 
+test("acquires more than one anonymous API batch per language without exceeding 10 pages per request", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data30-wikipedia-batches-"));
+  try {
+    const catalog = await loadArea2SourceCorpusTargetCatalog();
+    const datasetVersion = new Date().toISOString().slice(0, 10);
+    const requestsByLanguage = new Map();
+    const requestLimits = [];
+    const result = await acquireWikipediaTrainingCorpus({
+      privateRoot: join(directory, "private"),
+      reportPath: join(directory, "private", "report.json"),
+      datasetVersion,
+      maxDocumentsPerLanguage: 11,
+      delayMs: 0,
+      catalog,
+      fetchImpl: async url => {
+        const parsed = new URL(url);
+        const language = parsed.hostname.split(".")[0];
+        const limit = Number(parsed.searchParams.get("grnlimit"));
+        requestLimits.push(limit);
+        assert.ok(limit >= 1 && limit <= 10);
+        const requestNumber = (requestsByLanguage.get(language) ?? 0) + 1;
+        requestsByLanguage.set(language, requestNumber);
+        const start = (requestNumber - 1) * 10 + 1;
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          async json() {
+            return {
+              query: {
+                rightsinfo: rights40,
+                pages: Array.from({ length: limit }, (_, index) => pageFor(language, start + index))
+              }
+            };
+          }
+        };
+      }
+    });
+    assert.equal(result.report.acceptedDocuments, 330);
+    assert.equal(result.report.languageCount, 30);
+    assert.equal(result.report.apiRequestCount, 60);
+    assert.equal(result.report.apiBatchSize, 10);
+    assert.ok(requestLimits.every(limit => limit <= 10));
+    assert.ok(Object.values(result.report.documentsByLanguage).every(count => count === 11));
+    assert.ok(Object.values(result.report.apiRequestsByLanguage).every(count => count === 2));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("Wikipedia API acquisition retries HTTP 429 and honors Retry-After", async () => {
   const directory = await mkdtemp(join(tmpdir(), "data30-wikipedia-retry-"));
   try {

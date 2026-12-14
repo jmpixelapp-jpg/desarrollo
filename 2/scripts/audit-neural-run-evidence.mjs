@@ -37,9 +37,40 @@ function auditLanguageModel(r){
  if(r.trainingLanguages!==LANGS||r.trainingVariants!==TAGS||Object.keys(r.trainingSamplesByLocale??{}).length!==TAGS||Object.keys(r.evaluationByLanguage??{}).length!==LANGS||Object.keys(r.evaluationByVariant??{}).length!==TAGS||r.evaluationLocalePairs!==TAGS)fail("character LM must reconcile 30 languages and 97 tags in training and evaluation");
  if(!Array.isArray(r.generationChecks)||r.generationChecks.length!==LANGS||!r.generationChecks.every(x=>x?.trained&&x?.generated))fail("generation smoke tests must cover 30 languages");
  const e=r.evaluation;if(!obj(e))fail("missing character LM evaluation");
- return {modelVersion:r.modelVersion,training:{documents:num(r.trainingDocuments,"LM documents",1),projectOriginalDocuments:num(r.projectOriginalTrainingDocuments,"project documents"),wikisourceExamples:num(r.externalTrainingExamples,"Wikisource examples"),tatoebaDocuments:num(r.tatoebaTrainingDocuments,"Tatoeba documents"),tatoebaLanguages:num(r.tatoebaLanguageCount,"Tatoeba languages"),tatoebaLicense:r.tatoebaLicense,samples:num(r.trainingSamples,"LM samples",1),characters:num(r.trainingCharacters,"LM characters",1),epochs:num(r.epochs,"LM epochs",1),languages:LANGS,tags:TAGS},evaluation:{samples:num(e.samples,"LM eval samples",1),crossEntropy:Number(e.crossEntropy.toFixed(6)),perplexity:Number(e.perplexity.toFixed(6)),nextCharacterAccuracy:pct(e.nextCharacterAccuracy,"next-character accuracy"),macroByLanguage:pct(r.macroEvaluationByLanguage.meanNextCharacterAccuracy,"language macro"),macroByTag:pct(r.macroEvaluationByVariant.meanNextCharacterAccuracy,"tag macro")},generationChecks:r.generationChecks.length,humanGold:false,productionEligible:false};
+ const motStatus=typeof r.motTrainingStatus==="string"?r.motTrainingStatus:"not-reported";
+ const mot={status:motStatus,preparedDocuments:0,acceptedTrainingDocuments:0,languageCount:0,
+  duplicateTextsRejected:0,calibrationOrTestOverlapRejected:0,downloadConcurrency:null,downloadStrategy:null,
+  optimizerSamples:{characterLm:0,bpeMlp:0,transformer:0}};
+ if(motStatus==="admitted-to-training-input"){
+  const targetLanguages=["bn","el","fa","ko","pt","th","ur","vi","zh"];
+  mot.preparedDocuments=num(r.motPreparedDocuments,"MOT prepared documents",1);
+  mot.acceptedTrainingDocuments=num(r.motTrainingDocuments,"MOT train-admitted documents",1);
+  mot.languageCount=num(r.motLanguageCount,"MOT language count",1);
+  mot.duplicateTextsRejected=num(r.motDuplicateTrainingTextsRejected,"MOT duplicate rejections");
+  mot.calibrationOrTestOverlapRejected=num(r.motCalibrationOrTestOverlapRejected,"MOT held-out overlap rejections");
+  if(mot.acceptedTrainingDocuments>mot.preparedDocuments||mot.languageCount!==9||
+     !sameKeySet(r.motTrainingDocumentsByLanguage,targetLanguages)||
+     targetLanguages.some(language=>!Number.isSafeInteger(r.motTrainingDocumentsByLanguage[language])||r.motTrainingDocumentsByLanguage[language]<=0))
+   fail("MOT prepared/admitted document counts or nine-language distribution do not reconcile");
+  mot.downloadConcurrency=num(r.motDownloadConcurrency,"MOT download concurrency",1);
+  mot.downloadStrategy=r.motDownloadStrategy;
+  if(mot.downloadConcurrency!==2||
+     mot.downloadStrategy!=="bounded-parallel-download-pairs; sequential-archive-validation-and-extraction")
+   fail("MOT acquisition must declare the bounded parallel-download strategy");
+  if(!sameKeySet(r.motCharacterSamplesByLanguage,targetLanguages)||
+     !sameKeySet(r.motModelSamplesByLanguage,targetLanguages))
+   fail("MOT optimizer receipts must cover its nine target languages");
+  mot.optimizerSamples.characterLm=num(r.trainingSamplesBySource?.["multilingual-open-text-mot"],"MOT character-LM optimizer samples",1);
+  for(const language of targetLanguages){
+   mot.optimizerSamples.bpeMlp+=num(r.motModelSamplesByLanguage[language]?.bpeMlp,"MOT BPE-MLP samples "+language,1);
+   mot.optimizerSamples.transformer+=num(r.motModelSamplesByLanguage[language]?.transformer,"MOT Transformer samples "+language,1);
+   num(r.motCharacterSamplesByLanguage[language],"MOT character-LM samples "+language,1);
+  }
+ }else if(r.motTrainingStatus!==undefined&&motStatus!=="not-requested"&&motStatus!=="skipped-optional-source-gate"){
+  fail("MOT training status is not recognized");
+ }
+ return {modelVersion:r.modelVersion,training:{documents:num(r.trainingDocuments,"LM documents",1),projectOriginalDocuments:num(r.projectOriginalTrainingDocuments,"project documents"),wikisourceExamples:num(r.externalTrainingExamples,"Wikisource examples"),tatoebaDocuments:num(r.tatoebaTrainingDocuments,"Tatoeba documents"),tatoebaLanguages:num(r.tatoebaLanguageCount,"Tatoeba languages"),tatoebaLicense:r.tatoebaLicense,samples:num(r.trainingSamples,"LM samples",1),characters:num(r.trainingCharacters,"LM characters",1),epochs:num(r.epochs,"LM epochs",1),languages:LANGS,tags:TAGS},mot,evaluation:{samples:num(e.samples,"LM eval samples",1),crossEntropy:Number(e.crossEntropy.toFixed(6)),perplexity:Number(e.perplexity.toFixed(6)),nextCharacterAccuracy:pct(e.nextCharacterAccuracy,"next-character accuracy"),macroByLanguage:pct(r.macroEvaluationByLanguage.meanNextCharacterAccuracy,"language macro"),macroByTag:pct(r.macroEvaluationByVariant.meanNextCharacterAccuracy,"tag macro")},generationChecks:r.generationChecks.length,humanGold:false,productionEligible:false};
 }
-
 function sumPositiveRecord(value,label,expectedCount){
  if(!obj(value)||Object.keys(value).length!==expectedCount)fail(label+" debe contener exactamente "+expectedCount+" entradas.");
  const entries=Object.entries(value);

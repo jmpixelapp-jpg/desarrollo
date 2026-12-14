@@ -207,6 +207,8 @@ console.log(JSON.stringify({status:report.status,outputDir,files:Object.keys(fil
   documents:report.documents,trainingCoverage:report.trainingCoverage,
   sequenceExamples:report.sequenceExamples,weakMemoryGeneration:report.weakMemoryGeneration,
   memoryQueries:report.memoryQueries,memoryClasses:report.memoryClasses,
+  baselineNoAnswerThreshold:joint.report.baselineNoAnswerThreshold,
+  finalNoAnswerThreshold:joint.report.finalNoAnswerThreshold,
   baselineTest:joint.report.baselineTest,candidateTest:joint.report.test,
   pairedTestDelta:joint.report.pairedTestDelta,
   encoderUpdate:joint.report.encoderUpdate,

@@ -1,8 +1,10 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { acquireWikipediaTrainingCorpus, MAX_DOCUMENTS_PER_LANGUAGE } from "./acquire-wikipedia-training-corpus.mjs";
 import {
   validateNarrativeNeuralRightsReviewedExternalPackage,
   TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
@@ -29,6 +31,7 @@ import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandida
 import {
   assertArea2ExternalDatasetAllowed,
   assertArea2IndicCorpV2PreparedRecords,
+  assertArea2WikipediaPreparedRecords,
   isTatoebaFreshRetrievalDate
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
@@ -615,9 +618,273 @@ function assertIndicCorpTrainingSamples(training, modelName) {
   return { samples: samplesBySource[sourceId], byLanguage: samplesByLanguage };
 }
 
+function assertWikipediaTrainingSamples(training, modelName, baseLanguages = expectedLanguages) {
+  const sourceId = WIKIPEDIA_SOURCE_ID;
+  const samplesBySource = training?.samplesBySource ?? {};
+  const samplesByLocaleAndSource = training?.samplesByLocaleAndSource ?? {};
+  const samplesByLanguage = Object.fromEntries(baseLanguages.map(language => {
+    const key = language + "/" + language + "|" + sourceId;
+    return [language, samplesByLocaleAndSource[key] ?? 0];
+  }));
+  const missing = Object.entries(samplesByLanguage)
+    .filter(([, count]) => !(count > 0)).map(([language]) => language);
+  if (!(samplesBySource[sourceId] > 0) || missing.length > 0) {
+    throw new Error(modelName + " did not consume Wikipedia training samples for every admitted base-language locale: " + missing.join(", "));
+  }
+  return { samples: samplesBySource[sourceId], byLanguage: samplesByLanguage };
+}
+
+
+const WIKIPEDIA_SOURCE_ID = "wikimedia-wikipedia";
+let wikipediaPreparedPath = process.env.DATA30_WIKIPEDIA_PREPARED;
+let wikipediaReportPath = process.env.DATA30_WIKIPEDIA_REPORT;
+let wikipediaAutoWorkspace = null;
+let wikipediaAutoAcquisition = {
+  attempted: false,
+  status: "not-attempted",
+  maxDocumentsPerLanguage: 0,
+  acceptedDocuments: 0,
+  languageCount: 0,
+  siteInfoRequestCount: 0,
+  representedLanguages: [],
+  blockedLanguages: {},
+  failureClass: null,
+  failureReason: null
+};
+if (wikipediaPreparedPath && wikipediaReportPath) {
+  wikipediaAutoAcquisition.status = "prepared-private-corpus-provided";
+}
+const shouldAutoAcquireWikipedia = process.env.GITHUB_ACTIONS === "true" &&
+  !wikipediaPreparedPath && !wikipediaReportPath &&
+  !["0", "false", "off"].includes(String(process.env.DATA30_WIKIPEDIA_AUTO_ACQUIRE ?? "true").toLowerCase());
+if (shouldAutoAcquireWikipedia) {
+  const maxDocumentsPerLanguage = Number(process.env.DATA30_WIKIPEDIA_AUTO_MAX_DOCUMENTS_PER_LANGUAGE ?? MAX_DOCUMENTS_PER_LANGUAGE);
+  const delayMs = Number(process.env.DATA30_WIKIPEDIA_AUTO_DELAY_MS ?? 2500);
+  wikipediaAutoAcquisition.attempted = true;
+  wikipediaAutoAcquisition.maxDocumentsPerLanguage = maxDocumentsPerLanguage;
+  wikipediaAutoWorkspace = await mkdtemp(join(tmpdir(), "data30-wikipedia-auto-"));
+  await chmod(wikipediaAutoWorkspace, 0o700);
+  try {
+    const acquisition = await acquireWikipediaTrainingCorpus({
+      privateRoot: join(wikipediaAutoWorkspace, "source"),
+      reportPath: join(wikipediaAutoWorkspace, "preparation-report.json"),
+      maxDocumentsPerLanguage,
+      delayMs,
+      allowPartialLanguages: true
+    });
+    wikipediaPreparedPath = acquisition.preparedPath;
+    wikipediaReportPath = acquisition.reportPath;
+    wikipediaAutoAcquisition = {
+      attempted: true,
+      status: acquisition.report.languageCount === 30
+        ? "acquired-private-train-only-text"
+        : "acquired-private-train-only-text-partial",
+      maxDocumentsPerLanguage,
+      acceptedDocuments: acquisition.report.acceptedDocuments,
+      languageCount: acquisition.report.languageCount,
+      siteInfoRequestCount: acquisition.report.siteInfoRequestCount,
+      representedLanguages: acquisition.report.representedLanguages,
+      blockedLanguages: acquisition.report.blockedLanguages,
+      failureClass: null,
+      failureReason: null
+    };
+    const cleanupWorkspace = wikipediaAutoWorkspace;
+    process.once("exit", () => {
+      try { rmSync(cleanupWorkspace, { recursive: true, force: true }); } catch {}
+    });
+  } catch (error) {
+    const errorName = error && typeof error === "object" && typeof error.name === "string"
+      ? error.name : "acquisition-error";
+    const errorMessage = error instanceof Error ? error.message.slice(0, 240) : "unknown-acquisition-error";
+    await rm(wikipediaAutoWorkspace, { recursive: true, force: true });
+    wikipediaAutoWorkspace = null;
+    wikipediaAutoAcquisition = {
+      attempted: true,
+      status: "unavailable-not-ingested",
+      maxDocumentsPerLanguage,
+      acceptedDocuments: 0,
+      languageCount: 0,
+      failureClass: errorName,
+      failureReason: errorMessage
+    };
+    process.stderr.write("DATA-30 optional Wikipedia acquisition unavailable; continuing with admitted sources only: " +
+      errorName + " — " + errorMessage + "\n");
+  }
+}
+let wikipediaDocuments = [];
+let wikipediaTrainingLanguages = [];
+let wikipediaMetadata = {
+  datasetVersion: null,
+  licenseCounts: {},
+  preparedDocuments: 0,
+  admittedDocuments: 0,
+  languageCount: 0,
+  representedLanguages: [],
+  blockedLanguages: {},
+  siteInfoRequestCount: 0,
+  duplicateTrainingTextsRejected: 0,
+  calibrationOrTestOverlapRejected: 0,
+  admittedDocumentsByLanguage: {}
+};
+if (wikipediaPreparedPath || wikipediaReportPath) {
+  if (!wikipediaPreparedPath || !wikipediaReportPath) {
+    throw new Error("Wikipedia requiere el JSONL preparado y su recibo agregado.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(wikipediaPreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(wikipediaReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikipedia CC BY-SA preparado");
+  const actualLicenseCounts = {};
+  const actualDocumentsByLanguage = {};
+  for (const row of rows) {
+    actualLicenseCounts[row.license] = (actualLicenseCounts[row.license] ?? 0) + 1;
+    actualDocumentsByLanguage[row.baseLanguage] =
+      (actualDocumentsByLanguage[row.baseLanguage] ?? 0) + 1;
+  }
+  const canonicalJson = value => JSON.stringify(Object.fromEntries(
+    Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
+  ));
+  const licenseTotal = Object.values(receipt.licenseCounts ?? {})
+    .reduce((sum, count) => sum + (Number.isSafeInteger(count) ? count : 0), 0);
+  const receiptApiRequestsByLanguage = receipt.apiRequestsByLanguage ?? {};
+  const receiptApiRequests = Object.values(receiptApiRequestsByLanguage);
+  const representedLanguages = [...new Set(receipt.representedLanguages ?? [])].sort();
+  const pageQueryLanguages = [...new Set(receipt.pageQueryLanguages ?? [])].sort();
+  const siteInfoRequestsByLanguage = receipt.siteInfoRequestsByLanguage ?? {};
+  const siteInfoStatuses = receipt.siteLicenseStatusesByLanguage ?? {};
+  const partialWikipediaAllowed = receipt.allowPartialLanguages === true;
+  const siteInfoCoverageIsValid = Number.isSafeInteger(receipt.siteInfoRequestCount) &&
+    receipt.siteInfoRequestCount === 30 &&
+    Object.keys(siteInfoRequestsByLanguage).length === 30 &&
+    expectedLanguages.every(language => siteInfoRequestsByLanguage[language] === 1) &&
+    Object.keys(siteInfoStatuses).length === 30 &&
+    expectedLanguages.every(language => {
+      const status = siteInfoStatuses[language];
+      return status && (
+        (status.status === "approved" &&
+          ["cc-by-sa-3.0", "cc-by-sa-4.0"].includes(status.licenseId)) ||
+        (status.status === "blocked" && typeof status.reason === "string") ||
+        (status.status === "no-usable-pages" &&
+          ["cc-by-sa-3.0", "cc-by-sa-4.0"].includes(status.licenseId) &&
+          typeof status.reason === "string")
+      );
+    }) &&
+    representedLanguages.every(language => siteInfoStatuses[language]?.status === "approved");
+  const apiRequestCountIsValid = Number.isSafeInteger(receipt.apiRequestCount) &&
+    receipt.apiBatchSize === 10 &&
+    Object.keys(receiptApiRequestsByLanguage).length === pageQueryLanguages.length &&
+    pageQueryLanguages.length >= representedLanguages.length &&
+    pageQueryLanguages.every(language => {
+      const count = receiptApiRequestsByLanguage[language];
+      const status = siteInfoStatuses[language]?.status;
+      return expectedLanguages.includes(language) &&
+        (status === "approved" || status === "no-usable-pages") &&
+        Number.isSafeInteger(count) && count >= 1 && count <= 4;
+    }) &&
+    representedLanguages.every(language => pageQueryLanguages.includes(language)) &&
+    receiptApiRequests.reduce((sum, count) => sum + count, 0) === receipt.apiRequestCount;
+  if (receipt.datasetId !== WIKIPEDIA_SOURCE_ID ||
+      typeof receipt.datasetVersion !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(receipt.datasetVersion) ||
+      !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
+      receipt.maxDocumentsPerLanguage < 1 || receipt.maxDocumentsPerLanguage > 30 ||
+      receipt.preparedDocuments !== receipt.acceptedDocuments ||
+      rows.length !== receipt.acceptedDocuments ||
+      canonicalJson(actualLicenseCounts) !== canonicalJson(receipt.licenseCounts) ||
+      canonicalJson(actualDocumentsByLanguage) !== canonicalJson(receipt.documentsByLanguage) ||
+      !siteInfoCoverageIsValid || !apiRequestCountIsValid ||
+      receipt.targetBaseLanguageCount !== 30 ||
+      (!partialWikipediaAllowed && representedLanguages.length !== 30) ||
+      !Array.isArray(receipt.representedLanguages) ||
+      receipt.representedLanguages.length !== representedLanguages.length ||
+      representedLanguages.length === 0 ||
+      representedLanguages.some(language => !expectedLanguages.includes(language)) ||
+      !Array.isArray(receipt.pageQueryLanguages) ||
+      receipt.pageQueryLanguages.length !== pageQueryLanguages.length ||
+      pageQueryLanguages.some(language => !expectedLanguages.includes(language)) ||
+      receipt.licenseScope !== "per-wiki-site-rightsinfo-cc-by-sa-3.0-or-4.0" ||
+      receipt.attributionRequired !== true ||
+      receipt.attributionMethod !== "article-history-url-retained-per-private-record" ||
+      receipt.revisionIdsPinned !== true || receipt.sourceRevisionSha1Retained !== true ||
+      receipt.textSha256Retained !== true ||
+      receipt.languageCount !== representedLanguages.length ||
+      (partialWikipediaAllowed
+        ? representedLanguages.some(language => receipt.siteLicenseStatusesByLanguage[language]?.status !== "approved")
+        : expectedLanguages.some(language => !representedLanguages.includes(language))) ||
+      licenseTotal !== receipt.acceptedDocuments ||
+      receipt.trainingOnly !== true || receipt.attributionRequired !== true ||
+      receipt.sourceTextIncludedInReport !== false ||
+      receipt.sourceMetadataRetainedInPrivateRows !== true ||
+      receipt.evaluationUse !== false || receipt.productRuntimeIntake !== false) {
+    throw new Error("El recibo Wikipedia no acredita las consultas siteinfo, licencias CC BY-SA, idiomas representados, atribución y separación train-only.");
+  }
+  if (rows.length !== receipt.acceptedDocuments) {
+    throw new Error("El número de filas Wikipedia no coincide con el recibo agregado.");
+  }
+  assertArea2ExternalDatasetAllowed(WIKIPEDIA_SOURCE_ID, "text-import");
+  assertArea2WikipediaPreparedRecords(rows, {
+    requireAllBaseLanguages: !partialWikipediaAllowed
+  });
+  const existingTrainingTextHashes = new Set(
+    [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments,
+      ...externalDocuments, ...motDocuments, ...indicDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const heldOutTextHashes = new Set(
+    [...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const seenWikipediaHashes = new Set();
+  let duplicateTrainingTextsRejected = 0;
+  let calibrationOrTestOverlapRejected = 0;
+  for (const item of rows) {
+    const textHash = sha256(item.text.normalize("NFC"));
+    if (heldOutTextHashes.has(textHash)) {
+      calibrationOrTestOverlapRejected += 1;
+      continue;
+    }
+    if (seenWikipediaHashes.has(textHash) || existingTrainingTextHashes.has(textHash)) {
+      duplicateTrainingTextsRejected += 1;
+      continue;
+    }
+    seenWikipediaHashes.add(textHash);
+    wikipediaDocuments.push({
+      text: item.text,
+      language: item.baseLanguage,
+      variant: item.languageTag,
+      split: "train",
+      documentId: item.documentId,
+      sourceId: WIKIPEDIA_SOURCE_ID,
+      sampleLimit: 8
+    });
+  }
+  const admittedLanguages = new Set(wikipediaDocuments.map(item => item.language));
+  if (admittedLanguages.size === 0 ||
+      (!partialWikipediaAllowed && (admittedLanguages.size !== 30 ||
+        expectedLanguages.some(language => !admittedLanguages.has(language)))) ||
+      [...admittedLanguages].some(language => !representedLanguages.includes(language))) {
+    throw new Error("Wikipedia no conserva idiomas únicos admitidos después de deduplicar contra train/validation/test.");
+  }
+  wikipediaTrainingLanguages = [...admittedLanguages].sort();
+  wikipediaMetadata = {
+    datasetVersion: receipt.datasetVersion,
+    licenseCounts: receipt.licenseCounts,
+    preparedDocuments: rows.length,
+    admittedDocuments: wikipediaDocuments.length,
+    languageCount: admittedLanguages.size,
+    representedLanguages: representedLanguages,
+    blockedLanguages: receipt.blockedLanguages ?? {},
+    siteInfoRequestCount: receipt.siteInfoRequestCount,
+    duplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected,
+    admittedDocumentsByLanguage: Object.fromEntries([...admittedLanguages].sort()
+      .map(language => [language, wikipediaDocuments.filter(item => item.language === language).length]))
+  };
+}
+
 const trainingDocuments = [
   ...ownedTraining, ...supplementTrainingDocuments,
-  ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+  ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments, ...wikipediaDocuments
 ];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
@@ -723,6 +990,9 @@ const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
 const indicMlpSamples = indicRequested
   ? assertIndicCorpTrainingSamples(subwordModel.training, "BPE-MLP")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
+const wikipediaMlpSamples = wikipediaDocuments.length > 0
+  ? assertWikipediaTrainingSamples(subwordModel.training, "BPE-MLP", wikipediaTrainingLanguages)
+  : { samples: 0, byLanguage: {}};
 // External BPE training must consume a materially larger sample set and both licensed sources.
 if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
   const sourceSamples = subwordModel.training.samplesBySource;
@@ -734,6 +1004,9 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
 }
 if (motDocuments.length > 0 && !(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
+}
+if (wikipediaDocuments.length > 0 && !(subwordModel.training.samplesBySource[WIKIPEDIA_SOURCE_ID] > 0)) {
+  throw new Error("Wikipedia fue admitida pero no aportó muestras reales al entrenamiento BPE-MLP.");
 }
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -800,6 +1073,9 @@ const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
 const indicTransformerSamples = indicRequested
   ? assertIndicCorpTrainingSamples(transformerModel.training, "BPE Transformer")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
+const wikipediaTransformerSamples = wikipediaDocuments.length > 0
+  ? assertWikipediaTrainingSamples(transformerModel.training, "BPE Transformer", wikipediaTrainingLanguages)
+  : { samples: 0, byLanguage: {}};
 const transformerCalibrationByLanguage = evaluateNeuralSubwordTransformerGroups(
   subwordTokenizer, transformerModel, calibrationDocuments, item => item.language,
   { maxSamplesPerGroup: 256, perDocumentLimit: 64 }
@@ -843,6 +1119,9 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
 }
 if (motDocuments.length > 0 && !(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
+}
+if (wikipediaDocuments.length > 0 && !(transformerModel.training.samplesBySource[WIKIPEDIA_SOURCE_ID] > 0)) {
+  throw new Error("Wikipedia fue admitida pero no aportó muestras reales al Transformer BPE.");
 }
 function summarizeVariantEvaluationDepth(groups, minimumSamples = 32) {
   const values = Object.values(groups);
@@ -1059,7 +1338,7 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
   });
 }
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
-    motDocuments.length > 0 || indicDocuments.length > 0) {
+    motDocuments.length > 0 || indicDocuments.length > 0 || wikipediaDocuments.length > 0) {
   candidateConfigs.push({
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
     // Only quota allocation changes: all AREA2 originals share one family;
@@ -1116,8 +1395,19 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6",
     seed: 30120826
   });
+  candidateConfigs.push({
+    // v1.4 keeps v0.9's wider model and v6's per-base-language capacity,
+    // but weights licensed external samples at 1:3 against project originals.
+    // This tests a conservative external dose without dropping a source or tag.
+    candidateId: "family-weighted-external-feed-v1.4",
+    maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    samplingStrategy: "round-robin-by-base-language-weighted-source-family-v7",
+    seed: 30120826
+  });
 }
-if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
+if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments, wikipediaDocuments })) {
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
     // exact sample limits, seed, epochs, learning rate and sampling strategy.
@@ -1139,7 +1429,8 @@ for (const config of candidateConfigs) {
       throw new Error("El candidato v3/v5 debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
     }
   }
-  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-weighted-source-family-v7") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
     const languageCeiling = Math.min(
       Math.floor(trainingConfig.maxSamples / 30),
@@ -1153,13 +1444,14 @@ for (const config of candidateConfigs) {
     }
   }
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-weighted-source-family-v7") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
     if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");
     }
     const requiredExternalSources = new Set([
-      ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+      ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments, ...wikipediaDocuments
     ].map(item => item.sourceId));
     const missingExternalSources = [...requiredExternalSources]
       .filter(sourceId => !(candidateModel.training.samplesBySource?.[sourceId] > 0));
@@ -1316,6 +1608,9 @@ const model = selectedCandidate.model;
 const indicCharacterSamples = indicRequested
   ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
+const wikipediaCharacterSamples = wikipediaDocuments.length > 0
+  ? assertWikipediaTrainingSamples(model.training, "autoregressive character LM", wikipediaTrainingLanguages)
+  : { samples: 0, byLanguage: {} };
 const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {}));
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
@@ -1325,6 +1620,9 @@ if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource"
 }
 if (motDocuments.length > 0 && !(model.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al modelo autoregresivo de caracteres.");
+}
+if (wikipediaDocuments.length > 0 && !sampledSourceIds.has(WIKIPEDIA_SOURCE_ID)) {
+  throw new Error("Wikipedia fue admitida pero no aportó muestras al modelo autoregresivo de caracteres.");
 }
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
@@ -1486,7 +1784,8 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
 const trainOnlyExternalSources = [...new Set(
-  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
+  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments, ...wikipediaDocuments]
+    .map(item => item.sourceId)
 )].sort();
 const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
@@ -1544,16 +1843,41 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  wikipediaAutoAcquisition,
+  wikipediaDatasetVersion: wikipediaMetadata.datasetVersion,
+  wikipediaPreparedDocuments: wikipediaMetadata.preparedDocuments,
+  wikipediaTrainingDocuments: wikipediaMetadata.admittedDocuments,
+  wikipediaLanguageCount: wikipediaMetadata.languageCount,
+  wikipediaRepresentedLanguages: wikipediaMetadata.representedLanguages,
+  wikipediaBlockedLanguages: wikipediaMetadata.blockedLanguages,
+  wikipediaSiteInfoRequestCount: wikipediaMetadata.siteInfoRequestCount,
+  wikipediaLicenseCounts: wikipediaMetadata.licenseCounts,
+  wikipediaDuplicateTrainingTextsRejected: wikipediaMetadata.duplicateTrainingTextsRejected,
+  wikipediaCalibrationOrTestOverlapRejected: wikipediaMetadata.calibrationOrTestOverlapRejected,
+  wikipediaTrainingDocumentsByLanguage: wikipediaMetadata.admittedDocumentsByLanguage,
+  wikipediaCharacterModelSamples: wikipediaCharacterSamples,
+  wikipediaModelSamplesBySource: {
+    characterLm: wikipediaCharacterSamples.samples,
+    subwordMlp: wikipediaMlpSamples.samples,
+    transformer: wikipediaTransformerSamples.samples
+  },
+  wikipediaModelSamplesByLanguage: Object.fromEntries(expectedLanguages.map(language => [language, {
+    characterLm: wikipediaCharacterSamples.byLanguage[language] ?? 0,
+    subwordMlp: wikipediaMlpSamples.byLanguage[language] ?? 0,
+    transformer: wikipediaTransformerSamples.byLanguage[language] ?? 0
+  }])),
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
-    ...indicDocuments.map(item => item.sourceId)
+    ...indicDocuments.map(item => item.sourceId),
+    ...wikipediaDocuments.map(item => item.sourceId)
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
-    ...indicDocuments.map(item => item.sourceId)
+    ...indicDocuments.map(item => item.sourceId),
+    ...wikipediaDocuments.map(item => item.sourceId)
   ]).size,
   motTrainingPolicy: motTrainingPolicy.reason,
   motTrainingStatus: motMetadata.status,

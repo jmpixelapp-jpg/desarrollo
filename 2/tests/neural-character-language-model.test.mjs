@@ -240,7 +240,7 @@ test("source-family labels require explicit approved external training provenanc
   assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"), "project-original");
   assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30"), "project-original");
   for (const sourceId of ["ai4bharat-indiccorp-v2-5k", "mozilla-common-voice",
-    "tatoeba-cc0", "wikimedia-wikisource", "multilingual-open-text-mot"]) {
+    "tatoeba-cc0", "wikimedia-wikipedia", "wikimedia-wikisource", "multilingual-open-text-mot"]) {
     assert.equal(getNeuralCharacterSourceFamily(sourceId), "licensed-external");
   }
   assert.throws(() => getNeuralCharacterSourceFamily(""), /sourceId requerido/u);
@@ -455,4 +455,55 @@ test("equal-base-language sampling gives each language the same budget across it
   assert.equal(model.training.samplingStrategy, options.samplingStrategy);
   assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
   assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
+});
+
+test("reutiliza los buffers del LM de caracteres sin filtrar estado temporal y mantiene el determinismo", () => {
+  const options = {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2,
+    maxSamples: 600, perDocumentLimit: 48, contextLength: 8,
+    learningRate: 0.025, seed: 30121414
+  };
+  const first = trainNeuralCharacterLanguageModel(training, options);
+  const second = trainNeuralCharacterLanguageModel(training, options);
+  assert.deepEqual(second, first, "mismos documentos y semilla deben producir exactamente el mismo modelo");
+  assert.deepEqual(Object.keys(first).sort(), [
+    "architecture", "config", "contextLength", "embeddingSize", "embeddings", "format",
+    "hiddenSize", "inputBias", "inputWeights", "outputBias", "outputWeights",
+    "training", "version", "vocabulary", "vocabularySize"
+  ].sort(), "los buffers de entrenamiento no deben formar parte del modelo serializado");
+  assert.ok(first.training.lossByEpoch.every(Number.isFinite));
+});
+
+test("v7 weights licensed external samples at one-to-three against project originals without losing locale coverage", () => {
+  const documents = [];
+  for (const variant of ["en", "en-US"]) {
+    const sourceIds = variant === "en"
+      ? ["AREA2-DATA30-TEST-PROJECT-SOURCE", "tatoeba-cc0"]
+      : ["AREA2-DATA30-TEST-PROJECT-SOURCE"];
+    for (const sourceId of sourceIds) {
+      for (let index = 0; index < 24; index += 1) {
+        documents.push({
+          text: (variant + " " + sourceId +
+            " independent multilingual training document with stable language context. ").repeat(8) + index,
+          language: "en", variant, split: "train", sourceId, sampleLimit: 64
+        });
+      }
+    }
+  }
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8, contextLength: 4,
+    epochs: 1, seed: 30121417, maxSamples: 100, perDocumentLimit: 64,
+    perLocaleSampleLimit: 100, perLanguageSampleLimit: 100,
+    samplingStrategy: "round-robin-by-base-language-weighted-source-family-v7"
+  });
+  assert.equal(model.training.samples, 100);
+  assert.deepEqual(model.training.samplesByLanguage, { en: 100 });
+  assert.deepEqual(model.training.samplesBySourceFamily, {
+    "licensed-external": 25, "project-original": 75
+  });
+  assert.equal(model.training.samplesBySource["tatoeba-cc0"], 25);
+  assert.equal(model.training.samplesBySource["AREA2-DATA30-TEST-PROJECT-SOURCE"], 75);
+  assert.deepEqual(model.training.samplingDiagnostics.sourceFamilyWeights, {
+    "licensed-external": 1, "project-original": 3
+  });
 });

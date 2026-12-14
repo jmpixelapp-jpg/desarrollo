@@ -1,6 +1,7 @@
 const BOS = 0;
 const UNK = 1;
 const EOS = 2;
+const UTF8_ENCODER = new TextEncoder();
 
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
@@ -12,10 +13,9 @@ function makeRandom(seed) {
     return (state >>> 0) / 4294967296;
   };
 }
-function softmax(logits) {
+function softmax(logits, result = new Float64Array(logits.length)) {
   let max = -Infinity;
   for (const value of logits) if (value > max) max = value;
-  const result = new Float64Array(logits.length);
   let total = 0;
   for (let i = 0; i < logits.length; i += 1) {
     result[i] = Math.exp(Math.max(-40, logits[i] - max));
@@ -82,6 +82,7 @@ const LICENSED_EXTERNAL_TRAINING_SOURCE_IDS = new Set([
   "mozilla-common-voice",
   "multilingual-open-text-mot",
   "tatoeba-cc0",
+  "wikimedia-wikipedia",
   "wikimedia-wikisource"
 ]);
 
@@ -108,7 +109,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     "round-robin-by-base-language-exact-locale-and-source-v3",
     "round-robin-by-exact-locale-and-source-family-v4",
     "round-robin-by-base-language-and-source-family-across-variants-v5",
-    "round-robin-by-base-language-family-with-available-sample-cap-v6"
+    "round-robin-by-base-language-family-with-available-sample-cap-v6",
+    "round-robin-by-base-language-weighted-source-family-v7"
   ].includes(strategy), "samplingStrategy no admitida.");
   assert(Number.isSafeInteger(perLanguageSampleLimit) && perLanguageSampleLimit >= 1 &&
     perLanguageSampleLimit <= 100000, "perLanguageSampleLimit fuera de rango.");
@@ -134,7 +136,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
       bucket.push([context, target, locale, sourceId,
-        position === chars.length ? 0 : new TextEncoder().encode(chars[position]).length]);
+        position === chars.length ? 0 : UTF8_ENCODER.encode(chars[position]).length]);
     }
   }
 
@@ -146,7 +148,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const interleaved = [];
     if (strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-        strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+        strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+        strategy === "round-robin-by-base-language-weighted-source-family-v7") {
       const families = new Map();
       for (const sourceId of [...sourceBuckets.keys()].sort()) {
         const family = getNeuralCharacterSourceFamily(sourceId);
@@ -198,7 +201,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   if (strategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
       strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
       strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-      strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+      strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+          strategy === "round-robin-by-base-language-weighted-source-family-v7") {
     // A locale-level ceiling alone gives languages with many registered variants
     // more optimizer updates. Split one shared base-language budget over that
     // language's exact variants, then interleave the variants before moving on.
@@ -262,16 +266,44 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         }
 
         const families = [...familySamples.keys()].sort();
-        for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
-          let added = false;
-          for (const family of families) {
-            const sample = familySamples.get(family)[cursor];
-            if (!sample) continue;
-            interleaved.push(sample);
-            added = true;
-            if (interleaved.length >= desiredLanguageQuota) break;
+        if (strategy === "round-robin-by-base-language-weighted-source-family-v7") {
+          // v7 reduces source-style shift from sentence-heavy external feeds:
+          // one licensed-external sample is interleaved for every three
+          // project-original samples, while retaining both families and all
+          // source IDs. The language and locale ceilings remain unchanged.
+          const familyWeights = new Map(families.map(family => [
+            family, family === "licensed-external" ? 1 :
+              family === "project-original" ? 3 : 1
+          ]));
+          const familyCursors = new Map(families.map(family => [family, 0]));
+          while (interleaved.length < desiredLanguageQuota) {
+            let added = false;
+            for (const family of families) {
+              const weight = familyWeights.get(family) ?? 1;
+              for (let slot = 0; slot < weight; slot += 1) {
+                if (interleaved.length >= desiredLanguageQuota) break;
+                const cursor = familyCursors.get(family) ?? 0;
+                const sample = familySamples.get(family)[cursor];
+                if (!sample) break;
+                interleaved.push(sample);
+                familyCursors.set(family, cursor + 1);
+                added = true;
+              }
+            }
+            if (!added) break;
           }
-          if (!added) break;
+        } else {
+          for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
+            let added = false;
+            for (const family of families) {
+              const sample = familySamples.get(family)[cursor];
+              if (!sample) continue;
+              interleaved.push(sample);
+              added = true;
+              if (interleaved.length >= desiredLanguageQuota) break;
+            }
+            if (!added) break;
+          }
         }
       } else {
         // v3/v4 retain their historical variant-first allocation for
@@ -301,7 +333,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const commonLanguageSampleQuota = Math.min(desiredLanguageQuota, minimumAvailableByLanguage);
     const selected = [];
     const selectedSamplesByLanguage = Object.fromEntries(languages.map(language => [language, 0]));
-    if (strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+    if (strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+        strategy === "round-robin-by-base-language-weighted-source-family-v7") {
       // v6 keeps the same hard per-language ceiling, but no longer truncates
       // every language to the smallest language's available sample count.
       // Languages with more admitted train data can use their own remaining
@@ -334,7 +367,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         samplingStrategy: strategy,
         sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
           strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-          strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6",
+          strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+          strategy === "round-robin-by-base-language-weighted-source-family-v7",
         baseLanguages: languages.length,
         globalLanguageSampleBudget: globalLanguageBudget,
         configuredPerLanguageSampleLimit: perLanguageSampleLimit,
@@ -342,7 +376,10 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         selectedSamplesByLanguage,
         availableSamplesByLanguage,
         perLocaleSampleQuotasByLanguage,
-        configuredPerLocaleSampleLimit: perLocaleSampleLimit
+        configuredPerLocaleSampleLimit: perLocaleSampleLimit,
+        sourceFamilyWeights: strategy === "round-robin-by-base-language-weighted-source-family-v7"
+          ? { "licensed-external": 1, "project-original": 3 }
+          : null
       }
     };
   }
@@ -414,10 +451,21 @@ function initMatrix(rows, columns, random, scale) {
   for (let i = 0; i < matrix.length; i += 1) matrix[i] = (random() * 2 - 1) * scale;
   return matrix;
 }
-function forward(model, context) {
-  const { vocabularySize, embeddingSize, hiddenSize, embeddings, inputWeights, inputBias, outputWeights, outputBias } = model;
-  const hidden = new Float64Array(hiddenSize);
-  const features = new Float64Array(embeddingSize * context.length);
+function createForwardWorkspace(model) {
+  return {
+    hidden: new Float64Array(model.hiddenSize),
+    features: new Float64Array(model.embeddingSize * model.contextLength),
+    logits: new Float64Array(model.vocabularySize),
+    probabilities: new Float64Array(model.vocabularySize),
+    error: new Float64Array(model.vocabularySize),
+    hiddenGradient: new Float64Array(model.hiddenSize),
+    featureGradient: new Float64Array(model.embeddingSize * model.contextLength)
+  };
+}
+function forward(model, context, workspace = createForwardWorkspace(model)) {
+  const { vocabularySize, embeddingSize, hiddenSize, embeddings, inputWeights, inputBias,
+    outputWeights, outputBias } = model;
+  const { hidden, features, logits, probabilities } = workspace;
   for (let position = 0; position < context.length; position += 1) {
     const token = context[position];
     const sourceOffset = token * embeddingSize;
@@ -430,22 +478,24 @@ function forward(model, context) {
     for (let j = 0; j < features.length; j += 1) sum += inputWeights[offset + j] * features[j];
     hidden[h] = Math.tanh(sum);
   }
-  const logits = new Float64Array(vocabularySize);
   for (let token = 0; token < vocabularySize; token += 1) {
     let sum = outputBias[token];
     const offset = token * hiddenSize;
     for (let h = 0; h < hiddenSize; h += 1) sum += outputWeights[offset + h] * hidden[h];
     logits[token] = sum;
   }
-  return { features, hidden, probabilities: softmax(logits) };
+  softmax(logits, probabilities);
+  return workspace;
 }
-function update(model, sample, learningRate) {
+function update(model, sample, learningRate, workspace) {
   const [context, target] = sample;
-  const { features, hidden, probabilities } = forward(model, context);
-  const error = new Float64Array(model.vocabularySize);
+  const pass = forward(model, context, workspace);
+  const { features, hidden, probabilities } = pass;
+  const error = workspace.error;
   for (let token = 0; token < model.vocabularySize; token += 1) error[token] = probabilities[token];
   error[target] -= 1;
-  const hiddenGradient = new Float64Array(model.hiddenSize);
+  const hiddenGradient = workspace.hiddenGradient;
+  hiddenGradient.fill(0);
   let loss = -Math.log(Math.max(1e-12, probabilities[target]));
   for (let token = 0; token < model.vocabularySize; token += 1) {
     const gradient = error[token];
@@ -456,7 +506,8 @@ function update(model, sample, learningRate) {
     }
     model.outputBias[token] -= learningRate * gradient;
   }
-  const featureGradient = new Float64Array(features.length);
+  const featureGradient = workspace.featureGradient;
+  featureGradient.fill(0);
   for (let h = 0; h < model.hiddenSize; h += 1) {
     const gradient = Math.max(-5, Math.min(5, hiddenGradient[h] * (1 - hidden[h] * hidden[h])));
     const offset = h * features.length;
@@ -478,9 +529,10 @@ function update(model, sample, learningRate) {
 }
 function scoreSamples(model, samples) {
   let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
+  const workspace = createForwardWorkspace(model);
   for (const sample of samples) {
     const [context, target] = sample;
-    const probabilities = forward(model, context).probabilities;
+    const probabilities = forward(model, context, workspace).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === target) correct += 1;
@@ -557,6 +609,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
       lossByEpoch: []
     }
   };
+  const trainingWorkspace = createForwardWorkspace(model);
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     // Deterministic Fisher-Yates shuffle keeps runs reproducible.
     const order = samples.map((_, index) => index);
@@ -565,7 +618,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
       [order[i], order[j]] = [order[j], order[i]];
     }
     let loss = 0;
-    for (const index of order) loss += update(model, samples[index], config.learningRate);
+    for (const index of order) loss += update(model, samples[index], config.learningRate, trainingWorkspace);
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();

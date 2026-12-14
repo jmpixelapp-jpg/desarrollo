@@ -6,9 +6,10 @@ export function shouldRunNeuralCapacityCandidate({
   tatoebaDocuments = [],
   externalDocuments = [],
   motDocuments = [],
-  indicDocuments = []
+  indicDocuments = [],
+  wikipediaDocuments = []
 } = {}) {
-  const groups = { tatoebaDocuments, externalDocuments, motDocuments, indicDocuments };
+  const groups = { tatoebaDocuments, externalDocuments, motDocuments, indicDocuments, wikipediaDocuments };
   for (const [name, documents] of Object.entries(groups)) {
     if (!Array.isArray(documents)) {
       throw new TypeError(name + " must be an array.");

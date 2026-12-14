@@ -93,7 +93,7 @@ function uniqueNamedEntityReferenceCandidates(
 ):Span[]{
   if(!hasNarrativeWeakSignal("reference",queryText))return [];
   return prior.filter(span=>{
-    const mentions=span.text.match(/\\p{Lu}[\\p{L}\\p{M}'’\\-]{1,}/gu)??[];
+    const mentions=span.text.match(/\p{Lu}[\p{L}\p{M}'’-]{1,}/gu)??[];
     return mentions.some(mention=>!ENTITY_REFERENCE_STOPWORDS.has(mention.toLowerCase()));
   });
 }

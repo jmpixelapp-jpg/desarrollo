@@ -1349,6 +1349,17 @@ if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource"
 if (motDocuments.length > 0 && !(model.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al modelo autoregresivo de caracteres.");
 }
+const motCharacterSamplesByLanguage = motDocuments.length > 0
+  ? Object.fromEntries(motTargetLanguages.map(language => {
+      const exactLocaleSource = `${language}/${language}|multilingual-open-text-mot`;
+      const samples = Object.entries(model.training.samplesByLocaleAndSource ?? {})
+        .filter(([key]) => key === exactLocaleSource)
+        .reduce((sum, [, count]) => sum + count, 0);
+      return [language, samples];
+    }))
+  : {};
+const motCharacterSamplesTotal = Object.values(motCharacterSamplesByLanguage)
+  .reduce((sum, count) => sum + count, 0);
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
 // Evaluate every calibrated candidate on the held-out test only after selection.
@@ -1594,6 +1605,8 @@ const report = {
   motTokenizerDocumentsByLanguage,
   motSubwordTrainingDocumentsByLanguage,
   motModelSamplesByLanguage,
+  motCharacterSamplesByLanguage,
+  motCharacterSamplesTotal,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

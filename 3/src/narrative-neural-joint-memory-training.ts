@@ -85,7 +85,7 @@ function validateRecord(record: NarrativeNeuralJointMemoryRecord, allowSynthetic
     "canonicalWorkId debe ser canónico.");
   invariant(["train","calibration","test"].includes(record.split),
     "Partición de memoria conjunta no admitida.");
-  invariant(record.origin==="project-original"||
+  invariant(record.origin==="project-original"||record.origin==="external-corpus"||
     (allowSynthetic&&record.origin==="synthetic-test"),
     "Origen no admitido; fixtures sintéticos requieren autorización explícita de prueba.");
   if(record.origin==="project-original"){

@@ -19,7 +19,7 @@ function fail(message) {
 }
 
 export async function runWikipediaNeuralTraining({
-  maxDocumentsPerLanguage = 10,
+  maxDocumentsPerLanguage = 30,
   delayMs = 2500,
   datasetVersion = new Date().toISOString().slice(0, 10),
   spawn = spawnSync,
@@ -89,7 +89,7 @@ export async function runWikipediaNeuralTraining({
 
 async function main() {
   const maxDocumentsPerLanguage = process.env.DATA30_WIKIPEDIA_MAX_DOCUMENTS_PER_LANGUAGE === undefined
-    ? 10
+    ? 30
     : Number(process.env.DATA30_WIKIPEDIA_MAX_DOCUMENTS_PER_LANGUAGE);
   const delayMs = process.env.DATA30_WIKIPEDIA_DELAY_MS === undefined
     ? 2500

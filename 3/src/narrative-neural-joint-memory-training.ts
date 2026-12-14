@@ -55,7 +55,8 @@ export class NarrativeNeuralJointMemoryRetriever {
     candidates:readonly {readonly id:string;readonly text:string}[],
     language:string,
     variant:string
-  ):Readonly<{ranked:readonly {id:string;score:number}[];answerable:boolean;abstained:boolean;selectedId:string|null}>{
+  ):Readonly<{ranked:readonly {id:string;score:number}[];topScore:number;margin:number;
+    noAnswerThreshold:number;marginThreshold:number;answerable:boolean;abstained:boolean;selectedId:string|null}>{
     invariant(encoder.encoderModelVersion===this.#artifact.encoderModelVersion,
       "El recuperador y el codificador deben compartir la misma versión neuronal.");
     invariant(typeof query==="string"&&query.trim().length>0&&Array.isArray(candidates)&&candidates.length>0&&

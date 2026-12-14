@@ -209,6 +209,9 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
       !["development","validation","test"].includes(document.partition)) {
     throw new TypeError("Solo se admite escritura original del proyecto con procedencia íntegra y sin contenido de terceros.");
   }
+  if (!/^(?:original-(?:short-prose|long-form|diary-entry|letter|dialogue)(?:-\d+)?|original-variant-(?:scene|short-prose|long-form|diary-entry|letter|dialogue)(?:-\d+)?)/u.test(document.genre)) {
+    return Object.freeze([]);
+  }
   const split = document.partition === "test" ? "test" : document.partition === "validation" ? "calibration" : "train";
   return Object.freeze(TASKS.map(task => Object.freeze({
     id: document.documentId + ":" + task, task, text: document.text,
@@ -239,8 +242,7 @@ export function annotateArea2OriginalWritingSequences(
       document.authorshipClass !== "assistant-generated-original-project-writing" ||
       document.origin !== "project-created" || document.humanAuthored !== false ||
       document.thirdPartyContentUsed !== false || document.goldStatus !== "not-gold" ||
-      !["development","validation","test"].includes(document.partition) ||
-      !/^(?:original-(?:short-prose|long-form|diary-entry|letter|dialogue)(?:-\d+)?|original-variant-(?:scene|short-prose|long-form|diary-entry|letter|dialogue)(?:-\d+)?)/u.test(document.genre)) {
+      !["development","validation","test"].includes(document.partition)) {
     throw new TypeError("La memoria secuencial solo admite escritura literaria/dialogal original del proyecto, sin terceros y con partición fijada.");
   }
   const split = document.partition === "test" ? "test" :

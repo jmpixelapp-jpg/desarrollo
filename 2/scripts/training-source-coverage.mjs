@@ -20,7 +20,7 @@ export function classifyMotTrainingFailure(error) {
   if (/sha-?256|digest|integrity|pin inmutable|hash.*no coincide|no coincide.*hash/u.test(signal)) return "archive-integrity-mismatch";
   if (/release|tag_name|fecha de publicaci[oó]n|metadatos p[uú]blicos/u.test(signal)) return "release-metadata-mismatch";
   if (/ruta de miembro tar excede el límite de longitud|ruta.*miembro tar.*longitud/u.test(signal)) return "archive-member-path-too-long";
-  if (/no se pudo verificar el tipo, tamaño y ruta del miembro tar|listado tar vacío|listados simple y verbose no concilian/u.test(signal)) return "archive-listing-format-invalid";
+  if (/no se pudo verificar el tipo, tamaño y ruta del miembro tar|listado tar vacío|lista tar vacía|archivo tar no contiene miembros|listado verbose|listados simple(?: y verbose|\\/verbose)|tamaño del miembro tar no es un entero|listados simple y verbose no concilian|no coinciden en la ruta de un miembro/u.test(signal)) return "archive-listing-format-invalid";
   if (/tipo de miembro no permitido|symlink, hardlink, device/u.test(signal)) return "unsafe-archive-member-type";
   if (/ruta absoluta o traversal|path traversal|traversal/u.test(signal)) return "unsafe-archive-member-path";
   if (/symlink|symbolic link/u.test(signal)) return "unsafe-archive-symlink";

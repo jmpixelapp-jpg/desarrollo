@@ -216,3 +216,41 @@ El recibo final exige:
 Se añadieron siete pruebas de orquestación para los fallos independientes de Tatoeba/Wikisource, el fallback al baseline cuando ambas fuentes fallan, integridad/licencia y cobertura 30/97. La suite de carpeta 2 en CI para el commit `47b4d79bfcf5e63f04263c559b5723fece9cae9c` ya completó la compilación de 2/, auditoría de unión externa, compilación de 3/, intake y auditoría de duplicados; al último corte todavía ejecutaba la suite completa de pruebas de carpeta 2. La smoke de entrenamiento autoregresivo DATA-77 también seguía en ejecución; no se cuenta aún como entrenamiento con fuentes externas.
 
 **Estado honesto:** el coordinador y el comando están implementados, pero no se afirma todavía una ejecución real del nuevo comando ni muestras nuevas consumidas por el optimizador. El siguiente recibo del comando debe confirmar las adquisiciones, `trainingSamplesBySource` y las métricas held-out antes de sumar cualquier dato al progreso de entrenamiento.
+
+## 15. Entrenamiento multifuente completado y corrección prioritaria CJK — 2026-12-14
+
+### Evidencia de adquisición y consumo real
+
+El run [49241061400](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49241061400), job 151487427279, terminó con conclusión **success**. Ejecutó la adquisición pública de Tatoeba, las revisiones Wikisource y el entrenamiento/evaluación autoregresivos; no fue solo una prueba de descarga.
+
+El informe agregado del job registra:
+
+- **102.146 documentos** preparados para el flujo de entrenamiento y **14.066.995 puntos de código**; 22 identificadores de fuente en el conjunto unido.
+- **Tatoeba CC0-1.0:** 86.970 documentos, 5.943.409 puntos de código, retrieval label 2026-12-12, SHA-256 del export `f0638ae2554c98fd1d9ffcd0c0036f1da2c3d38514b25c6d3cf1208b149fa5dc`. Alcanzó 20 de los 30 idiomas.
+- **Wikisource:** 47 páginas/revisiones aprobadas para preparación, 30 idiomas y 36 obras en el manifiesto, 1.827.838 puntos de código. El paquete declaró 376 ejemplos neuronales; el informe de cobertura contabilizó las 47 páginas.
+- **IndicCorpV2:** 13.607 documentos en bn/hi/ta/ur; commit `cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb`, tree SHA `ba983aa616ed26c2e59691043ad01b3cdb429e2f`, CC0-1.0 e integridad por commit/árbol/archivo/registro.
+
+El optimizador BPE-Transformer consumió **10.364 muestras de Tatoeba, 2.570 de Wikisource y 2.043 de IndicCorpV2** (14.977 muestras externas en total), además de 33.023 muestras originales del proyecto: 48.000 muestras en conjunto. El candidato autoregresivo de caracteres de 48.000 muestras consumió 497/827/106 muestras de esas tres fuentes, respectivamente. La adquisición se separó de calibration y test; los corpus externos fueron train-only.
+
+### Métricas y límites reales
+
+El BPE-Transformer experimental obtuvo en su evaluación agregada held-out 3.840 muestras, cross-entropy **4,5591**, perplexity **95,50**, next-token accuracy **8,46 %** y **3,2224 bits/byte**. En calibración cubrió 30 idiomas y 97 variantes; el Transformer fue elegido frente al BPE-MLP por la regla de calibración y el gate de regresiones (6 de 97 variantes con regresión >0,02; máximo 0,1966). No fue seleccionado para producción.
+
+Persisten debilidades grandes: held-out chino `zh` CE **7,4146** / PPL **1.660,1**; japonés `ja` CE **6,0494** / PPL **423,8**; coreano `ko` CE **5,5672** / PPL **261,7**. Las variantes chinas ocupan los peores resultados. En caracteres, el candidato de dosis externa de 94.175 muestras mejoró el promedio de calibration, pero quedó fuera por 20/97 variantes con regresión superior al margen (20,62 %, por encima del límite del 20 %); se conservó el candidato robusto de 48.000. La selección no debe esconder esos retrocesos.
+
+**No se declara comprensión validada:** `humanGold=false`, `productionEligible=false`, `rawTextPublished=false`. La generación no vacía en los 30 idiomas y la evaluación de 30/97 demuestran cobertura de ejecución, no comprensión humana ni calidad suficiente para producto.
+
+### Corrección del siguiente cuello de botella: cobertura de caracteres CJK
+
+A partir de la evidencia held-out anterior se modificó el tokenizador BPE de DATA-30 en este mismo PR:
+
+- vocabulario máximo de **4.096 a 6.144 tokens** y reserva de merges de **256 a 384**;
+- reparto de caracteres directos: Han 24 %, Kana 9 %, Hangul 12 %, otros sistemas 30 %, latín 15 % y comunes/heredados 10 %;
+- el límite total de muestras BPE (48.000), el reparto equitativo por idioma y los gates calibration 30/97 permanecen sin reducción;
+- nuevo identificador de política `per-language-normalized-bpe-pairs-with-cjk-priority-script-budget-v4` y prueba A/B del fallback UTF-8 frente al reparto anterior.
+
+Esta nueva versión aún no tiene métricas de entrenamiento reales. El run multifuente 49241061400 utilizó el commit anterior `e490cef2123dda12a7d504fc8e568c2bcb5c2392`; por tanto, sus métricas sirven como diagnóstico y baseline, no como validación de los cambios de vocabulario que se acaban de añadir al branch actual.
+
+### Separación del coordinador nuevo
+
+La ejecución 49241061400 fue el workflow heredado de adquisición conjunta. El nuevo `run-independent-neural-training.mjs` y su comando `npm run train:independent-neural-sources` siguen con siete pruebas de orquestación, pero **no** se afirma que ese nuevo coordinador ya haya ejecutado una adquisición real. Tampoco se cambió ningún archivo de `.github/workflows/`; el alcance de código sigue dentro de `2/`.

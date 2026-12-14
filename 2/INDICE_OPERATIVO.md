@@ -416,6 +416,6 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - Se requiere verificar tamaño y SHA-256 de los nueve archivos MOT antes de extraer cualquiera; después se auditan contenido y calidad por idioma, y se admite únicamente cada lengua que conserva al menos 32 documentos train-only tras los filtros y la deduplicación.
 - El recibo separa archivos con integridad verificada, assets auditados y assets realmente consumidos; los fallos se registran por etapa sin publicar texto privado.
-- Implementación y validación CI pendientes en [PR #823](https://github.com/jmpixelapp-jpg/desarrollo/pull/823). Informe: [MOT v1.11 — admisión por idioma](reports/DATA30_MOT_PER_LANGUAGE_RESILIENT_INTAKE_2026-12-14.md).
+- Implementación y suites de código/integración aprobadas: 1.531 pruebas de Carpeta 2, 3.066 de Carpeta 3 y 19 de integración 2→3; ver [PR #823](https://github.com/jmpixelapp-jpg/desarrollo/pull/823) y [workflow #49224376890](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49224376890). La adquisición MOT y su consumo efectivo por el optimizador siguen pendientes. Informe: [MOT v1.11 — admisión por idioma](reports/DATA30_MOT_PER_LANGUAGE_RESILIENT_INTAKE_2026-12-14.md).
 - No se cuenta MOT como corpus entrenado ni se declara mejora de aprendizaje hasta obtener muestras positivas del optimizador y métricas held-out comparables.
 

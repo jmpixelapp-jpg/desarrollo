@@ -25,7 +25,7 @@ import {
   INDICCORP_V2_SOURCE_ID,
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
-import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
+import { isIndicCorpV2TrainingOptional, isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
@@ -318,7 +318,8 @@ let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
-const indicRequested = isIndicCorpV2TrainingRequested(process.env);
+let indicRequested = isIndicCorpV2TrainingRequested(process.env);
+const optionalIndicRequested = isIndicCorpV2TrainingOptional(process.env);
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -400,6 +401,9 @@ let motMetadata = {
   admittedDocuments: 0,
   languageCount: 0,
   validArticleDocuments: 0,
+  rejectedArticleDocuments: 0,
+  rejectedArticleDocumentsByReason: {},
+  shortOrEmptyArticles: 0,
   duplicateTrainingTextsRejected: 0,
   calibrationOrTestOverlapRejected: 0,
   assetSha256: {},
@@ -492,6 +496,15 @@ motMetadata = {
   admittedDocuments: motDocuments.length,
   languageCount: motTrainingLanguages.size,
   validArticleDocuments: motReport.totals.validArticleDocuments,
+  rejectedArticleDocuments: motReport.totals.invalidArticleDocuments,
+  rejectedArticleDocumentsByReason: {
+    invalidJsonDocuments: motReport.totals.invalidJsonDocuments,
+    nonArticleJsonDocuments: motReport.totals.nonArticleJsonDocuments,
+    siteLanguageMismatches: motReport.totals.siteLanguageMismatches,
+    missingSourceUrls: motReport.totals.missingSourceUrls,
+    invalidSourceUrls: motReport.totals.invalidSourceUrls
+  },
+  shortOrEmptyArticles: motReport.totals.shortOrEmptyArticles,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
   assetSha256: motAssetSha256,
@@ -529,6 +542,7 @@ if (indicRequested) {
 const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, 0]));
 let indicDocuments = [];
 let indicMetadata = {
+  status: indicRequested ? "requested" : "not-requested",
   datasetVersion: null,
   sourceTreeSha: null,
   integrityVerification: null,
@@ -539,9 +553,12 @@ let indicMetadata = {
   files: {},
   duplicateTrainingTextsRejected: 0,
   calibrationOrTestOverlapRejected: 0,
-  admittedDocumentsByLanguage: {}
+  admittedDocumentsByLanguage: {},
+  failureErrorName: null,
+  failureErrorCode: null
 };
 if (indicRequested) {
+try {
 assertArea2ExternalDatasetAllowed(INDICCORP_V2_SOURCE_ID, "text-import", { datasetVersion: INDICCORP_V2_COMMIT });
 const indicAcquisition = await prepareIndicCorpV2TrainingCorpus({
   maxDocumentsPerLanguage: 4096
@@ -612,8 +629,39 @@ indicMetadata = {
   duplicateTrainingTextsRejected: indicDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: indicCalibrationOrTestOverlapRejected,
   admittedDocumentsByLanguage: Object.fromEntries([...indicTrainingLanguages].sort()
-    .map(language => [language, indicDocuments.filter(item => item.language === language).length]))
+    .map(language => [language, indicDocuments.filter(item => item.language === language).length])),
+  status: "prepared-train-only",
+  failureErrorName: null,
+  failureErrorCode: null
 };
+} catch (error) {
+  if (!optionalIndicRequested) throw error;
+  indicRequested = false;
+  indicDocuments = [];
+  const errorName = typeof error?.name === "string" &&
+    /^[A-Za-z][A-Za-z0-9]{0,39}$/u.test(error.name) ? error.name : "Error";
+  const errorCode = typeof error?.code === "string" &&
+    /^[A-Z0-9_]{1,24}$/u.test(error.code) ? error.code : null;
+  indicMetadata = {
+    ...indicMetadata,
+    status: "skipped-optional-source-gate",
+    datasetVersion: null,
+    sourceTreeSha: null,
+    integrityVerification: null,
+    license: null,
+    preparedDocuments: 0,
+    admittedDocuments: 0,
+    languageCount: 0,
+    files: {},
+    duplicateTrainingTextsRejected: 0,
+    calibrationOrTestOverlapRejected: 0,
+    admittedDocumentsByLanguage: {},
+    failureErrorName: errorName,
+    failureErrorCode: errorCode
+  };
+  process.stderr.write("DATA-30 optional IndicCorpV2 source was omitted after a failed source gate: " +
+    JSON.stringify({ errorName, errorCode }) + "\n");
+}
 }
 
 function assertIndicCorpTrainingSamples(training, modelName) {
@@ -665,10 +713,11 @@ for (const [language, availableFamilies] of Object.entries(tokenizerAvailableFam
   }
 }
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
-  // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
-  // Keep merge capacity fixed so the added budget primarily buys character IDs,
-  // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
-  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
+  // The latest real held-out evaluation showed the largest residual errors in
+  // zh/ja/ko. Expand the shared vocabulary and give those scripts more direct
+  // character slots; preserve a substantial quota for the other 27 languages.
+  // This reduces byte fallback without changing the 30/97 optimizer sample budget.
+  maxVocabulary: 6144, maxMergeOperations: 384, minPairFrequency: 2
 });
 if (subwordTokenizer.training.documents !== tokenizerTrainingDocuments.length) {
   throw new Error("El tokenizador BPE no conservó todos los documentos de entrenamiento seleccionados.");
@@ -1618,11 +1667,13 @@ const report = {
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
+    ...motDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
+    ...motDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ]).size,
   motTrainingPolicy: motTrainingPolicy.reason,
@@ -1637,6 +1688,9 @@ const report = {
   motTrainingDocuments: motMetadata.admittedDocuments,
   motPreparedDocuments: motMetadata.preparedDocuments,
   motValidArticleDocumentsAvailable: motMetadata.validArticleDocuments,
+  motRejectedArticleDocuments: motMetadata.rejectedArticleDocuments ?? 0,
+  motRejectedArticleDocumentsByReason: motMetadata.rejectedArticleDocumentsByReason ?? {},
+  motShortOrEmptyArticles: motMetadata.shortOrEmptyArticles ?? 0,
   motLanguageCount: motMetadata.languageCount,
   motDuplicateTrainingTextsRejected: motMetadata.duplicateTrainingTextsRejected,
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
@@ -1648,6 +1702,9 @@ const report = {
   motCharacterSamplesByLanguage,
   motCharacterSamplesByLocale,
   motCharacterSamplesTotal,
+  indicTrainingStatus: indicMetadata.status,
+  indicTrainingFailureErrorName: indicMetadata.failureErrorName,
+  indicTrainingFailureErrorCode: indicMetadata.failureErrorCode,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

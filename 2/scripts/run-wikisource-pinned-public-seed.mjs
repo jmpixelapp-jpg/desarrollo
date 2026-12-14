@@ -4,9 +4,10 @@
  * Downloads only exact approved revisions into the ephemeral runner, validates
  * page/revision/license pins, and publishes an aggregate-only report.
  */
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { chmod, lstat, readFile, mkdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
@@ -14,6 +15,8 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_MANIFEST = resolve(HERE, "../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json");
 export const DEFAULT_REPORT = resolve(HERE, "../.private-training-corpus/wikisource-report.json");
+export const DEFAULT_CHECKPOINT_DIRECTORY = resolve(HERE, "../.private-training-corpus/wikisource-checkpoints");
+const CHECKPOINT_SCHEMA_VERSION = "1.0.0";
 const MAX_METADATA_BYTES = 4 * 1024 * 1024;
 const MAX_HTML_BYTES = 64 * 1024 * 1024;
 const EDITION_CODE = /^[a-z]{2,3}$/u;
@@ -155,6 +158,110 @@ function defaultCurl(url, maxBytes) {
   ], { encoding: "utf8", maxBuffer: maxBytes });
 }
 
+
+function sha256Hex(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+async function ensurePrivateDirectory(directory) {
+  const absolute = resolve(directory);
+  await mkdir(absolute, { recursive: true, mode: 0o700 });
+  const info = await lstat(absolute);
+  invariant(info.isDirectory() && !info.isSymbolicLink(),
+    "el directorio de checkpoints debe ser una carpeta privada real, no un enlace simbólico.");
+  await chmod(absolute, 0o700);
+  const canonical = await realpath(absolute);
+  invariant(canonical === absolute,
+    "el directorio de checkpoints resuelve fuera de su ruta privada.");
+  return canonical;
+}
+
+function getRevisionCheckpointPaths(directory, manifest, page) {
+  invariant(typeof manifest?.datasetVersion === "string" &&
+    /^[a-z0-9-]{8,100}$/u.test(manifest.datasetVersion) &&
+    EDITION_CODE.test(page?.baseLanguage) &&
+    Number.isSafeInteger(page?.expectedPageId) && page.expectedPageId > 0 &&
+    Number.isSafeInteger(page?.expectedRevisionId) && page.expectedRevisionId > 0,
+    "identidad de checkpoint Wikisource inválida.");
+  const stem = "page-" + page.baseLanguage + "-" +
+    page.expectedPageId + "-" + page.expectedRevisionId;
+  const base = resolve(directory, stem);
+  return { htmlPath: base + ".html", receiptPath: base + ".json" };
+}
+
+async function readWikisourceHtmlCheckpoint(directory, manifest, page) {
+  const { htmlPath, receiptPath } = getRevisionCheckpointPaths(directory, manifest, page);
+  let htmlInfo, receiptInfo;
+  try {
+    [htmlInfo, receiptInfo] = await Promise.all([lstat(htmlPath), lstat(receiptPath)]);
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  if (htmlInfo.isSymbolicLink() || !htmlInfo.isFile() ||
+      receiptInfo.isSymbolicLink() || !receiptInfo.isFile() ||
+      htmlInfo.size <= 0 || htmlInfo.size > MAX_HTML_BYTES ||
+      receiptInfo.size <= 0 || receiptInfo.size > 8 * 1024) return null;
+
+  try {
+    const [bytes, receiptText] = await Promise.all([
+      readFile(htmlPath),
+      readFile(receiptPath, "utf8")
+    ]);
+    const receipt = JSON.parse(receiptText);
+    const html = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const expectedLicense = normalizeWikisourceLicenseId(page.expectedTranscriptionLicenseId);
+    if (!html.trim() || receipt?.schemaVersion !== CHECKPOINT_SCHEMA_VERSION ||
+        receipt?.datasetId !== "wikimedia-wikisource" ||
+        receipt?.datasetVersion !== manifest.datasetVersion ||
+        receipt?.baseLanguage !== page.baseLanguage ||
+        receipt?.pageId !== page.expectedPageId ||
+        receipt?.revisionId !== page.expectedRevisionId ||
+        receipt?.transcriptionLicenseId !== expectedLicense ||
+        receipt?.htmlByteLength !== bytes.length ||
+        receipt?.htmlSha256 !== sha256Hex(bytes)) return null;
+    return { html, htmlByteLength: bytes.length, htmlSha256: receipt.htmlSha256 };
+  } catch {
+    // A partial, malformed, or hash-mismatched cache is never trusted.
+    return null;
+  }
+}
+
+async function writeWikisourceHtmlCheckpoint(directory, manifest, page, html) {
+  const { htmlPath, receiptPath } = getRevisionCheckpointPaths(directory, manifest, page);
+  const bytes = Buffer.from(html, "utf8");
+  invariant(bytes.length > 0 && bytes.length <= MAX_HTML_BYTES,
+    "HTML Wikisource vacío o fuera del límite permitido.");
+  const receipt = {
+    schemaVersion: CHECKPOINT_SCHEMA_VERSION,
+    datasetId: "wikimedia-wikisource",
+    datasetVersion: manifest.datasetVersion,
+    baseLanguage: page.baseLanguage,
+    pageId: page.expectedPageId,
+    revisionId: page.expectedRevisionId,
+    transcriptionLicenseId: normalizeWikisourceLicenseId(page.expectedTranscriptionLicenseId),
+    htmlByteLength: bytes.length,
+    htmlSha256: sha256Hex(bytes)
+  };
+  const suffix = ".tmp-" + process.pid;
+  const htmlTemp = htmlPath + suffix;
+  const receiptTemp = receiptPath + suffix;
+  try {
+    await writeFile(htmlTemp, bytes, { mode: 0o600 });
+    await writeFile(receiptTemp, JSON.stringify(receipt) + "\n", { mode: 0o600 });
+    // Commit the receipt last. A crash between renames leaves a cache that
+    // fails its hash check and is safely downloaded again on the next attempt.
+    await rename(htmlTemp, htmlPath);
+    await rename(receiptTemp, receiptPath);
+  } finally {
+    await Promise.all([
+      unlink(htmlTemp).catch(() => {}),
+      unlink(receiptTemp).catch(() => {})
+    ]);
+  }
+  return { htmlByteLength: bytes.length, htmlSha256: receipt.htmlSha256 };
+}
+
 export function createPinnedSnapshotFetch(snapshotEntries) {
   const snapshots = new Map(snapshotEntries.map(entry => [entry.url, entry]));
   invariant(snapshots.size === snapshotEntries.length, "URLs duplicadas en el snapshot privado.");
@@ -181,6 +288,7 @@ export function expectedLanguageCounts(manifest) {
 export async function runWikisourcePinnedPublicSeed({
   manifestPath = DEFAULT_MANIFEST,
   reportPath = DEFAULT_REPORT,
+  checkpointDirectory = DEFAULT_CHECKPOINT_DIRECTORY,
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
@@ -194,6 +302,10 @@ export async function runWikisourcePinnedPublicSeed({
     "dependencias de ejecución o delay inválidos.");
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = validateWikisourceSeedManifest(JSON.parse(manifestText));
+  const privateCheckpointRoot = await ensurePrivateDirectory(checkpointDirectory);
+  const versionCheckpointDirectory = await ensurePrivateDirectory(
+    join(privateCheckpointRoot, manifest.datasetVersion)
+  );
   const snapshots = [];
   const metadataSummary = [];
 
@@ -228,17 +340,33 @@ export async function runWikisourcePinnedPublicSeed({
     emitProgress({ event: "metadata-verified", ...context, metadataBytes: Buffer.byteLength(metadataText) });
     if (delayMs > 0) await sleepImpl(delayMs);
     const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
-    let html;
+    let html, htmlSource, htmlByteLength;
     try {
-      html = curlImpl(htmlUrl, MAX_HTML_BYTES);
-      invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
+      const cached = await readWikisourceHtmlCheckpoint(versionCheckpointDirectory, manifest, page);
+      if (cached) {
+        html = cached.html;
+        htmlByteLength = cached.htmlByteLength;
+        htmlSource = "verified-private-checkpoint";
+        emitProgress({ event: "revision-html-checkpoint-reused", ...context,
+          htmlBytes: htmlByteLength });
+      } else {
+        html = curlImpl(htmlUrl, MAX_HTML_BYTES);
+        invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
+        const saved = await writeWikisourceHtmlCheckpoint(
+          versionCheckpointDirectory, manifest, page, html
+        );
+        htmlByteLength = saved.htmlByteLength;
+        htmlSource = "fresh-download";
+        emitProgress({ event: "revision-html-checkpoint-saved", ...context,
+          htmlBytes: htmlByteLength, sha256VerifiedOnWrite: true });
+      }
     } catch (error) {
       emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });
       throw error;
     }
     snapshots.push({ url: htmlUrl, body: html, contentType: "text/html; charset=utf-8" });
     emitProgress({ event: "page-complete", ...context,
-      metadataBytes: Buffer.byteLength(metadataText), htmlBytes: Buffer.byteLength(html) });
+      metadataBytes: Buffer.byteLength(metadataText), htmlBytes: htmlByteLength, htmlSource });
     if (delayMs > 0 && page !== manifest.pages.at(-1)) await sleepImpl(delayMs);
     metadataSummary.push({
       baseLanguage: page.baseLanguage,

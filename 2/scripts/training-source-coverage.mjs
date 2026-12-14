@@ -41,14 +41,17 @@ export function classifyMotTrainingFailure(error) {
 
 export function resolveMotTrainingPolicy({ requestedValue, externalCorpusPresent = false } = {}) {
   if (requestedValue !== undefined && requestedValue !== null &&
-      requestedValue !== "" && requestedValue !== "true" && requestedValue !== "false") {
-    throw new TypeError("DATA30_INCLUDE_MOT_TRAINING debe ser true o false.");
+      requestedValue !== "" && !["true", "false", "optional"].includes(requestedValue)) {
+    throw new TypeError("DATA30_INCLUDE_MOT_TRAINING debe ser true, false u optional.");
   }
   if (requestedValue === "false") {
     return { enabled: false, required: false, reason: "disabled-by-operator" };
   }
   if (requestedValue === "true") {
     return { enabled: true, required: true, reason: "explicit-opt-in" };
+  }
+  if (requestedValue === "optional") {
+    return { enabled: true, required: false, reason: "explicit-optional-opt-in" };
   }
   if (externalCorpusPresent) {
     return { enabled: true, required: false, reason: "automatic-external-training" };

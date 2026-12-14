@@ -150,6 +150,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       progress: event => progressEvents.push(event),
       manifestPath,
       reportPath,
+      checkpointDirectory: join(directory, "checkpoints"),
       curlImpl: url => {
         curlCalls.push(url);
         const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
@@ -188,8 +189,8 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     assert.deepEqual(delays, [5, 5, 5]);
     assert.equal(prepareCalls, 1);
     assert.deepEqual(progressEvents.map(event => event.event), [
-      "page-started", "metadata-verified", "page-complete",
-      "page-started", "metadata-verified", "page-complete"
+      "page-started", "metadata-verified", "revision-html-checkpoint-saved", "page-complete",
+      "page-started", "metadata-verified", "revision-html-checkpoint-saved", "page-complete"
     ]);
     assert.ok(progressEvents.every(event => !Object.hasOwn(event, "title") &&
       !Object.hasOwn(event, "url") && !Object.hasOwn(event, "text")));
@@ -204,6 +205,136 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
   }
 });
 
+
+test("resumes after a transient failure by reusing only the hash-verified pinned revision HTML", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-resume-"));
+  try {
+    const manifestPath = join(directory, "manifest.json");
+    const checkpointDirectory = join(directory, "checkpoints");
+    const reportPath = join(directory, "report.json");
+    await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+    const firstPageBare = buildWikisourceBareUrl(pages[0]);
+    const firstPageHtml = buildWikisourceRevisionHtmlUrl(pages[0]);
+    const secondPageBare = buildWikisourceBareUrl(pages[1]);
+    const secondPageHtml = buildWikisourceRevisionHtmlUrl(pages[1]);
+    const firstHtml = "<html><body><p>first pinned revision</p></body></html>";
+    const secondHtml = "<html><body><p>second pinned revision</p></body></html>";
+    const firstAttemptCalls = [];
+
+    await assert.rejects(runWikisourcePinnedPublicSeed({
+      manifestPath, reportPath, checkpointDirectory, delayMs: 0,
+      curlImpl: url => {
+        firstAttemptCalls.push(url);
+        if (url === firstPageBare) return JSON.stringify(metadata(pages[0]));
+        if (url === firstPageHtml) return firstHtml;
+        if (url === secondPageBare) throw Object.assign(new Error("transient network interruption"), { code: "ETIMEDOUT" });
+        throw new Error("unexpected URL during interrupted attempt");
+      },
+      catalogLoader: async () => ({ fixture: true })
+    }), /transient network interruption/u);
+    assert.deepEqual(firstAttemptCalls, [firstPageBare, firstPageHtml, secondPageBare]);
+
+    const resumedCalls = [];
+    const resumedEvents = [];
+    const result = await runWikisourcePinnedPublicSeed({
+      manifestPath, reportPath, checkpointDirectory, delayMs: 0,
+      progress: event => resumedEvents.push(event),
+      curlImpl: url => {
+        resumedCalls.push(url);
+        if (url === firstPageBare) return JSON.stringify(metadata(pages[0]));
+        if (url === secondPageBare) return JSON.stringify(metadata(pages[1]));
+        if (url === secondPageHtml) return secondHtml;
+        throw new Error("a verified cached revision must not be downloaded again");
+      },
+      catalogLoader: async () => ({ fixture: true }),
+      prepareImpl: async options => {
+        for (const page of pages) {
+          const bare = await options.fetchImpl(buildWikisourceBareUrl(page));
+          const html = await options.fetchImpl(buildWikisourceRevisionHtmlUrl(page));
+          assert.equal(bare.headers.get("content-type"), "application/json");
+          assert.equal(html.headers.get("content-type"), "text/html; charset=utf-8");
+          assert.ok((await html.text()).includes("pinned revision"));
+        }
+        return {
+          status: "prepared-external-candidates-not-independent-rights-certification",
+          pagesPrepared: 2,
+          languageCount: 2,
+          byLanguage: { cs: 1, uk: 1 },
+          licenseCounts: { "cc-by-sa-4.0": 2 },
+          privacy: { sourceTextIncluded: false, individualDocumentIdsIncluded: false, individualHashesIncluded: false }
+        };
+      }
+    });
+
+    assert.deepEqual(resumedCalls, [firstPageBare, secondPageBare, secondPageHtml]);
+    assert.ok(resumedEvents.some(event => event.event === "revision-html-checkpoint-reused" && event.baseLanguage === "cs"));
+    assert.ok(resumedEvents.some(event => event.event === "revision-html-checkpoint-saved" && event.baseLanguage === "uk"));
+    assert.equal(result.report.pagesPrepared, 2);
+    assert.equal((await readFile(reportPath, "utf8")).includes("first pinned revision"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("redownloads a checkpoint whose content hash no longer matches its receipt", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-checkpoint-integrity-"));
+  try {
+    const manifestPath = join(directory, "manifest.json");
+    const checkpointDirectory = join(directory, "checkpoints");
+    const reportPath = join(directory, "report.json");
+    await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+    const report = {
+      status: "prepared-external-candidates-not-independent-rights-certification",
+      pagesPrepared: 2,
+      languageCount: 2,
+      byLanguage: { cs: 1, uk: 1 },
+      licenseCounts: { "cc-by-sa-4.0": 2 },
+      privacy: { sourceTextIncluded: false, individualDocumentIdsIncluded: false, individualHashesIncluded: false }
+    };
+    const initialHtml = "<html><body><p>integrity pinned revision</p></body></html>";
+    const firstCalls = [];
+    await runWikisourcePinnedPublicSeed({
+      manifestPath, reportPath, checkpointDirectory, delayMs: 0,
+      curlImpl: url => {
+        firstCalls.push(url);
+        const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
+        assert.ok(page);
+        return url.endsWith("/bare") ? JSON.stringify(metadata(page)) : initialHtml;
+      },
+      catalogLoader: async () => ({ fixture: true }),
+      prepareImpl: async () => report
+    });
+    assert.equal(firstCalls.length, 4);
+
+    const htmlCheckpoint = join(checkpointDirectory, manifest.datasetVersion, "page-cs-3046-284292.html");
+    await writeFile(htmlCheckpoint, "<html>tampered</html>", "utf8");
+    const retryCalls = [];
+    const events = [];
+    await runWikisourcePinnedPublicSeed({
+      manifestPath, reportPath, checkpointDirectory, delayMs: 0,
+      progress: event => events.push(event),
+      curlImpl: url => {
+        retryCalls.push(url);
+        if (url === buildWikisourceBareUrl(pages[0])) return JSON.stringify(metadata(pages[0]));
+        if (url === buildWikisourceRevisionHtmlUrl(pages[0])) return initialHtml;
+        if (url === buildWikisourceBareUrl(pages[1])) return JSON.stringify(metadata(pages[1]));
+        throw new Error("the intact second-page checkpoint must be reused");
+      },
+      catalogLoader: async () => ({ fixture: true }),
+      prepareImpl: async () => report
+    });
+    assert.deepEqual(retryCalls, [
+      buildWikisourceBareUrl(pages[0]),
+      buildWikisourceRevisionHtmlUrl(pages[0]),
+      buildWikisourceBareUrl(pages[1])
+    ]);
+    assert.ok(events.some(event => event.event === "revision-html-checkpoint-saved" && event.baseLanguage === "cs"));
+    assert.ok(events.some(event => event.event === "revision-html-checkpoint-reused" && event.baseLanguage === "uk"));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("reports the exact pinned-language stage of a Wikisource request failure without source text", async () => {
   const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-progress-failure-"));
   try {
@@ -213,6 +344,7 @@ test("reports the exact pinned-language stage of a Wikisource request failure wi
     const events = [];
     await assert.rejects(runWikisourcePinnedPublicSeed({
       manifestPath, reportPath, delayMs: 0,
+      checkpointDirectory: join(directory, "checkpoints"),
       progress: event => events.push(event),
       curlImpl: () => { throw Object.assign(new Error("private transport detail must not be copied into progress"), { code: "ETIMEDOUT" }); },
       catalogLoader: async () => ({ fixture: true })

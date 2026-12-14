@@ -12,7 +12,11 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** desarrollar en paralelo con RUNTIME-30 y COMPRENSIÓN-30. El propietario autorizó mediante `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` adquirir, procesar y utilizar corpus externos para desarrollo, entrenamiento y evaluación cuando los derechos de cada obra, edición, transcripción, release y anotación cubran la operación concreta. Aplicar [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y el registro [external-training-sources/registry.json](data/external-training-sources/registry.json). Hoy: Common Voice v27 solo texto CC0 con manifiesto exacto por locale; Wikisource con revisión por obra/jurisdicción y pin de revisión/transcripción; PleIAs full-text sigue bloqueado por límite técnico de row-group; los antiguos artefactos/imports Tatoeba no se reutilizan. Los corpus externos se mantienen separados: no cuentan como escritos propios ni cobertura de los 194 slots DATA-30, no son gold y no entran automáticamente al producto. Los 29 registros históricos de Área 3 siguen en cuarentena. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md).
+**Prioridad DATA-30:** desarrollar en paralelo con RUNTIME-30 y COMPRENSIÓN-30. El propietario autorizó mediante `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` adquirir, procesar y utilizar corpus externos para desarrollo, entrenamiento y evaluación cuando los derechos de cada obra, edición, transcripción, release y anotación cubran la operación concreta. Aplicar [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y el registro [external-training-sources/registry.json](data/external-training-sources/registry.json). Hoy: Tatoeba CC0 se adquiere desde el export oficial fresco con fecha de retrieval, licencia, tamaño y SHA-256; no se reutilizan artefactos antiguos ni se etiqueta como fresco un snapshot histórico que no coincida exactamente. Wikisource exige revisión por obra/jurisdicción y pin exacto de página, revisión y transcripción; la adquisición usa checkpoints privados por revisión para reanudar sin perder descargas verificadas. Common Voice v27 solo texto CC0 con manifiesto exacto por locale; PleIAs full-text sigue bloqueado por el límite técnico de row-group. Los corpus externos se mantienen separados: no cuentan como escritos propios ni cobertura de los 194 slots DATA-30, no son gold y no entran automáticamente al producto. Los 29 registros históricos de Área 3 siguen en cuarentena. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md).
+
+## Ejecución neuronal con fuentes independientes
+
+Comando de entrenamiento reproducible: `npm run train:independent-neural-sources -- --dataset-version YYYY-MM-DD`. Intenta Tatoeba CC0 y Wikisource en paralelo e incorpora IndicCorpV2 en modo opcional; la falla de una fuente no bloquea las otras ni el baseline de datos originales. Revisa su [runbook y criterios de admisión](reports/DATA30_INDEPENDENT_SOURCE_NEURAL_TRAINING_2026-12-14.md). Los textos, paquetes y modelos quedan en `.private-training-corpus/`; el recibo distingue adquisición/preparación de muestras consumidas por el optimizador.
 
 ## Punto de entrada
 
@@ -24,6 +28,9 @@
 - [DATA-179 — declaración de autoría humana e intake v2](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
+- [DATA-30 — adquisición Wikisource reanudable y checkpoints SHA-256 (2026-12-14)](reports/DATA30_RESUMABLE_WIKISOURCE_ACQUISITION_2026-12-14.md)
+- [DATA-30 — ciclo de aceleración y recibos (2026-12-14)](reports/DATA30_ACCELERATION_CYCLE_2026-12-14.md)
+- [DATA-30 — entrenamiento neuronal independiente por fuente (2026-12-14)](reports/DATA30_INDEPENDENT_SOURCE_NEURAL_TRAINING_2026-12-14.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
@@ -173,10 +180,10 @@ DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpix
 **Registro histórico DATA-78:** la CI [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075) validó código antiguo de importador/entrenador. No habilita su ejecución actual: el flujo heredado sigue suspendido porque sus guardas y manifiestos deben adaptarse al permiso y revisión por fuente vigentes, no porque exista una prohibición general de adquirir material externo.
 
 
-**Estado Tatoeba:** los informes previos describen una ejecución histórica y no son una autorización para reutilizar artefactos antiguos. El comando heredado `download:tatoeba-cc0-training` continúa bloqueado hasta migrar sus controles al permiso y manifiesto por fuente vigentes. La autorización general sí permite evaluar nuevas adquisiciones CC0 documentadas, sin asumir que el antiguo comando esté habilitado.
+**Estado Tatoeba — actualización 2026-12-14:** los informes y artefactos históricos no autorizan la reutilización de sus textos. El workflow actual `area2-external-corpus-intake.yml` usa `download:tatoeba-cc0-training` para obtener un export oficial fresco, con fecha propia y recibo CC0 comprobado antes de preparar datos `train-only`. Un snapshot histórico solo puede reconstruirse si coinciden exactamente el tamaño y el SHA-256 fijados; ante una diferencia, se rechaza y se obtiene un export fresco. Este flujo actual no reactiva DATA-78 ni elimina las guardas de origen.
 
 
-**Registro histórico DATA-78.1:** la CI [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214) validó parser/pruebas antiguas de Tatoeba. No ejecutar la descarga ni el entrenamiento real que se mencionaban como paso futuro.
+**Registro histórico DATA-78.1:** la CI [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214) validó parser/pruebas antiguas de Tatoeba. No ejecutar aquel workflow ni reutilizar sus artefactos. El flujo actual autorizado es el indicado en la actualización de Tatoeba anterior: descarga oficial fresca, licencia CC0 y recibo de integridad verificable.
 
 
 **Guía histórica DATA-78:** las instrucciones anteriores para descargar Common Voice v27.0 y ejecutar `prepare:common-voice-30` están supersedidas. El comando sigue bloqueado hasta disponer de un flujo vigente con manifiesto por release/locale, revisión de licencia, privacidad, términos y procedencia; la autorización actual no sustituye esos controles. No se deben inferir permisos de una ficha general del catálogo.
@@ -273,9 +280,18 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+**Snapshot histórico (2026-12-05; supersedido por la autorización DATA-159 y el registro de fuentes vigentes):** DATA-30 continúa identificando el contenido original asistido por IA como tal; no es escritura humana ni gold. La cuarentena de artefactos externos históricos no impide adquirir releases nuevos con licencia y procedencia comprobadas. El uso autorizado actual es solo el que permiten los derechos por release y los controles específicos de cada fuente; los datos externos siguen separados de los escritos originales y de la evaluación gold.
 
 
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+
+## Evidencia reciente de entrenamiento neuronal DATA-30
+
+El workflow real [49241061400](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49241061400) terminó con adquisición y consumo de Tatoeba CC0, Wikisource e IndicCorpV2: 102.146 documentos preparados; el BPE-Transformer consumió 14.977 muestras externas dentro de 48.000 muestras totales y se evaluó con 30 idiomas/97 variantes. La evaluación mostró debilidad marcada en zh/ja/ko; por eso el tokenizador fue actualizado para priorizar caracteres Han/Kana/Hangul, elevar su vocabulario a 6.144 y reducir el fallback UTF-8. La nueva configuración requiere su propia ejecución CI antes de atribuirle mejoras. Ver [diagnóstico y evidencia](reports/DATA30_ACCELERATION_CYCLE_2026-12-14.md) y [runbook del entrenamiento independiente](reports/DATA30_INDEPENDENT_SOURCE_NEURAL_TRAINING_2026-12-14.md). El resultado previo es experimental, no human-gold ni apto para producción.
+La corrección CJK reciente no se considera validada hasta que exista un nuevo recibo de entrenamiento. El tokenizador reserva ahora 6.144 tokens y 384 merges, distribuye el presupuesto directo entre Han/Kana/Hangul y mide el fallback UTF-8 por idioma/variante. El motivo y el gate de verificación están en el informe DATA-30 (reports/DATA30_ACCELERATION_CYCLE_2026-12-14.md).
+
+### Fuente multilingüe adicional MOT v1.11
+
+El coordinador `npm run train:independent-neural-sources` intenta MOT v1.11 en modo opcional (nueve idiomas, CC-BY-4.0 con atribución, archivos públicos fijados por SHA-256, staging privado y train-only). La importación filtra y contabiliza JSON no aptos sin admitirlos; exige artículos únicos válidos por idioma y consumo real del optimizador. La descarga requiere varios GB de espacio, no API keys; se puede omitir con `--skip-mot-v1-11`. Aún falta la ejecución de confirmación tras el cambio de filtro. Ver el runbook de [entrenamiento multifuente](reports/DATA30_INDEPENDENT_SOURCE_NEURAL_TRAINING_2026-12-14.md).

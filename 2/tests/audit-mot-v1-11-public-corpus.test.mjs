@@ -17,7 +17,8 @@ import {
   extractMotTrainingText,
   sha256MotValue,
   buildMotAssetSha256Index,
-  withMotAuditStage
+  withMotAuditStage,
+  validateMotArticleDirectorySummary
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT SHA-256 helper produces deterministic UTF-8 digests for article selection and integrity", () => {
@@ -247,4 +248,41 @@ test("MOT stage diagnostics attach only a pinned asset and an allowlisted audit 
   assert.equal(await withMotAuditStage("ben_voabangla.tgz", "download", async () => 42), 42);
   await assert.rejects(withMotAuditStage("unknown.tgz", "download", async () => 42), /diagnóstico MOT inválido/u);
   await assert.rejects(withMotAuditStage("ben_voabangla.tgz", "not-a-stage", async () => 42), /diagnóstico MOT inválido/u);
+});
+
+
+test("MOT rejects and accounts for non-article, malformed, wrong-language and non-HTTPS records without discarding valid articles", () => {
+  const summary = {
+    articleFiles: 120,
+    validArticleDocuments: 96,
+    invalidArticleDocuments: 24,
+    invalidJsonDocuments: 2,
+    nonArticleJsonDocuments: 8,
+    siteLanguageMismatches: 4,
+    missingSourceUrls: 3,
+    invalidSourceUrls: 7,
+    validHttpsSourceUrls: 96
+  };
+  const result = validateMotArticleDirectorySummary(summary);
+  assert.equal(result.admittedArticleDocuments, 96);
+  assert.equal(result.rejectedArticleDocuments, 24);
+  assert.deepEqual(result.rejectedByReason, {
+    invalidJsonDocuments: 2,
+    nonArticleJsonDocuments: 8,
+    siteLanguageMismatches: 4,
+    missingSourceUrls: 3,
+    invalidSourceUrls: 7
+  });
+  assert.throws(() => validateMotArticleDirectorySummary({
+    ...summary,
+    validHttpsSourceUrls: 95
+  }), /no concilian/u);
+  assert.throws(() => validateMotArticleDirectorySummary({
+    ...summary,
+    invalidArticleDocuments: 23
+  }), /no concilian/u);
+  assert.throws(() => validateMotArticleDirectorySummary({
+    ...summary,
+    validArticleDocuments: 0
+  }), /inventario de artículos válido/u);
 });

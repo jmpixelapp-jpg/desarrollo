@@ -93,7 +93,7 @@ test("DATA-30 reserves shared vocabulary capacity for low-resource scripts under
     "El idioma con menos caracteres no debe perder todo su alfabeto por la longitud del corpus dominante.");
   assert.equal(
     tokenizer.training.balancingStrategy,
-    "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3"
+    "per-language-normalized-bpe-pairs-with-cjk-priority-script-budget-v4"
   );
   const sample = "ภาษาไทยและ English 🧪";
   assert.equal(
@@ -240,4 +240,65 @@ test("DATA-30 BPE compacts very long Unicode sequences without argument spreadin
   assert.ok(tokenizer.vocabulary.length <= 300);
   const encoded = encodeMultilingualSubwordText(tokenizer, longText, { addSpecialTokens: false });
   assert.equal(decodeMultilingualSubwordTokens(tokenizer, encoded), longText);
+});
+
+
+test("DATA-30 CJK-priority script allocation reduces held-out Han and Hangul byte fallback without losing exact Unicode", () => {
+  const sharedHan = Array.from({ length: 1000 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+  const zhOnly = Array.from({ length: 600 }, (_, index) => String.fromCodePoint(0x5400 + index)).join("");
+  const jaOnly = Array.from({ length: 600 }, (_, index) => String.fromCodePoint(0x6000 + index)).join("");
+  const hangul = Array.from({ length: 1200 }, (_, index) => String.fromCodePoint(0xAC00 + index)).join("");
+  const kana = [
+    Array.from({ length: 86 }, (_, index) => String.fromCodePoint(0x3041 + index)).join(""),
+    Array.from({ length: 90 }, (_, index) => String.fromCodePoint(0x30A1 + index)).join(""),
+    Array.from({ length: 16 }, (_, index) => String.fromCodePoint(0x31F0 + index)).join(""),
+    Array.from({ length: 56 }, (_, index) => String.fromCodePoint(0xFF66 + index)).join("")
+  ].join("");
+  const otherScripts = [
+    Array.from({ length: 420 }, (_, index) => String.fromCodePoint(0x0600 + index)).join(""),
+    Array.from({ length: 420 }, (_, index) => String.fromCodePoint(0x0900 + index)).join(""),
+    Array.from({ length: 420 }, (_, index) => String.fromCodePoint(0x0400 + index)).join("")
+  ].join("");
+  const latin = "abcdefghijklmnopqrstuvwxyz".repeat(60);
+  const common = " .,!?—()0123456789".repeat(30);
+  const training = [
+    { text: sharedHan + zhOnly + common, language: "zh", variant: "zh" },
+    { text: sharedHan + jaOnly + kana + common, language: "ja", variant: "ja" },
+    { text: hangul + common, language: "ko", variant: "ko" },
+    { text: otherScripts + common, language: "hi", variant: "hi" },
+    { text: latin + common, language: "en", variant: "en" }
+  ];
+  const legacyShares = {
+    han: 0.16, kana: 0.06, hangul: 0.10,
+    "other-script": 0.30, latin: 0.28, "common-inherited": 0.10
+  };
+  const options = { maxVocabulary: 4096, maxMergeOperations: 384, minPairFrequency: 2 };
+  const legacy = trainMultilingualSubwordTokenizer(training, {
+    ...options, characterAllocationShares: legacyShares
+  });
+  const cjkPriority = trainMultilingualSubwordTokenizer(training, options);
+  const probes = [sharedHan + zhOnly, sharedHan + jaOnly + kana, hangul];
+  const fallbackTokens = (tokenizer, value) =>
+    encodeMultilingualSubwordText(tokenizer, value, { addSpecialTokens: false })
+      .filter(id => tokenizer.vocabulary[id]?.startsWith("b:")).length;
+  const legacyFallback = probes.reduce((sum, value) => sum + fallbackTokens(legacy, value), 0);
+  const cjkFallback = probes.reduce((sum, value) => sum + fallbackTokens(cjkPriority, value), 0);
+
+  assert.deepEqual(cjkPriority.training.characterAllocationShares, {
+    han: 0.28, kana: 0.07, hangul: 0.18,
+    "other-script": 0.22, latin: 0.15, "common-inherited": 0.10
+  });
+  assert.ok(cjkPriority.training.characterAllocationByScript.han >
+    legacy.training.characterAllocationByScript.han);
+  assert.ok(cjkPriority.training.characterAllocationShares.kana >
+    legacy.training.characterAllocationShares.kana,
+    "the declared Kana budget must rise even when this fixture exhausts its available Kana code points");
+  assert.ok(cjkPriority.training.characterAllocationByScript.hangul >
+    legacy.training.characterAllocationByScript.hangul);
+  assert.ok(cjkFallback < legacyFallback,
+    "the CJK-priority vocabulary should replace byte fallback with direct Unicode character IDs");
+  for (const probe of probes) {
+    const ids = encodeMultilingualSubwordText(cjkPriority, probe, { addSpecialTokens: false });
+    assert.equal(decodeMultilingualSubwordTokens(cjkPriority, ids), probe);
+  }
 });

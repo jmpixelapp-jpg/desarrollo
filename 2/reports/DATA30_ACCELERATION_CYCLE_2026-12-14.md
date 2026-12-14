@@ -175,3 +175,110 @@ Se sustituyó ese único slot tamil por el poema `பட்டினி உப�
 - La transcripción Wikisource conserva por separado su licencia de sitio CC BY-SA 4.0, con atribución y compartir-igual. Solo se admite el poema atribuido a Bharati; se excluyen introducciones, notas o material editorial independiente de la antología. La revisión es asistida por IA, no certificación humana ni jurídica.
 
 Se conservan **47 páginas, 30 idiomas y 36 obras**; el recuento de licencias sigue en 46 CC BY-SA 4.0 y una CC BY-SA 3.0. El nuevo texto aún no se cuenta como adquirido ni entrenado: el workflow tendrá que validar el pin/licencia actuales, UTF-8, contenido mínimo, ausencia de duplicados/solapamiento con held-out y consumo del optimizador. Tampoco se declara resuelto el 429; la instrumentación de progreso añadida en [3abcd206](https://github.com/jmpixelapp-jpg/desarrollo/commit/3abcd20655a35e2d1cce9e094c4bfe01ea13f355) mostrará el idioma y la etapa sin exponer título, URL o texto fuente en el siguiente intento.
+
+
+## 12. Adquisición reanudable y recuperación por página — 2026-12-14
+
+Se implementó en `2/scripts/run-wikisource-pinned-public-seed.mjs` un checkpoint privado por cada revisión HTML exacta de Wikisource. La metadata de cada página se vuelve a consultar y validar en cada intento; solo se reutiliza el HTML cuando coinciden versión, idioma, pageId, revisionId, licencia, longitud y SHA-256. Un checkpoint parcial o manipulado provoca una descarga nueva. El HTML y su recibo se guardan con permisos privados y escritura temporal/renombrado; el staging sigue excluido del repositorio.
+
+Se añadieron pruebas para:
+- reanudar después de una interrupción transitoria sin volver a bajar una revisión verificada;
+- detectar una alteración del HTML frente al SHA-256 del recibo y descargarlo de nuevo;
+- conservar la salida agregada sin texto fuente.
+
+**Causa raíz confirmada del run 49238890439:** el workflow heredado intentó reconstruir Tatoeba `2026-12-08` con un archivo que no coincidía con el pin histórico (41.873.598 bytes esperados frente a 41.873.449 observados, SHA-256 distinto) y limitó Wikisource a 35 páginas frente a las 47 del manifiesto actual. No se relajó el pin, no se reclasificó una descarga fresca como histórica y no se redujeron las páginas del manifiesto.
+
+El informe detallado queda en `2/reports/DATA30_RESUMABLE_WIKISOURCE_ACQUISITION_2026-12-14.md`.
+
+**Estado de esta tanda:** código y pruebas añadidos en la rama `data30-urgent-wikisource-resume-2026-12-14`; falta la ejecución CI de esta revisión. Este cambio solo hace recuperable la adquisición: no añade por sí mismo documentos al corpus, no acredita consumo por el optimizador ni mejora de métricas. Se contabilizarán nuevas páginas y entrenamiento únicamente con recibos de preparación, muestras por fuente/idioma y evaluación held-out verificables.
+
+
+## 13. Límites operativos confirmados de la reanudación — 2026-12-14
+
+El checkpoint SHA-256 está validado por pruebas para reanudar una segunda invocación **en el mismo workspace privado**. No proporciona persistencia entre runners nuevos de GitHub Actions: la workflow actual no guarda el directorio de checkpoints en un cache/artefacto, y no se publican los textos fuente para fingir esa persistencia.
+
+También se confirmó que `.github/workflows/area2-external-corpus-intake.yml`, que está fuera de `2/`, encadena las tres fuentes dentro de un mismo job y exige consumo real de Tatoeba, Wikisource e IndicCorpV2 en el verificador final. Un fallo terminal de Wikisource puede, por tanto, impedir el entrenamiento aunque Tatoeba ya esté descargado. No se modificó ese archivo externo, de acuerdo con el límite de trabajo de esta tanda. La independencia de fuentes no está cerrada.
+
+En el run [49241061400](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49241061400), tras corregir el import de `realpath`, la instalación y las pruebas de política/importación terminaron correctamente y la descarga/preparación fresca de Tatoeba CC0 terminó correctamente. En el último estado consultado, la adquisición de las 47 revisiones Wikisource seguía en ejecución; el entrenamiento y la evaluación todavía no habían comenzado. No se contabiliza aún ninguna muestra nueva del optimizador.
+
+## 14. Coordinador neuronal con adquisición independiente por fuente — 2026-12-14
+
+Se añadió `scripts/run-independent-neural-training.mjs` y el comando `npm run train:independent-neural-sources -- --dataset-version YYYY-MM-DD`.
+
+El coordinador intenta Tatoeba CC0 y Wikisource en paralelo. Cada adquisición valida su propio recibo y su paquete; si una falla, registra el tipo/código seguro de error y omite solo esa fuente. El entrenador sigue con la otra fuente admitida y con el baseline original DATA-30. IndicCorpV2 se intenta mediante un modo opcional explícito; cuando falla su puerta de licencia/integridad, el recibo registra la omisión y el entrenamiento puede continuar sin esa fuente. Fuera de este coordinador, el modo habitual de IndicCorpV2 sigue estricto.
+
+El recibo final exige:
+- documentos y muestras reales en el optimizador para cada fuente preparada que se declara admitida;
+- calibration y held-out con los 30 idiomas y 97 variantes, métricas finitas y generación comprobada en los 30 idiomas;
+- IndicCorpV2, cuando se admite, con consumo real de character LM, BPE-MLP y Transformer en bn/hi/ta/ur;
+- `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`.
+
+Se añadieron siete pruebas de orquestación para los fallos independientes de Tatoeba/Wikisource, el fallback al baseline cuando ambas fuentes fallan, integridad/licencia y cobertura 30/97. La suite de carpeta 2 en CI para el commit `47b4d79bfcf5e63f04263c559b5723fece9cae9c` ya completó la compilación de 2/, auditoría de unión externa, compilación de 3/, intake y auditoría de duplicados; al último corte todavía ejecutaba la suite completa de pruebas de carpeta 2. La smoke de entrenamiento autoregresivo DATA-77 también seguía en ejecución; no se cuenta aún como entrenamiento con fuentes externas.
+
+**Estado honesto:** el coordinador y el comando están implementados, pero no se afirma todavía una ejecución real del nuevo comando ni muestras nuevas consumidas por el optimizador. El siguiente recibo del comando debe confirmar las adquisiciones, `trainingSamplesBySource` y las métricas held-out antes de sumar cualquier dato al progreso de entrenamiento.
+
+## 15. Entrenamiento multifuente completado y corrección prioritaria CJK — 2026-12-14
+
+### Evidencia de adquisición y consumo real
+
+El run [49241061400](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49241061400), job 151487427279, terminó con conclusión **success**. Ejecutó la adquisición pública de Tatoeba, las revisiones Wikisource y el entrenamiento/evaluación autoregresivos; no fue solo una prueba de descarga.
+
+El informe agregado del job registra:
+
+- **102.146 documentos** preparados para el flujo de entrenamiento y **14.066.995 puntos de código**; 22 identificadores de fuente en el conjunto unido.
+- **Tatoeba CC0-1.0:** 86.970 documentos, 5.943.409 puntos de código, retrieval label 2026-12-12, SHA-256 del export `f0638ae2554c98fd1d9ffcd0c0036f1da2c3d38514b25c6d3cf1208b149fa5dc`. Alcanzó 20 de los 30 idiomas.
+- **Wikisource:** 47 páginas/revisiones aprobadas para preparación, 30 idiomas y 36 obras en el manifiesto, 1.827.838 puntos de código. El paquete declaró 376 ejemplos neuronales; el informe de cobertura contabilizó las 47 páginas.
+- **IndicCorpV2:** 13.607 documentos en bn/hi/ta/ur; commit `cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb`, tree SHA `ba983aa616ed26c2e59691043ad01b3cdb429e2f`, CC0-1.0 e integridad por commit/árbol/archivo/registro.
+
+El optimizador BPE-Transformer consumió **10.364 muestras de Tatoeba, 2.570 de Wikisource y 2.043 de IndicCorpV2** (14.977 muestras externas en total), además de 33.023 muestras originales del proyecto: 48.000 muestras en conjunto. El candidato autoregresivo de caracteres de 48.000 muestras consumió 497/827/106 muestras de esas tres fuentes, respectivamente. La adquisición se separó de calibration y test; los corpus externos fueron train-only.
+
+### Métricas y límites reales
+
+El BPE-Transformer experimental obtuvo en su evaluación agregada held-out 3.840 muestras, cross-entropy **4,5591**, perplexity **95,50**, next-token accuracy **8,46 %** y **3,2224 bits/byte**. En calibración cubrió 30 idiomas y 97 variantes; el Transformer fue elegido frente al BPE-MLP por la regla de calibración y el gate de regresiones (6 de 97 variantes con regresión >0,02; máximo 0,1966). No fue seleccionado para producción.
+
+Persisten debilidades grandes: held-out chino `zh` CE **7,4146** / PPL **1.660,1**; japonés `ja` CE **6,0494** / PPL **423,8**; coreano `ko` CE **5,5672** / PPL **261,7**. Las variantes chinas ocupan los peores resultados. En caracteres, el candidato de dosis externa de 94.175 muestras mejoró el promedio de calibration, pero quedó fuera por 20/97 variantes con regresión superior al margen (20,62 %, por encima del límite del 20 %); se conservó el candidato robusto de 48.000. La selección no debe esconder esos retrocesos.
+
+**No se declara comprensión validada:** `humanGold=false`, `productionEligible=false`, `rawTextPublished=false`. La generación no vacía en los 30 idiomas y la evaluación de 30/97 demuestran cobertura de ejecución, no comprensión humana ni calidad suficiente para producto.
+
+### Corrección del siguiente cuello de botella: cobertura de caracteres CJK
+
+A partir de la evidencia held-out anterior se modificó el tokenizador BPE de DATA-30 en este mismo PR:
+
+- vocabulario máximo de **4.096 a 6.144 tokens** y reserva de merges de **256 a 384**;
+- reparto de caracteres directos: Han 28 %, Kana 7 %, Hangul 18 %, otros sistemas 22 %, latín 15 % y comunes/heredados 10 %;
+- el límite total de muestras BPE (48.000), el reparto equitativo por idioma y los gates calibration 30/97 permanecen sin reducción;
+- nuevo identificador de política `per-language-normalized-bpe-pairs-with-cjk-priority-script-budget-v4` y prueba A/B del fallback UTF-8 frente al reparto anterior.
+
+Esta nueva versión aún no tiene métricas de entrenamiento reales. El run multifuente 49241061400 utilizó el commit anterior `e490cef2123dda12a7d504fc8e568c2bcb5c2392`; por tanto, sus métricas sirven como diagnóstico y baseline, no como validación de los cambios de vocabulario que se acaban de añadir al branch actual.
+
+### Separación del coordinador nuevo
+
+La ejecución 49241061400 fue el workflow heredado de adquisición conjunta. El nuevo `run-independent-neural-training.mjs` y su comando `npm run train:independent-neural-sources` siguen con siete pruebas de orquestación, pero **no** se afirma que ese nuevo coordinador ya haya ejecutado una adquisición real. Tampoco se cambió ningún archivo de `.github/workflows/`; el alcance de código sigue dentro de `2/`.
+
+## 16. Corrección de redistribución CJK y validación integral — 2026-12-14
+
+La primera prueba de la política CJK detectó un defecto que los porcentajes solos no corregían: cuando un grupo tenía menos caracteres únicos que su cuota, el relleno global por frecuencia podía anular la reserva por sistema de escritura. Se sustituyó por redistribución ponderada: primero se completa Han/Kana/Hangul según sus shares, y solo cuando esas listas se agotan se usa la capacidad restante de los demás sistemas. Los shares vigentes son Han 28 %, Kana 7 %, Hangul 18 %, otros sistemas 22 %, latín 15 % y comunes/heredados 10 %. Las cuotas vacantes no vuelven a reasignarse por una ordenación global que favorezca un único idioma.
+
+La prueba A/B usa el mismo presupuesto de caracteres directos, los mismos textos sintéticos y los shares previos frente a los nuevos; exige más IDs directos Han y Hangul, menos fallback UTF-8 y round-trip Unicode exacto. Es una prueba del asignador/tokenizador, no de calidad lingüística del modelo.
+
+La ejecución [49252788315](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49252788315), commit `f855599a5dd9b2e8e05b8c52d586c5fc034cdbf5`, terminó con éxito:
+- typecheck/build independiente de carpetas 2 y 3;
+- auditoría de unión de corpus con los 30 idiomas;
+- auditorías de integridad/duplicados del intake original;
+- suite completa de carpeta 2: **3.066/3.066**, cero fallos;
+- suite completa complementaria: **1.550/1.550**, cero fallos;
+- integración real 2→3: **19/19**, cero fallos.
+
+La nueva rama continuó luego con commits solo de documentación; el código probado en `f855599` es el mismo asignador/tokenizador y prueba que siguen en HEAD `8de7951dc8b4013ed9aa6ed0032f47c82f8a2109`.
+
+**Pendiente:** el smoke de entrenamiento de DATA-30 sobre HEAD actualizado está encolado en [49253127894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49253127894). El workflow de adquisición y entrenamiento multifuente [49251311570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49251311570) sigue en el paso de adquisición Wikisource y se ejecuta sobre el commit anterior `3b93704`, que aún no contiene la redistribución ponderada final. No se cuentan sus futuras métricas como validación del asignador actual. La ejecución real del coordinador independiente sigue pendiente; no se han relajado gates ni afirmado producción/gold.
+
+## 17. Recuperación de la fuente MOT v1.11 sin API keys — 2026-12-14
+
+La revisión de registros de la ejecución multifuente previa encontró que MOT v1.11 se descargó y verificó por SHA, pero su admisión opcional se detuvo en la fase `article-validation` de `tha_voathai.tgz`. El recibo de seguridad no expuso datos del artículo ni la causa individual, y por tanto no se inventa un diagnóstico más preciso. En el auditor, la causa operativa era el requisito de cero registros JSON no admitidos en todo el asset.
+
+Se corrigió el filtro: cada archivo JSON que no sea article, tenga JSON inválido, no coincida con el idioma del sitio o carezca de URL HTTPS válida se contabiliza y se excluye individualmente. Los artículos que sí se admiten siguen pasando exactamente las mismas comprobaciones; no se relaja el hash del archivo, el tipo article, la URL HTTPS, la licencia CC-BY-4.0/atribución, el split train-only ni el mínimo de 32 artículos únicos por idioma para bn/zh/el/fa/ko/pt/th/ur/vi. El informe agregado ahora conserva conteos de rechazo por motivo.
+
+También se conectó el modo `optional` al coordinador independiente: MOT se solicita por defecto, y si su descarga o gate falla no bloquea las otras fuentes. Si se admite, el coordinador exige muestras reales del optimizador y registra SHA-256/consumo; si no, informa la clase/etapa de fallo sin texto ni URL de origen. La ejecución puede excluirlo con `--skip-mot-v1-11`. La descarga requiere espacio de varios GB y no requiere claves.
+
+**Estado:** el código y las pruebas de unidad están añadidos; el próximo run de adquisición debe confirmar si MOT completa el escaneo, cuántos artículos pasan y cuántas muestras llegan a BPE-MLP/Transformer. Todavía no se contabiliza MOT como corpus admitido ni como mejora del modelo.

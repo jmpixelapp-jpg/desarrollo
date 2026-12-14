@@ -80,7 +80,8 @@
     "report:neural-training-gaps": "node scripts/report-neural-training-gaps.mjs",
     "audit:neural-run-evidence": "node scripts/audit-neural-run-evidence.mjs",
     "audit:mot-v1-11": "node scripts/audit-mot-v1-11-public-corpus.mjs",
-    "train:indiccorp-v2": "node scripts/train-indiccorp-v2-neural-model.mjs"
+    "train:indiccorp-v2": "node scripts/train-indiccorp-v2-neural-model.mjs",
+    "train:independent-neural-sources": "node scripts/run-independent-neural-training.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

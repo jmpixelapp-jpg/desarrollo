@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isIndicCorpV2TrainingRequested } from "../scripts/indiccorp-v2-training-mode.mjs";
+import { isIndicCorpV2TrainingOptional, isIndicCorpV2TrainingRequested } from "../scripts/indiccorp-v2-training-mode.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -60,4 +60,14 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
     encoding: "utf8"
   });
   assert.equal(syntax.status, 0, syntax.stderr || syntax.stdout || "runner syntax check failed");
+});
+
+test("IndicCorpV2 source is optional only when the orchestrator explicitly opts in", () => {
+  assert.equal(isIndicCorpV2TrainingOptional({}), false);
+  assert.equal(isIndicCorpV2TrainingOptional({ DATA30_OPTIONAL_INDICCORP_V2_TRAINING: "0" }), false);
+  assert.equal(isIndicCorpV2TrainingOptional({ DATA30_OPTIONAL_INDICCORP_V2_TRAINING: "1" }), true);
+  assert.throws(
+    () => isIndicCorpV2TrainingOptional({ DATA30_OPTIONAL_INDICCORP_V2_TRAINING: "true" }),
+    /debe ser 0 o 1/u
+  );
 });

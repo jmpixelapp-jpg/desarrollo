@@ -167,5 +167,22 @@ test("MOT is automatically attempted for real external training and fails open u
   assert.deepEqual(resolveMotTrainingPolicy({ requestedValue: "true", externalCorpusPresent: false }), {
     enabled: true, required: true, reason: "explicit-opt-in"
   });
-  assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
+  assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true, false u optional/u);
+});
+
+test("MOT optional opt-in attempts the nine public assets but never blocks other admitted sources on failure", () => {
+  assert.deepEqual(resolveMotTrainingPolicy({ requestedValue: "optional", externalCorpusPresent: false }), {
+    enabled: true,
+    required: false,
+    reason: "explicit-optional-opt-in"
+  });
+  assert.deepEqual(resolveMotTrainingPolicy({ requestedValue: "optional", externalCorpusPresent: true }), {
+    enabled: true,
+    required: false,
+    reason: "explicit-optional-opt-in"
+  });
+  assert.throws(
+    () => resolveMotTrainingPolicy({ requestedValue: "unknown" }),
+    /true, false u optional/u
+  );
 });

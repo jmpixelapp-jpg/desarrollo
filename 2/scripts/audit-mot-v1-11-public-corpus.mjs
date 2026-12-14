@@ -160,6 +160,39 @@ export function validateMotDeclaredContentLength(headerValue, expectedBytes) {
   return Number(headerValue);
 }
 
+/**
+ * Enforce accounting for article filtering without requiring every JSON file
+ * bundled under an "article" directory to be admissible. Non-article, malformed,
+ * wrong-language and non-HTTPS records are counted and excluded; only records
+ * that pass validateMotArticleMetadata() and paragraph validation are emitted.
+ */
+export function validateMotArticleDirectorySummary(counts) {
+  invariant(counts && typeof counts === "object" &&
+    Number.isSafeInteger(counts.articleFiles) && counts.articleFiles > 0 &&
+    Number.isSafeInteger(counts.validArticleDocuments) && counts.validArticleDocuments > 0 &&
+    Number.isSafeInteger(counts.invalidArticleDocuments) && counts.invalidArticleDocuments >= 0 &&
+    Number.isSafeInteger(counts.validHttpsSourceUrls) && counts.validHttpsSourceUrls >= 0,
+  "el directorio MOT no produjo un inventario de artículos válido.");
+  const rejectedReasons = [
+    "invalidJsonDocuments", "nonArticleJsonDocuments", "siteLanguageMismatches",
+    "missingSourceUrls", "invalidSourceUrls"
+  ];
+  for (const key of rejectedReasons) {
+    invariant(Number.isSafeInteger(counts[key]) && counts[key] >= 0,
+      "el resumen MOT contiene un contador de rechazo inválido: " + key + ".");
+  }
+  const rejectedCount = rejectedReasons.reduce((sum, key) => sum + counts[key], 0);
+  invariant(rejectedCount === counts.invalidArticleDocuments &&
+    counts.validHttpsSourceUrls === counts.articleFiles - counts.invalidArticleDocuments,
+  "los artículos admitidos y rechazados de MOT no concilian con el inventario.");
+  return Object.freeze({
+    articleFiles: counts.articleFiles,
+    admittedArticleDocuments: counts.validArticleDocuments,
+    rejectedArticleDocuments: counts.invalidArticleDocuments,
+    rejectedByReason: Object.freeze(Object.fromEntries(rejectedReasons.map(key => [key, counts[key]])))
+  });
+}
+
 export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   if (!data || typeof data !== "object" || Array.isArray(data) ||
       data.content_type !== "article") {
@@ -487,19 +520,7 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
     }
   }
   await visit(articleDirectory);
-  invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
-    "el directorio article no contiene artículos JSON válidos.");
-  invariant(counts.invalidArticleDocuments === 0 &&
-    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
-    counts.invalidSourceUrls === 0,
-    "se detectaron metadatos MOT no admitidos: " + JSON.stringify({
-      invalidJsonDocuments: counts.invalidJsonDocuments,
-      nonArticleJsonDocuments: counts.nonArticleJsonDocuments,
-      metadataReasonCounts: counts.metadataReasonCounts,
-      siteLanguageMismatches: counts.siteLanguageMismatches,
-      missingSourceUrls: counts.missingSourceUrls,
-      invalidSourceUrls: counts.invalidSourceUrls
-    }));
+  validateMotArticleDirectorySummary(counts);
   return counts;
 }
 
@@ -647,6 +668,13 @@ async function executeMotV111({
       articleFiles: sum.articleFiles + item.articleFiles,
       validArticleDocuments: sum.validArticleDocuments + item.validArticleDocuments,
       invalidArticleDocuments: sum.invalidArticleDocuments + item.invalidArticleDocuments,
+      invalidJsonDocuments: sum.invalidJsonDocuments + item.invalidJsonDocuments,
+      nonArticleJsonDocuments: sum.nonArticleJsonDocuments + item.nonArticleJsonDocuments,
+      metadataReasonCounts: Object.fromEntries([...new Set([
+        ...Object.keys(sum.metadataReasonCounts),
+        ...Object.keys(item.metadataReasonCounts ?? {})
+      ])].map(reason => [reason,
+        (sum.metadataReasonCounts[reason] ?? 0) + (item.metadataReasonCounts?.[reason] ?? 0)])),
       shortOrEmptyArticles: sum.shortOrEmptyArticles + item.shortOrEmptyArticles,
       siteLanguageMismatches: sum.siteLanguageMismatches + item.siteLanguageMismatches,
       missingSourceUrls: sum.missingSourceUrls + item.missingSourceUrls,
@@ -657,16 +685,15 @@ async function executeMotV111({
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
     }), {
       compressedBytes:0,uncompressedBytes:0,articleFiles:0,validArticleDocuments:0,
-      invalidArticleDocuments:0,shortOrEmptyArticles:0,siteLanguageMismatches:0,
+      invalidArticleDocuments:0,invalidJsonDocuments:0,nonArticleJsonDocuments:0,
+      metadataReasonCounts:{},shortOrEmptyArticles:0,siteLanguageMismatches:0,
       missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
     invariant(languages.length === 9 &&
       results.every(item => item.validArticleDocuments > 0 &&
-        item.invalidArticleDocuments === 0 &&
-        item.siteLanguageMismatches === 0 &&
-        item.invalidSourceUrls === 0 &&
+        item.validHttpsSourceUrls + item.invalidArticleDocuments === item.articleFiles &&
         item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
       "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
     let preparedTrainingPath = null;

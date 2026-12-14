@@ -210,15 +210,30 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
     throw new TypeError("Solo se admite escritura original del proyecto con procedencia íntegra y sin contenido de terceros.");
   }
   const split = document.partition === "test" ? "test" : document.partition === "validation" ? "calibration" : "train";
-  return Object.freeze(TASKS.map(task => Object.freeze({
-    id: document.documentId + ":" + task, task, text: document.text,
-    label: hasSignal(task, document.text) ? "signal-present" : "signal-absent",
+  // Keep paragraph order as recurrent continuity within one original document.
+  // Documents remain the split unit, so no paragraph can leak across partitions.
+  const paragraphs:Array<{text:string;offset:number}>=[];
+  let cursor=0;
+  for(const raw of document.text.split(/\r?\n\s*\r?\n/u)){
+    const text=raw.trim();
+    if(!text)continue;
+    const offset=document.text.indexOf(text,cursor);
+    if(offset<0)throw new Error("No se pudo reconciliar un párrafo con su offset de origen.");
+    paragraphs.push({text,offset});
+    cursor=offset+text.length;
+  }
+  if(paragraphs.length===0)paragraphs.push({text:document.text,offset:0});
+  return Object.freeze(paragraphs.flatMap((paragraph,sequenceIndex)=>TASKS.map(task=>Object.freeze({
+    id: document.documentId + ":" + task + ":span:" + sequenceIndex,
+    task, text: paragraph.text,
+    label: hasSignal(task, paragraph.text) ? "signal-present" : "signal-absent",
     language: document.baseLanguage, variant: document.variantTag,
+    continuity:Object.freeze({continuityId:document.documentId,sequenceIndex,sequenceOffset:paragraph.offset}),
     provenance: Object.freeze({
       origin: "project-original" as const, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
       workId: document.documentId, release: "DATA-77-1940", licenseId: "project-created-internal",
       rightsVerified: true, purpose: split === "test" ? "evaluation" as const : split === "calibration" ? "calibration" as const : "training" as const, split
     })
-  })));
+  }))));
 }
 export const NARRATIVE_NEURAL_WEAK_SUPERVISION_TASKS = TASKS;

@@ -37,7 +37,7 @@ Entrenar el RNN propio con narraciones reales y licenciadas, divididas por obra 
 - Semilla: 3012026.
 - Token size: 24; hidden size: 16; learning rate: 0,025; gradient clip norm: 1000; class-loss exponent: 0,5.
 - Dos épocas por perfil candidato; máximo de tokens calculado por el presupuesto de operaciones.
-- Si existen ejemplos de continuidad con historial previo, comparar recent-tail-v1 y global-plus-recent-v2 usando únicamente calibration. Test se consulta una vez para el informe final.
+- Si existen ejemplos de continuidad con historial previo, comparar recent-tail-v1 y global-plus-recent-v2 usando únicamente calibration para seleccionar. Después de fijar la selección, evaluar ambos candidatos en el test predefinido y reportar ambas métricas; el test no cambia la selección.
 
 ## Evaluación y límites
 

@@ -1,8 +1,7 @@
 /**
- * MOT is automatically attempted only when a rights-reviewed narrative
- * package is already supplied; IndicCorp-only smokes do not trigger its
- * heavyweight nine-archive scan. Explicit opt-in makes MOT failure fatal,
- * while automatic inclusion is fail-open for the other admitted source.
+ * MOT is automatically attempted whenever at least one external training
+ * source is active (Tatoeba, Common Voice, IndicCorpV2 or a reviewed package).
+ * Automatic inclusion is fail-open; explicit opt-in makes MOT failure fatal.
  */
 /**
  * Convert private MOT acquisition exceptions into aggregate, non-sensitive
@@ -27,6 +26,24 @@ export function classifyMotTrainingFailure(error) {
   if (/staging|workspace|directorio privado|ruta.*privad/u.test(signal)) return "private-staging-boundary-failed";
   if (/duplic|overlap|holdout|calibration|train.only|32 documentos|nueve idiomas|9 idiomas|muestras/u.test(signal)) return "train-only-dedup-or-volume-gate-failed";
   return "unclassified-source-error";
+}
+
+/**
+ * Map a private MOT archive exception to a stable, non-sensitive diagnostic.
+ * Keep this classification separate from the raw error: reports must never
+ * contain archive paths, URLs, member names or source text.
+ */
+export function classifyMotTrainingFailureDetail(error, failureClass = classifyMotTrainingFailure(error)) {
+  const message = typeof error?.message === "string" ? error.message : String(error ?? "");
+  if (/tipo de miembro no permitido|symlink|hardlink|device/iu.test(message)) return "archive-member-type-rejected";
+  if (/ruta absoluta o traversal/iu.test(message)) return "archive-path-rejected";
+  if (/no se pudo verificar el tipo, tamaño y ruta|listados simple y verbose no concilian/iu.test(message)) return "archive-listing-invalid";
+  if (/contenido descomprimido supera|asset excede límite de descompresión/iu.test(message)) return "expanded-size-limit";
+  if (/tar falló al listar/iu.test(message)) return "archive-listing-command-failed";
+  if (/tar falló/iu.test(message)) return "archive-extraction-command-failed";
+  if (/ruta de miembro tar excede/iu.test(message)) return "archive-member-path-too-long";
+  if (failureClass === "unsafe-archive-or-layout") return "archive-or-layout-check-failed";
+  return failureClass;
 }
 
 export function resolveMotTrainingPolicy({ requestedValue, externalCorpusPresent = false } = {}) {

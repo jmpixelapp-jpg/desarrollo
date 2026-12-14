@@ -1,4 +1,4 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +13,8 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
   resolveMotTrainingPolicy,
-  classifyMotTrainingFailure
+  classifyMotTrainingFailure,
+  classifyMotTrainingFailureDetail
 } from "./training-source-coverage.mjs";
 import {
   prepareMotV111TrainingCorpus,
@@ -28,9 +29,11 @@ import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
+  assertArea2CommonVoicePreparedRecords,
   assertArea2IndicCorpV2PreparedRecords,
   isTatoebaFreshRetrievalDate
 } from "./external-training-source-policy.mjs";
+import { prepareCommonVoiceNeuralTrainingDocuments } from "./common-voice-neural-training-intake.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
@@ -315,6 +318,8 @@ for (const [label, documents] of [["train", ownedTraining], ["calibration", cali
 
 let tatoebaDocuments = [];
 let tatoebaMetadata = null;
+let tatoebaDuplicateTrainingTextsRejected = 0;
+let tatoebaCalibrationOrTestOverlapRejected = 0;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
 const indicRequested = isIndicCorpV2TrainingRequested(process.env);
@@ -338,7 +343,16 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   });
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Tatoeba CC0 preparado");
   if (rows.length !== receipt.acceptedDocuments) throw new Error("El número de filas Tatoeba no coincide con el recibo.");
-  const seenTatoeba = new Set();
+  const seenTatoebaDocumentIds = new Set();
+  const seenTatoebaTextHashes = new Set();
+  const existingTatoebaTrainingHashes = new Set(
+    [...ownedTraining, ...supplementTrainingDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const heldOutTatoebaHashes = new Set(
+    [...calibrationDocuments, ...heldOut, ...supplementCalibrationDocuments, ...supplementHeldOutDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
   for (const item of rows) {
     if (item.datasetId !== "tatoeba-cc0" || item.datasetVersion !== receipt.datasetVersion ||
         item.license !== "cc0-1.0" || item.languageTag !== item.baseLanguage ||
@@ -347,8 +361,18 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
         !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.baseLanguage]?.includes(item.languageTag)) {
       throw new Error("Registro Tatoeba no cumple CC0, integridad, procedencia o mapeo base exacto.");
     }
-    if (seenTatoeba.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
-    seenTatoeba.add(item.documentId);
+    if (seenTatoebaDocumentIds.has(item.documentId)) throw new Error("Documento Tatoeba duplicado.");
+    seenTatoebaDocumentIds.add(item.documentId);
+    const textHash = sha256(item.text.normalize("NFC"));
+    if (heldOutTatoebaHashes.has(textHash)) {
+      tatoebaCalibrationOrTestOverlapRejected += 1;
+      continue;
+    }
+    if (seenTatoebaTextHashes.has(textHash) || existingTatoebaTrainingHashes.has(textHash)) {
+      tatoebaDuplicateTrainingTextsRejected += 1;
+      continue;
+    }
+    seenTatoebaTextHashes.add(textHash);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
       documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
@@ -357,8 +381,67 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   tatoebaMetadata = {
     datasetVersion: receipt.datasetVersion, license: "CC0-1.0",
     sourceSha256: receipt.sourceSha256, acceptedDocuments: rows.length,
-    languageCount: new Set(rows.map(item => item.baseLanguage)).size
+    preparedDocuments: rows.length, admittedDocuments: tatoebaDocuments.length,
+    duplicateTrainingTextsRejected: tatoebaDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: tatoebaCalibrationOrTestOverlapRejected,
+    languageCount: new Set(tatoebaDocuments.map(item => item.language)).size
   };
+}
+
+let commonVoiceDocuments = [];
+let commonVoiceMetadata = null;
+const commonVoicePreparedPath = process.env.DATA30_COMMON_VOICE_PREPARED;
+const commonVoiceReportPath = process.env.DATA30_COMMON_VOICE_REPORT;
+if (commonVoicePreparedPath || commonVoiceReportPath) {
+  if (!commonVoicePreparedPath || !commonVoiceReportPath) {
+    throw new Error("Common Voice neural training requires both the prepared JSONL and its aggregate receipt.");
+  }
+  assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(commonVoicePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(commonVoiceReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Common Voice v27.0 CC0 prepared");
+  const admitted = prepareCommonVoiceNeuralTrainingDocuments(
+    rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+  );
+  const existingCommonVoiceTrainingHashes = new Set(
+    [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const heldOutCommonVoiceHashes = new Set(
+    [...calibrationDocuments, ...heldOut, ...supplementCalibrationDocuments, ...supplementHeldOutDocuments]
+      .map(item => sha256(item.text.normalize("NFC")))
+  );
+  const seenCommonVoiceHashes = new Set();
+  let commonVoiceDuplicateTrainingTextsRejected = 0;
+  let commonVoiceCalibrationOrTestOverlapRejected = 0;
+  commonVoiceDocuments = admitted.documents.filter(item => {
+    const textHash = sha256(item.text.normalize("NFC"));
+    if (heldOutCommonVoiceHashes.has(textHash)) {
+      commonVoiceCalibrationOrTestOverlapRejected += 1;
+      return false;
+    }
+    if (seenCommonVoiceHashes.has(textHash) || existingCommonVoiceTrainingHashes.has(textHash)) {
+      commonVoiceDuplicateTrainingTextsRejected += 1;
+      return false;
+    }
+    seenCommonVoiceHashes.add(textHash);
+    return true;
+  });
+  commonVoiceMetadata = {
+    ...admitted.metadata,
+    preparedDocuments: admitted.documents.length,
+    admittedDocuments: commonVoiceDocuments.length,
+    duplicateTrainingTextsRejected: commonVoiceDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: commonVoiceCalibrationOrTestOverlapRejected,
+    languageCount: new Set(commonVoiceDocuments.map(item => item.language)).size,
+    variantCount: new Set(commonVoiceDocuments.map(item => item.variant)).size
+  };
+  process.stderr.write(
+    "DATA-30: Common Voice v27.0 CC0 contributes " + commonVoiceDocuments.length +
+    " verified train-only sentences across " + commonVoiceMetadata.languageCount +
+    " base languages and " + commonVoiceMetadata.variantCount + " exact tags.\\n"
+  );
 }
 
 let externalExamples = [];
@@ -382,14 +465,16 @@ if (externalPackagePath) {
   }
 }
 // MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
-// Do not make every IndicCorp-only smoke repeat that expensive acquisition.
-// Keep the optional path available when a rights-reviewed narrative package is
-// already present; operators can also request a mandatory MOT-only attempt.
+// Keep no-external-data smoke runs fast, but include MOT automatically when a
+// real external train source is already active. Operators can still force or
+// disable the scan explicitly through DATA30_INCLUDE_MOT_TRAINING.
 const motTrainingPolicy = resolveMotTrainingPolicy({
   requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
-  externalCorpusPresent: Boolean(externalPackagePath)
+  externalCorpusPresent: Boolean(externalPackagePath || tatoebaDocuments.length > 0 ||
+    commonVoiceDocuments.length > 0 || indicRequested)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
+let motPreparedPathForCleanup = null;
 let motDocuments = [];
 let motMetadata = {
   status: "not-requested",
@@ -402,7 +487,8 @@ let motMetadata = {
   duplicateTrainingTextsRejected: 0,
   calibrationOrTestOverlapRejected: 0,
   assetSha256: {},
-  admittedDocumentsByLanguage: {}
+  admittedDocumentsByLanguage: {},
+  failureDetail: null
 };
 if (includeMotTraining) {
 try {
@@ -410,6 +496,7 @@ const motAcquisition = await prepareMotV111TrainingCorpus({
   maxDocumentsPerLanguage: 512
 });
 const motReport = motAcquisition.report;
+motPreparedPathForCleanup = motAcquisition.preparedTrainingPath;
 // Build the verified asset index before checking any prepared row. The old
 // ordering consulted motMetadata.assetSha256 while it was still an empty
 // placeholder and therefore rejected every otherwise-valid MOT article.
@@ -434,11 +521,14 @@ const motRows = parseJsonl(
   await readFile(motAcquisition.preparedTrainingPath, "utf8"),
   "MOT v1.11 train-only preparado"
 );
+// Keep article text only in memory for this run; remove the private JSONL immediately.
+await rm(motPreparedPathForCleanup, { force: true });
+motPreparedPathForCleanup = null;
 if (motRows.length !== motReport.trainingDocumentsPrepared) {
   throw new Error("El número de artículos MOT preparados no coincide con su recibo agregado.");
 }
 const existingTrainingTextHashes = new Set(
-  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments]
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments]
     .map(item => sha256(item.text.normalize("NFC")))
 );
 const heldOutTextHashes = new Set(
@@ -498,12 +588,19 @@ motMetadata = {
     .map(language => [language, motDocuments.filter(item => item.language === language).length]))
 };
 } catch (error) {
+  if (motPreparedPathForCleanup) {
+    await rm(motPreparedPathForCleanup, { force: true });
+    motPreparedPathForCleanup = null;
+  }
   motDocuments = [];
   if (motTrainingPolicy.required) throw error;
   motMetadata.status = "skipped-optional-source-gate";
   motMetadata.failureClass = classifyMotTrainingFailure(error);
+  motMetadata.failureDetail = classifyMotTrainingFailureDetail(error, motMetadata.failureClass);
   process.stderr.write(
-    "MOT opcional no superó sus controles de adquisición; el entrenamiento continúa con las demás fuentes autorizadas.\n"
+    "MOT opcional omitido por controles de seguridad: " +
+    motMetadata.failureClass + "/" + motMetadata.failureDetail +
+    "; el entrenamiento continúa con las demás fuentes autorizadas.\\n"
   );
 }
 }
@@ -534,7 +631,7 @@ const indicReport = indicAcquisition.report;
 const indicRows = indicAcquisition.documents;
 assertArea2IndicCorpV2PreparedRecords(indicRows, { minDocumentsPerLanguage: 128 });
 const preIndicTrainingTextHashes = new Set(
-  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...externalDocuments, ...motDocuments]
+  [...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments, ...motDocuments]
     .map(item => sha256(item.text.normalize("NFC")))
 );
 const indicHeldOutTextHashes = new Set(
@@ -617,7 +714,7 @@ function assertIndicCorpTrainingSamples(training, modelName) {
 
 const trainingDocuments = [
   ...ownedTraining, ...supplementTrainingDocuments,
-  ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+  ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
 ];
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
@@ -788,9 +885,12 @@ function subwordMacro(groups) {
     groupsWithByteMetrics: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length
   };
 }
+// Paired robustness probe: keep the exact corpus, tokenizer, sample budget and seed;
+ // lower the attention update rate after the first external-data run exposed
+ // ten calibration-variant regressions, including one above the hard max-delta gate.
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-  learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
+  learningRate: 0.01, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
   balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments
 });
@@ -1058,7 +1158,7 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
     seed: 30120826
   });
 }
-if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
+if (tatoebaDocuments.length > 0 || commonVoiceDocuments.length > 0 || externalDocuments.length > 0 ||
     motDocuments.length > 0 || indicDocuments.length > 0) {
   candidateConfigs.push({
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
@@ -1117,7 +1217,7 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
 }
-if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
+if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, commonVoiceDocuments, externalDocuments, motDocuments, indicDocuments })) {
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
     // exact sample limits, seed, epochs, learning rate and sampling strategy.
@@ -1159,7 +1259,7 @@ for (const config of candidateConfigs) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");
     }
     const requiredExternalSources = new Set([
-      ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+      ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
     ].map(item => item.sourceId));
     const missingExternalSources = [...requiredExternalSources]
       .filter(sourceId => !(candidateModel.training.samplesBySource?.[sourceId] > 0));
@@ -1317,6 +1417,26 @@ const indicCharacterSamples = indicRequested
   ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 const sampledSourceIds = new Set(Object.keys(model.training.samplesBySource ?? {}));
+const summarizeSourceSamplesByLocale = (documents, sourceId) => Object.fromEntries(
+  [...new Set(documents.map(item => item.language + "/" + item.variant))].sort()
+    .map(locale => [locale, model.training.samplesByLocaleAndSource?.[locale + "|" + sourceId] ?? 0])
+);
+const sourceSamplesByLocale = {
+  tatoeba: summarizeSourceSamplesByLocale(tatoebaDocuments, "tatoeba-cc0"),
+  commonVoice: summarizeSourceSamplesByLocale(commonVoiceDocuments, "mozilla-common-voice"),
+  mot: summarizeSourceSamplesByLocale(motDocuments, "multilingual-open-text-mot"),
+  indicCorpV2: summarizeSourceSamplesByLocale(indicDocuments, INDICCORP_V2_SOURCE_ID)
+};
+for (const [source, localeCounts] of Object.entries(sourceSamplesByLocale)) {
+  const missingLocales = Object.entries(localeCounts).filter(([, count]) => !(count > 0)).map(([locale]) => locale);
+  if (missingLocales.length > 0) {
+    throw new Error("La fuente externa " + source + " fue admitida pero no aportó muestras al LM en todos sus locales: " +
+      missingLocales.join(", "));
+  }
+}
+if (commonVoiceDocuments.length > 0 && !sampledSourceIds.has("mozilla-common-voice")) {
+  throw new Error("Common Voice was admitted but contributed no actual autoregressive LM training samples.");
+}
 if (tatoebaDocuments.length > 0 && !sampledSourceIds.has("tatoeba-cc0")) {
   throw new Error("Tatoeba fue admitido pero no aportó ninguna muestra al entrenamiento del LM.");
 }
@@ -1486,7 +1606,7 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
 }
 const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
 const trainOnlyExternalSources = [...new Set(
-  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
+  [...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
 )].sort();
 const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
@@ -1540,27 +1660,47 @@ const report = {
   supplementHeldOutEvaluation,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
+  tatoebaPreparedDocuments: tatoebaMetadata?.preparedDocuments ?? 0,
+  tatoebaDuplicateTrainingTextsRejected,
+  tatoebaCalibrationOrTestOverlapRejected,
+  tatoebaTrainingSamples: model.training.samplesBySource?.["tatoeba-cc0"] ?? 0,
+  tatoebaTrainingSamplesByLocale: sourceSamplesByLocale.tatoeba,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
+  commonVoiceTrainingDocuments: commonVoiceDocuments.length,
+  commonVoicePreparedDocuments: commonVoiceMetadata?.preparedDocuments ?? 0,
+  commonVoiceDuplicateTrainingTextsRejected: commonVoiceMetadata?.duplicateTrainingTextsRejected ?? 0,
+  commonVoiceCalibrationOrTestOverlapRejected: commonVoiceMetadata?.calibrationOrTestOverlapRejected ?? 0,
+  commonVoiceTrainingSamples: model.training.samplesBySource?.["mozilla-common-voice"] ?? 0,
+  commonVoiceTrainingSamplesByLocale: sourceSamplesByLocale.commonVoice,
+  commonVoiceLanguageCount: commonVoiceMetadata?.languageCount ?? 0,
+  commonVoiceVariantCount: commonVoiceMetadata?.variantCount ?? 0,
+  commonVoiceDatasetVersion: commonVoiceMetadata?.datasetVersion ?? null,
+  commonVoiceLicense: commonVoiceMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...(commonVoiceDocuments.length > 0 ? ["mozilla-common-voice"] : []),
     ...externalDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+    ...(commonVoiceDocuments.length > 0 ? ["mozilla-common-voice"] : []),
     ...externalDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ]).size,
   motTrainingPolicy: motTrainingPolicy.reason,
   motTrainingStatus: motMetadata.status,
   motTrainingFailureClass: motMetadata.failureClass ?? null,
+  motTrainingFailureDetail: motMetadata.failureDetail ?? null,
   motDatasetVersion: motMetadata.datasetVersion,
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,
+  motTrainingSamples: model.training.samplesBySource?.["multilingual-open-text-mot"] ?? 0,
+  motTrainingSamplesByLocale: sourceSamplesByLocale.mot,
   motPreparedDocuments: motMetadata.preparedDocuments,
   motValidArticleDocumentsAvailable: motMetadata.validArticleDocuments,
   motLanguageCount: motMetadata.languageCount,
@@ -1573,6 +1713,8 @@ const report = {
   indicIntegrityVerification: indicMetadata.integrityVerification,
   indicLicense: indicMetadata.license,
   indicTrainingDocuments: indicMetadata.admittedDocuments,
+  indicTrainingSamples: model.training.samplesBySource?.[INDICCORP_V2_SOURCE_ID] ?? 0,
+  indicTrainingSamplesByLocale: sourceSamplesByLocale.indicCorpV2,
   indicPreparedDocuments: indicMetadata.preparedDocuments,
   indicLanguageCount: indicMetadata.languageCount,
   indicFileIntegrity: indicMetadata.files,

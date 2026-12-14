@@ -6,7 +6,7 @@
  */
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { lstat, mkdir, readFile, mkdtemp, realpath, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, lstat, mkdir, readFile, mkdtemp, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
@@ -21,7 +21,7 @@ import {
 import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
+export const PRIVATE_ROOT = resolve(process.env.DATA30_COMMON_VOICE_PRIVATE_ROOT || resolve(HERE, "../.private-training-corpus"));
 export const MDC_API_BASE = "https://mozilladatacollective.com/api";
 export const MAX_ARCHIVE_BYTES = 2 * 1024 * 1024 * 1024;
 export const MAX_SENTENCE_TSV_BYTES = 512 * 1024 * 1024;
@@ -195,6 +195,10 @@ export async function acquireCommonVoiceV27Batch({ tags = DEFAULT_TAGS, apiKey =
   const rootInfo = await lstat(PRIVATE_ROOT).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
   if (rootInfo) invariant(!rootInfo.isSymbolicLink() && rootInfo.isDirectory(), "workspace privado inseguro.");
   else await mkdir(PRIVATE_ROOT, { recursive: true, mode: 0o700 });
+  await chmod(PRIVATE_ROOT, 0o700);
+  const privateRootInfo = await stat(PRIVATE_ROOT);
+  invariant(privateRootInfo.isDirectory() && (process.platform === "win32" || (privateRootInfo.mode & 0o077) === 0),
+    "el workspace privado debe conservar permisos 0700.");
   const tempRoot = await mkdtemp(join(PRIVATE_ROOT, ".cv-v27-"));
   const outputRoot = resolve(PRIVATE_ROOT, "mozilla-common-voice", "v27.0-" + runId);
   await mkdir(outputRoot, { recursive: true, mode: 0o700 });

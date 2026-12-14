@@ -28,7 +28,7 @@ function normalizeToken(token: string, locale: string): string {
 export function hasCrossChapterLexicalAnchor(
   priorTokens: readonly string[],
   currentTokens: readonly string[],
-  language: string
+  locale: string
 ): boolean {
   if (!Array.isArray(priorTokens) || !Array.isArray(currentTokens) ||
       priorTokens.length === 0 || currentTokens.length === 0) return false;

@@ -6,7 +6,7 @@
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { chmod, lstat, readFile, mkdir, rename, unlink, writeFile } from "node:fs/promises";
+import { chmod, lstat, readFile, mkdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";

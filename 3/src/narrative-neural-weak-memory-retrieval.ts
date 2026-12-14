@@ -1,4 +1,3 @@
-import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 
 export interface NarrativeNeuralWeakMemoryFragment {
   readonly fragmentId: string;
@@ -43,6 +42,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalOptions {
   readonly allowProjectOriginalWeakLabels?: boolean;
   readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
 }
+type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
 const RULE="prior-context-lexical-anchor-or-unique-entity-reference-v5";
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","from","by"]);
 function tokens(text:string,locale:string):string[]{
@@ -69,7 +69,6 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   invariant(Array.isArray(examples),"Los ejemplos de memoria deben ser una lista.");
   invariant(options&&typeof options==="object"&&!Array.isArray(options),"Opciones de memoria inválidas.");
   const groups=new Map<string,WorkGroup>();
-  const seen=new Set<string>();
   for(let index=0;index<examples.length;index++){
     const ex=examples[index]!;
     invariant(ex&&typeof ex==="object"&&typeof ex.text==="string"&&ex.text.trim().length>0&&ex.text.length<=16384,
@@ -91,9 +90,6 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     invariant(typeof ex.provenance.sourceId==="string"&&ex.provenance.sourceId.trim().length>0&&
       typeof ex.provenance.workId==="string"&&ex.provenance.workId.trim().length>0,
       "La procedencia de la obra es incompleta.");
-    const id=ex.id;
-    invariant(typeof id==="string"&&id.length>0&&!seen.has(id),"ID de ejemplo de memoria duplicado.");
-    seen.add(id);
     const key=[ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant].join("\u0000");
     let group=groups.get(key);
     if(!group){group={first:ex,items:[]};groups.set(key,group);}
@@ -153,7 +149,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   for(const split of ["train","calibration","test"] as const){
     const splitItems=candidates.filter(x=>x.split===split);
     const limit=options.maxQueriesPerSplit?.[split]??Number.MAX_SAFE_INTEGER;
-    invariant(Number.isSafeInteger(limit)&&limit>=0&&limit<=100_000,"Límite de consultas por partición inválido.");
+    invariant(Number.isSafeInteger(limit)&&limit>=0&&limit<=Number.MAX_SAFE_INTEGER,"Límite de consultas por partición inválido.");
     for(const record of stableSample(splitItems,limit)){
       records.push(record);generatedBySplit[split]+=1;
       if(record.answerable)answerableBySplit[split]+=1;else unanswerableBySplit[split]+=1;

@@ -65,7 +65,11 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       const id = example.id + ":weak-window:" + (++ordinal);
       if (ids.has(id)) throw new TypeError("ID de ventana duplicado: " + id);
       ids.add(id);
-      output.push(Object.freeze({ ...example, id, text: windowText }));
+      // A derived window is an augmentation of one paragraph, not a new
+      // ordered narrative span. Keep it outside the continuity graph so its
+      // shortened text cannot collide with the source paragraph offset.
+      const { continuity: _continuity, ...withoutContinuity } = example;
+      output.push(Object.freeze({ ...withoutContinuity, id, text: windowText }));
       addedExamples += 1;
       byTask[example.task] = (byTask[example.task] ?? 0) + 1;
     }

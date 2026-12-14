@@ -161,12 +161,18 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
+// Calibration-only class weighting: raise scarce positive narrative heads whose
+// held-out recall was near zero; keep dialogue/reference at the baseline exponent.
+const classLossWeightExponentByTask=Object.freeze({
+  character:1.0,memory:1.0,event:1.0,dialogue:0.5,
+  reference:0.5,temporal:1.2,causal:1.0,coherence:1.0
+});
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
+      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponentByTask},
+      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2",classLossWeightExponentByTask}
     ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
+  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponentByTask}];
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
@@ -480,7 +486,8 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
-  classLossWeighting:{exponent:model.training.classLossWeightExponent,exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
+  classLossWeighting:{selectionBasis:"calibration-only-positive-recall-shortfall",exponent:model.training.classLossWeightExponent,
+    exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,

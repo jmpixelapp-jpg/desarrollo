@@ -795,6 +795,17 @@ export class NarrativeNeuralSequenceEngine {
       invariant(Array.isArray(allowed)&&allowed.includes(variant)&&artifact.training.languages.includes(language)&&
         artifact.training.variants.includes(variant), "Par idioma/variante no admitido en checkpoint: "+pair);
     }
+    invariant(artifact.decisionThresholdsByLanguageVariant===undefined ||
+      (artifact.decisionThresholdsByLanguageVariant!==null &&
+       typeof artifact.decisionThresholdsByLanguageVariant==="object" &&
+       !Array.isArray(artifact.decisionThresholdsByLanguageVariant) &&
+       Object.entries(artifact.decisionThresholdsByLanguageVariant).every(([pair,thresholds])=>
+         artifact.training.languageVariants.includes(pair) && thresholds!==null &&
+         typeof thresholds==="object" && !Array.isArray(thresholds) &&
+         Object.entries(thresholds).every(([task,value])=>
+           NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
+           Number.isFinite(value) && value>=0 && value<=1))),
+      "Umbrales de decisión por idioma/variante inválidos.");
     const h=artifact.hiddenSize,t=artifact.tokenSize;
     // Reject finite-but-extreme checkpoint values too: they can overflow dot products
     // and turn softmax probabilities into NaN during inference.
@@ -969,7 +980,11 @@ export class NarrativeNeuralSequenceEngine {
       task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
-    const decisionThreshold=this.#artifact.decisionThresholds?.[task] ?? 0.5;
+    // Without an explicit language/variant pair, do not transfer a global
+    // calibration threshold learned from a different linguistic distribution.
+    const decisionThreshold=this.#artifact.decisionThresholdsByLanguageVariant!==undefined
+      ? 0.5
+      : this.#artifact.decisionThresholds?.[task] ?? 0.5;
     const positiveIndex=head.labels.indexOf("signal-present");
     const negativeIndex=head.labels.indexOf("signal-absent");
     const selected=positiveIndex>=0&&negativeIndex>=0

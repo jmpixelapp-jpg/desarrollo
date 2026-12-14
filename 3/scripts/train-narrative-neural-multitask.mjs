@@ -153,9 +153,9 @@ if(externalOnly){
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// DATA-77 consists of independent writings. Only compare history strategies
-// when the admitted training partition actually contains prior continuity spans.
-// Otherwise train the recent-tail baseline and explicitly mark the ablation N/A.
+// Compare history strategies only when the admitted training partition actually
+// contains prior continuity spans. Otherwise train the recent-tail baseline and
+// explicitly mark the ablation N/A.
 const continuityTrainingExamples=trainingForModel.filter(example=>example.continuity).length;
 const continuityGroups=new Set(trainingForModel.filter(example=>example.continuity)
   .map(example=>example.continuity.continuityId)).size;

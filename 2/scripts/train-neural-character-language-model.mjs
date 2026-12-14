@@ -27,6 +27,7 @@ import {
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+import { createMultilingualTokenizerCheckpoint, restoreMultilingualTokenizerCheckpoint } from "./neural-subword-tokenizer-checkpoint.mjs";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
@@ -669,12 +670,22 @@ for (const [language, availableFamilies] of Object.entries(tokenizerAvailableFam
     throw new Error("El muestreo del tokenizador omitió una familia disponible en " + language + ".");
   }
 }
-const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
+const tokenizerConfig = {
   // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
   // Keep merge capacity fixed so the added budget primarily buys character IDs,
   // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
   maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
-});
+};
+const tokenizerCheckpointId = "multilingual-bpe-tokenizer-v0-3";
+let subwordTokenizer = restoreMultilingualTokenizerCheckpoint(
+  neuralCheckpointStore.load(tokenizerCheckpointId), tokenizerTrainingDocuments, tokenizerConfig
+);
+const tokenizerCacheStatus = subwordTokenizer ? "reused-fingerprint-match" : "trained-fresh";
+if (!subwordTokenizer) {
+  subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, tokenizerConfig);
+  neuralCheckpointStore.save(tokenizerCheckpointId,
+    createMultilingualTokenizerCheckpoint(subwordTokenizer, tokenizerTrainingDocuments, tokenizerConfig));
+}
 if (subwordTokenizer.training.documents !== tokenizerTrainingDocuments.length) {
   throw new Error("El tokenizador BPE no conservó todos los documentos de entrenamiento seleccionados.");
 }
@@ -1744,6 +1755,13 @@ const report = {
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
   tokenizerVersion: subwordTokenizer.version,
+  tokenizerCache: {
+    status: tokenizerCacheStatus,
+    checkpointId: tokenizerCheckpointId,
+    documents: tokenizerTrainingDocuments.length,
+    vocabularySize: subwordTokenizer.vocabulary.length,
+    mergeOperations: subwordTokenizer.merges.length
+  },
   subwordNeuralModel: subwordTrainingEvidence,
   subwordTransformer: transformerTrainingEvidence,
   subwordCandidateSelection,

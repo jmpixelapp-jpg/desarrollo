@@ -1375,8 +1375,11 @@ const motOptimizerConsumption = summarizeRequiredSourceOptimizerConsumption(
   },
   [...new Set(motDocuments.map(item => item.language))].sort()
 );
-if (motDocuments.length > 0 && !motOptimizerConsumption.consumedByEveryModel) {
-  throw new Error("MOT admitido sin consumo conciliado de todos los idiomas en los tres optimizadores.");
+if (motDocuments.length > 0 &&
+    (motOptimizerConsumption.expectedLanguages.length !== motMetadata.languageCount ||
+     motOptimizerConsumption.modelCount !== 3 ||
+     !motOptimizerConsumption.consumedByEveryModel)) {
+  throw new Error("MOT admitido sin consumo conciliado de todos los idiomas admitidos en los tres optimizadores.");
 }
 const indicCharacterSamples = indicRequested
   ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")

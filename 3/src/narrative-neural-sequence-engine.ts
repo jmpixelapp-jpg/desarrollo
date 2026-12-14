@@ -191,7 +191,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
-  /** Pair-specific thresholds; missing pairs/tasks deliberately use the neutral 0.5 threshold. */
+  /** Pair-specific thresholds; unsupported pairs fall back to the calibrated task threshold. */
   readonly decisionThresholdsByLanguageVariant?: Readonly<Record<string, Readonly<Partial<Record<NarrativeNeuralTask, number>>>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
@@ -908,7 +908,7 @@ export class NarrativeNeuralSequenceEngine {
     const pairKey=state.language+"/"+state.variant;
     const pairThresholds=this.#artifact.decisionThresholdsByLanguageVariant;
     const decisionThreshold=pairThresholds!==undefined
-      ? pairThresholds[pairKey]?.[task] ?? 0.5
+      ? pairThresholds[pairKey]?.[task] ?? this.#artifact.decisionThresholds?.[task] ?? 0.5
       : this.#artifact.decisionThresholds?.[task] ?? 0.5;
     const positiveIndex=head.labels.indexOf("signal-present");
     const negativeIndex=head.labels.indexOf("signal-absent");

@@ -219,15 +219,21 @@ for(const config of configs){
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
-const scopedThresholds=engine.exportArtifact().decisionThresholdsByLanguageVariant??{};
+const thresholdArtifact=engine.exportArtifact();
+const scopedThresholds=thresholdArtifact.decisionThresholdsByLanguageVariant??{};
+const globalTaskThresholds=thresholdArtifact.decisionThresholds??{};
 const evaluationPairsWithoutScopedThresholdByTask=tasks.flatMap(task=>
   [...modelEvaluationPairs].filter(pair=>scopedThresholds[pair]?.[task]===undefined)
-    .map(pair=>({task,pair,fallbackThreshold:0.5}))
+    .map(pair=>({
+      task,pair,
+      fallbackThreshold:globalTaskThresholds[task]??0.5,
+      fallbackSource:globalTaskThresholds[task]===undefined?"neutral-0.5":"global-task-calibration"
+    }))
 );
 const thresholdTransfer={
   status:evaluationPairsWithoutScopedThresholdByTask.length===0
     ?"all-evaluation-task-pairs-have-scoped-calibration"
-    :"neutral-0.5-fallback-for-task-pairs-without-sufficient-scoped-calibration",
+    :"global-task-calibration-threshold-fallback-for-unsupported-pairs",
   calibrationLanguages:[...modelCalibrationLanguages].sort(),
   evaluationLanguages:[...modelEvaluationLanguages].sort(),
   evaluationLanguagesWithoutCalibration,
@@ -237,8 +243,10 @@ const thresholdTransfer={
   scopedThresholdPairs:Object.keys(scopedThresholds).sort(),
   evaluationPairsWithoutScopedThresholdByTask,
   minimumScopedCalibrationSupport:{positive:5,negative:5},
-  fallbackThreshold:0.5,
-  interpretation:"Decision thresholds are fitted per task and exact language/variant pair using calibration only when that pair/task has at least five positives and five negatives. Otherwise inference uses the predeclared neutral 0.5 threshold. No test labels or scores select thresholds."
+  fallbackPolicy:"use the task-level threshold fitted on calibration when the exact pair/task lacks five positives and five negatives; use 0.5 only if no task-level threshold exists",
+  fallbackThresholdByTask:globalTaskThresholds,
+  neutralFallbackThreshold:0.5,
+  interpretation:"Decision thresholds are fitted per task and exact language/variant pair using calibration only when that pair/task has at least five positives and five negatives. Unsupported pairs use the global task threshold fitted on the calibration split, explicitly marked as cross-language fallback; 0.5 is used only if no task-level calibration exists. No test labels or scores select thresholds."
 };
 const thresholdFitCalibrationMetrics=selected.metrics;
 const candidateTestMetrics=candidates.map(candidate=>({

@@ -616,7 +616,7 @@ async function assertOutsideRepository(filename, label) {
   return absolute;
 }
 function parseJsonl(source) {
-  const lines = source.split(/\r?\n/u);
+  const lines = source.split(/\r\n|[\n\r]/u);
   if (lines.at(-1) === "") lines.pop();
   if (!lines.length) fail("JSONL de Area2 vacío.");
   return lines.map((line, index) => {

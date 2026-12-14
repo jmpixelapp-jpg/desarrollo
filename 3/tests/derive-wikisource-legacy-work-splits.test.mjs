@@ -53,7 +53,6 @@ function preparedRecord(pageId, language, title, creator, text) {
         assurance: "assistant-ai-evidence-review-not-human-legal-certification",
         reviewerReference: "assistant-ai",
         confidence: "high",
-        jurisdiction: "Brazil",
         reviewBasis: "Pinned legacy rights-reviewed source fixture with explicit public-domain and CC BY-SA evidence reviewed for the Brazilian copyright term.",
         reviewedAt: "2026-12-01",
         evidenceUrl: "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm"

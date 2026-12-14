@@ -384,6 +384,22 @@ if (externalPackagePath) {
     });
   }
 }
+const wikisourceTrainingDocuments = externalDocuments.filter(item =>
+  item.sourceId === "wikimedia-wikisource"
+);
+const wikisourceTrainingLanguages = new Set(wikisourceTrainingDocuments.map(item => item.language));
+const wikisourceTrainingDocumentsByLanguage = Object.fromEntries(expectedLanguages.map(language => [
+  language, wikisourceTrainingDocuments.filter(item => item.language === language).length
+]));
+if (wikisourceTrainingDocuments.length > 0 &&
+    (wikisourceTrainingLanguages.size !== 30 ||
+     expectedLanguages.some(language => !wikisourceTrainingLanguages.has(language)) ||
+     wikisourceTrainingDocuments.some(item => item.variant !== item.language))) {
+  throw new Error("Wikisource debe aportar documentos train-only de los 30 idiomas base sin inferir variantes regionales.");
+}
+const tatoebaTrainingDocumentsByLanguage = Object.fromEntries(expectedLanguages.map(language => [
+  language, tatoebaDocuments.filter(item => item.language === language).length
+]));
 // MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
 // Do not make every IndicCorp-only smoke repeat that expensive acquisition.
 // Keep the optional path available when a rights-reviewed narrative package is
@@ -1367,6 +1383,9 @@ candidateResults.sort((left, right) =>
 );
 const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
+const characterTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
+  trainingDocuments, model.training
+);
 const motOptimizerConsumption = summarizeRequiredSourceOptimizerConsumption(
   "multilingual-open-text-mot",
   {
@@ -1664,6 +1683,11 @@ const report = {
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
+  tatoebaTrainingDocumentsByLanguage,
+  wikisourceTrainingDocuments: wikisourceTrainingDocuments.length,
+  wikisourceTrainingLanguageCount: wikisourceTrainingLanguages.size,
+  wikisourceTrainingDocumentsByLanguage,
+  characterTrainingSourceCoverage,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,

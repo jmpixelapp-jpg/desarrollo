@@ -67,11 +67,11 @@ Las etiquetas son débiles y se derivan de reglas propias sobre texto real. El t
 | Causal | 37 | 14 | 0,786 |
 | Coherence | 5 | 0 | No evaluable |
 
-Recall perfecto en Dialogue/Reference se apoya en solo 4/3 positivos. Memory falla en los cuatro positivos disponibles. Character, Event, Temporal y Coherence no tienen positivos en test y no pueden considerarse validadas. Accuracy por idioma: zh 0,4727 (55 ejemplos), th 0,5536 (56 ejemplos).
+Recall perfecto en Dialogue/Reference se apoya en solo 4/3 positivos. Memory falla en los cuatro positivos disponibles. Character, Event, Temporal y Coherence no tienen positivos en test y no pueden considerarse validadas. Solo Causal alcanza el mínimo operativo de cinco positivos; Memory, Dialogue y Reference quedan por debajo y sus recalls son inestables. Ninguna de las ocho tareas puede declararse validada de forma suficiente con este test. Accuracy por idioma: zh 0,4727 (55 ejemplos), th 0,5536 (56 ejemplos).
 
 ### Ablación de contexto
 
-`recent-tail-v1` y `global-plus-recent-v2` obtuvieron exactamente las mismas métricas de calibración, test y estadísticas de optimización. `recent-tail-v1` fue seleccionado por empate; no hay evidencia de mejora por cobertura global. La ejecución siguiente incorpora telemetría de diversidad real de tokens para determinar si las dos estrategias alimentan secuencias distintas al RNN.
+`recent-tail-v1` y `global-plus-recent-v2` obtuvieron exactamente las mismas métricas de calibración, test y estadísticas de optimización. `recent-tail-v1` fue seleccionado por empate; no hay evidencia de mejora por cobertura global. La ejecución siguiente incorpora telemetría de diversidad real de tokens para determinar si las dos estrategias alimentan secuencias distintas al RNN. También registra tareas con menos de cinco positivos en test como soporte insuficiente, sin convertirlas en validación.
 
 ## Decisión
 

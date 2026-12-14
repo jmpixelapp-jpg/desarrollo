@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, summarizeMacroLocaleF1, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
 import { LOCALE_TO_TARGET } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
-import { chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
+import { chooseSlotThresholdByBaseLanguage, chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -178,15 +178,29 @@ function validSlotReceiptFixture() {
     },
     thresholdCalibration: {
       candidateThresholds: [0.1, 0.5],
+      selectionStrategy: "equal-weight-macro-f1-over-base-languages-with-pooled-fallback",
+      minPositiveSupportPerBaseLanguage: 5,
+      minBaseLanguages: 4,
       validationMacroF1: 0.5,
-      bySlot: labels.map(slot => ({slot, support: 1, threshold: 0.5}))
+      baselineThresholdsBySlot: {city:0.5, artist:0.5},
+      bySlot: labels.map(slot => ({
+        slot, support: 1, threshold: 0.5, eligibleBaseLanguageCount: 0,
+        selectionMethod: "pooled-f1-fallback-insufficient-language-support"
+      }))
     },
-    decisionThresholdsBySlot: {city:0.5, artist:0.5}
+    decisionThresholdsBySlot: {city:0.5, artist:0.5},
+    pooledThresholdBaseline: {
+      validation: {examples: 29}, test: {examples: 29}
+    }
   };
   const model = {
     sourceArchiveSha256: report.sourceArchiveSha256,
     slotLabels: labels, locales,
     decisionThresholdsBySlot: {city:0.5, artist:0.5},
+    decisionThresholdSelection: {
+      strategy: "equal-weight-macro-f1-over-base-languages-with-pooled-fallback",
+      minPositiveSupportPerBaseLanguage: 5, minBaseLanguages: 4
+    },
     parameters: {slotCount: labels.length}
   };
   return {report, model, splits:{train:29, validation:29, test:29}};
@@ -236,4 +250,46 @@ test("macro-F1 por locale excluye splits vacíos y rechaza métricas inválidas"
   assert.throws(() => summarizeMacroLocaleF1({
     "ta-IN": { examples: 0, macroF1: null }
   }), /ningún locale/u);
+});
+
+
+test("macro por idioma elige umbral útil para idiomas minoritarios frente a F1 agregado", () => {
+  const selected = chooseSlotThresholdByBaseLanguage([0.1, 0.5], {
+    en: [
+      {tp:90, fp:90, fn:10},
+      {tp:80, fp:10, fn:20}
+    ],
+    ta: [
+      {tp:9, fp:9, fn:1},
+      {tp:1, fp:0, fn:9}
+    ],
+    hi: [
+      {tp:9, fp:9, fn:1},
+      {tp:1, fp:0, fn:9}
+    ],
+    bn: [
+      {tp:9, fp:9, fn:1},
+      {tp:1, fp:0, fn:9}
+    ]
+  });
+  assert.equal(selected.selected, true);
+  assert.equal(selected.eligibleBaseLanguageCount, 4);
+  assert.equal(selected.candidate.threshold, 0.1);
+  assert.ok(selected.candidate.macroBaseLanguageF1 > 0.6);
+  const pooled = chooseSlotThresholdFromCounts(
+    [0.1, 0.5], [117,83], [117,10], [13,47]
+  );
+  assert.equal(pooled.threshold, 0.5,
+    "el control agregado favorece la clase de mayor soporte; la macro por idioma equilibra el objetivo");
+});
+
+test("macro por idioma conserva fallback agregado cuando faltan idiomas con soporte", () => {
+  const selected = chooseSlotThresholdByBaseLanguage([0.1, 0.5], {
+    en: [{tp:9,fp:2,fn:1},{tp:8,fp:1,fn:2}],
+    ta: [{tp:2,fp:1,fn:1},{tp:1,fp:0,fn:2}],
+    hi: [{tp:1,fp:0,fn:1},{tp:1,fp:0,fn:1}]
+  });
+  assert.equal(selected.selected, false);
+  assert.equal(selected.eligibleBaseLanguageCount, 1);
+  assert.equal(selected.candidate, null);
 });

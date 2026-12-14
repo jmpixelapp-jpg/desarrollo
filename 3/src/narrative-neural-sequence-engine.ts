@@ -186,6 +186,18 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
+  readonly headCompatibility?: "compatible" | "requires-retraining";
+}
+export interface NarrativeNeuralMemoryPairExample {
+  readonly text:string; readonly language:string; readonly variant:string; readonly answer:boolean;
+}
+export interface NarrativeNeuralMemoryPairTrainingConfig {
+  readonly epochs?:number; readonly learningRate?:number; readonly gradientClipNorm?:number; readonly seed?:number;
+}
+export interface NarrativeNeuralMemoryPairTrainingResult {
+  readonly engine:NarrativeNeuralSequenceEngine;
+  readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -506,7 +518,128 @@ export class NarrativeNeuralSequenceEngine {
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
     this.#memoryModelVersion = artifact.version + "@" + forward + reverse;
   }
+
   get memoryModelVersion(): string { return this.#memoryModelVersion; }
+  get encoderModelVersion(): string { return this.#memoryModelVersion; }
+
+  /**
+   * Jointly adapts the recurrent encoder and a binary evidence-retrieval head.
+   * Every query/candidate pair contributes a supervised sequence-level loss;
+   * gradients are backpropagated through the complete recurrent token sequence.
+   * The original eight classification heads are retained but explicitly
+   * invalidated because their encoder representation has changed.
+   */
+  trainMemoryPairAdapter(
+    examples:readonly NarrativeNeuralMemoryPairExample[],
+    config:NarrativeNeuralMemoryPairTrainingConfig={}
+  ):NarrativeNeuralMemoryPairTrainingResult{
+    invariant(Array.isArray(examples)&&examples.length>=2&&examples.some(x=>x.answer)&&examples.some(x=>!x.answer),
+      "El entrenamiento de memoria requiere pares positivos y negativos.");
+    const epochs=config.epochs??8,learningRate=config.learningRate??0.001;
+    const gradientClipNorm=config.gradientClipNorm??5,seed=config.seed??301214;
+    invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=100&&Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.5&&
+      Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=1000&&Number.isSafeInteger(seed),
+      "Configuración de adaptación de memoria inválida.");
+    const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
+    const random=rng(seed);
+    const retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
+    let retrievalBias=0;
+    const sequences=examples.map(example=>{
+      invariant(example&&typeof example.text==="string"&&example.text.trim().length>0&&example.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS&&
+        typeof example.answer==="boolean"&&this.supportsLanguageVariant(example.language,example.variant),
+        "Par de memoria inválido o variante no entrenada.");
+      const tokens=[...languageConditionTokens(example.language,example.variant),...tokenizeComplete(example.text,example.variant)];
+      invariant(tokens.length<=256,"Par de memoria supera la ventana BPTT de 256 tokens.");
+      return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0};
+    });
+    let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
+    const forward=(vectors:number[])=>vectors;
+    void forward;
+    const lossOnCurrent=():number=>{
+      let loss=0;
+      for(const sequence of sequences){
+        let state=new Array<number>(hiddenSize).fill(0);
+        for(const x of sequence.vectors){
+          const next=new Array<number>(hiddenSize);
+          for(let h=0;h<hiddenSize;h++){
+            let z=artifact.recurrentBias[h]!;
+            for(let i=0;i<tokenSize;i++)z+=artifact.inputWeights[h]![i]!*x[i]!;
+            for(let j=0;j<hiddenSize;j++)z+=artifact.recurrentWeights[h]![j]!*state[j]!;
+            next[h]=Math.tanh(z);
+          }
+          state=next;
+        }
+        const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*state[h]!,retrievalBias);
+        const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
+        loss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
+      }
+      return loss/sequences.length;
+    };
+    initialLoss=lossOnCurrent();
+    let inputWeights=artifact.inputWeights.map(row=>[...row]);
+    let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
+    let recurrentBias=[...artifact.recurrentBias];
+    for(let epoch=0;epoch<epochs;epoch++){
+      let epochLoss=0;
+      const order=sequences.map((_,i)=>i);
+      for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
+      for(const index of order){
+        const sequence=sequences[index]!,states:number[][]=[];
+        let previous=new Array<number>(hiddenSize).fill(0);
+        for(const x of sequence.vectors){
+          const state=new Array<number>(hiddenSize);
+          for(let h=0;h<hiddenSize;h++){
+            let z=recurrentBias[h]!;
+            for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
+            for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*previous[j]!;
+            state[h]=Math.tanh(z);
+          }
+          states.push(state);previous=state;
+        }
+        const finalState=states[states.length-1]!;
+        const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*finalState[h]!,retrievalBias);
+        const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
+        epochLoss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
+        const outputDelta=probability-sequence.target;
+        const gradRetrieval=retrievalWeights.map((_,h)=>outputDelta*finalState[h]!);
+        const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
+        const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
+        const gradBias=new Array<number>(hiddenSize).fill(0);
+        const hiddenDelta=retrievalWeights.map(weight=>weight*outputDelta);
+        for(let t=states.length-1;t>=0;t--){
+          const state=states[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,x=sequence.vectors[t]!;
+          const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
+          for(let h=0;h<hiddenSize;h++){
+            gradBias[h]=gradBias[h]!+delta[h]!;
+            for(let i=0;i<tokenSize;i++)gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
+            for(let j=0;j<hiddenSize;j++)gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
+          }
+          const priorDelta=new Array<number>(hiddenSize).fill(0);
+          for(let j=0;j<hiddenSize;j++)for(let h=0;h<hiddenSize;h++)priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
+          for(let j=0;j<hiddenSize;j++)hiddenDelta[j]=priorDelta[j]!;
+        }
+        let normSquared=gradRetrieval.reduce((sum,value)=>sum+value*value,outputDelta*outputDelta);
+        for(const row of gradInput)for(const value of row)normSquared+=value*value;
+        for(const row of gradRecurrent)for(const value of row)normSquared+=value*value;
+        for(const value of gradBias)normSquared+=value*value;
+        const norm=Math.sqrt(normSquared);invariant(Number.isFinite(norm),"Gradiente de memoria no finito.");
+        normSum+=norm;steps++;maxNorm=Math.max(maxNorm,norm);
+        const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
+        for(let h=0;h<hiddenSize;h++){
+          retrievalWeights[h]=retrievalWeights[h]!-learningRate*scale*gradRetrieval[h]!;
+          recurrentBias[h]=recurrentBias[h]!-learningRate*scale*gradBias[h]!;
+          for(let i=0;i<tokenSize;i++)inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*scale*gradInput[h]![i]!;
+          for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*scale*gradRecurrent[h]![j]!;
+        }
+        retrievalBias-=learningRate*scale*outputDelta;
+      }
+      finalLoss=epochLoss/sequences.length;
+    }
+    const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
+    return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
+      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,
+        gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm})});
+  }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length >= 16 && examples.length <= 25000, "Se requieren entre 16 y 25.000 ejemplos.");

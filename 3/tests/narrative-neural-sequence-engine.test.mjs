@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, sampleNarrativeContextParts, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -659,6 +659,25 @@ test("preserves recent prior context while sampling a current narrative span lar
   assert.equal(sampled.length,8);
   assert.ok(sampled.slice(0,2).every(token=>token==="old"||token==="context"));
   assert.equal(sampled.at(-1),"target199");
+});
+
+test("exposes the exact prior/current tokens used by the inference context sampler", () => {
+  const parts = sampleNarrativeContextParts(
+    "old alpha beta gamma recent",
+    "new story continues",
+    6,
+    "en",
+    "recent-tail-v1"
+  );
+  assert.deepEqual(parts.priorTokens, ["beta", "gamma", "recent"]);
+  assert.deepEqual(parts.currentTokens, ["new", "story", "continues"]);
+  assert.deepEqual(
+    sampleNarrativeContextTokens("old alpha beta gamma recent", "new story continues", 6, "en", "recent-tail-v1"),
+    [...parts.priorTokens, ...parts.currentTokens]
+  );
+  const noPrior = sampleNarrativeContextParts("", "new story continues", 6, "en", "recent-tail-v1");
+  assert.deepEqual(noPrior.priorTokens, []);
+  assert.deepEqual(noPrior.currentTokens, ["new", "story", "continues"]);
 });
 
 test("samples distant and recent prior evidence without increasing the token budget",()=>{

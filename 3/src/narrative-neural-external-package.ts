@@ -22,13 +22,13 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
       readonly commercialUse: boolean;
       readonly redistribution: boolean;
     };
-    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string; readonly method: string };
+    readonly privacyReview: { readonly status: "approved"; readonly reviewerType: "human"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string; readonly method: string };
     readonly retention: string;
     readonly accessControl: string;
     readonly attributionRequired: boolean;
     readonly attributionText?: string;
   };
-  readonly variantReview?: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly method: string; readonly evidenceUrl: string };
+  readonly variantReview?: { readonly status: "approved"; readonly reviewerType: "human"; readonly reviewerReference: string; readonly reviewedAt: string; readonly method: string; readonly evidenceUrl: string };
   readonly annotationProvenance: {
     readonly status: "weak" | "source-annotation";
     readonly method: string;
@@ -46,6 +46,7 @@ export interface NarrativeNeuralExternalRightsLayer {
   /** Independent human/legal review when this rights layer requires an attestation. */
   readonly rightsReview?: {
     readonly status: "approved";
+    readonly reviewerType: "human";
     readonly reviewerReference: string;
     readonly reviewedAt: string;
     readonly method: string;
@@ -101,6 +102,19 @@ const permittedTrainingLicense = (licenseId: string): boolean => {
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
+function hasHumanReviewAttestation(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const review = value as { reviewerType?: unknown; reviewerReference?: unknown; method?: unknown };
+  if (review.reviewerType !== "human" || typeof review.reviewerReference !== "string" ||
+      !review.reviewerReference.trim() || typeof review.method !== "string" || !review.method.trim()) return false;
+  const combined = review.reviewerReference + " " + review.method;
+  const tokens = combined.toLowerCase().match(/[a-z0-9]+/gu) ?? [];
+  const compact = combined.toLowerCase().replace(/[^a-z0-9]/gu, "");
+  const automatedMarkers = ["assistantai", "openai", "chatgpt", "claude", "gemini", "llm",
+    "automated", "machinegenerated", "modelgenerated", "systemgenerated"];
+  return !tokens.some(token => token === "ai" || token === "bot" || token === "automated") &&
+    !automatedMarkers.some(marker => compact.includes(marker));
+}
 const excludedProvider = (value: string): boolean => {
   const normalized = value.toLowerCase().replace(/[^a-z0-9]/gu, "");
   // LitBank is admitted for COMPRENSIÓN-30 only through its exact CC-BY-4.0
@@ -169,7 +183,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       if (!manifest.permissions || typeof manifest.permissions.commercialUse !== "boolean") manifestIssues.push("permissions.commercialUse");
       if (!manifest.permissions || typeof manifest.permissions.redistribution !== "boolean") manifestIssues.push("permissions.redistribution");
       if (manifest.privacyReview?.status !== "approved") manifestIssues.push("privacyReview.status");
-      if (!manifest.privacyReview?.reviewerReference?.trim()) manifestIssues.push("privacyReview.reviewerReference");
+      if (!hasHumanReviewAttestation(manifest.privacyReview)) manifestIssues.push("privacyReview.humanAttestation");
       if (!datePattern.test(manifest.privacyReview?.reviewedAt ?? "")) manifestIssues.push("privacyReview.reviewedAt");
       if (!https(manifest.privacyReview?.evidenceUrl)) manifestIssues.push("privacyReview.evidenceUrl");
       if (!manifest.privacyReview?.method?.trim()) manifestIssues.push("privacyReview.method");
@@ -184,7 +198,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     }
     if (item.variant !== item.language) {
       const review = item.variantReview;
-      if (!review || review.status !== "approved" || !review.reviewerReference?.trim() ||
+      if (!review || review.status !== "approved" || !hasHumanReviewAttestation(review) ||
           !datePattern.test(review.reviewedAt) || !review.method?.trim() || !https(review.evidenceUrl)) {
         throw new TypeError("Revisión de variante ausente o no aprobada en línea " + (i + 1) + ".");
       }
@@ -252,6 +266,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
         ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId);
       const review = layer.rightsReview;
       const humanReviewValid = review?.status === "approved" &&
+        hasHumanReviewAttestation(review) &&
         typeof review.reviewerReference === "string" && review.reviewerReference.trim().length > 0 &&
         /^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt) &&
         typeof review.method === "string" && review.method.trim().length > 0 &&

@@ -930,3 +930,15 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-13 — endurecer atestaciones humanas en admisión de corpus externo
+
+- Auditoría del validador de paquetes externos: los campos de revisor no vacío aceptaban `assistant-ai` y métodos de revisión automatizados como si fueran revisión humana independiente.
+- Se exige `reviewerType: "human"` y se rechazan referencias/métodos identificados como IA, bots, automatización o generación por máquina/modelo en las atestaciones de derechos por capa, privacidad y variante; la propiedad de anotaciones propias sigue su control separado.
+- La verificación exacta de metadatos de licencia de plataforma permanece separada; no reemplaza la revisión humana requerida para la obra subyacente.
+- Se añadió una regresión de contrato para revisor IA, tipo ausente y método IA. Los fixtures solo prueban software; no son corpus ni datos de entrenamiento/evaluación.
+- No se descargaron ni procesaron datos, no se usaron archivos históricos en cuarentena y no se entrenó ni modificó ningún checkpoint.
+- CI de Área 3 e integraciones transversales pendientes. No se declara mejora neuronal.
+- Limitación: `reviewerType: "human"` es una declaración estructurada, no prueba de identidad; la referencia debe poder resolverse contra un registro independiente de revisión.
+- Siguiente paso: ejecutar CI en la rama y, cuando exista handoff real, contrastar las referencias humanas con la cadena de custodia. No rellenar automáticamente el nuevo campo.

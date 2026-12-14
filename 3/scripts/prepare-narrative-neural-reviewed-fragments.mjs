@@ -46,12 +46,20 @@ function assignmentsFor(records,manifest) {
   }
   if(result.size!==records.length)fail("faltan asignaciones.");return result;
 }
+function humanReview(value) {
+  if(!value||value.reviewerType!=="human"||!safeId(value.reviewerReference)||typeof value.method!=="string"||!value.method.trim())return false;
+  const combined=value.reviewerReference+" "+value.method;
+  const tokens=combined.toLowerCase().match(/[a-z0-9]+/gu)??[];
+  const compact=combined.toLowerCase().replace(/[^a-z0-9]/gu,"");
+  const automated=["assistantai","openai","chatgpt","claude","gemini","llm","automated","machinegenerated","modelgenerated","systemgenerated"];
+  return !tokens.some(token=>token==="ai"||token==="bot"||token==="automated")&&!automated.some(marker=>compact.includes(marker));
+}
 function privacyFor(manifest,assignments) {
   if(!Array.isArray(manifest.privacyReviews))fail("faltan revisiones humanas de privacidad.");
   const works=new Set([...assignments.values()].map(item=>item.workId)),result=new Map();
   for(const item of manifest.privacyReviews) {
-    if(!item||!works.has(item.workId)||result.has(item.workId)||item.status!=="approved"||!safeId(item.reviewerReference)||
-      !date(item.reviewedAt)||!https(item.evidenceUrl)||typeof item.method!=="string"||!item.method.trim())fail("revisión de privacidad por obra inválida.");
+    if(!item||!works.has(item.workId)||result.has(item.workId)||item.status!=="approved"||!humanReview(item)||
+      !date(item.reviewedAt)||!https(item.evidenceUrl))fail("revisión de privacidad por obra inválida.");
     result.set(item.workId,item);
   }
   if(result.size!==works.size)fail("cada obra requiere revisión de privacidad.");return result;
@@ -79,8 +87,8 @@ function validateRecord(record,assignment,manifest) {
     !layers.some(layer=>["edition","translation","transcription"].includes(layer.layer)))fail("faltan capas text, underlying-work y edition/translation/transcription.");
   for(const layer of layers) {
     const review=layer.rightsReview,p=layer.permissions;
-    if(!safeId(layer.licenseId)||!https(layer.evidenceUrl)||review?.status!=="approved"||!safeId(review.reviewerReference)||
-      !date(review.reviewedAt)||!https(review.evidenceUrl)||typeof review.method!=="string"||!review.method.trim()||review.jurisdiction!==record.jurisdiction||
+    if(!safeId(layer.licenseId)||!https(layer.evidenceUrl)||review?.status!=="approved"||!humanReview(review)||
+      !date(review.reviewedAt)||!https(review.evidenceUrl)||review.jurisdiction!==record.jurisdiction||
       p?.download!==true||p?.storage!==true||p?.processing!==true||p?.training!==true||p?.evaluation!==true||
       p?.commercialUse!==true||typeof p?.redistribution!=="boolean")fail("cada capa requiere licencia, revisión y permisos explícitos.");
   }
@@ -92,7 +100,7 @@ function validateRecord(record,assignment,manifest) {
   if(record.variant!==record.language) {
     const review=record.variantReview;
     if(review?.status!=="approved"||review.languageTag!==record.variant||review.method!=="human-native-language-review"||
-      !safeId(review.reviewerReference)||!date(review.reviewedAt)||!https(review.evidenceUrl))fail("variante regional sin revisión nativa por obra.");
+      !humanReview(review)||!date(review.reviewedAt)||!https(review.evidenceUrl))fail("variante regional sin revisión nativa por obra.");
   }
 }
 export function buildNarrativeExternalExamplesFromReviewedFragments(records,manifest) {
@@ -106,7 +114,7 @@ export function buildNarrativeExternalExamplesFromReviewedFragments(records,mani
     const rightsManifest={...record.rightsManifest,provider:record.rightsManifest.provider,title:record.title,authorOrRightsholder:record.creator,sourceUrl:record.sourceUrl,
       release:record.release,retrievedAt:manifest.retrievedAt,checksumSha256:record.textSha256,
       textLicenseId:record.licenseId,annotationLicenseId:"project-owned-internal",
-      privacyReview:{status:"approved",reviewerReference:review.reviewerReference,reviewedAt:date(review.reviewedAt),
+      privacyReview:{status:"approved",reviewerType:review.reviewerType,reviewerReference:review.reviewerReference,reviewedAt:date(review.reviewedAt),
         evidenceUrl:review.evidenceUrl,method:review.method,
         screening:{status:"passed",directIdentifiersDetected:0,method:"email-and-direct-phone-pattern-screen-v1",version:"1.0.0"}},
       retention:"private-temporary-training-package; delete-after-training",

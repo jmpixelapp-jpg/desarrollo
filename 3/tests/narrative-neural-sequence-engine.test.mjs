@@ -13,7 +13,7 @@ function externalRightsFixture(textLicenseId="CC0-1.0"){
   const layer=(name,licenseId,requiresAttribution=false)=>({
     layer:name,licenseId,evidenceUrl:"https://example.org/rights/"+name,
     permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},
-    rightsReview:{status:"approved",reviewerReference:"fixture-reviewer-"+name,reviewedAt:"2026-12-07",
+    rightsReview:{status: "approved", reviewerType: "human", reviewerReference:"fixture-reviewer-"+name,reviewedAt:"2026-12-07",
       method:"fixture layer review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+name},
     attributionRequired:requiresAttribution,
     ...(requiresAttribution?{attributionText:"Author, title, source URL, "+textLicenseId}:{})
@@ -24,7 +24,7 @@ function externalRightsFixture(textLicenseId="CC0-1.0"){
     checksumSha256:"c".repeat(64),textLicenseId,annotationLicenseId:"project-owned-internal",
     jurisdiction:"Brazil",
     permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},
-    privacyReview:{status:"approved",reviewerReference:"privacy-reviewer",reviewedAt:"2026-12-07",
+    privacyReview:{status: "approved", reviewerType: "human", reviewerReference:"privacy-reviewer",reviewedAt:"2026-12-07",
       evidenceUrl:"https://example.org/privacy",method:"fixture privacy review"},
     retention:"private test only",accessControl:"restricted test workspace",
     attributionRequired,...(attributionRequired?{attributionText:"Author, title, source URL, "+textLicenseId}:{}),
@@ -349,7 +349,7 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
       rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil"},
     continuity:{continuityId:"external-work",sequenceIndex:0},
     rightsManifest:externalRightsFixture(licenseId),
-    variantReview:{status:"approved",reviewerReference:"fixture-locale-reviewer",reviewedAt:"2026-12-07",
+    variantReview:{status: "approved", reviewerType: "human", reviewerReference:"fixture-locale-reviewer",reviewedAt:"2026-12-07",
       method:"fixture exact-variant review",evidenceUrl:"https://example.org/variant"},
     annotationProvenance:externalAnnotationFixture()
   });

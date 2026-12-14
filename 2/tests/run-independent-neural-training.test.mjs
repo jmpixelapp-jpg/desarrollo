@@ -201,6 +201,7 @@ test("a Wikisource failure does not block Tatoeba acquisition or neural training
         };
       },
       runCommand: async () => ({ exitCode: 0 }),
+      ensurePrerequisites: async () => ({ area2DependenciesReady: true, area3ContractsBuilt: true }),
       environment: { PATH: "/usr/bin" }
     });
     assert.equal(trainerCalls, 1);
@@ -255,6 +256,7 @@ test("a Tatoeba failure does not block independently prepared Wikisource trainin
         };
       },
       runCommand: async () => ({ exitCode: 0 }),
+      ensurePrerequisites: async () => ({ area2DependenciesReady: true, area3ContractsBuilt: true }),
       environment: { PATH: "/usr/bin" }
     });
     assert.equal(trainerEnvironment.COMPRENSION30_TATOEBA_PREPARED, undefined);
@@ -288,6 +290,7 @@ test("when all external acquisitions fail, the project-original baseline still t
         };
       },
       runCommand: async () => ({ exitCode: 0 }),
+      ensurePrerequisites: async () => ({ area2DependenciesReady: true, area3ContractsBuilt: true }),
       environment: { PATH: "/usr/bin" }
     });
     assert.equal(trainerCalls, 1);

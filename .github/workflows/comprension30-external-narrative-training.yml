@@ -415,7 +415,10 @@ jobs:
               memoryAblation.comparison?.identicalTrainingExampleIds !== true ||
               memoryAblation.comparison?.baselineTrainingExamples !== memoryAblation.comparison?.candidateTrainingExamples ||
               !Number.isSafeInteger(memoryAblation.training?.sameSeed) ||
-              memoryAblation.training?.sameHyperparameters !== true) {
+              memoryAblation.training?.sameHyperparameters !== true ||
+              !Number.isSafeInteger(memoryAblation.training?.baselineMemoryPositiveTrainingExamples) ||
+              !Number.isSafeInteger(memoryAblation.training?.candidateMemoryPositiveTrainingExamples) ||
+              memoryAblation.training.baselineMemoryPositiveTrainingExamples > memoryAblation.training.candidateMemoryPositiveTrainingExamples) {
             throw new Error("Memory ablation must compare cue-only and cue-plus-anchor training on identical examples, seed, hyperparameters and held-out test.");
           }
           if (memoryAblation.baseline.memory?.examples !== memoryAblation.comparison.testExamples ||

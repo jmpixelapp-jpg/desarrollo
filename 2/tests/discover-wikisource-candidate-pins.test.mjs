@@ -63,7 +63,7 @@ test("queues Bengali and Tamil low-coverage works without granting acquisition o
   const source = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
   const committed = JSON.parse(source);
   const expected = [
-    { candidateId: "bn-borodidi-1922-chapter-one", baseLanguage: "bn", pageTitle: "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/প্রথম পরিচ্ছেদ" },
+    { candidateId: "bn-devdas-1947-chapter-01", baseLanguage: "bn", pageTitle: "দেবদাস (শরৎচন্দ্র চট্টোপাধ্যায়)/প্রথম পরিচ্ছেদ" },
     { candidateId: "ta-puthiya-aathichudi-1946", baseLanguage: "ta", pageTitle: "புதிய ஆத்திச்சூடி" }
   ];
   for (const item of expected) {
@@ -73,20 +73,19 @@ test("queues Bengali and Tamil low-coverage works without granting acquisition o
     assert.equal(matches[0].languageTag, item.baseLanguage);
     assert.equal(matches[0].pageTitle, item.pageTitle);
     assert.equal(matches[0].reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
-    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
+    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-final-rights-review");
     assert.match(matches[0].sourceWorkEvidenceUrl, /^https:\/\//u);
     assert.match(matches[0].rightsEvidenceUrl, /^https:\/\//u);
   }
-  const chapterNames = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
-  const chapterIds = ["one","two","three","four","five","six","seven","eight","nine","ten"];
+  const chapterNames = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম","একাদশ","দ্বাদশ","ত্রয়োদশ","চতুর্দশ","পঞ্চদশ","ষোড়শ"];
   for (let index = 0; index < chapterNames.length; index += 1) {
-    const candidateId = "bn-borodidi-1922-chapter-" + chapterIds[index];
+    const candidateId = "bn-devdas-1947-chapter-" + String(index + 1).padStart(2, "0");
     const matches = committed.candidates.filter(candidate => candidate.candidateId === candidateId);
     assert.equal(matches.length, 1);
-    assert.equal(matches[0].workId, "bn-borodidi-1922");
+    assert.equal(matches[0].workId, "bn-devdas-1947");
     assert.equal(matches[0].chapterOrder, index + 1);
-    assert.equal(matches[0].pageTitle, "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/" + chapterNames[index] + " পরিচ্ছেদ");
-    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
+    assert.equal(matches[0].pageTitle, "দেবদাস (শরৎচন্দ্র চট্টোপাধ্যায়)/" + chapterNames[index] + " পরিচ্ছেদ");
+    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-final-rights-review");
   }
 });
 

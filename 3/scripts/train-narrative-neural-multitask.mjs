@@ -920,7 +920,7 @@ const reportPath=join(outputDir,"comprension30-neural-training-report.json");
 await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
 if(statefulEngineForCheckpoint){
   const statefulModelPath=join(outputDir,"comprension30-stateful-neural-model.json");
-  await writeFile(statefulModelPath,JSON.stringify(statefulEngineForCheckpoint.exportArtifact(),null,2)+"\\n",
+  await writeFile(statefulModelPath,JSON.stringify(statefulEngineForCheckpoint.exportArtifact(),null,2)+"\n",
     {mode:privateArtifacts?0o600:0o644});
   if(privateArtifacts)await chmod(statefulModelPath,0o600);
   if(statefulArchitectureComparison?.candidate){
@@ -932,7 +932,7 @@ if(jointMemoryEncoder&&jointMemoryRetrieval){
   const jointEncoderPath=join(outputDir,"comprension30-joint-memory-encoder.json");
   const jointRetrievalPath=join(outputDir,"comprension30-joint-memory-retrieval.json");
   await writeFile(jointEncoderPath,JSON.stringify(jointMemoryEncoder.exportArtifact(),null,2)+"\n",{mode:0o600});
-  await writeFile(jointRetrievalPath,JSON.stringify(jointMemoryRetrieval.exportArtifact(),null,2)+"\\n",{mode:0o600});
+  await writeFile(jointRetrievalPath,JSON.stringify(jointMemoryRetrieval.exportArtifact(),null,2)+"\n",{mode:0o600});
   await chmod(jointEncoderPath,0o600);
   await chmod(jointRetrievalPath,0o600);
   jointMemoryIntegration.checkpointPersisted=true;

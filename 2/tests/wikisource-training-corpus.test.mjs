@@ -137,8 +137,10 @@ test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", as
 
 test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
-  assert.equal(manifest.datasetVersion, "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works");
-  assert.equal(manifest.pages.length, 35);
+  assert.equal(manifest.schemaVersion, "1.1.0");
+  assert.equal(manifest.datasetVersion, "2026-12-14-bn-borodidi-45-pages-30-languages-34-works");
+  assert.equal(manifest.splitPolicy.preferredCalibrationWorkId, "wikisource-work-fa79f3e705c79c74412cc0c4");
+  assert.equal(manifest.pages.length, 45);
   assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
   assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 34);
   assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
@@ -167,8 +169,8 @@ test("DATA-216 pins three additional works and retains Hebrew text coverage with
     assert.ok(page.rightsReview.evidenceReference.includes("https://"), item.page);
     assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
   }
-  assert.equal(manifest.pages.length, 35);
-  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 33);
+  assert.equal(manifest.pages.length, 45);
+  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 34);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור"), false);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "המתמיד"), true);
 });

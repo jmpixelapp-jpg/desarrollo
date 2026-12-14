@@ -484,7 +484,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             ruleId: memoryRuleId,
             licenseId: "project-owned-internal", rightsVerified: true,
             rightsEvidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
-            reviewerReference: "COMPRENSION30-project-owned-weak-label-generator-v1",
+            reviewerReference: "COMPRENSION30-project-owned-memory-weak-label-generator-v1",
             reviewedAt: reviewDate
           },
           ...(record.languageTag !== record.baseLanguage ? { variantReview: source.variantReview } : {})

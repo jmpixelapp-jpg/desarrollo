@@ -21,6 +21,8 @@ test("memory calibration enforces recall floors for answerable and no-answer que
   assert.ok(positiveRecall>=0.8);
   assert.ok(negativeRecall>=0.2);
   assert.equal(selected.minimumAnswerableRecall,0.8);
+  assert.equal(selected.status,"feasible");
+  assert.equal(selected.constraintsSatisfied,true);
   assert.equal(selected.minimumUnanswerableRecall,0.2);
   assert.equal(selected.minimumUnanswerableRecall,0.2);
   assert.ok(selected.thresholdPairsEvaluated>0);
@@ -43,6 +45,24 @@ test("memory thresholds search observed score boundaries and can separate close 
   assert.ok(positiveRecall>=0.8);
   assert.ok(negativeRecall>=0.2);
   assert.ok(selected.balancedAccuracy>0.85);
+});
+
+test("infeasible calibration returns a diagnostic-only threshold with measured recall deficits",()=>{
+  const calibration=[
+    {probability:0.5,margin:0.4,answer:true},
+    {probability:0.5,margin:0.4,answer:true},
+    {probability:0.5,margin:0.4,answer:false},
+    {probability:0.5,margin:0.4,answer:false}
+  ];
+  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration,0.8,0.2);
+  assert.equal(selected.status,"infeasible-diagnostic-only");
+  assert.equal(selected.constraintsSatisfied,false);
+  assert.equal(selected.selectionMode,"minimum-normalized-recall-deficit-diagnostic");
+  assert.equal(selected.calibrationQueries,4);
+  assert.equal(selected.answerableRecall+selected.noAnswerRecall,1);
+  assert.ok(selected.minimumNormalizedRecallRatio<1);
+  assert.ok(Number.isFinite(selected.noAnswerThreshold));
+  assert.ok(Number.isFinite(selected.marginThreshold));
 });
 
 test("query-level abstention calibration uses the top-two margin to reject confident but ambiguous candidates",()=>{

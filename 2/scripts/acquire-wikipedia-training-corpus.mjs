@@ -17,7 +17,8 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(HERE, "../..");
 export const WIKIPEDIA_SOURCE_ID = "wikimedia-wikipedia";
-export const MAX_DOCUMENTS_PER_LANGUAGE = 10;
+export const MAX_DOCUMENTS_PER_LANGUAGE = 30;
+export const MAX_API_BATCH_SIZE = 10;
 export const MAX_ATTEMPTS = 4;
 const MIN_CODE_POINTS = 120;
 const MAX_CODE_POINTS = 20_000;
@@ -53,13 +54,13 @@ function hasUsableText(text) {
   return letters >= 60 && letters / Math.max(1, points.length) >= 0.25;
 }
 
-export function buildWikipediaApiUrl(language, maxDocuments = 10) {
+export function buildWikipediaApiUrl(language, maxDocuments = MAX_API_BATCH_SIZE) {
   if (typeof language !== "string" || !/^[a-z]{2,3}$/u.test(language)) {
     throw new TypeError("Wikipedia language must be an exact base-language code.");
   }
   if (!Number.isSafeInteger(maxDocuments) || maxDocuments < 1 ||
-      maxDocuments > MAX_DOCUMENTS_PER_LANGUAGE) {
-    throw new RangeError("maxDocuments must be between 1 and 10 for anonymous MediaWiki API access.");
+      maxDocuments > MAX_API_BATCH_SIZE) {
+    throw new RangeError("Each anonymous MediaWiki API request is capped at 10 pages.");
   }
   const url = new URL("https://" + language + ".wikipedia.org/w/api.php");
   const params = {
@@ -253,7 +254,7 @@ export async function acquireWikipediaTrainingCorpus({
   }
   if (!Number.isSafeInteger(maxDocumentsPerLanguage) || maxDocumentsPerLanguage < 1 ||
       maxDocumentsPerLanguage > MAX_DOCUMENTS_PER_LANGUAGE) {
-    throw new RangeError("maxDocumentsPerLanguage debe estar entre 1 y 10.");
+    throw new RangeError("maxDocumentsPerLanguage debe estar entre 1 y 30.");
   }
   assertArea2ExternalDatasetAllowed(WIKIPEDIA_SOURCE_ID, "text-import");
   const targetCatalog = catalog ?? await loadArea2SourceCorpusTargetCatalog();
@@ -266,27 +267,43 @@ export async function acquireWikipediaTrainingCorpus({
   const seenTextHashes = new Set();
   const documentsByLanguage = {};
   const licenseCounts = {};
-  for (const [index, language] of languages.entries()) {
-    const url = buildWikipediaApiUrl(language, maxDocumentsPerLanguage);
-    const payload = await fetchWikipediaPayload(url, { fetchImpl, sleepImpl, maxAttempts });
-    const rightsInfo = payload?.query?.rightsinfo;
-    const pages = payload?.query?.pages;
-    if (!Array.isArray(pages)) fail("respuesta API sin lista de páginas para " + language + ".");
+  const apiRequestsByLanguage = {};
+  let apiRequestCount = 0;
+  for (const [languageIndex, language] of languages.entries()) {
     const languageRows = [];
-    for (const page of pages) {
-      const result = prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt);
-      if (!result.accepted) {
-        rejectedByReason[result.reason] = (rejectedByReason[result.reason] ?? 0) + 1;
-        continue;
+    const maxRequestsForLanguage = Math.ceil(maxDocumentsPerLanguage / MAX_API_BATCH_SIZE) + 1;
+    for (let requestIndex = 0;
+         requestIndex < maxRequestsForLanguage && languageRows.length < maxDocumentsPerLanguage;
+         requestIndex += 1) {
+      const remaining = maxDocumentsPerLanguage - languageRows.length;
+      const requestLimit = Math.min(MAX_API_BATCH_SIZE, remaining);
+      const url = buildWikipediaApiUrl(language, requestLimit);
+      const payload = await fetchWikipediaPayload(url, { fetchImpl, sleepImpl, maxAttempts });
+      apiRequestCount += 1;
+      apiRequestsByLanguage[language] = (apiRequestsByLanguage[language] ?? 0) + 1;
+      const rightsInfo = payload?.query?.rightsinfo;
+      const pages = payload?.query?.pages;
+      if (!Array.isArray(pages)) fail("respuesta API sin lista de páginas para " + language + ".");
+      for (const page of pages) {
+        const result = prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt);
+        if (!result.accepted) {
+          rejectedByReason[result.reason] = (rejectedByReason[result.reason] ?? 0) + 1;
+          continue;
+        }
+        const row = result.record;
+        if (seenPageRevisions.has(row.documentId) || seenTextHashes.has(row.textSha256)) {
+          rejectedByReason["duplicate-page-or-text"] = (rejectedByReason["duplicate-page-or-text"] ?? 0) + 1;
+          continue;
+        }
+        seenPageRevisions.add(row.documentId);
+        seenTextHashes.add(row.textSha256);
+        languageRows.push(row);
+        if (languageRows.length >= maxDocumentsPerLanguage) break;
       }
-      const row = result.record;
-      if (seenPageRevisions.has(row.documentId) || seenTextHashes.has(row.textSha256)) {
-        rejectedByReason["duplicate-page-or-text"] = (rejectedByReason["duplicate-page-or-text"] ?? 0) + 1;
-        continue;
-      }
-      seenPageRevisions.add(row.documentId);
-      seenTextHashes.add(row.textSha256);
-      languageRows.push(row);
+      const moreRequests = requestIndex + 1 < maxRequestsForLanguage &&
+        languageRows.length < maxDocumentsPerLanguage;
+      const moreLanguages = languageIndex < languages.length - 1;
+      if (delayMs > 0 && (moreRequests || moreLanguages)) await sleepImpl(delayMs);
     }
     if (languageRows.length === 0) {
       fail("la wiki " + language + " no entregó ningún extracto apto; no se declara cobertura 30/30.");
@@ -294,7 +311,6 @@ export async function acquireWikipediaTrainingCorpus({
     accepted.push(...languageRows);
     documentsByLanguage[language] = languageRows.length;
     for (const row of languageRows) licenseCounts[row.license] = (licenseCounts[row.license] ?? 0) + 1;
-    if (delayMs > 0 && index < languages.length - 1) await sleepImpl(delayMs);
   }
   const representedLanguages = Object.keys(documentsByLanguage).sort();
   if (representedLanguages.length !== 30 || accepted.length !== Object.values(documentsByLanguage).reduce((sum, count) => sum + count, 0)) {
@@ -321,6 +337,9 @@ export async function acquireWikipediaTrainingCorpus({
     datasetUrl: "https://www.wikipedia.org/",
     acquisitionMethod: "anonymous-mediawiki-api-random-page-introduction",
     maxDocumentsPerLanguage,
+    apiBatchSize: MAX_API_BATCH_SIZE,
+    apiRequestCount,
+    apiRequestsByLanguage,
     targetBaseLanguageCount: 30,
     representedLanguages,
     languageCount: representedLanguages.length,
@@ -389,7 +408,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (args.help) {
     process.stdout.write(
       "DATA-30 Wikipedia — CC BY-SA train-only, no API key\\n" +
-      "--private-root PATH [--report PATH] [--max-documents-per-language 10] [--delay-ms 2500]\\n" +
+      "--private-root PATH [--report PATH] [--max-documents-per-language 30] [--delay-ms 2500]\\n" +
       "Descarga solo extractos de artículos; conserva página/revisión/licencia para atribución.\\n"
     );
     return null;

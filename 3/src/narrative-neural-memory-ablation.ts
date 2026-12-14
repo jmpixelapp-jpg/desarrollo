@@ -20,7 +20,7 @@ export interface NarrativeMemoryCueOnlyAblation {
 
 /**
  * Reconstruct the cue-only training labels for a paired memory ablation.
- * Only v2 prior-context weak labels are changed; calibration/test are never
+ * Only v3 prior-context weak labels are changed; calibration/test are never
  * passed here, and all other tasks and provenance remain untouched.
  */
 export function buildNarrativeMemoryCueOnlyAblation(

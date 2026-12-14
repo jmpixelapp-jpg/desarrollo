@@ -134,6 +134,22 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.equal(prepared.report.sourceRecords,records.length);
   assert.doesNotMatch(JSON.stringify(prepared.report),/Mara remembered/u);
 });
+test("does not create narrative continuity for pages whose chapter order is unknown", () => {
+  const first = makeRecord("unordered-page-1", 110, 210, narrative);
+  const second = makeRecord("unordered-page-2", 111, 211, narrative);
+  const manifest = manifestFor([first, second]);
+  for (const assignment of manifest.records) {
+    assignment.sequenceIndex = 0;
+    assignment.sequenceBaseOffset = 0;
+  }
+  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([first, second], manifest);
+  assert.equal(prepared.examples.length, 2 * 2 * 8);
+  assert.ok(prepared.examples.every(item => item.continuity === undefined));
+  assert.equal(prepared.report.continuityEvidence, null);
+  assert.equal(prepared.report.memoryContinuityEvaluation.status,
+    "not-evaluable-missing-structural-continuity-evidence");
+});
+
 test("preserves split-level continuity evidence without upgrading it to semantic memory evidence",()=>{
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const manifest=manifestFor(records);

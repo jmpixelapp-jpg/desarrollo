@@ -443,14 +443,14 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
               "recent-tail-v1"
             )
           : null;
-        const crossChapterAnchorPresent = sampledMemoryContext !== null &&
+        const priorContextAnchorPresent = sampledMemoryContext !== null &&
           sampledMemoryContext.priorTokens.length > 0 &&
           hasPriorContextLexicalAnchor(
             sampledMemoryContext.priorTokens,
             sampledMemoryContext.currentTokens,
             record.languageTag
           );
-        const present = cuePresent || crossChapterAnchorPresent;
+        const present = cuePresent || priorContextAnchorPresent;
         // Every example with ordered prior context shares one rule ID so its positive and
         // negative metrics remain comparable; first/unknown-order pages use cue-only.
         const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :

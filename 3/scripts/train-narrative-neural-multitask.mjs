@@ -313,6 +313,8 @@ let memoryWeakLabelAblation={
     examplesWithChangedLabels:memoryCueOnlyAblation.changedExamples,
     combinedRulePositiveExamples:memoryCueOnlyAblation.combinedPositiveExamples,
     cueOnlyPositiveExamples:memoryCueOnlyAblation.cueOnlyPositiveExamples,
+    candidateMemoryPositiveTrainingExamples:trainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
+    baselineMemoryPositiveTrainingExamples:cueOnlyTrainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
     sameExampleIds:true,sameSeed:selected.config.seed,sameHyperparameters:true,
     contextSamplingStrategy:selected.config.priorContextSamplingStrategy
   },

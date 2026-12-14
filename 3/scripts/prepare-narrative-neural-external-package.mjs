@@ -334,10 +334,12 @@ function buildPriorTextBySourceRecordId(records, assignments) {
   const priorTextBySourceRecordId = new Map();
   for (const entries of byWork.values()) {
     entries.sort((left, right) => left.assignment.sequenceIndex - right.assignment.sequenceIndex);
-    const priorChapters = [];
+    let previousExplicitChapterText = "";
     for (const entry of entries) {
-      priorTextBySourceRecordId.set(entry.record.sourceRecordId, priorChapters.join("\n"));
-      priorChapters.push(entry.record.text);
+      // Use only the nearest preceding explicit chapter, bounded to keep the
+      // weak label aligned with the finite prior-context budget at inference.
+      priorTextBySourceRecordId.set(entry.record.sourceRecordId, previousExplicitChapterText.slice(-4000));
+      previousExplicitChapterText = entry.record.text;
     }
   }
   return priorTextBySourceRecordId;

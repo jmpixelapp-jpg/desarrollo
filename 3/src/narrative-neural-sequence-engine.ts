@@ -554,12 +554,16 @@ export class NarrativeNeuralSequenceEngine {
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
+    let truncatedSequences=0;
     const sequences=examples.map(example=>{
       invariant(example&&typeof example.text==="string"&&example.text.trim().length>0&&example.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS&&
         typeof example.answer==="boolean"&&this.supportsLanguageVariant(example.language,example.variant),
         "Par de memoria inválido o variante no entrenada.");
-      const tokens=[...languageConditionTokens(example.language,example.variant),...tokenizeComplete(example.text,example.variant)];
-      invariant(tokens.length<=256,"Par de memoria supera la ventana BPTT de 256 tokens.");
+      const conditions=languageConditionTokens(example.language,example.variant);
+      const complete=tokenizeComplete(example.text,example.variant);
+      const content=complete.length<=256-conditions.length?complete:sampleNarrativeSequenceTokens(example.text,256-conditions.length,example.variant);
+      if(content.length<complete.length)truncatedSequences+=1;
+      const tokens=[...conditions,...content];
       return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0};
     });
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
@@ -643,7 +647,7 @@ export class NarrativeNeuralSequenceEngine {
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,
-        gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm})});
+        gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences})});
   }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {

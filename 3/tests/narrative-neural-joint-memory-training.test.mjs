@@ -64,18 +64,16 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.finalRetrievalLoss<result.report.initialRetrievalLoss);
   assert.equal(result.report.test.queries,1);
 });
-test("joint retrieval training rejects weak labels masquerading as human adjudication",()=>{
+test("joint retrieval training rejects external corpus without rights evidence",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),
     record(8,"calibration"),record(9,"test")
   ];
-  records[0].origin="project-original";
-  records[0].annotation={status:"human-adjudicated",queryEvidenceId:"query-evidence-0",
-    reviewerReferences:["reviewer-a","reviewer-b"],adjudicationId:"adjudication-0"};
+  records[0].origin="external-corpus";
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
-  }),/La procedencia y el estado de adjudicación no coinciden|La memoria real exige/u);
+  }),/El corpus externo exige derechos verificados/u);
 });
 test("joint retrieval training rejects work leakage between train, calibration and test",()=>{
   const records=[

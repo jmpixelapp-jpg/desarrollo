@@ -965,3 +965,11 @@ Conservar el cambio como candidato experimental: corrige coherencia entre tokeni
 
 
 - Bloqueo operativo de entrenamiento: el workflow de adquisición/entrenamiento externo escucha PR dirigidos a main y push a main, además de workflow_dispatch. PR #820 está apilado sobre research/comprension30-wikisource-heldout-work-splits-20261213, por lo que esta revisión no dispara ese entrenamiento automáticamente. No se forzó un cambio de base ni se reutilizó un run antiguo como si fuera el candidato v2. La comparación externa-only requiere que la base llegue a main o un despacho manual autorizado.
+
+
+### Resultado final de integración — 2026-12-14
+
+- Área 2→3 workflow 49212168513 (run 15169): **SUCCESS**. Compilación independiente de ambas áreas, auditoría de corpus/unión, intake, solapamiento y QA: SUCCESS. Suite Área 2: **1.520/1.520**; suite Área 3: **3.096/3.096**; pruebas de integración real Área 2→3: **19/19**.
+- DATA-101 y DATA-110 permanecieron omitidos; DATA-149 queue también omitida según estado de admisión. No se descargó ni admitió material fuera del gate.
+- Cross-area contract integration 49212168556 terminó **CANCELLED** y no se cuenta como PASS.
+- Los resultados anteriores validan software, contratos e integridad. No sustituyen el entrenamiento externo-only v2 ni una evaluación gold humana.

@@ -56,6 +56,8 @@ test("stateful work-stream training carries recurrent state and BPTT across orde
     allowSyntheticTestData: true
   });
   const report = model.exportArtifact().training;
+  assert.equal(NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE, 0.16);
+  assert.equal(NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE, 0.05);
   assert.ok(report.statefulContinuitySequences > 0);
   assert.ok(report.statefulContinuityChunks >= 16);
   assert.ok(report.statefulTokensPerEpoch > 0);

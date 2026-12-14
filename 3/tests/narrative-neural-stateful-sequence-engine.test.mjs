@@ -203,3 +203,56 @@ test("weak-label ranking diagnostics are threshold-free, tie-aware and reject on
     { probability: 1.1, positive: true }
   ]), /ranking weak-label/u);
 });
+
+
+function weakCalibrationExamples(workId="stateful-calibration-work"){
+  return NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
+    ["signal-absent","signal-present"].map((label,labelIndex)=>{
+      const sequenceIndex=taskIndex*2+labelIndex;
+      return {
+        id:"stateful-weak-calibration-"+workId+"-"+task+"-"+label,
+        task,text:"Mara conserva la llave y recuerda la promesa del relato "+sequenceIndex+".",
+        label,language:"es",variant:"es-ES",
+        annotation:{status:"synthetic-fixture",reviewerReferences:[]},
+        annotationProvenance:{status:"weak",ruleId:"software-weak-calibration-fixture-v1"},
+        provenance:{origin:"synthetic-test",sourceId:"stateful-bptt-software-fixture-v1",
+          workId,release:"1.0.0",licenseId:"project-fixture",rightsVerified:false,
+          purpose:"calibration",split:"calibration"},
+        continuity:{continuityId:workId,sequenceIndex,sequenceOffset:sequenceIndex*64}
+      };
+    }));
+}
+test("weak-label threshold calibration uses calibration-only works and never claims gold",()=>{
+  const trained=NarrativeNeuralSequenceEngine.train(continuityExamples(),{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,bpttTokens:32,
+    epochs:1,learningRate:0.01,seed:3012026,gradientClipNorm:100,classLossWeightExponent:0.5
+  });
+  const before=trained.exportArtifact();
+  const calibrated=trained.calibrateWeakLabelDecisionThresholds(weakCalibrationExamples(),{
+    allowSyntheticTestData:true
+  });
+  const after=calibrated.engine.exportArtifact();
+  assert.equal(calibrated.report.labelQuality,"weak-label");
+  assert.equal(calibrated.report.goldEvaluation,false);
+  assert.equal(calibrated.report.productionEligible,false);
+  assert.equal(calibrated.report.weightsUpdated,false);
+  assert.equal(calibrated.report.examples,16);
+  assert.equal(calibrated.report.calibrationWorkCount,1);
+  assert.deepEqual(calibrated.report.calibratedTasks,[...NARRATIVE_NEURAL_SEQUENCE_TASKS]);
+  assert.deepEqual(calibrated.report.fallbackTasks,[]);
+  assert.equal(after.decisionCalibrationQuality,"weak-label");
+  assert.equal(after.headCompatibility,"current");
+  assert.equal(after.decisionCalibrationWorkHashes.length,1);
+  assert.deepEqual(after.inputWeights,before.inputWeights);
+  assert.deepEqual(after.recurrentWeights,before.recurrentWeights);
+  assert.deepEqual(Object.keys(after.decisionThresholds).sort(),[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort());
+});
+test("weak-label threshold calibration rejects train-work leakage",()=>{
+  const trained=NarrativeNeuralSequenceEngine.train(continuityExamples(),{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,bpttTokens:32,
+    epochs:1,learningRate:0.01,seed:3012026,gradientClipNorm:100,classLossWeightExponent:0.5
+  });
+  assert.throws(()=>trained.calibrateWeakLabelDecisionThresholds(
+    weakCalibrationExamples("stateful-work-1"),{allowSyntheticTestData:true}
+  ),/Fuga train\/calibration por obra/u);
+});

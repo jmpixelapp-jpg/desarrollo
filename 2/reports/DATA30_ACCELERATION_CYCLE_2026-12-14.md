@@ -272,3 +272,13 @@ La ejecución [49252788315](https://github.com/jmpixelapp-jpg/desarrollo/actions
 La nueva rama continuó luego con commits solo de documentación; el código probado en `f855599` es el mismo asignador/tokenizador y prueba que siguen en HEAD `8de7951dc8b4013ed9aa6ed0032f47c82f8a2109`.
 
 **Pendiente:** el smoke de entrenamiento de DATA-30 sobre HEAD actualizado está encolado en [49253127894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49253127894). El workflow de adquisición y entrenamiento multifuente [49251311570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49251311570) sigue en el paso de adquisición Wikisource y se ejecuta sobre el commit anterior `3b93704`, que aún no contiene la redistribución ponderada final. No se cuentan sus futuras métricas como validación del asignador actual. La ejecución real del coordinador independiente sigue pendiente; no se han relajado gates ni afirmado producción/gold.
+
+## 17. Recuperación de la fuente MOT v1.11 sin API keys — 2026-12-14
+
+La revisión de registros de la ejecución multifuente previa encontró que MOT v1.11 se descargó y verificó por SHA, pero su admisión opcional se detuvo en la fase `article-validation` de `tha_voathai.tgz`. El recibo de seguridad no expuso datos del artículo ni la causa individual, y por tanto no se inventa un diagnóstico más preciso. En el auditor, la causa operativa era el requisito de cero registros JSON no admitidos en todo el asset.
+
+Se corrigió el filtro: cada archivo JSON que no sea article, tenga JSON inválido, no coincida con el idioma del sitio o carezca de URL HTTPS válida se contabiliza y se excluye individualmente. Los artículos que sí se admiten siguen pasando exactamente las mismas comprobaciones; no se relaja el hash del archivo, el tipo article, la URL HTTPS, la licencia CC-BY-4.0/atribución, el split train-only ni el mínimo de 32 artículos únicos por idioma para bn/zh/el/fa/ko/pt/th/ur/vi. El informe agregado ahora conserva conteos de rechazo por motivo.
+
+También se conectó el modo `optional` al coordinador independiente: MOT se solicita por defecto, y si su descarga o gate falla no bloquea las otras fuentes. Si se admite, el coordinador exige muestras reales del optimizador y registra SHA-256/consumo; si no, informa la clase/etapa de fallo sin texto ni URL de origen. La ejecución puede excluirlo con `--skip-mot-v1-11`. La descarga requiere espacio de varios GB y no requiere claves.
+
+**Estado:** el código y las pruebas de unidad están añadidos; el próximo run de adquisición debe confirmar si MOT completa el escaneo, cuántos artículos pasan y cuántas muestras llegan a BPE-MLP/Transformer. Todavía no se contabiliza MOT como corpus admitido ni como mejora del modelo.

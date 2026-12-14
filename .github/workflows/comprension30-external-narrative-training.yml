@@ -298,7 +298,7 @@ jobs:
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
           if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 61 || report.works !== 35 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
-          if (report.annotationQuality !== "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
+          if (report.annotationQuality !== "project-generated-weak-cue-and-prior-context-lexical-anchor-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           if (report.memoryWeakLabeling?.ruleVersion !== "memory-cue-plus-sampled-prior-context-lexical-anchor-v3" ||
               report.memoryWeakLabeling?.humanGold !== false ||
               report.memoryWeakLabeling?.semanticEntityResolution !== false ||

@@ -449,6 +449,7 @@ if(!statefulGoldGatePassed){
     ]
   };
   
+}
   const memoryAblationCandidate=candidateTestMetrics.find(candidate=>
     candidate.config.priorContextSamplingStrategy==="recent-tail-v1"
   );

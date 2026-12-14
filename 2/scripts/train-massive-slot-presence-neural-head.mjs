@@ -5,6 +5,7 @@
  * boundaries. Train/dev/test are kept separate and only aggregate metrics and
  * weights are returned; no utterance text or worker identifiers are serialized.
  */
+import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { lstat, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -21,6 +22,12 @@ const SOURCE_ATTRIBUTION = "FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.
 
 function invariant(value, message) {
   if (!value) throw new Error("MASSIVE slot-presence head: " + message);
+}
+const sha256 = value => createHash("sha256").update(value).digest("hex");
+function restoreFloat32(values, expectedLength, label) {
+  invariant(Array.isArray(values) && values.length === expectedLength && values.every(Number.isFinite),
+    "checkpoint slot-presence tiene pesos inválidos: " + label);
+  return Float32Array.from(values);
 }
 function seededRandom(seed) {
   let state = seed >>> 0;
@@ -457,7 +464,10 @@ export async function trainMassiveSlotPresenceHead({
   learningRate = 0.02,
   epochs = 10,
   seed = 30121212,
-  featureExtractor
+  featureExtractor,
+  checkpointStore = null,
+  checkpointFingerprint = null,
+  checkpointId = "massive-slot-type-presence"
 } = {}) {
   invariant(Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 0.2,
     "learningRate fuera de rango.");
@@ -475,6 +485,21 @@ export async function trainMassiveSlotPresenceHead({
   const model = initializeModel(meta.slotLabels.length, seed);
   model.slotLabels = meta.slotLabels;
   model.locales = meta.locales;
+  invariant(checkpointStore === null || (typeof checkpointStore.load === "function" &&
+    typeof checkpointStore.save === "function"), "checkpointStore inválido.");
+  invariant(checkpointFingerprint === null ||
+    (typeof checkpointFingerprint === "string" && /^[a-f0-9]{64}$/u.test(checkpointFingerprint)),
+    "checkpointFingerprint debe ser SHA-256.");
+  invariant(typeof checkpointId === "string" && /^[a-z0-9][a-z0-9._-]{0,127}$/iu.test(checkpointId),
+    "checkpointId inválido.");
+  const trainingFingerprint = checkpointStore
+    ? sha256(JSON.stringify({
+      task: "slot-presence", checkpointFingerprint, checkpointId,
+      slotLabels: meta.slotLabels, locales: meta.locales, splitCounts: meta.counts,
+      learningRate, seed, epochSchedule: "sqrt-decay-v1"
+    }))
+    : null;
+  const priorCheckpoint = checkpointStore ? checkpointStore.load(checkpointId) : null;
   const trainIndices = [];
   const trainLocaleCounts = Array(meta.locales.length).fill(0);
   const trainSlotCounts = meta.slotLabels.map(slot => meta.trainingSlotCounts[slot]);
@@ -505,10 +530,63 @@ export async function trainMassiveSlotPresenceHead({
   const deltaHidden = new Float32Array(HIDDEN_DIM);
   const deltaInput = new Float32Array(EMBEDDING_DIM);
   let bestModel = null, bestValidation = null, bestEpoch = 0, staleEpochs = 0;
-  const validationHistory = [];
-  const trainingLossByEpoch = [];
-  let epochsCompleted = 0;
-  for (let epoch = 0; epoch < epochs; epoch += 1) {
+  let validationHistory = [];
+  let trainingLossByEpoch = [];
+  let epochsCompleted = 0, startEpoch = 0;
+  const serializeSlotModel = value => ({
+    slotCount: value.slotCount, slotLabels: value.slotLabels, locales: value.locales,
+    embed: Array.from(value.embed), w1: Array.from(value.w1), b1: Array.from(value.b1),
+    w2: Array.from(value.w2), b2: Array.from(value.b2)
+  });
+  const restoreSlotModel = (value, label) => {
+    invariant(value && value.slotCount === meta.slotLabels.length &&
+      JSON.stringify(value.slotLabels) === JSON.stringify(meta.slotLabels) &&
+      JSON.stringify(value.locales) === JSON.stringify(meta.locales),
+    "checkpoint slot-presence no coincide en tipos o locales: " + label);
+    return {
+      slotCount: value.slotCount, slotLabels: value.slotLabels, locales: value.locales,
+      embed: restoreFloat32(value.embed, VOCAB_SIZE * EMBEDDING_DIM, label + ".embed"),
+      w1: restoreFloat32(value.w1, EMBEDDING_DIM * HIDDEN_DIM, label + ".w1"),
+      b1: restoreFloat32(value.b1, HIDDEN_DIM, label + ".b1"),
+      w2: restoreFloat32(value.w2, HIDDEN_DIM * meta.slotLabels.length, label + ".w2"),
+      b2: restoreFloat32(value.b2, meta.slotLabels.length, label + ".b2")
+    };
+  };
+  if (priorCheckpoint !== null) {
+    invariant(priorCheckpoint.schemaVersion === "data30-massive-slot-epoch-checkpoint/1.0.0" &&
+      priorCheckpoint.checkpointId === checkpointId &&
+      priorCheckpoint.trainingFingerprint === trainingFingerprint &&
+      Number.isSafeInteger(priorCheckpoint.nextEpoch) && priorCheckpoint.nextEpoch >= 1 &&
+      priorCheckpoint.nextEpoch <= epochs,
+    "checkpoint slot-presence incompatible con los datos, tarea, seed o configuración actuales.");
+    invariant(Array.isArray(priorCheckpoint.trainIndices) &&
+      priorCheckpoint.trainIndices.length === trainIndices.length &&
+      new Set(priorCheckpoint.trainIndices).size === trainIndices.length &&
+      priorCheckpoint.trainIndices.every(index => Number.isSafeInteger(index) && index >= 0 &&
+        index < meta.total && data.splits[index] === 0),
+    "orden de índices train del checkpoint slot-presence inválido.");
+    invariant(Array.isArray(priorCheckpoint.validationHistory) &&
+      priorCheckpoint.validationHistory.length === priorCheckpoint.nextEpoch &&
+      Array.isArray(priorCheckpoint.trainingLossByEpoch) &&
+      priorCheckpoint.trainingLossByEpoch.length === priorCheckpoint.nextEpoch &&
+      priorCheckpoint.trainingLossByEpoch.every(Number.isFinite) &&
+      Number.isSafeInteger(priorCheckpoint.bestEpoch) && priorCheckpoint.bestEpoch >= 1 &&
+      priorCheckpoint.bestEpoch <= priorCheckpoint.nextEpoch &&
+      Number.isSafeInteger(priorCheckpoint.staleEpochs) && priorCheckpoint.staleEpochs >= 0 &&
+      priorCheckpoint.staleEpochs <= 2 && priorCheckpoint.bestValidation,
+    "historial/selección del checkpoint slot-presence inválido.");
+    trainIndices.splice(0, trainIndices.length, ...priorCheckpoint.trainIndices);
+    Object.assign(model, restoreSlotModel(priorCheckpoint.model, "current"));
+    bestModel = restoreSlotModel(priorCheckpoint.bestModel, "best");
+    bestValidation = priorCheckpoint.bestValidation;
+    bestEpoch = priorCheckpoint.bestEpoch;
+    staleEpochs = priorCheckpoint.staleEpochs;
+    validationHistory = [...priorCheckpoint.validationHistory];
+    trainingLossByEpoch = [...priorCheckpoint.trainingLossByEpoch];
+    epochsCompleted = priorCheckpoint.nextEpoch;
+    startEpoch = priorCheckpoint.nextEpoch;
+  }
+  for (let epoch = startEpoch; epoch < epochs && staleEpochs < 2; epoch += 1) {
     const random = seededRandom(seed + 1 + epoch);
     for (let i = trainIndices.length - 1; i > 0; i -= 1) {
       const j = Math.floor(random() * (i + 1));
@@ -548,7 +626,15 @@ export async function trainMassiveSlotPresenceHead({
       staleEpochs = 0;
     } else {
       staleEpochs += 1;
-      if (staleEpochs >= 2) break;
+    }
+    if (checkpointStore) {
+      checkpointStore.save(checkpointId, {
+        schemaVersion: "data30-massive-slot-epoch-checkpoint/1.0.0",
+        checkpointId, trainingFingerprint, nextEpoch: epoch + 1, trainIndices,
+        model: serializeSlotModel(model), bestModel: serializeSlotModel(bestModel),
+        bestValidation, bestEpoch, staleEpochs, validationHistory, trainingLossByEpoch,
+        epochsCompleted
+      });
     }
   }
   invariant(bestModel && bestValidation, "no se produjo checkpoint de validación.");
@@ -621,6 +707,12 @@ export async function trainMassiveSlotPresenceHead({
     bestEpoch,
     learningRate,
     seed,
+    trainingCheckpoint: {
+      enabled: Boolean(checkpointStore),
+      resumedFromEpoch: startEpoch,
+      completedEpochs: epochsCompleted,
+      fingerprint: trainingFingerprint
+    },
     trainingLossByEpoch,
     validationHistory,
     thresholdCalibration: {

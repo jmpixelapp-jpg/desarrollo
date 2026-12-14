@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 const BOS = 0;
 const UNK = 1;
 const EOS = 2;
@@ -7,10 +8,17 @@ function assert(condition, message) {
 }
 function makeRandom(seed) {
   let state = (seed >>> 0) || 1;
-  return () => {
+  const random = () => {
     state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
     return (state >>> 0) / 4294967296;
   };
+  random.getState = () => state >>> 0;
+  random.setState = value => {
+    assert(Number.isSafeInteger(value) && value > 0 && value <= 0xffffffff,
+      "Estado de generador aleatorio inválido para reanudar.");
+    state = value >>> 0;
+  };
+  return random;
 }
 function softmax(logits) {
   let max = -Infinity;
@@ -535,6 +543,13 @@ function scoreSamples(model, samples) {
 /** Small trainable Elman-style character predictor; autoregressive generation uses its learned next-codepoint distribution. */
 export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {}) {
   validateDocuments(trainingDocuments, "train");
+  const resumeCheckpoint = options.resumeCheckpoint ?? null;
+  const onEpochCheckpoint = options.onEpochCheckpoint;
+  const checkpointId = options.checkpointId ?? "default";
+  assert(typeof checkpointId === "string" && /^[a-z0-9][a-z0-9._-]{0,127}$/iu.test(checkpointId),
+    "checkpointId inválido.");
+  assert(onEpochCheckpoint === undefined || typeof onEpochCheckpoint === "function",
+    "onEpochCheckpoint debe ser una función síncrona.");
   const config = {
     maxVocabulary: options.maxVocabulary ?? 512,
     embeddingSize: options.embeddingSize ?? 8,
@@ -565,8 +580,24 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     });
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");
+
+  const fingerprintHash = createHash("sha256");
+  const { epochs: _ignoredEpochs, ...fingerprintConfig } = config;
+  fingerprintHash.update(JSON.stringify({ checkpointId, config: fingerprintConfig, vocabulary }));
+  for (const document of trainingDocuments) {
+    fingerprintHash.update("\n").update(JSON.stringify({
+      text: document.text.normalize("NFC"),
+      language: document.language,
+      variant: document.variant,
+      split: document.split ?? null,
+      sourceId: document.sourceId ?? "unspecified",
+      sampleLimit: document.sampleLimit ?? null
+    }));
+  }
+  const trainingFingerprint = fingerprintHash.digest("hex");
+
   const random = makeRandom(config.seed);
-  const model = {
+  const createInitialModel = () => ({
     format: "comprension30-neural-character-language-model",
     version: "0.3.0",
     architecture: "unicode-configurable-context-character-embedding-tanh-softmax-autoregressive-v3",
@@ -588,8 +619,64 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
       samplingDiagnostics: sampleSelection.diagnostics,
       lossByEpoch: []
     }
-  };
-  for (let epoch = 0; epoch < config.epochs; epoch += 1) {
+  });
+
+  let model, startEpoch = 0;
+  if (resumeCheckpoint !== null) {
+    assert(resumeCheckpoint && typeof resumeCheckpoint === "object" &&
+      resumeCheckpoint.schemaVersion === "data30-neural-character-epoch-checkpoint/1.0.0" &&
+      resumeCheckpoint.checkpointId === checkpointId &&
+      resumeCheckpoint.trainingFingerprint === trainingFingerprint,
+    "el checkpoint no coincide con el corpus, el candidato o la configuración actuales.");
+    assert(Number.isSafeInteger(resumeCheckpoint.nextEpoch) &&
+      resumeCheckpoint.nextEpoch >= 1 && resumeCheckpoint.nextEpoch <= config.epochs,
+    "nextEpoch del checkpoint fuera de rango.");
+    assert(Number.isSafeInteger(resumeCheckpoint.randomState) &&
+      resumeCheckpoint.randomState > 0 && resumeCheckpoint.randomState <= 0xffffffff,
+    "randomState del checkpoint inválido.");
+    const saved = resumeCheckpoint.model;
+    assert(saved?.format === "comprension30-neural-character-language-model" &&
+      saved.version === "0.3.0" &&
+      saved.architecture === "unicode-configurable-context-character-embedding-tanh-softmax-autoregressive-v3" &&
+      saved.contextLength === config.contextLength && saved.embeddingSize === config.embeddingSize &&
+      saved.hiddenSize === config.hiddenSize && saved.vocabularySize === vocabulary.length &&
+      JSON.stringify(saved.vocabulary) === JSON.stringify(vocabulary),
+    "la arquitectura o el vocabulario del checkpoint no coinciden.");
+    const restoreWeights = (values, expectedLength, label) => {
+      assert(Array.isArray(values) && values.length === expectedLength &&
+        values.every(Number.isFinite), "pesos inválidos en checkpoint: " + label + ".");
+      return Float64Array.from(values);
+    };
+    assert(saved.training && Array.isArray(saved.training.lossByEpoch) &&
+      saved.training.lossByEpoch.length === resumeCheckpoint.nextEpoch &&
+      saved.training.lossByEpoch.every(Number.isFinite),
+    "el historial de épocas del checkpoint es inconsistente.");
+    const { epochs: _savedEpochs, ...savedConfig } = saved.config ?? {};
+    assert(JSON.stringify(savedConfig) === JSON.stringify(fingerprintConfig),
+      "la configuración guardada en el checkpoint no coincide.");
+    model = {
+      ...saved,
+      config,
+      embeddings: restoreWeights(saved.embeddings, vocabulary.length * config.embeddingSize, "embeddings"),
+      inputWeights: restoreWeights(saved.inputWeights, config.hiddenSize * config.embeddingSize * config.contextLength, "inputWeights"),
+      inputBias: restoreWeights(saved.inputBias, config.hiddenSize, "inputBias"),
+      outputWeights: restoreWeights(saved.outputWeights, vocabulary.length * config.hiddenSize, "outputWeights"),
+      outputBias: restoreWeights(saved.outputBias, vocabulary.length, "outputBias"),
+      training: {
+        ...saved.training,
+        documents: trainingDocuments.length,
+        samples: samples.length,
+        epochs: config.epochs,
+        lossByEpoch: [...saved.training.lossByEpoch]
+      }
+    };
+    random.setState(resumeCheckpoint.randomState);
+    startEpoch = resumeCheckpoint.nextEpoch;
+  } else {
+    model = createInitialModel();
+  }
+
+  for (let epoch = startEpoch; epoch < config.epochs; epoch += 1) {
     // Deterministic Fisher-Yates shuffle keeps runs reproducible.
     const order = samples.map((_, index) => index);
     for (let i = order.length - 1; i > 0; i -= 1) {
@@ -599,7 +686,21 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
     let loss = 0;
     for (const index of order) loss += update(model, samples[index], config.learningRate);
     model.training.lossByEpoch.push(loss / samples.length);
+    if (onEpochCheckpoint) {
+      onEpochCheckpoint({
+        schemaVersion: "data30-neural-character-epoch-checkpoint/1.0.0",
+        checkpointId,
+        trainingFingerprint,
+        nextEpoch: epoch + 1,
+        randomState: random.getState(),
+        model: JSON.parse(serializeNeuralCharacterLanguageModel(model))
+      });
+    }
   }
+  model.training.checkpointingEnabled = Boolean(onEpochCheckpoint || resumeCheckpoint);
+  model.training.resumedFromEpoch = startEpoch;
+  model.training.completedEpochs = model.training.lossByEpoch.length;
+  model.training.checkpointFingerprint = trainingFingerprint;
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesByLanguage = Object.fromEntries([...samples.reduce((counts, sample) => {

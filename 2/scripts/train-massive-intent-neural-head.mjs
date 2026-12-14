@@ -200,17 +200,17 @@ export function predictIntent(text, model) {
   return { intent: model.intentLabels[best], confidence: probabilities[best] };
 }
 
-function trainOne(features, target, model, learningRate, sampleWeight = 1) {
+function trainOne(features, target, model, learningRate, sampleWeight = 1, scratch = null) {
   const out = forward(features, model);
   const { embed, w1, b1, w2, b2, classCount } = model;
   const delta2 = applySampleWeightToSoftmaxGradient(out.probabilities, target, sampleWeight);
-  const deltaH = new Float32Array(HIDDEN_DIM);
+  const deltaH = scratch?.deltaH ?? new Float32Array(HIDDEN_DIM);
   for (let j = 0; j < HIDDEN_DIM; j += 1) {
     let sum = 0;
     for (let c = 0; c < classCount; c += 1) sum += w2[j * classCount + c] * delta2[c];
     deltaH[j] = out.pre[j] > 0 ? sum : 0;
   }
-  const deltaX = new Float32Array(EMBEDDING_DIM);
+  const deltaX = scratch?.deltaX ?? new Float32Array(EMBEDDING_DIM);
   for (let d = 0; d < EMBEDDING_DIM; d += 1) {
     let sum = 0;
     for (let j = 0; j < HIDDEN_DIM; j += 1) sum += w1[d * HIDDEN_DIM + j] * deltaH[j];
@@ -647,8 +647,12 @@ export async function trainMassiveIntentHead({
     epochsCompleted=priorCheckpoint.epochsCompleted;
     startEpoch=priorCheckpoint.nextEpoch;
   }
-  // Reuse the same feature array across examples/epochs to avoid millions of short-lived allocations.
+  // Reuse per-example feature/gradient buffers to avoid millions of temporary allocations.
   const trainingFeatureBuffer = [];
+  const trainingGradientScratch = {
+    deltaH: new Float32Array(HIDDEN_DIM),
+    deltaX: new Float32Array(EMBEDDING_DIM)
+  };
   for(let epoch=startEpoch;epoch<epochs && staleEpochs<2;epoch+=1){
     const rand=seededRandom(seed+1+epoch);
     for(let i=trainIndices.length-1;i>0;i-=1){
@@ -657,7 +661,7 @@ export async function trainMassiveIntentHead({
     }
     const epochRate=learningRate/Math.sqrt(epoch+1);
     for(const index of trainIndices){
-      trainOne(rowFeatures(data,index,trainingFeatureBuffer),data.labels[index],model,epochRate,classWeights[data.labels[index]]*localeSampleWeights[data.locales[index]]);
+      trainOne(rowFeatures(data,index,trainingFeatureBuffer),data.labels[index],model,epochRate,classWeights[data.labels[index]]*localeSampleWeights[data.locales[index]],trainingGradientScratch);
     }
     epochsCompleted=epoch+1;
     const validationAtEpoch=evaluate(data,model,1,meta.locales.length);
@@ -730,7 +734,7 @@ export async function trainMassiveIntentHead({
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     trainingCheckpoint:{enabled:true,resumedFromEpoch:startEpoch,completedEpochs:epochsCompleted,fingerprint:trainingFingerprint},
-    trainingAllocationOptimization:{reusedFeatureBuffer:true,perExampleFeatureArrayAllocationsAvoided:true},
+    trainingAllocationOptimization:{reusedFeatureBuffer:true,reusedGradientBuffers:true,perExampleFeatureArrayAllocationsAvoided:true,perExampleGradientArrayAllocationsAvoided:true},
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
     slotTypePresence: slotTypePresence.report,
     limitations:[

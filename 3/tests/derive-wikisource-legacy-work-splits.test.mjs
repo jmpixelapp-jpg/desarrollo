@@ -28,6 +28,7 @@ function preparedRecord(pageId, language, title, creator, text) {
     title,
     creator,
     sourceUrl: "https://" + language + ".wikisource.org/wiki/" + encodeURIComponent(title),
+    license: "cc-by-sa-4.0",
     text,
     textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
     contactRedactions: { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 },

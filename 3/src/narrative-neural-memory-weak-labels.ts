@@ -62,7 +62,7 @@ export function hasPriorContextLexicalAnchor(
     if (currentCount > maximumFrequency || priorCount === 0 || priorCount > maximumFrequency) continue;
     sharedDistinctiveTokens += 1;
     if (noSpaceScript ? lexicalLength(token) >= 4 || sharedDistinctiveTokens >= 2
-      : lexicalLength(token) >= 6 || sharedDistinctiveTokens >= 2) return true;
+      : lexicalLength(token) >= 8 || sharedDistinctiveTokens >= 2) return true;
   }
   return false;
 }

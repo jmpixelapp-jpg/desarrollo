@@ -254,6 +254,40 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     assignment.split = splitByWork.get(assignment.workId);
     if (!assignment.split) fail("una obra quedó sin partición de entrenamiento/evaluación.");
   }
+  // Structural continuity coverage is reported separately from task labels:
+  // a chapter has prior context only when an earlier chapter of the same work
+  // is present in the same work-isolated split.
+  const continuityEvidence = Object.fromEntries(["train", "calibration", "test"].map(split => {
+    const groups = [...workGroups.values()].filter(group => splitByWork.get(group.workId) === split);
+    let multiChapterWorks = 0;
+    let recordsWithPriorChapter = 0;
+    let worksWithPriorChapter = 0;
+    for (const group of groups) {
+      const indexes = [...group.sequenceIndexes].sort((left, right) => left - right);
+      if (indexes.length > 1) multiChapterWorks += 1;
+      const priorRecords = Math.max(0, indexes.length - 1);
+      recordsWithPriorChapter += priorRecords;
+      if (priorRecords > 0) worksWithPriorChapter += 1;
+    }
+    return [split, {
+      works: groups.length,
+      multiChapterWorks,
+      recordsWithPriorChapter,
+      worksWithPriorChapter
+    }];
+  }));
+  const memoryContinuityEvaluation = {
+    status: continuityEvidence.train.recordsWithPriorChapter > 0 &&
+      continuityEvidence.test.recordsWithPriorChapter > 0
+      ? "structural-interchapter-coverage-present-train-and-test"
+      : "not-evaluable-insufficient-interchapter-coverage",
+    trainingRecordsWithPriorChapter: continuityEvidence.train.recordsWithPriorChapter,
+    calibrationRecordsWithPriorChapter: continuityEvidence.calibration.recordsWithPriorChapter,
+    testRecordsWithPriorChapter: continuityEvidence.test.recordsWithPriorChapter,
+    trainingWorksWithPriorChapter: continuityEvidence.train.worksWithPriorChapter,
+    testWorksWithPriorChapter: continuityEvidence.test.worksWithPriorChapter,
+    evidenceType: "structural-sequence-availability-not-semantic-memory-or-human-gold"
+  };
   const privacyReviews = [...workGroups.values()].map(group => {
     const redactions = group.records.reduce((summary, record) => {
       const item = record.contactRedactions ?? {};
@@ -288,7 +322,9 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     retrievedAt: retrievedDate,
     records: Object.freeze(assignments),
     privacyReviews: Object.freeze(privacyReviews),
-    policy: "external train/test split by complete work; held-out works retain a same-language training work; DATA-77 supplies separate weak-label calibration and project evaluation",
+    continuityEvidence: Object.freeze(continuityEvidence),
+    memoryContinuityEvaluation: Object.freeze(memoryContinuityEvaluation),
+    policy: "external train/calibration/test split by complete work; structural prior-chapter coverage reported independently per split; continuity coverage is not semantic-memory evidence",
     annotationStatus: "project-generated-weak-labels-not-human-gold"
   });
 }
@@ -324,6 +360,8 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     languages: [...new Set(records.map(record => record.baseLanguage))].sort(),
     assignmentsBySplit: splitCounts(manifest.records, "split"),
     worksBySplit: splitCounts(manifest.privacyReviews, "split"),
+    continuityEvidence: manifest.continuityEvidence,
+    memoryContinuityEvaluation: manifest.memoryContinuityEvaluation,
     splitPolicy: "globally-largest-held-out-work-for-calibration; remaining-largest-held-out-works-for-test; complete-work-isolation",
     calibrationLanguage: manifest.privacyReviews.find(work => work.split === "calibration")?.baseLanguage ?? null,
     heldOutLanguages: [...new Set(manifest.privacyReviews.filter(work => work.split === "test").map(work => work.baseLanguage))].sort(),

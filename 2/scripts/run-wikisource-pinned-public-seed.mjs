@@ -185,26 +185,60 @@ export async function runWikisourcePinnedPublicSeed({
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
   delayMs = 3_000,
-  sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms))
+  sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms)),
+  progress = () => {}
 } = {}) {
   invariant(typeof curlImpl === "function" && typeof prepareImpl === "function" &&
-    typeof sleepImpl === "function" && Number.isSafeInteger(delayMs) && delayMs >= 0 && delayMs <= 10_000,
+    typeof sleepImpl === "function" && typeof progress === "function" &&
+    Number.isSafeInteger(delayMs) && delayMs >= 0 && delayMs <= 10_000,
     "dependencias de ejecución o delay inválidos.");
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = validateWikisourceSeedManifest(JSON.parse(manifestText));
   const snapshots = [];
   const metadataSummary = [];
 
-  for (const page of manifest.pages) {
+  const emitProgress = event => {
+    try { progress(Object.freeze(event)); } catch { /* Progress output must never alter acquisition decisions. */ }
+  };
+  const failureMetadata = error => ({
+    errorName: typeof error?.name === "string" && /^[A-Za-z][A-Za-z0-9]{0,39}$/u.test(error.name)
+      ? error.name : "Error",
+    errorCode: typeof error?.code === "string" && /^[A-Z0-9_]{1,24}$/u.test(error.code)
+      ? error.code : null,
+    httpStatus: Number.isSafeInteger(error?.status) && error.status >= 100 && error.status <= 599
+      ? error.status : null
+  });
+  for (const [pageIndex, page] of manifest.pages.entries()) {
+    const context = {
+      pageIndex: pageIndex + 1, pageCount: manifest.pages.length,
+      baseLanguage: page.baseLanguage, expectedPageId: page.expectedPageId,
+      expectedRevisionId: page.expectedRevisionId
+    };
     const bareUrl = buildWikisourceBareUrl(page);
-    const metadataText = curlImpl(bareUrl, MAX_METADATA_BYTES);
-    const metadata = validateWikisourcePinnedMetadata(page, metadataText);
+    emitProgress({ event: "page-started", stage: "metadata", ...context });
+    let metadataText, metadata;
+    try {
+      metadataText = curlImpl(bareUrl, MAX_METADATA_BYTES);
+      metadata = validateWikisourcePinnedMetadata(page, metadataText);
+    } catch (error) {
+      emitProgress({ event: "page-failed", stage: "metadata", ...context, ...failureMetadata(error) });
+      throw error;
+    }
     snapshots.push({ url: bareUrl, body: metadataText, contentType: "application/json" });
+    emitProgress({ event: "metadata-verified", ...context, metadataBytes: Buffer.byteLength(metadataText) });
     if (delayMs > 0) await sleepImpl(delayMs);
     const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
-    const html = curlImpl(htmlUrl, MAX_HTML_BYTES);
-    invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
+    let html;
+    try {
+      html = curlImpl(htmlUrl, MAX_HTML_BYTES);
+      invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
+    } catch (error) {
+      emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });
+      throw error;
+    }
     snapshots.push({ url: htmlUrl, body: html, contentType: "text/html; charset=utf-8" });
+    emitProgress({ event: "page-complete", ...context,
+      metadataBytes: Buffer.byteLength(metadataText), htmlBytes: Buffer.byteLength(html) });
     if (delayMs > 0 && page !== manifest.pages.at(-1)) await sleepImpl(delayMs);
     metadataSummary.push({
       baseLanguage: page.baseLanguage,
@@ -258,7 +292,10 @@ function readArg(name) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const manifestPath = resolve(readArg("--manifest") || DEFAULT_MANIFEST);
   const reportPath = resolve(readArg("--report") || DEFAULT_REPORT);
-  const result = await runWikisourcePinnedPublicSeed({ manifestPath, reportPath });
+  const result = await runWikisourcePinnedPublicSeed({
+    manifestPath, reportPath,
+    progress: event => process.stderr.write("DATA-148 Wikisource progress: " + JSON.stringify(event) + "\n")
+  });
   console.log(JSON.stringify({
     status: result.report.status,
     pagesPrepared: result.report.pagesPrepared,

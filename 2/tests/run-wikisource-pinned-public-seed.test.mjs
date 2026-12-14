@@ -144,8 +144,10 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
     const curlCalls = [];
     const delays = [];
+    const progressEvents = [];
     let prepareCalls = 0;
     const result = await runWikisourcePinnedPublicSeed({
+      progress: event => progressEvents.push(event),
       manifestPath,
       reportPath,
       curlImpl: url => {
@@ -185,12 +187,44 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     assert.equal(curlCalls.length, 4);
     assert.deepEqual(delays, [5, 5, 5]);
     assert.equal(prepareCalls, 1);
+    assert.deepEqual(progressEvents.map(event => event.event), [
+      "page-started", "metadata-verified", "page-complete",
+      "page-started", "metadata-verified", "page-complete"
+    ]);
+    assert.ok(progressEvents.every(event => !Object.hasOwn(event, "title") &&
+      !Object.hasOwn(event, "url") && !Object.hasOwn(event, "text")));
     assert.deepEqual(result.expectedByLanguage, { cs: 1, uk: 1 });
     assert.equal(result.report.pagesPrepared, 2);
     assert.equal(result.metadataSummary.length, 2);
     const reportText = await readFile(reportPath, "utf8");
     assert.equal(reportText.includes("private source text"), false);
     assert.equal(JSON.parse(reportText).privacy.sourceTextIncluded, false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("reports the exact pinned-language stage of a Wikisource request failure without source text", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-progress-failure-"));
+  try {
+    const manifestPath = join(directory, "manifest.json");
+    const reportPath = join(directory, "report.json");
+    await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+    const events = [];
+    await assert.rejects(runWikisourcePinnedPublicSeed({
+      manifestPath, reportPath, delayMs: 0,
+      progress: event => events.push(event),
+      curlImpl: () => { throw Object.assign(new Error("private transport detail must not be copied into progress"), { code: "ETIMEDOUT" }); },
+      catalogLoader: async () => ({ fixture: true })
+    }), /private transport detail/u);
+    assert.deepEqual(events.map(event => event.event), ["page-started", "page-failed"]);
+    assert.equal(events[1].stage, "metadata");
+    assert.equal(events[1].baseLanguage, "cs");
+    assert.equal(events[1].pageIndex, 1);
+    assert.equal(events[1].pageCount, 2);
+    assert.equal(events[1].errorCode, "ETIMEDOUT");
+    assert.equal(Object.hasOwn(events[1], "url"), false);
+    assert.equal(Object.hasOwn(events[1], "message"), false);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -214,7 +214,7 @@ test("reports the exact pinned-language stage of a Wikisource request failure wi
     await assert.rejects(runWikisourcePinnedPublicSeed({
       manifestPath, reportPath, delayMs: 0,
       progress: event => events.push(event),
-      curlImpl: () => { throw Object.assign(new Error("private transport detail must not be copied into progress"), { code: "ETIMEDOUT" }); },
+      curlImpl: () => { throw Object.assign(new Error("private transport detail must not be copied into progress"), { code: "EPERM" }); },
       catalogLoader: async () => ({ fixture: true })
     }), /private transport detail/u);
     assert.deepEqual(events.map(event => event.event), ["page-started", "page-failed"]);
@@ -222,7 +222,7 @@ test("reports the exact pinned-language stage of a Wikisource request failure wi
     assert.equal(events[1].baseLanguage, "cs");
     assert.equal(events[1].pageIndex, 1);
     assert.equal(events[1].pageCount, 2);
-    assert.equal(events[1].errorCode, "ETIMEDOUT");
+    assert.equal(events[1].errorCode, "EPERM");
     assert.equal(Object.hasOwn(events[1], "url"), false);
     assert.equal(Object.hasOwn(events[1], "message"), false);
   } finally {

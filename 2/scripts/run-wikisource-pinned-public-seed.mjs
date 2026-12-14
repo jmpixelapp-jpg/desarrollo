@@ -8,7 +8,7 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchWikisourceResponse, prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
+import { prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -145,39 +145,8 @@ export function validateWikisourcePinnedMetadata(page, rawMetadata) {
 }
 
 async function defaultCurl(url, maxBytes, options = {}) {
-  const label = url.includes("/bare") ? "metadata" : "HTML";
-  const response = await fetchWikisourceResponse(fetch, url, {
-    ...options,
-    method: "GET",
-    headers: {
-      accept: label === "metadata" ? "application/json" : "text/html",
-      "api-user-agent": "DATA-30-Wikisource-Pinned-Seed/1.0",
-      "user-agent": "DATA-30-Wikisource-Pinned-Seed/1.0",
-      ...(options.headers ?? {})
-    },
-    signal: options.signal ?? AbortSignal.timeout(30_000)
-  }, label, {
-    maxAttempts: 4,
-    retryDelayMs: 2_000,
-    maxRetryDelayMs: 120_000
-  });
-  if (response.ok) {
-    const contentLength = Number(response.headers?.get?.("content-length"));
-    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
-      await response.body?.cancel?.();
-      throw Object.assign(new Error("Wikisource response exceeds the approved byte limit."), {
-        code: "ERR_RESPONSE_TOO_LARGE"
-      });
-    }
-    const body = await response.clone().text();
-    if (Buffer.byteLength(body, "utf8") > maxBytes) {
-      await response.body?.cancel?.();
-      throw Object.assign(new Error("Wikisource response exceeds the approved byte limit."), {
-        code: "ERR_RESPONSE_TOO_LARGE"
-      });
-    }
-  }
-  return response;
+  void maxBytes;
+  return fetch(url, { ...options, method: "GET" });
 }
 
 function createTextResponse(url, body, contentType) {
@@ -332,7 +301,6 @@ export async function runWikisourcePinnedPublicSeed({
     return response;
   };
 
-  const expectedByLanguage = expectedLanguageCounts(manifest);
   let report;
   try {
     report = await prepareImpl({

@@ -31,7 +31,8 @@ export interface NarrativeMemoryRetrievalGroup {
   readonly split: "train" | "calibration" | "test";
   readonly origin: "project-original" | "synthetic-test" | "external-corpus";
   readonly annotation: {
-    readonly status: "human-adjudicated" | "synthetic-fixture";
+    readonly status: "human-adjudicated" | "weak-label" | "synthetic-fixture";
+    readonly ruleId?: string;
     readonly queryEvidenceId: string;
     readonly reviewerReferences: readonly string[];
     readonly adjudicationId?: string;
@@ -54,6 +55,7 @@ export interface NarrativeMemoryRetrievalConfig {
   readonly learningRate?: number;
   readonly seed?: number;
   readonly allowSyntheticTestData?: boolean;
+  readonly allowWeakLabels?: boolean;
 }
 
 export interface NarrativeMemoryRetrievalArtifact {
@@ -79,6 +81,9 @@ export interface NarrativeMemoryRetrievalArtifact {
     readonly initialLoss: number;
     readonly finalLoss: number;
     readonly originCounts: Readonly<Record<string, number>>;
+    /** Weak supervision is explicitly non-gold and never production eligible. */
+    readonly labelQuality?: "human-adjudicated" | "weak-label" | "synthetic-fixture";
+    readonly productionEligible?: false;
   };
 }
 
@@ -247,7 +252,7 @@ function representationOf(group: NarrativeMemoryRetrievalGroup): "prefix-state" 
   return representation;
 }
 function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number, split: "train" | "calibration" | "test",
-  allowSynthetic: boolean): void {
+  allowSynthetic: boolean, allowWeakLabels = false): void {
   invariant(group && typeof group === "object", "Grupo de recuperación inválido.");
   for (const [value, name] of [[group.queryId, "queryId"], [group.workId, "workId"], [group.sourceId, "sourceId"],
     [group.language, "language"], [group.variant, "variant"], [group.encoderModelVersion, "encoderModelVersion"]] as const) {
@@ -272,8 +277,15 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
     group.annotation.queryEvidenceId.length > 0 && Array.isArray(group.annotation.reviewerReferences),
     "Falta la trazabilidad de evidencia y anotación de la pregunta.");
   if (group.origin === "synthetic-test") {
-    invariant(group.annotation.status === "synthetic-fixture" && group.annotation.reviewerReferences.length === 0,
-      "Un fixture sintético no puede presentarse como anotación humana.");
+    invariant(group.annotation.status === "synthetic-fixture" && group.annotation.reviewerReferences.length === 0 &&
+      group.annotation.adjudicationId===undefined&&group.annotation.ruleId===undefined,
+      "Un fixture sintético no puede presentarse como anotación humana o débil.");
+  } else if(group.annotation.status==="weak-label"){
+    invariant(group.origin==="external-corpus"&&allowWeakLabels&&
+      typeof group.annotation.ruleId==="string"&&group.annotation.ruleId.length>0&&
+      group.annotation.ruleId.trim()===group.annotation.ruleId&&
+      group.annotation.reviewerReferences.length===0&&group.annotation.adjudicationId===undefined,
+      "Las etiquetas débiles requieren autorización explícita, corpus externo con derechos y regla trazable; nunca se presentan como gold.");
   } else {
     invariant(group.annotation.status === "human-adjudicated" &&
       group.annotation.reviewerReferences.length >= 2 &&
@@ -410,10 +422,12 @@ export class NarrativeMemoryRetrievalEngine {
     invariant(Number.isSafeInteger(epochs) && epochs >= 1 && epochs <= 1000, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 1, "learningRate fuera de rango.");
     const ids = new Set<string>(), works = new Set<string>(), origins: Record<string, number> = {};
+    const annotationStatuses=new Set<string>();
     let encoderModelVersion: string | undefined;
     let candidateRepresentation: "prefix-state" | "transition-delta" | undefined;
     for (const group of groups) {
-      validateGroup(group, hiddenSize, "train", config.allowSyntheticTestData === true);
+      validateGroup(group, hiddenSize, "train", config.allowSyntheticTestData === true,config.allowWeakLabels===true);
+      annotationStatuses.add(group.annotation.status);
       invariant(!ids.has(group.queryId), "queryId de entrenamiento duplicado.");
       ids.add(group.queryId); for(const identity of workIdentities(group))works.add(identity); origins[group.origin] = (origins[group.origin] ?? 0) + 1;
       invariant(encoderModelVersion === undefined || encoderModelVersion === group.encoderModelVersion,
@@ -424,6 +438,8 @@ export class NarrativeMemoryRetrievalEngine {
         "No se pueden mezclar representaciones prefix-state y transition-delta en el mismo entrenamiento.");
       candidateRepresentation = currentRepresentation;
     }
+    invariant(annotationStatuses.size===1,"No se pueden mezclar supervisión humana, débil y fixtures en una misma cabeza de recuperación.");
+    const labelQuality=annotationStatuses.values().next().value as "human-adjudicated"|"weak-label"|"synthetic-fixture";
     const rng = random(seed);
     const weights = Array.from({ length: hiddenSize }, (_, i) =>
       Array.from({ length: hiddenSize }, (_, j) => (i === j ? 0.05 : 0) + (rng() * 2 - 1) * 0.01));
@@ -480,7 +496,7 @@ export class NarrativeMemoryRetrievalEngine {
       temporalDistanceWeights, noAnswerWeights, trainingWorkHashes: [...works].map(sha256).sort(), calibrationWorkHashes: [], weights,
       training: Object.freeze({ queryGroups: groups.length,
         candidateFacts: groups.reduce((sum, group) => sum + group.candidates.length, 0),
-        epochs, initialLoss, finalLoss, originCounts: Object.freeze(origins) })
+        epochs, initialLoss, finalLoss, originCounts: Object.freeze(origins),labelQuality,productionEligible:false })
     });
   }
 
@@ -526,7 +542,9 @@ export class NarrativeMemoryRetrievalEngine {
     const calibrationWorks = new Set<string>();
     const queryIds = new Set<string>();
     for (const group of groups) {
-      validateGroup(group, this.#artifact.hiddenSize, "calibration", group.origin === "synthetic-test");
+      validateGroup(group, this.#artifact.hiddenSize, "calibration", group.origin === "synthetic-test",this.#artifact.training.labelQuality==="weak-label");
+      invariant(!this.#artifact.training.labelQuality||group.annotation.status===this.#artifact.training.labelQuality,
+        "Calibración no coincide con la calidad de supervisión del entrenamiento.");
       invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
         "Calibración y entrenamiento deben usar el mismo checkpoint recurrente.");
       invariant(representationOf(group) === this.#artifact.candidateRepresentation,
@@ -547,7 +565,9 @@ export class NarrativeMemoryRetrievalEngine {
   }
 
   retrieve(group: NarrativeMemoryRetrievalGroup, minimumConfidence = 0): NarrativeMemoryRetrievalResult {
-    validateGroup(group, this.#artifact.hiddenSize, group.split, group.origin === "synthetic-test");
+    validateGroup(group, this.#artifact.hiddenSize, group.split, group.origin === "synthetic-test",this.#artifact.training.labelQuality==="weak-label");
+    invariant(!this.#artifact.training.labelQuality||group.annotation.status===this.#artifact.training.labelQuality,
+      "Consulta no coincide con la calidad de supervisión del modelo.");
     invariant(representationOf(group) === this.#artifact.candidateRepresentation,
       "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
@@ -584,7 +604,7 @@ export class NarrativeMemoryRetrievalEngine {
       acceptedCorrect: number; selectiveAccuracy: number; decisionAccuracy: number; meanReciprocalRank: number;
       recallAtK: Readonly<Record<string, number>>; negativeLogLikelihood: number; brierScore: number;
       expectedCalibrationError: number; abstained: number; coverage: number;
-      answerableQueries:number; unanswerableQueries:number; noAnswerPredicted:number; noAnswerAccepted:number; noAnswerCorrect:number; noAnswerPrecision:number; noAnswerRecall:number }> {
+      answerableQueries:number; unanswerableQueries:number; noAnswerPredicted:number; noAnswerAccepted:number; noAnswerCorrect:number; noAnswerPrecision:number; noAnswerRecall:number; labelQuality:"human-adjudicated"|"weak-label"|"synthetic-fixture"|"legacy-unknown"; goldEvaluation:boolean; productionEligible:false }> {
     invariant(Array.isArray(groups) && groups.length > 0, "Evaluación de recuperación vacía.");
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
     const calibrationWorks = new Set(this.#artifact.calibrationWorkHashes), queryIds = new Set<string>();
@@ -595,7 +615,9 @@ export class NarrativeMemoryRetrievalEngine {
     const confidenceBins = Array.from({length: 10}, () => ({count: 0, confidence: 0, accuracy: 0}));
     const recall: Record<string, number> = { "1": 0, "3": 0, "5": 0 };
     for (const group of groups) {
-      validateGroup(group, this.#artifact.hiddenSize, split, group.origin === "synthetic-test");
+      validateGroup(group, this.#artifact.hiddenSize, split, group.origin === "synthetic-test",this.#artifact.training.labelQuality==="weak-label");
+      invariant(!this.#artifact.training.labelQuality||group.annotation.status===this.#artifact.training.labelQuality,
+        "Evaluación no coincide con la calidad de supervisión del modelo.");
       const identities=workIdentities(group).map(sha256);
       invariant(identities.every(identity=>!trainWorks.has(identity)),
         "Fuga de obra entre entrenamiento y evaluación.");
@@ -653,7 +675,10 @@ export class NarrativeMemoryRetrievalEngine {
       expectedCalibrationError, abstained, coverage: (count - abstained) / count,
       answerableQueries,unanswerableQueries,noAnswerPredicted,noAnswerAccepted,noAnswerCorrect,
       noAnswerPrecision:noAnswerPredicted>0?noAnswerCorrect/noAnswerPredicted:0,
-      noAnswerRecall:unanswerableQueries>0?noAnswerCorrect/unanswerableQueries:0 });
+      noAnswerRecall:unanswerableQueries>0?noAnswerCorrect/unanswerableQueries:0,
+      labelQuality:this.#artifact.training.labelQuality??"legacy-unknown",
+      goldEvaluation:this.#artifact.training.labelQuality==="human-adjudicated"&&groups.every(group=>group.annotation.status==="human-adjudicated"),
+      productionEligible:false });
   }
 
   /**
@@ -778,7 +803,9 @@ export class NarrativeMemoryRetrievalEngine {
    */
   differentiateTrainingGroup(group: NarrativeMemoryRetrievalGroup): NarrativeMemoryRetrievalStateGradient {
     invariant(group?.split === "train", "Solo se permiten gradientes de grupos del split train.");
-    validateGroup(group, this.#artifact.hiddenSize, "train", group.origin === "synthetic-test");
+    validateGroup(group, this.#artifact.hiddenSize, "train", group.origin === "synthetic-test",this.#artifact.training.labelQuality==="weak-label");
+    invariant(!this.#artifact.training.labelQuality||group.annotation.status===this.#artifact.training.labelQuality,
+      "Gradiente no coincide con la calidad de supervisión del modelo.");
     invariant(representationOf(group) === this.#artifact.candidateRepresentation,
       "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,

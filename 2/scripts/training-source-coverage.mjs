@@ -30,6 +30,12 @@ export function classifyMotTrainingFailure(error) {
   if (/se detectó un miembro que no es un archivo regular/u.test(signal)) return "unsafe-extracted-member-type";
   if (/json de artículo vacío|superior a 32 mib/u.test(signal)) return "article-json-size-limit";
   if (/tar|archivo comprimido|miembro|descompres|archive/u.test(signal)) return "unsafe-archive-or-layout";
+  if (/site_language|idioma de sitio|language mismatch|idioma.*no coincide/u.test(signal)) return "site-language-gate-failed";
+  if (/https|source.url|url de origen|url.*inv[aá]lida|url.*faltante/u.test(signal)) return "source-url-gate-failed";
+  if (/licen|attribution|atribuci[oó]n|cc by/u.test(signal)) return "license-attribution-gate-failed";
+  if (/article|art[ií]culo|paragraph|p[aá]rrafo|utf-?8|json.*inv[aá]lido/u.test(signal)) return "article-content-gate-failed";
+  if (/staging|workspace|directorio privado|ruta.*privad/u.test(signal)) return "private-staging-boundary-failed";
+  if (/duplic|overlap|holdout|calibration|train.only|32 documentos|nueve idiomas|9 idiomas|muestras/u.test(signal)) return "train-only-dedup-or-volume-gate-failed";
   return "unclassified-source-error";
 }
 

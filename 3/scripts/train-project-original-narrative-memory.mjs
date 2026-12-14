@@ -65,8 +65,8 @@ const supportedCalibration=supportedExamples.filter(item=>item.provenance.split=
 const supportedTest=supportedExamples.filter(item=>item.provenance.split==="test");
 const encoderTrainingExamples=[...originalTrainingExamples,...supportedTraining];
 const languages=new Set(originalTrainingExamples.map(item=>item.language));
-if(languages.size!==30||trainingPairs.size<30){
-  throw new Error("El experimento requiere los 30 idiomas base y al menos un par de entrenamiento admitido por idioma; los tags solo-test permanecen aislados.");
+if(languages.size!==30||trainingPairs.size<30||trainingPairs.size!==initialTrainingPairs.size){
+  throw new Error("La calibración de memoria no puede reducir la cobertura exacta de pares idioma-variante entrenables.");
 }
 const workCounts=split=>new Set(split.map(item=>item.provenance.workId)).size;
 const labelCoverage=Object.fromEntries(
@@ -99,10 +99,13 @@ const memoryClasses=Object.fromEntries(["train","calibration","test"].map(split=
   unanswerable:memoryRecords.filter(item=>item.split===split&&item.answerable===false).length
 }]));
 const memoryPreflight={memoryQueries:memoryCounts,memoryClasses,weakMemoryGeneration:generated.report};
-console.log(JSON.stringify({stage:"project-original-memory-preflight",sequenceExamples:{
+console.log(JSON.stringify({stage:"project-original-memory-preflight",
+memoryCalibrationSelection:{requestedAnswerableQueries:targetCalibrationPositives,
+  preexistingAnswerableCalibrationQueries:existingCalibrationPositives,movedWorks:reservedCalibrationWorkIds.size},
+sequenceExamples:{
   train:supportedTraining.length,calibration:supportedCalibration.length,test:supportedTest.length
 },...memoryPreflight},null,2));
-if(memoryRecords.length<10||memoryCounts.train<8||
+if(memoryRecords.length<10||memoryCounts.train<8||memoryClasses.calibration.answerable<5||
   ["train","calibration","test"].some(split=>memoryClasses[split].answerable===0||memoryClasses[split].unanswerable===0)){
   throw new Error("La memoria débil no produjo ambas clases y consultas suficientes en train/calibration/test.");
 }

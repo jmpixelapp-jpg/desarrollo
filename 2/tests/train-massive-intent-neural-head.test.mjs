@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, trainMassiveIntentHead, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
+import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
 import { LOCALE_TO_TARGET } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
 import { chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
@@ -212,3 +216,99 @@ test("slot receipt requires per-slot validation calibration and full independent
   assert.throws(() => validateSlotPresenceTrainingReceipt(leakedTest, model, splits), /held-out-test boundary/u);
 });
 
+
+
+function createMassiveTrainingFixture(root, { alterText = false } = {}) {
+  const sourceArchiveSha256 = "b".repeat(64);
+  writeFileSync(join(root, "massive-1.1-acquisition-report.json"),
+    JSON.stringify({ sourceArchiveSha256, license: "CC-BY-4.0" }) + "\n");
+  const rows = [];
+  const locales = Object.keys(LOCALE_TO_TARGET);
+  for (const [index, locale] of locales.entries()) {
+    const intents = index % 2 === 0 ? ["GetWeather", "GetWeather", "GetWeather"] :
+      ["PlayMusic", "PlayMusic", "PlayMusic"];
+    const slotName = index % 2 === 0 ? "city" : "artist";
+    for (const [splitIndex, split] of ["train", "validation", "test"].entries()) {
+      let utterance = index % 2 === 0
+        ? "Please find the weather forecast for this city."
+        : "Please play a favourite artist from the music library.";
+      if (alterText && index === 0 && split === "train") utterance += " updated corpus marker";
+      rows.push({
+        datasetId: "amazon-massive",
+        license: "CC-BY-4.0",
+        utterance: utterance + " Locale sample " + locale + " split " + splitIndex,
+        intent: intents[splitIndex],
+        split,
+        locale,
+        languageTag: LOCALE_TO_TARGET[locale][0],
+        slots: [{ slot: slotName, method: "manual" }]
+      });
+    }
+  }
+  const inputPath = join(root, "prepared-intent-slot-training.jsonl");
+  writeFileSync(inputPath, rows.map(row => JSON.stringify(row)).join("\n") + "\n");
+  return { inputPath, sourceArchiveSha256 };
+}
+
+function privateTempDirectory(t) {
+  const root = mkdtempSync(join(tmpdir(), "data30-massive-resume-"));
+  chmodSync(root, 0o700);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+test("MASSIVE intent and slot-presence heads resume deterministically from private epoch checkpoints", async t => {
+  const root = privateTempDirectory(t);
+  const checkpointStore = createNeuralTrainingCheckpointStore(join(root, "shared-checkpoints"));
+  const firstRoot = join(root, "first");
+  const resumedRoot = join(root, "resumed");
+  const controlRoot = join(root, "control");
+  const invalidRoot = join(root, "invalid");
+  for (const path of [firstRoot, resumedRoot, controlRoot, invalidRoot]) {
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(path, { recursive: true, mode: 0o700 });
+  }
+  const first = createMassiveTrainingFixture(firstRoot);
+  const resumed = createMassiveTrainingFixture(resumedRoot);
+  const control = createMassiveTrainingFixture(controlRoot);
+  const invalid = createMassiveTrainingFixture(invalidRoot, { alterText: true });
+
+  const firstRun = await trainMassiveIntentHead({
+    inputPath: first.inputPath, outputRoot: firstRoot, checkpointStore,
+    learningRate: 0.02, epochs: 1, seed: 30082026
+  });
+  assert.equal(firstRun.report.trainingCheckpoint.resumedFromEpoch, 0);
+  assert.equal(firstRun.report.trainingCheckpoint.completedEpochs, 1);
+  assert.equal(firstRun.report.slotTypePresence.trainingCheckpoint.resumedFromEpoch, 0);
+  assert.equal(firstRun.report.slotTypePresence.trainingCheckpoint.completedEpochs, 1);
+
+  const resumedRun = await trainMassiveIntentHead({
+    inputPath: resumed.inputPath, outputRoot: resumedRoot, checkpointStore,
+    learningRate: 0.02, epochs: 2, seed: 30082026
+  });
+  const controlStore = createNeuralTrainingCheckpointStore(join(root, "control-checkpoints"));
+  const controlRun = await trainMassiveIntentHead({
+    inputPath: control.inputPath, outputRoot: controlRoot, checkpointStore: controlStore,
+    learningRate: 0.02, epochs: 2, seed: 30082026
+  });
+
+  assert.equal(resumedRun.report.trainingCheckpoint.resumedFromEpoch, 1);
+  assert.equal(resumedRun.report.trainingCheckpoint.completedEpochs, 2);
+  assert.equal(resumedRun.report.slotTypePresence.trainingCheckpoint.resumedFromEpoch, 1);
+  assert.equal(resumedRun.report.slotTypePresence.trainingCheckpoint.completedEpochs, 2);
+
+  const resumedModel = JSON.parse(readFileSync(resumedRun.modelPath, "utf8"));
+  const controlModel = JSON.parse(readFileSync(controlRun.modelPath, "utf8"));
+  assert.deepEqual(resumedModel.parameters, controlModel.parameters,
+    "intent weights must match uninterrupted two-epoch training");
+  assert.deepEqual(resumedModel.slotTypePresence.parameters, controlModel.slotTypePresence.parameters,
+    "slot-presence weights must match uninterrupted two-epoch training");
+  assert.deepEqual(resumedRun.report.validationHistory, controlRun.report.validationHistory);
+  assert.deepEqual(resumedRun.report.slotTypePresence.trainingLossByEpoch,
+    controlRun.report.slotTypePresence.trainingLossByEpoch);
+
+  await assert.rejects(() => trainMassiveIntentHead({
+    inputPath: invalid.inputPath, outputRoot: invalidRoot, checkpointStore,
+    learningRate: 0.02, epochs: 2, seed: 30082026
+  }), /incompatible con el conjunto/u);
+});

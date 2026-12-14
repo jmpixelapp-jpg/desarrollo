@@ -1488,6 +1488,12 @@ if (motDocuments.length > 0) {
       byVariant: controlByVariant
     }
   });
+  if (motSourceAblation.targetLanguages.length !== motMetadata.languageCount ||
+      motSourceAblation.variantsEvaluated !== 97 ||
+      motSourceAblation.targetLanguages.length === 0 ||
+      motSourceAblation.testUsedForHyperparameterSelection !== false) {
+    throw new Error("La ablación MOT no conserva la cobertura admitida ni las 97 variantes held-out.");
+  }
 }
 let indicSourceAblation = null;
 if (indicRequested) {

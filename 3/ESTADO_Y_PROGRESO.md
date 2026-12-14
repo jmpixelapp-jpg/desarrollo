@@ -1013,3 +1013,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La primera ejecución del nuevo HEAD completó type-check correctamente, pero falló la suite en cuatro aserciones heredadas que fijaban literalmente `0.16.0` (tres pruebas del motor y una prueba de identidad encoder/memoria). Las cuatro fallas correspondían a la actualización intencional del contrato a `0.16.1`, no a errores de BPTT ni a la nueva tokenización.
 - Se actualizaron las aserciones para importar y comparar contra `NARRATIVE_NEURAL_SEQUENCE_VERSION`, conservando las verificaciones de SHA-256 de 64 dígitos y de invalidación de identidad por cambio de pesos.
 - La ejecución inicial reportó 3.154 pruebas: 3.146 aprobadas, 4 fallidas y 4 omitidas. El type-check fue SUCCESS. La repetición de la suite completa y las integraciones del HEAD corregido están pendientes; no declarar CI verde hasta observarlas.
+
+
+### Validación de Área 3 — 2026-12-14
+
+- Reejecución del código y pruebas corregidas: workflow Área 3 49210026312 (run 9374) terminó **SUCCESS**. Type-check: SUCCESS. Suite: **3.150 aprobadas, 0 fallidas, 4 omitidas** de 3.154.
+- La suite confirma el contrato de versión 0.16.1, las pruebas BPTT/identidad de memoria existentes y las regresiones nuevas de casing turco, canonicalización de tag y fallback sin `Intl.Segmenter`.
+- Se amplió además la cobertura unitaria a las reglas turcas compartidas con azerí (`az-Latn`); el nuevo commit debe completar su propia CI.
+- Las integraciones Área 2→3 y transversal del mismo intento se cancelaron por concurrencia; no se cuentan como PASS. PR #816 sigue draft y no se integra hasta disponer de gates aplicables concluidos.
+- No se entrenó checkpoint ni se ejecutó evaluación narrativa: la validación es de software/representación de entrada.

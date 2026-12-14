@@ -124,7 +124,9 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
   const addedPositiveBySplit = counts();
   const output = examples.map(example => {
     if (example.task !== "memory" || !example.continuity) return example;
-    const split = example.provenance.split;
+    const split = example.provenance.split as Split;
+    invariant(split === "train" || split === "calibration" || split === "test",
+      "Partición weak-label no admitida.");
     const spanKey = key(example.provenance.sourceId, example.provenance.workId,
       split, example.language, example.variant, example.continuity.sequenceIndex);
     if (!anchorBySpan.has(spanKey)) return example;

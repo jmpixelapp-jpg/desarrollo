@@ -745,7 +745,11 @@ export class NarrativeMemoryRetrievalEngine {
         "Idioma/variante vacío o no canónico en evaluación de recuperación por locale.");
       queryIds.add(group.queryId);
       const key = JSON.stringify([group.language, group.variant]);
-      const entry = locales.get(key) ?? {
+      const entry: {
+        language: string;
+        variant: string;
+        groups: NarrativeMemoryRetrievalGroup[];
+      } = locales.get(key) ?? {
         language: group.language, variant: group.variant, groups: []
       };
       entry.groups.push(group);

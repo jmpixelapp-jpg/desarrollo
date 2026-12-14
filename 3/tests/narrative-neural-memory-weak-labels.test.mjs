@@ -62,11 +62,11 @@ test("returns false when there is no explicitly ordered prior chapter", () => {
 
 test("normalizes cross-chapter anchors with Turkish and Azerbaijani casing", () => {
   assert.equal(
-    hasCrossChapterLexicalAnchor(["IĞDIR"], ["ığdır"], "tr-TR"),
+    hasCrossChapterLexicalAnchor(["IĞDIRLAR"], ["ığdırlar"], "tr-TR"),
     true
   );
   assert.equal(
-    hasCrossChapterLexicalAnchor(["İZMİR"], ["izmir"], "tr-TR"),
+    hasCrossChapterLexicalAnchor(["İSTANBUL"], ["istanbul"], "tr-TR"),
     true
   );
   assert.equal(
@@ -77,7 +77,7 @@ test("normalizes cross-chapter anchors with Turkish and Azerbaijani casing", () 
 
 test("normalizes Lithuanian dotted-i anchors and falls back for invalid locale tags", () => {
   assert.equal(
-    hasCrossChapterLexicalAnchor(["I\u0301LGAS"], ["i\u0307\u0301lgas"], "lt-LT"),
+    hasCrossChapterLexicalAnchor(["I\u0301LGASLIS"], ["i\u0307\u0301lgaslis"], "lt-LT"),
     true
   );
   assert.equal(

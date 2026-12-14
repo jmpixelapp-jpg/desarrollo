@@ -84,6 +84,7 @@ test("page preparation pins language, revision, license, source and history attr
   assert.equal(row.baseLanguage, "en");
   assert.equal(row.languageTag, "en");
   assert.equal(row.languageTagWasExplicit, false);
+  assert.equal(row.pageTitle, "DATA-30 sample en 1");
   assert.equal(row.license, "cc-by-sa-4.0");
   assert.equal(row.pageId, 1001);
   assert.equal(row.revisionId, 9001);

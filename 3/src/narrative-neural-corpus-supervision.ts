@@ -214,7 +214,10 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
   // Documents remain the split unit, so no paragraph can leak across partitions.
   const paragraphs:Array<{text:string;offset:number}>=[];
   let cursor=0;
-  for(const raw of document.text.split(/\r?\n\s*\r?\n/u)){
+  const dialogueTurns=/dialogue|scene/iu.test(document.genre)
+    ?document.text.split(/\r?\n+/u)
+    :document.text.split(/\r?\n\s*\r?\n/u);
+  for(const raw of dialogueTurns){
     const text=raw.trim();
     if(!text)continue;
     const offset=document.text.indexOf(text,cursor);

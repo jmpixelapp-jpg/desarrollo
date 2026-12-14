@@ -32,7 +32,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const record of result.records){
     assert.equal(record.origin,"external-corpus");
     assert.equal(record.annotation.status,"weak-label");
-    assert.equal(record.annotation.ruleId,"prior-context-unique-lexical-or-entity-continuity-v7");
+    assert.equal(record.annotation.ruleId,"prior-context-unique-lexical-entity-recency-memory-cue-v8");
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
@@ -72,7 +72,7 @@ test("weak memory generator resolves one named-entity candidate for a later pron
   assert.equal(result.records[0].answerable,true);
   assert.equal(result.records[0].fragments.find(fragment=>fragment.answer===true)?.text,
     "Mara esconde la llave bajo el puente antiguo.");
-  assert.equal(result.records[0].annotation.ruleId,"prior-context-unique-lexical-or-entity-continuity-v7");
+  assert.equal(result.records[0].annotation.ruleId,"prior-context-unique-lexical-entity-recency-memory-cue-v8");
 });
 test("weak memory generator links a repeated short proper name across prior and query fragments",()=>{
   const rows=[
@@ -96,15 +96,17 @@ test("weak memory generator does not guess between repeated references to the sa
   assert.equal(result.records.length,0);
   assert.equal(result.report.ambiguousQueries,1);
 });
-test("weak memory generator rejects ambiguous pronoun references to multiple named entities",()=>{
+test("weak memory generator uses the nearest prior named entity for a pronoun reference",()=>{
   const rows=[
-    example("ambiguous-entity-reference","train",0,"Mara guarda la llave de bronce.",0),
-    example("ambiguous-entity-reference","train",1,"Lucía vigila la puerta de madera.",128),
-    example("ambiguous-entity-reference","train",2,"Ella regresó cuando amaneció.",256)
+    example("nearest-entity-reference","train",0,"Mara guarda la llave de bronce.",0),
+    example("nearest-entity-reference","train",1,"Lucía vigila la puerta de madera.",128),
+    example("nearest-entity-reference","train",2,"Ella regresó cuando amaneció.",256)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(rows);
-  assert.equal(result.records.length,0);
-  assert.equal(result.report.ambiguousQueries,1);
+  assert.equal(result.records.length,1);
+  assert.equal(result.records[0].answerable,true);
+  assert.equal(result.records[0].fragments.find(fragment=>fragment.answer===true)?.text,
+    "Lucía vigila la puerta de madera.");
 });
 test("weak memory generator marks no-answer queries and skips ambiguous lexical matches",()=>{
   const noAnswer=[

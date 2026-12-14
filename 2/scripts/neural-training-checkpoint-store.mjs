@@ -80,15 +80,21 @@ export function createNeuralTrainingCheckpointStore(directory, { maxBytes = 64 *
       const bytes = readFileSync(path);
       invariant(bytes.length === info.size && bytes.length <= maxBytes,
         "checkpoint changed while it was being read.");
-      let value;
+      let envelope;
       try {
-        value = JSON.parse(bytes.toString("utf8"));
+        envelope = JSON.parse(bytes.toString("utf8"));
       } catch {
         throw new Error("DATA-30 neural checkpoint store: checkpoint JSON is invalid.");
       }
-      invariant(value && typeof value === "object" && !Array.isArray(value),
-        "checkpoint root must be an object.");
-      return value;
+      invariant(envelope && typeof envelope === "object" && !Array.isArray(envelope) &&
+        envelope.schemaVersion === "data30-neural-checkpoint-store/1.0.0" &&
+        envelope.payload && typeof envelope.payload === "object" && !Array.isArray(envelope.payload),
+      "checkpoint envelope is invalid.");
+      const payloadBytes = Buffer.from(JSON.stringify(envelope.payload), "utf8");
+      const expectedPayloadSha256 = createHash("sha256").update(payloadBytes).digest("hex");
+      invariant(envelope.payloadSha256 === expectedPayloadSha256,
+        "checkpoint payload integrity verification failed.");
+      return envelope.payload;
     },
 
     save(checkpointId, checkpoint) {
@@ -98,7 +104,13 @@ export function createNeuralTrainingCheckpointStore(directory, { maxBytes = 64 *
         "checkpoint payload must be an object.");
       const serialized = JSON.stringify(checkpoint);
       invariant(typeof serialized === "string", "checkpoint payload is not serializable.");
-      const bytes = Buffer.from(serialized + "\n", "utf8");
+      const payloadSha256 = createHash("sha256").update(serialized, "utf8").digest("hex");
+      const envelope = JSON.stringify({
+        schemaVersion: "data30-neural-checkpoint-store/1.0.0",
+        payloadSha256,
+        payload: checkpoint
+      });
+      const bytes = Buffer.from(envelope + "\n", "utf8");
       invariant(bytes.length > 0 && bytes.length <= maxBytes,
         "checkpoint payload is empty or exceeds the configured size limit.");
 

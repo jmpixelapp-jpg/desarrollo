@@ -1135,6 +1135,17 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     motDocuments.length > 0 || indicDocuments.length > 0) {
   candidateConfigs.push({
+    // Pair exact-locale source-family balancing with the same capacity and
+    // optimizer schedule as v0.5. Unlike v5-v7, this never pools data across
+    // regional tags; external records remain attached to their admitted locale.
+    candidateId: "family-balanced-exact-locale-external-feed-v1.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4",
+    seed: 30120826
+  });
+  candidateConfigs.push({
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
     // Only quota allocation changes: all AREA2 originals share one family;
     // admitted external corpora share the other while retaining source IDs.
@@ -1216,6 +1227,7 @@ for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-and-source-family-v4" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
     if (Object.keys(candidateModel.training.samplesByLanguage ?? {}).length !== 30 ||
@@ -1238,7 +1250,8 @@ for (const config of candidateConfigs) {
       throw new Error("El candidato v6 debe cubrir los 30 idiomas dentro de su tope por idioma y presupuesto global.");
     }
   }
-  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
+  if (candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};

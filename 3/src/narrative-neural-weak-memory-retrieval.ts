@@ -16,6 +16,9 @@ export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly ambiguousSequences:number;
   readonly ambiguousQueries:number;
   readonly insufficientCandidateQueries:number;
+  readonly candidateQueriesBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
+  readonly candidateAnswerableBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
+  readonly candidateUnanswerableBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly generatedQueries:number;
   readonly generatedBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly answerableBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
@@ -237,10 +240,23 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     unanswerableBySplit[split]=selected[split].filter(record=>record.answerable===false).length;
   }
   const records=[...selected.train,...selected.calibration,...selected.test];
+  const candidateQueriesBySplit=Object.fromEntries(SPLITS.map(split=>[
+    split,rawRecords.filter(record=>record.split===split).length
+  ])) as Record<"train"|"calibration"|"test",number>;
+  const candidateAnswerableBySplit=Object.fromEntries(SPLITS.map(split=>[
+    split,rawRecords.filter(record=>record.split===split&&record.answerable===true).length
+  ])) as Record<"train"|"calibration"|"test",number>;
+  const candidateUnanswerableBySplit=Object.fromEntries(SPLITS.map(split=>[
+    split,rawRecords.filter(record=>record.split===split&&record.answerable===false).length
+  ])) as Record<"train"|"calibration"|"test",number>;
   const report:NarrativeNeuralWeakMemoryRetrievalReport=Object.freeze({
     labelQuality:"weak-label",ruleId:RULE_ID,sourceExamples:examples.length,
     orderedWorkSequences:groups.size,uniqueSpans,ambiguousSequences,ambiguousQueries,
-    insufficientCandidateQueries,generatedQueries:records.length,
+    insufficientCandidateQueries,
+    candidateQueriesBySplit:Object.freeze(candidateQueriesBySplit),
+    candidateAnswerableBySplit:Object.freeze(candidateAnswerableBySplit),
+    candidateUnanswerableBySplit:Object.freeze(candidateUnanswerableBySplit),
+    generatedQueries:records.length,
     generatedBySplit:Object.freeze(generatedBySplit),answerableBySplit:Object.freeze(answerableBySplit),
     unanswerableBySplit:Object.freeze(unanswerableBySplit),maxPriorFragments,maxTokensPerSpan,
     rawTextPublished:false,goldEvaluation:false,productionEligible:false

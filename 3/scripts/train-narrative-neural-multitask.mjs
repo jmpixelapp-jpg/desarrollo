@@ -188,12 +188,10 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-const candidateContextSamplingProfiles=contextSamplingExperimentEligible
-  ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
-    ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
+// The global-plus-recent ablation already ran on the same work-separated release:
+// it changed 2,030/2,324 sampled sequences but produced identical test and optimizer
+// metrics. Do not spend another training cycle repeating that inconclusive comparison.
+const candidateContextSamplingProfiles=[{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
 // Retain two epochs: the controlled three-epoch run increased calibration fit but
 // reduced held-out test accuracy and did not improve positive memory recall.
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
@@ -608,12 +606,10 @@ const evaluationPositiveSupportByTask=Object.fromEntries(tasks.map(task=>[
 ]));
 const evaluationTasksWithoutPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]===0);
 const evaluationTasksWithInsufficientPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]<5);
-const contextSamplingCandidateTestMetricsIdentical=new Set(
-  contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.test))
-).size<=1;
-const contextSamplingCandidateOptimizerMetricsIdentical=new Set(
-  contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))
-).size<=1;
+const contextSamplingCandidateTestMetricsIdentical=contextSamplingAblationTestByCandidate.length>1
+  ?new Set(contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.test))).size<=1:null;
+const contextSamplingCandidateOptimizerMetricsIdentical=contextSamplingAblationTestByCandidate.length>1
+  ?new Set(contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))).size<=1:null;
 const report={
   schemaVersion:"3.0.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),
@@ -738,14 +734,19 @@ const report={
   contextSamplingAblationProtocol:{
     status:!contextSamplingExperimentEligible
       ?"not-applicable-no-prior-context"
-      :(model.training.priorContextSamplingDiversity.examplesWithDifferentTokenSequences>0
-        ?"compared-effective-input-diversity":"compared-no-input-diversity"),
+      :"not-repeated-prior-ablation-already-completed",
     parameter:"priorContextSamplingStrategy",
     candidates:candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy),
-    sharedSeed:3012026,
+    priorEvidence:{
+      runId:49206614313,
+      previousCandidates:["recent-tail-v1","global-plus-recent-v2"],
+      effectiveInputDiversityObserved:true,
+      testMetricsIdentical:true,
+      optimizerMetricsIdentical:true,
+      decision:"do-not-repeat-without-a-new-hypothesis"
+    },
     selectionSplit:"calibration",
     testUsedForSelection:false,
-    inputDiversity:model.training.priorContextSamplingDiversity,
     candidateTestMetricsIdentical:contextSamplingCandidateTestMetricsIdentical,
     candidateOptimizerMetricsIdentical:contextSamplingCandidateOptimizerMetricsIdentical,
     continuityTrainingExamples,

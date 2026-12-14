@@ -13,7 +13,7 @@ El entrenador autoregresivo de caracteres comparaba varios candidatos, pero cada
 1. `scripts/neural-character-language-model.mjs` emite un checkpoint al completar cada época cuando recibe `onEpochCheckpoint`. El estado incluye parámetros del modelo, estado del generador pseudoaleatorio, historial de pérdidas, época siguiente y una huella SHA-256.
 2. La huella incluye el contenido normalizado de cada documento de entrenamiento, idioma, variante, partición, fuente, límite de muestras, vocabulario, candidato y configuración del modelo. El número de épocas puede ampliarse al reanudar; los demás parámetros no.
 3. Al cargar un estado, el entrenador comprueba versión, candidato, huella, arquitectura, vocabulario, dimensiones de pesos, valores finitos, historial y estado aleatorio. Un cambio de datos o de hiperparámetros detiene la reanudación con error explícito; nunca se reutilizan pesos silenciosamente.
-4. `scripts/neural-training-checkpoint-store.mjs` mantiene archivos JSON privados, limita el tamaño, rechaza symlinks y archivos corruptos, usa permisos `0700` para el directorio y `0600` para los archivos y reemplaza el estado mediante escritura temporal y renombrado atómico.
+4. `scripts/neural-training-checkpoint-store.mjs` mantiene archivos JSON privados, limita el tamaño, rechaza symlinks y archivos corruptos, usa permisos `0700` para el directorio y `0600` para los archivos y almacena un envoltorio con SHA-256 del payload y verifica el hash antes de devolverlo; rechaza symlinks y JSON corrupto, limita el tamaño y reemplaza el estado mediante escritura temporal y renombrado atómico.
 5. `scripts/train-neural-character-language-model.mjs` guarda y recupera un checkpoint independiente por candidato de selección y para la ablación sin IndicCorpV2. La ruta por defecto es `2/.private-neural-checkpoints/`, excluida de Git. Se puede indicar otra ubicación persistente mediante `DATA30_NEURAL_CHECKPOINT_DIR`.
 
 Los checkpoints contienen pesos, vocabulario y metadatos de entrenamiento. No contienen textos del corpus, IDs de documentos, datos de trabajadores ni el conjunto de evaluación. La huella es un identificador de integridad, no sustituye los hashes y registros de procedencia de los datasets.
@@ -36,7 +36,7 @@ En GitHub Actions, las rutas dentro de `RUNNER_TEMP` no sobreviven a la destrucc
 
 - Prueba de equivalencia determinista: entrenar una época, reanudar hasta dos y comparar todos los tensores y pérdidas con una ejecución continua de dos épocas.
 - Pruebas de rechazo de checkpoints cuando cambia el texto, el candidato o la tasa de aprendizaje.
-- Pruebas del almacén: lectura/escritura y reemplazo, permisos privados, ausencia de estado, IDs de ruta inválidos, symlinks, JSON corrupto y límites de tamaño.
+- Pruebas del almacén: lectura/escritura y reemplazo, permisos privados, ausencia de estado, IDs de ruta inválidos, symlinks, JSON corrupto, alteración del payload/hash y límites de tamaño.
 - El conjunto completo de pruebas de `2/tests/*.test.mjs` incorpora los nuevos casos mediante `scripts/run-project-tests.mjs`.
 
 ## Alcance y límites

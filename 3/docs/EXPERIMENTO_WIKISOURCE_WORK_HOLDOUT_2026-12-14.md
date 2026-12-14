@@ -47,7 +47,7 @@ Las etiquetas son débiles y se derivan de reglas propias sobre texto real. El t
 
 ## Resultados observados — ejecución 49199281863
 
-- Estado del workflow: éxito. Adquisición, derechos, privacidad, particiones, paquete externo, entrenamiento RNN y evaluación completados.
+- Estado del workflow: éxito. Adquisición, derechos, privacidad, particiones, paquete externo, entrenamiento RNN y evaluación completados. Versión del motor en esta ejecución: 0.7.0; la siguiente ejecución incorpora telemetría de diversidad de contexto y versiona el motor como 0.8.0.
 - Modo verificado: `AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY`; `documentsRead=0`; no se cargó DATA-77 ni hubo ejemplos `project-original`.
 - Obras: 30 train, 1 calibration y 2 test. Ejemplos: 2.190 train, 171 calibration y 111 test (2.472 en total).
 - Continuidad: 30 grupos de obra; 2.004 ejemplos de entrenamiento con contexto anterior. No se añadieron ventanas débiles adicionales (`weakEvidenceWindowsAdded=0`).

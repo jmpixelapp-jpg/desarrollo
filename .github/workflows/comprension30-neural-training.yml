@@ -155,6 +155,8 @@ jobs:
                 report.memoryRetrieval.thresholdSelection.selected?.status !== "infeasible-diagnostic-only") ||
               report.memoryRetrieval.queryDecisionHead?.fitSplit !== "train" ||
               report.memoryRetrieval.queryDecisionHead?.training?.fitSplit !== "train" ||
+              report.memoryRetrieval.queryDecisionHead?.training?.mode !== "optimized" ||
+              report.memoryRetrieval.queryDecisionHead?.baselineTraining?.mode !== "optimized" ||
               report.memoryRetrieval.queryDecisionHead?.training?.queries !== report.memoryRetrieval.trainingQueries ||
               report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries < 1 ||
               report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries < 1 ||

@@ -176,6 +176,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.report.queryDecisionHead.fitSplit,"train");
   assert.equal(result.report.queryDecisionHead.training.queries,8);
+  assert.equal(result.report.queryDecisionHead.training.mode,"single-class-prior");
+  assert.equal(result.retrieval.exportArtifact().queryDecisionHead.training.mode,"single-class-prior");
   assert.equal(retrievalArtifact.queryDecisionHead.training.fitSplit,"train");
   const liveDecision=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"answer",text:"Mara guarda la llave de bronce en el cajón cerrado."},

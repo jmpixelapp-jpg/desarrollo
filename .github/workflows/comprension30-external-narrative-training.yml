@@ -418,6 +418,7 @@ jobs:
               memoryAblation.comparison?.baselineTrainingExamples !== memoryAblation.comparison?.candidateTrainingExamples ||
               !Number.isSafeInteger(memoryAblation.training?.sameSeed) ||
               memoryAblation.training?.sameHyperparameters !== true ||
+              memoryAblation.training?.contextSamplingStrategy !== "recent-tail-v1" ||
               !Number.isSafeInteger(memoryAblation.training?.baselineMemoryPositiveTrainingExamples) ||
               !Number.isSafeInteger(memoryAblation.training?.candidateMemoryPositiveTrainingExamples) ||
               memoryAblation.training.baselineMemoryPositiveTrainingExamples > memoryAblation.training.candidateMemoryPositiveTrainingExamples) {

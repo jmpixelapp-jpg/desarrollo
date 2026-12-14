@@ -189,6 +189,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly languageVariants: readonly string[];
   readonly provenanceCounts: Readonly<Record<string, number>>;
   readonly sampledExamples: number;
+  /** Retained fraction of current-fragment tokens only; prior-context coverage is reported separately. */
   readonly averageTokenCoverage: number;
   readonly limitations: readonly string[];
 }

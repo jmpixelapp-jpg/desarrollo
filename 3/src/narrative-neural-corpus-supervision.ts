@@ -240,7 +240,7 @@ export function annotateArea2OriginalWritingSequences(
       document.origin !== "project-created" || document.humanAuthored !== false ||
       document.thirdPartyContentUsed !== false || document.goldStatus !== "not-gold" ||
       !["development","validation","test"].includes(document.partition) ||
-      !/^(?:original-(?:short-prose|long-form|diary-entry|letter|dialogue)|original-variant-(?:short-prose|long-form|diary-entry|letter|dialogue))/u.test(document.genre)) {
+      !/^(?:original-(?:short-prose|long-form|diary-entry|letter|dialogue)(?:-\\d+)?|original-variant-(?:scene|short-prose|long-form|diary-entry|letter|dialogue)(?:-\\d+)?)/u.test(document.genre)) {
     throw new TypeError("La memoria secuencial solo admite escritura literaria/dialogal original del proyecto, sin terceros y con partición fijada.");
   }
   const split = document.partition === "test" ? "test" :

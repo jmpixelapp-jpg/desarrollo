@@ -330,20 +330,21 @@ const statefulGoldGate={
   calibration:statefulGoldEligibility(calibrationSupported),
   test:statefulGoldEligibility(evaluationSupported)
 };
-const statefulGoldGatePassed=Object.values(statefulGoldGate).every(
+const statefulDataSplitsReady=Object.values(statefulGoldGate).every(split=>split.total>0);
+const statefulHumanGoldEvaluationEligible=Object.values(statefulGoldGate).every(
   split=>split.total>0&&split.humanAdjudicated===split.total
 );
 let statefulArchitectureComparison;
-if(!statefulGoldGatePassed){
+if(!statefulDataSplitsReady){
   statefulArchitectureComparison={
-    status:"blocked-no-complete-human-adjudicated-splits",
+    status:"blocked-empty-train-calibration-or-test-split",
     candidateTrained:false,
     candidateEvaluated:false,
     checkpointExported:false,
-    reason:"El motor stateful exige anotación humana adjudicada con dos revisores independientes y adjudicationId para entrenamiento, calibración y evaluación. No se degradó el control ni se reinterpretaron weak labels como gold.",
+    reason:"No se puede entrenar ni evaluar si falta una partición no vacía. Las etiquetas débiles pueden usarse únicamente como supervisión experimental explícitamente identificada; no constituyen gold humano.",
     annotationPolicy:"two-independent-reviewers-v1",
     eligibility:statefulGoldGate,
-    nextRequirement:"Obtener anotaciones humanas independientes y adjudicadas para cada ejemplo de train/calibration/test, conservando la separación por obra; después repetir la comparación con el mismo split."
+    nextRequirement:"Restablecer las particiones no vacías conservando separación por obra. Para cualquier afirmación de comprensión o promoción, obtener además evaluación gold humana independiente y adjudicada."
   };
 }else{
   if(continuityGroups<2||continuityExamplesWithPrior===0){
@@ -372,7 +373,9 @@ if(!statefulGoldGatePassed){
     throw new Error("El candidato stateful no propagó gradientes entre fragmentos narrativos reales.");
   }
   statefulArchitectureComparison={
-    status:"paired-stateful-cross-span-bptt-vs-legacy-elman",
+    status:"paired-stateful-cross-span-bptt-vs-legacy-elman-weak-label-research-only",
+    humanGoldEvaluationEligible:statefulHumanGoldEvaluationEligible,
+    promotionEligible:false,
     hypothesis:"El estado recurrente transportado entre spans, la compuerta de retención condicionada por token/contexto y el BPTT truncado entre spans reducirán el desajuste entrenamiento-inferencia y preservarán señal de aprendizaje a través de capítulos.",
     selectionSplit:"calibration-only",
     testUsedForSelection:false,
@@ -442,7 +445,8 @@ if(!statefulGoldGatePassed){
       }
     },
     limitations:[
-      "Todas las métricas de esta comparación siguen siendo weak-label, no gold humano.",
+      "Todas las métricas de esta comparación siguen siendo weak-label, no gold humano; solo son evidencia exploratoria de concordancia con etiquetas débiles.",
+    "La ausencia de evaluación gold humana independiente impide afirmar comprensión narrativa o promover el candidato, aunque las métricas weak-label mejoren.",
       "La calibración cubre únicamente las obras y pares idioma-variante presentes en su partición.",
       "El candidato stateful usa una época frente a dos del baseline para respetar el presupuesto de 1.5B operaciones.",
       "La comparación cambia conjuntamente a flujo stateful, compuerta selectiva y BPTT entre spans; no aísla cada subcomponente."

@@ -893,3 +893,23 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
 });
+
+
+test("uses canonical locale casing before recurrent tokenization", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR İZMİR", 8, "tr-TR"),
+    ["ığdır", "izmir"]
+  );
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR İZMİR", 8, "TR-tr"),
+    ["ığdır", "izmir"]
+  );
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("I\u0301LGAS", 8, "lt-LT"),
+    ["i\u0307\u0301lgas"]
+  );
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR", 8, "not_a_valid_locale"),
+    ["iğdir"]
+  );
+});

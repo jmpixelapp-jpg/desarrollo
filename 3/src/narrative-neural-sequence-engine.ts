@@ -946,9 +946,9 @@ export class NarrativeNeuralSequenceEngine {
       recurrentCarryRecurrentWeights:artifact.recurrentCarryRecurrentWeights,
       languageVariants:artifact.training.languageVariants
     });
-    const encoderForward=hash(encoderIdentity).toString(16).padStart(8,"0");
-    const encoderReverse=hash(encoderIdentity.split("").reverse().join("")+":"+encoderIdentity.length).toString(16).padStart(8,"0");
-    this.#encoderModelVersion=artifact.version+"@"+encoderForward+encoderReverse;
+    // Checkpoint identity gates retrieval-state reuse and joint-training inputs.
+    // Use the shared SHA-256 identity rather than a pair of 32-bit non-cryptographic hashes.
+    this.#encoderModelVersion=artifact.version+"@"+hashNarrativeNeuralIdentity(encoderIdentity);
     const identity = JSON.stringify({
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, bpttTokens: artifact.bpttTokens, seed: artifact.seed,
@@ -963,9 +963,7 @@ export class NarrativeNeuralSequenceEngine {
       languageVariants:artifact.training.languageVariants,
       taskLanguageVariantLabelWorkSupport: artifact.training.taskLanguageVariantLabelWorkSupport
     });
-    const forward = hash(identity).toString(16).padStart(8, "0");
-    const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
-    this.#memoryModelVersion = artifact.version + "@" + forward + reverse;
+    this.#memoryModelVersion = artifact.version + "@" + hashNarrativeNeuralIdentity(identity);
   }
   /** Identity of recurrent tokenization/weights only; task-head changes do not invalidate retrieval vectors. */
   get encoderModelVersion(): string { return this.#encoderModelVersion; }

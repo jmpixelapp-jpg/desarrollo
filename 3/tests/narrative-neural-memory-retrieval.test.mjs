@@ -57,6 +57,26 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,trainingWorkHashes:["12345678"]}),/Hashes de obras/u);
 });
 
+test("retrieval-to-encoder gradients ignore post-training calibration temperature",()=>{
+  const model=NarrativeMemoryRetrievalEngine.train(train,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7786
+  });
+  const sample=train[0];
+  const rawGradient=model.differentiateTrainingGroup(sample);
+  const registered=model.withCalibrationWorks(calibrationGroups);
+  // A non-unit calibration temperature is a downstream confidence transform,
+  // not part of the objective that is allowed to update recurrent parameters.
+  const calibrated=NarrativeMemoryRetrievalEngine.fromArtifact({
+    ...registered.exportArtifact(),
+    temperature:3.5
+  });
+  assert.equal(calibrated.exportArtifact().calibrationWorkHashes.length,calibrationGroups.length);
+  assert.notEqual(calibrated.exportArtifact().temperature,1);
+  assert.deepEqual(calibrated.differentiateTrainingGroup(sample),rawGradient,
+    "calibration must not rescale query/fact gradients or the retrieval training loss");
+});
+
+
 test("stratifies retrieval quality by gold-evidence distance without mixing unanswerable queries",()=>{
   const model=NarrativeMemoryRetrievalEngine.train(train,{
     allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7789
@@ -81,6 +101,38 @@ test("stratifies retrieval quality by gold-evidence distance without mixing unan
   assert.throws(()=>model.evaluateByEvidenceDistance([answerable[0],answerable[0]],"test"),
     /queryId vacío o duplicado/u);
 });
+
+test("stratifies retrieval metrics by exact language and regional variant",()=>{
+  const model=NarrativeMemoryRetrievalEngine.train(train,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7794
+  }).withCalibrationWorks(calibrationGroups);
+  const multilingual=testGroups.slice(0,6).map((row,index)=>({
+    ...row,
+    language:index<3?"es":"pt",
+    variant:index<3?"es-ES":"pt-BR"
+  }));
+  const rows=model.evaluateByLanguageVariant(multilingual,"test");
+  assert.deepEqual(rows.map(row=>({
+    language:row.language,variant:row.variant,queries:row.queries
+  })),[
+    {language:"es",variant:"es-ES",queries:3},
+    {language:"pt",variant:"pt-BR",queries:3}
+  ]);
+  assert.ok(rows.every(row=>row.metrics.queries===row.queries));
+  assert.ok(rows.every(row=>Number.isFinite(row.metrics.negativeLogLikelihood)));
+  const duplicateAcrossLocales={
+    ...multilingual[1],
+    queryId:multilingual[0].queryId,
+    language:"pt",
+    variant:"pt-BR"
+  };
+  assert.throws(()=>model.evaluateByLanguageVariant([
+    multilingual[0],duplicateAcrossLocales
+  ],"test"),/queryId vacío o duplicado/u);
+  assert.throws(()=>model.evaluateByLanguageVariant([],"test"),
+    /evaluación de recuperación por idioma\/variante vacía/iu);
+});
+
 
 test("rejects future facts, missing hard negatives, multiple gold answers and duplicate candidate IDs",()=>{
   const future={...train[0],candidates:train[0].candidates.map((candidate,index)=>
@@ -459,6 +511,9 @@ test("rebuilds retrieval vectors and the retrieval head strictly train→calibra
   assert.equal(result.report.testMetricsByEvidenceDistance[0].bucket,"1-4");
   assert.equal(result.report.testMetricsByEvidenceDistance[0].queries,4);
   assert.equal(result.report.testMetricsByEvidenceDistance[0].meanSequenceGap,2);
+  assert.deepEqual(result.report.testMetricsByLanguageVariant.map(row=>({
+    language:row.language,variant:row.variant,queries:row.queries
+  })),[{language:"es",variant:"es-ES",queries:4}]);
   assert.ok(result.report.calibrationTemperature>0);
   const badSplits={
     train:[{...requests("train",1,"wrong")[0],split:"calibration"},...requests("train",7,"other")],

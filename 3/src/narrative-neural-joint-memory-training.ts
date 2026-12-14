@@ -14,7 +14,7 @@ export interface NarrativeNeuralJointMemoryFragment {
   readonly fragmentId: string;
   readonly text: string;
   readonly sequenceIndex: number;
-  /** Only independently adjudicated evidence candidates may be marked true. */
+  /** True when the prior fragment is included in the retrieval candidate set; answer carries weak/gold supervision separately. */
   readonly candidate: boolean;
   readonly evidenceId?: string;
   readonly answer?: boolean;

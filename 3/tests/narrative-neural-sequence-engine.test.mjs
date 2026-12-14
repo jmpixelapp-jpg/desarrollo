@@ -86,6 +86,9 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.priorContextSamplingStrategy,"recent-tail-v1");
   assert.equal(Object.keys(artifact.heads).length,8);
   assert.equal(artifact.training.examplesSeen,16);
+  assert.ok(artifact.training.tokenVectorCacheHits>0,"El lote reutiliza vectores de tokens repetidos.");
+  assert.ok(artifact.training.tokenVectorCacheEntries>0);
+  assert.ok(artifact.training.tokenVectorCacheEntries<=65536);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);

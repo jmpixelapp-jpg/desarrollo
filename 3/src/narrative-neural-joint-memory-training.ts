@@ -1,8 +1,5 @@
-import {
-  NarrativeNeuralSequenceEngine,
-  type NarrativeNeuralMemoryPairExample
-} from "./narrative-neural-sequence-engine.js";
-import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
+import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+type NarrativeNeuralMemoryPairExample={readonly text:string;readonly language:string;readonly variant:string;readonly answer:boolean};
 
 export interface NarrativeNeuralJointMemoryRecord {
   readonly queryId:string; readonly sourceId:string; readonly workId:string;

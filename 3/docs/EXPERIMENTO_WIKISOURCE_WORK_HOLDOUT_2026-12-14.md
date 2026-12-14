@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-14  
 **PR:** #799 — separar evaluación narrativa externa por obra  
-**Estado:** primera ejecución externa completada sobre la release inicial de 35 páginas; release ampliada a 45 páginas admitida en revisión, pero su nuevo entrenamiento/evaluación sigue pendiente. No se demuestra mejora neuronal. PR permanece draft.
+**Estado:** ejecución externa inicial completada sobre 35 páginas; release ampliada de 61 páginas y 35 obras admitida con revisión de derechos y aislamiento por obra. El entrenamiento/evaluación de la release actual sigue pendiente. No se demuestra mejora neuronal. PR permanece draft.
 
 ## Problema
 
@@ -16,19 +16,20 @@ Entrenar el RNN propio con narraciones reales y licenciadas, divididas por obra 
 
 - Fuente: manifiesto Wikisource fijado por página/revisión.
 - Inventario inicial evaluado: 35 páginas, 30 idiomas base, 33 obras.
-- Release ampliada en el manifiesto actual: 45 páginas, 30 idiomas base y 34 obras; 44 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0, con atribución y share-alike preservados.
-- La ampliación bengalí añade diez capítulos ordenados de una misma obra (`বড়দিদি`) y una página independiente de otra obra (`দুর্গেশনন্দিনী`): son dos obras bengalíes, no once. Esto aporta secuencia multicapítulo al train/test según el split por obra, pero todavía no alcanza tres obras independientes en bengalí para train/calibration/test dentro de ese idioma.
+- Release actual en el manifiesto: 61 páginas, 30 idiomas base y 35 obras; 60 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0, con atribución y share-alike preservados.
+- La ampliación bengalí incorpora diez capítulos de `বড়দিদি` y dieciséis capítulos de `দেবদাস`; cada conjunto es una obra, no capítulos independientes. La obra bengalí previa `দুর্গেশনন্দিনী` se conserva: hay tres obras bengalíes en total. El split mantiene la obra antigua en train y asigna una de las dos obras nuevas a train y la otra a test, aumentando los datos de entrenamiento en una obra completa.
+- Revisión de `দেবদাস`: la novela se publicó originalmente en 1917; Banglapedia registra al autor Sharat Chandra Chattopadhyay (1876–1938). La página de Wikisource rotula la edición 1947, pero el colofón indica primera impresión Magh 1354 (1948); la discrepancia queda registrada. Bajo la ley brasileña 9.610/1998, art. 41, el plazo patrimonial es de 70 años desde el 1 de enero siguiente al fallecimiento y el parágrafo único aplica el mismo plazo a obras póstumas; la obra subyacente está en dominio público en Brasil desde 2009. Se admiten solo los 16 capítulos originales; se excluyen la página añadida marcada como no perteneciente al original, cubierta, preliminares y cualquier traducción/notas editoriales de 2026. La transcripción exacta está marcada CC BY-SA 4.0 por licencia predeterminada del sitio, sin override por página.
 - Revisión: evidencia asistida por IA por obra/jurisdicción; no es certificación legal ni revisión humana independiente.
 - Privacidad: staging privado, pin/checksum por página, filtro de correo/teléfono y eliminación del texto fuente al terminar.
 - No se añaden textos al repositorio. Las anotaciones son weak labels propias, nunca gold humano.
 
 ## Particiones
 
-- Agrupar capítulos y fragmentos por identidad de obra.
-- Para idiomas con más de una obra, mantener al menos una obra completa en train.
-- Retener la obra elegible de mayor longitud para calibration; retener las demás obras elegibles para test.
-- No permitir que una obra aparezca en más de un split.
-- Los recuentos de la ejecución inicial (30 train, 1 calibration, 2 test) corresponden exclusivamente a la release de 33 obras. Para la release ampliada de 34 obras, usar solo los recuentos del siguiente informe de workflow; no extrapolar los splits anteriores.
+- La release original de 35 páginas tenía 33 obras: 30 train, 1 calibration y 2 test. La calibración era una obra japonesa y los test eran obras en zh y th.
+- Antes de extender el corpus, el workflow reproduce ese split sobre el manifiesto original versionado y los mismos textos fijados. El artefacto `legacy-work-split-lock` contiene solo IDs públicos de obra/página y asignaciones; no contiene texto. Las 33 asignaciones originales quedan fijadas.
+- Ninguna obra antigua cambia de split: los train anteriores siguen en train, la calibración sigue en calibration y los dos test siguen en test. Las dos obras bengalíes nuevas se asignan por longitud entre ellas: la mayor queda en test y la otra en train; la obra bengalí antigua permanece en train. No se separan capítulos de una misma obra.
+- Resultado esperado por obras: 31 train, 1 calibration y 3 test; el número de páginas por split depende de cuál de las dos obras bengalíes nuevas resulte más larga. El entrenamiento gana una obra completa sin mover datos antiguos al test.
+- Política registrada: `pinned-work-splits-v1`, `pinnedWorkCount=33`, calibrationWorkId fijo. El test abarca bn, th y zh.
 - El experimento externo cubre 30 idiomas base y 30 tags exactos disponibles; no se afirma cobertura de 97 variantes regionales.
 
 ## Modelo y condiciones
@@ -87,8 +88,14 @@ Siguiente paso técnico:
 4. Repetir comparación con particiones fijas, calibración independiente y el mismo test, reportando weak-label por separado de gold humano.
 
 
-## Release ampliada pendiente de evaluación — 2026-12-14
+## Release actual de 61 páginas — entrenamiento/evaluación pendiente
 
-El manifiesto actual fija la release `2026-12-14-bn-borodidi-45-pages-30-languages-34-works` (schema 1.1.0). La revisión de derechos por obra está registrada como asistida por IA; no equivale a certificación jurídica independiente. La ampliación contiene diez capítulos consecutivos de `বড়দিদি` (una sola obra) y una página de `দুর্গেশনন্দিনী` (segunda obra bengalí). No se deben contar capítulos como obras independientes ni repartir capítulos de una misma obra entre train/calibration/test.
+El manifiesto actual fija `2026-12-14-bn-borodidi-devdas-61-pages-30-languages-35-works` (schema 1.1.0). Contiene 61 páginas, 35 obras y 30 idiomas base: 60 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0. Las páginas de `বড়দিদি` y `দেবদাস` llevan `workTitle` y `chapterOrder` explícitos para impedir que la continuidad dependa de inferir el orden desde títulos.
 
-La ejecución de entrenamiento activa durante la actualización de esta nota utiliza una revisión anterior del manifiesto y no constituye evaluación de esta release ampliada. El nuevo workflow sobre el HEAD actual quedó cancelado/pendiente por concurrencia con esa ejecución anterior; se necesita una ejecución completa sobre la release 45/34 antes de publicar métricas nuevas. La suite Area 3 del HEAD `7d2c9f1` sí completó 3.073 pruebas con cero fallos. El test integral de Área 2 también reportó una inconsistencia ajena a este motor: diez capítulos bengalíes ya admitidos siguen apareciendo en la cola metadata-only de candidatos pendientes. No se ha relajado esa salvaguarda ni se ha alterado la carpeta 2 desde Área 3.
+La admisión de `দেবদাস` se apoya en los pins de las 16 páginas/revisiones y en la revisión de derechos descrita arriba. La ejecución metadata-only #49204537243 (artefacto 16714475552) confirmó para las 16 páginas CC BY-SA 4.0 como licencia predeterminada, ningún override por página, cero discrepancias y `sourceTextDownloaded=false`. Ese paso no autorizó ni descargó texto. Las 16 páginas fueron añadidas al manifiesto solo después de revisar la evidencia; el candidato fue retirado de la cola pendiente. `বড়দিদি` también fue retirado de esa cola tras su admisión.
+
+El workflow #49204537237 estaba adquiriendo la snapshot intermedia de 45 páginas; sus métricas, si termina, se conservarán como resultado de esa versión y no se atribuirán a la release de 61 páginas. La ejecución #49204972188 corresponde a la release de 61 páginas y está pendiente/encolada. Todavía no hay métricas de entrenamiento para esta release y no se declara mejora neuronal.
+
+Validación de software en el HEAD de esta release: Area 3 completó 3.074 pruebas con cero fallos (#49204972282); la búsqueda metadata-only de candidatos pendientes completó correctamente (#49204972192). El lock de splits reproduce los 33 trabajos anteriores antes de asignar las dos nuevas obras bengalíes. La cola de candidatos ya no repite las páginas bengalíes admitidas; quedan cuatro candidatos pendientes de revisión, no autorizados para entrenamiento.
+
+Siguiente paso: completar el workflow de 61 páginas, comprobar el número real de ejemplos consumidos por split y comparar por tarea/idioma con las condiciones anteriores. Prioridad de análisis: Memory y las tareas sin soporte positivo suficiente; cualquier mejora seguirá siendo weak-label hasta disponer de evaluación humana gold.

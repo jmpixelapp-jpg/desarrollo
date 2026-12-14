@@ -9,7 +9,7 @@
  * identidad, competencia jurídica ni exactitud de la licencia declarada.
  */
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, rename, rm, unlink, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
@@ -24,6 +24,8 @@ const WIKISOURCE_USER_AGENT = "MotorLiterario-DATA-148/0.3.1 (https://github.com
 const MAX_MANIFEST_BYTES = 4 * 1024 * 1024;
 const MAX_METADATA_BYTES = 1024 * 1024;
 const MAX_HTML_BYTES = 32 * 1024 * 1024;
+const MAX_CHECKPOINT_RECORD_BYTES = MAX_HTML_BYTES + 4 * 1024 * 1024;
+const MAX_RETRY_DELAY_MS = 120_000;
 const MAX_PAGES = 2_000;
 const MAX_TEXT_CODE_POINTS = 2_000_000;
 const ALLOWED_WORK_LICENSES = new Set(["public-domain", "cc0-1.0"]);
@@ -171,21 +173,55 @@ export function resolveWikisourcePrivateOutputRoot(value, repoRoot = resolve(HER
 export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
   maxAttempts = 4,
   retryDelayMs = 2_000,
-  maxRedirects = 4
+  maxRedirects = 4,
+  maxRetryDelayMs = MAX_RETRY_DELAY_MS,
+  timeoutMs = 30_000,
+  sleepImpl = ms => new Promise(resolvePromise => setTimeout(resolvePromise, ms)),
+  nowMs = () => Date.now()
 } = {}) {
   const transientCodes = new Set([
     "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",
-    "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT"
+    "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_ABORTED", "ABORT_ERR", "ECONNABORTED"
   ]);
+  const transientStatuses = new Set([408, 429, 500, 502, 503, 504]);
+  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1 ||
+      !Number.isSafeInteger(retryDelayMs) || retryDelayMs < 0 ||
+      !Number.isSafeInteger(maxRedirects) || maxRedirects < 0 ||
+      !Number.isSafeInteger(maxRetryDelayMs) || maxRetryDelayMs < 0 ||
+      !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 600_000 ||
+      typeof sleepImpl !== "function" || typeof nowMs !== "function") {
+    throw new RangeError("Wikisource retry options are invalid.");
+  }
   const source = new URL(url);
   if (source.protocol !== "https:") throw new Error("Wikisource source URL must use HTTPS.");
+  const waitBeforeRetry = async (response, attempt) => {
+    const rawRetryAfter = response?.headers?.get?.("retry-after");
+    let retryAfterMs = null;
+    if (typeof rawRetryAfter === "string" && rawRetryAfter.trim()) {
+      const value = rawRetryAfter.trim();
+      const seconds = /^\d+(?:\.\d+)?$/u.test(value) ? Number(value) : null;
+      if (seconds !== null && Number.isFinite(seconds)) {
+        retryAfterMs = Math.ceil(seconds * 1_000);
+      } else {
+        const retryAt = Date.parse(value);
+        if (Number.isFinite(retryAt)) retryAfterMs = Math.max(0, retryAt - nowMs());
+      }
+    }
+    const exponentialBackoff = Math.min(maxRetryDelayMs, retryDelayMs * (2 ** (attempt - 1)));
+    await sleepImpl(Math.min(maxRetryDelayMs, retryAfterMs ?? exponentialBackoff));
+  };
   let lastError;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       let current = new URL(source);
       let response;
       for (let hop = 0; hop <= maxRedirects; hop += 1) {
-        response = await fetchImpl(current.toString(), { ...options, redirect: "manual" });
+        response = await fetchImpl(current.toString(), {
+          ...options,
+          redirect: "manual",
+          ...(options?.signal ? {} : { signal: AbortSignal.timeout(timeoutMs) })
+        });
         if (![301, 302, 303, 307, 308].includes(response?.status)) break;
         const location = response.headers?.get?.("location");
         if (!location) throw Object.assign(new Error("redirect without Location header"), { code: "ERR_FR_REDIRECTION_FAILURE" });
@@ -199,9 +235,9 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
         }
         current = next;
       }
-      if ([429, 500, 502, 503, 504].includes(response?.status) && attempt < maxAttempts) {
+      if (transientStatuses.has(response?.status) && attempt < maxAttempts) {
         await response.body?.cancel?.();
-        await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
+        await waitBeforeRetry(response, attempt);
         continue;
       }
       return response;
@@ -219,11 +255,12 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
           { cause: error }
         );
       }
-      await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
+      await sleepImpl(Math.min(maxRetryDelayMs, retryDelayMs * (2 ** (attempt - 1))));
     }
   }
   throw lastError;
 }
+
 function safeId(value) {
   return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value);
 }
@@ -480,6 +517,165 @@ function validatePageMetadata(metadata, spec, index) {
   };
 }
 
+async function ensurePrivateWikisourceDatasetPaths(outputRoot, datasetVersion) {
+  const privateRoot = resolve(outputRoot);
+  const rootInfo = await lstat(privateRoot).catch(error => {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  });
+  if (rootInfo?.isSymbolicLink() || (rootInfo && !rootInfo.isDirectory())) {
+    fail("la raíz de salida privada no es un directorio real.");
+  }
+  if (!rootInfo) await mkdir(privateRoot, { recursive: true, mode: 0o700 });
+  const rootReal = await realpath(privateRoot);
+  const targetDirectory = resolve(rootReal, WIKISOURCE_DATASET_ID, datasetVersion);
+  const targetFile = resolve(targetDirectory, "prepared-training.jsonl");
+  const checkpointDirectory = resolve(targetDirectory, ".checkpoints");
+  if (!within(rootReal, targetFile) || !within(rootReal, checkpointDirectory)) {
+    fail("la salida intenta escapar del workspace privado.");
+  }
+  const relativeDirectory = relative(rootReal, targetDirectory);
+  let currentDirectory = rootReal;
+  for (const segment of relativeDirectory.split(sep)) {
+    if (!segment || segment === "." || segment === "..") fail("la ruta privada contiene un segmento no seguro.");
+    currentDirectory = resolve(currentDirectory, segment);
+    let directoryInfo;
+    try { directoryInfo = await lstat(currentDirectory); }
+    catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      await mkdir(currentDirectory, { mode: 0o700 });
+      directoryInfo = await lstat(currentDirectory);
+    }
+    if (directoryInfo.isSymbolicLink() || !directoryInfo.isDirectory()) fail("la carpeta de destino contiene una ruta no segura.");
+  }
+  let checkpointInfo;
+  try { checkpointInfo = await lstat(checkpointDirectory); }
+  catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+    await mkdir(checkpointDirectory, { mode: 0o700 });
+    checkpointInfo = await lstat(checkpointDirectory);
+  }
+  if (checkpointInfo.isSymbolicLink() || !checkpointInfo.isDirectory()) {
+    fail("el directorio de checkpoints no es una carpeta privada segura.");
+  }
+  return { rootReal, targetDirectory, targetFile, checkpointDirectory };
+}
+
+function wikisourceCheckpointPath(checkpointDirectory, index, spec) {
+  const identity = JSON.stringify([
+    index, spec.sourceEdition, spec.expectedPageId, spec.expectedRevisionId,
+    spec.baseLanguage, spec.languageTag, spec.pageTitle, spec.expectedTranscriptionLicenseId
+  ]);
+  const suffix = sha256(identity).slice(0, 20);
+  return resolve(checkpointDirectory, "page-" + String(index + 1).padStart(5, "0") + "-" + suffix + ".json");
+}
+
+function checkpointRecordMatches(record, {
+  spec, datasetVersion, pageMeta, licenseResolution, minCodePoints
+}) {
+  if (!isPlainRecord(record) || !isPlainRecord(record.wikisource) ||
+      !isPlainRecord(record.wikisource.reviewedSourcePin) ||
+      typeof record.text !== "string" || record.text.length === 0) return false;
+  const wikisource = record.wikisource;
+  const pin = wikisource.reviewedSourcePin;
+  const codePoints = Array.from(record.text).length;
+  const attributionRequired = ["cc-by-sa-3.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-4.0"]
+    .includes(licenseResolution.transcriptionLicense);
+  const sanitized = sanitizeDirectContactDetails(record.text);
+  if (sanitized.text !== record.text) return false;
+  const expectedAttribution = attributionRequired ? {
+    creator: spec.creator,
+    title: spec.title,
+    sourceUrl: sourcePageUrl(spec.sourceEdition, spec.pageTitle),
+    license: licenseResolution.transcriptionLicense
+  } : null;
+  return record.schemaVersion === "1.0.0" &&
+    record.datasetId === WIKISOURCE_DATASET_ID &&
+    record.datasetVersion === datasetVersion &&
+    record.baseLanguage === spec.baseLanguage &&
+    record.languageTag === spec.languageTag &&
+    record.languageTagWasExplicit === true &&
+    record.sourceLanguageCode === spec.baseLanguage &&
+    record.textType === "document" &&
+    record.title === spec.title &&
+    record.creator === spec.creator &&
+    record.sourceRecordId === "ws-" + spec.sourceEdition + "-" + pageMeta.pageId + "-" + pageMeta.revisionId &&
+    record.sourceUrl === sourcePageUrl(spec.sourceEdition, spec.pageTitle) &&
+    record.license === licenseResolution.transcriptionLicense &&
+    record.attributionRequired === attributionRequired &&
+    JSON.stringify(record.attribution) === JSON.stringify(expectedAttribution) &&
+    record.textSha256 === sha256(record.text) &&
+    codePoints >= minCodePoints &&
+    codePoints <= MAX_TEXT_CODE_POINTS &&
+    wikisource.pageId === pageMeta.pageId &&
+    wikisource.revisionId === pageMeta.revisionId &&
+    wikisource.revisionTimestamp === pageMeta.revisionTimestamp &&
+    wikisource.canonicalTitle === pageMeta.canonicalTitle &&
+    wikisource.contentModel === pageMeta.contentModel &&
+    wikisource.platformLicenseTitle === pageMeta.platformLicenseTitle &&
+    wikisource.platformLicenseUrl === pageMeta.platformLicenseUrl &&
+    wikisource.siteDefaultTranscriptionLicenseId === licenseResolution.siteDefaultTranscriptionLicenseId &&
+    wikisource.transcriptionLicense === licenseResolution.transcriptionLicense &&
+    wikisource.transcriptionLicenseEvidence === licenseResolution.evidenceKind &&
+    wikisource.transcriptionLicenseEvidenceUrl === licenseResolution.evidenceUrl &&
+    wikisource.workLicense === spec.workLicense &&
+    wikisource.workLicenseEvidenceUrl === spec.workLicenseEvidenceUrl &&
+    JSON.stringify(wikisource.rightsReview) === JSON.stringify(spec.rightsReview) &&
+    JSON.stringify(wikisource.variantReview) === JSON.stringify(spec.variantReview ?? null) &&
+    wikisource.variantReviewAssurance === (spec.variantReview ? "operator-attested-not-authenticated" : "not-applicable-base-tag") &&
+    pin.expectedPageId === spec.expectedPageId &&
+    pin.expectedRevisionId === spec.expectedRevisionId &&
+    pin.expectedTranscriptionLicenseId === spec.expectedTranscriptionLicenseId &&
+    pin.status === "exact-match" &&
+    wikisource.sourceEdition === spec.sourceEdition &&
+    wikisource.extractionMethod === "mediawiki-rest-html-to-plain-text" &&
+    wikisource.extractorVersion === WIKISOURCE_EXTRACTOR_VERSION &&
+    wikisource.codePointCount === codePoints &&
+    isPlainRecord(record.contactRedactions);
+}
+
+async function readWikisourcePageCheckpoint(path, validation) {
+  let info;
+  try { info = await lstat(path); }
+  catch (error) {
+    if (error?.code === "ENOENT") return { record: null, discarded: false };
+    throw error;
+  }
+  if (info.isSymbolicLink() || !info.isFile()) {
+    fail("un checkpoint de página no es un archivo regular seguro.");
+  }
+  if (info.size <= 0 || info.size > MAX_CHECKPOINT_RECORD_BYTES) {
+    await unlink(path);
+    return { record: null, discarded: true };
+  }
+  let record = null;
+  try {
+    const raw = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path));
+    record = JSON.parse(raw);
+  } catch {
+    await unlink(path);
+    return { record: null, discarded: true };
+  }
+  if (!checkpointRecordMatches(record, validation)) {
+    await unlink(path);
+    return { record: null, discarded: true };
+  }
+  return { record, discarded: false };
+}
+
+async function persistWikisourcePageCheckpoint(path, record) {
+  const temporary = path + "." + process.pid + "." + Date.now() + ".tmp";
+  try {
+    await writeFile(temporary, JSON.stringify(record), {
+      encoding: "utf8", flag: "wx", mode: 0o600
+    });
+    await rename(temporary, path);
+  } catch (error) {
+    await rm(temporary, { force: true }).catch(() => {});
+    throw error;
+  }
+}
+
 export async function prepareWikisourceTrainingCorpus({
   manifestPath,
   datasetVersion,
@@ -526,9 +722,13 @@ export async function prepareWikisourceTrainingCorpus({
     ids.add(key);
   }
 
+  const privatePaths = await ensurePrivateWikisourceDatasetPaths(outputRoot, datasetVersion);
   const accepted = [];
   const hashesByLanguage = new Set();
   const pageRevisionKeys = new Set();
+  let resumedPages = 0;
+  let downloadedPages = 0;
+  let discardedCheckpointRecords = 0;
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
@@ -536,7 +736,6 @@ export async function prepareWikisourceTrainingCorpus({
       method: "GET",
       headers: { accept: "application/json", "api-user-agent": WIKISOURCE_USER_AGENT, "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "error",
-      signal: AbortSignal.timeout(30_000)
     }, "metadata");
     assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");
     const metadataText = await readResponseText(metadataResponse, MAX_METADATA_BYTES, "metadatos Wikisource");
@@ -553,6 +752,23 @@ export async function prepareWikisourceTrainingCorpus({
     const pageRevisionKey = spec.sourceEdition + ":" + pageMeta.pageId + ":" + pageMeta.revisionId;
     if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
     pageRevisionKeys.add(pageRevisionKey);
+
+    const checkpointPath = wikisourceCheckpointPath(privatePaths.checkpointDirectory, index, spec);
+    const checkpoint = await readWikisourcePageCheckpoint(checkpointPath, {
+      spec, datasetVersion, pageMeta, licenseResolution, minCodePoints
+    });
+    if (checkpoint.discarded) discardedCheckpointRecords += 1;
+    if (checkpoint.record) {
+      const cachedTextKey = spec.baseLanguage + ":" + checkpoint.record.textSha256;
+      if (hashesByLanguage.has(cachedTextKey)) fail("hay texto duplicado dentro del mismo idioma/tag.");
+      hashesByLanguage.add(cachedTextKey);
+      accepted.push(checkpoint.record);
+      resumedPages += 1;
+      if (delayMs > 0 && index < specs.length - 1) {
+        await new Promise(resolveDelay => setTimeout(resolveDelay, delayMs));
+      }
+      continue;
+    }
 
     const htmlResponse = await fetchWikisourceResponse(fetchImpl, revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
       method: "GET",
@@ -580,7 +796,7 @@ export async function prepareWikisourceTrainingCorpus({
     const sourceRecordId = "ws-" + spec.sourceEdition + "-" + pageMeta.pageId + "-" + pageMeta.revisionId;
     const transcriptionLicense = licenseResolution.transcriptionLicense;
     const attributionRequired = ["cc-by-sa-3.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-4.0"].includes(transcriptionLicense);
-    accepted.push({
+    const record = {
       schemaVersion: "1.0.0",
       documentId: WIKISOURCE_DATASET_ID + "-" + datasetVersion + "-" + sourceRecordId,
       datasetId: WIKISOURCE_DATASET_ID,
@@ -637,41 +853,18 @@ export async function prepareWikisourceTrainingCorpus({
         extractorVersion: WIKISOURCE_EXTRACTOR_VERSION,
         codePointCount: codePoints
       }
-    });
+    };
+    accepted.push(record);
+    await persistWikisourcePageCheckpoint(checkpointPath, record);
+    downloadedPages += 1;
     if (delayMs > 0 && index < specs.length - 1) {
       await new Promise(resolveDelay => setTimeout(resolveDelay, delayMs));
     }
   }
 
-  const privateRoot = resolve(outputRoot);
-  const rootInfo = await lstat(privateRoot).catch(error => {
-    if (error?.code === "ENOENT") return null;
-    throw error;
-  });
-  if (rootInfo?.isSymbolicLink() || (rootInfo && !rootInfo.isDirectory())) {
-    fail("la raíz de salida privada no es un directorio real.");
-  }
-  if (!rootInfo) await mkdir(privateRoot, { recursive: true, mode: 0o700 });
-  const rootReal = await realpath(privateRoot);
-  const targetDirectory = resolve(rootReal, WIKISOURCE_DATASET_ID, datasetVersion);
-  const targetFile = resolve(targetDirectory, "prepared-training.jsonl");
-  if (!within(rootReal, targetFile)) fail("la salida intenta escapar del workspace privado.");
-  const relativeDirectory = relative(rootReal, targetDirectory);
-  let currentDirectory = rootReal;
-  for (const segment of relativeDirectory.split(sep)) {
-    if (!segment || segment === "." || segment === "..") fail("la ruta privada contiene un segmento no seguro.");
-    currentDirectory = resolve(currentDirectory, segment);
-    let directoryInfo;
-    try { directoryInfo = await lstat(currentDirectory); }
-    catch (error) {
-      if (error?.code !== "ENOENT") throw error;
-      await mkdir(currentDirectory, { mode: 0o700 });
-      directoryInfo = await lstat(currentDirectory);
-    }
-    if (directoryInfo.isSymbolicLink() || !directoryInfo.isDirectory()) fail("la carpeta de destino contiene una ruta no segura.");
-  }
   const payload = accepted.map(record => JSON.stringify(record)).join("\n") + "\n";
-  await writeFile(targetFile, payload, { encoding: "utf8", flag: "wx", mode: 0o600 });
+  await writeFile(privatePaths.targetFile, payload, { encoding: "utf8", flag: "wx", mode: 0o600 });
+  await rm(privatePaths.checkpointDirectory, { recursive: true, force: true });
 
   const byLanguage = Object.fromEntries([...catalog.packages.keys()].map(language => [language, 0]));
   const byTargetTag = Object.fromEntries(catalog.targets.map(target => [target.languageTag, 0]));
@@ -690,6 +883,12 @@ export async function prepareWikisourceTrainingCorpus({
     datasetVersion,
     sourceAuthorization,
     pagesPrepared: accepted.length,
+    recovery: {
+      resumedPages,
+      downloadedPages,
+      discardedCheckpointRecords,
+      checkpointRetainedOnFailure: true
+    },
     languageCount: representedLanguages.size,
     targetBaseLanguageCount: catalog.packages.size,
     completeBaseLanguageCoverage: missingBaseLanguages.length === 0,
@@ -710,7 +909,7 @@ export async function prepareWikisourceTrainingCorpus({
       counts[record.license] = (counts[record.license] ?? 0) + 1;
       return counts;
     }, {}),
-    output: relative(rootReal, targetFile).split(sep).join("/"),
+    output: relative(privatePaths.rootReal, privatePaths.targetFile).split(sep).join("/"),
     privacy: {
       sourceTextIncluded: false,
       individualDocumentIdsIncluded: false,

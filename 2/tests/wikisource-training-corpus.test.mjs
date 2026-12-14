@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
@@ -189,6 +189,47 @@ test("Wikisource transport retries transient fetch errors and exposes host diagn
   });
   assert.equal(result, response);
   assert.equal(attempts, 2);
+});
+
+test("Wikisource honors bounded Retry-After before retrying a rate-limited request", async () => {
+  let attempts = 0;
+  const delays = [];
+  const result = await fetchWikisourceResponse(async () => {
+    attempts += 1;
+    if (attempts === 1) return {
+      status: 429,
+      body: { async cancel() {} },
+      headers: { get(name) { return name.toLowerCase() === "retry-after" ? "3" : null; } }
+    };
+    return { status: 200, body: null };
+  }, "https://ta.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+    maxAttempts: 2,
+    retryDelayMs: 1,
+    sleepImpl: async milliseconds => { delays.push(milliseconds); },
+    nowMs: () => Date.parse("2026-12-14T00:00:00Z")
+  });
+  assert.equal(result.status, 200);
+  assert.equal(attempts, 2);
+  assert.deepEqual(delays, [3000]);
+});
+
+test("Wikisource retries use a fresh request timeout after Retry-After", async () => {
+  const signals = [];
+  let attempts = 0;
+  await fetchWikisourceResponse(async (_url, options) => {
+    signals.push(options.signal);
+    attempts += 1;
+    return attempts === 1
+      ? { status: 503, headers: { get() { return null; } }, body: { async cancel() {} } }
+      : { status: 200, ok: true, headers: { get() { return null; } }, body: null };
+  }, "https://ta.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+    maxAttempts: 2,
+    retryDelayMs: 0,
+    sleepImpl: async () => {}
+  });
+  assert.equal(attempts, 2);
+  assert.notEqual(signals[0], signals[1]);
+  assert.equal(signals.every(signal => signal instanceof AbortSignal), true);
 });
 
 test("Wikisource transport fails fast for non-transient errors with the source host", async () => {
@@ -403,6 +444,83 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.directContactDetailsRetained, false);
   assert.equal(report.privacy.contactRedactions.totalMatches, 0);
+});
+
+test("DATA-148 resumes validated page checkpoints after a later page fails", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-wikisource-resume-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const privateRoot = join(root, "private");
+  const manifestPath = await manifestFile(root, [
+    pageSpec(),
+    pageSpec({
+      pageTitle: "A second sample work",
+      title: "A Second Sample Work",
+      expectedPageId: 74,
+      expectedRevisionId: 915,
+      rightsReview: {
+        status: "approved",
+        jurisdiction: "United States",
+        reviewerReference: "reviewer-002",
+        reviewedAt: "2026-12-03",
+        evidenceUrl: "https://en.wikisource.org/wiki/A_second_sample_work",
+        evidenceReference: "rights-review-ticket-002"
+      }
+    })
+  ]);
+  const firstAttempt = createFetch();
+  const failedFetch = async (url, options) => {
+    if (new URL(url).pathname.endsWith("/915/html")) {
+      firstAttempt.calls.push({ url, options });
+      return response(url, "temporary failure", { status: 404 });
+    }
+    return firstAttempt.fetchImpl(url, options);
+  };
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath,
+      datasetVersion: "2026-12-14-resume-test",
+      outputRoot: privateRoot,
+      catalog,
+      fetchImpl: failedFetch,
+      minCodePoints: 40,
+      delayMs: 0
+    }),
+    /HTTP 404|status 404/u
+  );
+  const checkpointDirectory = join(privateRoot, "wikimedia-wikisource", "2026-12-14-resume-test", ".checkpoints");
+  const checkpointFiles = await readdir(checkpointDirectory);
+  assert.equal(checkpointFiles.length, 1, "the first validated page must survive the failed second page");
+
+  const secondHtml = html
+    .replace("Title", "Second Title")
+    .replace("original public-domain text", "distinct public-domain passage")
+    .replace("a second paragraph", "a different second paragraph");
+  const secondAttempt = createFetch({ htmlText: secondHtml });
+  const report = await prepareWikisourceTrainingCorpus({
+    manifestPath,
+    datasetVersion: "2026-12-14-resume-test",
+    outputRoot: privateRoot,
+    catalog,
+    fetchImpl: secondAttempt.fetchImpl,
+    minCodePoints: 40,
+    delayMs: 0
+  });
+  assert.equal(report.pagesPrepared, 2);
+  assert.deepEqual(report.recovery, {
+    resumedPages: 1,
+    downloadedPages: 1,
+    discardedCheckpointRecords: 0,
+    checkpointRetainedOnFailure: true
+  });
+  assert.equal(secondAttempt.calls.length, 3, "resume must revalidate both metadata pins but redownload only the incomplete page HTML");
+  assert.equal(secondAttempt.calls.some(call => new URL(call.url).pathname.endsWith("/914/html")), false);
+  assert.equal(secondAttempt.calls.some(call => new URL(call.url).pathname.endsWith("/915/html")), true);
+  const preparedPath = join(privateRoot, "wikimedia-wikisource", "2026-12-14-resume-test", "prepared-training.jsonl");
+  const rows = (await readFile(preparedPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].wikisource.pageId, 73);
+  assert.equal(rows[1].wikisource.pageId, 74);
+  await assert.rejects(readdir(checkpointDirectory), { code: "ENOENT" });
 });
 
 test("DATA-182 bloquea si el pageId o revisionId actuales difieren del expediente revisado", async t => {

@@ -4,7 +4,7 @@
  * Downloads only exact approved revisions into the ephemeral runner, validates
  * page/revision/license pins, and publishes an aggregate-only report.
  */
-import { execFileSync } from "node:child_process";
+
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_MANIFEST = resolve(HERE, "../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json");
 export const DEFAULT_REPORT = resolve(HERE, "../.private-training-corpus/wikisource-report.json");
 const MAX_METADATA_BYTES = 4 * 1024 * 1024;
-const MAX_HTML_BYTES = 64 * 1024 * 1024;
+const MAX_HTML_BYTES = 32 * 1024 * 1024;
 const EDITION_CODE = /^[a-z]{2,3}$/u;
 
 function invariant(value, message) {
@@ -144,15 +144,20 @@ export function validateWikisourcePinnedMetadata(page, rawMetadata) {
   };
 }
 
-function defaultCurl(url, maxBytes) {
-  return execFileSync("curl", [
-    "--fail", "--silent", "--show-error", "--location",
-    "--retry", "3", "--retry-all-errors", "--retry-delay", "8",
-    "--retry-max-time", "180",
-    "--connect-timeout", "15", "--max-time", "90",
-    "--user-agent", "DATA-30-Wikisource-Pinned-Seed/1.0",
-    url
-  ], { encoding: "utf8", maxBuffer: maxBytes });
+async function defaultCurl(url, maxBytes, options = {}) {
+  void maxBytes;
+  return fetch(url, { ...options, method: "GET" });
+}
+
+function createTextResponse(url, body, contentType) {
+  return {
+    ok: true,
+    status: 200,
+    url,
+    headers: { get(name) { return name.toLowerCase() === "content-type" ? contentType : null; } },
+    async text() { return body; },
+    clone() { return createTextResponse(url, body, contentType); }
+  };
 }
 
 export function createPinnedSnapshotFetch(snapshotEntries) {
@@ -194,8 +199,9 @@ export async function runWikisourcePinnedPublicSeed({
     "dependencias de ejecución o delay inválidos.");
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = validateWikisourceSeedManifest(JSON.parse(manifestText));
-  const snapshots = [];
-  const metadataSummary = [];
+  const metadataSummaryByIndex = new Map();
+  const startedPages = new Set();
+  let currentRequest = null;
 
   const emitProgress = event => {
     try { progress(Object.freeze(event)); } catch { /* Progress output must never alter acquisition decisions. */ }
@@ -204,62 +210,137 @@ export async function runWikisourcePinnedPublicSeed({
     errorName: typeof error?.name === "string" && /^[A-Za-z][A-Za-z0-9]{0,39}$/u.test(error.name)
       ? error.name : "Error",
     errorCode: typeof error?.code === "string" && /^[A-Z0-9_]{1,24}$/u.test(error.code)
-      ? error.code : null,
+      ? error.code : (typeof error?.cause?.code === "string" && /^[A-Z0-9_]{1,24}$/u.test(error.cause.code)
+        ? error.cause.code : null),
     httpStatus: Number.isSafeInteger(error?.status) && error.status >= 100 && error.status <= 599
-      ? error.status : null
+      ? error.status : (Number.isSafeInteger(error?.cause?.status) ? error.cause.status : null)
   });
-  for (const [pageIndex, page] of manifest.pages.entries()) {
-    const context = {
-      pageIndex: pageIndex + 1, pageCount: manifest.pages.length,
-      baseLanguage: page.baseLanguage, expectedPageId: page.expectedPageId,
-      expectedRevisionId: page.expectedRevisionId
-    };
-    const bareUrl = buildWikisourceBareUrl(page);
-    emitProgress({ event: "page-started", stage: "metadata", ...context });
-    let metadataText, metadata;
-    try {
-      metadataText = curlImpl(bareUrl, MAX_METADATA_BYTES);
-      metadata = validateWikisourcePinnedMetadata(page, metadataText);
-    } catch (error) {
-      emitProgress({ event: "page-failed", stage: "metadata", ...context, ...failureMetadata(error) });
-      throw error;
-    }
-    snapshots.push({ url: bareUrl, body: metadataText, contentType: "application/json" });
-    emitProgress({ event: "metadata-verified", ...context, metadataBytes: Buffer.byteLength(metadataText) });
-    if (delayMs > 0) await sleepImpl(delayMs);
-    const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
-    let html;
-    try {
-      html = curlImpl(htmlUrl, MAX_HTML_BYTES);
-      invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
-    } catch (error) {
-      emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });
-      throw error;
-    }
-    snapshots.push({ url: htmlUrl, body: html, contentType: "text/html; charset=utf-8" });
-    emitProgress({ event: "page-complete", ...context,
-      metadataBytes: Buffer.byteLength(metadataText), htmlBytes: Buffer.byteLength(html) });
-    if (delayMs > 0 && page !== manifest.pages.at(-1)) await sleepImpl(delayMs);
-    metadataSummary.push({
-      baseLanguage: page.baseLanguage,
-      pageId: metadata.pageId,
-      revisionId: metadata.revisionId,
-      revisionTimestamp: metadata.timestamp,
-      transcriptionLicenseId: metadata.licenseId,
-      metadataBytes: Buffer.byteLength(metadataText),
-      htmlBytes: Buffer.byteLength(html)
-    });
-  }
+  const barePages = new Map(manifest.pages.map((page, index) =>
+    [buildWikisourceBareUrl(page), { page, index }]));
+  const htmlPages = new Map(manifest.pages.map((page, index) =>
+    [buildWikisourceRevisionHtmlUrl(page), { page, index }]));
 
-  const report = await prepareImpl({
-    manifestPath,
-    datasetVersion: manifest.datasetVersion,
-    minCodePoints: 120,
-    delayMs: 0,
-    maxPages: manifest.pages.length,
-    catalog: await catalogLoader(),
-    fetchImpl: createPinnedSnapshotFetch(snapshots)
-  });
+  // Stream each pinned response directly into the preparer. It validates
+  // metadata/licensing and commits a private per-page checkpoint before moving
+  // on, so a later failure cannot force completed pages to be downloaded again.
+  const fetchImpl = async (inputUrl, requestOptions = {}) => {
+    const url = String(inputUrl);
+    const metadataMatch = barePages.get(url);
+    const htmlMatch = htmlPages.get(url);
+    let request = metadataMatch
+      ? { ...metadataMatch, stage: "metadata" }
+      : (htmlMatch ? { ...htmlMatch, stage: "revision-html" } : null);
+    if (request) {
+      request.origin = "https://" + request.page.sourceEdition + ".wikisource.org";
+      request.context = {
+        pageIndex: request.index + 1,
+        pageCount: manifest.pages.length,
+        baseLanguage: request.page.baseLanguage,
+        expectedPageId: request.page.expectedPageId,
+        expectedRevisionId: request.page.expectedRevisionId
+      };
+      currentRequest = request;
+    } else {
+      // The shared transport follows redirects manually. Permit only redirects
+      // that remain on the exact HTTPS Wikisource origin of the active page.
+      invariant(currentRequest && new URL(url).protocol === "https:" &&
+        new URL(url).origin === currentRequest.origin,
+        "el preparador solicitó una URL fuera del manifiesto o de su origen pinneado: " + url);
+      request = currentRequest;
+    }
+    const { page, index, stage, context } = request;
+    if (stage === "metadata" && !startedPages.has(index)) {
+      startedPages.add(index);
+      emitProgress({ event: "page-started", stage, ...context });
+    }
+
+    const maxBytes = stage === "metadata" ? MAX_METADATA_BYTES : MAX_HTML_BYTES;
+    const rawResponse = await curlImpl(url, maxBytes, requestOptions);
+    const response = typeof rawResponse === "string"
+      ? createTextResponse(url, rawResponse,
+        stage === "metadata" ? "application/json" : "text/html; charset=utf-8")
+      : rawResponse;
+    invariant(response && Number.isSafeInteger(response.status) && typeof response.text === "function",
+      "el transporte no devolvió una respuesta HTTP válida.");
+    if (!response.ok) return response;
+
+    const responseBody = response.clone
+      ? await response.clone().text()
+      : await response.text();
+    const responseBytes = Buffer.byteLength(responseBody, "utf8");
+    invariant(responseBytes <= maxBytes, "la respuesta Wikisource supera el límite de bytes aprobado.");
+    if (stage === "metadata") {
+      // This summary is not authoritative: the preparer performs the exact
+      // page/revision/license checks again before retaining any text.
+      try {
+        const metadata = validateWikisourcePinnedMetadata(page, responseBody);
+        metadataSummaryByIndex.set(index, {
+          baseLanguage: page.baseLanguage,
+          pageId: metadata.pageId,
+          revisionId: metadata.revisionId,
+          revisionTimestamp: metadata.timestamp,
+          transcriptionLicenseId: metadata.licenseId,
+          metadataBytes: responseBytes,
+          htmlBytes: null,
+          htmlReusedFromPageCheckpoint: null
+        });
+        emitProgress({ event: "metadata-verified", ...context, metadataBytes: responseBytes });
+      } catch {
+        // Defer authoritative validation errors to prepareWikisourceTrainingCorpus.
+      }
+      if (delayMs > 0) await sleepImpl(delayMs);
+    } else {
+      invariant(responseBody.length > 0, "HTML vacío para " + page.pageTitle);
+      const summary = metadataSummaryByIndex.get(index) ?? {
+        baseLanguage: page.baseLanguage,
+        pageId: page.expectedPageId,
+        revisionId: page.expectedRevisionId,
+        revisionTimestamp: null,
+        transcriptionLicenseId: page.expectedTranscriptionLicenseId,
+        metadataBytes: null,
+        htmlBytes: null,
+        htmlReusedFromPageCheckpoint: false
+      };
+      summary.htmlBytes = responseBytes;
+      summary.htmlReusedFromPageCheckpoint = false;
+      metadataSummaryByIndex.set(index, summary);
+      emitProgress({ event: "page-complete", ...context,
+        metadataBytes: summary.metadataBytes, htmlBytes: responseBytes });
+      if (delayMs > 0 && index < manifest.pages.length - 1) await sleepImpl(delayMs);
+    }
+    return response;
+  };
+
+  let report;
+  try {
+    report = await prepareImpl({
+      manifestPath,
+      datasetVersion: manifest.datasetVersion,
+      minCodePoints: 120,
+      delayMs: 0,
+      maxPages: manifest.pages.length,
+      catalog: await catalogLoader(),
+      fetchImpl
+    });
+  } catch (error) {
+    if (currentRequest) {
+      emitProgress({
+        event: "page-failed",
+        stage: currentRequest.stage,
+        ...currentRequest.context,
+        ...failureMetadata(error)
+      });
+    }
+    throw error;
+  }
+  const metadataSummary = [...metadataSummaryByIndex.entries()]
+    .sort(([left], [right]) => left - right)
+    .map(([, item]) => ({
+      ...item,
+      htmlReusedFromPageCheckpoint: item.htmlBytes === null
+        ? report.recovery?.resumedPages > 0
+        : false
+    }));
 
   const expectedByLanguage = expectedLanguageCounts(manifest);
   const expectedLanguageCount = Object.keys(expectedByLanguage).length;

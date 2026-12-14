@@ -287,6 +287,8 @@ export interface NarrativeNeuralSequenceStateGradientExample {
   readonly origin: "project-original" | "external-corpus" | "synthetic-test";
   readonly annotationStatus: "human-adjudicated" | "weak-label" | "synthetic-fixture";
   readonly annotationRuleId?: string;
+  readonly sourceId?: string;
+  readonly licenseId?: string;
   readonly rightsVerified?: boolean;
   readonly rightsEvidenceUrl?: string;
   readonly encoderModelVersion: string;
@@ -304,7 +306,7 @@ export interface NarrativeNeuralSequenceStateGradientConfig {
   readonly bpttTokens?: number;
   /** Only software tests may opt into synthetic fixtures. */
   readonly allowSyntheticTestData?: boolean;
-  /** Explicitly permit weak external retrieval gradients; this never upgrades them to gold. */
+  /** Explicitly permit weak retrieval gradients from rights-verified external or project-original sources; never upgrades them to gold. */
   readonly allowWeakLabels?: boolean;
 }
 export interface NarrativeNeuralSequenceHeadRetrainingConfig {
@@ -1746,11 +1748,15 @@ export class NarrativeNeuralSequenceEngine {
         (example.origin==="synthetic-test"&&config.allowSyntheticTestData===true),
         "El ajuste neuronal real solo admite datos originales o corpus externo con derechos verificados y evidencia HTTPS; fixtures sintéticos requieren autorización explícita de pruebas.");
       invariant(((example.origin==="project-original"||example.origin==="external-corpus")&&example.annotationStatus==="human-adjudicated")||
-        (example.origin==="external-corpus"&&example.annotationStatus==="weak-label"&&config.allowWeakLabels===true&&
+        (example.annotationStatus==="weak-label"&&config.allowWeakLabels===true&&
           typeof example.annotationRuleId==="string"&&example.annotationRuleId.length>0&&
-          example.annotationRuleId.trim()===example.annotationRuleId)||
+          example.annotationRuleId.trim()===example.annotationRuleId&&example.rightsVerified===true&&
+          ((example.origin==="external-corpus"&&typeof example.rightsEvidenceUrl==="string"&&
+            example.rightsEvidenceUrl.startsWith("https://"))||
+           (example.origin==="project-original"&&example.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&
+            example.licenseId==="project-created-internal")))||
         (example.origin==="synthetic-test"&&example.annotationStatus==="synthetic-fixture"),
-        "La procedencia y el estado de adjudicación/etiqueta débil no coinciden.");
+        "La procedencia y el estado de adjudicación/etiqueta débil no coinciden; las etiquetas internas requieren la colección original verificada.");
       invariant(example.encoderModelVersion===sourceEncoderModelVersion,
         "Los gradientes pertenecen a otro checkpoint recurrente; hay que recodificar los estados.");
       invariant(this.supportsLanguageVariant(example.language,example.variant),

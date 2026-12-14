@@ -150,3 +150,8 @@ El primer fragmento resta el estado inicial constante cero, anterior al prefijo 
 La interfaz del encoder admite `startStateGradient` con la semántica exacta del estado suministrado a `advanceMemory`. BPTT la coloca en el último paso del fragmento anterior (antes del token de límite); el puente conjunto omite el término negativo del primer fragmento y lo aplica a candidatos posteriores. Se conserva el horizonte BPTT completo explícito y se invalidan las cabezas tras actualizar el encoder.
 
 Las regresiones cubren el estado previo al límite de un fragmento posterior, rechazan una semilla inicial sin estado entrenable y prueban la pasada conjunta retrieval→encoder. Los fixtures son sintéticos y solo verifican software; no constituyen gold ni evidencia de comprensión.
+
+
+## Separación entre calibración y gradientes retrieval→encoder
+
+La calibración de temperatura se ajusta exclusivamente con obras reservadas y se aplica a confianza durante inferencia/evaluación. No forma parte de la función de pérdida de entrenamiento usada para actualizar el encoder recurrente. Por ello, `differentiateTrainingGroup()` deriva la cross-entropy de logits sin temperatura (la misma escala usada por `NarrativeMemoryRetrievalEngine.train()`). Una temperatura calibrada no puede cambiar la magnitud del gradiente ni la pérdida propagada al RNN. La regresión compara los gradientes de la misma consulta antes y después de registrar calibración, usando un artefacto de prueba con temperatura no unitaria. Esto es un control de aislamiento experimental; no demuestra mejora de recuperación.

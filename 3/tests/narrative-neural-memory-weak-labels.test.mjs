@@ -81,3 +81,11 @@ test("normalizes Lithuanian dotted-i anchors and falls back for invalid locale t
     true
   );
 });
+
+
+test("counts supplementary-plane Han characters as code points, not UTF-16 units", () => {
+  assert.equal(
+    hasCrossChapterLexicalAnchor(["𠀀𠀁"], ["𠀀𠀁"], "zh"),
+    false
+  );
+});

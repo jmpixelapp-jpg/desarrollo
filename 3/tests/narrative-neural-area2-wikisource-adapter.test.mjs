@@ -247,6 +247,22 @@ test("uses earlier ordered spans within the first page as prior narrative contex
   assert.equal(memoryRows[1].label, "signal-present");
 });
 
+test("orders prior pages by sequenceBaseOffset rather than input record order", () => {
+  const first = makeRecord("memory-offset-first", 160, 260, "Elizabeth discovered the hidden observatory beneath the northern mountains.");
+  const second = makeRecord("memory-offset-second", 161, 261, "Elizabeth returned to the observatory before dawn.");
+  for (const item of [first, second]) item.textSha256 = createHash("sha256").update(item.text).digest("hex");
+  const manifest = manifestFor([second, first]);
+  const assignments = new Map(manifest.records.map(item => [item.sourceRecordId, item]));
+  Object.assign(assignments.get(first.sourceRecordId), { sequenceIndex: 1, sequenceBaseOffset: 100000 });
+  Object.assign(assignments.get(second.sourceRecordId), { sequenceIndex: 1, sequenceBaseOffset: 200000 });
+  assert.equal(hasNarrativeWeakSignal("memory", second.text), false);
+  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([second, first], manifest);
+  const memory = prepared.examples.find(item => item.id.startsWith(second.sourceRecordId + ":") && item.task === "memory");
+  assert.ok(memory);
+  assert.equal(memory.label, "signal-present");
+  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v3");
+});
+
 test("does not infer lexical memory from repeated text when chapter order is unknown", () => {
   const first = makeRecord("unknown-memory-page-1", 132, 232, narrative);
   const second = makeRecord("unknown-memory-page-2", 133, 233, narrative);

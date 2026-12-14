@@ -130,7 +130,8 @@ jobs:
           NODE
 
       - name: Run privacy-safe external corpus overlap audit
-        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        # Current repository policy is reference-only; do not read or compare external corpus data.
+        if: ${{ false }}
         run: npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report
 
       - name: Run Folder 2 unit suite

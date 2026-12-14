@@ -42,7 +42,7 @@ function preparedRecord(pageId, language, title, creator, text) {
       transcriptionLicenseEvidence: "wiki-site-default-only",
       rightsReview: {
         status: "approved",
-        method: "assistant-ai-evidence-review",
+        reviewMethod: "assistant-ai-evidence-review",
         assurance: "assistant-ai-evidence-review-not-human-legal-certification",
         reviewerReference: "assistant-ai",
         confidence: "high",

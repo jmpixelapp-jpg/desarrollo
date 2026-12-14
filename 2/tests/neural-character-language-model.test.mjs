@@ -8,7 +8,8 @@ import {
   serializeNeuralCharacterLanguageModel,
   summarizeNeuralCharacterVocabularyCoverage,
   buildNeuralCharacterVocabulary,
-  makeNeuralCharacterSamples
+  makeNeuralCharacterSamples,
+  summarizeNeuralCharacterExternalSamplesByLanguage
 } from "../scripts/neural-character-language-model.mjs";
 
 const training = [
@@ -501,6 +502,9 @@ test("v8 keeps exact locale boundaries and uses each language's available sample
   assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 40);
   assert.equal(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] ?? 0, 0);
   assert.equal(model.training.samplesByLocaleAndSource["es/es|tatoeba-cc0"], 10);
+  assert.deepEqual(summarizeNeuralCharacterExternalSamplesByLanguage(
+    model.training.samplesByLocaleAndSource, ["tatoeba-cc0"]
+  ), { en: 40, es: 10 });
   assert.equal(model.training.samplingDiagnostics.languageBudgetMode,
     "per-language-available-sample-cap");
   assert.equal(model.training.sourceFamilyBalancing, true);

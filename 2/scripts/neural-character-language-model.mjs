@@ -100,6 +100,33 @@ export function getNeuralCharacterSourceFamily(sourceId) {
   return "licensed-external";
 }
 
+/** Aggregates consumed external optimizer samples by exact base-language key. */
+export function summarizeNeuralCharacterExternalSamplesByLanguage(samplesByLocaleAndSource, externalSourceIds) {
+  assert(samplesByLocaleAndSource && typeof samplesByLocaleAndSource === "object" &&
+    !Array.isArray(samplesByLocaleAndSource), "resumen de muestras por variante inválido.");
+  const allowedSourceIds = new Set(externalSourceIds instanceof Set
+    ? externalSourceIds
+    : Array.isArray(externalSourceIds) ? externalSourceIds : []);
+  assert(allowedSourceIds.size > 0 &&
+    [...allowedSourceIds].every(sourceId => typeof sourceId === "string" && sourceId.length > 0),
+    "se requiere una lista de fuentes externas admitidas.");
+  const counts = new Map();
+  for (const [key, count] of Object.entries(samplesByLocaleAndSource)) {
+    const separator = key.lastIndexOf("|");
+    const locale = separator > 0 ? key.slice(0, separator) : "";
+    const languageSeparator = locale.indexOf("/");
+    if (languageSeparator <= 0) throw new TypeError("clave de muestras por variante inválida: " + key);
+    if (!Number.isSafeInteger(count) || count < 0) {
+      throw new TypeError("recuento de muestras por variante inválido: " + key);
+    }
+    const sourceId = key.slice(separator + 1);
+    if (!allowedSourceIds.has(sourceId) || count === 0) continue;
+    const language = locale.slice(0, languageSeparator);
+    counts.set(language, (counts.get(language) ?? 0) + count);
+  }
+  return Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b)));
+}
+
 function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLength, perLocaleSampleLimit, options = {}) {
   const strategy = options.samplingStrategy ?? "round-robin-by-exact-locale-and-source-v2";
   const perLanguageSampleLimit = options.perLanguageSampleLimit ?? limit;

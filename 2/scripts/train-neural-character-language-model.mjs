@@ -40,7 +40,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  summarizeNeuralCharacterExternalSamplesByLanguage
 } from "./neural-character-language-model.mjs";
 import {
   encodeNeuralSubwordTrainingDocuments,
@@ -1280,6 +1281,19 @@ for (const config of candidateConfigs) {
       throw new Error("El muestreador por familias omitió fuentes externas admitidas: " +
         missingExternalSources.join(", "));
     }
+    const externalAvailableLanguages = new Set([
+      ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+    ].map(item => item.language));
+    const externalSamplesByLanguage = summarizeNeuralCharacterExternalSamplesByLanguage(
+      candidateModel.training.samplesByLocaleAndSource, requiredExternalSources
+    );
+    const missingExternalLanguages = expectedLanguages.filter(language =>
+      !externalAvailableLanguages.has(language) || !(externalSamplesByLanguage[language] > 0));
+    if (missingExternalLanguages.length > 0) {
+      throw new Error("El entrenamiento externo no consumió muestras en todos los idiomas con cobertura 30/30: " +
+        missingExternalLanguages.join(", "));
+    }
+    candidateModel.training.externalSampleCoverageByLanguage = externalSamplesByLanguage;
     const familyAvailabilityByLocale = new Map();
     for (const document of trainingDocuments) {
       const locale = document.language + "/" + document.variant;
@@ -1630,6 +1644,7 @@ const serializeCandidateResult = item => ({
   trainingSamplesBySource:item.model.training.samplesBySource,
   trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
   sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
+  externalSampleCoverageByLanguage:item.model.training.externalSampleCoverageByLanguage ?? null,
   trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
   actualVocabularySize:item.model.vocabularySize,
   calibrationScore:item.score,

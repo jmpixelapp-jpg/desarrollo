@@ -90,6 +90,9 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
 export interface NarrativeNeuralMemoryQueryDecisionCalibration {
+  readonly status:"feasible"|"infeasible-diagnostic-only";
+  readonly constraintsSatisfied:boolean;
+  readonly selectionMode:"dual-recall-floor"|"minimum-normalized-recall-deficit-diagnostic";
   readonly noAnswerThreshold:number;
   readonly marginThreshold:number;
   readonly calibrationQueries:number;
@@ -97,6 +100,9 @@ export interface NarrativeNeuralMemoryQueryDecisionCalibration {
   readonly unanswerableQueries:number;
   readonly minimumAnswerableRecall:number;
   readonly minimumUnanswerableRecall:number;
+  readonly answerableRecall:number;
+  readonly noAnswerRecall:number;
+  readonly minimumNormalizedRecallRatio:number;
   readonly thresholdPairsEvaluated:number;
   readonly macroPositiveF2NegativeF1:number;
   readonly balancedAccuracy:number;
@@ -123,9 +129,14 @@ export function selectNarrativeNeuralMemoryQueryDecision(
   const answerableQueries=rows.filter(row=>row.answer).length;
   const unanswerableQueries=rows.length-answerableQueries;
   if(rows.length===0||answerableQueries===0||unanswerableQueries===0){
-    return Object.freeze({noAnswerThreshold:0.5,marginThreshold:0,calibrationQueries:rows.length,
+    return Object.freeze({
+      status:"infeasible-diagnostic-only",constraintsSatisfied:false,
+      selectionMode:"minimum-normalized-recall-deficit-diagnostic",
+      noAnswerThreshold:0.5,marginThreshold:0,calibrationQueries:rows.length,
       answerableQueries,unanswerableQueries,minimumAnswerableRecall,minimumUnanswerableRecall,
-      thresholdPairsEvaluated:0,macroPositiveF2NegativeF1:0,balancedAccuracy:0});
+      answerableRecall:0,noAnswerRecall:0,minimumNormalizedRecallRatio:0,
+      thresholdPairsEvaluated:0,macroPositiveF2NegativeF1:0,balancedAccuracy:0
+    });
   }
   const boundaries=(values:readonly number[])=>{
     const candidates=new Set<number>([0,0.5,1]);
@@ -138,7 +149,42 @@ export function selectNarrativeNeuralMemoryQueryDecision(
   const probabilityThresholds=boundaries(rows.map(row=>row.probability));
   const marginThresholds=boundaries(rows.map(row=>row.margin));
   const thresholdPairsEvaluated=probabilityThresholds.length*marginThresholds.length;
-  let bestNoAnswerThreshold=0,bestMarginThreshold=0,bestScore=-1,bestBalanced=-1;
+  type Candidate={
+    noAnswerThreshold:number;marginThreshold:number;answerableRecall:number;noAnswerRecall:number;
+    minimumNormalizedRecallRatio:number;macroPositiveF2NegativeF1:number;balancedAccuracy:number
+  };
+  let bestFeasible:Candidate|undefined,bestFallback:Candidate|undefined;
+  const betterFeasible=(candidate:Candidate,best:Candidate|undefined):boolean=>{
+    if(!best)return true;
+    return candidate.balancedAccuracy>best.balancedAccuracy+1e-12||
+      (Math.abs(candidate.balancedAccuracy-best.balancedAccuracy)<=1e-12&&
+       candidate.macroPositiveF2NegativeF1>best.macroPositiveF2NegativeF1+1e-12)||
+      (Math.abs(candidate.balancedAccuracy-best.balancedAccuracy)<=1e-12&&
+       Math.abs(candidate.macroPositiveF2NegativeF1-best.macroPositiveF2NegativeF1)<=1e-12&&
+       Math.abs(candidate.noAnswerThreshold-0.5)<Math.abs(best.noAnswerThreshold-0.5))||
+      (Math.abs(candidate.balancedAccuracy-best.balancedAccuracy)<=1e-12&&
+       Math.abs(candidate.macroPositiveF2NegativeF1-best.macroPositiveF2NegativeF1)<=1e-12&&
+       Math.abs(candidate.noAnswerThreshold-0.5)===Math.abs(best.noAnswerThreshold-0.5)&&
+       candidate.marginThreshold<best.marginThreshold);
+  };
+  const betterFallback=(candidate:Candidate,best:Candidate|undefined):boolean=>{
+    if(!best)return true;
+    return candidate.minimumNormalizedRecallRatio>best.minimumNormalizedRecallRatio+1e-12||
+      (Math.abs(candidate.minimumNormalizedRecallRatio-best.minimumNormalizedRecallRatio)<=1e-12&&
+       candidate.balancedAccuracy>best.balancedAccuracy+1e-12)||
+      (Math.abs(candidate.minimumNormalizedRecallRatio-best.minimumNormalizedRecallRatio)<=1e-12&&
+       Math.abs(candidate.balancedAccuracy-best.balancedAccuracy)<=1e-12&&
+       candidate.macroPositiveF2NegativeF1>best.macroPositiveF2NegativeF1+1e-12)||
+      (Math.abs(candidate.minimumNormalizedRecallRatio-best.minimumNormalizedRecallRatio)<=1e-12&&
+       Math.abs(candidate.balancedAccuracy-best.balancedAccuracy)<=1e-12&&
+       Math.abs(candidate.macroPositiveF2NegativeF1-best.macroPositiveF2NegativeF1)<=1e-12&&
+       Math.abs(candidate.noAnswerThreshold-0.5)<Math.abs(best.noAnswerThreshold-0.5))||
+      (Math.abs(candidate.minimumNormalizedRecallRatio-best.minimumNormalizedRecallRatio)<=1e-12&&
+       Math.abs(candidate.balancedAccuracy-best.balancedAccuracy)<=1e-12&&
+       Math.abs(candidate.macroPositiveF2NegativeF1-best.macroPositiveF2NegativeF1)<=1e-12&&
+       Math.abs(candidate.noAnswerThreshold-0.5)===Math.abs(best.noAnswerThreshold-0.5)&&
+       candidate.marginThreshold<best.marginThreshold);
+  };
   for(const noAnswerThreshold of probabilityThresholds)for(const marginThreshold of marginThresholds){
     let tp=0,fp=0,tn=0,fn=0;
     for(const row of rows){
@@ -148,33 +194,42 @@ export function selectNarrativeNeuralMemoryQueryDecision(
       else if(predicted)fp++;
       else tn++;
     }
-    const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
-    const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
-    if(recall+1e-12<minimumAnswerableRecall||negativeRecall+1e-12<minimumUnanswerableRecall)continue;
+    const precision=tp+fp?tp/(tp+fp):0;
+    const answerableRecall=tp+fn?tp/(tp+fn):0;
+    const negativePrecision=tn+fn?tn/(tn+fn):0;
+    const noAnswerRecall=tn+fp?tn/(tn+fp):0;
     const betaSquared=4;
-    const positiveF2=betaSquared*precision+recall
-      ?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const negativeF1=negativePrecision+negativeRecall
-      ?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    const balancedAccuracy=(recall+negativeRecall)/2;
+    const positiveF2=betaSquared*precision+answerableRecall
+      ?(1+betaSquared)*precision*answerableRecall/(betaSquared*precision+answerableRecall):0;
+    const negativeF1=negativePrecision+noAnswerRecall
+      ?2*negativePrecision*noAnswerRecall/(negativePrecision+noAnswerRecall):0;
+    const balancedAccuracy=(answerableRecall+noAnswerRecall)/2;
     const score=(positiveF2+negativeF1)/2;
-    const better=balancedAccuracy>bestBalanced+1e-12||
-      (Math.abs(balancedAccuracy-bestBalanced)<=1e-12&&score>bestScore+1e-12)||
-      (Math.abs(balancedAccuracy-bestBalanced)<=1e-12&&Math.abs(score-bestScore)<=1e-12&&
-        Math.abs(noAnswerThreshold-0.5)<Math.abs(bestNoAnswerThreshold-0.5))||
-      (Math.abs(balancedAccuracy-bestBalanced)<=1e-12&&Math.abs(score-bestScore)<=1e-12&&
-        Math.abs(noAnswerThreshold-0.5)===Math.abs(bestNoAnswerThreshold-0.5)&&marginThreshold<bestMarginThreshold);
-    if(better){
-      bestNoAnswerThreshold=noAnswerThreshold;bestMarginThreshold=marginThreshold;
-      bestScore=score;bestBalanced=balancedAccuracy;
+    const minimumNormalizedRecallRatio=Math.min(
+      minimumAnswerableRecall>0?answerableRecall/minimumAnswerableRecall:1,
+      minimumUnanswerableRecall>0?noAnswerRecall/minimumUnanswerableRecall:1
+    );
+    const candidate={noAnswerThreshold,marginThreshold,answerableRecall,noAnswerRecall,
+      minimumNormalizedRecallRatio,macroPositiveF2NegativeF1:score,balancedAccuracy};
+    if(answerableRecall+1e-12>=minimumAnswerableRecall&&noAnswerRecall+1e-12>=minimumUnanswerableRecall){
+      if(betterFeasible(candidate,bestFeasible))bestFeasible=candidate;
     }
+    if(betterFallback(candidate,bestFallback))bestFallback=candidate;
   }
-  invariant(bestBalanced>=0,
-    "No existe umbral de memoria que cumpla los mínimos de recall de consultas contestables y no contestables en calibration.");
-  return Object.freeze({noAnswerThreshold:bestNoAnswerThreshold,marginThreshold:bestMarginThreshold,
-    calibrationQueries:rows.length,answerableQueries,unanswerableQueries,minimumAnswerableRecall,
-    minimumUnanswerableRecall,thresholdPairsEvaluated,
-    macroPositiveF2NegativeF1:bestScore,balancedAccuracy:bestBalanced});
+  const selected=bestFeasible??bestFallback!;
+  const constraintsSatisfied=bestFeasible!==undefined;
+  return Object.freeze({
+    status:constraintsSatisfied?"feasible":"infeasible-diagnostic-only",
+    constraintsSatisfied,
+    selectionMode:constraintsSatisfied?"dual-recall-floor":"minimum-normalized-recall-deficit-diagnostic",
+    noAnswerThreshold:selected.noAnswerThreshold,marginThreshold:selected.marginThreshold,
+    calibrationQueries:rows.length,answerableQueries,unanswerableQueries,
+    minimumAnswerableRecall,minimumUnanswerableRecall,
+    answerableRecall:selected.answerableRecall,noAnswerRecall:selected.noAnswerRecall,
+    minimumNormalizedRecallRatio:selected.minimumNormalizedRecallRatio,
+    thresholdPairsEvaluated,macroPositiveF2NegativeF1:selected.macroPositiveF2NegativeF1,
+    balancedAccuracy:selected.balancedAccuracy
+  });
 }
 
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;

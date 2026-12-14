@@ -482,6 +482,11 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     datasetVersion: sequenceManifest.datasetVersion,
     sourceRecords: records.length,
     works: workIds.size,
+    continuityEvidence: sequenceManifest.continuityEvidence ?? null,
+    memoryContinuityEvaluation: sequenceManifest.memoryContinuityEvaluation ?? {
+      status: "not-evaluable-missing-structural-continuity-evidence",
+      evidenceType: "structural-sequence-availability-not-semantic-memory-or-human-gold"
+    },
     examplesBeforeCap: examples.length,
     examples: cappedExamples.length,
     sampling: {

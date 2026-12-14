@@ -416,7 +416,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         layer: "annotation", licenseId: "project-owned-internal", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
         ownershipAttestation: {
           status: "project-owned", project: "COMPRENSION-30",
-          method: "deterministic-project-weak-label-generation",
+          method: "deterministic-cue-plus-cross-chapter-lexical-anchor-weak-label-generation",
           version: "narrative-memory-weak-supervision-v1", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
         },
         permissions: PERMISSIONS, attributionRequired: false

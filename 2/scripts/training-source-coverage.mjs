@@ -222,6 +222,19 @@ export function summarizeRequiredSourceOptimizerConsumption(sourceId, modelRecei
     throw new TypeError("La conciliación de consumo por fuente requiere una identidad, modelos e idiomas válidos.");
   }
   const languages = [...expectedLanguages].sort();
+  // A source can be optional. Do not report "not consumed" as a failure when
+  // its admission gates produced no training documents for this run.
+  if (languages.length === 0) {
+    return {
+      sourceId,
+      status: "not-requested-no-admitted-documents",
+      expectedLanguages: [],
+      modelCount: 0,
+      models: {},
+      byLanguage: {},
+      consumedByEveryModel: null
+    };
+  }
   const modelNames = Object.keys(modelReceipts).sort();
   if (modelNames.length === 0 || modelNames.some(name => !name.trim())) {
     throw new TypeError("Se requiere al menos un recibo de optimizador con nombre.");
@@ -237,45 +250,62 @@ export function summarizeRequiredSourceOptimizerConsumption(sourceId, modelRecei
         !samplesByLocaleAndSource || typeof samplesByLocaleAndSource !== "object" || Array.isArray(samplesByLocaleAndSource)) {
       throw new TypeError("El recibo de optimizador está incompleto para " + modelName + ".");
     }
-    const sourceSamples = samplesBySource[sourceId] ?? 0;
-    if (!Number.isSafeInteger(sourceSamples) || sourceSamples < 0) {
-      throw new TypeError("El contador de muestras por fuente no es válido para " + modelName + ".");
+    const sourceIds = Object.keys(samplesBySource);
+    if (sourceIds.some(key => !key.trim() || key.includes("|")) ||
+        Object.values(samplesBySource).some(count => !Number.isSafeInteger(count) || count < 0) ||
+        Object.values(samplesBySource).reduce((sum, count) => sum + count, 0) !== receipt.samples) {
+      throw new Error("Los contadores globales por fuente no concilian con training.samples en " + modelName + ".");
     }
     const observedByLanguage = Object.fromEntries(languages.map(language => [language, 0]));
+    const ledgerTotalsBySource = {};
     let localeSampleTotal = 0;
     for (const [key, count] of Object.entries(samplesByLocaleAndSource)) {
       const separator = key.lastIndexOf("|");
-      if (separator < 0 || !Number.isSafeInteger(count) || count < 0) {
+      if (separator <= 0 || separator === key.length - 1 ||
+          !Number.isSafeInteger(count) || count < 0) {
         throw new TypeError("El ledger de muestras por locale/fuente no es válido para " + modelName + ".");
       }
-      if (key.slice(separator + 1) !== sourceId || count === 0) continue;
       const locale = key.slice(0, separator);
       const slash = locale.indexOf("/");
-      if (slash <= 0 || slash === locale.length - 1) {
+      if (slash <= 0 || slash === locale.length - 1 ||
+          !/^[a-z]{2,3}$/u.test(locale.slice(0, slash))) {
         throw new TypeError("El locale del recibo de fuente no es válido para " + modelName + ".");
       }
       const language = locale.slice(0, slash);
+      const variant = locale.slice(slash + 1);
+      if (!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/u.test(variant)) {
+        throw new TypeError("La variante del recibo de fuente no es válida para " + modelName + ".");
+      }
+      const ledgerSourceId = key.slice(separator + 1);
+      ledgerTotalsBySource[ledgerSourceId] = (ledgerTotalsBySource[ledgerSourceId] ?? 0) + count;
+      if (ledgerSourceId !== sourceId || count === 0) continue;
       if (!Object.hasOwn(observedByLanguage, language)) {
         throw new Error("El optimizador registró muestras MOT para un idioma no admitido en " + modelName + ".");
       }
       observedByLanguage[language] += count;
       localeSampleTotal += count;
     }
-    if (localeSampleTotal !== sourceSamples) {
-      throw new Error("Las muestras por locale no concilian con el total de fuente en " + modelName + ".");
+    const allSourceIds = new Set([...sourceIds, ...Object.keys(ledgerTotalsBySource)]);
+    for (const ledgerSourceId of allSourceIds) {
+      const reported = samplesBySource[ledgerSourceId] ?? 0;
+      const observed = ledgerTotalsBySource[ledgerSourceId] ?? 0;
+      if (reported !== observed) {
+        throw new Error("Las muestras por locale no concilian con el total de fuente en " + modelName + ".");
+      }
+    }
+    if (localeSampleTotal !== (samplesBySource[sourceId] ?? 0)) {
+      throw new Error("Las muestras MOT por locale no concilian con el total de fuente en " + modelName + ".");
     }
     const missingLanguages = languages.filter(language => observedByLanguage[language] <= 0);
     byModel[modelName] = {
-      samples: sourceSamples,
+      samples: localeSampleTotal,
       samplesByLanguage: observedByLanguage,
       missingLanguages,
-      allExpectedLanguagesReached: languages.length > 0 && missingLanguages.length === 0 && sourceSamples > 0
+      allExpectedLanguagesReached: missingLanguages.length === 0 && localeSampleTotal > 0
     };
     for (const language of languages) byLanguage[language][modelName] = observedByLanguage[language];
   }
-  const consumedByEveryModel = languages.length > 0 && modelNames.every(name =>
-    byModel[name].allExpectedLanguagesReached
-  );
+  const consumedByEveryModel = modelNames.every(name => byModel[name].allExpectedLanguagesReached);
   return {
     sourceId,
     status: consumedByEveryModel ? "consumed-by-every-reported-optimizer" : "not-consumed-by-every-reported-optimizer",

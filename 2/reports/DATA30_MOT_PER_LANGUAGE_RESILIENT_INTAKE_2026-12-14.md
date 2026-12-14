@@ -85,3 +85,10 @@ Se añadieron regresiones para la fuente opcional no solicitada y para discrepan
 Cuando MOT aporta documentos train-only, el entrenador crea un control adicional del LM autoregresivo de caracteres: conserva exactamente los hiperparámetros seleccionados y el mismo test retenido, pero retira exclusivamente los documentos MOT. Publica pérdida y bits por byte globales, macro por idioma y por variante, deltas por cada idioma MOT admitido y el balance de variantes mejoradas/regresadas. El control debe mantener cobertura 30/97 y evaluar el mismo número de muestras.
 
 Esta ablación mide la contribución de MOT al LM autoregresivo de caracteres; no atribuye textos MOT a variantes regionales ni afirma que el BPE-MLP o el BPE-Transformer hayan obtenido la misma mejora. Para esos dos optimizadores se conserva la verificación separada de consumo efectivo por fuente e idioma. La comparación held-out es exclusivamente de medición, nunca de selección de hiperparámetros ni de elegibilidad de producción.
+
+
+## Cobertura de adquisición que llega al LM de caracteres
+
+- El paquete Wikisource se admite en el entrenador solo si los documentos train-only cubren los 30 idiomas base del catálogo; cada etiqueta Wikisource debe ser exactamente su idioma base, sin inferir una variante regional.
+- Se publican los documentos Tatoeba y Wikisource por idioma base, y el número de idiomas distintos del paquete Wikisource.
+- El LM autoregresivo de caracteres ahora genera el mismo recibo de consumo por fuente/locale que BPE-MLP y BPE-Transformer. Las sumas por fuente y locale deben conciliar con el total de muestras del optimizador; cada par fuente/idioma presente en el lote debe aportar muestras positivas.

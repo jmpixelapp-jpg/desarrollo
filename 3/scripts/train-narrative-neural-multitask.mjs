@@ -415,6 +415,9 @@ if(!statefulDataSplitsReady){
       weakLabelEvaluationQuality:statefulTestMetrics.labelQuality,
       weakLabelProductionEligible:statefulTestMetrics.productionEligible,
       testByTask:discriminationByTask(statefulTestMetrics),
+      rankingByTask:statefulTestMetrics.rankingByTask,
+      rankingByTaskLanguageVariant:statefulTestMetrics.rankingByTaskLanguageVariant,
+      rankingInterpretation:"threshold-free ranking against weak labels only; not human gold, not threshold selection, and not production evidence",
       testByLanguageVariant:Object.fromEntries(Object.entries(statefulTestMetrics.byLanguageVariant??{}).map(([key,value])=>[
         key,{examples:value.examples,accuracy:value.accuracy}
       ])),

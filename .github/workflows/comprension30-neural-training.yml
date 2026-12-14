@@ -139,7 +139,7 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.marginThreshold) ||
               !report.memoryRetrieval.thresholdSelection ||
-              report.memoryRetrieval.thresholdSelection.method !== "query-level-dual-recall-floor-exact-boundary-search-with-diagnostic-fallback" ||
+              report.memoryRetrieval.thresholdSelection.method !== "train-only-query-feature-logistic-head-calibration-dual-recall-v1" ||
               report.memoryRetrieval.thresholdSelection.selectionSplit !== "calibration" ||
               report.memoryRetrieval.thresholdSelection.testUsedForSelection !== false ||
               report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.8 ||
@@ -153,6 +153,14 @@ jobs:
                  report.memoryRetrieval.calibration?.noAnswerRecall < 0.2)) ||
               (report.memoryRetrieval.thresholdSelection.selected?.constraintsSatisfied === false &&
                 report.memoryRetrieval.thresholdSelection.selected?.status !== "infeasible-diagnostic-only") ||
+              report.memoryRetrieval.queryDecisionHead?.fitSplit !== "train" ||
+              report.memoryRetrieval.queryDecisionHead?.training?.fitSplit !== "train" ||
+              report.memoryRetrieval.queryDecisionHead?.training?.queries !== report.memoryRetrieval.trainingQueries ||
+              report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries < 1 ||
+              report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries < 1 ||
+              report.memoryRetrieval.queryDecisionHead?.training?.finalLoss >= report.memoryRetrieval.queryDecisionHead?.training?.initialLoss ||
+              report.memoryRetrieval.queryDecisionHead?.features?.length !== 9 ||
+              report.memoryRetrieval.queryDecisionHead?.baselineTraining?.fitSplit !== "train" ||
               !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.answerableRecall) ||
               !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.noAnswerRecall) ||
               !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.minimumNormalizedRecallRatio) ||

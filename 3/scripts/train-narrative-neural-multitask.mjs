@@ -283,7 +283,7 @@ const memoryTrainingConfig=Object.freeze({
   minimumAnswerableRecall:0.8,minimumUnanswerableRecall:0.2,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-dual-recall-floor-exact-boundary-search",
+  thresholdCalibration:"train-only-query-feature-logistic-head-calibration-dual-recall-v1",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false

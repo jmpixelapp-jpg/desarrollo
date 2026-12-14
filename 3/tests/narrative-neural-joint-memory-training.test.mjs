@@ -5,7 +5,31 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { selectNarrativeNeuralMemoryQueryDecision } from "../dist/narrative-neural-joint-memory-training.js";
+import {
+  selectNarrativeNeuralMemoryQueryDecision,buildNarrativeNeuralMemoryQueryFeatures,
+  trainNarrativeNeuralMemoryQueryDecisionHead,scoreNarrativeNeuralMemoryQueryDecisionHead
+} from "../dist/narrative-neural-joint-memory-training.js";
+
+test("learns a train-only query head from candidate score distributions and count",()=>{
+  const rows=[
+    ...Array.from({length:24},(_,i)=>({split:"train",answer:true,scores:[0.82+(i%4)*0.02,0.12,0.08,0.04]})),
+    ...Array.from({length:24},(_,i)=>({split:"train",answer:false,scores:[0.52+(i%4)*0.015,0.49,0.46,0.40,0.32,0.21]}))
+  ];
+  const head=trainNarrativeNeuralMemoryQueryDecisionHead(rows);
+  assert.equal(head.training.fitSplit,"train");
+  assert.equal(head.training.queries,48);
+  assert.equal(head.training.answerableQueries,24);
+  assert.equal(head.weights.length,9);
+  assert.ok(head.training.finalLoss<head.training.initialLoss);
+  const answerable=scoreNarrativeNeuralMemoryQueryDecisionHead(head,[0.88,0.12,0.08,0.04]);
+  const unanswerable=scoreNarrativeNeuralMemoryQueryDecisionHead(head,[0.56,0.49,0.46,0.40,0.32,0.21]);
+  assert.ok(answerable>unanswerable);
+  assert.equal(buildNarrativeNeuralMemoryQueryFeatures([0.9,0.5]).length,9);
+  assert.throws(()=>trainNarrativeNeuralMemoryQueryDecisionHead([
+    {split:"test",answer:true,scores:[0.9,0.2]},{split:"test",answer:false,scores:[0.4,0.3]},
+    {split:"test",answer:true,scores:[0.8,0.1]},{split:"test",answer:false,scores:[0.5,0.4]}
+  ]),/solo admite consultas.*train/u);
+});
 
 test("memory calibration enforces recall floors for answerable and no-answer queries",()=>{
   const calibration=[
@@ -150,6 +174,15 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.sequenceTokenSteps>=result.report.encoderUpdate.supervisedStates);
   assert.ok(result.report.encoderUpdate.estimatedOperations>0);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.equal(result.report.queryDecisionHead.fitSplit,"train");
+  assert.equal(result.report.queryDecisionHead.training.queries,8);
+  assert.equal(retrievalArtifact.queryDecisionHead.training.fitSplit,"train");
+  const liveDecision=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
+    {id:"answer",text:"Mara guarda la llave de bronce en el cajón cerrado."},
+    {id:"distractor",text:"Luis camina por el sendero junto al río."}
+  ],"es","es-ES");
+  assert.ok(liveDecision.answerabilityProbability>=0&&liveDecision.answerabilityProbability<=1);
+  assert.equal(liveDecision.answerable,liveDecision.answerabilityProbability>=retrievalArtifact.noAnswerThreshold);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},

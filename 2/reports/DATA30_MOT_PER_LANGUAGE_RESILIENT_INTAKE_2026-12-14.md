@@ -78,3 +78,10 @@ La política de adquisición MOT sigue siendo tolerante a fallos cuando es autom
 El recibo MOT valida además que la suma de muestras de todas las fuentes declaradas coincida con `training.samples`, y que cada contador de fuente coincida con la suma de su ledger `samplesByLocaleAndSource`. No basta con que el total MOT sea positivo: cada idioma admitido debe tener muestras positivas en cada uno de los tres optimizadores, ningún idioma no admitido puede aportar muestras MOT y el número de idiomas conciliados debe coincidir con el número de idiomas admitidos. Cuando MOT no se solicita o no admite ningún documento, el recibo registra `not-requested-no-admitted-documents` en lugar de clasificarlo como un fallo de consumo.
 
 Se añadieron regresiones para la fuente opcional no solicitada y para discrepancias entre totales por fuente y ledgers por locale.
+
+
+## Ablación controlada de la contribución MOT
+
+Cuando MOT aporta documentos train-only, el entrenador crea un control adicional del LM autoregresivo de caracteres: conserva exactamente los hiperparámetros seleccionados y el mismo test retenido, pero retira exclusivamente los documentos MOT. Publica pérdida y bits por byte globales, macro por idioma y por variante, deltas por cada idioma MOT admitido y el balance de variantes mejoradas/regresadas. El control debe mantener cobertura 30/97 y evaluar el mismo número de muestras.
+
+Esta ablación mide la contribución de MOT al LM autoregresivo de caracteres; no atribuye textos MOT a variantes regionales ni afirma que el BPE-MLP o el BPE-Transformer hayan obtenido la misma mejora. Para esos dos optimizadores se conserva la verificación separada de consumo efectivo por fuente e idioma. La comparación held-out es exclusivamente de medición, nunca de selección de hiperparámetros ni de elegibilidad de producción.

@@ -2,6 +2,7 @@ import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine as StatefulNarrativeNeuralSequenceEngine } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
@@ -196,13 +197,14 @@ const candidateContextSamplingProfiles=contextSamplingExperimentEligible
 // Retain two epochs: the controlled three-epoch run increased calibration fit but
 // reduced held-out test accuracy and did not improve positive memory recall.
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+const statefulCandidateEpochs=2;
 const memoryAblationBaselineEpochs=memoryCueOnlyAblation.eligibleExamples>0?2:0;
-const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0)+memoryAblationBaselineEpochs;
+const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0)+statefulCandidateEpochs+memoryAblationBaselineEpochs;
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
   tokenSize:24,
   hiddenSize:16,
-  candidateEpochs:memoryAblationBaselineEpochs>0?[...candidateEpochs,memoryAblationBaselineEpochs]:candidateEpochs,
+  candidateEpochs:memoryAblationBaselineEpochs>0?[...candidateEpochs,statefulCandidateEpochs,memoryAblationBaselineEpochs]:[...candidateEpochs,statefulCandidateEpochs],
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
   targetMaxTokens:96,
   minimumMaxTokens:32
@@ -313,6 +315,96 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
+if(continuityGroups<2||continuityExamplesWithPrior===0){
+  throw new Error("La comparación stateful requiere al menos dos obras con continuidad real y ejemplos con contexto previo.");
+}
+const statefulBpttTokens=Math.min(512,safeMaxTokens*2);
+const statefulConfig={
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,bpttTokens:statefulBpttTokens,
+  epochs:statefulCandidateEpochs,learningRate:0.025,seed:3012026,
+  gradientClipNorm:100,classLossWeightExponent:0.5
+};
+const statefulUncalibrated=StatefulNarrativeNeuralSequenceEngine.train(trainingForModel,statefulConfig);
+const statefulPreThresholdCalibrationMetrics=statefulUncalibrated.evaluate(calibrationSupported,"calibration");
+const statefulEngine=statefulUncalibrated.calibrateDecisionThresholds(
+  calibrationSupported,
+  externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
+);
+const statefulCalibrationMetrics=statefulEngine.evaluate(calibrationSupported,"calibration");
+const statefulCalibrationScore=scoreNarrativeNeuralCalibration(statefulCalibrationMetrics);
+const statefulTestMetrics=statefulEngine.evaluate(evaluationSupported,"test");
+const statefulArtifact=statefulEngine.exportArtifact();
+const statefulTrainingReport=statefulArtifact.training;
+if(statefulTrainingReport.statefulContinuitySequences<1||
+   statefulTrainingReport.statefulContinuityChunks<2||
+   statefulTrainingReport.crossChunkBpttTokenStepsPerEpoch<1){
+  throw new Error("El candidato stateful no propagó gradientes entre fragmentos narrativos reales.");
+}
+const statefulArchitectureComparison={
+  status:"paired-stateful-cross-span-bptt-vs-legacy-elman",
+  hypothesis:"El estado recurrente transportado entre spans, la compuerta de retención condicionada por token/contexto y el BPTT truncado entre spans reducirán el desajuste entrenamiento-inferencia y preservarán señal de aprendizaje a través de capítulos.",
+  selectionSplit:"calibration-only",
+  testUsedForSelection:false,
+  sameWorkSeparatedSplits:true,
+  sameTrainingExampleIds:true,
+  trainingExamples:trainingForModel.length,
+  calibrationExamples:calibrationSupported.length,
+  testExamples:evaluationSupported.length,
+  seed:3012026,
+  baseline:{
+    modelVersion:selected.engine.exportArtifact().version,
+    architecture:selected.engine.exportArtifact().architecture,
+    config:selected.config,
+    calibrationScore:selected.calibrationScore,
+    testByTask:discriminationByTask(metrics),
+    testByLanguageVariant:Object.fromEntries(Object.entries(metrics.byLanguageVariant??{}).map(([key,value])=>[
+      key,{examples:value.examples,accuracy:value.accuracy}
+    ]))
+  },
+  candidate:{
+    modelVersion:statefulArtifact.version,
+    architecture:statefulArtifact.architecture,
+    config:statefulConfig,
+    preThresholdCalibrationByTask:discriminationByTask(statefulPreThresholdCalibrationMetrics),
+    calibrationScore:statefulCalibrationScore,
+    testByTask:discriminationByTask(statefulTestMetrics),
+    testByLanguageVariant:Object.fromEntries(Object.entries(statefulTestMetrics.byLanguageVariant??{}).map(([key,value])=>[
+      key,{examples:value.examples,accuracy:value.accuracy}
+    ])),
+    testByTaskLanguageVariant:Object.fromEntries(Object.entries(statefulTestMetrics.byTaskLanguageVariant??{}).map(([key,value])=>{
+      const positive=value.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
+      return [key,{examples:value.examples,macroF1:value.macroF1,balancedAccuracy:value.balancedAccuracy,
+        positiveSupport:positive.support,positivePredicted:positive.predicted,
+        positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
+    })),
+    optimizer:{
+      gradientClipNorm:statefulTrainingReport.gradientClipNorm,
+      gradientClippingNormalization:statefulTrainingReport.gradientClippingNormalization,
+      gradientNormMean:statefulTrainingReport.gradientNormMean,
+      gradientNormMax:statefulTrainingReport.gradientNormMax,
+      gradientClippedWindows:statefulTrainingReport.gradientClippedWindows,
+      statefulContinuitySequences:statefulTrainingReport.statefulContinuitySequences,
+      statefulContinuityChunks:statefulTrainingReport.statefulContinuityChunks,
+      statefulTokensPerEpoch:statefulTrainingReport.statefulTokensPerEpoch,
+      bpttTokens:statefulTrainingReport.bpttTokens,
+      truncatedBpttSegmentsPerEpoch:statefulTrainingReport.truncatedBpttSegmentsPerEpoch,
+      bpttWindowTokenStepsPerEpoch:statefulTrainingReport.bpttWindowTokenStepsPerEpoch,
+      crossChunkBpttTokenStepsPerEpoch:statefulTrainingReport.crossChunkBpttTokenStepsPerEpoch,
+      trainingOperations:statefulTrainingReport.trainingOperations,
+      stateCarryRateMin:statefulTrainingReport.stateCarryRateMin,
+      stateCarryRateMax:statefulTrainingReport.stateCarryRateMax,
+      stateCarryGateInputWeightL2:statefulTrainingReport.stateCarryGateInputWeightL2,
+      stateCarryGateRecurrentWeightL2:statefulTrainingReport.stateCarryGateRecurrentWeightL2,
+      stateCarryGateDiagnostics:statefulTrainingReport.stateCarryGateDiagnostics
+    }
+  },
+  limitations:[
+    "Todas las métricas de esta comparación siguen siendo weak-label, no gold humano.",
+    "La calibración cubre únicamente las obras y pares idioma-variante presentes en su partición.",
+    "La comparación cambia conjuntamente a flujo stateful, compuerta selectiva y BPTT entre spans; no aísla cada subcomponente."
+  ]
+};
+
 const memoryAblationCandidate=candidateTestMetrics.find(candidate=>
   candidate.config.priorContextSamplingStrategy==="recent-tail-v1"
 );
@@ -523,7 +615,7 @@ const contextSamplingCandidateOptimizerMetricsIdentical=new Set(
   contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))
 ).size<=1;
 const report={
-  schemaVersion:"2.9.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"3.0.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),
   sourceRelease:externalOnly?"external-manifest-pinned":(externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940"),
   externalExamples:externalExamples.length,
@@ -639,6 +731,7 @@ const report={
     maximumGradientNorm:model.training.maximumGradientNorm,
     temporalGradientNormByLag:model.training.temporalGradientNormByLag,
     trainingSteps:model.training.examplesSeen*model.training.epochs},
+  statefulArchitectureComparison,
   continuityTrainingExamples,
   continuityGroups,
   continuityExamplesWithPrior,

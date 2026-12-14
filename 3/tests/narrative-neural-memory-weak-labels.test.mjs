@@ -70,7 +70,7 @@ test("normalizes cross-chapter anchors with Turkish and Azerbaijani casing", () 
     true
   );
   assert.equal(
-    hasCrossChapterLexicalAnchor(["IĞDIR"], ["ığdır"], "az-Latn"),
+    hasCrossChapterLexicalAnchor(["IĞDIR", "İZMİR"], ["ığdır", "izmir"], "az-Latn"),
     true
   );
 });

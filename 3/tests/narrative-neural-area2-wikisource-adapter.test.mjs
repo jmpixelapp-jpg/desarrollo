@@ -188,11 +188,12 @@ test("labels repeated lexical anchors as weak memory evidence only with explicit
   const memory = prepared.examples.find(item => item.id.startsWith(second.sourceRecordId + ":") && item.task === "memory");
   assert.ok(memory);
   assert.equal(memory.label, "signal-present");
-  assert.equal(memory.annotationProvenance.ruleId, "cross-chapter-lexical-anchor-v1");
+  assert.equal(memory.annotationProvenance.ruleId, "cross-chapter-lexical-anchor-v2");
   assert.equal(memory.provenance.sequenceOrderKnown, true);
   assert.equal(prepared.report.memoryWeakLabeling.humanGold, false);
   assert.equal(prepared.report.memoryWeakLabeling.sourceTextSynthesized, false);
-  assert.equal(prepared.report.memoryWeakLabeling.sourcesBySplit.train["cross-chapter-lexical-anchor-v1"].positive, 1);
+  assert.equal(prepared.report.memoryWeakLabeling.ruleVersion, "memory-cue-plus-sampled-prior-context-lexical-anchor-v2");
+  assert.equal(prepared.report.memoryWeakLabeling.sourcesBySplit.train["cross-chapter-lexical-anchor-v2"].positive, 1);
   assert.equal(JSON.stringify(prepared.report).includes("Elizabeth"), false);
 });
 

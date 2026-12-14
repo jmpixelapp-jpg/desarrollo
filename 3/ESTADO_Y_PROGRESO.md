@@ -962,3 +962,6 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 ### Decisión y siguiente paso
 
 Conservar el cambio como candidato experimental: corrige coherencia entre tokenización, contexto de inferencia y etiquetas, y supera CI de Área 3. No declararlo mejora neuronal. Cuando la base apilada permita ejecutar el entrenamiento externo-only, repetir exactamente la release de 61 páginas y los splits; comparar soporte y métricas Memory por obra/idioma/variante, además de las otras siete tareas. Mantener PR #820 en draft hasta esa comparación y los gates de integración.
+
+
+- Bloqueo operativo de entrenamiento: el workflow de adquisición/entrenamiento externo escucha PR dirigidos a main y push a main, además de workflow_dispatch. PR #820 está apilado sobre research/comprension30-wikisource-heldout-work-splits-20261213, por lo que esta revisión no dispara ese entrenamiento automáticamente. No se forzó un cambio de base ni se reutilizó un run antiguo como si fuera el candidato v2. La comparación externa-only requiere que la base llegue a main o un despacho manual autorizado.

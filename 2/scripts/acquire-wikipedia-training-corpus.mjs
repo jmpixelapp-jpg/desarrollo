@@ -1,0 +1,407 @@
+#!/usr/bin/env node
+/**
+ * DATA-30: una captura privada train-only de extractos de Wikipedia.
+ *
+ * Solo usa la API pública MediaWiki, sin claves. Cada fila conserva la URL
+ * de la página/historial, ID de página/revisión, licencia declarada por la
+ * wiki y hashes. Nunca publica texto ni incorpora datos al corpus propio.
+ */
+import { createHash } from "node:crypto";
+import { chmod, mkdir, writeFile } from "node:fs/promises";
+import { dirname, resolve, sep } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = resolve(HERE, "../..");
+export const WIKIPEDIA_SOURCE_ID = "wikimedia-wikipedia";
+export const MAX_DOCUMENTS_PER_LANGUAGE = 10;
+export const MAX_ATTEMPTS = 4;
+const MIN_CODE_POINTS = 120;
+const MAX_CODE_POINTS = 20_000;
+const RETRYABLE_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+function fail(message) {
+  throw new Error("DATA-30 Wikipedia: " + message);
+}
+function sha256(value) {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+function isCalendarDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+function isInside(parent, candidate) {
+  const relative = resolve(candidate).slice(resolve(parent).length);
+  return relative === "" || (relative.startsWith(sep) && !relative.startsWith(sep + ".." + sep));
+}
+function hasLikelyDirectPersonalData(text) {
+  return /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u.test(text) ||
+    /(?:\+\d{1,3}[\s().-]*)?(?:\d[\s().-]*){9,}/u.test(text);
+}
+function hasUsableText(text) {
+  if (typeof text !== "string" || text !== text.trim() || text.length === 0) return false;
+  if (text.includes("\u0000") || text.startsWith("\uFEFF") || hasLikelyDirectPersonalData(text)) return false;
+  const points = Array.from(text);
+  if (points.length < MIN_CODE_POINTS || points.length > MAX_CODE_POINTS) return false;
+  let letters = 0;
+  for (const character of points) if (/\p{L}/u.test(character)) letters += 1;
+  return letters >= 60 && letters / Math.max(1, points.length) >= 0.25;
+}
+
+export function buildWikipediaApiUrl(language, maxDocuments = 10) {
+  if (typeof language !== "string" || !/^[a-z]{2,3}$/u.test(language)) {
+    throw new TypeError("Wikipedia language must be an exact base-language code.");
+  }
+  if (!Number.isSafeInteger(maxDocuments) || maxDocuments < 1 ||
+      maxDocuments > MAX_DOCUMENTS_PER_LANGUAGE) {
+    throw new RangeError("maxDocuments must be between 1 and 10 for anonymous MediaWiki API access.");
+  }
+  const url = new URL("https://" + language + ".wikipedia.org/w/api.php");
+  const params = {
+    action: "query",
+    meta: "siteinfo",
+    siprop: "rightsinfo",
+    generator: "random",
+    grnnamespace: "0",
+    grnlimit: String(maxDocuments),
+    prop: "extracts|info|revisions|pageprops",
+    explaintext: "1",
+    exintro: "1",
+    exsentences: "10",
+    inprop: "url",
+    rvprop: "ids|timestamp|sha1",
+    rvlimit: "1",
+    format: "json",
+    formatversion: "2",
+    maxlag: "5"
+  };
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  return url.href;
+}
+
+export function classifyWikipediaSiteLicense(rightsInfo) {
+  if (!rightsInfo || typeof rightsInfo !== "object" ||
+      typeof rightsInfo.text !== "string" || typeof rightsInfo.url !== "string") {
+    return { status: "blocked", reason: "missing-site-rightsinfo" };
+  }
+  let url;
+  try { url = new URL(rightsInfo.url); } catch {
+    return { status: "blocked", reason: "invalid-site-license-url" };
+  }
+  if (url.protocol !== "https:" || url.hostname !== "creativecommons.org" ||
+      url.search || url.hash || !/attribution[\s-]*sharealike/iu.test(rightsInfo.text)) {
+    return { status: "blocked", reason: "site-license-not-cc-by-sa" };
+  }
+  const match = url.pathname.match(/^\/licenses\/by-sa\/(3\.0|4\.0)\/?$/u);
+  if (!match) return { status: "blocked", reason: "unsupported-cc-by-sa-version" };
+  const version = match[1];
+  return {
+    status: "approved",
+    licenseId: "cc-by-sa-" + version,
+    license: "CC BY-SA " + version,
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/" + version + "/"
+  };
+}
+
+function resolvePageAttribution(language, page, revisionId) {
+  const sourceUrl = new URL(page.fullurl);
+  if (sourceUrl.protocol !== "https:" || sourceUrl.hostname !== language + ".wikipedia.org" ||
+      !sourceUrl.pathname.startsWith("/wiki/") || sourceUrl.hash) {
+    fail("API devolvió una URL de artículo fuera de la wiki esperada.");
+  }
+  const revisionUrl = new URL(sourceUrl.href);
+  revisionUrl.searchParams.set("oldid", String(revisionId));
+  const historyUrl = new URL("/w/index.php", sourceUrl.origin);
+  historyUrl.searchParams.set("title", page.title);
+  historyUrl.searchParams.set("action", "history");
+  return {
+    sourceUrl: sourceUrl.href,
+    revisionUrl: revisionUrl.href,
+    attributionUrl: historyUrl.href
+  };
+}
+
+export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt) {
+  const license = classifyWikipediaSiteLicense(rightsInfo);
+  if (license.status !== "approved") return { accepted: false, reason: license.reason };
+  if (!page || page.ns !== 0 || page.missing !== undefined ||
+      page.pagelanguagecode !== language || page.pageprops?.disambiguation !== undefined ||
+      typeof page.pageid !== "number" || !Number.isSafeInteger(page.pageid) ||
+      typeof page.title !== "string" || page.title.length === 0 ||
+      typeof page.extract !== "string" || !hasUsableText(page.extract) ||
+      !Array.isArray(page.revisions) || page.revisions.length !== 1) {
+    return { accepted: false, reason: "page-metadata-or-text-rejected" };
+  }
+  const revision = page.revisions[0];
+  if (!revision || !Number.isSafeInteger(revision.revid) || revision.revid <= 0 ||
+      typeof revision.timestamp !== "string" || !Number.isFinite(Date.parse(revision.timestamp)) ||
+      typeof revision.sha1 !== "string" || !/^[a-f0-9]{40}$/iu.test(revision.sha1)) {
+    return { accepted: false, reason: "revision-pin-invalid" };
+  }
+  const links = resolvePageAttribution(language, page, revision.revid);
+  const textSha256 = sha256(page.extract);
+  const documentId = "wikipedia-" + language + "-" + page.pageid + "-" + revision.revid;
+  const sourceRecordId = sha256([
+    WIKIPEDIA_SOURCE_ID, language, page.pageid, revision.revid, textSha256
+  ].join("|"));
+  return {
+    accepted: true,
+    record: {
+      datasetId: WIKIPEDIA_SOURCE_ID,
+      sourceId: WIKIPEDIA_SOURCE_ID,
+      datasetVersion: retrievedAt.slice(0, 10),
+      license: license.licenseId,
+      licenseName: license.license,
+      licenseUrl: license.licenseUrl,
+      siteRightsText: rightsInfo.text,
+      baseLanguage: language,
+      languageTag: language,
+      languageTagWasExplicit: false,
+      split: "train",
+      textType: "article-introduction",
+      documentId,
+      sourceRecordId,
+      pageId: page.pageid,
+      revisionId: revision.revid,
+      revisionTimestamp: revision.timestamp,
+      sourceRevisionSha1: revision.sha1.toLowerCase(),
+      sourceUrl: links.sourceUrl,
+      revisionUrl: links.revisionUrl,
+      attributionUrl: links.attributionUrl,
+      attributionMethod: "wikipedia-page-history-link",
+      retrievedAt,
+      text: page.extract,
+      textSha256,
+      sampleLimit: 8
+    }
+  };
+}
+
+function retryAfterMs(response, attempt) {
+  const header = response?.headers?.get?.("retry-after");
+  if (header) {
+    const seconds = Number(header);
+    if (Number.isFinite(seconds) && seconds >= 0) return Math.min(60_000, seconds * 1000);
+    const date = Date.parse(header);
+    if (Number.isFinite(date)) return Math.min(60_000, Math.max(0, date - Date.now()));
+  }
+  return Math.min(30_000, 2_000 * (2 ** attempt));
+}
+
+async function fetchWikipediaPayload(url, { fetchImpl, sleepImpl, maxAttempts }) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const response = await fetchImpl(url, {
+      headers: {
+        accept: "application/json",
+        "user-agent": "DATA-30-Wikipedia-Training/1.0 (private train-only corpus acquisition)"
+      }
+    });
+    if (RETRYABLE_HTTP_STATUSES.has(response.status) && attempt + 1 < maxAttempts) {
+      await sleepImpl(retryAfterMs(response, attempt));
+      continue;
+    }
+    if (!response.ok) fail("API HTTP " + response.status + " tras " + (attempt + 1) + " intento(s).");
+    let payload;
+    try { payload = await response.json(); } catch {
+      fail("API devolvió JSON inválido.");
+    }
+    if (payload?.error?.code === "maxlag" && attempt + 1 < maxAttempts) {
+      await sleepImpl(Math.min(30_000, 2_000 * (2 ** attempt)));
+      continue;
+    }
+    if (payload?.error) fail("MediaWiki API: " + String(payload.error.code ?? "error"));
+    return payload;
+  }
+  fail("se agotaron los reintentos de MediaWiki.");
+}
+
+function validateCatalog(catalog) {
+  const languages = [...(catalog?.packages?.keys?.() ?? [])].sort();
+  if (languages.length !== 30 || !Array.isArray(catalog.targets) || catalog.targets.length !== 97) {
+    fail("el catálogo de destino debe contener exactamente 30 idiomas base y 97 tags.");
+  }
+  return languages;
+}
+
+export async function acquireWikipediaTrainingCorpus({
+  privateRoot = resolve(process.env.DATA30_WIKIPEDIA_PRIVATE_ROOT || joinTmpRoot()),
+  reportPath = null,
+  datasetVersion = new Date().toISOString().slice(0, 10),
+  maxDocumentsPerLanguage = MAX_DOCUMENTS_PER_LANGUAGE,
+  delayMs = 2_500,
+  maxAttempts = MAX_ATTEMPTS,
+  fetchImpl = globalThis.fetch,
+  sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms)),
+  catalog = null
+} = {}) {
+  if (typeof fetchImpl !== "function" || typeof sleepImpl !== "function") {
+    throw new TypeError("fetchImpl and sleepImpl must be functions.");
+  }
+  if (!isCalendarDate(datasetVersion) || datasetVersion !== new Date(datasetVersion + "T00:00:00.000Z").toISOString().slice(0, 10)) {
+    fail("datasetVersion debe ser una fecha UTC válida.");
+  }
+  if (!Number.isSafeInteger(delayMs) || delayMs < 0 || delayMs > 10_000 ||
+      !Number.isSafeInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 6) {
+    throw new RangeError("delayMs o maxAttempts fuera de rango.");
+  }
+  if (!Number.isSafeInteger(maxDocumentsPerLanguage) || maxDocumentsPerLanguage < 1 ||
+      maxDocumentsPerLanguage > MAX_DOCUMENTS_PER_LANGUAGE) {
+    throw new RangeError("maxDocumentsPerLanguage debe estar entre 1 y 10.");
+  }
+  assertArea2ExternalDatasetAllowed(WIKIPEDIA_SOURCE_ID, "text-import");
+  const targetCatalog = catalog ?? await loadArea2SourceCorpusTargetCatalog();
+  const languages = validateCatalog(targetCatalog);
+  const retrievedAt = datasetVersion + "T" + new Date().toISOString().slice(11);
+  const accepted = [];
+  const rejectedByReason = {};
+  const seenPageRevisions = new Set();
+  const seenTextHashes = new Set();
+  const documentsByLanguage = {};
+  const licenseCounts = {};
+  for (const [index, language] of languages.entries()) {
+    const url = buildWikipediaApiUrl(language, maxDocumentsPerLanguage);
+    const payload = await fetchWikipediaPayload(url, { fetchImpl, sleepImpl, maxAttempts });
+    const rightsInfo = payload?.query?.rightsinfo;
+    const pages = payload?.query?.pages;
+    if (!Array.isArray(pages)) fail("respuesta API sin lista de páginas para " + language + ".");
+    const languageRows = [];
+    for (const page of pages) {
+      const result = prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt);
+      if (!result.accepted) {
+        rejectedByReason[result.reason] = (rejectedByReason[result.reason] ?? 0) + 1;
+        continue;
+      }
+      const row = result.record;
+      if (seenPageRevisions.has(row.documentId) || seenTextHashes.has(row.textSha256)) {
+        rejectedByReason["duplicate-page-or-text"] = (rejectedByReason["duplicate-page-or-text"] ?? 0) + 1;
+        continue;
+      }
+      seenPageRevisions.add(row.documentId);
+      seenTextHashes.add(row.textSha256);
+      languageRows.push(row);
+    }
+    if (languageRows.length === 0) {
+      fail("la wiki " + language + " no entregó ningún extracto apto; no se declara cobertura 30/30.");
+    }
+    accepted.push(...languageRows);
+    documentsByLanguage[language] = languageRows.length;
+    for (const row of languageRows) licenseCounts[row.license] = (licenseCounts[row.license] ?? 0) + 1;
+    if (delayMs > 0 && index < languages.length - 1) await sleepImpl(delayMs);
+  }
+  const representedLanguages = Object.keys(documentsByLanguage).sort();
+  if (representedLanguages.length !== 30 || accepted.length !== Object.values(documentsByLanguage).reduce((sum, count) => sum + count, 0)) {
+    fail("la adquisición no conserva 30 idiomas ni concilia sus recuentos.");
+  }
+  const root = resolve(privateRoot);
+  if (isInside(PROJECT_ROOT, root)) {
+    fail("el staging debe estar fuera del repositorio para no publicar el texto de entrenamiento.");
+  }
+  await mkdir(root, { recursive: true, mode: 0o700 });
+  await chmod(root, 0o700);
+  const preparedPath = resolve(root, "prepared-training.jsonl");
+  const outputReportPath = resolve(reportPath ?? resolve(root, "preparation-report.json"));
+  if (isInside(PROJECT_ROOT, preparedPath) || isInside(PROJECT_ROOT, outputReportPath)) {
+    fail("los archivos de entrenamiento deben permanecer fuera del repositorio.");
+  }
+  const jsonl = accepted.map(row => JSON.stringify(row)).join("\n") + "\n";
+  await writeFile(preparedPath, jsonl, { encoding: "utf8", mode: 0o600 });
+  await chmod(preparedPath, 0o600);
+  const report = {
+    schemaVersion: "1.0.0",
+    datasetId: WIKIPEDIA_SOURCE_ID,
+    datasetVersion,
+    datasetUrl: "https://www.wikipedia.org/",
+    acquisitionMethod: "anonymous-mediawiki-api-random-page-introduction",
+    maxDocumentsPerLanguage,
+    targetBaseLanguageCount: 30,
+    representedLanguages,
+    languageCount: representedLanguages.length,
+    acceptedDocuments: accepted.length,
+    preparedDocuments: accepted.length,
+    documentsByLanguage,
+    licenseCounts,
+    licenseScope: "per-wiki-site-rightsinfo-cc-by-sa-3.0-or-4.0",
+    attributionRequired: true,
+    attributionMethod: "article-history-url-retained-per-private-record",
+    revisionIdsPinned: true,
+    sourceRevisionSha1Retained: true,
+    textSha256Retained: true,
+    trainingOnly: true,
+    sourceTextIncludedInReport: false,
+    individualPageIdsIncludedInReport: false,
+    individualRevisionIdsIncludedInReport: false,
+    individualSourceUrlsIncludedInReport: false,
+    sourceMetadataRetainedInPrivateRows: true,
+    speakerIdentifiersIncluded: false,
+    demographicMetadataIncluded: false,
+    audioIncluded: false,
+    privacy: {
+      sourceTextIncluded: false,
+      pageIdsIncluded: false,
+      revisionIdsIncluded: false,
+      perRecordUrlsIncluded: false
+    },
+    rejectedByReason,
+    data30InventoryEffect: "none",
+    productRuntimeIntake: false,
+    evaluationUse: false
+  };
+  await mkdir(dirname(outputReportPath), { recursive: true, mode: 0o700 });
+  await writeFile(outputReportPath, JSON.stringify(report, null, 2) + "\n", {
+    encoding: "utf8", mode: 0o600
+  });
+  await chmod(outputReportPath, 0o600);
+  return { report, preparedPath, reportPath: outputReportPath };
+}
+
+function joinTmpRoot() {
+  return resolve(tmpdir(), "data30-wikipedia-private");
+}
+
+function parseArguments(argv) {
+  const args = {};
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    if (token === "--help") { args.help = true; continue; }
+    const value = argv[index + 1];
+    if (!value || value.startsWith("--")) fail("falta valor para " + token + ".");
+    if (token === "--private-root") args.privateRoot = resolve(value);
+    else if (token === "--report") args.reportPath = resolve(value);
+    else if (token === "--dataset-version") args.datasetVersion = value;
+    else if (token === "--max-documents-per-language") args.maxDocumentsPerLanguage = Number(value);
+    else if (token === "--delay-ms") args.delayMs = Number(value);
+    else fail("opción desconocida: " + token + ".");
+    index += 1;
+  }
+  return args;
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArguments(argv);
+  if (args.help) {
+    process.stdout.write(
+      "DATA-30 Wikipedia — CC BY-SA train-only, no API key\\n" +
+      "--private-root PATH [--report PATH] [--max-documents-per-language 10] [--delay-ms 2500]\\n" +
+      "Descarga solo extractos de artículos; conserva página/revisión/licencia para atribución.\\n"
+    );
+    return null;
+  }
+  const result = await acquireWikipediaTrainingCorpus(args);
+  process.stdout.write(JSON.stringify({
+    ...result.report,
+    privatePreparedPath: result.preparedPath,
+    privateReportPath: result.reportPath
+  }, null, 2) + "\n");
+  return result;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch(error => {
+    process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\n");
+    process.exitCode = 1;
+  });
+}

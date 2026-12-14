@@ -160,8 +160,8 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
   // budget to Han, Kana and Hangul so these scripts rely less on UTF-8 byte fallback.
   const allocationOrder = ["han", "kana", "hangul", "other-script", "latin", "common-inherited"];
   const scriptShares = options.characterAllocationShares ?? {
-    han: 0.24, kana: 0.09, hangul: 0.12,
-    "other-script": 0.30, latin: 0.15, "common-inherited": 0.10
+    han: 0.28, kana: 0.07, hangul: 0.18,
+    "other-script": 0.22, latin: 0.15, "common-inherited": 0.10
   };
   invariant(scriptShares && typeof scriptShares === "object" &&
     Object.keys(scriptShares).length === allocationOrder.length &&
@@ -179,15 +179,46 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     unallocated -= 1;
   }
   const selectedCharacterSet = new Set();
+  const selectedByGroup = new Map(allocationOrder.map(group => [group, 0]));
+  const groupCursors = new Map(allocationOrder.map(group => [group, 0]));
   for (const group of allocationOrder) {
-    for (const character of scriptGroups.get(group).slice(0, quotas[group])) selectedCharacterSet.add(character);
+    const available = scriptGroups.get(group);
+    const take = Math.min(quotas[group], available.length);
+    for (const character of available.slice(0, take)) selectedCharacterSet.add(character);
+    selectedByGroup.set(group, take);
+    groupCursors.set(group, take);
   }
-  for (const character of rankedCharacters) {
-    if (selectedCharacterSet.size >= charBudget) break;
-    selectedCharacterSet.add(character);
-  }
+
+  // If a script has fewer observed code points than its reserved quota, do not
+  // refill the vacancy by globally sorting all code points: that silently
+  // reintroduced Han/Latin frequency dominance and nullified the script quotas.
+  // Redirect unfilled capacity to CJK first, weighted by the declared shares;
+  // if CJK candidates are exhausted, use remaining other-script/common capacity.
+  const fillByScriptWeights = groups => {
+    const currentWeights = new Map(groups.map(group => [group, 0]));
+    while (selectedCharacterSet.size < charBudget) {
+      const active = groups.filter(group =>
+        groupCursors.get(group) < scriptGroups.get(group).length);
+      if (active.length === 0) break;
+      const totalWeight = active.reduce((sum, group) => sum + scriptShares[group], 0);
+      for (const group of active) {
+        currentWeights.set(group, currentWeights.get(group) + scriptShares[group]);
+      }
+      const selectedGroup = active.slice().sort((left, right) =>
+        currentWeights.get(right) - currentWeights.get(left) ||
+        allocationOrder.indexOf(left) - allocationOrder.indexOf(right))[0];
+      currentWeights.set(selectedGroup, currentWeights.get(selectedGroup) - totalWeight);
+      const index = groupCursors.get(selectedGroup);
+      selectedCharacterSet.add(scriptGroups.get(selectedGroup)[index]);
+      groupCursors.set(selectedGroup, index + 1);
+      selectedByGroup.set(selectedGroup, selectedByGroup.get(selectedGroup) + 1);
+    }
+  };
+  fillByScriptWeights(["han", "kana", "hangul"]);
+  fillByScriptWeights(["other-script", "latin", "common-inherited"]);
+
   const selectedByScript = Object.fromEntries(allocationOrder.map(group =>
-    [group, [...selectedCharacterSet].filter(character => scriptGroup(character) === group).length]));
+    [group, selectedByGroup.get(group)]));
   const selectedCharacters = [...selectedCharacterSet].sort((a, b) =>
     (characterScores.get(b) ?? 0) - (characterScores.get(a) ?? 0) || a.localeCompare(b));
   const charTokens = new Map(selectedCharacters.map(character => [character, "c:" + hex(character)]));

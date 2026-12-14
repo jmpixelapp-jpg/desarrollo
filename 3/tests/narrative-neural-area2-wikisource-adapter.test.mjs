@@ -193,6 +193,7 @@ test("labels repeated lexical anchors as weak memory evidence only with explicit
   assert.equal(prepared.report.memoryWeakLabeling.humanGold, false);
   assert.equal(prepared.report.memoryWeakLabeling.sourceTextSynthesized, false);
   assert.equal(prepared.report.memoryWeakLabeling.sourcesBySplit.train["cross-chapter-lexical-anchor-v1"].positive, 1);
+  assert.equal(JSON.stringify(prepared.report).includes("Elizabeth"), false);
 });
 
 test("does not infer lexical memory from repeated text when chapter order is unknown", () => {

@@ -7,20 +7,42 @@ import {
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { selectNarrativeNeuralMemoryQueryDecision } from "../dist/narrative-neural-joint-memory-training.js";
 
-test("memory calibration enforces a minimum answerable recall instead of optimizing by abstaining",()=>{
+test("memory calibration enforces recall floors for answerable and no-answer queries",()=>{
   const calibration=[
     ...[0.10,0.16,0.20,0.23,0.28].map(probability=>({probability,margin:0.9,answer:true})),
     ...[0.01,0.03,0.08,0.11,0.15,0.18,0.22,0.35].map(probability=>({probability,margin:0.9,answer:false}))
   ];
-  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration,0.8);
+  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration,0.8,0.2);
   const returned=calibration.filter(row=>row.probability>=selected.noAnswerThreshold&&row.margin>=selected.marginThreshold);
   const answerable=calibration.filter(row=>row.answer);
-  const recall=returned.filter(row=>row.answer).length/answerable.length;
-  assert.ok(recall>=0.8);
+  const unanswerable=calibration.filter(row=>!row.answer);
+  const positiveRecall=returned.filter(row=>row.answer).length/answerable.length;
+  const negativeRecall=unanswerable.filter(row=>!returned.includes(row)).length/unanswerable.length;
+  assert.ok(positiveRecall>=0.8);
+  assert.ok(negativeRecall>=0.2);
   assert.equal(selected.minimumAnswerableRecall,0.8);
-  assert.ok(selected.noAnswerThreshold>0);
+  assert.equal(selected.minimumUnanswerableRecall,0.2);
+  assert.equal(selected.minimumUnanswerableRecall,0.2);
+  assert.ok(selected.thresholdPairsEvaluated>0);
   assert.ok(selected.balancedAccuracy>=0.5);
   assert.throws(()=>selectNarrativeNeuralMemoryQueryDecision(calibration,1.1),/recall mínimo.*entre 0 y 1/u);
+});
+
+test("memory thresholds search observed score boundaries and can separate close probabilities",()=>{
+  const calibration=[
+    ...[0.22,0.23,0.24,0.25,0.26].map(probability=>({probability,margin:0.9,answer:true})),
+    ...[0.05,0.10,0.11,0.20,0.21,0.24].map(probability=>({probability,margin:0.9,answer:false}))
+  ];
+  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration,0.8,0.2);
+  const returned=calibration.filter(row=>row.probability>=selected.noAnswerThreshold&&row.margin>=selected.marginThreshold);
+  const positives=calibration.filter(row=>row.answer);
+  const negatives=calibration.filter(row=>!row.answer);
+  const positiveRecall=returned.filter(row=>row.answer).length/positives.length;
+  const negativeRecall=negatives.filter(row=>!returned.includes(row)).length/negatives.length;
+  assert.equal(selected.noAnswerThreshold,0.22);
+  assert.ok(positiveRecall>=0.8);
+  assert.ok(negativeRecall>=0.2);
+  assert.ok(selected.balancedAccuracy>0.85);
 });
 
 test("query-level abstention calibration uses the top-two margin to reject confident but ambiguous candidates",()=>{

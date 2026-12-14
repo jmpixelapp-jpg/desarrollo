@@ -16,7 +16,7 @@ type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"]
 export interface NarrativeNeuralJointMemoryConfig {
   readonly allowWeakLabels?:boolean;
   readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;
-    readonly minimumAnswerableRecall?:number;
+    readonly minimumAnswerableRecall?:number;readonly minimumUnanswerableRecall?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
   readonly encoder?:{readonly learningRate?:number;readonly gradientClipNorm?:number;readonly bpttTokens?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
@@ -96,35 +96,50 @@ export interface NarrativeNeuralMemoryQueryDecisionCalibration {
   readonly answerableQueries:number;
   readonly unanswerableQueries:number;
   readonly minimumAnswerableRecall:number;
+  readonly minimumUnanswerableRecall:number;
+  readonly thresholdPairsEvaluated:number;
   readonly macroPositiveF2NegativeF1:number;
   readonly balancedAccuracy:number;
 }
 
 /**
- * Calibrates query-level abstention on calibration data only. Since missing a
- * retrievable narrative fact is more harmful than returning a candidate that
- * can be checked, first enforces a transparent minimum answerable recall, then
- * maximizes balanced accuracy; macro positive-F2/negative-F1 breaks ties.
+ * Calibrates query-level abstention on calibration data only. The selector
+ * enforces recall floors for both answerable and unanswerable queries, then
+ * maximizes balanced accuracy. Candidate cutoffs use observed score/margin
+ * boundaries (and their next representable values), not a coarse fixed grid.
  */
 export function selectNarrativeNeuralMemoryQueryDecision(
   rows:readonly {probability:number;margin:number;answer:boolean}[],
-  minimumAnswerableRecall=0.8
+  minimumAnswerableRecall=0.8,
+  minimumUnanswerableRecall=0.2
 ):NarrativeNeuralMemoryQueryDecisionCalibration{
   invariant(Array.isArray(rows)&&rows.every(row=>Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1&&
     Number.isFinite(row.margin)&&row.margin>=0&&row.margin<=1&&typeof row.answer==="boolean"),
     "Métricas de calibración de consulta inválidas.");
   invariant(Number.isFinite(minimumAnswerableRecall)&&minimumAnswerableRecall>=0&&minimumAnswerableRecall<=1,
-    "El recall mínimo de memoria debe estar entre 0 y 1.");
+    "El recall mínimo de consultas contestables debe estar entre 0 y 1.");
+  invariant(Number.isFinite(minimumUnanswerableRecall)&&minimumUnanswerableRecall>=0&&minimumUnanswerableRecall<=1,
+    "El recall mínimo de consultas no contestables debe estar entre 0 y 1.");
   const answerableQueries=rows.filter(row=>row.answer).length;
   const unanswerableQueries=rows.length-answerableQueries;
   if(rows.length===0||answerableQueries===0||unanswerableQueries===0){
     return Object.freeze({noAnswerThreshold:0.5,marginThreshold:0,calibrationQueries:rows.length,
-      answerableQueries,unanswerableQueries,minimumAnswerableRecall,
-      macroPositiveF2NegativeF1:0,balancedAccuracy:0});
+      answerableQueries,unanswerableQueries,minimumAnswerableRecall,minimumUnanswerableRecall,
+      thresholdPairsEvaluated:0,macroPositiveF2NegativeF1:0,balancedAccuracy:0});
   }
-  const grid=Array.from({length:21},(_,index)=>index/20);
+  const boundaries=(values:readonly number[])=>{
+    const candidates=new Set<number>([0,0.5,1]);
+    for(const value of values){
+      candidates.add(value);
+      if(value<1)candidates.add(value+Number.EPSILON*Math.max(1,Math.abs(value)));
+    }
+    return [...candidates].sort((a,b)=>a-b);
+  };
+  const probabilityThresholds=boundaries(rows.map(row=>row.probability));
+  const marginThresholds=boundaries(rows.map(row=>row.margin));
+  const thresholdPairsEvaluated=probabilityThresholds.length*marginThresholds.length;
   let bestNoAnswerThreshold=0,bestMarginThreshold=0,bestScore=-1,bestBalanced=-1;
-  for(const noAnswerThreshold of grid)for(const marginThreshold of grid){
+  for(const noAnswerThreshold of probabilityThresholds)for(const marginThreshold of marginThresholds){
     let tp=0,fp=0,tn=0,fn=0;
     for(const row of rows){
       const predicted=row.probability>=noAnswerThreshold&&row.margin>=marginThreshold;
@@ -134,8 +149,8 @@ export function selectNarrativeNeuralMemoryQueryDecision(
       else tn++;
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
-    if(recall+1e-12<minimumAnswerableRecall)continue;
     const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    if(recall+1e-12<minimumAnswerableRecall||negativeRecall+1e-12<minimumUnanswerableRecall)continue;
     const betaSquared=4;
     const positiveF2=betaSquared*precision+recall
       ?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
@@ -154,9 +169,11 @@ export function selectNarrativeNeuralMemoryQueryDecision(
       bestScore=score;bestBalanced=balancedAccuracy;
     }
   }
-  invariant(bestBalanced>=0,"No se pudo satisfacer el recall mínimo en calibration.");
+  invariant(bestBalanced>=0,
+    "No existe umbral de memoria que cumpla los mínimos de recall de consultas contestables y no contestables en calibration.");
   return Object.freeze({noAnswerThreshold:bestNoAnswerThreshold,marginThreshold:bestMarginThreshold,
     calibrationQueries:rows.length,answerableQueries,unanswerableQueries,minimumAnswerableRecall,
+    minimumUnanswerableRecall,thresholdPairsEvaluated,
     macroPositiveF2NegativeF1:bestScore,balancedAccuracy:bestBalanced});
 }
 

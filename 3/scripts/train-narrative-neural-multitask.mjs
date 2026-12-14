@@ -242,10 +242,10 @@ const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!recor
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
-  minimumAnswerableRecall:0.8,
+  minimumAnswerableRecall:0.8,minimumUnanswerableRecall:0.2,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search",
+  thresholdCalibration:"query-level-dual-recall-floor-exact-boundary-search",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
@@ -257,7 +257,8 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
   memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
     allowWeakLabels:true,
     retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,
-      minimumAnswerableRecall:memoryTrainingConfig.minimumAnswerableRecall,allowWeakLabels:true},
+      minimumAnswerableRecall:memoryTrainingConfig.minimumAnswerableRecall,
+      minimumUnanswerableRecall:memoryTrainingConfig.minimumUnanswerableRecall,allowWeakLabels:true},
     encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
       bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
   });
@@ -404,7 +405,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.7.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.8.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,

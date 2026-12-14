@@ -66,7 +66,7 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          if (report.schemaVersion !== "2.7.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          if (report.schemaVersion !== "2.8.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
@@ -116,12 +116,17 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.marginThreshold) ||
               !report.memoryRetrieval.thresholdSelection ||
-              report.memoryRetrieval.thresholdSelection.method !== "query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search" ||
+              report.memoryRetrieval.thresholdSelection.method !== "query-level-dual-recall-floor-exact-boundary-search" ||
               report.memoryRetrieval.thresholdSelection.selectionSplit !== "calibration" ||
               report.memoryRetrieval.thresholdSelection.testUsedForSelection !== false ||
               report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.8 ||
+              report.memoryRetrieval.trainingConfig?.minimumUnanswerableRecall !== 0.2 ||
+              report.memoryRetrieval.thresholdSelection.minimumAnswerableRecall !== 0.8 ||
+              report.memoryRetrieval.thresholdSelection.minimumUnanswerableRecall !== 0.2 ||
               report.memoryRetrieval.thresholdSelection.selected?.minimumAnswerableRecall !== 0.8 ||
+              report.memoryRetrieval.thresholdSelection.selected?.minimumUnanswerableRecall !== 0.2 ||
               report.memoryRetrieval.calibration?.answerableRecall < 0.8 ||
+              report.memoryRetrieval.calibration?.noAnswerRecall < 0.2 ||
               report.memoryRetrieval.thresholdSelection.selected?.marginThreshold !== report.memoryRetrieval.marginThreshold ||
               !Number.isFinite(report.memoryRetrieval.calibration?.balancedAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
@@ -156,7 +161,7 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-dual-recall-floor-exact-boundary-search" ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||

@@ -91,7 +91,7 @@ test("DATA-218 promotes Bengali; DATA-30 holds the short Tamil text, replaces it
   assert.equal(tamilPages[0].rightsReview.reviewMethod, "assistant-ai-evidence-review");
   assert.match(tamilPages[0].rightsReview.reviewBasis, /462 codepoints/u);
   assert.match(tamilPages[0].rightsReview.reviewBasis, /1 January 1992/u);
-  assert.match(tamilPages[0].rightsReview.reviewBasis, /exclude separately authored anthology introductions/u);
+  assert.match(tamilPages[0].rightsReview.reviewBasis, /excluding separately authored anthology introductions/u);
 
   const hebrew = manifest.pages.filter(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור (ביאליק)");
   assert.equal(hebrew.length, 1);

@@ -806,7 +806,7 @@ test("DATA-30 admits the exact Tamil Pattini Upadesam poem and keeps the prior s
   assert.match(page.rightsReview.reviewBasis, /11 September 1921/u);
   assert.match(page.rightsReview.reviewBasis, /1 January 1992/u);
   assert.match(page.rightsReview.reviewBasis, /462 codepoints/u);
-  assert.match(page.rightsReview.reviewBasis, /exclude separately authored anthology introductions/u);
+  assert.match(page.rightsReview.reviewBasis, /excluding separately authored anthology introductions/u);
   assert.match(page.rightsReview.reviewBasis, /not human independent review or legal certification/u);
   assert.ok(page.rightsReview.additionalEvidenceUrls.includes("https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=3&relid=148927"));
   const held = catalog.qualityHolds.find(candidate => candidate.candidateId === "ta-puthiya-aathichudi-1946");

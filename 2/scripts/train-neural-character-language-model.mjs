@@ -12,6 +12,7 @@ import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpus
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  summarizeRequiredSourceOptimizerConsumption,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
@@ -1365,6 +1366,18 @@ candidateResults.sort((left, right) =>
 );
 const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
+const motOptimizerConsumption = summarizeRequiredSourceOptimizerConsumption(
+  "multilingual-open-text-mot",
+  {
+    characterLm: model.training,
+    subwordMlp: subwordModel.training,
+    transformer: transformerModel.training
+  },
+  [...new Set(motDocuments.map(item => item.language))].sort()
+);
+if (motDocuments.length > 0 && !motOptimizerConsumption.consumedByEveryModel) {
+  throw new Error("MOT admitido sin consumo conciliado de todos los idiomas en los tres optimizadores.");
+}
 const indicCharacterSamples = indicRequested
   ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
@@ -1625,6 +1638,7 @@ const report = {
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
   motFailedAssets: motMetadata.failedAssets ?? [],
   motFailedAssetCount: (motMetadata.failedAssets ?? []).length,
+  motOptimizerConsumption,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

@@ -12,6 +12,7 @@ export interface NarrativeNeuralJointMemoryRecord {
     readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean}[];
   readonly query:{readonly text:string;readonly sequenceIndex:number};
 }
+type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
 export interface NarrativeNeuralJointMemoryConfig {
   readonly allowWeakLabels?:boolean;
   readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;
@@ -87,10 +88,10 @@ export function trainNarrativeNeuralJointMemory(
       "Los datos sintéticos requieren opt-in explícito en recuperación y codificador.");
     if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
       "La supervisión débil externa requiere opt-in explícito y regla trazable.");
-    invariant(record.fragments.every(fragment=>typeof fragment.text==="string"&&fragment.text.trim().length>0&&
+    invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.text==="string"&&fragment.text.trim().length>0&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0),
       "Fragmentos de memoria inválidos.");
-    invariant(record.fragments.filter(fragment=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
+    invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
   }
   const training=records.filter(x=>x.split==="train"),calibration=records.filter(x=>x.split==="calibration"),test=records.filter(x=>x.split==="test");
   invariant(training.length>=2&&calibration.length>=1&&test.length>=1,"Se requieren particiones train, calibration y test no vacías.");
@@ -112,7 +113,7 @@ export function trainNarrativeNeuralJointMemory(
       queries:training.length,supervision:"train-only"})
   });
   const retrieval=new JointMemoryRetriever(retrievalArtifact);
-  const testRows=test.flatMap(record=>record.fragments.map(fragment=>{
+  const testRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
     const text=pairText(fragment.text,record.query.text);
     const state=encoder.advanceMemory(text,record.language,record.variant);
     return {probability:retrieval.score(state.hiddenState),answer:fragment.answer};

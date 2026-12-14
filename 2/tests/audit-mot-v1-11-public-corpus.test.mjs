@@ -33,21 +33,23 @@ test("MOT SHA-256 helper produces deterministic UTF-8 digests for article select
 });
 
 test("MOT optimizer admission receives a complete verified asset-hash index", () => {
-  const receipt = {
-    assets: MOT_V111_ASSETS.map(item => ({
-      asset: item.asset,
-      siteLanguageCode: item.siteLanguageCode,
-      baseLanguage: item.baseLanguage,
-      languageTag: item.languageTag,
-      compressedBytes: item.sizeBytes,
-      archiveSha256: item.sha256,
-      license: "CC-BY-4.0"
-    }))
-  };
+  const verifiedArchiveAssets = MOT_V111_ASSETS.map(item => ({
+    asset: item.asset,
+    siteLanguageCode: item.siteLanguageCode,
+    baseLanguage: item.baseLanguage,
+    languageTag: item.languageTag,
+    compressedBytes: item.sizeBytes,
+    archiveSha256: item.sha256,
+    license: "CC-BY-4.0"
+  }));
+  const receipt = { verifiedArchiveAssets, assets: verifiedArchiveAssets };
   const index = buildMotAssetSha256Index(receipt);
   assert.equal(Object.keys(index).length, 9);
   for (const item of MOT_V111_ASSETS) assert.equal(index[item.asset], item.sha256);
-  const partialIndex = buildMotAssetSha256Index({ assets: receipt.assets.slice(1) });
+  const partialIndex = buildMotAssetSha256Index({
+    verifiedArchiveAssets: receipt.verifiedArchiveAssets,
+    assets: receipt.assets.slice(1)
+  });
   assert.equal(Object.keys(partialIndex).length, MOT_V111_ASSETS.length - 1);
   assert.ok(Object.values(partialIndex).every(hash => /^[a-f0-9]{64}$/u.test(hash)));
   const wrongHash = structuredClone(receipt);
@@ -63,24 +65,29 @@ test("MOT optimizer admission receives a complete verified asset-hash index", ()
 
 
 test("MOT accepts a per-language subset only when every included asset retains its immutable release pins", () => {
+  const verifiedArchiveAssets = MOT_V111_ASSETS.map(item => ({
+    asset: item.asset,
+    siteLanguageCode: item.siteLanguageCode,
+    baseLanguage: item.baseLanguage,
+    languageTag: item.languageTag,
+    compressedBytes: item.sizeBytes,
+    archiveSha256: item.sha256,
+    license: "CC-BY-4.0"
+  }));
   const receipt = {
-    assets: MOT_V111_ASSETS.filter(item => ["cmn_voachinese.tgz","tha_voathai.tgz"].includes(item.asset))
-      .map(item => ({
-        asset: item.asset,
-        siteLanguageCode: item.siteLanguageCode,
-        baseLanguage: item.baseLanguage,
-        languageTag: item.languageTag,
-        compressedBytes: item.sizeBytes,
-        archiveSha256: item.sha256,
-        license: "CC-BY-4.0"
-      }))
+    verifiedArchiveAssets,
+    assets: verifiedArchiveAssets.filter(item =>
+      ["cmn_voachinese.tgz","tha_voathai.tgz"].includes(item.asset))
   };
   const hashes = buildMotAssetSha256Index(receipt);
   assert.deepEqual(Object.keys(hashes).sort(), ["cmn_voachinese.tgz","tha_voathai.tgz"]);
   const invalid = structuredClone(receipt);
   invalid.assets[0].archiveSha256 = "0".repeat(64);
-  assert.throws(() => buildMotAssetSha256Index(invalid), /pin de integridad/u);
-  assert.throws(() => buildMotAssetSha256Index({assets:[]}), /al menos un asset/u);
+  assert.throws(() => buildMotAssetSha256Index(invalid), /nueve pins globales/u);
+  assert.throws(() => buildMotAssetSha256Index({verifiedArchiveAssets:[],assets:[]}), /nueve hashes globales/u);
+  assert.throws(() => buildMotAssetSha256Index({
+    verifiedArchiveAssets:verifiedArchiveAssets.slice(1), assets:receipt.assets
+  }), /nueve hashes globales/u);
 });
 
 test("MOT training keeps languages above the quality floor and excludes only underfilled assets", () => {

@@ -153,7 +153,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           return ![...queryTokens].some(token=>candidateTokens.has(token));
         });
         if(!distractor)continue;
-        selected=[{item:{example:priorItem,inputOrder:priorItem.inputOrder},workId:p.workId},distractor];
+        selected=[{item:priorItem,workId:p.workId},distractor];
       }else{
         const priorTokenSets=prior.map(item=>new Set(tokens(item.example.text,item.example.variant)));
         const documentFrequency=new Map<string,number>();
@@ -174,11 +174,11 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           const distractor=scored.find(candidate=>candidate.item!==best.item);
           if(!distractor)continue;
           selected=[
-            {item:{example:best.item,inputOrder:best.item.inputOrder},workId:p.workId},
-            {item:{example:distractor.item,inputOrder:distractor.item.inputOrder},workId:p.workId}
+            {item:best.item,workId:p.workId},
+            {item:distractor.item,workId:p.workId}
           ];
         }else{
-          selected=prior.slice(0,2).map(item=>({item:{example:item,inputOrder:item.inputOrder},workId:p.workId}));
+          selected=prior.slice(0,2).map(item=>({item,workId:p.workId}));
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;

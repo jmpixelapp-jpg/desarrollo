@@ -330,7 +330,7 @@ async function acquireWikisource({ privateRoot, runDirectory, runCommand = runNo
   );
   const preparedInfo = await stat(preparedPath);
   const summary = validateWikisourceTrainingReceipt(report, manifest, preparedInfo.size);
-  const packagePath = join(runDirectory, "wikisource-neural-training-package.jsonl");
+  const packagePath = join(runDirectory, "wikisource-neural-training-package-" + process.pid + "-" + Date.now() + ".jsonl");
   await runCommand(WIKISOURCE_PACKAGER, [
     "--input", preparedPath,
     "--output", packagePath,
@@ -553,7 +553,7 @@ export async function runIndependentNeuralTraining({
   };
   const receiptPath = join(runDirectory, "data30-independent-neural-training-report.json");
   await writeFile(receiptPath, JSON.stringify(report, null, 2) + "\n", {
-    encoding: "utf8", flag: "wx", mode: 0o600
+    encoding: "utf8", flag: "w", mode: 0o600
   });
   emit({
     event: "neural-training-completed",

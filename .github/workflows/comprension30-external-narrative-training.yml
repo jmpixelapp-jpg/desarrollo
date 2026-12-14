@@ -82,7 +82,12 @@ jobs:
           const path = "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json";
           const manifest = JSON.parse(await readFile(path, "utf8"));
           const pages = Array.isArray(manifest.pages) ? manifest.pages : [];
-          const eligible = pages.length > 0 && pages.every(page => {
+          const splitPolicyValid = manifest.schemaVersion === "1.1.0" &&
+            manifest.splitPolicy?.strategy === "pinned-work-splits-v1" &&
+            /^wikisource-work-[a-f0-9]{24}$/u.test(manifest.splitPolicy?.preferredCalibrationWorkId ?? "");
+          const eligible = pages.length === 45 &&
+            manifest.datasetVersion === "2026-12-14-bn-borodidi-45-pages-30-languages-34-works" &&
+            splitPolicyValid && pages.every(page => {
             const workLicense = String(page.workLicense ?? "").toLowerCase();
             const transcriptionLicense = String(page.expectedTranscriptionLicenseId ?? "").toLowerCase();
             const rights = page.rightsReview ?? {};

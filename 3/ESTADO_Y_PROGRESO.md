@@ -1004,3 +1004,13 @@ La ejecución externa-only #49220152423 completó 2.495 ejemplos de entrenamient
 **Cambio de política:** cuando el checkpoint contiene calibración por par idioma/variante, una variante sin umbral local ya no hereda el umbral global aprendido en otra variante. Usa 0,5 neutral. Los pares con soporte local suficiente siguen usando su umbral calibrado; el umbral global solo se usa en checkpoints sin calibración segmentada. Esto evita fingir transferencia de calibración entre idiomas. No garantiza recall ni comprensión; el próximo run debe medir su efecto sin seleccionar con test.
 
 **Límite experimental:** el test sigue siendo weak-label y cubre solo tres variantes. La diferencia entre calibration y test puede reflejar desplazamiento de idioma, obra, etiqueta débil o dominio. No se atribuye causalidad exclusiva al umbral ni se declara mejora semántica.
+
+
+## 2026-12-14 — verificación de entrenamiento externo y corrección de trazabilidad de umbrales
+
+- Run externo-only #49221827700 terminó SUCCESS en sus 20 pasos: revisión de derechos por obra, adquisición de 61 páginas fijadas, work-split lock, paquete privado, entrenamiento RNN, verificación, publicación de informe agregado y borrado de los artefactos privados. El paquete contenía 2.906 ejemplos: 2.495 train, 179 calibration, 232 test; 35 obras (31/1/3).
+- Cross-area integration #49221827637, Area 2–3 integration #49221827646 y Area 3 quality #49221827654 terminaron SUCCESS. La suite de Área 3 del commit 7675a4ce reportó 3.105/3.105 pruebas aprobadas.
+- Resultado real: Memory test 52 ejemplos, 16 positivos, ROC-AUC 0,53299, AP 0,32293, recall/F1 positivos 0. La ablación pareada cue-only vs cue+ancla léxica no cambió recall, F1 ni balanced accuracy. No se demuestra mejora de comprensión narrativa.
+- Cobertura: 30/30 idiomas base representados, pero solo 30/97 tags exactos. Calibration: una obra/variante ja/ja; test: tres obras/variantes zh/zh, th/th y bn/bn. La evaluación sigue siendo weak-label, no gold humano.
+- Auditoría del reporte encontró que `thresholdTransfer` aún describía el fallback global antiguo, en contradicción con la inferencia del motor (neutral 0,5 para pares sin umbral local cuando existe mapa segmentado). Se corrigen los metadatos para reflejar la política real y declarar si el umbral global se aplicó o no. No se alteran pesos ni resultados de entrenamiento.
+- PR #822 sigue draft y sin merge. Todas las modificaciones nuevas permanecen dentro de `3/`; no se altera `1/` ni `2/`.

@@ -372,12 +372,21 @@ jobs:
               report.externalCoverage?.representedExactVariantTags !== 30) {
             throw new Error("External-only training must report 30 base languages and 30 exact base tags, not claim 97 regional variants.");
           }
+          const unsupportedTasks = report.evaluationTasksWithoutPositiveSupport ?? [];
+          const unsupportedTaskSet = new Set(unsupportedTasks);
           for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
             const positive = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-present"];
-            if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
+            const support = positive?.support ?? 0;
+            if (support === 0) {
+              if (!unsupportedTaskSet.has(task)) throw new Error("Task has no positive weak-label support but is not declared unevaluable: " + task);
+              console.warn("::warning::" + task + " has no positive weak-label test support; positive recall is not evaluable.");
+              continue;
+            }
+            if (unsupportedTaskSet.has(task) || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) {
+              throw new Error("Invalid or inconsistent weak-label positive-recall metrics for " + task);
+            }
             console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted);
           }
-          const unsupportedTasks = report.evaluationTasksWithoutPositiveSupport ?? [];
           if (unsupportedTasks.length) {
             const warning = "Weak-label test has no positive support for: " + unsupportedTasks.join(", ") + ". These tasks have no evaluable positive recall; do not claim all eight tasks were validated.";
             console.warn("::warning::" + warning);

@@ -162,6 +162,7 @@ export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt)
       baseLanguage: language,
       languageTag: language,
       languageTagWasExplicit: false,
+      pageTitle: page.title,
       split: "train",
       textType: "article-introduction",
       documentId,

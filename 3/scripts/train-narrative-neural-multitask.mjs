@@ -259,19 +259,28 @@ for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.spli
 const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => {
   const item=evaluation.byTask[task];
   const positive=item.byLabel["signal-present"];
-  const prevalence=positive.support/item.examples;
+  const positiveSupport=positive?.support??0;
+  const prevalence=item.examples>0?positiveSupport/item.examples:null;
+  const positivePrecision=positive?.precision??null;
+  const positiveRecall=positive?.recall??null;
+  const positiveF1=positivePrecision===null||positiveRecall===null?null:
+    positivePrecision+positiveRecall===0?0:
+      2*positivePrecision*positiveRecall/(positivePrecision+positiveRecall);
+  const positiveF2=positivePrecision===null||positiveRecall===null?null:
+    positivePrecision+positiveRecall===0?0:
+      5*positivePrecision*positiveRecall/(4*positivePrecision+positiveRecall);
   return [task,{
     examples:item.examples,
-    positiveSupport:positive.support,
+    positiveSupport,
     positivePrevalence:prevalence,
-    positivePrecision:positive.precision,
-    positiveRecall:positive.recall,
-    positiveF1:positive.precision+positive.recall===0?0:
-      2*positive.precision*positive.recall/(positive.precision+positive.recall),
-    positiveF2:positive.precision+positive.recall===0?0:
-      5*positive.precision*positive.recall/(4*positive.precision+positive.recall),
-    precisionLift:positive.precision-prevalence,
-    balancedAccuracy:item.balancedAccuracy
+    positivePrecision,
+    positiveRecall,
+    positiveF1,
+    positiveF2,
+    precisionLift:positivePrecision===null||prevalence===null?null:positivePrecision-prevalence,
+    balancedAccuracy:positiveSupport===0?null:item.balancedAccuracy,
+    evaluationStatus:positiveSupport===0?"not-evaluable-no-positive-support":
+      positiveSupport<5?"insufficient-positive-support":"weak-label-positive-support-available"
   }];
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);

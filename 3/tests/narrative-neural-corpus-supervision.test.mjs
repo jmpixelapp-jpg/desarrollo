@@ -207,6 +207,13 @@ test("creates ordered weak memory spans from project-original long-form text wit
   const testRows=annotateArea2OriginalWritingSequences({...document,partition:"test"});
   assert.ok(testRows.every(x=>x.provenance.split==="test"&&x.provenance.purpose==="evaluation"));
 });
+test("accepts numbered long-form and dialogue genres used by DATA-77",()=>{
+  for(const genre of ["original-long-form-2","original-variant-long-form-2","original-dialogue-3","original-variant-dialogue-3","original-variant-scene"]){
+    const rows=annotateArea2OriginalWritingSequences({...valid,genre,
+      text:"Mara found the key. She remembered the promise. Because the gate was locked, she returned."});
+    assert.equal(rows.length,24,genre);
+  }
+});
 test("does not invent a memory sequence from fewer than three ordered sentences or non-literary records",()=>{
   assert.deepEqual(annotateArea2OriginalWritingSequences({...valid,genre:"original-long-form",
     text:"Mara found the key. She returned at dawn."}),[]);

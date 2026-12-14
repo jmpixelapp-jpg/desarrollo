@@ -99,6 +99,7 @@ test("derives privacy-safe pinned split lock from the original 35-page release",
   };
   const preferredCalibrationWorkId = workId("ja", "Natsume Soseki", "Japanese calibration candidate");
   const currentManifest = {
+    schemaVersion: "1.1.0",
     datasetVersion: currentVersion,
     splitPolicy: { strategy: "pinned-work-splits-v1", preferredCalibrationWorkId }
   };

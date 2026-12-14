@@ -222,3 +222,68 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
   })));
 }
 export const NARRATIVE_NEURAL_WEAK_SUPERVISION_TASKS = TASKS;
+
+/**
+ * Builds explicitly weak, ordered sentence spans from project-authored originals.
+ * This is not human/gold supervision. Only document order is used; source work
+ * identity and the original train/calibration/test partition remain unchanged.
+ */
+export const AREA2_PROJECT_ORIGINAL_MEMORY_SEQUENCE_RULE_ID =
+  "area2-original-ordered-sentence-spans-v1" as const;
+
+export function annotateArea2OriginalWritingSequences(
+  document: Area2OriginalWriting
+): readonly NarrativeNeuralExample[] {
+  if (!document || typeof document.text !== "string" || !document.text.trim() ||
+      !document.documentId || !document.sourceId || !document.baseLanguage || !document.variantTag ||
+      document.authorshipClass !== "assistant-generated-original-project-writing" ||
+      document.origin !== "project-created" || document.humanAuthored !== false ||
+      document.thirdPartyContentUsed !== false || document.goldStatus !== "not-gold" ||
+      !["development","validation","test"].includes(document.partition) ||
+      !/^(?:original-(?:short-prose|long-form|diary-entry|letter|dialogue)|original-variant-(?:short-prose|long-form|diary-entry|letter|dialogue))/u.test(document.genre)) {
+    throw new TypeError("La memoria secuencial solo admite escritura literaria/dialogal original del proyecto, sin terceros y con partición fijada.");
+  }
+  const split = document.partition === "test" ? "test" :
+    document.partition === "validation" ? "calibration" : "train";
+  const matches = [...document.text.matchAll(/[^.!?。！？؟।॥؛]+[.!?。！？؟।॥؛]?/gu)];
+  const spans = matches.map(match => {
+    const raw = match[0];
+    const leading = raw.length - raw.trimStart().length;
+    return { text: raw.trim(), offset: (match.index ?? 0) + leading };
+  }).filter(span => span.text.length > 0);
+  // Retrieval requires at least two prior fragments and a later query.
+  if (spans.length < 3) return Object.freeze([]);
+  return Object.freeze(spans.flatMap((span, sequenceIndex) =>
+    TASKS.map(task => Object.freeze({
+      id: document.documentId + ":memory-sequence:" + sequenceIndex + ":" + task,
+      task,
+      text: span.text,
+      label: hasSignal(task, span.text) ? "signal-present" : "signal-absent",
+      language: document.baseLanguage,
+      variant: document.variantTag,
+      continuity: Object.freeze({
+        continuityId: document.documentId,
+        sequenceIndex,
+        sequenceOffset: span.offset
+      }),
+      annotationProvenance: Object.freeze({
+        method: "deterministic-ordered-sentence-fragmentation",
+        ruleId: AREA2_PROJECT_ORIGINAL_MEMORY_SEQUENCE_RULE_ID
+      }),
+      annotation: Object.freeze({ status: "weak-label" as const, reviewerReferences: Object.freeze([]) }),
+      provenance: Object.freeze({
+        origin: "project-original" as const,
+        sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+        workId: document.documentId,
+        release: "DATA-77-1940",
+        licenseId: "project-created-internal",
+        rightsVerified: true,
+        sequenceOrderKnown: true,
+        purpose: split === "train" ? "training" as const :
+          split === "calibration" ? "calibration" as const : "evaluation" as const,
+        split
+      })
+    }))
+  ));
+}
+

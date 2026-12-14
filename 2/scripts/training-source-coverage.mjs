@@ -419,8 +419,6 @@ export function summarizeHeldOutSourceAblation({
     excludedTrainingDocuments,
     withSourceTrainingDocuments,
     withoutSourceTrainingDocuments,
-    withSourceTrainingSamples: withSource.overall.samples,
-    withoutSourceTrainingSamples: withoutSource.overall.samples,
     selectedHyperparameters,
     heldOutSamples: withSource.overall.samples,
     withSourceHeldOut: withSource.overall,

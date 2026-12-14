@@ -431,13 +431,17 @@ function validateSubwordResumeCheckpoint(checkpoint, { modelType, checkpointId, 
     checkpoint.randomState <= 0xffffffff,
   "Estado de época o generador aleatorio del checkpoint BPE inválido.");
   const saved = checkpoint.model;
-  assert(saved && saved.format === modelType &&
+  const expectedArchitecture = modelType === "data30-neural-subword-language-model"
+    ? "bpe-token-embedding-context-tanh-softmax-autoregressive"
+    : "one-block-one-head-causal-self-attention-residual-tanh-feedforward-bpe-autoregressive";
+  assert(saved && saved.format === modelType && saved.version === "0.1.0-experimental" &&
+    saved.architecture === expectedArchitecture &&
     saved.tokenizerVersion === tokenizer.version &&
     saved.vocabularySize === tokenizer.vocabulary.length &&
     Array.isArray(saved.training?.lossByEpoch) &&
     saved.training.lossByEpoch.length === checkpoint.nextEpoch &&
     saved.training.lossByEpoch.every(Number.isFinite),
-  "Modelo o historial del checkpoint BPE inválido.");
+  "Modelo, arquitectura o historial del checkpoint BPE inválido.");
   const { epochs: _savedEpochs, ...savedConfig } = saved.config ?? {};
   const { epochs: _currentEpochs, ...currentConfig } = config;
   assert(JSON.stringify(savedConfig) === JSON.stringify(currentConfig),

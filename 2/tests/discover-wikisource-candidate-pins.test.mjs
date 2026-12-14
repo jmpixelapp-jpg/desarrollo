@@ -59,7 +59,7 @@ test("the committed discovery queue contains only pending candidates, never appr
   assert.equal(committed.candidates.some(item => ["tr-ask-i-memnu-1900", "id-azab-sengsara-1920", "ar-hayy-ibn-yaqzan-medieval"].includes(item.candidateId)), false);
 });
 
-test("DATA-218 promotes Bengali and Tamil records; DATA-30 adds pinned Hebrew while Arabic stays held and Spanish duplicate is excluded", async () => {
+test("DATA-218 promotes Bengali; DATA-30 holds the short Tamil text, replaces it with a longer pinned poem, adds Hebrew and retains Arabic/Spanish decisions", async () => {
   const catalog = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8"));
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
   const chapterNames = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
@@ -77,14 +77,21 @@ test("DATA-218 promotes Bengali and Tamil records; DATA-30 adds pinned Hebrew wh
     assert.equal(matches[0].expectedTranscriptionLicenseId, "cc-by-sa-4.0");
     assert.equal(matches[0].rightsReview.status, "approved");
   }
-  const tamil = catalog.candidates.filter(candidate => candidate.candidateId === "ta-puthiya-aathichudi-1946");
-  assert.equal(tamil.length, 0);
-  const tamilPages = manifest.pages.filter(page => page.baseLanguage === "ta" && page.pageTitle === "புதிய ஆத்திச்சூடி");
+  const oldTamilHold = catalog.qualityHolds.find(candidate => candidate.candidateId === "ta-puthiya-aathichudi-1946");
+  assert.ok(oldTamilHold);
+  assert.equal(oldTamilHold.holdDecision, "hold-insufficient-useful-text");
+  assert.equal(oldTamilHold.evidenceRunId, 49234708249);
+  assert.equal(oldTamilHold.trainingAuthorized, false);
+  const tamilPages = manifest.pages.filter(page => page.baseLanguage === "ta" && page.pageTitle === "மகாகவி பாரதியார்/பட்டினி உபதேசம்");
   assert.equal(tamilPages.length, 1);
-  assert.equal(tamilPages[0].expectedPageId, 868);
-  assert.equal(tamilPages[0].expectedRevisionId, 1965);
+  assert.equal(tamilPages[0].expectedPageId, 538361);
+  assert.equal(tamilPages[0].expectedRevisionId, 1641350);
   assert.equal(tamilPages[0].expectedTranscriptionLicenseId, "cc-by-sa-4.0");
   assert.equal(tamilPages[0].rightsReview.status, "approved");
+  assert.equal(tamilPages[0].rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.match(tamilPages[0].rightsReview.reviewBasis, /462 codepoints/u);
+  assert.match(tamilPages[0].rightsReview.reviewBasis, /1 January 1992/u);
+  assert.match(tamilPages[0].rightsReview.reviewBasis, /exclude separately authored anthology introductions/u);
 
   const hebrew = manifest.pages.filter(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור (ביאליק)");
   assert.equal(hebrew.length, 1);

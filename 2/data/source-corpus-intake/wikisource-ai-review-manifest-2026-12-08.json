@@ -1095,11 +1095,11 @@
       "baseLanguage": "ta",
       "languageTag": "ta",
       "sourceEdition": "ta",
-      "pageTitle": "புதிய ஆத்திச்சூடி",
-      "title": "புதிய ஆத்திசூடி (edición de 1946)",
+      "pageTitle": "மகாகவி பாரதியார்/பட்டினி உபதேசம்",
+      "title": "பட்டினி உபதேசம்",
       "creator": "சுப்பிரமணிய பாரதி",
       "workLicense": "public-domain",
-      "workLicenseEvidenceUrl": "https://ta.wikisource.org/wiki/புதிய_ஆத்திச்சூடி",
+      "workLicenseEvidenceUrl": "https://ta.wikisource.org/wiki/மகாகவி_பாரதியார்/பட்டினி_உபதேசம்",
       "rightsReview": {
         "status": "approved",
         "reviewMethod": "assistant-ai-evidence-review",
@@ -1107,12 +1107,18 @@
         "reviewerReference": "assistant-ai",
         "reviewedAt": "2026-12-14",
         "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "The Wikisource 1946 edition index identifies Subramania Bharati as author; the Government of India's Publications Division biographical account records his death in 1921. MediaWiki metadata run 49233432962 pins the exact work page as pageId 868/revisionId 1965 and returns the site-default CC BY-SA 4.0 transcription license, with no page-specific Dublin Core override.",
-        "reviewBasis": "The exact Tamil Wikisource page புதிய ஆத்திச்சூடி is the 1946 edition/indexed text of புதிய ஆத்திசூடி by Subramania Bharati (1882–1921). The Wikisource edition index records Bharati as author, and the Government of India's Publications Division biography records his death in 1921. Under Brazil Law 9.610/1998 Article 41, the 70-year economic-rights term expired on 31 December 1991 and the underlying authored work entered the Brazilian public domain on 1 January 1992. Metadata-only run 49233432962 pinned the exact pageId 868 and revisionId 1965 and returned the wiki's site-default CC BY-SA 4.0 transcription license; no page-specific Dublin Core license override was exposed, so this is not represented as a per-page declaration. Attribution and share-alike obligations must be retained. Any posthumous editorial additions, introductions or separately authored material must be excluded unless independently reviewed. The acquisition workflow must revalidate the exact page/revision/license, Unicode text integrity and content before examples are counted. This is assistant-AI evidence review, not human independent review or legal certification.",
-        "confidence": "high"
+        "evidenceReference": "The exact Tamil Wikisource page is titled மகாகவி பாரதியார்/பட்டினி உபதேசம் and displays the poem under the author attribution பாரதியார். Its public page-information view pins pageId 538361, page language ta, page length 462 codepoints, and latest revision 1641350. The Government of India's Press Information Bureau identifies Subramania Bharati as a Tamil poet and records his death on 11 September 1921. Under Brazil Law 9.610/1998 Article 41, the 70-year economic-rights term counted from 1 January 1922 expired on 31 December 1991; the underlying original poem entered the Brazilian public domain on 1 January 1992. Wikisource's transcription layer is separately governed by its site-default CC BY-SA 4.0 license; attribution and share-alike terms must be preserved. Only the poem text attributed to Bharati may be acquired; independently authored editorial introductions, notes, or compilation material must be excluded. This is assistant-AI evidence review, not human independent review or legal certification.",
+        "reviewBasis": "AI review of the exact Tamil poem பட்டினி உபதேசம் by Subramania Bharati. The Wikisource page itself identifies the poem and author attribution; its public page-information view confirms Tamil language, 462 codepoints, pageId 538361 and latest revisionId 1641350. The Government of India's Press Information Bureau records Bharati as born 11 December 1882 and died 11 September 1921. Applying Brazil Law 9.610/1998 Article 41, the economic-rights term is counted from 1 January after death: for a 1921 death it expired on 31 December 1991, so the underlying original poem is public domain in Brazil from 1 January 1992. The transcription layer remains separately subject to the Wikisource site-default CC BY-SA 4.0 license; attribution and share-alike obligations are retained. The acquisition must use only the exact poem text attributed to Bharati, excluding separately authored anthology introductions, notes, editorial additions, scans, and unrelated material. The workflow must revalidate page/revision/license, UTF-8 integrity and minimum extracted-text length before any document or sample is counted. This is assistant-AI evidence review, not human independent review or legal certification.",
+        "confidence": "high",
+        "additionalEvidenceUrls": [
+          "https://ta.wikisource.org/wiki/மகாகவி_பாரதியார்/பட்டினி_உபதேசம்",
+          "https://ta.wikisource.org/w/index.php?action=info&title=மகாகவி_பாரதியார்/பட்டினி_உபதேசம்",
+          "https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=3&relid=148927",
+          "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm"
+        ]
       },
-      "expectedPageId": 868,
-      "expectedRevisionId": 1965,
+      "expectedPageId": 538361,
+      "expectedRevisionId": 1641350,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     },
     {

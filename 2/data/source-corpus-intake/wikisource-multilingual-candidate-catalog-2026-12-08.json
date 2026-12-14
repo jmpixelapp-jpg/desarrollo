@@ -103,5 +103,28 @@
       "excludedAt": "2026-12-14",
       "reviewedAgainstExistingCorpus": true
     }
+  ],
+  "qualityHolds": [
+    {
+      "candidateId": "ta-puthiya-aathichudi-1946",
+      "workId": "ta-puthiya-aathichudi-1946",
+      "baseLanguage": "ta",
+      "languageTag": "ta",
+      "sourceEdition": "ta",
+      "pageTitle": "புதிய ஆத்திச்சூடி",
+      "pageId": 868,
+      "revisionId": 1965,
+      "transcriptionLicenseId": "cc-by-sa-4.0",
+      "holdDecision": "hold-insufficient-useful-text",
+      "evidenceRunId": 49234708249,
+      "reason": "The 47-page acquisition attempt reached this exact pinned page but extracted text below the pipeline's 120-codepoint minimum. This is a content-quality hold, not a license rejection. The page is excluded from the current training manifest until a fuller permitted transcription passes the same extraction gate.",
+      "supersededInTrainingManifestBy": {
+        "pageTitle": "மகாகவி பாரதியார்/பட்டினி உபதேசம்",
+        "pageId": 538361,
+        "revisionId": 1641350
+      },
+      "sourceTextDownloadedPreviously": true,
+      "trainingAuthorized": false
+    }
   ]
 }

@@ -788,25 +788,33 @@ test("DATA-218 admits ten exact-pinned Bengali BoroDidi chapters with separate w
   }
 });
 
-test("DATA-218 admits the exact Tamil Puthiya Aathichudi page with separate work and transcription rights", async () => {
+test("DATA-30 admits the exact Tamil Pattini Upadesam poem and keeps the prior short page on a quality hold", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
-  const matches = manifest.pages.filter(page => page.baseLanguage === "ta" && page.pageTitle === "புதிய ஆத்திச்சூடி");
+  const catalog = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8"));
+  const matches = manifest.pages.filter(page => page.baseLanguage === "ta" && page.pageTitle === "மகாகவி பாரதியார்/பட்டினி உபதேசம்");
   assert.equal(matches.length, 1);
   const page = matches[0];
   assert.equal(page.languageTag, "ta");
-  assert.equal(page.expectedPageId, 868);
-  assert.equal(page.expectedRevisionId, 1965);
+  assert.equal(page.expectedPageId, 538361);
+  assert.equal(page.expectedRevisionId, 1641350);
   assert.equal(page.workLicense, "public-domain");
   assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
   assert.equal(page.rightsReview.status, "approved");
   assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
   assert.equal(page.rightsReview.jurisdiction, "Brazil");
   assert.equal(page.rightsReview.confidence, "high");
-  assert.match(page.rightsReview.reviewBasis, /1921/u);
+  assert.match(page.rightsReview.reviewBasis, /11 September 1921/u);
   assert.match(page.rightsReview.reviewBasis, /1 January 1992/u);
-  assert.match(page.rightsReview.reviewBasis, /site-default CC BY-SA 4.0 transcription license/u);
-  assert.match(page.rightsReview.reviewBasis, /posthumous editorial additions/u);
+  assert.match(page.rightsReview.reviewBasis, /462 codepoints/u);
+  assert.match(page.rightsReview.reviewBasis, /exclude separately authored anthology introductions/u);
   assert.match(page.rightsReview.reviewBasis, /not human independent review or legal certification/u);
+  assert.ok(page.rightsReview.additionalEvidenceUrls.includes("https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=3&relid=148927"));
+  const held = catalog.qualityHolds.find(candidate => candidate.candidateId === "ta-puthiya-aathichudi-1946");
+  assert.ok(held);
+  assert.equal(held.pageId, 868);
+  assert.equal(held.revisionId, 1965);
+  assert.equal(held.holdDecision, "hold-insufficient-useful-text");
+  assert.equal(held.trainingAuthorized, false);
 });
 
 test("DATA-30 pins Bialik's full Project Ben-Yehuda public-domain poem with exact Wikisource transcription rights", async () => {

@@ -217,6 +217,6 @@ test("accepts numbered long-form and dialogue genres used by DATA-77",()=>{
 test("does not invent a memory sequence from fewer than three ordered sentences or non-literary records",()=>{
   assert.deepEqual(annotateArea2OriginalWritingSequences({...valid,genre:"original-long-form",
     text:"Mara found the key. She returned at dawn."}),[]);
-  assert.throws(()=>annotateArea2OriginalWritingSequences({...valid,genre:"original-public-notice",
-    text:"Mara found the key. She remembered it. She returned."}),/memoria secuencial solo admite/u);
+  assert.deepEqual(annotateArea2OriginalWritingSequences({...valid,genre:"original-public-notice",
+    text:"Mara found the key. She remembered it. She returned."}),[]);
 });

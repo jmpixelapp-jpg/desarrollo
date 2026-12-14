@@ -198,6 +198,8 @@ test("labels repeated lexical anchors as weak memory evidence only with explicit
   assert.equal(prepared.report.memoryWeakLabeling.ruleVersion, "memory-cue-plus-sampled-prior-context-lexical-anchor-v3");
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.maxTokens, 96);
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.strategy, "recent-tail-v1");
+  assert.equal(prepared.report.memoryWeakLabeling.contextSampler.mirrorsEngineContinuityContext, true);
+  assert.deepEqual(prepared.report.memoryWeakLabeling.contextSampler.ordering, ["sequenceIndex", "sequenceBaseOffset"]);
   const priorContextLabels = prepared.report.memoryWeakLabeling.sourcesBySplit.train["memory-prior-context-lexical-anchor-v3"];
   assert.ok(priorContextLabels.positive >= 1);
   const negative = prepared.examples.find(item => item.id.startsWith(third.sourceRecordId + ":") && item.task === "memory");

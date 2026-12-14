@@ -227,8 +227,90 @@ export interface NarrativeNeuralSequenceTaskMetrics extends Metrics {
   readonly balancedAccuracy: number;
   readonly byLabel: Readonly<Record<string, NarrativeNeuralSequenceClassMetrics>>;
 }
+export interface NarrativeNeuralSequenceRankingRow {
+  readonly score: number;
+  readonly positive: boolean;
+}
+export interface NarrativeNeuralSequenceRankingMetrics {
+  readonly examples: number;
+  readonly positiveSupport: number;
+  readonly negativeSupport: number;
+  readonly positivePrevalence: number | null;
+  readonly positiveLabel: string;
+  readonly rocAuc: number | null;
+  readonly averagePrecision: number | null;
+  readonly status: "evaluable-weak-label-ranking" | "not-evaluable-no-positive-support" | "not-evaluable-no-negative-support";
+}
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
+}
+
+/**
+ * Threshold-independent ranking diagnostics for the positive class.
+ * ROC-AUC uses average ranks for ties; average precision groups tied scores
+ * before updating precision, so arbitrary item order cannot change the result.
+ */
+export function calculateNarrativeNeuralSequenceRankingMetrics(
+  rows: readonly NarrativeNeuralSequenceRankingRow[],
+  positiveLabel = "signal-present"
+): NarrativeNeuralSequenceRankingMetrics {
+  invariant(Array.isArray(rows) && rows.length > 0 &&
+    typeof positiveLabel === "string" && positiveLabel.trim() === positiveLabel && positiveLabel.length > 0,
+    "Se requieren puntuaciones y una etiqueta positiva canónica.");
+  for (const row of rows) {
+    invariant(row !== null && typeof row === "object" &&
+      Number.isFinite(row.score) && row.score >= 0 && row.score <= 1 &&
+      typeof row.positive === "boolean",
+      "Puntuación de ranking inválida.");
+  }
+  const positives = rows.filter(row => row.positive).length;
+  const negatives = rows.length - positives;
+  const base = {
+    examples: rows.length,
+    positiveSupport: positives,
+    negativeSupport: negatives,
+    positivePrevalence: positives / rows.length,
+    positiveLabel
+  };
+  if (positives === 0) {
+    return Object.freeze({...base, rocAuc:null, averagePrecision:null,
+      status:"not-evaluable-no-positive-support" as const});
+  }
+  if (negatives === 0) {
+    return Object.freeze({...base, rocAuc:null, averagePrecision:null,
+      status:"not-evaluable-no-negative-support" as const});
+  }
+
+  const ascending = [...rows].sort((a,b)=>a.score-b.score);
+  let positiveRankSum=0, rank=1;
+  for(let start=0;start<ascending.length;){
+    let end=start+1;
+    while(end<ascending.length&&ascending[end]!.score===ascending[start]!.score)end+=1;
+    const averageRank=(rank+(rank+(end-start)-1))/2;
+    for(let index=start;index<end;index+=1){
+      if(ascending[index]!.positive)positiveRankSum+=averageRank;
+    }
+    rank+=end-start;
+    start=end;
+  }
+  const rocAuc=(positiveRankSum-positives*(positives+1)/2)/(positives*negatives);
+
+  const descending=[...rows].sort((a,b)=>b.score-a.score);
+  let seenPositive=0,seenNegative=0,averagePrecision=0;
+  for(let start=0;start<descending.length;){
+    let end=start+1;
+    while(end<descending.length&&descending[end]!.score===descending[start]!.score)end+=1;
+    let groupPositive=0;
+    for(let index=start;index<end;index+=1)if(descending[index]!.positive)groupPositive+=1;
+    seenPositive+=groupPositive;
+    seenNegative+=(end-start)-groupPositive;
+    if(groupPositive>0){
+      averagePrecision+=(groupPositive/positives)*(seenPositive/(seenPositive+seenNegative));
+    }
+    start=end;
+  }
+  return Object.freeze({...base,rocAuc,averagePrecision,
+    status:"evaluable-weak-label-ranking" as const});
 }
 function hash(value: string): number {
   let h = 2166136261;
@@ -1151,6 +1233,8 @@ export class NarrativeNeuralSequenceEngine {
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byTaskScoreDiscrimination:Readonly<Record<string,NarrativeNeuralSequenceRankingMetrics>>;
+    byTaskLanguageVariantScoreDiscrimination:Readonly<Record<string,NarrativeNeuralSequenceRankingMetrics>>;
     byTaskAnnotationRule:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskAnnotationRuleLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byLanguage:Readonly<Record<string,Metrics>>;byVariant:Readonly<Record<string,Metrics>>;
@@ -1165,6 +1249,8 @@ export class NarrativeNeuralSequenceEngine {
     const byTaskAnnotationRule:Record<string,Metrics>={},byTaskAnnotationRuleLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
     const taskLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
+    const taskRankingRows=new Map<string,NarrativeNeuralSequenceRankingRow[]>();
+    const taskLanguageVariantRankingRows=new Map<string,NarrativeNeuralSequenceRankingRow[]>();
     const taskAnnotationRuleConfusions=new Map<string,Map<string,Map<string,number>>>();
     const taskAnnotationRuleLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
     let correct=0;
@@ -1180,6 +1266,20 @@ export class NarrativeNeuralSequenceEngine {
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
       const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
       const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
+      const head=this.#artifact.heads[ex.task]!;
+      const positiveIndex=head.labels.indexOf("signal-present");
+      const resolvedPositiveIndex=positiveIndex>=0?positiveIndex:head.labels.length-1;
+      const positiveLabel=head.labels[resolvedPositiveIndex]!;
+      const probabilities=correctClassWeightedProbabilities(head.labels,
+        head.weights.map((row,index)=>row.reduce((sum,weight,hiddenIndex)=>
+          sum+weight*memoryState.hiddenState[hiddenIndex]!,head.bias[index]!)),
+        ex.task,this.#artifact.training.classLossWeights);
+      const rankingRow={score:probabilities[resolvedPositiveIndex]!,positive:ex.label===positiveLabel};
+      const taskRows=taskRankingRows.get(ex.task)??[];
+      taskRows.push(rankingRow);taskRankingRows.set(ex.task,taskRows);
+      const taskLanguageVariantKey=ex.task+"/"+ex.language+"/"+ex.variant;
+      const pairRows=taskLanguageVariantRankingRows.get(taskLanguageVariantKey)??[];
+      pairRows.push(rankingRow);taskLanguageVariantRankingRows.set(taskLanguageVariantKey,pairRows);
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
@@ -1240,8 +1340,20 @@ export class NarrativeNeuralSequenceEngine {
     for(const [key,base] of Object.entries(byTaskAnnotationRuleLanguageVariant)){
       detailedByTaskAnnotationRuleLanguageVariant[key]=detail(base,taskAnnotationRuleLanguageVariantConfusions.get(key)!);
     }
+    const byTaskScoreDiscrimination=Object.fromEntries([...taskRankingRows].map(([task,rows])=>{
+      const head=this.#artifact.heads[task]!;
+      const positiveLabel=head.labels.includes("signal-present")?"signal-present":head.labels[head.labels.length-1]!;
+      return [task,calculateNarrativeNeuralSequenceRankingMetrics(rows,positiveLabel)];
+    }));
+    const byTaskLanguageVariantScoreDiscrimination=Object.fromEntries([...taskLanguageVariantRankingRows].map(([key,rows])=>{
+      const task=key.slice(0,key.indexOf("/"));
+      const head=this.#artifact.heads[task]!;
+      const positiveLabel=head.labels.includes("signal-present")?"signal-present":head.labels[head.labels.length-1]!;
+      return [key,calculateNarrativeNeuralSequenceRankingMetrics(rows,positiveLabel)];
+    }));
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
       byTask:detailedByTask,byTaskLanguageVariant:detailedByTaskLanguageVariant,
+      byTaskScoreDiscrimination,byTaskLanguageVariantScoreDiscrimination,
       byTaskAnnotationRule:detailedByTaskAnnotationRule,
       byTaskAnnotationRuleLanguageVariant:detailedByTaskAnnotationRuleLanguageVariant,
       byLanguage,byVariant,byLanguageVariant});

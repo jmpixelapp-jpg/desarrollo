@@ -472,7 +472,11 @@ test("DATA-148 resumes validated page checkpoints after a later page fails", asy
   const checkpointFiles = await readdir(checkpointDirectory);
   assert.equal(checkpointFiles.length, 1, "the first validated page must survive the failed second page");
 
-  const secondAttempt = createFetch();
+  const secondHtml = html
+    .replace("Title", "Second Title")
+    .replace("original public-domain text", "distinct public-domain passage")
+    .replace("a second paragraph", "a different second paragraph");
+  const secondAttempt = createFetch({ htmlText: secondHtml });
   const report = await prepareWikisourceTrainingCorpus({
     manifestPath,
     datasetVersion: "2026-12-14-resume-test",

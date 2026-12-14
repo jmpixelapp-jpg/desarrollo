@@ -32,6 +32,7 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
   readonly annotationProvenance: {
     readonly status: "weak" | "source-annotation";
     readonly method: string;
+    readonly ruleId?: string;
     readonly licenseId: string;
     readonly rightsVerified: boolean;
     readonly rightsEvidenceUrl: string;

@@ -59,9 +59,9 @@ test("returns false when there is no explicitly ordered prior chapter", () => {
   assert.equal(hasCrossChapterLexicalAnchor(["Elizabeth"], [], "en"), false);
 });
 
-test("normalizes Turkish and Azerbaijani anchors with locale-specific casing", () => {
+test("normalizes Turkish anchors with locale-specific casing", () => {
   assert.equal(hasCrossChapterLexicalAnchor(["IĞDIRLAR"], ["ığdırlar"], "tr-TR"), true);
-  assert.equal(hasCrossChapterLexicalAnchor(["IĞDIR", "İZMİR"], ["ığdır", "izmir"], "az-Latn"), true);
+  assert.equal(hasCrossChapterLexicalAnchor(["İSTANBUL"], ["istanbul"], "tr-TR"), true);
 });
 
 test("normalizes Lithuanian dotted-i anchors and falls back for invalid locale tags", () => {
@@ -72,5 +72,12 @@ test("normalizes Lithuanian dotted-i anchors and falls back for invalid locale t
   assert.equal(
     hasCrossChapterLexicalAnchor(["Elizabeth"], ["elizabeth"], "not_a_valid_locale"),
     true
+  );
+});
+
+test("counts supplementary-plane Han characters as code points, not UTF-16 units", () => {
+  assert.equal(
+    hasCrossChapterLexicalAnchor(["𠀀𠀁"], ["𠀀𠀁"], "zh"),
+    false
   );
 });

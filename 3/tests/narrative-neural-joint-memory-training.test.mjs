@@ -150,3 +150,53 @@ test("weak-label retrieval requires all explicit opt-ins and traceable rules",()
     encoder:{bpttTokens:256,allowWeakLabels:true}
   }),/supervisión débil externa requiere opt-in explícito y regla trazable/u);
 });
+
+function projectWeakRecord(index,split){
+  const workId="joint-project-weak-memory-"+split+"-work-"+index;
+  return {
+    queryId:"joint-project-weak-query-"+split+"-"+index,
+    sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",licenseId:"project-created-internal",
+    workId,language:"es",variant:"es-ES",continuityId:workId,split,
+    origin:"project-original",rightsVerified:true,
+    annotation:{status:"weak-label",ruleId:"area2-original-ordered-sentence-fragmentation-v1",
+      queryEvidenceId:"project-weak-query-evidence-"+split+"-"+index,reviewerReferences:[]},
+    fragments:[
+      {fragmentId:"project-weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
+        sequenceIndex:0,candidate:true,evidenceId:"project-weak-evidence-key-"+split+"-"+index,answer:true},
+      {fragmentId:"project-weak-fact-road-"+split+"-"+index,text:"Luis camina por el sendero junto al río.",
+        sequenceIndex:1,candidate:true,evidenceId:"project-weak-evidence-road-"+split+"-"+index,answer:false}
+    ],
+    query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
+  };
+}
+test("project-original weak retrieval updates the recurrent encoder only with explicit weak-label opt-ins",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
+    projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:8,learningRate:0.05,seed:301216,allowWeakLabels:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
+  });
+  assert.equal(result.report.labelQuality,"weak-label");
+  assert.equal(result.report.goldEvaluation,false);
+  assert.equal(result.report.productionEligible,false);
+  assert.equal(result.report.weakLabelTrainingQueries,8);
+  assert.equal(result.report.humanAdjudicatedTrainingQueries,0);
+  assert.equal(result.report.test.labelQuality,"weak-label");
+  assert.equal(result.report.test.goldEvaluation,false);
+  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+});
+test("project-original weak memory cannot escape the DATA-77 internal provenance gate",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
+    projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+  ];
+  records[0].licenseId="CC-BY-SA-4.0";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:2,allowWeakLabels:true},
+    encoder:{bpttTokens:256,allowWeakLabels:true}
+  }),/etiquetas débiles internas requieren opt-in explícito/u);
+});

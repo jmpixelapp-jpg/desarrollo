@@ -199,6 +199,68 @@ test("acquires private article introductions across all 30 languages and recheck
   }
 });
 
+
+test("optional Wikipedia acquisition skips a wiki without CC BY-SA while retaining a truthful 29-language subset", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data30-wikipedia-partial-license-"));
+  try {
+    const catalog = await loadArea2SourceCorpusTargetCatalog();
+    const datasetVersion = new Date().toISOString().slice(0, 10);
+    const pageCalls = [];
+    const siteInfoCalls = [];
+    const result = await acquireWikipediaTrainingCorpus({
+      privateRoot: join(directory, "private"),
+      reportPath: join(directory, "private", "report.json"),
+      datasetVersion,
+      maxDocumentsPerLanguage: 1,
+      delayMs: 0,
+      allowPartialLanguages: true,
+      catalog,
+      sleepImpl: async () => {},
+      fetchImpl: async url => {
+        const parsed = new URL(url);
+        const language = parsed.hostname.split(".")[0];
+        if (parsed.searchParams.get("meta") === "siteinfo") {
+          siteInfoCalls.push(language);
+          return {
+            ok: true, status: 200, headers: { get: () => null },
+            async json() {
+              return { query: { rightsinfo: language === "ar"
+                ? { text: "GNU Free Documentation License", url: "https://www.gnu.org/copyleft/fdl.html" }
+                : rights40 } };
+            }
+          };
+        }
+        pageCalls.push(language);
+        return {
+          ok: true, status: 200, headers: { get: () => null },
+          async json() { return { query: { pages: [pageFor(language, 20000 + pageCalls.length)] } }; }
+        };
+      }
+    });
+    assert.equal(siteInfoCalls.length, 30);
+    assert.equal(result.report.siteInfoRequestCount, 30);
+    assert.equal(result.report.languageCount, 29);
+    assert.equal(result.report.acceptedDocuments, 29);
+    assert.equal(result.report.allowPartialLanguages, true);
+    assert.equal(pageCalls.length, 29);
+    assert.equal(pageCalls.includes("ar"), false);
+    assert.deepEqual(result.report.siteLicenseStatusesByLanguage.ar, {
+      status: "blocked", reason: "site-license-not-cc-by-sa"
+    });
+    assert.equal(result.report.blockedLanguages.ar.status, "blocked");
+    assert.equal(result.report.representedLanguages.includes("ar"), false);
+    const jsonl = await readFile(result.preparedPath, "utf8");
+    const rows = jsonl.trimEnd().split("\\n").map(line => JSON.parse(line));
+    assert.equal(rows.length, 29);
+    assert.equal(assertArea2WikipediaPreparedRecords(rows, { requireAllBaseLanguages: false }), true);
+    assert.throws(() => assertArea2WikipediaPreparedRecords(rows), /30 base languages/u);
+    assert.ok(rows.every(row => row.license === "cc-by-sa-4.0"));
+    assert.ok(rows.every(row => row.baseLanguage !== "ar"));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("acquires more than one anonymous API batch per language without exceeding 10 pages per request", async () => {
   const directory = await mkdtemp(join(tmpdir(), "data30-wikipedia-batches-"));
   try {

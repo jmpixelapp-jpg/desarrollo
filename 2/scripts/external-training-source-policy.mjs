@@ -336,10 +336,17 @@ function isWikipediaCalendarDate(value) {
 }
 
 /** Revalidate every private Wikipedia record at the actual neural-training boundary. */
-export function assertArea2WikipediaPreparedRecords(records) {
+export function assertArea2WikipediaPreparedRecords(records, {
+  requireAllBaseLanguages = true
+} = {}) {
   assertArea2ExternalDatasetAllowed("wikimedia-wikipedia", "training");
-  if (!Array.isArray(records) || records.length < 30) {
-    throw new Error("Wikipedia training requires at least one private article introduction for each of the 30 base languages.");
+  if (typeof requireAllBaseLanguages !== "boolean") {
+    throw new TypeError("requireAllBaseLanguages must be a boolean.");
+  }
+  if (!Array.isArray(records) || records.length < (requireAllBaseLanguages ? 30 : 1)) {
+    throw new Error(requireAllBaseLanguages
+      ? "Wikipedia training requires at least one private article introduction for each of the 30 base languages."
+      : "Partial Wikipedia training requires at least one private, approved article introduction.");
   }
   const seenDocuments = new Set();
   const seenTexts = new Set();
@@ -441,8 +448,11 @@ export function assertArea2WikipediaPreparedRecords(records) {
     languages.add(language);
   }
   const missing = WIKIPEDIA_BASE_LANGUAGES.filter(language => !languages.has(language));
-  if (languages.size !== 30 || missing.length > 0) {
+  if (requireAllBaseLanguages && (languages.size !== 30 || missing.length > 0)) {
     throw new Error("Wikipedia prepared corpus must contain exact base-language coverage 30/30: " + missing.join(", "));
+  }
+  if (languages.size === 0 || [...languages].some(language => !WIKIPEDIA_BASE_LANGUAGES.includes(language))) {
+    throw new Error("Wikipedia prepared corpus contains no approved DATA-30 base language or an unsupported language.");
   }
   return true;
 }

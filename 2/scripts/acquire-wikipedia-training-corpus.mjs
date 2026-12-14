@@ -292,10 +292,14 @@ export async function acquireWikipediaTrainingCorpus({
   maxDocumentsPerLanguage = MAX_DOCUMENTS_PER_LANGUAGE,
   delayMs = 2_500,
   maxAttempts = MAX_ATTEMPTS,
+  allowPartialLanguages = false,
   fetchImpl = globalThis.fetch,
   sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms)),
   catalog = null
 } = {}) {
+  if (typeof allowPartialLanguages !== "boolean") {
+    throw new TypeError("allowPartialLanguages must be a boolean.");
+  }
   if (typeof fetchImpl !== "function" || typeof sleepImpl !== "function") {
     throw new TypeError("fetchImpl and sleepImpl must be functions.");
   }
@@ -322,6 +326,7 @@ export async function acquireWikipediaTrainingCorpus({
   const documentsByLanguage = {};
   const licenseCounts = {};
   const siteLicensesByLanguage = {};
+  const siteLicenseStatusesByLanguage = {};
   const siteInfoRequestsByLanguage = {};
   const apiRequestsByLanguage = {};
   let siteInfoRequestCount = 0;
@@ -336,10 +341,26 @@ export async function acquireWikipediaTrainingCorpus({
     const rightsInfo = siteInfoPayload?.query?.rightsinfo;
     const siteLicense = classifyWikipediaSiteLicense(rightsInfo);
     if (siteLicense.status !== "approved") {
-      fail("la wiki " + language + " no declara una licencia CC BY-SA compatible en siteinfo (" +
-        String(siteLicense.reason ?? "unknown") + ").");
+      siteLicenseStatusesByLanguage[language] = {
+        status: "blocked",
+        reason: String(siteLicense.reason ?? "unknown")
+      };
+      rejectedByReason["site-license:" + language + ":" + siteLicense.reason] =
+        (rejectedByReason["site-license:" + language + ":" + siteLicense.reason] ?? 0) + 1;
+      if (!allowPartialLanguages) {
+        fail("la wiki " + language + " no declara una licencia CC BY-SA compatible en siteinfo (" +
+          String(siteLicense.reason ?? "unknown") + ").");
+      }
+      // No page text is requested from a site whose current rights declaration
+      // does not prove one of the explicitly allowed CC BY-SA versions.
+      if (delayMs > 0 && languageIndex < languages.length - 1) await sleepImpl(delayMs);
+      continue;
     }
     siteLicensesByLanguage[language] = siteLicense.licenseId;
+    siteLicenseStatusesByLanguage[language] = {
+      status: "approved",
+      licenseId: siteLicense.licenseId
+    };
     if (delayMs > 0) await sleepImpl(delayMs);
     const maxRequestsForLanguage = Math.ceil(maxDocumentsPerLanguage / MAX_API_BATCH_SIZE) + 1;
     for (let requestIndex = 0;
@@ -375,17 +396,34 @@ export async function acquireWikipediaTrainingCorpus({
       if (delayMs > 0 && (moreRequests || moreLanguages)) await sleepImpl(delayMs);
     }
     if (languageRows.length === 0) {
-      fail("la wiki " + language + " no entregó ningún extracto apto; motivos agregados: " +
-        JSON.stringify(rejectedByReason) + ". No se declara cobertura 30/30.");
+      siteLicenseStatusesByLanguage[language] = {
+        status: "no-usable-pages",
+        licenseId: siteLicense.licenseId,
+        reason: "no-page-introduction-passed-quality-and-language-checks"
+      };
+      if (!allowPartialLanguages) {
+        fail("la wiki " + language + " no entregó ningún extracto apto; motivos agregados: " +
+          JSON.stringify(rejectedByReason) + ". No se declara cobertura 30/30.");
+      }
+      continue;
     }
     accepted.push(...languageRows);
     documentsByLanguage[language] = languageRows.length;
     for (const row of languageRows) licenseCounts[row.license] = (licenseCounts[row.license] ?? 0) + 1;
   }
   const representedLanguages = Object.keys(documentsByLanguage).sort();
-  if (representedLanguages.length !== 30 || accepted.length !== Object.values(documentsByLanguage).reduce((sum, count) => sum + count, 0)) {
-    fail("la adquisición no conserva 30 idiomas ni concilia sus recuentos.");
+  const representedDocumentCount = Object.values(documentsByLanguage).reduce((sum, count) => sum + count, 0);
+  if (representedLanguages.length === 0 ||
+      (!allowPartialLanguages && representedLanguages.length !== 30) ||
+      accepted.length !== representedDocumentCount) {
+    fail("la adquisición no conserva idiomas representados ni concilia sus recuentos.");
   }
+  const blockedLanguages = Object.fromEntries(Object.entries(siteLicenseStatusesByLanguage)
+    .filter(([, status]) => status.status !== "approved")
+    .map(([language, status]) => [language, {
+      status: status.status,
+      reason: status.reason
+    }]));
   const root = resolve(privateRoot);
   if (isInside(PROJECT_ROOT, root)) {
     fail("el staging debe estar fuera del repositorio para no publicar el texto de entrenamiento.");
@@ -414,8 +452,11 @@ export async function acquireWikipediaTrainingCorpus({
     apiRequestCount,
     apiRequestsByLanguage,
     targetBaseLanguageCount: 30,
+    allowPartialLanguages,
     representedLanguages,
     languageCount: representedLanguages.length,
+    siteLicenseStatusesByLanguage,
+    blockedLanguages,
     acceptedDocuments: accepted.length,
     preparedDocuments: accepted.length,
     documentsByLanguage,

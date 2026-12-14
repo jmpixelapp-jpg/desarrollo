@@ -59,7 +59,7 @@ function manifestFor(records) {
     datasetVersion: "test-release-1", retrievedAt: "2026-12-07T00:00:00.000Z",
     records: records.map((record,index)=>({
       sourceRecordId: record.sourceRecordId, workId: "the-old-bridge",
-      sequenceIndex: index, sequenceBaseOffset: index * 100000,
+      sequenceIndex: index + 1, sequenceBaseOffset: (index + 1) * 100000,
       split: "train"
     })),
     privacyReviews: [{

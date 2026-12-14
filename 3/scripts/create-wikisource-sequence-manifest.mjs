@@ -278,6 +278,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     assignments.push({
       sourceRecordId: record.sourceRecordId,
       workId: sequence.workId,
+      workTitle: sequence.workTitle,
       sequenceIndex: sequence.sequenceIndex,
       sequenceBaseOffset: sequence.sequenceBaseOffset,
       split: "train"

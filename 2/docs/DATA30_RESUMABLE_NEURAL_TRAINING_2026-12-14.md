@@ -1,0 +1,53 @@
+# DATA-30 — checkpoints reanudables del entrenamiento autoregresivo
+
+**Fecha:** 2026-12-14  
+**Ámbito:** exclusivamente `2/`  
+**Estado:** implementación incorporada en una rama de trabajo; pendiente de validación CI antes de integrar.
+
+## Problema corregido
+
+El entrenador autoregresivo de caracteres comparaba varios candidatos, pero cada ejecución reconstruía sus pesos desde la inicialización. Una interrupción podía obligar a repetir épocas ya terminadas y trabajo de candidatos anteriores. La ruta principal tampoco conservaba un estado de entrenamiento por época que permitiera comprobar si los pesos seguían correspondiendo al mismo corpus.
+
+## Implementación
+
+1. `scripts/neural-character-language-model.mjs` emite un checkpoint al completar cada época cuando recibe `onEpochCheckpoint`. El estado incluye parámetros del modelo, estado del generador pseudoaleatorio, historial de pérdidas, época siguiente y una huella SHA-256.
+2. La huella incluye el contenido normalizado de cada documento de entrenamiento, idioma, variante, partición, fuente, límite de muestras, vocabulario, candidato y configuración del modelo. El número de épocas puede ampliarse al reanudar; los demás parámetros no.
+3. Al cargar un estado, el entrenador comprueba versión, candidato, huella, arquitectura, vocabulario, dimensiones de pesos, valores finitos, historial y estado aleatorio. Un cambio de datos o de hiperparámetros detiene la reanudación con error explícito; nunca se reutilizan pesos silenciosamente.
+4. `scripts/neural-training-checkpoint-store.mjs` mantiene archivos JSON privados, limita el tamaño, rechaza symlinks y archivos corruptos, usa permisos `0700` para el directorio y `0600` para los archivos y reemplaza el estado mediante escritura temporal y renombrado atómico.
+5. `scripts/train-neural-character-language-model.mjs` guarda y recupera un checkpoint independiente por candidato de selección y para la ablación sin IndicCorpV2. La ruta por defecto es `2/.private-neural-checkpoints/`, excluida de Git. Se puede indicar otra ubicación persistente mediante `DATA30_NEURAL_CHECKPOINT_DIR`.
+
+Los checkpoints contienen pesos, vocabulario y metadatos de entrenamiento. No contienen textos del corpus, IDs de documentos, datos de trabajadores ni el conjunto de evaluación. La huella es un identificador de integridad, no sustituye los hashes y registros de procedencia de los datasets.
+
+## Ejecución local en Windows PowerShell
+
+Desde la raíz del repositorio:
+
+```powershell
+$env:DATA30_NEURAL_CHECKPOINT_DIR = "$env:LOCALAPPDATA\DATA-30\neural-checkpoints"
+$env:COMPRENSION30_PRIVATE_ARTIFACT_DIR = "$env:LOCALAPPDATA\DATA-30\neural-run-artifacts"
+node 2/scripts/train-neural-character-language-model.mjs
+```
+
+Al repetir el comando con los mismos datos y parámetros, el entrenador recupera las épocas ya completadas. Si cambia el corpus, el candidato, la arquitectura o la configuración, el fingerprint no coincide y la ejecución se detiene para evitar una reanudación incorrecta. Para iniciar desde cero, archivar o retirar los checkpoints privados correspondientes antes de volver a ejecutar.
+
+En GitHub Actions, las rutas dentro de `RUNNER_TEMP` no sobreviven a la destrucción del runner. La carpeta privada local sí permite reanudar entre ejecuciones persistentes; para conservar checkpoints en un runner efímero se requeriría configurar explícitamente almacenamiento/cache en el workflow. Este cambio no modifica archivos fuera de `2/` ni añade secretos o servicios externos.
+
+## Validación incorporada
+
+- Prueba de equivalencia determinista: entrenar una época, reanudar hasta dos y comparar todos los tensores y pérdidas con una ejecución continua de dos épocas.
+- Pruebas de rechazo de checkpoints cuando cambia el texto, el candidato o la tasa de aprendizaje.
+- Pruebas del almacén: lectura/escritura y reemplazo, permisos privados, ausencia de estado, IDs de ruta inválidos, symlinks, JSON corrupto y límites de tamaño.
+- El conjunto completo de pruebas de `2/tests/*.test.mjs` incorpora los nuevos casos mediante `scripts/run-project-tests.mjs`.
+
+## Alcance y límites
+
+Esta tanda incorpora recuperación por época al modelo autoregresivo de caracteres y a sus candidatos. No añade documentos, no descarga fuentes nuevas y no cambia por sí sola las métricas de calidad. Los modelos BPE y las cabezas MASSIVE todavía requieren una implementación de checkpoint equivalente. Las ejecuciones de entrenamiento externo y sus autorizaciones/licencias siguen gobernadas por los controles específicos existentes; este cambio no los omite.
+
+El informe experimental del 13 de diciembre continúa siendo la referencia disponible: 102.134 documentos en la preparación agregada; evaluación reservada en 30 idiomas y 97 variantes; 3,03141 bits/byte para el candidato seleccionado frente a 3,00848 de la referencia previa. Esa ejecución no acreditó mejora global, comprensión narrativa ni calidad humana. El primer reentrenamiento con checkpoints debe comparar los mismos datos, semilla, particiones y métricas sin tocar el test reservado.
+
+## Criterio de aceptación de esta mejora
+
+- El mismo corpus y configuración deben producir los mismos pesos y pérdidas, con o sin interrupción/reanudación.
+- Un checkpoint de otro corpus o candidato debe rechazarse.
+- La prueba integral del Área 2 debe compilar y ejecutar todas las pruebas.
+- Las métricas de calidad siguen siendo independientes del hecho de que el entrenamiento sea reanudable; no se marca DATA-30 como terminado por añadir esta función.

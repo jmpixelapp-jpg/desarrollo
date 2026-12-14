@@ -95,9 +95,11 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
     const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
-    const positiveF1=precision+recall?2*precision*recall/(precision+recall):0;
+    const betaSquared=4;
+    const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
     const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    const score=(positiveF1+negativeF1)/2;
+    // Evidence recall is more costly to miss than an extra candidate review.
+    const score=(positiveF2+negativeF1)/2;
     if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
       best=threshold;bestScore=score;
     }
@@ -250,11 +252,14 @@ export function trainNarrativeNeuralJointMemory(
       }else {noAnswerTotal++;if(!predicted)noAnswerCorrect++;}
       if(gold?predicted&&ranked[0]!.id===gold.id:!predicted)correct++;
     }
+    const answerableRecall=answerableTotal?answerableFound/answerableTotal:0;
+    const noAnswerRecall=noAnswerTotal?noAnswerCorrect/noAnswerTotal:0;
     return Object.freeze({queryAccuracy:correct/test.length,
-      answerableRecall:answerableTotal?answerableFound/answerableTotal:0,
+      balancedAccuracy:(answerableRecall+noAnswerRecall)/2,
+      answerableRecall,
       answerableTop1Accuracy:answerableTotal?answerableTop1Correct/answerableTotal:0,
       meanReciprocalRank:answerableTotal?reciprocalRankSum/answerableTotal:0,
-      noAnswerRecall:noAnswerTotal?noAnswerCorrect/noAnswerTotal:0});
+      noAnswerRecall});
   };
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);

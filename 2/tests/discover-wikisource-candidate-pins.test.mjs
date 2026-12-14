@@ -210,14 +210,24 @@ test("rejects duplicate candidate ids and duplicate resolved pages", () => {
   );
 });
 
-test("queues the corrected Hebrew Bialik title for fresh exact pins without approving acquisition", async () => {
-  const source = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
-  const committed = JSON.parse(source);
-  const matches = committed.candidates.filter(candidate => candidate.candidateId === "he-bialik-al-hatzipor-1892");
+test("keeps the promoted Hebrew Bialik page in reviewed intake and out of the pending discovery queue", async () => {
+  const catalog = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  assert.equal(catalog.candidates.some(candidate => candidate.candidateId === "he-bialik-al-hatzipor-1892"), false);
+  const matches = manifest.pages.filter(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור (ביאליק)");
   assert.equal(matches.length, 1);
-  assert.equal(matches[0].baseLanguage, "he");
-  assert.equal(matches[0].pageTitle, "אל הציפור (ביאליק)");
-  assert.equal(matches[0].reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
-  assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
-  assert.match(matches[0].sourceWorkEvidenceUrl, /^https:\/\//u);
+  const page = matches[0];
+  assert.equal(page.expectedPageId, 3736);
+  assert.equal(page.expectedRevisionId, 2708764);
+  assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(page.sourceTextQualityStatus, "unproofread-transcription");
+  assert.equal(page.sourceTextValidationStatus, "pending-acquisition-validation");
+  assert.equal(page.rightsReview.status, "approved");
+  assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(catalog.candidates.length, 1);
+  assert.equal(catalog.candidates[0].candidateId, "ar-bukhala-1905");
+  assert.ok(catalog.excludedCandidates.some(candidate =>
+    candidate.candidateId === "es-don-quixote-1608" &&
+    candidate.exclusionReason === "exclude-duplicate-underlying-work"
+  ));
 });

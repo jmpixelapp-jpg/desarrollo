@@ -456,3 +456,107 @@ test("equal-base-language sampling gives each language the same budget across it
   assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
   assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
 });
+
+
+test("v7 caps licensed external optimizer samples per base language and fills remaining capacity with originals",()=>{
+  const docs=[];
+  for (const [language, variants] of [["en",["en","en-GB"]],["fr",["fr","fr-FR"]]]) {
+    for (const variant of variants) {
+      docs.push({text:("Project-authored " + language + " narrative with varied words and punctuation. ").repeat(12),language,variant,split:"train",sourceId:"AREA2-TEST-OWNED-CORPUS"});
+      docs.push({text:("Licensed Tatoeba " + language + " sentence material with different lexical patterns. ").repeat(12),language,variant,split:"train",sourceId:"tatoeba-cc0"});
+      docs.push({text:("Licensed IndicCorp " + language + " sentence material with distinct lexical patterns. ").repeat(12),language,variant,split:"train",sourceId:"ai4bharat-indiccorp-v2-5k"});
+    }
+  }
+  const samples=makeNeuralCharacterSamples(docs,buildNeuralCharacterVocabulary(docs,128),{
+    maxSamples:40,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,
+    maxLicensedExternalSamplesPerLanguage:3,
+    samplingStrategy:"round-robin-by-base-language-family-with-external-ceiling-v7",seed:71
+  });
+  const external=samples.filter(sample=>getNeuralCharacterSourceFamily(sample[3])==="licensed-external");
+  const original=samples.filter(sample=>getNeuralCharacterSourceFamily(sample[3])==="project-original");
+  assert.equal(samples.length,40);
+  assert.equal(external.length,6);
+  assert.equal(original.length,34);
+  const externalByLanguage = new Map();
+  for (const sample of external) {
+    const language = sample[2].slice(0, sample[2].indexOf("/"));
+    externalByLanguage.set(language, (externalByLanguage.get(language) ?? 0) + 1);
+  }
+  assert.deepEqual([...externalByLanguage.entries()].sort(), [["en",3],["fr",3]]);
+  assert.throws(()=>makeNeuralCharacterSamples(docs,buildNeuralCharacterVocabulary(docs,128),{
+    maxSamples:40,perDocumentLimit:64,perLocaleSampleLimit:64,perLanguageSampleLimit:20,
+    maxLicensedExternalSamplesPerLanguage:-1,
+    samplingStrategy:"round-robin-by-base-language-family-with-external-ceiling-v7"
+  }),/maxLicensedExternalSamplesPerLanguage fuera de rango/);
+});
+
+
+test("v1.5 lower external dose caps each base language at 64 and fills the rest with project originals", () => {
+  const docs = [];
+  for (const [language, variants] of [["en", ["en", "en-GB"]], ["fr", ["fr", "fr-FR"]]]) {
+    for (const variant of variants) {
+      docs.push({
+        text: ("Project-authored " + language + " source with varied words and punctuation. ").repeat(30),
+        language, variant, split: "train", sourceId: "AREA2-TEST-OWNED-CORPUS", sampleLimit: 200
+      });
+      docs.push({
+        text: ("Licensed Tatoeba " + language + " source with independent lexical patterns. ").repeat(30),
+        language, variant, split: "train", sourceId: "tatoeba-cc0", sampleLimit: 200
+      });
+    }
+  }
+  const vocabulary = buildNeuralCharacterVocabulary(docs, 128);
+  const samples = makeNeuralCharacterSamples(docs, vocabulary, {
+    maxSamples: 400, perDocumentLimit: 200, perLocaleSampleLimit: 200,
+    perLanguageSampleLimit: 200, maxLicensedExternalSamplesPerLanguage: 64,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7"
+  });
+  const byLanguageAndFamily = new Map();
+  for (const sample of samples) {
+    const language = sample[2].slice(0, sample[2].indexOf("/"));
+    const family = getNeuralCharacterSourceFamily(sample[3]);
+    const key = language + "|" + family;
+    byLanguageAndFamily.set(key, (byLanguageAndFamily.get(key) ?? 0) + 1);
+  }
+  assert.equal(samples.length, 400);
+  assert.deepEqual(Object.fromEntries([...byLanguageAndFamily].sort()), {
+    "en|licensed-external": 64,
+    "en|project-original": 136,
+    "fr|licensed-external": 64,
+    "fr|project-original": 136
+  });
+});
+
+test("v1.7 external dose cap allows 128 licensed samples per base language", () => {
+  const docs = [];
+  for (const language of ["en", "fr"]) {
+    docs.push({
+      text: ("Project-authored " + language + " source with varied words and punctuation. ").repeat(30),
+      language, variant: language, split: "train", sourceId: "AREA2-TEST-OWNED-CORPUS", sampleLimit: 300
+    });
+    docs.push({
+      text: ("Licensed Tatoeba " + language + " source with independent lexical patterns. ").repeat(30),
+      language, variant: language, split: "train", sourceId: "tatoeba-cc0", sampleLimit: 300
+    });
+  }
+  const vocabulary = buildNeuralCharacterVocabulary(docs, 128);
+  const samples = makeNeuralCharacterSamples(docs, vocabulary, {
+    maxSamples: 600, perDocumentLimit: 300, perLocaleSampleLimit: 300,
+    perLanguageSampleLimit: 300, maxLicensedExternalSamplesPerLanguage: 128,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7"
+  });
+  const byLanguageAndFamily = new Map();
+  for (const sample of samples) {
+    const language = sample[2].slice(0, sample[2].indexOf("/"));
+    const family = getNeuralCharacterSourceFamily(sample[3]);
+    const key = language + "|" + family;
+    byLanguageAndFamily.set(key, (byLanguageAndFamily.get(key) ?? 0) + 1);
+  }
+  assert.equal(samples.length, 600);
+  assert.deepEqual(Object.fromEntries([...byLanguageAndFamily].sort()), {
+    "en|licensed-external": 128,
+    "en|project-original": 172,
+    "fr|licensed-external": 128,
+    "fr|project-original": 172
+  });
+});

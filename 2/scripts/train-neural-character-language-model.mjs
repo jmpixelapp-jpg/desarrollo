@@ -1095,6 +1095,51 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
   candidateConfigs.push({
+    // v1.4 preserves the full per-language budget but caps licensed external
+    // samples at 256 per base language; unused quota is filled by project originals.
+    candidateId: "family-balanced-external-feed-external-ceiling-v1.4",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 2048, perLanguageSampleLimit: 3200,
+    maxLicensedExternalSamplesPerLanguage: 256,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7",
+    seed: 30120826
+  });
+  candidateConfigs.push({
+    // v1.5 lowers the external ceiling to 64 after v1.4 exceeded the robust
+    // regression gate. Preserve architecture, schedule, seed and language
+    // budget; project originals fill all unused capacity.
+    candidateId: "family-balanced-external-feed-external-ceiling-v1.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 2048, perLanguageSampleLimit: 3200,
+    maxLicensedExternalSamplesPerLanguage: 64,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7",
+    seed: 30120826
+  });
+  candidateConfigs.push({
+    // v1.6 pairs the larger 16/32 architecture with the v1.4 external ceiling.
+    // This isolates model capacity from the smaller 8/16 v1.4 architecture.
+    candidateId: "family-balanced-external-feed-capacity-ceiling-v1.6",
+    maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 2048, perLanguageSampleLimit: 3200,
+    maxLicensedExternalSamplesPerLanguage: 256,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7",
+    seed: 30120826
+  });
+  candidateConfigs.push({
+    // v1.7 tests whether the larger architecture remains stable at a 128
+    // licensed-external sample ceiling per base language.
+    candidateId: "family-balanced-external-feed-capacity-ceiling-v1.7",
+    maxVocabulary: 4096, embeddingSize: 16, hiddenSize: 32, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 2048, perLanguageSampleLimit: 3200,
+    maxLicensedExternalSamplesPerLanguage: 128,
+    samplingStrategy: "round-robin-by-base-language-family-with-external-ceiling-v7",
+    seed: 30120826
+  });
+  candidateConfigs.push({
     // Paired architecture probe: exactly v1.1's family-balanced sample
     // distribution and schedule, with v0.7's doubled embedding/hidden widths.
     candidateId: "family-balanced-external-feed-capacity-v0.9",
@@ -1139,7 +1184,7 @@ for (const config of candidateConfigs) {
       throw new Error("El candidato v3/v5 debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
     }
   }
-  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+  if (["round-robin-by-base-language-family-with-available-sample-cap-v6", "round-robin-by-base-language-family-with-external-ceiling-v7"].includes(candidateModel.training.samplingStrategy)) {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
     const languageCeiling = Math.min(
       Math.floor(trainingConfig.maxSamples / 30),
@@ -1152,8 +1197,24 @@ for (const config of candidateConfigs) {
       throw new Error("El candidato v6 debe cubrir los 30 idiomas dentro de su tope por idioma y presupuesto global.");
     }
   }
+  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-external-ceiling-v7") {
+    const externalByLanguage = new Map(expectedLanguages.map(language => [language, 0]));
+    for (const [key, count] of Object.entries(candidateModel.training.samplesByLocaleAndSource ?? {})) {
+      const separator = key.indexOf("|");
+      const locale = key.slice(0, separator);
+      const sourceId = key.slice(separator + 1);
+      if (getNeuralCharacterSourceFamily(sourceId) !== "licensed-external") continue;
+      const language = locale.slice(0, locale.indexOf("/"));
+      externalByLanguage.set(language, (externalByLanguage.get(language) ?? 0) + count);
+    }
+    if (externalByLanguage.size !== 30 ||
+        [...externalByLanguage.values()].some(count => count > trainingConfig.maxLicensedExternalSamplesPerLanguage)) {
+      throw new Error("El candidato v7 debe limitar las muestras externas a su techo por cada idioma base.");
+    }
+  }
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-external-ceiling-v7") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
     if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");

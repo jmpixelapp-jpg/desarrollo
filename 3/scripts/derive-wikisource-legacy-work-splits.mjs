@@ -10,7 +10,7 @@ export function deriveLegacyWikisourceWorkSplitLock(preparedRecords, legacyManif
       legacyManifest.schemaVersion !== "1.0.0" ||
       legacyManifest.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" ||
       currentManifest?.schemaVersion !== "1.1.0" ||
-      currentManifest.datasetVersion !== "2026-12-14-bn-borodidi-45-pages-30-languages-34-works" ||
+      currentManifest.datasetVersion !== "2026-12-14-bn-borodidi-devdas-61-pages-30-languages-35-works" ||
       currentManifest.splitPolicy?.strategy !== "pinned-work-splits-v1" ||
       !currentManifest?.splitPolicy?.preferredCalibrationWorkId) {
     fail("faltan registros preparados o los manifiestos legacy/current no corresponden a las versiones fijadas.");

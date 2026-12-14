@@ -1541,7 +1541,7 @@ export class NarrativeNeuralSequenceEngine {
     // They remain loadable, but their thresholds are discarded and inference
     // abstains until a disjoint calibration split is registered again.
     if(artifact.decisionThresholds!==undefined&&artifact.decisionCalibrationWorkHashes===undefined){
-      const {decisionThresholds:_legacyThresholds,...uncalibratedArtifact}=artifact;
+      const {decisionThresholds:_legacyThresholds,decisionCalibrationQuality:_legacyCalibrationQuality,...uncalibratedArtifact}=artifact;
       artifact={...uncalibratedArtifact,headCompatibility:"requires-calibration"};
     }
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&

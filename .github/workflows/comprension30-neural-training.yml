@@ -66,7 +66,7 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          if (report.schemaVersion !== "2.8.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          if (report.schemaVersion !== "2.9.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
@@ -103,9 +103,21 @@ jobs:
               report.memoryWeakSupervision.ruleId !== "explicit-memory-cue-or-context-visible-ordered-paragraph-idf-anchor-v2" ||
               report.memoryWeakSupervision.anchorRuleId !== "ordered-paragraph-idf-anchor-visible-in-exact-sampled-context-v7" ||
               report.memoryWeakSupervision.contextWindow?.maxTokens !== report.memoryContextVisibilityPreflight?.maxTokens ||
-              report.memoryWeakSupervision.contextWindow?.maxTokens !== report.modelTrainingConfig?.maxTokens ||
+              report.memoryWeakSupervision.contextWindow?.maxTokens !== report.selectedHyperparameters?.maxTokens ||
               report.memoryContextVisibilityPreflight?.budgetWasConservative !== true ||
               report.memoryContextVisibilityPreflight?.finalTrainingExamples > report.memoryContextVisibilityPreflight?.fullHistoryTrainingExamples ||
+              report.memoryContextVisibilityPreflight?.maxTokens !== report.selectedHyperparameters?.maxTokens ||
+              report.memoryContextVisibilityPreflight?.budgetWasConservative !== true ||
+              report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit?.train < 1 ||
+              report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit?.calibration < 1 ||
+              report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit?.test < 1 ||
+              report.memoryWeakSupervision.unobservableAnswerableAnchorsBySplit?.train < 0 ||
+              !report.memoryWeakSupervision.visibleAnswerableAnchorsByStrategyAndSplit ||
+              report.memoryWeakSupervision.contextWindow.strategies.some(strategy=>
+                !report.memoryWeakSupervision.visibleAnswerableAnchorsByStrategyAndSplit[strategy] ||
+                ["train","calibration","test"].some(split=>
+                  report.memoryWeakSupervision.visibleAnswerableAnchorsByStrategyAndSplit[strategy][split] <
+                    report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit[split])) ||
               !Array.isArray(report.memoryWeakSupervision.contextWindow?.strategies) ||
               report.memoryWeakSupervision.contextWindow?.strategies.join(",") !==
                 report.contextSamplingAblationTestByCandidate?.map(candidate=>candidate.priorContextSamplingStrategy).join(",") ||

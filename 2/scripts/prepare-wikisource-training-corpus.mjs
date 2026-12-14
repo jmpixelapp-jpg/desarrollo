@@ -202,7 +202,13 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
         const retryAt = Date.parse(value);
         if (Number.isFinite(retryAt)) requestedMs = Math.max(0, retryAt - nowImpl());
       }
-      if (Number.isFinite(requestedMs)) return Math.min(maxRetryDelayMs, Math.max(0, Math.ceil(requestedMs)));
+      if (Number.isFinite(requestedMs)) {
+        const delayMs = Math.max(0, Math.ceil(requestedMs));
+        // Never retry before the source-requested time. If the server asks for
+        // more than this client's wait budget, return the HTTP response and fail
+        // closed instead of silently shortening Retry-After.
+        return delayMs > maxRetryDelayMs ? null : delayMs;
+      }
     }
     return fallbackDelay(attempt);
   };
@@ -228,6 +234,7 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
       }
       if ([429, 500, 502, 503, 504].includes(response?.status) && attempt < maxAttempts) {
         const delay = responseRetryDelay(response, attempt);
+        if (delay === null) return response;
         await response.body?.cancel?.();
         if (delay > 0) await sleepImpl(delay);
         continue;

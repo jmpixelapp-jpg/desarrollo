@@ -179,7 +179,7 @@ export function validateNeuralTrainingReport(report, { expectedSources = [] } = 
 
 function isWithin(root, target) {
   const path = relative(root, target);
-  return path === "" || (path !== ".." && !path.startsWith(".." + sep) && !resolve(path).startsWith(sep));
+  return path === "" || (path !== ".." && !path.startsWith(".." + sep));
 }
 
 async function ensurePrivateDirectory(directory) {

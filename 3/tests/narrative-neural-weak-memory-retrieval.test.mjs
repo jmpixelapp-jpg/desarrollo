@@ -51,9 +51,9 @@ test("weak memory generator marks no-answer queries and skips ambiguous lexical 
     example("no-answer-work","train",2,"El violinista ensaya una melodía nueva.")
   ];
   const ambiguous=[
-    example("ambiguous-work","calibration",0,"Mara guarda la llave de bronce."),
-    example("ambiguous-work","calibration",1,"Mara esconde la llave de plata."),
-    example("ambiguous-work","calibration",2,"Mara recuerda la llave cuando regresa.")
+    example("ambiguous-work","calibration",0,"Mara guarda la llave de bronce en su caja antigua."),
+    example("ambiguous-work","calibration",1,"Mara esconde la llave de plata en su caja antigua."),
+    example("ambiguous-work","calibration",2,"Mara recuerda la llave y la caja antigua cuando regresa.")
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([...noAnswer,...ambiguous]);
   assert.equal(result.records.length,1);

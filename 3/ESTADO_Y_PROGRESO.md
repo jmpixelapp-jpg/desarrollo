@@ -970,4 +970,5 @@ No hay evidencia de mejora neuronal por la nueva regla hasta completar la ablaci
 - Los spans anteriores dentro de la primera página ordenada también cuentan como contexto causal; registros con orden desconocido (sequenceIndex=0) siguen sin recibir contexto inventado y usan cue-only.
 - La función de ancla se renombró a hasPriorContextLexicalAnchor; ruleId y método pasan a v3 para impedir mezclar etiquetas v2/v3.
 - Regresiones añadidas: ancla presente dos páginas atrás pero ausente en la página inmediatamente anterior; ancla en un span previo de la primera página; y control de páginas sin orden explícito.
+- La ablación pareada fija ambos brazos a recent-tail-v1, exactamente el sampler usado por las etiquetas v3; la selección independiente entre estrategias de contexto se informa por separado y no cambia esa comparación.
 - El head v3 aún no tiene CI terminada ni entrenamiento externo-only. Los PASS de v2 anteriores no se atribuyen al código v3. No se declara mejora neuronal.

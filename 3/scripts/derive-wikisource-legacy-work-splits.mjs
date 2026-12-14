@@ -7,8 +7,13 @@ function fail(message) {
 
 export function deriveLegacyWikisourceWorkSplitLock(preparedRecords, legacyManifest, currentManifest, retrievedAt = "2026-12-14") {
   if (!Array.isArray(preparedRecords) || !legacyManifest || !Array.isArray(legacyManifest.pages) ||
+      legacyManifest.schemaVersion !== "1.0.0" ||
+      legacyManifest.datasetVersion !== "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works" ||
+      currentManifest?.schemaVersion !== "1.1.0" ||
+      currentManifest.datasetVersion !== "2026-12-14-bn-borodidi-45-pages-30-languages-34-works" ||
+      currentManifest.splitPolicy?.strategy !== "pinned-work-splits-v1" ||
       !currentManifest?.splitPolicy?.preferredCalibrationWorkId) {
-    fail("faltan registros preparados o manifiestos legacy/current.");
+    fail("faltan registros preparados o los manifiestos legacy/current no corresponden a las versiones fijadas.");
   }
   const legacyPageIds = new Set(legacyManifest.pages.map(page => page.expectedPageId));
   if (legacyPageIds.size !== legacyManifest.pages.length) fail("el manifiesto legacy contiene pageId duplicados.");

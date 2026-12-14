@@ -1578,3 +1578,19 @@ test("canonicalizes locale tags and keeps deterministic fallback for invalid loc
     ["مرحبا", "بالعالم", "你好世界"]
   );
 });
+
+
+test("preserves locale-sensitive casing when Intl.Segmenter is unavailable", () => {
+  const originalSegmenter = Intl.Segmenter;
+  try {
+    Intl.Segmenter = class {
+      constructor() { throw new RangeError("segmenter unavailable"); }
+    };
+    assert.deepEqual(
+      sampleNarrativeSequenceTokens("IĞDIR İZMİR", 16, "tr-TR"),
+      ["ığdır", "izmir"]
+    );
+  } finally {
+    Intl.Segmenter = originalSegmenter;
+  }
+});

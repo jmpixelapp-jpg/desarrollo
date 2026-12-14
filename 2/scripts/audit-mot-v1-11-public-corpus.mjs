@@ -717,6 +717,22 @@ async function executeMotV111({
       );
       error.code = "all-nine-sha256-preflight-failed";
       error.failedAssets = failedAssets;
+      error.motMetadata = {
+        datasetVersion: "v1.11",
+        license: "CC-BY-4.0",
+        preparedDocuments: 0,
+        admittedDocuments: 0,
+        languageCount: 0,
+        validArticleDocuments: 0,
+        verifiedArchiveCount: verifiedReceipts.size,
+        auditedAssetCount: 0,
+        trainingAssetCount: 0,
+        duplicateTrainingTextsRejected: 0,
+        calibrationOrTestOverlapRejected: 0,
+        assetSha256: {},
+        admittedDocumentsByLanguage: {},
+        failedAssets
+      };
       throw error;
     }
     const verifiedArchiveAssets = MOT_V111_ASSETS.map(spec => ({
@@ -754,6 +770,22 @@ async function executeMotV111({
         "ninguno de los nueve assets MOT superó descarga, integridad, estructura y validación lingüística."
       );
       error.failedAssets = failedAssets;
+      error.motMetadata = {
+        datasetVersion: "v1.11",
+        license: "CC-BY-4.0",
+        preparedDocuments: 0,
+        admittedDocuments: 0,
+        languageCount: 0,
+        validArticleDocuments: 0,
+        verifiedArchiveCount: verifiedArchiveAssets.length,
+        auditedAssetCount: 0,
+        trainingAssetCount: 0,
+        duplicateTrainingTextsRejected: 0,
+        calibrationOrTestOverlapRejected: 0,
+        assetSha256: {},
+        admittedDocumentsByLanguage: {},
+        failedAssets
+      };
       throw error;
     }
     const total = results.reduce((sum, item) => ({
@@ -804,6 +836,22 @@ async function executeMotV111({
           "ningún idioma MOT alcanzó el mínimo de 32 documentos únicos train-only después de la validación."
         );
         error.failedAssets = failedAssets;
+        error.motMetadata = {
+          datasetVersion: "v1.11",
+          license: "CC-BY-4.0",
+          preparedDocuments: Object.values(allPreparedByLanguage).reduce((sum, count) => sum + count, 0),
+          admittedDocuments: 0,
+          languageCount: 0,
+          validArticleDocuments: total.validArticleDocuments,
+          verifiedArchiveCount: verifiedArchiveAssets.length,
+          auditedAssetCount: results.length,
+          trainingAssetCount: 0,
+          duplicateTrainingTextsRejected: 0,
+          calibrationOrTestOverlapRejected: 0,
+          assetSha256: {},
+          admittedDocumentsByLanguage: {},
+          failedAssets
+        };
         throw error;
       }
       const admittedLanguages = new Set(trainingLanguages);

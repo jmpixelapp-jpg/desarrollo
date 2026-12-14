@@ -5,6 +5,26 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { selectNarrativeNeuralMemoryQueryDecision } from "../dist/narrative-neural-joint-memory-training.js";
+
+test("query-level abstention calibration uses the top-two margin to reject confident but ambiguous candidates",()=>{
+  const calibration=[
+    {probability:0.82,margin:0.62,answer:true},
+    {probability:0.78,margin:0.54,answer:true},
+    {probability:0.76,margin:0.48,answer:true},
+    {probability:0.87,margin:0.04,answer:false},
+    {probability:0.84,margin:0.02,answer:false},
+    {probability:0.80,margin:0.08,answer:false}
+  ];
+  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration);
+  assert.ok(selected.noAnswerThreshold>=0&&selected.noAnswerThreshold<=1);
+  assert.ok(selected.marginThreshold>0.08&&selected.marginThreshold<=1);
+  assert.equal(selected.calibrationQueries,6);
+  assert.equal(selected.answerableQueries,3);
+  assert.equal(selected.unanswerableQueries,3);
+  assert.equal(selected.macroPositiveF2NegativeF1,1);
+  assert.equal(selected.balancedAccuracy,1);
+});
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -248,6 +268,14 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(retrievalArtifact.noAnswerThreshold));
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
+  assert.equal(result.report.finalMarginThreshold,retrievalArtifact.marginThreshold);
+  assert.ok(Number.isFinite(retrievalArtifact.marginThreshold));
+  assert.ok(retrievalArtifact.marginThreshold>=0&&retrievalArtifact.marginThreshold<=1);
+  assert.equal(result.report.thresholdSelection.selectionSplit,"calibration");
+  assert.equal(result.report.thresholdSelection.testUsedForSelection,false);
+  assert.equal(result.report.calibration.queries,result.report.calibrationQueries);
+  assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
+  assert.ok(Number.isFinite(result.report.baselineMarginThreshold));
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
 });

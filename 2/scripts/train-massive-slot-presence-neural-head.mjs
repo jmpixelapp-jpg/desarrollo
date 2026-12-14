@@ -236,32 +236,35 @@ function initializeModel(slotCount, seed) {
   return { embed, w1, b1, w2, b2, slotCount };
 }
 
-function forward(features, model) {
-  const x = new Float32Array(EMBEDDING_DIM);
+function forward(features, model, scratch = null) {
+  const x = scratch?.x ?? new Float32Array(EMBEDDING_DIM);
+  x.fill(0);
   for (const id of features) {
     const offset = id * EMBEDDING_DIM;
     for (let d = 0; d < EMBEDDING_DIM; d += 1) x[d] += model.embed[offset + d] / features.length;
   }
-  const h = new Float32Array(HIDDEN_DIM);
-  const pre = new Float32Array(HIDDEN_DIM);
+  const h = scratch?.h ?? new Float32Array(HIDDEN_DIM);
+  const pre = scratch?.pre ?? new Float32Array(HIDDEN_DIM);
   for (let j = 0; j < HIDDEN_DIM; j += 1) {
     let sum = model.b1[j];
     for (let d = 0; d < EMBEDDING_DIM; d += 1) sum += x[d] * model.w1[d * HIDDEN_DIM + j];
     pre[j] = sum;
     h[j] = sum > 0 ? sum : 0;
   }
-  const probabilities = new Float32Array(model.slotCount);
+  const probabilities = scratch?.probabilities ?? new Float32Array(model.slotCount);
   for (let slot = 0; slot < model.slotCount; slot += 1) {
     let sum = model.b2[slot];
     for (let j = 0; j < HIDDEN_DIM; j += 1) sum += h[j] * model.w2[j * model.slotCount + slot];
     probabilities[slot] = sigmoid(sum);
   }
-  return { x, h, pre, probabilities };
+  const result = scratch?.output ?? {};
+  result.x = x; result.h = h; result.pre = pre; result.probabilities = probabilities;
+  return result;
 }
 
 function trainOne(features, targetBuffer, targetOffset, model, learningRate,
-  positiveWeights, localeWeight, slotDeltas, deltaHidden, deltaInput) {
-  const out = forward(features, model);
+  positiveWeights, localeWeight, slotDeltas, deltaHidden, deltaInput, forwardScratch = null) {
+  const out = forward(features, model, forwardScratch);
   let loss = 0;
   for (let slot = 0; slot < model.slotCount; slot += 1) {
     const target = targetBuffer[targetOffset + slot];
@@ -591,6 +594,13 @@ export async function trainMassiveSlotPresenceHead({
   }
   // Reuse one feature array for every training row instead of allocating one per example.
   const trainingFeatureBuffer = [];
+  const trainingForwardScratch = {
+    x: new Float32Array(EMBEDDING_DIM),
+    h: new Float32Array(HIDDEN_DIM),
+    pre: new Float32Array(HIDDEN_DIM),
+    probabilities: new Float32Array(model.slotCount),
+    output: {}
+  };
   for (let epoch = startEpoch; epoch < epochs && staleEpochs < 2; epoch += 1) {
     const random = seededRandom(seed + 1 + epoch);
     for (let i = trainIndices.length - 1; i > 0; i -= 1) {
@@ -603,7 +613,8 @@ export async function trainMassiveSlotPresenceHead({
       const localeId = data.locales[index];
       const offset = index * model.slotCount;
       epochLoss += trainOne(rowFeatures(data, index, trainingFeatureBuffer), data.slotTargets, offset, model, epochRate,
-        positiveWeights, localeWeights[localeId], slotDeltas, deltaHidden, deltaInput);
+        positiveWeights, localeWeights[localeId], slotDeltas, deltaHidden, deltaInput,
+        trainingForwardScratch);
     }
     epochsCompleted = epoch + 1;
     trainingLossByEpoch.push(epochLoss / trainIndices.length);
@@ -712,7 +723,13 @@ export async function trainMassiveSlotPresenceHead({
     bestEpoch,
     learningRate,
     seed,
-    trainingAllocationOptimization: { reusedFeatureBuffer: true, perExampleFeatureArrayAllocationsAvoided: true },
+    trainingAllocationOptimization: {
+      reusedFeatureBuffer: true,
+      reusedForwardBuffers: true,
+      reusedForwardResultObject: true,
+      perExampleFeatureArrayAllocationsAvoided: true,
+      perExampleForwardTypedArrayAllocationsAvoided: true
+    },
     trainingCheckpoint: {
       enabled: Boolean(checkpointStore),
       resumedFromEpoch: startEpoch,

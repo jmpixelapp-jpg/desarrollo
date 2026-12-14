@@ -20,6 +20,7 @@ export const WIKIPEDIA_SOURCE_ID = "wikimedia-wikipedia";
 export const MAX_DOCUMENTS_PER_LANGUAGE = 30;
 export const MAX_API_BATCH_SIZE = 10;
 export const MAX_ATTEMPTS = 4;
+export const REQUEST_TIMEOUT_MS = 30_000;
 const MIN_CODE_POINTS = 120;
 const MAX_CODE_POINTS = 20_000;
 const RETRYABLE_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
@@ -228,12 +229,24 @@ function retryAfterMs(response, attempt) {
 
 async function fetchWikipediaPayload(url, { fetchImpl, sleepImpl, maxAttempts }) {
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-    const response = await fetchImpl(url, {
-      headers: {
-        accept: "application/json",
-        "user-agent": "DATA-30-Wikipedia-Training/1.0 (private train-only corpus acquisition)"
+    let response;
+    try {
+      response = await fetchImpl(url, {
+        headers: {
+          accept: "application/json",
+          "user-agent": "DATA-30-Wikipedia-Training/1.0 (private train-only corpus acquisition)"
+        },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+    } catch (error) {
+      if (attempt + 1 < maxAttempts) {
+        await sleepImpl(Math.min(30_000, 2_000 * (2 ** attempt)));
+        continue;
       }
-    });
+      const errorName = error && typeof error === "object" && typeof error.name === "string"
+        ? error.name : "network-error";
+      fail("error de red/timeout (" + errorName + ") tras " + (attempt + 1) + " intento(s).");
+    }
     if (RETRYABLE_HTTP_STATUSES.has(response.status) && attempt + 1 < maxAttempts) {
       await sleepImpl(retryAfterMs(response, attempt));
       continue;

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, summarizeMacroLocaleF1, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
 import { LOCALE_TO_TARGET } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
-import { chooseSlotThresholdByBaseLanguage, chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
+import { chooseSlotThresholdByBaseLanguage, chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, evaluateSlotThresholdValidationGuard, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -178,13 +178,29 @@ function validSlotReceiptFixture() {
     },
     thresholdCalibration: {
       candidateThresholds: [0.1, 0.5],
-      selectionStrategy: "equal-weight-macro-f1-over-base-languages-with-pooled-fallback",
+      selectionStrategy: "equal-weight-macro-f1-over-base-languages-with-pooled-validation-guard",
       minPositiveSupportPerBaseLanguage: 5,
       minBaseLanguages: 4,
+      validationGuard: {
+        accepted: false,
+        strategy: "validation-base-language-macro-with-global-non-regression-gate",
+        candidate: {macroBaseLanguageF1:0.5,macroLocaleF1:0.5,macroF1:0.5,microF1:0.5,exactSetAccuracy:0.5},
+        pooledBaseline: {macroBaseLanguageF1:0.5,macroLocaleF1:0.5,macroF1:0.5,microF1:0.5,exactSetAccuracy:0.5},
+        deltas: {macroBaseLanguageF1:0,macroLocaleF1:0,macroF1:0,microF1:0,exactSetAccuracy:0},
+        tolerances: {globalMacroF1:0.00025,microF1:0.00025,localeMacroF1:0.0005,exactSetAccuracy:0.0005},
+        reasons:["base-language-macro-did-not-improve"]
+      },
+      proposedThresholdsBySlot: {city:0.4, artist:0.6},
+      globalMacroF1Tolerance: 0.00025,
+      microF1Tolerance: 0.00025,
+      localeMacroF1Tolerance: 0.0005,
+      exactSetAccuracyTolerance: 0.0005,
       validationMacroF1: 0.5,
       baselineThresholdsBySlot: {city:0.5, artist:0.5},
       bySlot: labels.map(slot => ({
-        slot, support: 1, threshold: 0.5, eligibleBaseLanguageCount: 0,
+        slot, support: 1, threshold: 0.5, proposedThreshold: 0.5,
+        eligibleBaseLanguageCount: 0,
+        proposalSelectionMethod: "pooled-f1-fallback-insufficient-language-support",
         selectionMethod: "pooled-f1-fallback-insufficient-language-support"
       }))
     },
@@ -198,8 +214,10 @@ function validSlotReceiptFixture() {
     slotLabels: labels, locales,
     decisionThresholdsBySlot: {city:0.5, artist:0.5},
     decisionThresholdSelection: {
-      strategy: "equal-weight-macro-f1-over-base-languages-with-pooled-fallback",
-      minPositiveSupportPerBaseLanguage: 5, minBaseLanguages: 4
+      strategy: "equal-weight-macro-f1-over-base-languages-with-pooled-validation-guard",
+      minPositiveSupportPerBaseLanguage: 5, minBaseLanguages: 4,
+      globalMacroF1Tolerance: 0.00025, microF1Tolerance: 0.00025,
+      localeMacroF1Tolerance: 0.0005, exactSetAccuracyTolerance: 0.0005
     },
     parameters: {slotCount: labels.length}
   };
@@ -293,3 +311,40 @@ test("macro por idioma conserva fallback agregado cuando faltan idiomas con sopo
   assert.equal(selected.eligibleBaseLanguageCount, 1);
   assert.equal(selected.candidate, null);
 });
+
+
+test("slot threshold validation guard rejects macro gains that regress global validation metrics", () => {
+  const candidate = {
+    macroF1: 0.173997, microF1: 0.243384, exactSetAccuracy: 0.157233,
+    byBaseLanguage: {en:{examples:100,macroF1:0.18}, ta:{examples:100,macroF1:0.16}},
+    byLocale: {"en-US":{examples:100,macroF1:0.18},"ta-IN":{examples:100,macroF1:0.16}}
+  };
+  const pooled = {
+    macroF1: 0.174980, microF1: 0.244104, exactSetAccuracy: 0.158539,
+    byBaseLanguage: {en:{examples:100,macroF1:0.17}, ta:{examples:100,macroF1:0.16}},
+    byLocale: {"en-US":{examples:100,macroF1:0.17},"ta-IN":{examples:100,macroF1:0.16}}
+  };
+  const result = evaluateSlotThresholdValidationGuard(candidate, pooled);
+  assert.equal(result.accepted, false);
+  assert.ok(result.deltas.macroBaseLanguageF1 > 0);
+  assert.ok(result.reasons.includes("global-macro-f1-regression"));
+  assert.ok(result.reasons.includes("micro-f1-regression"));
+  assert.ok(result.reasons.includes("exact-set-accuracy-regression"));
+});
+
+test("slot threshold validation guard accepts an equal-language gain without aggregate regression", () => {
+  const pooled = {
+    macroF1: 0.17, microF1: 0.24, exactSetAccuracy: 0.16,
+    byBaseLanguage: {en:{examples:100,macroF1:0.17}, ta:{examples:100,macroF1:0.13}},
+    byLocale: {"en-US":{examples:100,macroF1:0.17},"ta-IN":{examples:100,macroF1:0.13}}
+  };
+  const candidate = {
+    macroF1: 0.1701, microF1: 0.2401, exactSetAccuracy: 0.1601,
+    byBaseLanguage: {en:{examples:100,macroF1:0.17}, ta:{examples:100,macroF1:0.14}},
+    byLocale: {"en-US":{examples:100,macroF1:0.17},"ta-IN":{examples:100,macroF1:0.14}}
+  };
+  const result = evaluateSlotThresholdValidationGuard(candidate, pooled);
+  assert.equal(result.accepted, true);
+  assert.deepEqual(result.reasons, []);
+});
+

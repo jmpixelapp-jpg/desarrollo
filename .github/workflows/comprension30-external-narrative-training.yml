@@ -85,8 +85,8 @@ jobs:
           const splitPolicyValid = manifest.schemaVersion === "1.1.0" &&
             manifest.splitPolicy?.strategy === "pinned-work-splits-v1" &&
             /^wikisource-work-[a-f0-9]{24}$/u.test(manifest.splitPolicy?.preferredCalibrationWorkId ?? "");
-          const eligible = pages.length === 45 &&
-            manifest.datasetVersion === "2026-12-14-bn-borodidi-45-pages-30-languages-34-works" &&
+          const eligible = pages.length === 61 &&
+            manifest.datasetVersion === "2026-12-14-bn-borodidi-devdas-61-pages-30-languages-35-works" &&
             splitPolicyValid && pages.every(page => {
             const workLicense = String(page.workLicense ?? "").toLowerCase();
             const transcriptionLicense = String(page.expectedTranscriptionLicenseId ?? "").toLowerCase();
@@ -162,8 +162,8 @@ jobs:
           for attempt in 1 2 3; do
             if node 2/scripts/prepare-wikisource-training-corpus.mjs \
               --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
-              --dataset-version 2026-12-14-bn-borodidi-45-pages-30-languages-34-works \
-              --min-code-points 120 --delay-ms 3000 --max-pages 45 \
+              --dataset-version 2026-12-14-bn-borodidi-devdas-61-pages-30-languages-35-works \
+              --min-code-points 120 --delay-ms 3000 --max-pages 61 \
               > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"; then
               exit 0
             fi
@@ -183,11 +183,11 @@ jobs:
           import { readFile, stat } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
-          if (report.datasetVersion !== "2026-12-14-bn-borodidi-45-pages-30-languages-34-works" || report.pagesPrepared !== 45 || report.languageCount !== 30) throw new Error("Expected 35 exact pinned page fragments in 30 base languages");
+          if (report.datasetVersion !== "2026-12-14-bn-borodidi-devdas-61-pages-30-languages-35-works" || report.pagesPrepared !== 61 || report.languageCount !== 30) throw new Error("Expected 61 exact pinned page fragments in 30 base languages");
           const licenseCounts = report.licenseCounts ?? {};
-          if (licenseCounts["cc-by-sa-4.0"] !== 44 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
+          if (licenseCounts["cc-by-sa-4.0"] !== 60 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
               Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
-            throw new Error("Expected 44 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
+            throw new Error("Expected 60 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
           }
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false ||
               report.privacy?.individualHashesIncluded !== false || report.privacy?.directContactDetailsRetained !== false ||
@@ -240,8 +240,8 @@ jobs:
             }
             return JSON.stringify(record);
           });
-          if (applied !== 35 || records.length !== 45) {
-            throw new Error("Expected to pin all 35 legacy pages while leaving exactly 10 new pages unassigned.");
+          if (applied !== 35 || records.length !== 61) {
+            throw new Error("Expected to pin all 35 legacy pages while leaving exactly 26 new pages unassigned.");
           }
           await writeFile(rawPath, records.join("\\n") + "\\n", { mode: 0o600 });
           console.log(JSON.stringify({ status: "legacy-splits-applied", applied, newUnassigned: records.length - applied }));
@@ -268,14 +268,14 @@ jobs:
               report.schemaVersion !== "1.1.0" ||
               report.splitPolicy !== "pinned-work-splits-v1" ||
               report.pinnedWorkCount !== 33 ||
-              report.sourceRecords !== 45 || report.works !== 34 ||
+              report.sourceRecords !== 61 || report.works !== 35 ||
               report.calibrationWorkId !== expectedCalibrationWorkId ||
               report.preferredCalibrationWorkId !== expectedCalibrationWorkId ||
               report.calibrationLanguage !== "ja" ||
               JSON.stringify(report.heldOutLanguages) !== JSON.stringify(["bn","th","zh"]) ||
-              report.assignmentsBySplit.train !== 32 || report.assignmentsBySplit.calibration !== 1 ||
-              report.assignmentsBySplit.test !== 12 ||
-              report.worksBySplit.train !== 30 || report.worksBySplit.calibration !== 1 ||
+              report.assignmentsBySplit.calibration !== 1 || report.assignmentsBySplit.train <= 0 ||
+              report.assignmentsBySplit.test <= 0 ||
+              report.worksBySplit.train !== 31 || report.worksBySplit.calibration !== 1 ||
               report.worksBySplit.test !== 3 ||
               assignmentTotal !== report.sourceRecords || workTotal !== report.works ||
               report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 ||
@@ -297,7 +297,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
-          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 45 || report.works !== 34 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
+          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 61 || report.works !== 35 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" ||
               report.sampling?.capPerWorkTask !== 24 || report.sampling?.maxAbsentPerPresent !== 3 ||

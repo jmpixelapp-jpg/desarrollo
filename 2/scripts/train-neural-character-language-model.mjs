@@ -318,7 +318,13 @@ let tatoebaDocuments = [];
 let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
-const indicRequested = isIndicCorpV2TrainingRequested(process.env);
+let indicRequested = isIndicCorpV2TrainingRequested(process.env);
+const optionalIndicValue = process.env.DATA30_OPTIONAL_INDICCORP_V2_TRAINING;
+if (optionalIndicValue !== undefined && optionalIndicValue !== "" &&
+    optionalIndicValue !== "0" && optionalIndicValue !== "1") {
+  throw new TypeError("DATA30_OPTIONAL_INDICCORP_V2_TRAINING debe ser 0 o 1.");
+}
+const optionalIndicRequested = optionalIndicValue === "1";
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -529,6 +535,7 @@ if (indicRequested) {
 const emptyIndicLanguageCounts = () => Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [language, 0]));
 let indicDocuments = [];
 let indicMetadata = {
+  status: indicRequested ? "requested" : "not-requested",
   datasetVersion: null,
   sourceTreeSha: null,
   integrityVerification: null,
@@ -539,9 +546,12 @@ let indicMetadata = {
   files: {},
   duplicateTrainingTextsRejected: 0,
   calibrationOrTestOverlapRejected: 0,
-  admittedDocumentsByLanguage: {}
+  admittedDocumentsByLanguage: {},
+  failureErrorName: null,
+  failureErrorCode: null
 };
 if (indicRequested) {
+try {
 assertArea2ExternalDatasetAllowed(INDICCORP_V2_SOURCE_ID, "text-import", { datasetVersion: INDICCORP_V2_COMMIT });
 const indicAcquisition = await prepareIndicCorpV2TrainingCorpus({
   maxDocumentsPerLanguage: 4096
@@ -612,8 +622,39 @@ indicMetadata = {
   duplicateTrainingTextsRejected: indicDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: indicCalibrationOrTestOverlapRejected,
   admittedDocumentsByLanguage: Object.fromEntries([...indicTrainingLanguages].sort()
-    .map(language => [language, indicDocuments.filter(item => item.language === language).length]))
+    .map(language => [language, indicDocuments.filter(item => item.language === language).length])),
+  status: "prepared-train-only",
+  failureErrorName: null,
+  failureErrorCode: null
 };
+} catch (error) {
+  if (!optionalIndicRequested) throw error;
+  indicRequested = false;
+  indicDocuments = [];
+  const errorName = typeof error?.name === "string" &&
+    /^[A-Za-z][A-Za-z0-9]{0,39}$/u.test(error.name) ? error.name : "Error";
+  const errorCode = typeof error?.code === "string" &&
+    /^[A-Z0-9_]{1,24}$/u.test(error.code) ? error.code : null;
+  indicMetadata = {
+    ...indicMetadata,
+    status: "skipped-optional-source-gate",
+    datasetVersion: null,
+    sourceTreeSha: null,
+    integrityVerification: null,
+    license: null,
+    preparedDocuments: 0,
+    admittedDocuments: 0,
+    languageCount: 0,
+    files: {},
+    duplicateTrainingTextsRejected: 0,
+    calibrationOrTestOverlapRejected: 0,
+    admittedDocumentsByLanguage: {},
+    failureErrorName: errorName,
+    failureErrorCode: errorCode
+  };
+  process.stderr.write("DATA-30 optional IndicCorpV2 source was omitted after a failed source gate: " +
+    JSON.stringify({ errorName, errorCode }) + "\\n");
+}
 }
 
 function assertIndicCorpTrainingSamples(training, modelName) {
@@ -1648,6 +1689,9 @@ const report = {
   motCharacterSamplesByLanguage,
   motCharacterSamplesByLocale,
   motCharacterSamplesTotal,
+  indicTrainingStatus: indicMetadata.status,
+  indicTrainingFailureErrorName: indicMetadata.failureErrorName,
+  indicTrainingFailureErrorCode: indicMetadata.failureErrorCode,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

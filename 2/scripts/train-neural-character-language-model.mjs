@@ -1655,11 +1655,13 @@ const report = {
   externalSources: [...new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
+    ...motDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ])].sort(),
   externalSourceCount: new Set([
     ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
     ...externalDocuments.map(item => item.sourceId),
+    ...motDocuments.map(item => item.sourceId),
     ...indicDocuments.map(item => item.sourceId)
   ]).size,
   motTrainingPolicy: motTrainingPolicy.reason,

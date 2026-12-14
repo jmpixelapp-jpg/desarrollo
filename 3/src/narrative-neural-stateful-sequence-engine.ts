@@ -304,6 +304,8 @@ export interface NarrativeNeuralSequenceStateGradientConfig {
   readonly bpttTokens?: number;
   /** Only software tests may opt into synthetic fixtures. */
   readonly allowSyntheticTestData?: boolean;
+  /** Explicitly permit weak external retrieval gradients; this never upgrades them to gold. */
+  readonly allowWeakLabels?: boolean;
 }
 export interface NarrativeNeuralSequenceHeadRetrainingConfig {
   readonly epochs?: number;

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
-import { acquireWikipediaTrainingCorpus } from "./acquire-wikipedia-training-corpus.mjs";
+import { acquireWikipediaTrainingCorpus, MAX_DOCUMENTS_PER_LANGUAGE } from "./acquire-wikipedia-training-corpus.mjs";
 import {
   validateNarrativeNeuralRightsReviewedExternalPackage,
   TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
@@ -655,7 +655,7 @@ const shouldAutoAcquireWikipedia = process.env.GITHUB_ACTIONS === "true" &&
   !wikipediaPreparedPath && !wikipediaReportPath &&
   !["0", "false", "off"].includes(String(process.env.DATA30_WIKIPEDIA_AUTO_ACQUIRE ?? "true").toLowerCase());
 if (shouldAutoAcquireWikipedia) {
-  const maxDocumentsPerLanguage = Number(process.env.DATA30_WIKIPEDIA_AUTO_MAX_DOCUMENTS_PER_LANGUAGE ?? 10);
+  const maxDocumentsPerLanguage = Number(process.env.DATA30_WIKIPEDIA_AUTO_MAX_DOCUMENTS_PER_LANGUAGE ?? MAX_DOCUMENTS_PER_LANGUAGE);
   const delayMs = Number(process.env.DATA30_WIKIPEDIA_AUTO_DELAY_MS ?? 2500);
   wikipediaAutoAcquisition.attempted = true;
   wikipediaAutoAcquisition.maxDocumentsPerLanguage = maxDocumentsPerLanguage;

@@ -122,15 +122,25 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       const prior=ordered.slice(0,queryIndex);
       const queryTokens=new Set(tokens(queryItem.example.text,queryItem.example.variant));
       if(queryTokens.size===0)continue;
-      const scored=prior.map(item=>{
-        const ts=new Set(tokens(item.example.text,item.example.variant));
-        const overlap=[...queryTokens].filter(token=>ts.has(token));
-        return {item,overlap};
-      }).filter(x=>x.overlap.length>0);
-      if(scored.length>1){ambiguousQueries+=1;continue;}
-      const answerable=scored.length===1;
-      const answerItem=answerable?scored[0]!.item:undefined;
-      const distractor=prior.find(item=>item!==answerItem);
+      const priorTokenSets=prior.map(item=>new Set(tokens(item.example.text,item.example.variant)));
+      const documentFrequency=new Map<string,number>();
+      for(const tokenSet of priorTokenSets)for(const token of tokenSet)documentFrequency.set(token,(documentFrequency.get(token)??0)+1);
+      const scored=prior.map((item,index)=>{
+        const tokenSet=priorTokenSets[index]!;
+        const overlap=[...queryTokens].filter(token=>tokenSet.has(token));
+        const score=overlap.reduce((sum,token)=>sum+Math.log((prior.length+1)/((documentFrequency.get(token)??0)+1))+1,0);
+        return {item,overlap,score};
+      }).sort((a,b)=>b.score-a.score);
+      const best=scored[0]!,runnerUp=scored[1]!;
+      const hasAnchor=best.score>0;
+      const uniqueAnchor=hasAnchor&&(!runnerUp||runnerUp.score===0||
+        (best.score>=runnerUp.score*1.25&&best.score-runnerUp.score>=0.5));
+      if(hasAnchor&&!uniqueAnchor){ambiguousQueries+=1;continue;}
+      const answerable=uniqueAnchor;
+      const answerItem=answerable?best.item:undefined;
+      const distractor=answerable
+        ?scored.find(candidate=>candidate.item!==answerItem)?.item
+        :prior.find(item=>item!==answerItem);
       if(!distractor)continue;
       const selected=answerable?[answerItem!,distractor]:[prior[0]!,prior[1]!];
       const first=group.first;

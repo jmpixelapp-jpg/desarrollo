@@ -507,6 +507,7 @@ motMetadata = {
   if (motTrainingPolicy.required) throw error;
   motMetadata.status = "skipped-optional-source-gate";
   motMetadata.failureClass = classifyMotTrainingFailure(error);
+  motMetadata.failedAssets = Array.isArray(error?.failedAssets) ? error.failedAssets : [];
   process.stderr.write(
     "MOT opcional no superó sus controles de adquisición; el entrenamiento continúa con las demás fuentes autorizadas.\n"
   );

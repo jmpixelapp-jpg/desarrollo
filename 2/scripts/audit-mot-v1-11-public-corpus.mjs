@@ -78,6 +78,36 @@ export function buildMotAssetSha256Index(report) {
   return hashes;
 }
 
+export async function mapMotAssetsWithConcurrency(items, concurrency, mapper) {
+  if (!Array.isArray(items) || typeof mapper !== "function" ||
+      !Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 4) {
+    throw new RangeError("MOT bounded acquisition requires items, a mapper and concurrency between 1 and 4.");
+  }
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  let failed = false;
+  let firstError;
+  async function worker() {
+    while (!failed) {
+      const index = nextIndex;
+      nextIndex += 1;
+      if (index >= items.length) return;
+      try {
+        results[index] = await mapper(items[index], index);
+      } catch (error) {
+        if (!failed) {
+          failed = true;
+          firstError = error;
+        }
+      }
+    }
+  }
+  const workerCount = Math.min(concurrency, items.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  if (failed) throw firstError;
+  return results;
+}
+
 function invariant(value, message) {
   if (!value) throw new Error("MOT v1.11 audit: " + message);
 }
@@ -549,13 +579,16 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
   selectedByLanguage.set(language, state);
 }
 
-async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
+async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle, downloadedReceipt = null) {
   const archivePath = join(privateRoot, spec.asset);
   const extractionPath = join(privateRoot, spec.asset.replace(/\.tgz$/u, ""));
   await withMotAuditStage(spec.asset, "staging", () =>
     mkdir(extractionPath, { recursive: true, mode: 0o700 }));
-  const receipt = await withMotAuditStage(spec.asset, "download", () =>
+  const receipt = downloadedReceipt ?? await withMotAuditStage(spec.asset, "download", () =>
     downloadAsset(releaseAsset, archivePath, spec.sha256));
+  invariant(receipt && receipt.bytes === spec.sizeBytes &&
+    receipt.sha256 === spec.sha256 && ALLOWED_DOWNLOAD_HOSTS.has(receipt.finalHost),
+    "el recibo de descarga anticipada no coincide con el pin de " + spec.asset + ".");
   // Stream the verbose listing: full tar paths for millions of files can exceed
   // spawnSync's 256 MiB output buffer even when the archive itself is valid.
   const tar = await withMotAuditStage(spec.asset, "tar-listing", async () => {
@@ -638,8 +671,24 @@ async function executeMotV111({
           selectedByLanguage, spec, data, source, maxDocumentsPerLanguage)
       : undefined;
     const results = [];
-    for (const spec of MOT_V111_ASSETS) {
-      results.push(await auditAsset(spec, apiAssets.get(spec.asset), privateRoot, collect));
+    const downloadConcurrency = 2;
+    for (let offset = 0; offset < MOT_V111_ASSETS.length; offset += downloadConcurrency) {
+      const batch = MOT_V111_ASSETS.slice(offset, offset + downloadConcurrency);
+      const downloadReceipts = await mapMotAssetsWithConcurrency(
+        batch,
+        downloadConcurrency,
+        async spec => withMotAuditStage(spec.asset, "download", () =>
+          downloadAsset(apiAssets.get(spec.asset), join(privateRoot, spec.asset), spec.sha256))
+      );
+      // Keep archive listing, extraction, article validation and cleanup sequential:
+      // the overlap is network-only, limiting peak disk use to one extraction plus
+      // at most two compressed archives.
+      for (let index = 0; index < batch.length; index += 1) {
+        const spec = batch[index];
+        results.push(await auditAsset(
+          spec, apiAssets.get(spec.asset), privateRoot, collect, downloadReceipts[index]
+        ));
+      }
     }
     const total = results.reduce((sum, item) => ({
       compressedBytes: sum.compressedBytes + item.compressedBytes,
@@ -718,6 +767,8 @@ async function executeMotV111({
       totals: total,
       trainingDocumentsPrepared: preparedDocuments,
       trainingDocumentsPreparedByLanguage: preparedByLanguage,
+      downloadConcurrency: 2,
+      downloadStrategy: "bounded-parallel-download-pairs; sequential-archive-validation-and-extraction",
       trainingPerformed: false,
       trainingEligibility: prepareTraining ? "admitted-train-only-after-current-run-gates" : "not-requested",
       sourceTextIncluded: false,

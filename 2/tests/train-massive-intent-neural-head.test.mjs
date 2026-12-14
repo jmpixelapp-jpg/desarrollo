@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
+import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, summarizeMacroLocaleF1, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
 import { LOCALE_TO_TARGET } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
 import { chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
@@ -212,3 +212,28 @@ test("slot receipt requires per-slot validation calibration and full independent
   assert.throws(() => validateSlotPresenceTrainingReceipt(leakedTest, model, splits), /held-out-test boundary/u);
 });
 
+
+
+test("macro-F1 de selección da el mismo peso a cada locale aunque los tamaños difieran", () => {
+  const result = summarizeMacroLocaleF1({
+    "en-US": { examples: 9000, macroF1: 0.9 },
+    "ta-IN": { examples: 90, macroF1: 0.1 }
+  });
+  assert.equal(result.evaluatedLocales, 2);
+  assert.ok(Math.abs(result.macroF1 - 0.5) < 1e-12);
+});
+
+test("macro-F1 por locale excluye splits vacíos y rechaza métricas inválidas", () => {
+  const result = summarizeMacroLocaleF1({
+    "en-US": { examples: 30, macroF1: 0.6 },
+    "ta-IN": { examples: 0, macroF1: null }
+  });
+  assert.deepEqual(result, { macroF1: 0.6, evaluatedLocales: 1 });
+  assert.throws(() => summarizeMacroLocaleF1({}), /no hay locales/u);
+  assert.throws(() => summarizeMacroLocaleF1({
+    "ta-IN": { examples: 10, macroF1: 1.2 }
+  }), /macro-F1 por locale inválido/u);
+  assert.throws(() => summarizeMacroLocaleF1({
+    "ta-IN": { examples: 0, macroF1: null }
+  }), /ningún locale/u);
+});

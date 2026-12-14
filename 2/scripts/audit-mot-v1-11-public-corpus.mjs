@@ -581,6 +581,7 @@ function wrapMotAssetStageError(stage, error) {
 export function classifyMotAssetFailure(error) {
   switch (error?.code) {
     case "download": return "source-download-failed";
+    case "private-staging": return "private-staging-failed";
     case "archive-listing": return "archive-structure-validation-failed";
     case "extraction": return "archive-extraction-failed";
     case "article-discovery": return "article-layout-not-found";
@@ -592,7 +593,7 @@ export function classifyMotAssetFailure(error) {
 async function auditAsset(spec, privateRoot, onValidArticle, receipt) {
   const archivePath = join(privateRoot, spec.asset);
   const extractionPath = join(privateRoot, spec.asset.replace(/\.tgz$/u, ""));
-  let stage = "download";
+  let stage = "private-staging";
   try {
     await mkdir(extractionPath, { recursive: true, mode: 0o700 });
     invariant(receipt && receipt.sha256 === spec.sha256 && receipt.bytes === spec.sizeBytes,

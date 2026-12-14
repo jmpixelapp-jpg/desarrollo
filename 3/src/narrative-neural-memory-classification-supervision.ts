@@ -1,6 +1,7 @@
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 import {
   tokenizeNarrativeWeakMemoryAnchorTokens,
+  type NarrativeNeuralWeakMemoryFragment,
   type NarrativeNeuralWeakMemoryRecord,
   type NarrativeNeuralWeakMemoryRetrievalReport
 } from "./narrative-neural-weak-memory-retrieval.js";
@@ -25,7 +26,8 @@ export interface NarrativeNeuralMemoryClassificationSupervisionReport {
   readonly status: "project-original-memory-weak-supervision-applied";
   readonly labelQuality: "weak-label";
   readonly ruleId: typeof NARRATIVE_NEURAL_MEMORY_CLASSIFICATION_RULE_ID;
-  readonly anchorRuleId: typeof NARRATIVE_NEURAL_MEMORY_ANCHOR_RULE_ID;
+  readonly anchorRuleId: typeof NARRATIVE_NEURAL_MEMORY_ANCHOR_RULE_ID |
+    typeof NARRATIVE_NEURAL_MEMORY_VISIBLE_ANCHOR_RULE_ID;
   readonly labelCombination: "explicit-cue-or-context-visible-unique-prior-context-anchor";
   readonly contextWindow: Readonly<{maxTokens:number;strategies:readonly NarrativeNeuralPriorContextSamplingStrategy[]}>;
   readonly generatedBySplit: SplitCounts;
@@ -124,6 +126,9 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
   const visibleAnswerableAnchorsByStrategyAndSplit:Record<string,Record<Split,number>>={};
   for(const strategy of contextWindow?.strategies??[])visibleAnswerableAnchorsByStrategyAndSplit[strategy]=counts();
   for (const record of records) {
+    const recordSplit: Split = record.split as Split;
+    invariant(recordSplit === "train" || recordSplit === "calibration" || recordSplit === "test",
+      "Partición del registro weak-label no admitida.");
     invariant(record.origin === "project-original" &&
       record.sourceId === "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS" &&
       record.licenseId === "project-created-internal" && record.rightsVerified === true,
@@ -134,7 +139,7 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
     invariant(Number.isSafeInteger(record.query.sequenceIndex) && record.query.sequenceIndex >= 2,
       "La posición de consulta no puede reconciliarse con el span de origen.");
     const sourceSequenceIndex = record.query.sequenceIndex - 1;
-    const spanKey = key(record.sourceId, record.workId, record.split,
+    const spanKey = key(record.sourceId, record.workId, recordSplit,
       record.language, record.variant, sourceSequenceIndex);
     const source = memoryBySpan.get(spanKey);
     invariant(source && source.text === record.query.text,
@@ -151,7 +156,8 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
       ).sort((a,b)=>a.continuity!.sequenceIndex-b.continuity!.sequenceIndex||
         (a.continuity!.sequenceOffset??0)-(b.continuity!.sequenceOffset??0));
       const priorText=priorSpans.map(candidate=>candidate.text).join(" ");
-      const positiveFragment=record.fragments.find(fragment=>fragment.answer);
+      const fragments: readonly NarrativeNeuralWeakMemoryFragment[] = record.fragments;
+      const positiveFragment=fragments.find((fragment: NarrativeNeuralWeakMemoryFragment)=>fragment.answer);
       invariant(positiveFragment,"Consulta answerable sin fragmento positivo.");
       const queryTokens=new Set(tokenizeNarrativeWeakMemoryAnchorTokens(record.query.text,record.variant));
       const anchorTokens=tokenizeNarrativeWeakMemoryAnchorTokens(positiveFragment.text,record.variant)
@@ -162,11 +168,11 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
         const sampled=sampleNarrativeContextParts(priorText,source.text,contextWindow.maxTokens-2,record.variant,strategy);
         const visiblePriorTokens=new Set(tokenizeNarrativeWeakMemoryAnchorTokens(sampled.priorTokens.join(" "),record.variant));
         const strategyVisible=anchorTokens.some(token=>visiblePriorTokens.has(token));
-        if(strategyVisible)visibleAnswerableAnchorsByStrategyAndSplit[strategy]![record.split]+=1;
+        if(strategyVisible)visibleAnswerableAnchorsByStrategyAndSplit[strategy]![recordSplit]+=1;
         else contextVisible=false;
       }
-      if(contextVisible)visibleAnswerableAnchorsBySplit[record.split]+=1;
-      else unobservableAnswerableAnchorsBySplit[record.split]+=1;
+      if(contextVisible)visibleAnswerableAnchorsBySplit[recordSplit]+=1;
+      else unobservableAnswerableAnchorsBySplit[recordSplit]+=1;
     }
     anchorBySpan.set(spanKey,record.answerable&&(!contextWindow||contextVisible));
   }

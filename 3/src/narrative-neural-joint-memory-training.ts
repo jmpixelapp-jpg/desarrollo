@@ -283,8 +283,11 @@ export function trainNarrativeNeuralJointMemory(
   const calibrationQueryRows=queryDecisionRows(encoder,true,calibration);
   const baselineCalibrationQueryRows=queryDecisionRows(baseEncoder,false,calibration);
   const minimumAnswerableRecall=retrievalConfig.minimumAnswerableRecall??0.8;
-  const finalDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(calibrationQueryRows,minimumAnswerableRecall);
-  const baselineDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(baselineCalibrationQueryRows,minimumAnswerableRecall);
+  const minimumUnanswerableRecall=retrievalConfig.minimumUnanswerableRecall??0.2;
+  const finalDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(
+    calibrationQueryRows,minimumAnswerableRecall,minimumUnanswerableRecall);
+  const baselineDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(
+    baselineCalibrationQueryRows,minimumAnswerableRecall,minimumUnanswerableRecall);
   const finalNoAnswerThreshold=finalDecisionCalibration.noAnswerThreshold;
   const finalMarginThreshold=finalDecisionCalibration.marginThreshold;
   const baselineNoAnswerThreshold=baselineDecisionCalibration.noAnswerThreshold;

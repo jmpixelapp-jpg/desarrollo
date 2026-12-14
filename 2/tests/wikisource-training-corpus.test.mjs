@@ -142,7 +142,7 @@ test("DATA-206 source snapshot contains all 30 base languages without inferred r
   assert.equal(manifest.splitPolicy.preferredCalibrationWorkId, "wikisource-work-fa79f3e705c79c74412cc0c4");
   assert.equal(manifest.pages.length, 45);
   assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
-  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 34);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 44);
   assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
   assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
 });

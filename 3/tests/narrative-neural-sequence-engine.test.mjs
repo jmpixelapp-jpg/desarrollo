@@ -216,7 +216,8 @@ test("measures whether alternative prior-context sampling changes actual trainin
   const alignment=model.exportArtifact().training.trainingInferenceContextAlignment;
   assert.equal(alignment.examplesCompared,16);
   assert.equal(alignment.examplesWithPriorContext,8);
-  assert.ok(alignment.exactSequenceMatches>=8&&alignment.exactSequenceMatches<16);
+  assert.equal(alignment.exactSequenceMatches,0,
+    "the deliberately long prior/current sequences are all truncated or sampled before training");
   assert.ok(alignment.meanTrainingTokens>0);
   assert.ok(alignment.meanInferenceTokens>=alignment.meanTrainingTokens);
   assert.ok(alignment.trainingTokenCoverageOfInference>0&&alignment.trainingTokenCoverageOfInference<=1);

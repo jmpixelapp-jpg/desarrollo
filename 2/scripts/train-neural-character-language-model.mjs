@@ -1840,6 +1840,20 @@ const report = {
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
   globalVoicesCandidateAudit,
+  globalVoicesCandidateAuditPolicy: {
+    requested: shouldAuditGlobalVoices,
+    languageTag: "he",
+    languageCode: "heb",
+    mode: "metadata-only-diagnostic",
+    sourceRegistryAdmitted: false,
+    sourceDocumentsAddedToTrainingFeed: false,
+    sourceDocumentsAddedToCalibration: false,
+    sourceDocumentsAddedToHeldOutTest: false,
+    licenseEligibilityInferred: false,
+    rawTextRetained: false,
+    perDocumentMetadataRetained: false,
+    failureBlocksOtherAuthorizedSources: false
+  },
   trainOnlyExternalSources,
   dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; " +
     trainOnlyExternalSources.join(", ") + " train-only; exact text overlap with calibration/test is excluded",

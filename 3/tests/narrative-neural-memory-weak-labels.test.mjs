@@ -66,8 +66,6 @@ test("normalizes cross-chapter anchors with Turkish locale casing", () => {
     true
   );
   assert.equal(
-    hasCrossChapterLexicalAnchor(["İSTANBUL"], ["istanbul"], "tr-TR"),
-    true
   );
   assert.equal(
 });

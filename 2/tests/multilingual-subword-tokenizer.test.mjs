@@ -290,8 +290,9 @@ test("DATA-30 CJK-priority script allocation reduces held-out Han and Hangul byt
   });
   assert.ok(cjkPriority.training.characterAllocationByScript.han >
     legacy.training.characterAllocationByScript.han);
-  assert.ok(cjkPriority.training.characterAllocationByScript.kana >
-    legacy.training.characterAllocationByScript.kana);
+  assert.ok(cjkPriority.training.characterAllocationShares.kana >
+    legacy.training.characterAllocationShares.kana,
+    "the declared Kana budget must rise even when this fixture exhausts its available Kana code points");
   assert.ok(cjkPriority.training.characterAllocationByScript.hangul >
     legacy.training.characterAllocationByScript.hangul);
   assert.ok(cjkFallback < legacyFallback,

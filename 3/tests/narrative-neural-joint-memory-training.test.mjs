@@ -54,6 +54,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.status,"joint-retrieval-to-encoder-bptt-completed");
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
+  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
+  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
   assert.equal(result.report.trainingQueries,8);
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);

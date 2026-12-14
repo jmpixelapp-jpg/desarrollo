@@ -130,7 +130,8 @@ export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt)
   const license = classifyWikipediaSiteLicense(rightsInfo);
   if (license.status !== "approved") return { accepted: false, reason: license.reason };
   if (!page || page.ns !== 0 || page.missing !== undefined ||
-      page.pagelanguage !== language || page.contentmodel !== "wikitext" || page.redirect === true ||\n      page.pageprops?.disambiguation !== undefined ||
+      page.pagelanguage !== language || page.contentmodel !== "wikitext" || page.redirect === true ||
+      page.pageprops?.disambiguation !== undefined ||
       typeof page.pageid !== "number" || !Number.isSafeInteger(page.pageid) ||
       typeof page.title !== "string" || page.title.length === 0 ||
       typeof page.extract !== "string" || !hasUsableText(page.extract) ||
@@ -257,7 +258,8 @@ export async function acquireWikipediaTrainingCorpus({
   assertArea2ExternalDatasetAllowed(WIKIPEDIA_SOURCE_ID, "text-import");
   const targetCatalog = catalog ?? await loadArea2SourceCorpusTargetCatalog();
   const languages = validateCatalog(targetCatalog);
-  const retrievedAt = new Date().toISOString();\n  if (retrievedAt.slice(0, 10) !== datasetVersion) fail("datasetVersion debe coincidir con el día UTC real de adquisición.");
+  const retrievedAt = new Date().toISOString();
+  if (retrievedAt.slice(0, 10) !== datasetVersion) fail("datasetVersion debe coincidir con el día UTC real de adquisición.");
   const accepted = [];
   const rejectedByReason = {};
   const seenPageRevisions = new Set();

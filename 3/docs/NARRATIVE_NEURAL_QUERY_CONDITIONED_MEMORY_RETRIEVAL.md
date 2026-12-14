@@ -155,3 +155,8 @@ Las regresiones cubren el estado previo al límite de un fragmento posterior, re
 ## Separación entre calibración y gradientes retrieval→encoder
 
 La calibración de temperatura se ajusta exclusivamente con obras reservadas y se aplica a confianza durante inferencia/evaluación. No forma parte de la función de pérdida de entrenamiento usada para actualizar el encoder recurrente. Por ello, `differentiateTrainingGroup()` deriva la cross-entropy de logits sin temperatura (la misma escala usada por `NarrativeMemoryRetrievalEngine.train()`). Una temperatura calibrada no puede cambiar la magnitud del gradiente ni la pérdida propagada al RNN. La regresión compara los gradientes de la misma consulta antes y después de registrar calibración, usando un artefacto de prueba con temperatura no unitaria. Esto es un control de aislamiento experimental; no demuestra mejora de recuperación.
+
+
+## Evaluación de recuperación por idioma y variante exactos
+
+El evaluador y el informe de reconstrucción posterior a BPTT incluyen ahora `testMetricsByLanguageVariant`. Agrupan exclusivamente las consultas reales del split solicitado por la pareja exacta `language/variant`, en orden determinista, y publican soporte y métricas completas por pareja. Los IDs de consulta deben ser únicos en toda la partición, también entre locales. No se crean filas para idiomas/variantes ausentes: la ausencia de consultas reservadas queda como brecha de cobertura, no como una métrica inventada. El desglose no demuestra rendimiento en las 97 variantes hasta que existan consultas gold independientes para ellas.

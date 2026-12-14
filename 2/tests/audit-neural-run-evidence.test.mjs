@@ -207,3 +207,54 @@ test("expone la distribución agregada por familias sin publicar texto ni IDs de
   assert.deepEqual(r.transformer.trainingSamplesBySourceFamily,r.mlp.trainingSamplesBySourceFamily);
   assert.equal(JSON.stringify(r).includes("utterance"),false);
 });
+function autoregressiveWithMotTraining() {
+  const report = autoregressive();
+  const languages = ["bn","el","fa","ko","pt","th","ur","vi","zh"];
+  report.motTrainingStatus = "admitted-to-training-input";
+  report.motPreparedDocuments = 300;
+  report.motTrainingDocuments = 288;
+  report.motLanguageCount = 9;
+  report.motDuplicateTrainingTextsRejected = 12;
+  report.motCalibrationOrTestOverlapRejected = 0;
+  report.motDownloadConcurrency = 2;
+  report.motDownloadStrategy = "bounded-parallel-download-pairs; sequential-archive-validation-and-extraction";
+  report.motTrainingDocumentsByLanguage = Object.fromEntries(languages.map(language => [language,32]));
+  report.trainingSamplesBySource = {"multilingual-open-text-mot":900};
+  report.motCharacterSamplesByLanguage = Object.fromEntries(languages.map(language => [language,100]));
+  report.motModelSamplesByLanguage = Object.fromEntries(languages.map(language => [
+    language,{bpeMlp:80,transformer:90}
+  ]));
+  return report;
+}
+
+test("audita MOT adquirido, preparado y consumido separadamente en tres optimizadores", () => {
+  const result = auditNeuralRunEvidence({
+    narrativeReport:narrative(),
+    autoregressiveReport:autoregressiveWithMotTraining()
+  }).auditedComponents.autoregressiveCharacterModel;
+  assert.deepEqual(result.mot, {
+    status:"admitted-to-training-input",
+    preparedDocuments:300,
+    acceptedTrainingDocuments:288,
+    languageCount:9,
+    duplicateTextsRejected:12,
+    calibrationOrTestOverlapRejected:0,
+    downloadConcurrency:2,
+    downloadStrategy:"bounded-parallel-download-pairs; sequential-archive-validation-and-extraction",
+    optimizerSamples:{characterLm:900,bpeMlp:720,transformer:810}
+  });
+});
+test("rechaza un recibo MOT cuya concurrencia o estrategia de descarga no coincide", () => {
+  const report=autoregressiveWithMotTraining();
+  report.motDownloadConcurrency=1;
+  assert.throws(()=>auditNeuralRunEvidence({
+    narrativeReport:narrative(),autoregressiveReport:report
+  }),/bounded parallel-download strategy/u);
+});
+test("rechaza MOT admitido que no llegó al optimizador de caracteres en todos los idiomas", () => {
+  const report=autoregressiveWithMotTraining();
+  report.motCharacterSamplesByLanguage.bn=0;
+  assert.throws(()=>auditNeuralRunEvidence({
+    narrativeReport:narrative(),autoregressiveReport:report
+  }),/MOT character-LM samples bn invalid/u);
+});

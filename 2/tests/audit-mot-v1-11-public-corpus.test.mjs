@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   MOT_V111_ASSETS,
+  mapMotAssetsWithConcurrency,
   validateMotReleaseMetadata,
   validateSafeMotTarMember,
   validateMotTarListing,
@@ -247,4 +248,49 @@ test("MOT stage diagnostics attach only a pinned asset and an allowlisted audit 
   assert.equal(await withMotAuditStage("ben_voabangla.tgz", "download", async () => 42), 42);
   await assert.rejects(withMotAuditStage("unknown.tgz", "download", async () => 42), /diagnóstico MOT inválido/u);
   await assert.rejects(withMotAuditStage("ben_voabangla.tgz", "not-a-stage", async () => 42), /diagnóstico MOT inválido/u);
+});
+  
+test("MOT downloads preserve manifest order while respecting a bounded concurrency limit", async () => {
+  const input = Array.from({ length: 9 }, (_, index) => ({ id: index }));
+  let active = 0;
+  let maximumActive = 0;
+  const results = await mapMotAssetsWithConcurrency(input, 2, async item => {
+    active += 1;
+    maximumActive = Math.max(maximumActive, active);
+    await new Promise(resolve => setTimeout(resolve, (8 - item.id) % 3));
+    active -= 1;
+    return "receipt-" + item.id;
+  });
+  assert.equal(maximumActive, 2);
+  assert.equal(active, 0);
+  assert.deepEqual(results, input.map(item => "receipt-" + item.id));
+});
+
+test("MOT bounded acquisition stops scheduling after a failure and waits for active downloads", async () => {
+  const started = [];
+  let active = 0;
+  const marker = new Error("pinned download failed");
+  await assert.rejects(mapMotAssetsWithConcurrency(
+    [0, 1, 2, 3, 4],
+    2,
+    async item => {
+      started.push(item);
+      active += 1;
+      try {
+        if (item === 0) throw marker;
+        await new Promise(resolve => setTimeout(resolve, 10));
+        return item;
+      } finally {
+        active -= 1;
+      }
+    }
+  ), error => error === marker);
+  assert.deepEqual(started.sort((a,b)=>a-b), [0, 1]);
+  assert.equal(active, 0);
+});
+
+test("MOT bounded acquisition rejects unsafe concurrency and invalid mappers", async () => {
+  await assert.rejects(mapMotAssetsWithConcurrency([], 0, async x => x), RangeError);
+  await assert.rejects(mapMotAssetsWithConcurrency([], 5, async x => x), RangeError);
+  await assert.rejects(mapMotAssetsWithConcurrency([], 1, null), RangeError);
 });

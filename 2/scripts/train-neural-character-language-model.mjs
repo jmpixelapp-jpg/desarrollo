@@ -382,7 +382,7 @@ if (externalPackagePath) {
     });
   }
 }
-// MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
+// MOT v1.11 audits nine SHA-pinned archives (~2.8 GB) with bounded pairs of downloads.
 // Do not make every IndicCorp-only smoke repeat that expensive acquisition.
 // Keep the optional path available when a rights-reviewed narrative package is
 // already present; operators can also request a mandatory MOT-only attempt.
@@ -403,7 +403,9 @@ let motMetadata = {
   duplicateTrainingTextsRejected: 0,
   calibrationOrTestOverlapRejected: 0,
   assetSha256: {},
-  admittedDocumentsByLanguage: {}
+  admittedDocumentsByLanguage: {},
+  downloadConcurrency: null,
+  downloadStrategy: null
 };
 if (includeMotTraining) {
 try {
@@ -411,6 +413,12 @@ const motAcquisition = await prepareMotV111TrainingCorpus({
   maxDocumentsPerLanguage: 512
 });
 const motReport = motAcquisition.report;
+motMetadata.downloadConcurrency = motReport.downloadConcurrency ?? null;
+motMetadata.downloadStrategy = motReport.downloadStrategy ?? null;
+if (motMetadata.downloadConcurrency !== 2 ||
+    motMetadata.downloadStrategy !== "bounded-parallel-download-pairs; sequential-archive-validation-and-extraction") {
+  throw new Error("MOT no acreditó la estrategia de descarga paralela acotada esperada.");
+}
 // Build the verified asset index before checking any prepared row. The old
 // ordering consulted motMetadata.assetSha256 while it was still an empty
 // placeholder and therefore rejected every otherwise-valid MOT article.
@@ -488,6 +496,8 @@ motMetadata = {
   status: "admitted-to-training-input",
   datasetVersion: motReport.datasetVersion,
   license: motReport.license,
+  downloadConcurrency: motReport.downloadConcurrency,
+  downloadStrategy: motReport.downloadStrategy,
   preparedDocuments: motRows.length,
   admittedDocuments: motDocuments.length,
   languageCount: motTrainingLanguages.size,
@@ -1396,6 +1406,10 @@ const motCharacterSamplesByLanguage = motDocuments.length > 0
   : {};
 const motCharacterSamplesTotal = Object.values(motCharacterSamplesByLanguage)
   .reduce((sum, count) => sum + count, 0);
+if (motDocuments.length > 0 &&
+    motTargetLanguages.some(language => !(motCharacterSamplesByLanguage[language] > 0))) {
+  throw new Error("MOT fue admitido, pero algún idioma no aportó muestras al optimizador autoregresivo de caracteres.");
+}
 const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
 const calibrationByVariant = selectedCandidate.calibrationByVariant;
 // Evaluate every calibrated candidate on the held-out test only after selection.
@@ -1641,6 +1655,8 @@ const report = {
   motDuplicateTrainingTextsRejected: motMetadata.duplicateTrainingTextsRejected,
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
+  motDownloadConcurrency: motMetadata.downloadConcurrency,
+  motDownloadStrategy: motMetadata.downloadStrategy,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
   motTokenizerDocumentsByLanguage,
   motSubwordTrainingDocumentsByLanguage,

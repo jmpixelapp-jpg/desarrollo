@@ -1118,6 +1118,17 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     seed: 30120826
   });
   candidateConfigs.push({
+    // Same full per-language budget, architecture, seed and optimizer as v1.1;
+    // only the family schedule changes to 1 licensed-external : 9 originals.
+    // This tests a lower external dose without discarding available training data.
+    candidateId: "family-balanced-external-weighted-dose-v1.4",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    samplingStrategy: "round-robin-by-base-language-family-weighted-1-to-9-v7",
+    seed: 30120826
+  });
+  candidateConfigs.push({
     // Paired architecture probe: exactly v1.1's family-balanced sample
     // distribution and schedule, with v0.7's doubled embedding/hidden widths.
     candidateId: "family-balanced-external-feed-capacity-v0.9",
@@ -1162,7 +1173,8 @@ for (const config of candidateConfigs) {
       throw new Error("El candidato v3/v5 debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
     }
   }
-  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
     const languageCeiling = Math.min(
       Math.floor(trainingConfig.maxSamples / 30),
@@ -1176,7 +1188,8 @@ for (const config of candidateConfigs) {
     }
   }
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
     if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");

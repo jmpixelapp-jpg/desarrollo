@@ -390,6 +390,53 @@ test("v6 preserves per-language caps without truncating every language to the mi
   assert.equal(model.training.sourceFamilyBalancing, true);
 });
 
+test("v7 weights licensed external samples at 1:9 without duplicating samples", () => {
+  const documents = [];
+  for (const sourceId of ["tatoeba-cc0", "AREA2-TEST-WEIGHTED-ORIGINAL"]) {
+    for (let index = 0; index < 8; index += 1) {
+      documents.push({
+        text: (sourceId + " weighted family sample with enough context. ").repeat(12) + index,
+        language: "en", variant: "en", split: "train", sourceId, sampleLimit: 32
+      });
+    }
+  }
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
+    maxSamples: 100, perLanguageSampleLimit: 100, perLocaleSampleLimit: 100,
+    perDocumentLimit: 32, contextLength: 4, epochs: 1, seed: 30121215,
+    samplingStrategy: "round-robin-by-base-language-family-weighted-1-to-9-v7"
+  });
+  assert.equal(model.training.samples, 100);
+  assert.deepEqual(model.training.samplesBySourceFamily, {
+    "licensed-external": 10, "project-original": 90
+  });
+  assert.deepEqual(model.training.samplingDiagnostics.sourceFamilyWeightSchedule, {
+    "licensed-external": 1, "project-original": 9
+  });
+  assert.equal(model.training.sourceFamilyBalancing, true);
+});
+
+test("v7 backfills unused external quota with original samples", () => {
+  const documents = [
+    { text: "one short CC0 sentence", language: "en", variant: "en", split: "train", sourceId: "tatoeba-cc0", sampleLimit: 2 },
+    ...Array.from({ length: 8 }, (_, index) => ({
+      text: ("project original training sample with enough context. ").repeat(12) + index,
+      language: "en", variant: "en", split: "train",
+      sourceId: "AREA2-TEST-WEIGHTED-BACKFILL", sampleLimit: 32
+    }))
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
+    maxSamples: 100, perLanguageSampleLimit: 100, perLocaleSampleLimit: 100,
+    perDocumentLimit: 32, contextLength: 4, epochs: 1, seed: 30121216,
+    samplingStrategy: "round-robin-by-base-language-family-weighted-1-to-9-v7"
+  });
+  assert.equal(model.training.samples, 100);
+  assert.deepEqual(model.training.samplesBySourceFamily, {
+    "licensed-external": 2, "project-original": 98
+  });
+});
+
 test("includes EOS targets when sampling short documents", () => {
   const documents = [{ text: "hola", language: "es", variant: "es", split: "train", sourceId: "AREA2-TEST-FIXTURE" }];
   const vocabulary = buildNeuralCharacterVocabulary(documents, 64);

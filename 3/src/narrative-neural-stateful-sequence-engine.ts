@@ -462,8 +462,10 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
     invariant(example.provenance.rightsVerified &&
       typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
       "Corpus externo bloqueado: faltan derechos, licencia o evidencia HTTPS.");
-    invariant(example.continuity!==undefined&&Number.isSafeInteger(example.continuity.sequenceOffset),
-      "Cada ejemplo externo debe tener orden de span explícito para entrenamiento recurrente por obra.");
+    invariant(example.provenance.sequenceOrderKnown===false
+      ?example.continuity===undefined
+      :example.continuity!==undefined&&Number.isSafeInteger(example.continuity.sequenceOffset),
+      "Cada ejemplo externo debe declarar si el orden es conocido; sólo spans explícitamente ordenados pueden transportar continuidad recurrente.");
   } else if (example.provenance.origin === "synthetic-test") {
     invariant(example.provenance.purpose === (split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation") &&
       (split !== "calibration" || allowSyntheticTestData), "Finalidad sintética inválida.");

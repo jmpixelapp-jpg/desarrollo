@@ -295,6 +295,22 @@ test("MASSIVE intent and slot-presence heads resume deterministically from priva
   assert.equal(resumedRun.report.trainingCheckpoint.completedEpochs, 2);
   assert.equal(resumedRun.report.slotTypePresence.trainingCheckpoint.resumedFromEpoch, 1);
   assert.equal(resumedRun.report.slotTypePresence.trainingCheckpoint.completedEpochs, 2);
+  assert.deepEqual(resumedRun.report.trainingAllocationOptimization, {
+    reusedFeatureBuffer: true,
+    reusedForwardBuffers: true,
+    reusedGradientBuffers: true,
+    reusedForwardResultObject: true,
+    perExampleFeatureArrayAllocationsAvoided: true,
+    perExampleForwardTypedArrayAllocationsAvoided: true,
+    perExampleGradientArrayAllocationsAvoided: true
+  });
+  assert.deepEqual(resumedRun.report.slotTypePresence.trainingAllocationOptimization, {
+    reusedFeatureBuffer: true,
+    reusedForwardBuffers: true,
+    reusedForwardResultObject: true,
+    perExampleFeatureArrayAllocationsAvoided: true,
+    perExampleForwardTypedArrayAllocationsAvoided: true
+  });
 
   const resumedModel = JSON.parse(readFileSync(resumedRun.modelPath, "utf8"));
   const controlModel = JSON.parse(readFileSync(controlRun.modelPath, "utf8"));

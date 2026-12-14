@@ -257,6 +257,8 @@ jobs:
           const workTotal = Object.values(report.worksBySplit ?? {}).reduce((sum, count) => sum + count, 0);
           if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" ||
               report.schemaVersion !== "1.1.0" ||
+              report.splitPolicy !== "pinned-work-splits-v1" ||
+              report.pinnedWorkCount !== 33 ||
               report.sourceRecords !== 45 || report.works !== 34 ||
               report.calibrationWorkId !== expectedCalibrationWorkId ||
               report.preferredCalibrationWorkId !== expectedCalibrationWorkId ||

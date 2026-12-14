@@ -7,7 +7,6 @@ export interface NarrativeMemoryAblationExample {
   readonly text: string;
   readonly annotationProvenance?: {
     readonly ruleId?: string;
-    readonly [key: string]: unknown;
   };
 }
 

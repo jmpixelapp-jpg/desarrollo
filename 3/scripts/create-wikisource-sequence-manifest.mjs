@@ -126,9 +126,18 @@ function deriveWorkSequence(record) {
   const cjkChapterPattern = /(?:第|제)\s*([0-9]+)\s*(?:章|장)/u;
   const volumePattern = /[,،]\s*(?:tomo|volume|volumen|band|том)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
   const marker = title.match(chapterPattern) ?? title.match(cjkChapterPattern) ?? title.match(volumePattern);
-  const workTitle = (marker ? title.replace(marker[0], "") : title)
+  const explicitWorkTitle = record.workTitle === undefined || record.workTitle === null
+    ? null : String(record.workTitle).normalize("NFC").trim();
+  const workTitle = (explicitWorkTitle ?? (marker ? title.replace(marker[0], "") : title))
     .replace(/\s+/gu, " ").replace(/[,:;،]\s*$/u, "").trim();
-  const sequenceIndex = marker ? romanToInteger(marker[1]) : 0;
+  const explicitChapterOrder = record.chapterOrder === undefined || record.chapterOrder === null
+    ? null : record.chapterOrder;
+  if (explicitWorkTitle !== null && !explicitWorkTitle) fail("workTitle explícito no puede estar vacío.");
+  if (explicitChapterOrder !== null &&
+      (!Number.isSafeInteger(explicitChapterOrder) || explicitChapterOrder < 1)) {
+    fail("chapterOrder explícito debe ser un entero positivo.");
+  }
+  const sequenceIndex = explicitChapterOrder ?? (marker ? romanToInteger(marker[1]) : 0);
   if (!workTitle || !Number.isSafeInteger(sequenceIndex) || sequenceIndex < 0) {
     fail("título sin identidad de obra o secuencia reconocible.");
   }
@@ -137,7 +146,7 @@ function deriveWorkSequence(record) {
   return { workId, workTitle, sequenceIndex, sequenceBaseOffset: sequenceIndex * 1_000_000_000 };
 }
 
-function assignWorkLevelSplits(workGroups) {
+function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
   const byLanguage = new Map();
   for (const group of workGroups.values()) {
     const groups = byLanguage.get(group.baseLanguage) ?? [];
@@ -155,29 +164,47 @@ function assignWorkLevelSplits(workGroups) {
           sha256(left.workId).localeCompare(sha256(right.workId)) ||
           left.workId.localeCompare(right.workId);
       })[0]
-    }))
-    .sort((left, right) => {
-      const leftLength = left.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
-      const rightLength = right.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
-      return rightLength - leftLength ||
-        sha256(left.language).localeCompare(sha256(right.language)) ||
-        left.language.localeCompare(right.language);
-    });
-  // The globally largest eligible held-out work supplies calibration.
+    }));
+  let preferredCalibrationWork = null;
+  if (preferredCalibrationWorkId) {
+    preferredCalibrationWork = workGroups.get(preferredCalibrationWorkId) ?? null;
+    if (!preferredCalibrationWork) fail("preferredCalibrationWorkId no existe en el release adquirido.");
+    const sameLanguageWorks = byLanguage.get(preferredCalibrationWork.baseLanguage) ?? [];
+    if (sameLanguageWorks.length < 2) fail("la obra de calibration preferida no conserva otra obra del mismo idioma en train.");
+    const eligibleIndex = eligible.findIndex(item => item.language === preferredCalibrationWork.baseLanguage);
+    if (eligibleIndex < 0) fail("la obra de calibration preferida no es elegible para holdout por idioma.");
+    eligible[eligibleIndex] = { language: preferredCalibrationWork.baseLanguage, heldOut: preferredCalibrationWork };
+  }
+  eligible.sort((left, right) => {
+    const leftLength = left.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
+    const rightLength = right.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
+    return rightLength - leftLength ||
+      sha256(left.language).localeCompare(sha256(right.language)) ||
+      left.language.localeCompare(right.language);
+  });
+  // A pinned calibration work remains calibration across dataset extensions.
+  // Without a pin, the globally largest held-out work supplies calibration.
   // Remaining held-out works supply test; every held-out language retains a train work.
-  const calibrationLanguage = eligible.length > 1 ? eligible[0].language : null;
+  const calibrationWork = preferredCalibrationWork ?? (eligible.length > 1 ? eligible[0].heldOut : null);
+  const calibrationLanguage = calibrationWork?.baseLanguage ?? null;
   const heldOutByLanguage = new Map(eligible.map(item => [item.language, item.heldOut]));
   const splitByWork = new Map();
   for (const [language, groups] of byLanguage) {
     const heldOut = heldOutByLanguage.get(language);
     const heldOutSplit = heldOut
-      ? (language === calibrationLanguage ? "calibration" : "test")
+      ? (heldOut.workId === calibrationWork?.workId ? "calibration" : "test")
       : null;
     for (const group of groups) {
       splitByWork.set(group.workId, group.workId === heldOut?.workId ? heldOutSplit : "train");
     }
   }
-  return splitByWork;
+  return {
+    splitByWork,
+    calibrationWorkId: calibrationWork?.workId ?? null,
+    calibrationLanguage,
+    heldOutLanguages: eligible.map(item => item.language).filter(language => language !== calibrationLanguage).sort(),
+    heldOutWorkIds: eligible.map(item => item.heldOut.workId).filter(workId => workId !== calibrationWork?.workId).sort()
+  };
 }
 
 export function createWikisourceSequenceManifest(records, retrievedAt = new Date().toISOString()) {
@@ -192,6 +219,13 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
   const languages = new Set();
   const assignments = [];
   const workGroups = new Map();
+  const preferredCalibrationIds = new Set(records.map(record => record?.preferredCalibrationWorkId ?? null));
+  if (preferredCalibrationIds.size > 1) fail("preferredCalibrationWorkId debe ser idéntico en todos los registros del release.");
+  const preferredCalibrationWorkId = [...preferredCalibrationIds][0] ?? null;
+  if (preferredCalibrationWorkId !== null &&
+      (typeof preferredCalibrationWorkId !== "string" || !/^wikisource-work-[a-f0-9]{24}$/u.test(preferredCalibrationWorkId))) {
+    fail("preferredCalibrationWorkId no tiene el formato de workId.");
+  }
   for (const record of records) {
     const rights = record?.wikisource?.rightsReview;
     const pin = record?.wikisource?.reviewedSourcePin;
@@ -249,7 +283,8 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     });
   }
   if (datasetVersions.size !== 1) fail("los registros pertenecen a más de una versión de DATA-148.");
-  const splitByWork = assignWorkLevelSplits(workGroups);
+  const splitAssignment = assignWorkLevelSplits(workGroups, preferredCalibrationWorkId);
+  const splitByWork = splitAssignment.splitByWork;
   for (const assignment of assignments) {
     assignment.split = splitByWork.get(assignment.workId);
     if (!assignment.split) fail("una obra quedó sin partición de entrenamiento/evaluación.");
@@ -315,16 +350,28 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
       evidenceUrl: group.records[0].sourceUrl
     };
   });
+  const splitPolicy = Object.freeze({
+    strategy: preferredCalibrationWorkId
+      ? "preserve-preferred-calibration-work; largest-held-out-work-per-other-language-for-test; complete-work-isolation"
+      : "globally-largest-held-out-work-for-calibration; remaining-largest-held-out-works-for-test; complete-work-isolation",
+    preferredCalibrationWorkId,
+    calibrationWorkId: splitAssignment.calibrationWorkId,
+    calibrationLanguage: splitAssignment.calibrationLanguage,
+    heldOutLanguages: Object.freeze(splitAssignment.heldOutLanguages),
+    testWorkIds: Object.freeze(splitAssignment.heldOutWorkIds)
+  });
   return Object.freeze({
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     datasetId: "wikimedia-wikisource",
     datasetVersion: [...datasetVersions][0],
     retrievedAt: retrievedDate,
+    calibrationWorkId: splitAssignment.calibrationWorkId,
+    splitPolicy,
     records: Object.freeze(assignments),
     privacyReviews: Object.freeze(privacyReviews),
     continuityEvidence: Object.freeze(continuityEvidence),
     memoryContinuityEvaluation: Object.freeze(memoryContinuityEvaluation),
-    policy: "external train/calibration/test split by complete work; structural prior-chapter coverage reported independently per split; continuity coverage is not semantic-memory evidence",
+    policy: "external train/calibration/test split by complete work; preferred calibration work remains fixed across dataset extensions; structural prior-chapter coverage is reported independently per split and is not semantic-memory evidence",
     annotationStatus: "project-generated-weak-labels-not-human-gold"
   });
 }
@@ -362,9 +409,11 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     worksBySplit: splitCounts(manifest.privacyReviews, "split"),
     continuityEvidence: manifest.continuityEvidence,
     memoryContinuityEvaluation: manifest.memoryContinuityEvaluation,
-    splitPolicy: "globally-largest-held-out-work-for-calibration; remaining-largest-held-out-works-for-test; complete-work-isolation",
-    calibrationLanguage: manifest.privacyReviews.find(work => work.split === "calibration")?.baseLanguage ?? null,
-    heldOutLanguages: [...new Set(manifest.privacyReviews.filter(work => work.split === "test").map(work => work.baseLanguage))].sort(),
+    splitPolicy: manifest.splitPolicy.strategy,
+    preferredCalibrationWorkId: manifest.splitPolicy.preferredCalibrationWorkId,
+    calibrationWorkId: manifest.calibrationWorkId,
+    calibrationLanguage: manifest.splitPolicy.calibrationLanguage,
+    heldOutLanguages: manifest.splitPolicy.heldOutLanguages,
     privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0, redactions: contactRedactions },
     annotationStatus: manifest.annotationStatus,
     rawTextIncluded: false

@@ -94,22 +94,19 @@ function selectBalancedQueries(
   records:readonly NarrativeNeuralJointMemoryRecord[],
   limit:number
 ):NarrativeNeuralJointMemoryRecord[]{
+  if(limit===0)return [];
   const positives=records.filter(record=>record.answerable===true);
   const negatives=records.filter(record=>record.answerable===false);
-  const positiveTarget=Math.min(positives.length,Math.ceil(limit/2));
-  const negativeTarget=Math.min(negatives.length,limit-positiveTarget);
-  const selectedPositives=roundRobin(positives,positiveTarget);
-  const selectedNegatives=roundRobin(negatives,negativeTarget);
-  const selectedIds=new Set([...selectedPositives,...selectedNegatives].map(record=>record.queryId));
-  const remaining=limit-selectedIds.size;
-  const extras=remaining>0
-    ?roundRobin(records.filter(record=>!selectedIds.has(record.queryId)),remaining):[];
-  const selected:NarrativeNeuralJointMemoryRecord[]=[];
-  for(let index=0;index<Math.max(selectedPositives.length,selectedNegatives.length);index++){
-    if(selectedPositives[index])selected.push(selectedPositives[index]!);
-    if(selectedNegatives[index])selected.push(selectedNegatives[index]!);
+  const perClassTarget=Math.min(Math.floor(limit/2),positives.length,negatives.length);
+  if(perClassTarget===0){
+    return roundRobin(positives.length>0?positives:negatives,limit);
   }
-  selected.push(...extras);
+  const selectedPositives=roundRobin(positives,perClassTarget);
+  const selectedNegatives=roundRobin(negatives,perClassTarget);
+  const selected:NarrativeNeuralJointMemoryRecord[]=[];
+  for(let index=0;index<perClassTarget;index++){
+    selected.push(selectedPositives[index]!,selectedNegatives[index]!);
+  }
   return selected;
 }
 export function buildNarrativeNeuralWeakMemoryRetrievalRecords(

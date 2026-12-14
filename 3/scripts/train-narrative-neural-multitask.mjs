@@ -268,7 +268,7 @@ const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.ans
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
-  epochs:8,learningRate:0.001,gradientClipNorm:5,maxTokens:256,seed:301214,
+  epochs:8,retrievalLearningRate:0.05,encoderLearningRate:0.001,gradientClipNorm:5,maxTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
 });
@@ -278,8 +278,8 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="test")){
   memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
     allowWeakLabels:true,
-    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:0.05,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
-    encoder:{learningRate:memoryTrainingConfig.learningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
+    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
+    encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
       bpttTokens:memoryTrainingConfig.maxTokens,allowWeakLabels:true}
   });
 }

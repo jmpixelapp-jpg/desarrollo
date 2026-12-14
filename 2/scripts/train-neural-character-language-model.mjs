@@ -500,13 +500,28 @@ motDocuments = motDocuments.filter(item => motTrainingLanguages.has(item.languag
 if (motTrainingLanguages.size === 0 ||
     motTrainingLanguages.size !== postDedupSelection.readyAssets.length ||
     motDocuments.some(item => !motTrainingLanguages.has(item.language))) {
-  const error = new Error(
-    "ningún idioma MOT conservó al menos 32 documentos únicos train-only tras deduplicar contra otras fuentes."
-  );
-  error.failedAssets = [
+  const failedAssets = [
     ...(motReport.failedAssets ?? []),
     ...postDedupExcludedAssets
   ];
+  const error = new Error(
+    "ningún idioma MOT conservó al menos 32 documentos únicos train-only tras deduplicar contra otras fuentes."
+  );
+  error.failedAssets = failedAssets;
+  error.motMetadata = {
+    preparedDocuments: motRows.length,
+    admittedDocuments: 0,
+    languageCount: 0,
+    validArticleDocuments: motReport.totals.validArticleDocuments,
+    verifiedArchiveCount: motReport.verifiedArchiveAssets.length,
+    auditedAssetCount: (motReport.auditedAssets ?? motReport.assets).length,
+    trainingAssetCount: 0,
+    duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
+    assetSha256: motAssetSha256,
+    admittedDocumentsByLanguage: {},
+    failedAssets
+  };
   throw error;
 }
 motMetadata = {
@@ -533,6 +548,9 @@ motMetadata = {
 } catch (error) {
   motDocuments = [];
   if (motTrainingPolicy.required) throw error;
+  if (error?.motMetadata && typeof error.motMetadata === "object") {
+    Object.assign(motMetadata, error.motMetadata);
+  }
   motMetadata.status = "skipped-optional-source-gate";
   motMetadata.failureClass = classifyMotTrainingFailure(error);
   motMetadata.failedAssets = Array.isArray(error?.failedAssets) ? error.failedAssets : [];

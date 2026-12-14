@@ -384,7 +384,10 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     }, { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
     return {
       workId: group.workId,
+      workTitle: group.workTitle,
+      creator: group.creator,
       baseLanguage: group.baseLanguage,
+      pageCount: group.records.length,
       split: splitByWork.get(group.workId),
       status: "approved",
       method: PRIVACY_METHOD,

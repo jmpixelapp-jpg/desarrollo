@@ -89,18 +89,33 @@ test("calibrates thresholds per language-variant and uses neutral fallback outsi
   const model=NarrativeNeuralSequenceEngine.train(pairedTrain,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4481
   });
-  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
-    languages.slice(0,2).flatMap(([language,variant])=>
+  const calibration=[
+    ...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
+      languages.slice(0,2).flatMap(([language,variant])=>
+        ["signal-absent","signal-present"].flatMap(label=>
+          Array.from({length:6},(_,index)=>{
+            const item=example("pair-cal-"+task+"-"+language+"-"+label+"-"+index,task,label,
+              "calibration","pair-cal-work-"+task+"-"+language+"-"+label+"-"+index);
+            return {...item,language,variant,
+              provenance:{...item.provenance,origin:"project-original",licenseId:"project-created-internal"}};
+          })
+        )
+      )
+    ),
+    // The French pair is represented in calibration but has only four
+    // positives. It must still fall back to 0.5 rather than fit an unstable
+    // threshold from a small positive sample.
+    ...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
       ["signal-absent","signal-present"].flatMap(label=>
-        Array.from({length:6},(_,index)=>{
-          const item=example("pair-cal-"+task+"-"+language+"-"+label+"-"+index,task,label,
-            "calibration","pair-cal-work-"+task+"-"+language+"-"+label+"-"+index);
-          return {...item,language,variant,
+        Array.from({length:label==="signal-present"?4:6},(_,index)=>{
+          const item=example("pair-cal-"+task+"-fr-"+label+"-"+index,task,label,
+            "calibration","pair-cal-work-"+task+"-fr-"+label+"-"+index);
+          return {...item,language:"fr",variant:"fr-FR",
             provenance:{...item.provenance,origin:"project-original",licenseId:"project-created-internal"}};
         })
       )
     )
-  );
+  ];
   const calibrated=model.calibrateDecisionThresholds(calibration);
   const artifact=calibrated.exportArtifact();
   assert.equal(Object.keys(artifact.decisionThresholds).length,8);

@@ -11,10 +11,11 @@ El entrenador autoregresivo de caracteres comparaba varios candidatos, pero cada
 ## Implementación
 
 1. `scripts/neural-character-language-model.mjs` emite un checkpoint al completar cada época cuando recibe `onEpochCheckpoint`. El estado incluye parámetros del modelo, estado del generador pseudoaleatorio, historial de pérdidas, época siguiente y una huella SHA-256.
-2. La huella incluye el contenido normalizado de cada documento de entrenamiento, idioma, variante, partición, fuente, límite de muestras, vocabulario, candidato y configuración del modelo. El número de épocas puede ampliarse al reanudar; los demás parámetros no.
+2. La huella incluye el contenido normalizado de cada documento de entrenamiento, identificador documental, idioma, variante, partición, fuente, versión, licencia, hash/procedencia, límite de muestras, vocabulario, merges BPE, tokenizador, candidato y configuración del modelo. El número de épocas puede ampliarse al reanudar; los demás parámetros no.
 3. Al cargar un estado, el entrenador comprueba versión, candidato, huella, arquitectura, vocabulario, dimensiones de pesos, valores finitos, historial y estado aleatorio. Un cambio de datos o de hiperparámetros detiene la reanudación con error explícito; nunca se reutilizan pesos silenciosamente.
 4. `scripts/neural-training-checkpoint-store.mjs` mantiene archivos JSON privados, limita el tamaño, rechaza symlinks y archivos corruptos, usa permisos `0700` para el directorio y `0600` para los archivos y almacena un envoltorio con SHA-256 del payload y verifica el hash antes de devolverlo; rechaza symlinks y JSON corrupto, limita el tamaño y reemplaza el estado mediante escritura temporal y renombrado atómico.
 5. `scripts/train-neural-character-language-model.mjs` guarda y recupera un checkpoint independiente por candidato de selección y para la ablación sin IndicCorpV2. La ruta por defecto es `2/.private-neural-checkpoints/`, excluida de Git. Se puede indicar otra ubicación persistente mediante `DATA30_NEURAL_CHECKPOINT_DIR`.
+6. `scripts/neural-subword-language-model.mjs` aplica el mismo contrato a BPE-MLP y BPE-Transformer: checkpoints separados, pesos de cada arquitectura, semilla aleatoria, validación del tokenizador y huella SHA-256 independiente. El entrenador de producción asigna los IDs `bpe-mlp-selected` y `bpe-transformer-selected`; el recibo agrega época recuperada/completada y huella de cada modelo.
 
 Los checkpoints contienen pesos, vocabulario y metadatos de entrenamiento. No contienen textos del corpus, IDs de documentos, datos de trabajadores ni el conjunto de evaluación. La huella es un identificador de integridad, no sustituye los hashes y registros de procedencia de los datasets.
 
@@ -34,14 +35,15 @@ En GitHub Actions, las rutas dentro de `RUNNER_TEMP` no sobreviven a la destrucc
 
 ## Validación incorporada
 
-- Prueba de equivalencia determinista: entrenar una época, reanudar hasta dos y comparar todos los tensores y pérdidas con una ejecución continua de dos épocas.
-- Pruebas de rechazo de checkpoints cuando cambia el texto, el candidato o la tasa de aprendizaje.
+- Prueba de equivalencia determinista del modelo de caracteres: entrenar una época, reanudar hasta dos y comparar todos los tensores y pérdidas con una ejecución continua de dos épocas.
+- Pruebas equivalentes e independientes para BPE-MLP y BPE-Transformer, comparando todos los pesos y pérdidas de la ejecución reanudada con la ejecución continua.
+- Pruebas de rechazo de checkpoints cuando cambia el texto, el identificador de documento, la procedencia, el tokenizador, la arquitectura, el candidato o los hiperparámetros.
 - Pruebas del almacén: lectura/escritura y reemplazo, permisos privados, ausencia de estado, IDs de ruta inválidos, symlinks, JSON corrupto, alteración del payload/hash y límites de tamaño.
 - El conjunto completo de pruebas de `2/tests/*.test.mjs` incorpora los nuevos casos mediante `scripts/run-project-tests.mjs`.
 
 ## Alcance y límites
 
-Esta tanda incorpora recuperación por época al modelo autoregresivo de caracteres y a sus candidatos. No añade documentos, no descarga fuentes nuevas y no cambia por sí sola las métricas de calidad. Los modelos BPE y las cabezas MASSIVE todavía requieren una implementación de checkpoint equivalente. Las ejecuciones de entrenamiento externo y sus autorizaciones/licencias siguen gobernadas por los controles específicos existentes; este cambio no los omite.
+Esta tanda incorpora recuperación por época al modelo autoregresivo de caracteres, a sus candidatos, al BPE-MLP y al BPE-Transformer. No añade documentos ni descarga fuentes nuevas, y no cambia por sí sola las métricas de calidad. Las cabezas MASSIVE de clasificación de intención y presencia de slots todavía requieren una implementación de checkpoint equivalente. Las ejecuciones de entrenamiento externo y sus autorizaciones/licencias siguen gobernadas por los controles específicos existentes; este cambio no los omite.
 
 El informe experimental del 13 de diciembre continúa siendo la referencia disponible: 102.134 documentos en la preparación agregada; evaluación reservada en 30 idiomas y 97 variantes; 3,03141 bits/byte para el candidato seleccionado frente a 3,00848 de la referencia previa. Esa ejecución no acreditó mejora global, comprensión narrativa ni calidad humana. El primer reentrenamiento con checkpoints debe comparar los mismos datos, semilla, particiones y métricas sin tocar el test reservado.
 

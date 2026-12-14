@@ -961,3 +961,13 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 ### Interpretación
 
 No hay evidencia de mejora neuronal por la nueva regla hasta completar la ablación pareada. Incluso si el candidato supera al baseline, el objetivo medido seguirá siendo concordancia con weak labels léxicas; se necesitará gold humano independiente para afirmar comprensión semántica de memoria narrativa.
+
+
+## Corrección v3 — alineación exacta del historial causal (2026-12-14)
+
+- Auditoría del flujo encontró que v2 etiquetaba usando solo la página anterior, mientras el encoder RNN construye contexto con todas las páginas ordenadas anteriores y los spans anteriores de la página actual mediante buildContinuityContexts. Compartir el sampler no bastaba: el texto de entrada al sampler era distinto.
+- El adaptador ahora acumula todas las páginas anteriores por obra, ordenadas por sequenceIndex y sequenceBaseOffset, y añade los spans anteriores de la página actual antes de llamar al mismo sampleNarrativeContextParts(…, 96, locale, "recent-tail-v1") del encoder.
+- Los spans anteriores dentro de la primera página ordenada también cuentan como contexto causal; registros con orden desconocido (sequenceIndex=0) siguen sin recibir contexto inventado y usan cue-only.
+- La función de ancla se renombró a hasPriorContextLexicalAnchor; ruleId y método pasan a v3 para impedir mezclar etiquetas v2/v3.
+- Regresiones añadidas: ancla presente dos páginas atrás pero ausente en la página inmediatamente anterior; ancla en un span previo de la primera página; y control de páginas sin orden explícito.
+- El head v3 aún no tiene CI terminada ni entrenamiento externo-only. Los PASS de v2 anteriores no se atribuyen al código v3. No se declara mejora neuronal.

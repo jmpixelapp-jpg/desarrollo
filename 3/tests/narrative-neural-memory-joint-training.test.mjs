@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
+  NARRATIVE_NEURAL_SEQUENCE_VERSION,
   NarrativeNeuralSequenceEngine,
   NarrativeMemoryRetrievalEngine,
   encodeNarrativeMemoryQuery,
@@ -63,8 +64,10 @@ function makeEncoder() {
 test("encoder and memory checkpoint identities use full SHA-256 and change with any recurrent weight", () => {
   const encoder = makeEncoder();
   const artifact = encoder.exportArtifact();
-  assert.match(encoder.encoderModelVersion, /^0\.16\.0@[0-9a-f]{64}$/u);
-  assert.match(encoder.memoryModelVersion, /^0\.16\.0@[0-9a-f]{64}$/u);
+  assert.ok(encoder.encoderModelVersion.startsWith(NARRATIVE_NEURAL_SEQUENCE_VERSION + "@"));
+  assert.match(encoder.encoderModelVersion, /@[0-9a-f]{64}$/u);
+  assert.ok(encoder.memoryModelVersion.startsWith(NARRATIVE_NEURAL_SEQUENCE_VERSION + "@"));
+  assert.match(encoder.memoryModelVersion, /@[0-9a-f]{64}$/u);
   const changed = JSON.parse(JSON.stringify(artifact));
   changed.recurrentBias[0] += 1e-12;
   const changedEncoder = NarrativeNeuralSequenceEngine.fromArtifact(changed);

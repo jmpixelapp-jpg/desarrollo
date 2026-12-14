@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery, estimateNarrativeNeuralMemorySpanCost, NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, NARRATIVE_NEURAL_SEQUENCE_VERSION, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, encodeNarrativeMemoryQuery, estimateNarrativeNeuralMemorySpanCost, NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -131,7 +131,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();
-  assert.equal(artifact.version,"0.16.0");
+  assert.equal(artifact.version,NARRATIVE_NEURAL_SEQUENCE_VERSION);
   assert.equal(artifact.recurrentCarryInputWeights.length,artifact.hiddenSize);
   assert.equal(artifact.recurrentCarryRecurrentWeights.length,artifact.hiddenSize);
   assert.ok(artifact.recurrentCarryInputWeights.every(row=>row.length===artifact.tokenSize));
@@ -1117,7 +1117,7 @@ test("propagates later chapter loss into prior chapter tokens inside the bounded
   assert.ok(wideReport.trainingOperations<=1_500_000_000);
 
   const artifact=wide.exportArtifact();
-  assert.equal(artifact.version,"0.16.0");
+  assert.equal(artifact.version,NARRATIVE_NEURAL_SEQUENCE_VERSION);
   assert.ok(artifact.trainingWorkHashes.every(value=>/^[0-9a-f]{64}$/u.test(value)));
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
     ...artifact,trainingWorkHashes:["12345678"]
@@ -1282,7 +1282,7 @@ test("clips the combined recurrent and multitask-head gradient and reports optim
   const clipped=NarrativeNeuralSequenceEngine.train(train,{...base,gradientClipNorm:0.01});
   const artifact=clipped.exportArtifact();
   const report=artifact.training;
-  assert.equal(artifact.version,"0.16.0");
+  assert.equal(artifact.version,NARRATIVE_NEURAL_SEQUENCE_VERSION);
   assert.equal(report.gradientClipNorm,0.01);
   assert.ok(report.gradientClippedWindows>0,"el umbral pequeño debe activar clipping");
   assert.ok(report.gradientNormMax>report.gradientClipNorm);
@@ -1558,4 +1558,55 @@ test("preflights cumulative inference cost across ordered narrative spans",()=>{
   assert.throws(()=>estimateNarrativeNeuralMemorySpanCost([
     longFirst,longSecond
   ],128,128,"es-ES"),/presupuesto acumulado de inferencia/u);
+});
+
+
+test("applies locale-sensitive Unicode case folding before recurrent tokenization", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR İZMİR", 16, "tr-TR"),
+    ["ığdır", "izmir"]
+  );
+});
+
+test("canonicalizes locale tags and keeps deterministic fallback for invalid locales", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR İZMİR", 16, "TR-tr"),
+    ["ığdır", "izmir"]
+  );
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界", 16, "not_a_valid_locale"),
+    ["مرحبا", "بالعالم", "你好世界"]
+  );
+});
+
+
+test("preserves locale-sensitive casing when Intl.Segmenter is unavailable", () => {
+  const originalSegmenter = Intl.Segmenter;
+  try {
+    Intl.Segmenter = class {
+      constructor() { throw new RangeError("segmenter unavailable"); }
+    };
+    assert.deepEqual(
+      sampleNarrativeSequenceTokens("IĞDIR İZMİR", 16, "tr-TR"),
+      ["ığdır", "izmir"]
+    );
+  } finally {
+    Intl.Segmenter = originalSegmenter;
+  }
+});
+
+
+test("applies Turkic casing rules to Azerbaijani variants as well as Turkish", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("I İ", 8, "az-Latn"),
+    ["ı", "i"]
+  );
+});
+
+
+test("preserves Lithuanian dot-above casing for accented uppercase I", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("I\u0301", 8, "lt-LT"),
+    ["i\u0307\u0301"]
+  );
 });

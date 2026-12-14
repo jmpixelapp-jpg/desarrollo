@@ -9,7 +9,7 @@ import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralProvenance, NarrativeNeuralSupervisionAnnotation, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.16.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.16.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -471,22 +471,39 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 }
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
+function canonicalizeNarrativeLocale(locale: string): string | undefined {
+  try {
+    return Intl.getCanonicalLocales(locale)[0];
+  } catch {
+    return undefined;
+  }
+}
+
 function tokenizeComplete(text: string, locale = "und"): string[] {
   const tokenizeSegment=(segment:string):string[]=>{
-    const normalized=segment.normalize("NFKC").toLocaleLowerCase("und");
+    const canonicalLocale=canonicalizeNarrativeLocale(locale);
+    const caseLocale=canonicalLocale ?? "und";
+    const normalized=segment.normalize("NFKC");
+    let folded:string;
+    try {
+      folded=normalized.toLocaleLowerCase(caseLocale);
+    } catch {
+      folded=normalized.toLocaleLowerCase("und");
+    }
     try{
-      let segmenter=localeSegmenters.get(locale);
+      if (!canonicalLocale) throw new RangeError("Invalid BCP-47 locale.");
+      let segmenter=localeSegmenters.get(canonicalLocale);
       if(!segmenter){
-        segmenter=new Intl.Segmenter(locale,{granularity:"word"});
-        localeSegmenters.set(locale,segmenter);
+        segmenter=new Intl.Segmenter(canonicalLocale,{granularity:"word"});
+        localeSegmenters.set(canonicalLocale,segmenter);
       }
       // Native Unicode word boundaries support scripts without whitespace word
       // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
-      return Array.from(segmenter.segment(normalized),part=>part.segment)
+      return Array.from(segmenter.segment(folded),part=>part.segment)
         .filter(part=>part.trim().length>0);
     }catch{
-      // Deterministic fallback when a BCP-47 locale is unavailable.
-      return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu)??[];
+      // Preserve locale-sensitive casing even when native segmentation is unavailable.
+      return folded.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu)??[];
     }
   };
   // Structural markers survive serialized whole-work inference as one token,

@@ -993,3 +993,47 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Auditoría adicional de frescura: el ajuste retrieval→RNN cambia las matrices de compuerta; por ello ahora elimina los diagnósticos train-only asociados al encoder anterior. Se añadió una prueba para impedir que el checkpoint conserve histogramas obsoletos tras modificar pesos.
 - Validación final PR #787: Área 3 SUCCESS — 3.125 tests, 3.121 PASS, 0 FAIL, 4 omitidas; Área 2→3 SUCCESS — Área 2 1.489/1.489, Área 3 3.121/3.121, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.121/3.121, contratos compartidos 34/34.
 - La prueba confirma que el total global de gate rates concilia con todos los token steps train; histogramas, tareas y locale exacto concilian; el validador rechaza histogramas alterados y retrieval→RNN invalida métricas obsoletas.
+
+
+## 2026-12-14 — case-folding por locale en el RNN secuencial 0.16.1
+
+- **Problema observado:** el tokenizador principal de la RNN secuencial 0.16.0 segmentaba con la variante exacta, pero normalizaba cada fragmento mediante `toLocaleLowerCase("und")`. La ruta recurrente podía perder distinciones ortográficas antes de construir embeddings, incluso cuando `Intl.Segmenter` recibía `tr-TR`.
+- **Hipótesis:** canonicalizar el tag BCP-47 y aplicar el casing del locale real antes de segmentar preserva las formas léxicas que el encoder convierte en tokens y evita colisiones innecesarias en la representación Unicode hasheada.
+- **Cambio funcional:** `tokenizeComplete` ahora usa `Intl.getCanonicalLocales`, `toLocaleLowerCase(canonicalLocale)` y caché de segmentadores por locale canonicalizado. Si el locale no es válido, conserva fallback `und`; si falla el segmentador nativo, aplica el fallback Unicode a la cadena ya plegada con el locale válido.
+- **Alcance:** la misma ruta sirve al entrenamiento, muestreo de contexto previo, memoria recurrente incremental, BPTT e inferencia. No se cambian dimensiones, parámetros, pérdidas ni arquitectura matemática.
+- **Compatibilidad:** versión del checkpoint incrementada de 0.16.0 a 0.16.1; los artefactos previos se rechazan para evitar reutilizar pesos aprendidos sobre otra normalización de entrada.
+- **Pruebas añadidas:** `IĞDIR İZMİR` → `ığdır izmir` para `tr-TR` y tag equivalente `TR-tr`; se conserva prueba de fallback determinista con locale inválido y escrituras árabe/china.
+- **Datos y experimento:** solo fixtures de software; no se usó corpus, no se entrenó checkpoint ni se ejecutó evaluación narrativa. La prueba demuestra normalización/tokenización correcta, no mejora de comprensión.
+- **Estado de validación:** cambios publicados en rama experimental apilada sobre PR #795; CI aún no disponible para el nuevo HEAD. Mantener draft hasta que pasen type-check, suite Área 3 e integraciones aplicables.
+- **Siguiente paso:** validar CI; luego, cuando exista evaluación independiente admisible para turco y otros locales con casing especial, comparar mismo checkpoint/datos/semilla antes y después, además de comprobar ausencia de regresiones en los 30 idiomas y 97 variantes.
+
+
+### Incidencia de CI y corrección de expectativas de versión — 2026-12-14
+
+- La primera ejecución del nuevo HEAD completó type-check correctamente, pero falló la suite en cuatro aserciones heredadas que fijaban literalmente `0.16.0` (tres pruebas del motor y una prueba de identidad encoder/memoria). Las cuatro fallas correspondían a la actualización intencional del contrato a `0.16.1`, no a errores de BPTT ni a la nueva tokenización.
+- Se actualizaron las aserciones para importar y comparar contra `NARRATIVE_NEURAL_SEQUENCE_VERSION`, conservando las verificaciones de SHA-256 de 64 dígitos y de invalidación de identidad por cambio de pesos.
+- La ejecución inicial reportó 3.154 pruebas: 3.146 aprobadas, 4 fallidas y 4 omitidas. El type-check fue SUCCESS. La repetición de la suite completa y las integraciones del HEAD corregido están pendientes; no declarar CI verde hasta observarlas.
+
+
+### Validación de Área 3 — 2026-12-14
+
+- Reejecución del código y pruebas corregidas: workflow Área 3 49210026312 (run 9374) terminó **SUCCESS**. Type-check: SUCCESS. Suite: **3.150 aprobadas, 0 fallidas, 4 omitidas** de 3.154.
+- La suite confirma el contrato de versión 0.16.1, las pruebas BPTT/identidad de memoria existentes y las regresiones nuevas de casing turco, canonicalización de tag y fallback sin `Intl.Segmenter`.
+- Se amplió además la cobertura unitaria a las reglas turcas compartidas con azerí (`az-Latn`); el nuevo commit debe completar su propia CI.
+- Las integraciones Área 2→3 y transversal del mismo intento se cancelaron por concurrencia; no se cuentan como PASS. PR #816 sigue draft y no se integra hasta disponer de gates aplicables concluidos.
+- No se entrenó checkpoint ni se ejecutó evaluación narrativa: la validación es de software/representación de entrada.
+
+
+### Revalidación tras ampliar locales — 2026-12-14
+
+- HEAD de pruebas c7d4ad1250f3e06e5eb7e738e85ad0daf633d760: workflow Área 3 49210192727 (run 9376) **SUCCESS**; type-check SUCCESS; suite **3.151 aprobadas, 0 fallidas, 4 omitidas** de 3.155.
+- La prueba adicional de azerí `az-Latn` pasó junto con los casos turcos, fallback inválido y fallback sin `Intl.Segmenter`.
+- Los workflows de integración 2→3 y transversal de este intento volvieron a quedar cancelados por concurrencia; no se registran como aprobados.
+- El código y la suite de Área 3 están validados. PR #816 permanece draft/apilado; no se integra mientras los gates de integración aplicables no tengan resultado válido.
+
+
+### Cobertura adicional de casing lituano — 2026-12-14
+
+- Se añadió una regresión para la regla lituana de punto sobre i al minúsculizar una I mayúscula acentuada: `I\u0301` → `i\u0307\u0301` bajo `lt-LT`.
+- Área 3 workflow 49210360022 (run 9384) **SUCCESS**: type-check SUCCESS; suite **3.152 aprobadas, 0 fallidas, 4 omitidas** de 3.156.
+- Integraciones Área 2→3 (49210360092) y transversal (49210360019) están pendientes/en cola en la última consulta; no se declaran aprobadas hasta completarse.

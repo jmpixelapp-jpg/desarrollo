@@ -230,3 +230,19 @@ test("rejects MOT optimizer receipts whose source and locale counters do not rec
     ["bn"]
   ), /no concilian/u);
 });
+
+
+test("rejects MOT optimizer receipts that contain samples for a language not admitted by the source audit", () => {
+  assert.throws(() => summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    { characterLm: {
+      samples: 9,
+      samplesBySource: { "multilingual-open-text-mot": 9 },
+      samplesByLocaleAndSource: {
+        "bn/bn|multilingual-open-text-mot": 4,
+        "en/en|multilingual-open-text-mot": 5
+      }
+    } },
+    ["bn"]
+  ), /idioma no admitido/u);
+});

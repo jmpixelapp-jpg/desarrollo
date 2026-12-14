@@ -471,25 +471,27 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 }
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
-function canonicalizeNarrativeLocale(locale: string): string {
+function canonicalizeNarrativeLocale(locale: string): string | undefined {
   try {
-    return Intl.getCanonicalLocales(locale)[0] ?? "und";
+    return Intl.getCanonicalLocales(locale)[0];
   } catch {
-    return "und";
+    return undefined;
   }
 }
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
   const tokenizeSegment=(segment:string):string[]=>{
     const canonicalLocale=canonicalizeNarrativeLocale(locale);
+    const caseLocale=canonicalLocale ?? "und";
     const normalized=segment.normalize("NFKC");
     let folded:string;
     try {
-      folded=normalized.toLocaleLowerCase(canonicalLocale);
+      folded=normalized.toLocaleLowerCase(caseLocale);
     } catch {
       folded=normalized.toLocaleLowerCase("und");
     }
     try{
+      if (!canonicalLocale) throw new RangeError("Invalid BCP-47 locale.");
       let segmenter=localeSegmenters.get(canonicalLocale);
       if(!segmenter){
         segmenter=new Intl.Segmenter(canonicalLocale,{granularity:"word"});

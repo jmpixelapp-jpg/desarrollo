@@ -157,6 +157,12 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly gradientClippedSteps: number;
   readonly meanGradientNorm: number;
   readonly maximumGradientNorm: number;
+  /** BPTT signal magnitude by distance from the prediction position; diagnostic only. */
+  readonly temporalGradientNormByLag: Readonly<Record<"lag-0"|"lag-1"|"lag-2-3"|"lag-4-7"|"lag-8-15"|"lag-16-plus", {
+    readonly tokens: number;
+    readonly meanNorm: number;
+    readonly relativeToLagZero: number | null;
+  }>>;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -756,6 +762,14 @@ export class NarrativeNeuralSequenceEngine {
       meanPriorTokenCount:examplesWithPrior?totalPriorTokenCount/examplesWithPrior:0
     };
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
+    const temporalGradientBuckets={
+      "lag-0":{tokens:0,sumNorm:0},
+      "lag-1":{tokens:0,sumNorm:0},
+      "lag-2-3":{tokens:0,sumNorm:0},
+      "lag-4-7":{tokens:0,sumNorm:0},
+      "lag-8-15":{tokens:0,sumNorm:0},
+      "lag-16-plus":{tokens:0,sumNorm:0}
+    };
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
@@ -801,6 +815,12 @@ export class NarrativeNeuralSequenceEngine {
         for(let t=states.length-1;t>=0;t-=1){
           const state=states[t]!, prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!, x=sequence[t]!;
           const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
+          const lag=states.length-1-t;
+          const bucket=lag===0?"lag-0":lag===1?"lag-1":lag<=3?"lag-2-3":
+            lag<=7?"lag-4-7":lag<=15?"lag-8-15":"lag-16-plus";
+          const bucketStats=temporalGradientBuckets[bucket];
+          bucketStats.tokens+=1;
+          bucketStats.sumNorm+=Math.sqrt(delta.reduce((sum,value)=>sum+value*value,0));
           for(let h=0;h<hiddenSize;h+=1){
             gradBias[h]=gradBias[h]!+delta[h]!;
             for(let i=0;i<tokenSize;i+=1) gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
@@ -853,6 +873,18 @@ export class NarrativeNeuralSequenceEngine {
       stats.examples+=1;if(matched)stats.correct+=1;stats.accuracy=stats.correct/stats.examples;
       trainingAccuracyByTask[ex.task]=stats;
     }
+    const lagZeroMean=temporalGradientBuckets["lag-0"].tokens
+      ?temporalGradientBuckets["lag-0"].sumNorm/temporalGradientBuckets["lag-0"].tokens:0;
+    const temporalGradientNormByLag=Object.fromEntries(
+      Object.entries(temporalGradientBuckets).map(([bucket,stats])=>[
+        bucket,{
+          tokens:stats.tokens,
+          meanNorm:stats.tokens?stats.sumNorm/stats.tokens:0,
+          relativeToLagZero:stats.tokens&&lagZeroMean>0
+            ?(stats.sumNorm/stats.tokens)/lagZeroMean:null
+        }
+      ])
+    ) as NarrativeNeuralSequenceTrainingReport["temporalGradientNormByLag"];
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       priorContextSamplingStrategy,priorContextSamplingDiversity,
@@ -861,7 +893,7 @@ export class NarrativeNeuralSequenceEngine {
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
       gradientClipNorm,gradientClippedSteps,meanGradientNorm:gradientSteps?gradientNormSum/gradientSteps:0,
-      maximumGradientNorm,trainingAccuracy:correct/examples.length,
+      maximumGradientNorm,temporalGradientNormByLag,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,

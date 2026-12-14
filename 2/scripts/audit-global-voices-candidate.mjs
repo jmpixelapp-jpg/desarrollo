@@ -316,7 +316,7 @@ export function inspectGlobalVoicesXmlArchive(entries) {
     if (names.some(name => SOURCE_URL_NAMES.has(name)) ||
         attrNames.some(name => SOURCE_URL_NAMES.has(name))) totals.documentsWithSourceUrl += 1;
     if (names.some(name => LICENSE_NAMES.has(name)) ||
-        attrNames.some(name => LICENSE_NAMES.has(name))) totals.documentsWithLicenseMetadata += 1;
+        attrNames.some(name => LICENSE_NAMES.has(name))) totals.documentsWithRightsMetadata += 1;
     for (const [name, count] of Object.entries(inspected.tagCounts)) addCount(tags, name);
     for (const [name, count] of Object.entries(inspected.attributeCounts)) addCount(attributes, name);
   }
@@ -387,7 +387,7 @@ export async function auditGlobalVoicesCandidate({
         documentsWithTitle: inspection.documentsWithTitle,
         documentsWithAuthor: inspection.documentsWithAuthor,
         documentsWithSourceUrl: inspection.documentsWithSourceUrl,
-        documentsWithLicenseMetadata: inspection.documentsWithLicenseMetadata,
+        documentsWithRightsMetadata: inspection.documentsWithRightsMetadata,
         completeAttributionMetadataCoverage: complete
       },
       topElementNames: inspection.topElementNames,

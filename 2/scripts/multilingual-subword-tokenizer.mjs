@@ -155,11 +155,19 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
         (point >= 0x3000 && point <= 0x303f)) return "common-inherited";
     return "other-script";
   };
-  const scriptShares = {
-    han: 0.16, kana: 0.06, hangul: 0.10,
-    "other-script": 0.30, latin: 0.28, "common-inherited": 0.10
-  };
+  // The latest real held-out evaluation identified CJK as the dominant quality gap.
+  // Keep all 30 languages represented, but allocate a larger direct-codepoint
+  // budget to Han, Kana and Hangul so these scripts rely less on UTF-8 byte fallback.
   const allocationOrder = ["han", "kana", "hangul", "other-script", "latin", "common-inherited"];
+  const scriptShares = options.characterAllocationShares ?? {
+    han: 0.24, kana: 0.09, hangul: 0.12,
+    "other-script": 0.30, latin: 0.15, "common-inherited": 0.10
+  };
+  invariant(scriptShares && typeof scriptShares === "object" &&
+    Object.keys(scriptShares).length === allocationOrder.length &&
+    allocationOrder.every(group => Number.isFinite(scriptShares[group]) && scriptShares[group] >= 0) &&
+    Math.abs(allocationOrder.reduce((sum, group) => sum + scriptShares[group], 0) - 1) < 1e-9,
+  "characterAllocationShares debe definir exactamente los seis grupos y sumar 1.");
   const scriptGroups = new Map(allocationOrder.map(group => [group, []]));
   for (const character of rankedCharacters) scriptGroups.get(scriptGroup(character)).push(character);
   const quotas = Object.fromEntries(Object.entries(scriptShares).map(([group, share]) =>
@@ -262,7 +270,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
       mergeOperations: merges.length,
       maxVocabulary,
       mergeCapacity,
-      balancingStrategy: "per-language-normalized-bpe-pairs-with-script-stratified-character-budget-v3",
+      balancingStrategy: "per-language-normalized-bpe-pairs-with-cjk-priority-script-budget-v4",
       characterAllocationByScript: selectedByScript,
       characterAllocationShares: scriptShares,
       observedLanguages: [...new Set(documents.map(item => item.language).filter(Boolean))].sort(),

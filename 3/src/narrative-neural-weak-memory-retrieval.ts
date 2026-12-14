@@ -21,6 +21,8 @@ export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly candidateAnswerableBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly candidateUnanswerableBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly generatedQueries:number;
+  readonly candidateCountDistribution:Readonly<Record<string,number>>;
+  readonly meanCandidatesPerQuery:number;
   readonly generatedBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly answerableBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly unanswerableBySplit:Readonly<Record<"train"|"calibration"|"test",number>>;
@@ -278,6 +280,13 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     unanswerableBySplit[split]=selected[split].filter(record=>record.answerable===false).length;
   }
   const records=[...selected.train,...selected.calibration,...selected.test];
+  const candidateCountDistribution:Record<string,number>={};
+  let totalCandidateCount=0;
+  for(const record of records){
+    const count=record.fragments.filter(fragment=>fragment.candidate).length;
+    candidateCountDistribution[String(count)]=(candidateCountDistribution[String(count)]??0)+1;
+    totalCandidateCount+=count;
+  }
   const candidateQueriesBySplit=Object.fromEntries(SPLITS.map(split=>[
     split,rawRecords.filter(record=>record.split===split).length
   ])) as Record<"train"|"calibration"|"test",number>;
@@ -295,6 +304,8 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     candidateAnswerableBySplit:Object.freeze(candidateAnswerableBySplit),
     candidateUnanswerableBySplit:Object.freeze(candidateUnanswerableBySplit),
     generatedQueries:records.length,
+    candidateCountDistribution:Object.freeze(candidateCountDistribution),
+    meanCandidatesPerQuery:records.length?totalCandidateCount/records.length:0,
     generatedBySplit:Object.freeze(generatedBySplit),answerableBySplit:Object.freeze(answerableBySplit),
     unanswerableBySplit:Object.freeze(unanswerableBySplit),maxPriorFragments,maxTokensPerSpan,
     rawTextPublished:false,goldEvaluation:false,productionEligible:false

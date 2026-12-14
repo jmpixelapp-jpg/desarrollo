@@ -33,8 +33,14 @@ export function createNeuralTrainingCheckpointStore(directory, { maxBytes = 64 *
     "checkpoint directory must be a real directory, not a symlink.");
   chmodSync(requestedRoot, 0o700);
   const root = realpathSync(requestedRoot);
-  invariant((lstatSync(root).mode & 0o077) === 0,
-    "checkpoint directory must not be accessible by group or other users.");
+  // POSIX mode bits are not equivalent to Windows ACLs. On Windows, the
+  // configured directory must be under a user-controlled location (for example
+  // LOCALAPPDATA); inherited ACLs provide the confidentiality boundary.
+  const enforcePosixPermissions = process.platform !== "win32";
+  if (enforcePosixPermissions) {
+    invariant((lstatSync(root).mode & 0o077) === 0,
+      "checkpoint directory must not be accessible by group or other users.");
+  }
 
   function resolveCheckpointPath(checkpointId) {
     invariant(typeof checkpointId === "string" &&
@@ -57,8 +63,10 @@ export function createNeuralTrainingCheckpointStore(directory, { maxBytes = 64 *
       "checkpoint target must be a regular file, not a symlink.");
     invariant(info.size > 0 && info.size <= maxBytes,
       "checkpoint file is empty or exceeds the configured size limit.");
-    invariant((info.mode & 0o077) === 0,
-      "checkpoint file must not be accessible by group or other users.");
+    if (enforcePosixPermissions) {
+      invariant((info.mode & 0o077) === 0,
+        "checkpoint file must not be accessible by group or other users.");
+    }
     return info;
   }
 

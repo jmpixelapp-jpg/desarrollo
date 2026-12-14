@@ -265,8 +265,9 @@ export function trainNarrativeNeuralJointMemory(
   // its margin over the runner-up, matching the deployed decision exactly.
   const calibrationQueryRows=queryDecisionRows(encoder,true,calibration);
   const baselineCalibrationQueryRows=queryDecisionRows(baseEncoder,false,calibration);
-  const finalDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(calibrationQueryRows);
-  const baselineDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(baselineCalibrationQueryRows);
+  const minimumAnswerableRecall=retrievalConfig.minimumAnswerableRecall??0.8;
+  const finalDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(calibrationQueryRows,minimumAnswerableRecall);
+  const baselineDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(baselineCalibrationQueryRows,minimumAnswerableRecall);
   const finalNoAnswerThreshold=finalDecisionCalibration.noAnswerThreshold;
   const finalMarginThreshold=finalDecisionCalibration.marginThreshold;
   const baselineNoAnswerThreshold=baselineDecisionCalibration.noAnswerThreshold;
@@ -346,7 +347,7 @@ export function trainNarrativeNeuralJointMemory(
     thresholdSelection:Object.freeze({
       method:"query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search",
       objective:"minimum-answerable-recall-0.80; balanced-accuracy-primary; macro-positive-F2-negative-F1-tie-break",
-      selectionSplit:"calibration",testUsedForSelection:false,
+      selectionSplit:"calibration",testUsedForSelection:false,minimumAnswerableRecall,
       baseline:Object.freeze(baselineDecisionCalibration),
       selected:Object.freeze(finalDecisionCalibration)
     }),

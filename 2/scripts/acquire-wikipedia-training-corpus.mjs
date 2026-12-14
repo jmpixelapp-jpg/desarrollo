@@ -157,7 +157,10 @@ export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt)
     return { accepted: false, reason: "page-title-invalid" };
   }
   if (typeof page.extract !== "string") return { accepted: false, reason: "page-extract-missing" };
-  if (!hasUsableText(page.extract)) return { accepted: false, reason: "page-extract-quality-rejected" };
+  // Remove only outer whitespace from the MediaWiki extract. Retain a hash of
+  // the exact upstream extract and declare the bounded transformation.
+  const preparedText = page.extract.trim();
+  if (!hasUsableText(preparedText)) return { accepted: false, reason: "page-extract-quality-rejected" };
   if (!Array.isArray(page.revisions) || page.revisions.length !== 1) {
     return { accepted: false, reason: "page-revision-record-missing" };
   }
@@ -168,7 +171,8 @@ export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt)
     return { accepted: false, reason: "revision-pin-invalid" };
   }
   const links = resolvePageAttribution(language, page, revision.revid);
-  const textSha256 = sha256(page.extract);
+  const rawExtractSha256 = sha256(page.extract);
+  const textSha256 = sha256(preparedText);
   const documentId = "wikipedia-" + language + "-" + page.pageid + "-" + revision.revid;
   const sourceRecordId = sha256([
     WIKIPEDIA_SOURCE_ID, language, page.pageid, revision.revid, textSha256
@@ -202,8 +206,10 @@ export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt)
       attributionUrl: links.attributionUrl,
       attributionMethod: "wikipedia-page-history-link",
       retrievedAt,
-      text: page.extract,
+      text: preparedText,
+      rawExtractSha256,
       textSha256,
+      textTransformations: page.extract === preparedText ? [] : ["trim-boundary-whitespace"],
       sampleLimit: 8
     }
   };

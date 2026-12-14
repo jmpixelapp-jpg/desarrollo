@@ -8,6 +8,8 @@ import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervis
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
+import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
+import { trainNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-memory-training.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
@@ -255,6 +257,47 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
+// Build and train a separate recurrent retrieval model from ordered paragraphs
+// in DATA-77. It uses project-original weak labels only; test/calibration works
+// remain disjoint and are never used to update recurrent weights.
+const memoryDataset=buildNarrativeNeuralWeakMemoryRetrievalRecords(projectExamples,{
+  allowProjectOriginalWeakLabels:true
+});
+let memoryTraining=null;
+if(memoryDataset.records.some(record=>record.split==="train")&&
+   memoryDataset.records.some(record=>record.split==="calibration")&&
+   memoryDataset.records.some(record=>record.split==="test")){
+  memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:8,learningRate:0.05,seed:301214,allowWeakLabels:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
+  });
+}
+const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
+const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
+const memoryTrainingReport=memoryTraining?Object.freeze({
+  ...memoryDataset.report,
+  status:memoryTraining.report.status,
+  labelQuality:memoryTraining.report.labelQuality,
+  goldEvaluation:memoryTraining.report.goldEvaluation,
+  productionEligible:memoryTraining.report.productionEligible,
+  trainingQueries:memoryTraining.report.trainingQueries,
+  calibrationQueries:memoryTraining.report.calibrationQueries,
+  testQueries:memoryTraining.report.testQueries,
+  initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
+  updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
+  classificationHeads:memoryTraining.report.classificationHeads,
+  initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
+  finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
+  encoderUpdate:memoryTraining.report.encoderUpdate,
+  noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
+  baselineTest:memoryTraining.report.baselineTest,
+  test:memoryTraining.report.test,
+  pairedTestDelta:memoryTraining.report.pairedTestDelta
+}):Object.freeze({
+  ...memoryDataset.report,status:"not-applicable-insufficient-ordered-memory-queries",
+  labelQuality:"weak-label",goldEvaluation:false,productionEligible:false
+});
 const model=engine.exportArtifact();
 // Reconcile source-level train labels with the labels actually consumed by the
 // neural engine. External weak labels must never disappear silently between
@@ -445,6 +488,7 @@ const report={
   continuityTrainingExamples,
   continuityGroups,
   continuityExamplesWithPrior,
+  memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
     status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",
     parameter:"priorContextSamplingStrategy",
@@ -474,6 +518,9 @@ const report={
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
+    "La memoria recurrente se entrena con fragmentos ordenados por párrafo dentro de cada escrito original; esto no equivale a continuidad entre capítulos de una obra extensa.",
+    "La recuperación narrativa usa etiquetas débiles de anclaje léxico entre párrafos; no es adjudicación humana ni gold.",
+    "La cabeza de recuperación adapta un codificador separado y deja invalidadas sus cabezas de clasificación originales; las ocho cabezas base permanecen en el modelo multitarea independiente.",
     "La comparación de cobertura de memoria solo se ejecuta cuando hay continuidad previa en train; si no hay metadatos de secuencia, se informa como no aplicable y no se simula continuidad.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
@@ -487,6 +534,13 @@ const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
 await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
 await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
+if(memoryEncoderArtifact&&memoryRetrievalArtifact){
+  const memoryEncoderPath=join(outputDir,"comprension30-neural-memory-encoder.json");
+  const memoryRetrievalPath=join(outputDir,"comprension30-neural-memory-retriever.json");
+  await writeFile(memoryEncoderPath,JSON.stringify(memoryEncoderArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
+  await writeFile(memoryRetrievalPath,JSON.stringify(memoryRetrievalArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
+  if(privateArtifacts){await chmod(memoryEncoderPath,0o600);await chmod(memoryRetrievalPath,0o600);}
+}
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
   status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
@@ -501,6 +555,7 @@ console.log(JSON.stringify({
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
   contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
+  memoryRetrieval:report.memoryRetrieval,
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

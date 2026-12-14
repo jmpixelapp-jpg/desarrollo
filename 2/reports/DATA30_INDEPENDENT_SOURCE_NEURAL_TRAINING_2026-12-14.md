@@ -87,3 +87,10 @@ En held-out BPE-Transformer: 3.840 muestras, CE 4,5591, PPL 95,50, accuracy de s
 Tatoeba, pese a su volumen, no cubrió todos los idiomas: llegó a 20/30. Wikisource aportó las páginas de los 30 idiomas y IndicCorpV2 añadió cuatro lenguas indias. Esta unión permite afirmar consumo multifuente en ejecución, no cobertura suficiente ni calidad equilibrada.
 
 **Diferencia importante:** este workflow no ejecutó `run-independent-neural-training.mjs`; dicho coordinador continúa pendiente de un recibo real. Además, sus métricas pertenecen al commit anterior al cambio actual del tokenizador CJK. La modificación nueva sube el vocabulario a 6.144 tokens y prioriza Han/Kana/Hangul; necesita una nueva ejecución para demostrar el efecto real en CE/PPL por idioma y variante.
+## Ajuste posterior al diagnóstico CJK — 2026-12-14
+
+La ejecución real encontró que las mayores pérdidas held-out estaban en zh/ja/ko. El tokenizador se ajustó dentro de 2/ para usar un máximo de 6.144 tokens, reservar 384 merges y distribuir el presupuesto de caracteres directos en Han 28 %, Kana 7 %, Hangul 18 %, otros sistemas 22 %, latín 15 % y comunes/heredados 10 %.
+
+La redistribución de cuotas vacantes también cambió: cuando un grupo no tiene suficientes puntos de código observados, el algoritmo ya no rellena el vocabulario ordenando globalmente por frecuencia (lo que podía anular las cuotas); reasigna el remanente ponderadamente primero a Han/Kana/Hangul y luego a los demás grupos. El informe del entrenador registra caracteres, tokens, byteFallbackTokens y byteFallbackRate por idioma y variante, tanto en calibration como en held-out.
+
+Una prueba A/B compara las asignaciones y el fallback de textos Han/Kana/Hangul contra la distribución de shares anterior. Esta prueba sintética detecta regresiones del algoritmo, pero **no prueba mejora lingüística del modelo**. Solo una nueva ejecución con el nuevo commit, evaluada sobre el test reservado por idioma/variante y con sus métricas de cross-entropy/perplexity/bits-per-byte, puede demostrar la mejora real.

@@ -404,7 +404,8 @@ if(!statefulDataSplitsReady){
       candidateTrained:true,encoderUpdated:true,
       package:packageAdmission.report,
       report:joint.report,
-      retrievalArtifact:joint.retrieval.exportArtifact(),
+      retrievalArtifact:{version:joint.retrieval.exportArtifact().version,architecture:joint.retrieval.exportArtifact().architecture,
+        encoderModelVersion:joint.retrieval.exportArtifact().encoderModelVersion,training:joint.retrieval.exportArtifact().training},
       goldEvaluation:joint.report.goldEvaluation,
       productionEligible:false
     };
@@ -835,6 +836,7 @@ const report={
     temporalGradientNormByLag:model.training.temporalGradientNormByLag,
     trainingSteps:model.training.examplesSeen*model.training.epochs},
   statefulArchitectureComparison,
+  jointMemoryIntegration,
   continuityTrainingExamples,
   continuityGroups,
   continuityExamplesWithPrior,

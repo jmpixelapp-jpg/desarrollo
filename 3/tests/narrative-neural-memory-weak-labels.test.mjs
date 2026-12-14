@@ -32,12 +32,17 @@ test("detects repeated segmented anchors in Chinese and Thai", () => {
   );
 });
 
-test("accepts one rare six-character lexical anchor when it identifies a unique prior fact",()=>{
+test("requires two moderate lexical anchors or one long anchor in space-delimited languages",()=>{
+  assert.equal(hasPriorContextLexicalAnchor(
+    ["The","silver","lantern","hangs","beside","the","river"],
+    ["silver","lantern","returned","before","sunrise"],
+    "en"
+  ),true);
   assert.equal(hasPriorContextLexicalAnchor(
     ["The","lantern","hangs","beside","the","river"],
     ["lantern","returned","before","sunrise"],
     "en"
-  ),true);
+  ),false);
   assert.equal(hasPriorContextLexicalAnchor(
     ["Mara","waits","beside","the","gate"],
     ["Mara","returned","before","sunrise"],

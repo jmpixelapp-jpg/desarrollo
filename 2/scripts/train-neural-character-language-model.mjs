@@ -26,6 +26,7 @@ import {
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
+import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
@@ -638,6 +639,10 @@ const trainingDocuments = [
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
+const checkpointDirectory = resolve(process.env.DATA30_NEURAL_CHECKPOINT_DIR ||
+  join(root, "2/.private-neural-checkpoints"));
+const neuralCheckpointStore = createNeuralTrainingCheckpointStore(checkpointDirectory);
+
 // Train the tokenizer only on training partitions and cap every exact locale equally.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   // Reuse the full per-language budget already admitted for BPE training.
@@ -1179,7 +1184,13 @@ if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motD
 const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
-  const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  const priorCheckpoint = neuralCheckpointStore.load(candidateId);
+  const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, {
+    ...trainingConfig,
+    checkpointId: candidateId,
+    resumeCheckpoint: priorCheckpoint,
+    onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(candidateId, checkpoint)
+  });
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
@@ -1455,8 +1466,15 @@ if (indicRequested) {
   if (controlLanguages.size !== 30 || controlVariants.size !== 97) {
     throw new Error("IndicCorp ablation control no conserva cobertura base de 30 idiomas y 97 variantes.");
   }
+  const controlCheckpointId = "indiccorp-v2-ablation-without-source";
+  const priorControlCheckpoint = neuralCheckpointStore.load(controlCheckpointId);
   const controlModel = trainNeuralCharacterLanguageModel(
-    controlTrainingDocuments, selectedCandidate.config
+    controlTrainingDocuments, {
+      ...selectedCandidate.config,
+      checkpointId: controlCheckpointId,
+      resumeCheckpoint: priorControlCheckpoint,
+      onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(controlCheckpointId, checkpoint)
+    }
   );
   const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {
     maxSamples: 5000, perDocumentLimit: 96
@@ -1562,6 +1580,9 @@ const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
   config:item.config,
   trainingSamples:item.model.training.samples,
+  checkpointingEnabled:item.model.training.checkpointingEnabled === true,
+  resumedFromEpoch:item.model.training.resumedFromEpoch ?? 0,
+  completedEpochs:item.model.training.completedEpochs ?? item.model.training.epochs,
   trainingSamplesBySource:item.model.training.samplesBySource,
   trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
   sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
@@ -1580,6 +1601,16 @@ const baseCandidateIds = new Set([
 ]);
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
+  trainingCheckpointing: {
+    enabled: true,
+    storage: "private-atomic-epoch-checkpoints",
+    persistentDirectoryConfigured: Boolean(process.env.DATA30_NEURAL_CHECKPOINT_DIR),
+    candidates: candidateResults.map(item => ({
+      candidateId: item.candidateId,
+      resumedFromEpoch: item.model.training.resumedFromEpoch ?? 0,
+      completedEpochs: item.model.training.completedEpochs ?? item.model.training.epochs
+    }))
+  },
   trainingSourceCoverage,
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(

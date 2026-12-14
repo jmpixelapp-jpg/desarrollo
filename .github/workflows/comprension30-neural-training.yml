@@ -139,7 +139,7 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.marginThreshold) ||
               !report.memoryRetrieval.thresholdSelection ||
-              report.memoryRetrieval.thresholdSelection.method !== "train-only-query-feature-logistic-head-calibration-dual-recall-v1" ||
+              report.memoryRetrieval.thresholdSelection.method !== "train-only-rnn-hidden-state-query-head-calibration-dual-recall-v2" ||
               report.memoryRetrieval.thresholdSelection.selectionSplit !== "calibration" ||
               report.memoryRetrieval.thresholdSelection.testUsedForSelection !== false ||
               report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.8 ||
@@ -221,7 +221,7 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "train-only-query-feature-logistic-head-calibration-dual-recall-v1" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "train-only-rnn-hidden-state-query-head-calibration-dual-recall-v2" ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||

@@ -162,7 +162,7 @@ export function trainNarrativeNeuralJointMemory(
   const trained=baseEncoder.trainMemoryPairAdapter(pairs,{
     epochs:retrievalConfig.epochs??8,
     encoderLearningRate:encoderConfig.learningRate??0.001,
-    retrievalLearningRate:retrievalConfig.learningRate??0.05,
+    retrievalLearningRate:retrievalConfig.learningRate??0.005,
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214
   });
   const encoder=trained.engine;

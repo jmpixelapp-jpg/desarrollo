@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -23,6 +24,7 @@ const rights30 = {
 };
 const bodyFor = language =>
   (language + " Wikipedia article introduction contains descriptive prose and factual context. ").repeat(12);
+const requireHash = value => createHash("sha256").update(value, "utf8").digest("hex");
 
 function pageFor(language, index = 1) {
   const title = "DATA-30 sample " + language + " " + index;
@@ -113,6 +115,9 @@ test("page preparation pins language, revision, license, source and history attr
   assert.equal(row.split, "train");
   assert.equal(row.sampleLimit, 8);
   assert.equal(row.textSha256.length, 64);
+  assert.equal(row.text, bodyFor("en").trim());
+  assert.equal(row.rawExtractSha256, requireHash(bodyFor("en")));
+  assert.deepEqual(row.textTransformations, ["trim-boundary-whitespace"]);
   assert.equal(prepareWikipediaApiPage("en", { ...pageFor("en"), pagelanguage: "de" }, rights40,
     "2026-12-13T12:00:00.000Z").accepted, false);
   assert.equal(prepareWikipediaApiPage("en", { ...pageFor("en"), ns: 1 }, rights40,

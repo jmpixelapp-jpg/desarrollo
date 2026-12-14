@@ -36,7 +36,9 @@ test("neural checkpoint store writes private, atomic, replaceable JSON checkpoin
   assert.deepEqual(store.load("candidate-v1"), second);
 
   const info = lstatSync(join(store.directory, "candidate-v1.json"));
-  assert.ok((info.mode & 0o077) === 0, "checkpoint file permissions must be private");
+  if (process.platform !== "win32") {
+    assert.ok((info.mode & 0o077) === 0, "checkpoint file permissions must be private");
+  }
   assert.equal(store.load("missing-candidate"), null);
 });
 
@@ -48,7 +50,7 @@ test("neural checkpoint store rejects traversal and unsafe checkpoint identifier
   }
 });
 
-test("neural checkpoint store refuses symlink targets on read and write", t => {
+test("neural checkpoint store refuses symlink targets on read and write", { skip: process.platform === "win32" }, t => {
   const root = workspace(t);
   const store = createNeuralTrainingCheckpointStore(join(root, "checkpoints"));
   const outside = join(root, "outside.json");

@@ -930,3 +930,33 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-14 — supervisión de memoria intercapítulo y ablación pareada
+
+### Baseline externo-only reproducido
+
+- Run 49212781015 sobre el head de la rama base research/comprension30-wikisource-heldout-work-splits-20261213, commit fe2428a89ef5cc89b547c2aae20c42c67e638d44; entrenamiento RNN 0.8.0.
+- Paquete: 61 páginas / 35 obras; 2.696 ejemplos totales: 2.324 train, 174 calibration y 198 test. 30 idiomas base, 30 tags exactos (de 97 objetivo).
+- Test Memory: 18 ejemplos, 4 positivos, 14 negativos; recall positivo 0/4, el modelo predijo 1 positivo. Accuracy 72,22 %, pero macro-F1 41,94 % y balanced accuracy 46,43 %. No debe resumirse como buen rendimiento de memoria.
+- Test total: sin positivos en Character, Event y Temporal; cinco tareas con soporte positivo, y cinco tareas con menos de cinco positivos. Solo Dialogue, Causal y Coherence alcanzan soporte mínimo de cinco positivos; siguen siendo weak labels, no gold humano.
+- El workflow externo-only #49212781015 terminó SUCCESS, incluyendo gate de derechos, partición por obra, entrenamiento, verificación de métricas, publicación de informe agregado y eliminación de texto/manifiesto/checkpoint privados.
+
+### Cambio experimental nuevo
+
+- Añadido narrative-neural-memory-ablation.ts: reconstruye etiquetas cue-only solo para ejemplos de entrenamiento Memory marcados con regla v2. No toca calibración/test, otras tareas ni IDs de ejemplos.
+- El trainer crea un brazo baseline cue-only y lo entrena con los mismos ejemplos, seed, configuración y estrategia de contexto del candidato cue + ancla. Ambos se calibran independientemente con la misma partición y se evalúan sobre el mismo test reservado.
+- El reporte desglosa Memory por regla de anotación y par idioma/variante, registra diferencias de etiquetas y deja explícito que test no participa en selección.
+- El presupuesto de cómputo incluye las épocas adicionales del baseline. El workflow exige que la comparación esté completa y que coincidan ejemplos, seed, hiperparámetros y test.
+- Pruebas nuevas para reconstrucción determinista de labels, alcance exclusivo a Memory/v2 y rechazo de IDs duplicados.
+
+### Validación del head actual
+
+- PR draft #822, head research/comprension30-cross-chapter-memory-weak-supervision-20261214-r4, commit 4e4e8df7abedf09fa186836703e33763b94b9938.
+- Área 3 workflow 49213595268 (run 9435): SUCCESS, TypeScript aprobado y 3.099/3.099 pruebas, 0 fallos.
+- Integración Área 2→3 49213595328 y transversal 49213595326 estaban todavía ejecutándose al registrar esta nota; no se cuentan como PASS.
+- La nueva ablación aún no se ha ejecutado sobre el paquete externo. El baseline del run 49212781015 es cue-only 0.8.0, pero no se debe comparar directamente como si fuera una pareja experimental con v2 hasta repetir exactamente el run bajo el mismo head/splits/configuración.
+
+### Interpretación
+
+No hay evidencia de mejora neuronal por la nueva regla hasta completar la ablación pareada. Incluso si el candidato supera al baseline, el objetivo medido seguirá siendo concordancia con weak labels léxicas; se necesitará gold humano independiente para afirmar comprensión semántica de memoria narrativa.

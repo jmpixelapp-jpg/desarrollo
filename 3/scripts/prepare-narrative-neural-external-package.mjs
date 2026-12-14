@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir, realpath, chmod, lstat } from "node:fs/prom
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
-import { hasCrossChapterLexicalAnchor } from "../dist/narrative-neural-memory-weak-labels.js";
+import { hasPriorContextLexicalAnchor } from "../dist/narrative-neural-memory-weak-labels.js";
 import { sampleNarrativeContextParts } from "../dist/narrative-neural-sequence-engine.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -422,7 +422,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         layer: "annotation", licenseId: "project-owned-internal", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
         ownershipAttestation: {
           status: "project-owned", project: "COMPRENSION-30",
-          method: "deterministic-cue-plus-cross-chapter-lexical-anchor-weak-label-generation",
+          method: "deterministic-cue-plus-prior-context-lexical-anchor-weak-label-generation",
           version: "narrative-memory-weak-supervision-v3", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
         },
         permissions: PERMISSIONS, attributionRequired: false
@@ -445,7 +445,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
           : null;
         const crossChapterAnchorPresent = sampledMemoryContext !== null &&
           sampledMemoryContext.priorTokens.length > 0 &&
-          hasCrossChapterLexicalAnchor(
+          hasPriorContextLexicalAnchor(
             sampledMemoryContext.priorTokens,
             sampledMemoryContext.currentTokens,
             record.languageTag
@@ -503,7 +503,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             attributionRequired, ...(attributionRequired ? { attributionText } : {})
           },
           annotationProvenance: {
-            status: "weak", method: "COMPRENSION-30 narrative cue and cross-chapter lexical anchor weak labels v3",
+            status: "weak", method: "COMPRENSION-30 narrative cue and prior-context lexical anchor weak labels v3",
             ruleId: memoryRuleId,
             licenseId: "project-owned-internal", rightsVerified: true,
             rightsEvidenceUrl: RIGHTS_EVIDENCE_CODE_URL,

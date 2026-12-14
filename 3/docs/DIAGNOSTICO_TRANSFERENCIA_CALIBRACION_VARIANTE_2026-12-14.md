@@ -1,0 +1,28 @@
+# Diagnóstico de transferencia de calibración por variante — 2026-12-14
+
+## Resultado externo-only
+
+Run: #49220152423. Release Wikisource revisado: 61 páginas, 35 obras. Partición por obra: 31 train, 1 calibration, 3 test. Ejemplos: 2.495 train, 179 calibration, 232 test. El modelo consumió únicamente ejemplos de train; calibration ajustó umbrales y test quedó reservado. Cobertura: 30 idiomas base, 30/97 etiquetas exactas de variante. No se cargó DATA-77.
+
+Memory:
+- Calibration: 24 ejemplos, 12 positivos, 12 negativos; ROC-AUC 0,5833; AP 0,5188.
+- Test: 52 ejemplos, 16 positivos, 36 negativos; ROC-AUC 0,5330; AP 0,3229; recall positivo 0; F1 positivo 0.
+- Test por variante: zh no tiene positivos (no evaluable); th ROC-AUC 0,85 con solo 4 positivos; bn ROC-AUC 0,2431 con 12 positivos.
+- Calibration cubre únicamente ja/ja. Test cubre zh/zh, th/th y bn/bn. Por tanto, el umbral global calibrado en japonés no tiene evidencia de transferencia a las variantes de test.
+
+La ablación pareada de etiquetas cue-only vs cue+ancla léxica cambió 57 etiquetas de 138 ejemplos elegibles y aumentó los positivos Memory de entrenamiento de 14 a 71, pero no cambió en test recall, F1 ni balanced accuracy. Ningún brazo detectó positivos. La señal léxica añadida no resolvió el problema.
+
+## Cambio implementado
+
+Cuando existe un mapa de umbrales segmentados por idioma/variante, los pares sin umbral local suficiente usan 0,5 neutral, no el umbral global calibrado en otra variante. Los pares con calibración local suficiente conservan su umbral. Los checkpoints sin mapa segmentado mantienen el umbral global previo.
+
+Este cambio es una política conservadora de no transferencia, no una mejora de aprendizaje demostrada. Debe medirse en el siguiente run con la misma partición, semilla y presupuesto. No ajustar política ni hiperparámetros mirando el test.
+
+## Limitaciones y siguiente trabajo
+
+- 1 sola obra calibration y 3 obras test: generalización entre obras e idiomas insuficientemente cubierta.
+- 30/97 variantes exactas; no hay evidencia para las 67 restantes.
+- Las etiquetas son weak-label; no son gold humano ni evalúan resolución semántica real de entidades.
+- La diferencia entre calibration y test puede combinar cambio de idioma, obra y distribución de etiquetas.
+
+Siguiente cuello de botella: ampliar obras elegibles con derechos revisados y diseñar particiones de calibración/test multiobra y multilingües sin compartir obra entre splits. No relajar gates de derechos ni introducir corpus sin revisión.

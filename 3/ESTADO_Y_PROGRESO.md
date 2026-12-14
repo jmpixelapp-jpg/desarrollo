@@ -996,3 +996,11 @@ No hay evidencia de mejora neuronal por la nueva regla hasta completar la ablaci
 - Decisión: revertir la configuración a dos épocas; no promover ni declarar mejora neuronal. Informe reproducible: `docs/EXPERIMENTO_EPOCH3_EXTERNAL_HOLDOUT_2026-12-14.md`.
 - Se añade prueba del presupuesto real externo: 2.495 ejemplos, tres bloques de tres épocas y ventana 96 equivalen a 1.379.635.200 operaciones, dentro del máximo 1.500.000.000.
 - Siguiente cuello de botella: la representación recurrente de memoria no generaliza a obras no vistas; calibration solo cubre ja/ja mientras test cubre bn/bn, th/th y zh/zh. Próximo experimento propuesto: ROC-AUC y average precision por tarea/idioma para distinguir mala representación de mala calibración; después probar recuperación neuronal explícita. No ajustar con test. Falta gold humano y cobertura de 97 variantes.
+
+## 2026-12-14 — Umbral neutral cuando falta calibración por variante
+
+La ejecución externa-only #49220152423 completó 2.495 ejemplos de entrenamiento, 179 de calibración y 232 de test, separados por obra (31/1/3 obras). La calibración contiene una sola variante (ja); el test contiene zh, th y bn. El ranking de Memory fue ROC-AUC 0,583 en calibration y 0,533 en test; el modelo no detectó positivos en test con el umbral transferido. La cobertura de variantes exactas fue 30/97, no 97/97.
+
+**Cambio de política:** cuando el checkpoint contiene calibración por par idioma/variante, una variante sin umbral local ya no hereda el umbral global aprendido en otra variante. Usa 0,5 neutral. Los pares con soporte local suficiente siguen usando su umbral calibrado; el umbral global solo se usa en checkpoints sin calibración segmentada. Esto evita fingir transferencia de calibración entre idiomas. No garantiza recall ni comprensión; el próximo run debe medir su efecto sin seleccionar con test.
+
+**Límite experimental:** el test sigue siendo weak-label y cubre solo tres variantes. La diferencia entre calibration y test puede reflejar desplazamiento de idioma, obra, etiqueta débil o dominio. No se atribuye causalidad exclusiva al umbral ni se declara mejora semántica.

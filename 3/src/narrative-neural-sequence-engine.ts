@@ -1021,8 +1021,12 @@ export class NarrativeNeuralSequenceEngine {
     const best=alternatives[0]!;
     const pairKey=state.language+"/"+state.variant;
     const pairThresholds=this.#artifact.decisionThresholdsByLanguageVariant;
+    // A task-global threshold calibrated on another language/variant is not
+    // evidence of calibration transfer. When pair-scoped calibration exists,
+    // unsupported pairs use the predeclared neutral 0.5 threshold rather than
+    // borrowing a potentially shifted threshold from the calibration language.
     const decisionThreshold=pairThresholds!==undefined
-      ? pairThresholds[pairKey]?.[task] ?? this.#artifact.decisionThresholds?.[task] ?? 0.5
+      ? pairThresholds[pairKey]?.[task] ?? 0.5
       : this.#artifact.decisionThresholds?.[task] ?? 0.5;
     const positiveIndex=head.labels.indexOf("signal-present");
     const negativeIndex=head.labels.indexOf("signal-absent");

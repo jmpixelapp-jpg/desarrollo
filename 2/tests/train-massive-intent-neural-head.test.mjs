@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, trainMassiveIntentHead, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
@@ -265,7 +265,6 @@ test("MASSIVE intent and slot-presence heads resume deterministically from priva
   const controlRoot = join(root, "control");
   const invalidRoot = join(root, "invalid");
   for (const path of [firstRoot, resumedRoot, controlRoot, invalidRoot]) {
-    const { mkdirSync } = await import("node:fs");
     mkdirSync(path, { recursive: true, mode: 0o700 });
   }
   const first = createMassiveTrainingFixture(firstRoot);

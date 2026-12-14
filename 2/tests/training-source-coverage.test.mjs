@@ -314,9 +314,9 @@ test("reports controlled held-out source ablation with per-language and per-vari
     withoutSource: control
   });
   assert.equal(report.status, "same-selected-hyperparameters-same-held-out-test-source-ablation");
-  assert.equal(report.globalCrossEntropyImprovement, 0.2);
-  assert.equal(report.globalBitsPerByteImprovement, 0.29);
-  assert.equal(report.macroLanguageCrossEntropyImprovement, 0.2);
+  assert.ok(Math.abs(report.globalCrossEntropyImprovement - 0.2) < 1e-12);
+  assert.ok(Math.abs(report.globalBitsPerByteImprovement - 0.29) < 1e-12);
+  assert.ok(Math.abs(report.macroLanguageCrossEntropyImprovement - 0.2) < 1e-12);
   assert.deepEqual(report.targetLanguagesImproved, ["bn", "th"]);
   assert.deepEqual(report.targetLanguagesRegressed, []);
   assert.equal(report.variantsEvaluated, 2);

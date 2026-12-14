@@ -80,6 +80,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(loaded.encoder.encoderModelVersion,result.encoder.encoderModelVersion);
   assert.equal(loaded.encoder.classificationHeadsCompatible,false);
   assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
+  const loadedPrediction=loaded.retrieval.retrieve(loaded.encoder,"¿Dónde guarda Mara la llave de bronce?",[
+    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
+    {id:"road",text:"Luis camina por el sendero junto al río."}
+  ],"es","es-ES");
+  assert.equal(loadedPrediction.ranked[0].id,"key");
   assert.throws(()=>loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),{
     ...result.retrieval.exportArtifact(),encoderModelVersion:"mismatched-memory-encoder"
   }),/versiones neuronales distintas/u);

@@ -33,13 +33,55 @@ const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const memoryDataset=buildNarrativeNeuralWeakMemoryRetrievalRecords(projectExamples,{
   allowProjectOriginalWeakLabels:true
 });
-const memoryClassificationSupervision=applyNarrativeNeuralMemoryClassificationWeakLabels(
+const fullHistoryMemoryClassificationSupervision=applyNarrativeNeuralMemoryClassificationWeakLabels(
   projectExamples,memoryDataset.records,memoryDataset.report
 );
-const projectExamplesWithMemorySupervision=memoryClassificationSupervision.examples;
 const externalAdmission=createProjectOriginalOnlyAdmission(process.env.COMPRENSION30_EXTERNAL_PACKAGE);
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
+
+// Use full-history positives only as a conservative upper bound for the number
+// of weak-evidence windows and recurrent operations. The final labels below are
+// a strict subset: every added lexical anchor must be present in all candidate
+// inference samplers at this exact token budget.
+const preflightExamples=[...fullHistoryMemoryClassificationSupervision.examples,...externalExamples];
+const preflightTraining=preflightExamples.filter(example=>example.provenance.split==="train");
+const preflightWeakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(
+  preflightTraining,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal}
+);
+const preflightTrainingForModel=preflightWeakEvidenceAugmentation.examples;
+const preflightContinuityExamples=preflightTrainingForModel.filter(example=>example.continuity);
+const preflightContinuityExamplesWithPrior=preflightContinuityExamples.filter(example=>{
+  const current=example.continuity!;
+  return preflightContinuityExamples.some(other=>{
+    const prior=other.continuity!;
+    if(prior.continuityId!==current.continuityId||other===example)return false;
+    return prior.sequenceIndex<current.sequenceIndex||
+      (prior.sequenceIndex===current.sequenceIndex&&current.sequenceOffset!==undefined&&
+       prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
+  });
+}).length;
+const contextSamplingExperimentEligible=preflightContinuityExamplesWithPrior>0;
+const candidateContextSamplingProfiles=contextSamplingExperimentEligible
+  ?[
+    {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
+    {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
+  ]
+  :[{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
+const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
+const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
+  trainingExamples:preflightTrainingForModel.length,tokenSize:24,hiddenSize:16,candidateEpochs,
+  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,targetMaxTokens:96,minimumMaxTokens:32
+});
+const memoryContextWindow=Object.freeze({
+  maxTokens:safeMaxTokens,
+  strategies:Object.freeze(candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy))
+});
+const memoryClassificationSupervision=applyNarrativeNeuralMemoryClassificationWeakLabels(
+  projectExamples,memoryDataset.records,memoryDataset.report,memoryContextWindow
+);
+const projectExamplesWithMemorySupervision=memoryClassificationSupervision.examples;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
@@ -134,27 +176,18 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
        prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
   });
 }).length;
-const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Keep the established global exponent after the per-task override experiment
-// reduced macro-F1 and balanced accuracy. Only checkpoint/threshold selection
-// changes in this iteration, and those decisions use calibration data only.
-const candidateContextSamplingProfiles=contextSamplingExperimentEligible
-  ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
-    ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
-const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
-const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
-  trainingExamples:trainingForModel.length,
-  tokenSize:24,
-  hiddenSize:16,
-  candidateEpochs,
-  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-  targetMaxTokens:96,
-  minimumMaxTokens:32
+if((continuityExamplesWithPrior>0)!==contextSamplingExperimentEligible)
+  throw new Error("La prevalidación de continuidad no coincide con los ejemplos finalmente admitidos.");
+const calculatedSafeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
+  trainingExamples:trainingForModel.length,tokenSize:24,hiddenSize:16,candidateEpochs,
+  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,targetMaxTokens:96,minimumMaxTokens:32
 });
+if(calculatedSafeMaxTokens<safeMaxTokens)
+  throw new Error("La ventana conservadora de visibilidad dejó de cubrir el presupuesto real del modelo.");
+// Keep the conservative upper-bound budget: visibility labels and RNN input
+// now use the same maxTokens even when filtering removes weak-positive windows.
+// Calibration selects the sampling strategy; all candidate strategies were used
+// to gate label visibility before train/calibration/test were built.
 const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
@@ -506,6 +539,13 @@ const report={
   continuityExamplesWithPrior,
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryWeakSupervision:memoryClassificationSupervision.report,
+  memoryContextVisibilityPreflight:Object.freeze({
+    maxTokens:memoryContextWindow.maxTokens,
+    strategies:memoryContextWindow.strategies,
+    fullHistoryTrainingExamples:preflightTrainingForModel.length,
+    finalTrainingExamples:trainingForModel.length,
+    budgetWasConservative:true
+  }),
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
     status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",

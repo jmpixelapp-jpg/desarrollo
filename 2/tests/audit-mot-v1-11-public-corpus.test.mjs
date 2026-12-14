@@ -32,7 +32,7 @@ test("MOT SHA-256 helper produces deterministic UTF-8 digests for article select
   assert.throws(() => sha256MotValue(null), /cadena UTF-8/u);
 });
 
-test("MOT optimizer admission receives a complete verified asset-hash index", () => {
+test("MOT optimizer admission requires all nine global archive pins and allows a verified training subset", () => {
   const verifiedArchiveAssets = MOT_V111_ASSETS.map(item => ({
     asset: item.asset,
     siteLanguageCode: item.siteLanguageCode,
@@ -42,29 +42,40 @@ test("MOT optimizer admission receives a complete verified asset-hash index", ()
     archiveSha256: item.sha256,
     license: "CC-BY-4.0"
   }));
-  const receipt = { verifiedArchiveAssets, assets: verifiedArchiveAssets };
+  const receipt = {
+    verifiedArchiveAssets,
+    assets: verifiedArchiveAssets.map(item => ({...item}))
+  };
   const index = buildMotAssetSha256Index(receipt);
   assert.equal(Object.keys(index).length, 9);
   for (const item of MOT_V111_ASSETS) assert.equal(index[item.asset], item.sha256);
+
   const partialIndex = buildMotAssetSha256Index({
     verifiedArchiveAssets: receipt.verifiedArchiveAssets,
     assets: receipt.assets.slice(1)
   });
   assert.equal(Object.keys(partialIndex).length, MOT_V111_ASSETS.length - 1);
   assert.ok(Object.values(partialIndex).every(hash => /^[a-f0-9]{64}$/u.test(hash)));
-  const wrongHash = structuredClone(receipt);
-  wrongHash.assets[0].archiveSha256 = "0".repeat(64);
-  assert.throws(() => buildMotAssetSha256Index(wrongHash), /pin de integridad/u);
+
+  const wrongGlobalHash = structuredClone(receipt);
+  wrongGlobalHash.verifiedArchiveAssets[0].archiveSha256 = "0".repeat(64);
+  assert.throws(() => buildMotAssetSha256Index(wrongGlobalHash), /nueve pins globales/u);
+  const wrongAdmittedHash = structuredClone(receipt);
+  wrongAdmittedHash.assets[0].archiveSha256 = "0".repeat(64);
+  assert.throws(() => buildMotAssetSha256Index(wrongAdmittedHash), /nueve archivos cuyo SHA-256/u);
   const wrongSize = structuredClone(receipt);
-  wrongSize.assets[0].compressedBytes += 1;
-  assert.throws(() => buildMotAssetSha256Index(wrongSize), /pin de integridad/u);
+  wrongSize.verifiedArchiveAssets[0].compressedBytes += 1;
+  assert.throws(() => buildMotAssetSha256Index(wrongSize), /nueve pins globales/u);
   const duplicate = structuredClone(receipt);
-  duplicate.assets[1].asset = duplicate.assets[0].asset;
+  duplicate.verifiedArchiveAssets[1].asset = duplicate.verifiedArchiveAssets[0].asset;
   assert.throws(() => buildMotAssetSha256Index(duplicate), /duplicado/u);
+  assert.throws(() => buildMotAssetSha256Index({
+    verifiedArchiveAssets: verifiedArchiveAssets.slice(1),
+    assets: receipt.assets
+  }), /nueve hashes globales/u);
 });
 
-
-test("MOT accepts a per-language subset only when every included asset retains its immutable release pins", () => {
+test("MOT accepts only a post-preflight subset whose asset hashes match the nine global receipts", () => {
   const verifiedArchiveAssets = MOT_V111_ASSETS.map(item => ({
     asset: item.asset,
     siteLanguageCode: item.siteLanguageCode,
@@ -77,14 +88,17 @@ test("MOT accepts a per-language subset only when every included asset retains i
   const receipt = {
     verifiedArchiveAssets,
     assets: verifiedArchiveAssets.filter(item =>
-      ["cmn_voachinese.tgz","tha_voathai.tgz"].includes(item.asset))
+      ["cmn_voachinese.tgz","tha_voathai.tgz"].includes(item.asset)).map(item => ({...item}))
   };
   const hashes = buildMotAssetSha256Index(receipt);
   assert.deepEqual(Object.keys(hashes).sort(), ["cmn_voachinese.tgz","tha_voathai.tgz"]);
-  const invalid = structuredClone(receipt);
-  invalid.assets[0].archiveSha256 = "0".repeat(64);
-  assert.throws(() => buildMotAssetSha256Index(invalid), /nueve pins globales/u);
-  assert.throws(() => buildMotAssetSha256Index({verifiedArchiveAssets:[],assets:[]}), /nueve hashes globales/u);
+
+  const tamperedTrainingSubset = structuredClone(receipt);
+  tamperedTrainingSubset.assets[0].archiveSha256 = "0".repeat(64);
+  assert.throws(() => buildMotAssetSha256Index(tamperedTrainingSubset),
+    /nueve archivos cuyo SHA-256/u);
+  assert.throws(() => buildMotAssetSha256Index({verifiedArchiveAssets:[],assets:[]}),
+    /nueve hashes globales/u);
   assert.throws(() => buildMotAssetSha256Index({
     verifiedArchiveAssets:verifiedArchiveAssets.slice(1), assets:receipt.assets
   }), /nueve hashes globales/u);

@@ -198,6 +198,7 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     const currentWeights = new Map(groups.map(group => [group, 0]));
     while (selectedCharacterSet.size < charBudget) {
       const active = groups.filter(group =>
+        scriptShares[group] > 0 &&
         groupCursors.get(group) < scriptGroups.get(group).length);
       if (active.length === 0) break;
       const totalWeight = active.reduce((sum, group) => sum + scriptShares[group], 0);

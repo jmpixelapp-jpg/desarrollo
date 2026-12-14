@@ -227,18 +227,28 @@ export async function runWikisourcePinnedPublicSeed({
     const url = String(inputUrl);
     const metadataMatch = barePages.get(url);
     const htmlMatch = htmlPages.get(url);
-    const match = metadataMatch ?? htmlMatch;
-    invariant(match, "el preparador solicitó una URL fuera del manifiesto pinneado: " + url);
-    const { page, index } = match;
-    const stage = metadataMatch ? "metadata" : "revision-html";
-    const context = {
-      pageIndex: index + 1,
-      pageCount: manifest.pages.length,
-      baseLanguage: page.baseLanguage,
-      expectedPageId: page.expectedPageId,
-      expectedRevisionId: page.expectedRevisionId
-    };
-    currentRequest = { stage, context };
+    let request = metadataMatch
+      ? { ...metadataMatch, stage: "metadata" }
+      : (htmlMatch ? { ...htmlMatch, stage: "revision-html" } : null);
+    if (request) {
+      request.origin = "https://" + request.page.sourceEdition + ".wikisource.org";
+      request.context = {
+        pageIndex: request.index + 1,
+        pageCount: manifest.pages.length,
+        baseLanguage: request.page.baseLanguage,
+        expectedPageId: request.page.expectedPageId,
+        expectedRevisionId: request.page.expectedRevisionId
+      };
+      currentRequest = request;
+    } else {
+      // The shared transport follows redirects manually. Permit only redirects
+      // that remain on the exact HTTPS Wikisource origin of the active page.
+      invariant(currentRequest && new URL(url).protocol === "https:" &&
+        new URL(url).origin === currentRequest.origin,
+        "el preparador solicitó una URL fuera del manifiesto o de su origen pinneado: " + url);
+      request = currentRequest;
+    }
+    const { page, index, stage, context } = request;
     if (stage === "metadata" && !startedPages.has(index)) {
       startedPages.add(index);
       emitProgress({ event: "page-started", stage, ...context });

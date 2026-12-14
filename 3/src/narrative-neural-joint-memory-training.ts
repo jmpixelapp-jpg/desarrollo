@@ -16,6 +16,7 @@ type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"]
 export interface NarrativeNeuralJointMemoryConfig {
   readonly allowWeakLabels?:boolean;
   readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;
+    readonly minimumAnswerableRecall?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
   readonly encoder?:{readonly learningRate?:number;readonly gradientClipNorm?:number;readonly bpttTokens?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
@@ -94,29 +95,35 @@ export interface NarrativeNeuralMemoryQueryDecisionCalibration {
   readonly calibrationQueries:number;
   readonly answerableQueries:number;
   readonly unanswerableQueries:number;
+  readonly minimumAnswerableRecall:number;
   readonly macroPositiveF2NegativeF1:number;
   readonly balancedAccuracy:number;
 }
 
 /**
- * Calibrates the deployed query-level abstention decision, using the best score
- * and its margin over the runner-up. The calibration set is never used for
- * encoder/retriever gradient updates or for model weight selection.
+ * Calibrates query-level abstention on calibration data only. Since missing a
+ * retrievable narrative fact is more harmful than returning a candidate that
+ * can be checked, first enforces a transparent minimum answerable recall, then
+ * maximizes balanced accuracy; macro positive-F2/negative-F1 breaks ties.
  */
 export function selectNarrativeNeuralMemoryQueryDecision(
-  rows:readonly {probability:number;margin:number;answer:boolean}[]
+  rows:readonly {probability:number;margin:number;answer:boolean}[],
+  minimumAnswerableRecall=0.8
 ):NarrativeNeuralMemoryQueryDecisionCalibration{
   invariant(Array.isArray(rows)&&rows.every(row=>Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1&&
     Number.isFinite(row.margin)&&row.margin>=0&&row.margin<=1&&typeof row.answer==="boolean"),
     "Métricas de calibración de consulta inválidas.");
+  invariant(Number.isFinite(minimumAnswerableRecall)&&minimumAnswerableRecall>=0&&minimumAnswerableRecall<=1,
+    "El recall mínimo de memoria debe estar entre 0 y 1.");
   const answerableQueries=rows.filter(row=>row.answer).length;
   const unanswerableQueries=rows.length-answerableQueries;
   if(rows.length===0||answerableQueries===0||unanswerableQueries===0){
     return Object.freeze({noAnswerThreshold:0.5,marginThreshold:0,calibrationQueries:rows.length,
-      answerableQueries,unanswerableQueries,macroPositiveF2NegativeF1:0,balancedAccuracy:0});
+      answerableQueries,unanswerableQueries,minimumAnswerableRecall,
+      macroPositiveF2NegativeF1:0,balancedAccuracy:0});
   }
   const grid=Array.from({length:21},(_,index)=>index/20);
-  let bestNoAnswerThreshold=0.5,bestMarginThreshold=0,bestScore=-1,bestBalanced=-1;
+  let bestNoAnswerThreshold=0,bestMarginThreshold=0,bestScore=-1,bestBalanced=-1;
   for(const noAnswerThreshold of grid)for(const marginThreshold of grid){
     let tp=0,fp=0,tn=0,fn=0;
     for(const row of rows){
@@ -127,27 +134,32 @@ export function selectNarrativeNeuralMemoryQueryDecision(
       else tn++;
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
+    if(recall+1e-12<minimumAnswerableRecall)continue;
     const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
     const betaSquared=4;
-    const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
+    const positiveF2=betaSquared*precision+recall
+      ?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
+    const negativeF1=negativePrecision+negativeRecall
+      ?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
     const balancedAccuracy=(recall+negativeRecall)/2;
     const score=(positiveF2+negativeF1)/2;
-    const better=score>bestScore+1e-12||
-      (Math.abs(score-bestScore)<=1e-12&&balancedAccuracy>bestBalanced+1e-12)||
-      (Math.abs(score-bestScore)<=1e-12&&Math.abs(balancedAccuracy-bestBalanced)<=1e-12&&
+    const better=balancedAccuracy>bestBalanced+1e-12||
+      (Math.abs(balancedAccuracy-bestBalanced)<=1e-12&&score>bestScore+1e-12)||
+      (Math.abs(balancedAccuracy-bestBalanced)<=1e-12&&Math.abs(score-bestScore)<=1e-12&&
         Math.abs(noAnswerThreshold-0.5)<Math.abs(bestNoAnswerThreshold-0.5))||
-      (Math.abs(score-bestScore)<=1e-12&&Math.abs(balancedAccuracy-bestBalanced)<=1e-12&&
+      (Math.abs(balancedAccuracy-bestBalanced)<=1e-12&&Math.abs(score-bestScore)<=1e-12&&
         Math.abs(noAnswerThreshold-0.5)===Math.abs(bestNoAnswerThreshold-0.5)&&marginThreshold<bestMarginThreshold);
     if(better){
       bestNoAnswerThreshold=noAnswerThreshold;bestMarginThreshold=marginThreshold;
       bestScore=score;bestBalanced=balancedAccuracy;
     }
   }
+  invariant(bestBalanced>=0,"No se pudo satisfacer el recall mínimo en calibration.");
   return Object.freeze({noAnswerThreshold:bestNoAnswerThreshold,marginThreshold:bestMarginThreshold,
-    calibrationQueries:rows.length,answerableQueries,unanswerableQueries,
+    calibrationQueries:rows.length,answerableQueries,unanswerableQueries,minimumAnswerableRecall,
     macroPositiveF2NegativeF1:bestScore,balancedAccuracy:bestBalanced});
 }
+
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
 export function loadNarrativeNeuralJointMemory(
   encoderArtifact:NarrativeNeuralMemoryEncoderArtifact,
@@ -332,8 +344,8 @@ export function trainNarrativeNeuralJointMemory(
       sequenceTokenSteps:trained.report.sequenceTokenSteps,maximumSequenceTokens:trained.report.maximumSequenceTokens,
       truncatedSequences:trained.report.truncatedSequences,estimatedOperations:trained.report.estimatedOperations}),
     thresholdSelection:Object.freeze({
-      method:"query-level-best-score-and-top-two-margin-grid-search",
-      objective:"macro-positive-F2-and-negative-F1-with-balanced-accuracy-tie-break",
+      method:"query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search",
+      objective:"minimum-answerable-recall-0.80; balanced-accuracy-primary; macro-positive-F2-negative-F1-tie-break",
       selectionSplit:"calibration",testUsedForSelection:false,
       baseline:Object.freeze(baselineDecisionCalibration),
       selected:Object.freeze(finalDecisionCalibration)

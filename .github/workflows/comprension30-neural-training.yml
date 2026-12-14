@@ -116,9 +116,12 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.marginThreshold) ||
               !report.memoryRetrieval.thresholdSelection ||
-              report.memoryRetrieval.thresholdSelection.method !== "query-level-best-score-and-top-two-margin-grid-search" ||
+              report.memoryRetrieval.thresholdSelection.method !== "query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search" ||
               report.memoryRetrieval.thresholdSelection.selectionSplit !== "calibration" ||
               report.memoryRetrieval.thresholdSelection.testUsedForSelection !== false ||
+              report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.8 ||
+              report.memoryRetrieval.thresholdSelection.selected?.minimumAnswerableRecall !== 0.8 ||
+              report.memoryRetrieval.calibration?.answerableRecall < 0.8 ||
               report.memoryRetrieval.thresholdSelection.selected?.marginThreshold !== report.memoryRetrieval.marginThreshold ||
               !Number.isFinite(report.memoryRetrieval.calibration?.balancedAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
@@ -153,7 +156,7 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-best-score-and-top-two-margin-grid-search" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search" ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||

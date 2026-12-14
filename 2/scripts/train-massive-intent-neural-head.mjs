@@ -523,16 +523,27 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
   const modelThresholdMap = model.decisionThresholdsBySlot;
   const reportThresholdMap = report.decisionThresholdsBySlot;
   if (!calibration ||
-      calibration.selectionStrategy !== "equal-weight-macro-f1-over-base-languages-with-pooled-fallback" ||
+      calibration.selectionStrategy !== "equal-weight-macro-f1-over-base-languages-with-pooled-validation-guard" ||
       calibration.minPositiveSupportPerBaseLanguage !== 5 ||
       calibration.minBaseLanguages !== 4 ||
       !model.decisionThresholdSelection ||
       model.decisionThresholdSelection.strategy !== calibration.selectionStrategy ||
+      model.decisionThresholdSelection.globalMacroF1Tolerance !== 0.00025 ||
+      model.decisionThresholdSelection.microF1Tolerance !== 0.00025 ||
+      model.decisionThresholdSelection.localeMacroF1Tolerance !== 0.0005 ||
+      model.decisionThresholdSelection.exactSetAccuracyTolerance !== 0.0005 ||
       model.decisionThresholdSelection.minPositiveSupportPerBaseLanguage !== 5 ||
       model.decisionThresholdSelection.minBaseLanguages !== 4 ||
       !calibration.baselineThresholdsBySlot ||
       typeof calibration.baselineThresholdsBySlot !== "object" ||
       Object.keys(calibration.baselineThresholdsBySlot).length !== slotLabels.length ||
+      !calibration.proposedThresholdsBySlot ||
+      typeof calibration.proposedThresholdsBySlot !== "object" ||
+      Object.keys(calibration.proposedThresholdsBySlot).length !== slotLabels.length ||
+      !calibration.validationGuard ||
+      typeof calibration.validationGuard.accepted !== "boolean" ||
+      calibration.validationGuard.strategy !== "validation-base-language-macro-with-global-non-regression-gate" ||
+      !Array.isArray(calibration.validationGuard.reasons) ||
       !report.pooledThresholdBaseline ||
       report.pooledThresholdBaseline.validation?.examples !== expectedSplitCounts.validation ||
       report.pooledThresholdBaseline.test?.examples !== expectedSplitCounts.test ||
@@ -552,16 +563,26 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
     const reportThreshold = reportThresholdMap[slot];
     const modelThreshold = modelThresholdMap[slot];
     const baselineThreshold = calibration.baselineThresholdsBySlot[slot];
+    const proposedThreshold = calibration.proposedThresholdsBySlot[slot];
+    const expectedSelectedThreshold = calibration.validationGuard.accepted
+      ? proposedThreshold : baselineThreshold;
     if (!row || row.slot !== slot || calibratedSlots.has(slot) ||
         !isCount(row.eligibleBaseLanguageCount) ||
-        !["equal-weight-macro-f1-over-base-languages","pooled-f1-fallback-insufficient-language-support"].includes(row.selectionMethod) ||
+        !["equal-weight-macro-f1-over-base-languages","pooled-f1-fallback-insufficient-language-support","pooled-f1-fallback-validation-guard"].includes(row.selectionMethod) ||
         !Number.isFinite(baselineThreshold) || baselineThreshold <= 0 || baselineThreshold >= 1 ||
+        !Number.isFinite(proposedThreshold) || proposedThreshold <= 0 || proposedThreshold >= 1 ||
+        !Number.isFinite(expectedSelectedThreshold) ||
         !isCount(row.support) || !Number.isFinite(row.threshold) ||
         row.threshold <= 0 || row.threshold >= 1 ||
         !Number.isFinite(reportThreshold) || reportThreshold <= 0 || reportThreshold >= 1 ||
         !Number.isFinite(modelThreshold) || modelThreshold <= 0 || modelThreshold >= 1 ||
+        Math.abs(row.threshold - expectedSelectedThreshold) > 1e-12 ||
         Math.abs(row.threshold - reportThreshold) > 1e-12 ||
-        Math.abs(modelThreshold - reportThreshold) > 1e-12) {
+        Math.abs(modelThreshold - reportThreshold) > 1e-12 ||
+        (row.proposalSelectionMethod === "equal-weight-macro-f1-over-base-languages" &&
+          !["equal-weight-macro-f1-over-base-languages","pooled-f1-fallback-validation-guard"].includes(row.selectionMethod)) ||
+        (row.selectionMethod === "pooled-f1-fallback-validation-guard" &&
+          calibration.validationGuard.accepted !== false)) {
       fail("validation threshold mismatch for slot " + slot + ".");
     }
     calibratedSlots.add(slot);

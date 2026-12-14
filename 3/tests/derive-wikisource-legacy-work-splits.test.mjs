@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { deriveLegacyWikisourceWorkSplitLock } from "../scripts/derive-wikisource-legacy-work-splits.mjs";
+import { deriveLegacyWikisourceWorkSplitLock, parsePreparedWikisourceJsonl } from "../scripts/derive-wikisource-legacy-work-splits.mjs";
 
 const legacyVersion = "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works";
 const currentVersion = "2026-12-14-bn-borodidi-devdas-61-pages-30-languages-35-works";
@@ -71,6 +71,11 @@ function preparedRecord(pageId, language, title, creator, text) {
     }
   };
 }
+
+test("parses one JSON record per prepared JSONL line", () => {
+  const expected = [{ pageId: 1 }, { pageId: 2 }];
+  assert.deepEqual(parsePreparedWikisourceJsonl(expected.map(item => JSON.stringify(item)).join("\n")), expected);
+});
 
 test("derives privacy-safe pinned split lock from the original 35-page release", () => {
   const records = [];

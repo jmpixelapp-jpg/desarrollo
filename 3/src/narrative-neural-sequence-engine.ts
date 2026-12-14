@@ -1023,7 +1023,7 @@ export class NarrativeNeuralSequenceEngine {
     const ids = new Set<string>();
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
-    const scoresByLanguageVariant = new Map<string, Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean }>>>();
+    const scoresByLanguageVariant = new Map<string, Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>>();
     for (const example of examples) {
       validate(example, "calibration");
       invariant(this.supportsLanguageVariant(example.language, example.variant),
@@ -1046,7 +1046,7 @@ export class NarrativeNeuralSequenceEngine {
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);
       const pairKey=example.language+"/"+example.variant;
-      const pairScores=scoresByLanguageVariant.get(pairKey)??new Map<NarrativeNeuralTask,Array<{probability:number;positive:boolean}>>();
+      const pairScores=scoresByLanguageVariant.get(pairKey)??new Map<NarrativeNeuralTask,Array<{probability:number;positive:boolean;weight?:number}>>();
       const pairTaskScores=pairScores.get(example.task)??[];
       pairTaskScores.push({probability:probabilities[positiveIndex]!,positive:example.label===positiveLabel});
       pairScores.set(example.task,pairTaskScores);
@@ -1069,6 +1069,22 @@ export class NarrativeNeuralSequenceEngine {
         scores.set(task, taskScores.map(row => ({
           ...row, weight: row.positive ? positiveWeight : negativeWeight
         })));
+      }
+    }
+    if(referenceExamples!==undefined){
+      for(const pairScores of scoresByLanguageVariant.values()){
+        for(const [task,rows] of pairScores){
+          const reference=referenceByTask.get(task);
+          const positives=rows.filter(row=>row.positive).length;
+          const negatives=rows.length-positives;
+          if(!reference||reference.total===0||reference.positive===0||
+             reference.positive===reference.total||positives===0||negatives===0)continue;
+          const targetPrior=reference.positive/reference.total;
+          const calibrationPrior=positives/rows.length;
+          const positiveWeight=targetPrior/calibrationPrior;
+          const negativeWeight=(1-targetPrior)/(1-calibrationPrior);
+          pairScores.set(task,rows.map(row=>({...row,weight:row.positive?positiveWeight:negativeWeight})));
+        }
       }
     }
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};

@@ -5,7 +5,7 @@
  * This is a lexical-recurrence proxy, not semantic entity resolution or human gold.
  * It operates only on source text already admitted by the repository rights gate.
  */
-const NO_SPACE_SCRIPTS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const NO_SPACE_LANGUAGES = new Set(["zh", "ja", "th", "lo", "km", "my"]);
 
 function normalizeToken(token: string): string {
   return token.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -24,7 +24,8 @@ export function hasCrossChapterLexicalAnchor(
   if (!Array.isArray(priorTokens) || !Array.isArray(currentTokens) ||
       priorTokens.length === 0 || currentTokens.length === 0) return false;
 
-  const noSpaceScript = NO_SPACE_SCRIPTS.test(language);
+  const baseLanguage = language.toLowerCase().split("-")[0] ?? language.toLowerCase();
+  const noSpaceScript = NO_SPACE_LANGUAGES.has(baseLanguage);
   const minimumLength = noSpaceScript ? 2 : 5;
   const maximumFrequency = noSpaceScript ? 1 : 2;
   const priorCounts = new Map<string, number>();

@@ -176,6 +176,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.report.queryDecisionHead.fitSplit,"train");
   assert.equal(result.report.queryDecisionHead.training.queries,8);
+  const retrievalArtifact=result.retrieval.exportArtifact();
   assert.equal(result.report.queryDecisionHead.training.mode,"single-class-prior");
   assert.equal(result.retrieval.exportArtifact().queryDecisionHead.training.mode,"single-class-prior");
   assert.equal(retrievalArtifact.queryDecisionHead.training.fitSplit,"train");

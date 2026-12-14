@@ -451,6 +451,7 @@ export async function acquireWikipediaTrainingCorpus({
     siteLicensesByLanguage,
     apiRequestCount,
     apiRequestsByLanguage,
+    pageQueryLanguages: Object.keys(apiRequestsByLanguage).sort(),
     targetBaseLanguageCount: 30,
     allowPartialLanguages,
     representedLanguages,

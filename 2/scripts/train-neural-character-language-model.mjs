@@ -629,7 +629,7 @@ function assertWikipediaTrainingSamples(training, modelName, baseLanguages = exp
   const missing = Object.entries(samplesByLanguage)
     .filter(([, count]) => !(count > 0)).map(([language]) => language);
   if (!(samplesBySource[sourceId] > 0) || missing.length > 0) {
-    throw new Error(modelName + " did not consume Wikipedia training samples for all 30 exact base-language locales: " + missing.join(", "));
+    throw new Error(modelName + " did not consume Wikipedia training samples for every admitted base-language locale: " + missing.join(", "));
   }
   return { samples: samplesBySource[sourceId], byLanguage: samplesByLanguage };
 }
@@ -676,7 +676,9 @@ if (shouldAutoAcquireWikipedia) {
     wikipediaReportPath = acquisition.reportPath;
     wikipediaAutoAcquisition = {
       attempted: true,
-      status: "acquired-private-train-only-text",
+      status: acquisition.report.languageCount === 30
+        ? "acquired-private-train-only-text"
+        : "acquired-private-train-only-text-partial",
       maxDocumentsPerLanguage,
       acceptedDocuments: acquisition.report.acceptedDocuments,
       languageCount: acquisition.report.languageCount,
@@ -747,6 +749,7 @@ if (wikipediaPreparedPath || wikipediaReportPath) {
   const receiptApiRequestsByLanguage = receipt.apiRequestsByLanguage ?? {};
   const receiptApiRequests = Object.values(receiptApiRequestsByLanguage);
   const representedLanguages = [...new Set(receipt.representedLanguages ?? [])].sort();
+  const pageQueryLanguages = [...new Set(receipt.pageQueryLanguages ?? [])].sort();
   const siteInfoRequestsByLanguage = receipt.siteInfoRequestsByLanguage ?? {};
   const siteInfoStatuses = receipt.siteLicenseStatusesByLanguage ?? {};
   const partialWikipediaAllowed = receipt.allowPartialLanguages === true;
@@ -769,11 +772,16 @@ if (wikipediaPreparedPath || wikipediaReportPath) {
     representedLanguages.every(language => siteInfoStatuses[language]?.status === "approved");
   const apiRequestCountIsValid = Number.isSafeInteger(receipt.apiRequestCount) &&
     receipt.apiBatchSize === 10 &&
-    Object.keys(receiptApiRequestsByLanguage).length === representedLanguages.length &&
-    representedLanguages.every(language => {
+    Object.keys(receiptApiRequestsByLanguage).length === pageQueryLanguages.length &&
+    pageQueryLanguages.length >= representedLanguages.length &&
+    pageQueryLanguages.every(language => {
       const count = receiptApiRequestsByLanguage[language];
-      return Number.isSafeInteger(count) && count >= 1 && count <= 4;
+      const status = siteInfoStatuses[language]?.status;
+      return expectedLanguages.includes(language) &&
+        (status === "approved" || status === "no-usable-pages") &&
+        Number.isSafeInteger(count) && count >= 1 && count <= 4;
     }) &&
+    representedLanguages.every(language => pageQueryLanguages.includes(language)) &&
     receiptApiRequests.reduce((sum, count) => sum + count, 0) === receipt.apiRequestCount;
   if (receipt.datasetId !== WIKIPEDIA_SOURCE_ID ||
       typeof receipt.datasetVersion !== "string" ||
@@ -787,8 +795,13 @@ if (wikipediaPreparedPath || wikipediaReportPath) {
       !siteInfoCoverageIsValid || !apiRequestCountIsValid ||
       receipt.targetBaseLanguageCount !== 30 ||
       (!partialWikipediaAllowed && representedLanguages.length !== 30) ||
+      !Array.isArray(receipt.representedLanguages) ||
+      receipt.representedLanguages.length !== representedLanguages.length ||
       representedLanguages.length === 0 ||
       representedLanguages.some(language => !expectedLanguages.includes(language)) ||
+      !Array.isArray(receipt.pageQueryLanguages) ||
+      receipt.pageQueryLanguages.length !== pageQueryLanguages.length ||
+      pageQueryLanguages.some(language => !expectedLanguages.includes(language)) ||
       receipt.licenseScope !== "per-wiki-site-rightsinfo-cc-by-sa-3.0-or-4.0" ||
       receipt.attributionRequired !== true ||
       receipt.attributionMethod !== "article-history-url-retained-per-private-record" ||

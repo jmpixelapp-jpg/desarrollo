@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -278,19 +278,33 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  let canonicalLocale: string | null = null;
   try {
-    let segmenter = localeSegmenters.get(locale);
+    canonicalLocale = Intl.getCanonicalLocales(locale)[0] ?? null;
+  } catch {
+    canonicalLocale = null;
+  }
+  const normalizedText = text.normalize("NFKC");
+  const normalized = canonicalLocale
+    ? normalizedText.toLocaleLowerCase(canonicalLocale)
+    : normalizedText.toLowerCase();
+  if (!canonicalLocale) {
+    // Invalid BCP-47 tags keep the deterministic Unicode fallback rather than
+    // silently switching to generic Intl segmentation under "und".
+    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+  }
+  try {
+    let segmenter = localeSegmenters.get(canonicalLocale);
     if (!segmenter) {
-      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-      localeSegmenters.set(locale, segmenter);
+      segmenter = new Intl.Segmenter(canonicalLocale, { granularity: "word" });
+      localeSegmenters.set(canonicalLocale, segmenter);
     }
     // Native Unicode word boundaries support scripts without whitespace word
     // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
     return Array.from(segmenter.segment(normalized), part => part.segment)
       .filter(part => part.trim().length > 0);
   } catch {
-    // Deterministic fallback when a BCP-47 locale is unavailable.
+    // Deterministic fallback when a valid locale's native segmenter is unavailable.
     return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }

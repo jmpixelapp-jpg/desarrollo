@@ -62,7 +62,13 @@ test("MOT optimizer admission requires all nine global archive pins and allows a
   assert.throws(() => buildMotAssetSha256Index(wrongGlobalHash), /nueve pins globales/u);
   const wrongAdmittedHash = structuredClone(receipt);
   wrongAdmittedHash.assets[0].archiveSha256 = "0".repeat(64);
-  assert.throws(() => buildMotAssetSha256Index(wrongAdmittedHash), /nueve archivos cuyo SHA-256/u);
+  assert.throws(() => buildMotAssetSha256Index(wrongAdmittedHash), /preflight global/u);
+  const wrongLocale = structuredClone(receipt);
+  wrongLocale.assets[0].languageTag = "xx";
+  assert.throws(() => buildMotAssetSha256Index(wrongLocale), /preflight global/u);
+  const wrongLicense = structuredClone(receipt);
+  wrongLicense.assets[0].license = "CC0-1.0";
+  assert.throws(() => buildMotAssetSha256Index(wrongLicense), /preflight global/u);
   const wrongSize = structuredClone(receipt);
   wrongSize.verifiedArchiveAssets[0].compressedBytes += 1;
   assert.throws(() => buildMotAssetSha256Index(wrongSize), /nueve pins globales/u);

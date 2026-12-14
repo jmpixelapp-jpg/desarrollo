@@ -662,7 +662,6 @@ if(!statefulDataSplitsReady){
     ?new Set(contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.test))).size<=1:null;
   const contextSamplingCandidateOptimizerMetricsIdentical=contextSamplingAblationTestByCandidate.length>1
     ?new Set(contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))).size<=1:null;
-}
 const report={
   schemaVersion:"3.0.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),

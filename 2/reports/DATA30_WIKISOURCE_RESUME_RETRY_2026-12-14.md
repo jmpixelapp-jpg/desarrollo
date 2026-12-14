@@ -12,6 +12,12 @@ Al reanudar, el proceso vuelve a consultar metadata de cada página y vuelve a c
 
 Cuando todas las páginas pasan, se genera el `prepared-training.jsonl` final y se elimina el directorio temporal de checkpoints. Si la ejecución se interrumpe antes, los registros completos de páginas anteriores permanecen disponibles para el siguiente intento. El informe distingue páginas reanudadas, descargadas en esta ejecución y checkpoints descartados. La recuperación no equivale a consumo neuronal: ese recuento sigue exigiendo el recibo del optimizador.
 
+## Recuperación del workflow real
+
+Los checkpoints por página ahora se usan también desde el ejecutor de seed que invoca el workflow real. Antes el runner descargaba todos los HTML en una lista en memoria y solo después llamaba al preparador, de modo que una interrupción temprana podía repetir la adquisición completa. Ahora el runner pasa solicitudes HTTPS directamente al preparador y este persiste cada página validada antes de continuar; cada reintento vuelve a validar los pins y la licencia, pero no vuelve a descargar HTML de páginas ya completadas.
+
+El ejecutor de seed usa el mismo transporte con reintentos y `Retry-After`; ya no mantiene toda la adquisición como snapshots en memoria antes de crear el primer checkpoint.
+
 ## Transporte
 
 Los reintentos ahora reconocen HTTP 408, 429 y errores 5xx transitorios. Se respeta `Retry-After` cuando es un número de segundos o una fecha HTTP, con un límite máximo de espera de 120 segundos y backoff exponencial acotado como alternativa. Se conservan los controles existentes de HTTPS, redirecciones limitadas al mismo origen, límites de contenido, pins y licencia.

@@ -186,7 +186,7 @@ export function trainNarrativeNeuralJointMemory(
   const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number)=>{
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
     for(const record of test){
-      const ranked=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
+      const ranked:Array<{id:string;probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const text=pairText(fragment.text,record.query.text);
         let probability:number;
         if(final){
@@ -195,8 +195,8 @@ export function trainNarrativeNeuralJointMemory(
           probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
         }else probability=positiveProbability(source,text,record.language,record.variant);
         return {id:fragment.fragmentId,probability,answer:fragment.answer};
-      }).sort((a,b)=>b.probability-a.probability);
-      const gold=ranked.find(item=>item.answer);
+      }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>b.probability-a.probability);
+      const gold=ranked.find((item:{id:string;probability:number;answer:boolean})=>item.answer);
       const predicted=ranked[0]!.probability>=threshold;
       if(gold){answerableTotal++;if(predicted)answerableFound++;}
       else {noAnswerTotal++;if(!predicted)noAnswerCorrect++;}

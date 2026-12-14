@@ -521,6 +521,13 @@ export class NarrativeNeuralSequenceEngine {
 
   get memoryModelVersion(): string { return this.#memoryModelVersion; }
   get encoderModelVersion(): string { return this.#memoryModelVersion; }
+  get classificationHeadsCompatible():boolean {
+    return this.#artifact.headCompatibility!=="requires-retraining";
+  }
+  #assertClassificationHeadsCompatible():void {
+    invariant(this.classificationHeadsCompatible,
+      "Las cabezas de clasificación quedaron invalidadas por la adaptación recurrente; deben reentrenarse antes de predecir, calibrar o evaluar.");
+  }
 
   /**
    * Jointly adapts the recurrent encoder and a binary evidence-retrieval head.
@@ -976,6 +983,7 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
+    this.#assertClassificationHeadsCompatible();
     invariant(state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&
       Array.isArray(state.hiddenState)&&state.hiddenState.length===this.#artifact.hiddenSize&&
@@ -1053,6 +1061,7 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   predict(task:NarrativeNeuralTask,text:string,threshold=0.55):NarrativeNeuralSequencePrediction{
+    this.#assertClassificationHeadsCompatible();
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");
@@ -1079,6 +1088,7 @@ export class NarrativeNeuralSequenceEngine {
     examples: readonly NarrativeNeuralExample[],
     referenceExamples?: readonly NarrativeNeuralExample[]
   ): NarrativeNeuralSequenceEngine {
+    this.#assertClassificationHeadsCompatible();
     invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
     validateExternalExamples(examples);
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
@@ -1162,6 +1172,7 @@ export class NarrativeNeuralSequenceEngine {
     byLanguage:Readonly<Record<string,Metrics>>;byVariant:Readonly<Record<string,Metrics>>;
     byLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
+    this.#assertClassificationHeadsCompatible();
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
     validateExternalExamples(examples);
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();

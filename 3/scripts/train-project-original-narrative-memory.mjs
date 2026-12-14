@@ -13,12 +13,12 @@ import { trainNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const shards=(await readdir(corpusDir)).filter(name=>
-  /^written-corpus-30(?:-data\\d+)?\\.jsonl$/u.test(name)).sort();
+  /^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
 if(shards.length!==15)throw new Error("El experimento requiere los 15 shards originales DATA-77; no se admite corpus externo.");
 const documents=[];
 for(const shard of shards){
   const source=await readFile(join(corpusDir,shard),"utf8");
-  for(const line of source.split(/\\r?\\n/u))if(line.trim())documents.push(JSON.parse(line));
+  for(const line of source.split(/\r?\n/u))if(line.trim())documents.push(JSON.parse(line));
 }
 if(documents.length!==1940||new Set(documents.map(item=>item.documentId)).size!==1940){
   throw new Error("DATA-77 debe contener exactamente 1.940 documentos originales únicos.");

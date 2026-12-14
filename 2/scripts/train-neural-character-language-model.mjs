@@ -1,8 +1,10 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { acquireWikipediaTrainingCorpus } from "./acquire-wikipedia-training-corpus.mjs";
 import {
   validateNarrativeNeuralRightsReviewedExternalPackage,
   TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
@@ -634,8 +636,69 @@ function assertWikipediaTrainingSamples(training, modelName) {
 
 
 const WIKIPEDIA_SOURCE_ID = "wikimedia-wikipedia";
-const wikipediaPreparedPath = process.env.DATA30_WIKIPEDIA_PREPARED;
-const wikipediaReportPath = process.env.DATA30_WIKIPEDIA_REPORT;
+let wikipediaPreparedPath = process.env.DATA30_WIKIPEDIA_PREPARED;
+let wikipediaReportPath = process.env.DATA30_WIKIPEDIA_REPORT;
+let wikipediaAutoWorkspace = null;
+let wikipediaAutoAcquisition = {
+  attempted: false,
+  status: "not-attempted",
+  maxDocumentsPerLanguage: 0,
+  acceptedDocuments: 0,
+  languageCount: 0,
+  failureClass: null,
+  failureReason: null
+};
+const shouldAutoAcquireWikipedia = process.env.GITHUB_ACTIONS === "true" &&
+  !wikipediaPreparedPath && !wikipediaReportPath &&
+  !["0", "false", "off"].includes(String(process.env.DATA30_WIKIPEDIA_AUTO_ACQUIRE ?? "true").toLowerCase());
+if (shouldAutoAcquireWikipedia) {
+  const maxDocumentsPerLanguage = Number(process.env.DATA30_WIKIPEDIA_AUTO_MAX_DOCUMENTS_PER_LANGUAGE ?? 10);
+  const delayMs = Number(process.env.DATA30_WIKIPEDIA_AUTO_DELAY_MS ?? 2500);
+  wikipediaAutoAcquisition.attempted = true;
+  wikipediaAutoAcquisition.maxDocumentsPerLanguage = maxDocumentsPerLanguage;
+  wikipediaAutoWorkspace = await mkdtemp(join(tmpdir(), "data30-wikipedia-auto-"));
+  await chmod(wikipediaAutoWorkspace, 0o700);
+  try {
+    const acquisition = await acquireWikipediaTrainingCorpus({
+      privateRoot: join(wikipediaAutoWorkspace, "source"),
+      reportPath: join(wikipediaAutoWorkspace, "preparation-report.json"),
+      maxDocumentsPerLanguage,
+      delayMs
+    });
+    wikipediaPreparedPath = acquisition.preparedPath;
+    wikipediaReportPath = acquisition.reportPath;
+    wikipediaAutoAcquisition = {
+      attempted: true,
+      status: "acquired-private-train-only-text",
+      maxDocumentsPerLanguage,
+      acceptedDocuments: acquisition.report.acceptedDocuments,
+      languageCount: acquisition.report.languageCount,
+      failureClass: null,
+      failureReason: null
+    };
+    const cleanupWorkspace = wikipediaAutoWorkspace;
+    process.once("exit", () => {
+      try { rmSync(cleanupWorkspace, { recursive: true, force: true }); } catch {}
+    });
+  } catch (error) {
+    const errorName = error && typeof error === "object" && typeof error.name === "string"
+      ? error.name : "acquisition-error";
+    const errorMessage = error instanceof Error ? error.message.slice(0, 240) : "unknown-acquisition-error";
+    await rm(wikipediaAutoWorkspace, { recursive: true, force: true });
+    wikipediaAutoWorkspace = null;
+    wikipediaAutoAcquisition = {
+      attempted: true,
+      status: "unavailable-not-ingested",
+      maxDocumentsPerLanguage,
+      acceptedDocuments: 0,
+      languageCount: 0,
+      failureClass: errorName,
+      failureReason: errorMessage
+    };
+    process.stderr.write("DATA-30 optional Wikipedia acquisition unavailable; continuing with admitted sources only: " +
+      errorName + " — " + errorMessage + "\n");
+  }
+}
 let wikipediaDocuments = [];
 let wikipediaMetadata = {
   datasetVersion: null,
@@ -665,6 +728,8 @@ if (wikipediaPreparedPath || wikipediaReportPath) {
   const canonicalJson = value => JSON.stringify(Object.fromEntries(
     Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
   ));
+  const licenseTotal = Object.values(receipt.licenseCounts ?? {})
+    .reduce((sum, count) => sum + (Number.isSafeInteger(count) ? count : 0), 0);
   const receiptApiRequests = Object.values(receipt.apiRequestsByLanguage ?? {});
   const apiRequestCountIsValid = Number.isSafeInteger(receipt.apiRequestCount) &&
     receipt.apiRequestCount >= 30 && receipt.apiRequestCount <= 120 &&
@@ -1699,6 +1764,7 @@ const report = {
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
+  wikipediaAutoAcquisition,
   wikipediaDatasetVersion: wikipediaMetadata.datasetVersion,
   wikipediaPreparedDocuments: wikipediaMetadata.preparedDocuments,
   wikipediaTrainingDocuments: wikipediaMetadata.admittedDocuments,

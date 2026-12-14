@@ -975,3 +975,12 @@ No hay evidencia de mejora neuronal por la nueva regla hasta completar la ablaci
 
 
 - Para no esperar a la integración de la base #799 ni alterar sus gates, el PR #822 se retargeteó a main como PR combinado de validación, permaneciendo draft. Esto permite que el workflow externo-only escuche el head v3; no se hizo merge ni se omitió ninguna revisión de derechos.
+
+
+## Corrección v4 — presupuesto exacto del encoder (2026-12-14)
+
+- El encoder reserva dos posiciones de su ventana de 96 tokens para los tokens de condicionamiento de idioma/variante y llama al sampler de texto previo/actual con 94.
+- El generador de weak labels pasa ahora 94 a sampleNarrativeContextParts y reporta también modelMaxTokens=96 y languageConditionTokens=2.
+- El trainer rechaza la ablación si el presupuesto reportado no coincide con maxTokens-2 del candidato recent-tail-v1. Así no se comparan etiquetas creadas con una ventana mayor que la que realmente ve el RNN.
+- RuleId, method y ablation helper pasan a v4 para impedir mezclar etiquetas v3 (96 tokens de texto) con v4 (94 + 2 tokens de idioma).
+- El run externo v3 iniciado antes de esta corrección no debe tratarse como resultado definitivo de v4; el workflow serializado volverá a ejecutar la versión actual cuando termine.

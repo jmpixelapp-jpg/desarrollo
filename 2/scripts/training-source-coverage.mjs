@@ -19,13 +19,17 @@ export function classifyMotTrainingFailure(error) {
   if (/fetch failed|econnreset|econnrefused|enotfound|eai_again|network|socket/u.test(signal)) return "network-download-failed";
   if (/sha-?256|digest|integrity|pin inmutable|hash.*no coincide|no coincide.*hash/u.test(signal)) return "archive-integrity-mismatch";
   if (/release|tag_name|fecha de publicaci[oó]n|metadatos p[uú]blicos/u.test(signal)) return "release-metadata-mismatch";
-  if (/tar|archivo comprimido|miembro|traversal|symlink|descompres|archive/u.test(signal)) return "unsafe-archive-or-layout";
-  if (/site_language|idioma de sitio|language mismatch|idioma.*no coincide/u.test(signal)) return "site-language-gate-failed";
-  if (/https|source.url|url de origen|url.*inv[aá]lida|url.*faltante/u.test(signal)) return "source-url-gate-failed";
-  if (/licen|attribution|atribuci[oó]n|cc by/u.test(signal)) return "license-attribution-gate-failed";
-  if (/article|art[ií]culo|paragraph|p[aá]rrafo|utf-?8|json.*inv[aá]lido/u.test(signal)) return "article-content-gate-failed";
-  if (/staging|workspace|directorio privado|ruta.*privad/u.test(signal)) return "private-staging-boundary-failed";
-  if (/duplic|overlap|holdout|calibration|train.only|32 documentos|nueve idiomas|9 idiomas|muestras/u.test(signal)) return "train-only-dedup-or-volume-gate-failed";
+  if (/ruta de miembro tar excede el límite de longitud|ruta.*miembro tar.*longitud/u.test(signal)) return "archive-member-path-too-long";
+  if (/no se pudo verificar el tipo, tamaño y ruta del miembro tar|listado tar vacío|listados simple y verbose no concilian/u.test(signal)) return "archive-listing-format-invalid";
+  if (/tipo de miembro no permitido|symlink, hardlink, device/u.test(signal)) return "unsafe-archive-member-type";
+  if (/ruta absoluta o traversal|path traversal|traversal/u.test(signal)) return "unsafe-archive-member-path";
+  if (/symlink|symbolic link/u.test(signal)) return "unsafe-archive-symlink";
+  if (/contenido descomprimido supera|límite de descompresión|asset superó el tamaño fijado/u.test(signal)) return "archive-expansion-limit";
+  if (/tar falló|falló al listar|falló.*tar/u.test(signal)) return "archive-command-failed";
+  if (/no se encontró directorio article/u.test(signal)) return "article-directory-missing";
+  if (/se detectó un miembro que no es un archivo regular/u.test(signal)) return "unsafe-extracted-member-type";
+  if (/json de artículo vacío|superior a 32 mib/u.test(signal)) return "article-json-size-limit";
+  if (/tar|archivo comprimido|miembro|descompres|archive/u.test(signal)) return "unsafe-archive-or-layout";
   return "unclassified-source-error";
 }
 

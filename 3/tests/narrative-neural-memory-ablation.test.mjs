@@ -4,7 +4,7 @@ import { buildNarrativeMemoryCueOnlyAblation } from "../dist/narrative-neural-me
 
 const detector = (_task, text) => /recuerda|recordó|remember/i.test(text);
 
-test("cue-only ablation changes only v2 prior-context memory labels", () => {
+test("cue-only ablation changes only v4 prior-context memory labels", () => {
   const examples = [
     { id: "anchor-positive", task: "memory", label: "signal-present", text: "Ana lleva el anillo.", annotationProvenance: { ruleId: "memory-prior-context-lexical-anchor-v4" } },
     { id: "anchor-negative", task: "memory", label: "signal-absent", text: "Ana recuerda la promesa.", annotationProvenance: { ruleId: "memory-prior-context-lexical-anchor-v4" } },

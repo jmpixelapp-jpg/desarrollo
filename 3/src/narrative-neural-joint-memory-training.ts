@@ -363,8 +363,8 @@ export function trainNarrativeNeuralJointMemory(
       truncatedSequences:trained.report.truncatedSequences,estimatedOperations:trained.report.estimatedOperations}),
     thresholdSelection:Object.freeze({
       method:"query-level-min-0.80-answerable-recall-then-balanced-accuracy-grid-search",
-      objective:"minimum-answerable-recall-0.80; balanced-accuracy-primary; macro-positive-F2-negative-F1-tie-break",
-      selectionSplit:"calibration",testUsedForSelection:false,minimumAnswerableRecall,
+      objective:"minimum-answerable-recall-0.80; minimum-unanswerable-recall-0.20; exact-score-and-margin-boundaries; balanced-accuracy-primary; macro-positive-F2-negative-F1-tie-break",
+      selectionSplit:"calibration",testUsedForSelection:false,minimumAnswerableRecall,minimumUnanswerableRecall,
       baseline:Object.freeze(baselineDecisionCalibration),
       selected:Object.freeze(finalDecisionCalibration)
     }),

@@ -134,7 +134,7 @@ test("groups chapter fragments into one work with ordered continuity and one pri
 
 test("holds out one whole work per language only when a same-language training work remains", () => {
   const records = [];
-  const add = (index, language, creator, title, textLength) => {
+  const add = (index, language, creator, title, textLength = 80) => {
     const text = ("narrative passage ".repeat(Math.ceil(textLength / 18))).slice(0, textLength);
     const item = record(index, text);
     item.baseLanguage = language;

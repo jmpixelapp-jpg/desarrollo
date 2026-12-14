@@ -12,7 +12,7 @@ const sourceText = "El viajero recordó el camino porque había llegado tarde. D
 function fixture(overrides = {}) {
   return {
     schemaVersion: "1.0.0", documentId: "wikimedia-wikisource-2026-12-09-ws-es-101-202",
-    datasetId: "wikimedia-wikisource", datasetVersion: "2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works",
+    datasetId: "wikimedia-wikisource", datasetVersion: "2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works",
     baseLanguage: "es", languageTag: "es", languageTagWasExplicit: true,
     title: "Obra de prueba", creator: "Autor de prueba",
     sourceUrl: "https://es.wikisource.org/wiki/Obra", license: "cc-by-sa-4.0",
@@ -91,7 +91,7 @@ test("resolves the legacy 35-page input path only when one current acquisition e
   const root = await mkdtemp(join(tmpdir(), "data30-wikisource-path-"));
   try {
     const releases = join(root, "wikimedia-wikisource");
-    const current = join(releases, "2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works");
+    const current = join(releases, "2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works");
     await mkdir(current, { recursive: true });
     const prepared = join(current, "prepared-training.jsonl");
     await writeFile(prepared, "{}\\n", "utf8");

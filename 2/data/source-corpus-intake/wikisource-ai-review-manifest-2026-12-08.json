@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works",
+  "datasetVersion": "2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -1114,6 +1114,40 @@
       "expectedPageId": 868,
       "expectedRevisionId": 1965,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "he",
+      "languageTag": "he",
+      "sourceEdition": "he",
+      "pageTitle": "אל הציפור (ביאליק)",
+      "title": "אל הציפור (1892)",
+      "creator": "Hayim Nahman Bialik",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://benyehuda.org/read/20",
+      "expectedPageId": 3736,
+      "expectedRevisionId": 2708764,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0",
+      "transcriptionSource": "Wikisource transcription copied from Project Ben-Yehuda",
+      "upstreamTextEvidenceUrl": "https://benyehuda.org/read/20",
+      "sourceTextQualityStatus": "unproofread-transcription",
+      "sourceTextValidationStatus": "pending-acquisition-validation",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-14",
+        "confidence": "high",
+        "evidenceUrl": "https://benyehuda.org/read/20",
+        "evidenceReference": "Project Ben-Yehuda's exact poem page marks this text as נחלת הכלל (public domain), and its rights policy states that all works marked public domain may be used for any purpose, including commercial use. Wikisource metadata-only run 49234708255 pins pageId 3736/revisionId 2708764 and reports the site's default CC BY-SA 4.0 transcription license; no page-specific Dublin Core override was exposed. The National Library of Israel identifies Bialik as 1873–1934. Brazil Law 9.610/1998 Article 41 supplies the 70-year term calculated from 1 January after death.",
+        "reviewBasis": "The exact Project Ben-Yehuda entry for אל הציפור identifies Hayim Nahman Bialik as author, marks the poem נחלת הכלל (public domain), and provides the full poem; the Project's rights policy says works marked public domain may be used for any purpose, including commercial use. The National Library of Israel records Hayim Nahman Bialik as 1873–1934. Under Brazil Law 9.610/1998 Article 41, the 70-year economic-rights term is counted from 1 January after death: for a 1934 death it expired on 31 December 2004, and the underlying authored poem entered the Brazilian public domain on 1 January 2005. Metadata-only run 49234708255 pinned the exact Wikisource pageId 3736/revisionId 2708764 and returned CC BY-SA 4.0 as the site's default transcription license; no page-specific Dublin Core override was exposed, so this is not represented as a per-page declaration. Attribution and share-alike obligations must be retained for the Wikisource transcription. The Wikisource page is marked unproofread and notes that the text was copied from Project Ben-Yehuda. The acquisition workflow must revalidate the exact page/revision/license, UTF-8 integrity, minimum extracted text length and content before any document or sample is counted; independently authored editorial additions must be excluded. This is assistant-AI evidence review, not human independent review or legal certification.",
+        "additionalEvidenceUrls": [
+          "https://benyehuda.org/page/about",
+          "https://www.nli.org.il/en/discover/literature-and-poetry/poets/hayim-nahman-bialik",
+          "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+          "https://he.wikisource.org/wiki/%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8_%28%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7%29"
+        ]
+      }
     }
   ]
 }

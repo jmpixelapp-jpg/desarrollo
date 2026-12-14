@@ -24,46 +24,6 @@
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-editorial-layer-review",
       "trainingDecisionReason": "La edición de 1905 incorpora un índice de nombres/rimas atribuido a Muhammad Masoud; no se encontró evidencia suficiente de su fecha de fallecimiento. Mantener fuera del manifiesto hasta revisar esa capa editorial o excluirla de la extracción."
-    },
-    {
-      "candidateId": "es-don-quixote-1608",
-      "workId": "es-don-quixote-1608",
-      "baseLanguage": "es",
-      "languageTag": "es",
-      "sourceEdition": "es",
-      "pageTitle": "El ingenioso hidalgo Don Quijote de la Mancha (1608)",
-      "workTitle": "El ingenioso hidalgo Don Quixote de la Mancha",
-      "creator": "Miguel de Cervantes Saavedra",
-      "publicationYear": 1608,
-      "authorDeathYear": 1616,
-      "sourceWorkEvidenceUrl": "https://es.wikisource.org/wiki/El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_(1608)",
-      "authorEvidenceUrl": "https://es.wikipedia.org/wiki/Miguel_de_Cervantes",
-      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-      "rightsBasisSummary": "Candidate only. Spanish Wikisource identifies a complete 1608 edition in original orthography by Miguel de Cervantes Saavedra, who died in 1616. The underlying work is centuries beyond Brazil's 70-years-after-death term. The exact revision and separate transcription license must be pinned before acquisition.",
-      "chapterOrder": 1,
-      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
-      "trainingDecision": "exclude-duplicate-underlying-work",
-      "trainingDecisionReason": "Don Quijote ya está representado en el manifiesto mediante la edición mexicana de 1842; no duplicar el mismo trabajo literario con otra edición en este lote."
-    },
-    {
-      "candidateId": "he-bialik-al-hatzipor-1892",
-      "workId": "he-bialik-al-hatzipor-1892",
-      "baseLanguage": "he",
-      "languageTag": "he",
-      "sourceEdition": "he",
-      "pageTitle": "אל הציפור (ביאליק)",
-      "workTitle": "אל הציפור",
-      "creator": "Hayim Nahman Bialik",
-      "publicationYear": 1892,
-      "authorDeathYear": 1934,
-      "sourceWorkEvidenceUrl": "https://he.wikisource.org/wiki/%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8_%28%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7%29",
-      "authorEvidenceUrl": "https://www.nli.org.il/en/discover/literature-and-poetry/poets/hayim-nahman-bialik",
-      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-      "rightsBasisSummary": "Candidate only. The exact Hebrew Wikisource title אל הציפור (ביאליק) is identified as a poem by Hayim Nahman Bialik, published in 1892; the National Library of Israel records Bialik as 1873–1934. Brazil Law 9.610/1998 Article 41 supports the 70-year post-mortem term. The previously pinned page title אל הציפור did not produce the minimum useful extracted text in the 36-page acquisition attempt, so this exact-title candidate must first receive new page/revision pins and a separate transcription-license check. Do not infer that the old page pin applies.",
-      "chapterOrder": 1,
-      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
-      "trainingDecision": "hold-until-exact-page-metadata-and-transcription-license-confirmed",
-      "trainingDecisionReason": "The former pinned page did not pass the minimum extracted-text threshold. This title is a candidate only; verify exact pageId, revisionId, content and transcription license before replacing the approved intake record."
     }
   ],
   "lastMetadataDiscoveryRequest": {
@@ -71,13 +31,14 @@
     "purpose": "Resolve exact public page/revision pins and site transcription-license metadata for the remaining low-coverage candidates; metadata-only, no text acquisition, no rights approval or training authorization."
   },
   "completedMetadataDiscovery": {
-    "workflowRunId": 49233432962,
-    "artifactId": 16726171934,
+    "workflowRunId": 49234708255,
+    "artifactId": 16727330155,
     "completedAt": "2026-12-14",
-    "candidatesResolved": 4,
-    "bengaliChaptersAlreadyPromoted": 10,
-    "tamilWorkPromotedToReviewedManifest": 1,
-    "remainingCandidates": 3,
+    "candidatesResolved": 3,
+    "hebrewWorkPromotedToAcquisitionManifest": 1,
+    "arabicWorkRetainedForEditorialLayerReview": 1,
+    "spanishWorkExcludedAsDuplicate": 1,
+    "remainingCandidates": 1,
     "sourceTextDownloaded": false,
     "trainingAuthorizedByDiscovery": false,
     "licenseMismatchCount": 0
@@ -103,6 +64,44 @@
       "sourceTextDownloaded": false,
       "trainingAuthorizedByDiscovery": false,
       "licenseMismatchCount": 0
+    },
+    {
+      "workflowRunId": 49234708255,
+      "artifactId": 16727330155,
+      "completedAt": "2026-12-14",
+      "candidatesResolved": 3,
+      "hebrewWorkPromotedToAcquisitionManifest": 1,
+      "arabicWorkRetainedForEditorialLayerReview": 1,
+      "spanishWorkExcludedAsDuplicate": 1,
+      "remainingCandidates": 1,
+      "sourceTextDownloaded": false,
+      "trainingAuthorizedByDiscovery": false,
+      "licenseMismatchCount": 0
+    }
+  ],
+  "excludedCandidates": [
+    {
+      "candidateId": "es-don-quixote-1608",
+      "workId": "es-don-quixote-1608",
+      "baseLanguage": "es",
+      "languageTag": "es",
+      "sourceEdition": "es",
+      "pageTitle": "El ingenioso hidalgo Don Quijote de la Mancha (1608)",
+      "workTitle": "El ingenioso hidalgo Don Quixote de la Mancha",
+      "creator": "Miguel de Cervantes Saavedra",
+      "publicationYear": 1608,
+      "authorDeathYear": 1616,
+      "sourceWorkEvidenceUrl": "https://es.wikisource.org/wiki/El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_(1608)",
+      "authorEvidenceUrl": "https://es.wikipedia.org/wiki/Miguel_de_Cervantes",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. Spanish Wikisource identifies a complete 1608 edition in original orthography by Miguel de Cervantes Saavedra, who died in 1616. The underlying work is centuries beyond Brazil's 70-years-after-death term. The exact revision and separate transcription license must be pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
+      "trainingDecision": "exclude-duplicate-underlying-work",
+      "trainingDecisionReason": "Don Quijote ya está representado en el manifiesto mediante la edición mexicana de 1842; no duplicar el mismo trabajo literario con otra edición en este lote.",
+      "exclusionReason": "exclude-duplicate-underlying-work",
+      "excludedAt": "2026-12-14",
+      "reviewedAgainstExistingCorpus": true
     }
   ]
 }

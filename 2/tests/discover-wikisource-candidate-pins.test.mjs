@@ -59,7 +59,7 @@ test("the committed discovery queue contains only pending candidates, never appr
   assert.equal(committed.candidates.some(item => ["tr-ask-i-memnu-1900", "id-azab-sengsara-1920", "ar-hayy-ibn-yaqzan-medieval"].includes(item.candidateId)), false);
 });
 
-test("DATA-218 promotes ten Bengali chapters only after exact metadata and AI rights review; Tamil stays pending", async () => {
+test("DATA-218 promotes Bengali and Tamil records; DATA-30 adds pinned Hebrew while Arabic stays held and Spanish duplicate is excluded", async () => {
   const catalog = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8"));
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
   const chapterNames = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
@@ -85,7 +85,21 @@ test("DATA-218 promotes ten Bengali chapters only after exact metadata and AI ri
   assert.equal(tamilPages[0].expectedRevisionId, 1965);
   assert.equal(tamilPages[0].expectedTranscriptionLicenseId, "cc-by-sa-4.0");
   assert.equal(tamilPages[0].rightsReview.status, "approved");
-  assert.equal(catalog.candidates.length, 3);
+
+  const hebrew = manifest.pages.filter(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור (ביאליק)");
+  assert.equal(hebrew.length, 1);
+  assert.equal(hebrew[0].expectedPageId, 3736);
+  assert.equal(hebrew[0].expectedRevisionId, 2708764);
+  assert.equal(hebrew[0].expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(hebrew[0].sourceTextQualityStatus, "unproofread-transcription");
+  assert.equal(hebrew[0].sourceTextValidationStatus, "pending-acquisition-validation");
+  assert.equal(hebrew[0].rightsReview.status, "approved");
+  assert.equal(catalog.candidates.length, 1);
+  assert.ok(catalog.candidates.some(candidate => candidate.candidateId === "ar-bukhala-1905"));
+  assert.ok(catalog.excludedCandidates.some(candidate =>
+    candidate.candidateId === "es-don-quixote-1608" &&
+    candidate.exclusionReason === "exclude-duplicate-underlying-work"
+  ));
 });
 
 test("builds a constrained bare metadata URL without downloading source text", () => {

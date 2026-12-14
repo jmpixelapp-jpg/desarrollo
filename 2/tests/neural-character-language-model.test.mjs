@@ -460,6 +460,91 @@ test("reports UTF-8 bits per byte using the actual Unicode target-byte denominat
 });
 
 
+
+
+test("v8 keeps exact locale boundaries and uses each language's available sample budget", () => {
+  const documents = [
+    {
+      text: ("English base original context with useful characters. ").repeat(8),
+      language: "en", variant: "en", split: "train",
+      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 30
+    },
+    {
+      text: ("English base CC0 context with useful characters. ").repeat(8),
+      language: "en", variant: "en", split: "train",
+      sourceId: "tatoeba-cc0", sampleLimit: 30
+    },
+    {
+      text: ("English regional original context with useful characters. ").repeat(8),
+      language: "en", variant: "en-US", split: "train",
+      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 30
+    },
+    {
+      text: ("Spanish limited original context with useful characters. ").repeat(8),
+      language: "es", variant: "es", split: "train",
+      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 10
+    },
+    {
+      text: ("Spanish limited CC0 context with useful characters. ").repeat(8),
+      language: "es", variant: "es", split: "train",
+      sourceId: "tatoeba-cc0", sampleLimit: 5
+    }
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
+    maxSamples: 100, perLanguageSampleLimit: 50, perLocaleSampleLimit: 50,
+    perDocumentLimit: 32, contextLength: 4, epochs: 1, seed: 30121415,
+    samplingStrategy: "round-robin-by-exact-locale-family-available-sample-cap-v8"
+  });
+  assert.equal(model.training.samples, 65);
+  assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 15 });
+  assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 13);
+  assert.equal(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] ?? 0, 0);
+  assert.equal(model.training.samplesByLocaleAndSource["es/es|tatoeba-cc0"], 5);
+  assert.equal(model.training.samplingDiagnostics.languageBudgetMode,
+    "per-language-available-sample-cap");
+  assert.equal(model.training.sourceFamilyBalancing, true);
+});
+
+test("v4 balances licensed sources within exact locales without relabeling regional variants", () => {
+  const documents = [];
+  const variants = { en: ["en", "en-US"], es: ["es", "es-AR"] };
+  for (const [language, tags] of Object.entries(variants)) {
+    for (const variant of tags) {
+      const sources = variant === language
+        ? ["AREA2-TEST-EXACT-LOCALE-ORIGINAL", "tatoeba-cc0"]
+        : ["AREA2-TEST-EXACT-LOCALE-ORIGINAL"];
+      for (const sourceId of sources) {
+        for (let index = 0; index < 8; index += 1) {
+          documents.push({
+            text: (language + " " + variant + " " + sourceId +
+              " exact locale training document with useful contextual characters. ").repeat(8) + index,
+            language, variant, split: "train", sourceId, sampleLimit: 32
+          });
+        }
+      }
+    }
+  }
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
+    maxSamples: 120, perLanguageSampleLimit: 60, perLocaleSampleLimit: 50,
+    perDocumentLimit: 32, contextLength: 4, epochs: 1, seed: 30121414,
+    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4"
+  });
+  assert.equal(model.training.samples, 120);
+  assert.deepEqual(model.training.samplesByLanguage, { en: 60, es: 60 });
+  assert.deepEqual(model.training.samplesBySourceFamily, {
+    "licensed-external": 30, "project-original": 90
+  });
+  assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 15);
+  assert.equal(model.training.samplesByLocaleAndSource["es/es|tatoeba-cc0"], 15);
+  assert.equal(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] ?? 0, 0);
+  assert.equal(model.training.samplesByLocaleAndSource["es/es-AR|tatoeba-cc0"] ?? 0, 0);
+  assert.equal(model.training.sourceFamilyBalancing, true);
+  assert.equal(model.training.samplingStrategy,
+    "round-robin-by-exact-locale-and-source-family-v4");
+});
+
 test("equal-base-language sampling gives each language the same budget across its exact variants", () => {
   const documents = [];
   const variants = {

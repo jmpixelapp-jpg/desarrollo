@@ -1,44 +1,72 @@
 # DATA-30 — selección de checkpoints MASSIVE equilibrada por locale
 
-**Fecha:** 2026-12-13  
+**Fecha:** 2026-12-14  
 **Ámbito:** exclusivamente `2/`  
 **PR:** [#797](https://github.com/jmpixelapp-jpg/desarrollo/pull/797)  
-**Estado:** implementación y pruebas añadidas; entrenamiento comparativo pendiente de CI.
+**Estado experimental:** ejecución y pruebas completadas; no se demuestra mejora en el test reservado. Mantener la propuesta sin integrar mientras se investiga.
 
-## Problema medido
+## Problema e hipótesis
 
-El entrenador MASSIVE ya aplica ponderación de clases y locales durante el gradiente, y reporta métricas por locale. Sin embargo, la selección del mejor epoch y del exponente de corrección posterior priorizaba la macro-F1 agregada por clases sobre todas las filas. Un locale con muchos más ejemplos podía, por tanto, pesar más en las decisiones de checkpoint que un locale de bajo volumen, pese a que el objetivo de DATA-30 requiere cobertura multilingüe equilibrada.
+El entrenador aplicaba ponderación de clases y locales durante el gradiente, pero la selección de checkpoint y la calibración posterior daban prioridad a la macro-F1 global por filas. La hipótesis era que seleccionar por macro-F1 con igual peso por locale mejoraría la generalización entre idiomas con volúmenes distintos sin degradar el rendimiento agregado.
 
-El recibo anterior, [entrenamiento MASSIVE del 12-12](DATA30_MASSIVE_AUXILIARY_TRAINING_2026-12-12.md), registró 333.906 ejemplos de entrenamiento por cabeza; 29 locales/28 idiomas; intent test accuracy 43,4385 % y macro-F1 0,393017. En presencia de tipos de slot, el macro-F1 test fue 0,172835. Tamil, hindi, bengalí, japonés y hebreo aparecieron entre los grupos más débiles. La repetición anterior no había demostrado una mejora incremental.
+## Cambio implementado
 
-## Cambio aplicado en el entrenador
+- `train-massive-intent-neural-head.mjs` calcula macro-F1 por locale con igual peso para cada locale que tiene ejemplos evaluables.
+- La selección de epoch prioriza esa métrica; macro-F1 global y entropía cruzada son desempates.
+- La calibración posterior utiliza el mismo criterio y solo validation.
+- El test reservado no participa en selección, calibración ni early stopping.
+- `train-massive-slot-presence-neural-head.mjs` incorpora `selectSlotThresholdMap`: valida cobertura idéntica de claves y umbrales finitos, y conserva la forma mapa slot→umbral al aplicar el fallback agrupado.
+- Las pruebas cubren locales desbalanceados, splits vacíos, mapas completos/incompletos, fallback aceptado/rechazado y umbrales inválidos.
 
-`train-massive-intent-neural-head.mjs` ahora calcula `macroLocaleF1` como la media aritmética de macro-F1 de los locales con ejemplos evaluables:
+## Incidencia funcional detectada y corregida
 
-- Cada locale evaluado aporta el mismo peso, independientemente de su número de filas.
-- Los locales sin ejemplos en un split se excluyen del promedio, sin inventar una métrica.
-- El checkpoint se selecciona primero por macro-F1 equilibrada por locale; la macro-F1 global y la entropía cruzada actúan como desempates.
-- La calibración posterior usa el mismo orden y permanece restringida a validation.
-- El split test no participa en selección, calibración ni early stopping; se evalúa después de fijar el checkpoint.
+La primera ejecución comparativa falló después de adquirir los datos y antes de publicar el modelo. Al rechazar la compuerta de validación, el fallback pasaba un array donde la inferencia posterior esperaba un mapa indexado por el nombre del slot; la lectura devolvía `undefined`. La corrección preserva y valida el mapa agrupado. La ejecución posterior terminó correctamente y publicó artefactos agregados; el texto fuente y el staging privado se eliminaron al finalizar.
 
-El recibo registra `checkpointSelectionMetric=equal-weight-macro-f1-over-evaluated-locales`, y el historial por epoch contiene la métrica nueva.
+## Condiciones de comparación
 
-## Pruebas añadidas
+- Fuente: Amazon MASSIVE 1.1, licencia CC BY 4.0, atribución conservada.
+- SHA-256 de archivo de origen en ambos runs: `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.
+- Particiones idénticas: train 333.906; validation 58.957; test 86.246.
+- Cobertura de la fuente: 29 locales exactos y 28 idiomas base; no representa 30 idiomas ni 97 variantes.
+- Semilla y configuración de entrenamiento: idénticas; 10 epochs máximos, mejor epoch 10 para intención. La cabeza de slots conservó mejor epoch 9.
+- Runs: baseline [#48995017724](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48995017724); nuevo [#49196710588](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49196710588).
+- Ambos workflows completaron adquisición, pruebas, entrenamiento, verificación, publicación de artefactos agregados y limpieza privada.
 
-`train-massive-intent-neural-head.test.mjs` añade comprobaciones para:
-- Igualdad de peso entre un locale con 9.000 filas y otro con 90.
-- Exclusión de un locale cuyo split no tiene ejemplos.
-- Rechazo de entradas vacías, sin soporte o con macro-F1 inválida.
+## Resultado: intención
 
-## Validación y criterio de impacto
+| Métrica | Baseline | Nuevo | Delta |
+|---|---:|---:|---:|
+| Validation accuracy | 0,425751 | 0,425547 | -0,000204 |
+| Validation macro-F1 | 0,390490 | 0,390406 | -0,000084 |
+| Validation macro-F1 locale | 0,386232 | 0,386983 | +0,000751 |
+| Test accuracy | 0,434385 | 0,433759 | -0,000626 |
+| Test macro-F1 | 0,393017 | 0,391755 | -0,001262 |
+| Test cross-entropy | 2,187241 | 2,188342 | +0,001101 |
+| Test macro-F1 locale | 0,389393 | 0,388886 | -0,000508 |
 
-El PR cambia únicamente dos archivos de código/pruebas y este informe, todos bajo `2/`. El workflow existente MASSIVE adquiere el archivo público oficial, mantiene CC BY 4.0 y atribución, entrena con el split train, selecciona con validation y mide el test reservado.
+La selección por locale mejoró la métrica correspondiente en validation, pero el promedio por locale del test bajó ligeramente y también descendieron exactitud y macro-F1 globales. Hubo variación entre locales: Tamil mejoró (+0,006205 de macro-F1), mientras que Bengali (-0,006080), Arabic (-0,003807), Hindi (-0,003551) y otros locales retrocedieron. No hay evidencia suficiente de una mejora generalizable ni de una reducción consistente de la brecha lingüística.
 
-La aceptación requiere:
-1. Pruebas automatizadas en verde.
-2. Una ejecución nueva del entrenamiento MASSIVE y su recibo completo.
-3. Comparación con el run anterior usando el mismo split de origen.
-4. Inspección de macro-F1, exactitud y cobertura por los 29 locales/28 idiomas, además de las métricas globales.
-5. Ningún empeoramiento desproporcionado en los idiomas de menor volumen.
+El exponente de corrección posterior seleccionado cambió de 1,0 a 0,75. No se ajustó usando el test.
 
-**No se afirma todavía una mejora de calidad.** Este cambio optimiza la selección del clasificador auxiliar de intenciones de MASSIVE; no añade registros al corpus generativo, no cambia el LM autoregresivo/BPE ni demuestra comprensión narrativa o cobertura externa de 30 idiomas y 97 variantes. MASSIVE sigue limitado a supervisión auxiliar de clasificación de intención y presencia de tipos de slot.
+## Resultado: presencia de slots
+
+La cabeza multietiqueta conservó exactamente los resultados baseline:
+
+| Métrica test | Baseline | Nuevo |
+|---|---:|---:|
+| Macro-F1 | 0,172835 | 0,172835 |
+| Micro-F1 | 0,241455 | 0,241455 |
+| Micro-precision | 0,178134 | 0,178134 |
+| Micro-recall | 0,374624 | 0,374624 |
+| Exact-set accuracy | 0,165874 | 0,165874 |
+| Binary cross-entropy | 0,375806 | 0,375806 |
+
+Por tanto, la corrección del mapa de umbrales resolvió el fallo funcional y permitió completar el workflow, pero no mejoró la capacidad de predicción de slots.
+
+## Decisión
+
+**No aceptar como mejora neuronal demostrada.** Mantener la PR como experimento no integrado. No seleccionar por locale en producción solo porque la métrica de validation haya subido: el test independiente no confirmó la hipótesis. La corrección de la estructura mapa/array debe conservarse como arreglo de un fallo real si se separa de la propuesta de selección.
+
+## Siguiente experimento
+
+Investigar por qué la macro-F1 por locale de validation no predice el test: desglosar cambios por clase y locale, inspeccionar estabilidad de selección entre epochs y medir sensibilidad a la corrección posterior sin consultar el test para ajustar. Diseñar un experimento posterior con una sola variable de selección, mismo split y comparación de no-regresión predefinida. Mantener MASSIVE como supervisión auxiliar de intención/slots; no usarlo como corpus narrativo, gold ni evidencia de cobertura DATA-30 30/97.

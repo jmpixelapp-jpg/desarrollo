@@ -114,6 +114,29 @@ jobs:
           }));
           NODE
 
+      - name: Discover next narrative candidates using metadata only (no source text)
+        id: candidate_metadata
+        if: ${{ steps.policy_gate.outputs.admitted == 'true' }}
+        run: |
+          node 2/scripts/discover-wikisource-candidate-pins.mjs --output "$RUNNER_TEMP/wikisource-candidate-discovery.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/wikisource-candidate-discovery.json", "utf8"));
+          if (report.sourceTextDownloaded !== false || report.sourceRevisionHtmlDownloaded !== false ||
+              report.trainingAuthorized !== false || report.independentRightsCertification !== false ||
+              report.candidateCount !== 14 || report.candidates.length !== 14) {
+            throw new Error("Candidate discovery must remain metadata-only and cannot authorize training.");
+          }
+          if (report.candidates.some(item => !Number.isSafeInteger(item.pageId) ||
+              !Number.isSafeInteger(item.revisionId) ||
+              !["metadata-discovered-awaiting-ai-rights-review","license-mismatch-review-required"].includes(item.status))) {
+            throw new Error("Every candidate must retain exact pins and pending rights-review status.");
+          }
+          console.log(JSON.stringify({candidateCount:report.candidateCount,languageCount:report.languageCount,
+            byLanguage:report.byLanguage,licenseMismatchCount:report.licenseMismatchCount,
+            sourceTextDownloaded:report.sourceTextDownloaded,trainingAuthorized:report.trainingAuthorized}));
+          NODE
+
       - name: Create isolated private Area 2 staging outside the repository
         if: ${{ steps.policy_gate.outputs.admitted == 'true' }}
         run: |
@@ -326,3 +349,12 @@ jobs:
           rm -f "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
           rm -f "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"
           rm -rf "$RUNNER_TEMP/comprension30-private-artifacts"
+
+      - name: Publish metadata-only candidate discovery report
+        if: always() && steps.candidate_metadata.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-wikisource-candidate-metadata
+          path: ${{ runner.temp }}/wikisource-candidate-discovery.json
+          if-no-files-found: error
+          retention-days: 30

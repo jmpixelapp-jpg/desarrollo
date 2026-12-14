@@ -51,6 +51,7 @@ const preflightWeakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceW
 );
 const preflightTrainingForModel=preflightWeakEvidenceAugmentation.examples;
 const preflightContinuityExamples=preflightTrainingForModel.filter(example=>example.continuity);
+const preflightContinuityGroups=new Set(preflightContinuityExamples.map(example=>example.continuity.continuityId)).size;
 const preflightContinuityExamplesWithPrior=preflightContinuityExamples.filter(example=>{
   const current=example.continuity!;
   return preflightContinuityExamples.some(other=>{
@@ -176,7 +177,10 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
        prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
   });
 }).length;
-if((continuityExamplesWithPrior>0)!==contextSamplingExperimentEligible)
+if(continuityTrainingExamples!==preflightContinuityExamples.length||
+   continuityGroups!==preflightContinuityGroups||
+   continuityExamplesWithPrior!==preflightContinuityExamplesWithPrior||
+   (continuityExamplesWithPrior>0)!==contextSamplingExperimentEligible)
   throw new Error("La prevalidación de continuidad no coincide con los ejemplos finalmente admitidos.");
 const calculatedSafeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,tokenSize:24,hiddenSize:16,candidateEpochs,
@@ -438,7 +442,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.8.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.9.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,

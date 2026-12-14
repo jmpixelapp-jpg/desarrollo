@@ -585,7 +585,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     memoryWeakLabeling: {
       method: "for explicit ordered prior narrative context, memory cue OR distinctive lexical anchor shared by the exact sampled prior/current context; cue-only when no prior order is known",
       ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v3",
-      contextSampler: { maxTokens: 96, strategy: "recent-tail-v1", source: "sampleNarrativeContextParts" },
+      contextSampler: { maxTokens: 96, strategy: "recent-tail-v1", source: "sampleNarrativeContextParts", priorContextSource: "all-explicit-prior-pages-plus-earlier-current-page-spans", ordering: ["sequenceIndex", "sequenceBaseOffset"], mirrorsEngineContinuityContext: true },
       semanticEntityResolution: false,
       humanGold: false,
       sourceTextSynthesized: false,

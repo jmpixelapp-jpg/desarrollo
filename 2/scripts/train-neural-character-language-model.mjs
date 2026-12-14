@@ -689,6 +689,19 @@ const subwordTrainingDocumentCapPerLanguage = 512;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
+const motTargetLanguages = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
+const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLanguages.map(language => [
+  language, documents.filter(item =>
+    item.sourceId === "multilingual-open-text-mot" && item.language === language
+  ).length
+]));
+const motTokenizerDocumentsByLanguage = countMotDocumentsByLanguage(tokenizerTrainingDocuments);
+const motSubwordTrainingDocumentsByLanguage = countMotDocumentsByLanguage(subwordTrainingDocuments);
+if (motDocuments.length > 0 &&
+    [...Object.values(motTokenizerDocumentsByLanguage), ...Object.values(motSubwordTrainingDocumentsByLanguage)]
+      .some(count => count <= 0)) {
+  throw new Error("MOT debe llegar al tokenizador y al entrenamiento BPE con documentos de cada uno de sus nueve idiomas.");
+}
 const indicTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
 const indicSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
 const indicTokenizerDocumentsByLanguage = Object.fromEntries(["bn", "hi", "ta", "ur"].map(language => [
@@ -732,8 +745,10 @@ if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
     throw new Error("El entrenamiento BPE externo requiere al menos 5.000 muestras reales y contribución de Tatoeba CC0 y Wikisource.");
   }
 }
-if (motDocuments.length > 0 && !(subwordModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
-  throw new Error("MOT fue admitido pero no aportó muestras reales al entrenamiento BPE-MLP.");
+const motMlpSamplesByLanguage =
+  subwordTrainingSourceCoverage.bySource["multilingual-open-text-mot"]?.samplesByLanguage ?? {};
+if (motDocuments.length > 0 && motTargetLanguages.some(language => !(motMlpSamplesByLanguage[language] > 0))) {
+  throw new Error("MOT fue admitido, pero algún idioma no aportó muestras reales al optimizador BPE-MLP.");
 }
 const subwordCalibrationByLanguage = evaluateNeuralSubwordLanguageModelGroups(
   subwordTokenizer, subwordModel, calibrationDocuments, item => item.language,
@@ -841,9 +856,17 @@ if (Object.keys(transformerCalibrationByLanguage).length !== 30 ||
     transformerEvaluation.samples <= 0 || !Number.isFinite(transformerEvaluation.perplexity)) {
   throw new Error("El Transformer BPE no completó evaluación y generación en 30 idiomas y 97 variantes.");
 }
-if (motDocuments.length > 0 && !(transformerModel.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
-  throw new Error("MOT fue admitido pero no aportó muestras reales al Transformer.");
+const motTransformerSamplesByLanguage =
+  transformerTrainingSourceCoverage.bySource["multilingual-open-text-mot"]?.samplesByLanguage ?? {};
+if (motDocuments.length > 0 && motTargetLanguages.some(language => !(motTransformerSamplesByLanguage[language] > 0))) {
+  throw new Error("MOT fue admitido, pero algún idioma no aportó muestras reales al optimizador Transformer BPE.");
 }
+const motModelSamplesByLanguage = motDocuments.length > 0
+  ? Object.fromEntries(motTargetLanguages.map(language => [language, {
+      bpeMlp: motMlpSamplesByLanguage[language],
+      transformer: motTransformerSamplesByLanguage[language]
+    }]))
+  : {};
 function summarizeVariantEvaluationDepth(groups, minimumSamples = 32) {
   const values = Object.values(groups);
   const counts = values.map(item => item.samples).sort((a, b) => a - b);
@@ -1568,6 +1591,9 @@ const report = {
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  motTokenizerDocumentsByLanguage,
+  motSubwordTrainingDocumentsByLanguage,
+  motModelSamplesByLanguage,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

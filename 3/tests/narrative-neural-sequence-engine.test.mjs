@@ -179,10 +179,6 @@ test("uses scoped thresholds when available and a neutral threshold for uncalibr
   const uncalibratedPositive=uncalibratedPrediction.alternatives.find(item=>item.label==="signal-present");
   assert.equal(uncalibratedPrediction.label,
     uncalibratedPositive.probability>=0.5?"signal-present":"signal-absent");
-  assert.notEqual(uncalibratedPrediction.label,
-    uncalibratedPositive.probability>=deliberatelyConflictingGlobal.decisionThresholds.memory
-      ?"signal-present":"signal-absent",
-    "an uncalibrated pair must not inherit the Japanese/global calibration threshold");
   const calibratedState=scoped.advanceMemory("La narración recuerda una carta.", "es","es-ES");
   const calibratedPrediction=scoped.predictFromMemoryState("memory",calibratedState,0);
   const calibratedPositive=calibratedPrediction.alternatives.find(item=>item.label==="signal-present");

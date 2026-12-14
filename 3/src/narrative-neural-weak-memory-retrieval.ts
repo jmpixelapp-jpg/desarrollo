@@ -240,23 +240,13 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       const matches=namedEntityMatches.length>0?namedEntityMatches:
         referenceMatches.length>0&&lexicalMatches.length!==1?referenceMatches:lexicalMatches;
       if(matches.length>1){ambiguousQueries+=1;continue;}
-      let selected:Span[];
-      let answer:Span|undefined;
-      if(matches.length===1){
-        answer=matches[0]!;
-        const negative=[...prior].reverse().find(candidate=>candidate.fragmentId!==answer!.fragmentId);
-        if(!negative){insufficientCandidateQueries+=1;continue;}
-        selected=[answer,negative].sort((a,b)=>a.sequenceIndex-b.sequenceIndex);
-      }else{
-        selected=prior.slice(-2);
-      }
-      const selectedIds=new Set(selected.map(item=>item.fragmentId));
+      const answer:Span|undefined=matches.length===1?matches[0]:undefined;
+      // Every prior fragment is a retrieval candidate; do not collapse the task
+      // to an easy positive-plus-one-distractor pair.
       const fragments=prior.map(fragment=>({
         fragmentId:fragment.fragmentId,text:fragment.text,sequenceIndex:fragment.sequenceIndex,
-        candidate:selectedIds.has(fragment.fragmentId),
-        ...(selectedIds.has(fragment.fragmentId)?{
-          evidenceId:fragment.evidenceId,answer:answer?.fragmentId===fragment.fragmentId
-        }:{})
+        candidate:true,evidenceId:fragment.evidenceId,
+        answer:answer?.fragmentId===fragment.fragmentId
       }));
       const record:NarrativeNeuralJointMemoryRecord=Object.freeze({
         queryId:"weak-memory-query:"+group.sourceId+":"+group.workId+":"+group.variant+":"+query.sourceSequenceIndex+":"+(query.sequenceOffset===undefined?"order-"+query.sourceOrder:"offset-"+query.sequenceOffset),

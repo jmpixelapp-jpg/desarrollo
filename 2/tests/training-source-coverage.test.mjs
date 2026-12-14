@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  summarizeRequiredSourceOptimizerConsumption,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "../scripts/training-source-coverage.mjs";
@@ -154,4 +155,79 @@ test("MOT is automatically attempted for real external training and fails open u
     enabled: true, required: true, reason: "explicit-opt-in"
   });
   assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
+});
+
+
+test("reconciles MOT optimizer consumption for every admitted language across all neural models", () => {
+  const receipt = (motByLanguage, projectSamples = 5) => {
+    const samplesByLocaleAndSource = { "es/es|project-original": projectSamples };
+    let motSamples = 0;
+    for (const [language, count] of Object.entries(motByLanguage)) {
+      samplesByLocaleAndSource[language + "/" + language + "|multilingual-open-text-mot"] = count;
+      motSamples += count;
+    }
+    return {
+      samples: projectSamples + motSamples,
+      samplesBySource: {
+        "project-original": projectSamples,
+        "multilingual-open-text-mot": motSamples
+      },
+      samplesByLocaleAndSource
+    };
+  };
+  const report = summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    {
+      characterLm: receipt({ bn: 4, th: 3 }),
+      subwordMlp: receipt({ bn: 6, th: 5 }),
+      transformer: receipt({ bn: 7, th: 8 })
+    },
+    ["bn", "th"]
+  );
+  assert.equal(report.status, "consumed-by-every-reported-optimizer");
+  assert.equal(report.consumedByEveryModel, true);
+  assert.deepEqual(report.byLanguage.bn, { characterLm: 4, subwordMlp: 6, transformer: 7 });
+  assert.deepEqual(report.byLanguage.th, { characterLm: 3, subwordMlp: 5, transformer: 8 });
+  assert.equal(report.models.transformer.samples, 15);
+});
+
+test("distinguishes MOT documents admitted from optimizer consumption missing in one language", () => {
+  const receipt = (byLanguage) => {
+    const pairs = { "multilingual-open-text-mot": 0 };
+    const samplesByLocaleAndSource = {};
+    for (const [language, count] of Object.entries(byLanguage)) {
+      pairs.multilingualOpenTextMot = undefined;
+      pairs["multilingual-open-text-mot"] += count;
+      samplesByLocaleAndSource[language + "/" + language + "|multilingual-open-text-mot"] = count;
+    }
+    return {
+      samples: pairs["multilingual-open-text-mot"],
+      samplesBySource: { "multilingual-open-text-mot": pairs["multilingual-open-text-mot"] },
+      samplesByLocaleAndSource
+    };
+  };
+  const report = summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    {
+      characterLm: receipt({ bn: 4, th: 3 }),
+      subwordMlp: receipt({ bn: 6 }),
+      transformer: receipt({ bn: 7, th: 8 })
+    },
+    ["bn", "th"]
+  );
+  assert.equal(report.consumedByEveryModel, false);
+  assert.deepEqual(report.models.subwordMlp.missingLanguages, ["th"]);
+  assert.equal(report.byLanguage.th.subwordMlp, 0);
+});
+
+test("rejects MOT optimizer receipts whose source and locale counters do not reconcile", () => {
+  assert.throws(() => summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    { characterLm: {
+      samples: 4,
+      samplesBySource: { "multilingual-open-text-mot": 4 },
+      samplesByLocaleAndSource: { "bn/bn|multilingual-open-text-mot": 3 }
+    } },
+    ["bn"]
+  ), /no concilian/u);
 });

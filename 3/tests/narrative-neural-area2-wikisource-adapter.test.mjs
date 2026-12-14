@@ -178,6 +178,43 @@ test("does not create narrative continuity for pages whose chapter order is unkn
     "not-evaluable-missing-structural-continuity-evidence");
 });
 
+test("labels repeated lexical anchors as weak memory evidence only with explicit prior chapter order", () => {
+  const first = makeRecord("memory-anchor-chapter-1", 130, 230, narrative);
+  const second = makeRecord("memory-anchor-chapter-2", 131, 231, narrative);
+  first.text = "The explorer met Elizabeth beside the river. Elizabeth carried a weathered map and described the northern passage.";
+  second.text = "Elizabeth returned before sunrise with the map. The expedition continued toward the northern passage.";
+  for (const item of [first, second]) item.textSha256 = createHash("sha256").update(item.text).digest("hex");
+  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([first, second], manifestFor([first, second]));
+  const memory = prepared.examples.find(item => item.id.startsWith(second.sourceRecordId + ":") && item.task === "memory");
+  assert.ok(memory);
+  assert.equal(memory.label, "signal-present");
+  assert.equal(memory.annotationProvenance.ruleId, "cross-chapter-lexical-anchor-v1");
+  assert.equal(memory.provenance.sequenceOrderKnown, true);
+  assert.equal(prepared.report.memoryWeakLabeling.humanGold, false);
+  assert.equal(prepared.report.memoryWeakLabeling.sourceTextSynthesized, false);
+  assert.equal(prepared.report.memoryWeakLabeling.sourcesBySplit.train["cross-chapter-lexical-anchor-v1"].positive, 1);
+});
+
+test("does not infer lexical memory from repeated text when chapter order is unknown", () => {
+  const first = makeRecord("unknown-memory-page-1", 132, 232, narrative);
+  const second = makeRecord("unknown-memory-page-2", 133, 233, narrative);
+  first.text = "The explorer met Elizabeth beside the river and carried a weathered map.";
+  second.text = "Elizabeth returned before sunrise with the map.";
+  for (const item of [first, second]) item.textSha256 = createHash("sha256").update(item.text).digest("hex");
+  const manifest = manifestFor([first, second]);
+  for (const assignment of manifest.records) {
+    assignment.sequenceIndex = 0;
+    assignment.sequenceBaseOffset = 0;
+  }
+  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([first, second], manifest);
+  const memory = prepared.examples.find(item => item.id.startsWith(second.sourceRecordId + ":") && item.task === "memory");
+  assert.ok(memory);
+  assert.equal(memory.label, "signal-absent");
+  assert.equal(memory.annotationProvenance.ruleId, "memory-negative-v2");
+  assert.equal(memory.provenance.sequenceOrderKnown, false);
+  assert.equal(memory.continuity, undefined);
+});
+
 test("preserves split-level continuity evidence without upgrading it to semantic memory evidence",()=>{
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const manifest=manifestFor(records);

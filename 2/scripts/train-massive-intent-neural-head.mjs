@@ -287,11 +287,12 @@ async function loadTypedDataset(inputPath, meta) {
   return { ids, featureCounts, labels, splits, locales, labelMap, localeMap };
 }
 
-function rowFeatures(data, index) {
+function rowFeatures(data, index, reusableBuffer = null) {
   const count = data.featureCounts[index];
   const offset = index * FEATURE_LIMIT;
-  const features = new Array(count);
-  for (let j = 0; j < count; j += 1) features[j] = data.ids[offset+j];
+  const features = reusableBuffer ?? new Array(count);
+  features.length = count;
+  for (let j = 0; j < count; j += 1) features[j] = data.ids[offset + j];
   return features;
 }
 
@@ -646,6 +647,8 @@ export async function trainMassiveIntentHead({
     epochsCompleted=priorCheckpoint.epochsCompleted;
     startEpoch=priorCheckpoint.nextEpoch;
   }
+  // Reuse the same feature array across examples/epochs to avoid millions of short-lived allocations.
+  const trainingFeatureBuffer = [];
   for(let epoch=startEpoch;epoch<epochs && staleEpochs<2;epoch+=1){
     const rand=seededRandom(seed+1+epoch);
     for(let i=trainIndices.length-1;i>0;i-=1){
@@ -654,7 +657,7 @@ export async function trainMassiveIntentHead({
     }
     const epochRate=learningRate/Math.sqrt(epoch+1);
     for(const index of trainIndices){
-      trainOne(rowFeatures(data,index),data.labels[index],model,epochRate,classWeights[data.labels[index]]*localeSampleWeights[data.locales[index]]);
+      trainOne(rowFeatures(data,index,trainingFeatureBuffer),data.labels[index],model,epochRate,classWeights[data.labels[index]]*localeSampleWeights[data.locales[index]]);
     }
     epochsCompleted=epoch+1;
     const validationAtEpoch=evaluate(data,model,1,meta.locales.length);
@@ -727,6 +730,7 @@ export async function trainMassiveIntentHead({
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     trainingCheckpoint:{enabled:true,resumedFromEpoch:startEpoch,completedEpochs:epochsCompleted,fingerprint:trainingFingerprint},
+    trainingAllocationOptimization:{reusedFeatureBuffer:true,perExampleFeatureArrayAllocationsAvoided:true},
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
     slotTypePresence: slotTypePresence.report,
     limitations:[

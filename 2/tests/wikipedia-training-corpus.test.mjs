@@ -22,8 +22,9 @@ const rights30 = {
   text: "Creative Commons Attribution-ShareAlike 3.0 Unported License",
   url: "https://creativecommons.org/licenses/by-sa/3.0/"
 };
-const bodyFor = language =>
-  (language + " Wikipedia article introduction contains descriptive prose and factual context. ").repeat(12);
+const bodyFor = (language, index = 1) =>
+  (language + " Wikipedia article introduction contains descriptive prose and factual context for source sample " +
+    index + ". ").repeat(12);
 const requireHash = value => createHash("sha256").update(value, "utf8").digest("hex");
 
 function pageFor(language, index = 1) {
@@ -35,7 +36,7 @@ function pageFor(language, index = 1) {
     pagelanguage: language === "no" ? "nb" : language,
     contentmodel: "wikitext",
     fullurl: "https://" + language + ".wikipedia.org/wiki/" + encodeURIComponent(title).replaceAll("%20", "_"),
-    extract: bodyFor(language),
+    extract: bodyFor(language, index),
     revisions: [{
       revid: 9000 + index,
       timestamp: "2026-12-13T10:00:00Z",

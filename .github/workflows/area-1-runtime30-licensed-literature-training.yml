@@ -59,6 +59,10 @@ concurrency:
 
 jobs:
   train-real-text-runtime-30:
+    # Current repository-wide operational restriction: external sources may be consulted
+    # as references only; do not acquire, store, process or train on external corpus.
+    # Re-enable only after an explicit owner policy revision is committed.
+    if: ${{ false }}
     name: Acquire all allowlisted works, train private statistical/neural/specialist engines and verify 30 languages
     runs-on: ubuntu-latest
     timeout-minutes: 120

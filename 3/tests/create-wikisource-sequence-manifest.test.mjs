@@ -132,6 +132,47 @@ test("groups chapter fragments into one work with ordered continuity and one pri
 });
 
 
+test("reports actual prior-chapter coverage separately for train and test", () => {
+  const records = [];
+  const addChapter = (index, creator, title, length) => {
+    const text = "Narrative passage with characters and events. ".repeat(Math.ceil(length / 46)).slice(0, length);
+    const item = record(index, text);
+    item.creator = creator;
+    item.title = title;
+    records.push(item);
+  };
+  addChapter(301, "Author Train", "Train Work, capítulo I", 120);
+  addChapter(302, "Author Train", "Train Work, capítulo II", 120);
+  addChapter(303, "Author Test", "Test Work, capítulo I", 500);
+  addChapter(304, "Author Test", "Test Work, capítulo II", 500);
+  const manifest = createWikisourceSequenceManifest(records, "2026-12-08");
+  assert.equal(manifest.memoryContinuityEvaluation.status,
+    "structural-interchapter-coverage-present-train-and-test");
+  assert.equal(manifest.continuityEvidence.train.multiChapterWorks, 1);
+  assert.equal(manifest.continuityEvidence.train.recordsWithPriorChapter, 1);
+  assert.equal(manifest.continuityEvidence.test.multiChapterWorks, 1);
+  assert.equal(manifest.continuityEvidence.test.recordsWithPriorChapter, 1);
+  assert.equal(manifest.memoryContinuityEvaluation.evidenceType,
+    "structural-sequence-availability-not-semantic-memory-or-human-gold");
+
+  const insufficient = [];
+  const add = (index, creator, title, length) => {
+    const text = "Narrative passage with characters and events. ".repeat(Math.ceil(length / 46)).slice(0, length);
+    const item = record(index, text);
+    item.creator = creator;
+    item.title = title;
+    insufficient.push(item);
+  };
+  add(311, "Author Chapters", "Chapter Work, capítulo I", 80);
+  add(312, "Author Chapters", "Chapter Work, capítulo II", 80);
+  add(313, "Author Single", "Single Work", 700);
+  const noTestContinuity = createWikisourceSequenceManifest(insufficient, "2026-12-08");
+  assert.equal(noTestContinuity.memoryContinuityEvaluation.status,
+    "not-evaluable-insufficient-interchapter-coverage");
+  assert.equal(noTestContinuity.memoryContinuityEvaluation.trainingRecordsWithPriorChapter, 1);
+  assert.equal(noTestContinuity.memoryContinuityEvaluation.testRecordsWithPriorChapter, 0);
+});
+
 test("holds out one whole work per language only when a same-language training work remains", () => {
   const records = [];
   const add = (index, language, creator, title, textLength = 80) => {

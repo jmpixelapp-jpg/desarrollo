@@ -191,6 +191,8 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Pair-specific thresholds; missing pairs/tasks deliberately use the neutral 0.5 threshold. */
+  readonly decisionThresholdsByLanguageVariant?: Readonly<Record<string, Readonly<Partial<Record<NarrativeNeuralTask, number>>>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
 export interface NarrativeNeuralSequenceMemoryState {
@@ -506,7 +508,8 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds,
+      decisionThresholdsByLanguageVariant: artifact.decisionThresholdsByLanguageVariant
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -891,7 +894,11 @@ export class NarrativeNeuralSequenceEngine {
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
-    const decisionThreshold=this.#artifact.decisionThresholds?.[task] ?? 0.5;
+    const pairKey=state.language+"/"+state.variant;
+    const pairThresholds=this.#artifact.decisionThresholdsByLanguageVariant;
+    const decisionThreshold=pairThresholds!==undefined
+      ? pairThresholds[pairKey]?.[task] ?? 0.5
+      : this.#artifact.decisionThresholds?.[task] ?? 0.5;
     const positiveIndex=head.labels.indexOf("signal-present");
     const negativeIndex=head.labels.indexOf("signal-absent");
     const selected=positiveIndex>=0&&negativeIndex>=0
@@ -1001,6 +1008,7 @@ export class NarrativeNeuralSequenceEngine {
     const ids = new Set<string>();
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
+    const scoresByLanguageVariant = new Map<string, Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean }>>>();
     for (const example of examples) {
       validate(example, "calibration");
       invariant(this.supportsLanguageVariant(example.language, example.variant),
@@ -1022,6 +1030,12 @@ export class NarrativeNeuralSequenceEngine {
       const taskScores = scores.get(example.task) ?? [];
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);
+      const pairKey=example.language+"/"+example.variant;
+      const pairScores=scoresByLanguageVariant.get(pairKey)??new Map<NarrativeNeuralTask,Array<{probability:number;positive:boolean}>>();
+      const pairTaskScores=pairScores.get(example.task)??[];
+      pairTaskScores.push({probability:probabilities[positiveIndex]!,positive:example.label===positiveLabel});
+      pairScores.set(example.task,pairTaskScores);
+      scoresByLanguageVariant.set(pairKey,pairScores);
     }
     // Calibration is enriched with rare positives by the split rebalance.
     // Restore the original DATA-77 development prior so thresholds are not
@@ -1048,9 +1062,25 @@ export class NarrativeNeuralSequenceEngine {
       thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
 
     }
+    const thresholdsByLanguageVariant:Record<string,Partial<Record<NarrativeNeuralTask,number>>>={};
+    for(const [pairKey,pairScores] of scoresByLanguageVariant){
+      const pairThresholds:Partial<Record<NarrativeNeuralTask,number>>={};
+      for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+        const rows=pairScores.get(task)??[];
+        const positives=rows.filter(row=>row.positive).length;
+        const negatives=rows.length-positives;
+        // Avoid fitting unstable thresholds from tiny per-language samples.
+        // Unsupported pairs/tasks use a fixed, predeclared neutral threshold.
+        if(positives>=5&&negatives>=5){
+          pairThresholds[task]=selectNarrativeNeuralRecallAwareThreshold(rows);
+        }
+      }
+      if(Object.keys(pairThresholds).length>0)thresholdsByLanguageVariant[pairKey]=Object.freeze(pairThresholds);
+    }
     return new NarrativeNeuralSequenceEngine({
       ...this.#artifact,
-      decisionThresholds: Object.freeze(thresholds)
+      decisionThresholds: Object.freeze(thresholds),
+      decisionThresholdsByLanguageVariant: Object.freeze(thresholdsByLanguageVariant)
     });
   }
 

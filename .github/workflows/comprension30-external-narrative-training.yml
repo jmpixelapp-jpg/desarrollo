@@ -179,7 +179,7 @@ jobs:
             "$RUNNER_TEMP/area2-wikisource-private/comprension30-wikisource-sequence-manifest.json" \
             "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
           node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
+          import { appendFile, readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
           const assignmentTotal = Object.values(report.assignmentsBySplit ?? {}).reduce((sum, count) => sum + count, 0);
           const workTotal = Object.values(report.worksBySplit ?? {}).reduce((sum, count) => sum + count, 0);
@@ -283,7 +283,18 @@ jobs:
             if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
             console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted);
           }
-          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
+          const unsupportedTasks = report.evaluationTasksWithoutPositiveSupport ?? [];
+          if (unsupportedTasks.length) {
+            const warning = "Weak-label test has no positive support for: " + unsupportedTasks.join(", ") + ". These tasks have no evaluable positive recall; do not claim all eight tasks were validated.";
+            console.warn("::warning::" + warning);
+            await appendFile(process.env.GITHUB_STEP_SUMMARY, "\n### Partial weak-label test support\n\n" + warning + "\n");
+          }
+          if (report.contextSamplingAblationProtocol?.status === "compared-no-input-diversity") {
+            const warning = "The two prior-context strategies produced identical token sequences for all training examples; this ablation does not demonstrate an effective memory-sampling difference.";
+            console.warn("::warning::" + warning);
+            await appendFile(process.env.GITHUB_STEP_SUMMARY, "\n### Context-sampling ablation limitation\n\n" + warning + "\n");
+          }
+          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,evaluationTasksWithPositiveSupport:report.evaluationTasksWithPositiveSupport,evaluationTasksWithoutPositiveSupport:report.evaluationTasksWithoutPositiveSupport,contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
           NODE
 
       - name: Publish privacy-safe aggregate training report only

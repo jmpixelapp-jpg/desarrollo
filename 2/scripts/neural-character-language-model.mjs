@@ -12,10 +12,9 @@ function makeRandom(seed) {
     return (state >>> 0) / 4294967296;
   };
 }
-function softmax(logits) {
+function softmax(logits, result = new Float64Array(logits.length)) {
   let max = -Infinity;
   for (const value of logits) if (value > max) max = value;
-  const result = new Float64Array(logits.length);
   let total = 0;
   for (let i = 0; i < logits.length; i += 1) {
     result[i] = Math.exp(Math.max(-40, logits[i] - max));
@@ -415,10 +414,21 @@ function initMatrix(rows, columns, random, scale) {
   for (let i = 0; i < matrix.length; i += 1) matrix[i] = (random() * 2 - 1) * scale;
   return matrix;
 }
-function forward(model, context) {
-  const { vocabularySize, embeddingSize, hiddenSize, embeddings, inputWeights, inputBias, outputWeights, outputBias } = model;
-  const hidden = new Float64Array(hiddenSize);
-  const features = new Float64Array(embeddingSize * context.length);
+function createForwardWorkspace(model) {
+  return {
+    hidden: new Float64Array(model.hiddenSize),
+    features: new Float64Array(model.embeddingSize * model.contextLength),
+    logits: new Float64Array(model.vocabularySize),
+    probabilities: new Float64Array(model.vocabularySize),
+    error: new Float64Array(model.vocabularySize),
+    hiddenGradient: new Float64Array(model.hiddenSize),
+    featureGradient: new Float64Array(model.embeddingSize * model.contextLength)
+  };
+}
+function forward(model, context, workspace = createForwardWorkspace(model)) {
+  const { vocabularySize, embeddingSize, hiddenSize, embeddings, inputWeights, inputBias,
+    outputWeights, outputBias } = model;
+  const { hidden, features, logits, probabilities } = workspace;
   for (let position = 0; position < context.length; position += 1) {
     const token = context[position];
     const sourceOffset = token * embeddingSize;
@@ -431,22 +441,24 @@ function forward(model, context) {
     for (let j = 0; j < features.length; j += 1) sum += inputWeights[offset + j] * features[j];
     hidden[h] = Math.tanh(sum);
   }
-  const logits = new Float64Array(vocabularySize);
   for (let token = 0; token < vocabularySize; token += 1) {
     let sum = outputBias[token];
     const offset = token * hiddenSize;
     for (let h = 0; h < hiddenSize; h += 1) sum += outputWeights[offset + h] * hidden[h];
     logits[token] = sum;
   }
-  return { features, hidden, probabilities: softmax(logits) };
+  softmax(logits, probabilities);
+  return workspace;
 }
-function update(model, sample, learningRate) {
+function update(model, sample, learningRate, workspace) {
   const [context, target] = sample;
-  const { features, hidden, probabilities } = forward(model, context);
-  const error = new Float64Array(model.vocabularySize);
+  const pass = forward(model, context, workspace);
+  const { features, hidden, probabilities } = pass;
+  const error = workspace.error;
   for (let token = 0; token < model.vocabularySize; token += 1) error[token] = probabilities[token];
   error[target] -= 1;
-  const hiddenGradient = new Float64Array(model.hiddenSize);
+  const hiddenGradient = workspace.hiddenGradient;
+  hiddenGradient.fill(0);
   let loss = -Math.log(Math.max(1e-12, probabilities[target]));
   for (let token = 0; token < model.vocabularySize; token += 1) {
     const gradient = error[token];
@@ -457,7 +469,8 @@ function update(model, sample, learningRate) {
     }
     model.outputBias[token] -= learningRate * gradient;
   }
-  const featureGradient = new Float64Array(features.length);
+  const featureGradient = workspace.featureGradient;
+  featureGradient.fill(0);
   for (let h = 0; h < model.hiddenSize; h += 1) {
     const gradient = Math.max(-5, Math.min(5, hiddenGradient[h] * (1 - hidden[h] * hidden[h])));
     const offset = h * features.length;
@@ -479,9 +492,10 @@ function update(model, sample, learningRate) {
 }
 function scoreSamples(model, samples) {
   let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
+  const workspace = createForwardWorkspace(model);
   for (const sample of samples) {
     const [context, target] = sample;
-    const probabilities = forward(model, context).probabilities;
+    const probabilities = forward(model, context, workspace).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === target) correct += 1;
@@ -558,6 +572,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
       lossByEpoch: []
     }
   };
+  const trainingWorkspace = createForwardWorkspace(model);
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     // Deterministic Fisher-Yates shuffle keeps runs reproducible.
     const order = samples.map((_, index) => index);
@@ -566,7 +581,7 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
       [order[i], order[j]] = [order[j], order[i]];
     }
     let loss = 0;
-    for (const index of order) loss += update(model, samples[index], config.learningRate);
+    for (const index of order) loss += update(model, samples[index], config.learningRate, trainingWorkspace);
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();

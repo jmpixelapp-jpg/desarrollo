@@ -456,3 +456,20 @@ test("equal-base-language sampling gives each language the same budget across it
   assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
   assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
 });
+
+test("reutiliza los buffers del LM de caracteres sin filtrar estado temporal y mantiene el determinismo", () => {
+  const options = {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, epochs: 2,
+    maxSamples: 600, perDocumentLimit: 48, contextLength: 8,
+    learningRate: 0.025, seed: 30121414
+  };
+  const first = trainNeuralCharacterLanguageModel(training, options);
+  const second = trainNeuralCharacterLanguageModel(training, options);
+  assert.deepEqual(second, first, "mismos documentos y semilla deben producir exactamente el mismo modelo");
+  assert.deepEqual(Object.keys(first).sort(), [
+    "config", "contextLength", "embeddingSize", "embeddings", "format",
+    "hiddenSize", "inputBias", "inputWeights", "outputBias", "outputWeights",
+    "training", "version", "vocabulary", "vocabularySize"
+  ].sort(), "los buffers de entrenamiento no deben formar parte del modelo serializado");
+  assert.ok(first.training.lossByEpoch.every(Number.isFinite));
+});

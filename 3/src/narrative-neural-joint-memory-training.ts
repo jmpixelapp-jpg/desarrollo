@@ -145,7 +145,7 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
 ):NarrativeNeuralMemoryQueryDecisionHead{
   invariant(Array.isArray(rows)&&rows.length>=4&&rows.every(row=>row.split==="train"&&
     typeof row.answer==="boolean"&&Array.isArray(row.scores)&&row.scores.length>0&&
-    row.scores.every(value=>Number.isFinite(value)&&value>=0&&value<=1)),
+    row.scores.every((value:number)=>Number.isFinite(value)&&value>=0&&value<=1)),
     "La cabeza de decisión solo admite consultas y puntuaciones de la partición train.");
   const positives=rows.filter(row=>row.answer).length,negatives=rows.length-positives;
   invariant(positives>0&&negatives>0,"La cabeza de decisión requiere consultas train contestables y no contestables.");
@@ -179,10 +179,10 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
       const prediction=sigmoid(normalized[index]!.reduce((sum,value,column)=>sum+value*weights[column]!,bias));
       const error=(prediction-(rows[index]!.answer?1:0))*classWeights[index]!;
       biasGradient+=error;
-      for(let column=0;column<dimensions;column++)gradient[column]+=error*normalized[index]![column]!;
+      for(let column=0;column<dimensions;column++)gradient[column]=gradient[column]!+error*normalized[index]![column]!;
     }
     for(let column=0;column<dimensions;column++)
-      weights[column]-=learningRate*(gradient[column]!/rows.length+l2*weights[column]!);
+      weights[column]=weights[column]!-learningRate*(gradient[column]!/rows.length+l2*weights[column]!);
     bias-=learningRate*biasGradient/rows.length;
   }
   const finalLoss=loss();

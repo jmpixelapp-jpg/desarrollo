@@ -294,7 +294,7 @@ function mapPrivacyReviews(manifest, assignments) {
 }
 
 function mapWorkEntries(records, manifest) {
-  if (!manifest || manifest.schemaVersion !== "1.0.0" ||
+  if (!manifest || !["1.0.0","1.1.0"].includes(manifest.schemaVersion) ||
       manifest.datasetId !== "wikimedia-wikisource" ||
       typeof manifest.datasetVersion !== "string" || !manifest.datasetVersion.trim() ||
       !Array.isArray(manifest.records) || manifest.records.length !== records.length) {

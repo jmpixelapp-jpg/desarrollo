@@ -148,66 +148,115 @@ function deriveWorkSequence(record) {
 
 function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
   const byLanguage = new Map();
+  const pinnedSplitByWork = new Map();
   for (const group of workGroups.values()) {
     const groups = byLanguage.get(group.baseLanguage) ?? [];
     groups.push(group);
     byLanguage.set(group.baseLanguage, groups);
-  }
-  const eligible = [...byLanguage.entries()]
-    .filter(([, groups]) => groups.length > 1)
-    .map(([language, groups]) => ({
-      language,
-      heldOut: [...groups].sort((left, right) => {
-        const leftLength = left.records.reduce((sum, item) => sum + [...item.text].length, 0);
-        const rightLength = right.records.reduce((sum, item) => sum + [...item.text].length, 0);
-        return rightLength - leftLength ||
-          sha256(left.workId).localeCompare(sha256(right.workId)) ||
-          left.workId.localeCompare(right.workId);
-      })[0]
-    }));
-  let preferredCalibrationWork = null;
-  if (preferredCalibrationWorkId) {
-    if (eligible.length < 2) fail("preferredCalibrationWorkId requiere al menos otro idioma con obra independiente para test.");
-    preferredCalibrationWork = workGroups.get(preferredCalibrationWorkId) ?? null;
-    if (!preferredCalibrationWork) fail("preferredCalibrationWorkId no existe en el release adquirido.");
-    const sameLanguageWorks = byLanguage.get(preferredCalibrationWork.baseLanguage) ?? [];
-    if (sameLanguageWorks.length < 2) fail("la obra de calibration preferida no conserva otra obra del mismo idioma en train.");
-    const eligibleIndex = eligible.findIndex(item => item.language === preferredCalibrationWork.baseLanguage);
-    if (eligibleIndex < 0) fail("la obra de calibration preferida no es elegible para holdout por idioma.");
-    eligible[eligibleIndex] = { language: preferredCalibrationWork.baseLanguage, heldOut: preferredCalibrationWork };
-  }
-  eligible.sort((left, right) => {
-    const leftLength = left.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
-    const rightLength = right.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
-    return rightLength - leftLength ||
-      sha256(left.language).localeCompare(sha256(right.language)) ||
-      left.language.localeCompare(right.language);
-  });
-  // A pinned calibration work remains calibration across dataset extensions.
-  // Without a pin, the globally largest held-out work supplies calibration.
-  // Remaining held-out works supply test; every held-out language retains a train work.
-  const calibrationWork = preferredCalibrationWork ?? (eligible.length > 1 ? eligible[0].heldOut : null);
-  const calibrationLanguage = calibrationWork?.baseLanguage ?? null;
-  const heldOutByLanguage = new Map(eligible.map(item => [item.language, item.heldOut]));
-  const splitByWork = new Map();
-  for (const [language, groups] of byLanguage) {
-    const heldOut = heldOutByLanguage.get(language);
-    const heldOutSplit = heldOut
-      ? (heldOut.workId === calibrationWork?.workId ? "calibration" : "test")
-      : null;
-    for (const group of groups) {
-      splitByWork.set(group.workId, group.workId === heldOut?.workId ? heldOutSplit : "train");
+    const declaredSplits = new Set(group.records.map(record => record.preassignedSplit ?? null));
+    if (declaredSplits.size > 1) fail("todas las páginas de una obra deben compartir el mismo split fijado.");
+    const declaredSplit = [...declaredSplits][0] ?? null;
+    if (declaredSplit !== null) {
+      if (!["train","calibration","test"].includes(declaredSplit)) fail("preassignedSplit no permitido.");
+      pinnedSplitByWork.set(group.workId, declaredSplit);
     }
   }
+  const largest = groups => [...groups].sort((left, right) => {
+    const leftLength = left.records.reduce((sum, item) => sum + [...item.text].length, 0);
+    const rightLength = right.records.reduce((sum, item) => sum + [...item.text].length, 0);
+    return rightLength - leftLength ||
+      sha256(left.workId).localeCompare(sha256(right.workId)) ||
+      left.workId.localeCompare(right.workId);
+  })[0] ?? null;
+
+  const splitByWork = new Map();
+  let calibrationWorkId = null;
+  let calibrationLanguage = null;
+  if (pinnedSplitByWork.size === 0) {
+    if (preferredCalibrationWorkId) fail("preferredCalibrationWorkId requiere splits de obra fijados antes de ampliar el release.");
+    const eligible = [...byLanguage.entries()]
+      .filter(([, groups]) => groups.length > 1)
+      .map(([language, groups]) => ({ language, heldOut: largest(groups) }))
+      .sort((left, right) => {
+        const leftLength = left.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
+        const rightLength = right.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
+        return rightLength - leftLength ||
+          sha256(left.language).localeCompare(sha256(right.language)) ||
+          left.language.localeCompare(right.language);
+      });
+    const calibrationWork = eligible.length > 1 ? eligible[0].heldOut : null;
+    calibrationWorkId = calibrationWork?.workId ?? null;
+    calibrationLanguage = calibrationWork?.baseLanguage ?? null;
+    const heldOutByLanguage = new Map(eligible.map(item => [item.language, item.heldOut]));
+    for (const [language, groups] of byLanguage) {
+      const heldOut = heldOutByLanguage.get(language);
+      for (const group of groups) {
+        splitByWork.set(group.workId, group.workId === heldOut?.workId
+          ? (group.workId === calibrationWorkId ? "calibration" : "test")
+          : "train");
+      }
+    }
+    return {
+      splitByWork,
+      calibrationWorkId,
+      calibrationLanguage,
+      heldOutLanguages: eligible.map(item => item.language).filter(language => language !== calibrationLanguage).sort(),
+      heldOutWorkIds: eligible.map(item => item.heldOut.workId).filter(workId => workId !== calibrationWorkId).sort(),
+      pinnedWorkCount: 0
+    };
+  }
+
+  const calibrationEntries = [...pinnedSplitByWork.entries()].filter(([, split]) => split === "calibration");
+  if (calibrationEntries.length !== 1) fail("los splits fijados deben contener exactamente una obra calibration.");
+  calibrationWorkId = calibrationEntries[0][0];
+  if (preferredCalibrationWorkId && preferredCalibrationWorkId !== calibrationWorkId) {
+    fail("la obra calibration fijada no coincide con preferredCalibrationWorkId.");
+  }
+  const calibrationWork = workGroups.get(calibrationWorkId);
+  if (!calibrationWork) fail("la obra calibration fijada no existe en el release adquirido.");
+  calibrationLanguage = calibrationWork.baseLanguage;
+
+  for (const [language, groups] of byLanguage) {
+    const pinned = groups.filter(group => pinnedSplitByWork.has(group.workId));
+    const unpinned = groups.filter(group => !pinnedSplitByWork.has(group.workId));
+    for (const group of pinned) splitByWork.set(group.workId, pinnedSplitByWork.get(group.workId));
+    const languageAlreadyHeldOut = pinned.some(group => {
+      const split = pinnedSplitByWork.get(group.workId);
+      return split === "test" || split === "calibration";
+    });
+    if (languageAlreadyHeldOut) {
+      for (const group of unpinned) splitByWork.set(group.workId, "train");
+    } else if (unpinned.length > 0) {
+      const hasPinnedTrain = pinned.some(group => pinnedSplitByWork.get(group.workId) === "train");
+      if (hasPinnedTrain || unpinned.length > 1) {
+        const heldOut = largest(unpinned);
+        for (const group of unpinned) splitByWork.set(group.workId, group.workId === heldOut.workId ? "test" : "train");
+      } else {
+        for (const group of unpinned) splitByWork.set(group.workId, "train");
+      }
+    }
+  }
+
+  const testGroups = [...workGroups.values()].filter(group => splitByWork.get(group.workId) === "test");
+  const testsByLanguage = new Map();
+  for (const group of testGroups) testsByLanguage.set(group.baseLanguage, (testsByLanguage.get(group.baseLanguage) ?? 0) + 1);
+  if ([...testsByLanguage.values()].some(count => count > 1)) fail("solo se admite una obra test por idioma base en este protocolo.");
+  for (const [language, groups] of byLanguage) {
+    if (groups.some(group => ["calibration","test"].includes(splitByWork.get(group.workId))) &&
+        !groups.some(group => splitByWork.get(group.workId) === "train")) {
+      fail("cada idioma con calibration/test debe conservar al menos una obra train independiente.");
+    }
+  }
+  if (testGroups.length < 2) fail("los splits fijados y las nuevas obras deben conservar al menos dos obras test independientes.");
   return {
     splitByWork,
-    calibrationWorkId: calibrationWork?.workId ?? null,
+    calibrationWorkId,
     calibrationLanguage,
-    heldOutLanguages: eligible.map(item => item.language).filter(language => language !== calibrationLanguage).sort(),
-    heldOutWorkIds: eligible.map(item => item.heldOut.workId).filter(workId => workId !== calibrationWork?.workId).sort()
+    heldOutLanguages: [...new Set(testGroups.map(group => group.baseLanguage))].sort(),
+    heldOutWorkIds: testGroups.map(group => group.workId).sort(),
+    pinnedWorkCount: pinnedSplitByWork.size
   };
 }
-
 export function createWikisourceSequenceManifest(records, retrievedAt = new Date().toISOString()) {
   if (!Array.isArray(records) || records.length < 2 || records.length > 10000) {
     throw new RangeError("Se requieren entre 2 y 10.000 fragmentos Wikisource.");

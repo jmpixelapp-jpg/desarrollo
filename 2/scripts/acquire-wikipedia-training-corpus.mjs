@@ -144,14 +144,22 @@ export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt)
   if (license.status !== "approved") return { accepted: false, reason: license.reason };
   const languageMatch = classifyWikipediaPageLanguage(language, page?.pagelanguage);
   if (!languageMatch.accepted) return { accepted: false, reason: "page-language-code-mismatch" };
-  if (!page || page.ns !== 0 || page.missing !== undefined ||
-      page.contentmodel !== "wikitext" || page.redirect === true ||
-      page.pageprops?.disambiguation !== undefined ||
-      typeof page.pageid !== "number" || !Number.isSafeInteger(page.pageid) ||
-      typeof page.title !== "string" || page.title.length === 0 ||
-      typeof page.extract !== "string" || !hasUsableText(page.extract) ||
-      !Array.isArray(page.revisions) || page.revisions.length !== 1) {
-    return { accepted: false, reason: "page-metadata-or-text-rejected" };
+  if (!page) return { accepted: false, reason: "page-metadata-missing" };
+  if (page.ns !== 0) return { accepted: false, reason: "non-main-namespace" };
+  if (page.missing !== undefined) return { accepted: false, reason: "missing-page" };
+  if (page.contentmodel !== "wikitext") return { accepted: false, reason: "non-wikitext-content-model" };
+  if (page.redirect === true) return { accepted: false, reason: "redirect-page" };
+  if (page.pageprops?.disambiguation !== undefined) return { accepted: false, reason: "disambiguation-page" };
+  if (typeof page.pageid !== "number" || !Number.isSafeInteger(page.pageid)) {
+    return { accepted: false, reason: "page-id-invalid" };
+  }
+  if (typeof page.title !== "string" || page.title.length === 0) {
+    return { accepted: false, reason: "page-title-invalid" };
+  }
+  if (typeof page.extract !== "string") return { accepted: false, reason: "page-extract-missing" };
+  if (!hasUsableText(page.extract)) return { accepted: false, reason: "page-extract-quality-rejected" };
+  if (!Array.isArray(page.revisions) || page.revisions.length !== 1) {
+    return { accepted: false, reason: "page-revision-record-missing" };
   }
   const revision = page.revisions[0];
   if (!revision || !Number.isSafeInteger(revision.revid) || revision.revid <= 0 ||
@@ -322,7 +330,8 @@ export async function acquireWikipediaTrainingCorpus({
       if (delayMs > 0 && (moreRequests || moreLanguages)) await sleepImpl(delayMs);
     }
     if (languageRows.length === 0) {
-      fail("la wiki " + language + " no entregó ningún extracto apto; no se declara cobertura 30/30.");
+      fail("la wiki " + language + " no entregó ningún extracto apto; motivos agregados: " +
+        JSON.stringify(rejectedByReason) + ". No se declara cobertura 30/30.");
     }
     accepted.push(...languageRows);
     documentsByLanguage[language] = languageRows.length;

@@ -467,7 +467,7 @@ test("reutiliza los buffers del LM de caracteres sin filtrar estado temporal y m
   const second = trainNeuralCharacterLanguageModel(training, options);
   assert.deepEqual(second, first, "mismos documentos y semilla deben producir exactamente el mismo modelo");
   assert.deepEqual(Object.keys(first).sort(), [
-    "config", "contextLength", "embeddingSize", "embeddings", "format",
+    "architecture", "config", "contextLength", "embeddingSize", "embeddings", "format",
     "hiddenSize", "inputBias", "inputWeights", "outputBias", "outputWeights",
     "training", "version", "vocabulary", "vocabularySize"
   ].sort(), "los buffers de entrenamiento no deben formar parte del modelo serializado");

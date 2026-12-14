@@ -207,6 +207,8 @@ export interface NarrativeNeuralSequenceMemoryState {
   readonly hiddenState: readonly number[];
   readonly processedChunks: number;
   readonly chaptersSeen: number;
+  /** Identidad de continuidad ligada al proyecto/obra que produjo el estado. */
+  readonly continuityId?: string;
   /** Generación CAS del repositorio durable; no interviene en el cálculo neuronal. */
   readonly generation?: number;
 }

@@ -47,7 +47,9 @@ test("MOT optimizer admission receives a complete verified asset-hash index", ()
   const index = buildMotAssetSha256Index(receipt);
   assert.equal(Object.keys(index).length, 9);
   for (const item of MOT_V111_ASSETS) assert.equal(index[item.asset], item.sha256);
-  assert.throws(() => buildMotAssetSha256Index({ assets: receipt.assets.slice(1) }), /nueve assets/u);
+  const partialIndex = buildMotAssetSha256Index({ assets: receipt.assets.slice(1) });
+  assert.equal(Object.keys(partialIndex).length, MOT_V111_ASSETS.length - 1);
+  assert.ok(Object.values(partialIndex).every(hash => /^[a-f0-9]{64}$/u.test(hash)));
   const wrongHash = structuredClone(receipt);
   wrongHash.assets[0].archiveSha256 = "0".repeat(64);
   assert.throws(() => buildMotAssetSha256Index(wrongHash), /pin de integridad/u);

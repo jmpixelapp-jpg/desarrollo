@@ -104,6 +104,8 @@ export function trainNarrativeNeuralJointMemory(
   invariant(Array.isArray(records)&&records.length>=3,"Se requieren consultas train, calibration y test.");
   const retrievalConfig=config.retrieval??{},encoderConfig=config.encoder??{};
   const weak=records.some(record=>record.annotation?.status==="weak-label");
+  const synthetic=records.some(record=>record.origin==="synthetic-test"||record.annotation?.status==="synthetic-fixture");
+  const labelQuality=weak?"weak-label":synthetic?"synthetic-fixture":"human-adjudicated";
   const internalWeak=records.some(record=>record.annotation?.status==="weak-label"&&record.origin==="project-original");
   if(weak){
     if(internalWeak)invariant(config.allowWeakLabels===true&&retrievalConfig.allowWeakLabels===true&&encoderConfig.allowWeakLabels===true,
@@ -169,7 +171,7 @@ export function trainNarrativeNeuralJointMemory(
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
-    noAnswerThreshold:finalNoAnswerThreshold,training:Object.freeze({labelQuality:weak?"weak-label":"human-adjudicated",
+    noAnswerThreshold:finalNoAnswerThreshold,training:Object.freeze({labelQuality,
       queries:training.length,supervision:"train-only"})
   });
   const retrieval=new JointMemoryRetriever(retrievalArtifact);
@@ -210,7 +212,7 @@ export function trainNarrativeNeuralJointMemory(
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
-    labelQuality:weak?"weak-label":"human-adjudicated",
+    labelQuality,
     initialEncoderModelVersion,updatedEncoderModelVersion:encoder.encoderModelVersion,
     classificationHeads:"invalidated-requires-retraining",
     trainingQueries:training.length,calibrationQueries:calibration.length,testQueries:test.length,
@@ -221,7 +223,7 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
-    baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
+    baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
     pairedTestDelta:Object.freeze({negativeLogLikelihood:finalLoss-baselineLoss})
   });

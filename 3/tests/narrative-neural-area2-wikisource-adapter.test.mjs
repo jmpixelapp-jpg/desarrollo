@@ -227,6 +227,24 @@ test("uses the complete ordered prior narrative context, not only the immediatel
   assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v3");
 });
 
+test("uses earlier ordered spans within the first page as prior narrative context", () => {
+  const page = makeRecord(
+    "memory-first-page-prior-span",
+    150,
+    250,
+    "Elizabeth discovered the hidden observatory beneath the northern mountains.\n\nElizabeth returned to the observatory before dawn."
+  );
+  page.textSha256 = createHash("sha256").update(page.text).digest("hex");
+  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([page], manifestFor([page]));
+  const memoryRows = prepared.examples.filter(item => item.id.startsWith(page.sourceRecordId + ":") && item.task === "memory");
+  assert.equal(memoryRows.length, 2);
+  assert.equal(memoryRows[0].annotationProvenance.ruleId, "memory-cue-v2");
+  assert.equal(memoryRows[0].label, "signal-absent");
+  assert.equal(hasNarrativeWeakSignal("memory", memoryRows[1].text), false);
+  assert.equal(memoryRows[1].annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v3");
+  assert.equal(memoryRows[1].label, "signal-present");
+});
+
 test("does not infer lexical memory from repeated text when chapter order is unknown", () => {
   const first = makeRecord("unknown-memory-page-1", 132, 232, narrative);
   const second = makeRecord("unknown-memory-page-2", 133, 233, narrative);

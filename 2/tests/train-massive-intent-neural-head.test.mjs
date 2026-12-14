@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures, summarizeMacroLocaleF1, validateSlotPresenceTrainingReceipt } from "../scripts/train-massive-intent-neural-head.mjs";
 import { LOCALE_TO_TARGET } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
-import { chooseSlotThresholdByBaseLanguage, chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, evaluateSlotThresholdValidationGuard, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
+import { chooseSlotThresholdByBaseLanguage, chooseSlotThresholdFromCounts, deriveSlotPresenceLocaleWeights, deriveSlotPresenceWeights, evaluateSlotThresholdValidationGuard, selectSlotThresholdMap, summarizeSlotPresenceCounts } from "../scripts/train-massive-slot-presence-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -348,3 +348,16 @@ test("slot threshold validation guard accepts an equal-language gain without agg
   assert.deepEqual(result.reasons, []);
 });
 
+
+
+test("slot threshold guard rejection selects the keyed pooled map, not an array indexed by slot names", () => {
+  const proposed = { city: 0.4, artist: 0.6 };
+  const pooled = { city: 0.5, artist: 0.3 };
+  const rejected = selectSlotThresholdMap({ accepted: false }, proposed, pooled);
+  assert.deepEqual(rejected, pooled);
+  assert.ok(Object.values(rejected).every(value => Number.isFinite(value) && value > 0 && value < 1));
+  const accepted = selectSlotThresholdMap({ accepted: true }, proposed, pooled);
+  assert.deepEqual(accepted, proposed);
+  assert.throws(() => selectSlotThresholdMap({ accepted: false }, proposed, { city: 0.5 }), /mismos slots/u);
+  assert.throws(() => selectSlotThresholdMap({ accepted: false }, proposed, { city: 0.5, artist: undefined }), /umbral inválido/u);
+});

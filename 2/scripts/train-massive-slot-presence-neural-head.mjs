@@ -511,6 +511,31 @@ export function summarizeSlotThresholdGuardMetrics(metrics) {
   };
 }
 
+/**
+ * Choose a complete slot->threshold map after the validation-only guard.
+ * Keep the map shape intact: the pooled fallback is also a keyed object,
+ * never an array indexed by slot labels.
+ */
+export function selectSlotThresholdMap(validationGuard, proposedThresholdsBySlot, pooledThresholdsBySlot) {
+  invariant(validationGuard && typeof validationGuard.accepted === "boolean",
+    "falta decisión booleana de la compuerta de validación.");
+  const isMap = value => value && typeof value === "object" && !Array.isArray(value);
+  invariant(isMap(proposedThresholdsBySlot) && isMap(pooledThresholdsBySlot),
+    "los umbrales propuestos y agrupados deben ser mapas por slot.");
+  const keys = Object.keys(proposedThresholdsBySlot).sort();
+  invariant(keys.length > 0 && JSON.stringify(keys) === JSON.stringify(Object.keys(pooledThresholdsBySlot).sort()),
+    "los mapas de umbral no cubren los mismos slots.");
+  for (const key of keys) {
+    for (const map of [proposedThresholdsBySlot, pooledThresholdsBySlot]) {
+      const value = map[key];
+      invariant(Number.isFinite(value) && value > 0 && value < 1,
+        "umbral inválido para slot " + key + ".");
+    }
+  }
+  const selected = validationGuard.accepted ? proposedThresholdsBySlot : pooledThresholdsBySlot;
+  return Object.fromEntries(keys.map(key => [key, selected[key]]));
+}
+
 export function evaluateSlotThresholdValidationGuard(candidateMetrics, pooledMetrics, {
   globalMacroF1Tolerance = 0.00025,
   microF1Tolerance = 0.00025,
@@ -746,8 +771,9 @@ export async function trainMassiveSlotPresenceHead({
   const proposedValidation = evaluate(data, bestModel, 1, proposedThresholds, true);
   const pooledValidation = evaluate(data, bestModel, 1, pooledThresholds, true);
   const validationGuard = evaluateSlotThresholdValidationGuard(proposedValidation, pooledValidation);
-  const selectedThresholdsBySlot = validationGuard.accepted
-    ? proposedThresholdsBySlot : pooledThresholds;
+  const selectedThresholdsBySlot = selectSlotThresholdMap(
+    validationGuard, proposedThresholdsBySlot, pooledThresholdsBySlot
+  );
   const decisionThresholdsBySlot = bestModel.slotLabels.map(slot => selectedThresholdsBySlot[slot]);
   const validation = validationGuard.accepted ? proposedValidation : pooledValidation;
   const test = evaluate(data, bestModel, 2, decisionThresholdsBySlot, true);

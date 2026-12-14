@@ -411,3 +411,42 @@ test("DATA-30 BPE MLP reutiliza buffers sin filtrar estado temporal ni perder de
   ].sort(), "temporary forward and gradient workspaces must remain outside the serialized model");
   assert.ok(first.training.lossByEpoch.every(Number.isFinite));
 });
+
+test("DATA-30 Transformer reutiliza buffers de activación y gradiente sin alterar el determinismo ni el checkpoint", () => {
+  const texts = [
+    ["en", "en", "The archivist opened the old coastal archive and recorded every letter. "],
+    ["es", "es", "La archivera abrió el antiguo archivo costero y registró cada carta. "],
+    ["zh", "zh", "档案管理员打开古老的海岸档案馆，仔细记录每一封信。"],
+    ["ko", "ko", "기록 관리자는 오래된 해안 기록 보관소를 열고 모든 편지를 주의 깊게 기록했다. "]
+  ];
+  const train = [];
+  for (const [language, variant, sentence] of texts) {
+    for (let index = 0; index < 8; index += 1) {
+      train.push({
+        language, variant, split: "train", sourceId: "wikimedia-wikipedia",
+        sampleLimit: 16, text: (sentence + "Record " + index + ". ").repeat(24)
+      });
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 12, minPairFrequency: 2
+  });
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.015, maxSamples: 256, perDocumentLimit: 16,
+    perLocaleSampleLimit: 128, perLanguageSampleLimit: 64,
+    seed: 30121415
+  };
+  const first = trainNeuralSubwordTransformer(tokenizer, train, options);
+  const second = trainNeuralSubwordTransformer(tokenizer, train, options);
+  assert.deepEqual(second, first, "same data and seed must reproduce all Transformer weights and receipts");
+  assert.equal(first.training.samplesBySource["wikimedia-wikipedia"], 256);
+  assert.deepEqual(Object.keys(first).sort(), [
+    "architecture", "config", "contextLength", "embeddingSize", "embeddings",
+    "feedForwardBias", "feedForwardIn", "feedForwardOut", "feedForwardOutBias",
+    "format", "hiddenSize", "keyWeights", "outputBias", "outputWeights",
+    "positionEmbeddings", "queryWeights", "tokenizerVersion", "training",
+    "valueWeights", "version", "vocabularySize"
+  ].sort(), "temporary activation and gradient buffers must remain outside the serialized model");
+  assert.ok(first.training.lossByEpoch.every(Number.isFinite));
+});

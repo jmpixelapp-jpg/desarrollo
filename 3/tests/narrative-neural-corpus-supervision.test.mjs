@@ -29,6 +29,16 @@ test("splits multi-paragraph original narratives into ordered recurrent spans wi
   assert.ok(examples.every(example=>example.provenance.workId===document.documentId));
   assert.ok(examples.every(example=>example.provenance.split==="train"));
 });
+test("preserves ordered speaker turns as recurrent dialogue spans",()=>{
+  const document={...valid,genre:"original-dialogue",text:"Mara: Did you find the brass key?\\nLuis: I left it beside the archive.\\nMara: I remember the promise.\\nLuis: Then we should return it before sunset."};
+  const examples=annotateArea2OriginalWriting(document);
+  assert.equal(examples.length,32);
+  const dialogue=examples.filter(example=>example.task==="dialogue");
+  assert.deepEqual(dialogue.map(example=>example.continuity.sequenceIndex),[0,1,2,3]);
+  assert.ok(dialogue[0].continuity.sequenceOffset<dialogue[1].continuity.sequenceOffset);
+  assert.ok(dialogue[1].continuity.sequenceOffset<dialogue[2].continuity.sequenceOffset);
+  assert.ok(dialogue[2].continuity.sequenceOffset<dialogue[3].continuity.sequenceOffset);
+});
 test("keeps source test partition out of training", () => {
   const examples = annotateArea2OriginalWriting({ ...valid, partition: "test" });
   assert.ok(examples.every(x => x.provenance.split === "test" && x.provenance.purpose === "evaluation"));

@@ -269,7 +269,13 @@ jobs:
               report.evaluationExamples !== externalSplits.test) {
             throw new Error("Narrative RNN must consume only admitted external works with disjoint train/calibration/test splits; no DATA-77 examples are permitted.");
           }
-          if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
+          if (report.sourceDataset !== "AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY" ||
+              report.provenance?.includes("DATA-77 excluido") !== true ||
+              report.humanAuthored !== true ||
+              !report.humanAuthorshipDisclosure?.includes("weak labels") ||
+              report.goldEvaluation !== false || report.productionEligible !== false) {
+            throw new Error("External-only provenance, human-authored source disclosure and non-gold status must be explicit; DATA-77 is forbidden.");
+          }
           const sources = report.externalSourceManifests ?? [];
           if (sources.length !== report.externalWorkCount || sources.some(source => source.sourceId !== "wikimedia-wikisource")) throw new Error("Only per-work Wikisource manifests admitted by the PD/CC0 and explicit assistant-AI evidence gate may enter this run");
           if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 30 ||

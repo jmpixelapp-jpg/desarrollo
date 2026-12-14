@@ -533,7 +533,7 @@ export function evaluateSlotThresholdValidationGuard(candidateMetrics, pooledMet
   ));
   const reasons = [];
   if (deltas.macroBaseLanguageF1 <= 1e-10) reasons.push("base-language-macro-did-not-improve");
-  if (deltas.globalMacroF1 < -globalMacroF1Tolerance) reasons.push("global-macro-f1-regression");
+  if (deltas.macroF1 < -globalMacroF1Tolerance) reasons.push("global-macro-f1-regression");
   if (deltas.microF1 < -microF1Tolerance) reasons.push("micro-f1-regression");
   if (deltas.localeMacroF1 < -localeMacroF1Tolerance) reasons.push("locale-macro-f1-regression");
   if (deltas.exactSetAccuracy < -exactSetAccuracyTolerance) reasons.push("exact-set-accuracy-regression");

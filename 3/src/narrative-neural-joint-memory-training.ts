@@ -274,7 +274,7 @@ export function trainNarrativeNeuralJointMemory(
       accuracy:testMetrics.accuracy-baselineTestMetrics.accuracy,
       meanReciprocalRank:testMetrics.meanReciprocalRank-baselineTestMetrics.meanReciprocalRank,
       negativeLogLikelihood:testMetrics.negativeLogLikelihood-baselineTestMetrics.negativeLogLikelihood,
-      recallAt1:testMetrics.recallAtK["1"]-baselineTestMetrics.recallAtK["1"],
+      recallAt1:testMetrics.recallAtK["1"]!-baselineTestMetrics.recallAtK["1"]!,
       coverage:testMetrics.coverage-baselineTestMetrics.coverage
     }),
     limitations:Object.freeze([

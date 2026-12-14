@@ -433,7 +433,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       const precedingSpanText = spans.slice(0, spanIndex).map(item => item.text).join(" ");
       for (const task of TASKS) {
         const cuePresent = hasNarrativeWeakSignal(task, span.text);
-        const hasPriorContext = task === "memory" && priorText.length > 0;
+        const hasPriorContext = task === "memory" && assignment.sequenceIndex > 0 &&
+          (priorText.length > 0 || precedingSpanText.length > 0);
         const sampledMemoryContext = hasPriorContext
           ? sampleNarrativeContextParts(
               [priorText, precedingSpanText].filter(Boolean).join(" "),
@@ -452,7 +453,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
           );
         const present = cuePresent || priorContextAnchorPresent;
         // Every example with ordered prior context shares one rule ID so its positive and
-        // negative metrics remain comparable; first/unknown-order pages use cue-only.
+        // negative metrics remain comparable; examples without ordered prior tokens use cue-only.
         const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
           hasPriorContext ? "memory-prior-context-lexical-anchor-v3" : "memory-cue-v2";
         const example = {

@@ -1,15 +1,16 @@
 /**
  * COMPRENSIÓN-30 — generación de consultas débiles para recuperación narrativa.
- * La regla sólo identifica coincidencia léxica local; jamás produce etiquetas gold.
+ * La regla combina anclas léxicas locales y referencias de entidad débiles; jamás produce etiquetas gold.
  */
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 import { sampleNarrativeSequenceTokens } from "./narrative-neural-stateful-sequence-engine.js";
 import { hasPriorContextLexicalAnchor } from "./narrative-neural-memory-weak-labels.js";
+import { hasNarrativeWeakSignal } from "./narrative-neural-corpus-supervision.js";
 import type { NarrativeNeuralJointMemoryRecord } from "./narrative-neural-joint-memory-training.js";
 
 export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly labelQuality:"weak-label";
-  readonly ruleId:"prior-context-lexical-anchor-v4";
+  readonly ruleId:"prior-context-lexical-anchor-or-unique-entity-reference-v5";
   readonly sourceExamples:number;
   readonly orderedWorkSequences:number;
   readonly uniqueSpans:number;
@@ -61,8 +62,41 @@ interface WorkSequence {
   readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset?:number;order:number}>;
   ambiguous:boolean;
 }
-const RULE_ID="prior-context-lexical-anchor-v4" as const;
+const RULE_ID="prior-context-lexical-anchor-or-unique-entity-reference-v5" as const;
 const SPLITS=["train","calibration","test"] as const;
+
+const ENTITY_REFERENCE_STOPWORDS=new Set([
+  "the","a","an","this","that","these","those","he","she","they","him","her","them","his","hers","their","theirs","it","its","who","whom","whose",
+  "el","la","los","las","un","una","unos","unas","él","ella","ellos","ellas","lo","le","les","su","sus","este","esta","ese","esa",
+  "o","os","as","um","uma","ele","ela","eles","seu","sua","seus","suas",
+  "le","les","une","des","ce","cet","cette","ces","il","elle","ils","lui","leur",
+  "der","die","das","ein","eine","er","sie","es","ihm","ihr","sein",
+  "lo","gli","uno","lui","lei","loro",
+  "он","она","они","его","ее","её","их","это","этот","эта","эти",
+  "هو","هي","هم","هن","هذا","هذه","ذلك","تلك",
+  "वह","वे","उसका","उनका","यह","ये",
+  "সে","তারা","তার","তাদের","এই","ওই","সেই",
+  "彼","彼女","それ","これ","その","あの","他","她","它","他们","她们","这","那",
+  "그","그녀","그것","그들","이것","저것",
+  "onlar","onu","ona","onun","bu","şu",
+  "เขา","เธอ","มัน","พวกเขา","นี้","นั้น",
+  "anh","cô","họ","nó","này","đó",
+  "yeye","wao","hii","hiyo","siya","sila","ito","iyon",
+  "ο","η","οι","το","αυτός","αυτή","αυτοί","αυτές",
+  "זה","זאת","הוא","היא","הם","הן",
+  "او","آنها","این","آن","وہ","اس","ان","یہ",
+  "dia","mereka","ini","itu"
+]);
+function uniqueNamedEntityReferenceCandidates(
+  prior:readonly Span[],
+  queryText:string
+):Span[]{
+  if(!hasNarrativeWeakSignal("reference",queryText))return [];
+  return prior.filter(span=>{
+    const mentions=span.text.match(/\\p{Lu}[\\p{L}\\p{M}'’\\-]{1,}/gu)??[];
+    return mentions.some(mention=>!ENTITY_REFERENCE_STOPWORDS.has(mention.toLowerCase()));
+  });
+}
 function invariant(condition:unknown,message:string):asserts condition{
   if(!condition)throw new TypeError(message);
 }
@@ -187,7 +221,10 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       const query=spans[queryIndex]!;
       const prior=spans.slice(Math.max(0,queryIndex-maxPriorFragments),queryIndex);
       if(prior.length<2){insufficientCandidateQueries+=1;continue;}
-      const matches=prior.filter(candidate=>hasPriorContextLexicalAnchor(candidate.tokens,query.tokens,group.variant));
+      const lexicalMatches=prior.filter(candidate=>hasPriorContextLexicalAnchor(candidate.tokens,query.tokens,group.variant));
+      const referenceMatches=lexicalMatches.length===0
+        ?uniqueNamedEntityReferenceCandidates(prior,query.text):[];
+      const matches=lexicalMatches.length>0?lexicalMatches:referenceMatches;
       if(matches.length>1){ambiguousQueries+=1;continue;}
       let selected:Span[];
       let answer:Span|undefined;

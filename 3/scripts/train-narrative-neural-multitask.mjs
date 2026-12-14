@@ -313,316 +313,350 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
-if(continuityGroups<2||continuityExamplesWithPrior===0){
-  throw new Error("La comparación stateful requiere al menos dos obras con continuidad real y ejemplos con contexto previo.");
-}
-const statefulBpttTokens=Math.min(512,safeMaxTokens*2);
-const statefulConfig={
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,bpttTokens:statefulBpttTokens,
-  epochs:statefulCandidateEpochs,learningRate:0.025,seed:3012026,
-  gradientClipNorm:100,classLossWeightExponent:0.5
+const statefulGoldEligibility=(examples)=>({
+  total:examples.length,
+  humanAdjudicated:examples.filter(example=>{
+    const annotation=example.annotation;
+    return annotation?.status==="human-adjudicated"&&
+      Array.isArray(annotation.reviewerReferences)&&annotation.reviewerReferences.length>=2&&
+      annotation.reviewerReferences.every(value=>typeof value==="string"&&value.length>0&&value.trim()===value)&&
+      new Set(annotation.reviewerReferences).size===annotation.reviewerReferences.length&&
+      typeof annotation.adjudicationId==="string"&&annotation.adjudicationId.length>0&&
+      annotation.adjudicationId.trim()===annotation.adjudicationId;
+  }).length
+});
+const statefulGoldGate={
+  training:statefulGoldEligibility(trainingForModel),
+  calibration:statefulGoldEligibility(calibrationSupported),
+  test:statefulGoldEligibility(evaluationSupported)
 };
-const statefulUncalibrated=StatefulNarrativeNeuralSequenceEngine.train(trainingForModel,statefulConfig);
-const statefulPreThresholdCalibrationMetrics=statefulUncalibrated.evaluate(calibrationSupported,"calibration");
-const statefulEngine=statefulUncalibrated.calibrateDecisionThresholds(
-  calibrationSupported,
-  externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
+const statefulGoldGatePassed=Object.values(statefulGoldGate).every(
+  split=>split.total>0&&split.humanAdjudicated===split.total
 );
-const statefulCalibrationMetrics=statefulEngine.evaluate(calibrationSupported,"calibration");
-const statefulCalibrationScore=scoreNarrativeNeuralCalibration(statefulCalibrationMetrics);
-const statefulTestMetrics=statefulEngine.evaluate(evaluationSupported,"test");
-const statefulArtifact=statefulEngine.exportArtifact();
-const statefulTrainingReport=statefulArtifact.training;
-if(statefulTrainingReport.statefulContinuitySequences<1||
-   statefulTrainingReport.statefulContinuityChunks<2||
-   statefulTrainingReport.crossChunkBpttTokenStepsPerEpoch<1){
-  throw new Error("El candidato stateful no propagó gradientes entre fragmentos narrativos reales.");
-}
-const statefulArchitectureComparison={
-  status:"paired-stateful-cross-span-bptt-vs-legacy-elman",
-  hypothesis:"El estado recurrente transportado entre spans, la compuerta de retención condicionada por token/contexto y el BPTT truncado entre spans reducirán el desajuste entrenamiento-inferencia y preservarán señal de aprendizaje a través de capítulos.",
-  selectionSplit:"calibration-only",
-  testUsedForSelection:false,
-  sameWorkSeparatedSplits:true,
-  sameTrainingExampleIds:true,
-  trainingExamples:trainingForModel.length,
-  calibrationExamples:calibrationSupported.length,
-  testExamples:evaluationSupported.length,
-  seed:3012026,
-  baseline:{
-    modelVersion:selected.engine.exportArtifact().version,
-    architecture:selected.engine.exportArtifact().architecture,
-    config:selected.config,
-    calibrationScore:selected.calibrationScore,
-    testByTask:discriminationByTask(metrics),
-    testByTaskLanguageVariant:Object.fromEntries(Object.entries(metrics.byTaskLanguageVariant??{}).map(([key,value])=>{
-      const positive=value.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
-      return [key,{examples:value.examples,macroF1:value.macroF1,balancedAccuracy:value.balancedAccuracy,
-        positiveSupport:positive.support,positivePredicted:positive.predicted,
-        positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
-    })),
-    testByLanguageVariant:Object.fromEntries(Object.entries(metrics.byLanguageVariant??{}).map(([key,value])=>[
-      key,{examples:value.examples,accuracy:value.accuracy}
-    ])),
-    optimizer:{
-      gradientClipNorm:selected.engine.exportArtifact().training.gradientClipNorm,
-      meanGradientNorm:selected.engine.exportArtifact().training.meanGradientNorm,
-      maximumGradientNorm:selected.engine.exportArtifact().training.maximumGradientNorm,
-      temporalGradientNormByLag:selected.engine.exportArtifact().training.temporalGradientNormByLag
-    }
-  },
-  candidate:{
-    modelVersion:statefulArtifact.version,
-    architecture:statefulArtifact.architecture,
-    config:statefulConfig,
-    preThresholdCalibrationByTask:discriminationByTask(statefulPreThresholdCalibrationMetrics),
-    calibrationScore:statefulCalibrationScore,
-    testByTask:discriminationByTask(statefulTestMetrics),
-    testByLanguageVariant:Object.fromEntries(Object.entries(statefulTestMetrics.byLanguageVariant??{}).map(([key,value])=>[
-      key,{examples:value.examples,accuracy:value.accuracy}
-    ])),
-    testByTaskLanguageVariant:Object.fromEntries(Object.entries(statefulTestMetrics.byTaskLanguageVariant??{}).map(([key,value])=>{
-      const positive=value.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
-      return [key,{examples:value.examples,macroF1:value.macroF1,balancedAccuracy:value.balancedAccuracy,
-        positiveSupport:positive.support,positivePredicted:positive.predicted,
-        positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
-    })),
-    optimizer:{
-      gradientClipNorm:statefulTrainingReport.gradientClipNorm,
-      gradientClippingNormalization:statefulTrainingReport.gradientClippingNormalization,
-      gradientNormMean:statefulTrainingReport.gradientNormMean,
-      gradientNormMax:statefulTrainingReport.gradientNormMax,
-      gradientClippedWindows:statefulTrainingReport.gradientClippedWindows,
-      statefulContinuitySequences:statefulTrainingReport.statefulContinuitySequences,
-      statefulContinuityChunks:statefulTrainingReport.statefulContinuityChunks,
-      statefulTokensPerEpoch:statefulTrainingReport.statefulTokensPerEpoch,
-      bpttTokens:statefulTrainingReport.bpttTokens,
-      truncatedBpttSegmentsPerEpoch:statefulTrainingReport.truncatedBpttSegmentsPerEpoch,
-      bpttWindowTokenStepsPerEpoch:statefulTrainingReport.bpttWindowTokenStepsPerEpoch,
-      crossChunkBpttTokenStepsPerEpoch:statefulTrainingReport.crossChunkBpttTokenStepsPerEpoch,
-      trainingOperations:statefulTrainingReport.trainingOperations,
-      stateCarryRateMin:statefulTrainingReport.stateCarryRateMin,
-      stateCarryRateMax:statefulTrainingReport.stateCarryRateMax,
-      stateCarryGateInputWeightL2:statefulTrainingReport.stateCarryGateInputWeightL2,
-      stateCarryGateRecurrentWeightL2:statefulTrainingReport.stateCarryGateRecurrentWeightL2,
-      stateCarryGateDiagnostics:statefulTrainingReport.stateCarryGateDiagnostics
-    }
-  },
-  limitations:[
-    "Todas las métricas de esta comparación siguen siendo weak-label, no gold humano.",
-    "La calibración cubre únicamente las obras y pares idioma-variante presentes en su partición.",
-    "El candidato stateful usa una época frente a dos del baseline para respetar el presupuesto de 1.5B operaciones.",
-    "La comparación cambia conjuntamente a flujo stateful, compuerta selectiva y BPTT entre spans; no aísla cada subcomponente."
-  ]
-};
-
-const memoryAblationCandidate=candidateTestMetrics.find(candidate=>
-  candidate.config.priorContextSamplingStrategy==="recent-tail-v1"
-);
-if(!memoryAblationCandidate)throw new Error("Memory weak labels require the recent-tail-v1 candidate used to construct their prior-context anchors.");
-const memoryLabelContextBudget=Object.freeze({maxTokens:94,modelMaxTokens:96,languageConditionTokens:2});
-if(memoryAblationCandidate.config.maxTokens!==memoryLabelContextBudget.modelMaxTokens||
-   memoryLabelContextBudget.maxTokens!==memoryAblationCandidate.config.maxTokens-memoryLabelContextBudget.languageConditionTokens){
-  throw new Error("Memory weak labels must use exactly the prior/current token budget left after the two language-conditioning tokens.");
-}
-const memoryAblationCandidateTestMetrics=memoryAblationCandidate.testMetrics;
-let memoryWeakLabelAblation={
-  status:memoryCueOnlyAblation.eligibleExamples>0?"paired-ablation-ready":"not-applicable-no-v4-prior-context-memory-labels",
-  method:"same training examples, seed and hyperparameters; cue-only labels versus cue-or-prior-context-anchor labels under the label-compatible recent-tail-v1 sampler",
-  selectionSplit:"calibration-threshold-fit-only",testUsedForSelection:false,baselineCheckpointExported:false,
-  training:{
-    eligiblePriorContextMemoryExamples:memoryCueOnlyAblation.eligibleExamples,
-    examplesWithChangedLabels:memoryCueOnlyAblation.changedExamples,
-    combinedRulePositiveExamples:memoryCueOnlyAblation.combinedPositiveExamples,
-    cueOnlyPositiveExamples:memoryCueOnlyAblation.cueOnlyPositiveExamples,
-    candidateMemoryPositiveTrainingExamples:trainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
-    baselineMemoryPositiveTrainingExamples:cueOnlyTrainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
-    sameExampleIds:true,sameSeed:memoryAblationCandidate.config.seed,sameHyperparameters:true,
-    contextSamplingStrategy:memoryAblationCandidate.config.priorContextSamplingStrategy,
-    contextTokenBudget:memoryLabelContextBudget.maxTokens,
-    modelMaxTokens:memoryLabelContextBudget.modelMaxTokens,
-    languageConditionTokens:memoryLabelContextBudget.languageConditionTokens,
-    candidateSelectedByCalibration:memoryAblationCandidate.engine===engine
-  },
-  baseline:null,
-  candidate:{
-    memory:discriminationByTask(memoryAblationCandidateTestMetrics).memory,
-    calibrationMemory:discriminationByTask(memoryAblationCandidate.metrics).memory,
-    testByAnnotationRule:Object.fromEntries(Object.entries(memoryAblationCandidateTestMetrics.byTaskAnnotationRule)
-      .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value])),
-    testByLanguageVariant:Object.fromEntries(Object.entries(memoryAblationCandidateTestMetrics.byTaskLanguageVariant)
-      .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
+let statefulArchitectureComparison;
+if(!statefulGoldGatePassed){
+  statefulArchitectureComparison={
+    status:"blocked-no-complete-human-adjudicated-splits",
+    candidateTrained:false,
+    candidateEvaluated:false,
+    checkpointExported:false,
+    reason:"El motor stateful exige anotación humana adjudicada con dos revisores independientes y adjudicationId para entrenamiento, calibración y evaluación. No se degradó el control ni se reinterpretaron weak labels como gold.",
+    annotationPolicy:"two-independent-reviewers-v1",
+    eligibility:statefulGoldGate,
+    nextRequirement:"Obtener anotaciones humanas independientes y adjudicadas para cada ejemplo de train/calibration/test, conservando la separación por obra; después repetir la comparación con el mismo split."
+  };
+}else{
+  if(continuityGroups<2||continuityExamplesWithPrior===0){
+    throw new Error("La comparación stateful requiere al menos dos obras con continuidad real y ejemplos con contexto previo.");
   }
-};
-if(memoryCueOnlyAblation.eligibleExamples>0){
-  const cueOnlyModel=NarrativeNeuralSequenceEngine.train(cueOnlyTrainingForModel,memoryAblationCandidate.config);
-  if(cueOnlyModel.exportArtifact().training.examplesSeen!==trainingForModel.length){
-    throw new Error("Cue-only memory baseline did not consume the exact paired training example count.");
-  }
-  const cueOnlyCalibrated=cueOnlyModel.calibrateDecisionThresholds(
+  const statefulBpttTokens=Math.min(512,safeMaxTokens*2);
+  const statefulConfig={
+    tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,bpttTokens:statefulBpttTokens,
+    epochs:statefulCandidateEpochs,learningRate:0.025,seed:3012026,
+    gradientClipNorm:100,classLossWeightExponent:0.5
+  };
+  const statefulUncalibrated=StatefulNarrativeNeuralSequenceEngine.train(trainingForModel,statefulConfig);
+  const statefulPreThresholdCalibrationMetrics=statefulUncalibrated.evaluate(calibrationSupported,"calibration");
+  const statefulEngine=statefulUncalibrated.calibrateDecisionThresholds(
     calibrationSupported,
     externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
   );
-  const cueOnlyCalibrationMetrics=cueOnlyCalibrated.evaluate(calibrationSupported,"calibration");
-  const cueOnlyTestMetrics=cueOnlyCalibrated.evaluate(evaluationSupported,"test");
-  const baselineMemoryMetrics=discriminationByTask(cueOnlyTestMetrics).memory;
-  const candidateMemoryMetrics=memoryWeakLabelAblation.candidate.memory;
-  const deltaCandidateMinusBaseline={
-    positiveRecall:Number.isFinite(candidateMemoryMetrics.positiveRecall)&&Number.isFinite(baselineMemoryMetrics.positiveRecall)
-      ?candidateMemoryMetrics.positiveRecall-baselineMemoryMetrics.positiveRecall:null,
-    positiveF1:Number.isFinite(candidateMemoryMetrics.positiveF1)&&Number.isFinite(baselineMemoryMetrics.positiveF1)
-      ?candidateMemoryMetrics.positiveF1-baselineMemoryMetrics.positiveF1:null,
-    balancedAccuracy:Number.isFinite(candidateMemoryMetrics.balancedAccuracy)&&Number.isFinite(baselineMemoryMetrics.balancedAccuracy)
-      ?candidateMemoryMetrics.balancedAccuracy-baselineMemoryMetrics.balancedAccuracy:null
-  };
-  memoryWeakLabelAblation={
-    ...memoryWeakLabelAblation,
+  const statefulCalibrationMetrics=statefulEngine.evaluate(calibrationSupported,"calibration");
+  const statefulCalibrationScore=scoreNarrativeNeuralCalibration(statefulCalibrationMetrics);
+  const statefulTestMetrics=statefulEngine.evaluate(evaluationSupported,"test");
+  const statefulArtifact=statefulEngine.exportArtifact();
+  const statefulTrainingReport=statefulArtifact.training;
+  if(statefulTrainingReport.statefulContinuitySequences<1||
+     statefulTrainingReport.statefulContinuityChunks<2||
+     statefulTrainingReport.crossChunkBpttTokenStepsPerEpoch<1){
+    throw new Error("El candidato stateful no propagó gradientes entre fragmentos narrativos reales.");
+  }
+  const statefulArchitectureComparison={
+    status:"paired-stateful-cross-span-bptt-vs-legacy-elman",
+    hypothesis:"El estado recurrente transportado entre spans, la compuerta de retención condicionada por token/contexto y el BPTT truncado entre spans reducirán el desajuste entrenamiento-inferencia y preservarán señal de aprendizaje a través de capítulos.",
+    selectionSplit:"calibration-only",
+    testUsedForSelection:false,
+    sameWorkSeparatedSplits:true,
+    sameTrainingExampleIds:true,
+    trainingExamples:trainingForModel.length,
+    calibrationExamples:calibrationSupported.length,
+    testExamples:evaluationSupported.length,
+    seed:3012026,
     baseline:{
-      memory:baselineMemoryMetrics,
-      calibrationMemory:discriminationByTask(cueOnlyCalibrationMetrics).memory,
-      testByAnnotationRule:Object.fromEntries(Object.entries(cueOnlyTestMetrics.byTaskAnnotationRule)
-        .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value])),
-      testByLanguageVariant:Object.fromEntries(Object.entries(cueOnlyTestMetrics.byTaskLanguageVariant)
-        .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
+      modelVersion:selected.engine.exportArtifact().version,
+      architecture:selected.engine.exportArtifact().architecture,
+      config:selected.config,
+      calibrationScore:selected.calibrationScore,
+      testByTask:discriminationByTask(metrics),
+      testByTaskLanguageVariant:Object.fromEntries(Object.entries(metrics.byTaskLanguageVariant??{}).map(([key,value])=>{
+        const positive=value.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
+        return [key,{examples:value.examples,macroF1:value.macroF1,balancedAccuracy:value.balancedAccuracy,
+          positiveSupport:positive.support,positivePredicted:positive.predicted,
+          positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
+      })),
+      testByLanguageVariant:Object.fromEntries(Object.entries(metrics.byLanguageVariant??{}).map(([key,value])=>[
+        key,{examples:value.examples,accuracy:value.accuracy}
+      ])),
+      optimizer:{
+        gradientClipNorm:selected.engine.exportArtifact().training.gradientClipNorm,
+        meanGradientNorm:selected.engine.exportArtifact().training.meanGradientNorm,
+        maximumGradientNorm:selected.engine.exportArtifact().training.maximumGradientNorm,
+        temporalGradientNormByLag:selected.engine.exportArtifact().training.temporalGradientNormByLag
+      }
     },
-    comparison:{
-      testExamples:cueOnlyTestMetrics.byTask.memory.examples,
-      candidateTestExamples:memoryAblationCandidateTestMetrics.byTask.memory.examples,
-      identicalTestSet:true,
-      testExamplesReconciled:cueOnlyTestMetrics.byTask.memory.examples===memoryAblationCandidateTestMetrics.byTask.memory.examples,
-      baselineTrainingExamples:cueOnlyTrainingForModel.length,
-      candidateTrainingExamples:trainingForModel.length,
-      identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length&&cueOnlyTrainingForModel.every((example,index)=>example.id===trainingForModel[index]?.id),
-      deltaCandidateMinusBaseline
+    candidate:{
+      modelVersion:statefulArtifact.version,
+      architecture:statefulArtifact.architecture,
+      config:statefulConfig,
+      preThresholdCalibrationByTask:discriminationByTask(statefulPreThresholdCalibrationMetrics),
+      calibrationScore:statefulCalibrationScore,
+      testByTask:discriminationByTask(statefulTestMetrics),
+      testByLanguageVariant:Object.fromEntries(Object.entries(statefulTestMetrics.byLanguageVariant??{}).map(([key,value])=>[
+        key,{examples:value.examples,accuracy:value.accuracy}
+      ])),
+      testByTaskLanguageVariant:Object.fromEntries(Object.entries(statefulTestMetrics.byTaskLanguageVariant??{}).map(([key,value])=>{
+        const positive=value.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
+        return [key,{examples:value.examples,macroF1:value.macroF1,balancedAccuracy:value.balancedAccuracy,
+          positiveSupport:positive.support,positivePredicted:positive.predicted,
+          positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
+      })),
+      optimizer:{
+        gradientClipNorm:statefulTrainingReport.gradientClipNorm,
+        gradientClippingNormalization:statefulTrainingReport.gradientClippingNormalization,
+        gradientNormMean:statefulTrainingReport.gradientNormMean,
+        gradientNormMax:statefulTrainingReport.gradientNormMax,
+        gradientClippedWindows:statefulTrainingReport.gradientClippedWindows,
+        statefulContinuitySequences:statefulTrainingReport.statefulContinuitySequences,
+        statefulContinuityChunks:statefulTrainingReport.statefulContinuityChunks,
+        statefulTokensPerEpoch:statefulTrainingReport.statefulTokensPerEpoch,
+        bpttTokens:statefulTrainingReport.bpttTokens,
+        truncatedBpttSegmentsPerEpoch:statefulTrainingReport.truncatedBpttSegmentsPerEpoch,
+        bpttWindowTokenStepsPerEpoch:statefulTrainingReport.bpttWindowTokenStepsPerEpoch,
+        crossChunkBpttTokenStepsPerEpoch:statefulTrainingReport.crossChunkBpttTokenStepsPerEpoch,
+        trainingOperations:statefulTrainingReport.trainingOperations,
+        stateCarryRateMin:statefulTrainingReport.stateCarryRateMin,
+        stateCarryRateMax:statefulTrainingReport.stateCarryRateMax,
+        stateCarryGateInputWeightL2:statefulTrainingReport.stateCarryGateInputWeightL2,
+        stateCarryGateRecurrentWeightL2:statefulTrainingReport.stateCarryGateRecurrentWeightL2,
+        stateCarryGateDiagnostics:statefulTrainingReport.stateCarryGateDiagnostics
+      }
+    },
+    limitations:[
+      "Todas las métricas de esta comparación siguen siendo weak-label, no gold humano.",
+      "La calibración cubre únicamente las obras y pares idioma-variante presentes en su partición.",
+      "El candidato stateful usa una época frente a dos del baseline para respetar el presupuesto de 1.5B operaciones.",
+      "La comparación cambia conjuntamente a flujo stateful, compuerta selectiva y BPTT entre spans; no aísla cada subcomponente."
+    ]
+  };
+  
+  const memoryAblationCandidate=candidateTestMetrics.find(candidate=>
+    candidate.config.priorContextSamplingStrategy==="recent-tail-v1"
+  );
+  if(!memoryAblationCandidate)throw new Error("Memory weak labels require the recent-tail-v1 candidate used to construct their prior-context anchors.");
+  const memoryLabelContextBudget=Object.freeze({maxTokens:94,modelMaxTokens:96,languageConditionTokens:2});
+  if(memoryAblationCandidate.config.maxTokens!==memoryLabelContextBudget.modelMaxTokens||
+     memoryLabelContextBudget.maxTokens!==memoryAblationCandidate.config.maxTokens-memoryLabelContextBudget.languageConditionTokens){
+    throw new Error("Memory weak labels must use exactly the prior/current token budget left after the two language-conditioning tokens.");
+  }
+  const memoryAblationCandidateTestMetrics=memoryAblationCandidate.testMetrics;
+  let memoryWeakLabelAblation={
+    status:memoryCueOnlyAblation.eligibleExamples>0?"paired-ablation-ready":"not-applicable-no-v4-prior-context-memory-labels",
+    method:"same training examples, seed and hyperparameters; cue-only labels versus cue-or-prior-context-anchor labels under the label-compatible recent-tail-v1 sampler",
+    selectionSplit:"calibration-threshold-fit-only",testUsedForSelection:false,baselineCheckpointExported:false,
+    training:{
+      eligiblePriorContextMemoryExamples:memoryCueOnlyAblation.eligibleExamples,
+      examplesWithChangedLabels:memoryCueOnlyAblation.changedExamples,
+      combinedRulePositiveExamples:memoryCueOnlyAblation.combinedPositiveExamples,
+      cueOnlyPositiveExamples:memoryCueOnlyAblation.cueOnlyPositiveExamples,
+      candidateMemoryPositiveTrainingExamples:trainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
+      baselineMemoryPositiveTrainingExamples:cueOnlyTrainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
+      sameExampleIds:true,sameSeed:memoryAblationCandidate.config.seed,sameHyperparameters:true,
+      contextSamplingStrategy:memoryAblationCandidate.config.priorContextSamplingStrategy,
+      contextTokenBudget:memoryLabelContextBudget.maxTokens,
+      modelMaxTokens:memoryLabelContextBudget.modelMaxTokens,
+      languageConditionTokens:memoryLabelContextBudget.languageConditionTokens,
+      candidateSelectedByCalibration:memoryAblationCandidate.engine===engine
+    },
+    baseline:null,
+    candidate:{
+      memory:discriminationByTask(memoryAblationCandidateTestMetrics).memory,
+      calibrationMemory:discriminationByTask(memoryAblationCandidate.metrics).memory,
+      testByAnnotationRule:Object.fromEntries(Object.entries(memoryAblationCandidateTestMetrics.byTaskAnnotationRule)
+        .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value])),
+      testByLanguageVariant:Object.fromEntries(Object.entries(memoryAblationCandidateTestMetrics.byTaskLanguageVariant)
+        .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
     }
   };
-}
-const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
-  name:candidate.config.priorContextSamplingStrategy,
-  selectedByCalibration:candidate.engine===engine,
-  priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
-  calibrationScore:candidate.calibrationScore,
-  optimizer:{
-    gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,
-    gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
-    meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
-    maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
-    temporalGradientNormByLag:candidate.engine.exportArtifact().training.temporalGradientNormByLag,
-    trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
-  },
-  test:discriminationByTask(candidate.testMetrics),
-  testByTaskLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byTaskLanguageVariant).map(([key,metric])=>{
-    const positive=metric.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
-    return [key,{examples:metric.examples,macroF1:metric.macroF1,balancedAccuracy:metric.balancedAccuracy,
-      positiveSupport:positive.support,positivePredicted:positive.predicted,
-      positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
-  })),
-  testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
-    [key,{examples:metric.examples,accuracy:metric.accuracy}]))
-}));
-const model=engine.exportArtifact();
-// Reconcile source-level train labels with the labels actually consumed by the
-// neural engine. External weak labels must never disappear silently between
-// rights admission, split selection, and model fitting.
-const countTrainingLabels=rows=>rows.reduce((counts,example)=>{
-  const key=example.task+":"+example.label;
-  counts[key]=(counts[key]??0)+1;
-  return counts;
-},{});
-const projectOriginalTrainingLabelCounts=countTrainingLabels(
-  training.filter(example=>example.provenance.origin==="project-original")
-);
-const externalTrainingLabelCounts=countTrainingLabels(
-  externalExamples.filter(example=>example.provenance.origin==="external-corpus"&&
-    example.provenance.split==="train")
-);
-const expectedSourceTrainingLabelCounts={...projectOriginalTrainingLabelCounts};
-for(const [key,count] of Object.entries(externalTrainingLabelCounts)){
-  expectedSourceTrainingLabelCounts[key]=(expectedSourceTrainingLabelCounts[key]??0)+count;
-}
-const observedTrainingLabelCounts=countTrainingLabels(training);
-const augmentedTrainingLabelCounts=countTrainingLabels(trainingForModel);
-const augmentedLabelExampleCount = sumCounts(augmentedTrainingLabelCounts);
-if (augmentedLabelExampleCount !== trainingForModel.length) {
-  throw new Error("El inventario de etiquetas no coincide con el total de ejemplos aumentados.");
-}
-const weakWindowLabelCounts=countTrainingLabels(
-  trainingForModel.filter(example=>example.id.includes(":weak-window:"))
-);
-const sourceLabelKeys=new Set([
-  ...Object.keys(expectedSourceTrainingLabelCounts),
-  ...Object.keys(observedTrainingLabelCounts)
-]);
-for(const key of sourceLabelKeys){
-  const expected=expectedSourceTrainingLabelCounts[key]??0;
-  const observed=observedTrainingLabelCounts[key]??0;
-  if(expected!==observed){
-    throw new Error("Discrepancia de etiquetas fuente train por tarea/clase en "+key+
-      ": esperado="+expected+", split="+observed+
-      ". No se publica un checkpoint con ejemplos externos omitidos o reclasificados.");
-  }
-}
-const consumedLabelKeys=new Set([
-  ...Object.keys(augmentedTrainingLabelCounts),
-  ...Object.keys(model.training.labelCounts)
-]);
-for(const key of consumedLabelKeys){
-  const augmented=augmentedTrainingLabelCounts[key]??0;
-  const consumed=model.training.labelCounts[key]??0;
-  if(augmented!==consumed){
-    throw new Error("Discrepancia entre ejemplos aumentados y motor por tarea/clase en "+key+
-      ": ventanas="+augmented+", motor="+consumed+
-      ". No se publica un checkpoint con ejemplos omitidos o reclasificados.");
-  }
-}
-if(weakEvidenceAugmentation.addedExamples!==Object.values(weakWindowLabelCounts).reduce((sum,count)=>sum+count,0)){
-  throw new Error("El total de ventanas de evidencia no coincide con el inventario por tarea/clase.");
-}
-if (model.training.examplesSeen !== trainingForModel.length ||
-    sumCounts(model.training.labelCounts) !== trainingForModel.length ||
-    sumCounts(augmentedTrainingLabelCounts) !== trainingForModel.length) {
-  throw new Error("El motor no consumió exactamente todos los ejemplos aumentados reconciliados.");
-}
-const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
-  trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
-  trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
-  trainingNegative:trainingForModel.filter(x=>x.task===task&&x.label==="signal-absent").length,
-  calibrationPositive:calibrationSupported.filter(x=>x.task===task&&x.label==="signal-present").length,
-  evaluationPositive:evaluationSupported.filter(x=>x.task===task&&x.label==="signal-present").length
-}]));
-const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap(task=>{
-  const pairs=[...new Set([...training,...calibrationSupported,...evaluationSupported]
-    .filter(example=>example.task===task)
-    .map(example=>example.language+"/"+example.variant))].sort();
-  return pairs.map(pair=>{
-    const [language,variant]=pair.split("/");
-    const summarize=rows=>{
-      const selected=rows.filter(example=>example.task===task&&example.language===language&&example.variant===variant);
-      return {
-        total:selected.length,
-        positive:selected.filter(example=>example.label==="signal-present").length,
-        negative:selected.filter(example=>example.label==="signal-absent").length
-      };
+  if(memoryCueOnlyAblation.eligibleExamples>0){
+    const cueOnlyModel=NarrativeNeuralSequenceEngine.train(cueOnlyTrainingForModel,memoryAblationCandidate.config);
+    if(cueOnlyModel.exportArtifact().training.examplesSeen!==trainingForModel.length){
+      throw new Error("Cue-only memory baseline did not consume the exact paired training example count.");
+    }
+    const cueOnlyCalibrated=cueOnlyModel.calibrateDecisionThresholds(
+      calibrationSupported,
+      externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
+    );
+    const cueOnlyCalibrationMetrics=cueOnlyCalibrated.evaluate(calibrationSupported,"calibration");
+    const cueOnlyTestMetrics=cueOnlyCalibrated.evaluate(evaluationSupported,"test");
+    const baselineMemoryMetrics=discriminationByTask(cueOnlyTestMetrics).memory;
+    const candidateMemoryMetrics=memoryWeakLabelAblation.candidate.memory;
+    const deltaCandidateMinusBaseline={
+      positiveRecall:Number.isFinite(candidateMemoryMetrics.positiveRecall)&&Number.isFinite(baselineMemoryMetrics.positiveRecall)
+        ?candidateMemoryMetrics.positiveRecall-baselineMemoryMetrics.positiveRecall:null,
+      positiveF1:Number.isFinite(candidateMemoryMetrics.positiveF1)&&Number.isFinite(baselineMemoryMetrics.positiveF1)
+        ?candidateMemoryMetrics.positiveF1-baselineMemoryMetrics.positiveF1:null,
+      balancedAccuracy:Number.isFinite(candidateMemoryMetrics.balancedAccuracy)&&Number.isFinite(baselineMemoryMetrics.balancedAccuracy)
+        ?candidateMemoryMetrics.balancedAccuracy-baselineMemoryMetrics.balancedAccuracy:null
     };
-    return [task+"/"+pair,{
-      training:summarize(trainingForModel),
-      calibration:summarize(calibrationSupported),
-      evaluation:summarize(evaluationSupported)
-    }];
-  });
-}));
-const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
-  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
-]));
-const evaluationPositiveSupportByTask=Object.fromEntries(tasks.map(task=>[
-  task,evaluationDiscriminationByTask[task]?.positiveSupport??0
-]));
-const evaluationTasksWithoutPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]===0);
-const evaluationTasksWithInsufficientPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]<5);
-const contextSamplingCandidateTestMetricsIdentical=contextSamplingAblationTestByCandidate.length>1
-  ?new Set(contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.test))).size<=1:null;
-const contextSamplingCandidateOptimizerMetricsIdentical=contextSamplingAblationTestByCandidate.length>1
-  ?new Set(contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))).size<=1:null;
+    memoryWeakLabelAblation={
+      ...memoryWeakLabelAblation,
+      baseline:{
+        memory:baselineMemoryMetrics,
+        calibrationMemory:discriminationByTask(cueOnlyCalibrationMetrics).memory,
+        testByAnnotationRule:Object.fromEntries(Object.entries(cueOnlyTestMetrics.byTaskAnnotationRule)
+          .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value])),
+        testByLanguageVariant:Object.fromEntries(Object.entries(cueOnlyTestMetrics.byTaskLanguageVariant)
+          .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
+      },
+      comparison:{
+        testExamples:cueOnlyTestMetrics.byTask.memory.examples,
+        candidateTestExamples:memoryAblationCandidateTestMetrics.byTask.memory.examples,
+        identicalTestSet:true,
+        testExamplesReconciled:cueOnlyTestMetrics.byTask.memory.examples===memoryAblationCandidateTestMetrics.byTask.memory.examples,
+        baselineTrainingExamples:cueOnlyTrainingForModel.length,
+        candidateTrainingExamples:trainingForModel.length,
+        identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length&&cueOnlyTrainingForModel.every((example,index)=>example.id===trainingForModel[index]?.id),
+        deltaCandidateMinusBaseline
+      }
+    };
+  }
+  const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
+    name:candidate.config.priorContextSamplingStrategy,
+    selectedByCalibration:candidate.engine===engine,
+    priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
+    calibrationScore:candidate.calibrationScore,
+    optimizer:{
+      gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,
+      gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
+      meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
+      maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
+      temporalGradientNormByLag:candidate.engine.exportArtifact().training.temporalGradientNormByLag,
+      trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
+    },
+    test:discriminationByTask(candidate.testMetrics),
+    testByTaskLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byTaskLanguageVariant).map(([key,metric])=>{
+      const positive=metric.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
+      return [key,{examples:metric.examples,macroF1:metric.macroF1,balancedAccuracy:metric.balancedAccuracy,
+        positiveSupport:positive.support,positivePredicted:positive.predicted,
+        positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
+    })),
+    testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
+      [key,{examples:metric.examples,accuracy:metric.accuracy}]))
+  }));
+  const model=engine.exportArtifact();
+  // Reconcile source-level train labels with the labels actually consumed by the
+  // neural engine. External weak labels must never disappear silently between
+  // rights admission, split selection, and model fitting.
+  const countTrainingLabels=rows=>rows.reduce((counts,example)=>{
+    const key=example.task+":"+example.label;
+    counts[key]=(counts[key]??0)+1;
+    return counts;
+  },{});
+  const projectOriginalTrainingLabelCounts=countTrainingLabels(
+    training.filter(example=>example.provenance.origin==="project-original")
+  );
+  const externalTrainingLabelCounts=countTrainingLabels(
+    externalExamples.filter(example=>example.provenance.origin==="external-corpus"&&
+      example.provenance.split==="train")
+  );
+  const expectedSourceTrainingLabelCounts={...projectOriginalTrainingLabelCounts};
+  for(const [key,count] of Object.entries(externalTrainingLabelCounts)){
+    expectedSourceTrainingLabelCounts[key]=(expectedSourceTrainingLabelCounts[key]??0)+count;
+  }
+  const observedTrainingLabelCounts=countTrainingLabels(training);
+  const augmentedTrainingLabelCounts=countTrainingLabels(trainingForModel);
+  const augmentedLabelExampleCount = sumCounts(augmentedTrainingLabelCounts);
+  if (augmentedLabelExampleCount !== trainingForModel.length) {
+    throw new Error("El inventario de etiquetas no coincide con el total de ejemplos aumentados.");
+  }
+  const weakWindowLabelCounts=countTrainingLabels(
+    trainingForModel.filter(example=>example.id.includes(":weak-window:"))
+  );
+  const sourceLabelKeys=new Set([
+    ...Object.keys(expectedSourceTrainingLabelCounts),
+    ...Object.keys(observedTrainingLabelCounts)
+  ]);
+  for(const key of sourceLabelKeys){
+    const expected=expectedSourceTrainingLabelCounts[key]??0;
+    const observed=observedTrainingLabelCounts[key]??0;
+    if(expected!==observed){
+      throw new Error("Discrepancia de etiquetas fuente train por tarea/clase en "+key+
+        ": esperado="+expected+", split="+observed+
+        ". No se publica un checkpoint con ejemplos externos omitidos o reclasificados.");
+    }
+  }
+  const consumedLabelKeys=new Set([
+    ...Object.keys(augmentedTrainingLabelCounts),
+    ...Object.keys(model.training.labelCounts)
+  ]);
+  for(const key of consumedLabelKeys){
+    const augmented=augmentedTrainingLabelCounts[key]??0;
+    const consumed=model.training.labelCounts[key]??0;
+    if(augmented!==consumed){
+      throw new Error("Discrepancia entre ejemplos aumentados y motor por tarea/clase en "+key+
+        ": ventanas="+augmented+", motor="+consumed+
+        ". No se publica un checkpoint con ejemplos omitidos o reclasificados.");
+    }
+  }
+  if(weakEvidenceAugmentation.addedExamples!==Object.values(weakWindowLabelCounts).reduce((sum,count)=>sum+count,0)){
+    throw new Error("El total de ventanas de evidencia no coincide con el inventario por tarea/clase.");
+  }
+  if (model.training.examplesSeen !== trainingForModel.length ||
+      sumCounts(model.training.labelCounts) !== trainingForModel.length ||
+      sumCounts(augmentedTrainingLabelCounts) !== trainingForModel.length) {
+    throw new Error("El motor no consumió exactamente todos los ejemplos aumentados reconciliados.");
+  }
+  const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
+    trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
+    trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
+    trainingNegative:trainingForModel.filter(x=>x.task===task&&x.label==="signal-absent").length,
+    calibrationPositive:calibrationSupported.filter(x=>x.task===task&&x.label==="signal-present").length,
+    evaluationPositive:evaluationSupported.filter(x=>x.task===task&&x.label==="signal-present").length
+  }]));
+  const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap(task=>{
+    const pairs=[...new Set([...training,...calibrationSupported,...evaluationSupported]
+      .filter(example=>example.task===task)
+      .map(example=>example.language+"/"+example.variant))].sort();
+    return pairs.map(pair=>{
+      const [language,variant]=pair.split("/");
+      const summarize=rows=>{
+        const selected=rows.filter(example=>example.task===task&&example.language===language&&example.variant===variant);
+        return {
+          total:selected.length,
+          positive:selected.filter(example=>example.label==="signal-present").length,
+          negative:selected.filter(example=>example.label==="signal-absent").length
+        };
+      };
+      return [task+"/"+pair,{
+        training:summarize(trainingForModel),
+        calibration:summarize(calibrationSupported),
+        evaluation:summarize(evaluationSupported)
+      }];
+    });
+  }));
+  const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
+    task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
+  ]));
+  const evaluationPositiveSupportByTask=Object.fromEntries(tasks.map(task=>[
+    task,evaluationDiscriminationByTask[task]?.positiveSupport??0
+  ]));
+  const evaluationTasksWithoutPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]===0);
+  const evaluationTasksWithInsufficientPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]<5);
+  const contextSamplingCandidateTestMetricsIdentical=contextSamplingAblationTestByCandidate.length>1
+    ?new Set(contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.test))).size<=1:null;
+  const contextSamplingCandidateOptimizerMetricsIdentical=contextSamplingAblationTestByCandidate.length>1
+    ?new Set(contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))).size<=1:null;
+}
 const report={
   schemaVersion:"3.0.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),

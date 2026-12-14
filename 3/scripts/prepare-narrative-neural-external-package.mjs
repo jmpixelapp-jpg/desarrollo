@@ -420,7 +420,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         ownershipAttestation: {
           status: "project-owned", project: "COMPRENSION-30",
           method: "deterministic-cue-plus-cross-chapter-lexical-anchor-weak-label-generation",
-          version: "narrative-memory-weak-supervision-v1", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
+          version: "narrative-memory-weak-supervision-v2", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
         },
         permissions: PERMISSIONS, attributionRequired: false
       }
@@ -443,7 +443,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         // Every prior-context example shares one rule ID so its positive and
         // negative metrics remain comparable; first/unknown-order pages use cue-only.
         const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
-          hasPriorChapter ? "memory-prior-context-lexical-anchor-v1" : "memory-cue-v2";
+          hasPriorChapter ? "memory-prior-context-lexical-anchor-v2" : "memory-cue-v2";
         const example = {
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
           task, text: span.text, label: present ? "signal-present" : "signal-absent",
@@ -492,7 +492,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             attributionRequired, ...(attributionRequired ? { attributionText } : {})
           },
           annotationProvenance: {
-            status: "weak", method: "COMPRENSION-30 narrative cue and cross-chapter lexical anchor weak labels v1",
+            status: "weak", method: "COMPRENSION-30 narrative cue and cross-chapter lexical anchor weak labels v2",
             ruleId: memoryRuleId,
             licenseId: "project-owned-internal", rightsVerified: true,
             rightsEvidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
@@ -572,7 +572,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     annotationQuality: "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold",
     memoryWeakLabeling: {
       method: "for explicit prior chapters, memory cue OR distinctive lexical anchor shared by the exact sampled prior/current context; cue-only when no prior chapter is known",
-      ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v1",
+      ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v2",
       contextSampler: { maxTokens: 96, strategy: "recent-tail-v1", source: "sampleNarrativeContextParts" },
       semanticEntityResolution: false,
       humanGold: false,

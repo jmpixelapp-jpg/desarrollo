@@ -354,7 +354,15 @@ if(memoryCueOnlyAblation.eligibleExamples>0){
       testExamplesReconciled:cueOnlyTestMetrics.byTask.memory.examples===metrics.byTask.memory.examples,
       baselineTrainingExamples:cueOnlyTrainingForModel.length,
       candidateTrainingExamples:trainingForModel.length,
-      identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length&&cueOnlyTrainingForModel.every((example,index)=>example.id===trainingForModel[index]?.id)
+      identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length&&cueOnlyTrainingForModel.every((example,index)=>example.id===trainingForModel[index]?.id),
+      deltaCandidateMinusBaseline:{
+        positiveRecall:Number.isFinite(memoryWeakLabelAblation.candidate.memory.positiveRecall)&&Number.isFinite(memoryWeakLabelAblation.baseline.memory.positiveRecall)
+          ?memoryWeakLabelAblation.candidate.memory.positiveRecall-memoryWeakLabelAblation.baseline.memory.positiveRecall:null,
+        positiveF1:Number.isFinite(memoryWeakLabelAblation.candidate.memory.positiveF1)&&Number.isFinite(memoryWeakLabelAblation.baseline.memory.positiveF1)
+          ?memoryWeakLabelAblation.candidate.memory.positiveF1-memoryWeakLabelAblation.baseline.memory.positiveF1:null,
+        balancedAccuracy:Number.isFinite(memoryWeakLabelAblation.candidate.memory.balancedAccuracy)&&Number.isFinite(memoryWeakLabelAblation.baseline.memory.balancedAccuracy)
+          ?memoryWeakLabelAblation.candidate.memory.balancedAccuracy-memoryWeakLabelAblation.baseline.memory.balancedAccuracy:null
+      }
     }
   };
 }

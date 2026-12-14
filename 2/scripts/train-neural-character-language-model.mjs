@@ -27,6 +27,7 @@ import {
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+import { auditGlobalVoicesCandidate } from "./audit-global-voices-candidate.mjs";
 import { createMultilingualTokenizerCheckpoint, restoreMultilingualTokenizerCheckpoint } from "./neural-subword-tokenizer-checkpoint.mjs";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
@@ -643,6 +644,17 @@ const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactD
 const checkpointDirectory = resolve(process.env.DATA30_NEURAL_CHECKPOINT_DIR ||
   join(root, "2/.private-neural-checkpoints"));
 const neuralCheckpointStore = createNeuralTrainingCheckpointStore(checkpointDirectory);
+
+// Inspect one small, publicly listed Global Voices archive only in the full
+// external-source training run (or when explicitly requested). This audit is
+// diagnostic: it never contributes documents to the optimizer and failures
+// never block Tatoeba/Wikisource/IndicCorpV2 training.
+const shouldAuditGlobalVoices = process.env.DATA30_ENABLE_GLOBAL_VOICES_AUDIT === "1" ||
+  (Boolean(process.env.COMPRENSION30_TATOEBA_PREPARED) &&
+    process.env.DATA30_DISABLE_GLOBAL_VOICES_AUDIT !== "1");
+const globalVoicesCandidateAudit = shouldAuditGlobalVoices
+  ? await auditGlobalVoicesCandidate({ languageTag: "he", languageCode: "heb" })
+  : null;
 
 // Train the tokenizer only on training partitions and cap every exact locale equally.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
@@ -1827,6 +1839,7 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
+  globalVoicesCandidateAudit,
   trainOnlyExternalSources,
   dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; " +
     trainOnlyExternalSources.join(", ") + " train-only; exact text overlap with calibration/test is excluded",

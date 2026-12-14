@@ -200,3 +200,19 @@ El checkpoint SHA-256 está validado por pruebas para reanudar una segunda invoc
 También se confirmó que `.github/workflows/area2-external-corpus-intake.yml`, que está fuera de `2/`, encadena las tres fuentes dentro de un mismo job y exige consumo real de Tatoeba, Wikisource e IndicCorpV2 en el verificador final. Un fallo terminal de Wikisource puede, por tanto, impedir el entrenamiento aunque Tatoeba ya esté descargado. No se modificó ese archivo externo, de acuerdo con el límite de trabajo de esta tanda. La independencia de fuentes no está cerrada.
 
 En el run [49241061400](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49241061400), tras corregir el import de `realpath`, la instalación y las pruebas de política/importación terminaron correctamente y la descarga/preparación fresca de Tatoeba CC0 terminó correctamente. En el último estado consultado, la adquisición de las 47 revisiones Wikisource seguía en ejecución; el entrenamiento y la evaluación todavía no habían comenzado. No se contabiliza aún ninguna muestra nueva del optimizador.
+
+## 14. Coordinador neuronal con adquisición independiente por fuente — 2026-12-14
+
+Se añadió `scripts/run-independent-neural-training.mjs` y el comando `npm run train:independent-neural-sources -- --dataset-version YYYY-MM-DD`.
+
+El coordinador intenta Tatoeba CC0 y Wikisource en paralelo. Cada adquisición valida su propio recibo y su paquete; si una falla, registra el tipo/código seguro de error y omite solo esa fuente. El entrenador sigue con la otra fuente admitida y con el baseline original DATA-30. IndicCorpV2 se intenta mediante un modo opcional explícito; cuando falla su puerta de licencia/integridad, el recibo registra la omisión y el entrenamiento puede continuar sin esa fuente. Fuera de este coordinador, el modo habitual de IndicCorpV2 sigue estricto.
+
+El recibo final exige:
+- documentos y muestras reales en el optimizador para cada fuente preparada que se declara admitida;
+- calibration y held-out con los 30 idiomas y 97 variantes, métricas finitas y generación comprobada en los 30 idiomas;
+- IndicCorpV2, cuando se admite, con consumo real de character LM, BPE-MLP y Transformer en bn/hi/ta/ur;
+- `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`.
+
+Se añadieron siete pruebas de orquestación para los fallos independientes de Tatoeba/Wikisource, el fallback al baseline cuando ambas fuentes fallan, integridad/licencia y cobertura 30/97. La suite de carpeta 2 en CI para el commit `47b4d79bfcf5e63f04263c559b5723fece9cae9c` ya completó la compilación de 2/, auditoría de unión externa, compilación de 3/, intake y auditoría de duplicados; al último corte todavía ejecutaba la suite completa de pruebas de carpeta 2. La smoke de entrenamiento autoregresivo DATA-77 también seguía en ejecución; no se cuenta aún como entrenamiento con fuentes externas.
+
+**Estado honesto:** el coordinador y el comando están implementados, pero no se afirma todavía una ejecución real del nuevo comando ni muestras nuevas consumidas por el optimizador. El siguiente recibo del comando debe confirmar las adquisiciones, `trainingSamplesBySource` y las métricas held-out antes de sumar cualquier dato al progreso de entrenamiento.

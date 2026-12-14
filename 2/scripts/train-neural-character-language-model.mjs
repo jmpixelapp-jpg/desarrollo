@@ -13,6 +13,7 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
   summarizeRequiredSourceOptimizerConsumption,
+  summarizeHeldOutSourceAblation,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
@@ -1440,6 +1441,54 @@ if (supplementHeldOutEvaluation &&
 const evaluation = selectedHeldOut.overall;
 const evaluationByLanguage = selectedHeldOut.byLanguage;
 const evaluationByVariant = selectedHeldOut.byVariant;
+
+let motSourceAblation = null;
+if (motDocuments.length > 0) {
+  // Paired source ablation: remove only MOT, retain the selected hyperparameters
+  // and evaluate on the exact same DATA-77 held-out test used by the full model.
+  const controlTrainingDocuments = trainingDocuments.filter(item =>
+    item.sourceId !== "multilingual-open-text-mot"
+  );
+  const controlLanguages = new Set(controlTrainingDocuments.map(item => item.language));
+  const controlVariants = new Set(controlTrainingDocuments.map(item => item.variant));
+  if (controlLanguages.size !== 30 || controlVariants.size !== 97) {
+    throw new Error("MOT ablation control no conserva cobertura base de 30 idiomas y 97 variantes.");
+  }
+  const controlModel = trainNeuralCharacterLanguageModel(
+    controlTrainingDocuments, selectedCandidate.config
+  );
+  const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {
+    maxSamples: 5000, perDocumentLimit: 96
+  });
+  const controlByLanguage = evaluateGroups(controlModel, heldOut, item => item.language, 128);
+  const controlByVariant = evaluateGroups(controlModel, heldOut, item => item.variant, 64);
+  if (controlEvaluation.samples !== evaluation.samples ||
+      Object.keys(controlByLanguage).length !== 30 ||
+      Object.keys(controlByVariant).length !== 97 ||
+      !Number.isFinite(controlEvaluation.crossEntropy) ||
+      !Number.isFinite(controlEvaluation.bitsPerByte)) {
+    throw new Error("La ablación MOT no produjo una comparación válida sobre el mismo test 30/97.");
+  }
+  const motTargetLanguages = Object.keys(motMetadata.admittedDocumentsByLanguage ?? {}).sort();
+  motSourceAblation = summarizeHeldOutSourceAblation({
+    sourceId: "multilingual-open-text-mot",
+    targetLanguages: motTargetLanguages,
+    excludedTrainingDocuments: motDocuments.length,
+    withSourceTrainingDocuments: model.training.documents,
+    withoutSourceTrainingDocuments: controlModel.training.documents,
+    selectedHyperparameters: selectedCandidate.config,
+    withSource: {
+      overall: evaluation,
+      byLanguage: evaluationByLanguage,
+      byVariant: evaluationByVariant
+    },
+    withoutSource: {
+      overall: controlEvaluation,
+      byLanguage: controlByLanguage,
+      byVariant: controlByVariant
+    }
+  });
+}
 let indicSourceAblation = null;
 if (indicRequested) {
   // Controlled source ablation: identical selected hyperparameters and held-out
@@ -1642,6 +1691,7 @@ const report = {
   motFailedAssets: motMetadata.failedAssets ?? [],
   motFailedAssetCount: (motMetadata.failedAssets ?? []).length,
   motOptimizerConsumption,
+  motSourceAblation,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

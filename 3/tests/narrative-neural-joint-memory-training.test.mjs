@@ -134,7 +134,7 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   ];
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     allowWeakLabels:true,
-    retrieval:{epochs:8,learningRate:0.05,seed:301215,allowWeakLabels:true},
+    retrieval:{epochs:8,learningRate:0.005,seed:301215,allowWeakLabels:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
   });
   assert.equal(result.report.labelQuality,"weak-label");

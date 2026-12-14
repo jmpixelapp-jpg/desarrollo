@@ -66,11 +66,12 @@ function pageSpec(overrides = {}) {
   };
 }
 
-async function manifestFile(root, pages) {
+async function manifestFile(root, pages, options = {}) {
   const path = join(root, "manifest.json");
   const manifest = {
-    schemaVersion: "1.0.0",
+    schemaVersion: options.schemaVersion ?? "1.0.0",
     datasetId: "wikimedia-wikisource",
+    ...(options.splitPolicy ? { splitPolicy: options.splitPolicy } : {}),
     pages
   };
   const { writeFile } = await import("node:fs/promises");
@@ -134,12 +135,66 @@ test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", as
   assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
 });
 
+test("DATA-206 pins the sixteen original Devdas chapters and excludes the added editorial page", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.workTitle === "দেবদাস");
+  assert.equal(pages.length, 16);
+  assert.deepEqual(pages.map(page => page.chapterOrder).sort((a,b) => a-b), Array.from({length:16}, (_,i) => i+1));
+  assert.deepEqual(pages.map(page => page.expectedPageId).sort((a,b) => a-b), [248,250,251,252,253,254,255,265,266,267,268,269,270,271,272,273]);
+  assert.deepEqual(pages.map(page => page.expectedRevisionId).sort((a,b) => a-b), [1935214,1935215,1935216,1935217,1935218,1935219,1935220,1935221,1935222,1935223,1935224,1935225,1935226,1935227,1935228,1935229]);
+  for (const page of pages) {
+    assert.equal(page.baseLanguage, "bn");
+    assert.equal(page.languageTag, "bn");
+    assert.equal(page.sourceEdition, "bn");
+    assert.equal(page.creator, "শরৎচন্দ্র চট্টোপাধ্যায়");
+    assert.match(page.title, /1947/u);
+    assert.match(page.title, /1948/u);
+    assert.equal(page.workLicense, "public-domain");
+    assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+    assert.equal(page.rightsReview.status, "approved");
+    assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+    assert.equal(page.rightsReview.jurisdiction, "Brazil");
+    assert.match(page.rightsReview.reviewBasis, /1917/u);
+    assert.match(page.rightsReview.reviewBasis, /1876–1938/u);
+    assert.match(page.rightsReview.reviewBasis, /CC BY-SA 4\.0/u);
+    assert.match(page.rightsReview.reviewBasis, /not in the original book/u);
+    assert.match(page.rightsReview.reviewBasis, /no independent human or legal certification/u);
+    assert.equal(page.declaredTranscriptionLicenseId, undefined);
+  }
+});
+
+test("DATA-206 pins the ten Bengali Borodidi chapters with work-level order and separate rights evidence", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.workTitle === "বড়দিদি");
+  assert.equal(pages.length, 10);
+  assert.deepEqual(pages.map(page => page.chapterOrder).sort((a,b) => a-b), [1,2,3,4,5,6,7,8,9,10]);
+  assert.deepEqual(pages.map(page => page.expectedPageId).sort((a,b) => a-b), [14822,14823,14825,14915,14916,14917,14918,14919,14920,14921]);
+  assert.deepEqual(pages.map(page => page.expectedRevisionId).sort((a,b) => a-b), [1924200,1924201,1924202,1924203,1924204,1924205,1924206,1924207,1924208,1924209]);
+  for (const page of pages) {
+    assert.equal(page.baseLanguage, "bn");
+    assert.equal(page.languageTag, "bn");
+    assert.equal(page.sourceEdition, "bn");
+    assert.equal(page.creator, "শরৎচন্দ্র চট্টোপাধ্যায়");
+    assert.equal(page.workLicense, "public-domain");
+    assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+    assert.equal(page.rightsReview.status, "approved");
+    assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+    assert.equal(page.rightsReview.jurisdiction, "Brazil");
+    assert.match(page.rightsReview.reviewBasis, /1876–1938/u);
+    assert.match(page.rightsReview.reviewBasis, /CC BY-SA 4\.0/u);
+    assert.match(page.rightsReview.reviewBasis, /no independent human or legal certification/u);
+    assert.equal(page.declaredTranscriptionLicenseId, undefined);
+  }
+});
+
 test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
-  assert.equal(manifest.datasetVersion, "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works");
-  assert.equal(manifest.pages.length, 35);
+  assert.equal(manifest.schemaVersion, "1.1.0");
+  assert.equal(manifest.datasetVersion, "2026-12-14-bn-borodidi-devdas-61-pages-30-languages-35-works");
+  assert.equal(manifest.splitPolicy.preferredCalibrationWorkId, "wikisource-work-fa79f3e705c79c74412cc0c4");
+  assert.equal(manifest.pages.length, 61);
   assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
-  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 34);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 60);
   assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
   assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
 });
@@ -166,8 +221,8 @@ test("DATA-216 pins three additional works and retains Hebrew text coverage with
     assert.ok(page.rightsReview.evidenceReference.includes("https://"), item.page);
     assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
   }
-  assert.equal(manifest.pages.length, 35);
-  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 33);
+  assert.equal(manifest.pages.length, 61);
+  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 35);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור"), false);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "המתמיד"), true);
 });
@@ -330,6 +385,33 @@ function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense =
   };
   return { fetchImpl, calls };
 }
+
+test("DATA-148 preserves explicit chapter order and pinned calibration policy in prepared records", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-wikisource-split-policy-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const preferredCalibrationWorkId = "wikisource-work-" + "a".repeat(24);
+  const manifestPath = await manifestFile(root, [
+    pageSpec({ workTitle: "A Sample Work", chapterOrder: 1 })
+  ], {
+    schemaVersion: "1.1.0",
+    splitPolicy: { strategy: "pinned-work-splits-v1", preferredCalibrationWorkId }
+  });
+  const { fetchImpl } = createFetch();
+  await prepareWikisourceTrainingCorpus({
+    manifestPath,
+    datasetVersion: "2026-12-14",
+    outputRoot: join(root, "private"),
+    catalog,
+    fetchImpl,
+    minCodePoints: 40,
+    delayMs: 0
+  });
+  const outputPath = join(root, "private", "wikimedia-wikisource", "2026-12-14", "prepared-training.jsonl");
+  const [prepared] = (await readFile(outputPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  assert.equal(prepared.workTitle, "A Sample Work");
+  assert.equal(prepared.chapterOrder, 1);
+  assert.equal(prepared.preferredCalibrationWorkId, preferredCalibrationWorkId);
+});
 
 test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SHA-256", async t => {
   const root = await mkdtemp(join(tmpdir(), "data148-wikisource-"));

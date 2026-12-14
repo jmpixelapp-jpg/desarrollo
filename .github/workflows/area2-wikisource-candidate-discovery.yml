@@ -1,6 +1,13 @@
 name: DATA-148 — discover multilingual Wikisource page pins
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json"
+      - "2/scripts/discover-wikisource-candidate-pins.mjs"
+      - "2/tests/discover-wikisource-candidate-pins.test.mjs"
+      - ".github/workflows/area2-wikisource-candidate-discovery.yml"
   push:
     branches: [main]
     paths:

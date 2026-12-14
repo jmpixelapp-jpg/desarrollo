@@ -33,7 +33,7 @@ function hasDirectContactDetails(text) {
   return candidates.some(value => (value.match(/[0-9]/gu) ?? []).length >= 10);
 }
 function parseJsonl(source) {
-  const lines = source.split(/\r?\n/u);
+  const lines = source.split(/\r\n|[\n\r]/u);
   if (lines.at(-1) === "") lines.pop();
   if (!lines.length) fail("JSONL de Area2 vacío.");
   return lines.map((line, index) => {
@@ -126,9 +126,18 @@ function deriveWorkSequence(record) {
   const cjkChapterPattern = /(?:第|제)\s*([0-9]+)\s*(?:章|장)/u;
   const volumePattern = /[,،]\s*(?:tomo|volume|volumen|band|том)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
   const marker = title.match(chapterPattern) ?? title.match(cjkChapterPattern) ?? title.match(volumePattern);
-  const workTitle = (marker ? title.replace(marker[0], "") : title)
+  const explicitWorkTitle = record.workTitle === undefined || record.workTitle === null
+    ? null : String(record.workTitle).normalize("NFC").trim();
+  const workTitle = (explicitWorkTitle ?? (marker ? title.replace(marker[0], "") : title))
     .replace(/\s+/gu, " ").replace(/[,:;،]\s*$/u, "").trim();
-  const sequenceIndex = marker ? romanToInteger(marker[1]) : 0;
+  const explicitChapterOrder = record.chapterOrder === undefined || record.chapterOrder === null
+    ? null : record.chapterOrder;
+  if (explicitWorkTitle !== null && !explicitWorkTitle) fail("workTitle explícito no puede estar vacío.");
+  if (explicitChapterOrder !== null &&
+      (!Number.isSafeInteger(explicitChapterOrder) || explicitChapterOrder < 1)) {
+    fail("chapterOrder explícito debe ser un entero positivo.");
+  }
+  const sequenceIndex = explicitChapterOrder ?? (marker ? romanToInteger(marker[1]) : 0);
   if (!workTitle || !Number.isSafeInteger(sequenceIndex) || sequenceIndex < 0) {
     fail("título sin identidad de obra o secuencia reconocible.");
   }
@@ -137,6 +146,117 @@ function deriveWorkSequence(record) {
   return { workId, workTitle, sequenceIndex, sequenceBaseOffset: sequenceIndex * 1_000_000_000 };
 }
 
+function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
+  const byLanguage = new Map();
+  const pinnedSplitByWork = new Map();
+  for (const group of workGroups.values()) {
+    const groups = byLanguage.get(group.baseLanguage) ?? [];
+    groups.push(group);
+    byLanguage.set(group.baseLanguage, groups);
+    const declaredSplits = new Set(group.records.map(record => record.preassignedSplit ?? null));
+    if (declaredSplits.size > 1) fail("todas las páginas de una obra deben compartir el mismo split fijado.");
+    const declaredSplit = [...declaredSplits][0] ?? null;
+    if (declaredSplit !== null) {
+      if (!["train","calibration","test"].includes(declaredSplit)) fail("preassignedSplit no permitido.");
+      pinnedSplitByWork.set(group.workId, declaredSplit);
+    }
+  }
+  const largest = groups => [...groups].sort((left, right) => {
+    const leftLength = left.records.reduce((sum, item) => sum + [...item.text].length, 0);
+    const rightLength = right.records.reduce((sum, item) => sum + [...item.text].length, 0);
+    return rightLength - leftLength ||
+      sha256(left.workId).localeCompare(sha256(right.workId)) ||
+      left.workId.localeCompare(right.workId);
+  })[0] ?? null;
+
+  const splitByWork = new Map();
+  let calibrationWorkId = null;
+  let calibrationLanguage = null;
+  if (pinnedSplitByWork.size === 0) {
+    if (preferredCalibrationWorkId) fail("preferredCalibrationWorkId requiere splits de obra fijados antes de ampliar el release.");
+    const eligible = [...byLanguage.entries()]
+      .filter(([, groups]) => groups.length > 1)
+      .map(([language, groups]) => ({ language, heldOut: largest(groups) }))
+      .sort((left, right) => {
+        const leftLength = left.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
+        const rightLength = right.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
+        return rightLength - leftLength ||
+          sha256(left.language).localeCompare(sha256(right.language)) ||
+          left.language.localeCompare(right.language);
+      });
+    const calibrationWork = eligible.length > 1 ? eligible[0].heldOut : null;
+    calibrationWorkId = calibrationWork?.workId ?? null;
+    calibrationLanguage = calibrationWork?.baseLanguage ?? null;
+    const heldOutByLanguage = new Map(eligible.map(item => [item.language, item.heldOut]));
+    for (const [language, groups] of byLanguage) {
+      const heldOut = heldOutByLanguage.get(language);
+      for (const group of groups) {
+        splitByWork.set(group.workId, group.workId === heldOut?.workId
+          ? (group.workId === calibrationWorkId ? "calibration" : "test")
+          : "train");
+      }
+    }
+    return {
+      splitByWork,
+      calibrationWorkId,
+      calibrationLanguage,
+      heldOutLanguages: eligible.map(item => item.language).filter(language => language !== calibrationLanguage).sort(),
+      heldOutWorkIds: eligible.map(item => item.heldOut.workId).filter(workId => workId !== calibrationWorkId).sort(),
+      pinnedWorkCount: 0
+    };
+  }
+
+  const calibrationEntries = [...pinnedSplitByWork.entries()].filter(([, split]) => split === "calibration");
+  if (calibrationEntries.length !== 1) fail("los splits fijados deben contener exactamente una obra calibration.");
+  calibrationWorkId = calibrationEntries[0][0];
+  if (preferredCalibrationWorkId && preferredCalibrationWorkId !== calibrationWorkId) {
+    fail("la obra calibration fijada no coincide con preferredCalibrationWorkId.");
+  }
+  const calibrationWork = workGroups.get(calibrationWorkId);
+  if (!calibrationWork) fail("la obra calibration fijada no existe en el release adquirido.");
+  calibrationLanguage = calibrationWork.baseLanguage;
+
+  for (const [language, groups] of byLanguage) {
+    const pinned = groups.filter(group => pinnedSplitByWork.has(group.workId));
+    const unpinned = groups.filter(group => !pinnedSplitByWork.has(group.workId));
+    for (const group of pinned) splitByWork.set(group.workId, pinnedSplitByWork.get(group.workId));
+    const languageAlreadyHeldOut = pinned.some(group => {
+      const split = pinnedSplitByWork.get(group.workId);
+      return split === "test" || split === "calibration";
+    });
+    if (languageAlreadyHeldOut) {
+      for (const group of unpinned) splitByWork.set(group.workId, "train");
+    } else if (unpinned.length > 0) {
+      const hasPinnedTrain = pinned.some(group => pinnedSplitByWork.get(group.workId) === "train");
+      if (hasPinnedTrain || unpinned.length > 1) {
+        const heldOut = largest(unpinned);
+        for (const group of unpinned) splitByWork.set(group.workId, group.workId === heldOut.workId ? "test" : "train");
+      } else {
+        for (const group of unpinned) splitByWork.set(group.workId, "train");
+      }
+    }
+  }
+
+  const testGroups = [...workGroups.values()].filter(group => splitByWork.get(group.workId) === "test");
+  const testsByLanguage = new Map();
+  for (const group of testGroups) testsByLanguage.set(group.baseLanguage, (testsByLanguage.get(group.baseLanguage) ?? 0) + 1);
+  if ([...testsByLanguage.values()].some(count => count > 1)) fail("solo se admite una obra test por idioma base en este protocolo.");
+  for (const [language, groups] of byLanguage) {
+    if (groups.some(group => ["calibration","test"].includes(splitByWork.get(group.workId))) &&
+        !groups.some(group => splitByWork.get(group.workId) === "train")) {
+      fail("cada idioma con calibration/test debe conservar al menos una obra train independiente.");
+    }
+  }
+  if (testGroups.length < 2) fail("los splits fijados y las nuevas obras deben conservar al menos dos obras test independientes.");
+  return {
+    splitByWork,
+    calibrationWorkId,
+    calibrationLanguage,
+    heldOutLanguages: [...new Set(testGroups.map(group => group.baseLanguage))].sort(),
+    heldOutWorkIds: testGroups.map(group => group.workId).sort(),
+    pinnedWorkCount: pinnedSplitByWork.size
+  };
+}
 export function createWikisourceSequenceManifest(records, retrievedAt = new Date().toISOString()) {
   if (!Array.isArray(records) || records.length < 2 || records.length > 10000) {
     throw new RangeError("Se requieren entre 2 y 10.000 fragmentos Wikisource.");
@@ -149,6 +269,13 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
   const languages = new Set();
   const assignments = [];
   const workGroups = new Map();
+  const preferredCalibrationIds = new Set(records.map(record => record?.preferredCalibrationWorkId ?? null));
+  if (preferredCalibrationIds.size > 1) fail("preferredCalibrationWorkId debe ser idéntico en todos los registros del release.");
+  const preferredCalibrationWorkId = [...preferredCalibrationIds][0] ?? null;
+  if (preferredCalibrationWorkId !== null &&
+      (typeof preferredCalibrationWorkId !== "string" || !/^wikisource-work-[a-f0-9]{24}$/u.test(preferredCalibrationWorkId))) {
+    fail("preferredCalibrationWorkId no tiene el formato de workId.");
+  }
   for (const record of records) {
     const rights = record?.wikisource?.rightsReview;
     const pin = record?.wikisource?.reviewedSourcePin;
@@ -186,8 +313,11 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
       workId: sequence.workId, workTitle: sequence.workTitle, creator: record.creator,
       baseLanguage: record.baseLanguage, records: [], sequenceIndexes: new Set()
     };
+    // Index 0 is the neutral marker for a page with unknown chapter order.
+    // Such pages may share a work, but must never be interpreted as duplicate
+    // explicit chapters or as evidence of temporal continuity.
     if (group.creator !== record.creator || group.baseLanguage !== record.baseLanguage ||
-        group.sequenceIndexes.has(sequence.sequenceIndex)) {
+        (sequence.sequenceIndex > 0 && group.sequenceIndexes.has(sequence.sequenceIndex))) {
       fail("identidad de obra o índice de capítulo duplicado/inconsistente.");
     }
     group.sequenceIndexes.add(sequence.sequenceIndex);
@@ -199,13 +329,56 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     languages.add(record.baseLanguage);
     assignments.push({
       sourceRecordId: record.sourceRecordId,
+      title: record.title,
       workId: sequence.workId,
+      workTitle: sequence.workTitle,
       sequenceIndex: sequence.sequenceIndex,
       sequenceBaseOffset: sequence.sequenceBaseOffset,
       split: "train"
     });
   }
   if (datasetVersions.size !== 1) fail("los registros pertenecen a más de una versión de DATA-148.");
+  const splitAssignment = assignWorkLevelSplits(workGroups, preferredCalibrationWorkId);
+  const splitByWork = splitAssignment.splitByWork;
+  for (const assignment of assignments) {
+    assignment.split = splitByWork.get(assignment.workId);
+    if (!assignment.split) fail("una obra quedó sin partición de entrenamiento/evaluación.");
+  }
+  // Structural continuity coverage is reported separately from task labels:
+  // a chapter has prior context only when an earlier chapter of the same work
+  // is present in the same work-isolated split.
+  const continuityEvidence = Object.fromEntries(["train", "calibration", "test"].map(split => {
+    const groups = [...workGroups.values()].filter(group => splitByWork.get(group.workId) === split);
+    let multiChapterWorks = 0;
+    let recordsWithPriorChapter = 0;
+    let worksWithPriorChapter = 0;
+    for (const group of groups) {
+      // Unknown-order pages use index 0 and cannot count as prior chapters.
+      const indexes = [...group.sequenceIndexes].filter(index => index > 0).sort((left, right) => left - right);
+      if (indexes.length > 1) multiChapterWorks += 1;
+      const priorRecords = Math.max(0, indexes.length - 1);
+      recordsWithPriorChapter += priorRecords;
+      if (priorRecords > 0) worksWithPriorChapter += 1;
+    }
+    return [split, {
+      works: groups.length,
+      multiChapterWorks,
+      recordsWithPriorChapter,
+      worksWithPriorChapter
+    }];
+  }));
+  const memoryContinuityEvaluation = {
+    status: continuityEvidence.train.recordsWithPriorChapter > 0 &&
+      continuityEvidence.test.recordsWithPriorChapter > 0
+      ? "structural-interchapter-coverage-present-train-and-test"
+      : "not-evaluable-insufficient-interchapter-coverage",
+    trainingRecordsWithPriorChapter: continuityEvidence.train.recordsWithPriorChapter,
+    calibrationRecordsWithPriorChapter: continuityEvidence.calibration.recordsWithPriorChapter,
+    testRecordsWithPriorChapter: continuityEvidence.test.recordsWithPriorChapter,
+    trainingWorksWithPriorChapter: continuityEvidence.train.worksWithPriorChapter,
+    testWorksWithPriorChapter: continuityEvidence.test.worksWithPriorChapter,
+    evidenceType: "structural-sequence-availability-not-semantic-memory-or-human-gold"
+  };
   const privacyReviews = [...workGroups.values()].map(group => {
     const redactions = group.records.reduce((summary, record) => {
       const item = record.contactRedactions ?? {};
@@ -216,6 +389,11 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     }, { emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
     return {
       workId: group.workId,
+      workTitle: group.workTitle,
+      creator: group.creator,
+      baseLanguage: group.baseLanguage,
+      pageCount: group.records.length,
+      split: splitByWork.get(group.workId),
       status: "approved",
       method: PRIVACY_METHOD,
       assurance: PRIVACY_ASSURANCE,
@@ -231,14 +409,29 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
       evidenceUrl: group.records[0].sourceUrl
     };
   });
+  const splitPolicy = Object.freeze({
+    strategy: splitAssignment.pinnedWorkCount > 0
+      ? "pinned-work-splits-v1"
+      : "globally-largest-held-out-work-for-calibration; remaining-largest-held-out-works-for-test; complete-work-isolation",
+    preferredCalibrationWorkId,
+    pinnedWorkCount: splitAssignment.pinnedWorkCount,
+    calibrationWorkId: splitAssignment.calibrationWorkId,
+    calibrationLanguage: splitAssignment.calibrationLanguage,
+    heldOutLanguages: Object.freeze(splitAssignment.heldOutLanguages),
+    testWorkIds: Object.freeze(splitAssignment.heldOutWorkIds)
+  });
   return Object.freeze({
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     datasetId: "wikimedia-wikisource",
     datasetVersion: [...datasetVersions][0],
     retrievedAt: retrievedDate,
+    calibrationWorkId: splitAssignment.calibrationWorkId,
+    splitPolicy,
     records: Object.freeze(assignments),
     privacyReviews: Object.freeze(privacyReviews),
-    policy: "train-only auxiliary examples; chapters from the same work share continuity; DATA-77 remains a separate weak-label project evaluation split",
+    continuityEvidence: Object.freeze(continuityEvidence),
+    memoryContinuityEvaluation: Object.freeze(memoryContinuityEvaluation),
+    policy: "external train/calibration/test split by complete work; preferred calibration work remains fixed across dataset extensions; structural prior-chapter coverage is reported independently per split and is not semantic-memory evidence",
     annotationStatus: "project-generated-weak-labels-not-human-gold"
   });
 }
@@ -261,15 +454,28 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     if ((Number.isSafeInteger(item.totalMatches) ? item.totalMatches : 0) > 0) summary.recordsWithRedactions += 1;
     return summary;
   }, { recordsWithRedactions: 0, emailMatches: 0, phoneLikeMatches: 0, totalMatches: 0 });
+  const splitCounts = (items, key) => items.reduce((counts, item) => {
+    counts[item[key]] = (counts[item[key]] ?? 0) + 1;
+    return counts;
+  }, { train: 0, calibration: 0, test: 0 });
   const reportData = {
     status: "sequence-manifest-ready-for-rights-reviewed-adapter",
+    schemaVersion: manifest.schemaVersion,
     datasetId: manifest.datasetId,
     datasetVersion: manifest.datasetVersion,
     sourceRecords: records.length,
     works: manifest.privacyReviews.length,
     languages: [...new Set(records.map(record => record.baseLanguage))].sort(),
-    assignmentsBySplit: { train: manifest.records.length, calibration: 0, test: 0 },
-    worksBySplit: { train: manifest.privacyReviews.length, calibration: 0, test: 0 },
+    assignmentsBySplit: splitCounts(manifest.records, "split"),
+    worksBySplit: splitCounts(manifest.privacyReviews, "split"),
+    continuityEvidence: manifest.continuityEvidence,
+    memoryContinuityEvaluation: manifest.memoryContinuityEvaluation,
+    splitPolicy: manifest.splitPolicy.strategy,
+    preferredCalibrationWorkId: manifest.splitPolicy.preferredCalibrationWorkId,
+    calibrationWorkId: manifest.calibrationWorkId,
+    pinnedWorkCount: manifest.splitPolicy.pinnedWorkCount,
+    calibrationLanguage: manifest.splitPolicy.calibrationLanguage,
+    heldOutLanguages: manifest.splitPolicy.heldOutLanguages,
     privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0, redactions: contactRedactions },
     annotationStatus: manifest.annotationStatus,
     rawTextIncluded: false

@@ -49,26 +49,32 @@ async function loadRightsReviewedExternalPackage(filename){
   };
 }
 
-const shards=(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
-if(shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
-const docs=[];
-for(const shard of shards){
-  const raw=await readFile(join(corpusDir,shard),"utf8");
-  for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
-}
-if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
-const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
-const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
-const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
+const externalOnly=process.env.COMPRENSION30_EXTERNAL_ONLY==="true";
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
+if(externalOnly&&!externalPackagePath)throw new Error("El modo externo exclusivo requiere un paquete narrativo privado admitido.");
+const shards=externalOnly?[]:(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
+if(!externalOnly&&shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
+const docs=[];
+if(!externalOnly){
+  for(const shard of shards){
+    const raw=await readFile(join(corpusDir,shard),"utf8");
+    for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
+  }
+  if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
+}
+const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
+const splitDocs=externalOnly?[]:rebalanceArea2OriginalWritingSplits(docs);
+const projectExamples=externalOnly?[]:splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
+if(externalOnly&&projectExamples.length!==0)throw new Error("El modo externo exclusivo no puede consumir ejemplos de DATA-77.");
 const externalAdmissionReport=externalAdmission.report;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
-const examples=[...projectExamples,...externalExamples];
+const examples=externalOnly?externalExamples:[...projectExamples,...externalExamples];
+if(externalOnly&&externalExamples.length===0)throw new Error("El modo externo exclusivo requiere ejemplos narrativos reales admitidos.");
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
@@ -112,6 +118,12 @@ const modelCalibrationLanguages=new Set(calibrationSupported.map(x=>x.language))
 const modelCalibrationVariants=new Set(calibrationSupported.map(x=>x.variant));
 const modelEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
 const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
+const evaluationLanguagesWithoutCalibration=[...modelEvaluationLanguages]
+  .filter(language=>!modelCalibrationLanguages.has(language)).sort();
+const modelCalibrationPairs=new Set(calibrationSupported.map(x=>x.language+"/"+x.variant));
+const modelEvaluationPairs=new Set(evaluationSupported.map(x=>x.language+"/"+x.variant));
+const evaluationPairsWithoutCalibration=[...modelEvaluationPairs]
+  .filter(pair=>!modelCalibrationPairs.has(pair)).sort();
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
 const externalLanguageVariantCounts=externalExamples.reduce((counts,example)=>{
@@ -137,13 +149,19 @@ for(const example of externalExamples){
 }
 const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
 if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
-if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
+if(externalOnly){
+  if(trainingLanguages.size!==30||trainingVariants.size<30||
+    calibrationLanguages.size<1||evaluationLanguages.size<2||
+    calibrationSupported.length===0||evaluationSupported.length===0){
+    throw new Error("El experimento externo requiere train en 30 idiomas base y calibration/test independientes en pares idioma-variante entrenados.");
+  }
+}else if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// DATA-77 consists of independent writings. Only compare history strategies
-// when the admitted training partition actually contains prior continuity spans.
-// Otherwise train the recent-tail baseline and explicitly mark the ablation N/A.
+// Compare history strategies only when the admitted training partition actually
+// contains prior continuity spans. Otherwise train the recent-tail baseline and
+// explicitly mark the ablation N/A.
 const continuityTrainingExamples=trainingForModel.filter(example=>example.continuity).length;
 const continuityGroups=new Set(trainingForModel.filter(example=>example.continuity)
   .map(example=>example.continuity.continuityId)).size;
@@ -189,7 +207,7 @@ for(const config of configs){
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
     calibrationSupported,
-    training.filter(example=>example.provenance.origin==="project-original")
+    externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
@@ -201,6 +219,35 @@ for(const config of configs){
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
+const thresholdArtifact=engine.exportArtifact();
+const scopedThresholds=thresholdArtifact.decisionThresholdsByLanguageVariant??{};
+const globalTaskThresholds=thresholdArtifact.decisionThresholds??{};
+const evaluationPairsWithoutScopedThresholdByTask=tasks.flatMap(task=>
+  [...modelEvaluationPairs].filter(pair=>scopedThresholds[pair]?.[task]===undefined)
+    .map(pair=>({
+      task,pair,
+      fallbackThreshold:globalTaskThresholds[task]??0.5,
+      fallbackSource:globalTaskThresholds[task]===undefined?"neutral-0.5":"global-task-calibration"
+    }))
+);
+const thresholdTransfer={
+  status:evaluationPairsWithoutScopedThresholdByTask.length===0
+    ?"all-evaluation-task-pairs-have-scoped-calibration"
+    :"global-task-calibration-threshold-fallback-for-unsupported-pairs",
+  calibrationLanguages:[...modelCalibrationLanguages].sort(),
+  evaluationLanguages:[...modelEvaluationLanguages].sort(),
+  evaluationLanguagesWithoutCalibration,
+  calibrationLanguageVariantPairs:[...modelCalibrationPairs].sort(),
+  evaluationLanguageVariantPairs:[...modelEvaluationPairs].sort(),
+  evaluationPairsWithoutCalibration,
+  scopedThresholdPairs:Object.keys(scopedThresholds).sort(),
+  evaluationPairsWithoutScopedThresholdByTask,
+  minimumScopedCalibrationSupport:{positive:5,negative:5},
+  fallbackPolicy:"use the task-level threshold fitted on calibration when the exact pair/task lacks five positives and five negatives; use 0.5 only if no task-level threshold exists",
+  fallbackThresholdByTask:globalTaskThresholds,
+  neutralFallbackThreshold:0.5,
+  interpretation:"Decision thresholds are fitted per task and exact language/variant pair using calibration only when that pair/task has at least five positives and five negatives. Unsupported pairs use the global task threshold fitted on the calibration split, explicitly marked as cross-language fallback; 0.5 is used only if no task-level calibration exists. No test labels or scores select thresholds."
+};
 const thresholdFitCalibrationMetrics=selected.metrics;
 const candidateTestMetrics=candidates.map(candidate=>({
   ...candidate,
@@ -210,25 +257,38 @@ const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===
 if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
 const metrics=selectedCandidate.testMetrics;
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
-if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
+if(externalOnly
+  ? (Object.keys(metrics.byLanguage).length<1||Object.keys(metrics.byVariant).length<1)
+  : (Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)){
+  throw new Error("El test puntuado no cubre los pares idioma/variante requeridos por el modo de entrenamiento.");
+}
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => {
   const item=evaluation.byTask[task];
   const positive=item.byLabel["signal-present"];
-  const prevalence=positive.support/item.examples;
+  const positiveSupport=positive?.support??0;
+  const prevalence=item.examples>0?positiveSupport/item.examples:null;
+  const positivePrecision=positive?.precision??null;
+  const positiveRecall=positive?.recall??null;
+  const positiveF1=positivePrecision===null||positiveRecall===null?null:
+    positivePrecision+positiveRecall===0?0:
+      2*positivePrecision*positiveRecall/(positivePrecision+positiveRecall);
+  const positiveF2=positivePrecision===null||positiveRecall===null?null:
+    positivePrecision+positiveRecall===0?0:
+      5*positivePrecision*positiveRecall/(4*positivePrecision+positiveRecall);
   return [task,{
     examples:item.examples,
-    positiveSupport:positive.support,
+    positiveSupport,
     positivePrevalence:prevalence,
-    positivePrecision:positive.precision,
-    positiveRecall:positive.recall,
-    positiveF1:positive.precision+positive.recall===0?0:
-      2*positive.precision*positive.recall/(positive.precision+positive.recall),
-    positiveF2:positive.precision+positive.recall===0?0:
-      5*positive.precision*positive.recall/(4*positive.precision+positive.recall),
-    precisionLift:positive.precision-prevalence,
-    balancedAccuracy:item.balancedAccuracy
+    positivePrecision,
+    positiveRecall,
+    positiveF1,
+    positiveF2,
+    precisionLift:positivePrecision===null||prevalence===null?null:positivePrecision-prevalence,
+    balancedAccuracy:positiveSupport===0?null:item.balancedAccuracy,
+    evaluationStatus:positiveSupport===0?"not-evaluable-no-positive-support":
+      positiveSupport<5?"insufficient-positive-support":"weak-label-positive-support-available"
   }];
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
@@ -349,10 +409,21 @@ const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap
 const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
+const evaluationPositiveSupportByTask=Object.fromEntries(tasks.map(task=>[
+  task,evaluationDiscriminationByTask[task]?.positiveSupport??0
+]));
+const evaluationTasksWithoutPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]===0);
+const evaluationTasksWithInsufficientPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]<5);
+const contextSamplingCandidateTestMetricsIdentical=new Set(
+  contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.test))
+).size<=1;
+const contextSamplingCandidateOptimizerMetricsIdentical=new Set(
+  contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))
+).size<=1;
 const report={
-  schemaVersion:"2.5.0",model:model.architecture,modelVersion:model.version,
-  sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
-  sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
+  schemaVersion:"2.7.0",model:model.architecture,modelVersion:model.version,
+  sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),
+  sourceRelease:externalOnly?"external-manifest-pinned":(externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940"),
   externalExamples:externalExamples.length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
@@ -384,7 +455,9 @@ const report={
     representedExactLanguageVariantPairs:externalPairs.size,
     coveragePercentByExactVariantTag:targetVariantTags.length
       ? externalVariantTags.length/targetVariantTags.length*100 : 0,
-    interpretation:"Coverage is counted only from admitted external examples with exact catalog language/variant pairs; project-original DATA-77 coverage is reported separately."
+    interpretation:externalOnly
+      ?"Coverage counts only rights-reviewed external examples with exact catalog language/variant pairs; DATA-77 was not loaded."
+      :"Coverage is counted only from admitted external examples with exact catalog language/variant pairs; project-original DATA-77 coverage is reported separately."
   },
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
   externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId]),{
@@ -397,7 +470,9 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:externalOnly
+    ?"rights-reviewed-external-work-separated-train-calibration-test-v1; DATA-77 excluded; test works never enter training or calibration"
+    :"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
@@ -419,13 +494,22 @@ const report={
     calibrationMacroTaskPositiveRecall:x.calibrationScore.macroTaskPositiveRecall,
     calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,
     calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),
-  calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
-  calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
-  calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
-    thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+  preThresholdCalibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
+  preThresholdCalibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
+  preThresholdCalibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
+  calibrationAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+  calibrationByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,
+  calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
+  decisionThresholdCalibration:{method:"per-task, exact language-variant; 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+    minimumScopedSupport:{positive:5,negative:5},fallbackThreshold:0.5,
+    thresholds:model.decisionThresholds,
+    thresholdsByLanguageVariant:engine.exportArtifact().decisionThresholdsByLanguageVariant??{},
+    fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
+  evaluationPositiveSupportByTask,evaluationTasksWithPositiveSupport:tasks.length-evaluationTasksWithoutPositiveSupport.length,
+  evaluationTasksWithoutPositiveSupport,evaluationTasksWithInsufficientPositiveSupport,
+  evaluationTasksWithAdequatePositiveSupport:tasks.length-evaluationTasksWithInsufficientPositiveSupport.length,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
@@ -434,6 +518,7 @@ const report={
   evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
   modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
+  thresholdTransfer,
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
   optimizer:{algorithm:"online-sgd-global-l2-gradient-clipping-v1",
@@ -446,12 +531,18 @@ const report={
   continuityGroups,
   continuityExamplesWithPrior,
   contextSamplingAblationProtocol:{
-    status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",
+    status:!contextSamplingExperimentEligible
+      ?"not-applicable-no-prior-context"
+      :(model.training.priorContextSamplingDiversity.examplesWithDifferentTokenSequences>0
+        ?"compared-effective-input-diversity":"compared-no-input-diversity"),
     parameter:"priorContextSamplingStrategy",
     candidates:candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy),
     sharedSeed:3012026,
     selectionSplit:"calibration",
     testUsedForSelection:false,
+    inputDiversity:model.training.priorContextSamplingDiversity,
+    candidateTestMetricsIdentical:contextSamplingCandidateTestMetricsIdentical,
+    candidateOptimizerMetricsIdentical:contextSamplingCandidateOptimizerMetricsIdentical,
     continuityTrainingExamples,
     continuityGroups,
     continuityExamplesWithPrior,
@@ -464,18 +555,30 @@ const report={
     priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
-  provenance:externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":
-    "project-created AI-assisted original writing; weak labels generated by versioned lexical rules",
-  humanAuthored:externalExamples.length?null:false,
-  humanAuthorshipDisclosure:externalExamples.length?"not-aggregated-across-mixed-sources":"project-original-ai-assisted",
+  provenance:externalOnly
+    ?"Solo obras narrativas Wikisource revisadas por derechos; DATA-77 excluido; weak labels generadas por reglas propias."
+    :(externalExamples.length?"DATA-77 y ejemplos externos revisados por separado; no se mezclan sus procedencias."
+      :"Escritos originales asistidos por IA; weak labels generadas por reglas versionadas."),
+  humanAuthored:externalOnly?true:(externalExamples.length?null:false),
+  humanAuthorshipDisclosure:externalOnly
+    ?"Las obras fuente son históricas y de autoría humana; las transcripciones proceden de Wikisource; las etiquetas son weak labels, no gold humano."
+    :(externalExamples.length?"not-aggregated-across-mixed-sources":"project-original-ai-assisted"),
   goldEvaluation:false,productionEligible:false,
   limitations:[
-    "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
-    "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
-    "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
+    externalOnly
+      ?"Las etiquetas de las obras externas son weak supervision léxica/estructural, no anotación humana ni gold."
+      :"Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
+    "Calibration se usa solo para selección de hiperparámetros y umbrales; nunca entra al entrenamiento.",
+    "Test permanece aislado por obra; ambos candidatos predefinidos se evalúan después de seleccionar con calibration y sus métricas no cambian la selección.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
-    "La comparación de cobertura de memoria solo se ejecuta cuando hay continuidad previa en train; si no hay metadatos de secuencia, se informa como no aplicable y no se simula continuidad.",
-    "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
+    "La comparación de contexto previo solo es efectiva si las estrategias producen secuencias de tokens distintas; el informe registra esa diversidad real.",
+    ...(evaluationTasksWithInsufficientPositiveSupport.length
+      ? ["El test weak-label tiene menos de cinco positivos para: "+evaluationTasksWithInsufficientPositiveSupport.join(", ")+". El recall de esas tareas es inestable o no evaluable y no debe contarse como validación suficiente."]
+      : []),
+    externalOnly
+      ?"El entrenamiento externo cubre 30 idiomas base y 30 tags exactos; no acredita cobertura de 97 variantes regionales."
+      :"La cobertura regional debe acreditarse por pares idioma-variante exactos.",
+    "Las fuentes externas requieren manifiesto de derechos por obra; las anotaciones son generadas por reglas propias y no son gold.",
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",

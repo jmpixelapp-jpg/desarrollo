@@ -294,7 +294,7 @@ function mapPrivacyReviews(manifest, assignments) {
 }
 
 function mapWorkEntries(records, manifest) {
-  if (!manifest || manifest.schemaVersion !== "1.0.0" ||
+  if (!manifest || !["1.0.0","1.1.0"].includes(manifest.schemaVersion) ||
       manifest.datasetId !== "wikimedia-wikisource" ||
       typeof manifest.datasetVersion !== "string" || !manifest.datasetVersion.trim() ||
       !Array.isArray(manifest.records) || manifest.records.length !== records.length) {
@@ -405,11 +405,14 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
           task, text: span.text, label: present ? "signal-present" : "signal-absent",
           language: record.baseLanguage, variant: record.languageTag,
-          continuity: {
+          // sequenceIndex=0 means the source supplied no chapter order.
+          // Preserve work-level split isolation, but do not fabricate prior-page
+          // context or offsets from an unknown ordering.
+          ...(assignment.sequenceIndex > 0 ? { continuity: {
             continuityId: assignment.workId,
             sequenceIndex: assignment.sequenceIndex,
             sequenceOffset: assignment.sequenceBaseOffset + span.offset
-          },
+          } } : {}),
           provenance: {
             origin: "external-corpus", sourceId: "wikimedia-wikisource",
             workId: assignment.workId, release: record.datasetVersion,
@@ -418,6 +421,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             jurisdiction: source.rightsReview.jurisdiction,
             purpose: assignment.split === "train" ? "training" :
               assignment.split === "calibration" ? "calibration" : "evaluation",
+            sequenceOrderKnown: assignment.sequenceIndex > 0,
             split: assignment.split
           },
           rightsManifest: {
@@ -482,6 +486,11 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     datasetVersion: sequenceManifest.datasetVersion,
     sourceRecords: records.length,
     works: workIds.size,
+    continuityEvidence: sequenceManifest.continuityEvidence ?? null,
+    memoryContinuityEvaluation: sequenceManifest.memoryContinuityEvaluation ?? {
+      status: "not-evaluable-missing-structural-continuity-evidence",
+      evidenceType: "structural-sequence-availability-not-semantic-memory-or-human-gold"
+    },
     examplesBeforeCap: examples.length,
     examples: cappedExamples.length,
     sampling: {
@@ -607,7 +616,7 @@ async function assertOutsideRepository(filename, label) {
   return absolute;
 }
 function parseJsonl(source) {
-  const lines = source.split(/\r?\n/u);
+  const lines = source.split(/\r\n|[\n\r]/u);
   if (lines.at(-1) === "") lines.pop();
   if (!lines.length) fail("JSONL de Area2 vacío.");
   return lines.map((line, index) => {

@@ -77,6 +77,100 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
+test("uses scoped thresholds when available and global task fallback when pair calibration is underpowered",()=>{
+  const languages=[["es","es-ES"],["pt","pt-BR"],["fr","fr-FR"]];
+  const pairedTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>languages.flatMap(([language,variant])=>
+    ["signal-absent","signal-present"].map((label,index)=>{
+      const item=example("pair-train-"+task+"-"+language+"-"+label,task,label,"train",
+        "pair-train-work-"+task+"-"+language+"-"+label);
+      return {...item,language,variant,text:"Narrative evidence "+language+" "+task+" "+label};
+    })
+  ));
+  const model=NarrativeNeuralSequenceEngine.train(pairedTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4481
+  });
+  const calibration=[
+    ...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
+      languages.slice(0,2).flatMap(([language,variant])=>
+        ["signal-absent","signal-present"].flatMap(label=>
+          Array.from({length:6},(_,index)=>{
+            const item=example("pair-cal-"+task+"-"+language+"-"+label+"-"+index,task,label,
+              "calibration","pair-cal-work-"+task+"-"+language+"-"+label+"-"+index);
+            return {...item,language,variant,
+              provenance:{...item.provenance,origin:"project-original",licenseId:"project-created-internal"}};
+          })
+        )
+      )
+    ),
+    // The French pair is represented in calibration but has only four
+    // positives. It must fall back to the global task threshold rather than
+    // fit an unstable pair threshold from a small positive sample.
+    ...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
+      ["signal-absent","signal-present"].flatMap(label=>
+        Array.from({length:label==="signal-present"?4:6},(_,index)=>{
+          const item=example("pair-cal-"+task+"-fr-"+label+"-"+index,task,label,
+            "calibration","pair-cal-work-"+task+"-fr-"+label+"-"+index);
+          return {...item,language:"fr",variant:"fr-FR",
+            provenance:{...item.provenance,origin:"project-original",licenseId:"project-created-internal"}};
+        })
+      )
+    )
+  ];
+  const calibrated=model.calibrateDecisionThresholds(calibration);
+  const artifact=calibrated.exportArtifact();
+  assert.equal(Object.keys(artifact.decisionThresholds).length,8);
+  assert.deepEqual(Object.keys(artifact.decisionThresholdsByLanguageVariant).sort(),
+    ["es/es-ES","pt/pt-BR"]);
+  for(const pair of ["es/es-ES","pt/pt-BR"]){
+    assert.equal(Object.keys(artifact.decisionThresholdsByLanguageVariant[pair]).length,8);
+  }
+  const deliberatelyConflictingGlobal=JSON.parse(JSON.stringify(artifact));
+  deliberatelyConflictingGlobal.decisionThresholds=Object.fromEntries(
+    NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>[task,0.99])
+  );
+  const scoped=NarrativeNeuralSequenceEngine.fromArtifact(deliberatelyConflictingGlobal);
+  const uncalibratedState=scoped.advanceMemory("La narración recuerda una carta.", "fr","fr-FR");
+  const uncalibratedPrediction=scoped.predictFromMemoryState("memory",uncalibratedState,0);
+  const uncalibratedPositive=uncalibratedPrediction.alternatives.find(item=>item.label==="signal-present");
+  assert.equal(uncalibratedPrediction.label,
+    uncalibratedPositive.probability>=deliberatelyConflictingGlobal.decisionThresholds.memory
+      ?"signal-present":"signal-absent");
+  const calibratedState=scoped.advanceMemory("La narración recuerda una carta.", "es","es-ES");
+  const calibratedPrediction=scoped.predictFromMemoryState("memory",calibratedState,0);
+  const calibratedPositive=calibratedPrediction.alternatives.find(item=>item.label==="signal-present");
+  assert.equal(calibratedPrediction.label,
+    calibratedPositive.probability>=artifact.decisionThresholdsByLanguageVariant["es/es-ES"].memory
+      ?"signal-present":"signal-absent");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,decisionThresholdsByLanguageVariant:{"de/de-DE":{memory:0.5}}
+  }),/Umbrales de decisión por idioma\/variante inválidos/u);
+  const unlocalized=scoped.predict("memory","La narración recuerda una carta.",0);
+  const unlocalizedPositive=unlocalized.alternatives.find(item=>item.label==="signal-present");
+  assert.equal(unlocalized.label,
+    unlocalizedPositive.probability>=0.5?"signal-present":"signal-absent");
+});
+
+test("measures whether alternative prior-context sampling changes actual training token sequences",()=>{
+  const longPrior="El capítulo anterior conserva la memoria de los personajes y sus decisiones. ".repeat(24).trim();
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example(task+"-past",task,"signal-absent","train","continuity-"+task),text:longPrior,
+      continuity:{continuityId:"continuity-"+task,sequenceIndex:0,sequenceOffset:0}},
+    {...example(task+"-present",task,"signal-present","train","continuity-"+task),text:"La escena actual modifica el estado narrativo.",
+      continuity:{continuityId:"continuity-"+task,sequenceIndex:0,sequenceOffset:10000}}
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:56,
+    priorContextSamplingStrategy:"recent-tail-v1"
+  });
+  const diversity=model.exportArtifact().training.priorContextSamplingDiversity;
+  assert.equal(diversity.comparisonStrategy,"global-plus-recent-v2");
+  assert.equal(diversity.examplesCompared,16);
+  assert.equal(diversity.examplesWithPrior,8);
+  assert.equal(diversity.examplesWithDifferentTokenSequences,8);
+  assert.ok(diversity.differingTokenPositions>0);
+  assert.ok(diversity.maximumPriorTokenCount>10);
+});
+
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();
@@ -243,6 +337,22 @@ test("rejects corrupted recurrent memory counters before prediction",()=>{
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:0.5}),/Estado de memoria incompatible/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,chaptersSeen:-1}),/Estado de memoria incompatible/u);
 });
+test("matches one-pass narrative encoding when memory is advanced chapter by chapter",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:5102
+  });
+  const firstChapter="Mara encontró la carta y recordó la promesa hecha junto al río.";
+  const secondChapter="Al día siguiente regresó a la casa y entregó la carta a Elena.";
+  const initial=model.createInitialMemoryState("es","es-ES");
+  const afterFirst=model.advanceMemory(firstChapter,"es","es-ES",initial);
+  const sequential=model.advanceMemory(secondChapter,"es","es-ES",afterFirst);
+  const onePass=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES");
+  assert.deepEqual(sequential.hiddenState,onePass.hiddenState);
+  assert.equal(sequential.chaptersSeen,2);
+  assert.equal(onePass.chaptersSeen,1);
+  assert.equal(afterFirst.processedChunks,model.advanceMemory(firstChapter,"es","es-ES").processedChunks);
+});
+
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
   const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");

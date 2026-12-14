@@ -36,6 +36,8 @@ export interface NarrativeNeuralProvenance {
   readonly rightsVerified: boolean;
   readonly rightsEvidenceUrl?: string;
   readonly jurisdiction?: string;
+  /** False only when the source does not establish chapter order; such examples carry no continuity state. */
+  readonly sequenceOrderKnown?: boolean;
   readonly purpose: "training" | "calibration" | "evaluation";
   readonly split: "train" | "calibration" | "test";
 }

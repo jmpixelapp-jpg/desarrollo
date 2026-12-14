@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -59,7 +60,7 @@ function manifestFor(records) {
     datasetVersion: "test-release-1", retrievedAt: "2026-12-07T00:00:00.000Z",
     records: records.map((record,index)=>({
       sourceRecordId: record.sourceRecordId, workId: "the-old-bridge",
-      sequenceIndex: index, sequenceBaseOffset: index * 100000,
+      sequenceIndex: index + 1, sequenceBaseOffset: (index + 1) * 100000,
       split: "train"
     })),
     privacyReviews: [{
@@ -72,6 +73,30 @@ function manifestFor(records) {
     }]
   };
 }
+test("reads private Area2 JSONL records separated by bare CR", async () => {
+  const privateRoot = await mkdtemp(path.join(tmpdir(), "comprension30-area2-cr-jsonl-"));
+  try {
+    const records = [
+      makeRecord("cr-page-1", 120, 220, narrative),
+      makeRecord("cr-page-2", 121, 221, narrative)
+    ];
+    const inputPath = path.join(privateRoot, "prepared-training.jsonl");
+    const sequenceManifestPath = path.join(privateRoot, "sequence-manifest.json");
+    const outputPath = path.join(privateRoot, "narrative-package.jsonl");
+    const reportPath = path.join(privateRoot, "narrative-report.json");
+    await writeFile(inputPath, records.map(item => JSON.stringify(item)).join("\r") + "\r", "utf8");
+    await writeFile(sequenceManifestPath, JSON.stringify(manifestFor(records)), "utf8");
+    const result = await runArea2WikisourceNarrativePackagePreparation({
+      inputPath, sequenceManifestPath, outputPath, reportPath
+    });
+    assert.equal(result.status, "area2-wikisource-narrative-package-prepared");
+    assert.equal(result.sourceRecords, 2);
+    assert.equal(result.examples, 2 * 2 * 8);
+  } finally {
+    await rm(privateRoot, { recursive: true, force: true });
+  }
+});
+
 test("rejects corpus inputs from ordinary repository paths while keeping private outputs outside",async()=>{
   const repositoryFile=fileURLToPath(import.meta.url);
   const outputRoot=path.join(tmpdir(),"comprension30-path-guard-"+process.pid);
@@ -84,6 +109,26 @@ test("rejects corpus inputs from ordinary repository paths while keeping private
     /solo puede estar dentro de 2\x2f\.private-training-corpus o fuera del repositorio/u
   );
 });
+test("accepts pinned work split sequence manifest schema 1.1",()=>{
+  const records=[makeRecord("page-pinned-1",100,200,narrative),makeRecord("page-pinned-2",101,201,narrative)];
+  const manifest=manifestFor(records);
+  manifest.schemaVersion="1.1.0";
+  manifest.records.forEach(entry=>{entry.split="calibration";});
+  manifest.calibrationWorkId="the-old-bridge";
+  manifest.splitPolicy={
+    strategy:"pinned-work-splits-v1",
+    preferredCalibrationWorkId:"the-old-bridge",
+    pinnedWorkCount:1,
+    calibrationWorkId:"the-old-bridge",
+    calibrationLanguage:"es",
+    heldOutLanguages:[],
+    testWorkIds:[]
+  };
+  const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifest);
+  assert.equal(prepared.examples.length,records.length*2*8);
+  assert.ok(prepared.examples.every(item=>item.provenance.split==="calibration"));
+});
+
 test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifestFor(records));
@@ -103,6 +148,9 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.ok(prepared.examples.every(item=>item.continuity.continuityId==="the-old-bridge"));
   assert.equal(prepared.report.status,"area2-wikisource-narrative-package-prepared");
   assert.equal(prepared.report.works,1);
+  assert.equal(prepared.report.memoryContinuityEvaluation.status,
+    "not-evaluable-missing-structural-continuity-evidence");
+  assert.equal(prepared.report.continuityEvidence, null);
   assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
   assert.equal(prepared.report.privacy.humanReview,"not-required");
   assert.equal(prepared.examples[0].rightsManifest.rightsLayers.find(layer=>layer.layer==="underlying-work").rightsReview.method,
@@ -111,6 +159,48 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.equal(prepared.report.sourceRecords,records.length);
   assert.doesNotMatch(JSON.stringify(prepared.report),/Mara remembered/u);
 });
+test("does not create narrative continuity for pages whose chapter order is unknown", () => {
+  const first = makeRecord("unordered-page-1", 110, 210, narrative);
+  const second = makeRecord("unordered-page-2", 111, 211, narrative);
+  const manifest = manifestFor([first, second]);
+  for (const assignment of manifest.records) {
+    assignment.sequenceIndex = 0;
+    assignment.sequenceBaseOffset = 0;
+  }
+  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([first, second], manifest);
+  assert.equal(prepared.examples.length, 2 * 2 * 8);
+  assert.ok(prepared.examples.every(item => item.continuity === undefined));
+  assert.ok(prepared.examples.every(item => item.provenance.sequenceOrderKnown === false));
+  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage(prepared.examples).length,
+    prepared.examples.length);
+  assert.equal(prepared.report.continuityEvidence, null);
+  assert.equal(prepared.report.memoryContinuityEvaluation.status,
+    "not-evaluable-missing-structural-continuity-evidence");
+});
+
+test("preserves split-level continuity evidence without upgrading it to semantic memory evidence",()=>{
+  const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
+  const manifest=manifestFor(records);
+  manifest.continuityEvidence={
+    train:{works:1,multiChapterWorks:1,recordsWithPriorChapter:1,worksWithPriorChapter:1},
+    calibration:{works:0,multiChapterWorks:0,recordsWithPriorChapter:0,worksWithPriorChapter:0},
+    test:{works:0,multiChapterWorks:0,recordsWithPriorChapter:0,worksWithPriorChapter:0}
+  };
+  manifest.memoryContinuityEvaluation={
+    status:"not-evaluable-insufficient-interchapter-coverage",
+    trainingRecordsWithPriorChapter:1,
+    calibrationRecordsWithPriorChapter:0,
+    testRecordsWithPriorChapter:0,
+    trainingWorksWithPriorChapter:1,
+    testWorksWithPriorChapter:0,
+    evidenceType:"structural-sequence-availability-not-semantic-memory-or-human-gold"
+  };
+  const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifest);
+  assert.deepEqual(prepared.report.continuityEvidence,manifest.continuityEvidence);
+  assert.deepEqual(prepared.report.memoryContinuityEvaluation,manifest.memoryContinuityEvaluation);
+  assert.match(prepared.report.memoryContinuityEvaluation.evidenceType,/not-semantic-memory/u);
+});
+
 test("rejects unreviewed work rights, a changed revision pin and a bad content hash",()=>{
   const valid=makeRecord("page-1",100,200,narrative);
   const noRights=makeRecord("page-2",101,201,narrative);

@@ -334,13 +334,16 @@ function buildPriorTextBySourceRecordId(records, assignments) {
   }
   const priorTextBySourceRecordId = new Map();
   for (const entries of byWork.values()) {
-    entries.sort((left, right) => left.assignment.sequenceIndex - right.assignment.sequenceIndex);
-    let previousExplicitChapterText = "";
+    entries.sort((left, right) =>
+      left.assignment.sequenceIndex - right.assignment.sequenceIndex ||
+      left.assignment.sequenceBaseOffset - right.assignment.sequenceBaseOffset
+    );
+    const precedingPageTexts = [];
     for (const entry of entries) {
-      // Use only the nearest preceding explicit chapter, bounded to keep the
-      // weak label aligned with the finite prior-context budget at inference.
-      priorTextBySourceRecordId.set(entry.record.sourceRecordId, previousExplicitChapterText.slice(-50000));
-      previousExplicitChapterText = entry.record.text;
+      // Mirror buildContinuityContexts(): retain every explicitly ordered page
+      // before this record, not just the immediately preceding page.
+      priorTextBySourceRecordId.set(entry.record.sourceRecordId, precedingPageTexts.join(" "));
+      precedingPageTexts.push(entry.record.text);
     }
   }
   return priorTextBySourceRecordId;
@@ -420,17 +423,25 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         ownershipAttestation: {
           status: "project-owned", project: "COMPRENSION-30",
           method: "deterministic-cue-plus-cross-chapter-lexical-anchor-weak-label-generation",
-          version: "narrative-memory-weak-supervision-v2", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
+          version: "narrative-memory-weak-supervision-v3", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
         },
         permissions: PERMISSIONS, attributionRequired: false
       }
     ];
-    for (const span of spans) {
+    for (let spanIndex = 0; spanIndex < spans.length; spanIndex += 1) {
+      const span = spans[spanIndex];
+      const precedingSpanText = spans.slice(0, spanIndex).map(item => item.text).join(" ");
       for (const task of TASKS) {
         const cuePresent = hasNarrativeWeakSignal(task, span.text);
         const hasPriorChapter = task === "memory" && priorText.length > 0;
         const sampledMemoryContext = hasPriorChapter
-          ? sampleNarrativeContextParts(priorText, span.text, 96, record.languageTag, "recent-tail-v1")
+          ? sampleNarrativeContextParts(
+              [priorText, precedingSpanText].filter(Boolean).join(" "),
+              span.text,
+              96,
+              record.languageTag,
+              "recent-tail-v1"
+            )
           : null;
         const crossChapterAnchorPresent = sampledMemoryContext !== null &&
           sampledMemoryContext.priorTokens.length > 0 &&
@@ -443,7 +454,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         // Every prior-context example shares one rule ID so its positive and
         // negative metrics remain comparable; first/unknown-order pages use cue-only.
         const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
-          hasPriorChapter ? "memory-prior-context-lexical-anchor-v2" : "memory-cue-v2";
+          hasPriorChapter ? "memory-prior-context-lexical-anchor-v3" : "memory-cue-v2";
         const example = {
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
           task, text: span.text, label: present ? "signal-present" : "signal-absent",
@@ -492,11 +503,11 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             attributionRequired, ...(attributionRequired ? { attributionText } : {})
           },
           annotationProvenance: {
-            status: "weak", method: "COMPRENSION-30 narrative cue and cross-chapter lexical anchor weak labels v2",
+            status: "weak", method: "COMPRENSION-30 narrative cue and cross-chapter lexical anchor weak labels v3",
             ruleId: memoryRuleId,
             licenseId: "project-owned-internal", rightsVerified: true,
             rightsEvidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
-            reviewerReference: "COMPRENSION30-project-owned-memory-weak-label-generator-v1",
+            reviewerReference: "COMPRENSION30-project-owned-memory-weak-label-generator-v2",
             reviewedAt: reviewDate
           },
           ...(record.languageTag !== record.baseLanguage ? { variantReview: source.variantReview } : {})
@@ -571,8 +582,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold",
     memoryWeakLabeling: {
-      method: "for explicit prior chapters, memory cue OR distinctive lexical anchor shared by the exact sampled prior/current context; cue-only when no prior chapter is known",
-      ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v2",
+      method: "for explicit ordered prior narrative context, memory cue OR distinctive lexical anchor shared by the exact sampled prior/current context; cue-only when no prior order is known",
+      ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v3",
       contextSampler: { maxTokens: 96, strategy: "recent-tail-v1", source: "sampleNarrativeContextParts" },
       semanticEntityResolution: false,
       humanGold: false,

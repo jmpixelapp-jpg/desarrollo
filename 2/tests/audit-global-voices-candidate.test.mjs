@@ -108,7 +108,7 @@ test("Global Voices candidate audit safely reads bounded XML ZIP entries and agg
   assert.equal(inspection.documentsWithTitle, 1);
   assert.equal(inspection.documentsWithAuthor, 1);
   assert.equal(inspection.documentsWithSourceUrl, 1);
-  assert.equal(inspection.documentsWithLicenseMetadata, 1);
+  assert.equal(inspection.documentsWithRightsMetadata, 1);
   assert.equal(inspection.completeAttributionMetadataCoverage, true);
   assert.equal(inspection.rawTextRetained, false);
   assert.equal(inspection.perDocumentMetadataRetained, false);

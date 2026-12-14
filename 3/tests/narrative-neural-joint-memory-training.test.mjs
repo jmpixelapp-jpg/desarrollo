@@ -142,11 +142,11 @@ test("weak-label retrieval requires all explicit opt-ins and traceable rules",()
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
-  }),/etiquetas débiles requieren opt-in explícito/u);
+  }),/supervisión débil externa requiere opt-in explícito/u);
   records[0].annotation.ruleId="";
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     allowWeakLabels:true,
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
-  }),/etiqueta débil externa requiere opt-in explícito y regla trazable/u);
+  }),/supervisión débil externa requiere opt-in explícito y regla trazable/u);
 });

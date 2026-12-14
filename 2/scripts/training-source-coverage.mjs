@@ -255,7 +255,10 @@ export function summarizeRequiredSourceOptimizerConsumption(sourceId, modelRecei
         throw new TypeError("El locale del recibo de fuente no es válido para " + modelName + ".");
       }
       const language = locale.slice(0, slash);
-      if (Object.hasOwn(observedByLanguage, language)) observedByLanguage[language] += count;
+      if (!Object.hasOwn(observedByLanguage, language)) {
+        throw new Error("El optimizador registró muestras MOT para un idioma no admitido en " + modelName + ".");
+      }
+      observedByLanguage[language] += count;
       localeSampleTotal += count;
     }
     if (localeSampleTotal !== sourceSamples) {

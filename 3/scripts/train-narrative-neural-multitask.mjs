@@ -423,7 +423,13 @@ if(!statefulDataSplitsReady){
     calibration:memoryRecords.filter(record=>record.split==="calibration").length,
     test:memoryRecords.filter(record=>record.split==="test").length
   };
-  if(memoryRecords.length>=10&&memoryCounts.train>=8&&memoryCounts.calibration>0&&memoryCounts.test>0){
+  const memoryClassCounts=Object.fromEntries(["train","calibration","test"].map(split=>[split,{
+    answerable:memoryRecords.filter(record=>record.split===split&&record.answerable===true).length,
+    unanswerable:memoryRecords.filter(record=>record.split===split&&record.answerable===false).length
+  }]));
+  const bothMemoryClassesPresent=["train","calibration","test"].every(split=>
+    memoryClassCounts[split].answerable>0&&memoryClassCounts[split].unanswerable>0);
+  if(memoryRecords.length>=10&&memoryCounts.train>=8&&memoryCounts.calibration>0&&memoryCounts.test>0&&bothMemoryClassesPresent){
     const weakMode=memoryLabelQuality==="weak-label";
     try{
       const joint=trainNarrativeNeuralJointMemory(statefulUncalibrated,memoryRecords,{
@@ -436,7 +442,7 @@ if(!statefulDataSplitsReady){
       jointMemoryIntegration={
         status:weakMode?"weak-label-retrieval-trained":"human-adjudicated-retrieval-trained",
         labelQuality:memoryLabelQuality,candidateTrained:true,encoderUpdated:true,
-        candidateTrainedQueries:memoryCounts.train,memoryCounts,
+        candidateTrainedQueries:memoryCounts.train,memoryCounts,memoryClassCounts,
         package:memoryPackageReport,
         report:joint.report,
         retrievalArtifact:{version:joint.retrieval.exportArtifact().version,architecture:joint.retrieval.exportArtifact().architecture,
@@ -447,7 +453,7 @@ if(!statefulDataSplitsReady){
     }catch(error){
       jointMemoryIntegration={
         status:"failed-memory-retrieval-training",labelQuality:memoryLabelQuality,
-        candidateTrained:false,encoderUpdated:false,memoryCounts,package:memoryPackageReport,
+        candidateTrained:false,encoderUpdated:false,memoryCounts,memoryClassCounts,package:memoryPackageReport,
         goldEvaluation:false,productionEligible:false,
         reason:String(error?.message??error).slice(0,500)
       };
@@ -457,7 +463,7 @@ if(!statefulDataSplitsReady){
       status:"blocked-insufficient-memory-retrieval-groups",labelQuality:memoryLabelQuality,
       candidateTrained:false,encoderUpdated:false,memoryCounts,package:memoryPackageReport,
       goldEvaluation:false,productionEligible:false,
-      reason:"Se requieren al menos 8 consultas train y conjuntos calibration/test no vacíos; no se relajan los límites de separación por obra."
+      reason:"Se requieren al menos 8 consultas train y ambas clases (answerable/no-answer) en train, calibration y test; no se relajan los límites de separación por obra."
     };
   }
   const weakLabelCalibration=statefulEngine.calibrateWeakLabelDecisionThresholds(calibrationSupported);

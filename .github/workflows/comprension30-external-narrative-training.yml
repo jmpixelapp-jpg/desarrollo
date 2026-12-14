@@ -435,12 +435,53 @@ jobs:
           console.log("Memory cue-only baseline vs cue-plus-anchor candidate:",
             JSON.stringify({training:memoryAblation.training,comparison:memoryAblation.comparison,
               baseline:memoryAblation.baseline.memory,candidate:memoryAblation.candidate.memory}));
+          const stateful=report.statefulArchitectureComparison;
+          if(!stateful||stateful.selectionSplit!=="calibration-weak-label-only"||stateful.testUsedForSelection!==false||
+              stateful.candidate?.calibrationThresholdQuality!=="weak-label"||
+              stateful.candidate?.calibrationThresholdReport?.goldEvaluation!==false||
+              stateful.candidate?.calibrationThresholdReport?.productionEligible!==false||
+              stateful.candidate?.checkpointPersisted!==true||
+              stateful.candidate?.checkpointScope!=="private-ephemeral"){
+            throw new Error("Stateful candidate must use calibration-only weak thresholds, keep test untouched and persist its checkpoint only in private ephemeral storage.");
+          }
+          const joint=report.jointMemoryIntegration;
+          if(!joint||!["weak-label-retrieval-trained","human-adjudicated-retrieval-trained"].includes(joint.status)||
+              joint.candidateTrained!==true||joint.encoderUpdated!==true||
+              joint.productionEligible!==false||joint.checkpointPersisted!==true||
+              joint.checkpointScope!=="private-ephemeral"||
+              joint.classificationHeads!=="invalidated-requires-retraining"||
+              !joint.report||joint.report.classificationHeads!=="invalidated-requires-retraining"||
+              joint.report.productionEligible!==false||
+              joint.report.labelQuality!==joint.labelQuality||
+              joint.report.test?.labelQuality!==joint.labelQuality||
+              !Number.isFinite(joint.report.pairedTestDelta?.negativeLogLikelihood)){
+            throw new Error("Joint memory retrieval must train, update the recurrent encoder, invalidate stale classification heads and remain non-production.");
+          }
+          const memoryClasses=joint.memoryClassCounts;
+          if(!memoryClasses||["train","calibration","test"].some(split=>
+              memoryClasses[split]?.answerable<=0||memoryClasses[split]?.unanswerable<=0)){
+            throw new Error("Joint memory retrieval needs answerable and no-answer support in all three work-separated splits.");
+          }
+          if(joint.labelQuality==="weak-label"&&
+              (joint.goldEvaluation!==false||joint.report.goldEvaluation!==false||
+               joint.report.weakLabelTrainingQueries<8||
+               joint.report.test?.goldEvaluation!==false||
+               joint.package?.rawTextPublished!==false||
+               joint.package?.goldEvaluation!==false||
+               joint.package?.productionEligible!==false)){
+            throw new Error("Weak memory retrieval must remain explicitly non-gold, non-production and privacy-safe.");
+          }
+          console.log("Joint memory retrieval training:",JSON.stringify({
+            status:joint.status,labelQuality:joint.labelQuality,memoryCounts:joint.memoryCounts,
+            memoryClassCounts:joint.memoryClassCounts,weakMemoryGeneration:joint.package,
+            pairedTestDelta:joint.report.pairedTestDelta,test:joint.report.test
+          }));
           if (report.contextSamplingAblationProtocol?.status === "compared-no-input-diversity") {
             const warning = "The two prior-context strategies produced identical token sequences for all training examples; this ablation does not demonstrate an effective memory-sampling difference.";
             console.warn("::warning::" + warning);
             await appendFile(process.env.GITHUB_STEP_SUMMARY, "\n### Context-sampling ablation limitation\n\n" + warning + "\n");
           }
-          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,evaluationTasksWithPositiveSupport:report.evaluationTasksWithPositiveSupport,evaluationTasksWithoutPositiveSupport:report.evaluationTasksWithoutPositiveSupport,evaluationTasksWithInsufficientPositiveSupport:report.evaluationTasksWithInsufficientPositiveSupport,evaluationTasksWithAdequatePositiveSupport:report.evaluationTasksWithAdequatePositiveSupport,contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
+          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,evaluationTasksWithPositiveSupport:report.evaluationTasksWithPositiveSupport,evaluationTasksWithoutPositiveSupport:report.evaluationTasksWithoutPositiveSupport,evaluationTasksWithInsufficientPositiveSupport:report.evaluationTasksWithInsufficientPositiveSupport,evaluationTasksWithAdequatePositiveSupport:report.evaluationTasksWithAdequatePositiveSupport,contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,jointMemoryIntegration:report.jointMemoryIntegration,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
           NODE
 
       - name: Publish privacy-safe aggregate training report only

@@ -46,3 +46,6 @@ Se añade al informe de entrenamiento `temporalGradientNormByLag`: norma media d
 ## Alineación entre secuencias de entrenamiento e inferencia
 
 La revisión detectó que el entrenamiento construye una ventana muestreada de contexto previo + fragmento actual, mientras que `evaluate()` y la inferencia recurrente procesan el flujo completo mediante `advanceMemory()`. El reporte ahora incorpora `trainingInferenceContextAlignment`: ejemplos comparados, ejemplos con contexto previo, coincidencias exactas de secuencia, longitudes medias y cobertura de tokens de entrenamiento respecto del flujo completo de inferencia. La comparación excluye los dos tokens de condicionamiento idioma/variante en ambos lados. Esta métrica hace visible el desajuste de distribución, pero no lo corrige todavía ni demuestra comprensión. La siguiente decisión debe apoyarse en los resultados del entrenamiento reproducible y en una evaluación de secuencias largas reservadas.
+
+
+Aclaración de compatibilidad: el campo histórico `averageTokenCoverage` mide la fracción retenida del fragmento actual, no del contexto previo completo. No se cambia su semántica para evitar romper consumidores; la cobertura combinada y la comparación con inferencia se exponen en `trainingInferenceContextAlignment`.

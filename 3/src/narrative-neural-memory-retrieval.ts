@@ -715,6 +715,55 @@ export class NarrativeMemoryRetrievalEngine {
   }
 
   /**
+   * Reports retrieval quality for every exact language/variant pair observed
+   * in the supplied held-out partition. Missing locales are not fabricated.
+   */
+  evaluateByLanguageVariant(groups: readonly NarrativeMemoryRetrievalGroup[],
+    split: "calibration" | "test" = "test", minimumConfidence = 0): readonly Readonly<{
+      language: string;
+      variant: string;
+      queries: number;
+      metrics: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
+    }>[] {
+    invariant(Array.isArray(groups) && groups.length > 0,
+      "Evaluación de recuperación por idioma/variante vacía.");
+    const queryIds = new Set<string>();
+    const locales = new Map<string, {
+      language: string;
+      variant: string;
+      groups: NarrativeMemoryRetrievalGroup[];
+    }>();
+    for (const group of groups) {
+      invariant(group && typeof group === "object" &&
+        typeof group.queryId === "string" && group.queryId.length > 0 &&
+        group.queryId.trim() === group.queryId && !queryIds.has(group.queryId),
+        "queryId vacío o duplicado en evaluación por idioma/variante.");
+      invariant(typeof group.language === "string" && group.language.length > 0 &&
+        group.language.trim() === group.language &&
+        typeof group.variant === "string" && group.variant.length > 0 &&
+        group.variant.trim() === group.variant,
+        "Idioma/variante vacío o no canónico en evaluación de recuperación por locale.");
+      queryIds.add(group.queryId);
+      const key = JSON.stringify([group.language, group.variant]);
+      const entry = locales.get(key) ?? {
+        language: group.language, variant: group.variant, groups: []
+      };
+      entry.groups.push(group);
+      locales.set(key, entry);
+    }
+    const compare = (left: string, right: string): number =>
+      left < right ? -1 : left > right ? 1 : 0;
+    const rows = [...locales.values()].sort((left, right) =>
+      compare(left.language, right.language) || compare(left.variant, right.variant));
+    return Object.freeze(rows.map(entry => Object.freeze({
+      language: entry.language,
+      variant: entry.variant,
+      queries: entry.groups.length,
+      metrics: this.evaluate(entry.groups, split, minimumConfidence)
+    })));
+  }
+
+  /**
    * Computes the exact cross-entropy gradient at the recurrent state boundary.
    * This does not mutate the retrieval head or encoder; callers may feed these
    * gradients into a retained recurrent tape for end-to-end BPTT.

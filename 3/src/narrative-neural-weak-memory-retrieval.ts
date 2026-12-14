@@ -36,6 +36,8 @@ interface Span {
   readonly evidenceId:string;
   readonly text:string;
   readonly sequenceIndex:number;
+  readonly sourceSequenceIndex:number;
+  readonly sequenceOffset:number;
   readonly tokens:readonly string[];
 }
 interface WorkSequence {
@@ -47,7 +49,7 @@ interface WorkSequence {
   readonly continuityId:string;
   readonly split:"train"|"calibration"|"test";
   readonly rightsEvidenceUrl:string;
-  readonly spans:Map<number,{text:string;sequenceOffset:number}>;
+  readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset:number}>;
   ambiguous:boolean;
 }
 const RULE_ID="prior-context-lexical-anchor-v4" as const;
@@ -108,11 +110,13 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         spans:new Map(),ambiguous:false};
       groups.set(key,group);
     }
-    const existing=group.spans.get(example.continuity.sequenceIndex);
+    const chunkKey=example.continuity.sequenceIndex+":"+example.continuity.sequenceOffset;
+    const existing=group.spans.get(chunkKey);
     if(existing){
-      if(existing.text!==example.text||existing.sequenceOffset!==example.continuity.sequenceOffset)group.ambiguous=true;
-    }else group.spans.set(example.continuity.sequenceIndex,{
-      text:example.text,sequenceOffset:example.continuity.sequenceOffset
+      if(existing.text!==example.text)group.ambiguous=true;
+    }else group.spans.set(chunkKey,{
+      text:example.text,sequenceIndex:example.continuity.sequenceIndex,
+      sequenceOffset:example.continuity.sequenceOffset
     });
   }
   let uniqueSpans=0,ambiguousSequences=0,ambiguousQueries=0,insufficientCandidateQueries=0;
@@ -122,10 +126,14 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   const unanswerableBySplit={train:0,calibration:0,test:0};
   for(const group of groups.values()){
     if(group.ambiguous){ambiguousSequences+=1;continue;}
-    const spans:Span[]=[...group.spans.entries()].sort((a,b)=>a[0]-b[0]).map(([sequenceIndex,value])=>{
-      const fragmentId="weak-memory:"+group.sourceId+":"+group.workId+":"+sequenceIndex;
-      return {fragmentId,evidenceId:"weak-memory-evidence:"+group.sourceId+":"+group.workId+":"+sequenceIndex,
-        text:value.text,sequenceIndex,tokens:sampleNarrativeSequenceTokens(value.text,maxTokensPerSpan,group.variant)};
+    const orderedChunks=[...group.spans.values()].sort((a,b)=>
+      a.sequenceIndex-b.sequenceIndex||a.sequenceOffset-b.sequenceOffset);
+    const spans:Span[]=orderedChunks.map((value,ordinal)=>{
+      const fragmentId="weak-memory:"+group.sourceId+":"+group.workId+":"+value.sequenceIndex+":"+value.sequenceOffset;
+      return {fragmentId,evidenceId:"weak-memory-evidence:"+group.sourceId+":"+group.workId+":"+value.sequenceIndex+":"+value.sequenceOffset,
+        text:value.text,sequenceIndex:ordinal,sourceSequenceIndex:value.sequenceIndex,
+        sequenceOffset:value.sequenceOffset,
+        tokens:sampleNarrativeSequenceTokens(value.text,maxTokensPerSpan,group.variant)};
     });
     uniqueSpans+=spans.length;
     for(let queryIndex=2;queryIndex<spans.length;queryIndex++){
@@ -153,7 +161,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         }:{})
       }));
       const record:NarrativeNeuralJointMemoryRecord=Object.freeze({
-        queryId:"weak-memory-query:"+group.sourceId+":"+group.workId+":"+group.variant+":"+query.sequenceIndex,
+        queryId:"weak-memory-query:"+group.sourceId+":"+group.workId+":"+group.variant+":"+query.sourceSequenceIndex+":"+query.sequenceOffset,
         sourceId:group.sourceId,workId:group.workId,
         ...(group.canonicalWorkId?{canonicalWorkId:group.canonicalWorkId}:{}),
         language:group.language,variant:group.variant,continuityId:group.continuityId,

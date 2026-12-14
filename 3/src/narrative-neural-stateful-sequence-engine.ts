@@ -260,6 +260,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   /** Work-level identities used to fit decision thresholds; calibration and test must remain disjoint. */
   readonly decisionCalibrationWorkHashes?: readonly string[];
+  readonly decisionCalibrationQuality?: "human-adjudicated" | "weak-label";
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
 export interface NarrativeNeuralSequenceMemoryState {
@@ -386,6 +387,8 @@ export interface NarrativeNeuralWeakLabelEvaluationReport {
   readonly labelQuality: "weak-label";
   readonly productionEligible: false;
   readonly split: "calibration" | "test";
+  readonly thresholdCalibrationQuality: "none" | "weak-label" | "human-adjudicated" | "legacy-unknown";
+  readonly thresholdCalibrationWorkCount: number;
   readonly examples: number;
   readonly correct: number;
   readonly accuracy: number;
@@ -1558,6 +1561,10 @@ export class NarrativeNeuralSequenceEngine {
        new Set(artifact.decisionCalibrationWorkHashes).size===artifact.decisionCalibrationWorkHashes.length&&
        artifact.decisionCalibrationWorkHashes.every(value=>!artifact.trainingWorkHashes.includes(value))),
       "Hashes de obras de calibración de umbral inválidos o solapados con train.");
+    invariant(artifact.decisionCalibrationQuality===undefined||
+      (artifact.decisionThresholds!==undefined&&
+        (artifact.decisionCalibrationQuality==="human-adjudicated"||artifact.decisionCalibrationQuality==="weak-label")),
+      "Calidad de calibración de umbrales inválida.");
     invariant(artifact.decisionThresholds===undefined||
       (Array.isArray(artifact.decisionCalibrationWorkHashes)&&artifact.decisionCalibrationWorkHashes.length>0),
       "Un checkpoint con umbrales debe registrar las obras independientes usadas para calibrarlos.");
@@ -1876,7 +1883,7 @@ export class NarrativeNeuralSequenceEngine {
     const {headRetraining:_staleHeadRetraining,stateCarryGateDiagnostics:_staleGateDiagnostics,
       ...trainingWithoutOldHeadRetraining}=this.#artifact.training;
     const {decisionThresholds:_staleThresholds,decisionCalibrationWorkHashes:_staleCalibrationHashes,
-      ...artifactWithoutOldCalibration}=this.#artifact;
+      decisionCalibrationQuality:_staleCalibrationQuality,...artifactWithoutOldCalibration}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={
       ...artifactWithoutOldCalibration,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,
       recurrentCarryInputWeights,recurrentCarryRecurrentWeights,bpttTokens,
@@ -2110,7 +2117,7 @@ export class NarrativeNeuralSequenceEngine {
       gradientClippedHeadUpdates:gradientClippedHeads
     });
     const {decisionThresholds:_staleThresholds,decisionCalibrationWorkHashes:_staleCalibrationHashes,
-      ...artifactWithoutThresholds}=this.#artifact;
+      decisionCalibrationQuality:_staleCalibrationQuality,...artifactWithoutThresholds}=this.#artifact;
     const artifact:NarrativeNeuralSequenceArtifact={
       ...artifactWithoutThresholds,
       heads,
@@ -2396,8 +2403,111 @@ export class NarrativeNeuralSequenceEngine {
       ...this.#artifact,
       decisionThresholds: Object.freeze(thresholds),
       decisionCalibrationWorkHashes:Object.freeze([...calibrationWorkHashes].sort()),
+      decisionCalibrationQuality:"human-adjudicated",
       headCompatibility:"current"
     });
+  }
+
+  /**
+   * Fits decision thresholds on weak source annotations from calibration works only.
+   * This is a diagnostic calibration, never human gold and never production approval.
+   */
+  calibrateWeakLabelDecisionThresholds(
+    examples: readonly NarrativeNeuralExample[],
+    config: Readonly<{allowSyntheticTestData?:boolean}> = {}
+  ): Readonly<{
+    engine:NarrativeNeuralSequenceEngine;
+    report:Readonly<{
+      labelQuality:"weak-label";goldEvaluation:false;productionEligible:false;
+      examples:number;calibrationWorkCount:number;
+      calibratedTasks:readonly NarrativeNeuralTask[];
+      fallbackTasks:readonly NarrativeNeuralTask[];
+      thresholds:Readonly<Record<NarrativeNeuralTask,number>>;
+      weightsUpdated:false;
+    }>
+  }> {
+    invariant(this.#artifact.headCompatibility!=="requires-retraining",
+      "No se pueden calibrar cabezas obsoletas; deben reentrenarse sobre el encoder actualizado.");
+    invariant(this.#artifact.decisionCalibrationQuality!=="human-adjudicated",
+      "La calibración weak-label no puede degradar una calibración gold humana existente.");
+    invariant(Array.isArray(examples)&&examples.length>0,"Calibración weak-label vacía.");
+    const externalExamples=examples.filter(example=>example?.provenance?.origin==="external-corpus");
+    if(externalExamples.length)validateExternalExamples(externalExamples);
+    const trainWorks=new Set(this.#artifact.trainingWorkHashes);
+    const calibrationWorkHashes=new Set<string>(),ids=new Set<string>();
+    const context=buildContinuityContexts(examples);
+    const scores=new Map<NarrativeNeuralTask,Array<{probability:number;positive:boolean}>>();
+    for(const example of examples){
+      validate(example,"calibration",config.allowSyntheticTestData===true);
+      invariant(example.provenance.origin==="external-corpus"||
+        (example.provenance.origin==="synthetic-test"&&config.allowSyntheticTestData===true),
+        "La calibración weak-label solo admite corpus externo con derechos revisados o fixtures sintéticos explícitos.");
+      invariant(example.annotationProvenance!==undefined&&
+        (example.annotationProvenance.status==="weak"||example.annotationProvenance.status==="source-annotation"),
+        "La calibración weak-label exige procedencia de etiqueta débil explícita.");
+      invariant(example.provenance.origin!=="external-corpus"||
+        (example.rightsManifest!==undefined&&example.rightsManifest.privacyReview?.status==="approved"),
+        "La calibración externa exige manifiesto de derechos y privacidad aprobado.");
+      const identities=workIdentityHashes(example.provenance);
+      invariant(identities.every(identity=>!trainWorks.has(identity)),
+        "Fuga train/calibration por obra: "+example.provenance.workId);
+      for(const identity of identities)calibrationWorkHashes.add(identity);
+      invariant(!ids.has(example.id),"ID weak-label de calibración duplicado: "+example.id);
+      ids.add(example.id);
+      invariant(this.supportsLanguageVariant(example.language,example.variant),
+        "Calibración incluye variante no entrenada: "+example.language+"/"+example.variant);
+      const head=this.#artifact.heads[example.task];
+      invariant(head,"No existe cabeza entrenada para "+example.task+".");
+      const localeSupport=this.#artifact.training.taskLanguageVariantLabelWorkSupport?.[
+        JSON.stringify([example.task,example.language,example.variant])
+      ];
+      if(!localeSupport||!head.labels.every(label=>
+        Number.isSafeInteger(localeSupport[label])&&localeSupport[label]!>0))continue;
+      invariant(head.labels.includes("signal-present")&&head.labels.includes("signal-absent"),
+        "La calibración weak-label requiere una cabeza binaria completa.");
+      const state=advanceMemoryOverNarrativeSpans(this,
+        context.spansById.get(example.id)??[example.text],example.language,example.variant,
+        memoryIdentityForExample(example));
+      const positiveIndex=head.labels.indexOf("signal-present");
+      const probabilities=correctClassWeightedProbabilities(head.labels,head.weights.map((row,index)=>
+        row.reduce((sum,weight,hiddenIndex)=>sum+weight*state.hiddenState[hiddenIndex]!,head.bias[index]!)),
+        example.task,this.#artifact.training.classLossWeights);
+      const rows=scores.get(example.task)??[];
+      rows.push({probability:probabilities[positiveIndex]!,positive:example.label==="signal-present"});
+      scores.set(example.task,rows);
+    }
+    invariant(calibrationWorkHashes.size>0,"No hay obras independientes para calibración weak-label.");
+    const existing=this.#artifact.decisionCalibrationWorkHashes;
+    if(existing!==undefined){
+      const previous=new Set(existing);
+      invariant(previous.size===calibrationWorkHashes.size&&
+        [...previous].every(value=>calibrationWorkHashes.has(value)),
+        "No se puede sustituir el conjunto de obras de calibración ya registrado.");
+    }
+    const thresholds={} as Record<NarrativeNeuralTask,number>;
+    const calibratedTasks:NarrativeNeuralTask[]=[],fallbackTasks:NarrativeNeuralTask[]=[];
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      const rows=scores.get(task)??[];
+      if(rows.some(row=>row.positive)&&rows.some(row=>!row.positive)){
+        thresholds[task]=selectNarrativeNeuralRecallAwareThreshold(rows);
+        calibratedTasks.push(task);
+      }else{
+        thresholds[task]=0.5;
+        fallbackTasks.push(task);
+      }
+    }
+    const engine=new NarrativeNeuralSequenceEngine({
+      ...this.#artifact,decisionThresholds:Object.freeze(thresholds),
+      decisionCalibrationWorkHashes:Object.freeze([...calibrationWorkHashes].sort()),
+      decisionCalibrationQuality:"weak-label",headCompatibility:"current"
+    });
+    const report=Object.freeze({
+      labelQuality:"weak-label" as const,goldEvaluation:false as const,productionEligible:false as const,
+      examples:examples.length,calibrationWorkCount:calibrationWorkHashes.size,
+      calibratedTasks:Object.freeze(calibratedTasks),fallbackTasks:Object.freeze(fallbackTasks),
+      thresholds:Object.freeze(thresholds),weightsUpdated:false as const
+    });
+    return Object.freeze({engine,report});
   }
 
   /**
@@ -2410,6 +2520,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples)&&examples.length>0,"Evaluación weak-label vacía.");
     validateExternalExamples(examples);
     const trainWorks=new Set(this.#artifact.trainingWorkHashes);
+    const calibrationWorks=new Set(this.#artifact.decisionCalibrationWorkHashes??[]);
     const ids=new Set<string>();
     const continuityContext=buildContinuityContexts(examples);
     const labels=["signal-present","signal-absent"];
@@ -2451,6 +2562,14 @@ export class NarrativeNeuralSequenceEngine {
       const identities=workIdentityHashes(example.provenance);
       invariant(identities.every(identity=>!trainWorks.has(identity)),
         "Fuga train/"+split+" por obra: "+example.provenance.workId);
+      if(split==="test"&&calibrationWorks.size>0){
+        invariant(identities.every(identity=>!calibrationWorks.has(identity)),
+          "Fuga calibration/test por obra: "+example.provenance.workId);
+      }
+      if(split==="calibration"&&calibrationWorks.size>0){
+        invariant(identities.every(identity=>calibrationWorks.has(identity)),
+          "La evaluación calibration no coincide con las obras registradas para calibración.");
+      }
       invariant(!ids.has(example.id),"ID weak-label duplicado: "+example.id);
       ids.add(example.id);
       let predicted="__abstain__",wasAbstained=true;
@@ -2512,6 +2631,8 @@ export class NarrativeNeuralSequenceEngine {
     const byTaskLanguageVariant=Object.fromEntries([...taskLocaleConfusions].map(([key,matrix])=>[key,taskMetrics(matrix)]));
     return freeze({
       labelQuality:"weak-label" as const,productionEligible:false as const,split,
+      thresholdCalibrationQuality:this.#artifact.decisionCalibrationQuality??(this.#artifact.decisionThresholds?"legacy-unknown":"none"),
+      thresholdCalibrationWorkCount:this.#artifact.decisionCalibrationWorkHashes?.length??0,
       examples:examples.length,correct,accuracy:correct/examples.length,abstained,
       supportedExamples,coverage:supportedExamples/examples.length,
       unsupportedLanguageVariants:Object.freeze([...unsupportedLanguageVariants].sort()),

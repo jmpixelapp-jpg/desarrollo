@@ -357,14 +357,12 @@ if(!statefulDataSplitsReady){
     gradientClipNorm:100,classLossWeightExponent:0.5
   };
   const statefulUncalibrated=StatefulNarrativeNeuralSequenceEngine.train(trainingForModel,statefulConfig);
-  const statefulPreThresholdCalibrationMetrics=statefulUncalibrated.evaluate(calibrationSupported,"calibration");
-  const statefulEngine=statefulUncalibrated.calibrateDecisionThresholds(
-    calibrationSupported,
-    externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
-  );
-  const statefulCalibrationMetrics=statefulEngine.evaluate(calibrationSupported,"calibration");
-  const statefulCalibrationScore=scoreNarrativeNeuralCalibration(statefulCalibrationMetrics);
-  const statefulTestMetrics=statefulEngine.evaluate(evaluationSupported,"test");
+  // External source annotations are weak labels, not adjudicated human gold.
+  // Use the engine's explicit diagnostic path: it does not fit thresholds,
+  // alter weights, or authorize production. Calibration is diagnostic only.
+  const statefulEngine=statefulUncalibrated;
+  const statefulCalibrationMetrics=statefulEngine.evaluateWeakLabels(calibrationSupported,"calibration");
+  const statefulTestMetrics=statefulEngine.evaluateWeakLabels(evaluationSupported,"test");
   const statefulArtifact=statefulEngine.exportArtifact();
   const statefulTrainingReport=statefulArtifact.training;
   if(statefulTrainingReport.statefulContinuitySequences<1||
@@ -377,7 +375,7 @@ if(!statefulDataSplitsReady){
     humanGoldEvaluationEligible:statefulHumanGoldEvaluationEligible,
     promotionEligible:false,
     hypothesis:"El estado recurrente transportado entre spans, la compuerta de retención condicionada por token/contexto y el BPTT truncado entre spans reducirán el desajuste entrenamiento-inferencia y preservarán señal de aprendizaje a través de capítulos.",
-    selectionSplit:"calibration-only",
+    selectionSplit:"none-weak-label-diagnostic-only",
     testUsedForSelection:false,
     sameWorkSeparatedSplits:true,
     sameTrainingExampleIds:true,
@@ -412,7 +410,10 @@ if(!statefulDataSplitsReady){
       architecture:statefulArtifact.architecture,
       config:statefulConfig,
       preThresholdCalibrationByTask:discriminationByTask(statefulPreThresholdCalibrationMetrics),
-      calibrationScore:statefulCalibrationScore,
+      calibrationScore:null,
+      weakLabelCalibrationByTask:discriminationByTask(statefulCalibrationMetrics),
+      weakLabelEvaluationQuality:statefulTestMetrics.labelQuality,
+      weakLabelProductionEligible:statefulTestMetrics.productionEligible,
       testByTask:discriminationByTask(statefulTestMetrics),
       testByLanguageVariant:Object.fromEntries(Object.entries(statefulTestMetrics.byLanguageVariant??{}).map(([key,value])=>[
         key,{examples:value.examples,accuracy:value.accuracy}
@@ -447,7 +448,7 @@ if(!statefulDataSplitsReady){
     limitations:[
       "Todas las métricas de esta comparación siguen siendo weak-label, no gold humano; solo son evidencia exploratoria de concordancia con etiquetas débiles.",
     "La ausencia de evaluación gold humana independiente impide afirmar comprensión narrativa o promover el candidato, aunque las métricas weak-label mejoren.",
-      "La calibración cubre únicamente las obras y pares idioma-variante presentes en su partición.",
+      "La partición calibration se usa solo como diagnóstico weak-label; no se ajustan umbrales ni hiperparámetros del candidato.",
       "El candidato stateful usa una época frente a dos del baseline para respetar el presupuesto de 1.5B operaciones.",
       "La comparación cambia conjuntamente a flujo stateful, compuerta selectiva y BPTT entre spans; no aísla cada subcomponente."
     ]

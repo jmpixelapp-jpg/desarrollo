@@ -21,3 +21,15 @@ export type {
   NarrativeNeuralSequenceTrainingReport,
   NarrativeNeuralPriorContextSamplingStrategy
 } from "./narrative-neural-sequence-engine.js";
+
+export {
+  NarrativeNeuralJointMemoryRetriever,
+  loadNarrativeNeuralJointMemory,
+  trainNarrativeNeuralJointMemory
+} from "./narrative-neural-joint-memory-training.js";
+export type {
+  NarrativeNeuralJointMemoryArtifact,
+  NarrativeNeuralJointMemoryConfig,
+  NarrativeNeuralJointMemoryRecord,
+  NarrativeNeuralMemoryEncoderArtifact
+} from "./narrative-neural-joint-memory-training.js";

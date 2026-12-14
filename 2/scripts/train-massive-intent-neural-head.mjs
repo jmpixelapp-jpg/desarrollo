@@ -522,7 +522,21 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
   const calibration = report.thresholdCalibration;
   const modelThresholdMap = model.decisionThresholdsBySlot;
   const reportThresholdMap = report.decisionThresholdsBySlot;
-  if (!calibration || !Array.isArray(calibration.candidateThresholds) ||
+  if (!calibration ||
+      calibration.selectionStrategy !== "equal-weight-macro-f1-over-base-languages-with-pooled-fallback" ||
+      calibration.minPositiveSupportPerBaseLanguage !== 5 ||
+      calibration.minBaseLanguages !== 4 ||
+      !model.decisionThresholdSelection ||
+      model.decisionThresholdSelection.strategy !== calibration.selectionStrategy ||
+      model.decisionThresholdSelection.minPositiveSupportPerBaseLanguage !== 5 ||
+      model.decisionThresholdSelection.minBaseLanguages !== 4 ||
+      !calibration.baselineThresholdsBySlot ||
+      typeof calibration.baselineThresholdsBySlot !== "object" ||
+      Object.keys(calibration.baselineThresholdsBySlot).length !== slotLabels.length ||
+      !report.pooledThresholdBaseline ||
+      report.pooledThresholdBaseline.validation?.examples !== expectedSplitCounts.validation ||
+      report.pooledThresholdBaseline.test?.examples !== expectedSplitCounts.test ||
+      !Array.isArray(calibration.candidateThresholds) ||
       calibration.candidateThresholds.length === 0 ||
       calibration.candidateThresholds.some(value => !Number.isFinite(value) || value <= 0 || value >= 1) ||
       !isRatio(calibration.validationMacroF1) ||
@@ -537,7 +551,11 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
     const row = calibration.bySlot[index];
     const reportThreshold = reportThresholdMap[slot];
     const modelThreshold = modelThresholdMap[slot];
+    const baselineThreshold = calibration.baselineThresholdsBySlot[slot];
     if (!row || row.slot !== slot || calibratedSlots.has(slot) ||
+        !isCount(row.eligibleBaseLanguageCount) ||
+        !["equal-weight-macro-f1-over-base-languages","pooled-f1-fallback-insufficient-language-support"].includes(row.selectionMethod) ||
+        !Number.isFinite(baselineThreshold) || baselineThreshold <= 0 || baselineThreshold >= 1 ||
         !isCount(row.support) || !Number.isFinite(row.threshold) ||
         row.threshold <= 0 || row.threshold >= 1 ||
         !Number.isFinite(reportThreshold) || reportThreshold <= 0 || reportThreshold >= 1 ||

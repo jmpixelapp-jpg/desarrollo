@@ -9,6 +9,7 @@ import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neur
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
+import { applyNarrativeNeuralMemoryClassificationWeakLabels } from "../dist/narrative-neural-memory-classification-supervision.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
@@ -62,6 +63,15 @@ if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new 
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
+// Build split-matched, project-original weak anchor labels once and share the
+// exact same records with the classifier and the separate retrieval learner.
+const memoryDataset=buildNarrativeNeuralWeakMemoryRetrievalRecords(projectExamples,{
+  allowProjectOriginalWeakLabels:true
+});
+const memoryClassificationSupervision=applyNarrativeNeuralMemoryClassificationWeakLabels(
+  projectExamples,memoryDataset.records,memoryDataset.report
+);
+const projectExamplesWithMemorySupervision=memoryClassificationSupervision.examples;
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
@@ -70,7 +80,7 @@ const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ART
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
-const examples=[...projectExamples,...externalExamples];
+const examples=[...projectExamplesWithMemorySupervision,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
@@ -260,12 +270,8 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
-// Build and train a separate recurrent retrieval model from ordered paragraphs
-// in DATA-77. It uses project-original weak labels only; test/calibration works
-// remain disjoint and are never used to update recurrent weights.
-const memoryDataset=buildNarrativeNeuralWeakMemoryRetrievalRecords(projectExamples,{
-  allowProjectOriginalWeakLabels:true
-});
+// Train a separate recurrent retrieval model from the same ordered weak-label
+// records. Calibration selects its abstention threshold; test never updates weights.
 const memoryTrainRecords=memoryDataset.records.filter(record=>record.split==="train");
 const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.answerable).length;
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
@@ -524,6 +530,7 @@ const report={
   continuityGroups,
   continuityExamplesWithPrior,
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
+  memoryWeakSupervision:memoryClassificationSupervision.report,
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
     status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",
@@ -555,7 +562,7 @@ const report={
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
     "La memoria recurrente se entrena con fragmentos ordenados por párrafo dentro de cada escrito original; esto no equivale a continuidad entre capítulos de una obra extensa.",
-    "La recuperación narrativa usa etiquetas débiles de anclaje léxico entre párrafos; no es adjudicación humana ni gold.",
+    "La recuperación narrativa y la cabeza multitarea memory usan anclas léxicas débiles entre spans ordenados; no son adjudicación humana, resolución semántica ni gold.",
     "La cabeza de recuperación adapta un codificador separado y deja invalidadas sus cabezas de clasificación originales; las ocho cabezas base permanecen en el modelo multitarea independiente.",
     "La comparación de cobertura de memoria solo se ejecuta cuando hay continuidad previa en train; si no hay metadatos de secuencia, se informa como no aplicable y no se simula continuidad.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
@@ -591,6 +598,7 @@ console.log(JSON.stringify({
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
   contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
+  memoryWeakSupervision:report.memoryWeakSupervision,
   memoryRetrieval:report.memoryRetrieval,
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage

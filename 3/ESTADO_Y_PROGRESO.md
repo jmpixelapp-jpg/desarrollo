@@ -1014,3 +1014,12 @@ La ejecución externa-only #49220152423 completó 2.495 ejemplos de entrenamient
 - Cobertura: 30/30 idiomas base representados, pero solo 30/97 tags exactos. Calibration: una obra/variante ja/ja; test: tres obras/variantes zh/zh, th/th y bn/bn. La evaluación sigue siendo weak-label, no gold humano.
 - Auditoría del reporte encontró que `thresholdTransfer` aún describía el fallback global antiguo, en contradicción con la inferencia del motor (neutral 0,5 para pares sin umbral local cuando existe mapa segmentado). Se corrigen los metadatos para reflejar la política real y declarar si el umbral global se aplicó o no. No se alteran pesos ni resultados de entrenamiento.
 - PR #822 sigue draft y sin merge. Todas las modificaciones nuevas permanecen dentro de `3/`; no se altera `1/` ni `2/`.
+
+
+## 2026-12-14 — instrumentación del horizonte temporal de BPTT
+
+- Se instrumenta la retropropagación recurrente real para medir norma L2 del gradiente local por distancia temporal a la predicción: 0, 1, 2–3, 4–7, 8–15 y 16+ tokens.
+- El informe expone número de posiciones, norma media y razón respecto al lag 0. Los valores se acumulan antes de clipping/actualización y se calculan desde los deltas usados para actualizar la RNN.
+- Se agrega prueba de coherencia de conteos y valores finitos. El diagnóstico no cambia pesos, hiperparámetros ni selección de candidatos y no se interpreta como mejora semántica.
+- Motivo: el rendimiento de memoria narrativa permanece bajo; antes de rediseñar la memoria se necesita medir si BPTT entrega señal de aprendizaje a distancias largas o si el gradiente se atenúa en el horizonte efectivo.
+- Todo el cambio permanece en `3/`; PR #822 sigue en borrador y sin merge.

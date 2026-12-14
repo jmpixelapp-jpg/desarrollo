@@ -643,6 +643,9 @@ async function executeMotV111({
       try {
         results.push(await auditAsset(spec, apiAssets.get(spec.asset), privateRoot, collect));
       } catch (error) {
+        // An asset may have yielded candidate paragraphs before a later file
+        // failed validation. Never let those partial rows survive the asset gate.
+        selectedByLanguage.delete(spec.baseLanguage);
         failedAssets.push({
           asset: spec.asset,
           baseLanguage: spec.baseLanguage,
@@ -652,8 +655,13 @@ async function executeMotV111({
         });
       }
     }
-    invariant(results.length > 0,
-      "ninguno de los nueve assets MOT superó descarga, integridad, estructura y validación lingüística.");
+    if (results.length === 0) {
+      const error = new Error(
+        "ninguno de los nueve assets MOT superó descarga, integridad, estructura y validación lingüística."
+      );
+      error.failedAssets = failedAssets;
+      throw error;
+    }
     const total = results.reduce((sum, item) => ({
       compressedBytes: sum.compressedBytes + item.compressedBytes,
       uncompressedBytes: sum.uncompressedBytes + item.uncompressedBytes,

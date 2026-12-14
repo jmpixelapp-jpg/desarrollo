@@ -141,6 +141,9 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly maximumContinuityDepth: number;
   readonly meanContinuityDepth: number;
   readonly examplesSeen: number;
+  /** Exact token-vector reuse during deterministic training preprocessing. */
+  readonly tokenVectorCacheHits: number;
+  readonly tokenVectorCacheEntries: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
   /** Global-norm clipping telemetry, measured before clipping on every train step. */
@@ -595,10 +598,7 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
-    const vectors=examples.map(ex=>[
-      ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)
-    ].map(token=>tokenVector(token,tokenSize,seed)));
+    // Reuse immutable-in-practice token vectors across examples. Repeated words and\n    // locale markers are common in multilingual batches; caching avoids rebuilding\n    // the same Unicode hash/ngram vector for every occurrence. A hard cap bounds\n    // auxiliary memory for unusually high-vocabulary corpora.\n    const tokenVectorCache=new Map<string,number[]>();\n    const tokenVectorCacheLimit=65_536;\n    let tokenVectorCacheHits=0;\n    const vectorize=(token:string):number[]=>{\n      const cached=tokenVectorCache.get(token);\n      if(cached){tokenVectorCacheHits+=1;return cached;}\n      const vector=tokenVector(token,tokenSize,seed);\n      if(tokenVectorCache.size<tokenVectorCacheLimit)tokenVectorCache.set(token,vector);\n      return vector;\n    };\n    const vectors=examples.map(ex=>[\n      ...languageConditionTokens(ex.language,ex.variant),\n      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)\n    ].map(vectorize));
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
@@ -703,7 +703,7 @@ export class NarrativeNeuralSequenceEngine {
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
-      examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
+      examplesSeen:examples.length,tokenVectorCacheHits,tokenVectorCacheEntries:tokenVectorCache.size,\n      epochs,finalTrainingLoss:finalLoss,
       gradientClipNorm,gradientClippedSteps,meanGradientNorm:gradientSteps?gradientNormSum/gradientSteps:0,
       maximumGradientNorm,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
@@ -720,7 +720,7 @@ export class NarrativeNeuralSequenceEngine {
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
-        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "El preprocesamiento reutiliza vectores hash Unicode idénticos mediante una caché acotada a 65.536 tokens; los contadores de aciertos y entradas permiten verificar la reutilización sin alterar los valores del modelo.",\n        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
         "Cada paso aplica clipping por norma L2 global al gradiente conjunto de las ocho cabezas y del RNN; el informe registra frecuencia y magnitud previa al clipping.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]

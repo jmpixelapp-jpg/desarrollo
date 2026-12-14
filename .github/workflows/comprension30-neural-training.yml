@@ -155,12 +155,33 @@ jobs:
                 report.memoryRetrieval.thresholdSelection.selected?.status !== "infeasible-diagnostic-only") ||
               report.memoryRetrieval.queryDecisionHead?.fitSplit !== "train" ||
               report.memoryRetrieval.queryDecisionHead?.training?.fitSplit !== "train" ||
-              report.memoryRetrieval.queryDecisionHead?.training?.mode !== "optimized" ||
-              report.memoryRetrieval.queryDecisionHead?.baselineTraining?.mode !== "optimized" ||
+              !["optimized","single-class-prior"].includes(report.memoryRetrieval.queryDecisionHead?.training?.mode) ||
+              !["optimized","single-class-prior"].includes(report.memoryRetrieval.queryDecisionHead?.baselineTraining?.mode) ||
               report.memoryRetrieval.queryDecisionHead?.training?.queries !== report.memoryRetrieval.trainingQueries ||
-              report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries < 1 ||
-              report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries < 1 ||
-              report.memoryRetrieval.queryDecisionHead?.training?.finalLoss >= report.memoryRetrieval.queryDecisionHead?.training?.initialLoss ||
+              report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries +
+                report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries !==
+                report.memoryRetrieval.queryDecisionHead?.training?.queries ||
+              (report.memoryRetrieval.queryDecisionHead?.training?.mode === "optimized" &&
+                (report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries < 1 ||
+                 report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries < 1 ||
+                 report.memoryRetrieval.queryDecisionHead?.training?.finalLoss >= report.memoryRetrieval.queryDecisionHead?.training?.initialLoss)) ||
+              (report.memoryRetrieval.queryDecisionHead?.training?.mode === "single-class-prior" &&
+                ((report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries === 0) ===
+                 (report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries === 0) ||
+                 report.memoryRetrieval.queryDecisionHead?.training?.iterations !== 0 ||
+                 report.memoryRetrieval.queryDecisionHead?.training?.finalLoss !==
+                   report.memoryRetrieval.queryDecisionHead?.training?.initialLoss)) ||
+              (report.memoryRetrieval.queryDecisionHead?.baselineTraining?.mode === "optimized" &&
+                (report.memoryRetrieval.queryDecisionHead?.baselineTraining?.answerableQueries < 1 ||
+                 report.memoryRetrieval.queryDecisionHead?.baselineTraining?.unanswerableQueries < 1 ||
+                 report.memoryRetrieval.queryDecisionHead?.baselineTraining?.finalLoss >=
+                   report.memoryRetrieval.queryDecisionHead?.baselineTraining?.initialLoss)) ||
+              (report.memoryRetrieval.queryDecisionHead?.baselineTraining?.mode === "single-class-prior" &&
+                ((report.memoryRetrieval.queryDecisionHead?.baselineTraining?.answerableQueries === 0) ===
+                 (report.memoryRetrieval.queryDecisionHead?.baselineTraining?.unanswerableQueries === 0) ||
+                 report.memoryRetrieval.queryDecisionHead?.baselineTraining?.iterations !== 0 ||
+                 report.memoryRetrieval.queryDecisionHead?.baselineTraining?.finalLoss !==
+                   report.memoryRetrieval.queryDecisionHead?.baselineTraining?.initialLoss)) ||
               report.memoryRetrieval.queryDecisionHead?.features?.length !== 9 ||
               report.memoryRetrieval.queryDecisionHead?.baselineTraining?.fitSplit !== "train" ||
               !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.answerableRecall) ||
@@ -220,6 +241,10 @@ jobs:
           console.log("| Memory: anclajes calibration / test (weak-label) | " +
             report.memoryWeakSupervision.generatedBySplit.calibration + " / " +
             report.memoryWeakSupervision.generatedBySplit.test + " |");
+          console.log("| Cabeza de decisión (train-only) | " +
+            report.memoryRetrieval.queryDecisionHead.training.mode + " (" +
+            report.memoryRetrieval.queryDecisionHead.training.answerableQueries + " contestables / " +
+            report.memoryRetrieval.queryDecisionHead.training.unanswerableQueries + " no contestables) |");
           console.log("| Umbral de respuesta / margen (calibración) | " +
             report.memoryRetrieval.noAnswerThreshold.toFixed(3) + " / " +
             report.memoryRetrieval.marginThreshold.toFixed(3) + " |");

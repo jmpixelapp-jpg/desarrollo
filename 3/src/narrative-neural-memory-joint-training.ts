@@ -271,6 +271,7 @@ export interface NarrativeMemoryRetrievalRebuildReport {
   readonly calibrationTemperature: number;
   readonly testMetrics: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
   readonly testMetricsByEvidenceDistance: ReturnType<NarrativeMemoryRetrievalEngine["evaluateByEvidenceDistance"]>;
+  readonly testMetricsByLanguageVariant: ReturnType<NarrativeMemoryRetrievalEngine["evaluateByLanguageVariant"]>;
 }
 
 /**
@@ -340,12 +341,14 @@ export function rebuildNarrativeMemoryRetrievalAfterEncoderUpdate(
   const testGroups=encodeSplit(splits.test);
   const testMetrics=calibrated.evaluate(testGroups,"test");
   const testMetricsByEvidenceDistance=calibrated.evaluateByEvidenceDistance(testGroups,"test");
+  const testMetricsByLanguageVariant=calibrated.evaluateByLanguageVariant(testGroups,"test");
   const artifact=calibrated.exportArtifact();
   return Object.freeze({engine:calibrated,report:Object.freeze({
     encoderModelVersion:encoder.encoderModelVersion,
     trainQueries:trainGroups.length,calibrationQueries:calibrationGroups.length,
     testQueries:testGroups.length,retrievalTrainingLoss:artifact.training.finalLoss,
-    calibrationTemperature:artifact.temperature,testMetrics,testMetricsByEvidenceDistance
+    calibrationTemperature:artifact.temperature,testMetrics,testMetricsByEvidenceDistance,
+    testMetricsByLanguageVariant
   })});
 }
 

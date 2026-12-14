@@ -477,7 +477,7 @@ test("v8 keeps exact locale boundaries and uses each language's available sample
     {
       text: ("English regional original context with useful characters. ").repeat(8),
       language: "en", variant: "en-US", split: "train",
-      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 40
+      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 10
     },
     {
       text: ("Spanish limited original context with useful characters. ").repeat(8),
@@ -498,7 +498,7 @@ test("v8 keeps exact locale boundaries and uses each language's available sample
   });
   assert.equal(model.training.samples, 100);
   assert.deepEqual(model.training.samplesByLanguage, { en: 80, es: 20 });
-  assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 20);
+  assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 40);
   assert.equal(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] ?? 0, 0);
   assert.equal(model.training.samplesByLocaleAndSource["es/es|tatoeba-cc0"], 10);
   assert.equal(model.training.samplingDiagnostics.languageBudgetMode,

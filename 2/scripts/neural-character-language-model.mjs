@@ -306,8 +306,13 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       } else {
         // v3/v4 retain their historical variant-first allocation for
         // comparability. v5 is the new family-after-variant-pooling strategy.
-        const localeQuota = Math.min(perLocaleSampleLimit,
-          Math.max(1, Math.ceil(desiredLanguageQuota / locales.length)));
+        // v8 gives each exact locale enough queue capacity to fill the
+        // shared base-language budget. Round-robin below redistributes unused
+        // capacity when one regional tag has fewer available samples.
+        const localeQuota = strategy === "round-robin-by-exact-locale-family-available-sample-cap-v8"
+          ? Math.min(perLocaleSampleLimit, desiredLanguageQuota)
+          : Math.min(perLocaleSampleLimit,
+            Math.max(1, Math.ceil(desiredLanguageQuota / locales.length)));
         perLocaleSampleQuotasByLanguage[language] = localeQuota;
         for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
           let added = false;

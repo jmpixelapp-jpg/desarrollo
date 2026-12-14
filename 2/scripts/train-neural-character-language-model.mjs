@@ -1152,7 +1152,7 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     candidateId: "family-balanced-exact-locale-available-cap-v1.6",
     maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
-    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    perLocaleSampleLimit: 3200, perLanguageSampleLimit: 3200,
     samplingStrategy: "round-robin-by-exact-locale-family-available-sample-cap-v8",
     seed: 30120826
   });

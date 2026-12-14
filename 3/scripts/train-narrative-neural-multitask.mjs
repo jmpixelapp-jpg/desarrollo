@@ -5,6 +5,7 @@ import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
+import { buildNarrativeMemoryCueOnlyAblation } from "../dist/narrative-neural-memory-ablation.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
@@ -82,6 +83,15 @@ const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
 const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
+const memoryCueOnlyAblation=buildNarrativeMemoryCueOnlyAblation(trainingForModel,hasNarrativeWeakSignal);
+const cueOnlyTrainingForModel=trainingForModel.map(example=>{
+  const cueOnlyLabel=memoryCueOnlyAblation.labelsByExampleId.get(example.id);
+  return cueOnlyLabel===undefined?example:Object.freeze({
+    ...example,
+    label:cueOnlyLabel,
+    annotationProvenance:Object.freeze({...example.annotationProvenance,ruleId:"memory-cue-only-ablation-v1"})
+  });
+});
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
   throw new Error("El total de ejemplos fuente + ventanas de evidencia no coincide con el paquete de entrenamiento.");
@@ -184,12 +194,13 @@ const candidateContextSamplingProfiles=contextSamplingExperimentEligible
     ]
   : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
-const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
+const memoryAblationBaselineEpochs=memoryCueOnlyAblation.eligibleExamples>0?2:0;
+const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0)+memoryAblationBaselineEpochs;
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
   tokenSize:24,
   hiddenSize:16,
-  candidateEpochs,
+  candidateEpochs:memoryAblationBaselineEpochs>0?[...candidateEpochs,memoryAblationBaselineEpochs]:candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
   targetMaxTokens:96,
   minimumMaxTokens:32
@@ -293,6 +304,52 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
+let memoryWeakLabelAblation={
+  status:memoryCueOnlyAblation.eligibleExamples>0?"paired-ablation-ready":"not-applicable-no-v2-prior-context-memory-labels",
+  method:"same training examples, seed, selected context sampler and hyperparameters; cue-only labels versus cue-or-distinctive-lexical-anchor labels",
+  selectionSplit:"calibration",testUsedForSelection:false,baselineCheckpointExported:false,
+  training:{
+    eligiblePriorContextMemoryExamples:memoryCueOnlyAblation.eligibleExamples,
+    examplesWithChangedLabels:memoryCueOnlyAblation.changedExamples,
+    combinedRulePositiveExamples:memoryCueOnlyAblation.combinedPositiveExamples,
+    cueOnlyPositiveExamples:memoryCueOnlyAblation.cueOnlyPositiveExamples,
+    sameExampleIds:true,sameSeed:selected.config.seed,sameHyperparameters:true,
+    contextSamplingStrategy:selected.config.priorContextSamplingStrategy
+  },
+  baseline:null,
+  candidate:{
+    memory:discriminationByTask(metrics).memory,
+    calibrationMemory:discriminationByTask(thresholdFitCalibrationMetrics).memory,
+    testByLanguageVariant:Object.fromEntries(Object.entries(metrics.byTaskLanguageVariant)
+      .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
+  }
+};
+if(memoryCueOnlyAblation.eligibleExamples>0){
+  const cueOnlyModel=NarrativeNeuralSequenceEngine.train(cueOnlyTrainingForModel,selected.config);
+  const cueOnlyCalibrated=cueOnlyModel.calibrateDecisionThresholds(
+    calibrationSupported,
+    externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
+  );
+  const cueOnlyCalibrationMetrics=cueOnlyCalibrated.evaluate(calibrationSupported,"calibration");
+  const cueOnlyTestMetrics=cueOnlyCalibrated.evaluate(evaluationSupported,"test");
+  memoryWeakLabelAblation={
+    ...memoryWeakLabelAblation,
+    baseline:{
+      memory:discriminationByTask(cueOnlyTestMetrics).memory,
+      calibrationMemory:discriminationByTask(cueOnlyCalibrationMetrics).memory,
+      testByLanguageVariant:Object.fromEntries(Object.entries(cueOnlyTestMetrics.byTaskLanguageVariant)
+        .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
+    },
+    comparison:{
+      testExamples:cueOnlyTestMetrics.byTask.memory.examples,
+      candidateTestExamples:metrics.byTask.memory.examples,
+      identicalTestSet:cueOnlyTestMetrics.byTask.memory.examples===metrics.byTask.memory.examples,
+      baselineTrainingExamples:cueOnlyTrainingForModel.length,
+      candidateTrainingExamples:trainingForModel.length,
+      identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length
+    }
+  };
+}
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
   name:candidate.config.priorContextSamplingStrategy,
   selectedByCalibration:candidate.engine===engine,
@@ -477,7 +534,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,memoryAblationBaselineOperations:memoryAblationBaselineEpochs>0?cueOnlyTrainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*memoryAblationBaselineEpochs:0,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length+(memoryAblationBaselineEpochs>0?1:0),candidateEpochs,memoryAblationBaselineEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
@@ -555,6 +612,7 @@ const report={
     testExamples:evaluationSupported.length
   },
   contextSamplingAblationTestByCandidate,
+  memoryWeakLabelAblation,
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
@@ -609,5 +667,6 @@ console.log(JSON.stringify({
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
   contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
+   memoryWeakLabelAblation:report.memoryWeakLabelAblation,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

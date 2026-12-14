@@ -937,6 +937,10 @@ const transformerTrainingEvidence = {
   trainingLanguages: transformerModel.training.languages.length,
   trainingVariants: transformerModel.training.variants.length,
   config: transformerModel.config,
+  checkpointingEnabled: transformerModel.training.checkpointingEnabled === true,
+  resumedFromEpoch: transformerModel.training.resumedFromEpoch ?? 0,
+  completedEpochs: transformerModel.training.completedEpochs ?? transformerModel.training.epochs,
+  checkpointFingerprint: transformerModel.training.checkpointFingerprint ?? null,
   lossByEpoch: transformerModel.training.lossByEpoch,
   evaluation: transformerEvaluation,
   calibrationByLanguage: transformerCalibrationByLanguage,
@@ -968,6 +972,10 @@ const subwordTrainingEvidence = {
   trainingLanguages: subwordModel.training.languages.length,
   trainingVariants: subwordModel.training.variants.length,
   config: subwordModel.config,
+  checkpointingEnabled: subwordModel.training.checkpointingEnabled === true,
+  resumedFromEpoch: subwordModel.training.resumedFromEpoch ?? 0,
+  completedEpochs: subwordModel.training.completedEpochs ?? subwordModel.training.epochs,
+  checkpointFingerprint: subwordModel.training.checkpointFingerprint ?? null,
   lossByEpoch: subwordModel.training.lossByEpoch,
   evaluation: subwordEvaluation,
   calibrationByLanguage: subwordCalibrationByLanguage,
@@ -1617,11 +1625,25 @@ const report = {
     directoryMode: process.env.DATA30_NEURAL_CHECKPOINT_DIR
       ? "configured-private-directory"
       : "project-private-default",
-    candidates: candidateResults.map(item => ({
+    autoregressiveCandidates: candidateResults.map(item => ({
       candidateId: item.candidateId,
       resumedFromEpoch: item.model.training.resumedFromEpoch ?? 0,
       completedEpochs: item.model.training.completedEpochs ?? item.model.training.epochs
-    }))
+    })),
+    bpeModels: [
+      {
+        model: "bpe-mlp-selected",
+        resumedFromEpoch: subwordModel.training.resumedFromEpoch ?? 0,
+        completedEpochs: subwordModel.training.completedEpochs ?? subwordModel.training.epochs,
+        fingerprint: subwordModel.training.checkpointFingerprint ?? null
+      },
+      {
+        model: "bpe-transformer-selected",
+        resumedFromEpoch: transformerModel.training.resumedFromEpoch ?? 0,
+        completedEpochs: transformerModel.training.completedEpochs ?? transformerModel.training.epochs,
+        fingerprint: transformerModel.training.checkpointFingerprint ?? null
+      }
+    ]
   },
   trainingSourceCoverage,
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,

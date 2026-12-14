@@ -181,18 +181,26 @@ test("does not create narrative continuity for pages whose chapter order is unkn
 test("labels repeated lexical anchors as weak memory evidence only with explicit prior chapter order", () => {
   const first = makeRecord("memory-anchor-chapter-1", 130, 230, narrative);
   const second = makeRecord("memory-anchor-chapter-2", 131, 231, narrative);
+  const third = makeRecord("memory-anchor-chapter-3", 132, 232, narrative);
   first.text = "The explorer met Elizabeth beside the river. Elizabeth carried a weathered map and described the northern passage.";
   second.text = "Elizabeth returned before sunrise with the map. The expedition continued toward the northern passage.";
-  for (const item of [first, second]) item.textSha256 = createHash("sha256").update(item.text).digest("hex");
-  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([first, second], manifestFor([first, second]));
+  third.text = "Volcanoes erupted beyond the desert. Farmers gathered baskets of olives beside a distant mountain.";
+  for (const item of [first, second, third]) item.textSha256 = createHash("sha256").update(item.text).digest("hex");
+  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource([first, second, third], manifestFor([first, second, third]));
   const memory = prepared.examples.find(item => item.id.startsWith(second.sourceRecordId + ":") && item.task === "memory");
   assert.ok(memory);
   assert.equal(memory.label, "signal-present");
-  assert.equal(memory.annotationProvenance.ruleId, "cross-chapter-lexical-anchor-v1");
+  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v1");
   assert.equal(memory.provenance.sequenceOrderKnown, true);
   assert.equal(prepared.report.memoryWeakLabeling.humanGold, false);
   assert.equal(prepared.report.memoryWeakLabeling.sourceTextSynthesized, false);
-  assert.equal(prepared.report.memoryWeakLabeling.sourcesBySplit.train["cross-chapter-lexical-anchor-v1"].positive, 1);
+  const priorContextLabels = prepared.report.memoryWeakLabeling.sourcesBySplit.train["memory-prior-context-lexical-anchor-v1"];
+  assert.equal(priorContextLabels.positive, 1);
+  const negative = prepared.examples.find(item => item.id.startsWith(third.sourceRecordId + ":") && item.task === "memory");
+  assert.ok(negative);
+  assert.equal(negative.label, "signal-absent");
+  assert.equal(negative.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v1");
+  assert.equal(priorContextLabels.negative, 1);
   assert.equal(JSON.stringify(prepared.report).includes("Elizabeth"), false);
 });
 
@@ -211,7 +219,7 @@ test("does not infer lexical memory from repeated text when chapter order is unk
   const memory = prepared.examples.find(item => item.id.startsWith(second.sourceRecordId + ":") && item.task === "memory");
   assert.ok(memory);
   assert.equal(memory.label, "signal-absent");
-  assert.equal(memory.annotationProvenance.ruleId, "memory-negative-v2");
+  assert.equal(memory.annotationProvenance.ruleId, "memory-cue-v2");
   assert.equal(memory.provenance.sequenceOrderKnown, false);
   assert.equal(memory.continuity, undefined);
 });

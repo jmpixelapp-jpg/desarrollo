@@ -10,7 +10,7 @@ import type { NarrativeNeuralJointMemoryRecord } from "./narrative-neural-joint-
 
 export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly labelQuality:"weak-label";
-  readonly ruleId:"prior-context-lexical-anchor-or-unique-entity-reference-v5";
+  readonly ruleId:"prior-context-lexical-or-unique-entity-continuity-v6";
   readonly sourceExamples:number;
   readonly orderedWorkSequences:number;
   readonly uniqueSpans:number;
@@ -62,7 +62,7 @@ interface WorkSequence {
   readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset?:number;order:number}>;
   ambiguous:boolean;
 }
-const RULE_ID="prior-context-lexical-anchor-or-unique-entity-reference-v5" as const;
+const RULE_ID="prior-context-lexical-or-unique-entity-continuity-v6" as const;
 const SPLITS=["train","calibration","test"] as const;
 
 const ENTITY_REFERENCE_STOPWORDS=new Set([
@@ -87,15 +87,28 @@ const ENTITY_REFERENCE_STOPWORDS=new Set([
   "او","آنها","این","آن","وہ","اس","ان","یہ",
   "dia","mereka","ini","itu"
 ]);
+function namedEntityMentions(text:string):Set<string>{
+  const mentions=text.match(/\p{Lu}[\p{L}\p{M}'’-]{1,}/gu)??[];
+  return new Set(mentions.map(mention=>mention.toLowerCase())
+    .filter(mention=>!ENTITY_REFERENCE_STOPWORDS.has(mention)));
+}
+function uniqueNamedEntityOverlapCandidates(
+  prior:readonly Span[],
+  queryText:string
+):Span[]{
+  const queryMentions=namedEntityMentions(queryText);
+  if(queryMentions.size===0)return [];
+  return prior.filter(span=>{
+    const candidateMentions=namedEntityMentions(span.text);
+    return [...candidateMentions].some(mention=>queryMentions.has(mention));
+  });
+}
 function uniqueNamedEntityReferenceCandidates(
   prior:readonly Span[],
   queryText:string
 ):Span[]{
   if(!hasNarrativeWeakSignal("reference",queryText))return [];
-  return prior.filter(span=>{
-    const mentions=span.text.match(/\p{Lu}[\p{L}\p{M}'’-]{1,}/gu)??[];
-    return mentions.some(mention=>!ENTITY_REFERENCE_STOPWORDS.has(mention.toLowerCase()));
-  });
+  return prior.filter(span=>namedEntityMentions(span.text).size>0);
 }
 function invariant(condition:unknown,message:string):asserts condition{
   if(!condition)throw new TypeError(message);
@@ -222,9 +235,11 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       const prior=spans.slice(Math.max(0,queryIndex-maxPriorFragments),queryIndex);
       if(prior.length<2){insufficientCandidateQueries+=1;continue;}
       const lexicalMatches=prior.filter(candidate=>hasPriorContextLexicalAnchor(candidate.tokens,query.tokens,group.variant));
-      const referenceMatches=lexicalMatches.length===0
-        ?uniqueNamedEntityReferenceCandidates(prior,query.text):[];
-      const matches=lexicalMatches.length>0?lexicalMatches:referenceMatches;
+      const namedEntityMatches=uniqueNamedEntityOverlapCandidates(prior,query.text);
+      const referenceMatches=uniqueNamedEntityReferenceCandidates(prior,query.text);
+      const matches=namedEntityMatches.length>0?namedEntityMatches:
+        lexicalMatches.length<=1?lexicalMatches:
+        referenceMatches.length>0?referenceMatches:lexicalMatches;
       if(matches.length>1){ambiguousQueries+=1;continue;}
       let selected:Span[];
       let answer:Span|undefined;

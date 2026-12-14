@@ -204,7 +204,7 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   ];
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     allowWeakLabels:true,
-    retrieval:{epochs:8,learningRate:0.05,seed:301216,allowWeakLabels:true},
+    retrieval:{epochs:8,learningRate:0.005,seed:301216,allowWeakLabels:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
   });
   assert.equal(result.report.labelQuality,"weak-label");
@@ -214,6 +214,10 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.equal(result.report.humanAdjudicatedTrainingQueries,0);
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
+  assert.ok(Number.isFinite(result.report.test.queryAccuracy));
+  assert.ok(result.report.test.balancedAccuracy>=0&&result.report.test.balancedAccuracy<=1);
+  assert.ok(result.report.test.answerableTop1Accuracy>=0&&result.report.test.answerableTop1Accuracy<=1);
+  assert.ok(result.report.test.meanReciprocalRank>=0&&result.report.test.meanReciprocalRank<=1);
   const retrievalArtifact=result.retrieval.exportArtifact();
   assert.ok(Number.isFinite(retrievalArtifact.noAnswerThreshold));
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);

@@ -14,6 +14,10 @@
 
 **Prioridad DATA-30:** desarrollar en paralelo con RUNTIME-30 y COMPRENSIÓN-30. El propietario autorizó mediante `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` adquirir, procesar y utilizar corpus externos para desarrollo, entrenamiento y evaluación cuando los derechos de cada obra, edición, transcripción, release y anotación cubran la operación concreta. Aplicar [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y el registro [external-training-sources/registry.json](data/external-training-sources/registry.json). Hoy: Tatoeba CC0 se adquiere desde el export oficial fresco con fecha de retrieval, licencia, tamaño y SHA-256; no se reutilizan artefactos antiguos ni se etiqueta como fresco un snapshot histórico que no coincida exactamente. Wikisource exige revisión por obra/jurisdicción y pin exacto de página, revisión y transcripción; la adquisición usa checkpoints privados por revisión para reanudar sin perder descargas verificadas. Common Voice v27 solo texto CC0 con manifiesto exacto por locale; PleIAs full-text sigue bloqueado por el límite técnico de row-group. Los corpus externos se mantienen separados: no cuentan como escritos propios ni cobertura de los 194 slots DATA-30, no son gold y no entran automáticamente al producto. Los 29 registros históricos de Área 3 siguen en cuarentena. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md).
 
+## Ejecución neuronal con fuentes independientes
+
+Comando de entrenamiento reproducible: `npm run train:independent-neural-sources -- --dataset-version YYYY-MM-DD`. Intenta Tatoeba CC0 y Wikisource en paralelo e incorpora IndicCorpV2 en modo opcional; la falla de una fuente no bloquea las otras ni el baseline de datos originales. Revisa su [runbook y criterios de admisión](reports/DATA30_INDEPENDENT_SOURCE_NEURAL_TRAINING_2026-12-14.md). Los textos, paquetes y modelos quedan en `.private-training-corpus/`; el recibo distingue adquisición/preparación de muestras consumidas por el optimizador.
+
 ## Punto de entrada
 
 - [Índice operativo](INDICE_OPERATIVO.md)
@@ -26,6 +30,7 @@
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-30 — adquisición Wikisource reanudable y checkpoints SHA-256 (2026-12-14)](reports/DATA30_RESUMABLE_WIKISOURCE_ACQUISITION_2026-12-14.md)
 - [DATA-30 — ciclo de aceleración y recibos (2026-12-14)](reports/DATA30_ACCELERATION_CYCLE_2026-12-14.md)
+- [DATA-30 — entrenamiento neuronal independiente por fuente (2026-12-14)](reports/DATA30_INDEPENDENT_SOURCE_NEURAL_TRAINING_2026-12-14.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)

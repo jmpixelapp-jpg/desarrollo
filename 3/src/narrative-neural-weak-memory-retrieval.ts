@@ -238,8 +238,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       const namedEntityMatches=uniqueNamedEntityOverlapCandidates(prior,query.text);
       const referenceMatches=uniqueNamedEntityReferenceCandidates(prior,query.text);
       const matches=namedEntityMatches.length>0?namedEntityMatches:
-        lexicalMatches.length<=1?lexicalMatches:
-        referenceMatches.length>0?referenceMatches:lexicalMatches;
+        referenceMatches.length>0&&lexicalMatches.length!==1?referenceMatches:lexicalMatches;
       if(matches.length>1){ambiguousQueries+=1;continue;}
       let selected:Span[];
       let answer:Span|undefined;

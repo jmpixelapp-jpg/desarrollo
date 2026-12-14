@@ -81,3 +81,31 @@ Wikipedia solo se contará como entrenamiento después de que un recibo de la nu
 
 Hasta contar con esos recibos, la cobertura real de Wikipedia en el entrenamiento sigue siendo **no demostrada**. No se atribuye ninguna mejora de pérdida, bits/byte, perplexity ni calidad lingüística a esta adquisición.
 
+## 7. Reutilización de buffers en los tres optimizadores — 2026-12-14
+
+**Commit:** `24647d18f3f2afc275eae73cd88005e498cc1158`  
+**Ámbito:** solo código y pruebas de `2/`.
+
+Se trasladó la estrategia de buffers reutilizables a los tres candidatos del modelo de lenguaje:
+
+- **LM autoregresivo de caracteres:** un workspace por entrenamiento y otro por evaluación; se reutilizan características, estado oculto, logits, probabilidades y gradientes entre muestras. Los acumuladores se ponen a cero antes de cada paso.
+- **BPE-MLP:** reutiliza activaciones, logits, probabilidades y gradientes durante entrenamiento y scoring. Conserva la prueba de determinismo que ya había pasado en la revisión anterior.
+- **BPE-Transformer:** reutiliza las activaciones de atención/feed-forward y los gradientes de retropropagación; se usa el mismo workspace dentro de entrenamiento, evaluación y generación. Los arrays que acumulan sumas se limpian por muestra; los arrays asignados completamente se sobrescriben.
+
+Ningún workspace temporal se añade al objeto modelo ni al checkpoint. No se cambiaron las muestras, las semillas, el reparto por fuente/idioma, la función de pérdida, el orden de cálculo ni la regla de actualización del optimizador.
+
+### Validación CI de esta revisión
+
+Workflow [Area 2-3 narrative integration — run 49205086986](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49205086986):
+
+- Build/type-check de Folder 2 y Folder 3: correctos.
+- Auditoría de unión de corpus y auditorías de integridad: correctas.
+- Suite Folder 2: **1.529 pruebas aprobadas, 0 fallos**.
+- Las tres pruebas específicas de buffers (caracteres, BPE-MLP y Transformer) pasaron; la del Transformer entrenó una fixture en cuatro idiomas con 256 muestras y comprobó repetibilidad exacta y ausencia de campos temporales en el checkpoint.
+- El job había completado Folder 2 y avanzaba por la suite de Folder 3 y la integración Folder 2 → Folder 3 al registrar este corte.
+
+**Límite de la medición:** para las nuevas reutilizaciones de caracteres y Transformer todavía no hay una comparación A/B de tiempo en corpus real ni una cifra de aceleración validada. La reducción de asignaciones por muestra es una mejora estructural de memoria/GC; no se convierte en una afirmación de velocidad hasta medirla. El único porcentaje de velocidad previamente medido sigue siendo el 9,29 % del microbenchmark sintético BPE-MLP de la sección 4.
+
+### Puerta pendiente de aprendizaje real
+
+El smoke autoregresivo de la revisión `24647d1` [run 49205087040](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49205087040) estaba en cola por la concurrencia de entrenamientos anteriores. El entrenamiento fresco Tatoeba/Wikisource/IndicCorpV2 y la adquisición Wikipedia requieren recibos propios en una revisión actual; no se contabilizan como consumidos por el optimizador hasta observar los contadores por fuente en el checkpoint y sus métricas held-out. La corrección del conector Wikipedia está en el código, pero su consumo de artículos en el entrenamiento de esta revisión sigue pendiente de demostración.

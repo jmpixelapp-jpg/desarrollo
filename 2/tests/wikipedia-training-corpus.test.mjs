@@ -7,6 +7,7 @@ import { join } from "node:path";
 import {
   acquireWikipediaTrainingCorpus,
   buildWikipediaApiUrl,
+  buildWikipediaSiteInfoUrl,
   MAX_DOCUMENTS_PER_LANGUAGE,
   classifyWikipediaSiteLicense,
   classifyWikipediaPageLanguage,
@@ -55,8 +56,15 @@ test("Wikipedia API query is public, exact-language, namespace-zero and metadata
   assert.equal(url.searchParams.get("generator"), "random");
   assert.equal(url.searchParams.get("grnnamespace"), "0");
   assert.equal(url.searchParams.get("grnlimit"), "10");
-  assert.equal(url.searchParams.get("siprop"), "rightsinfo");
+  assert.equal(url.searchParams.get("meta"), null);
+  assert.equal(url.searchParams.get("siprop"), null);
   assert.equal(url.searchParams.get("rvprop"), "ids|timestamp|sha1");
+  const siteInfoUrl = new URL(buildWikipediaSiteInfoUrl("ja"));
+  assert.equal(siteInfoUrl.origin, "https://ja.wikipedia.org");
+  assert.equal(siteInfoUrl.searchParams.get("action"), "query");
+  assert.equal(siteInfoUrl.searchParams.get("meta"), "siteinfo");
+  assert.equal(siteInfoUrl.searchParams.get("siprop"), "rightsinfo");
+  assert.equal(siteInfoUrl.searchParams.get("generator"), null);
   assert.equal(url.searchParams.get("explaintext"), "1");
   assert.equal(url.searchParams.get("exintro"), "1");
   assert.throws(() => buildWikipediaApiUrl("ja-JP", 10), /base-language code/u);
@@ -138,6 +146,7 @@ test("acquires private article introductions across all 30 languages and recheck
     const catalog = await loadArea2SourceCorpusTargetCatalog();
     const datasetVersion = new Date().toISOString().slice(0, 10);
     const calls = [];
+    const siteInfoCalls = [];
     const delays = [];
     const result = await acquireWikipediaTrainingCorpus({
       privateRoot: join(directory, "private"),
@@ -150,18 +159,18 @@ test("acquires private article introductions across all 30 languages and recheck
       fetchImpl: async url => {
         const parsed = new URL(url);
         const language = parsed.hostname.split(".")[0];
+        if (parsed.searchParams.get("meta") === "siteinfo") {
+          siteInfoCalls.push(language);
+          return {
+            ok: true, status: 200, headers: { get: () => null },
+            async json() { return { query: { rightsinfo: rights40 } }; }
+          };
+        }
         calls.push(language);
         return {
-          ok: true,
-          status: 200,
-          headers: { get: () => null },
+          ok: true, status: 200, headers: { get: () => null },
           async json() {
-            return {
-              query: {
-                rightsinfo: rights40,
-                pages: [pageFor(language, catalog.packages.size + calls.length)]
-              }
-            };
+            return { query: { pages: [pageFor(language, catalog.packages.size + calls.length)] } };
           }
         };
       }
@@ -170,6 +179,9 @@ test("acquires private article introductions across all 30 languages and recheck
     assert.equal(result.report.representedLanguages.length, 30);
     assert.equal(result.report.acceptedDocuments, 30, JSON.stringify(result.report));
     assert.equal(calls.length, 30);
+    assert.equal(siteInfoCalls.length, 30);
+    assert.equal(result.report.siteInfoRequestCount, 30);
+    assert.equal(Object.keys(result.report.siteLicensesByLanguage).length, 30);
     assert.equal(delays.length, 0);
     assert.equal(result.report.trainingOnly, true);
     assert.equal(result.report.attributionRequired, true);
@@ -204,6 +216,12 @@ test("acquires more than one anonymous API batch per language without exceeding 
       fetchImpl: async url => {
         const parsed = new URL(url);
         const language = parsed.hostname.split(".")[0];
+        if (parsed.searchParams.get("meta") === "siteinfo") {
+          return {
+            ok: true, status: 200, headers: { get: () => null },
+            async json() { return { query: { rightsinfo: rights40 } }; }
+          };
+        }
         const limit = Number(parsed.searchParams.get("grnlimit"));
         requestLimits.push(limit);
         assert.ok(limit >= 1 && limit <= 10);
@@ -216,10 +234,7 @@ test("acquires more than one anonymous API batch per language without exceeding 
           headers: { get: () => null },
           async json() {
             return {
-              query: {
-                rightsinfo: rights40,
-                pages: Array.from({ length: limit }, (_, index) => pageFor(language, start + index))
-              }
+              query: { pages: Array.from({ length: limit }, (_, index) => pageFor(language, start + index)) }
             };
           }
         };
@@ -228,6 +243,7 @@ test("acquires more than one anonymous API batch per language without exceeding 
     assert.equal(result.report.acceptedDocuments, 330);
     assert.equal(result.report.languageCount, 30);
     assert.equal(result.report.apiRequestCount, 60);
+    assert.equal(result.report.siteInfoRequestCount, 30);
     assert.equal(result.report.apiBatchSize, 10);
     assert.ok(requestLimits.every(limit => limit <= 10));
     assert.ok(Object.values(result.report.documentsByLanguage).every(count => count === 11));
@@ -252,22 +268,22 @@ test("Wikipedia API acquisition retries transient network failures within the co
       catalog,
       sleepImpl: async ms => { delays.push(ms); },
       fetchImpl: async url => {
-        const language = new URL(url).hostname.split(".")[0];
+        const parsed = new URL(url);
+        const language = parsed.hostname.split(".")[0];
+        if (parsed.searchParams.get("meta") === "siteinfo") {
+          return {
+            ok: true, status: 200, headers: { get: () => null },
+            async json() { return { query: { rightsinfo: rights40 } }; }
+          };
+        }
         if (language === "ar") {
           arabicAttempts += 1;
           if (arabicAttempts === 1) throw new TypeError("temporary DNS failure");
         }
         return {
-          ok: true,
-          status: 200,
-          headers: { get: () => null },
+          ok: true, status: 200, headers: { get: () => null },
           async json() {
-            return {
-              query: {
-                rightsinfo: rights40,
-                pages: [pageFor(language, catalog.packages.size + language.length + 20)]
-              }
-            };
+            return { query: { pages: [pageFor(language, catalog.packages.size + language.length + 20)] } };
           }
         };
       }
@@ -295,7 +311,14 @@ test("Wikipedia API acquisition retries HTTP 429 and honors Retry-After", async 
       catalog,
       sleepImpl: async ms => { delays.push(ms); },
       fetchImpl: async url => {
-        const language = new URL(url).hostname.split(".")[0];
+        const parsed = new URL(url);
+        const language = parsed.hostname.split(".")[0];
+        if (parsed.searchParams.get("meta") === "siteinfo") {
+          return {
+            ok: true, status: 200, headers: { get: () => null },
+            async json() { return { query: { rightsinfo: rights40 } }; }
+          };
+        }
         if (language === "ar") {
           englishAttempts += 1;
           if (englishAttempts === 1) {
@@ -308,13 +331,9 @@ test("Wikipedia API acquisition retries HTTP 429 and honors Retry-After", async 
           }
         }
         return {
-          ok: true,
-          status: 200,
-          headers: { get: () => null },
+          ok: true, status: 200, headers: { get: () => null },
           async json() {
-            return {
-              query: { rightsinfo: rights40, pages: [pageFor(language, catalog.packages.size + language.length + 10)] }
-            };
+            return { query: { pages: [pageFor(language, catalog.packages.size + language.length + 10)] } };
           }
         };
       }

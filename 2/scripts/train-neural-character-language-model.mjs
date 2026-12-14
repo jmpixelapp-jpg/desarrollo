@@ -645,6 +645,7 @@ let wikipediaAutoAcquisition = {
   maxDocumentsPerLanguage: 0,
   acceptedDocuments: 0,
   languageCount: 0,
+  siteInfoRequestCount: 0,
   failureClass: null,
   failureReason: null
 };
@@ -676,6 +677,7 @@ if (shouldAutoAcquireWikipedia) {
       maxDocumentsPerLanguage,
       acceptedDocuments: acquisition.report.acceptedDocuments,
       languageCount: acquisition.report.languageCount,
+      siteInfoRequestCount: acquisition.report.siteInfoRequestCount,
       failureClass: null,
       failureReason: null
     };

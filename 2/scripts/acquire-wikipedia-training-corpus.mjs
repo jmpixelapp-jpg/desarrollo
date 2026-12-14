@@ -66,8 +66,6 @@ export function buildWikipediaApiUrl(language, maxDocuments = MAX_API_BATCH_SIZE
   const url = new URL("https://" + language + ".wikipedia.org/w/api.php");
   const params = {
     action: "query",
-    meta: "siteinfo",
-    siprop: "rightsinfo",
     generator: "random",
     grnnamespace: "0",
     grnlimit: String(maxDocuments),
@@ -83,6 +81,19 @@ export function buildWikipediaApiUrl(language, maxDocuments = MAX_API_BATCH_SIZE
     maxlag: "5"
   };
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  return url.href;
+}
+
+/** Fetch the per-wiki license declaration separately; MediaWiki rejects mixing meta with generator modules. */
+export function buildWikipediaSiteInfoUrl(language) {
+  if (typeof language !== "string" || !/^[a-z]{2,3}$/u.test(language)) {
+    throw new TypeError("Wikipedia language must be an exact base-language code.");
+  }
+  const url = new URL("https://" + language + ".wikipedia.org/w/api.php");
+  for (const [key, value] of Object.entries({
+    action: "query", meta: "siteinfo", siprop: "rightsinfo",
+    format: "json", formatversion: "2", maxlag: "5"
+  })) url.searchParams.set(key, value);
   return url.href;
 }
 
@@ -310,10 +321,26 @@ export async function acquireWikipediaTrainingCorpus({
   const seenTextHashes = new Set();
   const documentsByLanguage = {};
   const licenseCounts = {};
+  const siteLicensesByLanguage = {};
+  const siteInfoRequestsByLanguage = {};
   const apiRequestsByLanguage = {};
+  let siteInfoRequestCount = 0;
   let apiRequestCount = 0;
   for (const [languageIndex, language] of languages.entries()) {
     const languageRows = [];
+    const siteInfoPayload = await fetchWikipediaPayload(buildWikipediaSiteInfoUrl(language), {
+      fetchImpl, sleepImpl, maxAttempts
+    });
+    siteInfoRequestCount += 1;
+    siteInfoRequestsByLanguage[language] = 1;
+    const rightsInfo = siteInfoPayload?.query?.rightsinfo;
+    const siteLicense = classifyWikipediaSiteLicense(rightsInfo);
+    if (siteLicense.status !== "approved") {
+      fail("la wiki " + language + " no declara una licencia CC BY-SA compatible en siteinfo (" +
+        String(siteLicense.reason ?? "unknown") + ").");
+    }
+    siteLicensesByLanguage[language] = siteLicense.licenseId;
+    if (delayMs > 0) await sleepImpl(delayMs);
     const maxRequestsForLanguage = Math.ceil(maxDocumentsPerLanguage / MAX_API_BATCH_SIZE) + 1;
     for (let requestIndex = 0;
          requestIndex < maxRequestsForLanguage && languageRows.length < maxDocumentsPerLanguage;
@@ -324,7 +351,6 @@ export async function acquireWikipediaTrainingCorpus({
       const payload = await fetchWikipediaPayload(url, { fetchImpl, sleepImpl, maxAttempts });
       apiRequestCount += 1;
       apiRequestsByLanguage[language] = (apiRequestsByLanguage[language] ?? 0) + 1;
-      const rightsInfo = payload?.query?.rightsinfo;
       const pages = payload?.query?.pages;
       if (!Array.isArray(pages)) fail("respuesta API sin lista de páginas para " + language + ".");
       for (const page of pages) {
@@ -382,6 +408,9 @@ export async function acquireWikipediaTrainingCorpus({
     acquisitionMethod: "anonymous-mediawiki-api-random-page-introduction",
     maxDocumentsPerLanguage,
     apiBatchSize: MAX_API_BATCH_SIZE,
+    siteInfoRequestCount,
+    siteInfoRequestsByLanguage,
+    siteLicensesByLanguage,
     apiRequestCount,
     apiRequestsByLanguage,
     targetBaseLanguageCount: 30,

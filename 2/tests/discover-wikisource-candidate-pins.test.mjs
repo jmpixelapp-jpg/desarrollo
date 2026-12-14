@@ -59,11 +59,10 @@ test("the committed discovery queue contains only pending candidates, never appr
   assert.equal(committed.candidates.some(item => ["tr-ask-i-memnu-1900", "id-azab-sengsara-1920", "ar-hayy-ibn-yaqzan-medieval"].includes(item.candidateId)), false);
 });
 
-test("queues Bengali and Tamil low-coverage works without granting acquisition or training approval", async () => {
-  const source = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
-  const committed = JSON.parse(source);
+test("keeps admitted Bengali novels out of the pending candidate queue", async () => {
+  const catalogText = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
+  const committed = JSON.parse(catalogText);
   const expected = [
-    { candidateId: "bn-devdas-1947-chapter-01", baseLanguage: "bn", pageTitle: "দেবদাস (শরৎচন্দ্র চট্টোপাধ্যায়)/প্রথম পরিচ্ছেদ", trainingDecision: "hold-until-exact-page-metadata-and-final-rights-review" },
     { candidateId: "ta-puthiya-aathichudi-1946", baseLanguage: "ta", pageTitle: "புதிய ஆத்திச்சூடி", trainingDecision: "hold-until-exact-page-metadata-and-transcription-license-confirmed" }
   ];
   for (const item of expected) {
@@ -77,17 +76,15 @@ test("queues Bengali and Tamil low-coverage works without granting acquisition o
     assert.match(matches[0].sourceWorkEvidenceUrl, /^https:\/\//u);
     assert.match(matches[0].rightsEvidenceUrl, /^https:\/\//u);
   }
-  const chapterNames = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম","একাদশ","দ্বাদশ","ত্রয়োদশ","চতুর্দশ","পঞ্চদশ","ষোড়শ"];
-  for (let index = 0; index < chapterNames.length; index += 1) {
-    const candidateId = "bn-devdas-1947-chapter-" + String(index + 1).padStart(2, "0");
-    const matches = committed.candidates.filter(candidate => candidate.candidateId === candidateId);
-    assert.equal(matches.length, 1);
-    assert.equal(matches[0].workId, "bn-devdas-1947");
-    assert.equal(matches[0].chapterOrder, index + 1);
-    assert.equal(matches[0].pageTitle, "দেবদাস (শরৎচন্দ্র চট্টোপাধ্যায়)/" + chapterNames[index] + " পরিচ্ছেদ");
-    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-final-rights-review");
-  }
+  assert.equal(committed.candidates.some(candidate => candidate.workId === "bn-borodidi-1922"), false);
+  assert.equal(committed.candidates.some(candidate => candidate.workId === "bn-devdas-1947"), false);
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const devdasPages = manifest.pages.filter(page => page.workTitle === "দেবদাস");
+  assert.equal(devdasPages.length, 16);
+  assert.deepEqual(devdasPages.map(page => page.chapterOrder).sort((a,b) => a-b), Array.from({length:16}, (_,i) => i+1));
+  assert.equal(devdasPages.every(page => page.rightsReview.status === "approved" && page.expectedTranscriptionLicenseId === "cc-by-sa-4.0"), true);
 });
+
 
 test("builds a constrained bare metadata URL without downloading source text", () => {
   assert.equal(

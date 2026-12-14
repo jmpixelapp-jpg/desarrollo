@@ -1604,7 +1604,9 @@ const report = {
   trainingCheckpointing: {
     enabled: true,
     storage: "private-atomic-epoch-checkpoints",
-    persistentDirectoryConfigured: Boolean(process.env.DATA30_NEURAL_CHECKPOINT_DIR),
+    directoryMode: process.env.DATA30_NEURAL_CHECKPOINT_DIR
+      ? "configured-private-directory"
+      : "project-private-default",
     candidates: candidateResults.map(item => ({
       candidateId: item.candidateId,
       resumedFromEpoch: item.model.training.resumedFromEpoch ?? 0,

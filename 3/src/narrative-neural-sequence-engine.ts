@@ -191,7 +191,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
-  /** Pair-specific thresholds; unsupported pairs fall back to the calibrated task threshold. */
+  /** Pair-specific thresholds; with a scoped map, unsupported pairs use neutral 0.5 instead of cross-language task-threshold transfer. */
   readonly decisionThresholdsByLanguageVariant?: Readonly<Record<string, Readonly<Partial<Record<NarrativeNeuralTask, number>>>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }

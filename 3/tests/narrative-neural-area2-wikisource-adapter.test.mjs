@@ -114,6 +114,29 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.equal(prepared.report.sourceRecords,records.length);
   assert.doesNotMatch(JSON.stringify(prepared.report),/Mara remembered/u);
 });
+test("preserves split-level continuity evidence without upgrading it to semantic memory evidence",()=>{
+  const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
+  const manifest=manifestFor(records);
+  manifest.continuityEvidence={
+    train:{works:1,multiChapterWorks:1,recordsWithPriorChapter:1,worksWithPriorChapter:1},
+    calibration:{works:0,multiChapterWorks:0,recordsWithPriorChapter:0,worksWithPriorChapter:0},
+    test:{works:0,multiChapterWorks:0,recordsWithPriorChapter:0,worksWithPriorChapter:0}
+  };
+  manifest.memoryContinuityEvaluation={
+    status:"not-evaluable-insufficient-interchapter-coverage",
+    trainingRecordsWithPriorChapter:1,
+    calibrationRecordsWithPriorChapter:0,
+    testRecordsWithPriorChapter:0,
+    trainingWorksWithPriorChapter:1,
+    testWorksWithPriorChapter:0,
+    evidenceType:"structural-sequence-availability-not-semantic-memory-or-human-gold"
+  };
+  const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifest);
+  assert.deepEqual(prepared.report.continuityEvidence,manifest.continuityEvidence);
+  assert.deepEqual(prepared.report.memoryContinuityEvaluation,manifest.memoryContinuityEvaluation);
+  assert.match(prepared.report.memoryContinuityEvaluation.evidenceType,/not-semantic-memory/u);
+});
+
 test("rejects unreviewed work rights, a changed revision pin and a bad content hash",()=>{
   const valid=makeRecord("page-1",100,200,narrative);
   const noRights=makeRecord("page-2",101,201,narrative);

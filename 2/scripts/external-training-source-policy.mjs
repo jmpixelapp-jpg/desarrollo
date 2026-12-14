@@ -388,8 +388,15 @@ export function assertArea2WikipediaPreparedRecords(records) {
       typeof record.revisionTimestamp === "string" &&
       Number.isFinite(Date.parse(record.revisionTimestamp)) &&
       /^[a-f0-9]{40}$/u.test(record.sourceRevisionSha1 ?? "");
+    const expectedSourceLanguageMapping = record?.sourceWikiLanguageCode === language
+      ? "exact-wiki-language-code"
+      : language === "no" && record?.sourceWikiLanguageCode === "nb"
+        ? "no-base-to-nb-wikipedia-content-language"
+        : null;
     const validLanguage = WIKIPEDIA_BASE_LANGUAGES.includes(language) &&
-      record.languageTag === language && record.languageTagWasExplicit === false;
+      record.languageTag === language && record.languageTagWasExplicit === false &&
+      expectedSourceLanguageMapping !== null &&
+      record.sourceLanguageMapping === expectedSourceLanguageMapping;
     const validAttribution = sourceUrl.protocol === "https:" &&
       sourceUrl.hostname === language + ".wikipedia.org" &&
       sourceUrl.pathname.startsWith("/wiki/") && !sourceUrl.hash &&

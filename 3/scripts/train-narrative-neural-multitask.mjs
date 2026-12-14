@@ -395,7 +395,7 @@ const contextSamplingCandidateOptimizerMetricsIdentical=new Set(
   contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))
 ).size<=1;
 const report={
-  schemaVersion:"2.6.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.7.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),
   sourceRelease:externalOnly?"external-manifest-pinned":(externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940"),
   externalExamples:externalExamples.length,
@@ -468,9 +468,12 @@ const report={
     calibrationMacroTaskPositiveRecall:x.calibrationScore.macroTaskPositiveRecall,
     calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,
     calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),
-  calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
-  calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
-  calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
+  preThresholdCalibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
+  preThresholdCalibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
+  preThresholdCalibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
+  calibrationAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+  calibrationByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,
+  calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
   decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},

@@ -1031,3 +1031,6 @@ La ejecución externa-only #49220152423 completó 2.495 ejemplos de entrenamient
 - Se añadió `trainingInferenceContextAlignment` al informe para comparar, sin tokens de idioma/variante, la secuencia narrativa muestreada con la secuencia completa de inferencia.
 - El diagnóstico registra cobertura de tokens, longitud media, contexto previo y coincidencias exactas. La prueba usa continuidad ordenada y verifica que el desajuste queda expuesto cuando el muestreo omite contexto.
 - No se cambió la arquitectura ni se ajustaron hiperparámetros. Corregir el desajuste exige entrenar sobre secuencias recurrentes/chunked alineadas con el camino de inferencia y medirlo en obras reservadas; no se debe ocultar recortando la evaluación.
+
+
+- Aclaración del informe: `averageTokenCoverage` conserva su semántica histórica (solo fragmento actual); la nueva métrica `trainingInferenceContextAlignment` mide por separado el contexto previo + actual frente a inferencia.

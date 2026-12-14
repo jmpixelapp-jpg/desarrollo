@@ -1,0 +1,207 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  acquireWikipediaTrainingCorpus,
+  buildWikipediaApiUrl,
+  classifyWikipediaSiteLicense,
+  prepareWikipediaApiPage
+} from "../scripts/acquire-wikipedia-training-corpus.mjs";
+import { assertArea2WikipediaPreparedRecords } from "../scripts/external-training-source-policy.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+
+const rights40 = {
+  text: "Creative Commons Attribution-ShareAlike 4.0 International License",
+  url: "https://creativecommons.org/licenses/by-sa/4.0/"
+};
+const rights30 = {
+  text: "Creative Commons Attribution-ShareAlike 3.0 Unported License",
+  url: "https://creativecommons.org/licenses/by-sa/3.0/"
+};
+const bodyFor = language =>
+  (language + " Wikipedia article introduction contains descriptive prose and factual context. ").repeat(12);
+
+function pageFor(language, index = 1) {
+  const title = "DATA-30 sample " + language + " " + index;
+  return {
+    ns: 0,
+    pageid: 1000 + index,
+    title,
+    pagelanguage: language,
+    contentmodel: "wikitext",
+    fullurl: "https://" + language + ".wikipedia.org/wiki/" + encodeURIComponent(title).replaceAll("%20", "_"),
+    extract: bodyFor(language),
+    revisions: [{
+      revid: 9000 + index,
+      timestamp: "2026-12-13T10:00:00Z",
+      sha1: (String(index).padStart(40, "a")).slice(-40)
+    }]
+  };
+}
+
+test("Wikipedia API query is public, exact-language, namespace-zero and metadata-pinned", () => {
+  const url = new URL(buildWikipediaApiUrl("ja", 10));
+  assert.equal(url.origin, "https://ja.wikipedia.org");
+  assert.equal(url.pathname, "/w/api.php");
+  assert.equal(url.searchParams.get("action"), "query");
+  assert.equal(url.searchParams.get("generator"), "random");
+  assert.equal(url.searchParams.get("grnnamespace"), "0");
+  assert.equal(url.searchParams.get("grnlimit"), "10");
+  assert.equal(url.searchParams.get("siprop"), "rightsinfo");
+  assert.equal(url.searchParams.get("rvprop"), "ids|timestamp|sha1");
+  assert.equal(url.searchParams.get("explaintext"), "1");
+  assert.equal(url.searchParams.get("exintro"), "1");
+  assert.throws(() => buildWikipediaApiUrl("ja-JP", 10), /base-language code/u);
+  assert.throws(() => buildWikipediaApiUrl("en", 11), /between 1 and 10/u);
+});
+
+test("site rightsinfo accepts only explicit CC BY-SA 3.0 or 4.0", () => {
+  assert.deepEqual(classifyWikipediaSiteLicense(rights40), {
+    status: "approved",
+    licenseId: "cc-by-sa-4.0",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+  });
+  assert.equal(classifyWikipediaSiteLicense(rights30).licenseId, "cc-by-sa-3.0");
+  assert.equal(classifyWikipediaSiteLicense({
+    text: "Creative Commons Attribution 4.0 International",
+    url: "https://creativecommons.org/licenses/by/4.0/"
+  }).status, "blocked");
+  assert.equal(classifyWikipediaSiteLicense({
+    text: "Creative Commons Attribution-ShareAlike 4.0",
+    url: "https://example.org/licenses/by-sa/4.0/"
+  }).status, "blocked");
+  assert.equal(classifyWikipediaSiteLicense(null).status, "blocked");
+});
+
+test("page preparation pins language, revision, license, source and history attribution", () => {
+  const prepared = prepareWikipediaApiPage("en", pageFor("en"), rights40, "2026-12-13T12:00:00.000Z");
+  assert.equal(prepared.accepted, true);
+  const row = prepared.record;
+  assert.equal(row.datasetId, "wikimedia-wikipedia");
+  assert.equal(row.baseLanguage, "en");
+  assert.equal(row.languageTag, "en");
+  assert.equal(row.languageTagWasExplicit, false);
+  assert.equal(row.license, "cc-by-sa-4.0");
+  assert.equal(row.pageId, 1001);
+  assert.equal(row.revisionId, 9001);
+  assert.equal(row.sourceRevisionSha1, "a".repeat(39) + "1");
+  assert.match(row.sourceUrl, /^https:\/\/en\.wikipedia\.org\/wiki\//u);
+  assert.match(row.revisionUrl, /oldid=9001/u);
+  assert.match(row.attributionUrl, /action=history/u);
+  assert.equal(row.split, "train");
+  assert.equal(row.sampleLimit, 8);
+  assert.equal(row.textSha256.length, 64);
+  assert.equal(prepareWikipediaApiPage("en", { ...pageFor("en"), pagelanguage: "de" }, rights40,
+    "2026-12-13T12:00:00.000Z").accepted, false);
+  assert.equal(prepareWikipediaApiPage("en", { ...pageFor("en"), ns: 1 }, rights40,
+    "2026-12-13T12:00:00.000Z").accepted, false);
+  assert.equal(prepareWikipediaApiPage("en", { ...pageFor("en"), pageprops: { disambiguation: "" } }, rights40,
+    "2026-12-13T12:00:00.000Z").accepted, false);
+  assert.equal(prepareWikipediaApiPage("en", pageFor("en"), {
+    text: "All rights reserved", url: "https://example.org/"
+  }, "2026-12-13T12:00:00.000Z").accepted, false);
+});
+
+test("acquires private article introductions across all 30 languages and rechecks every row at training", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data30-wikipedia-"));
+  try {
+    const catalog = await loadArea2SourceCorpusTargetCatalog();
+    const datasetVersion = new Date().toISOString().slice(0, 10);
+    const calls = [];
+    const delays = [];
+    const result = await acquireWikipediaTrainingCorpus({
+      privateRoot: join(directory, "private"),
+      reportPath: join(directory, "private", "report.json"),
+      datasetVersion,
+      maxDocumentsPerLanguage: 1,
+      delayMs: 0,
+      catalog,
+      sleepImpl: async ms => { delays.push(ms); },
+      fetchImpl: async url => {
+        const parsed = new URL(url);
+        const language = parsed.hostname.split(".")[0];
+        calls.push(language);
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          async json() {
+            return {
+              query: {
+                rightsinfo: rights40,
+                pages: [pageFor(language, catalog.packages.size + calls.length)]
+              }
+            };
+          }
+        };
+      }
+    });
+    assert.equal(result.report.languageCount, 30);
+    assert.equal(result.report.representedLanguages.length, 30);
+    assert.equal(result.report.acceptedDocuments, 30);
+    assert.equal(calls.length, 30);
+    assert.equal(delays.length, 0);
+    assert.equal(result.report.trainingOnly, true);
+    assert.equal(result.report.attributionRequired, true);
+    assert.equal(result.report.sourceTextIncludedInReport, false);
+    assert.equal(JSON.stringify(result.report).includes(bodyFor("en")), false);
+    const jsonl = await readFile(result.preparedPath, "utf8");
+    const rows = jsonl.trimEnd().split("\n").map(line => JSON.parse(line));
+    assert.equal(rows.length, 30);
+    assert.equal(assertArea2WikipediaPreparedRecords(rows), true);
+    const broken = structuredClone(rows);
+    broken[0].textSha256 = "0".repeat(64);
+    assert.throws(() => assertArea2WikipediaPreparedRecords(broken), /integrity/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("Wikipedia API acquisition retries HTTP 429 and honors Retry-After", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data30-wikipedia-retry-"));
+  try {
+    const catalog = await loadArea2SourceCorpusTargetCatalog();
+    const datasetVersion = new Date().toISOString().slice(0, 10);
+    const delays = [];
+    let englishAttempts = 0;
+    await acquireWikipediaTrainingCorpus({
+      privateRoot: join(directory, "private"),
+      datasetVersion,
+      maxDocumentsPerLanguage: 1,
+      delayMs: 0,
+      catalog,
+      sleepImpl: async ms => { delays.push(ms); },
+      fetchImpl: async url => {
+        const language = new URL(url).hostname.split(".")[0];
+        if (language === "ar") {
+          englishAttempts += 1;
+          if (englishAttempts === 1) {
+            return {
+              ok: false,
+              status: 429,
+              headers: { get: name => name === "retry-after" ? "0" : null },
+              async json() { return {}; }
+            };
+          }
+        }
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          async json() {
+            return {
+              query: { rightsinfo: rights40, pages: [pageFor(language, catalog.packages.size + language.length + 10)] }
+            };
+          }
+        };
+      }
+    });
+    assert.equal(englishAttempts, 2);
+    assert.ok(delays.includes(0));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

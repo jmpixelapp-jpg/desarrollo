@@ -1602,3 +1602,11 @@ test("applies Turkic casing rules to Azerbaijani variants as well as Turkish", (
     ["ı", "i"]
   );
 });
+
+
+test("preserves Lithuanian dot-above casing for accented uppercase I", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("I\u0301", 8, "lt-LT"),
+    ["i\u0307\u0301"]
+  );
+});

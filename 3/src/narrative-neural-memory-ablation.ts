@@ -26,7 +26,7 @@ export interface NarrativeMemoryCueOnlyAblation {
  */
 export function buildNarrativeMemoryCueOnlyAblation(
   examples: readonly NarrativeMemoryAblationExample[],
-  signalDetector: (task: string, text: string) => boolean
+  signalDetector: (task: "memory", text: string) => boolean
 ): NarrativeMemoryCueOnlyAblation {
   if (!Array.isArray(examples) || typeof signalDetector !== "function") {
     throw new TypeError("Memory ablation requires training examples and a signal detector.");

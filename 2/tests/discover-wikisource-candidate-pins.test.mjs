@@ -59,35 +59,28 @@ test("the committed discovery queue contains only pending candidates, never appr
   assert.equal(committed.candidates.some(item => ["tr-ask-i-memnu-1900", "id-azab-sengsara-1920", "ar-hayy-ibn-yaqzan-medieval"].includes(item.candidateId)), false);
 });
 
-test("queues Bengali and Tamil low-coverage works without granting acquisition or training approval", async () => {
-  const source = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
-  const committed = JSON.parse(source);
-  const expected = [
-    { candidateId: "bn-borodidi-1922-chapter-one", baseLanguage: "bn", pageTitle: "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/প্রথম পরিচ্ছেদ" },
-    { candidateId: "ta-puthiya-aathichudi-1946", baseLanguage: "ta", pageTitle: "புதிய ஆத்திச்சூடி" }
-  ];
-  for (const item of expected) {
-    const matches = committed.candidates.filter(candidate => candidate.candidateId === item.candidateId);
-    assert.equal(matches.length, 1);
-    assert.equal(matches[0].baseLanguage, item.baseLanguage);
-    assert.equal(matches[0].languageTag, item.baseLanguage);
-    assert.equal(matches[0].pageTitle, item.pageTitle);
-    assert.equal(matches[0].reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
-    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
-    assert.match(matches[0].sourceWorkEvidenceUrl, /^https:\/\//u);
-    assert.match(matches[0].rightsEvidenceUrl, /^https:\/\//u);
-  }
+test("DATA-218 promotes ten Bengali chapters only after exact metadata and AI rights review; Tamil stays pending", async () => {
+  const catalog = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
   const chapterNames = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
   const chapterIds = ["one","two","three","four","five","six","seven","eight","nine","ten"];
+  const pageIds = [14822,14915,14916,14825,14917,14918,14919,14920,14921,14823];
+  const revisionIds = [1924207,1924204,1924202,1924201,1924206,1924208,1924209,1924200,1924205,1924203];
   for (let index = 0; index < chapterNames.length; index += 1) {
     const candidateId = "bn-borodidi-1922-chapter-" + chapterIds[index];
-    const matches = committed.candidates.filter(candidate => candidate.candidateId === candidateId);
+    assert.equal(catalog.candidates.some(candidate => candidate.candidateId === candidateId), false);
+    const pageTitle = "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/" + chapterNames[index] + " পরিচ্ছেদ";
+    const matches = manifest.pages.filter(page => page.baseLanguage === "bn" && page.pageTitle === pageTitle);
     assert.equal(matches.length, 1);
-    assert.equal(matches[0].workId, "bn-borodidi-1922");
-    assert.equal(matches[0].chapterOrder, index + 1);
-    assert.equal(matches[0].pageTitle, "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/" + chapterNames[index] + " পরিচ্ছেদ");
-    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
+    assert.equal(matches[0].expectedPageId, pageIds[index]);
+    assert.equal(matches[0].expectedRevisionId, revisionIds[index]);
+    assert.equal(matches[0].expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+    assert.equal(matches[0].rightsReview.status, "approved");
   }
+  const tamil = catalog.candidates.filter(candidate => candidate.candidateId === "ta-puthiya-aathichudi-1946");
+  assert.equal(tamil.length, 1);
+  assert.equal(tamil[0].reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
+  assert.equal(manifest.pages.some(page => page.baseLanguage === "ta" && page.pageTitle === "புதிய ஆத்திச்சூடி"), false);
 });
 
 test("builds a constrained bare metadata URL without downloading source text", () => {

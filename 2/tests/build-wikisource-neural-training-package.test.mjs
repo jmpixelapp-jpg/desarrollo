@@ -97,7 +97,7 @@ test("resolves the legacy 35-page input path only when one current acquisition e
     await writeFile(prepared, "{}\\n", "utf8");
     const legacy = join(releases,
       "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works", "prepared-training.jsonl");
-    assert.equal(await resolveWikisourcePreparedInput(legacy), prepared);
+    assert.equal(await resolveWikisourcePreparedInput(legacy, { privateReleasesRoot: releases }), prepared);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -114,7 +114,7 @@ test("refuses the legacy input fallback when multiple prepared releases exist", 
     }
     const legacy = join(releases,
       "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works", "prepared-training.jsonl");
-    await assert.rejects(resolveWikisourcePreparedInput(legacy), /exactamente una adquisición preparada/u);
+    await assert.rejects(resolveWikisourcePreparedInput(legacy, { privateReleasesRoot: releases }), /exactamente una adquisición preparada/u);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

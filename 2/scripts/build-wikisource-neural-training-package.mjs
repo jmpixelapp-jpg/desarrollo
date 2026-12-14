@@ -184,7 +184,9 @@ export function buildWikisourceNeuralTrainingPackage(records, {
   return examples;
 }
 
-export async function resolveWikisourcePreparedInput(inputPath) {
+export async function resolveWikisourcePreparedInput(inputPath, {
+  privateReleasesRoot = resolve(HERE, "../.private-training-corpus/wikimedia-wikisource")
+} = {}) {
   const absoluteInput = resolve(inputPath);
   try {
     await access(absoluteInput);
@@ -201,6 +203,8 @@ export async function resolveWikisourcePreparedInput(inputPath) {
     basename(dirname(dirname(absoluteInput))) === "wikimedia-wikisource",
     "no existe el archivo de entrada y la ruta no es el alias heredado admitido.");
   const releasesRoot = dirname(dirname(absoluteInput));
+  invariant(releasesRoot === resolve(privateReleasesRoot),
+    "el fallback solo puede inspeccionar el directorio privado de adquisiciones DATA-30.");
   const entries = await readdir(releasesRoot, { withFileTypes: true });
   const candidates = [];
   for (const entry of entries) {
@@ -232,6 +236,8 @@ async function main(argv) {
   const preparedVersions = new Set(records.map(record => record?.datasetVersion));
   invariant(preparedVersions.size === 1, "la entrada contiene versiones de adquisición mezcladas.");
   const effectiveVersion = preparedVersions.values().next().value;
+  invariant(basename(dirname(resolvedInput)) === effectiveVersion,
+    "la carpeta de adquisición no coincide con la versión declarada por sus registros.");
   const examples = buildWikisourceNeuralTrainingPackage(records, { datasetVersion: version });
   const target = resolve(output);
   await mkdir(dirname(target), { recursive: true, mode: 0o700 });

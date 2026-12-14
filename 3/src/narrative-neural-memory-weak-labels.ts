@@ -30,7 +30,7 @@ function normalizeToken(token: string, locale: string): string {
  * from sampled prior context. Word boundaries come from the engine's own
  * Intl.Segmenter tokenizer, so CJK/Thai do not need whitespace assumptions.
  */
-export function hasCrossChapterLexicalAnchor(
+export function hasPriorContextLexicalAnchor(
   priorTokens: readonly string[],
   currentTokens: readonly string[],
   locale: string

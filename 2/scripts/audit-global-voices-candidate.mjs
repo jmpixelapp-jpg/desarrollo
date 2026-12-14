@@ -3,6 +3,12 @@ import { inflateRawSync } from "node:zlib";
 
 const SOURCE_HOST = "nlp.ilsp.gr";
 const SOURCE_BASE = "https://nlp.ilsp.gr/pgv/archives/";
+const REGISTERED_CODES = Object.freeze({
+  ar:"ara", bn:"ben", cs:"ces", da:"dan", de:"deu", el:"ell", en:"eng",
+  es:"spa", fa:"fas", fil:"fil", fr:"fra", he:"heb", hi:"hin", id:"ind",
+  it:"ita", ja:"jpn", ko:"kor", nl:"nld", pl:"pol", pt:"por", ro:"rum",
+  ru:"rus", sv:"swe", tr:"tur", ur:"urd", zh:"zhs+zht"
+});
 const MAX_ARCHIVE_BYTES = 32 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 128 * 1024 * 1024;
 const MAX_XML_BYTES = 4 * 1024 * 1024;
@@ -50,7 +56,10 @@ function safeArchivePath(name) {
     !name.startsWith("/") && !/^[a-z]:/iu.test(name),
   "ZIP member path is absolute or unsafe.");
   const parts = name.split("/");
-  invariant(parts.every(part => part !== ".." && part !== "."), "ZIP member path contains traversal.");
+  invariant(parts.every((part, index) => part.length > 0 ||
+    (index === parts.length - 1 && name.endsWith("/"))) &&
+    parts.every(part => part !== ".." && part !== "."),
+  "ZIP member path contains traversal or empty segments.");
   return parts.join("/");
 }
 
@@ -101,7 +110,10 @@ export function readSafeZipEntries(input, {
     names.add(name);
 
     const unixMode = externalAttributes >>> 16;
-    invariant((unixMode & 0xf000) !== 0xa000, "ZIP symbolic links are not allowed.");
+    const fileType = unixMode & 0xf000;
+    invariant(fileType !== 0xa000, "ZIP symbolic links are not allowed.");
+    invariant(fileType === 0 || fileType === 0x8000 || fileType === 0x4000,
+      "ZIP contains a non-regular special file.");
     invariant((flags & 1) === 0, "encrypted ZIP entries are not allowed.");
     invariant(method === 0 || method === 8, "unsupported ZIP compression method.");
     invariant(uncompressedSize <= maxEntryBytes && compressedSize <= maxArchiveBytes,
@@ -116,6 +128,10 @@ export function readSafeZipEntries(input, {
       "invalid ZIP local file header.");
       const localNameLength = buffer.readUInt16LE(localOffset + 26);
       const localExtraLength = buffer.readUInt16LE(localOffset + 28);
+      invariant(localOffset + 30 + localNameLength + localExtraLength <= buffer.length,
+        "ZIP local header is truncated.");
+      const localName = safeArchivePath(buffer.subarray(localOffset + 30, localOffset + 30 + localNameLength).toString("utf8"));
+      invariant(localName === name, "ZIP central and local member names do not match.");
       const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
       invariant(dataOffset + compressedSize <= buffer.length, "ZIP member data is truncated.");
       const compressed = buffer.subarray(dataOffset, dataOffset + compressedSize);
@@ -137,6 +153,11 @@ function addCount(map, key) {
   map[key] = (map[key] ?? 0) + 1;
 }
 
+function validateXmlEntityReferences(value) {
+  const invalid = value.replace(/&(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-f]+);/giu, "");
+  invariant(!invalid.includes("&"), "XML contains an invalid entity reference.");
+}
+
 function scanXml(xml) {
   invariant(typeof xml === "string" && xml.length > 0 && Buffer.byteLength(xml, "utf8") <= MAX_XML_BYTES,
     "XML is empty or exceeds the size limit.");
@@ -154,6 +175,8 @@ function scanXml(xml) {
       textCodeUnits += xml.length - cursor;
       break;
     }
+    const textNode = xml.slice(cursor, lt);
+    validateXmlEntityReferences(textNode);
     textCodeUnits += lt - cursor;
     if (xml.startsWith("<!--", lt)) {
       const end = xml.indexOf("-->", lt + 4);
@@ -194,21 +217,27 @@ function scanXml(xml) {
     addCount(tagCounts, name.toLowerCase());
     if (stack.length === 0) rootCount += 1;
     let selfClosing = false;
+    let startTagClosed = false;
+    const attributesSeen = new Set();
     while (i < xml.length) {
       while (i < xml.length && /\s/u.test(xml[i])) i += 1;
       if (xml.startsWith("/>", i)) {
         selfClosing = true;
+        startTagClosed = true;
         i += 2;
         break;
       }
       if (xml[i] === ">") {
+        startTagClosed = true;
         i += 1;
         break;
       }
       const attrStart = i;
       while (i < xml.length && /[A-Za-z0-9_.:-]/u.test(xml[i])) i += 1;
       const attribute = xml.slice(attrStart, i);
-      invariant(validName.test(attribute), "invalid XML attribute name.");
+      invariant(validName.test(attribute) && !attributesSeen.has(attribute),
+        "invalid or duplicate XML attribute name.");
+      attributesSeen.add(attribute);
       while (i < xml.length && /\s/u.test(xml[i])) i += 1;
       invariant(xml[i] === "=", "XML attribute has no equals sign.");
       i += 1;
@@ -216,15 +245,17 @@ function scanXml(xml) {
       const quote = xml[i];
       invariant(quote === "'" || quote === '"', "XML attribute value is not quoted.");
       i += 1;
+      const valueStart = i;
       while (i < xml.length && xml[i] !== quote) {
         invariant(xml[i] !== "<", "XML attribute contains an unescaped less-than sign.");
         i += 1;
       }
       invariant(i < xml.length, "unterminated XML attribute value.");
+      validateXmlEntityReferences(xml.slice(valueStart, i));
       i += 1;
       addCount(attributeCounts, attribute.toLowerCase());
     }
-    invariant(i <= xml.length, "unterminated XML start tag.");
+    invariant(startTagClosed, "unterminated XML start tag.");
     if (!selfClosing) stack.push(name);
     invariant(stack.length <= 128, "XML element nesting is too deep.");
     cursor = i;
@@ -300,9 +331,8 @@ export async function auditGlobalVoicesCandidate({
   fetchImpl = globalThis.fetch,
   maxArchiveBytes = MAX_ARCHIVE_BYTES
 } = {}) {
-  invariant(/^[a-z]{2,3}(?:-[A-Z]{2})?$/u.test(languageTag) &&
-    /^[a-z]{3}(?:\+[a-z]{3})?$/u.test(languageCode),
-  "language tag/code are not in the registered source schema.");
+  invariant(typeof languageTag === "string" && REGISTERED_CODES[languageTag] === languageCode,
+    "language tag/code are not an exact registered base-language pair.");
   const url = new URL(languageCode + ".zip", SOURCE_BASE);
   const base = {
     sourceId: "parallel-global-voices-2016",

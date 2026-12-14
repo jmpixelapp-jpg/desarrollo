@@ -37,7 +37,8 @@ interface Span {
   readonly text:string;
   readonly sequenceIndex:number;
   readonly sourceSequenceIndex:number;
-  readonly sequenceOffset:number;
+  readonly sequenceOffset?:number;
+  readonly sourceOrder:number;
   readonly tokens:readonly string[];
 }
 interface WorkSequence {
@@ -49,7 +50,7 @@ interface WorkSequence {
   readonly continuityId:string;
   readonly split:"train"|"calibration"|"test";
   readonly rightsEvidenceUrl:string;
-  readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset:number}>;
+  readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset?:number;order:number}>;
   ambiguous:boolean;
 }
 const RULE_ID="prior-context-lexical-anchor-v4" as const;
@@ -98,7 +99,9 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       example.provenance.rightsEvidenceUrl.startsWith("https://"),
       "La generación de memoria débil exige derechos revisados y evidencia HTTPS por obra.");
     invariant(example.provenance.sequenceOrderKnown!==false&&
-      Number.isSafeInteger(example.continuity.sequenceOffset),
+      Number.isSafeInteger(example.continuity.sequenceIndex)&&
+      (example.continuity.sequenceOffset===undefined||
+        (Number.isSafeInteger(example.continuity.sequenceOffset)&&example.continuity.sequenceOffset>=0)),
       "Sólo se admiten spans con orden narrativo explícitamente verificado.");
     const key=workKey(example);
     let group=groups.get(key);
@@ -110,13 +113,15 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         spans:new Map(),ambiguous:false};
       groups.set(key,group);
     }
-    const chunkKey=example.continuity.sequenceIndex+":"+example.continuity.sequenceOffset;
+    const chunkKey=example.continuity.sequenceIndex+":"+
+      (example.continuity.sequenceOffset===undefined?"text:"+example.text:"offset:"+example.continuity.sequenceOffset);
     const existing=group.spans.get(chunkKey);
     if(existing){
       if(existing.text!==example.text)group.ambiguous=true;
     }else group.spans.set(chunkKey,{
       text:example.text,sequenceIndex:example.continuity.sequenceIndex,
-      sequenceOffset:example.continuity.sequenceOffset
+      ...(example.continuity.sequenceOffset===undefined?{}:{sequenceOffset:example.continuity.sequenceOffset}),
+      order:group.spans.size
     });
   }
   let uniqueSpans=0,ambiguousSequences=0,ambiguousQueries=0,insufficientCandidateQueries=0;
@@ -127,12 +132,15 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   for(const group of groups.values()){
     if(group.ambiguous){ambiguousSequences+=1;continue;}
     const orderedChunks=[...group.spans.values()].sort((a,b)=>
-      a.sequenceIndex-b.sequenceIndex||a.sequenceOffset-b.sequenceOffset);
+      a.sequenceIndex-b.sequenceIndex||
+      (a.sequenceOffset!==undefined&&b.sequenceOffset!==undefined
+        ?a.sequenceOffset-b.sequenceOffset:a.order-b.order));
     const spans:Span[]=orderedChunks.map((value,ordinal)=>{
-      const fragmentId="weak-memory:"+group.sourceId+":"+group.workId+":"+value.sequenceIndex+":"+value.sequenceOffset;
-      return {fragmentId,evidenceId:"weak-memory-evidence:"+group.sourceId+":"+group.workId+":"+value.sequenceIndex+":"+value.sequenceOffset,
+      const sourceOrderKey=value.sequenceOffset===undefined?"order-"+value.order:"offset-"+value.sequenceOffset;
+      const fragmentId="weak-memory:"+group.sourceId+":"+group.workId+":"+value.sequenceIndex+":"+sourceOrderKey;
+      return {fragmentId,evidenceId:"weak-memory-evidence:"+group.sourceId+":"+group.workId+":"+value.sequenceIndex+":"+sourceOrderKey,
         text:value.text,sequenceIndex:ordinal,sourceSequenceIndex:value.sequenceIndex,
-        sequenceOffset:value.sequenceOffset,
+        ...(value.sequenceOffset===undefined?{}:{sequenceOffset:value.sequenceOffset}),sourceOrder:value.order,
         tokens:sampleNarrativeSequenceTokens(value.text,maxTokensPerSpan,group.variant)};
     });
     uniqueSpans+=spans.length;
@@ -161,7 +169,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         }:{})
       }));
       const record:NarrativeNeuralJointMemoryRecord=Object.freeze({
-        queryId:"weak-memory-query:"+group.sourceId+":"+group.workId+":"+group.variant+":"+query.sourceSequenceIndex+":"+query.sequenceOffset,
+        queryId:"weak-memory-query:"+group.sourceId+":"+group.workId+":"+group.variant+":"+query.sourceSequenceIndex+":"+(query.sequenceOffset===undefined?"order-"+query.sourceOrder:"offset-"+query.sequenceOffset),
         sourceId:group.sourceId,workId:group.workId,
         ...(group.canonicalWorkId?{canonicalWorkId:group.canonicalWorkId}:{}),
         language:group.language,variant:group.variant,continuityId:group.continuityId,

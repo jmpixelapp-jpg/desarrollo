@@ -18,7 +18,7 @@ async function loadRightsReviewedExternalPackage(filename){
   const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);
   const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
-  const lines=source.split(/\r?\n/u);
+  const lines=source.split(/\r\n|[\n\r]/u);
   if(lines.at(-1)==="")lines.pop();
   if(lines.length===0||lines.some(line=>!line.trim()))throw new TypeError("El JSONL externo está vacío o contiene líneas vacías.");
   const rows=lines.map((line,index)=>{

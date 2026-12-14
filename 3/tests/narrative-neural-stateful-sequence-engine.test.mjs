@@ -173,7 +173,7 @@ test("weak-label ranking diagnostics are threshold-free, tie-aware and reject on
     { probability: 0.9, positive: false }
   ]);
   assert.equal(reversed.rocAuc, 0);
-  assert.equal(reversed.averagePrecision, 5 / 12);
+  assert.ok(Math.abs(reversed.averagePrecision - 5 / 12) < 1e-12);
 
   const tied = calculateNarrativeNeuralWeakLabelRankingMetrics([
     { probability: 0.5, positive: true },

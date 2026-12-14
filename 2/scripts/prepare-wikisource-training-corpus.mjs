@@ -169,16 +169,43 @@ export function resolveWikisourcePrivateOutputRoot(value, repoRoot = resolve(HER
 }
 
 export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
-  maxAttempts = 4,
+  maxAttempts = 5,
   retryDelayMs = 2_000,
-  maxRedirects = 4
+  maxRetryDelayMs = 180_000,
+  maxRedirects = 4,
+  sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms)),
+  nowImpl = () => Date.now()
 } = {}) {
   const transientCodes = new Set([
-    "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",
-    "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT"
+    "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND", "ABORT_ERR",
+    "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_ABORTED"
   ]);
+  if (typeof fetchImpl !== "function" || typeof sleepImpl !== "function" ||
+      typeof nowImpl !== "function" || !Number.isSafeInteger(maxAttempts) ||
+      maxAttempts < 1 || maxAttempts > 10 || !Number.isSafeInteger(retryDelayMs) ||
+      retryDelayMs < 0 || !Number.isSafeInteger(maxRetryDelayMs) ||
+      maxRetryDelayMs < 0 || maxRetryDelayMs > 300_000 ||
+      !Number.isSafeInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 10) {
+    throw new RangeError("Wikisource retry and redirect limits are invalid.");
+  }
   const source = new URL(url);
   if (source.protocol !== "https:") throw new Error("Wikisource source URL must use HTTPS.");
+  const fallbackDelay = attempt => Math.min(maxRetryDelayMs, retryDelayMs * (2 ** (attempt - 1)));
+  const responseRetryDelay = (response, attempt) => {
+    const header = response?.headers?.get?.("retry-after");
+    if (typeof header === "string" && header.trim()) {
+      const value = header.trim();
+      let requestedMs = null;
+      if (/^\d+(?:\.\d+)?$/u.test(value)) {
+        requestedMs = Number(value) * 1_000;
+      } else {
+        const retryAt = Date.parse(value);
+        if (Number.isFinite(retryAt)) requestedMs = Math.max(0, retryAt - nowImpl());
+      }
+      if (Number.isFinite(requestedMs)) return Math.min(maxRetryDelayMs, Math.max(0, Math.ceil(requestedMs)));
+    }
+    return fallbackDelay(attempt);
+  };
   let lastError;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
@@ -200,8 +227,9 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
         current = next;
       }
       if ([429, 500, 502, 503, 504].includes(response?.status) && attempt < maxAttempts) {
+        const delay = responseRetryDelay(response, attempt);
         await response.body?.cancel?.();
-        await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
+        if (delay > 0) await sleepImpl(delay);
         continue;
       }
       return response;
@@ -209,7 +237,8 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
       lastError = error;
       const cause = error?.cause;
       const code = cause?.code ?? error?.code;
-      const retryable = !code || transientCodes.has(code);
+      const retryable = !code || transientCodes.has(code) ||
+        error?.name === "TimeoutError" || error?.name === "AbortError";
       if (!retryable || attempt === maxAttempts) {
         const host = source.hostname;
         const detail = [code, cause?.message].filter(Boolean).join(": ");
@@ -219,7 +248,8 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
           { cause: error }
         );
       }
-      await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
+      const delay = fallbackDelay(attempt);
+      if (delay > 0) await sleepImpl(delay);
     }
   }
   throw lastError;

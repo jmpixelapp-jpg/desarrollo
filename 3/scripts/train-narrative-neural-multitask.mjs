@@ -161,8 +161,8 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Calibration-only class weighting: raise scarce positive narrative heads whose
-// held-out recall was near zero; keep dialogue/reference at the baseline exponent.
+// Per-task class-weighting hypothesis informed by prior diagnostic deficits.
+// Checkpoint and decision-threshold selection in this run use calibration only.
 const classLossWeightExponentByTask=Object.freeze({
   character:1.0,memory:1.0,event:1.0,dialogue:0.5,
   reference:0.5,temporal:1.2,causal:1.0,coherence:1.0
@@ -485,8 +485,8 @@ const report={
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
-  classLossWeighting:{selectionBasis:"calibration-only-positive-recall-shortfall",exponent:model.training.classLossWeightExponent,
+  hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
+  classLossWeighting:{selectionBasis:"manual-per-task-positive-recall-rebalance-hypothesis; checkpoint-selection-uses-calibration",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
@@ -500,9 +500,11 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
+  testMetricsReviewedForEngineeringDiagnostics:true,
+  evaluationStatus:"development-diagnostic-not-final-independent-holdout",
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,

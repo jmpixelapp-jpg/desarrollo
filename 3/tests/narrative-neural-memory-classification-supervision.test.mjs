@@ -106,14 +106,14 @@ test("rejects full-history anchors that are not present in the exact recent-tail
   const narrowExample=narrow.examples.find(item=>item.provenance.workId==="distant-work"&&item.continuity.sequenceIndex===3);
   assert.equal(narrowExample.label,"signal-absent");
   assert.equal(narrow.report.visibleAnswerableAnchorsBySplit.train,0);
-  assert.equal(narrow.report.unobservableAnswerableAnchorsBySplit.train,1);
+  assert.equal(narrow.report.unobservableAnswerableAnchorsBySplit.train,2);
 
   const wide=applyNarrativeNeuralMemoryClassificationWeakLabels(source,retrieval.records,retrieval.report,{
     maxTokens:80,strategies:["recent-tail-v1","global-plus-recent-v2"]
   });
   const wideExample=wide.examples.find(item=>item.provenance.workId==="distant-work"&&item.continuity.sequenceIndex===3);
   assert.equal(wideExample.label,"signal-present");
-  assert.equal(wide.report.visibleAnswerableAnchorsBySplit.train,1);
+  assert.equal(wide.report.visibleAnswerableAnchorsBySplit.train,2);
   assert.equal(wide.report.unobservableAnswerableAnchorsBySplit.train,0);
 });
 

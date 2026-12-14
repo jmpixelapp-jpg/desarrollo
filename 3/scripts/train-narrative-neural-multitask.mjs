@@ -53,10 +53,11 @@ const preflightTrainingForModel=preflightWeakEvidenceAugmentation.examples;
 const preflightContinuityExamples=preflightTrainingForModel.filter(example=>example.continuity);
 const preflightContinuityGroups=new Set(preflightContinuityExamples.map(example=>example.continuity.continuityId)).size;
 const preflightContinuityExamplesWithPrior=preflightContinuityExamples.filter(example=>{
-  const current=example.continuity!;
+  const current=example.continuity;
+  if(!current)return false;
   return preflightContinuityExamples.some(other=>{
-    const prior=other.continuity!;
-    if(prior.continuityId!==current.continuityId||other===example)return false;
+    const prior=other.continuity;
+    if(!prior||prior.continuityId!==current.continuityId||other===example)return false;
     return prior.sequenceIndex<current.sequenceIndex||
       (prior.sequenceIndex===current.sequenceIndex&&current.sequenceOffset!==undefined&&
        prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);

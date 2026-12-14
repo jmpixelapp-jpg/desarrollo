@@ -1349,14 +1349,21 @@ if (externalDocuments.length > 0 && !sampledSourceIds.has("wikimedia-wikisource"
 if (motDocuments.length > 0 && !(model.training.samplesBySource["multilingual-open-text-mot"] > 0)) {
   throw new Error("MOT fue admitido pero no aportó muestras reales al modelo autoregresivo de caracteres.");
 }
+const motCharacterSamplesByLocale = motDocuments.length > 0
+  ? Object.fromEntries(Object.entries(model.training.samplesByLocaleAndSource ?? {})
+      .filter(([key]) =>
+        key.endsWith("|multilingual-open-text-mot") &&
+        motTargetLanguages.some(language => key.startsWith(`${language}/`))
+      )
+      .sort(([left], [right]) => left.localeCompare(right)))
+  : {};
 const motCharacterSamplesByLanguage = motDocuments.length > 0
-  ? Object.fromEntries(motTargetLanguages.map(language => {
-      const exactLocaleSource = `${language}/${language}|multilingual-open-text-mot`;
-      const samples = Object.entries(model.training.samplesByLocaleAndSource ?? {})
-        .filter(([key]) => key === exactLocaleSource)
-        .reduce((sum, [, count]) => sum + count, 0);
-      return [language, samples];
-    }))
+  ? Object.fromEntries(motTargetLanguages.map(language => [
+      language,
+      Object.entries(motCharacterSamplesByLocale)
+        .filter(([key]) => key.startsWith(`${language}/`))
+        .reduce((sum, [, count]) => sum + count, 0)
+    ]))
   : {};
 const motCharacterSamplesTotal = Object.values(motCharacterSamplesByLanguage)
   .reduce((sum, count) => sum + count, 0);
@@ -1606,6 +1613,7 @@ const report = {
   motSubwordTrainingDocumentsByLanguage,
   motModelSamplesByLanguage,
   motCharacterSamplesByLanguage,
+  motCharacterSamplesByLocale,
   motCharacterSamplesTotal,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,

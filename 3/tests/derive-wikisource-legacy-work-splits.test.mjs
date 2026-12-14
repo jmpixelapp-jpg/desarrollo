@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { deriveLegacyWikisourceWorkSplitLock } from "../scripts/derive-wikisource-legacy-work-splits.mjs";
 
 const legacyVersion = "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works";
-const currentVersion = "2026-12-14-bn-borodidi-45-pages-30-languages-34-works";
+const currentVersion = "2026-12-14-bn-borodidi-devdas-61-pages-30-languages-35-works";
 const languages = ["ar","bn","cs","de","el","en","es","fa","fr","hi","hr","hu","id","it","ja","ko","la","ml","mr","nl","pl","pt","ru","sa","ta","th","tr","uk","ur","zh"];
 
 function workId(language, creator, title) {

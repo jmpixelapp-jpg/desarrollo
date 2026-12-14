@@ -1,7 +1,7 @@
 # DATA-30 — adquisición Wikipedia CC BY-SA y consumo neuronal real
 
 **Ámbito:** exclusivamente Carpeta 2 — DATA-30.  
-**Estado:** implementación en rama; pendiente de validación CI y primera ejecución de adquisición real.  
+**Estado:** implementación, pruebas y build validados en CI; pendiente el primer recibo de adquisición Wikipedia real y consumo efectivo por los tres optimizadores con el endpoint corregido.  
 **Uso:** corpus externo auxiliar, privado y `train-only`; no es corpus original del proyecto.
 
 ## Qué se incorpora
@@ -34,7 +34,7 @@ El comando adquiere el corpus privado, valida el recibo y las filas en la fronte
 
 No requiere `MDC_API_KEY`, tokens privados ni secretos. La API pública puede aplicar límites de tráfico; el cliente respeta `Retry-After`, reintenta respuestas 429/5xx, `maxlag` y fallos temporales de red, con timeout por solicitud y presupuesto de reintentos acotado.
 
-En GitHub Actions, el entrenador autoregresivo intenta automáticamente adquirir una tanda reducida de 10 extractos por idioma base cuando no recibe rutas de corpus preparadas. Se puede desactivar con `DATA30_WIKIPEDIA_AUTO_ACQUIRE=false`; ajustar el lote con `DATA30_WIKIPEDIA_AUTO_MAX_DOCUMENTS_PER_LANGUAGE` y la pausa con `DATA30_WIKIPEDIA_AUTO_DELAY_MS`. El recibo del modelo distingue `acquired-private-train-only-text` de `unavailable-not-ingested`; en el segundo caso el entrenamiento continúa con las fuentes que sí fueron admitidas y no se contabilizan documentos Wikipedia.
+En GitHub Actions, el entrenador autoregresivo intenta automáticamente adquirir hasta **30 extractos por idioma base** cuando no recibe rutas de corpus preparadas (objetivo máximo 900 documentos antes de filtros, duplicados y exclusiones). Cada petición de páginas sigue limitada a **10 páginas**, por lo que el cliente realiza lotes anónimos secuenciales y pausa entre solicitudes. Se puede desactivar con `DATA30_WIKIPEDIA_AUTO_ACQUIRE=false`; ajustar el objetivo por idioma (entre 1 y 30) con `DATA30_WIKIPEDIA_AUTO_MAX_DOCUMENTS_PER_LANGUAGE` y la pausa con `DATA30_WIKIPEDIA_AUTO_DELAY_MS`. El recibo del modelo distingue `acquired-private-train-only-text` de `unavailable-not-ingested`; en el segundo caso el entrenamiento continúa con las fuentes que sí fueron admitidas y no se contabilizan documentos Wikipedia.
 
 Parámetros opcionales:
 
@@ -70,7 +70,7 @@ node --test 2/tests/wikipedia-training-corpus.test.mjs
 npm --prefix 2 test
 ```
 
-La primera suite usa respuestas MediaWiki simuladas para verificar licencia, metadatos/revisión, atribución, hash, privacidad, cobertura 30/30 y reintentos HTTP 429. Esa prueba no reemplaza una adquisición real ni demuestra por sí sola que un modelo haya consumido textos externos. La evidencia de entrenamiento real solo se emite después de ejecutar `train:wikipedia-neural` con una respuesta válida de las 30 wikis.
+La suite de Folder 2 valida con respuestas MediaWiki simuladas la separación de `siteinfo.rightsinfo` y consulta de páginas, licencia, metadatos/revisión, atribución, hash, privacidad, cobertura 30/30 y reintentos HTTP 429. La integración CI del 14-12-2026 pasó 1.530 pruebas de Folder 2, 3.066 de Folder 3 y 19 pruebas Folder 2→3. Estas pruebas no reemplazan una adquisición real. El primer smoke anterior a la separación de consultas registró `invalidparammix` y cero muestras Wikipedia; por eso no se contabiliza como consumo. La evidencia de entrenamiento real solo se emitirá después de ejecutar esta versión corregida y comprobar documentos admitidos en 30 idiomas más muestras `wikimedia-wikipedia` mayores que cero en el LM de caracteres, BPE-MLP y BPE-Transformer.
 
 ## Límites
 

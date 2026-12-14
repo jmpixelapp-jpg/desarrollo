@@ -421,6 +421,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             jurisdiction: source.rightsReview.jurisdiction,
             purpose: assignment.split === "train" ? "training" :
               assignment.split === "calibration" ? "calibration" : "evaluation",
+            sequenceOrderKnown: assignment.sequenceIndex > 0,
             split: assignment.split
           },
           rightsManifest: {
